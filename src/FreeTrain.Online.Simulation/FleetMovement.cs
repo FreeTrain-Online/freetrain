@@ -109,7 +109,7 @@ public static class FleetMovement
             else if(!booking.Charges.IsEmpty)
                 accounts=accounts.Book(booking,world.Revision,session.Clock.Time,"trainMove");
             if (accounts.Transactions.Length>NormalRailwayConstruction.MaximumAccountTransactions)
-                throw new ArgumentException("Account transaction capacity exceeded.");
+                throw new AccountCapacityException();
             candidate=new(world,accounts);
         }
         return candidate;

@@ -308,7 +308,7 @@ public sealed partial class SessionHost : IDisposable
         referenceWorld = replacement.Reference;
         terrainState = replacement.Terrain; mixedState = replacement.Mixed;
         WorldEpoch = epoch;
-        ResetPlayback();
+        ResetPlayback(); HaltReason = null;
         resetInput = safetyPause = false;
         return Snapshot();
     }
@@ -387,6 +387,18 @@ public sealed partial class SessionHost : IDisposable
     private long CanonicalRevision => mixedState?.Revision ?? terrainState?.Revision ?? referenceWorld!.Revision;
     private long CanonicalMinute => mixedState?.Clock.Time.AbsoluteMinute ?? terrainState?.Clock.Time.AbsoluteMinute ?? referenceWorld!.Clock.Time.AbsoluteMinute;
     private void CanonicalPause(bool paused) { if (mixedState != null) mixedState.SetPaused(paused); else if (terrainState != null) terrainState.SetPaused(paused); else referenceWorld!.SetPaused(paused); }
+    // Why the host stopped a running clock by itself. Every read carries it until
+    // a successful Run or minute, or a world replacement, clears it. A failure on
+    // an already paused world (an explicit Step) leaves the published state and
+    // revision unchanged; its rejection names the cause instead.
+    public string? HaltReason { get; private set; }
+    private string? lastHalt;
+    private void Halt(string reason)
+    {
+        lastHalt = reason;
+        if (CanonicalPaused) return;
+        HaltReason = reason; CanonicalPause(true);
+    }
     private bool CanonicalAdvance()
     {
         EnsureBellEpoch();
@@ -402,27 +414,34 @@ public sealed partial class SessionHost : IDisposable
             else if (terrainState != null) terrainState.AdvanceOneMinute();
             else referenceWorld!.AdvanceOneMinute();
             RecordDepartureBells(nextBellSequence);
+            HaltReason = null;
             return true;
         }
         catch (CityConsumerUnavailableException)
         {
             // Missing later city consumers discard the detached minute and
             // resolve Step normally; cancellation/save/load remain available.
-            CanonicalPause(true);
+            Halt(HaltReasons.CityConsumerUnavailable);
             return false;
         }
         catch (InvalidOperationException e) when (e.Message is "unboundJunctionController" or "unboundHarborController")
         {
             // A later-phase handler is unavailable. The detached minute has
             // already rolled back; keep the host responsive for withdrawal/load.
-            CanonicalPause(true);
+            Halt(HaltReasons.ControllerUnavailable);
+            return false;
+        }
+        catch (AccountCapacityException)
+        {
+            // The append-only ledger cannot book this minute's transactions.
+            Halt(HaltReasons.AccountCapacityLimit);
             return false;
         }
         catch (Exception e) when (e is OverflowException or ArgumentException)
         {
             // Candidate validation/arithmetic rejected this minute. Resolve an
             // explicit Step as rejected and stop realtime retries until resumed.
-            CanonicalPause(true);
+            Halt(HaltReasons.MinuteRejected);
             return false;
         }
     }
@@ -440,6 +459,7 @@ public sealed partial class SessionHost : IDisposable
                 else
                 {
                     var queued = (Queued)work;
+                    Dictionary<string, string>? arguments = null;
                     string? code = !Current(queued.Participant) || queued.Participant.Role == ParticipantRole.Observer
                         ? "notAuthorized" : queued.Command.ExpectedWorldEpoch != WorldEpoch ? "staleEpoch" : null;
                     if (code == null && queued.InputInvalidated) code="invalidInput";
@@ -470,11 +490,12 @@ public sealed partial class SessionHost : IDisposable
                             case EditSlopeCommand edit when edit.Query != null: code = CommitSlope(edit.Query); break;
                             case RemoveObjectCommand remove when remove.Query != null: code = CommitRemoval(remove.Query); break;
                             case SetPlaybackRateCommand rate: code = SetPlaybackRate(queued.Participant, rate.Rate); break;
-                            case RunCommand when CanonicalCanAdvance: CanonicalPause(false); break;
+                            case RunCommand when CanonicalCanAdvance: CanonicalPause(false); HaltReason = null; break;
                             case RunCommand: code = "invalidInput"; break;
                             case PauseCommand: CanonicalPause(true); break;
                             case StepCommand when CanonicalPaused && CanonicalCanAdvance:
-                                if (CanonicalAdvance()) advanced++; else code="operationUnavailable";
+                                if (CanonicalAdvance()) advanced++;
+                                else { code = "operationUnavailable"; if (lastHalt != null) arguments = new() { ["reason"] = lastHalt }; }
                                 break;
                             case StepCommand: code = "invalidInput"; break;
                             default: code = "operationUnavailable"; break;
@@ -483,13 +504,13 @@ public sealed partial class SessionHost : IDisposable
                     queued.Completion.SetResult(code == null
                         ? new AcceptedMessage(queued.Command.RequestId, WorldEpoch, ++sequence,
                             CanonicalMinute, CanonicalRevision)
-                        : Reject(queued.Command, code));
+                        : arguments == null ? Reject(queued.Command, code) : new RejectedMessage(queued.Command.RequestId, code, arguments));
                 }
                 applied++;
             }
             resetInput = false;
             if (safetyPause) { CanonicalPause(true); safetyPause = false; }
-            if (!CanonicalCanAdvance) CanonicalPause(true);
+            if (!CanonicalCanAdvance) Halt(HaltReasons.ClockLimit);
             if (advanced >= tickBudget || CanonicalPaused) break;
             if (!CanonicalAdvance()) break;
             advanced++;
@@ -572,11 +593,11 @@ public sealed partial class SessionHost : IDisposable
             if (mixedState == null) return Snapshot();
             EnsureMotionEpoch();
             if (publishedLiveSnapshot is {} cached && cached.WorldEpoch == WorldEpoch &&
-                cached.Revision == CanonicalRevision && cached.PlaybackRate == PlaybackRate &&
+                cached.Revision == CanonicalRevision && cached.PlaybackRate == PlaybackRate && cached.HaltReason == HaltReason &&
                 publishedLiveMotionSequence == motionSequence) return cached;
             publishedLiveMotionSequence = motionSequence;
             return publishedLiveSnapshot = MixedWire.LiveSnapshot(mixedState, WorldEpoch) with
-                { PlaybackRate = PlaybackRate, TrainMotion = ReadTrainMotion() };
+                { PlaybackRate = PlaybackRate, TrainMotion = ReadTrainMotion(), HaltReason = HaltReason };
         }
     }
 
@@ -588,7 +609,7 @@ public sealed partial class SessionHost : IDisposable
             {
                 EnsureMotionEpoch();
                 if (publishedSnapshot is {} cached && cached.WorldEpoch == WorldEpoch &&
-                    cached.Revision == CanonicalRevision && cached.PlaybackRate == PlaybackRate &&
+                    cached.Revision == CanonicalRevision && cached.PlaybackRate == PlaybackRate && cached.HaltReason == HaltReason &&
                     publishedMotionSequence == motionSequence) return cached;
                 publishedMotionSequence = motionSequence;
                 return publishedSnapshot = BuildSnapshot();
@@ -596,7 +617,10 @@ public sealed partial class SessionHost : IDisposable
             return BuildSnapshot();
         }
     }
-    private SnapshotMessage BuildSnapshot()
+    // Copy only for a halt: an unmodified terrain read keeps its publication
+    // certificate, which the fast terrain difference requires.
+    private SnapshotMessage BuildSnapshot() => HaltReason == null ? BuildRead() : BuildRead() with { HaltReason = HaltReason };
+    private SnapshotMessage BuildRead()
     {
         if (mixedState != null) return MixedWire.Snapshot(mixedState,WorldEpoch) with { PlaybackRate = PlaybackRate, TrainMotion = ReadTrainMotion() };
         if (terrainState != null) return TerrainWire.Snapshot(terrainState, WorldEpoch, PlaybackRate);

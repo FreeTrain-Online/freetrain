@@ -149,7 +149,7 @@ public class FleetTradingTests
             s=Session(accounts:accounts);
         }
         var bytes=SaveCodec.Write(s);
-        if(cause=="journal")Assert.Throws<ArgumentException>(()=>FleetTrading.QuotePurchase(s,Stock.Binding,1,1));
+        if(cause=="journal")Assert.Throws<AccountCapacityException>(()=>FleetTrading.QuotePurchase(s,Stock.Binding,1,1));
         else Assert.Throws<OverflowException>(()=>FleetTrading.QuotePurchase(s,Stock.Binding,1,1));
         Assert.Equal(bytes,SaveCodec.Write(s));
     }

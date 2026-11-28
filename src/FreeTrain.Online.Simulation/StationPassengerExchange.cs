@@ -102,7 +102,7 @@ public static class StationPassengerExchange
         var spatial = world.Spatial.Capture() with { Entities = world.Spatial.Entities.Select(e => e.Id == station.Id ? e with { Revision = station.Revision } : e).ToImmutableArray() };
         var candidate = world.Replace(world.Revision, world.Terrain, spatial, world.Voxels, world.Slopes, fleet: trains, stations: stations);
         var accounts = exchange.Revenue is {} revenue ? session.Construction.Accounts.Earn(revenue, candidate.Revision, session.Clock.Time, "stationUnload") : session.Construction.Accounts;
-        if (accounts.Transactions.Length > NormalRailwayConstruction.MaximumAccountTransactions) throw new ArgumentException("Account transaction capacity exceeded.");
+        if (accounts.Transactions.Length > NormalRailwayConstruction.MaximumAccountTransactions) throw new AccountCapacityException();
         return new(new(candidate, accounts), exchange.Effects);
     }
 }

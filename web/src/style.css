@@ -29,6 +29,8 @@ input[type="range"] { padding: 0; }
 .clock-summary, .cash-summary { font-variant-numeric: tabular-nums; }
 .game-speed { flex-shrink: 0; max-width: 130px; }
 .clock-summary { overflow: hidden; text-overflow: ellipsis; }
+/* Shrinks before every other bar item; the title keeps the full text. */
+.halt-reason { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--danger); font-weight: 600; }
 .cash-summary { flex-shrink: 0; margin-inline: 4px; overflow: hidden; text-overflow: ellipsis; }
 .map-stage { position: relative; min-width: 0; min-height: 0; }
 .map-viewport { position: absolute; inset: 0 0 0 var(--strip); z-index: 0; }
@@ -114,6 +116,7 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
   .command-bar .step, .command-bar > .app-icon, .command-bar [data-testid="clock-state"] { display: none; }
   .command-bar .game-speed { width: 84px; }
   .cash-summary { flex: 1; text-align: end; margin-inline: 2px; }
+  .halt-reason ~ .cash-summary { flex: 1 0 auto; }
   .overflow-step { display: block; }
   .tool-strip { inset: 0 0 auto; width: 100%; height: var(--strip); overflow-x: auto; overflow-y: hidden; flex-direction: row; border-inline-end: 0; border-bottom: 1px solid var(--border); }
   .tool-strip button { width: var(--target); }

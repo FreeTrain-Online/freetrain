@@ -80,6 +80,14 @@ pause changes. Cash stays zero; each rail has a stable entity ID and an explicit
 occupied footprint. There are no trains, stations or buildings yet. The world starts
 paused. See [P1-02](../../doc/web-parity-clock.md).
 
+When a running canonical world cannot commit its next minute, the host rolls the
+minute back, pauses, and adds an optional `haltReason` to snapshots and deltas:
+`accountCapacityLimit`, `cityConsumerUnavailable`, `controllerUnavailable`,
+`minuteRejected` or `clockLimit`. Every read carries it until a successful Run or
+minute, or a world replacement, clears it. A failing Step on an already paused world
+publishes no revision. Its `operationUnavailable` rejection instead carries the
+cause as `arguments.reason`. The field is additive within protocol 12 and is never saved.
+
 `prototype-profile.json` / `prototypeXY` remain explicit historical regression data.
 Unknown identities block reveal. Clients can advertise multiple installed content
 versions with repeated `contentVersion` query parameters; the server requires its

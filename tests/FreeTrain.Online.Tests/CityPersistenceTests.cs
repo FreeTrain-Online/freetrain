@@ -166,6 +166,37 @@ public class CityPersistenceTests
         var state=Fixture();for(var i=0;i<19;i++)state.AdvanceOneMinute();var bytes=SaveCodec.Write(state);
         Assert.Throws<CityConsumerUnavailableException>(()=>state.AdvanceOneMinute());Assert.Equal(bytes,SaveCodec.Write(state));
     }
+
+    [Fact]
+    public async Task Host_publishes_why_it_halted_the_clock_until_a_later_run_clears_it()
+    {
+        var host=Host(Fixture(false,false));var json=WireJson.CreateOptions();
+        var paused=host.Snapshot();Assert.True(paused.Paused);Assert.Null(paused.HaltReason);
+        Assert.IsType<AcceptedMessage>(await Send(host,new RunCommand()));
+        var running=host.Snapshot();Assert.False(running.Paused);Assert.Null(running.HaltReason);
+
+        // The failing minute rolls back, pauses and names the cause on every read.
+        host.Pump(1);
+        var halted=host.Snapshot();
+        Assert.True(halted.Paused);Assert.Equal(running.Tick,halted.Tick);Assert.True(halted.Revision>running.Revision);
+        Assert.Equal(HaltReasons.CityConsumerUnavailable,halted.HaltReason);
+        Assert.Equal(HaltReasons.CityConsumerUnavailable,host.LiveSnapshot().HaltReason);
+        var delta=StateDifference.Between(running,halted);
+        Assert.True(delta.Paused);Assert.Equal(HaltReasons.CityConsumerUnavailable,delta.HaltReason);
+        Assert.Contains("\"haltReason\":\"cityConsumerUnavailable\"",JsonSerializer.Serialize<WireMessage>(delta,json));
+
+        // A failing Step on the paused world names its cause in the rejection and
+        // publishes no new revision.
+        var step=Assert.IsType<RejectedMessage>(await Send(host,new StepCommand()));
+        Assert.Equal("operationUnavailable",step.Code);Assert.Equal(HaltReasons.CityConsumerUnavailable,step.Arguments["reason"]);
+        Assert.Same(halted,host.Snapshot());
+
+        // Run clears the cause in its own revision; the next failing minute restores it.
+        Assert.IsType<AcceptedMessage>(await Send(host,new RunCommand()));
+        var resumed=host.Snapshot();Assert.False(resumed.Paused);Assert.Null(resumed.HaltReason);
+        Assert.DoesNotContain("haltReason",JsonSerializer.Serialize<WireMessage>(StateDifference.Between(halted,resumed),json));
+        host.Pump(1);Assert.Equal(HaltReasons.CityConsumerUnavailable,host.Snapshot().HaltReason);
+    }
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

@@ -103,7 +103,8 @@ public sealed record SnapshotMessage(long WorldEpoch, long Revision, long Tick, 
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MixedRead? Mixed = null, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? PlaybackRate = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TrainMotionRead? TrainMotion = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EffectsBaselineMessage? EffectsBaseline = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LiveMixedRead? LiveMixed = null) : WireMessage;
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LiveMixedRead? LiveMixed = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? HaltReason = null) : WireMessage;
 public sealed record DeltaMessage(long WorldEpoch, long BaseRevision, long Revision, long Tick,
     bool Paused, long Cash, TrainRead[] Trains, StationRead[] Stations, BuildingRead[] Buildings,
     TrackRead[] Tracks, RemovedRead Removed, string Ruleset, string ContentVersion, RequiredPackRead[] RequiredPacks,
@@ -112,7 +113,18 @@ public sealed record DeltaMessage(long WorldEpoch, long BaseRevision, long Revis
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MixedRead? Mixed = null, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? PlaybackRate = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TrainMotionRead? TrainMotion = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? CityHeatBaseRevision = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LiveMixedPatch? MixedPatch = null) : WireMessage;
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LiveMixedPatch? MixedPatch = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? HaltReason = null) : WireMessage;
+// Why the host paused the clock by itself. Reads carry it until a successful
+// Run or minute, or a world replacement; an absent value means no halt.
+public static class HaltReasons
+{
+    public const string AccountCapacityLimit = "accountCapacityLimit";
+    public const string CityConsumerUnavailable = "cityConsumerUnavailable";
+    public const string ControllerUnavailable = "controllerUnavailable";
+    public const string MinuteRejected = "minuteRejected";
+    public const string ClockLimit = "clockLimit";
+}
 public sealed record RemovedRead(string[] TrainIds, string[] StationIds, string[] BuildingIds, PositionRead[] TrackPositions,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long[]? EntityIds = null);
 // Width/Height are H/V storage dimensions for hv; X/Y bounds for obsolete prototypeXY.

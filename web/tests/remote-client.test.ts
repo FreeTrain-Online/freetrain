@@ -18,6 +18,16 @@ Deno.test('delta applies complete scalar/entity/track changes immutably with exp
   assert(Object.isFrozen(result) && Object.isFrozen(result.tracks));
   assert(state.revision === '0' && state.trains.length === 1);
 });
+Deno.test('host halt reason parses, applies with its delta and clears when a later delta omits it', () => {
+  const state = structuredClone(fixture) as Snapshot;
+  const halted = parseMessage(JSON.stringify({ ...removal, paused: true, haltReason: 'accountCapacityLimit' })) as Delta;
+  const result = applyDelta(state, halted)!;
+  assert(result.paused && result.haltReason === 'accountCapacityLimit');
+  const resumed = applyDelta(result, { ...removal, baseRevision: result.revision, revision: '2', paused: false } as Delta)!;
+  assert(!resumed.paused && resumed.haltReason === undefined);
+  let rejected = false; try { parseMessage(JSON.stringify({ ...removal, haltReason: 'unknown' })); } catch { rejected = true; }
+  assert(rejected);
+});
 Deno.test('missing base, wrong epoch, and nonadvancing delta require snapshot resync', () => {
   const state = structuredClone(fixture) as Snapshot;
   for (const patch of [{ baseRevision: '99' }, { worldEpoch: '2' }, { revision: '0' }]) {

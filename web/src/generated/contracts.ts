@@ -82,6 +82,11 @@ export type PopulationTable = [
   number
 ];
 export type PlaybackRate = 0.125 | 0.25 | 0.5 | 1 | 2;
+/**
+ * Why the host paused the clock by itself. Reads carry it until a successful run or minute, or a world replacement; absent means no halt.
+ */
+export type HaltReason =
+  "accountCapacityLimit" | "cityConsumerUnavailable" | "controllerUnavailable" | "minuteRejected" | "clockLimit";
 export type CommandPayload =
   | {
       kind: "run";
@@ -376,6 +381,7 @@ export interface Snapshot {
   trainMotion?: TrainMotion;
   effectsBaseline?: EffectsBaseline;
   liveMixed?: LiveMixed;
+  haltReason?: HaltReason;
 }
 export interface Map {
   width: number;
@@ -1606,6 +1612,7 @@ export interface Delta {
    */
   cityHeatBaseRevision?: string;
   mixedPatch?: LiveMixedPatch;
+  haltReason?: HaltReason;
 }
 export interface Removed {
   trainIds: string[];

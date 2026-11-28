@@ -435,6 +435,9 @@
         },
         "liveMixed": {
           "$ref": "#/$defs/LiveMixed"
+        },
+        "haltReason": {
+          "$ref": "#/$defs/HaltReason"
         }
       },
       "required": [
@@ -546,6 +549,9 @@
         },
         "mixedPatch": {
           "$ref": "#/$defs/LiveMixedPatch"
+        },
+        "haltReason": {
+          "$ref": "#/$defs/HaltReason"
         }
       },
       "required": [
@@ -8704,6 +8710,16 @@
         "nextEntityId",
         "journalCursor"
       ]
+    },
+    "HaltReason": {
+      "enum": [
+        "accountCapacityLimit",
+        "cityConsumerUnavailable",
+        "controllerUnavailable",
+        "minuteRejected",
+        "clockLimit"
+      ],
+      "description": "Why the host paused the clock by itself. Reads carry it until a successful run or minute, or a world replacement; absent means no halt."
     }
   }
 }

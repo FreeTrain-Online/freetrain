@@ -3,6 +3,7 @@
   import CityPopulation from './CityPopulation.svelte';
   import {fixedCityInspection,completedFixedCityOwner,type FixedCityInspection} from './lib/fixed-city-edit.ts';
   import { formatGameTime } from './lib/game-time.ts';
+  import type { HaltReason } from './generated/contracts.ts';
   import TrainColorControls from './TrainColorControls.svelte';
   import TrainInformation from './TrainInformation.svelte';
   import StationInformation from './StationInformation.svelte';
@@ -85,6 +86,10 @@
   let navigation = $state<(() => void) | undefined>();
   let previousEpoch: string | undefined;
   const text = $derived(messages[view.locale]);
+  const haltMessages = {
+    accountCapacityLimit: 'haltAccountCapacityLimit', cityConsumerUnavailable: 'haltCityConsumerUnavailable',
+    controllerUnavailable: 'haltControllerUnavailable', minuteRejected: 'haltMinuteRejected', clockLimit: 'haltClockLimit',
+  } as const satisfies Record<HaltReason, keyof typeof text>;
   const read = $derived(view.read);
   // A same-socket state transfer keeps the completed world on screen.
   const synchronizing = $derived(view.connection === 'loading' && view.connectionStage === 'synchronizing');
@@ -282,6 +287,7 @@
       </select>
       {#if reference}<span class="sr-only" data-testid="reference-world">{mixed ? text.mixedWorld : terrain ? text.terrainWorld : text.referenceWorld}</span>{/if}
       <span data-testid="clock-state">{text[read?.paused === false ? 'running' : 'paused']}</span>
+      {#if read?.paused && read.haltReason}<span class="halt-reason" role="alert" data-testid="halt-reason" data-reason={read.haltReason} title={text.haltHint}>{text[haltMessages[read.haltReason]] ?? text.haltMinuteRejected}</span>{/if}
       {#if reference}<span class="clock-summary" data-testid="game-time">{formatGameTime(read!.tick,view.locale)}</span>{:else}
       <span class="clock-summary">{text.tick} <span data-testid="tick">{new Intl.NumberFormat(view.locale).format(BigInt(read!.tick))}</span></span>
       {/if}

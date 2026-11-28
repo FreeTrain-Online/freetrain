@@ -16,6 +16,8 @@ public static class AccountGenres
         _ => throw new ArgumentException("Unknown account genre.") };
 }
 
+// A minute or command would grow the append-only ledger past its fixed capacity.
+public sealed class AccountCapacityException() : ArgumentException("Account transaction capacity exceeded.");
 public sealed record EconomicSettings(long BankruptcyIncrement = 10_000_000_000);
 public sealed record AccountCharge(AccountGenre Genre, long Amount);
 

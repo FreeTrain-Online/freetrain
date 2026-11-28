@@ -116,7 +116,7 @@ public static class FleetTrading
         ImmutableArray<long> trainIds, long price, StockQuote? purchase = null)
     {
         if (accounts.Transactions.Length>NormalRailwayConstruction.MaximumAccountTransactions)
-            throw new ArgumentException("Account transaction capacity exceeded.");
+            throw new AccountCapacityException();
         return new(session,new(world,accounts),trainIds,price,purchase);
     }
 
