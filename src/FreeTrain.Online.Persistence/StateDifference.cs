@@ -33,6 +33,10 @@ public static class StateDifference
             return after.Where(x => !old.TryGetValue(key(x), out var value) ||
                 !ReferenceEquals(value,x) && JsonSerializer.Serialize(value, Json) != JsonSerializer.Serialize(x, Json)).ToArray();
         }
+        if ((previous.LiveMixed == null) != (next.LiveMixed == null))
+            throw new ArgumentException("Live projection replacement requires a snapshot.");
+        var mixedPatch = previous.LiveMixed is {} live
+            ? LiveMixedDifference.Between(live, next.LiveMixed!) : null;
         var mixed = next.Mixed;
         long? heatBase = null;
         if (previous.Mixed?.City?.Heat is {} oldHeat && mixed?.City is {} city && SameHeat(oldHeat, city.Heat))
@@ -56,7 +60,7 @@ public static class StateDifference
                 terrain.NextEntityId, ReferenceEquals(previous.Terrain?.Cells, terrain.Cells) ? [] : terrain.Cells.Select((c, i) => (c, i))
                     .Where(row => previous.Terrain == null || previous.Terrain.Cells[row.i] != row.c)
                     .Select(row => new TerrainCellChangeRead(row.i, row.c.Ground, row.c.Surface)).ToArray(),
-                Changed(previous.Terrain?.Occupants ?? [], terrain.Occupants, o => o.EntityId)), mixed, next.PlaybackRate, Motion(previous, next), heatBase);
+                Changed(previous.Terrain?.Occupants ?? [], terrain.Occupants, o => o.EntityId)), mixed, next.PlaybackRate, Motion(previous, next), heatBase, mixedPatch);
     }
     private static bool SameHeat(CityHeatRead a, CityHeatRead b) => ReferenceEquals(a,b) ||
         a.HorizontalSize == b.HorizontalSize && a.VerticalSize == b.VerticalSize &&

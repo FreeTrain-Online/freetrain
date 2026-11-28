@@ -1,5 +1,6 @@
+import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import fixture from '../../../prototype/protocol/fixtures/snapshot.json' with { type: 'json' };
-import type { Accepted, Command, Rejected, Snapshot, CornerTerrainQuery, CornerTerrainPreview, SpatialQuery, SpatialPreview } from '../generated/contracts.ts';
+import type { Accepted, Command, Rejected, CornerTerrainQuery, CornerTerrainPreview, SpatialQuery, SpatialPreview } from '../generated/contracts.ts';
 
 type DeepReadonly<T> = T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T;
 export type ReadState = DeepReadonly<Snapshot>;

@@ -6,7 +6,7 @@ import {canonicalState as state,ready,closePanel,exposeMapPoint} from './browser
 const profile=JSON.parse(readFileSync('src/generated/station-profile.json','utf8'));
 const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
 const definition=profile.definitions.find((d:any)=>d.sizeX===1&&d.sizeY===1&&d.height===1).reference;
-const compat='protocolVersion=11&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compat='protocolVersion=12&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const save=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
 test.use({hasTouch:true});
 async function pick(page:Page,p:any,ja=false,readOnly=false){return test.step("Pick the intended station or platform",async()=>{
@@ -42,7 +42,7 @@ for(const ja of [false,true])test(`P6-12 ${ja?'JA narrow touch':'EN desktop'} pl
   expect((await peer.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
   await station(19,25);await station(24,24);await place(25,25);await place(25,28,true);await place(25,31);
   let g=(await state(page)).mixed.stationGraph;const [a,b]=g.buildings.map((b:any)=>b.id),[slim,wide,child]=g.platforms;
-  const accounts=(await state(page)).mixed.accounts,queue=(await state(page)).mixed.queue;
+  const accounts=(await state(page)).mixed.journalCursor,queue=(await state(page)).mixed.queue;
   await pick(page,slim,ja);await expect(page.getByText(label('Wide-platform track connections','広いホームの線路接続'),{exact:true})).toHaveCount(0);
   await name().fill('Independent / 独立ホーム');await host().selectOption(b);await page.getByLabel(label('Departure bells','発車ベル'),{exact:true}).selectOption(profile.bells[2].contributionId);
   const before=await save(page);await page.getByRole('button',{name:label('Preview bell','ベルを試聴'),exact:true}).click();await assertExact(await save(page),before,"await save(page)");
@@ -66,7 +66,7 @@ for(const ja of [false,true])test(`P6-12 ${ja?'JA narrow touch':'EN desktop'} pl
   await name().fill('Keep after removal');g=(await state(page)).mixed.stationGraph;await station(24,24,g.buildings.find((s:any)=>s.id===b));await expect(apply()).toBeDisabled();await expect(name()).toHaveValue('Keep after removal');await reset().click();await expect(host()).toHaveValue('');
   await host().selectOption(a);await name().fill('Final parent / 最終');await applyDraft();
   const final=await save(page);g=(await state(page)).mixed.stationGraph;
-  expect((await state(page)).mixed.accounts.transactions).toHaveLength(accounts.transactions.length+1); // removed station, properties are free
+  expect((await state(page)).mixed.journalCursor).toBe(accounts+1); // removed station, properties are free
   expect((await state(page)).mixed.queue.pending).toHaveLength(queue.pending.length-2);
   await waitForExact(async()=>(await state(peer)).mixed.stationGraph,g,"async()=>(await state(peer)).mixed.stationGraph");
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/platform-properties-${ja?'ja':'en'}.png`});

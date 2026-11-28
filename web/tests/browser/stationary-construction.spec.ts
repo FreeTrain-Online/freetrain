@@ -1,3 +1,4 @@
+import {savedMixed} from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Page } from './fixtures.ts';
@@ -33,7 +34,7 @@ for(const ja of [false,true])test(`stationary source lifecycle, detached preview
   await expect(page.locator('.track-task canvas')).toHaveCount(0);await expect(page.locator('#building-catalog .catalog-active img')).toBeVisible();
   const before=await save(page);await target(page,ja);const confirm=page.getByRole('button',{name:ja?'アクセサリの操作を確定':'Confirm accessory action',exact:true});await expect(confirm).toBeEnabled();await expect(page.getByTestId('rail-cost')).toContainText('0');await assertExact(await save(page),before,"await save(page)");
   if(ja&&!extended()){await expect(confirm).toBeInViewport();await confirm.focus();await page.keyboard.press('Enter');}else await confirm.click();
-  await expect(page.getByTestId('rail-route')).toHaveCount(0);let built=await state(page);expect(built.mixed.voxels).toHaveLength(2);expect(built.mixed.voxels.every((v:any)=>v.construction.state===0)).toBe(true);expect(built.mixed.accounts.transactions).toHaveLength(0);
+  await expect(page.getByTestId('rail-route')).toHaveCount(0);let built=await state(page);expect(built.mixed.voxels).toHaveLength(2);expect(built.mixed.voxels.every((v:any)=>v.construction.state===0)).toBe(true);expect(built.mixed.journalCursor).toBe(0);
   if(ja&&!extended()){expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);return;}
   await expect.poll(async()=>JSON.stringify((await state(peer)).mixed)).toBe(JSON.stringify(built.mixed));
   const bytes=await save(page);await replace(page,bytes);await assertExact(await save(page),bytes,"await save(page)");await tool.click();
@@ -42,7 +43,7 @@ for(const ja of [false,true])test(`stationary source lifecycle, detached preview
   await page.getByRole('button',{name:ja?'一時停止':'Pause',exact:false}).click();await expect(map(page)).toHaveAttribute('data-presentation','ready');
 
   await page.getByLabel(ja?'線路の操作':'Track action',{exact:true}).selectOption('remove');await target(page,ja,30,27,2);await expect(confirm).toBeEnabled();await confirm.click();await expect(page.getByTestId('rail-route')).toHaveCount(0);
-  built=await state(page);expect(built.mixed.voxels).toHaveLength(0);expect(built.mixed.accounts.transactions).toHaveLength(0);expect(JSON.parse((await save(page)).toString()).clock.pending).toHaveLength(0);
+  built=await state(page);expect(built.mixed.voxels).toHaveLength(0);expect(built.mixed.journalCursor).toBe(0);expect(JSON.parse((await save(page)).toString()).clock.pending).toHaveLength(0);
   await target(page,ja);await expect(confirm).toBeDisabled();
   if(ja){await openPanel(page,'settings','ja');await page.getByLabel('言語',{exact:true}).selectOption('en');await closePanel(page);}
  }finally{await peer.close();await replace(page,original);}
@@ -74,7 +75,7 @@ test('all 54 completed variants form a live source-art gallery, with actual-type
   const camera=await map(page).getAttribute('data-camera');await page.getByRole('button',{name:'Inspect',exact:true}).focus();await page.keyboard.press('End');
   await expect(page.getByRole('button',{name:'Remove',exact:true})).toBeFocused();await expect(page.getByRole('button',{name:'Remove',exact:true})).toBeInViewport();
   expect(await page.evaluate(()=>scrollX)).toBe(0);expect(await map(page).getAttribute('data-camera')).toBe(camera);await confirm.click();await expect(page.getByTestId('rail-route')).toHaveCount(0);
-  const after=await state(page);expect(after.mixed.voxels.some((v:any)=>v.ownerId===tall.id)).toBe(false);expect(after.mixed.accounts.transactions[0].genre).toBe('{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}');
+  const after=await state(page);expect(after.mixed.voxels.some((v:any)=>v.ownerId===tall.id)).toBe(false);expect((await savedMixed(page)).accounts.transactions[0].genre).toBe('{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}');
   await page.setViewportSize({width:1280,height:900});await page.getByLabel('Track action',{exact:true}).selectOption('lay');await page.getByLabel('Auto-detect start level',{exact:true}).check();
   const point=await map(page).evaluate(el=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(30+27-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-30+27+20)-16+8-cy)*zoom};});
   const unchanged=await save(page);await page.mouse.click(point.x,point.y);await expect(confirm).toBeEnabled();await map(page).focus();await page.keyboard.press('Escape');await expect(page.getByTestId('rail-route')).toHaveCount(0);await assertExact(await save(page),unchanged,"await save(page)");

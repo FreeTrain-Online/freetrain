@@ -1,3 +1,4 @@
+import {savedMixed} from './browser-helpers.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import {readFileSync} from 'node:fs';
@@ -32,7 +33,7 @@ for(const ja of [false,true])test(`P7-17 forest ${ja?'JA phone touch':'EN keyboa
   await page.locator('canvas').focus();await page.keyboard.press('Enter');
   await expect.poll(async()=>(await state(peer)).terrain.occupants.length).toBe(4);let after=await state(page);
   expect(after.mixed.city.properties).toHaveLength(0);expect(after.mixed.city.producers).toHaveLength(0);expect(after.mixed.stationGraph.listeners).toHaveLength(0);
-  expect(after.mixed.stationGraph.listenerMemberships.flatMap((m:any)=>m.providers)).toHaveLength(0);expect(after.mixed.accounts.transactions.at(-1).expenditure).toBe('400');
+  expect(after.mixed.stationGraph.listenerMemberships.flatMap((m:any)=>m.providers)).toHaveLength(0);expect((await savedMixed(page)).accounts.transactions.at(-1).expenditure).toBe('400');
   const ids=after.terrain.occupants.map((o:any)=>o.entityId);
   expect(after.terrain.occupants.every((o:any)=>o.forest?.definition.recipeId==='{FBD0CD06-016A-4037-AB15-02040218CBAA}-m')).toBe(true);
   await catalog.selectOption('{FBD0CD06-016A-4037-AB15-02040218CBAA}-g');await expect(page.locator('.land-task .catalog-preview img')).toBeVisible();await quote(page,t);await expect(confirm).toBeEnabled();await confirm.click();
@@ -46,7 +47,7 @@ for(const ja of [false,true])test(`P7-17 forest ${ja?'JA phone touch':'EN keyboa
   const en=texts[0];await peer.getByRole('button',{name:en.landTask,exact:true}).click();await peer.getByLabel(en.landAction,{exact:true}).selectOption('removeCover');await quote(peer,en);
   await expect(peer.getByRole('button',{name:en.groundConfirm,exact:true})).toBeEnabled();await expect(peer.getByTestId('land-amount')).toContainText('¥0');await peer.getByRole('button',{name:en.groundConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(page)).terrain.occupants.length).toBe(0);after=await state(page);expect(after.mixed.city.producers).toHaveLength(0);expect(after.mixed.stationGraph.listeners).toHaveLength(0);expect(after.mixed.stationGraph.listenerMemberships.flatMap((m:any)=>m.providers)).toHaveLength(0);
-  expect(after.mixed.accounts.transactions.at(-1).expenditure).toBe('400');const removed=await bytes(page);
+  expect((await savedMixed(page)).accounts.transactions.at(-1).expenditure).toBe('400');const removed=await bytes(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+after.worldEpoch,{data:removed})).ok()).toBe(true);await ready(page,locale);await assertExact(await bytes(page),removed,"await bytes(page)");
   expect(errors).toEqual([]);
  }finally{await context.close();}

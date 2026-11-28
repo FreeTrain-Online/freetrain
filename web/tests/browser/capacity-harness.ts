@@ -1,3 +1,4 @@
+import {savedMixed} from './browser-helpers.ts';
 import { waitForMapDraw } from './map-picking.ts';
 import { assertSaveBytes } from './assertions.ts';
 import { restartWorldServer } from './session.ts';
@@ -36,7 +37,7 @@ for(const mode of modes)test(`${phase} ${mode} legal resources, feedback, sustai
   let last=0;function frame(now:number){if(w.cap.record&&last){w.cap.frames.push(now-last);}last=now;requestAnimationFrame(frame);}requestAnimationFrame(frame);
  });
  await page.goto('/');await ready(page);
- const metadata=async()=>(await(await page.request.get('/api/bootstrap?protocolVersion=11&contentVersion=terrain-content-1&contentVersion=reference-spatial-content-2&contentVersion=mixed-railway-content-1&metadataOnly=true')).json());
+ const metadata=async()=>(await(await page.request.get('/api/bootstrap?protocolVersion=12&contentVersion=terrain-content-1&contentVersion=reference-spatial-content-2&contentVersion=mixed-railway-content-1&metadataOnly=true')).json());
  const saved=async()=>(await page.request.get('/api/saves/download',{timeout:60000})).body();
  const began=Date.now();expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+(await metadata()).worldEpoch,{data:bytes,timeout:60000})).ok()).toBe(true);
  const uploadMs=Date.now()-began;
@@ -44,7 +45,7 @@ for(const mode of modes)test(`${phase} ${mode} legal resources, feedback, sustai
  if(station){
   const initial=JSON.parse(bytes.toString()),b=initial.mixed.stationGraph.buildings[0],epoch=(await metadata()).worldEpoch;
   for(let n=0;n<30;n++){
-   const began=Date.now(),response=await page.request.post('/api/station/building/preview?protocolVersion=11&contentVersion=mixed-railway-content-1',{data:{
+   const began=Date.now(),response=await page.request.post('/api/station/building/preview?protocolVersion=12&contentVersion=mixed-railway-content-1',{data:{
     expectedWorldEpoch:epoch,expectedGeometryRevision:initial.mixed.geometryRevision,expectedMinute:initial.clock.absoluteMinute,
     expectedContentVersion:'mixed-railway-content-1',action:'remove',position:b.location,definition:null,stationId:b.id,expectedStationRevision:b.revision}});
    expect(response.ok()).toBe(true);expect((await response.json()).legal).toBe(true);stationPreviewMs.push(Date.now()-began);
@@ -115,13 +116,13 @@ for(const mode of modes)test(`${phase} ${mode} legal resources, feedback, sustai
   const trace=await page.evaluate(()=>{const c=(window as any).cap;c.record=false;return {frames:c.frames,paint:c.paint,wire:c.wire};});
   const state=JSON.parse((await saved()).toString());
   if(station){expect(state.mixed.stationGraph.buildings).toHaveLength(fixture.stations);expect(state.mixed.stationGraph.listeners).toHaveLength(fixture.providers);
-   if(running)expect(state.mixed.accounts.transactions.some((t:any)=>t.operation==='stationUnload'&&BigInt(t.revenue)>0n)).toBe(true);}
+   if(running)expect((await savedMixed(page)).accounts.transactions.some((t:any)=>t.operation==='stationUnload'&&BigInt(t.revenue)>0n)).toBe(true);}
 
   expect(state.mixed.fleet.trains).toHaveLength(fixture.trains);
   if(running)expect(Math.min(...state.mixed.fleet.trains.map((t:any)=>t.moveCount))).toBeGreaterThan(0);else await assertSaveBytes(await saved(),bytes,{phase:'capacity checkpoint',peer:'owner'});
   const view=await canvas.evaluate(c=>({camera:c.dataset.camera,zoom:c.dataset.zoom,width:c.width,height:c.height,dpr:devicePixelRatio}));
   windows.push({running,view,elapsedMs:Date.now()-start,frameMs:stats(trace.frames),paintMs:stats(trace.paint),trace,finalTick:state.clock?.absoluteMinute??state.tick,
-   moves:state.mixed.fleet.trains.map((t:any)=>t.moveCount),transactions:state.mixed.accounts?.transactions?.length,stationStats:station?state.mixed.stationGraph.buildings.map((b:any)=>({id:b.id,passengers:b.passengers,exports:b.exports,imports:b.imports,trains:b.trains})):undefined});
+   moves:state.mixed.fleet.trains.map((t:any)=>t.moveCount),transactions:state.mixed.journalCursor,stationStats:station?state.mixed.stationGraph.buildings.map((b:any)=>({id:b.id,passengers:b.passengers,exports:b.exports,imports:b.imports,trains:b.trains})):undefined});
  }
  await cdp.send('HeapProfiler.collectGarbage');await memory();
  const images=await page.evaluate(()=>(window as any).cap.images);

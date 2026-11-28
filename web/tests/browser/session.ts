@@ -1,11 +1,12 @@
+import {snapshotRead,type MixedRead as Mixed,type SnapshotRead as Snapshot} from '../../src/lib/live-mixed-state.ts';
 import { test, expect, type Page, type TestInfo, type WebSocketRoute } from '@playwright/test';
-import type { Command, Join, Mixed, SessionOffer, Snapshot, WireMessage } from '../../src/generated/contracts.ts';
+import type { Command, Join, SessionOffer, WireMessage } from '../../src/generated/contracts.ts';
 import type { TestObservationWindow } from '../../src/lib/test-observation.ts';
 import { assertCanonicalState } from './assertions.ts';
 import type { Receipt, StateTarget } from './session-observation.ts';
 import { canonicalJSON, createObservation, parseMessageValue, reached } from './session-runtime.ts';
 
-const compatibility = 'protocolVersion=11&contentVersion=prototype-content-1&contentVersion=reference-spatial-content-2&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compatibility = 'protocolVersion=12&contentVersion=prototype-content-1&contentVersion=reference-spatial-content-2&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 export type MixedSnapshot<K extends keyof Mixed = never> = Snapshot & { mixed: Mixed & Required<Pick<Mixed, K>> };
 /** Mixed worlds legitimately omit unrelated domain sections. Require only the
  * sections a caller will dereference; exact comparisons still visit all fields. */
@@ -25,7 +26,7 @@ export async function sessionBootstrap(page: Page): Promise<BootstrapObservation
   const response = await page.request.get(`/api/bootstrap?${compatibility}`);
   if (!response.ok()) throw new Error(`Bootstrap HTTP ${response.status()}`);
   const message = parseMessageValue(await response.json());
-  if (message.type === 'join') return { kind: 'snapshot', join: message, snapshot: message.snapshot };
+  if (message.type === 'join') return { kind: 'snapshot', join: message, snapshot: snapshotRead(message.snapshot) };
   if (message.type === 'sessionOffer') return { kind: 'metadata', offer: message };
   throw new Error(`Unexpected bootstrap ${message.type}`);
 }

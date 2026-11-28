@@ -28,7 +28,7 @@ test('cold Run and resume fill once, then move continuously through startup deli
  });
  page.on('websocket',socket=>socket.on('framereceived',frame=>{
   const message=JSON.parse(String(frame.payload));
-  if(message.type==='delta')publications.push({time:Date.now(),tick:message.tick,steps:message.trainMotion?.steps.length??0,moves:message.mixed?.fleet?.trains.map((t:any)=>t.moveCount)??[]});
+  if(message.type==='delta')publications.push({time:Date.now(),tick:message.tick,steps:message.trainMotion?.steps.length??0,moves:message.mixedPatch?.fleet?.changes?.trains?.upsert?.map((t:any)=>t.moveCount)??[]});
  }));
  await page.goto('/');await ready(page);
  const canvas=page.locator('.world-canvas');

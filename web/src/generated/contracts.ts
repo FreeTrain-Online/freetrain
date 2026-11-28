@@ -301,10 +301,38 @@ export type CommandPayload =
       query: LandQuery;
       expectedAmount: Money;
     };
+export type LiveFleetPatch =
+  | {
+      replace: LiveFleetPatchReplacement;
+    }
+  | {
+      changes: LiveFleetChanges;
+    };
+export type LiveQueuePatch =
+  | {
+      replace: LiveQueuePatchReplacement;
+    }
+  | {
+      changes: LiveQueueChanges;
+    };
+export type LiveStationPatch =
+  | {
+      replace: LiveStationPatchReplacement;
+    }
+  | {
+      changes: LiveStationChanges;
+    };
+export type LiveCityPatch =
+  | {
+      replace: LiveCityPatchReplacement;
+    }
+  | {
+      changes: LiveCityChanges;
+    };
 
 export interface Join {
   type: "join";
-  protocolVersion: 11;
+  protocolVersion: 12;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;
@@ -345,6 +373,7 @@ export interface Snapshot {
   playbackRate?: PlaybackRate;
   trainMotion?: TrainMotion;
   effectsBaseline?: EffectsBaseline;
+  liveMixed?: LiveMixed;
 }
 export interface Map {
   width: number;
@@ -1249,6 +1278,62 @@ export interface EffectsBaseline {
   liveEpoch: string;
   publicationSequence: Counter;
 }
+export interface LiveMixed {
+  geometryRevision: Counter;
+  nextEntityId: EntityId;
+  /**
+   * @maxItems 8192
+   */
+  voxels: RailwayVoxel[];
+  /**
+   * @maxItems 1024
+   */
+  slopes: SlopeOwner[];
+  speedLimits?: SpeedLimits;
+  fleet?: Fleet;
+  queue?: MixedQueue;
+  stationGraph?: StationGraph;
+  city?: LiveCity;
+  journalCursor: number;
+}
+export interface LiveCity {
+  format: 1;
+  /**
+   * @maxItems 8192
+   */
+  properties: CityProperty[];
+  /**
+   * @maxItems 8192
+   */
+  structures: CityStructure[];
+  /**
+   * @maxItems 8192
+   */
+  ground: CityGround[];
+  /**
+   * @maxItems 8192
+   */
+  producers: CityProducer[];
+  /**
+   * @maxItems 32768
+   */
+  fences: CityFence[];
+  settings: CitySettings;
+  /**
+   * @maxItems 8192
+   */
+  plans: CitySearchPlan[];
+  /**
+   * @maxItems 8192
+   */
+  landCache: CityLandCache[];
+  /**
+   * @maxItems 8192
+   */
+  fenceHosts: CityFenceHost[];
+  heatCallback: MixedAction | null;
+  developmentCallback: MixedAction | null;
+}
 export interface Command {
   type: "command";
   requestId: string;
@@ -1517,6 +1602,7 @@ export interface Delta {
    * Reuse predecessor city heat at this exact base revision; dimensions must match and all three transmitted buffers must be empty. Snapshots never use this reference.
    */
   cityHeatBaseRevision?: string;
+  mixedPatch?: LiveMixedPatch;
 }
 export interface Removed {
   trainIds: string[];
@@ -1547,6 +1633,398 @@ export interface TerrainCellChange {
   ground: number;
   surface: "natural" | "cut" | "terrace";
 }
+export interface LiveMixedPatch {
+  geometryRevision: Counter;
+  nextEntityId: EntityId;
+  journalCursor: number;
+  voxels?: LiveVoxelRows;
+  slopes?: LiveSlopeRows;
+  speedLimits?: LiveSpeedLimitsField;
+  fleet?: LiveFleetPatch;
+  queue?: LiveQueuePatch;
+  stationGraph?: LiveStationPatch;
+  city?: LiveCityPatch;
+}
+export interface LiveVoxelRows {
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  upsert?: [RailwayVoxel, ...RailwayVoxel[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveSlopeRows {
+  /**
+   * @minItems 1
+   * @maxItems 1024
+   */
+  upsert?: [SlopeOwner, ...SlopeOwner[]];
+  /**
+   * @minItems 1
+   * @maxItems 1024
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 1024
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveSpeedLimitsField {
+  value: SpeedLimits | null;
+}
+export interface LiveFleetPatchReplacement {
+  value: Fleet | null;
+}
+export interface LiveFleetChanges {
+  rootGroupId: EntityId;
+  trains?: LiveTrainRows;
+  groups?: LiveGroupRows;
+  controllers?: LiveControllerRows;
+  colorTest?: LiveColorTestField;
+}
+export interface LiveTrainRows {
+  /**
+   * @minItems 1
+   * @maxItems 128
+   */
+  upsert?: [FleetTrain, ...FleetTrain[]];
+  /**
+   * @minItems 1
+   * @maxItems 128
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 128
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveGroupRows {
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  upsert?: [FleetGroup, ...FleetGroup[]];
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveControllerRows {
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  upsert?: [FleetController, ...FleetController[]];
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveColorTestField {
+  value: FleetColorTest | null;
+}
+export interface LiveQueuePatchReplacement {
+  value: MixedQueue | null;
+}
+export interface LiveQueueChanges {
+  nextOrder: Counter;
+  pending?: LiveQueueRows;
+}
+export interface LiveQueueRows {
+  /**
+   * @minItems 1
+   * @maxItems 65536
+   */
+  upsert?: [MixedAction, ...MixedAction[]];
+  /**
+   * @minItems 1
+   * @maxItems 65536
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 65536
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveStationPatchReplacement {
+  value: StationGraph | null;
+}
+export interface LiveStationChanges {
+  nextStationName: number;
+  nextPlatformName: number;
+  buildings?: LiveStationBuildingRows;
+  platforms?: LivePlatformRows;
+  passages?: LivePassageRows;
+  listeners?: LiveListenerRows;
+  listenerMemberships?: LiveMembershipRows;
+}
+export interface LiveStationBuildingRows {
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  upsert?: [StationBuilding, ...StationBuilding[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  order?: [string, ...string[]];
+}
+export interface LivePlatformRows {
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  upsert?: [StationPlatform, ...StationPlatform[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  order?: [string, ...string[]];
+}
+export interface LivePassageRows {
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  upsert?: [StationPassage, ...StationPassage[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveListenerRows {
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  upsert?: [StationListener, ...StationListener[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveMembershipRows {
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  upsert?: [StationListenerMembership, ...StationListenerMembership[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveCityPatchReplacement {
+  value: LiveCity | null;
+}
+export interface LiveCityChanges {
+  properties?: LiveCityPropertyRows;
+  structures?: LiveCityStructureRows;
+  ground?: LiveGroundRows;
+  producers?: LiveProducerRows;
+  fences?: LiveFenceRows;
+  plans?: LivePlanRows;
+  landCache?: LiveLandCacheRows;
+  fenceHosts?: LiveFenceHostRows;
+  settings?: CitySettings;
+  heatCallback?: LiveHeatTimerField;
+  developmentCallback?: LiveDevelopmentTimerField;
+}
+export interface LiveCityPropertyRows {
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  upsert?: [CityProperty, ...CityProperty[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveCityStructureRows {
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  upsert?: [CityStructure, ...CityStructure[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveGroundRows {
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  upsert?: [CityGround, ...CityGround[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveProducerRows {
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  upsert?: [CityProducer, ...CityProducer[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveFenceRows {
+  /**
+   * @minItems 1
+   * @maxItems 32768
+   */
+  upsert?: [CityFence, ...CityFence[]];
+  /**
+   * @minItems 1
+   * @maxItems 32768
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 32768
+   */
+  order?: [string, ...string[]];
+}
+export interface LivePlanRows {
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  upsert?: [CitySearchPlan, ...CitySearchPlan[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveLandCacheRows {
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  upsert?: [CityLandCache, ...CityLandCache[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveFenceHostRows {
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  upsert?: [CityFenceHost, ...CityFenceHost[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveHeatTimerField {
+  value: MixedAction | null;
+}
+export interface LiveDevelopmentTimerField {
+  value: MixedAction | null;
+}
 export interface Resync {
   type: "resync";
 }
@@ -1575,7 +2053,7 @@ export interface StateChunk {
 }
 export interface SessionOffer {
   type: "sessionOffer";
-  protocolVersion: 11;
+  protocolVersion: 12;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;

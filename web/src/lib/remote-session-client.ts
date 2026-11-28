@@ -6,11 +6,12 @@ import type { ConnectionStatus, ReadState, SessionClient } from './session-clien
 import { applyDelta, immutable, parseMessage, parseSpatialPreview, parseCornerPreview, parseRailwayPreview, parseSlopePreview, parseRemovalPreview, parseCityPreview, parseFixedCityPreview, parseLandPreview, parseStationBuildingPreview, parseThinPlatformPreview, parsePassagePreview, parseWidePlatformPreview, parsePlatformProperties, parseStationInformation, parseFleetTradePreview, parseFleetDeploymentPreview } from './protocol.ts';
 import { removalQueryKey } from './object-removal.ts';
 import { isRailwayPromotion, railwayQueryKey, slopeQueryKey, RailwayPreviewRequestError } from './railway-edit.ts';
-import { IncompatibleWorldError, sameIdentity } from './world-identity.ts';
+import {snapshotRead} from './live-mixed-state.ts';
+import { IncompatibleWorldError, sameIdentity, isMixedWorld } from './world-identity.ts';
 import { StateAssembler } from './state-transfer.ts';
 import {sessionCloseReason} from './session-close.ts';
 
-const compatibility = 'protocolVersion=11&contentVersion=reference-spatial-content-2&contentVersion=prototype-content-1&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compatibility = 'protocolVersion=12&contentVersion=reference-spatial-content-2&contentVersion=prototype-content-1&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 export async function authorize(secret: string): Promise<boolean> {
   const response = await fetch('/api/access', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ secret }), signal: AbortSignal.timeout(5000) });
   return response.ok;
@@ -126,14 +127,16 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
           } else if(assembly.pending)throw new Error('State interrupted');
           switch (message.type) {
             case 'join':
-              if (message.protocolVersion !== 11 || !sameIdentity(bootstrap,message) || message.worldEpoch !== message.snapshot.worldEpoch) throw new Error('Compatibility mismatch');
+              if (message.protocolVersion !== 12 || !sameIdentity(bootstrap,message) || message.worldEpoch !== message.snapshot.worldEpoch) throw new Error('Compatibility mismatch');
+              if(isMixedWorld(message.snapshot)&&!message.snapshot.liveMixed)throw new IncompatibleWorldError('Missing live projection');
               clearTimeout(connectionTimer); join = message; resyncing = false; attempts = 0; authorizedBefore = true; authRequiredAgain = false;
               departures.reset(message.snapshot.effectsBaseline);
-              publish(message.snapshot); setStatus('ready');
+              publish(snapshotRead(message.snapshot)); setStatus('ready');
               if (document.hidden) suspend();
               break;
             case 'snapshot':
               if (!join) throw new Error('Snapshot before join');
+              if(isMixedWorld(message)&&!message.liveMixed)throw new IncompatibleWorldError('Missing live projection');
               if(read&&(BigInt(message.worldEpoch)<BigInt(read.worldEpoch)||message.worldEpoch===read.worldEpoch&&BigInt(message.revision)<BigInt(read.revision)))throw new Error('Stale snapshot');
               // A validated replacement may select another supported whole
               // profile. Re-bootstrap its exact pack identity before revealing it.
@@ -144,7 +147,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
               clearTimeout(connectionTimer); resyncing = false;
               if (read && read.worldEpoch !== message.worldEpoch) clearPending();
               departures.reset(message.effectsBaseline);
-              publish(message); setStatus('ready'); break;
+              publish(snapshotRead(message)); setStatus('ready'); break;
             case 'delta': {
               if (resyncing) break;
               const next = read && applyDelta(read, message);

@@ -1,11 +1,13 @@
+import {liveCity,liveMixed} from './browser-helpers.ts';
+import {bootstrapSnapshot} from './browser-helpers.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import type { ObservedSession } from './session.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {ready} from './browser-helpers.ts';
-const compatibility='protocolVersion=11&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
-const snapshot=async(p:Page)=>(await(await p.request.get('/api/bootstrap?'+compatibility)).json()).snapshot;
+const compatibility='protocolVersion=12&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const snapshot=(p:Page)=>bootstrapSnapshot(p,'/api/bootstrap?'+compatibility);
 test('P7-05 EN/JA clients preserve city continuations, enforce cancellation authority, reject invalid saves and restore checkpoints',async({page,browser,baseURL,worldServer,sessions})=>{
  test.setTimeout(120000);
  const seed=JSON.parse(readFileSync('tests/fixtures/city-v11.json','utf8'));
@@ -26,11 +28,11 @@ test('P7-05 EN/JA clients preserve city continuations, enforce cancellation auth
   const initial=await snapshot(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:Buffer.from(JSON.stringify(seed))})).ok()).toBe(true);
   expect((await peer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);
   await peer.goto('/');await ready(peer,'ja');
-  await sessions.assertCheckpoint(observed[0],state=>state?.mixed?.city,seed.mixed.city,'city-transport.spec: independent fixture checkpoint');
+  await sessions.assertCheckpoint(observed[0],state=>state?.mixed?.city,liveCity(seed.mixed.city),'city-transport.spec: independent fixture checkpoint');
   const before=await snapshot(page),q=query(before);
   const quote=await peer.request.post('/api/city/preview?'+compatibility,{data:q});expect(quote.ok()).toBe(true);expect((await quote.json()).canCancel).toBe(true);
   await assertExact(await snapshot(page),before,"await snapshot(page)");
-  expect((await peer.request.post('/api/city/preview?'+compatibility.replace('protocolVersion=11','protocolVersion=9'),{data:q})).status()).toBe(426);
+  expect((await peer.request.post('/api/city/preview?'+compatibility.replace('protocolVersion=12','protocolVersion=9'),{data:q})).status()).toBe(426);
   expect((await send({kind:'cancelCityConstruction',query:q},1)).code).toBe('notAuthorized');
   expect((await send({kind:'cancelCityConstruction',query:{...q,expectedRevision:String(BigInt(q.expectedRevision)+1n)}})).code).toBe('staleRevision');
   const bad=structuredClone(seed);bad.mixed.stationGraph.listeners[0].provider.input='controlled';
@@ -49,7 +51,7 @@ test('P7-05 EN/JA clients preserve city continuations, enforce cancellation auth
   await restartWorldServer(worldServer);
   for(const p of [page,peer])expect((await p.request.post('/api/access',{data:{secret:p===page?'':'observer-test'}})).ok()).toBe(true);
   await page.reload();await peer.reload();await ready(page);await ready(peer,'ja');
-  for(const p of [page,peer])await assertExact((await snapshot(p)).mixed,saved.mixed,"(await snapshot(p)).mixed");
+  for(const p of [page,peer])await assertExact((await snapshot(p)).mixed,liveMixed(saved.mixed),"(await snapshot(p)).mixed");
   // These 19 minutes precede the equal-time heat/development callbacks.
   // Unsupported development rolls back heat and the complete minute.
   expect((await send({kind:'step'})).type).toBe('accepted');

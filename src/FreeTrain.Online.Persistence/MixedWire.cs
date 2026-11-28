@@ -13,7 +13,6 @@ public static class MixedWire
     // A newly activated 1500x1090 heat field needs about 12.5 MiB before
     // railway/fleet/station data. Transitions still enforce the full delta cap.
     internal const int MaximumMixedBytes = 16 * 1024 * 1024;
-    private const int MaximumDeltaBytes = 16 * 1024 * 1024;
     private sealed record ByteCount(long Value);
     private sealed record WorldBytes(long MixedWithoutAccounts, long Railway);
     private sealed record QueueSection([property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MixedQueueRead? Queue);
@@ -31,11 +30,13 @@ public static class MixedWire
 
     private sealed record Publication(MixedRead Mixed, SpatialEntityRead[] Railway, SpatialEntityRead[] Combined);
     private static readonly ConditionalWeakTable<MixedConstructionState, Publication> publications = new();
-    private static Publication Published(MixedSessionState state) => publications.GetValue(state.Construction,_ =>
+    private static readonly ConditionalWeakTable<MixedConstructionState, Publication> livePublications = new();
+    private static Publication Published(MixedSessionState state, bool live = false) =>
+        (live ? livePublications : publications).GetValue(state.Construction,_ =>
     {
         var railway = RailwayEntities(state.World);
         var terrain = TerrainWire.Snapshot(state.CaptureTerrain(),1);
-        return new(Read(state.Construction),railway,terrain.Entities!.Concat(railway).OrderBy(e => e.Id).ToArray());
+        return new(live ? Read(state.Construction, emptyAccounts) : Read(state.Construction),railway,terrain.Entities!.Concat(railway).OrderBy(e => e.Id).ToArray());
     });
     private static PositionRead P(Location p)=>new(p.X,p.Y,p.Z);
     private static DefinitionRead? Read(DefinitionReference? d) => d == null ? null : new(d.PackId,d.ContributionId,d.RecipeId);
@@ -129,6 +130,23 @@ public static class MixedWire
         return terrain with { Ruleset = ProtocolIdentity.MixedRuleset, ContentVersion = ProtocolIdentity.MixedContent,
             Cash = state.Construction.Accounts.Cash, Entities = Published(state).Combined, Mixed = Read(state) };
     }
+    public static SnapshotMessage LiveSnapshot(MixedSessionState state, long epoch)
+    {
+        var terrain = TerrainWire.Snapshot(state.CaptureTerrain(),epoch);
+        var publication = Published(state, live: true);
+        var data = publication.Mixed;
+        var city = data.City;
+        var queue = data.Fleet == null && data.StationGraph == null && city == null ? null : FleetWire.Queue(state.Clock.Capture());
+        return terrain with
+        {
+            Ruleset = ProtocolIdentity.MixedRuleset, ContentVersion = ProtocolIdentity.MixedContent,
+            Cash = state.Construction.Accounts.Cash, Entities = publication.Combined,
+            LiveMixed = new(data.GeometryRevision, data.NextEntityId, state.Construction.Accounts.Transactions.Length,
+                data.Voxels, data.Slopes, data.SpeedLimits, data.Fleet, queue, data.StationGraph,
+                city == null ? null : new(city.Format, city.Properties, city.Structures, city.Ground, city.Producers,
+                    city.Fences, city.Settings, city.Plans, city.LandCache, city.FenceHosts, city.HeatCallback, city.DevelopmentCallback))
+        };
+    }
     // Bound complete save/snapshot bytes; successor delta bytes are checked below.
     public static void ValidateAdmission(MixedSessionState state)
     {
@@ -169,8 +187,8 @@ public static class MixedWire
     public static void ValidateTransition(MixedSessionState before, MixedSessionState after)
     {
         ValidateAdmission(after);
-        var delta = StateDifference.Between(Snapshot(before,1),Snapshot(after,1));
-        JsonByteCount.Count<WireMessage>(delta,Json,MaximumDeltaBytes);
+        var delta = StateDifference.Between(LiveSnapshot(before,1),LiveSnapshot(after,1));
+        JsonByteCount.Count<WireMessage>(delta,Json,ProtocolIdentity.MaximumDeltaBytes);
     }
 
 }

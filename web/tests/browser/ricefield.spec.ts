@@ -1,3 +1,4 @@
+import {savedMixed} from './browser-helpers.ts';
 import {requireMixedState} from './session.ts';
 import {assertSaveBytes,assertCanonicalState} from './assertions.ts';
 import {readFileSync} from 'node:fs';
@@ -33,8 +34,8 @@ for(const ja of [false,true])test(`P7-18 ricefield ${ja?'JA phone touch':'EN key
   await expect(confirm).toBeEnabled();await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/ricefield-${locale}-review.png`});
   await page.locator('canvas').focus();expect((await owner.actionReceipt(()=>page.keyboard.press('Enter'))).type).toBe('accepted');
   let after=requireMixedState(await sessions.checkpoint(owner,'ricefield placed'),'city','stationGraph');expect(after.mixed.city.ground).toHaveLength(4);
-  await assertCanonicalState(after.mixed.city.ground.map(g=>g.variant),[0,2,6,8],{phase:'rectangle variants',peer:'owner'});await assertCanonicalState(after.mixed.accounts.transactions.slice(1).map(r=>r.expenditure),['1500000','1500000','1500000','1500000','6000000'],{phase:'ordered source charges',peer:'owner'});expect(after.mixed.city.properties).toHaveLength(0);expect(after.mixed.city.producers).toHaveLength(4);expect(after.mixed.stationGraph.listeners).toHaveLength(4);
-  expect(after.mixed.stationGraph.listenerMemberships[0].providers).toHaveLength(4);expect(after.mixed.accounts.transactions.at(-1).expenditure).toBe('6000000');
+  await assertCanonicalState(after.mixed.city.ground.map(g=>g.variant),[0,2,6,8],{phase:'rectangle variants',peer:'owner'});await assertCanonicalState((await savedMixed(page)).accounts.transactions.slice(1).map(r=>r.expenditure),['1500000','1500000','1500000','1500000','6000000'],{phase:'ordered source charges',peer:'owner'});expect(after.mixed.city.properties).toHaveLength(0);expect(after.mixed.city.producers).toHaveLength(4);expect(after.mixed.stationGraph.listeners).toHaveLength(4);
+  expect(after.mixed.stationGraph.listenerMemberships[0].providers).toHaveLength(4);expect((await savedMixed(page)).accounts.transactions.at(-1).expenditure).toBe('6000000');
   const saved=await bytes(page);await sessions.replaceSave(owner,saved,'ricefield reopen');await ready(page,locale);await exact(saved,'ricefield reopened bytes');
   await sessions.restartCheckpoint(worldServer,[{session:owner},{session:viewer}],'ricefield process restart');await ready(page,locale);await ready(peer);await exact(saved,'restart bytes');
   await page.getByRole('button',{name:t.referenceInspect,exact:true}).click();const at=await exposeMapPoint(page,await point(page,15,13));if(ja)await page.touchscreen.tap(at.x,at.y);else await page.mouse.click(at.x,at.y);
@@ -43,7 +44,7 @@ for(const ja of [false,true])test(`P7-18 ricefield ${ja?'JA phone touch':'EN key
   const en=texts[0];await peer.getByRole('button',{name:en.landTask,exact:true}).click();await peer.getByLabel(en.landAction,{exact:true}).selectOption('removeCover');await quote(peer,en);
   await expect(peer.getByRole('button',{name:en.groundConfirm,exact:true})).toBeEnabled();await expect(peer.getByTestId('land-amount')).toContainText('¥0');expect((await viewer.actionReceipt(()=>peer.getByRole('button',{name:en.groundConfirm,exact:true}).click())).type).toBe('accepted');
   after=requireMixedState(await sessions.checkpoint(owner,'peer removal'),'city','stationGraph');expect(after.mixed.city.ground).toHaveLength(0);expect(after.mixed.city.producers).toHaveLength(0);expect(after.mixed.stationGraph.listeners).toHaveLength(0);expect(after.mixed.stationGraph.listenerMemberships[0].providers).toHaveLength(0);
-  expect(after.mixed.accounts.transactions.at(-1).expenditure).toBe('6000000');const removed=await bytes(page);
+  expect((await savedMixed(page)).accounts.transactions.at(-1).expenditure).toBe('6000000');const removed=await bytes(page);
   await sessions.replaceSave(owner,removed,'removed reopen');await ready(page,locale);await exact(removed,'removed bytes');
   expect(errors).toEqual([]);
  }finally{await context.close();}

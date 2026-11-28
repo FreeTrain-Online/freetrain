@@ -38,7 +38,7 @@ for(const ja of [false,true])test(`cross-tool terrain protection, unrelated peer
   await expect(page.getByRole('button',{name:confirm,exact:true})).toBeEnabled();
   await page.getByRole('button',{name:confirm,exact:true}).click();await expect(page.getByRole('button',{name:confirm,exact:true})).toBeDisabled();
   await expect.poll(async()=>(await state(peer)).terrain.occupants.length).toBe(4);
-  const after=await state(page);await assertExact(after.mixed.voxels,withPole.mixed.voxels,"after.mixed.voxels");await assertExact(after.mixed.voxels,(await state(peer)).mixed.voxels,"after.mixed.voxels");await assertExact(after.mixed.accounts,built.mixed.accounts,"after.mixed.accounts");expect(after.tick).toBe(built.tick);
+  const after=await state(page);await assertExact(after.mixed.voxels,withPole.mixed.voxels,"after.mixed.voxels");await assertExact(after.mixed.voxels,(await state(peer)).mixed.voxels,"after.mixed.voxels");await assertExact(after.mixed.journalCursor,built.mixed.journalCursor,"after.mixed.journalCursor");expect(after.tick).toBe(built.tick);
   await page.getByRole('button',{name:ja?'マップ作成を開始':'Enter map authoring',exact:true}).click();await page.getByRole('button',{name:ja?'モード変更を確定':'Confirm mode change',exact:true}).click();
   await expect(page.getByTestId('authoring-mode')).toContainText(ja?'有効':'on');
   await expect(canvas).toHaveAttribute('data-instance','cross-tool');expect(await canvas.getAttribute('data-camera')).toBe(camera);

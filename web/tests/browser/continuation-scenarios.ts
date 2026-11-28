@@ -1,3 +1,4 @@
+import {liveMixed} from './browser-helpers.ts';
 import { readFileSync, mkdtempSync, writeFileSync, truncateSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -102,7 +103,7 @@ export function continuationScenario(domain: 'station' | 'fleet', mode: string, 
           }
           await exact(await saved(), expected, 'independent uninterrupted successor save');
           const target = await sessions.checkpoint(owner, 'final continuation');
-          await assertCanonicalState(target.mixed, JSON.parse(expected.toString()).mixed, { phase: 'independent fixture successor', peer: 'owner', ...target });
+          await assertCanonicalState(target.mixed, liveMixed(JSON.parse(expected.toString()).mixed), { phase: 'independent fixture successor', peer: 'owner', ...target });
         });
       }
       expect(errors).toEqual([]);

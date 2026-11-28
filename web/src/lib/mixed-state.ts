@@ -1,10 +1,11 @@
+import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import {cityOwners,cityProfile,validCity} from './city-state.ts';
 import {entitiesById} from './entity-index.ts';
 import {validStations,validMixedQueue} from './station-state.ts';
 import {validFleet} from './fleet-state.ts';
 import profile from '../generated/railway-profile.json' with {type:'json'};
 import ports from '../../../src/FreeTrain.Online.Content/reference-spatial.json' with {type:'json'};
-import type {Snapshot,Definition,RailwayVoxel,SpatialEntity} from '../generated/contracts.ts';
+import type {Definition,RailwayVoxel,SpatialEntity} from '../generated/contracts.ts';
 import {validTerrain,shareTerrainValidation} from './terrain-state.ts';
 import {WorldSpace,move} from './map-geometry.ts';
 import {maximumGameMinute} from './game-time.ts';
@@ -44,7 +45,7 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
  if(!m||!t||!read.entities||read.tracks.length||read.trains.length||read.stations.length||read.buildings.length||
     BigInt(m.geometryRevision)>BigInt(read.revision)||BigInt(m.geometryRevision)<BigInt(t.geometryRevision)||BigInt(m.nextEntityId)<BigInt(t.nextEntityId))return false;
  if(previous&&Object.isFrozen(previous)&&validatedMixed.has(previous)&&sameMovingGeometry(previous,read)) {
-  if(BigInt(read.tick)>maximumGameMinute||!(m.accounts===previous.mixed!.accounts?read.cash===previous.cash:validMixedAccounts(read))||!validFleet(read)||!validStations(read)||!validMixedQueue(read)||!validCity(read))return false;
+  if(BigInt(read.tick)>maximumGameMinute||!(m.accounts!==undefined&&m.accounts===previous.mixed!.accounts?read.cash===previous.cash:validMixedAccounts(read))||!validFleet(read)||!validStations(read)||!validMixedQueue(read)||!validCity(read))return false;
   shareTerrainValidation(previous,read);validatedMixed.add(read);return true;
  }
  const terrainIds=new Set(t.occupants.map(o=>o.entityId)),terrainEntities=read.entities.filter(e=>terrainIds.has(e.id));
@@ -156,9 +157,12 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
 }
 function validMixedAccounts(read:Snapshot):boolean {
  const m=read.mixed!;
- let cash=BigInt(m.accounts.initialCash),sequence=1n,revision=0n,minute=0n,operation='',topUps=0n;
- const increment=BigInt(m.accounts.bankruptcyIncrement);if(increment<=0n)return false;
- for(const e of m.accounts.transactions){
+ const accounts=m.accounts;
+ if(m.journalCursor!==undefined)return accounts===undefined&&Number.isInteger(m.journalCursor)&&m.journalCursor>=0&&m.journalCursor<=8192;
+ if(!accounts)return false;
+ let cash=BigInt(accounts.initialCash),sequence=1n,revision=0n,minute=0n,operation='',topUps=0n;
+ const increment=BigInt(accounts.bankruptcyIncrement);if(increment<=0n)return false;
+ for(const e of accounts.transactions){
   const r=BigInt(e.worldRevision),time=BigInt(e.absoluteMinute),amount=BigInt(e.expenditure),revenue=BigInt(e.revenue??'0');
   if(BigInt(e.sequence)!==sequence++||r<1n||r<revision||r>BigInt(m.geometryRevision)||time<minute||time>BigInt(read.tick)||
      r===revision&&(time!==minute||e.operation!==operation)||!e.operation.trim()||e.operation.length>128||/[\u0000-\u001f\u007f-\u009f]/u.test(e.operation))return false;

@@ -1,3 +1,4 @@
+import {savedMixed} from './browser-helpers.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
@@ -66,7 +67,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} real moving fleet survi
    return connect.call(this,destination as AudioNode,...args);
   } as typeof AudioNode.prototype.connect;
  });
- const initial=await setup(p,locale),ids=initial.mixed.fleet.trains[0].cars.map((c:any)=>c.id);
+ const initial=await setup(p,locale),ids=initial.mixed.fleet.trains[0].cars.map((c:any)=>c.id);const initialJournal=(await savedMixed(p)).accounts.transactions;
  const canvas=p.locator('.world-canvas');await canvas.evaluate(el=>el.dataset.instance='moving-cross-tool');
  if(locale==='ja'){await p.setViewportSize({width:390,height:844});await p.evaluate(()=>document.documentElement.style.fontSize='200%');}
  // Warm the source catalog cards before checking that task changes retain images.
@@ -97,7 +98,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} real moving fleet survi
  await p.locator('.transport button').first().click();await expect.poll(async()=>(await state(p)).paused).toBe(true);
  await expect(canvas).toHaveAttribute('data-presentation','ready');await expect(canvas).toHaveAttribute('data-instance','moving-cross-tool');
  const after=await state(p);consistent(after);await assertExact(after.mixed.fleet.trains[0].cars.map((c:any)=>c.id).sort(),ids.sort(),"after.mixed.fleet.trains[0].cars.map((c:any)=>c.id).sort()");
- await assertExact(after.mixed.accounts.transactions.filter((t:any)=>!['trainMove'].includes(t.operation)),initial.mixed.accounts.transactions,"after.mixed.accounts.transactions.filter((t:any)=>!['trainMove'].includes(t.operation))");
+ await assertExact((await savedMixed(p)).accounts.transactions.filter((t:any)=>!['trainMove'].includes(t.operation)),initialJournal,"(await savedMixed(p)).accounts.transactions.filter((t:any)=>!['trainMove'].includes(t.operation))");
  expect(await p.evaluate(()=>(window as any).__decodes)).toBe(decodes);
  const saved=await save(p);mkdirSync(process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE!+'/fleet-cross-tool',{recursive:true});
  await p.screenshot({path:process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE!+`/fleet-cross-tool/${locale}.png`});

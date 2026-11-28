@@ -75,7 +75,7 @@ for(const locale of ['en','ja'] as const)test(`P6-24 ${locale} station cross-too
   const committed=await save(p),after=await state(p);
   expect(after.mixed.stationGraph.platforms[0].yards[0].outlook.kind).toBe('passage');
   await assertExact(after.mixed.fleet,advanced.mixed.fleet,"after.mixed.fleet");await assertExact(after.mixed.queue,advanced.mixed.queue,"after.mixed.queue");
-  await assertExact(after.mixed.accounts,advanced.mixed.accounts,"after.mixed.accounts");await assertExact(after.mixed.voxels,advanced.mixed.voxels,"after.mixed.voxels");
+  await assertExact(after.mixed.journalCursor,advanced.mixed.journalCursor,"after.mixed.journalCursor");await assertExact(after.mixed.voxels,advanced.mixed.voxels,"after.mixed.voxels");
   await waitForExact(async()=>(await state(peer)).mixed,after.mixed,"async()=>(await state(peer)).mixed");
   await expect(canvas).toHaveAttribute('data-instance','station-cross-tool');
   offline=true;drop();await expect(p.getByRole('dialog')).toBeVisible();await expect(canvas).toHaveAttribute('data-scene','demo');

@@ -1,3 +1,4 @@
+import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import {railwayProfile,validMixed,shareMixedValidation} from './mixed-state.ts';
 import { terrainProfile, validTerrain, isValidatedTerrain } from './terrain-state.ts';
 import { maximumGameMinute } from './game-time.ts';
@@ -5,7 +6,7 @@ import canonical from '../../../prototype/protocol/canonical-profile.json' with 
 import catalog from '../../../src/FreeTrain.Online.Content/reference-spatial.json' with { type: 'json' };
 import { WorldSpace, move } from './map-geometry.ts';
 import profile from '../../../prototype/protocol/prototype-profile.json' with { type: 'json' };
-import type { RequiredPack, Snapshot } from '../generated/contracts.ts';
+import type { RequiredPack } from '../generated/contracts.ts';
 export interface WorldIdentity { ruleset:string;contentVersion:string;requiredPacks:readonly RequiredPack[] }
 export class IncompatibleWorldError extends Error {}
 export function sameIdentity(a:WorldIdentity,b:WorldIdentity):boolean {

@@ -1,4 +1,5 @@
-import type {City,Definition,MixedAction,Snapshot} from '../generated/contracts.ts';
+import type { SnapshotRead as Snapshot, CityRead as City } from './live-mixed-state.ts';
+import type {Definition,MixedAction} from '../generated/contracts.ts';
 import profile from '../generated/city-profile.json' with {type:'json'};
 import type {ReadState} from './session-client.ts';
 import {WorldSpace} from './map-geometry.ts';
@@ -28,10 +29,13 @@ export function validCity(read:Snapshot):boolean {
  if(c.format!==1||owners.length>8192||ids.size!==owners.length||owners.some(o=>reserved.has(o.id)||terrainById(read.terrain!.occupants,o.id,v=>v.entityId)||BigInt(o.id)<1n||BigInt(o.revision)<0n)||
   producers.size!==c.producers.length||c.structures.reduce((n,s)=>n+s.construction.length,0)>8192)return false;
  const heat=c.heat,n=(read.map.width+2)*(read.map.height+2);
+ if((heat===undefined)!==(read.mixed?.journalCursor!==undefined))return false;
+ if(heat){
  const reusableHeat=Object.isFrozen(heat)&&[heat.q,heat.back,heat.rho].every(Object.isFrozen);
  if(heat.horizontalSize!==read.map.width||heat.verticalSize!==read.map.height||heat.q.length!==n||heat.back.length!==n||heat.rho.length!==n||
   (!reusableHeat||!validatedHeat.has(heat))&&([heat.q,heat.back,heat.rho].some(a=>a.some(v=>!Number.isFinite(v)||Math.abs(v)>3.4028234663852886e38))||heat.rho.some(v=>v<0)))return false;
  if(reusableHeat)validatedHeat.add(heat);
+ }
  if(Object.values(c.settings).some(v=>!Number.isFinite(v))||c.settings.updateFrequencyHours<1||c.settings.maximumPricePower===0||!Number.isFinite(1/c.settings.maximumPricePower))return false;
  const owner=(o:{id:string;revision:string;location:{x:number;y:number;z:number}},d:Definition,sx:number,sy:number,sz:number,owned:boolean,reusable:boolean,value:bigint,transparent:boolean)=>{
   const e=entities.get(o.id);
@@ -94,6 +98,7 @@ export function validCity(read:Snapshot):boolean {
  return true;
 }
 export function validCitySuccessor(before:NonNullable<ReadState['mixed']>['city'],after:City|undefined,allocator:string):boolean {
+ if(before===after)return true;
  if(!after)return !before;
  const old=new Map(cityOwners(before as City|undefined).map(o=>[o.id,o]));
  const kind=(c:City,id:string)=>c.structures.some(o=>o.id===id)?'structure':c.ground.some(o=>o.id===id)?'ground':c.properties.some(o=>o.id===id)?'property':'fenceHost';

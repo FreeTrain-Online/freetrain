@@ -20,7 +20,7 @@ for(const ja of [false,true])test(`passage ${ja?'JA narrow touch':'EN'} all mate
  if(ja){await page.setViewportSize({width:430,height:860});await page.addInitScript(()=>localStorage.setItem('freetrain-online.locale','ja'));}
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));let serial=0;
  const observedSession=await sessions.observe(page,'page');
- async function platform(x:number,heading:0|2|4|6){return test.step("Prepare a platform through the server",async()=>{const s=await state(page),q={expectedWorldEpoch:s.worldEpoch,expectedGeometryRevision:s.mixed?.geometryRevision??s.terrain.geometryRevision,expectedMinute:s.tick,expectedContentVersion:s.contentVersion,action:'place' as const,position:{x,y:25,z:2},direction:heading,length:4,roof:true,platformId:'0',expectedPlatformRevision:'0'};const r=await page.request.post('/api/station/platform/preview?protocolVersion=11&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1',{data:q}),v=await r.json();expect(v.legal,v.reason).toBe(true);const requestId='passage-platform-'+serial++;expect((await observedSession.command({type:'command',requestId,expectedWorldEpoch:s.worldEpoch,payload:{kind:'editThinPlatform',query:q,expectedCost:v.cost}})).type).toBe('accepted');});}
+ async function platform(x:number,heading:0|2|4|6){return test.step("Prepare a platform through the server",async()=>{const s=await state(page),q={expectedWorldEpoch:s.worldEpoch,expectedGeometryRevision:s.mixed?.geometryRevision??s.terrain.geometryRevision,expectedMinute:s.tick,expectedContentVersion:s.contentVersion,action:'place' as const,position:{x,y:25,z:2},direction:heading,length:4,roof:true,platformId:'0',expectedPlatformRevision:'0'};const r=await page.request.post('/api/station/platform/preview?protocolVersion=12&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1',{data:q}),v=await r.json();expect(v.legal,v.reason).toBe(true);const requestId='passage-platform-'+serial++;expect((await observedSession.command({type:'command',requestId,expectedWorldEpoch:s.worldEpoch,payload:{kind:'editThinPlatform',query:q,expectedCost:v.cost}})).type).toBe('accepted');});}
  try{
   await page.goto('/');await ready(page,ja?'ja':'en');await empty(page,ja);await ready(page,ja?'ja':'en');
   await platform(25,4);await platform(26,0);
@@ -39,7 +39,7 @@ for(const ja of [false,true])test(`passage ${ja?'JA narrow touch':'EN'} all mate
    await page.getByRole('button',{name:ja?'通路のプレビューを表示':'Show passage preview',exact:true}).click();await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-station-ghost-ready','true');
    await page.getByRole('button',{name:ja?'プレビューを取消':'Cancel preview',exact:true}).click();await expect(confirm).toBeDisabled();await assertExact(await save(page),before,"await save(page)");
    await quote(page,ja,material);await confirm.click();await expect.poll(async()=>(await state(peer)).mixed.stationGraph.platforms[0].yards[0].outlook.material).toBe(material);
-   const s=await state(page);await assertExact(s.mixed.voxels,initial.mixed.voxels,"s.mixed.voxels");await assertExact(s.mixed.accounts,initial.mixed.accounts,"s.mixed.accounts");await assertExact(s.mixed.queue,initial.mixed.queue,"s.mixed.queue");
+   const s=await state(page);await assertExact(s.mixed.voxels,initial.mixed.voxels,"s.mixed.voxels");await assertExact(s.mixed.journalCursor,initial.mixed.journalCursor,"s.mixed.journalCursor");await assertExact(s.mixed.queue,initial.mixed.queue,"s.mixed.queue");
    await assertExact(s.mixed.stationGraph.platforms.map((p:any)=>[p.hostId,p.children,p.name,p.bell,p.dayTimer]),initial.mixed.stationGraph.platforms.map((p:any)=>[p.hostId,p.children,p.name,p.bell,p.dayTimer]),"s.mixed.stationGraph.platforms.map((p:any)=>[p.hostId,p.children,p.name,p.bell,p.dayTimer])");
    await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-presentation','ready');
    await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/passage-${ja?'ja':'en'}-${material}.png`});
@@ -92,7 +92,7 @@ for(const ja of [false,true])test(`stairs ${ja?'JA narrow touch':'EN'} materials
  try{
   await page.goto('/');await ready(page,ja?'ja':'en');await empty(page,ja);
   const s=await state(page),q={expectedWorldEpoch:s.worldEpoch,expectedGeometryRevision:s.terrain.geometryRevision,expectedMinute:s.tick,expectedContentVersion:s.contentVersion,action:'place' as const,position:{x:25,y:25,z:2},direction:4 as const,length:4,roof:true,platformId:'0',expectedPlatformRevision:'0'};
-  const r=await page.request.post('/api/station/platform/preview?protocolVersion=11&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1',{data:q}),v=await r.json();expect(v.legal,v.reason).toBe(true);
+  const r=await page.request.post('/api/station/platform/preview?protocolVersion=12&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1',{data:q}),v=await r.json();expect(v.legal,v.reason).toBe(true);
   expect((await observedSession.command({type:'command',requestId:'stair-platform',expectedWorldEpoch:s.worldEpoch,payload:{kind:'editThinPlatform',query:q,expectedCost:v.cost}})).type).toBe('accepted');
   await peer.goto('/');await ready(peer);await task(page,ja);
   expect((await stair()).reason).toBe('stairNeighbor');

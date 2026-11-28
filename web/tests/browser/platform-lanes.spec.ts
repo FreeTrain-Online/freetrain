@@ -31,7 +31,7 @@ for(const ja of [false,true])test(`P6-13 ${ja?'JA narrow touch':'EN desktop'} la
   expect((await peer.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
   s=await state(page);await send({kind:'editWidePlatform',query:{expectedWorldEpoch:s.worldEpoch,expectedGeometryRevision:s.terrain.geometryRevision,expectedMinute:s.tick,expectedContentVersion:s.contentVersion,action:'place',position:{x:25,y:25,z:2},direction:2,length:4,secondLane:false,platformId:'0',expectedPlatformRevision:'0'},expectedCost:'2000000'});
   const original=await p();await inspect(page,original,ja);
-  const accounts=(await state(page)).mixed.accounts,queue=(await state(page)).mixed.queue;
+  const accounts=(await state(page)).mixed.journalCursor,queue=(await state(page)).mixed.queue;
   for(const [lane,lane0,lane1] of [[1,true,true],[0,false,true],[1,false,false],[0,true,false],[1,true,true]] as const){
    const before=await save(page),q=await quote(lane);expect(q.legal,q.reason).toBe(true);expect(q.cost).toBe('0');expect(q.positions).toHaveLength(4);await assertExact(await save(page),before,"await save(page)");
    await cancel().click();await expect(confirm()).toBeDisabled();await assertExact(await save(page),before,"await save(page)");await quote(lane);
@@ -39,7 +39,7 @@ for(const ja of [false,true])test(`P6-13 ${ja?'JA narrow touch':'EN desktop'} la
    await waitForExact(async()=>{const g=(await state(peer)).mixed.stationGraph.platforms[0];return [g.lane0,g.lane1];},[lane0,lane1],"async()=>{const g=(await state(peer)).mixed.stationGraph.platforms[0];return [g.lane0,g.lane1];}");await expect(confirm()).toBeDisabled();
    expect((await p()).id).toBe(original.id);expect((await p()).yards).toHaveLength((Number(lane0)+Number(lane1))*4);
   }
-  await assertExact((await state(page)).mixed.accounts,accounts,"(await state(page)).mixed.accounts");await assertExact((await state(page)).mixed.queue,queue,"(await state(page)).mixed.queue");
+  await assertExact((await state(page)).mixed.journalCursor,accounts,"(await state(page)).mixed.journalCursor");await assertExact((await state(page)).mixed.queue,queue,"(await state(page)).mixed.queue");
   // Local property drafts disable lane edits until reset.
   await page.getByLabel(label('Platform name','ホーム名'),{exact:true}).fill('Unapplied');await expect(left()).toBeDisabled();await page.getByRole('button',{name:label('Reset draft','下書きを戻す'),exact:true}).click();await expect(left()).toBeEnabled();
   // A changed target revision rejects on confirmation without altering lanes.
@@ -62,7 +62,7 @@ test('P6-13 occupied lane and complete demolition reject after a moving train in
  test.setTimeout(120000);let serial=0;
  const observedSession=await sessions.observe(page,'page');
  const context=await browser.newContext({baseURL}),peer=await context.newPage();
- const compat='protocolVersion=11&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+ const compat='protocolVersion=12&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
  async function send(payload:any,expected='accepted'){return test.step("Send a correlated domain command",async()=>{const s=await state(page),requestId='occupancy-'+(++serial);const receipt=await observedSession.command({type:'command',requestId,expectedWorldEpoch:s.worldEpoch,payload});expect(receipt.type==='rejected'?receipt.code:receipt.type).toBe(expected);});}
  async function query(action:string,lane:number){const s=await state(page),p=s.mixed.stationGraph.platforms[0];return {expectedWorldEpoch:s.worldEpoch,expectedGeometryRevision:s.mixed.geometryRevision,expectedMinute:s.tick,expectedContentVersion:s.contentVersion,action,position:p.location,direction:p.direction,length:p.length,secondLane:lane===1,platformId:p.id,expectedPlatformRevision:p.revision};}
  async function preview(q:any){const r=await page.request.post('/api/station/wide-platform/preview?'+compat,{data:q});expect(r.ok()).toBe(true);return r.json();}

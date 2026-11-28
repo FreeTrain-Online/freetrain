@@ -88,7 +88,7 @@ test('map slope preview/cancel and flat-to-slope-to-elevated network synchronize
   await canvas.focus();await page.keyboard.press('g');await expect(page.getByRole('button',{name:'Modify terrain',exact:true})).toHaveAttribute('aria-pressed','true');await page.keyboard.press('s');await expect(slopeButton).toHaveAttribute('aria-pressed','true');
   let built=await state(page);expect(built.mixed.voxels).toHaveLength(8);expect(built.mixed.slopes).toHaveLength(1);expect(built.tick).toBe(before.tick);await assertExact(built.terrain,before.terrain,"built.terrain");await assertExact(await state(peer),built,"await state(peer)");
   await track(page,[27,27],[30,27],1);await track(page,[33,27],[36,27],2);
-  built=await state(page);const captured=await save(page);expect(built.mixed.accounts.transactions).toHaveLength(3);expect(built.mixed.voxels.filter((v:any)=>v.kind==='slopefiller')).toHaveLength(2);
+  built=await state(page);const captured=await save(page);expect(built.mixed.journalCursor).toBe(3);expect(built.mixed.voxels.filter((v:any)=>v.kind==='slopefiller')).toHaveLength(2);
   await expect(canvas).toHaveAttribute('data-instance','slope-canvas');await expect(canvas).toHaveAttribute('data-camera',camera!);
   await page.getByRole('button',{name:'Inspect',exact:true}).click();await expect(canvas).toHaveAttribute('data-slope-ghost-cells','0');await expect(canvas).toHaveAttribute('data-assets','ready');
 
@@ -151,7 +151,7 @@ test('late/stale slope drafts, Observer rejection and duplicate receipts retain 
   const first=target(page);await expect.poll(()=>delayed).toBe(true);await target(page,30,28);release();await first;await expect(page.getByTestId('slope-base')).toContainText('30, 28, 1');
   await peer.goto('/');await ready(peer);await peer.getByRole('button',{name:'Slope',exact:true}).click();await target(peer,30,32);await confirm(peer);await expect(page.getByTestId('slope-status')).toContainText('world changed');await expect(page.getByRole('button',{name:'Confirm slope change',exact:true})).toBeDisabled();
   await target(page,30,28);await confirm(page);const s=await state(page),q={expectedWorldEpoch:s.worldEpoch,expectedGeometryRevision:s.mixed.geometryRevision,expectedContentVersion:s.contentVersion,position:{x:30,y:25,z:1},climb:2,action:'lay'};
-  expect((await wire(browser,q,'observer-test')).code).toBe('notAuthorized');expect((await wire(browser,q,undefined,true)).type).toBe('accepted');expect((await state(page)).mixed.accounts.transactions).toHaveLength(3);
+  expect((await wire(browser,q,'observer-test')).code).toBe('notAuthorized');expect((await wire(browser,q,undefined,true)).type).toBe('accepted');expect((await state(page)).mixed.journalCursor).toBe(3);
  }finally{release();await replace(page,original);await context.close();}
 });
 
@@ -172,7 +172,7 @@ test('lost slope acknowledgement recovers without replay and blocks another conf
  await page.goto('/');await ready(page);const original=await save(page);
  try{
   await empty(page);await page.getByRole('button',{name:'Slope',exact:true}).click();await target(page);await page.getByRole('button',{name:'Confirm slope change',exact:true}).click();await expect(page.locator('.command-feedback')).toContainText('unresolved');await ready(page);
-  expect(commands).toBe(1);expect((await state(page)).mixed.accounts.transactions).toHaveLength(1);
+  expect(commands).toBe(1);expect((await state(page)).mixed.journalCursor).toBe(1);
   if(!await page.getByRole('button',{name:'Preview slope',exact:true}).count())await page.getByRole('button',{name:'Slope',exact:true}).click();await expect(page.getByRole('button',{name:'Confirm slope change',exact:true})).toBeDisabled();await expect(page.getByRole('button',{name:'Preview slope',exact:true})).toBeDisabled();
  }finally{await replace(page,original);}
 });

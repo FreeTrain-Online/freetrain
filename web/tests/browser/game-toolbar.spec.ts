@@ -97,8 +97,10 @@ test('speed and funds stay reachable in English and Japanese at narrow widths, w
 // An optional save allows the same regression to run against a larger local world.
 test('Normal and Fast keep moving trains responsive without resync or disabled-button flicker', async ({page}, testInfo) => {
   const input=process.env.FREETRAIN_CLOCK_REGRESSION_WORLD ?? 'tests/helpers/moving-fleet-v11.json';
+  const checkpoint=readFileSync(input);
+  const firstTrain=JSON.parse(checkpoint.toString()).mixed.fleet.trains[0].id;
   const before=await canonicalState(page);
-  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:readFileSync(input)})).ok()).toBe(true);
+  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:checkpoint})).ok()).toBe(true);
   const messages:Record<string,number>={},sent:Record<string,number>={};
   let lastMoves=0;
  // transport-test: Count outgoing commands across shortcut and disabled-control actions.
@@ -106,7 +108,10 @@ test('Normal and Fast keep moving trains responsive without resync or disabled-b
     const server=route.connectToServer();
     server.onMessage(message=>{
       const raw=JSON.parse(String(message));messages[raw.type]=(messages[raw.type]??0)+1;
-      if(raw.type==='delta')lastMoves=raw.mixed.fleet.trains[0].moveCount;
+      if(raw.type==='delta'){
+        const changed=raw.mixedPatch?.fleet?.changes?.trains?.upsert?.find((train:{id:string})=>train.id===firstTrain);
+        if(changed)lastMoves=changed.moveCount;
+      }
       route.send(message);
     });
     route.onMessage(message=>{const raw=JSON.parse(String(message));sent[raw.type]=(sent[raw.type]??0)+1;server.send(message);});

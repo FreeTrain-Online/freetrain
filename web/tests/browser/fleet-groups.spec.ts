@@ -107,5 +107,5 @@ test('nested groups can be created before the first train or named controller',a
  await page.goto('/');await ready(page);const initial=await state(page);expect(initial.mixed?.fleet).toBeUndefined();const groups=await manager(page);
  await groups.getByRole('button',{name:en.groupCreate,exact:true}).click();const dialog=page.locator('dialog.decision-dialog');
  await dialog.getByLabel(en.groupName,{exact:true}).fill('Before trains');await dialog.getByRole('button',{name:en.controllerApply,exact:true}).click();await expect(dialog).toHaveCount(0);
- const after=await state(page);await assertExact(after.mixed.fleet.trains,[],"after.mixed.fleet.trains");expect(after.mixed.fleet.groups).toHaveLength(2);expect(after.tick).toBe(initial.tick);await assertExact(after.mixed.accounts.transactions,[],"after.mixed.accounts.transactions");
+ const after=await state(page);await assertExact(after.mixed.fleet.trains,[],"after.mixed.fleet.trains");expect(after.mixed.fleet.groups).toHaveLength(2);expect(after.tick).toBe(initial.tick);await assertExact(after.mixed.journalCursor,0,"after.mixed.journalCursor");
 });

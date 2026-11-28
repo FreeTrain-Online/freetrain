@@ -1,6 +1,6 @@
-# Wire protocol 11
+# Wire protocol 12
 
-Protocol 11 makes unchanged city heat a delta reference and reduces repeated
+The historical protocol 11 made unchanged city heat a delta reference and reduced repeated
 client validation and static renderer invalidation. Server and client must be
 updated together; earlier protocol clients receive HTTP 426. Saves remain Save 11.
 See [live performance changes](../../doc/web-live-performance.md).
@@ -19,7 +19,7 @@ coordinates and counts are bounded JSON integers; money, ticks, epochs,
 revisions, input order, and event order are decimal strings. Consumers compare
 those using `BigInt` or `long`, never lexicographic or floating-point ordering.
 
-Versions are independent: protocol **11**, default content `reference-spatial-content-2`, canonical **Save 11**. Online prototype Save 1 is retired. The explicit historical regression harness still identifies `prototype-content-1`.
+Versions are independent: protocol **12**, default content `reference-spatial-content-2`, canonical **Save 11**. Online prototype Save 1 is retired. The explicit historical regression harness still identifies `prototype-content-1`.
 Join conveys server incarnation, participant/session identity, server-assigned role,
 epoch and initial snapshot. A `metadataOnly=true` HTTP bootstrap returns `sessionOffer` without world geometry; large-world bootstrap always uses this bounded offer. Commands cannot choose participant identity or authority.
 
@@ -92,7 +92,7 @@ browser validates car counts/headings and the selected installed profile before
 applying reads. Source canonical geometry has shared fixtures separate from that
 compatibility world. Protocol-2 originals are preserved in `historical/v2`.
 
-`POST /api/spatial/preview?protocolVersion=11&contentVersion=reference-spatial-content-2`
+`POST /api/spatial/preview?protocolVersion=12&contentVersion=reference-spatial-content-2`
 accepts a `SpatialQuery` and returns a `SpatialPreview` (both defined in the schema).
 Any authenticated role can use it. Expected epoch, position, nullable anchor and
 snap 0/4/8 select a checked read-only calculation. The result carries world
@@ -112,7 +112,22 @@ canonical reads. Unknown or inconsistent graphs block reveal.
 
 Save 11 also stores `spatial.nextEntityId`; removed IDs are never allocated again.
 The allocator is private durable state and is absent from public reads. See
-[P1-04](../../doc/web-parity-spatial-contracts.md) for source mappings and limits.
+[P1-04](../../doc/web-parity-spatial-contracts.md) for source mapping
+## Compact mixed publications
+
+The server negotiates protocol 12 before a join. A mixed snapshot carries `liveMixed` with the railway, fleet, station and city graph, callback metadata and bounded journal cursor. Cash is in the snapshot or delta envelope. Save 11 still contains the complete account journal and all three heat buffers. Land values continue to come from the authoritative land preview.
+
+A mixed delta carries `mixedPatch` for exactly the envelope's `worldEpoch`, `baseRevision` and target `revision`. Its `geometryRevision`, `nextEntityId` and `journalCursor` describe the target. A missing patch member reuses the corresponding predecessor. Keyed arrays use `upsert`, `remove` and, when needed, a complete target `order`. The order key is the record ID, the queue handler ID, or the composite key documented in the shared decoder. Removing a row requires its existing key. An optional section can be attached or cleared using `replace.value`, with a null value representing a clear. Nested field wrappers use the same null convention.
+
+The decoder checks the envelope before patching, rejects duplicate keys and invalid orders, and validates the reconstructed graph and its successor invariants before painting or exposing state. The journal cursor is bounded and monotone within an epoch. A fixed cursor requires a fixed balance. Save load still replays every journal entry and validates the heat buffers.
+
+Mixed joins, resync and world replacement all use the same live projection. A catch-up delta over the ordinary encoded byte limit uses a size-checked complete snapshot on the same ordered stream. Historical `mixed` snapshots and `mixed` / `cityHeatBaseRevision` deltas remain available to the offline fixture decoder.
+
+### Rollout
+
+Back up the Save 11 volume and deploy the server and its matching bundled web client together. Publish the same client build to any separately hosted frontend and refresh cached clients when switching. Protocol 11 peer negotiation returns HTTP 426. Restarting the paired protocol 11 deployment against the Save 11 volume is the rollback path.
+
+s and limits.
 
 ## P3-04 terrain transport
 
@@ -301,7 +316,7 @@ Clients discard old epochs, events at/before the baseline and duplicate ordered
 identities. Reconnect obtains a new baseline. Local gesture/sound/visibility/
 viewport controls cannot affect simulation. See [implementation and verification](../../doc/web-parity-departure-bells.md).
 
-P6-23 adds `POST /api/station/information?protocolVersion=11&contentVersion=mixed-railway-content-1`.
+P6-23 adds `POST /api/station/information?protocolVersion=12&contentVersion=mixed-railway-content-1`.
 The read-only `StationInformationQuery` carries expected world epoch, session
 revision and absolute minute plus station/platform/train IDs. By default these
 are exact fences. Optional `latest:true` instead accepts an earlier requested

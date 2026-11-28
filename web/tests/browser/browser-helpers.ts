@@ -1,3 +1,5 @@
+import {snapshotRead} from '../../src/lib/live-mixed-state.ts';
+import type {City, LiveCity, LiveMixed, Mixed} from '../../src/generated/contracts.ts';
 import { compatibilityURL } from './transport-helpers.ts';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -8,7 +10,7 @@ const sprites = JSON.parse(readFileSync('src/generated/sprites.json', 'utf8')).s
 export const bootstrap = async (page: Page) => (await (await page.request.get(compatibilityURL('/api/bootstrap', ['prototype-content-1']))).json()).snapshot;
 export async function canonicalState(page:Page) {
   const response=await(await page.request.get(compatibilityURL('/api/bootstrap', ['reference-spatial-content-2', 'terrain-content-1', 'mixed-railway-content-1']))).json();
-  if(response.snapshot)return response.snapshot;
+  if(response.snapshot)return snapshotRead(response.snapshot);
   // Large worlds bootstrap with metadata. Creation tests need the current
   // revision for their first replacement; Owners can read it from the save.
   if(response.role==='owner') {
@@ -16,6 +18,24 @@ export async function canonicalState(page:Page) {
     return {...response,revision:saved.revision};
   }
   return response;
+}
+/** Project independent Save 11 fixtures for comparisons with the live stream. */
+export function liveCity({heat: _heat, ...city}: City): LiveCity { return city; }
+export function liveMixed({accounts, city, ...mixed}: Mixed): LiveMixed {
+  return {...mixed, journalCursor: accounts.transactions.length, ...(city ? {city: liveCity(city)} : {})};
+}
+export async function savedMixed(page: Page): Promise<Mixed> {
+  const response = await page.request.get('/api/saves/download');
+  if (!response.ok()) throw new Error(`Canonical save HTTP ${response.status()}`);
+  const {mixed} = await response.json();
+  if (!mixed) throw new Error('Expected a mixed Save 11 checkpoint');
+  return mixed;
+}
+export async function bootstrapSnapshot(page: Page, path: string) {
+  const response = await page.request.get(path);
+  if (!response.ok()) throw new Error(`Bootstrap HTTP ${response.status()}`);
+  const {snapshot} = await response.json();
+  return snapshot && snapshotRead(snapshot);
 }
 // Client lifecycle fixture only: no save loading or server world replacement is implied.
 export async function worldReplacementFixture(page:Page) {

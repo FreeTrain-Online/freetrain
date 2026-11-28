@@ -1,3 +1,4 @@
+import {savedMixed} from './browser-helpers.ts';
 import { requireMixedState } from './session.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact, waitForExact } from './assertions.ts';
@@ -38,7 +39,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} reversal recovery prese
   await expect(page.getByTestId('deployment-car')).toHaveCount(0);
   await expect.poll(async()=>(await state(page)).mixed.fleet.trains[0].isReversed).toBe(true);let s=await state(page);
   await assertExact(s.mixed.fleet.trains[0].cars.map((c:any)=>c.id),train.cars.map((c:any)=>c.id).reverse(),"s.mixed.fleet.trains[0].cars.map((c:any)=>c.id)");
-  expect(s.mixed.fleet.trains[0].isReversed).toBe(true);await assertExact(s.mixed.queue,current.mixed.queue,"s.mixed.queue");await assertExact(s.mixed.accounts,before.mixed.accounts,"s.mixed.accounts");
+  expect(s.mixed.fleet.trains[0].isReversed).toBe(true);await assertExact(s.mixed.queue,current.mixed.queue,"s.mixed.queue");await assertExact(s.mixed.journalCursor,before.mixed.journalCursor,"s.mixed.journalCursor");
   await waitForExact(async()=>(await state(peer)).mixed.fleet,s.mixed.fleet,"async()=>(await state(peer)).mixed.fleet");
   await expect(canvas).toHaveAttribute('data-camera',camera!);
   await closePanel(page);await pickRecoveryCar(page,s);
@@ -46,7 +47,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} reversal recovery prese
   await owned(page,text);
   await peer.getByRole('button',{name:/Single step/}).first().click();
   await expect(page.getByTestId('fleet-state')).toContainText(text.fleetEmergency);await expect(page.getByTestId('fleet-recovery-reason')).toContainText(text.fleetMissingTrack);
-  s=await state(page);expect(s.mixed.fleet.trains[0].isReversed).toBe(false);expect(s.mixed.fleet.trains[0].moveCount).toBe(0);await assertExact(s.mixed.accounts,before.mixed.accounts,"s.mixed.accounts");expect(s.mixed.queue.pending).toHaveLength(1);
+  s=await state(page);expect(s.mixed.fleet.trains[0].isReversed).toBe(false);expect(s.mixed.fleet.trains[0].moveCount).toBe(0);await assertExact(s.mixed.journalCursor,before.mixed.journalCursor,"s.mixed.journalCursor");expect(s.mixed.queue.pending).toHaveLength(1);
   await expect(canvas).toHaveAttribute('data-instance','recovery-preserved');
   mkdirSync(evidence,{recursive:true});await page.screenshot({path:`${evidence}/emergency-${locale}.png`});
   const stopped=await save(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:stopped})).ok()).toBe(true);await ready(page,locale);await ready(peer);await assertExact(await save(page),stopped,"await save(page)");
@@ -154,15 +155,15 @@ for(const locale of ['en','ja'] as const)test(`${locale} playable purchase deplo
   // Actual shared Run/Pause and native callbacks cross the source ramp height.
   await peer.getByRole('button',{name:/Run/}).first().click();await expect.poll(async()=>(await state(page)).mixed.fleet.trains[0].cars.some((c:any)=>c.state.location?.z===2)).toBe(true);await peer.getByRole('button',{name:/Pause/}).first().click();
   await expect.poll(async()=>(await state(page)).paused).toBe(true);s=await state(page);
-  expect(s.mixed.accounts.transactions.some((t:any)=>t.operation==='trainMove')).toBe(true);
+  expect((await savedMixed(page)).accounts.transactions.some((t:any)=>t.operation==='trainMove')).toBe(true);
   await closePanel(page);const car=s.mixed.fleet.trains[0].cars[0];
   // Inspect the actual car at its independently projected cell center.
   await clickCell(page,car.state.location.x,car.state.location.y,car.state.location.z);
   await expect(page.getByTestId('train-car-id')).toBeVisible();
   await expect(canvas).toHaveAttribute('data-instance','deployment-preserved');await expect(canvas).toHaveAttribute('data-camera',camera!);
-  await owned(page,text);await page.getByRole('button',{name:text.withdrawTrain,exact:true}).click();const accounts=s.mixed.accounts;
+  await owned(page,text);await page.getByRole('button',{name:text.withdrawTrain,exact:true}).click();const accounts=s.mixed.journalCursor;
   await page.getByRole('button',{name:text.withdrawConfirm,exact:true}).click();await expect(page.getByRole('button',{name:text.deploymentPick,exact:true})).toBeVisible();
-  s=await state(page);expect(s.mixed.fleet.trains[0].state).toBe('unplaced');await assertExact(s.mixed.accounts,accounts,"s.mixed.accounts");await assertExact(s.mixed.queue.pending,[],"s.mixed.queue.pending");
+  s=await state(page);expect(s.mixed.fleet.trains[0].state).toBe('unplaced');await assertExact(s.mixed.journalCursor,accounts,"s.mixed.journalCursor");await assertExact(s.mixed.queue.pending,[],"s.mixed.queue.pending");
   const expectedReversed=!s.mixed.fleet.trains[0].isReversed;await page.getByLabel(text.deploymentReverse,{exact:true}).check();await coords(page,text);await expect(page.getByTestId('deployment-car').first()).toContainText(text.headingWest);await page.getByRole('button',{name:text.deploymentConfirm,exact:true}).click();
   await expect(page.getByRole('button',{name:text.withdrawTrain,exact:true})).toBeVisible();s=await state(page);expect(s.mixed.fleet.trains[0].isReversed).toBe(expectedReversed);const saved=await save(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:saved})).ok()).toBe(true);await expect.poll(async()=>(await state(page)).worldEpoch).not.toBe(s.worldEpoch);await ready(peer);
@@ -244,7 +245,7 @@ for(const locale of ['en','ja'] as const)test(`P5-15 ${locale} equal-minute traf
   await expect(page.getByRole('button',{name:text.fleetReverseConfirm,exact:true})).toBeEnabled();
   s=await state(page);await page.getByRole('button',{name:text.fleetReverseConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(page)).mixed.fleet.trains[0].isReversed).toBe(true);
-  let current=await state(page);await assertExact(current.mixed.queue,s.mixed.queue,"current.mixed.queue");await assertExact(current.mixed.accounts,s.mixed.accounts,"current.mixed.accounts");
+  let current=await state(page);await assertExact(current.mixed.queue,s.mixed.queue,"current.mixed.queue");await assertExact(current.mixed.journalCursor,s.mixed.journalCursor,"current.mixed.journalCursor");
   await step();current=await state(page);
   await assertExact(current.mixed.fleet.trains.map((t:any)=>t.cars[0].state.location.x),[20,24],"current.mixed.fleet.trains.map((t:any)=>t.cars[0].state.location.x)");
   await assertExact(current.mixed.fleet.trains.map((t:any)=>t.moveCount),[2,3],"current.mixed.fleet.trains.map((t:any)=>t.moveCount)");
@@ -258,7 +259,7 @@ for(const locale of ['en','ja'] as const)test(`P5-15 ${locale} equal-minute traf
   const neighbor=current.mixed.queue.pending.find((a:any)=>a.handlerId.endsWith('/'+current.mixed.fleet.trains[1].id));
   await page.getByRole('button',{name:text.withdrawTrain,exact:true}).click();await page.getByRole('button',{name:text.withdrawConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(page)).mixed.fleet.trains[0].state).toBe('unplaced');current=await state(page);
-  await assertExact(current.mixed.queue.pending,[neighbor],"current.mixed.queue.pending");await assertExact(current.mixed.accounts,s.mixed.accounts,"current.mixed.accounts");
+  await assertExact(current.mixed.queue.pending,[neighbor],"current.mixed.queue.pending");await assertExact(current.mixed.journalCursor,s.mixed.journalCursor,"current.mixed.journalCursor");
   expect(current.mixed.voxels.filter((v:any)=>v.traffic?.car)).toHaveLength(1);
   const saved=await save(page);await peer.reload();await ready(peer,locale==='en'?'ja':'en');
   await assertExact((await state(peer)).mixed,current.mixed,"(await state(peer)).mixed");await expect(canvas).toHaveAttribute('data-instance','operations-preserved');

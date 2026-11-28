@@ -143,14 +143,14 @@ public class MixedPersistenceTests
             await using(var server=await NetworkTests.Harness.Start(saveDirectory:directory,canonical:true)){
                 await server.Bootstrap();using var first=await server.Connect();
                 var cookies=new System.Net.CookieContainer();using var http=new HttpClient(new HttpClientHandler{CookieContainer=cookies}){BaseAddress=server.Http.BaseAddress};
-                await http.GetStringAsync("/api/bootstrap?protocolVersion=11&contentVersion=terrain-content-1");using var second=await server.Connect(cookies);
+                await http.GetStringAsync("/api/bootstrap?protocolVersion=12&contentVersion=terrain-content-1");using var second=await server.Connect(cookies);
                 await NetworkTests.Read(first);await NetworkTests.Read(second);
                 Assert.True((await server.Http.PostAsync("/api/saves/validate?expectedWorldEpoch=1",new ByteArrayContent(data))).IsSuccessStatusCode);
                 Assert.True((await server.Http.PostAsync("/api/saves/upload?expectedWorldEpoch=1",new ByteArrayContent(data))).IsSuccessStatusCode);
                 foreach(var socket in new[]{first,second}){
                     var snapshot=Assert.IsType<SnapshotMessage>(await NetworkTests.Until(socket,m=>m is SnapshotMessage));
                     Assert.Equal(2,snapshot.WorldEpoch);Assert.Equal(ProtocolIdentity.MixedRuleset,snapshot.Ruleset);Assert.Equal(7_000_000_000,snapshot.Cash);
-                    Assert.Equal(4,snapshot.Mixed!.Voxels.Length);
+                    Assert.Equal(4,snapshot.LiveMixed!.Voxels.Length);
                 }
                 Assert.Equal(data,await server.Http.GetByteArrayAsync("/api/saves/download"));
                 Assert.Equal((System.Net.HttpStatusCode)426,(await http.GetAsync("/api/bootstrap?protocolVersion=5&contentVersion=mixed-railway-content-1")).StatusCode);

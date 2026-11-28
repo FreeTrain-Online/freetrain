@@ -1,3 +1,4 @@
+import {savedMixed} from './browser-helpers.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import {readFileSync} from 'node:fs';
@@ -32,7 +33,7 @@ for(const ja of [false,true])test(`P7-16 static farmland ${ja?'JA phone touch':'
   await page.locator('canvas').focus();await page.keyboard.press('Enter');
   await expect.poll(async()=>(await state(peer)).mixed.city.ground.length).toBe(4);let after=await state(page);
   expect(after.mixed.city.properties).toHaveLength(0);expect(after.mixed.city.producers).toHaveLength(4);expect(after.mixed.stationGraph.listeners).toHaveLength(4);
-  expect(after.mixed.stationGraph.listenerMemberships[0].providers).toHaveLength(4);expect(after.mixed.accounts.transactions.at(-1).expenditure).toBe('1200000');
+  expect(after.mixed.stationGraph.listenerMemberships[0].providers).toHaveLength(4);expect((await savedMixed(page)).accounts.transactions.at(-1).expenditure).toBe('1200000');
   const saved=await bytes(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+after.worldEpoch,{data:saved})).ok()).toBe(true);await ready(page,locale);await assertExact(await bytes(page),saved,"await bytes(page)");
   await restartWorldServer(worldServer);for(const p of [page,peer])expect((await p.request.post('/api/access',{data:{secret:''}})).ok()).toBe(true);await page.reload();await peer.reload();await ready(page,locale);await ready(peer);await assertExact(await bytes(page),saved,"await bytes(page)");
   await page.getByRole('button',{name:t.referenceInspect,exact:true}).click();const at=await exposeMapPoint(page,await point(page,15,13));if(ja)await page.touchscreen.tap(at.x,at.y);else await page.mouse.click(at.x,at.y);
@@ -41,7 +42,7 @@ for(const ja of [false,true])test(`P7-16 static farmland ${ja?'JA phone touch':'
   const en=texts[0];await peer.getByRole('button',{name:en.landTask,exact:true}).click();await peer.getByLabel(en.landAction,{exact:true}).selectOption('removeCover');await quote(peer,en);
   await expect(peer.getByRole('button',{name:en.groundConfirm,exact:true})).toBeEnabled();await expect(peer.getByTestId('land-amount')).toContainText('¥0');await peer.getByRole('button',{name:en.groundConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(page)).mixed.city.ground.length).toBe(0);after=await state(page);expect(after.mixed.city.producers).toHaveLength(0);expect(after.mixed.stationGraph.listeners).toHaveLength(0);expect(after.mixed.stationGraph.listenerMemberships[0].providers).toHaveLength(0);
-  expect(after.mixed.accounts.transactions.at(-1).expenditure).toBe('1200000');const removed=await bytes(page);
+  expect((await savedMixed(page)).accounts.transactions.at(-1).expenditure).toBe('1200000');const removed=await bytes(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+after.worldEpoch,{data:removed})).ok()).toBe(true);await ready(page,locale);await assertExact(await bytes(page),removed,"await bytes(page)");
   await page.getByRole('button',{name:t.landTask,exact:true}).click();await page.getByLabel(t.landAction,{exact:true}).selectOption('cover');await page.getByLabel(t.groundType,{exact:true}).selectOption('{A70C51A0-B495-4F78-AA50-E4A2D2F7A7DA}');await expect(page.locator('.land-task .catalog-preview img')).toBeVisible();
   const beforeMix=await bytes(page),randomBefore=JSON.parse(beforeMix.toString('utf8')).random;await quote(page,t);await expect(page.getByRole('button',{name:t.groundConfirm,exact:true})).toBeEnabled();await assertExact(await bytes(page),beforeMix,"await bytes(page)");

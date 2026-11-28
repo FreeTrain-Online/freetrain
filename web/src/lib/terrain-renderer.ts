@@ -1,10 +1,11 @@
+import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import {landPropertyArt} from './land-property-art.ts';
 import {CityRenderPlan,type CityTarget} from './city-renderer.ts';
 import { speedLimitCatalog } from './speed-limit-display.ts';
 import { terrainLookup, terrainChangedColumns } from './terrain-state.ts';
 // Stable ExAV 2.1.1.12: QuarterViewDrawer, MountainVoxel.drawGround/drawTrees,
 // TerraceVoxel.draw and ColorMap. Original authors; LGPL-2.1-or-later.
-import type { Position, Snapshot, TerrainOccupant } from '../generated/contracts.ts';
+import type { Position, TerrainOccupant } from '../generated/contracts.ts';
 import { WorldSpace, move, type Point } from './map-geometry.ts';
 import { RecipeImageCache, type RenderCatalog, type Layer, type Variant, type ReadyScene, type View } from './content-recipes.ts';
 import { isTerrainWorld, isMixedWorld, validSnapshot } from './world-identity.ts';

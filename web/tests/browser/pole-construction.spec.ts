@@ -43,7 +43,7 @@ for(const ja of [false,true])test(`pole types, inferred axes, replacement, remov
     await expect(page.getByTestId('rail-route')).toHaveCount(0);
     await expect(page.locator('canvas')).toHaveAttribute('data-presentation','ready');
     const built=await state(page),v=built.mixed.voxels.find((v:any)=>v.ownerId===owner);
-    expect(v.traffic.accessory.definition.contributionId).toBe(type);expect(v.traffic.accessory.direction).toBe(axis);await assertExact(v.traffic.rail,bare.mixed.voxels.find((v:any)=>v.ownerId===owner).traffic.rail,"v.traffic.rail");await assertExact(built.mixed.accounts,bare.mixed.accounts,"built.mixed.accounts");
+    expect(v.traffic.accessory.definition.contributionId).toBe(type);expect(v.traffic.accessory.direction).toBe(axis);await assertExact(v.traffic.rail,bare.mixed.voxels.find((v:any)=>v.ownerId===owner).traffic.rail,"v.traffic.rail");await assertExact(built.mixed.journalCursor,bare.mixed.journalCursor,"built.mixed.journalCursor");
     await expect.poll(async()=>JSON.stringify((await state(peer)).mixed)).toBe(JSON.stringify(built.mixed));
     expect((await pixels(page,[v]))[0]).toBeGreaterThan(3);
     if(type===types[0]){

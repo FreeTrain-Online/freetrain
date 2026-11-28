@@ -1,3 +1,4 @@
+import {savedMixed} from './browser-helpers.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import {readFileSync} from 'node:fs';
@@ -6,7 +7,7 @@ import {browserFixture} from './generated-fixtures.ts';
 import {canonicalState as state,ready,closePanel,exposeMapPoint} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const bytes=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
-const compatibility='protocolVersion=11&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compatibility='protocolVersion=12&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 async function point(p:Page,x:number,y:number){return p.locator('canvas.world-canvas').evaluate((el,w)=>{const r=el.getBoundingClientRect(),[x,y]=el.dataset.camera!.split(',').map(Number),z=Number(el.dataset.zoom);return {x:r.x+r.width/2+(w.x-x)*z,y:r.y+r.height/2+(w.y-y)*z};},{x:16*(x-15+y)+16,y:8*(y-(x-15))-32+8});}
 async function quote(p:Page,t:any,x=14,y=12,ex=15,ey=13){
  for(const [label,value] of [[t.landAnchorX,x],[t.landAnchorY,y],[t.landEndX,ex],[t.landEndY,ey]] as const)await p.getByLabel(label,{exact:true}).fill(String(value));
@@ -38,7 +39,7 @@ for(const ja of [false,true])test(`P7-15 land ${ja?'JA phone touch':'EN keyboard
   const reviewed=await(await page.request.post('/api/land/preview?'+compatibility,{data:observedQuery})).json();expect(reviewed.cells.filter((c:any)=>c.status==='buyable')).toHaveLength(2);
   const before=await state(page);await page.locator('canvas').focus();await page.keyboard.press('Enter');
   await expect.poll(async()=>(await state(peer)).mixed.city.properties.length).toBe(3);
-  const after=await state(page);expect(BigInt(before.mixed.accounts.transactions.at(-1)?.cashAfter??before.mixed.accounts.initialCash)-BigInt(after.mixed.accounts.transactions.at(-1).cashAfter)).toBe(BigInt(reviewed.amount));
+  const after=await state(page);expect(BigInt(before.cash)-BigInt(after.cash)).toBe(BigInt(reviewed.amount));
   expect(after.mixed.city.ground).toHaveLength(1);expect(after.mixed.city.producers).toHaveLength(1);
   const purchased=await bytes(page),checkpoint=await state(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+checkpoint.worldEpoch,{data:purchased})).ok()).toBe(true);await ready(page,locale);await assertExact(await bytes(page),purchased,"await bytes(page)");
@@ -70,6 +71,6 @@ test('P7-15 evolving heat refreshes observer value and invalidates old sale quot
   await expect(peer.getByTestId('land-current-value')).toHaveText('¥20');const unchanged=await bytes(page);
   await confirm.click();await expect(page.getByTestId('land-status')).toHaveText(t.railStale);await assertExact(await bytes(page),unchanged,"await bytes(page)");
   await quote(page,t,14,12,14,12);await expect(page.getByTestId('land-amount')).toContainText('¥20');await confirm.click();await expect.poll(async()=>(await state(peer)).mixed.city.properties.length).toBe(0);
-  const final=await state(page);expect(final.mixed.accounts.transactions.at(-1).revenue).toBe('20');
+  const final=await state(page);expect((await savedMixed(page)).accounts.transactions.at(-1).revenue).toBe('20');
  }finally{await context.close();}
 });

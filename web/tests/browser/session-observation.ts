@@ -1,6 +1,7 @@
 import type { Accepted, Join, Rejected, Snapshot, WireMessage } from '../../src/generated/contracts.ts';
 import type { ReadState } from '../../src/lib/session-client.ts';
 import { applyDelta, immutable, parseMessageValue } from '../../src/lib/protocol.ts';
+import { snapshotRead, type SnapshotRead } from '../../src/lib/live-mixed-state.ts';
 import { StateAssembler } from '../../src/lib/state-transfer.ts';
 
 export type Receipt = (Accepted & { readonly code?: undefined }) | Rejected;
@@ -9,7 +10,7 @@ export type SessionIdentity = Pick<Join, 'serverIncarnation' | 'participantId' |
 export interface SessionEvent { generation: number; type: string; worldEpoch?: string; revision?: string; tick?: string; requestId?: string }
 
 /** Incremental production decoding. Only the current immutable predecessor is
- * retained: it already owns the heat buffers needed by a chained reference.
+ * retained. It owns the validated subtrees used by exact-base patches.
  * Full traffic is spooled by BrowserDiagnostics; this ring is diagnostic metadata.
  */
 export class SessionObservation {
@@ -92,13 +93,13 @@ export class SessionObservation {
         if (this.joined) throw new Error('duplicate join in one connection');
         this.identity = { serverIncarnation: message.serverIncarnation, participantId: message.participantId, sessionId: message.sessionId, role: message.role };
         this.joined = true;
-        this.state = immutable(message.snapshot);
+        this.state = immutable(snapshotRead(message.snapshot));
         break;
       case 'snapshot':
         if (!this.joined) throw new Error('snapshot before join');
         if (this.state && (BigInt(message.worldEpoch) < BigInt(this.state.worldEpoch) || message.worldEpoch === this.state.worldEpoch && BigInt(message.revision) < BigInt(this.state.revision))) throw new Error('stale snapshot');
         if (this.state?.worldEpoch !== message.worldEpoch) this.receipts.clear();
-        this.state = immutable(message);
+        this.state = immutable(snapshotRead(message));
         break;
       case 'delta': {
         const next = this.state && applyDelta(this.state, message);
@@ -121,5 +122,5 @@ export function reached(actual: StateTarget | undefined, target: StateTarget): b
 }
 
 /** Canonical JSON omits optional undefined properties introduced by applyDelta. */
-export function canonicalJSON(state: ReadState): Snapshot { return JSON.parse(JSON.stringify(state)) as Snapshot; }
+export function canonicalJSON(state: ReadState): SnapshotRead { return JSON.parse(JSON.stringify(state)) as SnapshotRead; }
 export { parseMessageValue };

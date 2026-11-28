@@ -1,3 +1,5 @@
+import {liveMixed,savedMixed} from './browser-helpers.ts';
+import {bootstrapSnapshot} from './browser-helpers.ts';
 import { requireMixedState } from './session.ts';
 import type { Command } from '../../src/generated/contracts.ts';
 import { restartWorldServer } from './session.ts';
@@ -8,7 +10,7 @@ import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {ready} from './browser-helpers.ts';
 const boot=compatibilityURL('/api/bootstrap',['terrain-content-1','mixed-railway-content-1']);
-const snapshot=async(p:Page)=>(await(await p.request.get(boot)).json()).snapshot;
+const snapshot=(p:Page)=>bootstrapSnapshot(p,boot);
 test('P6-05/P6-16 EN/JA peers retain station providers through rejected upload, reopen and checkpoint restart',async({page,browser,baseURL,worldServer,sessions})=>{
  // P6-07/09/10 own station/platform presentation. This live-map witness keeps
  // a building, logs and listener edges; full platform transport uses the shared
@@ -35,7 +37,7 @@ test('P6-05/P6-16 EN/JA peers retain station providers through rejected upload, 
  try{
   await page.goto('/');await peer.goto('/');await ready(page);await ready(peer,'ja');
   for(const [i,p] of [page,peer].entries()){
-   const join=observed[i].messages.find(m=>m.type==='join');if(join?.type!=='join')throw new Error('Missing initial join');expect(join.protocolVersion).toBe(protocolVersion);await sessions.assertCheckpoint(observed[0],state=>state.mixed,save.mixed,'station provider join');
+   const join=observed[i].messages.find(m=>m.type==='join');if(join?.type!=='join')throw new Error('Missing initial join');expect(join.protocolVersion).toBe(protocolVersion);await sessions.assertCheckpoint(observed[0],state=>state.mixed,liveMixed(save.mixed),'station provider join');
    await p.locator('canvas').evaluate(el=>el.setAttribute('data-instance','station-transport'));
   }
   await page.getByRole('button',{name:'Step',exact:false}).first().click();
@@ -51,9 +53,9 @@ test('P6-05/P6-16 EN/JA peers retain station providers through rejected upload, 
   const downloaded=await(await page.request.get('/api/saves/download')).json();expect(downloaded.saveVersion).toBe(11);
   await sessions.replaceSave(observed[0],Buffer.from(JSON.stringify(downloaded)),'station provider save replacement');
   for(const i of [0,1])await expect.poll(()=>latest(i)?.worldEpoch).toBe(String(BigInt(before.worldEpoch)+1n));
-  for(const p of [page,peer]){await assertExact((await snapshot(p)).mixed,downloaded.mixed,"(await snapshot(p)).mixed");await expect(p.locator('canvas')).toHaveAttribute('data-instance','station-transport');}
+  for(const p of [page,peer]){await assertExact((await snapshot(p)).mixed,liveMixed(downloaded.mixed),"(await snapshot(p)).mixed");await expect(p.locator('canvas')).toHaveAttribute('data-instance','station-transport');}
   await sessions.restartCheckpoint(worldServer,[{session:observed[0]},{session:observed[1]}],'station provider checkpoint restart');await ready(peer,'ja');
-  for(const p of [page,peer])await assertExact((await snapshot(p)).mixed,downloaded.mixed,"(await snapshot(p)).mixed");
+  for(const p of [page,peer])await assertExact((await snapshot(p)).mixed,liveMixed(downloaded.mixed),"(await snapshot(p)).mixed");
   await page.getByRole('button',{name:'Step',exact:false}).first().click();
   for(const p of [page,peer])await expect.poll(async()=>(await snapshot(p)).tick).toBe('519');
   expect(errors).toEqual([]);
@@ -106,11 +108,11 @@ test('P6-17 EN/JA peers publish aligned hour, midnight logs and relative platfor
    for(const i of [0,1]){
     await expect.poll(()=>latest(i)?.tick).toBe(String(minute+1));
     await sessions.assertCheckpoint(observed[0],state=>state?.mixed?.stationGraph,g,'station-transport.spec: independent fixture checkpoint');
-    await assertExact(requireMixedState(latest(i)).mixed.accounts,after.mixed.accounts,"requireMixedState(latest(i)).mixed.accounts");
+    await assertExact(requireMixedState(latest(i)).mixed.journalCursor,after.mixed.journalCursor,"requireMixedState(latest(i)).mixed.accounts");
     await assertExact(requireMixedState(latest(i)).mixed.queue,after.mixed.queue,"requireMixedState(latest(i)).mixed.queue");
    }
    expect(station.passengers).toEqual(minute===1956?b.passengers:{gone:256,accumulatedLoaded:9996,accumulatedUnloaded:9996});
-   const charges=after.mixed.accounts.transactions;
+   const charges=(await savedMixed(page)).accounts.transactions;
    if(minute===1439){
     for(const key of ['imports','exports','trains']){
      expect(station[key]).toEqual({today:0,yesterday:17,thisWeek:23.125+Math.pow(17,0.2),lastWeekPerDay:29.5});
@@ -137,9 +139,9 @@ test('P6-17 EN/JA peers publish aligned hour, midnight logs and relative platfor
   await restartWorldServer(worldServer);
   for(const [i,p] of [page,peer].entries())expect((await p.request.post('/api/access',{data:{secret:i===0?'':'observer-test'}})).ok()).toBe(true);
   await page.reload();await peer.reload();await ready(page);await ready(peer,'ja');
-  for(const p of [page,peer])await assertExact((await snapshot(p)).mixed,checkpoint.mixed,"(await snapshot(p)).mixed");
+  for(const p of [page,peer])await assertExact((await snapshot(p)).mixed,liveMixed(checkpoint.mixed),"(await snapshot(p)).mixed");
   expect((await send({kind:'step'})).reply.type).toBe('accepted');
-  await assertExact((await snapshot(page)).mixed,checkpoint.mixed,"(await snapshot(page)).mixed");
+  await assertExact((await snapshot(page)).mixed,liveMixed(checkpoint.mixed),"(await snapshot(page)).mixed");
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });

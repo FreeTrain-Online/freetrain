@@ -90,9 +90,9 @@ export class StateAssembler {
     const message=payload.message,snapshot=message.type==='join'?message.snapshot:message.type==='snapshot'?message:undefined;
     if(!snapshot||snapshot.worldEpoch!==h.worldEpoch||snapshot.revision!==h.revision)throw new Error('State identity');
     if(payload.packedTerrain!==null) {
-      if(snapshot.terrain!==undefined||(!snapshot.mixed&&snapshot.entities?.length!==0)||!validatePacked(payload.packedTerrain))throw new Error('Packed state header');
+      if(snapshot.terrain!==undefined||(!snapshot.mixed&&!snapshot.liveMixed&&snapshot.entities?.length!==0)||!validatePacked(payload.packedTerrain))throw new Error('Packed state header');
       const unpacked=unpackTerrain(payload.packedTerrain,snapshot.map);
-      if(snapshot.mixed)unpacked.entities.push(...(snapshot.entities??[]));
+      if(snapshot.mixed||snapshot.liveMixed)unpacked.entities.push(...(snapshot.entities??[]));
       Object.assign(snapshot,unpacked);
     }
     const result=parseMessageValue(message);this.active=undefined;return result;

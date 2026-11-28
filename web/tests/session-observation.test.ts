@@ -8,7 +8,7 @@ import { canonicalJSON, SessionObservation } from './browser/session-observation
 
 const snapshot = () => structuredClone(literal) as Snapshot;
 function join(s = snapshot(), participantId = 'owner'): Join {
-  return { type: 'join', protocolVersion: 11, serverIncarnation: 'fixture', sessionId: 'reference', participantId, role: 'owner', worldEpoch: s.worldEpoch, contentVersion: s.contentVersion, ruleset: s.ruleset, requiredPacks: s.requiredPacks, snapshot: s };
+  return { type: 'join', protocolVersion: 12, serverIncarnation: 'fixture', sessionId: 'reference', participantId, role: 'owner', worldEpoch: s.worldEpoch, contentVersion: s.contentVersion, ruleset: s.ruleset, requiredPacks: s.requiredPacks, snapshot: s };
 }
 async function connected() {
   const observer = new SessionObservation(); observer.beginConnection(); observer.enqueue(join()); await observer.settled(); return observer;

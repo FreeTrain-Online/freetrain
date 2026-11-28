@@ -199,13 +199,9 @@ public sealed class BackendPerformanceTests(ITestOutputHelper output)
         var revisions = new long[peerCount];
         for (var i = 0; i < peers.Length; i++)
             revisions[i] = Assert.IsType<JoinMessage>(await peers[i].Output.Reader.ReadAsync()).Snapshot.Revision;
-        var heatReferences = 0;
-        var fullHeat = 0;
-        var invalidReferences = 0;
-        var invalidFullHeat = 0;
+        var compactDeltas = 0;
         var invalidBases = 0;
-        var heatLength = state.World.City!.State.Heat.Q.Length;
-        long wireBytes = 0, maxReferenceBytes = 0;
+        long wireBytes = 0, maxDeltaBytes = 0;
         var now = Now;
         void Tick()
         {
@@ -222,19 +218,9 @@ public sealed class BackendPerformanceTests(ITestOutputHelper output)
                     received[i]++;
                     if (delta.BaseRevision != revisions[i]) invalidBases++;
                     revisions[i] = delta.Revision;
-                    if (delta.CityHeatBaseRevision != null)
-                    {
-                        heatReferences++;
-                        var heat = delta.Mixed!.City!.Heat;
-                        if (heat.Q.Length != 0 || heat.Back.Length != 0 || heat.Rho.Length != 0) invalidReferences++;
-                        maxReferenceBytes = Math.Max(maxReferenceBytes, encoded.Length);
-                    }
-                    else if (delta.Mixed?.City is { } city)
-                    {
-                        fullHeat++;
-                        if (city.Heat.Q.Length != heatLength || city.Heat.Back.Length != heatLength ||
-                            city.Heat.Rho.Length != heatLength) invalidFullHeat++;
-                    }
+                    if (delta.MixedPatch != null && delta.Mixed == null && delta.CityHeatBaseRevision == null)
+                        compactDeltas++;
+                    maxDeltaBytes = Math.Max(maxDeltaBytes, encoded.Length);
                 }
         }
         // Warm snapshots and queue polling without advancing the starting phase.
@@ -249,8 +235,8 @@ public sealed class BackendPerformanceTests(ITestOutputHelper output)
         // A run command may commit between publication slots. Preserve each
         // peer's last RECEIVED revision, rather than the latest host revision.
         Array.Clear(received);
-        heatReferences = fullHeat = invalidReferences = invalidFullHeat = invalidBases = 0;
-        wireBytes = maxReferenceBytes = 0;
+        compactDeltas = invalidBases = 0;
+        wireBytes = maxDeltaBytes = 0;
         var ticks = running ? 17 : 128; // Finish on a publication slot in both cases.
         var measured = Measure(ticks, Tick);
         foreach (var peer in peers) Assert.False(peer.Stop.IsCancellationRequested);
@@ -260,12 +246,9 @@ public sealed class BackendPerformanceTests(ITestOutputHelper output)
             Assert.All(received, count => Assert.True(count > 0));
             Assert.All(received, count => Assert.Equal(received[0], count));
             Assert.All(revisions, revision => Assert.Equal(snapshot.Revision, revision));
-            Assert.Equal(peerCount, fullHeat); // diffusion must be sent once to every peer
-            Assert.Equal(0, invalidReferences);
-            Assert.Equal(0, invalidFullHeat);
+            Assert.Equal(received.Sum(), compactDeltas);
             Assert.Equal(0, invalidBases);
-            Assert.True(heatReferences >= peerCount);
-            Assert.True(maxReferenceBytes > 0);
+            Assert.InRange(maxDeltaBytes, 1, 100_000);
         }
         else
         {
@@ -275,7 +258,7 @@ public sealed class BackendPerformanceTests(ITestOutputHelper output)
         var capture = host.CaptureSave(); host.Pump(0); var final = await capture;
         ReportAndCheckState(new($"{(running ? "publish" : "paused")}-{peerCount}-peer{(peerCount == 1 ? "" : "s")}",
             ticks, measured.Bytes, measured.Ms, Hash(initial), Hash(final), new() {
-                ["peers"] = peerCount, ["deltas"] = received.Sum(), ["heatReferences"] = heatReferences,
-                ["fullHeat"] = fullHeat, ["wireBytes"] = wireBytes, ["maxReferenceBytes"] = maxReferenceBytes }));
+                ["peers"] = peerCount, ["deltas"] = received.Sum(), ["compactDeltas"] = compactDeltas,
+                ["wireBytes"] = wireBytes, ["maxDeltaBytes"] = maxDeltaBytes }));
     }
 }

@@ -8,7 +8,7 @@ namespace FreeTrain.Online.Server;
 // workers. Weak ownership releases bytes when the bounded queues drain.
 public static class OutboundWire
 {
-    public const int MaximumBytes = 16 * 1024 * 1024;
+    public const int MaximumBytes = ProtocolIdentity.MaximumDeltaBytes;
     private sealed record Envelope(byte[] Bytes);
     private static readonly ConditionalWeakTable<WireMessage, Envelope> envelopes = new();
     public static ReadOnlyMemory<byte> Serialize(WireMessage message)
@@ -16,6 +16,22 @@ public static class OutboundWire
         if (message is JoinMessage or SnapshotMessage)
             throw new ArgumentException("Full states use the coherent state-transfer writer.", nameof(message));
         return envelopes.GetValue(message, Encode).Bytes;
+    }
+    internal static WireMessage FitDelta(DeltaMessage delta, SnapshotMessage target, EffectsBaselineMessage? baseline)
+    {
+        try
+        {
+            _ = Serialize(delta);
+            return delta;
+        }
+        catch (InvalidDataException)
+        {
+            // Catch-up can span more changes than admission sized. Pack the
+            // complete target within the transfer cap and keep socket ordering.
+            var snapshot = target with { EffectsBaseline = baseline };
+            _ = StateTransfer.Serialize(snapshot);
+            return snapshot;
+        }
     }
     private static Envelope Encode(WireMessage message)
     {

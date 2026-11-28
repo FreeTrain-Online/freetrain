@@ -1,6 +1,7 @@
+import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import {cityTimers} from './city-state.ts';
 import {entitiesById} from './entity-index.ts';
-import type {Snapshot,StationGraph,MixedAction,StationPlatform,Population} from '../generated/contracts.ts';
+import type {StationGraph,MixedAction,StationPlatform,Population} from '../generated/contracts.ts';
 import type {ReadState} from './session-client.ts';
 import profile from '../generated/station-profile.json' with {type:'json'};
 import rail from '../generated/railway-profile.json' with {type:'json'};

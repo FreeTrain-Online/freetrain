@@ -57,7 +57,7 @@ public class StationPersistenceTests
     public void Exact_detached_roundtrip_preserves_recipes_logs_asymmetric_listeners_names_and_repeated_FIFO()
     {
         var s=Scene();var bytes=SaveCodec.Write(s);var restored=Decode(bytes);var g=restored.World.Stations!;
-        Assert.Equal(11,SaveCodec.Version);Assert.Equal(11,ProtocolIdentity.Version);
+        Assert.Equal(11,SaveCodec.Version);Assert.Equal(12,ProtocolIdentity.Version);
         Assert.Equal(bytes,SaveCodec.Write(restored));Assert.NotSame(s.World.Stations,g);
         Assert.Equal(new long[]{11,10},g.Building(1).Children);
         Assert.Equal(new long[]{5,2,3,4},g.Listeners[0].Stations);
@@ -156,6 +156,76 @@ public class StationPersistenceTests
         Assert.Equal(5,payload.RootElement.GetProperty("message").GetProperty("mixed").GetProperty("stationGraph").GetProperty("buildings").GetArrayLength());
     }
     [Fact]
+    public async Task Coalesced_live_delta_combines_station_and_terrain_changes()
+    {
+        var scene = Scene();
+        using var host = new SessionHost(scene, "owner", TerrainProfiles.Resolve, RailwayProfiles.Resolve);
+        var owner = new ParticipantContext("owner");
+        async Task Apply(CommandPayload payload)
+        {
+            var command = host.Enqueue(owner, new(Guid.NewGuid().ToString(), host.WorldEpoch, payload));
+            host.Pump(0);
+            Assert.IsType<AcceptedMessage>(await command);
+        }
+
+        await Apply(new SetAuthoringModeCommand(host.LiveSnapshot().LiveMixed!.GeometryRevision, true));
+        var before = host.LiveSnapshot();
+        var station = before.LiveMixed!.StationGraph!.Buildings[0];
+        await Apply(new RenameStationCommand(station.Id.ToString(), station.Revision, "Coherent station"));
+        var renamed = host.LiveSnapshot();
+        var space = scene.World.Terrain.Space;
+        var point = space.ToLocation(new StoragePosition(1, 1, scene.World.Terrain.Cell(1, 1).Ground));
+        var corner = new CornerTerrainQuery(host.WorldEpoch, renamed.LiveMixed!.GeometryRevision,
+            new(point.X, point.Y, point.Z), "raise");
+        Assert.True(host.PreviewCorner(corner).Legal);
+        await Apply(new EditCornerCommand(corner));
+
+        var next = host.LiveSnapshot();
+        var delta = StateDifference.Between(before, next);
+        Assert.Equal(before.Revision, delta.BaseRevision);
+        Assert.Equal(next.Revision, delta.Revision);
+        Assert.Null(delta.Mixed);
+        var upsert = Assert.Single(delta.MixedPatch!.StationGraph!.Changes!.Buildings!.Upsert!);
+        Assert.Equal(station.Id, upsert.Id);
+        Assert.Equal("Coherent station", upsert.Name);
+        Assert.Contains(delta.Entities!, e => e.Id == station.Id && e.Revision == upsert.Revision);
+        Assert.True(delta.Terrain!.Cells.Length + delta.Terrain.Occupants.Length > 0);
+        var payload = OutboundWire.Serialize(delta);
+        Assert.Equal(Json<WireMessage>(delta), System.Text.Encoding.UTF8.GetString(payload.Span));
+        var save = host.CaptureSave();
+        host.Pump(0);
+        var reopened = MixedWire.LiveSnapshot(Decode(await save), host.WorldEpoch);
+        Assert.Equal(Json(next.LiveMixed), Json(reopened.LiveMixed));
+        Assert.Equal(Json(next.Terrain), Json(reopened.Terrain));
+        if (Environment.GetEnvironmentVariable("FREETRAIN_COALESCED_OUTPUT") is {} path)
+            File.WriteAllText(path, Json(new { Before = (WireMessage)before, Delta = (WireMessage)delta, After = (WireMessage)next }));
+    }
+
+    [Fact]
+    public void Oversized_live_catchup_falls_back_to_a_size_checked_target_snapshot()
+    {
+        var before = MixedWire.LiveSnapshot(Scene(), 3);
+        var target = before with { Revision = before.Revision + 2 };
+        var delta = StateDifference.Between(before, target);
+        var baseline = new EffectsBaselineMessage(3, "active", 9);
+        Assert.Same(delta, OutboundWire.FitDelta(delta, target, baseline));
+        // A synthetic encoded frame drives the real byte cap without building
+        // a huge world. The fallback target is a coherent station snapshot.
+        var oversized = delta with
+        {
+            Tracks = [new(new(0, 0, 0), new string('x', OutboundWire.MaximumBytes), 0)]
+        };
+        var fallback = Assert.IsType<SnapshotMessage>(OutboundWire.FitDelta(oversized, target, baseline));
+        Assert.Equal(target.WorldEpoch, fallback.WorldEpoch);
+        Assert.Equal(target.Revision, fallback.Revision);
+        Assert.Same(target.LiveMixed, fallback.LiveMixed);
+        Assert.Equal(baseline, fallback.EffectsBaseline);
+        var packed = StateTransfer.Serialize(fallback);
+        Assert.InRange(packed.Length, 1, ProtocolIdentity.MaximumStateBytes);
+        Assert.Equal(packed.Length, StateTransfer.Chunks(fallback, packed).Sum(c => c.Data.Length));
+    }
+
+    [Fact]
     public async Task Two_peers_roles_revisions_receipts_and_save_replacement_share_one_station_successor()
     {
         SessionHost host=null!;
@@ -163,17 +233,18 @@ public class StationPersistenceTests
         var now=DateTimeOffset.UtcNow;var owner=network.Connect(now,new("owner"))!;
         var observer=network.Connect(now,new("observer",ParticipantRole.Observer))!;
         var a=Assert.IsType<JoinMessage>(await owner.Output.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(15)));var b=Assert.IsType<JoinMessage>(await observer.Output.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(15)));
-        Assert.Equal(Json(a.Snapshot),Json(b.Snapshot));Assert.NotNull(a.Snapshot.Mixed!.StationGraph);
+        Assert.Equal(Json(a.Snapshot),Json(b.Snapshot));Assert.NotNull(a.Snapshot.LiveMixed!.StationGraph);
         var denied=network.Submit(observer,new("denied",1,new StepCommand()),now);network.Tick(now=now.AddMilliseconds(100));
         Assert.IsType<RejectedMessage>(await denied);
         var command=new CommandMessage("station-step",1,new StepCommand());var accepted=network.Submit(owner,command,now);network.Tick(now=now.AddMilliseconds(100));
         Assert.IsType<AcceptedMessage>(await accepted);
+        var successor = host.LiveSnapshot().LiveMixed;
         var first=Assert.IsType<DeltaMessage>(await owner.Output.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(15)));var second=Assert.IsType<DeltaMessage>(await observer.Output.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(15)));Assert.Equal(Json(first),Json(second));
         var duplicate=network.Submit(owner,command,now);network.Tick(now=now.AddMilliseconds(100));Assert.Equal(Json(await accepted),Json(await duplicate));
         Assert.Equal(518,host.Snapshot().Tick);
         var capture=network.CaptureSave();network.Tick(now=now.AddMilliseconds(100));var bytes=await capture;
         var load=host.LoadSave(bytes,1);network.Tick(now=now.AddMilliseconds(100));await load;
-        foreach(var peer in new[]{owner,observer}){var read=Assert.IsType<SnapshotMessage>(await peer.Output.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(15)));Assert.Equal(2,read.WorldEpoch);Assert.Equal(Json(first.Mixed),Json(read.Mixed));}
+        foreach(var peer in new[]{owner,observer}){var read=Assert.IsType<SnapshotMessage>(await peer.Output.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(15)));Assert.Equal(2,read.WorldEpoch);Assert.Equal(Json(successor),Json(read.LiveMixed));}
         var stale=network.Submit(owner,new("stale",1,new StepCommand()),now);network.Tick(now=now.AddMilliseconds(100));Assert.IsType<RejectedMessage>(await stale);
         // Trusted station dispatch survives host preparation/replacement; no delegate is read from input.
         var loaded=Decode(bytes);for(var i=0;i<22;i++)loaded.AdvanceOneMinute();

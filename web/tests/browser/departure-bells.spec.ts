@@ -1,3 +1,4 @@
+import {bootstrapSnapshot,liveMixed} from './browser-helpers.ts';
 import { requireMixedState } from './session.ts';
 import { required } from './session.ts';
 import type { ObservedSession } from './session.ts';
@@ -12,8 +13,8 @@ import {ready,openPanel,closePanel} from './browser-helpers.ts';
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
 
-const boot='/api/bootstrap?protocolVersion=11&contentVersion=mixed-railway-content-1&contentVersion=terrain-content-1';
-const state=async(p:Page)=>(await(await p.request.get(boot)).json()).snapshot;
+const boot='/api/bootstrap?protocolVersion=12&contentVersion=mixed-railway-content-1&contentVersion=terrain-content-1';
+const state=(p:Page)=>bootstrapSnapshot(p,boot);
 function evidence(name:string,value:unknown){const directory=process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE!;mkdirSync(directory,{recursive:true});writeFileSync(join(directory,name),JSON.stringify(value,null,2)+'\n');}
 const plays=(p:Page)=>p.evaluate(()=>(window as any).__liveBellPlays as string[]);
 
@@ -53,7 +54,7 @@ test('P6-20 selected forwarding bell plays once on gesture-enabled EN/JA peers; 
    await sessions.checkpoint(observed[0],'departure minute applied');
    for(const i of [0,1])await expect.poll(()=>latest(i)?.tick).toBe(String(BigInt(before.tick)+1n));
   }
-  for(const i of [0,1])await assertExact(requireMixedState(latest(i)).mixed,expected.mixed,"requireMixedState(latest(i)).mixed");
+  for(const i of [0,1])await assertExact(requireMixedState(latest(i)).mixed,liveMixed(expected.mixed),"requireMixedState(latest(i)).mixed");
   return command;
  });}
  async function enable(i:number){return test.step("Enable audio with a real gesture",async()=>{const text=i===0?en:ja;await openPanel(pages[i],'settings',i===0?'en':'ja');await pages[i].getByRole('button',{name:text.enableSound,exact:true}).click();await expect(pages[i].getByTestId('sound-feedback')).toHaveText(text.soundOn);await closePanel(pages[i]);});}

@@ -188,16 +188,16 @@ public class MixedContinuationTests
                     Assert.Equal(data,File.ReadAllBytes(Path.Combine(directory,slot+".json")));
                 }
                 var cookies=new CookieContainer();using var peer=new HttpClient(new HttpClientHandler{CookieContainer=cookies}){BaseAddress=server.Http.BaseAddress};
-                await peer.GetStringAsync("/api/bootstrap?protocolVersion=11&contentVersion=mixed-railway-content-1");
+                await peer.GetStringAsync("/api/bootstrap?protocolVersion=12&contentVersion=mixed-railway-content-1");
                 using var second=await server.Connect(cookies);var join=Assert.IsType<JoinMessage>(await NetworkTests.Read(second));
-                Assert.Equal(System.Text.Json.JsonSerializer.Serialize(published.Mixed,NetworkSession.Json),System.Text.Json.JsonSerializer.Serialize(join.Snapshot.Mixed,NetworkSession.Json));
+                Assert.Equal(System.Text.Json.JsonSerializer.Serialize(MixedWire.LiveSnapshot(Decode(data),published.WorldEpoch).LiveMixed,NetworkSession.Json),System.Text.Json.JsonSerializer.Serialize(join.Snapshot.LiveMixed,NetworkSession.Json));
                 Assert.True((await server.Http.PostAsync("/api/saves/slot2/load?expectedWorldEpoch=2",null)).IsSuccessStatusCode);
                 Assert.Equal(data,await server.Http.GetByteArrayAsync("/api/saves/download"));
             }
             await using(var restarted=await NetworkTests.Harness.Start(saveDirectory:directory,canonical:true)){
                 await restarted.Bootstrap();Assert.Equal(data,await restarted.Http.GetByteArrayAsync("/api/saves/download"));
                 using var socket=await restarted.Connect();var join=Assert.IsType<JoinMessage>(await NetworkTests.Read(socket));
-                Assert.Equal(Decode(data).World.Voxels.Length,join.Snapshot.Mixed!.Voxels.Length);
+                Assert.Equal(Decode(data).World.Voxels.Length,join.Snapshot.LiveMixed!.Voxels.Length);
             }
         }finally{Directory.Delete(directory,true);}
     }

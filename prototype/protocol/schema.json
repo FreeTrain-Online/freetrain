@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://freetrain-online.invalid/contracts-v10.schema.json",
+  "$id": "https://freetrain-online.invalid/contracts-v12.schema.json",
   "title": "GameDocument",
   "oneOf": [
     {
@@ -432,6 +432,9 @@
         },
         "effectsBaseline": {
           "$ref": "#/$defs/EffectsBaseline"
+        },
+        "liveMixed": {
+          "$ref": "#/$defs/LiveMixed"
         }
       },
       "required": [
@@ -540,6 +543,9 @@
         "cityHeatBaseRevision": {
           "$ref": "#/$defs/Counter",
           "description": "Reuse predecessor city heat at this exact base revision; dimensions must match and all three transmitted buffers must be empty. Snapshots never use this reference."
+        },
+        "mixedPatch": {
+          "$ref": "#/$defs/LiveMixedPatch"
         }
       },
       "required": [
@@ -1595,7 +1601,7 @@
           "const": "join"
         },
         "protocolVersion": {
-          "const": 11
+          "const": 12
         },
         "contentVersion": {
           "type": "string",
@@ -2391,7 +2397,7 @@
           "const": "sessionOffer"
         },
         "protocolVersion": {
-          "const": 11
+          "const": 12
         },
         "contentVersion": {
           "type": "string",
@@ -7391,6 +7397,1285 @@
         "cells",
         "reclaimed",
         "positions"
+      ]
+    },
+    "LiveMixed": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "geometryRevision": {
+          "$ref": "#/$defs/Counter"
+        },
+        "nextEntityId": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "voxels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RailwayVoxel"
+          },
+          "maxItems": 8192
+        },
+        "slopes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SlopeOwner"
+          },
+          "maxItems": 1024
+        },
+        "speedLimits": {
+          "$ref": "#/$defs/SpeedLimits"
+        },
+        "fleet": {
+          "$ref": "#/$defs/Fleet"
+        },
+        "queue": {
+          "$ref": "#/$defs/MixedQueue"
+        },
+        "stationGraph": {
+          "$ref": "#/$defs/StationGraph"
+        },
+        "city": {
+          "$ref": "#/$defs/LiveCity"
+        },
+        "journalCursor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8192
+        }
+      },
+      "required": [
+        "geometryRevision",
+        "nextEntityId",
+        "voxels",
+        "slopes",
+        "journalCursor"
+      ]
+    },
+    "LiveCity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": 1
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CityProperty"
+          },
+          "maxItems": 8192
+        },
+        "structures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CityStructure"
+          },
+          "maxItems": 8192
+        },
+        "ground": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CityGround"
+          },
+          "maxItems": 8192
+        },
+        "producers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CityProducer"
+          },
+          "maxItems": 8192
+        },
+        "fences": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CityFence"
+          },
+          "maxItems": 32768
+        },
+        "settings": {
+          "$ref": "#/$defs/CitySettings"
+        },
+        "plans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CitySearchPlan"
+          },
+          "maxItems": 8192
+        },
+        "landCache": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CityLandCache"
+          },
+          "maxItems": 8192
+        },
+        "fenceHosts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CityFenceHost"
+          },
+          "maxItems": 8192
+        },
+        "heatCallback": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MixedAction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "developmentCallback": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MixedAction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "format",
+        "properties",
+        "structures",
+        "ground",
+        "producers",
+        "fences",
+        "settings",
+        "plans",
+        "landCache",
+        "fenceHosts",
+        "heatCallback",
+        "developmentCallback"
+      ]
+    },
+    "LiveColorTestField": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FleetColorTest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value"
+      ]
+    },
+    "LiveTrainRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FleetTrain"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveGroupRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FleetGroup"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveControllerRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FleetController"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveFleetChanges": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rootGroupId": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "trains": {
+          "$ref": "#/$defs/LiveTrainRows"
+        },
+        "groups": {
+          "$ref": "#/$defs/LiveGroupRows"
+        },
+        "controllers": {
+          "$ref": "#/$defs/LiveControllerRows"
+        },
+        "colorTest": {
+          "$ref": "#/$defs/LiveColorTestField"
+        }
+      },
+      "required": [
+        "rootGroupId"
+      ]
+    },
+    "LiveQueueRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MixedAction"
+          },
+          "minItems": 1,
+          "maxItems": 65536
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 65536,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 65536,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveQueueChanges": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nextOrder": {
+          "$ref": "#/$defs/Counter"
+        },
+        "pending": {
+          "$ref": "#/$defs/LiveQueueRows"
+        }
+      },
+      "required": [
+        "nextOrder"
+      ]
+    },
+    "LiveStationBuildingRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StationBuilding"
+          },
+          "maxItems": 8192,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LivePlatformRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StationPlatform"
+          },
+          "maxItems": 8192,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LivePassageRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StationPassage"
+          },
+          "maxItems": 8192,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveListenerRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StationListener"
+          },
+          "maxItems": 8192,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveMembershipRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StationListenerMembership"
+          },
+          "maxItems": 8192,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveStationChanges": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nextStationName": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "nextPlatformName": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "buildings": {
+          "$ref": "#/$defs/LiveStationBuildingRows"
+        },
+        "platforms": {
+          "$ref": "#/$defs/LivePlatformRows"
+        },
+        "passages": {
+          "$ref": "#/$defs/LivePassageRows"
+        },
+        "listeners": {
+          "$ref": "#/$defs/LiveListenerRows"
+        },
+        "listenerMemberships": {
+          "$ref": "#/$defs/LiveMembershipRows"
+        }
+      },
+      "required": [
+        "nextStationName",
+        "nextPlatformName"
+      ]
+    },
+    "LiveHeatTimerField": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MixedAction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value"
+      ]
+    },
+    "LiveDevelopmentTimerField": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MixedAction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value"
+      ]
+    },
+    "LiveCityPropertyRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CityProperty"
+          },
+          "maxItems": 8192,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveCityStructureRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CityStructure"
+          },
+          "maxItems": 8192,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveGroundRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CityGround"
+          },
+          "maxItems": 8192,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveProducerRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CityProducer"
+          },
+          "maxItems": 8192,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveFenceRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CityFence"
+          },
+          "maxItems": 32768,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 32768,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 32768,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LivePlanRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CitySearchPlan"
+          },
+          "maxItems": 8192,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveLandCacheRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CityLandCache"
+          },
+          "maxItems": 8192,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveFenceHostRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CityFenceHost"
+          },
+          "maxItems": 8192,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveCityChanges": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "properties": {
+          "$ref": "#/$defs/LiveCityPropertyRows"
+        },
+        "structures": {
+          "$ref": "#/$defs/LiveCityStructureRows"
+        },
+        "ground": {
+          "$ref": "#/$defs/LiveGroundRows"
+        },
+        "producers": {
+          "$ref": "#/$defs/LiveProducerRows"
+        },
+        "fences": {
+          "$ref": "#/$defs/LiveFenceRows"
+        },
+        "plans": {
+          "$ref": "#/$defs/LivePlanRows"
+        },
+        "landCache": {
+          "$ref": "#/$defs/LiveLandCacheRows"
+        },
+        "fenceHosts": {
+          "$ref": "#/$defs/LiveFenceHostRows"
+        },
+        "settings": {
+          "$ref": "#/$defs/CitySettings"
+        },
+        "heatCallback": {
+          "$ref": "#/$defs/LiveHeatTimerField"
+        },
+        "developmentCallback": {
+          "$ref": "#/$defs/LiveDevelopmentTimerField"
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveSpeedLimitsField": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpeedLimits"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value"
+      ]
+    },
+    "LiveFleetPatchReplacement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Fleet"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value"
+      ]
+    },
+    "LiveFleetPatch": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "replace": {
+              "$ref": "#/$defs/LiveFleetPatchReplacement"
+            }
+          },
+          "required": [
+            "replace"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "changes": {
+              "$ref": "#/$defs/LiveFleetChanges"
+            }
+          },
+          "required": [
+            "changes"
+          ]
+        }
+      ]
+    },
+    "LiveQueuePatchReplacement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MixedQueue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value"
+      ]
+    },
+    "LiveQueuePatch": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "replace": {
+              "$ref": "#/$defs/LiveQueuePatchReplacement"
+            }
+          },
+          "required": [
+            "replace"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "changes": {
+              "$ref": "#/$defs/LiveQueueChanges"
+            }
+          },
+          "required": [
+            "changes"
+          ]
+        }
+      ]
+    },
+    "LiveStationPatchReplacement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StationGraph"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value"
+      ]
+    },
+    "LiveStationPatch": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "replace": {
+              "$ref": "#/$defs/LiveStationPatchReplacement"
+            }
+          },
+          "required": [
+            "replace"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "changes": {
+              "$ref": "#/$defs/LiveStationChanges"
+            }
+          },
+          "required": [
+            "changes"
+          ]
+        }
+      ]
+    },
+    "LiveCityPatchReplacement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LiveCity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value"
+      ]
+    },
+    "LiveCityPatch": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "replace": {
+              "$ref": "#/$defs/LiveCityPatchReplacement"
+            }
+          },
+          "required": [
+            "replace"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "changes": {
+              "$ref": "#/$defs/LiveCityChanges"
+            }
+          },
+          "required": [
+            "changes"
+          ]
+        }
+      ]
+    },
+    "LiveVoxelRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RailwayVoxel"
+          },
+          "maxItems": 8192,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveSlopeRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SlopeOwner"
+          },
+          "maxItems": 1024,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 1024,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 1024,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveMixedPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "geometryRevision": {
+          "$ref": "#/$defs/Counter"
+        },
+        "nextEntityId": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "journalCursor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8192
+        },
+        "voxels": {
+          "$ref": "#/$defs/LiveVoxelRows"
+        },
+        "slopes": {
+          "$ref": "#/$defs/LiveSlopeRows"
+        },
+        "speedLimits": {
+          "$ref": "#/$defs/LiveSpeedLimitsField"
+        },
+        "fleet": {
+          "$ref": "#/$defs/LiveFleetPatch"
+        },
+        "queue": {
+          "$ref": "#/$defs/LiveQueuePatch"
+        },
+        "stationGraph": {
+          "$ref": "#/$defs/LiveStationPatch"
+        },
+        "city": {
+          "$ref": "#/$defs/LiveCityPatch"
+        }
+      },
+      "required": [
+        "geometryRevision",
+        "nextEntityId",
+        "journalCursor"
       ]
     }
   }

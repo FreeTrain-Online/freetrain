@@ -83,7 +83,7 @@ test('concurrent support edit invalidates a route; delayed receipt cannot clear 
   await p.locator('canvas').focus();await p.keyboard.press('Escape');
   release();await expect(p.locator('.command-feedback')).toContainText(en.accepted);
   await button(p,en.bridgeTask).click();await target(p,32,3);await expect(button(p,en.confirmBridge)).toBeEnabled();
-  expect(commands).toBe(1);expect((await state(p)).mixed.accounts.transactions).toHaveLength(2);
+  expect(commands).toBe(1);expect((await state(p)).mixed.journalCursor).toBe(2);
   await expect(p.getByTestId('rail-route')).toContainText('30, 32, 3');
  }finally{release();await restore(p,original);await ctx.close();}
 });
@@ -97,7 +97,7 @@ test('late preview after epoch replacement cannot restore a cancelled route or c
   const epoch=(await state(p)).worldEpoch;await restore(p,bytes);await expect(p.locator('canvas')).not.toHaveAttribute('data-world-epoch',epoch);await ready(p);
   await button(p,en.trackTask).click();await target(p,30);await expect(button(p,en.confirmTrack)).toBeEnabled();release();
   await expect(p.getByTestId('rail-route')).toContainText('30, 30, 1');await button(p,en.confirmTrack).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
-  expect((await state(p)).mixed.accounts.transactions).toHaveLength(1);
+  expect((await state(p)).mixed.journalCursor).toBe(1);
  }finally{release();await restore(p,original);}
 });
 
@@ -122,7 +122,7 @@ test('running shared time survives every construction task, held-input reset and
   await canvas.evaluate(el=>(el as HTMLElement).focus());expect(await dialog.evaluate(el=>el.contains(document.activeElement))).toBe(true);
   await p.keyboard.press('b');await p.keyboard.press('Shift+Enter');await expect(dialog).toBeVisible();await p.mouse.wheel(0,-300);await expect(canvas).toHaveAttribute('data-camera',camera!);
   await p.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(p.getByTestId('clock-state')).toHaveText('Running');await expect(button(p,en.confirmTrack)).toBeDisabled();
-  expect((await state(p)).mixed.accounts.transactions).toHaveLength(1);
+  expect((await state(p)).mixed.journalCursor).toBe(1);
  }finally{await restore(p,original);}
 });
 
@@ -138,7 +138,7 @@ test('disconnect during a detached preview clears targeting and never replays af
   if(await button(p,en.trackTask).getAttribute('aria-pressed')!=='true')await button(p,en.trackTask).click();
   await expect(button(p,en.confirmTrack)).toBeDisabled();await expect(p.getByTestId('rail-route')).toHaveCount(0);await assertExact(await save(p),before,"await save(p)");
   await p.unroute('**/api/railway/preview?*');await target(p,30);await expect(button(p,en.confirmTrack)).toBeEnabled();await button(p,en.confirmTrack).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
-  expect((await state(p)).mixed.accounts.transactions).toHaveLength(1);
+  expect((await state(p)).mixed.journalCursor).toBe(1);
  }finally{release();await restore(p,original);}
 });
 

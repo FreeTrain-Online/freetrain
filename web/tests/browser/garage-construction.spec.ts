@@ -1,3 +1,4 @@
+import {savedMixed} from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Page } from './fixtures.ts';
@@ -48,7 +49,7 @@ for(const ja of [false,true])test(`garage axes, ground legality, cumulative remo
     await page.getByRole('button',{name:ja?'機関庫':'Train garage',exact:true}).click();await page.getByLabel(ja?'線路の操作':'Track action',{exact:true}).selectOption('remove');
     await target(page,[30,27],[x,y],1,ja);await expect(page.getByTestId('rail-cost')).toContainText('2,000,000');await confirm(page,ja);
     const removed=await state(page);expect(removed.mixed.voxels.filter((v:any)=>v.traffic?.rail.definition.recipeId===garage)).toHaveLength(1);
-    await assertExact(removed.mixed.accounts.transactions.map((t:any)=>t.expenditure),['32500000','200000','400000','600000','800000'],"removed.mixed.accounts.transactions.map((t:any)=>t.expenditure)");
+    await assertExact((await savedMixed(page)).accounts.transactions.map((t:any)=>t.expenditure),['32500000','200000','400000','600000','800000'],"(await savedMixed(page)).accounts.transactions.map((t:any)=>t.expenditure)");
     await target(page,[x,y],[30,27],1,ja);await expect(page.getByTestId('rail-cost')).toContainText('800,000');await confirm(page,ja);
     expect((await state(page)).mixed.voxels.every((v:any)=>v.traffic.rail.definition.contributionId.startsWith('system:pattern/'))).toBe(true);
    }
@@ -71,7 +72,7 @@ test('garage map picks, keyboard cancellation, mixed track replacement and obser
   const before=await save(page);await canvas.focus();await page.keyboard.press('Escape');await expect(page.getByTestId('rail-route')).toHaveCount(0);await assertExact(await save(page),before,"await save(page)");
   await page.getByRole('button',{name:'Track',exact:true}).click();await target(page,[30,27],[31,27],1);await confirm(page,false,true);
   await page.getByRole('button',{name:'Train garage',exact:true}).click();await target(page);await confirm(page);
-  const built=await state(page);expect(built.mixed.voxels).toHaveLength(5);await assertExact(built.mixed.accounts.transactions.map((t:any)=>t.expenditure),['12000000','32500000'],"built.mixed.accounts.transactions.map((t:any)=>t.expenditure)");
+  const built=await state(page);expect(built.mixed.voxels).toHaveLength(5);await assertExact((await savedMixed(page)).accounts.transactions.map((t:any)=>t.expenditure),['12000000','32500000'],"(await savedMixed(page)).accounts.transactions.map((t:any)=>t.expenditure)");
   expect(await canvas.evaluate(el=>el===(window as any).garageCanvas)).toBe(true);
   expect((await viewer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await viewer.goto('/');await ready(viewer);
   await expect(viewer.getByRole('button',{name:'Train garage',exact:true})).toBeDisabled();

@@ -74,7 +74,7 @@ for(const narrow of [false,true])test.describe(narrow?'coarse 390×844 200%':'de
   await page.getByRole('button',{name:translated.stockConfirmSell,exact:true}).click();
   await expect.poll(async()=>(await canonicalState(page)).mixed.fleet.trains.length).toBe(0);
   const sold=await canonicalState(page);expect(sold.tick).toBe(initial.tick);
-  expect(sold.mixed.accounts.transactions.length).toBe(purchased.mixed.accounts.transactions.length+1);
+  expect(sold.mixed.journalCursor).toBe(purchased.mixed.journalCursor+1);
   expect(errors).toEqual([]);
   await page.screenshot({path:process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE+`/p5-29-${locale}-${narrow?'coarse':'desktop'}.png`});
  });

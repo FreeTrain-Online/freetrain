@@ -1,5 +1,15 @@
 # Live world update performance — 14 November 2026
 
+## Protocol 12 compact mixed state
+
+Protocol 12 projects cash and a bounded journal cursor for the live session. It retains railway owners and their voxels, fleet and station records, city rendering and editing fields, and the callback metadata used to validate the graph. Land inspection obtains current values from the server. Save 11 remains the source for journal history, all three heat buffers, and deterministic continuation.
+
+Each mixed delta addresses an exact predecessor and carries sparse keyed changes. A missing member reuses the immutable predecessor. A removal names an existing key, and an explicit order preserves ordered collections. A coalesced delta that exceeds the ordinary frame size uses the complete size-checked live snapshot. Deployment pairs the server and web build at protocol 12. [Contract and rollout](../prototype/protocol/README.md#compact-mixed-publications)
+
+On the frozen 400×600 two-train scene, Chrome received 95.5 KB/s over 39.1 seconds at 1× and rendered the final server revision. The p95 parse and apply times were 0.5 and 13.1 ms. A matched serialization replay puts a typical heat-change delta at 10.6 KB, down from 2.80 MB. Padding the journal from 3,050 to 8,000 entries leaves all 340 matched compact frame sizes identical.
+
+The sections below document the previous protocol 11 optimization and earlier measurements.
+
 The 400×600 checkpoint with two trains, two live stations and six city buildings
 exposed repeated transmission and validation of unchanged city heat, plus broad
 terrain-mask scans on train moves. The initial normal-speed recording used

@@ -1,5 +1,6 @@
+import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import { terrainProfile, terrainLookup, isValidatedTerrain } from './terrain-state.ts';
-import type { Position, Snapshot } from '../generated/contracts.ts';
+import type { Position } from '../generated/contracts.ts';
 import type { ReadState } from './session-client.ts';
 import { WorldSpace, type Point } from './map-geometry.ts';
 

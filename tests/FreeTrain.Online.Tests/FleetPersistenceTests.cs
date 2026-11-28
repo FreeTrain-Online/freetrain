@@ -130,14 +130,15 @@ public class FleetPersistenceTests
         var a=Assert.IsType<DeltaMessage>(await owner.Output.Reader.ReadAsync());
         var b=Assert.IsType<DeltaMessage>(await observer.Output.Reader.ReadAsync());
         Assert.Equal(Json(a),Json(b));Assert.Equal(130082,a.Tick);
-        Assert.Equal(130084,Assert.Single(a.Mixed!.Queue!.Pending).DueMinute);
-        Assert.Equal(2,a.Mixed.Fleet!.Trains.Length);
+        var successor = host.LiveSnapshot().LiveMixed!;
+        Assert.Equal(130084,Assert.Single(a.MixedPatch!.Queue!.Changes!.Pending!.Upsert!).DueMinute);
+        Assert.Equal(2,successor.Fleet!.Trains.Length);
         var capture=session.CaptureSave();session.Tick(now.AddMilliseconds(100));var bytes=await capture;
         var prepared=host.PrepareSave(bytes);
         var load=host.ApplyPreparedSave(prepared,1,null);session.Tick(now.AddMilliseconds(200));await load;
         foreach(var peer in new[]{owner,observer}){
             var snapshot=Assert.IsType<SnapshotMessage>(await peer.Output.Reader.ReadAsync());
-            Assert.Equal(2,snapshot.WorldEpoch);Assert.Equal(Json(a.Mixed),Json(snapshot.Mixed));
+            Assert.Equal(2,snapshot.WorldEpoch);Assert.Equal(Json(successor),Json(snapshot.LiveMixed));
         }
         var restored=Decode(bytes);restored.AdvanceOneMinute();
         var continuation=session.Submit(owner,new("continued",2,new StepCommand()),now.AddMilliseconds(300));
@@ -152,8 +153,10 @@ public class FleetPersistenceTests
         session.Tick(now.AddMilliseconds(400));await apply;
         var removed=Assert.IsType<DeltaMessage>(await owner.Output.Reader.ReadAsync());
         Assert.Equal(Json(removed),Json(Assert.IsType<DeltaMessage>(await observer.Output.Reader.ReadAsync())));
-        Assert.Single(removed.Mixed!.Fleet!.Trains);Assert.Equal(3,removed.Mixed.Fleet.Controllers.Length);
-        Assert.Equal(new long[]{16},removed.Mixed.Fleet.Groups[0].Members);
+        var fleet = removed.MixedPatch!.Fleet!.Changes!;
+        Assert.Equal(live.Fleet!.Trains.Single(t => t.Id != 17).Id.ToString(), Assert.Single(fleet.Trains!.Remove!));
+        Assert.Equal("14", Assert.Single(fleet.Controllers!.Remove!));
+        Assert.Equal(new long[]{16}, Assert.Single(fleet.Groups!.Upsert!).Members);
     }
 
     [Theory]

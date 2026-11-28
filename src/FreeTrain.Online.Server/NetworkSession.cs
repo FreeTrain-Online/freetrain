@@ -98,7 +98,7 @@ public sealed partial class NetworkSession
             var prepared = await Task.Run(() =>
             {
                 var world = capturedHost.PrepareSave(document);
-                if (world.Mixed is {} mixed) _ = MixedWire.Snapshot(mixed,1);
+                if (world.Mixed is {} mixed) _ = MixedWire.LiveSnapshot(mixed,1);
                 if (world.Terrain is { } terrain) _ = TerrainWire.Snapshot(terrain, 1);
                 return world;
             });
@@ -152,7 +152,7 @@ public sealed partial class NetworkSession
         lock (gate) { capture = host.CaptureSave(); host.Pump(); }
         await storage.Write("checkpoint", await capture);
     }
-    public string ContentVersion => host.Snapshot().ContentVersion;
+    public string ContentVersion => host.LiveSnapshot().ContentVersion;
     public static readonly JsonSerializerOptions Json = WireJson.CreateOptions();
     private sealed record Receipt(string Payload, DateTimeOffset Expires, Task<WireMessage> Result);
     public sealed class Peer(int capacity, DateTimeOffset now, ParticipantContext participant, string? accessCredential = null)
@@ -219,7 +219,7 @@ public sealed partial class NetworkSession
     public JoinMessage Bootstrap(ParticipantContext? participant = null) { lock (gate) return Join(participant ?? new("operator-1")); }
     private JoinMessage Join(ParticipantContext participant)
     {
-        var snapshot = host.Snapshot() with { EffectsBaseline = host.EffectsBaseline() };
+        var snapshot = host.LiveSnapshot() with { EffectsBaseline = host.EffectsBaseline() };
         return new(ProtocolIdentity.Version, snapshot.ContentVersion, Incarnation,
             snapshot.Map.CoordinateSystem == "hv" ? "reference-spatial" : "reference-v1", participant.ParticipantId,
             participant.Role.ToString().ToLowerInvariant(), snapshot.WorldEpoch, snapshot, snapshot.Ruleset, snapshot.RequiredPacks);
@@ -257,7 +257,7 @@ public sealed partial class NetworkSession
             peers.Add(participant.ParticipantId, peer);
             host.RegisterParticipant(participant);
             var join = Join(participant);
-            peer.LastSnapshot = host.Snapshot();
+            peer.LastSnapshot = host.LiveSnapshot();
             peer.EffectsBaseline = join.Snapshot.EffectsBaseline;
             Write(peer, join);
             if (HasOperators) { disconnectedAt = null; checkpointedDisconnect = false; }
@@ -319,7 +319,7 @@ public sealed partial class NetworkSession
         lock (gate)
         {
             if (!IsActive(peer)) return;
-            peer.LastSnapshot = host.Snapshot() with { EffectsBaseline = host.EffectsBaseline() };
+            peer.LastSnapshot = host.LiveSnapshot() with { EffectsBaseline = host.EffectsBaseline() };
             peer.EffectsBaseline = peer.LastSnapshot.EffectsBaseline;
             Write(peer, peer.LastSnapshot);
         }
@@ -381,7 +381,7 @@ public sealed partial class NetworkSession
         // bounded writer finishes, difference the last queued revision against
         // the latest world; never buffer an unbounded chain of follow-up deltas.
         if (peer.StateTransferInProgress) return;
-        var next = host.Snapshot();
+        var next = host.LiveSnapshot();
         var previous = peer.LastSnapshot;
         if (previous?.Revision == next.Revision && previous.WorldEpoch == next.WorldEpoch) return;
         var full = previous == null || previous.WorldEpoch != next.WorldEpoch || previous.Ruleset != next.Ruleset;
@@ -396,15 +396,19 @@ public sealed partial class NetworkSession
             message = delta;
         }
         if (full) peer.EffectsBaseline = next.EffectsBaseline;
-        if (Write(peer, message)) peer.LastSnapshot = next;
+        if (Write(peer, message, message is DeltaMessage { MixedPatch: not null }
+            ? next : null)) peer.LastSnapshot = next;
     }
-    private bool Write(Peer peer, WireMessage message)
+    private bool Write(Peer peer, WireMessage message, SnapshotMessage? fallback = null)
     {
         // Canonical saves/candidates already validate total state. Serialize/chunk
         // snapshots on the bounded socket workers, outside the simulation gate.
         try
         {
-            if (message is not (JoinMessage or SnapshotMessage)) _ = OutboundWire.Serialize(message);
+            if (message is DeltaMessage delta && fallback != null)
+                message = OutboundWire.FitDelta(delta, fallback, peer.EffectsBaseline);
+            else if (message is not (JoinMessage or SnapshotMessage))
+                _ = OutboundWire.Serialize(message);
             if (peer.Output.Writer.TryWrite(message)) return true;
         }
         catch (InvalidDataException) { }

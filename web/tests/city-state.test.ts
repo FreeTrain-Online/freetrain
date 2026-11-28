@@ -7,6 +7,7 @@ import save from './fixtures/city-v11.json' with {type:'json'};
 import {parseMessageValue,immutable,applyDelta,parseCityPreview} from '../src/lib/protocol.ts';
 import {cityQuery,currentCityDraft} from '../src/lib/city-edit.ts';
 import {StateAssembler,stateChunkBytes} from '../src/lib/state-transfer.ts';
+import {snapshotRead} from '../src/lib/live-mixed-state.ts';
 import type {Snapshot,Delta,StateChunk} from '../src/generated/contracts.ts';
 const snapshot=()=>parseMessageValue(structuredClone(literal)) as Snapshot;
 Deno.test('heat references reconstruct the exact immutable predecessor and reject wrong bases, dimensions, payloads and incomplete snapshots',()=>{
@@ -143,4 +144,47 @@ Deno.test('natural fixed building completion publishes fresh owner, actual popul
  assert(!after.mixed!.queue!.pending.some(a=>a.handlerId.startsWith(`city/construction/${site.id}/`)));
  const bad=structuredClone(after);bad.mixed!.city!.producers=[];assert.throws(()=>parseMessageValue(bad));
  const stale=structuredClone(after);stale.mixed!.stationGraph!.listeners[0].providerId=site.id;assert.throws(()=>parseMessageValue(stale));
+});
+
+Deno.test('compact live mixed state reconstructs city and queue removals atomically on the exact predecessor', () => {
+ const canonical=structuredClone(literal) as Snapshot;
+ const {accounts,city,...base}=canonical.mixed!;
+ const {heat: _heat,...liveCity}=city!;
+ const {mixed: _mixed,...header}=canonical;
+ const read=immutable(snapshotRead(parseMessageValue({
+  ...header,liveMixed:{...base,city:liveCity,journalCursor:accounts.transactions.length},
+ }) as Snapshot));
+ const legacy=structuredClone(removal) as Delta;
+ const {mixed: target,...delta}=legacy;
+ const patch:NonNullable<Delta['mixedPatch']>={
+  geometryRevision:target!.geometryRevision,nextEntityId:target!.nextEntityId,journalCursor:accounts.transactions.length,
+  city:{changes:{structures:{remove:city!.structures.filter(before=>!target!.city!.structures.some(after=>after.id===before.id)).map(row=>row.id)}}},
+  queue:{changes:{nextOrder:target!.queue!.nextOrder,pending:{
+   remove:base.queue!.pending.filter(before=>!target!.queue!.pending.some(after=>after.handlerId===before.handlerId)).map(row=>row.handlerId),
+  }}},
+ };
+ const message={...delta,mixedPatch:patch};
+ const after=applyDelta(read,parseMessageValue(message) as Delta);
+ assert(after);
+ const {accounts: journal,city: successorCity,...sections}=target!;
+ const {heat: _successorHeat,...expectedCity}=successorCity!;
+ assert.deepEqual(after.mixed,{...sections,city:expectedCity,journalCursor:journal.transactions.length});
+ assert.equal(after.mixed!.voxels,read.mixed!.voxels);
+ assert.equal(after.mixed!.stationGraph,read.mixed!.stationGraph);
+ assert.equal(after.mixed!.city!.properties,read.mixed!.city!.properties);
+
+ for(const mutate of [
+  (value:Delta)=>{value.baseRevision='0';},
+  (value:Delta)=>{value.worldEpoch='999';},
+  (value:Delta)=>{delete value.mixedPatch;},
+  (value:Delta)=>{value.cash='1';},
+  (value:Delta)=>{value.mixedPatch!.city={changes:{structures:{remove:['999']}}};},
+  (value:Delta)=>{value.mixedPatch!.city={changes:{structures:{remove:['20','20']}}};},
+  (value:Delta)=>{value.mixedPatch!.city={changes:{structures:{order:['20']}}};},
+  (value:Delta)=>{delete value.mixedPatch!.queue;},
+ ]) {
+  const invalid=structuredClone(message);
+  mutate(invalid);
+  assert.equal(applyDelta(read,invalid),undefined);
+ }
 });

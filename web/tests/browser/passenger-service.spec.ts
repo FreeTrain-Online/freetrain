@@ -1,3 +1,4 @@
+import {savedMixed} from './browser-helpers.ts';
 import { requireMixedState, required } from './session.ts';
 import { pickStationObject as platformPick } from './station-picking.ts';
 import { restartWorldServer } from './session.ts';
@@ -140,11 +141,12 @@ for(const west of [false,true])test(`P6-21 ${west?'JA narrow touch westbound':'E
   expect(s.mixed.fleet.trains[0].passengers).toBe(0);expect(s.mixed.fleet.trains[0].boardingOrigin).toBe(null);
   const dest=required(s.mixed.stationGraph.buildings.find((b:any)=>b.id===destination),'destination station');
   expect(dest.imports.today).toBe(metadata.packed);expect(dest.passengers.accumulatedUnloaded).toBe(metadata.packed);
-  const fares=s.mixed.accounts.transactions.filter((t:any)=>t.operation==='stationUnload');
+  const {accounts}=await savedMixed(page);
+  const fares=accounts.transactions.filter((t:any)=>t.operation==='stationUnload');
   expect(fares).toHaveLength(1);expect(fares[0].revenue).toBe(String(metadata.packed*metadata.fare*12*2));
-  const net=s.mixed.accounts.transactions.reduce((cash:bigint,t:any)=>cash+BigInt(t.revenue??'0')-BigInt(t.expenditure??'0'),0n);
-  expect(BigInt(s.cash)).toBe(BigInt(baseline.mixed.accounts.initialCash)+net);
-  expect(s.mixed.accounts.transactions.every((t:any)=>t.topUps==='0')).toBe(true);
+  const net=accounts.transactions.reduce((cash:bigint,t:any)=>cash+BigInt(t.revenue??'0')-BigInt(t.expenditure??'0'),0n);
+  expect(BigInt(s.cash)).toBe(BigInt(accounts.initialCash)+net);
+  expect(accounts.transactions.every((t:any)=>t.topUps==='0')).toBe(true);
   await expect(page.getByTestId('current-funds')).toHaveText('¥'+BigInt(s.cash).toLocaleString(locale));
   await expect(page.getByTestId('information-passengers')).toHaveText('0 (0%)');
   evidence.arrived=JSON.parse((await save(page)).toString());

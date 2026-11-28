@@ -1,7 +1,8 @@
+import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import profile from '../generated/fleet-profile.json' with {type:'json'};
 import railPorts from '../../../src/FreeTrain.Online.Content/reference-spatial.json' with {type:'json'};
 import railwayProfile from '../generated/railway-profile.json' with {type:'json'};
-import type {Snapshot,FleetPose,Fleet,ContentBinding} from '../generated/contracts.ts';
+import type {FleetPose,Fleet,ContentBinding} from '../generated/contracts.ts';
 import type {ReadState} from './session-client.ts';
 import {WorldSpace,int32} from './map-geometry.ts';
 import {validFleetRule,maximumLocationRules,maximumControllerRules} from './fleet-controllers.ts';

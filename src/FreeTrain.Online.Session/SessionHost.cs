@@ -552,7 +552,7 @@ public sealed partial class SessionHost : IDisposable
     {
         lock (gate)
         {
-            var snapshot = Snapshot();
+            var snapshot = LiveSnapshot();
             return SpatialQueries.Preview(snapshot, query, terrainState == null && mixedState == null ? null :
                 new(snapshot.Ruleset, snapshot.ContentVersion, "hv", snapshot.RequiredPacks.ToImmutableArray()));
         }
@@ -561,6 +561,24 @@ public sealed partial class SessionHost : IDisposable
     // also depend on mutable control leases and continue through their existing path.
     private SnapshotMessage? publishedSnapshot;
     private long publishedMotionSequence;
+    private SnapshotMessage? publishedLiveSnapshot;
+    private long publishedLiveMotionSequence;
+
+    public SnapshotMessage LiveSnapshot()
+    {
+        lock (gate)
+        {
+            if (mixedState == null) return Snapshot();
+            EnsureMotionEpoch();
+            if (publishedLiveSnapshot is {} cached && cached.WorldEpoch == WorldEpoch &&
+                cached.Revision == CanonicalRevision && cached.PlaybackRate == PlaybackRate &&
+                publishedLiveMotionSequence == motionSequence) return cached;
+            publishedLiveMotionSequence = motionSequence;
+            return publishedLiveSnapshot = MixedWire.LiveSnapshot(mixedState, WorldEpoch) with
+                { PlaybackRate = PlaybackRate, TrainMotion = ReadTrainMotion() };
+        }
+    }
+
     public SnapshotMessage Snapshot()
     {
         lock (gate)

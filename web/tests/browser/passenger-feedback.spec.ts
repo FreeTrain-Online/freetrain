@@ -1,11 +1,12 @@
+import {bootstrapSnapshot,liveMixed,savedMixed} from './browser-helpers.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import type { ObservedSession } from './session.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {ready} from './browser-helpers.ts';
-const compatibility='protocolVersion=11&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
-const state=async(p:Page)=>(await(await p.request.get('/api/bootstrap?'+compatibility)).json()).snapshot;
+const compatibility='protocolVersion=12&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const state=(p:Page)=>bootstrapSnapshot(p,'/api/bootstrap?'+compatibility);
 const save=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
 const root=()=>process.env.FREETRAIN_PASSENGER_FEEDBACK_OUTPUT??'tests/fixtures/passenger-feedback';
 
@@ -46,8 +47,8 @@ for(const locale of ['en','ja'])test(`P7-14 ${locale} real city passenger feedba
    expect((await step(1,'denied'+suffix)).code).toBe('notAuthorized');await assertExact(await save(page),seed,"await save(page)");
    const baseline=bells(),receipt=await step(0,'feedback'+suffix);expect(receipt.type).toBe('accepted');
    await assertExact(await save(page),expected,"await save(page)");
-   const canonical=(await state(page)).mixed;
-   await sessions.assertCheckpoint(observed[0],state=>state?.mixed,canonical,'passenger-feedback.spec: independent fixture checkpoint');
+   const canonical=await savedMixed(page);
+   await sessions.assertCheckpoint(observed[0],state=>state?.mixed,liveMixed(canonical),'passenger-feedback.spec: independent fixture checkpoint');
    await assertExact(canonical.city.heat,after.mixed.city.heat,"canonical.city.heat");
    const heat=canonical.city.heat;
    // 64x64 storage: station (23,13) => H2,V21; (36,13) => H9,V8.
@@ -73,7 +74,7 @@ for(const locale of ['en','ja'])test(`P7-14 ${locale} real city passenger feedba
    await page.reload();await peer.reload();await ready(page,locale);await ready(peer,other);
    await assertExact(await save(page),committed,"await save(page)");
    expect((await step(0,'after-restart'+suffix)).type).toBe('accepted');
-   expect((await state(page)).mixed.city.heat.q[index]).toBe(suffix?2.6041665:7.5);
+   expect((await savedMixed(page)).city!.heat.q[index]).toBe(suffix?2.6041665:7.5);
   }
   const rejected=readFileSync(root()+'.rejected');await upload(rejected);const baseline=bells();
   const receipt=await step(0,'rejected-feedback');expect(receipt.code).toBe('operationUnavailable');
