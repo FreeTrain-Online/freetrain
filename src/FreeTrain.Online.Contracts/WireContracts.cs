@@ -6,7 +6,7 @@ namespace FreeTrain.Online.Contracts;
 
 public static class ProtocolIdentity
 {
-    public const int Version = 12;
+    public const int Version = 13;
     public const int MaximumDeltaBytes = 16 * 1024 * 1024;
     public const int MaximumStateBytes = 256 * 1024 * 1024;
     public const int StateChunkBytes = 48 * 1024;
@@ -119,7 +119,6 @@ public sealed record DeltaMessage(long WorldEpoch, long BaseRevision, long Revis
 // Run or minute, or a world replacement; an absent value means no halt.
 public static class HaltReasons
 {
-    public const string AccountCapacityLimit = "accountCapacityLimit";
     public const string CityConsumerUnavailable = "cityConsumerUnavailable";
     public const string ControllerUnavailable = "controllerUnavailable";
     public const string MinuteRejected = "minuteRejected";
@@ -348,7 +347,14 @@ public sealed record SlopeOwnerRead(long EntityId, int Climb);
 public sealed record AccountTransactionRead(long Sequence, long WorldRevision, long AbsoluteMinute, string Operation,
     string Genre, long Expenditure, long TopUps, long CashAfter,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long Revenue = 0);
-public sealed record ConstructionAccountsRead(long InitialCash, long BankruptcyIncrement, AccountTransactionRead[] Transactions);
+// Transactions is the bounded recent journal. Baseline, absent until the journal
+// first overflows, carries what older entries folded into.
+public sealed record ConstructionAccountsRead(long InitialCash, long BankruptcyIncrement, AccountTransactionRead[] Transactions,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AccountBaselineRead? Baseline = null);
+public sealed record AccountBaselineRead(long TopUps, AccountTransactionRead Last, AccountGenreHistoryRead[] History);
+public sealed record AccountGenreHistoryRead(string Genre, AccountRecorderRead Sales, AccountRecorderRead Expenditures);
+public sealed record AccountRecorderRead(long Day, long Month, long Year, long Yesterday, long LastMonth, long LastYear,
+    long[] DayAgo, long[] MonthAgo);
 public sealed record MixedRead(long GeometryRevision, long NextEntityId, RailwayVoxelRead[] Voxels, SlopeOwnerRead[] Slopes,
     ConstructionAccountsRead Accounts, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SpeedLimitsRead? SpeedLimits = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FleetRead? Fleet = null,

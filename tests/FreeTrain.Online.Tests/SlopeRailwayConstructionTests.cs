@@ -255,7 +255,7 @@ public class SlopeRailwayConstructionTests
     }
 
     [Fact]
-    public void Exact_source_replay_and_account_budgets_preserve_the_original()
+    public void Exact_source_replay_preserves_the_original_and_a_full_journal_slides()
     {
         var w=World();var p=SlopeRailwayConstruction.PreviewBuild(w,P,Heading.East);var built=Apply(w,p);
         Assert.Equal("staleRevision",Assert.Throws<InvalidOperationException>(()=>SlopeRailwayConstruction.Apply(built,p,Time)).Message);
@@ -263,7 +263,8 @@ public class SlopeRailwayConstructionTests
         var entries=Enumerable.Range(1,8192).Select(i=>new AccountTransaction(i,1,GameTime.StartMinute,"capacity",AccountGenre.RailService,0,0,ConstructionAccounts.DefaultInitialCash)).ToImmutableArray();
         var accounts=ConstructionAccounts.Restore(new(ConstructionAccounts.DefaultInitialCash,new(),entries));
         var full=new MixedWorld(Profile,w.Terrain,w.Spatial.Capture(),[],[],1);var state=new MixedConstructionState(full,accounts);
-        Assert.Equal("accountCapacityLimit",Assert.Throws<InvalidOperationException>(()=>SlopeRailwayConstruction.Apply(state,SlopeRailwayConstruction.PreviewBuild(full,P,Heading.East),Time)).Message);
+        var slid=SlopeRailwayConstruction.Apply(state,SlopeRailwayConstruction.PreviewBuild(full,P,Heading.East),Time);
+        Assert.NotEmpty(slid.World.Voxels);Assert.True(slid.Accounts.Transactions.Length>8192);
         Assert.Empty(full.Voxels);Assert.Equal(8192,state.Accounts.Transactions.Length);
     }
 

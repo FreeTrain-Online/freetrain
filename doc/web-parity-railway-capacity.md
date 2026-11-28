@@ -42,7 +42,7 @@ legal constructed scene, not arbitrary railway overlap on the dense terrain.
 | --- | --- |
 | 8,192 railway voxels | Includes traffic, invisible ramp members, supports, piers and stationary footprints. The limit scene constructs 227 rings (8,172 cells) plus a 20-cell line through real handlers. Exactly 8,192 saves/reopens; another voxel rejects with `railwayCapacityLimit`. |
 | At most 8,192 railway owners | Shared allocator/unique spatial IDs; multi-voxel owners consume multiple voxel slots. A separate 2048×830×45 fixture builds a 2,048-cell straight route through one handler call. The limit scene has 8,192 single-cell owners; the mixed network has 2,403 owners / 2,410 voxels. |
-| 8,192 accounting entries | Durable journal, not a fresh allowance per command. Pending stationary completions reserve entries. Existing booking/construction boundary tests verify rejection without partial charges or IDs. No journal compaction is advertised. |
+| 8,192 accounting entries per operation | Since 29 November 2026 the journal retains its newest 8,192 entries and folds older ones into a saved baseline ([contract](web-parity-railway-booking.md)). A full journal no longer rejects anything; only a single operation booking more than 8,192 entries rejects with `accountCapacityLimit`. |
 | 8,192 route cells | Inclusive construction work bound, additionally constrained by actual H/V/Z bounds, placement legality, occupancy, available voxels, journal and bytes. This is not a promise of an 8,192-cell straight route inside a supported map. |
 | At most 1,024 complete ramps | Eight voxels each, only if every other constraint fits; not 1,024 ramps plus 8,192 other voxels. |
 | 16 MiB mixed payload / 16 MiB delta / 256 MiB canonical state | Admission and publication byte bounds apply in addition to counts. Speed lists, account records and support combinations can exhaust bytes before a count bound. |
@@ -209,10 +209,10 @@ The former combined limit message is now two explicit browser diagnostics:
 - Railway space: **“The railway limit (8,192 occupied cells, including supports)
   has been reached.”** The message recommends removing railway objects or reducing
   the route and confirms that no changes were made.
-- Accounting history: **“The construction history is full (8,192 entries).”** The
-  message explains that this change was not applied, the world can still be saved,
-  and saving/reopening does not reset the history. Further construction requiring
-  an entry needs a new world; no journal compaction/reset is implemented.
+- Accounting entries: **“This change would record more than 8,192 accounting
+  entries at once.”** Since 29 November 2026 this applies only to one oversized
+  operation; a full history slides into its saved baseline instead. The `journal`
+  browser case now proves a nearly full journal keeps building and reopens exactly.
 
 These are owner-requested browser explanations of runtime limits, delivered in
 EN/JA together; they are not translations attributed to ExAV source text.

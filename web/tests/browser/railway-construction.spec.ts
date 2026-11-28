@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import type { StateChunk } from '../../src/generated/contracts.ts';
 import { expect,test,type Browser,type Page } from './fixtures.ts';
 import { closePanel,confirmRemoval,openPanel,previewRemovalLine,ready,canonicalState as state } from './browser-helpers.ts';
-const compat='protocolVersion=12&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compat='protocolVersion=13&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 async function save(page:Page){return (await page.request.get('/api/saves/download')).body();}
 async function replace(page:Page,bytes:Buffer){const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:bytes})).ok()).toBe(true);}
 async function empty(page:Page,locale='en'){
@@ -55,7 +55,7 @@ test('hover previews and Shift-click nodes build one continuous route without pr
   await expect(page.locator('.command-feedback')).toContainText('Confirmed by server');
   const built=await state(page);
   await assertExact(built.mixed.voxels.filter((v:any)=>v.traffic?.rail).map((v:any)=>[v.position.x,v.position.y]).sort(),[...expected].sort(),"built.mixed.voxels.filter((v:any)=>v.traffic?.rail).map((v:any)=>[v.position.x,v.position.y]).sort()");
-  expect(built.mixed.journalCursor).toBe(1);
+  expect(built.mixed.journalCursor).toBe('1');
   await click(page,30,30);await click(page,32,30,1,'shift');await page.keyboard.press('Escape');
   await expect(page.getByTestId('rail-nodes')).toContainText('0/10');
  }finally{await replace(page,original);}
@@ -106,7 +106,7 @@ test(`a final ${closeMode==='shift'?'Shift':'plain'} click on the initial node b
   await expect(page.locator('.command-feedback')).toContainText('Confirmed by server');
   const built=await state(page),rails=built.mixed.voxels.filter((v:any)=>v.traffic?.rail);
   expect(rails.map((v:any)=>v.position).sort((a:any,b:any)=>a.x-b.x||a.y-b.y)).toEqual(preview.cells.map((c:any)=>c.position).sort((a:any,b:any)=>a.x-b.x||a.y-b.y));
-  expect(built.mixed.journalCursor).toBe(1);
+  expect(built.mixed.journalCursor).toBe('1');
   await expect(page.getByTestId('rail-nodes')).toContainText('0/10');
  }finally{await replace(page,original);}
 });
@@ -363,12 +363,12 @@ test('late previews, stale correction, Observer rejection and participant receip
   await peer.goto('/');await ready(peer);await peer.getByRole('button',{name:'Track',exact:true}).click();await target(peer,[30,30],[34,30]);await confirm(peer);
   // The first construction promotes terrain to the mixed content profile.
   await expect(page.getByRole('button',{name:'Confirm track change',exact:true})).toBeDisabled();
-  await target(page,[30,28],[34,28]);await confirm(page);expect((await state(page)).mixed.journalCursor).toBe(2);
+  await target(page,[30,28],[34,28]);await confirm(page);expect((await state(page)).mixed.journalCursor).toBe('2');
   const current=await state(page),q={expectedWorldEpoch:current.worldEpoch,expectedGeometryRevision:current.mixed.geometryRevision,expectedContentVersion:current.contentVersion,from:{x:30,y:32,z:1},to:{x:34,y:32,z:1},action:'lay',routing:'closest'};
   expect((await wireCommand(browser,q,'observer-test')).code).toBe('notAuthorized');
   // Independent Owner participant: resend one identical request ID twice.
   expect((await wireCommand(browser,q,undefined,true)).type).toBe('accepted');
-  expect((await state(page)).mixed.journalCursor).toBe(3);
+  expect((await state(page)).mixed.journalCursor).toBe('3');
  }finally{release();await replace(page,original);await context.close();}
 });
 
@@ -413,7 +413,7 @@ test('a lost construction acknowledgement recovers the committed route without r
   await empty(page);await page.getByRole('button',{name:'Track',exact:true}).click();await target(page);
   await page.getByRole('button',{name:'Confirm track change',exact:true}).click();await expect(page.locator('.command-feedback')).toContainText('unresolved');await ready(page);
   await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');
-  expect((await state(page)).mixed.journalCursor).toBe(1);expect(commands).toBe(1);
+  expect((await state(page)).mixed.journalCursor).toBe('1');expect(commands).toBe(1);
   // A fresh task still requires recovery from the unresolved outcome.
   if(!await page.getByRole('button',{name:'Preview route',exact:true}).count())await page.getByRole('button',{name:'Track',exact:true}).click();
   await expect(page.getByRole('button',{name:'Confirm track change',exact:true})).toBeDisabled();await expect(page.getByRole('button',{name:'Preview route',exact:true})).toBeDisabled();

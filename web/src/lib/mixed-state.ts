@@ -155,13 +155,24 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
  if(!validMixedAccounts(read)||!validFleet(read)||!validStations(read)||!validMixedQueue(read)||!validCity(read))return false;
  validatedMixed.add(read);return true;
 }
+const accountGenres=['{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}','{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}','{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}','{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}'];
 function validMixedAccounts(read:Snapshot):boolean {
  const m=read.mixed!;
  const accounts=m.accounts;
- if(m.journalCursor!==undefined)return accounts===undefined&&Number.isInteger(m.journalCursor)&&m.journalCursor>=0&&m.journalCursor<=8192;
+ if(m.journalCursor!==undefined)return accounts===undefined;
  if(!accounts)return false;
  let cash=BigInt(accounts.initialCash),sequence=1n,revision=0n,minute=0n,operation='',topUps=0n;
  const increment=BigInt(accounts.bankruptcyIncrement);if(increment<=0n)return false;
+ // Entries older than the retained journal are folded into the baseline.
+ const base=accounts.baseline;
+ if(base){
+  const last=base.last;
+  if(BigInt(base.topUps)<BigInt(last.topUps)||BigInt(last.worldRevision)>BigInt(m.geometryRevision)||BigInt(last.absoluteMinute)>BigInt(read.tick)||
+    BigInt(last.expenditure)>0n&&BigInt(last.revenue??'0')>0n||base.history.some((h,i)=>h.genre!==accountGenres[i]))return false;
+  cash=BigInt(last.cashAfter);sequence=BigInt(last.sequence)+1n;topUps=BigInt(base.topUps);
+  revision=BigInt(last.worldRevision);minute=BigInt(last.absoluteMinute);operation=last.operation;
+  if(cash<minimum||cash>maximum)return false;
+ }
  for(const e of accounts.transactions){
   const r=BigInt(e.worldRevision),time=BigInt(e.absoluteMinute),amount=BigInt(e.expenditure),revenue=BigInt(e.revenue??'0');
   if(BigInt(e.sequence)!==sequence++||r<1n||r<revision||r>BigInt(m.geometryRevision)||time<minute||time>BigInt(read.tick)||

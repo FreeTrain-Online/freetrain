@@ -380,7 +380,7 @@ public class RailwayConstructionTests
     }
 
     [Fact]
-    public void Current_voxel_and_account_budgets_admit_the_boundary_and_reject_before_publication()
+    public void Voxel_budget_admits_the_boundary_and_rejects_before_publication_while_a_full_journal_slides()
     {
         var terrain=new TerrainWorld(Profile.Terrain,"Capacity",new(128,128,8),0,
             Enumerable.Repeat(new TerrainCell(2),128*128),new(1,[]),[]);
@@ -395,7 +395,8 @@ public class RailwayConstructionTests
         var accounts=ConstructionAccounts.Restore(new(ConstructionAccounts.DefaultInitialCash,new(),entries));
         var w=World();w=new(w.Profile,w.Terrain,w.Spatial.Capture(),[],[],1);
         var state=new MixedConstructionState(w,accounts);plan=NormalRailwayConstruction.PreviewBuild(w,P,End);
-        Assert.Equal("accountCapacityLimit",Assert.Throws<InvalidOperationException>(()=>NormalRailwayConstruction.Apply(state,plan,new(GameTime.StartMinute))).Message);
+        var built=NormalRailwayConstruction.Apply(state,plan,new(GameTime.StartMinute));
+        Assert.NotEmpty(built.World.Voxels);Assert.Equal(8193,built.Accounts.Transactions.Length);
         Assert.Empty(w.Voxels);Assert.Equal(8192,state.Accounts.Transactions.Length);Assert.Equal(1,w.Spatial.NextEntityId);
     }
 

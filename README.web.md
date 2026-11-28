@@ -8,8 +8,14 @@ forest treatments to Land and ground cover (`O`), with paid rectangle planting,
 owned slope replanting, EN/JA source-art previews and free forest removal.
 Forests retain realized scatter and source seasonal art without aging or growth.
 
+**Account history — 29 November.** As in the source, worlds keep fixed-size per-genre
+day/month/fiscal-year totals instead of an ever-growing ledger. Save 11 retains the
+newest 8,192 account entries and folds older ones into an optional baseline, so a full
+journal no longer stops the clock or construction. Protocol 13 makes the live journal
+cursor the last booked sequence. [Account contract](doc/web-parity-railway-booking.md)
+
 **Live performance — 28 November.** Protocol 12 sends keyed mixed-state changes.
-The live projection carries cash and a journal cursor. Save 11 retains the full
+The live projection carries cash and a journal cursor. Save 11 retains the
 journal and heat buffers. Deploy the matching server and web build together.
 [Contract, verification and measurements](doc/web-live-performance.md)
 

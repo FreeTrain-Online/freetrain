@@ -132,8 +132,8 @@ public class FleetTradingTests
     }
 
     [Theory]
-    [InlineData("allocator")][InlineData("cash")][InlineData("journal")][InlineData("revision")]
-    public void Overflow_or_journal_exhaustion_leaves_the_entire_source_boundary_intact(string cause)
+    [InlineData("allocator")][InlineData("cash")][InlineData("revision")]
+    public void Overflow_leaves_the_entire_source_boundary_intact(string cause)
     {
         var s=Session();
         if(cause=="allocator")
@@ -143,14 +143,8 @@ public class FleetTradingTests
         }
         if(cause=="cash")s=Session(accounts:new(long.MinValue));
         if(cause=="revision")s=new(s.Construction,s.Provenance,revision:long.MaxValue);
-        if(cause=="journal")
-        {
-            var accounts=new ConstructionAccounts().Book(new(Enumerable.Repeat(new AccountCharge(AccountGenre.RailService,0),8192)),1,new(GameTime.StartMinute),"full");
-            s=Session(accounts:accounts);
-        }
         var bytes=SaveCodec.Write(s);
-        if(cause=="journal")Assert.Throws<AccountCapacityException>(()=>FleetTrading.QuotePurchase(s,Stock.Binding,1,1));
-        else Assert.Throws<OverflowException>(()=>FleetTrading.QuotePurchase(s,Stock.Binding,1,1));
+        Assert.Throws<OverflowException>(()=>FleetTrading.QuotePurchase(s,Stock.Binding,1,1));
         Assert.Equal(bytes,SaveCodec.Write(s));
     }
 

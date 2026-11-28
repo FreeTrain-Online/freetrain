@@ -143,7 +143,7 @@ public class MixedPersistenceTests
             await using(var server=await NetworkTests.Harness.Start(saveDirectory:directory,canonical:true)){
                 await server.Bootstrap();using var first=await server.Connect();
                 var cookies=new System.Net.CookieContainer();using var http=new HttpClient(new HttpClientHandler{CookieContainer=cookies}){BaseAddress=server.Http.BaseAddress};
-                await http.GetStringAsync("/api/bootstrap?protocolVersion=12&contentVersion=terrain-content-1");using var second=await server.Connect(cookies);
+                await http.GetStringAsync("/api/bootstrap?protocolVersion=13&contentVersion=terrain-content-1");using var second=await server.Connect(cookies);
                 await NetworkTests.Read(first);await NetworkTests.Read(second);
                 Assert.True((await server.Http.PostAsync("/api/saves/validate?expectedWorldEpoch=1",new ByteArrayContent(data))).IsSuccessStatusCode);
                 Assert.True((await server.Http.PostAsync("/api/saves/upload?expectedWorldEpoch=1",new ByteArrayContent(data))).IsSuccessStatusCode);
@@ -189,7 +189,7 @@ public class MixedPersistenceTests
         }
     }
     [Fact]
-    public void Maximum_initial_railway_and_journal_counts_are_admitted_and_next_entry_is_rejected()
+    public void Maximum_railway_count_is_admitted_and_a_full_journal_slides_into_its_saved_baseline()
     {
         var request=new EmptyWorldRequest(WorldCreationProfile.Id,"Admission",new(128,128,8),0);
         var terrain=TerrainWorld.Empty(request,TerrainProfiles.Bundled);var profile=RailwayProfiles.Bundled;
@@ -207,7 +207,14 @@ public class MixedPersistenceTests
         var nextAccounts=accounts.Book(ConstructionBooking.Spend(0),2,new(GameTime.StartMinute),"bound");
         var successor=world.Replace(1,terrain,world.Spatial.Capture(),v,[]);
         var next=new MixedSessionState(new(successor,nextAccounts),state.Provenance,revision:2);
-        Assert.Throws<InvalidDataException>(()=>MixedWire.ValidateAdmission(next));
+        MixedWire.ValidateAdmission(next);
+        var committed=next.Construction.Accounts;
+        Assert.Equal(8192,committed.Transactions.Length);Assert.Equal(2,committed.Transactions[0].Sequence);
+        Assert.Equal(1,committed.Baseline!.Last.Sequence);Assert.Equal(8193,committed.LastSequence);
+        var bytes=SaveCodec.Write(next);var reopened=Decode(bytes);
+        Assert.Equal(bytes,SaveCodec.Write(reopened));
+        Assert.True(committed.Baseline.Same(reopened.Construction.Accounts.Baseline!));
+        Assert.Equal(committed.Cash,reopened.Construction.Accounts.Cash);Assert.Equal(committed.NextSequence,reopened.Construction.Accounts.NextSequence);
     }
     [Fact]
     public void Limits_and_exact_profiles_reject_without_admitting_unimplemented_pack_handlers()

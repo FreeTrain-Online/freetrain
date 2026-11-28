@@ -143,13 +143,17 @@ public class CityConstructionTests
         Assert.Throws<ArgumentException>(()=>new CityCandidate(s.Construction,s.Clock with {NextOrder=callback.Order},s.Random));
     }
     [Fact]
-    public void Existing_account_limit_and_zero_call_distinction_are_preserved()
+    public void Full_journal_no_longer_blocks_a_start_and_zero_call_distinction_is_preserved()
     {
         var empty=Empty();var w=empty.Construction.World;
         var accounts=new ConstructionAccounts().Book(new(Enumerable.Repeat(new AccountCharge(AccountGenre.Subsidiaries,0),8192)),1,new(1980),"full");
         w=w.Replace(0,w.Terrain,w.Spatial.Capture(),[],[]);
         var s=new CityCandidate(new(w,accounts),empty.Clock,empty.Random);var random=Json(s.Random);
-        Assert.Throws<ArgumentException>(()=>Start(s));Assert.Equal(random,Json(s.Random));
+        // The candidate appends past the window; committing it folds the oldest entry.
+        var started=Start(s).Construction.Accounts;Assert.Equal(random,Json(s.Random));
+        Assert.Equal(8193,started.Transactions.Length);
+        var committed=started.Compact();Assert.Equal(8192,committed.Transactions.Length);Assert.Equal(1,committed.Baseline!.Last.Sequence);
+        Assert.Equal(started.Cash,committed.Cash);Assert.Equal(started.NextSequence,committed.NextSequence);
         var legacy=Start(s,CityConstructionCaller.LegacyPlayer);Assert.Equal(8192,legacy.Construction.Accounts.Transactions.Length);
         var zero=Definition with {UnitPrice=0};
         Assert.Single(CityConstruction.StartBooking(zero,1,CityConstructionCaller.CatalogPlayer).Charges);
@@ -158,7 +162,7 @@ public class CityConstructionTests
         Assert.Throws<OverflowException>(()=>CityConstruction.RemovalBooking(zero with {SizeX=5000},false));
     }
     [Fact]
-    public void City_start_reserves_pending_accessory_completion_bookings_and_rejects_long_site_delays()
+    public void City_start_needs_no_journal_reservation_and_rejects_long_site_delays()
     {
         var source=StationaryConstructionTests.Empty();
         var binding=source.World.Profile.Bindings.First(b=>b.Handler==RailwayHandler.Stationary);
@@ -168,7 +172,8 @@ public class CityConstructionTests
         w=w.Replace(w.Revision,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,city:graph);
         var accounts=new ConstructionAccounts().Book(new(Enumerable.Repeat(new AccountCharge(AccountGenre.Subsidiaries,0),8191)),w.Revision,source.Clock.Time,"full");
         var a=new CityCandidate(new(w,accounts),source.Clock.Capture(),source.Random.Capture());
-        Assert.Throws<ArgumentException>(()=>Start(a));
+        // A nearly full journal no longer reserves room for pending completions.
+        Assert.Equal(8192,Start(a).Construction.Accounts.Transactions.Length);
         var b=Start(a,CityConstructionCaller.LegacyPlayer);Assert.Equal(8191,b.Construction.Accounts.Transactions.Length);
         Assert.Equal(source.Clock.Capture().Pending.Length+1,b.Clock.Pending.Length);
         var state=b.Construction.World.City!.State;var site=state.Structures.Single();

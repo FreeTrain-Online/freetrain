@@ -6,7 +6,7 @@ import { sourcePixelCounts } from './pixel-helpers.ts';
 import { closePanel,openPanel,ready,canonicalState as state } from './browser-helpers.ts';
 const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
 const girder='{7FD493FF-D6A7-4a13-A471-FB737641D8A0}';
-const compat='protocolVersion=12&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compat='protocolVersion=13&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 
 async function save(p:Page){return(await p.request.get('/api/saves/download')).body();}
 async function replace(p:Page,bytes:Buffer){const s=await state(p);expect((await p.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:bytes})).ok()).toBe(true);await ready(p,(await p.locator("html").getAttribute("lang"))??"en");}
@@ -73,7 +73,7 @@ test('all eight girder directions retain exact source art, default piers, actual
     expect((await pixels(page,(await state(page)).mixed.voxels.filter((v:any)=>v.kind==='pier'))).some(n=>n>10)).toBe(true);
     await cut(page,5);await page.getByRole('button',{name:'Girder viaduct',exact:true}).click();await page.getByLabel('Track action',{exact:true}).selectOption('remove');await target(page,[30,27],[x,y]);
     await expect(page.getByTestId('rail-cost')).toContainText('30,000,000');await expect(page.locator('.rail-losses li')).toHaveCount(10);await confirm(page);
-    expect((await state(page)).mixed.voxels).toHaveLength(0);expect((await state(page)).mixed.journalCursor).toBe(2);
+    expect((await state(page)).mixed.voxels).toHaveLength(0);expect((await state(page)).mixed.journalCursor).toBe('2');
    }
   }
  }finally{await replace(page,original);}
@@ -93,7 +93,7 @@ test('map picks, ground rejection, snapped diagonal, cancellation and two-peer p
   await canvas.evaluate(el=>(el as any).__girderIdentity=true);await target(page,[30,27],[34,29]);await confirm(page);
   await expect(peer.locator('canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');await assertExact(await state(peer),await state(page),"await state(peer)");expect(await canvas.evaluate(el=>(el as any).__girderIdentity)).toBe(true);
   const captured=await save(page);await target(page,[30,27],[34,29]);await expect(page.getByTestId('rail-cost')).toContainText('90,000,000');await confirm(page);
-  expect((await state(page)).mixed.journalCursor).toBe(2);
+  expect((await state(page)).mixed.journalCursor).toBe('2');
   await replace(page,captured);await page.getByRole('button',{name:'Girder viaduct',exact:true}).click();await target(page,[30,27],[31,27],2);
   await expect(page.getByTestId('rail-status')).not.toContainText('route is legal');await expect(page.getByRole('button',{name:'Confirm girder change',exact:true})).toBeDisabled();
 
@@ -167,7 +167,7 @@ test('late girder previews cannot replace edited drafts, Observer commits reject
   await target(page);await expect.poll(()=>delayed).toBe(true);await page.getByLabel('End X',{exact:true}).fill('35');release();await page.unrouteAll({behavior:'wait'});await waitForMapDraw(page);await expect(page.getByRole('button',{name:'Confirm girder change',exact:true})).toBeDisabled();
   await target(page);const s=await state(page),q={expectedWorldEpoch:s.worldEpoch,expectedGeometryRevision:s.terrain.geometryRevision,expectedContentVersion:s.contentVersion,from:{x:30,y:27,z:3},to:{x:34,y:27,z:3},action:'lay',routing:'closest',infrastructure:'girder'};
   const before=await save(page);expect((await wire(browser,q,'observer-test')).code).toBe('notAuthorized');await assertExact(await save(page),before,"await save(page)");
-  expect((await wire(browser,q,undefined,true)).type).toBe('accepted');await expect(page.getByTestId('rail-status')).toContainText('changed');expect((await state(page)).mixed.journalCursor).toBe(1);
+  expect((await wire(browser,q,undefined,true)).type).toBe('accepted');await expect(page.getByTestId('rail-status')).toContainText('changed');expect((await state(page)).mixed.journalCursor).toBe('1');
   expect((await wire(browser,q)).code).toBe('staleRevision');
  }finally{release();await replace(page,original);}
 });

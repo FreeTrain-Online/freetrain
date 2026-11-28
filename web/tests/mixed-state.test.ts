@@ -22,6 +22,27 @@ Deno.test('literal mixed Save10 schema, snapshot and complete removal delta pres
  const schema=await json('save-v11.schema.json'),validate=new Ajv({strict:true}).compile(schema),save=await json('saves/mixed-v11.json');
  assert(validate(save),JSON.stringify(validate.errors));assert.equal(validate({...save,saveVersion:7}),false);
 });
+Deno.test('a folded journal baseline replays like the entries it replaced and the retained window slides across deltas',async()=>{
+ const before=await scene(),delta=parseMessageValue(await json('fixtures/delta-mixed.json')) as Delta;
+ const zero={day:'0',month:'0',year:'0',yesterday:'0',lastMonth:'0',lastYear:'0',dayAgo:Array(32).fill('0'),monthAgo:Array(13).fill('0')};
+ const genres=['{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}','{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}','{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}','{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}'] as const;
+ type Accounts=NonNullable<NonNullable<Snapshot['mixed']>['accounts']>;
+ const fold=(a:Accounts,n:number):Accounts=>({...a,transactions:a.transactions.slice(n),baseline:{
+  topUps:String(a.transactions.slice(0,n).reduce((sum,e)=>sum+BigInt(e.topUps),0n)),last:a.transactions[n-1],
+  history:genres.map(genre=>({genre,sales:zero,expenditures:zero}))}});
+ assert(before.mixed!.accounts!.transactions.length>=1&&delta.mixed!.accounts!.transactions.length>=2);
+ const folded=structuredClone(before);folded.mixed!.accounts=fold(before.mixed!.accounts!,1);
+ assert(validSnapshot(parseMessageValue(folded) as Snapshot));
+ const tampered=structuredClone(folded);tampered.mixed!.accounts!.baseline!.last.cashAfter='1';
+ assert.throws(()=>parseMessageValue(tampered),/Incompatible world/);
+ // The successor folds a retained entry: its baseline must end at that entry.
+ const slid=structuredClone(delta);slid.mixed!.accounts=fold(delta.mixed!.accounts!,1);
+ assert(applyDelta(immutable(before),parseMessageValue(slid) as Delta));
+ const rewritten=structuredClone(slid);rewritten.mixed!.accounts!.transactions[0].operation='rewritten';
+ assert.equal(applyDelta(immutable(before),parseMessageValue(rewritten) as Delta),undefined);
+ const detached=structuredClone(slid);detached.mixed!.accounts!.baseline!.last={...detached.mixed!.accounts!.baseline!.last,expenditure:'1'};
+ assert.equal(applyDelta(immutable(before),parseMessageValue(detached) as Delta),undefined);
+});
 Deno.test('unknown profiles, overwritten terrain, malformed components, journal replay and future timestamps reject before reveal',async()=>{
  const before=await scene();
  const mutations:((s:Snapshot)=>void)[]=[

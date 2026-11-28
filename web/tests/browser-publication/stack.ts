@@ -125,7 +125,7 @@ export class PublicationStack {
           client: this.client,
           signal: AbortSignal.timeout(2000),
         });
-        if (response.ok && (await response.json()).protocolVersion === 12) {
+        if (response.ok && (await response.json()).protocolVersion === 13) {
           return;
         }
       } catch { /* Container may still be starting. */ }

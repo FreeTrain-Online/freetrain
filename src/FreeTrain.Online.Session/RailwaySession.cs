@@ -76,7 +76,7 @@ public sealed partial class SessionHost
             {
                 var state = RailwayState(query);
                 var plan = PlanRailway(state,query);
-                var reason = plan.Reason ?? (state.Revision == long.MaxValue || state.World.Revision == long.MaxValue ? "constructionOverflow" : null) ?? (plan.Booking.Charges.Length + plan.PendingCompletionCount > NormalRailwayConstruction.MaximumAccountTransactions-state.Construction.Accounts.Transactions.Length
+                var reason = plan.Reason ?? (state.Revision == long.MaxValue || state.World.Revision == long.MaxValue ? "constructionOverflow" : null) ?? (plan.Booking.Charges.Length > NormalRailwayConstruction.MaximumAccountTransactions
                     ? "accountCapacityLimit" : null);
                 if (reason == null && query.Infrastructure == "stationary")
                 {

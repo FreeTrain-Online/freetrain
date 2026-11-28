@@ -14,7 +14,7 @@ const serverURL='http://127.0.0.1:5420',webURL='http://127.0.0.1:4493';
 const directory=resolve(process.env.FREETRAIN_ONLINE_PROFILE_EVIDENCE??'../tmp/p4-23-capacity/browser'),saves=mkdtempSync(join(tmpdir(),'freetrain-capacity-'));
 const dll=resolve('../src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Online.Server.dll');
 const probe=resolve('../tools/TerrainTransportProbe/bin/Release/net10.0/TerrainTransportProbe.dll');
-const boot='/api/bootstrap?protocolVersion=12&contentVersion=terrain-content-1&contentVersion=reference-spatial-content-2&contentVersion=mixed-railway-content-1&metadataOnly=true';
+const boot='/api/bootstrap?protocolVersion=13&contentVersion=terrain-content-1&contentVersion=reference-spatial-content-2&contentVersion=mixed-railway-content-1&metadataOnly=true';
 let server:ChildProcess,web:ChildProcess;
 const log=(child:ChildProcess)=>captureProcess(child,child.spawnfile==='dotnet'?'backend':'preview',test.info().workerIndex);
 async function startServer(){server=log(spawn('dotnet',[dll,'--urls',serverURL],{env:{...process.env,FreeTrainOnline__Saves__Directory:saves,
@@ -198,7 +198,7 @@ test('P4-23 heavy resource field and exact railway picking while shared time run
  }finally{await memory.stop();}
 });
 
-for(const kind of ['voxel-edge','journal'])for(const locale of ['en','ja'])test(`P4 upper limit ${kind} ${locale}: last slot, useful rejection and unchanged recoverable world`,async({page})=>{
+for(const kind of ['voxel-edge'])for(const locale of ['en','ja'])test(`P4 upper limit ${kind} ${locale}: last slot, useful rejection and unchanged recoverable world`,async({page})=>{
  test.setTimeout(180000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  await page.addInitScript(()=>{
@@ -263,4 +263,40 @@ for(const kind of ['voxel-edge','journal'])for(const locale of ['en','ja'])test(
  await assertExact(stepped.mixed,saved.mixed,"stepped.mixed");await assertExact(stepped.packedTerrain,saved.packedTerrain,"stepped.packedTerrain");
  expect(errors).toEqual([]);
  writeFileSync(join(directory,`upper-limit-${kind}-${locale}.json`),JSON.stringify({kind,locale,railwayVoxels:saved.mixed.voxels.length,accountEntries:saved.mixed.accounts.transactions.length,reason,receipt,sha256:digest(full),noPartialEffect:true,reopenedExactly:true,clockStillWorks:true,pageErrors:errors},null,2)+'\n');
+});
+
+// The journal keeps its newest 8192 entries. Older ones fold into a saved
+// baseline, so a full journal never blocks construction or the clock.
+for(const locale of ['en','ja'])test(`journal window ${locale}: a full journal keeps building and slides into its saved baseline`,async({page})=>{
+ test.setTimeout(180000);
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
+ const bytes=readFileSync(join(fixtureRoot,'journal','world.json')),initial=JSON.parse(bytes.toString());
+ const text=JSON.parse(readFileSync(`src/locales/${locale}/app.json`,'utf8'));
+ await page.goto('/');await ready(page);
+ expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+await epoch(page),{data:bytes,timeout:60000})).ok()).toBe(true);
+ await expect(page.locator('canvas')).toHaveAttribute('data-world-epoch',await epoch(page));await ready(page);
+ if(locale==='ja'){await openPanel(page,'settings');await page.getByLabel('Language',{exact:true}).selectOption('ja');await closePanel(page);}
+ const snapshot=async()=>await(await page.request.get('/api/saves/download',{timeout:60000})).body();
+ const entries=initial.mixed.accounts.transactions.length;expect(entries).toBe(8191);expect(initial.mixed.accounts.baseline).toBeUndefined();
+ await page.getByRole('button',{name:text.track,exact:true}).click();
+ for(const start of [32,33]){
+  for(const [label,value] of [[text.railFromX,start],[text.railFromY,32],[text.railToX,start+1],[text.railToY,32],[text.buildLevel,2]] as const)await page.getByLabel(label,{exact:true}).fill(String(value));
+  const pending=page.waitForResponse(r=>r.url().includes('/api/railway/preview'));
+  await page.getByRole('button',{name:text.railCheck,exact:true}).click();expect((await(await pending).json()).legal).toBe(true);
+  await page.getByRole('button',{name:text.confirmTrack,exact:true}).click();
+  await expect(page.locator('.command-feedback')).toHaveText(text.accepted);
+ }
+ const full=await snapshot(),saved=JSON.parse(full.toString()),accounts=saved.mixed.accounts;
+ expect(accounts.transactions.length).toBe(8192);expect(accounts.baseline.last.sequence).toBe('1');
+ expect(accounts.transactions[0].sequence).toBe('2');expect(accounts.transactions.at(-1).sequence).toBe('8193');
+ await assertExact(accounts.baseline.last,initial.mixed.accounts.transactions[0],"accounts.baseline.last");
+ expect(saved.cash).toBe(accounts.transactions.at(-1).cashAfter);
+ expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+await epoch(page),{data:full,timeout:60000})).ok()).toBe(true);
+ await page.reload();await ready(page);expect(digest(await snapshot())).toBe(digest(full));
+ await page.getByRole('button',{name:text.step,exact:false}).click();
+ await expect(page.locator('.command-feedback')).toHaveText(text.accepted);
+ const stepped=JSON.parse((await snapshot()).toString());
+ expect(BigInt(stepped.clock.absoluteMinute)).toBeGreaterThan(BigInt(saved.clock.absoluteMinute));
+ await assertExact(stepped.mixed.accounts,accounts,"stepped.mixed.accounts");
+ expect(errors).toEqual([]);
 });

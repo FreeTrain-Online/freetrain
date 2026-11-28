@@ -41,9 +41,26 @@ public static class MixedWire
     private static PositionRead P(Location p)=>new(p.X,p.Y,p.Z);
     private static DefinitionRead? Read(DefinitionReference? d) => d == null ? null : new(d.PackId,d.ContributionId,d.RecipeId);
     private static DefinitionReference? Restore(DefinitionRead? d) => d == null ? null : new(d.PackId,d.ContributionId,d.RecipeId);
+    private static AccountTransactionRead ReadTransaction(AccountTransaction t) => new(t.Sequence,
+        t.WorldRevision,t.AbsoluteMinute,t.Operation,t.Genre.SourceId(),t.Expenditure,t.TopUps,t.CashAfter,t.Revenue);
+    private static AccountTransaction RestoreTransaction(AccountTransactionRead t) => new(t.Sequence,t.WorldRevision,t.AbsoluteMinute,t.Operation,
+        Enum.GetValues<AccountGenre>().Single(g => g.SourceId() == t.Genre),t.Expenditure,t.TopUps,t.CashAfter,t.Revenue);
+    private static AccountRecorderRead ReadRecorder(AccountRecorder r) =>
+        new(r.Day,r.Month,r.Year,r.Yesterday,r.LastMonth,r.LastYear,r.DayAgo.ToArray(),r.MonthAgo.ToArray());
+    private static AccountRecorder RestoreRecorder(AccountRecorderRead r) =>
+        new(r.Day,r.Month,r.Year,r.Yesterday,r.LastMonth,r.LastYear,[..r.DayAgo],[..r.MonthAgo]);
     private static ConstructionAccountsRead ReadAccounts(ConstructionAccounts a) =>
-        new(a.InitialCash,a.Settings.BankruptcyIncrement,a.Transactions.Select(t => new AccountTransactionRead(t.Sequence,
-            t.WorldRevision,t.AbsoluteMinute,t.Operation,t.Genre.SourceId(),t.Expenditure,t.TopUps,t.CashAfter,t.Revenue)).ToArray());
+        new(a.InitialCash,a.Settings.BankruptcyIncrement,a.Transactions.Select(ReadTransaction).ToArray(),
+            a.Baseline is not {} b ? null : new(b.TopUps,ReadTransaction(b.Last),Enum.GetValues<AccountGenre>()
+                .Select(g => new AccountGenreHistoryRead(g.SourceId(),ReadRecorder(b.History[g].Sales),ReadRecorder(b.History[g].Expenditures))).ToArray()));
+    private static AccountBaseline? RestoreBaseline(AccountBaselineRead? b)
+    {
+        if (b == null) return null;
+        var genres = Enum.GetValues<AccountGenre>();
+        if (b.History.Length != genres.Length || b.History.Where((h,i) => h.Genre != genres[i].SourceId()).Any())
+            throw new ArgumentException("Invalid account history genres.");
+        return new(b.TopUps,RestoreTransaction(b.Last),new(b.History.Select(h => new AccountGenreHistory(RestoreRecorder(h.Sales),RestoreRecorder(h.Expenditures))).ToImmutableArray()));
+    }
     public static MixedRead Read(MixedConstructionState state)
     {
         if (state.Accounts.Transactions.Length > ProtocolIdentity.MaximumAccountTransactions)
@@ -103,8 +120,7 @@ public static class MixedWire
             data.SpeedLimits is {} limits ? new SpeedLimits(Locations(limits.Low),Locations(limits.Medium),Locations(limits.Fast)) : null,
             FleetWire.Restore(data.Fleet, profile.FleetProfile), StationWire.Restore(data.StationGraph, profile.Stations), CityWire.Restore(data.City,profile.City));
         var accounts = ConstructionAccounts.Restore(new(data.Accounts.InitialCash,new(data.Accounts.BankruptcyIncrement),
-            data.Accounts.Transactions.Select(t => new AccountTransaction(t.Sequence,t.WorldRevision,t.AbsoluteMinute,t.Operation,
-                Enum.GetValues<AccountGenre>().Single(g => g.SourceId() == t.Genre),t.Expenditure,t.TopUps,t.CashAfter,t.Revenue)).ToImmutableArray()));
+            data.Accounts.Transactions.Select(RestoreTransaction).ToImmutableArray(),RestoreBaseline(data.Accounts.Baseline)));
         return new(world,accounts);
     }
     public static MixedRead Read(MixedSessionState state)
@@ -141,7 +157,7 @@ public static class MixedWire
         {
             Ruleset = ProtocolIdentity.MixedRuleset, ContentVersion = ProtocolIdentity.MixedContent,
             Cash = state.Construction.Accounts.Cash, Entities = publication.Combined,
-            LiveMixed = new(data.GeometryRevision, data.NextEntityId, state.Construction.Accounts.Transactions.Length,
+            LiveMixed = new(data.GeometryRevision, data.NextEntityId, state.Construction.Accounts.LastSequence,
                 data.Voxels, data.Slopes, data.SpeedLimits, data.Fleet, queue, data.StationGraph,
                 city == null ? null : new(city.Format, city.Properties, city.Structures, city.Ground, city.Producers,
                     city.Fences, city.Settings, city.Plans, city.LandCache, city.FenceHosts, city.HeatCallback, city.DevelopmentCallback))

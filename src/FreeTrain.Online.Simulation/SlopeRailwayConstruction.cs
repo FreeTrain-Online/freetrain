@@ -203,7 +203,7 @@ public static class SlopeRailwayConstruction
         if (!plan.Legal) throw new InvalidOperationException(plan.Reason);
         var actual=Preview(state.World,plan.Selected,plan.Climb,plan.Operation);
         if (!actual.Legal) throw new InvalidOperationException(actual.Reason);
-        if (state.Accounts.Transactions.Length+actual.Booking.Charges.Length>NormalRailwayConstruction.MaximumAccountTransactions)
+        if (actual.Booking.Charges.Length>NormalRailwayConstruction.MaximumAccountTransactions)
             throw new InvalidOperationException("accountCapacityLimit");
         var c=actual.Candidate!;
         return state.Replace(state.World.Revision,c.Terrain,c.Spatial.Capture(),c.Voxels,c.Slopes,actual.Booking,time,

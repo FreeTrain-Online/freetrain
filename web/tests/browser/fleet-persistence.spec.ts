@@ -9,7 +9,7 @@ import {browserFixture} from './generated-fixtures.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {ready,closePanel} from './browser-helpers.ts';
-const boot='/api/bootstrap?protocolVersion=12&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const boot='/api/bootstrap?protocolVersion=13&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const snapshot=(page:Page)=>bootstrapSnapshot(page,boot);
 
 test('P5-14 Outside exit exchange and return agree for EN/JA peers through HTTP reopen and restart',async({page,browser,baseURL,worldServer,sessions})=>{
@@ -68,7 +68,7 @@ test('P5-14 Outside exit exchange and return agree for EN/JA peers through HTTP 
     expect(train.boardingOrigin).toEqual({kind:'outside',location:{x:40,y:20,z:2},heading:2,countdown:51});
     if(phase.suffix==='.charged'){
      const [fare,cost]=accounts.transactions;
-     expect(current.mixed.journalCursor).toBe(2);expect(cost.expenditure).toBe('130000');
+     expect(current.mixed.journalCursor).toBe('2');expect(cost.expenditure).toBe('130000');
      expect(cost.worldRevision).toBe(fare.worldRevision);expect(cost.absoluteMinute).toBe(fare.absoluteMinute);
     }
    }

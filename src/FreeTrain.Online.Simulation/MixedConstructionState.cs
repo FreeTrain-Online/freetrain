@@ -10,7 +10,8 @@ public sealed class MixedConstructionState
     {
         ArgumentNullException.ThrowIfNull(world);
         Accounts = accounts ?? new(); World = world;
-        if (!Accounts.Transactions.IsEmpty && Accounts.Transactions[^1].WorldRevision > world.Revision)
+        var latest = Accounts.Transactions.IsEmpty ? Accounts.Baseline?.Last : Accounts.Transactions[^1];
+        if (latest != null && latest.WorldRevision > world.Revision)
             throw new ArgumentException("Booking is newer than geometry.");
     }
 

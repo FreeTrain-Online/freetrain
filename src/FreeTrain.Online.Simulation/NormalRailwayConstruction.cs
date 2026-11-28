@@ -176,7 +176,6 @@ public static class NormalRailwayConstruction
         // Revalidation must retain the quoted intermediate nodes as well as the endpoints.
         var actual=Preview(state.World,plan.Topology.From,plan.Topology.To,plan.Topology.Removal,plan.Topology.ReverseBend,plan.Topology.Via);
         if (!actual.Legal) throw new InvalidOperationException(actual.Reason);
-        if (state.Accounts.Transactions.Length >= MaximumAccountTransactions) throw new InvalidOperationException("accountCapacityLimit");
         var candidate=actual.Candidate!;
         return state.Replace(state.World.Revision,candidate.Terrain,candidate.Spatial.Capture(),candidate.Voxels,candidate.Slopes,
             actual.Booking,time,plan.Topology.Removal ? "normalRailRemoval" : "normalRailBuild");

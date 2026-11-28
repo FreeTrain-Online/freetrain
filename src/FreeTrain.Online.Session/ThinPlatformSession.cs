@@ -36,7 +36,7 @@ public sealed partial class SessionHost
                 {
                     try { MixedWire.ValidateTransition(state,ThinPlatformConstruction.Commit(state,plan)); }
                     catch (Exception ex) when (ex is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException)
-                    { reason = state.Construction.Accounts.Transactions.Length+plan.Booking.Charges.Length > NormalRailwayConstruction.MaximumAccountTransactions
+                    { reason = plan.Booking.Charges.Length > NormalRailwayConstruction.MaximumAccountTransactions
                         ? "accountCapacityLimit" : "constructionOverflow"; }
                 }
                 static PositionRead P(Location p) => new(p.X,p.Y,p.Z);

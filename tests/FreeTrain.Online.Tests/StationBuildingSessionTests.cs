@@ -153,17 +153,19 @@ public class StationBuildingSessionTests
         Assert.Equal(before,await Save(h));
     }
     [Fact]
-    public async Task Account_capacity_and_late_cash_overflow_reject_before_any_station_timers_or_geometry_publish()
+    public async Task Full_journal_is_buildable_and_late_cash_overflow_rejects_before_any_station_timers_or_geometry_publish()
     {
         var empty=Empty();
         var exhausted=ConstructionAccounts.Restore(new(ConstructionAccounts.DefaultInitialCash,new(),
             Enumerable.Range(1,ProtocolIdentity.MaximumAccountTransactions).Select(n=>new AccountTransaction(n,n,517,"existing",AccountGenre.RailService,0,0,ConstructionAccounts.DefaultInitialCash)).ToImmutableArray()));
         var w=new MixedWorld(empty.World.Profile,empty.World.Terrain,empty.World.Spatial.Capture(),[],[],revision:ProtocolIdentity.MaximumAccountTransactions);
-        foreach (var accounts in new[]{exhausted,new ConstructionAccounts(long.MinValue)})
+        using (var full=Host(new MixedSessionState(new(w,exhausted),empty.Provenance,clock:new(517,0,[]),revision:w.Revision)))
+            Assert.Null(full.PreviewStationBuilding(Query(full)).Reason);
+        foreach (var accounts in new[]{new ConstructionAccounts(long.MinValue)})
         {
             var state=new MixedSessionState(new(w,accounts),empty.Provenance,clock:new(517,0,[]),revision:w.Revision);
             using var h=Host(state);var before=await Save(h);var q=Query(h);
-            Assert.Equal(ReferenceEquals(accounts,exhausted) ? "accountCapacityLimit" : "constructionOverflow",h.PreviewStationBuilding(q).Reason);
+            Assert.Equal("constructionOverflow",h.PreviewStationBuilding(q).Reason);
             Assert.Equal("invalidPlacement",Assert.IsType<RejectedMessage>(await Send(h,new EditStationBuildingCommand(q,Definition.Price))).Code);
             Assert.Equal(before,await Save(h));
         }

@@ -397,11 +397,9 @@ public sealed class CityCandidate
     {
         var graph=construction.World.City ?? throw new ArgumentException("Missing city graph.");
         var callbacks=graph.Callbacks;
-        var railwaySites=construction.World.Voxels.Where(v=>v.Construction!=null).Select(v=>v.OwnerId).Distinct().Count();
-        if(construction.Accounts.Transactions.Length+railwaySites>NormalRailwayConstruction.MaximumAccountTransactions ||
-            callbacks.Where(a=>a.HandlerId.StartsWith("city/construction/",StringComparison.Ordinal))
+        if(callbacks.Where(a=>a.HandlerId.StartsWith("city/construction/",StringComparison.Ordinal))
                 .Any(a=>a.DueMinute-clock.AbsoluteMinute>119))
-            throw new ArgumentException("City account/schedule capacity exceeded.");
+            throw new ArgumentException("City schedule capacity exceeded.");
         if(callbacks.Any(a=>!clock.Pending.Contains(a))) throw new ArgumentException("Missing city callback registration.");
         var railway=StationaryConstruction.Bindings(construction.World).Keys.ToHashSet(StringComparer.Ordinal);
         if(clock.Pending.Any(a=>railway.Contains(a.HandlerId) && (a.Interval!=0 || a.DueMinute-clock.AbsoluteMinute>119)))

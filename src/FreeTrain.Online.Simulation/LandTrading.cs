@@ -50,8 +50,7 @@ public static class LandTrading
         }
         if(action=="inspect" || !cells.Any(c=>c.Status is "buyable" or "sellable"))
             return new(before,before,cells.ToImmutable(),reclaimed.ToImmutableArray(),traversal.Amount);
-        var reserved=world.Voxels.Where(v=>v.Construction!=null).Select(v=>v.OwnerId).Distinct().Count();
-        if(traversal.Charges.Count+traversal.Revenues.Count>NormalRailwayConstruction.MaximumAccountTransactions-before.Construction.Accounts.Transactions.Length-reserved)
+        if(traversal.Charges.Count+traversal.Revenues.Count>NormalRailwayConstruction.MaximumAccountTransactions)
             throw new ArgumentException("Land account capacity exceeded.");
         var state=CityConstruction.Without(graph.State,removed) with {Properties=properties.ToImmutable()};
         var terrain=world.Terrain;

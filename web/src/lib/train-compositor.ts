@@ -69,14 +69,12 @@ export class TrainCompositor {
   }
   private compose(ops:TerrainOperation[],dynamic:TerrainOperation[]) {
     const staticOps=ops.filter(op=>op.target.kind!=='train'||!this.hidden.has(op.target.carId)).sort((a,b)=>this.spatial?this.spatial.compare(a,b):this.order.get(a)!-this.order.get(b)!);
-    const foregrounds=staticOps.filter(op=>op.tunnel||isPlatform(op));
+    // A fractional car overlaps sprites from multiple track cells. It keeps its
+    // own depth slot; tunnel and platform foregrounds that precede that slot are
+    // cut out of the car instead. Moving the car ahead of them would also move it
+    // ahead of unrelated neighbors, such as station buildings beside the track.
     for(const op of dynamic){
       const rank=this.rank(op);let i=0;while(i<staticOps.length&&this.rank(staticOps[i])<=rank)i++;
-      // A fractional car overlaps sprites from multiple track cells. Keep
-      // tunnel and platform foregrounds ahead of it across the voxel join.
-      const cover=foregrounds.find(o=>(o.tunnel&&o.target.position.z===op.target.position.z||this.platformPass(o,op)==='foreground')&&
-        overlaps(this.scene!.boundsFor(o),this.scene!.boundsFor(op)));
-      if(cover)i=Math.min(i,staticOps.indexOf(cover));
       staticOps.splice(i,0,op);
     }
     return staticOps;
@@ -110,6 +108,18 @@ export class TrainCompositor {
     const alongTrack=sameLevel&&(alongX&&p.y===a.y||alongY&&p.x===a.x);
     if(alongTrack||atEndpoint(a)||atEndpoint(b))return (op.layer.frame.stage??20)>=30?'foreground':'background';
   }
+  /** Cells beside a straight run on its far side (lower y-x) are behind the
+   * whole car. Its rounded depth slot can still precede a same-row neighbor,
+   * e.g. a station building, while the car spans two track cells. */
+  private behindTrack(op:TerrainOperation,car:TerrainOperation) {
+    if(car.target.kind!=='train'||this.isMoving(op))return false;
+    const {from,to}=this.routes.get(car.target.carId)!;
+    const a=from.position,b=to.position,p=op.target.position;
+    const near=(v:number,s:number,t:number)=>v>=Math.min(s,t)-1&&v<=Math.max(s,t)+1;
+    if(a.y===b.y&&a.x!==b.x)return p.y<a.y&&near(p.x,a.x,b.x);
+    if(a.x===b.x&&a.y!==b.y)return p.x>a.x&&near(p.y,a.y,b.y);
+    return false;
+  }
   private foregroundCovers(op:TerrainOperation,car:TerrainOperation) {
     return this.tunnelCovers(op,car)||this.platformPass(op,car)==='foreground';
   }
@@ -117,6 +127,7 @@ export class TrainCompositor {
     if(!this.isMoving(car)||car.target.kind!=='train')return false;
     if(this.isMoving(op)&&'layer' in op&&'layer' in car)return compareTrainLayers(op.layer,car.layer)<0;
     if(this.platformPass(op,car)==='background')return true;
+    if(this.behindTrack(op,car))return true;
     const route=this.routes.get(car.target.carId)!;
     const pose=route.from.slope?route.from:route.to,slope=pose.slope;
     const base=slope?pose.position.z-Math.floor(slope.level/2):route.from.position.z;
@@ -171,23 +182,30 @@ export class TrainCompositor {
     const foregrounds=ops.filter(op=>op.tunnel||isPlatform(op));
     const blockers=new Map(moving.map(car=>[car,foregrounds.filter(op=>this.foregroundCovers(op,car)&&overlaps(this.scene!.boundsFor(op),this.scene!.boundsFor(car)))]));
     let maskCount=0;
-    const maskFor=(car:TerrainOperation)=>{
-      if(masks.has(car))return masks.get(car);
+    const clip=(car:TerrainOperation,covers:readonly TerrainOperation[])=>{
       const b=this.scene!.boundsFor(car),left=Math.max(0,Math.floor(view.x+b.left*view.zoom)-1),top=Math.max(0,Math.floor(view.y+b.top*view.zoom)-1);
       const w=Math.min(width,Math.ceil(view.x+b.right*view.zoom)+1)-left,h=Math.min(height,Math.ceil(view.y+b.bottom*view.zoom)+1)-top;
-      if(w<=0||h<=0){masks.set(car,undefined);return;}
+      if(w<=0||h<=0)return;
       const image=this.carMasks[maskCount++]??=new OffscreenCanvas(w,h);
       if(image.width<w)image.width=w;if(image.height<h)image.height=h;
       const ink=image.getContext('2d')!;ink.setTransform(1,0,0,1,0,0);ink.clearRect(0,0,w,h);
       const local={...view,x:view.x-left,y:view.y-top};
       this.scene!.paintOperations(ink as unknown as CanvasRenderingContext2D,local,w,h,[car]);
       ink.globalCompositeOperation='destination-out';
-      this.scene!.paintOperations(ink as unknown as CanvasRenderingContext2D,local,w,h,blockers.get(car)!);
+      this.scene!.paintOperations(ink as unknown as CanvasRenderingContext2D,local,w,h,covers);
       ink.globalCompositeOperation='source-over';
-      const mask={image,left,top,width:w,height:h};masks.set(car,mask);return mask;
+      return {image,left,top,width:w,height:h};
     };
-    const cars:TerrainOperation[]=[];
+    const maskFor=(car:TerrainOperation)=>{
+      if(!masks.has(car))masks.set(car,clip(car,blockers.get(car)!));
+      return masks.get(car);
+    };
+    const cars:TerrainOperation[]=[],painted=new Set<TerrainOperation>();
     for(const op of ops) {
+      // Foregrounds already painted below this car's slot stay visible.
+      const covers=this.isMoving(op)?blockers.get(op)!.filter(o=>painted.has(o)):[];
+      const sprite=covers.length?clip(op,covers):undefined;
+      painted.add(op);
       const covered=cars.filter(car=>this.maskedBy(op,car)&&overlaps(this.scene!.boundsFor(car),this.scene!.boundsFor(op)));
       if(covered.length) {
         const b=this.scene!.boundsFor(op),left=Math.max(0,Math.floor(view.x+b.left*view.zoom)-1),top=Math.max(0,Math.floor(view.y+b.top*view.zoom)-1);
@@ -197,7 +215,8 @@ export class TrainCompositor {
         const image=this.maskedImage??=new OffscreenCanvas(w,h);
         if(image.width<w)image.width=w;if(image.height<h)image.height=h;
         const paint=image.getContext('2d')!;paint.setTransform(1,0,0,1,0,0);paint.clearRect(0,0,w,h);
-        this.scene!.paintOperations(paint as unknown as CanvasRenderingContext2D,local,w,h,[op]);
+        if(!covers.length)this.scene!.paintOperations(paint as unknown as CanvasRenderingContext2D,local,w,h,[op]);
+        else if(sprite)paint.drawImage(sprite.image,0,0,sprite.width,sprite.height,sprite.left-left,sprite.top-top,sprite.width,sprite.height);
         paint.globalCompositeOperation='destination-out';
         for(const car of covered) {
           if(!blockers.get(car)?.length){this.scene!.paintOperations(paint as unknown as CanvasRenderingContext2D,local,w,h,[car]);continue;}
@@ -205,7 +224,8 @@ export class TrainCompositor {
           if(mask)paint.drawImage(mask.image,0,0,mask.width,mask.height,mask.left-left,mask.top-top,mask.width,mask.height);
         }
         paint.globalCompositeOperation='source-over';ctx.drawImage(image,0,0,w,h,left,top,w,h);
-      }else this.scene!.paintOperations(ctx,view,width,height,[op]);
+      }else if(!covers.length)this.scene!.paintOperations(ctx,view,width,height,[op]);
+      else if(sprite)ctx.drawImage(sprite.image,0,0,sprite.width,sprite.height,sprite.left,sprite.top,sprite.width,sprite.height);
       if(this.isMoving(op))cars.push(op);
     }
   }
@@ -260,6 +280,8 @@ export class TrainCompositor {
     for(let i=ops.length-1;i>=0;i--) {
       const op=ops[i];
       if(ops.some((car,j)=>j<i&&this.maskedBy(op,car)&&hit(car)&&!ops.some(o=>this.foregroundCovers(o,car)&&hit(o))))continue;
+      // The painted car is cut where foregrounds below its slot cover it.
+      if(this.isMoving(op)&&ops.some((o,j)=>j<i&&this.foregroundCovers(o,op)&&hit(o)))continue;
       const target=hit(op);if(target)return target;
     }
   }

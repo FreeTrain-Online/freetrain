@@ -85,14 +85,16 @@ public class GarageConstructionTests
         var next=GarageRailwayConstruction.Apply(state,p,new(0));Assert.Throws<InvalidOperationException>(()=>GarageRailwayConstruction.Apply(next,p,new(0)));
     }
     [Fact]
-    public void Cumulative_removal_reserves_every_journal_entry_before_atomic_publication()
+    public void Cumulative_removal_books_past_a_nearly_full_journal()
     {
         var w=World();var end=Start with{X=16};w=Apply(w,GarageRailwayConstruction.Preview(w,Start,end));
         var accounts=new ConstructionAccounts().Book(new ConstructionBooking(Enumerable.Repeat(new AccountCharge(AccountGenre.RailService,0),8191)),w.Revision,new(0),"fixture");
         var state=new MixedConstructionState(w,accounts);var p=GarageRailwayConstruction.Preview(w,Start,end,true);
         Assert.Equal(2,p.Booking.Charges.Length);
-        Assert.Equal("accountCapacityLimit",Assert.Throws<InvalidOperationException>(()=>GarageRailwayConstruction.Apply(state,p,new(0))).Message);
-        Assert.Equal(8191,state.Accounts.Transactions.Length);Assert.All(w.Voxels,v=>Assert.Equal(RailwayHandler.Garage,w.Profile.Resolve(v.Traffic!.Rail!.Definition).Handler));
+        // The journal slides; only one operation's own entries are bounded.
+        var after=GarageRailwayConstruction.Apply(state,p,new(0));
+        Assert.Equal(8193,after.Accounts.Transactions.Length);Assert.Equal(8191,state.Accounts.Transactions.Length);
+        Assert.Equal(8192,after.Accounts.Compact().Transactions.Length);
     }
 
     [Fact]

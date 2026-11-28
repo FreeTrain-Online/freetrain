@@ -132,7 +132,6 @@ internal static class ElevatedRailwayConstruction
         if (!plan.Legal) throw new InvalidOperationException(plan.Reason);
         var actual=Preview(state.World,plan.Topology.From,plan.Topology.To,plan.Topology.Removal,girder);
         if (!actual.Legal) throw new InvalidOperationException(actual.Reason);
-        if (state.Accounts.Transactions.Length>=NormalRailwayConstruction.MaximumAccountTransactions) throw new InvalidOperationException("accountCapacityLimit");
         var w=actual.Candidate!;
         return state.Replace(state.World.Revision,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,actual.Booking,time,
             girder ? (plan.Topology.Removal ? "girderRemoval" : "girderBuild") : (plan.Topology.Removal ? "bridgeRemoval" : "bridgeBuild"));

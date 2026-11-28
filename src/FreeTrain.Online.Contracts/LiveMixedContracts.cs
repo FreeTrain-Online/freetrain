@@ -2,8 +2,9 @@ using System.Text.Json.Serialization;
 
 namespace FreeTrain.Online.Contracts;
 
-// The live projection carries a journal cursor. The balance is Snapshot/Delta.Cash.
-public sealed record LiveMixedRead(long GeometryRevision, long NextEntityId, int JournalCursor,
+// The live projection carries a journal cursor: the last booked account sequence
+// (zero before any booking). The balance is Snapshot/Delta.Cash.
+public sealed record LiveMixedRead(long GeometryRevision, long NextEntityId, long JournalCursor,
     RailwayVoxelRead[] Voxels, SlopeOwnerRead[] Slopes,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SpeedLimitsRead? SpeedLimits = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FleetRead? Fleet = null,
@@ -29,7 +30,7 @@ public sealed record SectionPatch<T, TChanges>(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FieldPatch<T>? Replace = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TChanges? Changes = null) where T : class where TChanges : class;
 
-public sealed record LiveMixedPatch(long GeometryRevision, long NextEntityId, int JournalCursor,
+public sealed record LiveMixedPatch(long GeometryRevision, long NextEntityId, long JournalCursor,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RowPatch<RailwayVoxelRead>? Voxels = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RowPatch<SlopeOwnerRead>? Slopes = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FieldPatch<SpeedLimitsRead>? SpeedLimits = null,

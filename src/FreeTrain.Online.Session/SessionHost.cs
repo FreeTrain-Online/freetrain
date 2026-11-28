@@ -431,12 +431,6 @@ public sealed partial class SessionHost : IDisposable
             Halt(HaltReasons.ControllerUnavailable);
             return false;
         }
-        catch (AccountCapacityException)
-        {
-            // The append-only ledger cannot book this minute's transactions.
-            Halt(HaltReasons.AccountCapacityLimit);
-            return false;
-        }
         catch (Exception e) when (e is OverflowException or ArgumentException)
         {
             // Candidate validation/arithmetic rejected this minute. Resolve an

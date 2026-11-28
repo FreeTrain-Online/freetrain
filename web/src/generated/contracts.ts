@@ -85,8 +85,7 @@ export type PlaybackRate = 0.125 | 0.25 | 0.5 | 1 | 2;
 /**
  * Why the host paused the clock by itself. Reads carry it until a successful run or minute, or a world replacement; absent means no halt.
  */
-export type HaltReason =
-  "accountCapacityLimit" | "cityConsumerUnavailable" | "controllerUnavailable" | "minuteRejected" | "clockLimit";
+export type HaltReason = "cityConsumerUnavailable" | "controllerUnavailable" | "minuteRejected" | "clockLimit";
 export type CommandPayload =
   | {
       kind: "run";
@@ -338,7 +337,7 @@ export type LiveCityPatch =
 
 export interface Join {
   type: "join";
-  protocolVersion: 12;
+  protocolVersion: 13;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;
@@ -616,9 +615,12 @@ export interface ConstructionAccounts {
   initialCash: Money;
   bankruptcyIncrement: EntityId;
   /**
+   * The most recent journal entries, oldest first; at most 8192 are retained.
+   *
    * @maxItems 8192
    */
   transactions: AccountTransaction[];
+  baseline?: AccountBaseline;
 }
 export interface AccountTransaction {
   sequence: EntityId;
@@ -634,6 +636,95 @@ export interface AccountTransaction {
   topUps: Counter;
   cashAfter: Counter;
   revenue?: Counter;
+}
+/**
+ * What journal entries older than the retained window folded into: cumulative rescue count, the last folded entry, and per-genre history (in genre order) as of its minute. Absent until the journal first overflows.
+ */
+export interface AccountBaseline {
+  topUps: Counter;
+  last: AccountTransaction;
+  /**
+   * @minItems 4
+   * @maxItems 4
+   */
+  history: [AccountGenreHistory, AccountGenreHistory, AccountGenreHistory, AccountGenreHistory];
+}
+export interface AccountGenreHistory {
+  genre:
+    | "{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}"
+    | "{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}"
+    | "{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}"
+    | "{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}";
+  sales: AccountRecorder;
+  expenditures: AccountRecorder;
+}
+/**
+ * Source TransactionHistory.Recorder: today, this month before today, this year before this month, the previous day/month/fiscal year, and the 32-day and 13-month windows.
+ */
+export interface AccountRecorder {
+  day: Counter;
+  month: Counter;
+  year: Counter;
+  yesterday: Counter;
+  lastMonth: Counter;
+  lastYear: Counter;
+  /**
+   * @minItems 32
+   * @maxItems 32
+   */
+  dayAgo: [
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter
+  ];
+  /**
+   * @minItems 13
+   * @maxItems 13
+   */
+  monthAgo: [
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter
+  ];
 }
 export interface SpeedLimits {
   /**
@@ -1302,7 +1393,10 @@ export interface LiveMixed {
   queue?: MixedQueue;
   stationGraph?: StationGraph;
   city?: LiveCity;
-  journalCursor: number;
+  /**
+   * Last booked account sequence; zero before any booking.
+   */
+  journalCursor: string;
 }
 export interface LiveCity {
   format: 1;
@@ -1646,7 +1740,10 @@ export interface TerrainCellChange {
 export interface LiveMixedPatch {
   geometryRevision: Counter;
   nextEntityId: EntityId;
-  journalCursor: number;
+  /**
+   * Last booked account sequence; zero before any booking.
+   */
+  journalCursor: string;
   voxels?: LiveVoxelRows;
   slopes?: LiveSlopeRows;
   speedLimits?: LiveSpeedLimitsField;
@@ -2068,7 +2165,7 @@ export interface StateChunk {
 }
 export interface SessionOffer {
   type: "sessionOffer";
-  protocolVersion: 12;
+  protocolVersion: 13;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;

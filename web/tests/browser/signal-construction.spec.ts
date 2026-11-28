@@ -31,7 +31,7 @@ for(const ja of [false,true])test(`signal types, directions, replacement, restor
    const primary=page.getByRole('button',{name:text.confirm,exact:true});
    if(ja&&!extended()){await expect(primary).toBeInViewport();await primary.focus();await page.keyboard.press('Enter');}else await primary.click();
    await expect(page.getByTestId('rail-route')).toHaveCount(0);
-   const built=await state(page),v=built.mixed.voxels[0];expect(v.traffic.rail.definition.contributionId).toBe(type);expect(v.traffic.rail.direction).toBe(d);expect(v.traffic.rail.pattern).toBe(d%4===0?10:4);await assertExact(built.mixed.journalCursor,0,"built.mixed.accounts.transactions");
+   const built=await state(page),v=built.mixed.voxels[0];expect(v.traffic.rail.definition.contributionId).toBe(type);expect(v.traffic.rail.direction).toBe(d);expect(v.traffic.rail.pattern).toBe(d%4===0?10:4);await assertExact(built.mixed.journalCursor,'0',"built.mixed.accounts.transactions");
    await expect.poll(async()=>JSON.stringify((await state(peer)).mixed)).toBe(JSON.stringify(built.mixed));
    await expect(page.locator('canvas')).toHaveAttribute('data-presentation','ready');expect((await pixels(page,[v]))[0]).toBeGreaterThan(3);
    if(extended()||!ja&&type===types[0]&&d===0){
@@ -41,7 +41,7 @@ for(const ja of [false,true])test(`signal types, directions, replacement, restor
    for(const [name,value] of [[ja?'始点 X':'Start X',30],[ja?'始点 Y':'Start Y',27],[ja?'線路の高さ':'Track level',1]] as const)await page.getByLabel(name,{exact:true}).fill(String(value));
    await page.getByRole('button',{name:ja?'経路をプレビュー':'Preview route',exact:true}).click();await expect(page.getByRole('button',{name:text.confirm,exact:true})).toBeDisabled();
    await page.getByLabel(text.action,{exact:true}).selectOption('remove');await page.getByRole('button',{name:ja?'経路をプレビュー':'Preview route',exact:true}).click();await expect(page.getByRole('button',{name:text.confirm,exact:true})).toBeEnabled();await page.getByRole('button',{name:text.confirm,exact:true}).click();await expect(page.getByTestId('rail-route')).toHaveCount(0);
-   const removed=await state(page);expect(removed.mixed.voxels[0].traffic.rail.definition.contributionId).toBe(`system:pattern/${d%4===0?10:4}`);expect(removed.mixed.voxels[0].ownerId).toBe(v.ownerId);await assertExact(removed.mixed.journalCursor,0,"(await savedMixed(page)).accounts.transactions");
+   const removed=await state(page);expect(removed.mixed.voxels[0].traffic.rail.definition.contributionId).toBe(`system:pattern/${d%4===0?10:4}`);expect(removed.mixed.voxels[0].ownerId).toBe(v.ownerId);await assertExact(removed.mixed.journalCursor,'0',"(await savedMixed(page)).accounts.transactions");
   }
  }finally{await peer.close();await replace(page,original);}
 });

@@ -87,7 +87,7 @@
   let previousEpoch: string | undefined;
   const text = $derived(messages[view.locale]);
   const haltMessages = {
-    accountCapacityLimit: 'haltAccountCapacityLimit', cityConsumerUnavailable: 'haltCityConsumerUnavailable',
+    cityConsumerUnavailable: 'haltCityConsumerUnavailable',
     controllerUnavailable: 'haltControllerUnavailable', minuteRejected: 'haltMinuteRejected', clockLimit: 'haltClockLimit',
   } as const satisfies Record<HaltReason, keyof typeof text>;
   const read = $derived(view.read);

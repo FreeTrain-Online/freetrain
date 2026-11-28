@@ -91,8 +91,8 @@ public static class CityConstruction
         var volume=checked(d.SizeX*d.SizeY*height);
         if(volume>Clock.MaximumPending-retained.Length)
             throw new ArgumentException("City construction queue capacity exceeded.");
-        var railwaySites=world.Voxels.Where(v=>v.Construction!=null).Select(v=>v.OwnerId).Distinct().Count();
-        if(booking.Charges.Length>NormalRailwayConstruction.MaximumAccountTransactions-before.Construction.Accounts.Transactions.Length-railwaySites)
+        // One operation books at most one journal window.
+        if(booking.Charges.Length>NormalRailwayConstruction.MaximumAccountTransactions)
             throw new ArgumentException("City construction account capacity exceeded.");
         var id=world.Spatial.NextEntityId;
         var nextId=checked(id+1);

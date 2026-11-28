@@ -151,7 +151,7 @@ test('named controllers can be created and configured before buying a train',asy
  const controls=await manager(page);await controls.getByRole('button',{name:en.controllerCreate,exact:true}).click();
  let dialog=page.getByRole('dialog',{name:en.controllerCreate,exact:true});await dialog.getByLabel(en.controllerName,{exact:true}).fill('Before trains');
  await dialog.getByRole('button',{name:en.controllerApply,exact:true}).click();await expect(dialog).toHaveCount(0);
- const after=await state(page);await assertExact(after.mixed.fleet.trains,[],"after.mixed.fleet.trains");await assertExact(after.mixed.journalCursor,0,"after.mixed.accounts.transactions");expect(after.tick).toBe(initial.tick);
+ const after=await state(page);await assertExact(after.mixed.fleet.trains,[],"after.mixed.fleet.trains");await assertExact(after.mixed.journalCursor,'0',"after.mixed.accounts.transactions");expect(after.tick).toBe(initial.tick);
  const controller=after.mixed.fleet.controllers.find((c:any)=>c.name==='Before trains');expect(controller.kind).toBe('timetable');
  await controls.getByRole('combobox',{name:en.controllerManager,exact:true}).selectOption(controller.id);
  const before=await(await page.request.get('/api/saves/download')).body();

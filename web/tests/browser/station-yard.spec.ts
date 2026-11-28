@@ -10,7 +10,7 @@ import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {ready} from './browser-helpers.ts';
 
-const boot='/api/bootstrap?protocolVersion=12&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const boot='/api/bootstrap?protocolVersion=13&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const snapshot=(p:Page)=>bootstrapSnapshot(p,boot);
 
 test('P6-19 constructed yard Simple wait and packed departure publish atomically to EN/JA peers through checkpoint restart',async({page,browser,baseURL,worldServer,sessions})=>{

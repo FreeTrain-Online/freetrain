@@ -122,6 +122,22 @@ export function immutable<T extends object>(value: T): T {
   for (const child of Object.values(value)) if (child && typeof child === 'object') immutable(child);
   frozenObjects.add(value);return Object.freeze(value);
 }
+type Accounts=NonNullable<NonNullable<ReadState['mixed']>['accounts']>;
+// The retained journal slides forward. Entries both reads retain must match by
+// sequence; the baseline is reused until it folds, then ends at a retained entry.
+function validAccountsSuccessor(a:Accounts|undefined,b:Accounts|undefined):boolean {
+  if(!a||!b||b.initialCash!==a.initialCash||b.bankruptcyIncrement!==a.bankruptcyIncrement)return false;
+  if(a===b||a.transactions===b.transactions&&a.baseline===b.baseline)return true;
+  const first=(x:Accounts)=>x.baseline?BigInt(x.baseline.last.sequence)+1n:1n;
+  const next=(x:Accounts)=>first(x)+BigInt(x.transactions.length);
+  const af=first(a),bf=first(b),an=next(a);
+  if(bf<af||next(b)<an)return false;
+  const same=(x:unknown,y:unknown)=>x===y||JSON.stringify(x)===JSON.stringify(y);
+  if(bf===af&&!same(a.baseline,b.baseline))return false;
+  if(bf>af&&bf<=an&&!same(a.transactions[Number(bf-af-1n)],b.baseline!.last))return false;
+  for(let q=bf;q<an;q++)if(!same(a.transactions[Number(q-af)],b.transactions[Number(q-bf)]))return false;
+  return true;
+}
 export function applyDelta(state: ReadState, delta: Delta): ReadState | undefined {
   if (delta.worldEpoch !== state.worldEpoch || !sameIdentity(state,delta) || delta.baseRevision !== state.revision || BigInt(delta.revision) <= BigInt(delta.baseRevision)) return;
   if(!validTrainMotion(delta.trainMotion,delta.tick))return;
@@ -231,13 +247,9 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
       before.queue&&after.queue&&BigInt(after.queue.nextOrder)<BigInt(before.queue.nextOrder))return;
     if(BigInt(after.nextEntityId)<BigInt(before.nextEntityId)||BigInt(after.geometryRevision)<BigInt(before.geometryRevision))return;
     if(live){
-      if(after.journalCursor===undefined||after.journalCursor<before.journalCursor!||
+      if(after.journalCursor===undefined||BigInt(after.journalCursor)<BigInt(before.journalCursor!)||
         after.journalCursor===before.journalCursor&&delta.cash!==state.cash)return;
-    }else{
-      const a=before.accounts,b=after.accounts;
-      if(!a||!b||b.initialCash!==a.initialCash||b.bankruptcyIncrement!==a.bankruptcyIncrement||
-        b.transactions.length<a.transactions.length||a.transactions!==b.transactions&&a.transactions.some((t,i)=>t!==b.transactions[i]&&JSON.stringify(t)!==JSON.stringify(b.transactions[i])))return;
-    }
+    }else if(!validAccountsSuccessor(before.accounts,after.accounts))return;
     const old=entitiesById(state.entities!);
     const terrainIds={has:(id:string)=>!!terrainById(state.terrain!.occupants,id,o=>o.entityId)},nextTerrainIds={has:(id:string)=>!!terrainById(next.terrain!.occupants,id,o=>o.entityId)};
     for(const e of delta.entities!){const b=old.get(e.id);

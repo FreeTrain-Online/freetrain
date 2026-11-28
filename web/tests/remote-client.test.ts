@@ -20,9 +20,9 @@ Deno.test('delta applies complete scalar/entity/track changes immutably with exp
 });
 Deno.test('host halt reason parses, applies with its delta and clears when a later delta omits it', () => {
   const state = structuredClone(fixture) as Snapshot;
-  const halted = parseMessage(JSON.stringify({ ...removal, paused: true, haltReason: 'accountCapacityLimit' })) as Delta;
+  const halted = parseMessage(JSON.stringify({ ...removal, paused: true, haltReason: 'cityConsumerUnavailable' })) as Delta;
   const result = applyDelta(state, halted)!;
-  assert(result.paused && result.haltReason === 'accountCapacityLimit');
+  assert(result.paused && result.haltReason === 'cityConsumerUnavailable');
   const resumed = applyDelta(result, { ...removal, baseRevision: result.revision, revision: '2', paused: false } as Delta)!;
   assert(!resumed.paused && resumed.haltReason === undefined);
   let rejected = false; try { parseMessage(JSON.stringify({ ...removal, haltReason: 'unknown' })); } catch { rejected = true; }

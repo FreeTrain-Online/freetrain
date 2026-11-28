@@ -1608,7 +1608,7 @@
           "const": "join"
         },
         "protocolVersion": {
-          "const": 12
+          "const": 13
         },
         "contentVersion": {
           "type": "string",
@@ -2430,7 +2430,7 @@
           "const": "sessionOffer"
         },
         "protocolVersion": {
-          "const": 12
+          "const": 13
         },
         "contentVersion": {
           "type": "string",
@@ -3359,7 +3359,11 @@
           "items": {
             "$ref": "#/$defs/AccountTransaction"
           },
-          "maxItems": 8192
+          "maxItems": 8192,
+          "description": "The most recent journal entries, oldest first; at most 8192 are retained."
+        },
+        "baseline": {
+          "$ref": "#/$defs/AccountBaseline"
         }
       },
       "required": [
@@ -7472,9 +7476,8 @@
           "$ref": "#/$defs/LiveCity"
         },
         "journalCursor": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 8192
+          "$ref": "#/$defs/Counter",
+          "description": "Last booked account sequence; zero before any booking."
         }
       },
       "required": [
@@ -8679,9 +8682,8 @@
           "$ref": "#/$defs/EntityId"
         },
         "journalCursor": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 8192
+          "$ref": "#/$defs/Counter",
+          "description": "Last booked account sequence; zero before any booking."
         },
         "voxels": {
           "$ref": "#/$defs/LiveVoxelRows"
@@ -8713,13 +8715,114 @@
     },
     "HaltReason": {
       "enum": [
-        "accountCapacityLimit",
         "cityConsumerUnavailable",
         "controllerUnavailable",
         "minuteRejected",
         "clockLimit"
       ],
       "description": "Why the host paused the clock by itself. Reads carry it until a successful run or minute, or a world replacement; absent means no halt."
+    },
+    "AccountRecorder": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Source TransactionHistory.Recorder: today, this month before today, this year before this month, the previous day/month/fiscal year, and the 32-day and 13-month windows.",
+      "properties": {
+        "day": {
+          "$ref": "#/$defs/Counter"
+        },
+        "month": {
+          "$ref": "#/$defs/Counter"
+        },
+        "year": {
+          "$ref": "#/$defs/Counter"
+        },
+        "yesterday": {
+          "$ref": "#/$defs/Counter"
+        },
+        "lastMonth": {
+          "$ref": "#/$defs/Counter"
+        },
+        "lastYear": {
+          "$ref": "#/$defs/Counter"
+        },
+        "dayAgo": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Counter"
+          },
+          "minItems": 32,
+          "maxItems": 32
+        },
+        "monthAgo": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Counter"
+          },
+          "minItems": 13,
+          "maxItems": 13
+        }
+      },
+      "required": [
+        "day",
+        "month",
+        "year",
+        "yesterday",
+        "lastMonth",
+        "lastYear",
+        "dayAgo",
+        "monthAgo"
+      ]
+    },
+    "AccountGenreHistory": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "genre": {
+          "enum": [
+            "{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}",
+            "{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}",
+            "{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}",
+            "{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}"
+          ]
+        },
+        "sales": {
+          "$ref": "#/$defs/AccountRecorder"
+        },
+        "expenditures": {
+          "$ref": "#/$defs/AccountRecorder"
+        }
+      },
+      "required": [
+        "genre",
+        "sales",
+        "expenditures"
+      ]
+    },
+    "AccountBaseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What journal entries older than the retained window folded into: cumulative rescue count, the last folded entry, and per-genre history (in genre order) as of its minute. Absent until the journal first overflows.",
+      "properties": {
+        "topUps": {
+          "$ref": "#/$defs/Counter"
+        },
+        "last": {
+          "$ref": "#/$defs/AccountTransaction"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AccountGenreHistory"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "topUps",
+        "last",
+        "history"
+      ]
     }
   }
 }

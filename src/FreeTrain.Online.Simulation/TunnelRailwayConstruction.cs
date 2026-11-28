@@ -99,7 +99,6 @@ public static class TunnelRailwayConstruction
         // Only this handler can issue its prepared candidate; another tool's
         // plan cannot be substituted. A stale source still rejects above.
         if(plan.PreparedHandler!=RailwayHandler.Tunnel || plan.Candidate==null) throw new InvalidOperationException("invalidTunnelPlan");
-        if(state.Accounts.Transactions.Length>=NormalRailwayConstruction.MaximumAccountTransactions) throw new InvalidOperationException("accountCapacityLimit");
         var w=plan.Candidate;
         return state.Replace(state.World.Revision,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,plan.Booking,time,
             plan.Topology.Removal?"tunnelRemoval":"tunnelBuild");

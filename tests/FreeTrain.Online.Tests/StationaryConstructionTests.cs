@@ -153,7 +153,7 @@ public class StationaryConstructionTests
         Assert.Empty(after.Clock.Capture().Pending);Assert.Empty(after.World.Terrain.Occupants);
     }
     [Fact]
-    public void Pending_completion_reserves_journal_capacity_against_other_construction()
+    public void Pending_completion_reserves_no_journal_capacity_against_other_construction()
     {
         var source=Empty();var w=source.World.Replace(0,source.World.Terrain,source.World.Spatial.Capture(),[],[]);
         var accounts=new ConstructionAccounts().Book(new(Enumerable.Repeat(new AccountCharge(AccountGenre.RailService,0),8191)),1,source.Clock.Time,"full");
@@ -161,7 +161,7 @@ public class StationaryConstructionTests
         s=Start(s,Types[0]);Assert.Equal(8191,s.Construction.Accounts.Transactions.Length);
         using var h=new SessionHost(s,"owner",TerrainProfiles.Resolve,RailwayProfiles.Resolve);var state=h.Snapshot();
         var q=new RailwayQuery(state.WorldEpoch,state.Mixed!.GeometryRevision,state.ContentVersion,new(16,10,2),new(17,10,2),"lay","source");
-        Assert.Equal("accountCapacityLimit",h.PreviewRailway(q).Reason);
+        Assert.Null(h.PreviewRailway(q).Reason);
         var bytes=SaveCodec.Write(s);var node=System.Text.Json.Nodes.JsonNode.Parse(bytes)!;
         node["clock"]!["pending"]![0]!["dueMinute"]=(s.Clock.Time.AbsoluteMinute+120).ToString();
         Assert.Throws<InvalidDataException>(()=>Open(System.Text.Encoding.UTF8.GetBytes(node.ToJsonString())));

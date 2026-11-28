@@ -92,6 +92,21 @@ test('moving cars preserve platform foregrounds and backgrounds across tile boun
  }
 });
 
+test('moving cars stay in front of station buildings behind the platform and behind those in front',async({page})=>{
+ test.setTimeout(60_000);
+ const harness=renderingHarness('train');
+ await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
+ await page.goto('/');await ready(page);
+ const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+ for(const night of [false,true]) {
+  const report=await page.evaluate(async({catalog,night})=>{
+   const {trainPlatformPixels}=await import('/__tests/train-rendering.js');
+   return trainPlatformPixels(catalog,{season:'spring',night},true);
+  },{catalog,night});
+  expect(report.frames).toBe(336);expect(report.overlaps).toBeGreaterThan(0);expect(report.buildingOverlaps).toBeGreaterThan(0);
+ }
+});
+
 test('whole head and tail car sprites stay above neighboring track pixels in every direction',async({page},testInfo)=>{
  test.setTimeout(90_000);
  const harness=renderingHarness('train');

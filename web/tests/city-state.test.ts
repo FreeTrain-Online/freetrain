@@ -152,12 +152,12 @@ Deno.test('compact live mixed state reconstructs city and queue removals atomica
  const {heat: _heat,...liveCity}=city!;
  const {mixed: _mixed,...header}=canonical;
  const read=immutable(snapshotRead(parseMessageValue({
-  ...header,liveMixed:{...base,city:liveCity,journalCursor:accounts.transactions.length},
+  ...header,liveMixed:{...base,city:liveCity,journalCursor:String(accounts.transactions.length)},
  }) as Snapshot));
  const legacy=structuredClone(removal) as Delta;
  const {mixed: target,...delta}=legacy;
  const patch:NonNullable<Delta['mixedPatch']>={
-  geometryRevision:target!.geometryRevision,nextEntityId:target!.nextEntityId,journalCursor:accounts.transactions.length,
+  geometryRevision:target!.geometryRevision,nextEntityId:target!.nextEntityId,journalCursor:String(accounts.transactions.length),
   city:{changes:{structures:{remove:city!.structures.filter(before=>!target!.city!.structures.some(after=>after.id===before.id)).map(row=>row.id)}}},
   queue:{changes:{nextOrder:target!.queue!.nextOrder,pending:{
    remove:base.queue!.pending.filter(before=>!target!.queue!.pending.some(after=>after.handlerId===before.handlerId)).map(row=>row.handlerId),
@@ -168,7 +168,7 @@ Deno.test('compact live mixed state reconstructs city and queue removals atomica
  assert(after);
  const {accounts: journal,city: successorCity,...sections}=target!;
  const {heat: _successorHeat,...expectedCity}=successorCity!;
- assert.deepEqual(after.mixed,{...sections,city:expectedCity,journalCursor:journal.transactions.length});
+ assert.deepEqual(after.mixed,{...sections,city:expectedCity,journalCursor:String(journal.transactions.length)});
  assert.equal(after.mixed!.voxels,read.mixed!.voxels);
  assert.equal(after.mixed!.stationGraph,read.mixed!.stationGraph);
  assert.equal(after.mixed!.city!.properties,read.mixed!.city!.properties);

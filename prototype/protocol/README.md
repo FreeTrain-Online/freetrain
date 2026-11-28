@@ -1,4 +1,8 @@
-# Wire protocol 12
+# Wire protocol 13
+
+Protocol 13 changes `liveMixed.journalCursor` and `mixedPatch.journalCursor` from a bounded
+integer count to a `Counter` string holding the last booked account sequence, and adds the
+optional `accounts.baseline` (see [Account journal](#account-journal)).
 
 The historical protocol 11 made unchanged city heat a delta reference and reduced repeated
 client validation and static renderer invalidation. Server and client must be
@@ -19,7 +23,7 @@ coordinates and counts are bounded JSON integers; money, ticks, epochs,
 revisions, input order, and event order are decimal strings. Consumers compare
 those using `BigInt` or `long`, never lexicographic or floating-point ordering.
 
-Versions are independent: protocol **12**, default content `reference-spatial-content-2`, canonical **Save 11**. Online prototype Save 1 is retired. The explicit historical regression harness still identifies `prototype-content-1`.
+Versions are independent: protocol **13**, default content `reference-spatial-content-2`, canonical **Save 11**. Online prototype Save 1 is retired. The explicit historical regression harness still identifies `prototype-content-1`.
 Join conveys server incarnation, participant/session identity, server-assigned role,
 epoch and initial snapshot. A `metadataOnly=true` HTTP bootstrap returns `sessionOffer` without world geometry; large-world bootstrap always uses this bounded offer. Commands cannot choose participant identity or authority.
 
@@ -82,11 +86,11 @@ paused. See [P1-02](../../doc/web-parity-clock.md).
 
 When a running canonical world cannot commit its next minute, the host rolls the
 minute back, pauses, and adds an optional `haltReason` to snapshots and deltas:
-`accountCapacityLimit`, `cityConsumerUnavailable`, `controllerUnavailable`,
+`cityConsumerUnavailable`, `controllerUnavailable`,
 `minuteRejected` or `clockLimit`. Every read carries it until a successful Run or
 minute, or a world replacement, clears it. A failing Step on an already paused world
 publishes no revision. Its `operationUnavailable` rejection instead carries the
-cause as `arguments.reason`. The field is additive within protocol 12 and is never saved.
+cause as `arguments.reason`. The field was added within protocol 12 and is never saved.
 
 `prototype-profile.json` / `prototypeXY` remain explicit historical regression data.
 Unknown identities block reveal. Clients can advertise multiple installed content
@@ -123,11 +127,11 @@ The allocator is private durable state and is absent from public reads. See
 [P1-04](../../doc/web-parity-spatial-contracts.md) for source mapping
 ## Compact mixed publications
 
-The server negotiates protocol 12 before a join. A mixed snapshot carries `liveMixed` with the railway, fleet, station and city graph, callback metadata and bounded journal cursor. Cash is in the snapshot or delta envelope. Save 11 still contains the complete account journal and all three heat buffers. Land values continue to come from the authoritative land preview.
+The server negotiates protocol 13 before a join. A mixed snapshot carries `liveMixed` with the railway, fleet, station and city graph, callback metadata and journal cursor. Cash is in the snapshot or delta envelope. Save 11 still contains the retained account journal, its baseline and all three heat buffers. Land values continue to come from the authoritative land preview.
 
 A mixed delta carries `mixedPatch` for exactly the envelope's `worldEpoch`, `baseRevision` and target `revision`. Its `geometryRevision`, `nextEntityId` and `journalCursor` describe the target. A missing patch member reuses the corresponding predecessor. Keyed arrays use `upsert`, `remove` and, when needed, a complete target `order`. The order key is the record ID, the queue handler ID, or the composite key documented in the shared decoder. Removing a row requires its existing key. An optional section can be attached or cleared using `replace.value`, with a null value representing a clear. Nested field wrappers use the same null convention.
 
-The decoder checks the envelope before patching, rejects duplicate keys and invalid orders, and validates the reconstructed graph and its successor invariants before painting or exposing state. The journal cursor is bounded and monotone within an epoch. A fixed cursor requires a fixed balance. Save load still replays every journal entry and validates the heat buffers.
+The decoder checks the envelope before patching, rejects duplicate keys and invalid orders, and validates the reconstructed graph and its successor invariants before painting or exposing state. The journal cursor is the last booked sequence and is monotone within an epoch. A fixed cursor requires a fixed balance. Save load replays the retained journal from its baseline and validates the heat buffers.
 
 Mixed joins, resync and world replacement all use the same live projection. A catch-up delta over the ordinary encoded byte limit uses a size-checked complete snapshot on the same ordered stream. Historical `mixed` snapshots and `mixed` / `cityHeatBaseRevision` deltas remain available to the offline fixture decoder.
 
@@ -148,7 +152,7 @@ complete assembly. The server permits one outstanding state and requires this
 credit before it sends the next state or a dependent result or effect. The
 browser starts issuing commands after publishing and acknowledging the join.
 The server rejects early commands with a `synchronizing` receipt.
-Older protocol 12 peers use socket send completion as their predecessor and
+Peers that do not opt in use socket send completion as their predecessor and
 receive the original join shape.
 
 A peer keeps one replaceable target plus a bounded FIFO of command results and
@@ -402,3 +406,22 @@ identity remain equal. Existing role/epoch/content/time/receipt checks apply.
 Save11/protocol10/City1 are unchanged; existing half state persists both present
 halves and initial producer/subsidiary provenance. See
 [implementation and focused evidence](../../doc/web-parity-half-city.md).
+
+## Account journal
+
+The source keeps only cash and fixed-size per-genre `TransactionHistory` totals
+(today, this month, this year, yesterday, last month, last fiscal year and the
+31-day/12-month windows). The port keeps one `AccountTransaction` per source
+spend/earn call, but a committed state retains only the newest 8,192 entries.
+Older entries fold into the optional `accounts.baseline`: cumulative rescue count,
+the last folded entry (its cash, sequence and ordering context) and the four genre
+recorders as of that entry's minute. Readers replay the retained entries from the
+baseline, or from `initialCash` when it is absent. Writers omit an absent baseline,
+so worlds that never exceeded 8,192 entries keep their exact Save 11 bytes.
+
+A successor either reuses its predecessor's baseline or ends it at an entry the
+predecessor retained. Entries both retain must match by sequence. One operation may
+book at most 8,192 entries (`accountCapacityLimit`); a full journal never blocks
+construction or the clock. A save with a baseline is rejected by servers that
+predate it, so roll back only to a pre-baseline backup.
+

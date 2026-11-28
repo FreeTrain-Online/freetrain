@@ -79,7 +79,7 @@ public static class GarageRailwayConstruction
         if(!ReferenceEquals(state.World,plan.Source))throw new InvalidOperationException("staleRevision");
         if(!plan.Legal)throw new InvalidOperationException(plan.Reason);
         if(plan.PreparedHandler!=RailwayHandler.Garage||plan.Candidate==null)throw new InvalidOperationException("invalidGaragePlan");
-        if(plan.Booking.Charges.Length>NormalRailwayConstruction.MaximumAccountTransactions-state.Accounts.Transactions.Length)throw new InvalidOperationException("accountCapacityLimit");
+        if(plan.Booking.Charges.Length>NormalRailwayConstruction.MaximumAccountTransactions)throw new InvalidOperationException("accountCapacityLimit");
         var w=plan.Candidate;
         return state.Replace(state.World.Revision,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,plan.Booking,time,plan.Topology.Removal?"garageRemoval":"garageBuild");
     }

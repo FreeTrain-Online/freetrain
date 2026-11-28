@@ -16,7 +16,15 @@ public delegate TrainCallbackResult TrainCallback(MixedSessionState session, lon
 // One world-local scheduler/random bank surrounds immutable geometry/fleet/accounts.
 public sealed class MixedSessionState
 {
-    public MixedConstructionState Construction { get; private set; }
+    // Every committed state keeps a bounded journal. Candidates are validated
+    // against the committed predecessor first; only then do old entries fold.
+    public MixedConstructionState Construction { get => construction; private set => construction = Compact(value); }
+    private MixedConstructionState construction = null!;
+    private static MixedConstructionState Compact(MixedConstructionState state)
+    {
+        var accounts = state.Accounts.Compact();
+        return ReferenceEquals(accounts,state.Accounts) ? state : new(state.World,accounts);
+    }
     public MixedWorld World => Construction.World;
     public FleetGraph? Fleet => World.Fleet;
     public TerrainProvenance Provenance { get; }
@@ -96,12 +104,10 @@ public sealed class MixedSessionState
         var construction=StationaryConstruction.Bindings(World);
         var deployed=(Fleet?.Trains ?? []).Where(t => t.State != TrainOperationalState.Unplaced).ToArray();
         var expected=construction.Keys.Concat(deployed.Select(t => TrainHandler(t.Id))).Concat(timers.Keys).ToHashSet(StringComparer.Ordinal);
-        var sites=World.Voxels.Where(v => v.Construction != null).Select(v => v.OwnerId).Distinct().Count();
         if (pending.Length != expected.Count || pending.Any(a => !expected.Contains(a.HandlerId) || (timers.ContainsKey(a.HandlerId) ? a != timers[a.HandlerId] : a.Interval != 0) ||
                 construction.ContainsKey(a.HandlerId) && a.DueMinute - Clock.Time.AbsoluteMinute > 119) ||
-            pending.Select(a => a.HandlerId).Distinct().Count() != expected.Count ||
-            sites > 0 && Construction.Accounts.Transactions.Length + sites > NormalRailwayConstruction.MaximumAccountTransactions)
-            throw new ArgumentException("Invalid mixed callback schedule/capacity/binding.");
+            pending.Select(a => a.HandlerId).Distinct().Count() != expected.Count)
+            throw new ArgumentException("Invalid mixed callback schedule/binding.");
         if (Construction.Accounts.Transactions.Any(t => t.AbsoluteMinute > Clock.Time.AbsoluteMinute) ||
             (Fleet?.Trains ?? []).Any(t => t.PurchaseMinute > Clock.Time.AbsoluteMinute))
             throw new ArgumentException("Booking/purchase is newer than clock.");
@@ -183,7 +189,7 @@ public sealed class MixedSessionState
             World.Replace(World.Revision,candidate.World.Terrain,candidate.World.Spatial.Capture(),candidate.World.Voxels,candidate.World.Slopes,
                 candidate.World.SpeedLimits,candidate.World.Fleet,candidate.World.Stations,candidate.World.City);
         var before=Construction.Accounts; var after=candidate.Accounts;
-        if (before.InitialCash != after.InitialCash || before.Settings != after.Settings ||
+        if (before.InitialCash != after.InitialCash || before.Settings != after.Settings || !ReferenceEquals(before.Baseline,after.Baseline) ||
             after.Transactions.Length < before.Transactions.Length ||
             !after.Transactions.Take(before.Transactions.Length).SequenceEqual(before.Transactions) ||
             after.Transactions.Skip(before.Transactions.Length).Any(t => t.WorldRevision != candidate.World.Revision || t.AbsoluteMinute != Clock.Time.AbsoluteMinute))

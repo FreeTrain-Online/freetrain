@@ -108,8 +108,6 @@ public static class FleetMovement
                 accounts=accounts.EarnAndBook(receipt,booking,world.Revision,session.Clock.Time,"trainMove");
             else if(!booking.Charges.IsEmpty)
                 accounts=accounts.Book(booking,world.Revision,session.Clock.Time,"trainMove");
-            if (accounts.Transactions.Length>NormalRailwayConstruction.MaximumAccountTransactions)
-                throw new AccountCapacityException();
             candidate=new(world,accounts);
         }
         return candidate;

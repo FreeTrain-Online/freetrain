@@ -178,7 +178,7 @@ public partial class FleetMovementTests
         Assert.Equal(8,count);
     }
 
-    static MixedSessionState BuildRing(bool reverse=false,int quantity=1)
+    internal static MixedSessionState BuildRing(bool reverse=false,int quantity=1)
     {
         var state=new MixedConstructionState(Empty(width:64,height:64));
         // Eight source-normal directions, four cells per side. Source endpoint

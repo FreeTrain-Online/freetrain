@@ -48,10 +48,28 @@ expenditure, rescue count and resulting cash. Same-operation spend calls share
 revision/time/operation; sequences preserve their order. Zero-valued spend calls
 are records, whereas operations with no spend caller create no journal entry.
 
-`Restore` validates the complete journal in one linear replay, including source
+`Restore` validates the retained journal in one linear replay, including source
 settings, genres, amounts, sequence, monotonic time/revisions, same-revision context,
 rescues and cash. Cash, next sequence and cumulative rescues are derived, not
-independent mutable totals. Tests JSON-round-trip this detached record and continue
+independent mutable totals.
+
+**Bounded journal — 29 November 2026.** The source `AccountManager` keeps only cash
+and each `AccountGenre` has a `TransactionHistory` of two fixed-size `Recorder`s
+(sales and expenditures): today, this month and this year, yesterday, last month and
+last fiscal year, plus 32-day and 13-month arrays rolled by a midnight clock handler
+(month on day 1, fiscal year on April 1). It never stores individual calls, so it has
+no capacity. The earlier port journal kept every call and stopped the clock after
+8,192 entries, which a few trains reach within about 35 game days.
+
+A committed `MixedSessionState` now keeps the newest 8,192 entries. Older entries fold
+into `AccountBaseline`: the cumulative rescue count, the last folded entry, and an
+`AccountHistory` of the four genre recorders with the source rollover arithmetic.
+Rollover is applied lazily for each midnight between bookings, so no scheduler entry
+exists; a booking at 0:00 belongs to the new day. `HistoryAt(now)` folds the retained
+entries onto the baseline and rolls to `now`, giving the P8 reports their source
+totals. Candidates are validated against the committed predecessor before folding,
+so the append-only successor check is unchanged. One operation may still book at most
+8,192 entries; no other journal reservation remains. Tests JSON-round-trip this detached record and continue
 booking exactly. This is the input contract for P4-05 persistence, not a new save
 format. Settings cannot be changed retroactively under existing history; future
 economic-setting changes need their own versioned history contract.

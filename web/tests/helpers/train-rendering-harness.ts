@@ -22,14 +22,14 @@ import {offset,WorldSpace} from '../../src/lib/map-geometry.ts';
 
 /** Replay the native platform passes over the full sprite, with authority ahead
  * of the animation. Check the painted image and picks from the same fixture. */
-export async function trainPlatformPixels(catalog:RenderCatalog,variant:Variant) {
+export async function trainPlatformPixels(catalog:RenderCatalog,variant:Variant,buildings=false) {
  const cache=new RecipeImageCache(),stock=catalog.renderRecipes.find(r=>r.handler==='train-composition')!;
  const space=new WorldSpace(16,32,6),anchor=space.location({h:6,v:14,z:2});
  const point=space.project(anchor),view={x:64-point.x,y:48-point.y,zoom:1},width=144,height=112;
  const canvas=document.createElement('canvas'),reference=document.createElement('canvas');
  canvas.width=reference.width=width;canvas.height=reference.height=height;
  const paint=canvas.getContext('2d',{willReadFrequently:true})!,ref=reference.getContext('2d',{willReadFrequently:true})!;
- let frames=0,overlaps=0;
+ let frames=0,overlaps=0,buildingOverlaps=0;
  for(const direction of [0,2,4,6])for(const kind of ['roof','bridge','wide'] as const) {
   const s=trainSceneFixture(source as Snapshot,catalog,stock),m=s.mixed!,train=m.fleet!.trains[0];
   const step=offset(direction),at=(i:number)=>({...anchor,x:anchor.x+i*step.x,y:anchor.y+i*step.y});
@@ -55,13 +55,29 @@ export async function trainPlatformPixels(catalog:RenderCatalog,variant:Variant)
    platform.yards.push({trafficOwnerId:voxel.ownerId,location:voxel.position,lane:0,index:i,roof:platform.roof,
     outlook:{kind:kind==='bridge'?'passage':'plain',material:'concrete',bridge:kind==='bridge',upward:false}});
   }
+  // Station buildings beside the yards. Cells on the near side of the track
+  // stay in front of the car; cells on the far side stay behind it.
+  const near=new Set<string>();
+  if(buildings) {
+   const d=stationProfile.definitions.find(d=>d.sizeX===1&&d.sizeY===1&&d.height===2)!;
+   for(const o of kind==='wide'?[side,{x:-2*side.x,y:-2*side.y}]:[side,{x:-side.x,y:-side.y}])for(let i=0;i<3;i++) {
+    const location={...anchor,x:anchor.x+i*step.x+o.x,y:anchor.y+i*step.y+o.y},id=m.nextEntityId;
+    s.entities!.push({id,revision:'0',definition:d.reference,anchor:location,owned:true,silentlyReclaimable:false,value:'0',
+     footprint:[{offset:{x:0,y:0,z:0},transparent:false},{offset:{x:0,y:0,z:1},transparent:false}]});
+    const log=()=>({today:0,yesterday:0,thisWeek:0,lastWeekPerDay:0});
+    m.stationGraph!.buildings.push({id,revision:'0',definition:d.reference,location,name:'Station',children:[],
+     passengers:{gone:0,accumulatedLoaded:0,accumulatedUnloaded:0},imports:log(),exports:log(),trains:log(),hourTimer:null,dayTimer:null});
+    m.nextEntityId=String(BigInt(id)+1n);
+    if(o.y-o.x>0)near.add(id);
+   }
+  }
   const recipe=catalog.renderRecipes.find(r=>r.id===car.definition.recipeId)!;
   const scene=await TerrainScene.prepare(s,catalog,cache,variant,5),compositor=new TrainCompositor();
   const raster={view,width,height,index:new TerrainOperationIndex(scene,scene.operations)};
   const original=scene.operations.find(o=>o.target.kind==='train')!;
   const staticOps=scene.operations.filter(o=>o!==original);
   const foregrounds=staticOps.filter(o=>o.target.kind==='railway'&&o.target.component==='platform'&&'layer' in o&&
-   (o.layer.frame.stage===40||o.target.id===platform.id&&(direction===0||direction===6)));
+   (o.layer.frame.stage===40||o.target.id===platform.id&&(direction===0||direction===6))||o.target.kind==='station'&&near.has(o.target.id));
   const backgrounds=staticOps.filter(o=>!foregrounds.includes(o));
   for(const yard of [0,1])for(const heading of [direction,(direction+4)%8])for(const progress of [0,.25,.49,.5,.51,.75,1]) {
    const forward=heading===direction;
@@ -82,13 +98,14 @@ export async function trainPlatformPixels(catalog:RenderCatalog,variant:Variant)
     const wanted=scene.pickOperations(p,view,expected);
     const actual=compositor.pick(p,view),i=4*(y*width+x);
     const matches=actualPixels.subarray(i,i+4).every((value,j)=>value===wantedPixels[i+j]);
-    if(!matches||JSON.stringify(actual)!==JSON.stringify(wanted))throw new Error(`Platform ${kind}/${direction}/${yard}/${heading}/${progress} at ${x},${y}: ${JSON.stringify(actual)} != ${JSON.stringify(wanted)}`);
+    if(!matches||JSON.stringify(actual)!==JSON.stringify(wanted))throw new Error(`Platform ${kind}/${direction}/${yard}/${heading}/${progress}${buildings?' with buildings':''} at ${x},${y}: ${JSON.stringify(actual)} != ${JSON.stringify(wanted)}`);
     if(wanted?.kind==='railway'&&wanted.component==='platform')overlaps++;
+    if(wanted?.kind==='station')buildingOverlaps++;
    }
    frames++;
   }
  }
- return {frames,overlaps};
+ return {frames,overlaps,buildingOverlaps};
 }
 
 export async function poseGallery(catalog:RenderCatalog,variant:Variant) {

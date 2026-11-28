@@ -34,7 +34,7 @@ for(const ja of [false,true])test(`stationary source lifecycle, detached preview
   await expect(page.locator('.track-task canvas')).toHaveCount(0);await expect(page.locator('#building-catalog .catalog-active img')).toBeVisible();
   const before=await save(page);await target(page,ja);const confirm=page.getByRole('button',{name:ja?'アクセサリの操作を確定':'Confirm accessory action',exact:true});await expect(confirm).toBeEnabled();await expect(page.getByTestId('rail-cost')).toContainText('0');await assertExact(await save(page),before,"await save(page)");
   if(ja&&!extended()){await expect(confirm).toBeInViewport();await confirm.focus();await page.keyboard.press('Enter');}else await confirm.click();
-  await expect(page.getByTestId('rail-route')).toHaveCount(0);let built=await state(page);expect(built.mixed.voxels).toHaveLength(2);expect(built.mixed.voxels.every((v:any)=>v.construction.state===0)).toBe(true);expect(built.mixed.journalCursor).toBe(0);
+  await expect(page.getByTestId('rail-route')).toHaveCount(0);let built=await state(page);expect(built.mixed.voxels).toHaveLength(2);expect(built.mixed.voxels.every((v:any)=>v.construction.state===0)).toBe(true);expect(built.mixed.journalCursor).toBe('0');
   if(ja&&!extended()){expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);return;}
   await expect.poll(async()=>JSON.stringify((await state(peer)).mixed)).toBe(JSON.stringify(built.mixed));
   const bytes=await save(page);await replace(page,bytes);await assertExact(await save(page),bytes,"await save(page)");await tool.click();
@@ -43,7 +43,7 @@ for(const ja of [false,true])test(`stationary source lifecycle, detached preview
   await page.getByRole('button',{name:ja?'一時停止':'Pause',exact:false}).click();await expect(map(page)).toHaveAttribute('data-presentation','ready');
 
   await page.getByLabel(ja?'線路の操作':'Track action',{exact:true}).selectOption('remove');await target(page,ja,30,27,2);await expect(confirm).toBeEnabled();await confirm.click();await expect(page.getByTestId('rail-route')).toHaveCount(0);
-  built=await state(page);expect(built.mixed.voxels).toHaveLength(0);expect(built.mixed.journalCursor).toBe(0);expect(JSON.parse((await save(page)).toString()).clock.pending).toHaveLength(0);
+  built=await state(page);expect(built.mixed.voxels).toHaveLength(0);expect(built.mixed.journalCursor).toBe('0');expect(JSON.parse((await save(page)).toString()).clock.pending).toHaveLength(0);
   await target(page,ja);await expect(confirm).toBeDisabled();
   if(ja){await openPanel(page,'settings','ja');await page.getByLabel('言語',{exact:true}).selectOption('en');await closePanel(page);}
  }finally{await peer.close();await replace(page,original);}

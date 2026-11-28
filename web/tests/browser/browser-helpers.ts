@@ -22,7 +22,7 @@ export async function canonicalState(page:Page) {
 /** Project independent Save 11 fixtures for comparisons with the live stream. */
 export function liveCity({heat: _heat, ...city}: City): LiveCity { return city; }
 export function liveMixed({accounts, city, ...mixed}: Mixed): LiveMixed {
-  return {...mixed, journalCursor: accounts.transactions.length, ...(city ? {city: liveCity(city)} : {})};
+  return {...mixed, journalCursor:String(accounts.transactions.length), ...(city ? {city: liveCity(city)} : {})};
 }
 export async function savedMixed(page: Page): Promise<Mixed> {
   const response = await page.request.get('/api/saves/download');

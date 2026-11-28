@@ -6,7 +6,7 @@ import type { ObservedSession } from './session.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {ready} from './browser-helpers.ts';
-const compatibility='protocolVersion=12&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compatibility='protocolVersion=13&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const snapshot=(p:Page)=>bootstrapSnapshot(p,'/api/bootstrap?'+compatibility);
 test('P7-06 EN/JA peers receive real heat diffusion once and reopen/restart the exact buffers and timer',async({page,browser,baseURL,worldServer,sessions})=>{
  test.setTimeout(120000);
