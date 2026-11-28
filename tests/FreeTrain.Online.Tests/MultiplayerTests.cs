@@ -19,7 +19,7 @@ public class MultiplayerTests
     {
         var task = session.Submit(peer, command, now ?? Now); session.Tick(now ?? Now); return await task;
     }
-    private static void Drain(NetworkSession.Peer peer) { while (peer.Output.Reader.TryRead(out _)) { } }
+    private static void Drain(NetworkSession session, NetworkSession.Peer peer) { while (session.TryReadOutput(peer, out _)) { } }
     private static string Json(object value) => JsonSerializer.Serialize(value, NetworkSession.Json);
 
     [Fact]
@@ -114,7 +114,7 @@ public class MultiplayerTests
     public async Task Competing_builds_charge_once_and_broadcast_identical_confirmed_state()
     {
         var session = PrototypeNetwork.Create(new()); var a = session.Connect(Now, new("a"))!; var b = session.Connect(Now, new("b"))!;
-        Drain(a); Drain(b);
+        Drain(session, a); Drain(session, b);
         var build = Command("build", new BuildTrackCommand(new(37, 16, 1), "buffer"));
         var first = session.Submit(a, build, Now); var second = session.Submit(b, build, Now);
         session.Tick(Now);
@@ -122,7 +122,7 @@ public class MultiplayerTests
         Assert.Equal("invalidPlacement", Assert.IsType<RejectedMessage>(await second).Code);
         session.Reply(a, accepted);
         Assert.Equal(999800, session.Bootstrap().Snapshot.Cash);
-        Assert.Equal(Json(Assert.IsType<DeltaMessage>(await a.Output.Reader.ReadAsync())), Json(Assert.IsType<DeltaMessage>(await b.Output.Reader.ReadAsync())));
+        Assert.Equal(Json(Assert.IsType<DeltaMessage>(await session.ReadOutput(a))), Json(Assert.IsType<DeltaMessage>(await session.ReadOutput(b))));
         Assert.Equal(accepted, await session.Submit(a, build, Now));
         Assert.Equal(999800, session.Bootstrap().Snapshot.Cash);
     }
@@ -184,19 +184,34 @@ public class MultiplayerTests
     {
         var session = PrototypeNetwork.Create(new() { OutputCapacity = 2 });
         var active = session.Connect(Now, new("driver"))!; var slow = session.Connect(Now, new("viewer", ParticipantRole.Observer))!;
-        Drain(active);
-        await Apply(session, active, Command("run", new RunCommand())); Drain(active);
-        session.Tick(Now.AddMilliseconds(100)); Drain(active);
-        session.Tick(Now.AddMilliseconds(200)); Drain(active);
-        Assert.True(slow.Stop.IsCancellationRequested); Assert.False(active.Stop.IsCancellationRequested);
-        Assert.False(session.Bootstrap().Snapshot.Paused); Assert.True(session.Bootstrap().Snapshot.Tick >= 3);
+        Drain(session, active);
+        var join = session.TryBeginOutput(slow)!;
+        var greeting = Assert.IsType<JoinMessage>(session.PrepareOutput(join));
+        Assert.True(session.RecordOutput(slow, join, greeting, 0));
+        session.CompleteOutput(slow, join, Now);
+        await Apply(session, active, Command("run", new RunCommand()));
+        var stalled = session.TryBeginOutput(slow)!;
+        var delta = Assert.IsType<DeltaMessage>(session.PrepareOutput(stalled));
+        Assert.True(session.RecordOutput(slow, stalled, delta, OutboundWire.Serialize(delta).Length));
+        var healthyPublications = 0;
+        for (var step = 0; step <= 50; step++)
+        {
+            var now = Now.AddMilliseconds(step * 100);
+            session.Tick(now);
+            if (session.TryReadOutput(active, out var packet) && packet is DeltaMessage) healthyPublications++;
+        }
+        Assert.True(slow.Stop.IsCancellationRequested);
+        Assert.False(active.Stop.IsCancellationRequested);
+        Assert.True(healthyPublications >= 45);
+        Assert.False(session.Bootstrap().Snapshot.Paused);
+        Assert.True(session.Bootstrap().Snapshot.Tick >= 90);
     }
 
     [Fact]
     public async Task Incompatible_save_preserves_leases_epoch_and_other_participants_work()
     {
         var session = PrototypeNetwork.Create(new()); var a = session.Connect(Now, new("a"))!; var b = session.Connect(Now, new("b"))!;
-        await Apply(session, a, Command("take", new AcquireControlCommand("train-1"))); Drain(a); Drain(b);
+        await Apply(session, a, Command("take", new AcquireControlCommand("train-1"))); Drain(session, a); Drain(session, b);
         var before = session.Bootstrap().Snapshot;
         var load = session.LoadSave(System.Text.Encoding.UTF8.GetBytes("{\"saveVersion\":1}"), 1);
         session.Tick(Now);

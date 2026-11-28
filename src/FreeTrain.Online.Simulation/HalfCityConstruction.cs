@@ -27,7 +27,7 @@ public static class HalfCityConstruction
         if(cell.Status!=VoxelStatus.Vacant) throw new ArgumentException("Occupied half site.");
         var id=world.Spatial.NextEntityId;var next=checked(id+1);
         var random=RandomStreams.Restore(before.Random);
-        var delay=checked((long)(random["time-length"].NextDouble()*20160+20160));
+        var delay=CityValuation.RepricingDelay(random);
         var order=before.Clock.NextOrder;
         var callback=new ScheduledAction(order,order,checked(before.Clock.AbsoluteMinute+delay),CityHandlers.Subsidiary(id),0);
         var subsidiary=CityValuation.Reprice(new(0,0),d.UnitPrice,CityHeat.Value(world,location)) with {Callback=callback};

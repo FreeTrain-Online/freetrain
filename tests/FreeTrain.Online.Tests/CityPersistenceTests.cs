@@ -48,7 +48,7 @@ public class CityPersistenceTests
     static CityStructureDefinition Definition=>City.Structures.First(d=>d.Kind==CityStructureKind.Fixed&&d.SizeX==1&&d.SizeY==1&&d.MinimumHeight==1&&d.Population!=null&&!d.ComputerCannotBuild);
     static TerrainProvenance Provenance(TerrainWorld t)=>TerrainProvenance.From(new EmptyWorldRequest(WorldCreationProfile.Id,t.Name,
         new(t.Space.HorizontalSize,t.Space.VerticalSize,t.Space.Levels),t.WaterLevel));
-    internal static MixedSessionState Fixture(bool callbacks=true,bool consumers=true)
+    internal static MixedSessionState Fixture(bool callbacks=true,bool consumers=true,bool developmentCallback=true)
     {
         var buildings=Enumerable.Range(1,5).Select(i=>StationStateTests.Building(i) with {Location=new(i==5?13:13-i,12,2)});
         var basis=StationStateTests.World(StationStateTests.Graph(buildings)).EnableFleet(Rail.FleetProfile!);
@@ -70,7 +70,7 @@ public class CityPersistenceTests
             Heat=state.Heat with {Q=state.Heat.Q.SetItem(0,-12.5f),Back=state.Heat.Back.SetItem(0,8.25f),Rho=state.Heat.Rho.SetItem(0,0.25f)},
             Plans=[new(1,CitySearchPhase.Build,24,7,[1,3,1,3],new(24,21,2),new(d.Reference,new(24,21,2),1,1,1,d.UnitPrice,d.UnitPrice))],
             LandCache=[new(new(24,21,2),1,1,20,500)]};
-        if(callbacks)state=state with {HeatCallback=new(1,1,minute+20,CityHandlers.Heat,600),DevelopmentCallback=new(2,2,minute+20,CityHandlers.Development,60),
+        if(callbacks)state=state with {HeatCallback=new(1,1,minute+20,CityHandlers.Heat,600),DevelopmentCallback=developmentCallback?new(2,2,minute+20,CityHandlers.Development,60):null,
             Structures=state.Structures.Replace(completed,completed with {Subsidiary=completed.Subsidiary! with {Callback=new(3,3,minute+20,CityHandlers.Subsidiary(10),0)}})};
         var world=CityStateTests.World(state,basis);
         world=StationCatchment.Attach(world,10,world.City!.Provider(10,7));
@@ -120,6 +120,44 @@ public class CityPersistenceTests
         Assert.Single(before.World.City.State.Structures.Where(s=>s.Id>20));
         Assert.DoesNotContain(before.Clock.Capture().Pending,a=>a.HandlerId.StartsWith("city/construction/20/",StringComparison.Ordinal));
     }
+
+    [Fact]
+    public async Task Run_resumes_a_checkpoint_with_a_due_subsidiary_valuation_and_saves_the_next_callback()
+    {
+        const long ownerId = 10;
+        using var host = SessionComposition.CreateSavedHost(SaveCodec.Write(Fixture(developmentCallback: false)));
+        var owner = new ParticipantContext("operator-1");
+        for (var i = 0; i < 19; i++)
+            Assert.IsType<AcceptedMessage>(await Send(host, new StepCommand(), owner));
+        var checkpoint = await Save(host);
+        var before = Read(checkpoint);
+        var structure = before.World.City!.Structure(ownerId);
+        var callback = structure.Subsidiary!.Callback!;
+        var random = RandomStreams.Restore(before.Random.Capture());
+        var delay = (long)(random["time-length"].NextDouble() * 20160 + 20160);
+        Assert.Equal(before.Clock.Time.AbsoluteMinute + 1, callback.DueMinute);
+
+        using var restarted = SessionComposition.CreateSavedHost(checkpoint);
+        Assert.IsType<AcceptedMessage>(await Send(restarted, new RunCommand(), owner));
+        Assert.Equal(1, restarted.Pump(1).AdvancedTicks);
+        var after = Read(await Save(restarted));
+        Assert.False(after.Paused);
+        Assert.Equal(callback.DueMinute, after.Clock.Time.AbsoluteMinute);
+
+        var updated = after.World.City!.Structure(ownerId);
+        var expected = CityValuation.Reprice(structure.Subsidiary, after.World.City.StructurePrice(updated),
+            CityHeat.TotalLandValue(after.World, updated));
+        var next = Assert.Single(after.Clock.Capture().Pending.Where(a => a.HandlerId == callback.HandlerId));
+        Assert.Equal(callback.DueMinute + delay, next.DueMinute);
+        Assert.NotEqual(callback.Registration, next.Registration);
+        Assert.Equal(expected with { Callback = next }, updated.Subsidiary);
+        Assert.True(updated.Revision > structure.Revision);
+        var spatialOwner = after.World.City.SpatialOwner(ownerId);
+        Assert.Equal(updated.Revision, spatialOwner.Revision);
+        Assert.Equal(expected.MarketPrice, spatialOwner.Value);
+        Assert.Equal(random["time-length"].NextDouble(), after.Random["time-length"].NextDouble());
+    }
+
     [Fact]
     public void Failing_land_value_or_later_timer_consumer_rolls_back_whole_minute_including_random_and_callbacks()
     {

@@ -5,6 +5,7 @@ using FreeTrain.Online.Content;
 using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Server;
+using FreeTrain.Online.Session;
 using FreeTrain.Online.Simulation;
 using Xunit;
 
@@ -122,13 +123,13 @@ public class FleetPersistenceTests
         var now=DateTimeOffset.UtcNow;
         var owner=session.Connect(now,new("owner"))!;
         var observer=session.Connect(now,new("observer",FreeTrain.Online.Session.ParticipantRole.Observer))!;
-        var first=Assert.IsType<JoinMessage>(await owner.Output.Reader.ReadAsync());
-        var second=Assert.IsType<JoinMessage>(await observer.Output.Reader.ReadAsync());
+        var first=Assert.IsType<JoinMessage>(await session.ReadOutput(owner));
+        var second=Assert.IsType<JoinMessage>(await session.ReadOutput(observer));
         Assert.Equal(Json(first.Snapshot),Json(second.Snapshot));
         var step=session.Submit(owner,new("fleet-step",1,new StepCommand()),now);
         session.Tick(now);Assert.IsType<AcceptedMessage>(await step);
-        var a=Assert.IsType<DeltaMessage>(await owner.Output.Reader.ReadAsync());
-        var b=Assert.IsType<DeltaMessage>(await observer.Output.Reader.ReadAsync());
+        var a=Assert.IsType<DeltaMessage>(await session.ReadOutput(owner));
+        var b=Assert.IsType<DeltaMessage>(await session.ReadOutput(observer));
         Assert.Equal(Json(a),Json(b));Assert.Equal(130082,a.Tick);
         var successor = host.LiveSnapshot().LiveMixed!;
         Assert.Equal(130084,Assert.Single(a.MixedPatch!.Queue!.Changes!.Pending!.Upsert!).DueMinute);
@@ -137,26 +138,88 @@ public class FleetPersistenceTests
         var prepared=host.PrepareSave(bytes);
         var load=host.ApplyPreparedSave(prepared,1,null);session.Tick(now.AddMilliseconds(200));await load;
         foreach(var peer in new[]{owner,observer}){
-            var snapshot=Assert.IsType<SnapshotMessage>(await peer.Output.Reader.ReadAsync());
+            var snapshot=Assert.IsType<SnapshotMessage>(await session.ReadOutput(peer));
             Assert.Equal(2,snapshot.WorldEpoch);Assert.Equal(Json(successor),Json(snapshot.LiveMixed));
         }
         var restored=Decode(bytes);restored.AdvanceOneMinute();
-        var continuation=session.Submit(owner,new("continued",2,new StepCommand()),now.AddMilliseconds(300));
-        session.Tick(now.AddMilliseconds(300));Assert.IsType<AcceptedMessage>(await continuation);
+        var continuation=session.Submit(owner,new("continued",2,new StepCommand()),now.AddMilliseconds(400));
+        session.Tick(now.AddMilliseconds(400));Assert.IsType<AcceptedMessage>(await continuation);
         Assert.Equal(Json(MixedWire.Snapshot(restored,2) with {PlaybackRate=1,TrainMotion=new(0,false,[])}),Json(host.Snapshot()));
-        foreach(var peer in new[]{owner,observer})Assert.IsType<DeltaMessage>(await peer.Output.Reader.ReadAsync());
+        foreach(var peer in new[]{owner,observer})Assert.IsType<DeltaMessage>(await session.ReadOutput(peer));
         var live=prepared.Mixed!;var w=live.World;var f=w.Fleet!;
         var removal=new FleetGraph(f.Profile,f.RootGroupId,[f.Train(17)],
             f.Groups.Select(g=>g.Id==11?g with{Revision=1,Members=[16]}:g),f.Controllers.Where(c=>c.Id!=14));
         var candidate=new MixedConstructionState(w.Replace(w.Revision,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,fleet:removal),live.Construction.Accounts);
         var apply=host.ApplyMixed(2,live.Revision,candidate,live.ConstructionMode,owner.Participant);
-        session.Tick(now.AddMilliseconds(400));await apply;
-        var removed=Assert.IsType<DeltaMessage>(await owner.Output.Reader.ReadAsync());
-        Assert.Equal(Json(removed),Json(Assert.IsType<DeltaMessage>(await observer.Output.Reader.ReadAsync())));
+        session.Tick(now.AddMilliseconds(600));await apply;
+        var removed=Assert.IsType<DeltaMessage>(await session.ReadOutput(owner));
+        Assert.Equal(Json(removed),Json(Assert.IsType<DeltaMessage>(await session.ReadOutput(observer))));
         var fleet = removed.MixedPatch!.Fleet!.Changes!;
         Assert.Equal(live.Fleet!.Trains.Single(t => t.Id != 17).Id.ToString(), Assert.Single(fleet.Trains!.Remove!));
         Assert.Equal("14", Assert.Single(fleet.Controllers!.Remove!));
         Assert.Equal(new long[]{16}, Assert.Single(fleet.Groups!.Upsert!).Members);
+    }
+
+    [Fact]
+    public async Task A_lagging_observer_coalesces_reversal_and_withdrawal_then_switches_epoch()
+    {
+        using var host = new SessionHost(Decode(Fixture), "owner", TerrainProfiles.Resolve, RailwayProfiles.Resolve);
+        var network = new NetworkSession(new(), hostFactory: (_, _) => host);
+        var now = DateTimeOffset.UtcNow;
+        var owner = network.Connect(now, new("owner"))!;
+        var observer = network.Connect(now, new("observer", ParticipantRole.Observer), appliedRevisions: true)!;
+        var join = Assert.IsType<JoinMessage>(await network.ReadOutput(observer));
+        await network.ReadOutput(owner);
+        Assert.True(network.Acknowledge(observer, new(join.WorldEpoch, join.Snapshot.Revision), now));
+
+        async Task<AcceptedMessage> Commit(string id, CommandPayload action)
+        {
+            var task = network.Submit(owner, new(id, host.WorldEpoch, action), now);
+            network.Tick(now = now.AddMilliseconds(200));
+            var result = Assert.IsType<AcceptedMessage>(await task);
+            network.Reply(owner, result, now);
+            var state = Assert.IsType<DeltaMessage>(await network.ReadOutput(owner));
+            Assert.Equal(result.Revision, state.Revision);
+            Assert.Same(result, await network.ReadOutput(owner));
+            return result;
+        }
+        await Commit("step", new StepCommand());
+        var first = Assert.IsType<DeltaMessage>(await network.ReadOutput(observer));
+        async Task<AcceptedMessage> Deployment(string action)
+        {
+            var state = host.LiveSnapshot();
+            var query = new FleetDeploymentQuery(state.WorldEpoch, state.Revision, state.Tick,
+                state.ContentVersion, 17, action, null, false);
+            Assert.True(network.PreviewFleetDeployment(query).Legal);
+            return await Commit(action, new DeployFleetCommand(query));
+        }
+
+        var wasReversed = host.LiveSnapshot().LiveMixed!.Fleet!.Trains.Single(t => t.Id == 17).IsReversed;
+        var reversed = await Deployment("reverse");
+        Assert.NotEqual(wasReversed, host.LiveSnapshot().LiveMixed!.Fleet!.Trains.Single(t => t.Id == 17).IsReversed);
+        var withdrawn = await Deployment("withdraw");
+        Assert.False(network.TryReadOutput(observer, out _));
+        Assert.True(network.Acknowledge(observer, new(first.WorldEpoch, first.Revision), now));
+        var coalesced = Assert.IsType<DeltaMessage>(await network.ReadOutput(observer));
+        Assert.Equal(first.Revision, coalesced.BaseRevision);
+        Assert.True(reversed.Revision < coalesced.Revision);
+        Assert.Equal(withdrawn.Revision, coalesced.Revision);
+        var unplaced = Assert.Single(coalesced.MixedPatch!.Fleet!.Changes!.Trains!.Upsert!);
+        Assert.Equal("unplaced", unplaced.State);
+        Assert.All(unplaced.Cars, car => Assert.Equal("unplaced", car.State.Kind));
+
+        await Commit("later", new StepCommand());
+        var load = host.LoadSave(Fixture, host.WorldEpoch);
+        network.Tick(now = now.AddMilliseconds(200));
+        await load;
+        Assert.False(network.TryReadOutput(observer, out _));
+        Assert.True(network.Acknowledge(observer, new(coalesced.WorldEpoch, coalesced.Revision), now));
+        var replacement = Assert.IsType<SnapshotMessage>(await network.ReadOutput(observer));
+        Assert.Equal(host.WorldEpoch, replacement.WorldEpoch);
+        Assert.Equal(Json(host.LiveSnapshot().LiveMixed), Json(replacement.LiveMixed));
+        Assert.False(network.Acknowledge(observer, new(coalesced.WorldEpoch, replacement.Revision), now));
+        Assert.True(network.Acknowledge(observer, new(replacement.WorldEpoch, replacement.Revision), now));
+        Assert.False(network.TryReadOutput(observer, out _));
     }
 
     [Theory]

@@ -1,5 +1,5 @@
 // ExAV 883cf7d/trunk/core/world/subsidiaries/{Parameters,SubsidiaryCompany}.cs.
-// Original authors, LGPL-2.1-or-later. P7 inputs, not P8 market/report dispatch.
+// Original authors, LGPL-2.1-or-later.
 namespace FreeTrain.Online.Simulation;
 
 public static class CityValuation
@@ -16,6 +16,12 @@ public static class CityValuation
     }
     public static CitySubsidiary Reprice(CitySubsidiary previous,long structurePrice,long landPrice) =>
         previous with {TotalLandValue=landPrice,MarketPrice=checked(previous.MarketPrice+structurePrice+landPrice+checked(10*Profit(structurePrice,landPrice)))};
+
+    internal static long RepricingDelay(RandomStreams random)
+    {
+        const int twoWeeks = 14 * 24 * 60;
+        return (long)(random["time-length"].NextDouble() * twoWeeks + twoWeeks);
+    }
 }
 
 public static class CityOwnership

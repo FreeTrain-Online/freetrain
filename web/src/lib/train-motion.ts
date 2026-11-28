@@ -8,8 +8,10 @@ type Pose=Readonly<TrainMotionPose>;
 type Step=NonNullable<ReadState['trainMotion']>['steps'][number];
 type Travel={step:Step;start:number;end:number};
 type HeldTravel={step:Step;progress:number;wait:number};
-// Covers the 100ms publication slot plus ordinary delivery/scheduling jitter.
+// A 5 Hz publication fills one steady-play interval. Stretch the buffer
+// gradually when confirmed server minutes arrive unevenly.
 export const trainMotionBufferMs=200;
+const maximumMotionBufferMs=400;
 // Fill after Run, speed changes or foreground return while measuring server pace.
 // Nominal pacing can drain the queue twice while a cold/Debug server warms up.
 const startupMinimumMs=600,startupMaximumMs=1500;
@@ -27,11 +29,12 @@ export class TrainMotionPlayer {
   private enabled=true;
   private clockSamples:{minute:bigint;time:number}[]=[];
   private wallMinute=50;
+  private deliveryJitter=0;
   private startup?:{since:number;lastPublication:number;measured:boolean;publications?:number;held?:Map<string,HeldTravel>};
   get buffering() {return !!this.startup;}
   reset() {
     this.queues.clear();this.sequence=BigInt(this.read?.trainMotion?.sequence??'0');
-    this.clockSamples=[];this.wallMinute=50/(this.read?.playbackRate??1);this.startup=undefined;
+    this.clockSamples=[];this.deliveryJitter=0;this.wallMinute=50/(this.read?.playbackRate??1);this.startup=undefined;
   }
   resume(now:number) {
     // Background animation frames may stop while publications keep arriving.
@@ -44,7 +47,12 @@ export class TrainMotionPlayer {
   }
   private observeClock(read:ReadState,now:number) {
     const minute=BigInt(read.tick),samples=this.clockSamples;
-    if(samples.at(-1)?.minute===minute)return;
+    const previous=samples.at(-1);
+    if(previous?.minute===minute)return;
+    if(previous&&!this.startup) {
+      const deviation=Math.abs(now-previous.time-Number(minute-previous.minute)*this.wallMinute);
+      this.deliveryJitter+=.25*(Math.min(maximumMotionBufferMs-trainMotionBufferMs,deviation)-this.deliveryJitter);
+    }
     samples.push({minute,time:now});
     while(samples.length>2&&(samples.length>32||now-samples[1].time>2000))samples.shift();
     const elapsed=now-samples[0].time,minutes=minute-samples[0].minute;
@@ -73,7 +81,7 @@ export class TrainMotionPlayer {
         const wait=pending?.step===travel.step?pending.wait:Math.max(0,travel.start-now)/this.wallMinute;
         if(pose)held.set(id,{step:travel.step,progress:pose.progress,wait});
       }
-      this.clockSamples=[];this.wallMinute=50/(read.playbackRate??1);
+      this.clockSamples=[];this.deliveryJitter=0;this.wallMinute=50/(read.playbackRate??1);
       this.startup={since:now,lastPublication:now,measured:false,held,publications:held.size?undefined:0};this.observeClock(read,now);
     }
     this.read=read;
@@ -87,6 +95,7 @@ export class TrainMotionPlayer {
     }
     if(this.startup)this.startup.lastPublication=now;
     this.observeClock(read,now);
+    const buffer=trainMotionBufferMs+this.deliveryJitter;
     const steps=motion.steps.filter(s=>BigInt(s.sequence)>this.sequence);
     if(sequence>this.sequence&&(steps.length===0||BigInt(steps[0].sequence)!==this.sequence+1n)) {this.reset();return;}
     if(this.startup?.publications!==undefined&&steps.some(s=>s.cars.length))this.startup.publications++;
@@ -107,12 +116,12 @@ export class TrainMotionPlayer {
       if(!continuous||queue.length>=32||step.cars.length!==train.cars.length){this.queues.delete(step.trainId);continue;}
       const previous=queue.at(-1);
       const wait=previous?Math.max(0,Number(BigInt(step.minute)-BigInt(previous.step.minute))-previous.step.duration)*this.wallMinute:0;
-      const start=previous?previous.end+wait:now+trainMotionBufferMs;
+      const start=previous?previous.end+wait:now+buffer;
       const native=step.duration*this.wallMinute;
       // Correct the buffer gradually through future travel, without moving the
       // current car or shifting a join. One publication may contain many steps.
       const correction=previous&&!wait&&bufferedTails.has(previous)&&queue.length===1
-        ?Math.max(-native*.1,Math.min(native*.25,(trainMotionBufferMs-(start-now))*.25)):0;
+        ?Math.max(-native*.1,Math.min(native*.25,(buffer-(start-now))*.25)):0;
       const duration=native+correction;
       queue.push({step,start,end:start+duration});this.queues.set(step.trainId,queue);
     }

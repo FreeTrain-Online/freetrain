@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Threading.Channels;
 using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Session;
 using FreeTrain.Online.Persistence;
@@ -30,11 +29,12 @@ public sealed partial class NetworkSession
 {
     private readonly NetworkOptions options;
     private readonly SaveStorage? storage;
+    private readonly ILogger<NetworkSession>? logger;
     public NetworkSession(NetworkOptions options, SaveStorage? storage = null, ILogger<NetworkSession>? logger = null,
         Func<long, TimeSpan, SessionHost>? hostFactory = null, StartupWorldOptions? startupWorld = null)
     {
         options.Validate();
-        this.options = options; this.storage = storage;
+        this.options = options; this.storage = storage; this.logger = logger;
         startupWorld ??= new();
         this.hostFactory = hostFactory ?? ((epoch, _) => SessionComposition.CreateGeneratedHost(startupWorld, epoch));
         // Restore before generating: a saved world must not pay generation cost,
@@ -112,7 +112,7 @@ public sealed partial class NetworkSession
             lock (gate)
             {
                 disconnectCheckpoint = true;
-                foreach (var peer in peers.Values.ToArray()) Publish(peer);
+                if (peers.Count > 0) Stage(host.LiveSnapshot(), DateTimeOffset.UtcNow);
             }
         }
         finally { saveWorkers.Release(); }
@@ -155,20 +155,6 @@ public sealed partial class NetworkSession
     public string ContentVersion => host.LiveSnapshot().ContentVersion;
     public static readonly JsonSerializerOptions Json = WireJson.CreateOptions();
     private sealed record Receipt(string Payload, DateTimeOffset Expires, Task<WireMessage> Result);
-    public sealed class Peer(int capacity, DateTimeOffset now, ParticipantContext participant, string? accessCredential = null)
-    {
-        internal string? AccessCredential { get; } = accessCredential;
-        public ParticipantContext Participant { get; } = participant;
-        public Channel<WireMessage> Output { get; } = Channel.CreateBounded<WireMessage>(new BoundedChannelOptions(capacity)
-        { SingleReader = true, FullMode = BoundedChannelFullMode.Wait });
-        public CancellationTokenSource Stop { get; } = new();
-        internal SnapshotMessage? LastSnapshot;
-        internal EffectsBaselineMessage? EffectsBaseline;
-        internal volatile bool StateTransferInProgress;
-        internal DateTimeOffset LastSeen = now;
-        internal DateTimeOffset Window = now;
-        internal int Messages;
-    }
     private readonly object gate = new();
     private readonly Dictionary<(string ParticipantId, string RequestId), Receipt> receipts = new();
     private SessionHost host;
@@ -176,7 +162,8 @@ public sealed partial class NetworkSession
     private bool IsActive(Peer peer) => peers.TryGetValue(peer.Participant.ParticipantId, out var current) && current == peer;
     private bool HasOperators => peers.Values.Any(p => p.Participant.Role != ParticipantRole.Observer);
     private DateTimeOffset? disconnectedAt;
-    private long lastPublicationSlot;
+    private long lastPublicationSlot = -1;
+    private long lastPublishedEpoch = -1;
     private bool checkpointedDisconnect;
     public string Incarnation { get; } = Guid.NewGuid().ToString("N");
     public const int MaximumAccessCredentials = 1024;
@@ -241,7 +228,7 @@ public sealed partial class NetworkSession
     public FleetTradePreviewRead PreviewFleetTrade(FleetTradeQuery query) { lock (gate) return host.PreviewFleetTrade(query); }
     public RemovalPreviewRead PreviewRemoval(RemovalQuery query) { lock (gate) return host.PreviewRemoval(query); }
     public SpatialPreviewRead PreviewSpatial(SpatialQuery query) { lock (gate) return host.PreviewSpatial(query); }
-    public Peer? Connect(DateTimeOffset now, ParticipantContext? participant = null, string? accessCredential = null)
+    public Peer? Connect(DateTimeOffset now, ParticipantContext? participant = null, string? accessCredential = null, bool appliedRevisions = false)
     {
         lock (gate)
         {
@@ -253,13 +240,13 @@ public sealed partial class NetworkSession
             participant ??= new("operator-1");
             if (peers.ContainsKey(participant.ParticipantId) || peers.Count >= options.MaximumPeers) return null;
             participant = participant with { ConnectionId = Guid.NewGuid().ToString("N") };
-            var peer = new Peer(options.OutputCapacity, now, participant, accessCredential);
+            var peer = new Peer(now, participant, accessCredential, appliedRevisions);
             peers.Add(participant.ParticipantId, peer);
             host.RegisterParticipant(participant);
-            var join = Join(participant);
-            peer.LastSnapshot = host.LiveSnapshot();
+            var join = Join(participant) with { AppliedRevisions = appliedRevisions ? true : null };
+            peer.Full = (new(host.LiveSnapshot(), now), join);
             peer.EffectsBaseline = join.Snapshot.EffectsBaseline;
-            Write(peer, join);
+            peer.Wake();
             if (HasOperators) { disconnectedAt = null; checkpointedDisconnect = false; }
             return peer;
         }
@@ -270,7 +257,14 @@ public sealed partial class NetworkSession
         {
             if (!IsActive(peer)) return;
             peers.Remove(peer.Participant.ParticipantId);
-            peer.Output.Writer.TryComplete();
+            peer.Signal.Writer.TryComplete();
+            peer.Latest = null;
+            peer.Full = null;
+            peer.Ordered.Clear();
+            peer.OrderedBytes = 0;
+            peer.Sending = null;
+            peer.Awaiting = null;
+            peer.LastSnapshot = null;
             peer.Stop.Cancel();
             host.DisconnectParticipant(peer.Participant);
             if (!HasOperators) disconnectedAt ??= now;
@@ -299,29 +293,45 @@ public sealed partial class NetworkSession
             var payload = JsonSerializer.Serialize<WireMessage>(command, Json);
             if (receipts.TryGetValue((peer.Participant.ParticipantId, command.RequestId), out var receipt))
                 return receipt.Payload == payload ? receipt.Result : Reject("requestConflict");
+            if (peer.AppliedRevisions && (!peer.Joined || peer.Full != null || peer.Sending is { IsTransfer: true, Applied: false } ||
+                peer.Awaiting?.IsTransfer == true || peer.LastSnapshot?.WorldEpoch != host.WorldEpoch))
+                return Reject("synchronizing");
             if (receipts.Count >= options.ReceiptCapacity) return Reject("retryWindowFull");
             var result = host.Enqueue(peer.Participant, command);
             receipts.Add((peer.Participant.ParticipantId, command.RequestId), new(payload, now + options.ReceiptRetention, result));
             return result;
         }
     }
-    public void Reply(Peer peer, WireMessage result)
+    public void Reply(Peer peer, WireMessage result, DateTimeOffset? timestamp = null)
     {
         lock (gate)
         {
             if (!IsActive(peer)) return;
-            foreach (var other in peers.Values.ToArray()) Publish(other); // Broadcast committed state before acknowledging.
-            Write(peer, result);
+            var now = timestamp ?? DateTimeOffset.UtcNow;
+            var target = Stage(host.LiveSnapshot(), now);
+            Enqueue(peer, target, result);
         }
     }
-    public void Resync(Peer peer)
+    public void Resync(Peer peer, DateTimeOffset? timestamp = null)
     {
         lock (gate)
         {
-            if (!IsActive(peer)) return;
-            peer.LastSnapshot = host.LiveSnapshot() with { EffectsBaseline = host.EffectsBaseline() };
-            peer.EffectsBaseline = peer.LastSnapshot.EffectsBaseline;
-            Write(peer, peer.LastSnapshot);
+            if (!IsActive(peer) || !peer.Joined || peer.Full != null ||
+                peer.Sending?.IsTransfer == true || peer.Awaiting?.IsTransfer == true) return;
+            var now = timestamp ?? DateTimeOffset.UtcNow;
+            var snapshot = host.LiveSnapshot() with { EffectsBaseline = host.EffectsBaseline() };
+            peer.Latest = null;
+            peer.Full = (new(snapshot, now), snapshot);
+            peer.EffectsBaseline = snapshot.EffectsBaseline;
+            peer.Awaiting = null;
+            // The full state supersedes earlier visual events. Command outcomes
+            // still belong to the request IDs that the browser may be retrying.
+            var results = peer.Ordered.Where(item => item.Message is AcceptedMessage or RejectedMessage)
+                .Select(item => item with { Target = null }).ToArray();
+            peer.Ordered.Clear();
+            foreach (var result in results) peer.Ordered.Enqueue(result);
+            peer.OrderedBytes = results.Sum(item => item.Bytes);
+            peer.Wake();
         }
     }
     public void ResetInput(Peer peer)
@@ -334,7 +344,11 @@ public sealed partial class NetworkSession
         {
             PruneAccess(now);
             disconnectedAt ??= !HasOperators ? now : null;
-            foreach (var peer in peers.Values.Where(p => now - p.LastSeen >= options.SocketIdle).ToArray()) Disconnect(peer, now);
+            foreach (var peer in peers.Values.ToArray())
+            {
+                if (Expired(peer, now)) StopOutput(peer, now, "outputLag");
+                else if (now - peer.LastSeen >= options.SocketIdle) Disconnect(peer, now);
+            }
             if (disconnectedAt is { } lostAt && now - lostAt >= options.DisconnectGrace)
             {
                 host.RequestInputReset(true);
@@ -349,72 +363,29 @@ public sealed partial class NetworkSession
             }
             var pump = host.PumpRealtime(now); // Service input at 20Hz; pace all simulation systems together.
             var bells = host.TakeDepartureBells();
-            // Fixed 100ms slots avoid accumulating 50ms timer jitter into a slower rate.
-            // Skip missed slots after a stall; never burst an unbounded catch-up batch.
+            var sounds = pump.Events.Where(e => e.Kind == "stationArrived").ToArray();
+            // Mixed worlds trial 5 Hz for both confirmed motion and other read
+            // state. Commands/effects publish promptly, and simulation stays at 20 Hz.
+            var interval = host.IsMixed ? 200 : 100;
             var slot = now.UtcTicks / TimeSpan.TicksPerMillisecond / 100;
-            if (slot > lastPublicationSlot)
-            { foreach (var peer in peers.Values.ToArray()) Publish(peer); lastPublicationSlot = slot; }
-            // State precedes effects, including command steps outside the 100ms slot.
-            // A peer receiving a join/replacement/resync starts at that publication.
-            if (bells.Length > 0)
+            var publication = slot - slot % (interval / 100);
+            if (publication > lastPublicationSlot || host.WorldEpoch != lastPublishedEpoch || bells.Length > 0 || sounds.Length > 0)
+            {
+                lastPublicationSlot = publication;
+                if (peers.Count == 0) return;
+                var target = Stage(host.LiveSnapshot(), now, bells.FirstOrDefault());
                 foreach (var peer in peers.Values.ToArray())
                 {
-                    Publish(peer);
-                    if (peer.StateTransferInProgress || peer.LastSnapshot?.WorldEpoch != host.WorldEpoch) continue;
                     foreach (var bell in bells)
-                        if (peer.EffectsBaseline is {} baseline && baseline.LiveEpoch == bell.LiveEpoch &&
+                        if (peer.EffectsBaseline is not { } baseline || baseline.LiveEpoch != bell.LiveEpoch ||
                             bell.PublicationSequence > baseline.PublicationSequence)
-                            Write(peer,bell);
+                            Enqueue(peer, target, bell);
+                    foreach (var sound in sounds)
+                        Enqueue(peer, target, new SoundEventMessage(
+                            $"{Incarnation}:{host.WorldEpoch}:{sound.Tick}:{sound.SubjectId}:{sound.Kind}", host.WorldEpoch, sound.Kind));
                 }
-            foreach (var peer in peers.Values.ToArray())
-                foreach (var sound in pump.Events.Where(e => e.Kind == "stationArrived"))
-                    Write(peer, new SoundEventMessage($"{Incarnation}:{host.WorldEpoch}:{sound.Tick}:{sound.SubjectId}:{sound.Kind}", host.WorldEpoch, sound.Kind));
+            }
         }
-    }
-    // One publication's deltas, keyed by exact predecessor identity, bounded by
-    // connected peers. Clearing on the next snapshot prevents a history chain.
-    private SnapshotMessage? deltaTarget;
-    private readonly Dictionary<SnapshotMessage, DeltaMessage> deltas = new(ReferenceEqualityComparer.Instance);
-    private void Publish(Peer peer)
-    {
-        // Coalesce changes while a coherent snapshot is in flight. Once its
-        // bounded writer finishes, difference the last queued revision against
-        // the latest world; never buffer an unbounded chain of follow-up deltas.
-        if (peer.StateTransferInProgress) return;
-        var next = host.LiveSnapshot();
-        var previous = peer.LastSnapshot;
-        if (previous?.Revision == next.Revision && previous.WorldEpoch == next.WorldEpoch) return;
-        var full = previous == null || previous.WorldEpoch != next.WorldEpoch || previous.Ruleset != next.Ruleset;
-        if (full) next = next with { EffectsBaseline = host.EffectsBaseline() };
-        WireMessage message;
-        if (full) message = next;
-        else
-        {
-            if (!ReferenceEquals(deltaTarget, next)) { deltas.Clear(); deltaTarget = next; }
-            if (!deltas.TryGetValue(previous!, out var delta))
-                deltas.Add(previous!, delta = Difference(previous!, next));
-            message = delta;
-        }
-        if (full) peer.EffectsBaseline = next.EffectsBaseline;
-        if (Write(peer, message, message is DeltaMessage { MixedPatch: not null }
-            ? next : null)) peer.LastSnapshot = next;
-    }
-    private bool Write(Peer peer, WireMessage message, SnapshotMessage? fallback = null)
-    {
-        // Canonical saves/candidates already validate total state. Serialize/chunk
-        // snapshots on the bounded socket workers, outside the simulation gate.
-        try
-        {
-            if (message is DeltaMessage delta && fallback != null)
-                message = OutboundWire.FitDelta(delta, fallback, peer.EffectsBaseline);
-            else if (message is not (JoinMessage or SnapshotMessage))
-                _ = OutboundWire.Serialize(message);
-            if (peer.Output.Writer.TryWrite(message)) return true;
-        }
-        catch (InvalidDataException) { }
-        // Oversized state or a full bounded queue closes this peer; never lose a dependent delta or block on network I/O.
-        Disconnect(peer, DateTimeOffset.UtcNow);
-        return false;
     }
     public static DeltaMessage Difference(SnapshotMessage previous, SnapshotMessage next)
         => StateDifference.Between(previous,next);

@@ -170,18 +170,18 @@ public class AuthoringTerrainTests
             {
                 var session=new NetworkSession(new(),storage, startupWorld: TestWorlds.SmallStartup());var now=DateTimeOffset.UtcNow;
                 var owner=session.Connect(now,Owner)!;var viewer=session.Connect(now,Observer)!;
-                owner.Output.Reader.TryRead(out _);viewer.Output.Reader.TryRead(out _);
+                session.TryReadOutput(owner, out _);session.TryReadOutput(viewer, out _);
                 var load=session.LoadSave(bytes,1);while(!load.IsCompleted){session.Tick(now);await Task.Delay(1);}await load;
                 foreach(var peer in new[]{owner,viewer})
                 {
-                    var snapshot=Assert.IsType<SnapshotMessage>(await peer.Output.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5)));
+                    var snapshot=Assert.IsType<SnapshotMessage>(await session.ReadOutput(peer).AsTask().WaitAsync(TimeSpan.FromSeconds(5)));
                     Assert.True(snapshot.Terrain!.ConstructionMode);Assert.NotEmpty(snapshot.Terrain.Occupants);
                 }
                 long revision=session.Bootstrap().Snapshot.Terrain!.GeometryRevision;
                 var mode=session.Submit(owner,new("exit",2,new SetAuthoringModeCommand(revision,false)),now);session.Tick(now);Assert.IsType<AcceptedMessage>(await mode);session.Reply(owner,await mode);
                 foreach(var peer in new[]{owner,viewer})
                 {
-                    var delta=Assert.IsType<DeltaMessage>(await peer.Output.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5)));Assert.False(delta.Terrain!.ConstructionMode);
+                    var delta=Assert.IsType<DeltaMessage>(await session.ReadOutput(peer).AsTask().WaitAsync(TimeSpan.FromSeconds(5)));Assert.False(delta.Terrain!.ConstructionMode);
                     Assert.Empty(delta.Terrain.Cells);Assert.Empty(delta.Terrain.Occupants);Assert.Empty(delta.Removed.EntityIds!);
                 }
                 var capture=session.CaptureSave();session.Tick(now);checkpointBytes=await capture;

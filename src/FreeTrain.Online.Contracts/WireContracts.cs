@@ -65,6 +65,7 @@ public sealed class DecimalInt64Converter : JsonConverter<long>
 [JsonDerivedType(typeof(JoinMessage), "join")]
 [JsonDerivedType(typeof(ResyncMessage), "resync")]
 [JsonDerivedType(typeof(HeartbeatMessage), "heartbeat")]
+[JsonDerivedType(typeof(StateAppliedMessage), "stateApplied")]
 [JsonDerivedType(typeof(InputResetMessage), "inputReset")]
 [JsonDerivedType(typeof(SoundEventMessage), "soundEvent")]
 [JsonDerivedType(typeof(DepartureBellMessage), "departureBell")]
@@ -84,11 +85,13 @@ public sealed record DepartureBellMessage(long WorldEpoch, string LiveEpoch, lon
     long TrainId, long PlatformId, DefinitionRead Bell, PositionRead Location) : WireMessage;
 public sealed record ResyncMessage : WireMessage;
 public sealed record HeartbeatMessage : WireMessage;
+public sealed record StateAppliedMessage(long WorldEpoch, long Revision) : WireMessage;
 public sealed record InputResetMessage : WireMessage;
 
 public sealed record JoinMessage(int ProtocolVersion, string ContentVersion, string ServerIncarnation,
     string SessionId, string ParticipantId, string Role, long WorldEpoch, [property: JsonConverter(typeof(NestedSnapshotConverter))] SnapshotMessage Snapshot,
-    string Ruleset, RequiredPackRead[] RequiredPacks) : WireMessage;
+    string Ruleset, RequiredPackRead[] RequiredPacks,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? AppliedRevisions = null) : WireMessage;
 public sealed record CommandMessage(string RequestId, long ExpectedWorldEpoch, CommandPayload Payload) : WireMessage;
 public sealed record AcceptedMessage(string RequestId, long WorldEpoch, long Sequence, long Tick, long Revision) : WireMessage;
 public sealed record RejectedMessage(string RequestId, string Code, Dictionary<string, string> Arguments) : WireMessage;

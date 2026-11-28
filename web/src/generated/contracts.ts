@@ -41,6 +41,7 @@ export type WireMessage =
   | Delta
   | Resync
   | Heartbeat
+  | StateApplied
   | InputReset
   | SoundEvent
   | StateChunk
@@ -345,6 +346,7 @@ export interface Join {
    * @maxItems 32
    */
   requiredPacks: RequiredPack[];
+  appliedRevisions?: true;
 }
 export interface Snapshot {
   type: "snapshot";
@@ -2030,6 +2032,11 @@ export interface Resync {
 }
 export interface Heartbeat {
   type: "heartbeat";
+}
+export interface StateApplied {
+  type: "stateApplied";
+  worldEpoch: Counter;
+  revision: Counter;
 }
 export interface InputReset {
   type: "inputReset";

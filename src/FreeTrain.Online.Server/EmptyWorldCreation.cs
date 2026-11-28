@@ -57,7 +57,7 @@ public sealed partial class NetworkSession
         lock (gate)
         {
             disconnectCheckpoint = true;
-            foreach (var peer in peers.Values.ToArray()) Publish(peer);
+            if (peers.Count > 0) Stage(host.LiveSnapshot(), DateTimeOffset.UtcNow);
         }
     }
 }

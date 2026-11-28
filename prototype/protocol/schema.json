@@ -1642,6 +1642,9 @@
             "$ref": "#/$defs/RequiredPack"
           },
           "maxItems": 32
+        },
+        "appliedRevisions": {
+          "const": true
         }
       },
       "required": [
@@ -1683,6 +1686,9 @@
         },
         {
           "$ref": "#/$defs/Heartbeat"
+        },
+        {
+          "$ref": "#/$defs/StateApplied"
         },
         {
           "$ref": "#/$defs/InputReset"
@@ -1767,6 +1773,26 @@
       },
       "required": [
         "type"
+      ]
+    },
+    "StateApplied": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "stateApplied"
+        },
+        "worldEpoch": {
+          "$ref": "#/$defs/Counter"
+        },
+        "revision": {
+          "$ref": "#/$defs/Counter"
+        }
+      },
+      "required": [
+        "type",
+        "worldEpoch",
+        "revision"
       ]
     },
     "InputReset": {

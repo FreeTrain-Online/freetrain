@@ -194,21 +194,23 @@ public sealed class BackendPerformanceTests(ITestOutputHelper output)
         var initial = Save(state);
         using var host = new SessionHost(state, "owner", TerrainProfiles.Resolve, RailwayProfiles.Resolve);
         var session = new NetworkSession(new(), hostFactory: (_, _) => host);
-        var peers = Enumerable.Range(0, peerCount).Select(i => session.Connect(Now, new("perf-" + i))!).ToArray();
+        // Offset the wall clock so the original 17-step run finishes on a
+        // 200 ms slot without changing the pinned simulation continuation.
+        var now = Now.AddMilliseconds(-100);
+        var peers = Enumerable.Range(0, peerCount).Select(i => session.Connect(now, new("perf-" + i))!).ToArray();
         var received = new int[peerCount];
         var revisions = new long[peerCount];
         for (var i = 0; i < peers.Length; i++)
-            revisions[i] = Assert.IsType<JoinMessage>(await peers[i].Output.Reader.ReadAsync()).Snapshot.Revision;
+            revisions[i] = Assert.IsType<JoinMessage>(await session.ReadOutput(peers[i])).Snapshot.Revision;
         var compactDeltas = 0;
         var invalidBases = 0;
         long wireBytes = 0, maxDeltaBytes = 0;
-        var now = Now;
         void Tick()
         {
             now += TimeSpan.FromMilliseconds(50);
             session.Tick(now);
             for (var i = 0; i < peers.Length; i++)
-                while (peers[i].Output.Reader.TryRead(out var message))
+                while (session.TryReadOutput(peers[i], out var message))
                 {
                     // Same encoding used by the socket worker, with no network
                     // scheduling or wall-clock sleep inside the regression test.

@@ -98,13 +98,13 @@ public class TerrainPersistenceTests
                 var session = new NetworkSession(new(), storage, startupWorld: TestWorlds.SmallStartup());
                 var now = DateTimeOffset.UtcNow;
                 var a = session.Connect(now, new("a"))!; var b = session.Connect(now, new("b", ParticipantRole.Observer))!;
-                a.Output.Reader.TryRead(out _); b.Output.Reader.TryRead(out _);
+                session.TryReadOutput(a, out _); session.TryReadOutput(b, out _);
                 var load = session.LoadSave(SaveCodec.Write(Scene()), 1);
                 while (!load.IsCompleted) { session.Tick(now); await Task.Delay(1); }
                 await load;
                 foreach (var peer in new[] { a, b })
                 {
-                    var snapshot = Assert.IsType<SnapshotMessage>(await peer.Output.Reader.ReadAsync());
+                    var snapshot = Assert.IsType<SnapshotMessage>(await session.ReadOutput(peer));
                     Assert.Equal(2, snapshot.WorldEpoch); Assert.NotNull(snapshot.Terrain); Assert.Empty(snapshot.Tracks);
                 }
                 var stale = session.Submit(a, new("stale", 1, new RunCommand()), now); session.Tick(now); Assert.Equal("staleEpoch", Assert.IsType<RejectedMessage>(await stale).Code);
@@ -112,7 +112,7 @@ public class TerrainPersistenceTests
                 var step = session.Submit(a, new("step", 2, new StepCommand()), now); session.Tick(now); session.Reply(a, await step);
                 foreach (var peer in new[] { a, b })
                 {
-                    var delta = Assert.IsType<DeltaMessage>(await peer.Output.Reader.ReadAsync()); Assert.Empty(delta.Terrain!.Cells);
+                    var delta = Assert.IsType<DeltaMessage>(await session.ReadOutput(peer)); Assert.Empty(delta.Terrain!.Cells);
                     Assert.Empty(delta.Terrain.Occupants); Assert.Empty(delta.Removed.EntityIds!); Assert.Equal(2, delta.WorldEpoch);
                 }
                 var capture = session.CaptureSave(); session.Tick(now); saved = await capture;

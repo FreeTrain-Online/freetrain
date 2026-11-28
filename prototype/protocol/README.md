@@ -129,6 +129,27 @@ Back up the Save 11 volume and deploy the server and its matching bundled web cl
 
 s and limits.
 
+## Applied state credit
+
+The browser opts in with `appliedRevisions=true` on the WebSocket URL. The
+server confirms the extension with `join.appliedRevisions: true`. After it has
+validated and published a join, snapshot or delta, the browser sends
+`{"type":"stateApplied","worldEpoch":"2","revision":"10"}` with the exact epoch
+and revision it applied. A packed state receives one acknowledgement after
+complete assembly. The server permits one outstanding state and requires this
+credit before it sends the next state or a dependent result or effect. The
+browser starts issuing commands after publishing and acknowledging the join.
+Older protocol 12 peers use socket send completion as their predecessor and
+receive the original join shape.
+
+A peer keeps one replaceable target plus a bounded FIFO of command results and
+ordered effects. Revisions may skip between barriers. Each delta uses the
+previous delivered state as its exact base. Resync replaces the pending state
+with a coherent snapshot and its effects baseline. Pending command receipts
+remain associated with their request IDs. A stalled peer or an exhausted
+ordered queue closes that connection. The browser reconnects with backoff and
+applies a fresh join.
+
 ## P3-04 terrain transport
 
 `terrain-state-1` / `terrain-content-1` selects the exact bundled pack/hash in

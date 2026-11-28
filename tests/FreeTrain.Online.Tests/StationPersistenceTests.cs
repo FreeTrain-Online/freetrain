@@ -232,19 +232,19 @@ public class StationPersistenceTests
         var network=new NetworkSession(new(),hostFactory:(epoch,_)=>host=new(Scene(),"owner",TerrainProfiles.Resolve,RailwayProfiles.Resolve,worldEpoch:epoch));
         var now=DateTimeOffset.UtcNow;var owner=network.Connect(now,new("owner"))!;
         var observer=network.Connect(now,new("observer",ParticipantRole.Observer))!;
-        var a=Assert.IsType<JoinMessage>(await owner.Output.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(15)));var b=Assert.IsType<JoinMessage>(await observer.Output.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(15)));
+        var a=Assert.IsType<JoinMessage>(await network.ReadOutput(owner).AsTask().WaitAsync(TimeSpan.FromSeconds(15)));var b=Assert.IsType<JoinMessage>(await network.ReadOutput(observer).AsTask().WaitAsync(TimeSpan.FromSeconds(15)));
         Assert.Equal(Json(a.Snapshot),Json(b.Snapshot));Assert.NotNull(a.Snapshot.LiveMixed!.StationGraph);
         var denied=network.Submit(observer,new("denied",1,new StepCommand()),now);network.Tick(now=now.AddMilliseconds(100));
         Assert.IsType<RejectedMessage>(await denied);
-        var command=new CommandMessage("station-step",1,new StepCommand());var accepted=network.Submit(owner,command,now);network.Tick(now=now.AddMilliseconds(100));
+        var command=new CommandMessage("station-step",1,new StepCommand());var accepted=network.Submit(owner,command,now);network.Tick(now=now.AddMilliseconds(200));
         Assert.IsType<AcceptedMessage>(await accepted);
         var successor = host.LiveSnapshot().LiveMixed;
-        var first=Assert.IsType<DeltaMessage>(await owner.Output.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(15)));var second=Assert.IsType<DeltaMessage>(await observer.Output.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(15)));Assert.Equal(Json(first),Json(second));
+        var first=Assert.IsType<DeltaMessage>(await network.ReadOutput(owner).AsTask().WaitAsync(TimeSpan.FromSeconds(15)));var second=Assert.IsType<DeltaMessage>(await network.ReadOutput(observer).AsTask().WaitAsync(TimeSpan.FromSeconds(15)));Assert.Equal(Json(first),Json(second));
         var duplicate=network.Submit(owner,command,now);network.Tick(now=now.AddMilliseconds(100));Assert.Equal(Json(await accepted),Json(await duplicate));
         Assert.Equal(518,host.Snapshot().Tick);
         var capture=network.CaptureSave();network.Tick(now=now.AddMilliseconds(100));var bytes=await capture;
         var load=host.LoadSave(bytes,1);network.Tick(now=now.AddMilliseconds(100));await load;
-        foreach(var peer in new[]{owner,observer}){var read=Assert.IsType<SnapshotMessage>(await peer.Output.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(15)));Assert.Equal(2,read.WorldEpoch);Assert.Equal(Json(successor),Json(read.LiveMixed));}
+        foreach(var peer in new[]{owner,observer}){var read=Assert.IsType<SnapshotMessage>(await network.ReadOutput(peer).AsTask().WaitAsync(TimeSpan.FromSeconds(15)));Assert.Equal(2,read.WorldEpoch);Assert.Equal(Json(successor),Json(read.LiveMixed));}
         var stale=network.Submit(owner,new("stale",1,new StepCommand()),now);network.Tick(now=now.AddMilliseconds(100));Assert.IsType<RejectedMessage>(await stale);
         // Trusted station dispatch survives host preparation/replacement; no delegate is read from input.
         var loaded=Decode(bytes);for(var i=0;i<22;i++)loaded.AdvanceOneMinute();

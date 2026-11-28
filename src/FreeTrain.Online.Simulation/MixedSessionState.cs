@@ -33,7 +33,7 @@ public sealed class MixedSessionState
     private readonly TrainCallback trainCallback;
     private readonly StationCallback stationCallback;
     public CityScheduledCallback? CityDispatcher { get; }
-    public Func<MixedWorld,CityStructure,long>? CityLandValue { get; }
+    public Func<MixedWorld,CityStructure,long> CityLandValue { get; }
     public TrainCallback TrainDispatcher => trainCallback;
     public StationCallback StationDispatcher => stationCallback;
     public bool CanAdvance => Clock.Time.AbsoluteMinute < GameTime.MaximumMinute && Revision < long.MaxValue;
@@ -108,11 +108,7 @@ public sealed class MixedSessionState
     }
     private void TickCity(string handler)
     {
-        var site=World.City!.State.Structures.SingleOrDefault(s=>s.Construction.Any(c=>c.Callback?.HandlerId==handler));
-        var candidate=site == null
-            ? CityDispatcher?.Invoke(Construction,Clock,Random,handler) ?? (handler==CityHandlers.Heat ? CityHeat.Tick(Construction,Clock) : throw new CityConsumerUnavailableException(handler))
-            : CityConstruction.Tick(Construction,site,handler,Clock,Random,CityLandValue ??
-                ((_,_)=>throw new CityConsumerUnavailableException("land-value")));
+        var candidate = CityConstruction.Dispatch(Construction, Clock, Random, handler, CityLandValue, CityDispatcher);
         ValidateCandidate(candidate);
         Construction=candidate; Revision=checked(Revision+1);
     }

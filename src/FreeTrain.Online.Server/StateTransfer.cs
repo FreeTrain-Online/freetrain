@@ -1,20 +1,16 @@
 using System.Security.Cryptography;
 using System.Text.Json;
-using System.Runtime.CompilerServices;
 using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Persistence;
 
 namespace FreeTrain.Online.Server;
 
-// One transfer is written to a socket at a time. Follow-up state remains in its
-// existing bounded output queue; slow consumers disconnect and re-bootstrap.
+// One coherent transfer is written at a time, while the session stages its
+// latest successor for the same socket.
 public static class StateTransfer
 {
     public const int InlineBytes = 256 * 1024;
-    private static readonly ConditionalWeakTable<WireMessage, byte[]> payloads = new();
     public static byte[] Serialize(WireMessage message)
-        => payloads.GetValue(message, SerializeCore);
-    private static byte[] SerializeCore(WireMessage message)
     {
         var snapshot = message switch { JoinMessage j => j.Snapshot, SnapshotMessage s => s, _ => null };
         PackedTerrainRead? packed = null;

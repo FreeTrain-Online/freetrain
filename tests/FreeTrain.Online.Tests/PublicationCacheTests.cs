@@ -44,22 +44,22 @@ public class PublicationCacheTests
         var now = DateTimeOffset.UtcNow;
         var a = network.Connect(now, new("a"))!;
         var b = network.Connect(now, new("b"))!;
-        a.Output.Reader.TryRead(out _); b.Output.Reader.TryRead(out _);
+        network.TryReadOutput(a, out _); network.TryReadOutput(b, out _);
         var command = network.Submit(a, new("step", host.WorldEpoch, new StepCommand()), now);
         network.Tick(now);
         Assert.IsType<AcceptedMessage>(await command);
-        var first = Assert.IsType<DeltaMessage>(await a.Output.Reader.ReadAsync());
-        Assert.Same(first, await b.Output.Reader.ReadAsync());
+        var first = Assert.IsType<DeltaMessage>(await network.ReadOutput(a));
+        Assert.Same(first, await network.ReadOutput(b));
         Assert.True(OutboundWire.Serialize(first).Equals(OutboundWire.Serialize(first)));
 
         // Resync gives b a distinct baseline object, even at the same revision.
         network.Resync(b);
-        var baseline = Assert.IsType<SnapshotMessage>(await b.Output.Reader.ReadAsync());
+        var baseline = Assert.IsType<SnapshotMessage>(await network.ReadOutput(b));
         command = network.Submit(a, new("step2", host.WorldEpoch, new StepCommand()), now);
-        network.Tick(now.AddMilliseconds(100));
+        network.Tick(now.AddMilliseconds(200));
         Assert.IsType<AcceptedMessage>(await command);
-        var nextA = Assert.IsType<DeltaMessage>(await a.Output.Reader.ReadAsync());
-        var nextB = Assert.IsType<DeltaMessage>(await b.Output.Reader.ReadAsync());
+        var nextA = Assert.IsType<DeltaMessage>(await network.ReadOutput(a));
+        var nextB = Assert.IsType<DeltaMessage>(await network.ReadOutput(b));
         Assert.NotSame(nextA, nextB);
         Assert.Equal(first.Revision, nextA.BaseRevision);
         Assert.Equal(baseline.Revision, nextB.BaseRevision);

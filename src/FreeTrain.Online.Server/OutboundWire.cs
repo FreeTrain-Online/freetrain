@@ -26,11 +26,9 @@ public static class OutboundWire
         }
         catch (InvalidDataException)
         {
-            // Catch-up can span more changes than admission sized. Pack the
-            // complete target within the transfer cap and keep socket ordering.
-            var snapshot = target with { EffectsBaseline = baseline };
-            _ = StateTransfer.Serialize(snapshot);
-            return snapshot;
+            // Catch-up can span more changes than admission sized. The socket
+            // worker checks and packs the full target under the transfer quota.
+            return target with { EffectsBaseline = baseline };
         }
     }
     private static Envelope Encode(WireMessage message)

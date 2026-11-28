@@ -147,11 +147,7 @@ public static class CityConstruction
         Clock clock=null!;
         var bindings=before.Clock.Pending.ToDictionary(a=>a.HandlerId,a=>(Action)(()=>
         {
-            var graph=working.World.City!;
-            var site=graph.State.Structures.SingleOrDefault(s=>s.Construction.Any(c=>c.Callback?.HandlerId==a.HandlerId));
-            if(site==null)
-                working=other?.Invoke(working,clock,random,a.HandlerId) ?? (a.HandlerId==CityHandlers.Heat ? CityHeat.Tick(working,clock) : throw new CityConsumerUnavailableException(a.HandlerId));
-            else working=Tick(working,site,a.HandlerId,clock,random,totalLandValue);
+            working=Dispatch(working,clock,random,a.HandlerId,totalLandValue,other);
         }),StringComparer.Ordinal);
         // New handlers (subsidiary completion) need bindings before scheduling.
         // Clock bindings are immutable; install potential completion identities too.
@@ -167,7 +163,26 @@ public static class CityConstruction
         clock.Advance();
         return new(working,clock.Capture(),random.Capture());
     }
-    internal static MixedConstructionState Tick(MixedConstructionState before,CityStructure site,string handler,
+    internal static MixedConstructionState Dispatch(MixedConstructionState before, Clock clock, RandomStreams random,
+        string handler, Func<MixedWorld, CityStructure, long> totalLandValue, CityScheduledCallback? other)
+    {
+        var world = before.World;
+        var graph = world.City!;
+        var site = graph.State.Structures.SingleOrDefault(s => s.Construction.Any(c => c.Callback?.HandlerId == handler));
+        if (site != null) return Tick(before, site, handler, clock, random, totalLandValue);
+        if (other?.Invoke(before, clock, random, handler) is { } candidate) return candidate;
+        if (handler == CityHandlers.Heat) return CityHeat.Tick(before, clock);
+
+        var owner = graph.State.Structures.SingleOrDefault(s => s.Subsidiary?.Callback?.HandlerId == handler);
+        if (owner?.Subsidiary is not { } subsidiary) throw new CityConsumerUnavailableException(handler);
+        var repriced = CityValuation.Reprice(subsidiary, graph.StructurePrice(owner), totalLandValue(world, owner));
+        var callback = Schedule(clock, handler, CityValuation.RepricingDelay(random));
+        var updated = owner with { Revision = checked(owner.Revision + 1), Subsidiary = repriced with { Callback = callback } };
+        var state = graph.State with { Structures = graph.State.Structures.Replace(owner, updated) };
+        return Replace(before, state, world.Spatial.NextEntityId, ConstructionBooking.None, clock.Time, "citySubsidiaryReprice");
+    }
+
+    private static MixedConstructionState Tick(MixedConstructionState before,CityStructure site,string handler,
         Clock clock,RandomStreams random,Func<MixedWorld,CityStructure,long> totalLandValue)
     {
         var graph=before.World.City!;
@@ -209,7 +224,7 @@ public static class CityConstruction
             }
             var land=totalLandValue(before.World,updated);
             var subsidiary=CityValuation.Reprice(new(0,0),d.Price(site.Height),land);
-            var delay=checked((long)(random["time-length"].NextDouble()*20160+20160));
+            var delay=CityValuation.RepricingDelay(random);
             updated=updated with {Subsidiary=subsidiary with {Callback=Schedule(clock,CityHandlers.Subsidiary(id),delay)}};
             if(d.Kind==CityStructureKind.Variable && producer!=null) producers=producers.Add(producer);
             state=state with {Producers=producers,Fences=state.Fences.Where(f=>f.HostOwnerId!=site.Id).ToImmutableArray()};

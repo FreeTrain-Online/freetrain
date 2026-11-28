@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using FreeTrain.Online.Simulation;
 using System.Net;
 using System.Net.WebSockets;
@@ -606,13 +607,14 @@ public static class NetworkEndpoints
             if (!Authorized(context)) { context.Response.StatusCode = 401; return; }
             if (!Compatible(context)) { context.Response.StatusCode = 426; return; }
             if (!context.WebSockets.IsWebSocketRequest) { context.Response.StatusCode = 400; return; }
-            var peer = session.Connect(DateTimeOffset.UtcNow, Identity(context), context.Request.Cookies[CookieName]);
+            var peer = session.Connect(DateTimeOffset.UtcNow, Identity(context), context.Request.Cookies[CookieName],
+                appliedRevisions: context.Request.Query["appliedRevisions"] == "true");
             if (peer == null) { context.Response.StatusCode = 409; return; }
             try
             {
                 using var socket = await context.WebSockets.AcceptWebSocketAsync();
                 using var linked = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted, peer.Stop.Token);
-                var sender = Send(socket, peer, linked.Token);
+                var sender = Send(socket, peer, session, app.Logger, linked.Token);
                 var receiver = Receive(socket, peer, session, linked.Token, app.Logger);
                 await Task.WhenAny(sender, receiver);
                 linked.Cancel(); socket.Abort();
@@ -637,33 +639,84 @@ public static class NetworkEndpoints
         var allowed = configuration.GetSection("FreeTrainOnline:AllowedOrigins").Get<string[]>() ?? [];
         return origin == own || allowed.Contains(origin, StringComparer.Ordinal);
     }
-    private static async Task Send(WebSocket socket, NetworkSession.Peer peer, CancellationToken cancellationToken)
+    private static async Task Send(WebSocket socket, NetworkSession.Peer peer, NetworkSession session, ILogger logger,
+        CancellationToken cancellationToken)
     {
-        await foreach (var message in peer.Output.Reader.ReadAllAsync(cancellationToken))
+        while (await session.NextOutput(peer, cancellationToken) is { } work)
         {
+            var message = session.PrepareOutput(work);
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(TimeSpan.FromSeconds(message is JoinMessage or SnapshotMessage ? 30 : 2));
-            if (message is JoinMessage or SnapshotMessage)
+            try
             {
-                peer.StateTransferInProgress = true;
-                await stateWriters.WaitAsync(timeout.Token);
-                try
+                if (message is JoinMessage or SnapshotMessage)
                 {
-                    var packed = StateTransfer.Serialize(message);
-                    var terrain = message is JoinMessage j ? j.Snapshot.Terrain : ((SnapshotMessage)message).Terrain;
-                    if (packed.Length > StateTransfer.InlineBytes || terrain?.Cells.Length > 4096)
-                    {
-                        foreach (var chunk in StateTransfer.Chunks(message, packed))
-                            await socket.SendAsync(JsonSerializer.SerializeToUtf8Bytes<WireMessage>(chunk, NetworkSession.Json), WebSocketMessageType.Text, true, timeout.Token);
-                        continue;
-                    }
+                    if (!session.MarkTransfer(peer, work)) return;
+                    if (!await SendTransfer(socket, peer, session, work, message, logger, timeout)) return;
                 }
-                finally { stateWriters.Release(); peer.StateTransferInProgress = false; }
+                else
+                {
+                    var bytes = OutboundWire.Serialize(message);
+                    if (!session.RecordOutput(peer, work, message, bytes.Length)) return;
+                    timeout.CancelAfter(TimeSpan.FromSeconds(2));
+                    await socket.SendAsync(bytes, WebSocketMessageType.Text, true, timeout.Token);
+                }
             }
-            await socket.SendAsync(message is JoinMessage or SnapshotMessage
-                ? JsonSerializer.SerializeToUtf8Bytes<WireMessage>(message, NetworkSession.Json)
-                : OutboundWire.Serialize(message), WebSocketMessageType.Text, true, timeout.Token);
+            catch (Exception ex) when (ex is OperationCanceledException or WebSocketException &&
+                !cancellationToken.IsCancellationRequested && timeout.IsCancellationRequested)
+            {
+                session.OutputDeadline(peer, work);
+                return;
+            }
+            session.CompleteOutput(peer, work);
         }
+    }
+    private static async Task<bool> SendTransfer(WebSocket socket, NetworkSession.Peer peer, NetworkSession session,
+        NetworkSession.OutputWork work, WireMessage message, ILogger logger, CancellationTokenSource timeout)
+    {
+        var started = Stopwatch.GetTimestamp();
+        timeout.CancelAfter(NetworkSession.TransferBudget);
+        await stateWriters.WaitAsync(timeout.Token);
+        try
+        {
+            var packing = Stopwatch.GetTimestamp();
+            var packed = StateTransfer.Serialize(message);
+            var snapshot = message is JoinMessage join ? join.Snapshot : (SnapshotMessage)message;
+            var chunked = packed.Length > StateTransfer.InlineBytes || snapshot.Terrain?.Cells.Length > 4096;
+            ReadOnlyMemory<byte> inline = chunked ? ReadOnlyMemory<byte>.Empty :
+                JsonSerializer.SerializeToUtf8Bytes<WireMessage>(message, NetworkSession.Json);
+            var sending = Stopwatch.GetTimestamp();
+            if (!session.RecordOutput(peer, work, message, chunked ? packed.Length : inline.Length)) return false;
+
+            // Budget for base64 and chunk headers at roughly 5 Mbit/s, capped
+            // by the full-state deadline that also includes writer wait.
+            var estimatedBytes = chunked ? packed.Length * 1.36 : inline.Length;
+            var remaining = NetworkSession.TransferBudget - Stopwatch.GetElapsedTime(started);
+            timeout.Token.ThrowIfCancellationRequested();
+            timeout.CancelAfter(TimeSpan.FromMilliseconds(Math.Max(1,
+                Math.Min(remaining.TotalMilliseconds, 5_000 + estimatedBytes / 500))));
+            long wireBytes = 0;
+            if (chunked)
+            {
+                foreach (var chunk in StateTransfer.Chunks(message, packed))
+                {
+                    var bytes = JsonSerializer.SerializeToUtf8Bytes<WireMessage>(chunk, NetworkSession.Json);
+                    await socket.SendAsync(bytes.AsMemory(), WebSocketMessageType.Text, true, timeout.Token);
+                    wireBytes += bytes.Length;
+                }
+            }
+            else
+            {
+                await socket.SendAsync(inline, WebSocketMessageType.Text, true, timeout.Token);
+                wireBytes = inline.Length;
+            }
+            logger.LogDebug("Session {Transfer} {WorldEpoch}/{Revision} to {ConnectionId}: {WireBytes} bytes, " +
+                "writer wait {WaitMilliseconds:F1} ms, packing {PackingMilliseconds:F1} ms, sending {SendMilliseconds:F1} ms",
+                message is JoinMessage ? "join" : "snapshot", snapshot.WorldEpoch, snapshot.Revision, peer.Participant.ConnectionId,
+                wireBytes, Stopwatch.GetElapsedTime(started, packing).TotalMilliseconds,
+                Stopwatch.GetElapsedTime(packing, sending).TotalMilliseconds, Stopwatch.GetElapsedTime(sending).TotalMilliseconds);
+            return true;
+        }
+        finally { stateWriters.Release(); }
     }
     private static async Task Receive(WebSocket socket, NetworkSession.Peer peer, NetworkSession session, CancellationToken cancellationToken, ILogger logger)
     {
@@ -694,6 +747,7 @@ public static class NetworkEndpoints
                     var result = await session.Submit(peer, command, DateTimeOffset.UtcNow).WaitAsync(cancellationToken);
                     session.Reply(peer, result); break;
                 case ResyncMessage: session.Resync(peer); break;
+                case StateAppliedMessage applied when session.Acknowledge(peer, applied, DateTimeOffset.UtcNow): break;
                 case HeartbeatMessage: break;
                 case InputResetMessage: session.ResetInput(peer); break;
                 default: throw new InvalidDataException("Unexpected message.");

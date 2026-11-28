@@ -3,8 +3,10 @@ using System.Net.Http.Json;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
+using FreeTrain.Online.Content;
 using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Server;
+using FreeTrain.Online.Session;
 using FreeTrain.Online.Persistence;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -110,8 +112,10 @@ public class NetworkTests
     {
         var session = PrototypeNetwork.Create(new() { ReceiptCapacity = 1 });
         var peer = session.Connect(Now)!;
+        await session.ReadOutput(peer);
         var command = Command("step", new StepCommand());
         var first = await Apply(session, peer, command);
+        while (session.TryReadOutput(peer, out _)) { }
         Assert.Equal("retryWindowFull", Assert.IsType<RejectedMessage>(await session.Submit(peer, Command("other", new StepCommand()), Now)).Code);
         Assert.Equal(first, await session.Submit(peer, command, Now));
         // Expiry is explicit: a fresh ID becomes available after two minutes.
@@ -156,16 +160,79 @@ public class NetworkTests
         Assert.True(session.Bootstrap().Snapshot.Paused);
     }
     [Fact]
-    public async Task Slow_output_is_disconnected_without_blocking_host_or_dropping_dependent_deltas()
+    public async Task Slow_browser_is_bounded_by_applied_credit_and_recovers_to_the_current_revision()
     {
-        var session = PrototypeNetwork.Create(new() { OutputCapacity = 2 }); var peer = session.Connect(Now)!;
+        var session = new NetworkSession(new() { OutputCapacity = 2 }, hostFactory: (epoch, _) =>
+            new SessionHost(TerrainCapacityScenario.Create(16, 16, 8), "operator-1",
+                TerrainProfiles.Resolve, worldEpoch: epoch));
+        var peer = session.Connect(Now, appliedRevisions: true)!;
+        var join = Assert.IsType<JoinMessage>(await session.ReadOutput(peer));
+        Assert.True(join.AppliedRevisions);
+        Assert.Equal("synchronizing", Assert.IsType<RejectedMessage>(
+            await session.Submit(peer, Command("early", new RunCommand()), Now)).Code);
+        Assert.False(session.Acknowledge(peer, new(join.WorldEpoch + 1, join.Snapshot.Revision), Now));
+        Assert.True(session.Acknowledge(peer, new(join.WorldEpoch, join.Snapshot.Revision), Now));
+
         await Apply(session, peer, Command("run", new RunCommand()));
-        session.Tick(Now.AddMilliseconds(100));
+        var first = Assert.IsType<DeltaMessage>(await session.ReadOutput(peer));
+        for (var i = 1; i <= 20; i++) session.Tick(Now.AddMilliseconds(i * 100));
+        var backlog = session.Backlog(peer, Now.AddSeconds(2));
+        Assert.False(session.TryReadOutput(peer, out _));
+        Assert.True(backlog.HasLatest);
+        Assert.Equal(0, backlog.QueuedBytes);
+        Assert.Equal(0, backlog.InFlightBytes);
+        Assert.Equal(OutboundWire.Serialize(first).Length, backlog.AwaitingBytes);
+        Assert.Equal(2000, backlog.OldestMilliseconds);
+        Assert.True(session.Acknowledge(peer, new(first.WorldEpoch, first.Revision), Now.AddSeconds(2)));
+
+        var catchUp = Assert.IsType<DeltaMessage>(await session.ReadOutput(peer));
+        Assert.Equal(first.Revision, catchUp.BaseRevision);
+        Assert.True(catchUp.Revision > first.Revision + 1);
+        Assert.Equal(session.Bootstrap().Snapshot.Revision, catchUp.Revision);
+        Assert.Equal(session.Bootstrap().Snapshot.Tick, catchUp.Tick);
+
+        session.Tick(Now.AddSeconds(7));
         Assert.True(peer.Stop.IsCancellationRequested);
-        Assert.True(session.Bootstrap().Snapshot.Tick >= 2);
-        var recovered = session.Connect(Now.AddMilliseconds(200));
-        Assert.NotNull(recovered);
-        Assert.IsType<JoinMessage>(await recovered!.Output.Reader.ReadAsync());
+        Assert.Equal(0, session.Backlog(peer, Now.AddSeconds(7)).AwaitingBytes);
+        var recovered = session.Connect(Now.AddSeconds(7), appliedRevisions: true)!;
+        var current = Assert.IsType<JoinMessage>(await session.ReadOutput(recovered));
+        Assert.Equal(session.Bootstrap().Snapshot.Revision, current.Snapshot.Revision);
+        Assert.True(session.Acknowledge(recovered, new(current.WorldEpoch, current.Snapshot.Revision), Now.AddSeconds(7)));
+        Assert.False(session.TryReadOutput(recovered, out _));
+    }
+    [Fact]
+    public async Task Receipts_are_ordered_across_coalescing_and_one_resync_preserves_retries()
+    {
+        var session = PrototypeNetwork.Create(new() { OutputCapacity = 2 });
+        var peer = session.Connect(Now, appliedRevisions: true)!;
+        var join = Assert.IsType<JoinMessage>(await session.ReadOutput(peer));
+        Assert.True(session.Acknowledge(peer, new(join.WorldEpoch, join.Snapshot.Revision), Now));
+        var build = Command("build", new BuildTrackCommand(new(37, 16, 1), "buffer"));
+        var accepted = Assert.IsType<AcceptedMessage>(await Apply(session, peer, build));
+        session.Reply(peer, accepted, Now);
+        var first = Assert.IsType<DeltaMessage>(await session.ReadOutput(peer));
+        Assert.Equal(accepted.Revision, first.Revision);
+        var rejected = Assert.IsType<RejectedMessage>(await Apply(session, peer, build with { RequestId = "occupied" }));
+        session.Reply(peer, rejected, Now);
+        session.Reply(peer, await session.Submit(peer, build, Now), Now);
+        Assert.Equal(2, session.Backlog(peer, Now).OrderedCount);
+        Assert.False(session.TryReadOutput(peer, out _));
+
+        session.Resync(peer, Now);
+        session.Resync(peer, Now);
+        var snapshot = Assert.IsType<SnapshotMessage>(await session.ReadOutput(peer));
+        Assert.Equal(first.Revision, snapshot.Revision);
+        Assert.Contains(snapshot.Tracks, track => track.Position == new PositionRead(37, 16, 1));
+        Assert.False(session.TryReadOutput(peer, out _));
+        Assert.True(session.Acknowledge(peer, new(snapshot.WorldEpoch, snapshot.Revision), Now));
+        Assert.Same(accepted, await session.ReadOutput(peer));
+        Assert.Same(rejected, await session.ReadOutput(peer));
+        Assert.False(session.TryReadOutput(peer, out _));
+
+        // The receiver can lose a delivered result and retry the same command.
+        session.Reply(peer, await session.Submit(peer, build, Now), Now);
+        Assert.Same(accepted, await session.ReadOutput(peer));
+        Assert.Equal(snapshot.Cash, session.Bootstrap().Snapshot.Cash);
     }
     [Fact]
     public void Idle_socket_is_released_and_deltas_include_scalars_tracks_and_all_removals()
@@ -189,17 +256,17 @@ public class NetworkTests
         var started = new DateTimeOffset(2026, 10, 17, 12, 0, 0, TimeSpan.Zero);
         var session = PrototypeNetwork.Create(new()); var peer = session.Connect(started)!;
         await Apply(session, peer, Command("run", new RunCommand()), started);
-        while (peer.Output.Reader.TryRead(out _)) { }
+        while (session.TryReadOutput(peer, out _)) { }
         var publications = 0;
         for (var index = 1; index <= 20; index++)
         {
             session.Tick(started.AddMilliseconds(index * 50 - (index % 3 == 0 ? 0 : 1)));
-            while (peer.Output.Reader.TryRead(out var message)) if (message is DeltaMessage) publications++;
+            while (session.TryReadOutput(peer, out var message)) if (message is DeltaMessage) publications++;
         }
         Assert.Equal(9, publications); // 100..900ms slots; first publication was at 0ms.
         session.Tick(started.AddSeconds(3));
-        Assert.True(peer.Output.Reader.TryRead(out var afterStall)); Assert.IsType<DeltaMessage>(afterStall);
-        Assert.False(peer.Output.Reader.TryRead(out _));
+        Assert.True(session.TryReadOutput(peer, out var afterStall)); Assert.IsType<DeltaMessage>(afterStall);
+        Assert.False(session.TryReadOutput(peer, out _));
     }
     [Fact]
     public async Task Real_http_and_socket_enforce_access_versions_origins_and_exclusive_owner()

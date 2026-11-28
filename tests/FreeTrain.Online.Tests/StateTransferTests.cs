@@ -55,23 +55,24 @@ public class StateTransferTests
         var now = DateTimeOffset.UtcNow;
         var owner = session.Connect(now, new("owner"))!;
         var observer = session.Connect(now, new("observer", ParticipantRole.Observer))!;
-        owner.Output.Reader.TryRead(out _);
-        var join = Assert.IsType<JoinMessage>(await observer.Output.Reader.ReadAsync());
-        observer.StateTransferInProgress = true;
+        session.TryReadOutput(owner, out _);
+        var transfer = session.TryBeginOutput(observer)!;
+        var join = Assert.IsType<JoinMessage>(session.PrepareOutput(transfer));
+        var packed = StateTransfer.Serialize(join);
+        Assert.True(session.RecordOutput(observer, transfer, join, packed.Length));
         for (var i = 0; i < 10; i++)
         {
             now = now.AddMilliseconds(100);
             var step = session.Submit(owner, new("step-" + i, join.WorldEpoch, new StepCommand()), now);
             session.Tick(now); session.Reply(owner, await step);
-            while (owner.Output.Reader.TryRead(out _)) { }
-            Assert.False(observer.Output.Reader.TryRead(out _));
+            while (session.TryReadOutput(owner, out _)) { }
+            Assert.False(session.TryReadOutput(observer, out _));
             Assert.False(observer.Stop.IsCancellationRequested);
         }
-        observer.StateTransferInProgress = false;
-        session.Tick(now.AddMilliseconds(100));
-        var delta = Assert.IsType<DeltaMessage>(await observer.Output.Reader.ReadAsync());
+        session.CompleteOutput(observer, transfer);
+        var delta = Assert.IsType<DeltaMessage>(await session.ReadOutput(observer));
         Assert.Equal(join.Snapshot.Revision, delta.BaseRevision); Assert.Equal(join.Snapshot.Tick + 10, delta.Tick);
         Assert.Empty(delta.Entities!); Assert.Empty(delta.Terrain!.Cells); Assert.Empty(delta.Terrain.Occupants);
-        Assert.False(observer.Output.Reader.TryRead(out _));
+        Assert.False(session.TryReadOutput(observer, out _));
     }
 }

@@ -8,6 +8,31 @@ Each mixed delta addresses an exact predecessor and carries sparse keyed changes
 
 On the frozen 400×600 two-train scene, Chrome received 95.5 KB/s over 39.1 seconds at 1× and rendered the final server revision. The p95 parse and apply times were 0.5 and 13.1 ms. A matched serialization replay puts a typical heat-change delta at 10.6 KB, down from 2.80 MB. Padding the journal from 3,050 to 8,000 entries leaves all 340 matched compact frame sizes identical.
 
+## Bounded live delivery
+
+Mixed worlds trial a 200 ms publication slot for confirmed train motion and
+other live state. Commands and ordered effects can publish between slots.
+Simulation pacing continues at 50 ms. The train player uses a 200–400 ms
+adaptive steady-play buffer. Startup and foreground return keep their own
+history fill and pacing calibration. [Applied state credit](../prototype/protocol/README.md#applied-state-credit)
+
+The socket worker differences and encodes a target once it can send it.
+`NetworkOptions.OutputCapacity` bounds retained receipts and effects, which
+also share a 256 KiB serialized budget per peer. A negotiated peer can have one
+ordinary frame of up to 16 MiB in flight or awaiting browser application.
+The ordinary send deadline is two seconds and the ordinary retention budget is
+five seconds. Bulk transfers have a 30-second total budget, including writer
+wait and packing. The socket phase also uses five seconds plus estimated wire
+bytes at 500 KB/s, within that total. Up to two bulk writers run concurrently.
+After a full state is confirmed, staged work gets five seconds to drain, with
+an absolute retention limit of 35 seconds for ordinary work.
+
+Output-limit warnings report queued, sending and awaiting bytes and the oldest
+retained work by connection. The `session.state.applied.age` histogram measures
+staging through browser application and the return of the acknowledgement.
+Debug transfer logs split writer wait, packing, WebSocket send and actual frame
+bytes. The browser reports its own application milestones in the playback probe.
+
 The sections below document the previous protocol 11 optimization and earlier measurements.
 
 The 400×600 checkpoint with two trains, two live stations and six city buildings

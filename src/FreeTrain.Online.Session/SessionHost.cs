@@ -27,6 +27,7 @@ public sealed partial class SessionHost : IDisposable
     private MixedSessionState? mixedState;
     private readonly Func<string, string, IEnumerable<TerrainPack>, RailwayProfile?>? railwayResolver;
     private readonly Func<string, string, IEnumerable<TerrainPack>, TerrainProfile?>? terrainResolver;
+    public bool IsMixed => mixedState != null;
     public bool SavingAvailable => referenceWorld != null || terrainState != null || mixedState != null;
     private readonly ScenarioDefinition scenario = null!;
     private readonly Func<ITrainController>[] controllerFactories = [];

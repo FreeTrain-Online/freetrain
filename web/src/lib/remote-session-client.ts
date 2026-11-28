@@ -11,6 +11,7 @@ import { IncompatibleWorldError, sameIdentity, isMixedWorld } from './world-iden
 import { StateAssembler } from './state-transfer.ts';
 import {sessionCloseReason} from './session-close.ts';
 
+const transferDeadlineMs = 32_000;
 const compatibility = 'protocolVersion=12&contentVersion=reference-spatial-content-2&contentVersion=prototype-content-1&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 export async function authorize(secret: string): Promise<boolean> {
   const response = await fetch('/api/access', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ secret }), signal: AbortSignal.timeout(5000) });
@@ -44,6 +45,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
   let heartbeat: ReturnType<typeof setInterval> | undefined;
   let connectionTimer: ReturnType<typeof setTimeout> | undefined;
   let attempts = 0;
+  let readySince: number | undefined;
   let resyncing = false;
   let unresolved = false;
   const setStatus = (next: ConnectionStatus) => { status = next; for (const listener of statuses) listener(next); };
@@ -58,6 +60,8 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
     clearInterval(heartbeat); clearTimeout(connectionTimer); clearPending();
     if (socket) { socket.onclose = null; socket.close(4001,sessionCloseReason(reason)); socket = undefined; }
     join = undefined; departures.reset();
+    if (readySince !== undefined && performance.now() - readySince >= 10_000) attempts = 0;
+    readySince = undefined;
     if (disposed) return;
     const delay = Math.min(5000, 250 * 2 ** Math.min(attempts++, 5));
     retryAt = Date.now() + delay;
@@ -102,9 +106,14 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
       if (bootstrap.type !== 'join' && bootstrap.type !== 'sessionOffer') throw new Error('Expected session offer');
       connectionStage = 'joining'; setStatus('loading');
       const url = new URL(`/api/session?${selectedCompatibility}`, location.href);
+      url.searchParams.set('appliedRevisions', 'true');
       url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
       const current = socket = new WebSocket(url);
-      connectionTimer = setTimeout(()=>fail('joinTimeout'), 30000);
+      const acknowledge = ({worldEpoch, revision}: {worldEpoch: string; revision: string}) => {
+        if (join?.appliedRevisions && current.readyState === WebSocket.OPEN)
+          current.send(JSON.stringify({type: 'stateApplied', worldEpoch, revision}));
+      };
+      connectionTimer = setTimeout(()=>fail('joinTimeout'), transferDeadlineMs);
       const assembly = new StateAssembler();
       let receiving=Promise.resolve(),queued=0;
       current.onmessage = event => {
@@ -119,7 +128,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
           if(message.type==='stateChunk') {
             if(!assembly.pending) {
               connectionStage='synchronizing';setStatus('loading');clearTimeout(connectionTimer);
-              connectionTimer=setTimeout(()=>fail('stateTransferTimeout'),30000);
+              connectionTimer=setTimeout(()=>fail('stateTransferTimeout'), transferDeadlineMs);
             }
             const complete=await assembly.accept(message);
             if(!complete||disposed||socket!==current)return;
@@ -129,9 +138,9 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
             case 'join':
               if (message.protocolVersion !== 12 || !sameIdentity(bootstrap,message) || message.worldEpoch !== message.snapshot.worldEpoch) throw new Error('Compatibility mismatch');
               if(isMixedWorld(message.snapshot)&&!message.snapshot.liveMixed)throw new IncompatibleWorldError('Missing live projection');
-              clearTimeout(connectionTimer); join = message; resyncing = false; attempts = 0; authorizedBefore = true; authRequiredAgain = false;
+              clearTimeout(connectionTimer); join = message; resyncing = false; readySince = performance.now(); authorizedBefore = true; authRequiredAgain = false;
               departures.reset(message.snapshot.effectsBaseline);
-              publish(snapshotRead(message.snapshot)); setStatus('ready');
+              publish(snapshotRead(message.snapshot)); acknowledge(message.snapshot); setStatus('ready');
               if (document.hidden) suspend();
               break;
             case 'snapshot':
@@ -147,15 +156,15 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
               clearTimeout(connectionTimer); resyncing = false;
               if (read && read.worldEpoch !== message.worldEpoch) clearPending();
               departures.reset(message.effectsBaseline);
-              publish(snapshotRead(message)); setStatus('ready'); break;
+              publish(snapshotRead(message)); acknowledge(message); setStatus('ready'); break;
             case 'delta': {
               if (resyncing) break;
               const next = read && applyDelta(read, message);
-              if (next) publish(next);
+              if (next) { publish(next); acknowledge(next); }
               else {
                 console.warn('[FreeTrain] Session delta requires resync',{worldEpoch:message.worldEpoch,baseRevision:message.baseRevision,revision:message.revision});
                 resyncing = true; connectionStage = 'synchronizing'; setStatus('loading'); current.send(JSON.stringify({ type: 'resync' }));
-                connectionTimer = setTimeout(()=>fail('resyncTimeout'), 5000);
+                connectionTimer = setTimeout(()=>fail('resyncTimeout'), join?.appliedRevisions ? transferDeadlineMs : 5000);
               }
               break;
             }
@@ -350,6 +359,10 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
         const retry = () => {
           const item = pending.get(command.requestId);
           if (!item) return;
+          if (join && status === 'loading') {
+            item.timer = setTimeout(retry, 2000);
+            return;
+          }
           if (++item.attempts >= 3) {
             fail(`commandAcknowledgementTimeout/${item.command.payload.kind}`); return;
           }
