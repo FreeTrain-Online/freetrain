@@ -169,6 +169,7 @@
   "notAuthorized": "Operator access is unavailable. Reconnect to sign in.",
   "queueFull": "The server is busy. Review state before trying again.",
   "retryWindowFull": "Command history is full. Wait before sending more commands.",
+  "synchronizing": "The game is still synchronizing. Try again when it finishes.",
   "requestConflict": "This request ID was already used for a different command.",
   "invalidPlacement": "Track cannot be placed here.",
   "insufficientFunds": "Insufficient funds.",

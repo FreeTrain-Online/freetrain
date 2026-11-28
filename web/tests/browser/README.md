@@ -252,3 +252,9 @@ none of these opt-in selections is implied by a default-suite pass.
 latest decoders, old history adapters, heat reconstruction and unbounded
 state/save comparisons. Raw routes require a nearby `transport-test:` rationale.
 Dedicated fault injection and raw representation assertions remain supported.
+
+### Incident-scale session publication
+
+`deno task --cwd web test:browser:publication` is a separate opt-in suite for
+the pinned 400×600 incident checkpoint, Release Docker/Caddy, and shaped
+WebSocket sessions. See [setup, cases and evidence](../browser-publication/README.md).

@@ -1,6 +1,7 @@
 import { assertExact } from './assertions.ts';
 import { bootstrap,clickTile,closePanel,openPanel,ready,selectStation,selectTrain } from './browser-helpers.ts';
 import { expect,test,type Page } from './fixtures.ts';
+import { percentiles } from './publication-statistics.ts';
 
 const step = (page: Page) => page.getByRole('button', { name: 'Single step', exact: false });
 
@@ -182,12 +183,12 @@ test('measure live running publication rate and JSON payload volume',{tag:'@perf
   await page.getByRole('button', { name: 'Pause', exact: false }).click();
   await expect(page.getByTestId('clock-state')).toHaveText('Paused');
   expect(frames.length).toBeGreaterThanOrEqual(8);
-  const intervals = frames.slice(1).map((frame, index) => frame.at - frames[index].at).sort((a, b) => a - b);
+  const intervalMs = percentiles(frames.slice(1).map((frame, index) => frame.at - frames[index].at));
   const measurement = { browser: browser.version(), durationMs, deltas: frames.length,
     publicationsPerSecond: frames.length * 1000 / durationMs,
     jsonBytes: frames.reduce((n, frame) => n + frame.bytes, 0),
     jsonBytesPerSecond: frames.reduce((n, frame) => n + frame.bytes, 0) * 1000 / durationMs,
-    p95IntervalMs: intervals[Math.ceil(intervals.length * 0.95) - 1],
+    p95IntervalMs: intervalMs.p95, intervalMs,
     scope: '64x64 reference scene; loopback HTTP/WS through Vite release preview; payload bytes exclude transport overhead; not a capacity benchmark',
   };
   const body = JSON.stringify(measurement, null, 2);

@@ -406,6 +406,8 @@ public sealed class SessionDriver(NetworkSession session, ILogger<SessionDriver>
     {
         var interval = options?.Interval ?? TimeSpan.FromSeconds(30);
         var next = DateTimeOffset.UtcNow + interval;
+        var nextRuntimeSample = DateTimeOffset.MinValue;
+        using var process = logger.IsEnabled(LogLevel.Debug) ? System.Diagnostics.Process.GetCurrentProcess() : null;
         using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(50));
         try
         {
@@ -413,6 +415,15 @@ public sealed class SessionDriver(NetworkSession session, ILogger<SessionDriver>
             {
                 var now = DateTimeOffset.UtcNow;
                 session.Tick(now);
+                if (process != null && now >= nextRuntimeSample)
+                {
+                    process.Refresh();
+                    logger.LogDebug("Session runtime at={UnixMs} cpuMs={CpuMs:F3} allocated={AllocatedBytes} " +
+                        "gcPauseMs={GcPauseMs:F3} gc0={Gen0} gc1={Gen1} gc2={Gen2}", now.ToUnixTimeMilliseconds(),
+                        process.TotalProcessorTime.TotalMilliseconds, GC.GetTotalAllocatedBytes(),
+                        GC.GetTotalPauseDuration().TotalMilliseconds, GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2));
+                    nextRuntimeSample = now.AddSeconds(1);
+                }
                 if (checkpoint?.IsCompleted == true)
                 {
                     try { await checkpoint; CheckpointError = null; }

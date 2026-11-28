@@ -35,6 +35,7 @@
     "check:locales": "deno run --allow-read scripts/check-locales.ts",
     "test:browser:run": "deno run -A npm:@playwright/test@1.64.1 test",
     "test:browser:extended": "deno task build && deno task test:browser:run --config playwright.extended.config.ts",
+    "test:browser:publication": "deno run -A tests/browser-publication/run.ts",
     "test:browser:performance": "deno task build && deno task test:browser:run --config playwright.performance.config.ts",
     "test:browser:station-continuation": "deno task build && deno run -A scripts/test-station-continuation.ts",
     "test:browser:continuation": "deno task build && deno run -A scripts/test-mixed-continuation.ts",

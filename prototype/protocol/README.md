@@ -139,6 +139,7 @@ and revision it applied. A packed state receives one acknowledgement after
 complete assembly. The server permits one outstanding state and requires this
 credit before it sends the next state or a dependent result or effect. The
 browser starts issuing commands after publishing and acknowledging the join.
+The server rejects early commands with a `synchronizing` receipt.
 Older protocol 12 peers use socket send completion as their predecessor and
 receive the original join shape.
 

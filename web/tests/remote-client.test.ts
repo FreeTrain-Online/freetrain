@@ -42,6 +42,12 @@ Deno.test('rejected packet diagnostics identify the schema field without includi
   assert(rejected==='Invalid protocol message');
  }
 });
+Deno.test('an early command can receive a synchronizing rejection without invalidating the session', () => {
+  const receipt = parseMessage(JSON.stringify({
+    type: 'rejected', requestId: 'early-command', code: 'synchronizing', arguments: {},
+  }));
+  assert(receipt.type === 'rejected' && receipt.code === 'synchronizing');
+});
 Deno.test('session close reasons stay within the browser UTF-8 limit and preserve complete characters',()=>{
  for(const source of ['ASCII '.repeat(100),'列車'.repeat(100),'🚆'.repeat(100),'reason\nwith\rcontrols\tend']) {
   const reason=sessionCloseReason(source);assert(new TextEncoder().encode(reason).length<=123);

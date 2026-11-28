@@ -468,6 +468,7 @@ Capacity benchmarks require separately prepared inputs and their dedicated
 | `deno task test:browser:run` | Same browser selection using an already-current build; accepts Playwright filters and `--workers` |
 | `deno task test:browser:extended` | Build/check and comprehensive regressions, including all recipe variants, full EN/JA and direction lifecycles; excludes `@performance` |
 | `deno task test:browser:performance` | Build/check and only the publication/large-world regressions, using one worker |
+| `deno task test:browser:publication` | Opt-in incident-scale Release TLS and shaped WebSocket benchmark. [Setup and case selection](web/tests/browser-publication/README.md) |
 | `deno task test:browser:continuation` | Build/check, generate the gameplay network with .NET tests, and require both mixed-network browser continuations |
 | `deno task test:browser:station-continuation` | Build/check and all eight generated station continuation scenarios |
 | `deno task test:browser:all` | Extended validation (including fleet/station continuation) followed by generated mixed-network continuation; builds the frontend once; excludes performance, optional-content and dedicated capacity suites |

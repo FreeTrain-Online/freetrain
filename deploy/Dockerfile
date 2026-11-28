@@ -7,6 +7,7 @@ COPY web/deno.json web/deno.lock web/
 RUN deno install --config web/deno.json --frozen
 COPY web/ web/
 COPY scripts/prepare-bundled-content.py scripts/content_bitmap.py scripts/content_xml.py scripts/content_recipes.py scripts/
+COPY scripts/variable-city-art.py scripts/static-ground-art.py scripts/
 COPY prototype/ prototype/
 COPY content/bundled-v2/ content/bundled-v2/
 COPY content/localization/ content/localization/

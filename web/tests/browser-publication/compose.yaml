@@ -1,0 +1,29 @@
+services:
+  game:
+    environment:
+      FreeTrainOnline__AllowedOrigins__0: https://localhost:${FREETRAIN_ONLINE_HTTPS_PORT}
+      FreeTrainOnline__Participants__0__Id: shaped
+      FreeTrainOnline__Participants__0__Role: owner
+      FreeTrainOnline__Participants__0__Secret: ${FREETRAIN_PUBLICATION_SHAPED_SECRET}
+      FreeTrainOnline__Participants__1__Id: observer-a
+      FreeTrainOnline__Participants__1__Role: observer
+      FreeTrainOnline__Participants__1__Secret: ${FREETRAIN_PUBLICATION_OBSERVER_A_SECRET}
+      FreeTrainOnline__Participants__2__Id: observer-b
+      FreeTrainOnline__Participants__2__Role: observer
+      FreeTrainOnline__Participants__2__Secret: ${FREETRAIN_PUBLICATION_OBSERVER_B_SECRET}
+      Logging__LogLevel__FreeTrain.Online.Server: Debug
+  wan:
+    image: freetrain-publication-network:local
+    build: ../web/tests/browser-publication
+    command: ["socat", "TCP-LISTEN:8444,reuseaddr,fork,nodelay", "TCP:172.30.70.3:443,nodelay"]
+    cap_add: [NET_ADMIN]
+    ports:
+      - "127.0.0.1:${FREETRAIN_PUBLICATION_WAN_PORT}:8444"
+    networks:
+      game:
+        ipv4_address: 172.30.70.4
+  capture:
+    image: freetrain-publication-network:local
+    network_mode: service:proxy
+    command: ["sleep", "infinity"]
+    cap_add: [NET_ADMIN]

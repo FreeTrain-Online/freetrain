@@ -1573,6 +1573,7 @@
             "invalidInput",
             "requestConflict",
             "retryWindowFull",
+            "synchronizing",
             "leaseRequired",
             "controlBusy",
             "operationUnavailable",

@@ -169,6 +169,7 @@
   "notAuthorized": "操作権限がない。再接続して認証。",
   "queueFull": "サーバーが混雑中。状態を確認して再試行。",
   "retryWindowFull": "コマンド履歴がいっぱい。しばらく待ってから操作。",
+  "synchronizing": "ゲームを同期中。完了してからもう一度操作。",
   "requestConflict": "このリクエストIDは別のコマンドで使用済み。",
   "invalidPlacement": "ここには線路を敷設できない。",
   "insufficientFunds": "資金が不足している。",

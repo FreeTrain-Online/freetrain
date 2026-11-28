@@ -1565,6 +1565,7 @@ export interface Rejected {
     | "invalidInput"
     | "requestConflict"
     | "retryWindowFull"
+    | "synchronizing"
     | "leaseRequired"
     | "controlBusy"
     | "operationUnavailable"

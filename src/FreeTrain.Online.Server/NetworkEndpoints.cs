@@ -658,7 +658,10 @@ public static class NetworkEndpoints
                     var bytes = OutboundWire.Serialize(message);
                     if (!session.RecordOutput(peer, work, message, bytes.Length)) return;
                     timeout.CancelAfter(TimeSpan.FromSeconds(2));
+                    var sending = Stopwatch.GetTimestamp();
                     await socket.SendAsync(bytes, WebSocketMessageType.Text, true, timeout.Token);
+                    if (logger.IsEnabled(LogLevel.Debug))
+                        LogOutput(logger, peer, session, work, message, bytes.Length, sending);
                 }
             }
             catch (Exception ex) when (ex is OperationCanceledException or WebSocketException &&
@@ -714,9 +717,24 @@ public static class NetworkEndpoints
                 message is JoinMessage ? "join" : "snapshot", snapshot.WorldEpoch, snapshot.Revision, peer.Participant.ConnectionId,
                 wireBytes, Stopwatch.GetElapsedTime(started, packing).TotalMilliseconds,
                 Stopwatch.GetElapsedTime(packing, sending).TotalMilliseconds, Stopwatch.GetElapsedTime(sending).TotalMilliseconds);
+            if (logger.IsEnabled(LogLevel.Debug))
+                LogOutput(logger, peer, session, work, message, wireBytes, sending);
             return true;
         }
         finally { stateWriters.Release(); }
+    }
+    private static void LogOutput(ILogger logger, NetworkSession.Peer peer, NetworkSession session,
+        NetworkSession.OutputWork work, WireMessage message, long bytes, long sending)
+    {
+        var sendMs = Stopwatch.GetElapsedTime(sending).TotalMilliseconds;
+        var now = DateTimeOffset.UtcNow;
+        var backlog = session.Backlog(peer, now);
+        logger.LogDebug("Session output {ParticipantId} {MessageType} {WorldEpoch}/{Revision} " +
+            "target={TargetUnixMs} sent={SentUnixMs} bytes={Bytes} sendMs={SendMs:F3} queued={QueuedBytes} " +
+            "inFlight={InFlightBytes} awaiting={AwaitingBytes} oldestMs={OldestMs:F3}",
+            peer.Participant.ParticipantId, message.GetType().Name, work.Target?.Snapshot.WorldEpoch ?? 0,
+            work.Target?.Snapshot.Revision ?? 0, work.At.ToUnixTimeMilliseconds(), now.ToUnixTimeMilliseconds(), bytes,
+            sendMs, backlog.QueuedBytes, backlog.InFlightBytes, backlog.AwaitingBytes, backlog.OldestMilliseconds);
     }
     private static async Task Receive(WebSocket socket, NetworkSession.Peer peer, NetworkSession session, CancellationToken cancellationToken, ILogger logger)
     {
