@@ -10,13 +10,86 @@ import {RecipeImageCache,variantKey,type RenderCatalog,type Variant} from '../..
 import fixtures from '../../../doc/parity/train-fixtures.json' with {type:'json'};
 import source from '../../../prototype/protocol/fixtures/snapshot-fleet.json' with {type:'json'};
 import mixedSource from '../../../prototype/protocol/fixtures/snapshot-mixed.json' with {type:'json'};
-import type {Snapshot} from '../../src/generated/contracts.ts';
+import stationProfile from '../../src/generated/station-profile.json' with {type:'json'};
+import type {Snapshot,StationPlatform} from '../../src/generated/contracts.ts';
 import {trainSceneFixture} from './train-scene.ts';
 import {TerrainScene} from '../../src/lib/terrain-renderer.ts';
+import {TerrainOperationIndex} from '../../src/lib/terrain-operation-index.ts';
 import {TerrainViewport} from '../../src/lib/terrain-viewport.ts';
 import {RailwayRenderPlan} from '../../src/lib/railway-renderer.ts';
 import {railwayProfile} from '../../src/lib/mixed-state.ts';
-import {WorldSpace} from '../../src/lib/map-geometry.ts';
+import {offset,WorldSpace} from '../../src/lib/map-geometry.ts';
+
+/** Replay the native platform passes over the full sprite, with authority ahead
+ * of the animation. Check the painted image and picks from the same fixture. */
+export async function trainPlatformPixels(catalog:RenderCatalog,variant:Variant) {
+ const cache=new RecipeImageCache(),stock=catalog.renderRecipes.find(r=>r.handler==='train-composition')!;
+ const space=new WorldSpace(16,32,6),anchor=space.location({h:6,v:14,z:2});
+ const point=space.project(anchor),view={x:64-point.x,y:48-point.y,zoom:1},width=144,height=112;
+ const canvas=document.createElement('canvas'),reference=document.createElement('canvas');
+ canvas.width=reference.width=width;canvas.height=reference.height=height;
+ const paint=canvas.getContext('2d',{willReadFrequently:true})!,ref=reference.getContext('2d',{willReadFrequently:true})!;
+ let frames=0,overlaps=0;
+ for(const direction of [0,2,4,6])for(const kind of ['roof','bridge','wide'] as const) {
+  const s=trainSceneFixture(source as Snapshot,catalog,stock),m=s.mixed!,train=m.fleet!.trains[0];
+  const step=offset(direction),at=(i:number)=>({...anchor,x:anchor.x+i*step.x,y:anchor.y+i*step.y});
+  const side=offset((direction+2)%8);
+  const definition=(recipeId:string)=>({packId:catalog.packId,contributionId:recipeId,recipeId});
+  const platform:StationPlatform={id:'31',revision:'0',kind:kind==='wide'?'wide':'thin',
+   location:kind==='wide'?{...anchor,x:anchor.x-side.x,y:anchor.y-side.y}:anchor,
+   direction,length:2,name:'Platform',roof:kind==='roof',lane0:true,lane1:false,
+   bell:stationProfile.bells[0],hostId:null,children:[],dayTimer:null,yards:[]};
+  m.nextEntityId='32';
+  m.stationGraph={nextStationName:1,nextPlatformName:2,buildings:[],platforms:[platform],passages:[],listeners:[],listenerMemberships:[]};
+  if(kind==='wide')s.entities!.push({id:platform.id,revision:'0',anchor:platform.location,
+   definition:definition(`system:fat-${direction/2%2}`),owned:true,silentlyReclaimable:false,value:'0',
+   footprint:[{offset:{x:0,y:0,z:0},transparent:false},{offset:{...step,z:0},transparent:false}]});
+  train.cars=[train.cars[0]];const car=train.cars[0];car.state.location=at(2);car.state.heading=direction;
+  const pattern=direction%4===0?10:4;
+  for(const [i,voxel] of m.voxels.entries()) {
+   voxel.position=at(i);s.entities![i].anchor=voxel.position;
+   voxel.traffic!.car=i===2?{definition:car.definition,trainId:train.id,carId:car.id}:null;
+   Object.assign(voxel.traffic!.rail!,{pattern,definition:definition(`system:pattern/${pattern}`)});
+   if(i===2)continue;
+   voxel.traffic!.platform=definition(kind==='wide'?'system:yard':`system:thin-${direction+(kind==='roof'?1:0)}`);
+   platform.yards.push({trafficOwnerId:voxel.ownerId,location:voxel.position,lane:0,index:i,roof:platform.roof,
+    outlook:{kind:kind==='bridge'?'passage':'plain',material:'concrete',bridge:kind==='bridge',upward:false}});
+  }
+  const recipe=catalog.renderRecipes.find(r=>r.id===car.definition.recipeId)!;
+  const scene=await TerrainScene.prepare(s,catalog,cache,variant,5),compositor=new TrainCompositor();
+  const raster={view,width,height,index:new TerrainOperationIndex(scene,scene.operations)};
+  const original=scene.operations.find(o=>o.target.kind==='train')!;
+  const staticOps=scene.operations.filter(o=>o!==original);
+  const foregrounds=staticOps.filter(o=>o.target.kind==='railway'&&o.target.component==='platform'&&'layer' in o&&
+   (o.layer.frame.stage===40||o.target.id===platform.id&&(direction===0||direction===6)));
+  const backgrounds=staticOps.filter(o=>!foregrounds.includes(o));
+  for(const yard of [0,1])for(const heading of [direction,(direction+4)%8])for(const progress of [0,.25,.49,.5,.51,.75,1]) {
+   const forward=heading===direction;
+   const from={position:at(yard+Number(!forward)),heading,outgoing:heading,reversed:false};
+   const to={...from,position:at(yard+Number(forward))};
+   const moving={trainId:train.id,carId:car.id,from,to,progress};
+   const sprite={target:original.target,layer:movingCarLayer(recipe,moving,space.centerX)};
+   paint.fillStyle=ref.fillStyle=scene.backgroundColor;
+   paint.fillRect(0,0,width,height);ref.fillRect(0,0,width,height);
+   scene.draw(paint,view,width,height);
+   compositor.draw(paint,view,width,height,scene,scene.operations,catalog,[moving],16,space.centerX,raster);
+   const expected=[...backgrounds,sprite,...foregrounds];
+   scene.paintOperations(ref,view,width,height,expected);
+   const actualPixels=paint.getImageData(0,0,width,height).data,wantedPixels=ref.getImageData(0,0,width,height).data;
+   for(let y=24;y<88;y++)for(let x=24;x<120;x++) {
+    const p={x:x+.5,y:y+.5};
+    if(!scene.pickOperations(p,view,[sprite]))continue;
+    const wanted=scene.pickOperations(p,view,expected);
+    const actual=compositor.pick(p,view),i=4*(y*width+x);
+    const matches=actualPixels.subarray(i,i+4).every((value,j)=>value===wantedPixels[i+j]);
+    if(!matches||JSON.stringify(actual)!==JSON.stringify(wanted))throw new Error(`Platform ${kind}/${direction}/${yard}/${heading}/${progress} at ${x},${y}: ${JSON.stringify(actual)} != ${JSON.stringify(wanted)}`);
+    if(wanted?.kind==='railway'&&wanted.component==='platform')overlaps++;
+   }
+   frames++;
+  }
+ }
+ return {frames,overlaps};
+}
 
 export async function poseGallery(catalog:RenderCatalog,variant:Variant) {
  const cache=new RecipeImageCache(),key=variantKey(variant),recipes=catalog.renderRecipes.filter(r=>['train-car','reverse-train-car'].includes(r.handler));

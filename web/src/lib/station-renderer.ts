@@ -8,7 +8,7 @@ import {instantiate,variantKey,type Layer,type RenderCatalog,type Variant} from 
 import profile from '../generated/station-profile.json' with {type:'json'};
 
 export interface StationTarget {kind:'station';id:string;position:Position;definition:Definition}
-export type StationOperation={target:StationTarget|RailwayTarget;layer:Layer}|{target:StationTarget;points:Point[];color:string};
+export type StationOperation={target:StationTarget|RailwayTarget;layer:Layer;widePlatformAxis?:'x'|'y'}|{target:StationTarget;points:Point[];color:string};
 const key=(p:Position)=>`${p.x},${p.y},${p.z}`;
 export class StationRenderPlan {
   readonly layers:Layer[]=[];
@@ -51,7 +51,7 @@ export class StationRenderPlan {
         // FatPlatformVoxel draws its sprite at every visible cut, without the
         // PThreeDimStructure gray cap. Source V/H/Z traversal orders other cells.
         for(const layer of instantiate(recipe,platform.id,[p.x-space.centerX,p.y,p.z])){
-          this.layers.push(layer);column.operations.push({target,layer});
+          this.layers.push(layer);column.operations.push({target,layer,widePlatformAxis:d.x?'x':'y'});
         }
       }
     }
