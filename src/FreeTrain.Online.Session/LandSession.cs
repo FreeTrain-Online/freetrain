@@ -8,18 +8,30 @@ public sealed partial class SessionHost
     private MixedSessionState LandState(LandQuery q)
     {
         if(q.Anchor==null || q.End==null || q.ExpectedWorldEpoch<1 || q.ExpectedGeometryRevision<0 || q.ExpectedMinute<0 ||
-            q.Action is not ("buy" or "sell" or "inspect" or "cover" or "removeCover") ||
+            q.Action is not ("buy" or "sell" or "inspect" or "cover" or "removeCover" or "bulldoze") ||
             (q.Action=="cover" ? q.Definition==null : q.Definition!=null)) throw new ArgumentException("invalidInput");
         var state=RailwayState(q.ExpectedWorldEpoch,q.ExpectedGeometryRevision,q.ExpectedContentVersion);
         ValidateQuoteMinute(q.ExpectedMinute);
         return CityHeat.Enable(state); // private candidate only; inspection never activates shared state
     }
-    private static LandTradePlan PlanLand(MixedSessionState state,LandQuery q) => q.Action=="cover" && q.Definition is {} forest &&
-        state.World.City!.Profile.GroundDefinition(new(forest.PackId,forest.ContributionId,forest.RecipeId)).Handler=="forest" ?
-        ForestConstruction.Preview(new(state.Construction,state.Clock.Capture(),state.Random.Capture()),new(q.Anchor.X,q.Anchor.Y,q.Anchor.Z),new(q.End.X,q.End.Y,q.End.Z),new(forest.PackId,forest.ContributionId,forest.RecipeId)) : q.Action is "cover" or "removeCover" ? StaticGroundConstruction.Preview(
-        new(state.Construction,state.Clock.Capture(),state.Random.Capture()),new(q.Anchor.X,q.Anchor.Y,q.Anchor.Z),new(q.End.X,q.End.Y,q.End.Z),q.Action,
-        q.Definition is {} d ? new(d.PackId,d.ContributionId,d.RecipeId):null) : LandTrading.Preview(
-        new(state.Construction,state.Clock.Capture(),state.Random.Capture()),new(q.Anchor.X,q.Anchor.Y,q.Anchor.Z),new(q.End.X,q.End.Y,q.End.Z),q.Action);
+    private static LandTradePlan PlanLand(MixedSessionState state,LandQuery q)
+    {
+        var before = new CityCandidate(state.Construction, state.Clock.Capture(), state.Random.Capture());
+        var anchor = new Location(q.Anchor.X, q.Anchor.Y, q.Anchor.Z);
+        var end = new Location(q.End.X, q.End.Y, q.End.Z);
+        if (q.Action == "cover" && q.Definition is {} d)
+        {
+            var definition = new DefinitionReference(d.PackId, d.ContributionId, d.RecipeId);
+            return state.World.City!.Profile.GroundDefinition(definition).Handler switch
+            {
+                "forest" => ForestConstruction.Preview(before, anchor, end, definition),
+                "creek" => CreekConstruction.Preview(before, anchor, end, definition),
+                _ => StaticGroundConstruction.Preview(before, anchor, end, q.Action, definition)
+            };
+        }
+        return q.Action is "removeCover" or "bulldoze" ? StaticGroundConstruction.Preview(before, anchor, end, q.Action, null) :
+            LandTrading.Preview(before, anchor, end, q.Action);
+    }
     public LandPreviewRead PreviewLand(LandQuery q)
     {
         lock(gate)
@@ -34,7 +46,7 @@ public sealed partial class SessionHost
                     var legal=q.Action is "inspect" or "cover" || plan.Cells.Any(c=>c.Status is "buyable" or "sellable" or "placeable" or "removable");
                     PositionRead Position(Location p)=>new(p.X,p.Y,p.Z);
                     return new(q,legal,legal?null:"noEligibleCells",plan.Amount,
-                        plan.Cells.Select(c=>new LandCellRead(Position(c.Position),c.Status,c.Value,c.OwnerId,c.Definition is {} d?new(d.PackId,d.ContributionId,d.RecipeId):null)).ToArray(),
+                        plan.Cells.Select(c=>new LandCellRead(Position(c.Position),c.Status,c.Value,c.OwnerId,c.Definition is {} d?new(d.PackId,d.ContributionId,d.RecipeId):null,c.CreekConnections)).ToArray(),
                         plan.Reclaimed.Select(r=>new LandReclamationRead(r.Owner.Id,Position(r.Owner.Anchor),r.Owner.Value,r.RemovalCost)).ToArray(),
                         plan.Cells.Select(c=>c.Position).Concat(plan.Reclaimed.SelectMany(r=>r.Owner.Footprint.At(r.Owner.Anchor).Select(c=>c.Position)))
                             .Distinct().Select(Position).ToArray());

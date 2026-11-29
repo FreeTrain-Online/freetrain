@@ -7,7 +7,7 @@ import { terrainLookup, terrainChangedColumns } from './terrain-state.ts';
 // TerraceVoxel.draw and ColorMap. Original authors; LGPL-2.1-or-later.
 import type { Position, TerrainOccupant } from '../generated/contracts.ts';
 import { WorldSpace, move, type Point } from './map-geometry.ts';
-import { RecipeImageCache, type RenderCatalog, type Layer, type Variant, type ReadyScene, type View } from './content-recipes.ts';
+import { RecipeImageCache, creekArtConnection, type RenderCatalog, type Layer, type Variant, type ReadyScene, type View } from './content-recipes.ts';
 import { isTerrainWorld, isMixedWorld, validSnapshot } from './world-identity.ts';
 import { RailwayRenderPlan, pickRailwayLocation, type RailwayTarget, type RailwayPickPolicy } from './railway-renderer.ts';
 import paletteData from './terrain-palettes.json' with { type: 'json' };
@@ -263,7 +263,7 @@ export class TerrainScene {
           for(const tree of mountain.forest.trees)addSprite(id,`tree/${tree.sprite}`,base,target(base,'forest',mountain.entityId),treeOffset(mountain,tree));
         }
       } else if(surface?.kind==='creek') {
-        const mask=surface.creekConnections,connection=[1,4,5].includes(mask)?5:[2,8,10].includes(mask)?10:mask;
+        const connection=creekArtConnection(surface.creekConnections);
         const id=entities.get(surface.entityId)!.definition.recipeId,frame=recipes.get(id)?.frames.find(f=>f.selector.connections===connection);
         if(!frame)throw new Error('Missing creek frame');addSprite(id,frame.key,base,target(base,'creek',surface.entityId));
       }

@@ -36,6 +36,11 @@ export function catalogPreviewLayers(content:RenderCatalog,id:string,direction?:
   content=staticGroundArt(content);
   const recipe=content.renderRecipes.find(recipe=>recipe.id===id);
   if(!recipe)throw new Error('Catalog preview unavailable');
+  if(recipe.handler==='creek')return traversal(Array.from({length:9},(_,y)=>instantiate(recipe,id,[0,y,0],{selectors:{connections:10}})).flat());
+  if(recipe.handler==='vinyl')return traversal(Array.from({length:9},(_,i)=>{
+    const x=i%3,y=Math.floor(i/3);
+    return instantiate(recipe,id,[x,y,0],{selectors:{index:recipe.fields.axis==='x'?2-x:y}});
+  }).flat());
   if(recipe.handler==='rice')return traversal(Array.from({length:9},(_,i)=>instantiate(recipe,id,[Math.floor(i/3),i%3,0],{selectors:{x:Math.floor(i/3),y:i%3}})).flat());
   if(recipe.handler==='random-land'){
     const ids=recipe.fields.lands as string[],width=Math.ceil(Math.sqrt(ids.length));

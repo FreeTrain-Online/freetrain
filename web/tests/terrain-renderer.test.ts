@@ -6,6 +6,8 @@ import { WorldSpace, move } from '../src/lib/map-geometry.ts';
 import { TerrainViewport } from '../src/lib/terrain-viewport.ts';
 import { TrainCompositor } from '../src/lib/train-compositor.ts';
 import { TerrainOperationIndex } from '../src/lib/terrain-operation-index.ts';
+import { creekPreviewLayers, groundCatalogDefinitions, landQuery } from '../src/lib/land-edit.ts';
+import { parseLandPreview } from '../src/lib/protocol.ts';
 function assert(v:unknown,message='Assertion failed'):asserts v {if(!v)throw new Error(message);}
 function equal(a:unknown,b:unknown){assert(JSON.stringify(a)===JSON.stringify(b),`${JSON.stringify(a)} != ${JSON.stringify(b)}`);}
 const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
@@ -363,6 +365,31 @@ Deno.test('creek connection variants and terrace front pixels retain entity targ
   equal(scene.pick({x:16,y:-2},view)?.surface,'terrace');equal(scene.pick({x:16,y:-24},view)?.surface,'ground');
   const cut=await TerrainScene.prepare(s,catalog,cache(),day,0);equal(cut.pick({x:16,y:8},view)?.surface,'underground');
   const terraceCut=await TerrainScene.prepare(s,catalog,cache(),day,1);equal(terraceCut.pick({x:16,y:-8},view)?.surface,'terrace');
+});
+Deno.test('owned creek review admits ordered route skips and exact junction art',()=>{
+  const definition=groundCatalogDefinitions.find(d=>d.handler==='creek')!.reference;
+  const start={x:8,y:8,z:1},middle={x:9,y:8,z:1},end={x:9,y:9,z:1};
+  const query=landQuery(original,end,start,'cover',definition)!;
+  const cells=[
+    {position:start,status:'placeable',value:'0',ownerId:null,definition,creekConnections:4},
+    {position:middle,status:'placeable',value:'0',ownerId:'3',definition,creekConnections:15},
+    {position:end,status:'protected',value:'0',ownerId:'4'},
+  ];
+  const preview={query,legal:true,reason:null,amount:'1600000',cells,reclaimed:[],positions:[start,middle,end]};
+  const parsed=parseLandPreview(preview);
+  equal(creekPreviewLayers(catalog,parsed,0,1,0).map(l=>l.frame.rectangle),[[96,0,32,16],[64,0,32,16]]);
+  equal(creekPreviewLayers(catalog,parsed,0,0,0),[]);
+  equal(creekPreviewLayers(catalog,parsed,0,1,2),[]);
+  for(const change of [
+    {amount:'1200000'},
+    {cells:[cells[0],cells[2],cells[1]]},
+    {cells:[cells[0],{...cells[1],creekConnections:4},cells[2]]},
+    {cells:[cells[0],cells[1],{...cells[2],creekConnections:8}]},
+  ]){
+    let rejected=false;
+    try{parseLandPreview({...preview,...change});}catch{rejected=true;}
+    assert(rejected);
+  }
 });
 Deno.test('terrace rims follow the upper block perimeter without shared edges or wall outlines',async()=>{
   for(const direction of [0,2,4,6] as const)for(const raised of [false,true]) {

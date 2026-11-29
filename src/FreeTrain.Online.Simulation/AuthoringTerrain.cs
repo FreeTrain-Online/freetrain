@@ -27,6 +27,18 @@ public static class AuthoringTerrain
         }
         route.Add((here,previous is {} last?Bit(last.Opposite):0));return route.ToImmutable();
     }
+    internal static string? CreekSkip(TerrainWorld world, Location p, SpatialEntity? entity) =>
+        world.At(p).Relation switch
+        {
+            GroundRelation.Outside => "outside",
+            not GroundRelation.Ground => "groundLevel",
+            _ when entity is {SilentlyReclaimable:false} => "occupied",
+            _ => null
+        };
+
+    internal static int CreekConnections(TerrainOccupant? previous, int routeConnections) =>
+        routeConnections | (previous?.Kind==TerrainOccupantKind.Creek ? previous.CreekConnections : 0);
+
     public static AuthoringTerrainPlan Plan(TerrainWorld world,Location start,Location end,string action,
         DefinitionReference? forest,RandomStreams random, long? nextEntityId = null, SpatialIndex? protectedSpatial = null)
     {
@@ -56,12 +68,17 @@ public static class AuthoringTerrain
         {
             string? reason=null;var entity=draft.At(p).Entity;var occupant=draft.OccupantAt(p);
             int ground=0;
-            if(!world.Space.ContainsVoxel(p))reason="outside";
+            if(tree==null)
+            {
+                reason=CreekSkip(world,p,entity);
+                ground=p.Z;
+            }
+            else if(!world.Space.ContainsVoxel(p))reason="outside";
             else
             {
                 var s=world.Space.ToStorage(p);ground=world.Cell(s.H,s.V).Ground;
                 if(ground!=p.Z)reason="groundLevel";
-                else if(entity!=null&&!entity.SilentlyReclaimable&&!(tree!=null&&occupant?.Kind==TerrainOccupantKind.Mountain))reason="occupied";
+                else if(entity!=null&&!entity.SilentlyReclaimable&&occupant?.Kind!=TerrainOccupantKind.Mountain)reason="occupied";
             }
             if(reason!=null){plans.Add(new(p,action,reason,[]));continue;}
             ForestDecoration? realized=null;int connections=0;
@@ -73,7 +90,7 @@ public static class AuthoringTerrain
                 if(trees.IsEmpty){plans.Add(new(p,action,null,[]));continue;}
                 realized=new(tree.Reference,trees);
             }
-            else connections=bits|(occupant?.Kind==TerrainOccupantKind.Creek?occupant.CreekConnections:0);
+            else connections=CreekConnections(occupant,bits);
             draft.SetDecoration(p,realized,tree==null?connections:null);
             var corners=occupant?.Kind==TerrainOccupantKind.Mountain?occupant.Corners:default;
             plans.Add(new(p,action,null,[new(p,ground,ground,corners,corners,entity?.Id,false,occupant?.Forest!=null,entity?.Owned==true)]));

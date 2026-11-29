@@ -377,16 +377,43 @@ export function parseLandPreview(value:unknown):import('../generated/contracts.t
    p.cells.some(c=>BigInt(c.value)<0n||c.ownerId!==null&&BigInt(c.ownerId)<1n) ||
    p.reclaimed.some(r=>BigInt(r.ownerId)<1n||BigInt(r.value)<0n||BigInt(r.removalCost)<0n))throw new Error('Inconsistent land preview');
  const q=p.query,sx=Math.abs(q.end.x-q.anchor.x)+1,sy=Math.abs(q.end.y-q.anchor.y)+1;
+ const d=cityProfile.ground.find(d=>d.reference.packId===q.definition?.packId&&d.reference.contributionId===q.definition?.contributionId&&d.reference.recipeId===q.definition?.recipeId);
+ if(q.action==='cover'&&d?.handler==='creek'){
+  if(!p.legal){if(p.cells.length||p.reclaimed.length||p.positions.length)throw new Error('Invalid creek rejection');return p;}
+  const x=Math.min(q.anchor.x,q.end.x),y=Math.min(q.anchor.y,q.end.y),z=q.anchor.z;
+  const bit=(a:typeof q.anchor,b:typeof q.anchor)=>b.x>a.x?4:b.x<a.x?1:b.y>a.y?2:8;
+  if(q.end.z!==z||p.cells.length!==sx+sy-1||p.cells.length>64||p.cells[0].position.x!==x||p.cells[0].position.y!==y||
+    BigInt(p.amount)!==BigInt(d.price)*BigInt(sx*sy)||p.reclaimed.some(r=>r.removalCost!=='0')||
+    p.cells.some((c,i)=>{
+      const pos=c.position,previous=p.cells[i-1]?.position,next=p.cells[i+1]?.position;
+      const bits=(previous?bit(pos,previous):0)|(next?bit(pos,next):0);
+      return pos.z!==z||pos.x<x||pos.x>=x+sx||pos.y<y||pos.y>=y+sy||
+        previous&&(pos.x-previous.x<0||pos.y-previous.y<0||pos.x-previous.x+pos.y-previous.y!==1)||
+        !['placeable','outside','uneven','protected'].includes(c.status)||c.value!=='0'||
+        (c.status==='placeable'?c.creekConnections===undefined||(c.creekConnections&bits)!==bits||
+          c.definition?.recipeId!==d.reference.recipeId||c.definition?.contributionId!==d.reference.contributionId||c.definition?.packId!==d.reference.packId:
+          c.definition!==undefined||c.creekConnections!==undefined);
+    }))throw new Error('Invalid creek review');
+  return p;
+ }
+ if(p.cells.some(c=>c.creekConnections!==undefined))throw new Error('Unexpected creek connections');
  if(p.cells.length&&(sx*sy!==p.cells.length||q.end.z!==q.anchor.z||p.cells.some((c,i)=>
    c.position.x!==Math.min(q.anchor.x,q.end.x)+Math.floor(i/sy)||c.position.y!==Math.min(q.anchor.y,q.end.y)+i%sy||c.position.z!==q.anchor.z||
    q.action==='buy'&&c.status==='sellable'||q.action==='sell'&&c.status==='buyable')))throw new Error('Inconsistent land traversal');
+ if(q.action==='bulldoze'){
+  const removed=p.cells.filter(c=>c.status==='removable');
+  if(q.definition||p.cells.some(c=>c.definition||!['removable','outside','uneven','protected','notCover'].includes(c.status)||
+    (c.value!=='0'&&(c.status!=='removable'||c.value!=='5000000')))||p.reclaimed.some(r=>r.removalCost!=='0')||
+    (p.legal?removed.length===0||p.amount!==removed.reduce((n,c)=>n+BigInt(c.value),0n).toString():removed.length!==0))
+   throw new Error('Invalid bulldozer review');
+  return p;
+ }
  if(q.action==='cover'||q.action==='removeCover'){
-  const d=cityProfile.ground.find(d=>d.reference.packId===q.definition?.packId&&d.reference.contributionId===q.definition?.contributionId&&d.reference.recipeId===q.definition?.recipeId);
-  if(q.action==='cover'?(!d||!['land-0d','random-land','forest','rice'].includes(d.handler)):!!q.definition)throw new Error('Invalid ground definition');
+  if(q.action==='cover'?(!d||!['land-0d','random-land','forest','rice','vinyl'].includes(d.handler)):!!q.definition)throw new Error('Invalid ground definition');
   const allowed=q.action==='cover'?['placeable','outside','uneven','protected']:['removable','outside','uneven','notCover'];
   if(p.cells.some(c=>!allowed.includes(c.status)||c.value!=='0'||(c.status==='placeable'?
     !c.definition||!(d!.handler==='random-land'?d!.selections:[d!.reference]).some(r=>r.packId===c.definition!.packId&&r.contributionId===c.definition!.contributionId&&r.recipeId===c.definition!.recipeId):!!c.definition))||p.reclaimed.some(r=>r.removalCost!=='0')||
-   p.legal&&(q.action==='cover'?BigInt(p.amount)!==BigInt(d!.price)*BigInt(sx*sy+(d!.handler==='rice'?p.cells.filter(c=>c.status==='placeable').length:0)):p.amount!=='0'||!p.cells.some(c=>c.status==='removable')))throw new Error('Invalid ground review');
+   p.legal&&(q.action==='cover'?BigInt(p.amount)!==BigInt(d!.price)*BigInt(sx*sy+(['rice','vinyl'].includes(d!.handler)?p.cells.filter(c=>c.status==='placeable').length:0)):p.amount!=='0'||!p.cells.some(c=>c.status==='removable')))throw new Error('Invalid ground review');
   return p;
  }
  if(q.definition)throw new Error('Unexpected ground definition');

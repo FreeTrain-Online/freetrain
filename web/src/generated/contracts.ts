@@ -1639,7 +1639,7 @@ export interface LandQuery {
   expectedGeometryRevision: Counter;
   expectedMinute: Counter;
   expectedContentVersion: "terrain-content-1" | "mixed-railway-content-1";
-  action: "buy" | "sell" | "inspect" | "cover" | "removeCover";
+  action: "buy" | "sell" | "inspect" | "cover" | "removeCover" | "bulldoze";
   anchor: Position;
   end: Position;
   definition?: Definition | null;
@@ -2593,6 +2593,7 @@ export interface LandCell {
   value: Money;
   ownerId: Counter | null;
   definition?: Definition;
+  creekConnections?: number;
 }
 export interface LandReclamation {
   ownerId: Counter;

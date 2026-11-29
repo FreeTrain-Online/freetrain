@@ -7279,7 +7279,8 @@
             "sell",
             "inspect",
             "cover",
-            "removeCover"
+            "removeCover",
+            "bulldoze"
           ]
         },
         "anchor": {
@@ -7347,6 +7348,11 @@
         },
         "definition": {
           "$ref": "#/$defs/Definition"
+        },
+        "creekConnections": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15
         }
       },
       "required": [

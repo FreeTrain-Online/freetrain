@@ -23,7 +23,7 @@ for(const ja of [false,true])test(`P7-18 ricefield ${ja?'JA phone touch':'EN key
   await page.goto('/');await ready(page,locale);await owner.ready();
   await sessions.replaceSave(owner,readFileSync(browserFixture('ricefield')),'seed ricefield');await ready(page,locale);
   const viewer=await sessions.observe(peer,'peer');await peer.goto('/');await ready(peer);await viewer.ready();await sessions.checkpoint(owner,'initial peers');await page.getByRole('button',{name:t.landTask,exact:true}).click();
-  await page.getByLabel(t.landAction,{exact:true}).selectOption('cover');const catalog=page.getByLabel(t.groundType,{exact:true});expect(await catalog.locator('option').count()).toBe(45);
+  await page.getByLabel(t.landAction,{exact:true}).selectOption('cover');const catalog=page.getByLabel(t.groundType,{exact:true});expect(await catalog.locator('option').count()).toBe(48);
   // Both source styles share the actual 3x3 catalog mosaic and rectangle workflow.
   await catalog.selectOption(ja?'{5787D011-657E-4CFA-8EDE-E0DDDE21C3F2}':'{8EBBA0C5-30E1-41DE-9968-019EB816BC34}');await expect(page.locator('.land-task .catalog-preview img')).toBeVisible();
   const original=await bytes(page);await quote(page,t);const confirm=page.getByRole('button',{name:t.groundConfirm,exact:true});await expect(confirm).toBeEnabled();

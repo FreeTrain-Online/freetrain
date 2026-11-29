@@ -7,11 +7,12 @@ namespace FreeTrain.Online.Session;
 public sealed partial class SessionHost
 {
     private long TerrainGeometryRevision => mixedState?.World.Revision ?? terrainState!.World.Revision;
-    private void PublishTerrain(TerrainWorld candidate, bool? mode = null, RandomStreamsState? random = null)
+    private void PublishTerrain(TerrainWorld candidate, bool? mode = null, RandomStreamsState? random = null,
+        IReadOnlySet<long>? reclaimedCity = null)
     {
         if (mixedState is {} mixed)
         {
-            var construction=MixedTerrain.Replace(mixed.Construction,candidate,mixed.Clock.Time);
+            var construction=MixedTerrain.Replace(mixed.Construction,candidate,mixed.Clock.Time,reclaimedCity);
             var after=mixed.Successor(mixed.Revision,construction,mode ?? mixed.ConstructionMode,random);
             MixedWire.ValidateTransition(mixed,after);
             mixedState=after;

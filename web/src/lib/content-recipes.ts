@@ -128,6 +128,11 @@ export function variableFrames(recipe:Recipe,height:number):Frame[] {
       return prefixes.flatMap(p=>recipe.frames.filter(f=>f.key.startsWith(p)).map(f=>({...f,cell:[f.cell[0],f.cell[1],z] as Vec3})));
     }).flat();
 }
+export function creekArtConnection(mask:number):number {
+  if(mask===2||mask===8)return 10;
+  if(mask===1||mask===4)return 5;
+  return mask;
+}
 export function instantiate(recipe:Recipe, entityId:string, position:Vec3, options:RecipeOptions={}):Layer[] {
   let frames=recipe.frames;
   if(recipe.handler==='variable-height')frames=variableFrames(recipe,options.height??Number(recipe.fields.minHeight));
@@ -139,6 +144,7 @@ export function instantiate(recipe:Recipe, entityId:string, position:Vec3, optio
     vinyl:{index:1},signal:{direction:0},'electric-pole':{axis:0},'half-voxel':{direction:0,side:0,color:0},'special-rail':{index:0},
   };
   const selectors={...defaults[recipe.handler],...options.selectors};
+  if(recipe.handler==='creek')selectors.connections=creekArtConnection(Number(selectors.connections));
   if(Object.keys(selectors).length) frames=frames.filter(f=>Object.entries(selectors).every(([k,v])=>f.selector[k]===v || (recipe.handler==='forest' && f.key==='ground')));
   return frames.filter(f=>f.status!=='invisible').map(frame=>({entityId,recipeId:recipe.id,frame,
     position:[position[0]+frame.cell[0],position[1]+frame.cell[1],position[2]+frame.cell[2]]}));

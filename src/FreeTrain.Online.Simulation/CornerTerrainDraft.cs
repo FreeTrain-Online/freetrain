@@ -91,7 +91,7 @@ public sealed class CornerTerrainDraft(TerrainWorld original, long? nextEntityId
     }
     // Source land initialization: retain Mountain corners/identity; reclaim only
     // vacant or silently reusable ground. TerrainWorld validates final capacity.
-    internal void SetDecoration(Location p, ForestDecoration? forest, int? creekConnections = null)
+    internal void SetDecoration(Location p, ForestDecoration? forest, int? creekConnections = null, bool owned = false)
     {
         var previous=At(p).Entity;var occupant=OccupantAt(p);
         bool mountain=creekConnections==null;
@@ -101,10 +101,10 @@ public sealed class CornerTerrainDraft(TerrainWorld original, long? nextEntityId
         long id=retain?previous!.Id:nextId++;
         if(id<=0||id==long.MaxValue)throw new ArgumentException("Terrain allocator exhausted.");
         long revision=retain?checked(previous!.Revision+1):0;
-        entityCount+=previous==null?1:0;treeCount+=(forest?.Trees.Length??0)-(occupant?.Forest?.Trees.Length??0);
+        entityCount+=occupant==null?1:0;treeCount+=(forest?.Trees.Length??0)-(occupant?.Forest?.Trees.Length??0);
         if(WorldCreationProfile.RealizedTerrainBytes(original.Cells.Length,entityCount,treeCount)>WorldCreationProfile.MaximumRealizedTerrainBytes)
             throw new ArgumentException("Terrain graph resource limit.");
-        var entity=new SpatialEntity(id,revision,definition,p,new([new(new(0,0,0),!mountain||corners.Flat)]),false,!mountain,
+        var entity=new SpatialEntity(id,revision,definition,p,new([new(new(0,0,0),!mountain||corners.Flat)]),owned,!mountain,
             forest==null?0:original.Profile.Resolve(forest.Definition).Price);
         entities[p]=(entity,new(id,mountain?TerrainOccupantKind.Mountain:TerrainOccupantKind.Creek,corners,forest,creekConnections??0));
     }

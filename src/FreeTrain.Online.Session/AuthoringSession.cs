@@ -52,7 +52,12 @@ public sealed partial class SessionHost
             using var review = ReviewQuote(query, () => PreviewCorner(query));
             var (plan,random)=PlanAuthoring(query);if(!plan.Sites.Any(p=>p.Legal))return "invalidPlacement";
             var candidate=plan.Draft.Finish();
-            PublishTerrain(candidate,random:random);ConsumeQuote(query); return null;
+            var city=mixedState?.World.City;
+            var reclaimed=city==null?null:plan.Sites.SelectMany(s=>s.Changes)
+                .Where(c=>c.EntityId.HasValue && city.IsSpatialOwner(c.EntityId.Value) &&
+                    candidate.Spatial.At(c.Position).Entity?.Id!=c.EntityId)
+                .Select(c=>c.EntityId!.Value).ToHashSet();
+            PublishTerrain(candidate,random:random,reclaimedCity:reclaimed);ConsumeQuote(query); return null;
         }
         catch(InvalidOperationException ex) when(ex.Message is "staleEpoch" or "staleRevision" or "operationUnavailable"){return ex.Message;}
         catch(Exception ex) when(ex is ArgumentException or OverflowException or InvalidDataException){return "invalidPlacement";}

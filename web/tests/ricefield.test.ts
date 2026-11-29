@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {applyDelta,immutable,parseMessageValue,parseLandPreview} from '../src/lib/protocol.ts';
-import {riceGroundDefinitions,groundCatalogDefinitions,landQuery} from '../src/lib/land-edit.ts';
+import {riceGroundDefinitions,vinylGroundDefinitions,groundCatalogDefinitions,landQuery} from '../src/lib/land-edit.ts';
 import {landPropertyArt} from '../src/lib/land-property-art.ts';
 import {CityRenderPlan} from '../src/lib/city-renderer.ts';
 import {TerrainScene} from '../src/lib/terrain-renderer.ts';
@@ -20,7 +20,7 @@ Deno.test('ricefield canonical delta keeps rectangle corners ordered double rece
  const removed=applyDelta(immutable(after),parseMessageValue(await load('.removed.delta.json')) as Delta);assert(removed);assert.deepEqual(JSON.parse(JSON.stringify(removed)),parseMessageValue(await load('.removed.json')));assert.equal(removed.mixed!.stationGraph!.listeners.length,0);assert.deepEqual(removed.mixed!.accounts,after.mixed!.accounts);
 });
 Deno.test('both ricefield styles render all nine exact source crops in all eight appearances with alpha picks and cut handling',async()=>{
- assert.equal(riceGroundDefinitions.length,2);assert.equal(groundCatalogDefinitions.length,45);
+ assert.equal(riceGroundDefinitions.length,2);assert.equal(groundCatalogDefinitions.length,48);
  const crops=[[0,0],[32,16],[96,0],[0,16],[128,16],[96,16],[32,0],[64,16],[64,0]];
  for(const [style,d] of riceGroundDefinitions.entries()){
   const preview=catalogPreviewLayers(source,d.reference.recipeId);assert.equal(preview.length,9);
@@ -49,4 +49,21 @@ Deno.test('ricefield seasonal and night boundaries use fixed game calendar inclu
   const date=gameDate(String(minute));assert.equal(date.month,month);assert.equal(date.day,day);assert.equal(date.hour,0);assert.equal(gameDate(String(minute-1)).hour,23);
  }
  assert.equal(gameDate('360').hour,6);assert.equal(gameDate('1080').hour,18);
+});
+Deno.test('both greenhouse axes use the three exact source crops and persisted variants',()=>{
+ for(const [axis,d] of vinylGroundDefinitions.entries()){
+  const mosaic=catalogPreviewLayers(source,d.reference.recipeId);
+  assert.equal(mosaic.length,9);
+  for(const layer of mosaic){
+   const [x,y]=layer.position;
+   assert.deepEqual(layer.frame.rectangle,[axis*32,(axis===0?2-x:y)*24,32,24]);
+  }
+  for(let variant=0;variant<3;variant++){
+   const read=structuredClone(after),ground=read.mixed!.city!.ground.at(-1)!;
+   ground.definition=d.reference;ground.variant=variant;
+   const layer=new CityRenderPlan(read,catalog,{season:'spring',night:false}).layers.find(l=>l.entityId===ground.id)!;
+   assert.deepEqual(layer.frame.rectangle,[axis*32,variant*24,32,24]);
+   assert.deepEqual(layer.frame.anchor,[0,8]);
+  }
+ }
 });
