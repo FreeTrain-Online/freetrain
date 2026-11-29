@@ -43,6 +43,11 @@ public sealed record CityRoadDefinition(DefinitionReference Reference, string St
         return (edges&1) | (edges&4)>>1 | (edges&16)>>2 | (edges&64)>>3;
     }
 }
+// RoadAccessory/DummyCar factory plus its temporary Roads menu. Stable bundled
+// content declares no instances; Traffic accessories still admit only poles and
+// crossings, so a definition here would need its own reviewed binding first.
+public sealed record CityRoadExtension(string SourceType, string FactoryId, DefinitionReference Menu,
+    ImmutableArray<DefinitionReference> Definitions);
 public sealed record CityGroundDefinition(DefinitionReference Reference, string Handler, long Price,
     int GridX, int GridY, Population? Population, bool ComputerCannotBuild, ImmutableArray<DefinitionReference> Selections = default);
 
@@ -53,6 +58,7 @@ public sealed class CityProfile
     public ImmutableArray<CityStructureDefinition> Structures { get; }
     public ImmutableArray<CityRoadDefinition> Roads { get; }
     public ImmutableArray<CityGroundDefinition> Ground { get; }
+    public ImmutableArray<CityRoadExtension> RoadExtensions { get; }
     public DefinitionReference PropertyDefinition { get; }
     public DefinitionReference FenceHostDefinition { get; }
     private readonly FrozenDictionary<DefinitionReference, CityStructureDefinition> structures;
@@ -60,10 +66,11 @@ public sealed class CityProfile
     private readonly FrozenDictionary<DefinitionReference, CityRoadDefinition> roads;
     public CityProfile(IEnumerable<TerrainPack> packs, IEnumerable<CityContentBinding> bindings,
         IEnumerable<CityStructureDefinition> structures, IEnumerable<CityRoadDefinition> roads,
-        IEnumerable<CityGroundDefinition> ground)
+        IEnumerable<CityGroundDefinition> ground, IEnumerable<CityRoadExtension>? roadExtensions = null)
     {
         Packs=packs.ToImmutableArray(); Bindings=bindings.ToImmutableArray(); Structures=structures.ToImmutableArray();
         Roads=roads.ToImmutableArray(); Ground=ground.ToImmutableArray();
+        RoadExtensions=(roadExtensions ?? []).ToImmutableArray();
         if (Packs.IsEmpty || Packs.Any(p => p == null || string.IsNullOrWhiteSpace(p.Id) || string.IsNullOrWhiteSpace(p.Version) ||
                 !WorldCreationProfile.IsHash(p.CatalogHash)) || Packs.Select(p=>p.Id).Distinct().Count()!=Packs.Length ||
             Bindings.Length>4096 || Bindings.Any(b=>b == null || b.Reference == null || string.IsNullOrWhiteSpace(b.SourceType) ||
@@ -90,6 +97,12 @@ public sealed class CityProfile
             Roads.Any(d=>source[d.Reference].SourceType!="road" || source[d.Reference].Handler!="road") ||
             Ground.Any(d=>source[d.Reference].SourceType!="land" || source[d.Reference].Handler!=d.Handler || source[d.Reference].ComputerCannotBuild!=d.ComputerCannotBuild))
             throw new ArgumentException("City definition/source binding mismatch.");
+        if(RoadExtensions.Any(e=>e == null || e.SourceType is not ("roadAccessory" or "DummyCar") || string.IsNullOrWhiteSpace(e.FactoryId) ||
+                e.Menu == null || !refs.Contains(e.Menu) || source[e.Menu].SourceType!="menu") ||
+            RoadExtensions.Select(e=>e.SourceType).Distinct().Count()!=RoadExtensions.Length)
+            throw new ArgumentException("Invalid road extension registration.");
+        if(RoadExtensions.Any(e=>!e.Definitions.IsDefaultOrEmpty))
+            throw new ArgumentException("Road extension definitions lack an implemented binding.");
         foreach(var d in Ground)
             if(d.Handler=="random-land" ? d.Selections.IsDefaultOrEmpty || d.Selections.Any(r=>!Ground.Any(g=>g.Reference==r && g.Handler=="land-0d"))
                 : !d.Selections.IsDefaultOrEmpty) throw new ArgumentException("Invalid static land selection.");

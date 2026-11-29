@@ -27,6 +27,8 @@ public sealed class PreparedContentCatalog
     public string CatalogHash { get; }
     public ImmutableArray<string> PluginOrder { get; }
     public ImmutableArray<PreparedDefinition> Definitions { get; }
+    /// <summary>Contribution-factory registrations; instances carry a factory's name as their type.</summary>
+    public ImmutableArray<PreparedDefinition> Factories { get; }
     public ImmutableArray<PreparedPicture> Pictures { get; }
     public ImmutableArray<RenderRecipe> RenderRecipes { get; }
     public bool GameplayAvailable => false;
@@ -87,6 +89,14 @@ public sealed class PreparedContentCatalog
                 row.TryGetProperty("implementation", out var implementation) ? implementation.GetProperty("name").GetString()! : "",
                 row.GetProperty("sourcePath").GetString()!);
         }).ToImmutableArray();
+        Factories = root.TryGetProperty("factories", out var factories) ? factories.EnumerateArray().Select(row =>
+        {
+            var plugin = row.GetProperty("pluginId").GetString()!;
+            if (!pluginIds.Contains(plugin)) throw new ArgumentException("Invalid prepared factory.");
+            return new PreparedDefinition(row.GetProperty("id").GetString()!, plugin, row.GetProperty("type").GetString()!,
+                row.GetProperty("declaration").Clone(), row.GetProperty("implementation").GetProperty("name").GetString()!,
+                row.GetProperty("sourcePath").GetString()!);
+        }).ToImmutableArray() : [];
         Pictures = root.GetProperty("pictures").EnumerateArray().Select(row =>
             new PreparedPicture(row.GetProperty("id").GetString()!, row.GetProperty("status").GetString() == "prepared-picture", row.Clone()))
             .ToImmutableArray();

@@ -235,3 +235,35 @@ test('a peer branch retains the existing road style and redraws partial removal 
   await expect(peer.getByTestId('road-connections')).toHaveText(`${t.signalNorth} · ${t.signalSouth}`);
  }finally{await peer.close();}
 });
+
+for(const locale of ['en','ja'] as const)
+test(`P7-24 ${locale} road accessory and car pickers show empty catalogs without controls`,async({page,sessions})=>{
+ const t=strings(locale), keyboard=locale==='ja';
+ if(keyboard)await page.setViewportSize({width:430,height:860});
+ await page.addInitScript(l=>localStorage.setItem('freetrain-online.locale',l),locale);
+ const owner=await sessions.observe(page,'owner');
+ await page.goto('/');await ready(page,locale);await owner.ready();
+ await sessions.replaceSave(owner,readFileSync(browserFixture('ricefield')),'flat road seed');
+ await ready(page,locale);
+ const initial=await bytes(page);
+ if(keyboard){await canvas(page).focus();await page.keyboard.press('d');}
+ else await button(page,t.roadTask).click();
+ const card=page.getByRole('region',{name:t.roadTask});
+ await expect(card).toBeVisible();
+ const extensions=card.getByTestId('road-extensions');
+ await expect(extensions).not.toHaveAttribute('open','');
+ if(keyboard){await extensions.locator('summary').focus();await page.keyboard.press('Enter');}
+ else await extensions.locator('summary').click();
+ await expect(extensions).toHaveAttribute('open','');
+ await expect(extensions.locator('dt')).toHaveText([t.roadAccessories,t.roadCars]);
+ await expect(extensions.getByTestId('road-extension-roadAccessory')).toHaveText(t.roadExtensionNone);
+ await expect(extensions.getByTestId('road-extension-DummyCar')).toHaveText(t.roadExtensionNone);
+ await expect(extensions.locator('.hint')).toHaveText(t.roadExtensionHelp);
+ await expect(extensions.locator('button,select,input,a,[tabindex]')).toHaveCount(0);
+ // Road construction remains the card's only command; nothing advertises placement of an extension.
+ await expect(card.getByRole('button',{name:new RegExp(`${t.roadAccessories}|${t.roadCars}`)})).toHaveCount(0);
+ await expect(field(page,t.roadStyle).locator('option')).toHaveText(styles.map(style=>t[style.name]));
+ await extensions.scrollIntoViewIfNeeded();
+ await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/road-extensions-${locale}.png`});
+ await assertSaveBytes(await bytes(page),initial,{phase:'road extension disclosure',peer:'owner'});
+});

@@ -40,7 +40,7 @@ export function primaryAction(node: HTMLElement) {
     }
     // A preview form's submit button yields to its ready confirmation action.
     // Before the preview is ready, Return still submits the preview form.
-    const native = target.closest('button, a[href], select, textarea, input[type="file"], input[type="button"], input[type="submit"], input[type="reset"]');
+    const native = target.closest('button, a[href], summary, select, textarea, input[type="file"], input[type="button"], input[type="submit"], input[type="reset"]');
     if (target.isContentEditable) return;
     if (native && !(native instanceof HTMLButtonElement && native.type === 'submit' && native.form && primaryButton(node)?.matches(':enabled'))) return;
     activatePrimary(event, node);

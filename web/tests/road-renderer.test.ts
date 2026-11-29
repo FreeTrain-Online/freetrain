@@ -5,6 +5,8 @@ import { RecipeImageCache, variantKey, type RenderCatalog, type Variant } from '
 import { crossingCatalog, crossingId } from '../src/lib/crossing-art.ts';
 import { RailwayRenderPlan } from '../src/lib/railway-renderer.ts';
 import { roadMask, roadPreviewLayers, roadStyleMetadata, roadStyles } from '../src/lib/road-art.ts';
+import { roadExtensions } from '../src/lib/road-extensions.ts';
+import { messages } from '../src/lib/localization.ts';
 import { TerrainScene } from '../src/lib/terrain-renderer.ts';
 import { validSnapshot } from '../src/lib/world-identity.ts';
 import { cityScene } from './helpers/city-scene.ts';
@@ -148,4 +150,18 @@ Deno.test('crossing art maps both source axes to rear and front Traffic passes',
       assert.equal(op.layer.frame.stage, stage);
     }
   }
+});
+
+Deno.test('P7-24 road accessory and dummy-car pickers expose the registered empty catalogs only', () => {
+  // The browser catalog only reads factory and menu registrations; the renderer has no road-extension art binding.
+  assert.deepEqual(roadExtensions, [
+    { sourceType: 'roadAccessory', count: 0, label: 'roadAccessories' },
+    { sourceType: 'DummyCar', count: 0, label: 'roadCars' },
+  ]);
+  const declared = (catalog.contributions ?? []).filter(c => c.type === 'roadAccessory' || c.type === 'DummyCar');
+  assert.deepEqual(declared, []);
+  assert.equal(catalog.renderRecipes.some(r => /accessory|dummy/i.test(r.handler)), false);
+  for (const locale of ['en', 'ja'] as const)
+    for (const key of ['roadExtensions', 'roadAccessories', 'roadCars', 'roadExtensionNone', 'roadExtensionHelp'] as const)
+      assert.ok(messages[locale][key].trim());
 });

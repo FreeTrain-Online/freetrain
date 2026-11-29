@@ -12,6 +12,7 @@
   import { roadGroups, roadPreviewCount, roadStyles } from './lib/road-art.ts';
   import CatalogPreview from './CatalogPreview.svelte';
   import RoadStyleDetails from './RoadStyleDetails.svelte';
+  import RoadExtensions from './RoadExtensions.svelte';
   let {model,view,picked,level=$bindable(1),infrastructure='normal',onpreview,onpoints,onreveal,oncatalog,heightCut}:
     {model:ShellModel;view:ShellState;picked?:Position;level?:number;infrastructure?:'road'|'normal'|'bridge'|'girder'|'tunnel'|'garage'|'signal'|'pole'|'stationary'|'speed';onpreview:(p?:RailwayPreview)=>void;onpoints:(p:{position:Position;label:string}[])=>void;onreveal:()=>void;oncatalog:()=>void;heightCut:number}=$props();
   const text=$derived(messages[view.locale]);
@@ -241,6 +242,7 @@
     {#if result.losses.length}<details open><summary>{text.railLossDetails}</summary><ul class="rail-losses">{#each result.losses as loss}<li>{text[railwayLossLabels[loss.kind]]}: {loss.position.x}, {loss.position.y}, {loss.position.z} · {text.owner}: {loss.ownerId}{#if loss.supportedOwnerId} · {text.railwaySupportedOwner}: {loss.supportedOwnerId}{/if}</li>{/each}</ul></details>{/if}
   {/if}
   {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}
+  {#if infrastructure==='road'}<RoadExtensions locale={view.locale}/>{/if}
   <details><summary>{text.railRoutingHelp}</summary>{#if !removingTrack}<p class="hint">{text[wording.rules]}</p>{/if}<p class="hint">{text[infrastructure==='road'?'roadCutHelp':'railCutHelp']}</p></details>
   {#if !['idle','waiting','accepted'].includes(view.feedback)}<p role="status">{text[view.feedback]}</p>{/if}
   <div class="track-confirm">

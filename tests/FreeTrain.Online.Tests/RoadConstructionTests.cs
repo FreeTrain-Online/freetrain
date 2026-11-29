@@ -446,6 +446,58 @@ public class RoadConstructionTests
         Assert.Equal(built, await Save(host));
     }
 
+    [Fact]
+    public async Task Road_extension_factories_bind_empty_catalogs_and_admit_no_traffic_accessory_or_road_command()
+    {
+        var city = Profile.City!;
+        var catalog = PreparedContentCatalog.Bundled;
+        Assert.Equal(["roadAccessory", "DummyCar"], city.RoadExtensions.Select(e => e.SourceType));
+        Assert.Equal(["{782BAFD9-2698-4C0E-C477-FFEA0F7D1B8A}", "{0A73F9C6-BDCC-43DF-C477-E28B76058E8C}"],
+            city.RoadExtensions.Select(e => e.FactoryId));
+        Assert.Equal(["{3773CA2C-11B5-4DCC-C477-2296E9EBEBA7}", "{BFC035E9-8B0E-41D6-C477-72F99D820290}"],
+            city.RoadExtensions.Select(e => e.Menu.ContributionId));
+        Assert.All(city.RoadExtensions, e =>
+        {
+            Assert.Empty(e.Definitions);
+            Assert.Equal("menu", city.Bindings.Single(b => b.Reference == e.Menu).SourceType);
+        });
+        Assert.DoesNotContain(catalog.Definitions, d => d.Type is "roadAccessory" or "DummyCar");
+
+        // A declared instance or changed registration fails closed instead of becoming an inert control.
+        var instance = new PreparedDefinition("{test-road-accessory}", "jp.co.tripod.chiname.lib", "roadAccessory",
+            catalog.Factories.Single(f => f.Id == city.RoadExtensions[0].FactoryId).Declaration);
+        var declared = CityProfiles.RoadExtensions(catalog.PackId, catalog.Factories, catalog.Definitions.Add(instance));
+        Assert.Equal("{test-road-accessory}", Assert.Single(declared[0].Definitions).ContributionId);
+        Assert.Throws<ArgumentException>(() => new CityProfile(city.Packs, city.Bindings, city.Structures, city.Roads, city.Ground, declared));
+        Assert.Throws<ArgumentException>(() => CityProfiles.RoadExtensions(catalog.PackId,
+            catalog.Factories.Where(f => f.Id != city.RoadExtensions[1].FactoryId), catalog.Definitions));
+        Assert.Throws<ArgumentException>(() => new CityProfile(city.Packs, city.Bindings, city.Structures, city.Roads, city.Ground,
+            [city.RoadExtensions[0], city.RoadExtensions[0]]));
+        Assert.Throws<ArgumentException>(() => new CityProfile(city.Packs, city.Bindings, city.Structures, city.Roads, city.Ground,
+            [city.RoadExtensions[0] with { Menu = Style.Reference }]));
+
+        // The shared Traffic accessory slot still admits only poles and crossings.
+        var state = LandTradingTests.Empty();
+        foreach (var e in city.RoadExtensions)
+            foreach (var definition in new[] { e.Menu, Ref(e.FactoryId) })
+            {
+                var voxel = new RailwayVoxel(Start, 1, RailwayVoxelKind.Traffic,
+                    new(Road: new(Style.Reference, CityRoadDefinition.Edges(5)), Accessory: new(definition)));
+                Assert.ThrowsAny<ArgumentException>(() => new MixedWorld(Profile, state.World.Terrain,
+                    new(2, [TrafficOwner(Start, 1)]), [voxel], [], city: state.World.City));
+            }
+
+        using var host = new SessionHost(LandTradingTests.Empty(), "owner", TerrainProfiles.Resolve, RailwayProfiles.Resolve);
+        var bytes = await Save(host);
+        foreach (var e in city.RoadExtensions)
+        {
+            var forged = Query(host, Start, Start with { X = 16 }, e.Menu);
+            Assert.Equal("unavailableRoadBinding", host.PreviewRailway(forged).Reason);
+            Assert.Equal("invalidPlacement", Assert.IsType<RejectedMessage>(await Send(host, forged)).Code);
+        }
+        Assert.Equal(bytes, await Save(host));
+    }
+
     private static RailwayQuery Query(SessionHost host, Location from, Location to, DefinitionReference? d)
     {
         var s = host.Snapshot();

@@ -42,8 +42,9 @@ envelope with road-specific fields.
 
 [P7-22](web-parity-road-rendering.md) delivers the prepared road sprites,
 alpha picks and three-style bundled catalog.
-[P7-23](web-parity-road-crossings.md) covers crossing draw passes and moving trains. P7-24 owns
-road accessory and dummy-car contributions.
+[P7-23](web-parity-road-crossings.md) covers crossing draw passes and moving trains.
+[P7-24](web-parity-road-extensions.md) binds the empty road accessory and
+dummy-car contributions.
 
 ## Verification
 

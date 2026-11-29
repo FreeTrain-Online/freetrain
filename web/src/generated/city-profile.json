@@ -4757,5 +4757,27 @@
       "contributionId": "{FAF0E7F9-3BCA-49B4-9F80-D0216B2D136A}",
       "recipeId": "{FAF0E7F9-3BCA-49B4-9F80-D0216B2D136A}"
     }
+  ],
+  "roadExtensions": [
+    {
+      "sourceType": "roadAccessory",
+      "factoryId": "{782BAFD9-2698-4C0E-C477-FFEA0F7D1B8A}",
+      "menu": {
+        "packId": "exav-stable-bundled",
+        "contributionId": "{3773CA2C-11B5-4DCC-C477-2296E9EBEBA7}",
+        "recipeId": "{3773CA2C-11B5-4DCC-C477-2296E9EBEBA7}"
+      },
+      "definitions": []
+    },
+    {
+      "sourceType": "DummyCar",
+      "factoryId": "{0A73F9C6-BDCC-43DF-C477-E28B76058E8C}",
+      "menu": {
+        "packId": "exav-stable-bundled",
+        "contributionId": "{BFC035E9-8B0E-41D6-C477-72F99D820290}",
+        "recipeId": "{BFC035E9-8B0E-41D6-C477-72F99D820290}"
+      },
+      "definitions": []
+    }
   ]
 }

@@ -61,7 +61,7 @@ P0-02 class/project/recipe bindings remain attached to the same identities.
 | Construction/property selectors | Land/fence/random wrappers, roads, rail accessories, station buildings, poles/signals, half-voxels, departure bells and report genres remain options within their owning workflows. P3–P8. |
 | Commercial / variable-height definitions | Development consumes 66 + 55 direct definitions; removed direct menu bindings and builder stubs have a planned P7 direct-placement/catalog adaptation. Required content is retained. |
 | Generic catalog | Registered picker is reachable, but bundled generic content consists of null-contrib and its one generated child. Do not treat the direct building families as generic picker options. P7 owns the populated catalog adaptation. |
-| Road accessory / dummy-car shells | Registered menus, zero bundled instance definitions: retain empty-extension/API disposition. No working bus requirement follows. The obsolete DummyCarController is uncompiled/source-only. |
+| Road accessory / dummy-car shells | Registered menus, zero bundled instance definitions: retain empty-extension/API disposition. No working bus requirement follows. The obsolete DummyCarController is uncompiled/source-only. [P7-24 dispositions](web-parity-road-extensions.md). |
 | StationListPlugIn | Compiled spare menu class has no selected manifest/production instantiation; classify its duplicate route source-only. The actual StationList docking route stays in scope. |
 | Music and exclusions | Effects/bells required; bundled BGM/silence deferred under [owner audio policy](web-audio-policy.md). A4 factory's nine local children and temporary user-file BGM stay excluded. Debug is excluded; video is absent from stable trunk. |
 | Static/unsupported surfaces | Balance sheet is a reachable placeholder with planned computed P8 report; profile parsing remains incomplete; no implemented Undo/Redo binding was found. These dispositions do not cancel the owner's separate optional-pack support. |
@@ -333,9 +333,11 @@ findings and phase owners. These are source findings, not silent fixes:
   `CategoryTreeWnd.ShowForm` relies on an exact English menu label and an unchecked
   lookup. Preserve the capability while adapting that brittle navigation.
 - **Empty/broken road extensions:** road-accessory and dummy-car factories/menus
-  have no base instance declarations. The compiled road-accessory form references
-  an undeclared `drawer`; an inconsistent obsolete dummy controller is not in its
-  project's compile list. Empty extension shells do not establish bus simulation.
+  have no base instance declarations. The compiled road-accessory form declares
+  `drawer`. With its empty list, its Remove choice reaches a null builder. An
+  inconsistent obsolete dummy controller is not in its project's compile list.
+  Empty extension shells do not establish bus simulation. See
+  [P7-24](web-parity-road-extensions.md).
 - **Development tuning:** the parameter dialog and plugin class exist but no
   baseline manifest registers `DevelopConfigurePlugin`. This is source-only UI;
   the reachable LandValue/development simulation remains P7 scope.
@@ -685,7 +687,7 @@ DEV-D06 economics or moving buses. P8 retains full market/report/stadium events.
 | `ground` | MAN-M05, MAN-O05, MAN-A16, DEV-A07, EXAV-06, EXAV-11, EXAV-13 | P7-16/P7-17/P7-18/P7-19 | Land and ground cover (`O`) offers 48 placement choices, fixed-level coordinate/map input, review, Confirm/Cancel, ground-cover removal and paid land bulldozing. Creek placement uses two endpoints. [Farmland](web-parity-static-ground.md), [forests](web-parity-forest-authoring.md), [ricefields](web-parity-ricefields.md), [creeks and greenhouses](web-parity-creeks.md). |
 | `fences` | MAN-M05, MAN-A14, MAN-A16, DEV-P26, DEV-P28, EXAV-13 | P7-20 | Land and ground cover (`O`) offers 16 styles and one remover, line side or rectangle perimeter, fixed-level coordinate/map selection, review, charge, Confirm/Cancel and alpha-pixel inspection. [Fences](web-parity-fences.md). |
 | `roads` | MAN-M04, MAN-O04, MAN-E11, MAN-A14, MAN-A16, MAN-A20, DEV-P13, EXAV-11, EXAV-13 | P7-21/P7-22/P7-23 | Road Construction (`D`) has three bundled styles, lane groups, descriptions, three thumbnail patterns, two-endpoint construction/removal, cost and loss review, and alpha-pixel inspection. [Road catalog and rendering](web-parity-road-rendering.md). |
-| `road-extensions` | MAN-O04, MAN-E17, MAN-A20, DEV-D06 | P7-24/P9 | Safe empty accessory/dummy picker; optional supported definitions only; no moving bus command. |
+| `road-extensions` | MAN-O04, MAN-E17, MAN-A20, DEV-D06 | P7-24/P9 | Road Construction (`D`) has a read-only accessory and car disclosure that reports both bundled catalogs as empty. It has no placement, removal or bus command, and optional definitions remain EXTRA-06. [Road accessories and dummy cars](web-parity-road-extensions.md). |
 | `providers-feedback` | MAN-A06, MAN-A16, MAN-E10, DEV-A05, EXAV-06, EXAV-07 | P7-13/P7-14 | Residents/outgoing/incoming inspection; station waiting/demand; live value refresh; no fixture provider editor. |
 | `development` | MAN-A13, MAN-A20, DEV-A07, EXAV-06, EXAV-07 | P7-25/P7-26/P7-27 | Automatic hourly search; station-score consumer; no player force-growth controls. |
 | `settings` | MAN-M02, MAN-E03, MAN-A16, MAN-A20, EXAV-07 | P7-28 | 11 fields; Apply/Cancel/Save settings/Load settings; defaults, units, errors and authoritative revision. |

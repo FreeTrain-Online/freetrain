@@ -61,5 +61,6 @@ preserves the other component. The fractional rendering check compares visible
 pixels and alpha picks on both gate passes with explicit source-order
 composition.
 
-P7-24 owns bundled road accessory and dummy-car extensions. Optional packs
-and desktop acceptance retain their recorded scopes.
+[P7-24](web-parity-road-extensions.md) binds the empty road accessory and
+dummy-car extensions. Optional packs and desktop acceptance retain their
+recorded scopes.

@@ -66,6 +66,33 @@ public static class CityProfiles
                     recipe.Handler=="random-land" ? recipe.Data.GetProperty("fields").GetProperty("lands").EnumerateArray().Select(v=>new DefinitionReference(catalog.PackId,v.GetString()!,v.GetString()!)).ToImmutableArray() : []));
             }
         }
-        return new(terrain.Packs,bindings,structures,roads,ground);
+        return new(terrain.Packs,bindings,structures,roads,ground,RoadExtensions(catalog.PackId,catalog.Factories,catalog.Definitions));
+    }
+
+    // RoadAccessory.DLL/DummyCars.DLL factories and their temporary Roads menus.
+    // An instance declaration carries the factory name as its type.
+    private static readonly (string Type, string Implementation, string Menu)[] roadExtensionKinds = [
+        ("roadAccessory","freetrain.world.road.accessory.RoadAccessoryContribution","freetrain.world.road.accessory.MenuContributionImpl"),
+        ("DummyCar","freetrain.world.road.dummycar.DummyCarContribution","freetrain.world.road.dummycar.MenuContributionImpl")];
+    public static ImmutableArray<CityRoadExtension> RoadExtensions(string packId, IEnumerable<PreparedDefinition> factories,
+        IEnumerable<PreparedDefinition> definitions)
+    {
+        var all=definitions.ToArray(); var registered=factories.ToArray();
+        static string? Child(PreparedDefinition d,string tag,string? attribute=null)
+        {
+            if(!d.Declaration.TryGetProperty("children",out var children)) return null;
+            var node=children.EnumerateArray().FirstOrDefault(n=>n.GetProperty("tag").GetString()==tag);
+            if(node.ValueKind==JsonValueKind.Undefined) return null;
+            return attribute==null ? node.GetProperty("text").GetString()
+                : node.GetProperty("attributes").TryGetProperty(attribute,out var value) ? value.GetString() : null;
+        }
+        return [..roadExtensionKinds.Select(k=>
+        {
+            var factory=registered.Where(d=>d.Type=="contribution" && Child(d,"name")==k.Type && Child(d,"implementation","name")==k.Implementation).ToArray();
+            var menu=all.Where(d=>d.Type=="menu" && Child(d,"class","name")==k.Menu).ToArray();
+            if(factory.Length!=1 || menu.Length!=1) throw new ArgumentException("Road extension registration changed.");
+            return new CityRoadExtension(k.Type,factory[0].Id,new(packId,menu[0].Id,menu[0].Id),
+                [..all.Where(d=>d.Type==k.Type).Select(d=>new DefinitionReference(packId,d.Id,d.Id))]);
+        })];
     }
 }

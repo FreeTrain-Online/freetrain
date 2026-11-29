@@ -366,6 +366,9 @@ public class CityPersistenceTests
             Assert.Equal(City.Bindings.Single(b=>b.Reference==d.Reference).Implementation.EndsWith("FenceRemover",StringComparison.Ordinal),row.GetProperty("remover").GetBoolean());
         }
         Assert.True(root.GetProperty("roads").EnumerateArray().Select(Reference).ToHashSet().SetEquals(City.Roads.Select(r=>r.Reference)));
+        Assert.Equal(City.RoadExtensions.Select(e=>(e.SourceType,e.FactoryId,e.Menu,e.Definitions.Length)),
+            root.GetProperty("roadExtensions").EnumerateArray().Select(e=>(e.GetProperty("sourceType").GetString()!,e.GetProperty("factoryId").GetString()!,
+                Reference(e.GetProperty("menu")),e.GetProperty("definitions").GetArrayLength())));
     }
     [Fact]
     public void City_wire_admission_rejects_aggregate_owner_cell_and_buffer_overflow_before_publication()

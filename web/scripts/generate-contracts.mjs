@@ -153,7 +153,17 @@ const city={requiredPacks:terrain.requiredPacks,propertyDefinition:definition('s
   const e=c.declaration,r=catalog.renderRecipes.find(r=>r.id===c.id),grid=(child(e,'grid')?.text??'1,1').split(',').map(Number);
   return {reference:definition(c.id),handler:r.handler,selections:r.handler==='random-land'?r.fields.lands.map(id=>definition(id)):[],price:String(child(e,'price')?.text??'0'),gridX:grid[0],gridY:grid[1],
    population:child(e,'population')?popNode(child(e,'population')):null,computerCannotBuild:!!child(e,'computerCannotBuild'),remover:c.implementation.name.endsWith('FenceRemover')};
- }),roads:cityContributions.filter(c=>c.type==='road').map(c=>definition(c.id))};
+ }),roads:cityContributions.filter(c=>c.type==='road').map(c=>definition(c.id)),
+ // RoadAccessory/DummyCar factories and temporary Roads menus; CityProfiles fails closed on instances.
+ roadExtensions:[['roadAccessory','freetrain.world.road.accessory'],['DummyCar','freetrain.world.road.dummycar']].map(([type,ns])=>{
+  const factory=catalog.factories.filter(c=>c.type==='contribution'&&child(c.declaration,'name')?.text===type&&
+   child(c.declaration,'implementation')?.attributes.name===`${ns}.${type==='roadAccessory'?'RoadAccessory':'DummyCar'}Contribution`);
+  const menu=catalog.contributions.filter(c=>c.type==='menu'&&child(c.declaration,'class')?.attributes.name===`${ns}.MenuContributionImpl`);
+  const definitions=catalog.contributions.filter(c=>c.type===type).map(c=>definition(c.id));
+  if(factory.length!==1||menu.length!==1)throw new Error('Road extension registration changed: '+type);
+  if(definitions.length)throw new Error('Road extension definitions lack an implemented binding: '+type);
+  return {sourceType:type,factoryId:factory[0].id,menu:definition(menu[0].id),definitions};
+ })};
 const cityOutput=new URL('../src/generated/city-profile.json',import.meta.url),cityJson=JSON.stringify(city,null,2)+'\n';
 if(process.argv.includes('--check')){if(await readFile(cityOutput,'utf8')!==cityJson)throw new Error('Generated city profile is stale.');}else await writeFile(cityOutput,cityJson);
 
