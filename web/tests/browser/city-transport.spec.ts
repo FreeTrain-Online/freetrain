@@ -53,13 +53,18 @@ test('P7-05 EN/JA clients preserve city continuations, enforce cancellation auth
   await page.reload();await peer.reload();await ready(page);await ready(peer,'ja');
   for(const p of [page,peer])await assertExact((await snapshot(p)).mixed,liveMixed(saved.mixed),"(await snapshot(p)).mixed");
   // These 19 minutes precede the equal-time heat/development callbacks.
-  // Unsupported development rolls back heat and the complete minute.
   expect((await send({kind:'step'})).type).toBe('accepted');
   for(const i of [0,1])await expect.poll(()=>latest(i)?.tick).toBe(String(BigInt(saved.clock.absoluteMinute)+1n));
   for(let i=1;i<19;i++)expect((await send({kind:'step'})).type).toBe('accepted');
-  const boundary=await snapshot(page),checkpoint=await(await page.request.get('/api/saves/download')).body();
-  expect((await send({kind:'step'})).code).toBe('operationUnavailable');
-  await assertExact(await snapshot(page),boundary,"await snapshot(page)");await assertExact(await(await page.request.get('/api/saves/download')).body(),checkpoint,"await(await page.request.get('/api/saves/download')).body()");
+  const boundary=(await snapshot(page)).mixed.city!;
+  // P7-26: the production development consumer runs in that minute. The
+  // saved plan waits in Build for P7-27 and only spends one budget hour; the
+  // hourly timer re-registers. Rollback is covered by the .NET suite.
+  expect((await send({kind:'step'})).type).toBe('accepted');
+  const city=(await snapshot(page)).mixed.city!,plan=boundary.plans[0];
+  expect(city.plans).toEqual([{...plan,budget:plan.budget-1}]);
+  expect(BigInt(city.developmentCallback!.dueMinute)).toBe(BigInt(boundary.developmentCallback!.dueMinute)+60n);
+  expect(city.developmentCallback!.registration).toBe(boundary.developmentCallback!.registration);
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });

@@ -15,7 +15,7 @@ replaced. Scheduling them is left to later slices. `CityDevelopment`
 - `SearchPlan.Update` strength and budget, and the `pickPlace` search
   amplitude.
 
-P7-26 schedules the search phases.
+[P7-26](web-parity-development-search.md) schedules the search phases.
 P7-27 removes replaced owners and builds the plan. No player control is added:
 automatic development has no force-growth tool.
 
@@ -151,21 +151,22 @@ is not promoted to a guarantee. Each such case throws
 `budget`, `amplitude`, `replacementThreshold`, `strength`). The caller rejects
 the whole detached candidate. Nothing is clamped.
 
-## Handoff to P7-26 and P7-27
+## Handoff
 
-- CITY-D022: FitPlace's `isOutsideWorld(cube)` tests the eight corners,
-  including the exclusive far ends, and ignores Z. A tall plan can therefore
-  pass it while its upper cells are outside the world. Those cells have no
-  entity in the port. The source removes the replaced owners and then faults
-  while registering site voxels above the world. In the port that build is an
-  explicit invalid state, rejected atomically, unless P7-26/27 record an
+[P7-26](web-parity-development-search.md) consumes the FitPlace rules: the
+z-blind corner test (CITY-D022), `isOnGround`'s mountain rejection,
+`IsReplaceable` at the scanning cell's land value, and the rejection penalty
+`(int)Math.Pow(plan.value, 1/0.2)` (CITY-D023). P7-27 still owns:
+
+- CITY-D022's build outcome. FitPlace's `isOutsideWorld(cube)` ignores Z, so a
+  tall plan passes while its upper cells are outside the world. Those cells
+  have no entity in the port. The source removes the replaced owners and then
+  faults while registering site voxels above the world. In the port that build
+  is an explicit invalid state, rejected atomically, unless P7-27 records an
   adaptation.
-- FitPlace's `isOnGround` also rejects mountains. `pickPlace` calls
-  `IsReplaceable` with that cell's land value.
-- FitPlace adds `(int)Math.Pow(plan.value, 1/0.2)` to the strength when it
-  rejects. `Build` subtracts `Math.Pow(finalPrice, 5)`.
+- `Build` subtracts `Math.Pow(finalPrice, 5)` from the strength.
 - Removal order, bookings, and the `LandPlan` grid snap in
-  `LandBuilderContribution.create` belong to P7-27.
+  `LandBuilderContribution.create`.
 
 ## Verification
 

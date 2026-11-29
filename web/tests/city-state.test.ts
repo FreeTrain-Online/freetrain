@@ -8,6 +8,8 @@ import {parseMessageValue,immutable,applyDelta,parseCityPreview} from '../src/li
 import {cityQuery,currentCityDraft} from '../src/lib/city-edit.ts';
 import {StateAssembler,stateChunkBytes} from '../src/lib/state-transfer.ts';
 import {snapshotRead} from '../src/lib/live-mixed-state.ts';
+import {cityProfile} from '../src/lib/city-state.ts';
+import {WorldSpace} from '../src/lib/map-geometry.ts';
 import type {Snapshot,Delta,StateChunk} from '../src/generated/contracts.ts';
 const snapshot=()=>parseMessageValue(structuredClone(literal)) as Snapshot;
 Deno.test('heat references reconstruct the exact immutable predecessor and reject wrong bases, dimensions, payloads and incomplete snapshots',()=>{
@@ -49,6 +51,27 @@ Deno.test('city current save/schema and snapshot retain q/back/rho, selected pla
  const s=snapshot(),c=s.mixed!.city!;assert.equal(c.heat.q[0],-12.5);assert.equal(c.heat.back[0],8.25);assert.equal(c.heat.rho[0],0.25);
  assert.equal(c.landCache[0].entityValue,'500');assert.equal(c.plans[0].phase,'build');assert.equal(c.structures.find(o=>o.id==='20')!.caller,'catalogplayer');
  const g=s.mixed!.stationGraph!;assert.deepEqual(g.listeners[0].stations,['1','2','3','5']);assert.equal(g.listeners[0].provider!.input,'city-fixed');assert(!g.listenerMemberships.find(m=>m.stationId==='5')?.providers.includes('10'));
+});
+Deno.test('city snapshots accept a midnight plan and a candidate awaiting its fit check',()=>{
+ const s=snapshot(),city=s.mixed!.city!,stationId=city.plans[0].stationId;
+ const space=new WorldSpace(s.map.width,s.map.height,s.map.levels);
+ const initialScan={x:0,y:0,z:0};
+ assert(!space.contains(initialScan));
+ city.plans=[{stationId,phase:'start',strength:24,budget:7,work:[0,0,0,0],scanning:initialScan,selected:null}];
+ assert.doesNotThrow(()=>parseMessageValue(s));
+
+ const ground=cityProfile.ground.find(g=>g.handler==='vinyl'&&!g.computerCannotBuild)!;
+ const site=space.location({h:s.map.width-1,v:s.map.height-1,z:2});
+ assert(!space.contains({...site,x:site.x+2,y:site.y+2}));
+ const price=BigInt(ground.price);
+ const plan=city.plans[0];
+ plan.phase='fitplace';plan.scanning=site;
+ plan.selected={definition:ground.reference,site,sizeX:3,sizeY:3,height:1,value:String(price*4n),finalPrice:String(price*9n)};
+ assert.doesNotThrow(()=>parseMessageValue(s));
+ plan.scanning=initialScan;
+ assert.throws(()=>parseMessageValue(s));
+ plan.scanning=space.location({h:0,v:0,z:2});
+ assert.throws(()=>parseMessageValue(s));
 });
 Deno.test('city malformed definitions, cells, producer provenance, handles, buffers, plans, fences and bounds reject before publication',()=>{
  const mutations:((s:Snapshot)=>void)[]=[

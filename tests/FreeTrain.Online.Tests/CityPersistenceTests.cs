@@ -82,6 +82,11 @@ public class CityPersistenceTests
     static MixedSessionState Read(byte[] bytes,bool consumers=true)=>SaveCodec.ReadWorld(bytes,TerrainProfiles.Resolve,RailwayProfiles.Resolve,
         cityLandValue:consumers?(_,_)=>20:(_,_)=>throw new CityConsumerUnavailableException("controlled-land-value")).Mixed!;
     static SessionHost Host(MixedSessionState state)=>new(state,"owner",TerrainProfiles.Resolve,RailwayProfiles.Resolve);
+    // P7-26 binds the production development consumer. This controlled
+    // dispatcher keeps a later same-minute consumer explicitly unavailable.
+    static MixedSessionState LaterUnavailable(MixedSessionState s)=>new(s.Construction,s.Provenance,clock:s.Clock.Capture(),
+        random:s.Random.Capture(),revision:s.Revision,cityLandValue:s.CityLandValue,
+        cityCallback:(_,_,_,handler)=>handler==CityHandlers.Development ? throw new CityConsumerUnavailableException("development") : null!);
     static async Task<byte[]> Save(SessionHost h){var task=h.CaptureSave();h.Pump(0);return await task;}
     static async Task<WireMessage> Send(SessionHost h,CommandPayload payload,ParticipantContext? p=null,long? epoch=null)
     {var task=h.Enqueue(p??new("owner"),new(Guid.NewGuid().ToString(),epoch??h.WorldEpoch,payload));h.Pump(0);return await task;}
@@ -163,7 +168,7 @@ public class CityPersistenceTests
     {
         var missing=Fixture(false,false);var original=SaveCodec.Write(missing);
         Assert.Throws<CityConsumerUnavailableException>(()=>missing.AdvanceOneMinute());Assert.Equal(original,SaveCodec.Write(missing));
-        var state=Fixture();for(var i=0;i<19;i++)state.AdvanceOneMinute();var bytes=SaveCodec.Write(state);
+        var state=LaterUnavailable(Fixture());for(var i=0;i<19;i++)state.AdvanceOneMinute();var bytes=SaveCodec.Write(state);
         Assert.Throws<CityConsumerUnavailableException>(()=>state.AdvanceOneMinute());Assert.Equal(bytes,SaveCodec.Write(state));
     }
 
@@ -202,7 +207,7 @@ public class CityPersistenceTests
     [InlineData(true)]
     public async Task Unavailable_controlled_or_later_city_consumers_reject_Step_without_stranding_receipts_or_save_load(bool laterTimer)
     {
-        using var host=Host(Fixture(laterTimer,laterTimer));
+        using var host=Host(laterTimer ? LaterUnavailable(Fixture()) : Fixture(false,false));
         if(laterTimer)for(var i=0;i<19;i++)Assert.IsType<AcceptedMessage>(await Send(host,new StepCommand()));
         var before=await Save(host);var snapshot=host.Snapshot();
         Assert.Equal("operationUnavailable",Assert.IsType<RejectedMessage>(await Send(host,new StepCommand())).Code);

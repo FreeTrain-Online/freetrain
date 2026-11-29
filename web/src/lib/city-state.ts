@@ -78,13 +78,18 @@ export function validCity(read:Snapshot):boolean {
  const box=(p:{x:number;y:number;z:number},x:number,y:number,z:number)=>x>0&&y>0&&z>0&&[p,{...p,x:p.x+x-1},{...p,y:p.y+y-1},{x:p.x+x-1,y:p.y+y-1,z:p.z+z-1}].every(v=>space.contains(v));
  if(new Set(c.landCache.map(v=>`${key(v.corner)}/${v.sizeX}/${v.sizeY}`)).size!==c.landCache.length||c.landCache.some(v=>BigInt(v.landValue)<0n||BigInt(v.entityValue)<0n||!box(v.corner,v.sizeX,v.sizeY,1)))return false;
  if(new Set(c.plans.map(p=>p.stationId)).size!==c.plans.length||c.plans.some(p=>{
-  if(!read.mixed!.stationGraph?.buildings.some(b=>b.id===p.stationId)||p.budget<0||p.work.length!==4||p.work.some(i=>i<0)||
-   p.scanning&&!space.contains(p.scanning)||['selectstruct1','selectstruct2','fitplace','build'].includes(p.phase)&&!p.scanning||['fitplace','build'].includes(p.phase)&&!p.selected)return true;
+  const scan=p.scanning;
+  // A new plan keeps the default location until its first successful pick.
+  const initialScan=p.phase==='start'&&scan?.x===0&&scan.y===0&&scan.z===0;
+  if(!read.mixed!.stationGraph?.buildings.some(b=>b.id===p.stationId)||p.budget<0||p.work.length!==4||p.work.some(i=>i<0))return true;
+  if(scan ? !initialScan&&!space.contains(scan) : p.phase!=='start')return true;
+  if((p.phase==='fitplace'||p.phase==='build')&&(!p.selected||!scan||key(p.selected.site)!==key(scan)))return true;
   const v=p.selected;if(!v)return false;
-  if(!box(v.site,v.sizeX,v.sizeY,v.height)||BigInt(v.value)<0n||BigInt(v.finalPrice)<0n)return true;
+  // FitPlace checks the footprint after a candidate has been published.
+  if(!space.contains(v.site)||v.sizeX<1||v.sizeY<1||v.height<1||BigInt(v.value)<0n||BigInt(v.finalPrice)<0n)return true;
   const d=structureDefinition(v.definition),g=groundDefinition(v.definition);
   return d?d.computerCannotBuild||d.kind==='half'||v.sizeX!==d.sizeX||v.sizeY!==d.sizeY||v.height<d.minimumHeight||v.height>d.maximumHeight||BigInt(v.value)!==price(d,v.height)||v.value!==v.finalPrice:
-   !g||g.computerCannotBuild||v.height!==1||BigInt(v.value)!==BigInt(g.price)*4n||BigInt(v.finalPrice)!==BigInt(g.price)*BigInt(v.sizeX)*BigInt(v.sizeY);
+   !g||g.computerCannotBuild||v.height!==1||v.sizeX<3||v.sizeX>5||v.sizeY<3||v.sizeY>5||BigInt(v.value)!==BigInt(g.price)*4n||BigInt(v.finalPrice)!==BigInt(g.price)*BigInt(v.sizeX)*BigInt(v.sizeY);
  }))return false;
  if(c.heatCallback&&(c.heatCallback.handlerId!=='city/heat'||BigInt(c.heatCallback.interval)<=0n)||c.developmentCallback&&(c.developmentCallback.handlerId!=='city/development'||BigInt(c.developmentCallback.interval)<=0n))return false;
  const timers=cityTimers(c);if(new Set(timers.map(t=>t.handlerId)).size!==timers.length)return false;

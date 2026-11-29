@@ -431,9 +431,10 @@ public sealed partial class SessionHost : IDisposable
             Halt(HaltReasons.ControllerUnavailable);
             return false;
         }
-        catch (Exception e) when (e is OverflowException or ArgumentException)
+        catch (Exception e) when (e is OverflowException or ArgumentException or CityDevelopmentInvalidStateException)
         {
-            // Candidate validation/arithmetic rejected this minute. Resolve an
+            // Candidate validation/arithmetic, or an explicit development
+            // invalid state (CITY-D009), rejected this minute. Resolve an
             // explicit Step as rejected and stop realtime retries until resumed.
             Halt(HaltReasons.MinuteRejected);
             return false;

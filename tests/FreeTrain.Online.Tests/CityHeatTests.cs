@@ -138,8 +138,12 @@ public class CityHeatTests
         var timer=city.HeatCallback! with {DueMinute=minute+1};
         s=Replace(s,city with {Heat=heat,Settings=city.Settings with {Alpha=float.MaxValue},HeatCallback=timer},new(minute,1,[timer]));
         var bytes=SaveCodec.Write(s);Assert.Throws<ArgumentException>(()=>s.AdvanceOneMinute());Assert.Equal(bytes,SaveCodec.Write(s));
+        // P7-26 binds the production development consumer; a controlled
+        // unavailable one keeps the later same-minute failure explicit.
         var later=new ScheduledAction(1,1,minute+1,CityHandlers.Development,60);
         s=Replace(s,city with {HeatCallback=timer,DevelopmentCallback=later},new(minute,2,[timer,later]));
+        s=new(s.Construction,s.Provenance,clock:s.Clock.Capture(),random:s.Random.Capture(),revision:s.Revision,
+            cityCallback:(_,_,_,handler)=>handler==CityHandlers.Development ? throw new CityConsumerUnavailableException("development") : null!);
         bytes=SaveCodec.Write(s);Assert.Throws<CityConsumerUnavailableException>(()=>s.AdvanceOneMinute());Assert.Equal(bytes,SaveCodec.Write(s));
     }
     [Fact]
@@ -331,10 +335,16 @@ public class CityHeatTests
         // No callback adapter is loaded from this save. Completion samples the
         // actual zero field and passes that result to the existing valuation.
         var restored=Read(SaveCodec.Write(CityPersistenceTests.Fixture(false)));
+        // Both runtimes start from the same activated hourly development timer;
+        // only the live minute would activate it (CITY-D024).
+        var c=restored.Clock.Capture();var (activated,timer)=CityDevelopmentSearch.Activate(restored.World,c.AbsoluteMinute,c.NextOrder);
+        c=c with {NextOrder=c.NextOrder+1,Pending=c.Pending.Add(timer).OrderBy(a=>a.DueMinute).ThenBy(a=>a.Order).ToImmutableArray()};
+        restored=new(new(activated,restored.Construction.Accounts),restored.Provenance,clock:c,random:restored.Random.Capture(),revision:restored.Revision+1);
         var detached=CityConstruction.AdvanceOneMinute(new(restored.Construction,restored.Clock.Capture(),restored.Random.Capture()));
         restored.AdvanceOneMinute();
         var complete=restored.World.City!.State.Structures.Single(b=>b.Id>20);
         Assert.Equal(0,complete.Subsidiary!.TotalLandValue);
+        Assert.Equal(timer,detached.Construction.World.City!.State.DevelopmentCallback);
         Assert.Equal(JsonSerializer.Serialize(restored.World.City.State),JsonSerializer.Serialize(detached.Construction.World.City!.State));
     }
 

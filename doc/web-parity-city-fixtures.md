@@ -151,9 +151,9 @@ No .NET or browser execution is claimed for this specification-only change.
 Logs: `tmp/p7-02-{fixtures,source,oracle-tests,python,review,station-fixtures,boundaries,generated,content,locales}.log`.
 
 Fixture file SHA-256:
-`0c64677743f5bed62919fc77d67a879c6698bd0cb8e7ba4b475debf78969f7ff`.
+`b03012662e32e5b76f221f437de48b9ca77ab6e27bf8d1e09c8adaf1bf6f42c4`.
 Internal canonical JSON digest:
-`87c313d636a587aa62f4d7ade1f17ae29028384d7d669abc456f5782d1777b11`.
+`cc25b8040d975246fab0550038e83f70703e7b35dcd8ce5137ef4eb39b0a6134`.
 
 ## P7-04 runtime consumers
 

@@ -137,6 +137,14 @@ The current pins were refreshed for commit `99c67d5a`'s bitmap alpha correction.
 Replacing only its new catalog identity with the preceding identity reproduced
 all 18 previous save hashes; the behavior and retention checks also passed.
 
+P7-26 added the hourly development timer to every active city, so the five
+final hashes of the minute and running-publication cases were refreshed. A
+semantic comparison of the small, large and midnight final saves against the
+preceding commit differed only in the new `city/development` timer, FIFO
+registration/order numbers and world/session revisions. Heat buffers, accounts,
+construction progress, station logs and random streams were identical, and the
+initial hashes and operation counts were unchanged.
+
 ## Interpretation
 
 `GC.GetAllocatedBytesForCurrentThread` brackets synchronous operations with no

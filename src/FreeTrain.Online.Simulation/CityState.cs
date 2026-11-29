@@ -169,7 +169,7 @@ public sealed class CityGraph
             if(p==null || p.StationId<1 || !Enum.IsDefined(p.Phase) || !double.IsFinite(p.Strength) || p.Budget<0 ||
                 p.Work.IsDefault || p.Work.Length!=4 || p.Work.Any(i=>i<0) ||
                 p.Phase is CitySearchPhase.SelectStruct1 or CitySearchPhase.SelectStruct2 or CitySearchPhase.FitPlace or CitySearchPhase.Build && p.Scanning==null ||
-                p.Phase is CitySearchPhase.FitPlace or CitySearchPhase.Build && p.Selected==null)
+                p.Phase is CitySearchPhase.FitPlace or CitySearchPhase.Build && (p.Selected==null || p.Selected.Site!=p.Scanning))
                 throw new ArgumentException("Invalid city search continuation.");
             if(p.Selected is {} plan)
             {
@@ -185,7 +185,9 @@ public sealed class CityGraph
                 else
                 {
                     var d=profile.GroundDefinition(plan.Definition);
-                    if(d.ComputerCannotBuild || plan.Height!=1 || plan.Value!=checked(d.Price*4) ||
+                    // LandPlan sizes are Rand(4,2) per axis: 3..5.
+                    const int low=CityDevelopment.LandAverageSize-CityDevelopment.LandFlexSize+1,high=CityDevelopment.LandAverageSize+CityDevelopment.LandFlexSize-1;
+                    if(d.ComputerCannotBuild || plan.Height!=1 || plan.SizeX is <low or >high || plan.SizeY is <low or >high || plan.Value!=checked(d.Price*4) ||
                         plan.FinalPrice!=checked(d.Price*plan.SizeX*plan.SizeY))
                         throw new ArgumentException("Invalid selected ground definition.");
                 }
@@ -248,6 +250,10 @@ public sealed class CityGraph
     public bool IsSpatialOwner(long id) => structures.ContainsKey(id)||ground.ContainsKey(id)||properties.Contains(id)||fenceHosts.ContainsKey(id);
     internal bool ContainsFence(CityFence fence) => fencesByOwner.GetValueOrDefault(fence.HostOwnerId)?.Contains(fence) == true;
     internal bool IsFenceHost(long id) => fenceHosts.ContainsKey(id);
+    // DevelopmentAlgorithm.onStationRemoved: the removed station's plan goes
+    // in the same successor. A rebuilt station gets a new identity and plan.
+    internal CityGraph WithoutSearchPlan(long stationId) => State.Plans.Any(p=>p.StationId==stationId)
+        ? new(Profile,State with {Plans=State.Plans.Where(p=>p.StationId!=stationId).ToImmutableArray()}) : this;
     internal CityGraph ReclaimFenceHosts(IEnumerable<long> ids)
     {
         var reclaimed = ids.Where(IsFenceHost).ToHashSet();
@@ -303,9 +309,16 @@ public sealed class CityGraph
             if(world.Spatial.At(f.Location).Entity?.Id!=f.HostOwnerId) throw new ArgumentException("Dangling fence voxel host.");
         foreach(var p in State.Plans)
         {
+            // Start may hold the source's initial default (0,0,0) or a stale
+            // pick; later phases passed the inside-world gate.
             if(world.Stations==null || !world.Stations.Buildings.Any(b=>b.Id==p.StationId) ||
-                p.Scanning is {} scan && !world.Terrain.Space.ContainsVoxel(scan)) throw new ArgumentException("Dangling city search station/site.");
-            if(p.Selected is {} plan && new Cube(plan.Site,plan.SizeX,plan.SizeY,plan.Height).Locations().Any(l=>!world.Terrain.Space.ContainsVoxel(l)))
+                p.Phase!=CitySearchPhase.Start && p.Scanning==null ||
+                p.Scanning is {} scan && !world.Terrain.Space.ContainsVoxel(scan) &&
+                    (p.Phase!=CitySearchPhase.Start || scan!=CityDevelopmentSearch.InitialScanning))
+                throw new ArgumentException("Dangling city search station/site.");
+            // A selected cube may leave the world: FitPlace rejects it by its
+            // corner test, and a tall plan passes that test (CITY-D022).
+            if(p.Selected is {} plan && !world.Terrain.Space.ContainsVoxel(plan.Site))
                 throw new ArgumentException("Selected city plan outside world.");
         }
         foreach(var c in State.LandCache)

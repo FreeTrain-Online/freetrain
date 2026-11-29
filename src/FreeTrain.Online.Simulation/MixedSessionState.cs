@@ -63,6 +63,10 @@ public sealed class MixedSessionState
         // Bind it now without scheduling anything until the first real deposit.
         if (world.City == null && world.Profile.City != null)
             result.Add(CityHandlers.Heat,()=> { if(dispatch) TickCity(CityHandlers.Heat); });
+        // A city without its hourly development timer receives it at the start
+        // of the next advanced minute (CITY-D024); bind it before that minute.
+        if (world.City is {State.DevelopmentCallback: null})
+            result.Add(CityHandlers.Development,()=> { if(dispatch) TickCity(CityHandlers.Development); });
         // A site's completion allocates a fresh identity and schedules its first
         // subsidiary callback. Bind potential IDs before advancing the clock.
         var sites=world.City?.State.Structures.Count(s=>!s.Construction.IsEmpty) ?? 0;
@@ -165,12 +169,27 @@ public sealed class MixedSessionState
     {
         // Validate and rebind the entire detached successor BEFORE publication.
         // Any bad callback, booking, RNG use or queue overflow discards the batch.
-        var next=Freeze(); next.Clock.Advance(); next.Revision=checked(next.Revision+1);
+        var next=Freeze(); next.ActivateDevelopment(); next.Clock.Advance(); next.Revision=checked(next.Revision+1);
         var passengerEffects=next.PassengerEffects; var departureBells=next.DepartureBells;
         next=next.Freeze();
         var clock=Clock.Restore(next.Clock.Capture(),Bindings(next.World));
         Construction=next.Construction; Random=next.Random; Revision=next.Revision; Clock=clock;
         PassengerEffects=passengerEffects; DepartureBells=departureBells;
+    }
+    // CITY-D024: the source registers DevelopmentAlgorithm hourly at world
+    // creation. Here a city without it (new, or saved before P7-26) gets one
+    // on the frozen successor before its clock advances, first due at the next
+    // whole hour, so a failed minute discards it too. Restoring never
+    // schedules it, and CityConstruction's detached minute never activates it.
+    private void ActivateDevelopment()
+    {
+        if(!CityDevelopmentSearch.NeedsTimer(World)) return;
+        var (world,timer)=CityDevelopmentSearch.Activate(World,Clock.Time.AbsoluteMinute,Clock.NextOrder);
+        if(Clock.ScheduleAt(CityHandlers.Development,timer.DueMinute,timer.Interval)!=timer.Registration)
+            throw new InvalidOperationException("Development timer registration differs.");
+        var candidate=new MixedConstructionState(world,Construction.Accounts);
+        ValidateCandidate(candidate);
+        Construction=candidate;
     }
     private void ValidateCandidate(MixedConstructionState candidate, bool allowUnchanged = false)
     {

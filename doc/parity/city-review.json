@@ -19287,7 +19287,9 @@
         "CITY-D009",
         "CITY-D010",
         "CITY-D021",
-        "CITY-D022"
+        "CITY-D022",
+        "CITY-D023",
+        "CITY-D024"
       ]
     },
     {
@@ -20116,6 +20118,38 @@
       "sourceBehavior": "FitPlace's isOutsideWorld(cube) tests the eight corners, including the exclusive far ends x2/y2, with toHV only and ignores z. A variable-height plan taller than the remaining levels passes. getEntities yields fresh non-owned OutOfWorldVoxels for the upper cells (value 0, replaceable, remove() does nothing). FitPlace removes the replaced entities, then ConstructionSite skips only horizontally outside cells (isInsideWorld also ignores z); registering a voxel at z >= levels throws an uncaught IndexOutOfRangeException in the World voxel setter, leaving the removals applied.",
       "disposition": "Retain the corner test, including far-end rejection and z-blind admission. Out-of-world upper cells have no port entity and add nothing to replacement or variable-height cost. Building a plan whose cube leaves the world vertically has no portable source result: it is an explicit invalid state rejected atomically, with no partial removal and no truncated site, unless P7-26/P7-27 record an adaptation before scheduling builds.",
       "acceptance": "A variable plan at the top levels passes the corner test; its build is rejected with the world, accounts, random streams and queue unchanged; plans touching the far horizontal edge are rejected at FitPlace before removal.",
+      "authority": "Pinned stable behavior; portable changes limited to existing session/random/preview safety and explicit direct-catalog plan adaptations."
+    },
+    {
+      "id": "CITY-D023",
+      "status": "existing-plan-adaptation",
+      "operations": [
+        "development"
+      ],
+      "owner": "P7-26",
+      "sources": [
+        "core/world/development/DevelopmentAlgorithm.cs"
+      ],
+      "sourceBehavior": "FitPlace adds (int)Math.Pow(plan.value, 1.0/F_MaxPricePower) to strength when an entity in the plan cube is not replaceable. The default power 0.2 gives exponent 5, and every bundled V2 plan value (500000 or more) puts the power far above the Int32 range. C# leaves that unchecked conversion unspecified. The stable .NET Framework x86/x64 runtime (cvttsd2si) returns the integer-indefinite Int32.MinValue, also for NaN, so a rejected fit drops strength to about -2.1e9 and Start stops searching until the next midnight Update. Newer runtimes saturate instead.",
+      "disposition": "Use the stable runtime result for this one cast: in-range values truncate toward zero; out-of-range, infinite or NaN values give Int32.MinValue. Rejecting the minute as an invalid state would halt every world at its first rejected fit, so CITY-D009's out-of-range rule does not apply to this cast. Every other development cast keeps its explicit invalid state.",
+      "acceptance": "73^5 and 74^5 boundaries, NaN and infinities, negative truncation; a rejected land fit sets strength 24 to 24+Int32.MinValue and later Start calls draw nothing until midnight resets strength.",
+      "authority": "Pinned stable behavior; portable changes limited to existing session/random/preview safety and explicit direct-catalog plan adaptations."
+    },
+    {
+      "id": "CITY-D024",
+      "status": "existing-plan-adaptation",
+      "operations": [
+        "development"
+      ],
+      "owner": "P7-26",
+      "sources": [
+        "core/world/World.cs",
+        "core/world/development/DevelopmentAlgorithm.cs",
+        "core/world/rail/Station.cs"
+      ],
+      "sourceBehavior": "World's constructor registers DevelopmentAlgorithm.handleClock as a repeated one-hour timer at creation (START_TIME 08:00), before any station, so it always fires on whole hours and its repeated wrapper re-registers after each call. Plans live in the serialized DevelopmentAlgorithm. At a shared minute the earlier registration runs first: the station day timer (registered at the previous midnight) rotates TransportLog before the midnight update, and heat (registered up to ten hours earlier) runs before development.",
+      "disposition": "The port's city field starts at first city activation, and cities saved before P7-26 have no development timer. A city without the timer receives it at the start of its next advanced live session minute, first due at the next whole hour with a 60-minute interval. Restoring never schedules it, and the detached city minute dispatches an existing timer but, like heat activation, never creates one. No plan exists before activation; a source plan there could only search a zero land value without building. Same-minute FIFO ties follow re-registration as in the source; only the initial order against hourly station timers can differ, and development reads none of their state.",
+      "acceptance": "Activation at minutes 1979, 1980 and 1999 is first due at 1980 (firing in that minute), 2040 and 2040; restore and the detached city minute leave the queue unchanged; an activated detached minute dispatches like the live one; a world without a city gets no timer; the Saturday day timer rotates logs before the same-minute midnight plan update.",
       "authority": "Pinned stable behavior; portable changes limited to existing session/random/preview safety and explicit direct-catalog plan adaptations."
     }
   ],
@@ -44467,5 +44501,5 @@
       "requirement": "Implement minimum source valuation/repricing with temporal continuation before consumers; do not wait for full market UI or use constants."
     }
   ],
-  "reviewSha256": "fa12bb0af8e9286351e84d8bf6ef4e8df2cd370c3f1d24f7c3d1a6065f23ad01"
+  "reviewSha256": "2aeee8d864a9a5085e8b3a41591f0699ac876a0441f4c64f3d21a9ee9c460c47"
 }

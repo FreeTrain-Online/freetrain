@@ -5,8 +5,8 @@
 //
 // P7-25 domain only: unused land value (ULV) and its durable cache, candidate
 // pools, source index searches, the V2 price window, selection, plan drafting
-// and the replacement predicate. P7-26 schedules SearchPlan phases; P7-27
-// removes replaced owners and builds the selected plan.
+// and the replacement predicate. CityDevelopmentSearch (P7-26) schedules the
+// SearchPlan phases; P7-27 removes replaced owners and builds the selected plan.
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 
@@ -204,9 +204,11 @@ public static class CityDevelopment
     // ---- SelectStruct2 --------------------------------------------------------
     // n<=0 ends without a draw. The source's `r-n1<work[3]` upper-bound guard
     // is kept verbatim; its retry branch leaves the phase unchanged.
-    public static CitySelection Select(CityBuilderPools pools, ImmutableArray<int> work, RandomStreams random)
+    public static CitySelection Select(CityBuilderPools pools, ImmutableArray<int> work, RandomStreams random) =>
+        Select(pools, work, random[RandomStream].Next);
+    public static CitySelection Select(CityBuilderPools pools, ImmutableArray<int> work, Func<int, int> next)
     {
-        var (outcome, variable, index) = SelectIndex(work, random[RandomStream].Next);
+        var (outcome, variable, index) = SelectIndex(work, next);
         return outcome != CitySelectionOutcome.Selected ? new(outcome)
             : new(outcome, At(variable ? pools.Variable : pools.Structures, index));
     }

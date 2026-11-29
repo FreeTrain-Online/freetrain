@@ -169,7 +169,13 @@ public class CityPopulationTests
         var s=Completed();var clock=s.Clock.Capture();
         // January 4 weekday 09:00: residents 600, outgoing 96*5=480,
         // incoming 12*5=60 (120*10/100, independently from outgoing).
-        s=new(s.Construction,s.Provenance,clock:clock with {AbsoluteMinute=4860},random:s.Random.Capture(),revision:s.Revision);
+        // The jump skips the hourly development timer's due minute. Drop it, as
+        // in a city saved before P7-26; both continuations reactivate it alike.
+        var development=s.World.City!.State.DevelopmentCallback!;var w=s.World;
+        w=new(w.Profile,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,w.Revision,w.SpeedLimits,w.Fleet,w.Stations,
+            new(w.City!.Profile,w.City.State with {DevelopmentCallback=null}));
+        s=new(new(w,s.Construction.Accounts),s.Provenance,clock:clock with {AbsoluteMinute=4860,Pending=clock.Pending.Remove(development)},
+            random:s.Random.Capture(),revision:s.Revision);
         s=HeatNext(s);var initial=SaveCodec.Write(s);var snapshot=MixedWire.Snapshot(s,1);var restored=Open(initial);
         s.AdvanceOneMinute();restored.AdvanceOneMinute();Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
         var owner=s.World.City!.State.Structures.Single();var population=s.World.City.ProducerPopulation(owner.Id);

@@ -143,6 +143,8 @@ public static class CityConstruction
     {
         totalLandValue ??= CityHeat.TotalLandValue;
         var working=before.Construction;
+        // Dispatches existing timers only. Like heat, the development timer is
+        // activated by the live session minute (CITY-D024), never here.
         var random=RandomStreams.Restore(before.Random);
         Clock clock=null!;
         var bindings=before.Clock.Pending.ToDictionary(a=>a.HandlerId,a=>(Action)(()=>
@@ -172,6 +174,7 @@ public static class CityConstruction
         if (site != null) return Tick(before, site, handler, clock, random, totalLandValue);
         if (other?.Invoke(before, clock, random, handler) is { } candidate) return candidate;
         if (handler == CityHandlers.Heat) return CityHeat.Tick(before, clock);
+        if (handler == CityHandlers.Development) return CityDevelopmentSearch.Tick(before, clock, random);
 
         var owner = graph.State.Structures.SingleOrDefault(s => s.Subsidiary?.Callback?.HandlerId == handler);
         if (owner?.Subsidiary is not { } subsidiary) throw new CityConsumerUnavailableException(handler);

@@ -5,17 +5,17 @@
     "minutes-small": {
       "operations": 64,
       "initialSha256": "00f2d50955494ee94de95f52e90417c889abcc015a0cdf5f11c117b6024f8596",
-      "finalSha256": "7e619537e12f48a5bb9f16ab995d45e5e29c1f5365fd1892b2423feec84fe774"
+      "finalSha256": "93060f6b77dd1157a204f61a58f3be7151a8cabd434836284c03c953713176ea"
     },
     "minutes-large": {
       "operations": 64,
       "initialSha256": "5424b03fa363d4965dbb7ac1810bc4d12994d3d824ba5ba2c6d894f6c9372031",
-      "finalSha256": "d2763a068c92c4b5714d2459860f700729557adf84c4e0b1f465b29013ed041a"
+      "finalSha256": "b226e4b9d7941c645778af31a5d4a095dfe6b469f45a99ef3b64e1a9f22857e5"
     },
     "minutes-midnight": {
       "operations": 4,
       "initialSha256": "49c5a31e40c81716c228d401a97100b3fd02847bf8fbfb9ddb0c4f123e679e5f",
-      "finalSha256": "43c24d91e136dac46ef4be2c0e56c046fbb975f47e5e19d74505780c0c219a1c"
+      "finalSha256": "e26f5ddddb5b1e869f095f0852966c435e2227b913355cc36d7a2e0f90d6ecef"
     },
     "replace-small": {
       "operations": 32,
@@ -30,12 +30,12 @@
     "publish-1-peer": {
       "operations": 17,
       "initialSha256": "5424b03fa363d4965dbb7ac1810bc4d12994d3d824ba5ba2c6d894f6c9372031",
-      "finalSha256": "023690a2714bc21f381d077d38c91ba2558cdd43361b0f2527cd2aec45889266"
+      "finalSha256": "01cfcdf22d9a70f6f0e01896843d140667f00a92b00f99de8f57a580deec6fd3"
     },
     "publish-4-peers": {
       "operations": 17,
       "initialSha256": "5424b03fa363d4965dbb7ac1810bc4d12994d3d824ba5ba2c6d894f6c9372031",
-      "finalSha256": "023690a2714bc21f381d077d38c91ba2558cdd43361b0f2527cd2aec45889266"
+      "finalSha256": "01cfcdf22d9a70f6f0e01896843d140667f00a92b00f99de8f57a580deec6fd3"
     },
     "paused-1-peer": {
       "operations": 128,

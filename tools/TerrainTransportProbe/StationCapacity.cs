@@ -114,15 +114,20 @@ static class StationCapacity
         var pending=s.Clock.Capture().Pending;
         var stationTimers=StationLifecycle.Timers(s.World.Stations).ToArray();
         var heat=s.World.City?.State.HeatCallback;
+        // P7-26: an active city also owns the hourly development timer.
+        var development=s.World.City?.State.DevelopmentCallback;
         var expected=stationTimers.Select(t=>t.HandlerId)
             .Concat(s.Fleet!.Trains.Select(t=>MixedSessionState.TrainHandler(t.Id)))
-            .Concat(heat is null ? [] : new[]{CityHandlers.Heat}).ToHashSet(StringComparer.Ordinal);
+            .Concat(heat is null ? [] : new[]{CityHandlers.Heat})
+            .Concat(development is null ? [] : new[]{CityHandlers.Development}).ToHashSet(StringComparer.Ordinal);
         if(stationTimers.Length!=rings*6 || pending.Length!=expected.Count ||
             !expected.SetEquals(pending.Select(p=>p.HandlerId)))throw new Exception("Callback identities/count differ.");
-        foreach(var timer in stationTimers.Concat(heat is null ? [] : new[]{heat}))
+        foreach(var timer in stationTimers.Concat(new[]{heat,development}.OfType<ScheduledAction>()))
             if(!pending.Contains(timer))throw new Exception("Callback schedule differs: "+timer.HandlerId);
         if(s.World.City!=null && (heat is null || heat.HandlerId!=CityHandlers.Heat || heat.Interval<=0))
             throw new Exception("Heat timer differs.");
+        if(development is {} d && (d.HandlerId!=CityHandlers.Development || d.Interval!=CityDevelopmentSearch.Interval))
+            throw new Exception("Development timer differs.");
         if(s.World.Stations!.Platforms.Any(p=>p.HostId==null))throw new Exception("Unhosted platform.");
         if(s.World.Voxels.Count(v=>v.Traffic?.Car!=null)!=rings*3)throw new Exception("Lost train occupancy.");
         foreach(var t in s.Fleet!.Trains)
