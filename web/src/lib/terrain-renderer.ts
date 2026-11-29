@@ -154,19 +154,34 @@ export class TerrainScene {
     const full=heightCut>=read.map.levels-1,cut=Math.min(heightCut,read.map.levels-1);
     const groundEdge=terrainColor(variant.season==='winter'?[192,200,216]:[187,171,115],variant.night);
     const rimEdge=terrainColor(variant.season==='winter'?[96,104,128]:[96,84,32],variant.night);
-    // Keep grid strokes behind buildable pixels and same-level ground fills
+    // Keep grid strokes behind buildable and creek pixels, and same-level ground fills
     // behind rail overhangs, without changing terrain's source depth order.
     const gridBuckets=new Map<string,{mask:TerrainMask;z:number;rail:boolean;right:number;bottom:number}[]>();
+    const addGridMask=(layer:Layer,level:number,rail=false)=>{
+      const f=layer.frame,maskId=f.masks![`${variant.season}/${variant.night?'night':'day'}`],rows=catalog.masks[maskId];
+      const [x,y,z]=layer.position,[ax,ay]=f.anchor!,[,,w,h]=f.rectangle!;
+      const left=16*(x+y)-ax,top=8*(y-x)-16*z-ay;
+      const mask={left,top,rows,key:maskId},entry={mask,z:level,rail,right:left+w,bottom:top+h};
+      for(let by=Math.floor(top/64);by<=Math.floor((top+h)/64);by++)for(let bx=Math.floor(left/64);bx<=Math.floor((left+w)/64);bx++) {
+        const key=`${bx},${by}`,bucket=gridBuckets.get(key)??[];bucket.push(entry);gridBuckets.set(key,bucket);
+      }
+    };
     if(railway)for(const index of new Set([...stations.columnIndices,...city.columnIndices,...read.mixed!.voxels.map(v=>{const s=space.storage(v.position);return s.v*read.map.width+s.h;})])) {
       for(const op of [...railway.operations(index,cut,t.waterLevel,full,t.cells[index].ground),...stations.operations(index,cut,t.waterLevel,full),...city.operations(index,cut,t.waterLevel,full),...city.fenceOperations(index,cut,t.waterLevel,full)])if('layer' in op&&op.target.kind!=='train') {
-        const l=op.layer,f=l.frame,maskId=f.masks![`${variant.season}/${variant.night?'night':'day'}`],rows=catalog.masks[maskId];
-        const [x,y,z]=l.position,[ax,ay]=f.anchor!,[,,w,h]=f.rectangle!;
-        const left=16*(x+y)-ax,top=8*(y-x)-16*z-ay;
-        const mask={left,top,rows,key:maskId},entry={mask,z:op.target.position.z,rail:op.target.kind==='railway'&&op.target.component==='rail',right:left+w,bottom:top+h};
-        for(let by=Math.floor(top/64);by<=Math.floor((top+h)/64);by++)for(let bx=Math.floor(left/64);bx<=Math.floor((left+w)/64);bx++) {
-          const key=`${bx},${by}`,bucket=gridBuckets.get(key)??[];bucket.push(entry);gridBuckets.set(key,bucket);
-        }
+        addGridMask(op.layer,op.target.position.z,op.target.kind==='railway'&&op.target.component==='rail');
       }
+    }
+    const terrainRecipes=lookup.recipes(),creekLayers=new Map<string,Layer>();
+    if([...terrainRecipes].some(id=>recipes.get(id)?.handler==='creek'))for(const occupant of t.occupants) {
+      if(occupant.kind!=='creek')continue;
+      const entity=entities.get(occupant.entityId)!,p=entity.anchor;
+      if(p.z>cut||full&&p.z<t.waterLevel)continue;
+      const recipeId=entity.definition.recipeId,connection=creekArtConnection(occupant.creekConnections);
+      const frame=recipes.get(recipeId)?.frames.find(f=>f.selector.connections===connection);
+      if(!frame||frame.status!=='ready'||!frame.masks?.[`${variant.season}/${variant.night?'night':'day'}`])throw new Error('Missing creek frame');
+      const layer:Layer={entityId:entity.id,recipeId,frame,position:[p.x-space.centerX,p.y,p.z]};
+      creekLayers.set(entity.id,layer);
+      addGridMask(layer,p.z);
     }
     const terrainMasks=(p:Position,ground=false):TerrainMask[]=>{
       const q=space.project(p),left=q.x-2,top=q.y-2,right=q.x+34,bottom=q.y+18,found=new Set<TerrainMask>();
@@ -265,9 +280,9 @@ export class TerrainScene {
           for(const tree of mountain.forest.trees)addSprite(id,`tree/${tree.sprite}`,base,target(base,'forest',mountain.entityId),treeOffset(mountain,tree));
         }
       } else if(surface?.kind==='creek') {
-        const connection=creekArtConnection(surface.creekConnections);
-        const id=entities.get(surface.entityId)!.definition.recipeId,frame=recipes.get(id)?.frames.find(f=>f.selector.connections===connection);
-        if(!frame)throw new Error('Missing creek frame');addSprite(id,frame.key,base,target(base,'creek',surface.entityId));
+        const layer=creekLayers.get(surface.entityId);
+        if(!layer)throw new Error('Missing creek frame');
+        layers.push(layer);ops.push({target:target(base,'creek',surface.entityId),layer});
       }
       } finally {
         // Every column is complete before the next H/V cell: source Z order,
@@ -308,9 +323,8 @@ export class TerrainScene {
     }
     // Decode each required frame/surface once. Terrain instances and their
     // operations are materialized only for the current viewport, in source order.
-    const ids=lookup.recipes();
     const templates:Layer[]=[];let marginX=32,marginY=64;
-    for(const recipe of catalog.renderRecipes)if(ids.has(recipe.id)||recipe.id.startsWith('system:ground/')||recipe.id.startsWith('system:cliff/')) {
+    for(const recipe of catalog.renderRecipes)if(terrainRecipes.has(recipe.id)||recipe.id.startsWith('system:ground/')||recipe.id.startsWith('system:cliff/')) {
       for(const frame of recipe.frames)if(frame.status==='ready'&&frame.masks?.[`${variant.season}/${variant.night?'night':'day'}`]) {
         templates.push({entityId:'template',recipeId:recipe.id,frame,position:[0,0,0]});
         const [ax,ay]=frame.anchor!,[,,w,h]=frame.rectangle!;
@@ -325,29 +339,30 @@ export class TerrainScene {
   }
   changedColumns(previous:TerrainScene):readonly number[]|undefined {
     if(this.cacheIdentity!==previous.cacheIdentity||!this.read||!previous.read)return;
-    if(!this.railway&&!previous.railway)return terrainChangedColumns(previous.read,this.read);
-    const terrain=this.read.terrain!.geometryRevision===previous.read.terrain!.geometryRevision?[]:terrainChangedColumns(previous.read,this.read);
+    if(!!this.railway!==!!previous.railway)return;
+    const terrain=this.railway&&this.read.terrain!.geometryRevision===previous.read.terrain!.geometryRevision?[]:terrainChangedColumns(previous.read,this.read);
     if(!terrain)return;
-    if(this.railway&&previous.railway){
-      // Moving cars never alter the static ground/grid masks. Compare the small
-      // mask buckets first; only changed buckets can damage neighboring ground.
-      const candidates=new Set<number>(),space=this.space!,w=space.horizontalSize,h=space.verticalSize;
-      for(const k of new Set([...this.gridBuckets.keys(),...previous.gridBuckets.keys()])){
-        if(this.gridBuckets.get(k)===previous.gridBuckets.get(k))continue;
-        const [bx,by]=k.split(',').map(Number),corners=[];
-        // terrainMasks tests a ground diamond from (-2,-2) to (34,18).
-        // Project the expanded bucket at both extreme ground heights. Storage
-        // coordinates are affine apart from rounding; two extra cells bound it.
-        for(const z of [0,space.levels-1])for(const x of [bx*64-34,(bx+1)*64+2])for(const y of [by*64-18,(by+1)*64+2])corners.push(space.storage(space.pick({x,y},z)));
-        const h0=Math.max(0,Math.min(...corners.map(s=>s.h))-2),h1=Math.min(w-1,Math.max(...corners.map(s=>s.h))+2);
-        const v0=Math.max(0,Math.min(...corners.map(s=>s.v))-2),v1=Math.min(h-1,Math.max(...corners.map(s=>s.v))+2);
-        for(let v=v0;v<=v1;v++)for(let x=h0;x<=h1;x++)candidates.add(v*w+x);
-      }
-      return [...new Set([...terrain,...this.railway.changedColumns(previous.railway),...this.stations!.changedColumns(previous.stations!),...this.city!.changedColumns(previous.city!),
-        ...[...candidates].filter(i=>this.gridKey?.(i)!==previous.gridKey?.(i))])];
+    // Moving cars never alter the static ground/grid masks. Compare the small
+    // mask buckets first; only changed buckets can damage neighboring ground.
+    const candidates=new Set<number>(),space=this.space!,w=space.horizontalSize,h=space.verticalSize;
+    for(const k of new Set([...this.gridBuckets.keys(),...previous.gridBuckets.keys()])){
+      if(this.gridBuckets.get(k)===previous.gridBuckets.get(k))continue;
+      const [bx,by]=k.split(',').map(Number),corners=[];
+      // terrainMasks tests a ground diamond from (-2,-2) to (34,18).
+      // Project the expanded bucket at both extreme ground heights. Storage
+      // coordinates are affine apart from rounding; two extra cells bound it.
+      for(const z of [0,space.levels-1])for(const x of [bx*64-34,(bx+1)*64+2])for(const y of [by*64-18,(by+1)*64+2])corners.push(space.storage(space.pick({x,y},z)));
+      const h0=Math.max(0,Math.min(...corners.map(s=>s.h))-2),h1=Math.min(w-1,Math.max(...corners.map(s=>s.h))+2);
+      const v0=Math.max(0,Math.min(...corners.map(s=>s.v))-2),v1=Math.min(h-1,Math.max(...corners.map(s=>s.v))+2);
+      for(let v=v0;v<=v1;v++)for(let x=h0;x<=h1;x++)candidates.add(v*w+x);
     }
-    if(this.railway||previous.railway)return;
-    return terrain;
+    const changed=new Set([...terrain,...[...candidates].filter(i=>this.gridKey?.(i)!==previous.gridKey?.(i))]);
+    if(this.railway&&previous.railway){
+      for(const i of this.railway.changedColumns(previous.railway))changed.add(i);
+      for(const i of this.stations!.changedColumns(previous.stations!))changed.add(i);
+      for(const i of this.city!.changedColumns(previous.city!))changed.add(i);
+    }
+    return [...changed];
   }
   columnIndex(op:TerrainOperation):number {
     const s=this.space!.storage(op.target.position);return s.v*this.space!.horizontalSize+s.h;

@@ -366,6 +366,15 @@ Deno.test('creek connection variants and terrace front pixels retain entity targ
   const cut=await TerrainScene.prepare(s,catalog,cache(),day,0);equal(cut.pick({x:16,y:8},view)?.surface,'underground');
   const terraceCut=await TerrainScene.prepare(s,catalog,cache(),day,1);equal(terraceCut.pick({x:16,y:-8},view)?.surface,'terrace');
 });
+Deno.test('neighboring voxel grid strokes stay behind opaque creek pixels',async()=>{
+  const s=flat(1,2),e=structuredClone(original.entities![2]),o=structuredClone(original.terrain!.occupants[2]);
+  e.anchor={x:0,y:0,z:1};s.entities=[e];s.terrain!.occupants=[o];
+  const scene=await TerrainScene.prepare(s,catalog,cache(),day,5);
+  const neighborGrid=scene.columnOperations(1).find(op=>'points' in op&&op.color==='transparent');
+  const sharedEdge={x:23,y:-3.5};
+  assert(neighborGrid?.terrainMasks?.some(m=>m.rows[Math.floor(sharedEdge.y-m.top)]?.[Math.floor(sharedEdge.x-m.left)]==='1'));
+  equal(scene.pick(sharedEdge,view)?.id,e.id);
+});
 Deno.test('owned creek review admits ordered route skips and exact junction art',()=>{
   const definition=groundCatalogDefinitions.find(d=>d.handler==='creek')!.reference;
   const start={x:8,y:8,z:1},middle={x:9,y:8,z:1},end={x:9,y:9,z:1};
