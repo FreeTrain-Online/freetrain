@@ -8,9 +8,9 @@
   import type { Position, RailwayPreview, RailwayQuery } from './generated/contracts.ts';
   import type { ShellModel, ShellState } from './lib/shell-model.ts';
   import { messages } from './lib/localization.ts';
-  import { railwayRevision, railwayReasons, railwayStartLevel, RailwayPreviewRequestError } from './lib/railway-edit.ts';
+  import { railwayRevision, railwayReasons, railwayLossLabels, railwayStartLevel, RailwayPreviewRequestError, roadStyles } from './lib/railway-edit.ts';
   let {model,view,picked,level=$bindable(1),infrastructure='normal',onpreview,onpoints,onreveal,oncatalog,heightCut}:
-    {model:ShellModel;view:ShellState;picked?:Position;level?:number;infrastructure?:'normal'|'bridge'|'girder'|'tunnel'|'garage'|'signal'|'pole'|'stationary'|'speed';onpreview:(p?:RailwayPreview)=>void;onpoints:(p:{position:Position;label:string}[])=>void;onreveal:()=>void;oncatalog:()=>void;heightCut:number}=$props();
+    {model:ShellModel;view:ShellState;picked?:Position;level?:number;infrastructure?:'road'|'normal'|'bridge'|'girder'|'tunnel'|'garage'|'signal'|'pole'|'stationary'|'speed';onpreview:(p?:RailwayPreview)=>void;onpoints:(p:{position:Position;label:string}[])=>void;onreveal:()=>void;oncatalog:()=>void;heightCut:number}=$props();
   const text=$derived(messages[view.locale]);
   const speedLabels={low:'speedLow',medium:'speedMedium',fast:'speedFast'} as const;
   const speedOptions=['low','medium','fast'] as const;
@@ -20,7 +20,7 @@
   let speed=$state<'low'|'medium'|'fast'>('low');
   let speedSlope=$state(false),speedClimb=$state<0|2|4|6>(0);
   const pointTool=$derived(infrastructure==='speed'&&speedSlope||infrastructure==='stationary'||infrastructure==='signal'||infrastructure==='pole');
-  const wording=$derived(infrastructure==='speed' ? {task:'speedTask',description:'speedDescription',help:'speedHelp',rules:'speedRules',removal:'speedRemovalHelp',confirm:'confirmSpeed'} as const : infrastructure==='stationary' ? {task:'stationaryTask',description:'stationaryDescription',help:'stationaryHelp',rules:'stationaryRules',removal:'stationaryRemovalHelp',confirm:'confirmStationary'} as const : infrastructure==='pole' ? {task:'poleTask',description:'poleDescription',help:'poleHelp',rules:'poleRules',removal:'poleRemovalHelp',confirm:'confirmPole'} as const : infrastructure==='signal' ? {task:'signalTask',description:'signalDescription',help:'signalHelp',rules:'signalRules',removal:'signalRemovalHelp',confirm:'confirmSignal'} as const : infrastructure==='garage' ? {task:'garageTask',description:'garageDescription',help:'garageHelp',rules:'garageRules',removal:'garageRemovalHelp',confirm:'confirmGarage'} as const : infrastructure==='tunnel' ? {task:'tunnelTask',description:'tunnelDescription',help:'tunnelHelp',rules:'tunnelRules',removal:'tunnelRemovalHelp',confirm:'confirmTunnel'} as const : infrastructure==='girder' ? {task:'girderTask',description:'girderDescription',help:'girderHelp',rules:'girderRules',removal:'girderRemovalHelp',confirm:'confirmGirder'} as const : infrastructure==='bridge' ? {task:'bridgeTask',description:'bridgeDescription',help:'bridgeHelp',rules:'bridgeRules',removal:'bridgeRemovalHelp',confirm:'confirmBridge'} as const : {task:'trackTask',description:'bridgeDescription',help:'railHelp',rules:'railHeuristicHelp',removal:'railRemovalHelp',confirm:'confirmTrack'} as const);
+  const wording=$derived(infrastructure==='road' ? {task:'roadTask',description:'roadHelp',help:'roadHelp',rules:'roadRules',removal:'roadRemovalHelp',confirm:'confirmRoad'} as const : infrastructure==='speed' ? {task:'speedTask',description:'speedDescription',help:'speedHelp',rules:'speedRules',removal:'speedRemovalHelp',confirm:'confirmSpeed'} as const : infrastructure==='stationary' ? {task:'stationaryTask',description:'stationaryDescription',help:'stationaryHelp',rules:'stationaryRules',removal:'stationaryRemovalHelp',confirm:'confirmStationary'} as const : infrastructure==='pole' ? {task:'poleTask',description:'poleDescription',help:'poleHelp',rules:'poleRules',removal:'poleRemovalHelp',confirm:'confirmPole'} as const : infrastructure==='signal' ? {task:'signalTask',description:'signalDescription',help:'signalHelp',rules:'signalRules',removal:'signalRemovalHelp',confirm:'confirmSignal'} as const : infrastructure==='garage' ? {task:'garageTask',description:'garageDescription',help:'garageHelp',rules:'garageRules',removal:'garageRemovalHelp',confirm:'confirmGarage'} as const : infrastructure==='tunnel' ? {task:'tunnelTask',description:'tunnelDescription',help:'tunnelHelp',rules:'tunnelRules',removal:'tunnelRemovalHelp',confirm:'confirmTunnel'} as const : infrastructure==='girder' ? {task:'girderTask',description:'girderDescription',help:'girderHelp',rules:'girderRules',removal:'girderRemovalHelp',confirm:'confirmGirder'} as const : infrastructure==='bridge' ? {task:'bridgeTask',description:'bridgeDescription',help:'bridgeHelp',rules:'bridgeRules',removal:'bridgeRemovalHelp',confirm:'confirmBridge'} as const : {task:'trackTask',description:'bridgeDescription',help:'railHelp',rules:'railHeuristicHelp',removal:'railRemovalHelp',confirm:'confirmTrack'} as const);
   const stationaryType=$derived(view.catalogSelections.stationary);
   const stationary=$derived(stationaryTypes.find(t=>t.id===stationaryType)!);
   const signalType=$derived(view.catalogSelections.signal as SignalType);
@@ -28,6 +28,8 @@
   let poleType=$state<NonNullable<RailwayQuery['poleType']>>(poleTypes[0]);
   const signalDirection=$derived(view.signalDirection);
   let action=$state<'lay'|'remove'>('lay');
+  let roadStyle=$state(roadStyles[0].definition.contributionId);
+  const roadDefinition=$derived(roadStyles.find(s=>s.definition.contributionId===roadStyle)!.definition);
   let routing=$state<'closest'|'source'|'alternate'>('closest');
   let ax=$state(0),ay=$state(0),bx=$state(0),by=$state(0);
   let via=$state<Position[]>([]),hovering=$state(false);
@@ -49,7 +51,7 @@
   export function usesSlopePick(){return infrastructure==='speed'&&speedSlope&&action==='remove';}
   export function isRemoving(){return action==='remove';}
   export function usesAutomaticPick(){return autoLevel&&(point==='from'||(infrastructure==='girder'||infrastructure==='tunnel')&&action==='lay');}
-  function startLevel(position:Position){if(infrastructure==='stationary'&&view.read?.terrain){const space=new WorldSpace(view.read.map.width,view.read.map.height,view.read.map.levels);if(!space.containsHorizontal(position))return;const s=space.storage(position);return view.read.terrain.cells[s.v*space.horizontalSize+s.h].ground;}return view.read?railwayStartLevel(view.read,position,heightCut,infrastructure==='girder'&&action==='lay'?1:0,infrastructure==='speed'):undefined;}
+  function startLevel(position:Position){if(infrastructure==='stationary'&&view.read?.terrain){const space=new WorldSpace(view.read.map.width,view.read.map.height,view.read.map.levels);if(!space.containsHorizontal(position))return;const s=space.storage(position);return view.read.terrain.cells[s.v*space.horizontalSize+s.h].ground;}return view.read?railwayStartLevel(view.read,position,heightCut,infrastructure==='girder'&&action==='lay'?1:0,infrastructure==='speed'?'traffic':infrastructure==='road'?'road':'rail'):undefined;}
   function editLevel(){const refresh=result!==undefined||status==='checking';edit();if((infrastructure==='girder'||infrastructure==='tunnel')&&hasA&&hasB&&refresh)void check();}
   function detectCoordinateLevel(){
     if(autoLevel&&autoCoordinates&&view.read){
@@ -71,7 +73,7 @@
     if(pointTool){bx=ax;by=ay;}
     hasA=true;if(!live){hasB=true;hovering=false;}points();
     const routeVia=via.at(-1)?.x===bx&&via.at(-1)?.y===by?via.slice(0,-1):via;
-    const query:RailwayQuery={expectedWorldEpoch:read.worldEpoch,expectedMinute:read.tick,expectedGeometryRevision:revision,expectedContentVersion:read.contentVersion as RailwayQuery['expectedContentVersion'],from:{x:ax,y:ay,z:level},to:{x:bx,y:by,z:level},action:infrastructure==='normal'?'lay':action,routing,infrastructure,...(infrastructure==='normal'&&routeVia.length?{via:routeVia.map(p=>({...p,z:level})) as RailwayQuery['via']}:{}),...(infrastructure==='speed'?{speed,speedSlope,speedClimb}:{}),...(infrastructure==='signal'?{signalType,signalDirection}:{}),...(infrastructure==='pole'?{poleType}:{}),...(infrastructure==='stationary'?{stationaryType}:{}),...(infrastructure==='tunnel'&&action==='lay'?{tunnelRouting:autoLevel?'portals-auto' as const:'portals' as const}:{})};
+    const query:RailwayQuery={expectedWorldEpoch:read.worldEpoch,expectedMinute:read.tick,expectedGeometryRevision:revision,expectedContentVersion:read.contentVersion as RailwayQuery['expectedContentVersion'],from:{x:ax,y:ay,z:level},to:{x:bx,y:by,z:level},action:infrastructure==='normal'?'lay':action,routing:infrastructure==='road'?'source':routing,infrastructure,...(infrastructure==='road'&&action==='lay'?{roadDefinition}:{}),...(infrastructure==='normal'&&routeVia.length?{via:routeVia.map(p=>({...p,z:level})) as RailwayQuery['via']}:{}),...(infrastructure==='speed'?{speed,speedSlope,speedClimb}:{}),...(infrastructure==='signal'?{signalType,signalDirection}:{}),...(infrastructure==='pole'?{poleType}:{}),...(infrastructure==='stationary'?{stationaryType}:{}),...(infrastructure==='tunnel'&&action==='lay'?{tunnelRouting:autoLevel?'portals-auto' as const:'portals' as const}:{})};
     const id=version;fence=constructionFence(read);status='checking';request=new AbortController();
     try{
       const preview=await model.previewRailway(query,request.signal);
@@ -90,7 +92,7 @@
     else {reset();status='stale';}
   }
   export function hoverPosition(p?:Position){
-    if(infrastructure!=='normal'||blocked||!hasA||hasB||point!=='to')return;
+    if((infrastructure!=='normal'&&infrastructure!=='road')||blocked||!hasA||hasB||point!=='to')return;
     if(!p){if(hovering){reset();hovering=false;points();}return;}
     const key=`${p.x},${p.y}`;
     if(key===hoverKey)return;
@@ -152,7 +154,7 @@
 </script>
 <section class="tool-card track-task" use:primaryAction aria-label={text[wording.task]}>
   <h2>{text[wording.task]}</h2>
-  {#if infrastructure!=='normal'}<p>{text[wording.description]}</p>{/if}
+  {#if infrastructure!=='normal'&&infrastructure!=='road'}<p>{text[wording.description]}</p>{/if}
   <p class="hint">{text[wording.help]}</p>
   {#if infrastructure==='normal'}<p class="hint" data-testid="rail-nodes">{text.railNodeHelp} {hasA?1+via.length+(hasB?1:0):0}/10</p>{/if}
   <form onsubmit={event=>{event.preventDefault();void check();}}>
@@ -162,6 +164,9 @@
       {#if action==='remove'}<p>{text.stationaryTarget}: {view.locale==='ja'?shownStationary.groupJa:shownStationary.groupEn} · {shownStationary.variant}</p>{/if}
       <p>{text.stationaryDimensions}: {shownStationary.sizeX} × {shownStationary.sizeY} × {shownStationary.height}{#if action==='lay'} · {text.price}: {shownStationary.price.toLocaleString(view.locale)}{/if}</p>
       {/if}
+    {/if}
+    {#if infrastructure==='road'&&action==='lay'}
+      <label>{text.roadStyle}<select aria-label={text.roadStyle} bind:value={roadStyle} disabled={view.pending} onchange={edit}>{#each roadStyles as style}<option value={style.definition.contributionId}>{text[style.label]}</option>{/each}</select></label>
     {/if}
     {#if infrastructure==='speed'}
       <label>{text.speedSection}<select aria-label={text.speedSection} bind:value={speedSlope} disabled={view.pending} onchange={()=>{cancelDraft();}}><option value={false}>{text.speedFlat}</option><option value={true}>{text.speedSlope}</option></select></label>
@@ -175,7 +180,7 @@
       <p data-testid="signal-direction">{text.signalDirection}: {text[signalDirections.find(d=>d.value===signalDirection)!.label]}</p>
     {/if}
     <div class="form-actions">
-      {#if infrastructure!=='normal'}<label>{text.railAction}<select aria-label={text.railAction} bind:value={action} disabled={view.pending} onchange={edit}><option value="lay">{text[infrastructure==='speed'?'speedAdd':infrastructure==='stationary'?'stationaryPlace':'railLay']}</option><option value="remove">{text.railRemove}</option></select></label>{/if}
+      {#if infrastructure!=='normal'}<label>{text[infrastructure==='road'?'roadAction':'railAction']}<select aria-label={text[infrastructure==='road'?'roadAction':'railAction']} bind:value={action} disabled={view.pending} onchange={edit}><option value="lay">{text[infrastructure==='speed'?'speedAdd':infrastructure==='stationary'?'stationaryPlace':'railLay']}</option><option value="remove">{text.railRemove}</option></select></label>{/if}
       <label>{text.buildLevel}<input aria-label={text.buildLevel} type="number" min="0" max={(view.read?.map.levels??1)-1} step="1" bind:value={level} disabled={view.pending} oninput={event=>{autoLevel=false;level=event.currentTarget.valueAsNumber;editLevel();}}/></label>
     </div>
     <label><input type="checkbox" aria-label={text.railAutoLevel} bind:checked={autoLevel} disabled={view.pending} onchange={event=>changeLevelMode(event.currentTarget.checked)}/>{text.railAutoLevel}</label>
@@ -198,14 +203,14 @@
   <p role="status" data-testid="rail-status">{status==='checking'?text.checkingGeometry:status==='failed'?text[requestRejected?'railPreviewRequestRejected':'geometryFailed']:status==='stale'?text.railStale:result?result.legal?text.railLegal:text[railwayReasons[result.reason as keyof typeof railwayReasons]??'geometryFailed']:text[point==='from'?'railPickFrom':'railPickTo']}</p>
   {#if result}
     <p data-testid="rail-route">{result.cells[0]?.position.x??result.query.from.x}, {result.cells[0]?.position.y??result.query.from.y}, {result.cells[0]?.position.z??level} → {routeEnd?.x??result.query.to.x}, {routeEnd?.y??result.query.to.y}, {routeEnd?.z??level}{#if infrastructure==='normal'} · {result.reverseBend?text.railAlternate:text.railSource}{/if}</p>
-    {#if result.cells.some(c=>c.protectedByCar)}<p>{text.railProtected}</p>{/if}
-    {#if result.losses.length}<details open><summary>{text.railLossDetails}</summary><ul class="rail-losses">{#each result.losses as loss}<li>{text[loss.kind==='pier'?'railPierLoss':loss.kind==='reclamation'?'railReclamationLoss':'railAccessoryLoss']}: {loss.position.x}, {loss.position.y}, {loss.position.z} · {text.owner}: {loss.ownerId}{#if loss.supportedOwnerId} · {text.railwaySupportedOwner}: {loss.supportedOwnerId}{/if}</li>{/each}</ul></details>{/if}
+    {#if result.cells.some(c=>c.protectedByCar)}<p>{text[infrastructure==='road'?'roadProtected':'railProtected']}</p>{/if}
+    {#if result.losses.length}<details open><summary>{text.railLossDetails}</summary><ul class="rail-losses">{#each result.losses as loss}<li>{text[railwayLossLabels[loss.kind]]}: {loss.position.x}, {loss.position.y}, {loss.position.z} · {text.owner}: {loss.ownerId}{#if loss.supportedOwnerId} · {text.railwaySupportedOwner}: {loss.supportedOwnerId}{/if}</li>{/each}</ul></details>{/if}
   {/if}
   {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}
-  <details><summary>{text.railRoutingHelp}</summary><p class="hint">{text[wording.rules]}</p><p class="hint">{text.railCutHelp}</p></details>
+  <details><summary>{text.railRoutingHelp}</summary><p class="hint">{text[wording.rules]}</p><p class="hint">{text[infrastructure==='road'?'roadCutHelp':'railCutHelp']}</p></details>
   {#if !['idle','waiting','accepted'].includes(view.feedback)}<p role="status">{text[view.feedback]}</p>{/if}
   <div class="track-confirm">
-    {#if result}<p data-testid="rail-cost">{text.cornerCost}: {BigInt(result.cost).toLocaleString(view.locale)} · {text.railCells}: {result.cells.length} · {text.railPiers}: {result.addedPiers.length} · {text.railLosses}: {result.losses.length}</p>{/if}
+    {#if result}<p data-testid="rail-cost">{text.cornerCost}: {BigInt(result.cost).toLocaleString(view.locale)} · {text.railCells}: {result.cells.length}{#if infrastructure!=='road'} · {text.railPiers}: {result.addedPiers.length}{/if} · {text.railLosses}: {result.losses.length}</p>{/if}
   <div class="form-actions"><button class="primary" disabled={blocked||hovering||!hasB||status!=='ready'||!result?.legal} onclick={commit}>{text[wording.confirm]}</button><button disabled={view.pending||(!hasA&&!hasB&&!result)} onclick={cancelDraft}>{text.cancelPreview}</button></div>
   </div>
 </section>

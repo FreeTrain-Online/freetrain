@@ -26,6 +26,7 @@ export const browserSpecs = {
     'ricefield.spec.ts',
     'creek.spec.ts',
     'fence.spec.ts',
+    'road-topology.spec.ts',
     'city-building.spec.ts',
     'city-transport.spec.ts',
     'city-heat.spec.ts',

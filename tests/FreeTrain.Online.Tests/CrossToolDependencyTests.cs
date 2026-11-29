@@ -13,7 +13,7 @@ public class CrossToolDependencyTests
     internal static Location P => GarageConstructionTests.Start;
     static Location End => P with { X=P.X+2 };
     internal static DefinitionReference Ref(string id) => new(RailwayProfiles.Bundled.Terrain.Packs[0].Id,"fixture:"+id,"fixture:"+id);
-    internal static RailwayProfile Profile => new(RailwayProfiles.Bundled.Terrain,RailwayProfiles.Bundled.Bindings.AddRange(new RailwayBinding[]{
+    internal static RailwayProfile Profile => new(RailwayProfiles.Bundled.Terrain,RailwayProfiles.Bundled.Bindings.Where(b=>b.Handler!=RailwayHandler.Crossing).Concat(new RailwayBinding[]{
         new(Ref("road"),RailwayHandler.Road),new(Ref("car"),RailwayHandler.Car),
         new(Ref("platform"),RailwayHandler.Platform),new(Ref("crossing"),RailwayHandler.Crossing)}));
     internal static MixedWorld Decorate(MixedWorld w,Func<RailwayVoxel,TrafficComponents?> traffic) =>

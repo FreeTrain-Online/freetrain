@@ -2,7 +2,7 @@ import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import {cityOwners,cityProfile,validCity} from './city-state.ts';
 import {entitiesById} from './entity-index.ts';
 import {validStations,validMixedQueue} from './station-state.ts';
-import {validFleet} from './fleet-state.ts';
+import {fleetRailPorts,validFleet} from './fleet-state.ts';
 import profile from '../generated/railway-profile.json' with {type:'json'};
 import ports from '../../../src/FreeTrain.Online.Content/reference-spatial.json' with {type:'json'};
 import type {Definition,RailwayVoxel,SpatialEntity} from '../generated/contracts.ts';
@@ -149,7 +149,12 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
      c.platform&&(!r||!m.stationGraph?.platforms.some(p=>p.yards.some(y=>y.trafficOwnerId===v.ownerId))))return false;
   if(c.car){if(cars.has(c.car.carId))return false;cars.add(c.car.carId);}
   if(c.accessory){const h=binding(c.accessory.definition)?.handler;
-   if(h!=='pole'&&h!=='crossing'||h==='pole'&&c.accessory.direction>1||h==='crossing'&&(!r||!c.road||!(r.pattern===10&&(c.road.edges&68)===68||r.pattern===4&&(c.road.edges&17)===17)))return false;
+   if(h==='crossing'){
+    const rail=r&&fleetRailPorts(r.pattern);
+    if(!c.road||!rail||rail.length!==2||rail[0]%2!==0||(rail[0]+4)%8!==rail[1])return false;
+    const perpendicular=rail[0]%4===0?68:17;
+    if((c.road.edges&perpendicular)!==perpendicular)return false;
+   }else if(h!=='pole'||c.accessory.direction>1)return false;
   }
  }
  if(!validMixedAccounts(read)||!validFleet(read)||!validStations(read)||!validMixedQueue(read)||!validCity(read))return false;

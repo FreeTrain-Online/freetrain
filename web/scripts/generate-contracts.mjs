@@ -44,6 +44,10 @@ add('system:pier/slopeNE','pier',1);
 for(let d=0;d<8;d+=2)for(let i=2;i<4;i++){const p=d/2*4+i;add(`system:pattern/slope-support-${p}`,'slopesupport',d+i-2);add(`system:pattern/underground-slope-support-${p}`,'slopewall',d+i-2);}
 for(const [id,kind] of [['{874B8BFD-1EF4-4828-9C5A-D0EA1049D28D}','bridge'],['{7FD493FF-D6A7-4a13-A471-FB737641D8A0}','girder'],['{3E66FC7A-2B58-4182-8A8E-2D5A01BE78E5}','tunnel'],['{93481807-D998-46d7-B1BE-CB2B5D086D67}','garage']])add(id,kind);
 for(const r of catalog.renderRecipes.filter(r=>['electric-pole','signal'].includes(r.handler)))add(r.id,r.handler==='signal'?'signal':'pole');
+const crossing='{F4380415-A2F2-41d8-8FCD-ED25A470A84D}';
+if(!catalog.contributions.some(c=>c.id===crossing&&c.type==='picture'&&c.pluginId==='system')||
+   !catalog.renderRecipes.some(r=>r.id===crossing&&r.handler==='metadata'))throw new Error('Unavailable crossing state binding');
+add(crossing,'crossing');
 for(let i=0;i<4;i++)railway.bindings.push({reference:definition(`system:bridge-pier/${i}`,'{874B8BFD-1EF4-4828-9C5A-D0EA1049D28D}'),handler:'pier',variant:i+2});
 // Source-bound stationary dimensions, prices and independent variant identities.
 const groups={'レンガ橋脚':'Brick pier','コン橋脚':'Concrete pier','レンガ橋脚(側道付)':'Brick pier with side path','コン橋脚(側道付)':'Concrete pier with side path','コン橋脚(複合)':'Composite concrete pier','信号所':'Signal box'};

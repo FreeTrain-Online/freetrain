@@ -3547,7 +3547,8 @@
             "signal",
             "pole",
             "stationary",
-            "speed"
+            "speed",
+            "road"
           ],
           "default": "normal"
         },
@@ -3577,6 +3578,9 @@
           ],
           "default": 0
         },
+        "roadDefinition": {
+          "$ref": "#/$defs/Definition"
+        },
         "expectedMinute": {
           "$ref": "#/$defs/Counter"
         }
@@ -3589,6 +3593,24 @@
         "to",
         "action",
         "routing"
+      ]
+    },
+    "RoadPattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "definition": {
+          "$ref": "#/$defs/Definition"
+        },
+        "mask": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 15
+        }
+      },
+      "required": [
+        "definition",
+        "mask"
       ]
     },
     "RailwayRouteCell": {
@@ -3624,6 +3646,18 @@
         },
         "protectedByCar": {
           "type": "boolean"
+        },
+        "beforeRoad": {
+          "$ref": "#/$defs/RoadPattern"
+        },
+        "afterRoad": {
+          "$ref": "#/$defs/RoadPattern"
+        },
+        "roadCost": {
+          "$ref": "#/$defs/Counter"
+        },
+        "createsCrossing": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -3641,7 +3675,9 @@
           "enum": [
             "pier",
             "reclamation",
-            "accessory"
+            "accessory",
+            "roadCar",
+            "fence"
           ]
         },
         "position": {

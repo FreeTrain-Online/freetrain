@@ -54,8 +54,7 @@ public class PoleConstructionTests
     public void Replacement_with_car_and_road_keeps_components_and_preview_lists_lost_accessory()
     {
         var w=Add(World(),components:true);
-        var crossing=new RailwayBinding(new(w.Profile.Terrain.Packs[0].Id,"test:crossing","test:crossing"),RailwayHandler.Crossing);
-        w=new(new(w.Profile.Terrain,w.Profile.Bindings.Add(crossing)),w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,w.Revision);
+        var crossing=w.Profile.Bindings.Single(b=>b.Handler==RailwayHandler.Crossing);
         var original=w.At(P)!.Traffic!;
         foreach(var type in Types){
             var plan=PoleRailwayConstruction.Preview(w,P,type);Assert.True(plan.Legal);Assert.Equal(w.At(P)!.Traffic!.Accessory==null?0:1,plan.ComponentLosses.Length);
@@ -67,8 +66,7 @@ public class PoleConstructionTests
     public void Crossing_replacement_and_orphan_cleanup_follow_accessory_setter()
     {
         var w=Add(World(),components:true);var voxel=w.At(P)!;
-        var crossing=new RailwayBinding(new(w.Profile.Terrain.Packs[0].Id,"test:crossing","test:crossing"),RailwayHandler.Crossing);
-        w=new(new(w.Profile.Terrain,w.Profile.Bindings.Add(crossing)),w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,w.Revision);
+        var crossing=w.Profile.Bindings.Single(b=>b.Handler==RailwayHandler.Crossing);
         w=new(w.Profile,w.Terrain,w.Spatial.Capture(),[voxel with{Traffic=voxel.Traffic! with{Accessory=new(crossing.Reference)}}],[],w.Revision);
         var quote=PoleRailwayConstruction.Preview(w,P,Types[0]);Assert.True(quote.Legal);Assert.Equal(crossing.Reference,Assert.Single(quote.ComponentLosses).Accessory.Definition);
         w=Apply(w,quote).World;voxel=w.At(P)!;

@@ -216,12 +216,19 @@ async function wireCommand(browser:Browser,q:any,secret?:string,duplicate=false)
   if(secret)expect((await page.request.post('/api/access',{data:{secret}})).ok()).toBe(true);
  // transport-test: Inspect command identity and inject close/replay/stale transport behavior.
   await page.routeWebSocket('**/api/session?*',route=>{
-   const server=route.connectToServer();let n=0;
-   const command={type:'command',requestId:'railway-receipt',expectedWorldEpoch:q.expectedWorldEpoch,payload:{kind:'editRailway',query:q}};
+   const server=route.connectToServer();let sent=false,replayed=false;
+   const command=JSON.stringify({type:'command',requestId:'railway-receipt',expectedWorldEpoch:q.expectedWorldEpoch,payload:{kind:'editRailway',query:q}});
+   route.onMessage(message=>{
+    server.send(message);
+    const m=JSON.parse(String(message));
+    if(sent||m.type!=='stateApplied'||m.worldEpoch!==q.expectedWorldEpoch)return;
+    sent=true;server.send(command);
+   });
    server.onMessage(message=>{
     const m=JSON.parse(String(message));route.send(message);
-    if(m.type==='join'){server.send(JSON.stringify(command));if(duplicate)server.send(JSON.stringify(command));}
-    if(m.type==='rejected'||m.type==='accepted'&&++n===(duplicate?2:1))finish(m);
+    if(m.requestId!=='railway-receipt')return;
+    if(m.type==='accepted'&&duplicate&&!replayed){replayed=true;server.send(command);return;}
+    if(m.type==='rejected'||m.type==='accepted')finish(m);
    });
   });
   await page.goto('/');await ready(page);

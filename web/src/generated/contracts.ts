@@ -1502,11 +1502,13 @@ export interface RailwayQuery {
   signalType?: "{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}" | "{6FA55842-E693-414f-A120-0A3D0C613B21}";
   signalDirection?: 0 | 2 | 4 | 6;
   tunnelRouting?: "exact" | "portals" | "portals-auto";
-  infrastructure?: "normal" | "bridge" | "girder" | "tunnel" | "garage" | "signal" | "pole" | "stationary" | "speed";
+  infrastructure?:
+    "normal" | "bridge" | "girder" | "tunnel" | "garage" | "signal" | "pole" | "stationary" | "speed" | "road";
   stationaryType?: string;
   speed?: "low" | "medium" | "fast";
   speedSlope?: boolean;
   speedClimb?: 0 | 2 | 4 | 6;
+  roadDefinition?: Definition;
   expectedMinute?: Counter;
 }
 export interface SlopeQuery {
@@ -2333,9 +2335,17 @@ export interface RailwayRouteCell {
   beforePattern: number | null;
   afterPattern: number | null;
   protectedByCar: boolean;
+  beforeRoad?: RoadPattern;
+  afterRoad?: RoadPattern;
+  roadCost?: Counter;
+  createsCrossing?: boolean;
+}
+export interface RoadPattern {
+  definition: Definition;
+  mask: number;
 }
 export interface RailwayLoss {
-  kind: "pier" | "reclamation" | "accessory";
+  kind: "pier" | "reclamation" | "accessory" | "roadCar" | "fence";
   position: Position;
   ownerId: Counter;
   supportedOwnerId: Counter | null;

@@ -84,6 +84,16 @@ export function parseRailwayPreview(value:unknown):import('../generated/contract
   if(!validateRailway(value))throw new Error('Invalid railway preview');
   const result=value as import('../generated/contracts.ts').RailwayPreview;
   if(BigInt(result.cost)<0n || (result.legal ? result.reason!==null||(result.query.infrastructure==='speed'&&result.query.speedSlope?result.cells.length!==4:result.query.infrastructure==='stationary'?result.cells.length<1:['signal','pole'].includes(result.query.infrastructure??'')?result.cells.length!==1:result.cells.length<2) : result.reason===null||result.cost!=='0'))throw new Error('Inconsistent railway preview');
+  if(result.query.infrastructure==='road'){
+    if(result.query.routing!=='source'||result.query.expectedMinute===undefined||
+       (result.query.action==='lay')!==(result.query.roadDefinition!==undefined)||
+       result.reverseBend||result.addedPiers.length||result.cells.some(c=>c.beforePattern!==null||c.afterPattern!==null||
+         c.roadCost===undefined||c.createsCrossing===undefined||c.protectedByCar&&c.roadCost!=='0')||
+       result.cells.reduce((cost,c)=>cost+BigInt(c.roadCost!),0n)!==BigInt(result.cost))
+      throw new Error('Inconsistent road preview');
+  }else if(result.query.roadDefinition||result.cells.some(c=>c.beforeRoad||c.afterRoad||c.roadCost!==undefined||c.createsCrossing!==undefined)){
+    throw new Error('Unexpected road data in railway preview');
+  }
   return result;
 }
 export function parseCornerPreview(value:unknown):CornerTerrainPreview {

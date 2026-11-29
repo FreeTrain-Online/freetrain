@@ -1,5 +1,5 @@
 import type { messages } from './localization.ts';
-export type Tool = 'land' | 'city' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed';
+export type Tool = 'land' | 'city' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road';
 export const panels = {
   newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'view',
   stations: 'stationList', settings: 'settings', session: 'session', help: 'help',
@@ -26,6 +26,7 @@ export const registry = {
   game: { kind: 'menu', menu: 'game', labelKey: 'game', icon: 'window', availability: 'live' },
   inspect: { kind: 'tool', tool: 'inspect', labelKey: 'inspectTool', icon: 'pointer', availability: 'live' },
   rail: { kind: 'tool', tool: 'build', labelKey: 'buildTool', icon: 'rail', availability: 'mutation' },
+  road: { kind: 'tool', tool: 'road', labelKey: 'roadTask', icon: 'rail', availability: 'mutation' },
   terrain: { kind: 'tool', tool: 'terrain', labelKey: 'terrainTool', icon: 'pointer', availability: 'mutation' },
   station: { kind: 'tool', tool: 'station', labelKey: 'stationTask', icon: 'rail', availability: 'mutation' },
   stationary: { kind: 'tool', tool: 'stationary', labelKey: 'stationaryTask', icon: 'rail', availability: 'mutation' },
@@ -148,6 +149,7 @@ export type ActionId = keyof typeof registry;
 export const tools = [
   { id: 'inspect', shortcut: 'I', label: registry.inspect.labelKey, icon: '↖' },
   { id: 'build', shortcut: 'T', label: registry.rail.labelKey, icon: 'rail' },
+  { id: 'road', shortcut: 'D', label: registry.road.labelKey, icon: '═' },
   { id: 'bridge', shortcut: 'B', label: registry.bridge.labelKey, icon: 'bridge' },
   { id: 'slope', shortcut: 'S', label: registry.slope.labelKey, icon: 'slope' },
   { id: 'girder', shortcut: 'V', label: registry.girder.labelKey, icon: 'girder' },

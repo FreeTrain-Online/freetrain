@@ -322,7 +322,7 @@ public sealed class MixedWorld
     // Candidate validation and identity checks finish before a replacement is returned.
     public MixedWorld Replace(long expectedRevision, TerrainWorld terrain, SpatialState spatial,
         IEnumerable<RailwayVoxel> voxels, IEnumerable<SlopeOwnership> slopes, SpeedLimits? speedLimits = null, FleetGraph? fleet = null,
-        StationGraph? stations = null, CityGraph? city = null)
+        StationGraph? stations = null, CityGraph? city = null, IEnumerable<Location>? roadNotifications = null)
     {
         if (expectedRevision != Revision) throw new InvalidOperationException("staleRevision");
         if (spatial.NextEntityId < Spatial.NextEntityId) throw new ArgumentException("Allocator rewind.");
@@ -347,7 +347,9 @@ public sealed class MixedWorld
             previousSpatial);
         if (City != null)
         {
-            var notified=CityHeat.NotifyChanges(candidate,ConductivityChanges(candidate));
+            var columns = ConductivityChanges(candidate);
+            if (roadNotifications != null) columns.UnionWith(roadNotifications.Select(p => p with { Z = 0 }));
+            var notified=CityHeat.NotifyChanges(candidate,columns);
             if (!ReferenceEquals(notified,candidate.City)) candidate=new(Profile,terrain,spatial,members,candidate.Slopes,candidate.Revision,
                 limits,candidate.Fleet,candidate.Stations,notified,candidate.Spatial);
         }

@@ -247,8 +247,8 @@ public class RailwayConstructionTests
     [Fact]
     public void Removed_rails_leave_roads_and_poles_and_clean_up_crossings_with_explicit_losses()
     {
-        var road=Ref("test:road");var crossing=Ref("test:crossing");var pole=Profile.Bindings.First(b=>b.Handler==RailwayHandler.Pole).Reference;
-        var profile=new RailwayProfile(Profile.Terrain,Profile.Bindings.Add(new(road,RailwayHandler.Road)).Add(new(crossing,RailwayHandler.Crossing)));
+        var road=Ref("test:road");var crossing=Profile.Bindings.Single(b=>b.Handler==RailwayHandler.Crossing).Reference;var pole=Profile.Bindings.First(b=>b.Handler==RailwayHandler.Pole).Reference;
+        var profile=new RailwayProfile(Profile.Terrain,Profile.Bindings.Add(new(road,RailwayHandler.Road)));
         var w=World(profile:profile,traffic:[(P,new(Rail(),new(road,17),new(crossing))),(End,new(Rail(),Accessory:new(pole)))]);
         var plan=NormalRailwayConstruction.PreviewRemoval(w,P,End);
         Assert.True(plan.Legal,plan.Reason);Assert.Equal(crossing,Assert.Single(plan.ComponentLosses).Accessory.Definition);
@@ -262,7 +262,7 @@ public class RailwayConstructionTests
     public void Road_crossing_creation_requires_an_exact_handler_and_existing_poles_are_retained()
     {
         var road=Ref("test:road");var crossing=Ref("test:crossing");
-        var profile=new RailwayProfile(Profile.Terrain,Profile.Bindings.Add(new(road,RailwayHandler.Road)));
+        var profile=new RailwayProfile(Profile.Terrain,Profile.Bindings.Where(b=>b.Handler!=RailwayHandler.Crossing).Append(new(road,RailwayHandler.Road)));
         var w=World(profile:profile,traffic:[(P,new(Road:new(road,17)))]);
         Rejected(NormalRailwayConstruction.PreviewBuild(w,P,End),"unavailableCrossingBinding");
         profile=new(Profile.Terrain,profile.Bindings.Add(new(crossing,RailwayHandler.Crossing)));

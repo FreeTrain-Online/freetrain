@@ -11,7 +11,8 @@ public enum RailwayHandler
     Pole, Crossing, Road, Car, Platform, Pier, SlopeSupport, SlopeWall, Stationary, ConstructionArt
 }
 public sealed record StationaryType(int SizeX, int SizeY, int Height, long Price);
-public sealed record RailwayBinding(DefinitionReference Reference, RailwayHandler Handler, int Variant = -1, StationaryType? Stationary = null);
+public sealed record RailwayBinding(DefinitionReference Reference, RailwayHandler Handler, int Variant = -1,
+    StationaryType? Stationary = null, bool IsRoadCar = false);
 
 // Trusted state handlers, not command or renderer registration. Road/car/platform
 // consumers must supply explicit bindings; bundled art alone never enables them.
@@ -48,7 +49,8 @@ public sealed class RailwayProfile
         foreach (var b in Bindings)
         {
             b.Reference.Validate();
-            if ((b.Handler == RailwayHandler.Stationary) != (b.Stationary != null) ||
+            if (b.IsRoadCar && b.Handler != RailwayHandler.Car ||
+                (b.Handler == RailwayHandler.Stationary) != (b.Stationary != null) ||
                 b.Stationary is {} type && (type.SizeX is < 1 or > 32 || type.SizeY is < 1 or > 32 || type.Height is < 1 or > 32 || type.Price < 0))
                 throw new ArgumentException("Invalid stationary binding.");
             if (!terrain.Packs.Any(p => p.Id == b.Reference.PackId) || b.Reference == TrafficOwner || b.Reference == SlopeOwner ||

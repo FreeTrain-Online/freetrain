@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { parseMessage, parseRailwayPreview } from '../src/lib/protocol.ts';
-import { railwayRevision,railwayFence,railwayQueryKey,isRailwayPromotion,railwayStartLevel } from '../src/lib/railway-edit.ts';
+import { railwayRevision,railwayFence,railwayQueryKey,isRailwayPromotion,railwayStartLevel,roadStyles } from '../src/lib/railway-edit.ts';
 import { createFixtureService } from '../src/lib/session-client.ts';
 import { createShellModel } from '../src/lib/shell-model.ts';
 import type { RailwayQuery,RailwayPreview,Snapshot } from '../src/generated/contracts.ts';
@@ -26,6 +26,23 @@ Deno.test('waypoints are bounded on the wire and distinguish preview identities 
  assert.equal(railwayQueryKey(query),railwayQueryKey({...q,via:[{z:2,y:1,x:2}]}));
  assert.equal(railwayQueryKey(q),railwayQueryKey({...q,via:[]}));
  assert.throws(()=>parseRailwayPreview({...preview,query:{...q,via:Array(9).fill(q.from)}}));
+});
+
+Deno.test('road quotes carry exact style identity, cardinal masks and per-cell costs',()=>{
+ const [first,second]=roadStyles.map(style=>style.definition);
+ const query:RailwayQuery={...q,infrastructure:'road',routing:'source',expectedMinute:'10',roadDefinition:first};
+ const cells=preview.cells.map((c,i)=>({...c,afterPattern:null,afterRoad:{definition:first,mask:i===0?2:8},
+   roadCost:'300000',createsCrossing:false}));
+ const road={...preview,query,cells,cost:'600000'};
+ assert.deepEqual(parseRailwayPreview(road),road);
+ assert.notEqual(railwayQueryKey(query),railwayQueryKey({...query,roadDefinition:second}));
+ assert.equal(railwayQueryKey(query),railwayQueryKey({...query,roadDefinition:{
+  recipeId:first.recipeId,contributionId:first.contributionId,packId:first.packId,
+ }}));
+ assert.throws(()=>parseRailwayPreview({...road,cost:'300000'}));
+ assert.throws(()=>parseRailwayPreview({...road,cells:[{...cells[0],afterRoad:{definition:first,mask:16}},cells[1]]}));
+ assert.throws(()=>parseRailwayPreview({...road,query:{...query,action:'remove'}}));
+ assert.throws(()=>parseRailwayPreview({...road,query:q}));
 });
 
 Deno.test('first railway publication admits only the exact same-epoch terrain profile handoff',()=>{

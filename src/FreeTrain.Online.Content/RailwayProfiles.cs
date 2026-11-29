@@ -49,6 +49,13 @@ public static class RailwayProfiles
                 throw new ArgumentException("Railway contribution type mismatch.");
             Add(recipe.Id, recipe.Handler == "signal" ? RailwayHandler.Signal : RailwayHandler.Pole, recipeHandler: recipe.Handler);
         }
+        // RRCrossing resolves this source PictureContribution. P7-21 binds
+        // the accessory's identity and lifecycle; the two draw passes are P7-23.
+        const string crossing = "{F4380415-A2F2-41d8-8FCD-ED25A470A84D}";
+        if (catalog.FindDefinition(catalog.PackId, crossing) is not { Type: "picture", PluginId: "system" } ||
+            catalog.FindRenderRecipe(catalog.PackId, crossing) is not { Handler: "metadata" })
+            throw new ArgumentException("Unavailable crossing state binding.");
+        bindings.Add(new(new(catalog.PackId, crossing, crossing), RailwayHandler.Crossing));
         foreach (var recipe in catalog.RenderRecipes.Where(r => r.Id.StartsWith("system:construction/", StringComparison.Ordinal)))
             Add(recipe.Id, RailwayHandler.ConstructionArt);
         foreach (var definition in catalog.Definitions.Where(d => d.Type == "railStationary"))

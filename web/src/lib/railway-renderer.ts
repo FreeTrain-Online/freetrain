@@ -18,7 +18,7 @@ export interface RailwayTarget {
 }
 export interface RailwayOperation {target:RailwayTarget|TrainTarget;layer:Layer;tunnel?:'portal'|'interior'}
 const key=(p:Position)=>`${p.x},${p.y},${p.z}`;
-export type RailwayPickPolicy={kind:'thinPlatformOrGround'}|{kind:'widePlatform';direction:Heading}|{kind:'railOrGround'}|{kind:'trafficOrGround'}|{kind:'slopeOrGround'}|{kind:'ground'}|{kind:'stationaryOrGround'}|{kind:'sameLevel';level:number};
+export type RailwayPickPolicy={kind:'thinPlatformOrGround'}|{kind:'widePlatform';direction:Heading}|{kind:'railOrGround'}|{kind:'roadOrGround'}|{kind:'trafficOrGround'}|{kind:'slopeOrGround'}|{kind:'ground'}|{kind:'stationaryOrGround'}|{kind:'sameLevel';level:number};
 /** Source controller disambiguation is geometric, independent of sprite alpha.
  * The second point keeps the first point's level, including vacant elevated cells. */
 export function pickRailwayLocation(read:ReadState,point:Point,heightCut:number,policy:RailwayPickPolicy):Position|undefined {
@@ -27,7 +27,7 @@ export function pickRailwayLocation(read:ReadState,point:Point,heightCut:number,
   const rails=new Set(read.mixed?.voxels.filter(v=>{
     if(policy.kind==='thinPlatformOrGround')return read.mixed?.stationGraph?.platforms.some(p=>p.kind==='thin'&&p.yards.some(y=>y.trafficOwnerId===v.ownerId));
     if(policy.kind==='widePlatform'){const ports=v.traffic?.rail&&fleetRailPorts(v.traffic.rail.pattern);return ports?.includes(policy.direction)&&ports.includes((policy.direction+4)%8);}
-    return v.traffic?.rail||policy.kind==='trafficOrGround'&&v.traffic||policy.kind==='slopeOrGround'&&slopeOwners.has(v.ownerId)||policy.kind==='stationaryOrGround'&&v.kind==='stationary';
+    return v.traffic?.rail||policy.kind==='roadOrGround'&&v.traffic?.road||policy.kind==='trafficOrGround'&&v.traffic||policy.kind==='slopeOrGround'&&slopeOwners.has(v.ownerId)||policy.kind==='stationaryOrGround'&&v.kind==='stationary';
   }).map(v=>key(v.position)));
   for(let z=Math.min(heightCut,space.levels-1);z>=0;z--) {
     const p=space.pick(point,z);if(!space.contains(p))continue;
@@ -111,7 +111,6 @@ export class RailwayRenderPlan {
       if(v.kind==='slopefiller')continue; // Explicit invisible occupancy still controls holes.
       if(v.kind!=='traffic'){add(v.definition!,v.kind==='pier'?'pier':'support');continue;}
       const c=v.traffic!;
-      if(c.road)throw new Error('Railway consumer unavailable');
       if(c.platform){
         const platform=read.mixed!.stationGraph?.platforms.find(p=>p.yards.some(y=>y.trafficOwnerId===v.ownerId&&key(y.location)===key(v.position)));
         const yard=platform?.yards.find(y=>y.trafficOwnerId===v.ownerId);
@@ -134,7 +133,9 @@ export class RailwayRenderPlan {
         const op=prepareCar(read,owner.train,owner.index,c.rail,binding(c.rail.definition).handler,recipe,variant,space.centerX);
         this.layers.push(op.layer);ops.push(op);
       }
-      if(c.accessory)add(c.accessory.definition,'accessory',{axis:c.accessory.direction});
+      // Crossings have an authority binding before their P7-23 sprite passes.
+      if(c.accessory&&binding(c.accessory.definition).handler!=='crossing')
+        add(c.accessory.definition,'accessory',{axis:c.accessory.direction});
       if(c.rail) {
         const r=c.rail,b=binding(r.definition);
         if(b.handler==='signal') {
