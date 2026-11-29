@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / 'doc/parity/city-fixtures.json'
 # Reviewed inputs, case matrices, ownership and acceptance mappings, excluding
 # expected outputs. Updating this pin requires an explicit source fixture review.
-MATRIX_SHA256 = '2d351503f65bb9fdd1ce58cb1e718b739b5ba0ed1a6af53a53fb4f6cb7afe8fb'
+MATRIX_SHA256 = '110d7e816e5d1ba8493a9dd8a37aa22ef0aee6d208c4189ce1a7a3ad46a7726b'
 
 
 def require(ok, message):

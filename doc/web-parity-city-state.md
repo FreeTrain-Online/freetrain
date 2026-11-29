@@ -92,7 +92,7 @@ unique-entity totals survive removal/repricing of the original objects; they do
 not become dangling entity references. Null ULV results are not stored, preserving
 retry behavior. Both heat buffers, border values, conductivity, search work and
 selected plan must survive round-trip, rather than being regenerated from a seed
-or current geometry. P7-25 implements the source pool/search ordering, not this
+or current geometry. [P7-25](web-parity-development-candidates.md) implements the source pool/search ordering, not this
 state slice.
 
 Settings currently have representation checks for finite numeric values, positive

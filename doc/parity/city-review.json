@@ -19285,7 +19285,9 @@
         "CITY-D007",
         "CITY-D008",
         "CITY-D009",
-        "CITY-D010"
+        "CITY-D010",
+        "CITY-D021",
+        "CITY-D022"
       ]
     },
     {
@@ -20079,6 +20081,41 @@
       "sourceBehavior": "Reachable MultiSelectorController starts sites then spends fixed unitPrice or height*price. Legacy fixed/height controller paths have no explicit spend; bundled generic picker only has hidden zero-volume null child.",
       "disposition": "P7-12 direct-catalog adaptation must identify chosen caller contract: player catalog construction uses the reachable selector price/height booking and timed site, preserving no-booking legacy paths as source-only witnesses; automated plan remains unowned with no invented upfront spend.",
       "acceptance": "Fixed and variable quoted source selector price, no null-sentinel booking, rejected draft no selection randomization or spend; keep legacy no-debit tests labeled by caller.",
+      "authority": "Pinned stable behavior; portable changes limited to existing session/random/preview safety and explicit direct-catalog plan adaptations."
+    },
+    {
+      "id": "CITY-D021",
+      "status": "existing-plan-adaptation",
+      "operations": [
+        "development"
+      ],
+      "owner": "P7-25",
+      "sources": [
+        "core/world/development/ULV.cs",
+        "core/world/development/LandValue.cs",
+        "core/world/World.cs",
+        "core/world/development/DevelopmentAlgorithm.cs"
+      ],
+      "sourceBehavior": "ULV.create calls getGroundLevel, which returns 0 for a cell outside the world. Above level 0 that is the source null. At level 0 with water level 0 the loop continues: world[x,y,0] yields a fresh non-owned OutOfWorldVoxel worth 0, and landValue[loc] reads q[h+1,v+1] of the (H+2)x(V+2) heat buffers, which is border padding one cell out and an uncaught IndexOutOfRangeException further out. Plan constructors call the factory before FitPlace's isOutsideWorld test; no selection reads Plan.ulv.",
+      "disposition": "Any out-of-world surface cell gives the uncached null at every level. No out-of-world sample becomes durable cache state and no padding read or fault is reproduced. FitPlace still rejects such a plan by its own corner test before any removal, so search, selection and replacement outcomes are unchanged.",
+      "acceptance": "Edge surfaces at level 2 (source null) and at level 0 with water 0 (adapted) return null and leave LandCache unchanged; the same inside-only surface remains non-null; far-outside corners return null without a fault.",
+      "authority": "Pinned stable behavior; portable changes limited to existing session/random/preview safety and explicit direct-catalog plan adaptations."
+    },
+    {
+      "id": "CITY-D022",
+      "status": "retain-source",
+      "operations": [
+        "development"
+      ],
+      "owner": "P7-26/P7-27",
+      "sources": [
+        "core/world/development/DevelopmentAlgorithm.cs",
+        "core/world/World.cs",
+        "core/world/structs/ConstructionSite.cs"
+      ],
+      "sourceBehavior": "FitPlace's isOutsideWorld(cube) tests the eight corners, including the exclusive far ends x2/y2, with toHV only and ignores z. A variable-height plan taller than the remaining levels passes. getEntities yields fresh non-owned OutOfWorldVoxels for the upper cells (value 0, replaceable, remove() does nothing). FitPlace removes the replaced entities, then ConstructionSite skips only horizontally outside cells (isInsideWorld also ignores z); registering a voxel at z >= levels throws an uncaught IndexOutOfRangeException in the World voxel setter, leaving the removals applied.",
+      "disposition": "Retain the corner test, including far-end rejection and z-blind admission. Out-of-world upper cells have no port entity and add nothing to replacement or variable-height cost. Building a plan whose cube leaves the world vertically has no portable source result: it is an explicit invalid state rejected atomically, with no partial removal and no truncated site, unless P7-26/P7-27 record an adaptation before scheduling builds.",
+      "acceptance": "A variable plan at the top levels passes the corner test; its build is rejected with the world, accounts, random streams and queue unchanged; plans touching the far horizontal edge are rejected at FitPlace before removal.",
       "authority": "Pinned stable behavior; portable changes limited to existing session/random/preview safety and explicit direct-catalog plan adaptations."
     }
   ],
@@ -44430,5 +44467,5 @@
       "requirement": "Implement minimum source valuation/repricing with temporal continuation before consumers; do not wait for full market UI or use constants."
     }
   ],
-  "reviewSha256": "2f6bd7bfa41aeac1c18c10c516cfe6566b42deaa2cdb6095c2d41b954c476ec6"
+  "reviewSha256": "fa12bb0af8e9286351e84d8bf6ef4e8df2cd370c3f1d24f7c3d1a6065f23ad01"
 }
