@@ -26,6 +26,7 @@ import type { RailwayPickPolicy } from './railway-renderer.ts';
 import {stationNamePositions,type StationLabels} from './station-labels.ts';
 import {creekPreviewLayers} from './land-edit.ts';
 import {fencePreviewLayers} from './fence-edit.ts';
+import {roadPreviewLayers} from './road-art.ts';
 export type SpriteKey = keyof typeof content.sprites;
 export type Selection = SceneTarget | { kind: 'train' | 'station' | 'building' | 'track'; id: string; position: Position };
 export interface MapOptions { landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; fleetPreview?:import('../generated/contracts.ts').FleetDeploymentCar[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; heightCut: number; level: number; night: boolean; winter: boolean; season?:Variant['season']; demoTime?:number; recolor: boolean; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
@@ -46,6 +47,8 @@ export class MapRenderer {
   private stationGhost?:Awaited<ReturnType<RecipeImageCache['ready']>>;
   private landGhostKey='';
   private landGhost?:Awaited<ReturnType<RecipeImageCache['ready']>>;
+  private roadGhostKey='';
+  private roadGhost?:Awaited<ReturnType<RecipeImageCache['ready']>>;
   private motionPainted=false;
   resetTrainMotion() {this.motion.reset();this.motionPainted=false;}
   resumeTrainMotion(now:number) {this.motion.resume(now);this.motionPainted=false;}
@@ -262,6 +265,22 @@ export class MapRenderer {
         ctx.restore();
       }
       const rail=options.railPreview;
+      const road=rail?.legal&&rail.query.infrastructure==='road'?rail:undefined;
+      const roadKey=road&&this.renderCatalog?JSON.stringify([read.worldEpoch,road,variant,options.heightCut,water]):'';
+      if(roadKey!==this.roadGhostKey){
+        this.roadGhostKey=roadKey;this.roadGhost=undefined;
+        const catalog=this.renderCatalog;
+        if(roadKey&&road&&catalog)void Promise.resolve().then(()=>{
+          const layers=roadPreviewLayers(catalog,road,Math.trunc((read.map.height-1)/2),options.heightCut,water);
+          return this.terrainCache.ready(catalog,layers,variant);
+        }).then(ready=>{
+          if(this.roadGhostKey===roadKey){this.roadGhost=ready;this.invalidate();}
+        }).catch(()=>{if(this.roadGhostKey===roadKey)this.invalidate();});
+      }
+      if(this.roadGhost){
+        ctx.save();ctx.globalAlpha=.55;this.roadGhost.draw(ctx,this.terrainView);ctx.restore();
+      }
+      this.canvas.dataset.roadGhostCells=String(this.roadGhost?.layers.length??0);
       if(rail){
         ctx.strokeStyle=rail.legal?(rail.query.action==='remove'?'#bf4a19':'#087e63'):'#b00020';ctx.lineWidth=3;
         ctx.beginPath();let started=false;

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+import zlib
 SCRIPTS=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(SCRIPTS))
 from content_recipes import slices, effect, transform_pixel, integer
@@ -57,6 +58,29 @@ class LoaderVectors(unittest.TestCase):
 class CompleteRecipes(unittest.TestCase):
     @classmethod
     def setUpClass(cls): cls.catalog,cls.artifacts=bundled.prepare()
+
+    def test_road_surfaces_and_crops_match_independent_source_rgba_hashes(self):
+        fixtures=json.loads((SCRIPTS.parent/'doc/parity/city-fixtures.json').read_text())
+        cases=[c for c in fixtures['groups']['art']['cases'] if '.road.' in c['input']['path']]
+        self.assertEqual(8,len(cases))
+        assets={a['path']:a for a in self.catalog['assets']}
+        for case in cases:
+            with self.subTest(case=case['id']):
+                i,e=case['input'],case['expected']
+                asset=assets['trunk/'+i['path']]
+                self.assertEqual(i['sourceSha256'],asset['sourceSha256'])
+                raw=self.artifacts[asset['day']['url'][len(bundled.URL):]]
+                width,height=e['size']
+                # The portable PNG encoder writes one unfiltered RGBA IDAT chunk.
+                self.assertEqual(b'IDAT',raw[37:41])
+                length=int.from_bytes(raw[33:37],'big')
+                rgba=zlib.decompress(raw[41:41+length])
+                stride=width*4+1
+                self.assertEqual(stride*height,len(rgba))
+                self.assertEqual(bytes(height),rgba[::stride])
+                x,y,w,h=i['crop']
+                crop=b''.join(rgba[r*stride+1+4*x:r*stride+1+4*(x+w)] for r in range(y,y+h))
+                self.assertEqual(e['cropRgbaSha256'],bundled.digest(crop))
 
     def test_p5_independent_stock_frame_crops_including_reverse_tail_slopes(self):
         fixtures=json.loads((SCRIPTS.parent/'doc/parity/train-fixtures.json').read_text())

@@ -3,18 +3,10 @@ import type { ReadState } from './session-client.ts';
 import { isTerrainWorld, isMixedWorld } from './world-identity.ts';
 import { WorldSpace } from './map-geometry.ts';
 import type { Position } from '../generated/contracts.ts';
-import { cityProfile } from './city-state.ts';
 
 export const railwayRevision = (read?: ReadState) => read?.mixed?.geometryRevision ?? read?.terrain?.geometryRevision;
 export const railwayFence = (read?: ReadState) => `${read?.worldEpoch}/${railwayRevision(read)}/${read?.contentVersion}`;
 export const railwayQueryKey = (q: RailwayQuery) => JSON.stringify([q.expectedWorldEpoch,q.expectedMinute,q.expectedGeometryRevision,q.expectedContentVersion,q.action,q.routing,q.infrastructure??'normal',q.tunnelRouting??'exact',q.signalType??'{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}',q.signalDirection??0,q.poleType??'{DDF7F835-8100-45fd-8AE7-EC498796D387}',q.stationaryType??'',q.speed??'low',q.speedSlope??false,q.speedClimb??0,q.from.x,q.from.y,q.from.z,q.to.x,q.to.y,q.to.z,q.via?.map(p=>[p.x,p.y,p.z])??[],q.roadDefinition&&[q.roadDefinition.packId,q.roadDefinition.contributionId,q.roadDefinition.recipeId]]);
-
-const roadLabels = {
-  '{7254CD19-38B1-42DB-84E3-88F9A5C88E42}':'roadDh',
-  '{8DB8AF0F-B615-4BC1-8160-9706FDF6FB6B}':'roadA3',
-  '{FAF0E7F9-3BCA-49B4-9F80-D0216B2D136A}':'roadSyosei',
-} as const;
-export const roadStyles = cityProfile.roads.map(definition => ({definition, label:roadLabels[definition.contributionId as keyof typeof roadLabels]}));
 
 // Keyboard XY already identifies a column. Match the map's rail-or-ground
 // policy within that column, respecting a cut into otherwise higher ground.

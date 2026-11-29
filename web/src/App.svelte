@@ -1,6 +1,8 @@
 <script lang="ts">
   import LandValue from './LandValue.svelte';
   import {fenceName,fenceSides} from './lib/fence-edit.ts';
+  import RoadStyleDetails from './RoadStyleDetails.svelte';
+  import {roadDirections,roadMask} from './lib/road-art.ts';
   import CityPopulation from './CityPopulation.svelte';
   import {fixedCityInspection,completedFixedCityOwner,type FixedCityInspection} from './lib/fixed-city-edit.ts';
   import { formatGameTime } from './lib/game-time.ts';
@@ -112,6 +114,7 @@
   const building = $derived(mapSelection?.kind === 'building' ? read?.buildings.find(item => item.id === mapSelection?.id) : undefined);
   const track = $derived(mapSelection?.kind === 'track' ? read?.tracks.find(item => (item.entityId ?? `${item.position.x},${item.position.y},${item.position.z}`) === mapSelection?.id) : undefined);
   const railwayVoxel = $derived(mapSelection?.kind === 'railway' ? read?.mixed?.voxels.find(v=>v.ownerId===mapSelection?.id&&v.position.x===mapSelection.position.x&&v.position.y===mapSelection.position.y&&v.position.z===mapSelection.position.z) : undefined);
+  const selectedRoad = $derived(mapSelection?.kind==='railway'&&mapSelection.component==='road'?railwayVoxel?.traffic?.road:undefined);
   const selectedPlatform = $derived(mapSelection?.kind==='railway'&&mapSelection.component==='platform'?read?.mixed?.stationGraph?.platforms.find(p=>p.id===(mapSelection?.kind==='railway'?mapSelection.platformId:undefined)):undefined);
   const controllerStation = $derived(stationBuilding ?? resolvedPlatformStation(read, selectedPlatform?.id));
   const railwayDefinition = $derived(mapSelection?.kind === 'railway' ? mapSelection.component==='speedLimit' ? speedLimitAt(read?.mixed?.speedLimits,mapSelection.position,mapSelection.definition) : mapSelection.component==='rail' ? railwayVoxel?.traffic?.rail?.definition : mapSelection.component==='accessory' ? railwayVoxel?.traffic?.accessory?.definition : mapSelection.component==='platform' ? railwayVoxel?.traffic?.platform ?? (selectedPlatform?.kind==='wide'&&selectedPlatform.id===mapSelection.id ? read?.entities?.find(e=>e.id===selectedPlatform.id)?.definition : undefined) : railwayVoxel?.definition : undefined);
@@ -184,7 +187,8 @@
   function select(selection: Selection | undefined) {
     if (selection?.kind === mapSelection?.kind && selection?.id === mapSelection?.id &&
       (selection?.kind!=='station'&&selection?.kind!=='building'||selection.position.x===mapSelection!.position.x&&selection.position.y===mapSelection!.position.y&&selection.position.z===mapSelection!.position.z) &&
-      (selection?.kind!=='train'||!('carId' in selection)||mapSelection?.kind==='train'&&'carId' in mapSelection&&selection.carId===mapSelection.carId)) { if (selection) { panel = 'inspector'; menu = false; } return; }
+      (selection?.kind!=='train'||!('carId' in selection)||mapSelection?.kind==='train'&&'carId' in mapSelection&&selection.carId===mapSelection.carId) &&
+      (selection?.kind!=='railway'||mapSelection?.kind==='railway'&&selection.component===mapSelection.component&&selection.position.x===mapSelection.position.x&&selection.position.y===mapSelection.position.y&&selection.position.z===mapSelection.position.z)) { if (selection) { panel = 'inspector'; menu = false; } return; }
     request(() => {
       mapSelection = selection;
       if(selection?.kind==='train')informationTrainId=selection.id;
@@ -340,7 +344,7 @@
           <StationList {model} {view} selected={informationStationId} onselect={id=>request(()=>{informationStationId=id;})} onmove={moveStation} oninspect={inspectStation}/>
         {:else if panel === 'inspector'}
           {#if fleetTrain}<TrainInformation selectable={false} fleet={read?.mixed?.fleet} locale={view.locale} trainId={fleetTrain.id} onselect={chooseInformationTrain} onmove={id=>{followingTrainId=undefined;map.focusTrain(id);}} following={followingTrainId} onfollow={id=>{followingTrainId=id;if(id)map.focusTrain(id);}}/>{/if}
-          {#if mapSelection && mapObjectPosition}<p data-testid="selected-object">{text[mapSelection.kind]} · {#if mapSelection.kind!=='fence'}{mapSelection.id} · {/if}{mapObjectPosition.x}, {mapObjectPosition.y}, {mapObjectPosition.z}</p>{/if}
+          {#if mapSelection && mapObjectPosition}<p data-testid="selected-object">{mapSelection.kind==='railway'&&mapSelection.component==='road'?text.roadObject:text[mapSelection.kind]} · {mapSelection.kind!=='fence'?`${mapSelection.id} · `:''}{mapObjectPosition.x}, {mapObjectPosition.y}, {mapObjectPosition.z}</p>{/if}
           {#if mixed && mapObjectPosition}<LandValue {model} {view} position={mapObjectPosition}/>{/if}
           {#if train}
             <h3>{train.name}</h3><dl class="details"><div><dt>{text.cars}</dt><dd>{train.cars}</dd></div><div><dt>{text.position}</dt><dd data-testid="train-position">{train.position.x}, {train.position.y}, {train.position.z}</dd></div><div><dt>{text.trainState}</dt><dd data-testid="train-state">{text[train.state]}</dd></div></dl>
@@ -376,11 +380,16 @@
           {:else if building}
             <dl class="details"><div><dt>{text.height}</dt><dd>{building.height}</dd></div><div><dt>{text.position}</dt><dd>{building.position.x}, {building.position.y}, {building.position.z}</dd></div></dl>
           {:else if track}<p>{track.shape.startsWith('normal') ? `${text.normalRail} ${track.shape.slice(6)}` : text[track.shape as keyof typeof text]} · {track.revision}</p>
+          {:else if selectedRoad}
+            <RoadStyleDetails definition={selectedRoad.definition} locale={view.locale} showName/>
+            <dl class="details"><div><dt>{text.roadConnections}</dt><dd data-testid="road-connections">{roadDirections.filter((_, i) => roadMask(selectedRoad.edges) & (1 << i)).map(direction => text[direction]).join(' · ')}</dd></div></dl>
+            <p data-testid="railway-definition">{selectedRoad.definition.packId} · {selectedRoad.definition.contributionId} · {selectedRoad.definition.recipeId}</p>
+            <ObjectProvenance id={selectedRoad.definition.contributionId} packId={selectedRoad.definition.packId} locale={view.locale}/>
           {:else if platformSelection}
             {#key `${read!.worldEpoch}/${platformSelection}`}<PlatformProperties bind:this={platformProperties} {model} {view} id={platformSelection} disabled={clockDisabled||synchronizing} ondraft={(dirty,canApply,draft)=>{platformDirty=dirty;platformCanApply=canApply;platformDraft=draft;}} onremove={()=>request(()=>{const p={...mapSelection!.position};panel=undefined;map.removeStation(p);})}/>{/key}
             {#if railwayDefinition}<p data-testid="railway-definition">{railwayDefinition.packId} · {railwayDefinition.contributionId} · {railwayDefinition.recipeId}</p><ObjectProvenance id={railwayDefinition.contributionId} packId={railwayDefinition.packId} locale={view.locale}/>{/if}
           {:else if mapSelection?.kind === 'railway' && (railwayVoxel || selectedPlatform) && railwayDefinition}
-            <p data-testid="railway-component">{text[({rail:'track',pier:'pier',support:'railwaySupport',accessory:'railwayAccessory',stationary:'stationaryTask',speedLimit:'speedTask',platform:'platformTab'} as const)[mapSelection.component]]}</p>
+            <p data-testid="railway-component">{text[({road:'roadStyle',rail:'track',pier:'pier',support:'railwaySupport',accessory:'railwayAccessory',stationary:'stationaryTask',speedLimit:'speedTask',platform:'platformTab'} as const)[mapSelection.component]]}</p>
             {#if selectedPlatform}<p data-testid="platform-identity">{selectedPlatform.name} · {selectedPlatform.id} · {selectedPlatform.revision}</p>{#if selectedPlatform.hostId===null}<p>{text.platformDisconnected}</p>{/if}{/if}
             <p data-testid="railway-definition">{railwayDefinition.packId} · {railwayDefinition.contributionId} · {railwayDefinition.recipeId}</p>
             <ObjectProvenance id={railwayDefinition.contributionId} packId={railwayDefinition.packId} locale={view.locale}/>

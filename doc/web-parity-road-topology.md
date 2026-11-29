@@ -40,7 +40,8 @@ a fresh quote. The committed road continues through the existing Save11 Traffic
 component representation. The preview and command reuse the protocol13 railway
 envelope with road-specific fields.
 
-P7-22 owns the prepared road sprites, alpha picks and full style catalog.
+[P7-22](web-parity-road-rendering.md) delivers the prepared road sprites,
+alpha picks and three-style bundled catalog.
 P7-23 owns crossing draw passes and gameplay with moving trains. P7-24 owns
 road accessory and dummy-car contributions.
 

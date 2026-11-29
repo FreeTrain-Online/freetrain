@@ -357,3 +357,8 @@ P7-20 consumes the 16 registered fence builders and one remover through the
 Land catalog and review. All 68 prepared direction frames participate in
 catalog or map rendering, with the manifest seasonal and hue variants.
 [Fence bindings and evidence](web-parity-fences.md).
+
+P7-22 uses the two Standard definitions and one A3 definition in road
+construction, the catalog and the map inspector. Existing prepared crops,
+seasonal surfaces and keyed alpha masks serve all three styles.
+[Road bindings and MAN-O04 optional membership](web-parity-road-rendering.md).

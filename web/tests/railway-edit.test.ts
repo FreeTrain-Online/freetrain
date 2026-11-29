@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { parseMessage, parseRailwayPreview } from '../src/lib/protocol.ts';
-import { railwayRevision,railwayFence,railwayQueryKey,isRailwayPromotion,railwayStartLevel,roadStyles } from '../src/lib/railway-edit.ts';
+import { railwayRevision,railwayFence,railwayQueryKey,isRailwayPromotion,railwayStartLevel } from '../src/lib/railway-edit.ts';
+import { roadStyles } from '../src/lib/road-art.ts';
 import { createFixtureService } from '../src/lib/session-client.ts';
 import { createShellModel } from '../src/lib/shell-model.ts';
 import type { RailwayQuery,RailwayPreview,Snapshot } from '../src/generated/contracts.ts';

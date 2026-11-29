@@ -4,6 +4,7 @@ import type { TerrainOperation, TerrainScene } from './terrain-renderer.ts';
 import type { Point } from './map-geometry.ts';
 import { compareTrainLayers, movingCarLayer, type MovingCar } from './train-motion.ts';
 import type {TerrainOperationIndex} from './terrain-operation-index.ts';
+import { roadDrawOrder } from './road-art.ts';
 
 type Bounds={left:number;top:number;right:number;bottom:number};
 const overlaps=(a:Bounds,b:Bounds)=>a.left<=b.right&&a.right>=b.left&&a.top<=b.bottom&&a.bottom>=b.top;
@@ -64,6 +65,7 @@ export class TrainCompositor {
     const x=p.x-this.centerX,column=(p.y-x)*this.width+Math.floor((x+p.y)/2);
     let pass=0;
     if(op.target.kind==='train')pass=30;
+    else if(op.target.kind==='railway'&&op.target.component==='road')pass=roadDrawOrder;
     else if(op.target.kind==='railway')pass=op.target.component==='speedLimit'?60:op.target.component==='accessory'?((('layer' in op?op.layer.frame.stage:20)??20)>=30?50:10):((('layer' in op?op.layer.frame.stage:20)??20)>=30?40:20);
     else if(op.target.kind==='fence')pass=op.target.side<2?5:70;
     return column*100000+p.z*100+pass;

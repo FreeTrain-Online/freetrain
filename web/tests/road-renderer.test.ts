@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import type { Definition, RailwayPreview } from '../src/generated/contracts.ts';
+import { catalogPreviewLayers } from '../src/lib/catalog-preview.ts';
+import { RecipeImageCache, variantKey, type RenderCatalog, type Variant } from '../src/lib/content-recipes.ts';
+import { RailwayRenderPlan } from '../src/lib/railway-renderer.ts';
+import { roadMask, roadPreviewLayers, roadStyleMetadata, roadStyles } from '../src/lib/road-art.ts';
+import { TerrainScene } from '../src/lib/terrain-renderer.ts';
+import { validSnapshot } from '../src/lib/world-identity.ts';
+import { cityScene } from './helpers/city-scene.ts';
+import { addRail } from './helpers/station-scene.ts';
+
+const catalog = JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json', import.meta.url))) as RenderCatalog;
+const fixtures = JSON.parse(await Deno.readTextFile(new URL('../../doc/parity/city-fixtures.json', import.meta.url)));
+const media = new Map(Object.values(catalog.surfaceSets).flatMap(Object.values).map(b => [b.image.url, b]));
+const images = new RecipeImageCache(async image => {
+  const binding = media.get(image.url)!;
+  return { image: {} as CanvasImageSource, width: binding.width, height: binding.height };
+});
+const [dh, a3, syosei] = roadStyles.map(s => s.definition);
+const definitions = { dh, pc9801: a3, syosei };
+const day: Variant = { season: 'spring', night: false };
+const view = { x: 0, y: 0, zoom: 1 };
+const roadOperations = (scene: TerrainScene) => scene.operations.filter(op => op.target.kind === 'railway' && op.target.component === 'road');
+
+Deno.test('all 45 source road masks bind the exact saved style and crop in every seasonal light variant', () => {
+  assert.equal(catalog.contributions!.filter(d => d.type === 'road').length, 3);
+  assert.deepEqual(roadStyles.map(s => roadStyleMetadata(catalog, s.definition).lanes), [2, 2, 1]);
+  assert.equal(fixtures.groups.roads.cases.length, 45);
+  const world = cityScene(1, 1);
+  const owner = addRail(world, 0, 0);
+  const voxel = world.mixed!.voxels[0];
+  voxel.traffic!.rail = null;
+  for (const { id, input, expected } of fixtures.groups.roads.cases) {
+    const definition = definitions[id.split('-')[1] as keyof typeof definitions];
+    const edges = expected.directions.reduce((bits: number, direction: number) => bits | (1 << direction), 0);
+    assert.equal(roadMask(edges), input.mask);
+    voxel.traffic!.road = { definition, edges };
+    for (const season of ['spring', 'summer', 'autumn', 'winter'] as const) for (const night of [false, true]) {
+      const variant = { season, night };
+      const [op] = new RailwayRenderPlan(world, catalog, variant).operations(0, 31, 0, true, 2);
+      assert('layer' in op);
+      assert.deepEqual(op.target, { kind: 'railway', component: 'road', id: owner, position: voxel.position, definition });
+      const { frame } = op.layer;
+      assert.deepEqual(frame.rectangle, expected.crop, id);
+      assert.deepEqual(frame.anchor, expected.anchor, id);
+      const key = variantKey(variant);
+      const rows = catalog.masks[frame.masks![key]];
+      assert(rows.some(row => row.includes('1')) && rows.some(row => row.includes('0')), id);
+      const source = catalog.surfaceSets[frame.surfaceSet!][key];
+      assert.equal(source.image.sha256, catalog.surfaceSets[frame.surfaceSet!][variantKey({ season: 'spring', night })].image.sha256);
+      assert.equal(source.sourcePath.split('/').at(-1), definition === dh ? 'road-2-15.bmp' :
+        definition === syosei ? 'roads.bmp' : night ? 'a3road_n.bmp' : 'a3road_d.bmp');
+    }
+  }
+});
+
+Deno.test('road operations follow ground, precede Traffic overlays and share cut and alpha hit testing', async () => {
+  const world = cityScene(1, 1), owner = addRail(world, 0, 0);
+  const voxel = world.mixed!.voxels[0];
+  voxel.traffic!.road = { definition: a3, edges: 16 };
+  const poleId = '{DDF7F835-8100-45fd-8AE7-EC498796D387}';
+  voxel.traffic!.accessory = { definition: { ...a3, contributionId: poleId, recipeId: poleId }, direction: 0 };
+  const plan = new RailwayRenderPlan(world, catalog, day);
+  assert.deepEqual(plan.operations(0, 31, 0, true, 2).map(op => op.target.kind === 'railway' && op.target.component),
+    ['road', 'accessory', 'rail', 'accessory']);
+  voxel.traffic!.accessory = null;
+  voxel.traffic!.rail = null;
+  assert(validSnapshot(world));
+  const full = await TerrainScene.prepare(world, catalog, images, day, 31);
+  const [op] = roadOperations(full);
+  assert('layer' in op);
+  assert.equal(full.operations.at(-1), op);
+  const { frame } = op.layer, mask = catalog.masks[frame.masks!['spring/day']];
+  for (const [dy, row] of mask.entries()) for (const [dx, opacity] of Array.from(row).entries()) {
+    const point = { x: dx + .5, y: -32 - frame.anchor![1] + dy + .5 };
+    assert.equal(full.pick(point, view)?.id === owner, opacity === '1');
+  }
+  assert.equal(roadOperations(await TerrainScene.prepare(world, catalog, images, day, 1)).length, 0);
+  const flooded = structuredClone(world);
+  flooded.terrain!.waterLevel = 3;
+  assert.equal(roadOperations(await TerrainScene.prepare(flooded, catalog, images, day, 31)).length, 0);
+  assert.equal(roadOperations(await TerrainScene.prepare(flooded, catalog, images, day, 2)).length, 1);
+  const changed = structuredClone(world);
+  changed.mixed!.voxels[0].traffic!.road!.edges = 17;
+  const next = await TerrainScene.prepare(changed, catalog, images, day, 31, full);
+  assert.deepEqual(next.changedColumns(full), [0]);
+  const [updated] = roadOperations(next);
+  assert('layer' in updated);
+  assert.equal(updated.layer.frame.selector.connections, 5);
+});
+
+Deno.test('catalog pattern cycling and authority previews use the same per-style road sprites', () => {
+  const junctions = [[[3, 0, 0]], [[5, 0, 0], [4, 0, 0]], []];
+  for (const { definition } of roadStyles) for (const [pattern, count] of [22, 20, 8].entries()) {
+    const sample = catalogPreviewLayers(catalog, definition.recipeId, undefined, undefined, pattern);
+    assert.equal(sample.length, count);
+    assert(sample.every(l => l.recipeId === definition.recipeId && l.frame.selector.connections > 0));
+    assert.deepEqual(sample.filter(l => l.frame.selector.connections === 15).map(l => l.position), junctions[pattern]);
+  }
+  const position = (x: number) => ({ x, y: 0, z: 2 });
+  const at = (mask: number, definition: Definition) => ({ mask, definition });
+  const cell = (x: number) => ({ position: position(x), roadCost: '0', createsCrossing: false,
+    protectedByCar: false, beforePattern: null, afterPattern: null });
+  const quote: RailwayPreview = {
+    query: { expectedWorldEpoch: '1', expectedGeometryRevision: '2', expectedMinute: '0', expectedContentVersion: 'mixed-railway-content-1',
+      action: 'lay', routing: 'source', infrastructure: 'road', from: position(0), to: position(3), roadDefinition: a3 },
+    legal: true, reason: null, cost: '0', reverseBend: false, losses: [], addedPiers: [],
+    cells: [
+      { ...cell(0), beforeRoad: at(1, dh), afterRoad: at(3, dh) },
+      { ...cell(1), afterRoad: at(10, a3) },
+      { ...cell(2), beforeRoad: at(10, syosei), afterRoad: at(10, syosei) },
+      { ...cell(3), beforeRoad: at(8, dh), afterRoad: at(8, dh) },
+    ],
+  };
+  assert.deepEqual(roadPreviewLayers(catalog, quote, 0, 2, 0).map(l => [l.recipeId, l.frame.selector.connections]), [[a3.recipeId, 10], [dh.recipeId, 3]]);
+  assert.equal(roadPreviewLayers(catalog, quote, 0, 1, 0).length, 0);
+  assert.equal(roadPreviewLayers(catalog, quote, 0, 31, 3).length, 0);
+  const removal: RailwayPreview = {
+    ...quote, query: { ...quote.query, action: 'remove', roadDefinition: undefined },
+    cells: [{ ...cell(0), beforeRoad: at(3, dh), afterRoad: at(1, dh) }, { ...cell(1), beforeRoad: at(10, a3) }],
+  };
+  assert.deepEqual(roadPreviewLayers(catalog, removal, 0, 2, 0).map(l => [l.recipeId, l.frame.selector.connections]), [[dh.recipeId, 1]]);
+});

@@ -8,7 +8,10 @@
   import type { Position, RailwayPreview, RailwayQuery } from './generated/contracts.ts';
   import type { ShellModel, ShellState } from './lib/shell-model.ts';
   import { messages } from './lib/localization.ts';
-  import { railwayRevision, railwayReasons, railwayLossLabels, railwayStartLevel, RailwayPreviewRequestError, roadStyles } from './lib/railway-edit.ts';
+  import { railwayRevision, railwayReasons, railwayLossLabels, railwayStartLevel, RailwayPreviewRequestError } from './lib/railway-edit.ts';
+  import { roadGroups, roadPreviewCount, roadStyles } from './lib/road-art.ts';
+  import CatalogPreview from './CatalogPreview.svelte';
+  import RoadStyleDetails from './RoadStyleDetails.svelte';
   let {model,view,picked,level=$bindable(1),infrastructure='normal',onpreview,onpoints,onreveal,oncatalog,heightCut}:
     {model:ShellModel;view:ShellState;picked?:Position;level?:number;infrastructure?:'road'|'normal'|'bridge'|'girder'|'tunnel'|'garage'|'signal'|'pole'|'stationary'|'speed';onpreview:(p?:RailwayPreview)=>void;onpoints:(p:{position:Position;label:string}[])=>void;onreveal:()=>void;oncatalog:()=>void;heightCut:number}=$props();
   const text=$derived(messages[view.locale]);
@@ -29,7 +32,9 @@
   const signalDirection=$derived(view.signalDirection);
   let action=$state<'lay'|'remove'>('lay');
   let roadStyle=$state(roadStyles[0].definition.contributionId);
+  let roadPattern=$state(0);
   const roadDefinition=$derived(roadStyles.find(s=>s.definition.contributionId===roadStyle)!.definition);
+  const levelLabel=$derived(infrastructure==='road'?text.roadLevel:text.buildLevel);
   let routing=$state<'closest'|'source'|'alternate'>('closest');
   let ax=$state(0),ay=$state(0),bx=$state(0),by=$state(0);
   let via=$state<Position[]>([]),hovering=$state(false);
@@ -166,7 +171,26 @@
       {/if}
     {/if}
     {#if infrastructure==='road'&&action==='lay'}
-      <label>{text.roadStyle}<select aria-label={text.roadStyle} bind:value={roadStyle} disabled={view.pending} onchange={edit}>{#each roadStyles as style}<option value={style.definition.contributionId}>{text[style.label]}</option>{/each}</select></label>
+      <label>{text.roadStyle}
+        <select aria-label={text.roadStyle} bind:value={roadStyle} disabled={view.pending} onchange={edit}>
+          {#each roadGroups as group}
+            <optgroup label={text[group]}>
+              {#each roadStyles.filter(style => style.group === group) as style}
+                <option value={style.definition.contributionId}>{text[style.label]}</option>
+              {/each}
+            </optgroup>
+          {/each}
+        </select>
+      </label>
+      <div class="road-sample">
+        <button type="button" aria-label={text.roadNextPattern} title={text.roadNextPattern} onclick={() => roadPattern = (roadPattern + 1) % roadPreviewCount}>
+          <CatalogPreview id={roadDefinition.recipeId} {roadPattern} unavailable={text.roadBinding}/>
+        </button>
+        <div>
+          <RoadStyleDetails definition={roadDefinition} locale={view.locale}/>
+          <p class="hint" data-testid="road-preview-pattern">{text.roadPreviewPattern.replace('{current}', String(roadPattern + 1)).replace('{total}', String(roadPreviewCount))}</p>
+        </div>
+      </div>
     {/if}
     {#if infrastructure==='speed'}
       <label>{text.speedSection}<select aria-label={text.speedSection} bind:value={speedSlope} disabled={view.pending} onchange={()=>{cancelDraft();}}><option value={false}>{text.speedFlat}</option><option value={true}>{text.speedSlope}</option></select></label>
@@ -181,7 +205,7 @@
     {/if}
     <div class="form-actions">
       {#if infrastructure!=='normal'}<label>{text[infrastructure==='road'?'roadAction':'railAction']}<select aria-label={text[infrastructure==='road'?'roadAction':'railAction']} bind:value={action} disabled={view.pending} onchange={edit}><option value="lay">{text[infrastructure==='speed'?'speedAdd':infrastructure==='stationary'?'stationaryPlace':'railLay']}</option><option value="remove">{text.railRemove}</option></select></label>{/if}
-      <label>{text.buildLevel}<input aria-label={text.buildLevel} type="number" min="0" max={(view.read?.map.levels??1)-1} step="1" bind:value={level} disabled={view.pending} oninput={event=>{autoLevel=false;level=event.currentTarget.valueAsNumber;editLevel();}}/></label>
+      <label>{levelLabel}<input aria-label={levelLabel} type="number" min="0" max={(view.read?.map.levels??1)-1} step="1" bind:value={level} disabled={view.pending} oninput={event=>{autoLevel=false;level=event.currentTarget.valueAsNumber;editLevel();}}/></label>
     </div>
     <label><input type="checkbox" aria-label={text.railAutoLevel} bind:checked={autoLevel} disabled={view.pending} onchange={event=>changeLevelMode(event.currentTarget.checked)}/>{text.railAutoLevel}</label>
     <p class="hint" data-testid="rail-level-state">{autoLevel?(hasA&&!autoCoordinates?`${text.railLevelDetected}: ${level}`:text.railLevelWaiting):`${text.railLevelManual}: ${level}`}</p>
@@ -214,3 +238,9 @@
   <div class="form-actions"><button class="primary" disabled={blocked||hovering||!hasB||status!=='ready'||!result?.legal} onclick={commit}>{text[wording.confirm]}</button><button disabled={view.pending||(!hasA&&!hasB&&!result)} onclick={cancelDraft}>{text.cancelPreview}</button></div>
   </div>
 </section>
+
+<style>
+  .road-sample { display: flex; align-items: center; gap: 8px; margin-block: 6px; }
+  .road-sample button { flex: none; padding: 0; }
+  .road-sample p { margin-block: 4px; }
+</style>

@@ -11,10 +11,11 @@ import { WorldSpace, offset, type Point } from './map-geometry.ts';
 import { instantiate, variantKey, type Layer, type RenderCatalog, type Variant } from './content-recipes.ts';
 import { railwayProfile } from './mixed-state.ts';
 import { prepareCar, type TrainTarget } from './train-renderer.ts';
+import { roadDrawOrder, roadLayer, roadMask, roadStyle } from './road-art.ts';
 
 export interface RailwayTarget {
   kind:'railway'; id:string; position:Position;
-  component:'rail'|'pier'|'support'|'accessory'|'stationary'|'speedLimit'|'platform'; definition:Definition; controllerId?:string; platformId?:string;
+  component:'road'|'rail'|'pier'|'support'|'accessory'|'stationary'|'speedLimit'|'platform'; definition:Definition; controllerId?:string; platformId?:string;
 }
 export interface RailwayOperation {target:RailwayTarget|TrainTarget;layer:Layer;tunnel?:'portal'|'interior'}
 const key=(p:Position)=>`${p.x},${p.y},${p.z}`;
@@ -111,6 +112,13 @@ export class RailwayRenderPlan {
       if(v.kind==='slopefiller')continue; // Explicit invisible occupancy still controls holes.
       if(v.kind!=='traffic'){add(v.definition!,v.kind==='pier'?'pier':'support');continue;}
       const c=v.traffic!;
+      if(c.road){
+        const {definition,edges}=c.road;
+        if(catalog.packId!==definition.packId||!roadStyle(definition))throw new Error('Road binding unavailable: '+definition.recipeId);
+        const layer=roadLayer(recipes.get(definition.recipeId),v.ownerId,[v.position.x-space.centerX,v.position.y,v.position.z],roadMask(edges));
+        if(!layer.frame.masks?.[variantKey(variant)])throw new Error('Road variant unavailable: '+definition.recipeId);
+        this.layers.push(layer);ops.push({target:{kind:'railway',component:'road',id:v.ownerId,position:v.position,definition},layer});
+      }
       if(c.platform){
         const platform=read.mixed!.stationGraph?.platforms.find(p=>p.yards.some(y=>y.trafficOwnerId===v.ownerId&&key(y.location)===key(v.position)));
         const yard=platform?.yards.find(y=>y.trafficOwnerId===v.ownerId);
@@ -148,7 +156,7 @@ export class RailwayRenderPlan {
         const layer:Layer={entityId:v.ownerId,recipeId:icon.id,frame:speedLimitFrame(speed),position:[v.position.x-space.centerX,v.position.y,v.position.z]};
         this.layers.push(layer);ops.push({target:{kind:'railway',id:v.ownerId,position:v.position,component:'speedLimit',definition},layer});
       }
-      // Traffic: accessory-before, rail-before, car, rail-after, accessory-after.
+      // Traffic: road, accessory-before, rail-before, car, rail-after, accessory-after.
       ops.sort((a,b)=>a.target.position.z-b.target.position.z||this.order(a)-this.order(b));
     }
     for(const ops of this.columns.values())ops.sort((a,b)=>a.target.position.z-b.target.position.z||this.order(a)-this.order(b));
@@ -165,6 +173,7 @@ export class RailwayRenderPlan {
   }
   private order(op:RailwayOperation):number {
     if(op.target.kind==='train')return 30;
+    if(op.target.component==='road')return roadDrawOrder;
     if(op.target.component==='speedLimit')return 60;
     if(op.target.component==='platform')return op.layer.frame.stage===15?19:(op.layer.frame.stage??20)>=30?41:21;
     const after=(op.layer.frame.stage??20)>=30;

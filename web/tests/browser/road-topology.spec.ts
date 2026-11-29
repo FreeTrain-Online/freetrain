@@ -1,18 +1,52 @@
 import {readFileSync} from 'node:fs';
 import {assertCanonicalState,assertSaveBytes} from './assertions.ts';
-import {exposeMapPoint,ready,savedMixed} from './browser-helpers.ts';
+import {closePanel,exposeMapPoint,openPanel,ready,savedMixed} from './browser-helpers.ts';
 import {test,expect,type Page} from './fixtures.ts';
 import {browserFixture} from './generated-fixtures.ts';
-import {projectMapPoint,waitForMapDraw} from './map-picking.ts';
+import {projectMapPoint,renderedTool,waitForMapDraw} from './map-picking.ts';
 
 const strings=(locale:string)=>JSON.parse(readFileSync(`src/locales/${locale}/app.json`,'utf8'));
 const bytes=async(page:Page)=>(await page.request.get('/api/saves/download')).body();
 const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
 const field=(page:Page,name:string)=>page.getByLabel(name,{exact:true});
 const canvas=(page:Page)=>page.locator('canvas.world-canvas');
+const dh='{7254CD19-38B1-42DB-84E3-88F9A5C88E42}';
 const a3='{8DB8AF0F-B615-4BC1-8160-9706FDF6FB6B}';
+const syosei='{FAF0E7F9-3BCA-49B4-9F80-D0216B2D136A}';
+const styles = [
+ { id: dh, name: 'roadDh', lanes: 2, day: [228,228,220,255], night: [57,57,55,255] },
+ { id: a3, name: 'roadA3', lanes: 2, day: [192,192,192,255], night: [96,96,96,255] },
+ { id: syosei, name: 'roadSyosei', lanes: 1, day: [106,124,142,255], night: [26,31,35,255] },
+] as const;
+const worldPoint=(x:number,y:number,dx=16.5,dy=8.5)=>({x:16*(x-15+y)+dx,y:8*(y-x+15)-32+dy});
+const center=worldPoint(15,12);
 
-for(const locale of ['en','ja'])test(`P7-21 road route ${locale} reviews, commits, removes and reopens`,async({page,browser,baseURL,sessions})=>{
+async function roadPixel(page:Page,world=center) {
+ await waitForMapDraw(page);
+ return await canvas(page).evaluate((node,p)=>{
+  const el=node as HTMLCanvasElement;
+  const {x,y,zoom}=JSON.parse(el.dataset.cameraState!);
+  const px=Math.floor((el.clientWidth/2+(p.x-x)*zoom)*el.width/el.clientWidth);
+  const py=Math.floor((el.clientHeight/2+(p.y-y)*zoom)*el.height/el.clientHeight);
+  if(px<0||py<0||px>=el.width||py>=el.height)throw new Error('Road pixel is outside the rendered map');
+  return [...el.getContext('2d')!.getImageData(px,py,1,1).data];
+ },world);
+}
+async function mapPick(page:Page,world:ReturnType<typeof worldPoint>) {
+ await waitForMapDraw(page);
+ const {point}=await projectMapPoint(page,world);
+ const p=await exposeMapPoint(page,point);
+ await page.mouse.click(p.x,p.y);
+}
+async function coordinateQuote(page:Page,t:Record<string,string>,ax:number,ay:number,bx:number,by:number) {
+ for(const [label,v] of [[t.railFromX,ax],[t.railFromY,ay],[t.railToX,bx],[t.railToY,by],[t.roadLevel,2]] as const)
+  await field(page,label).fill(String(v));
+ await button(page,t.railCheck).click();
+}
+
+for(const [locale,style] of [['en',styles[0]],['en',styles[1]],['ja',styles[1]],['ja',styles[2]]] as const)
+test(`P7-22 ${style.name} ${locale} reviews, draws source pixels, inspects, reopens and removes`,async({page,browser,baseURL,sessions})=>{
+ test.setTimeout(120000);
  const t=strings(locale), keyboard=locale==='ja';
  if(keyboard)await page.setViewportSize({width:430,height:860});
  await page.addInitScript(l=>localStorage.setItem('freetrain-online.locale',l),locale);
@@ -30,49 +64,97 @@ for(const locale of ['en','ja'])test(`P7-21 road route ${locale} reviews, commit
    else await button(page,t.roadTask).click();
    await expect(page.getByRole('region',{name:t.roadTask})).toBeVisible();
   };
-  const mapPick=async(x:number,y:number)=>{
-   await waitForMapDraw(page);
-   const {point}=await projectMapPoint(page,{x:16*(x-15+y)+16,y:8*(y-x+15)-32+8});
-   const p=await exposeMapPoint(page,point);
-   await page.mouse.click(p.x,p.y);
-  };
-  const coordinateQuote=async(ax:number,ay:number,bx:number,by:number)=>{
-   for(const [label,v] of [[t.railFromX,ax],[t.railFromY,ay],[t.railToX,bx],[t.railToY,by],[t.buildLevel,2]] as const)
-    await field(page,label).fill(String(v));
-   await button(page,t.railCheck).click();
-  };
+  const picker=field(page,t.roadStyle);
   const confirm=button(page,t.confirmRoad);
   await selectRoad();
-  await expect(field(page,t.roadStyle).locator('option')).toHaveCount(3);
-  await field(page,t.roadStyle).selectOption(a3);
-  if(keyboard)await coordinateQuote(14,12,16,14);
+  await expect(picker.locator('option')).toHaveText(styles.map(style=>t[style.name]));
+  await picker.selectOption(style.id);
+  const thumbnail=page.locator('.track-task .catalog-preview');
+  await expect(thumbnail).toHaveAttribute('data-preview-id',style.id);
+  await expect(page.getByTestId('road-style-metadata')).toHaveText(t.roadStreetShoulder.replace('{count}',String(style.lanes)));
+  const sample=button(page,t.roadNextPattern);
+  await expect(thumbnail.locator('img')).toBeVisible();
+  const first=await thumbnail.locator('img').getAttribute('src');
+  await sample.focus();
+  await page.keyboard.press('Enter');
+  await expect(thumbnail).toHaveAttribute('data-road-pattern','1');
+  await expect(thumbnail.locator('img')).toBeVisible();
+  await expect(thumbnail.locator('img')).not.toHaveAttribute('src',first!);
+  await sample.click();
+  await expect(thumbnail).toHaveAttribute('data-road-pattern','2');
+  await sample.click();
+  await expect(thumbnail.locator('img')).toHaveAttribute('src',first!);
+  if(keyboard)await coordinateQuote(page,t,14,12,16,14);
   else {
-   await mapPick(14,12);
-   await mapPick(16,14);
+   await mapPick(page,worldPoint(14,12));
+   await mapPick(page,worldPoint(16,14));
   }
   await expect(confirm).toBeEnabled();
   await expect(page.getByTestId('rail-route')).toHaveText('14, 12, 2 → 16, 12, 2');
   await expect(page.getByTestId('rail-cost')).toContainText('900,000');
+  await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','3');
+  if(style.id===dh||style.id===syosei){
+   await thumbnail.scrollIntoViewIfNeeded();
+   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/road-${locale}-review.png`});
+  }
   await assertSaveBytes(await bytes(page),initial,{phase:'road review',peer:'owner'});
+  await picker.selectOption(style.id===dh?a3:dh);
+  await expect(confirm).toBeDisabled();
+  await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','0');
+  await expect(field(page,t.railToX)).toHaveValue('16');
+  await picker.selectOption(style.id);
+  await button(page,t.railCheck).click();
+  await expect(confirm).toBeEnabled();
   await canvas(page).focus();
   await page.keyboard.press('Escape');
   await expect(confirm).toBeDisabled();
-  await coordinateQuote(14,12,16,14);
+  await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','0');
+  await coordinateQuote(page,t,14,12,16,14);
   await expect(confirm).toBeEnabled();
   await canvas(page).focus();
   expect((await owner.actionReceipt(()=>page.keyboard.press('Enter'))).type).toBe('accepted');
   const built=await sessions.checkpoint(owner,'road built');
   const roads=built.mixed!.voxels.filter(v=>v.traffic?.road);
   await assertCanonicalState(roads.map(v=>[v.position.x,v.position.y,v.traffic!.road!.edges,v.traffic!.road!.definition.recipeId]),
-   [[14,12,4,a3],[15,12,68,a3],[16,12,64,a3]],{phase:'saved road masks',peer:'owner'});
+   [[14,12,4,style.id],[15,12,68,style.id],[16,12,64,style.id]],{phase:'saved road masks',peer:'owner'});
   await expect(canvas(peer)).toHaveAttribute('data-render-revision',built.revision);
   await expect(canvas(peer)).toHaveAttribute('data-presentation','ready');
+  // Interior E-W texel (16,8) from the pinned Standard sheets, or (16,24)
+  // from A3. The expected colors include generated Standard night and authored A3 night.
+  const en=strings('en');
+  await button(peer,en.homeMap).click();
+  for(let i=0;i<2;i++)await button(peer,en.zoomIn).click();
+  await waitForMapDraw(peer);
+  await exposeMapPoint(peer,(await projectMapPoint(peer,center)).point);
+  expect(await roadPixel(peer)).toEqual(style.day);
+  await openPanel(peer,'view');
+  await field(peer,en.night).check();
+  await field(peer,en.winter).check();
+  await expect(canvas(peer)).toHaveAttribute('data-terrain-variant','winter/night');
+  await expect(canvas(peer)).toHaveAttribute('data-presentation','ready');
+  expect(await roadPixel(peer)).toEqual(style.night);
+  await field(peer,en.heightCut).fill('1');
+  await expect(canvas(peer)).toHaveAttribute('data-terrain-cut','1');
+  await expect(canvas(peer)).toHaveAttribute('data-presentation','ready');
+  expect(await roadPixel(peer)).not.toEqual(style.night);
   const save=await bytes(page);
   await sessions.replaceSave(owner,save,'road reopened');await ready(page,locale);
   await assertSaveBytes(await bytes(page),save,{phase:'road reopen',peer:'owner'});
+  await renderedTool(page,'inspect');
+  await button(page,t.homeMap).click();
+  for(let i=0;i<2;i++)await button(page,t.zoomIn).click();
+  await waitForMapDraw(page);
+  await exposeMapPoint(page,(await projectMapPoint(page,center)).point);
+  expect(await roadPixel(page)).toEqual(style.day);
+  await mapPick(page,center);
+  await expect(page.getByTestId('road-selection')).toHaveText(t[style.name]);
+  await expect(page.getByTestId('road-connections')).toHaveText(`${t.signalEast} · ${t.signalWest}`);
+  await expect(page.getByTestId('road-style-metadata')).toHaveText(t.roadStreetShoulder.replace('{count}',String(style.lanes)));
+  await expect(page.getByTestId('railway-definition')).toHaveText(`exav-stable-bundled · ${style.id} · ${style.id}`);
+  await closePanel(page);
   await selectRoad();
   await field(page,t.roadAction).selectOption('remove');
-  await coordinateQuote(16,12,14,12);
+  await coordinateQuote(page,t,16,12,14,12);
   await expect(page.getByTestId('rail-cost')).toContainText('900,000');
   expect((await owner.actionReceipt(()=>confirm.click())).type).toBe('accepted');
   const removed=await sessions.checkpoint(owner,'road removed');
@@ -80,5 +162,76 @@ for(const locale of ['en','ja'])test(`P7-21 road route ${locale} reviews, commit
   await expect(canvas(peer)).toHaveAttribute('data-render-revision',removed.revision);
   await assertCanonicalState((await savedMixed(page)).accounts.transactions.slice(journal).map(a=>a.expenditure),
    ['900000','900000'],{phase:'one charge per road command',peer:'owner'});
+ }finally{await peer.close();}
+});
+
+test('a peer branch retains the existing road style and redraws partial removal from the reviewed masks',async({page,browser,baseURL,sessions})=>{
+ const t=strings('en'),peer=await browser.newPage({baseURL});
+ try {
+  const owner=await sessions.observe(page,'owner');
+  await page.goto('/');await ready(page);await owner.ready();
+  await sessions.replaceSave(owner,readFileSync(browserFixture('ricefield')),'flat road branch seed');
+  await ready(page);
+  const operator=await sessions.observe(peer,'operator');
+  await peer.goto('/');await ready(peer);await operator.ready();
+  await button(page,t.roadTask).click();
+  await coordinateQuote(page,t,14,12,16,12);
+  const commit=button(page,t.confirmRoad);
+  await expect(commit).toBeEnabled();
+  expect((await owner.actionReceipt(()=>commit.click())).type).toBe('accepted');
+  await button(page,t.referenceInspect).click();
+  await renderedTool(page,'inspect');
+  await button(page,t.homeMap).click();
+  for(let i=0;i<2;i++)await button(page,t.zoomIn).click();
+  await mapPick(page,center);
+  const junctionTexel=worldPoint(15,12,21.5,11.5);
+  expect(await roadPixel(page,junctionTexel)).toEqual([224,220,216,255]);
+  await expect(page.getByTestId('road-selection')).toHaveText(t.roadDh);
+  await expect(page.getByTestId('road-connections')).toHaveText(`${t.signalEast} · ${t.signalWest}`);
+
+  await button(peer,t.roadTask).click();
+  await field(peer,t.roadStyle).selectOption(syosei);
+  await coordinateQuote(peer,t,15,12,15,14);
+  await expect(canvas(peer)).toHaveAttribute('data-road-ghost-cells','3');
+  await expect(peer.getByTestId('rail-cost')).toContainText('600,000');
+  const peerCommit=button(peer,t.confirmRoad);
+  await expect(peerCommit).toBeEnabled();
+  expect((await operator.actionReceipt(()=>peerCommit.click())).type).toBe('accepted');
+  const branched=await sessions.checkpoint(owner,'different style branch');
+  await expect(canvas(page)).toHaveAttribute('data-render-revision',branched.revision);
+  await expect(page.getByTestId('road-selection')).toHaveText(t.roadDh);
+  await expect(page.getByTestId('road-connections')).toHaveText(`${t.signalEast} · ${t.signalSouth} · ${t.signalWest}`);
+  expect(await roadPixel(page,junctionTexel)).toEqual([105,105,105,255]);
+
+  await closePanel(page);
+  await button(peer,t.landTask).click();
+  await field(peer,t.landAction).selectOption('fence');
+  await field(peer,t.fenceType).selectOption('{3C004934-9F91-46C1-C477-CA3AD090FC3A}-4');
+  for(const [label,value] of [[t.landAnchorX,14],[t.landAnchorY,12],[t.landEndX,14],[t.landEndY,12]] as const)
+   await field(peer,label).fill(String(value));
+  await button(peer,t.fenceReview).click();
+  const fenceCommit=button(peer,t.fenceConfirm);
+  await expect(fenceCommit).toBeEnabled();
+  expect((await operator.actionReceipt(()=>fenceCommit.click())).type).toBe('accepted');
+  const fenced=await sessions.checkpoint(owner,'fence attached to road endpoint');
+  expect(fenced.mixed!.city!.fences).toHaveLength(1);
+  await button(page,t.roadTask).click();
+  await field(page,t.roadAction).selectOption('remove');
+  await coordinateQuote(page,t,14,12,16,12);
+  await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','1');
+  await expect(page.getByTestId('rail-cost')).toContainText('900,000');
+  await expect(page.locator('.rail-losses')).toContainText(t.roadFenceLoss);
+  await expect(page.locator('.rail-losses')).toContainText('14, 12, 2');
+  expect((await owner.actionReceipt(()=>commit.click())).type).toBe('accepted');
+  const removed=await sessions.checkpoint(operator,'original axis removed');
+  expect(removed.mixed!.city!.fences).toHaveLength(0);
+  const roads=removed.mixed!.voxels.filter(v=>v.traffic?.road).map(v=>[v.position.x,v.position.y,v.traffic!.road!.edges,v.traffic!.road!.definition.recipeId]);
+  await assertCanonicalState(roads,[[15,12,16,dh],[15,13,17,syosei],[15,14,1,syosei]],{phase:'partial removal retained style',peer:'operator'});
+  await expect(canvas(peer)).toHaveAttribute('data-render-revision',removed.revision);
+  await button(peer,t.referenceInspect).click();
+  await renderedTool(peer,'inspect');
+  await mapPick(peer,worldPoint(15,13));
+  await expect(peer.getByTestId('road-selection')).toHaveText(t.roadSyosei);
+  await expect(peer.getByTestId('road-connections')).toHaveText(`${t.signalNorth} · ${t.signalSouth}`);
  }finally{await peer.close();}
 });

@@ -4,6 +4,7 @@ import {cityCatalogChoice,fixedCityDefinitions,type CityCatalogChoice} from './f
 import { bundledCatalog } from './bundled-catalog.ts';
 import type { SignalDirection } from './building-catalog.ts';
 import {fenceLayer} from './fence-edit.ts';
+import {roadCatalogLayers} from './road-art.ts';
 
 const cache = new RecipeImageCache();
 const previews = new Map<string, Promise<string>>();
@@ -33,10 +34,11 @@ export async function formationPreview(ids: readonly string[]): Promise<{src:str
 }
 
 /** Use the same executable crop corrections and selected stack/half as the map. */
-export function catalogPreviewLayers(content:RenderCatalog,id:string,direction?:SignalDirection,choice?:CityCatalogChoice) {
+export function catalogPreviewLayers(content:RenderCatalog,id:string,direction?:SignalDirection,choice?:CityCatalogChoice,roadPattern?:number) {
   content=staticGroundArt(content);
   const recipe=content.renderRecipes.find(recipe=>recipe.id===id);
   if(!recipe)throw new Error('Catalog preview unavailable');
+  if(recipe.handler==='road')return roadCatalogLayers(recipe,roadPattern??0);
   if(recipe.handler==='fence'){
     const layers=[];
     for(let i=0;i<=3;i++)layers.push(
@@ -65,13 +67,13 @@ export function catalogPreviewLayers(content:RenderCatalog,id:string,direction?:
   if(!layers.length||layers.some(layer=>layer.frame.status!=='ready'))throw new Error('Catalog preview unavailable');
   return layers;
 }
-export function catalogPreview(id: string, direction?: SignalDirection, choice?:CityCatalogChoice): Promise<string> {
-  const key = JSON.stringify([id, direction ?? 0,choice]);
+export function catalogPreview(id: string, direction?: SignalDirection, choice?:CityCatalogChoice, roadPattern?:number): Promise<string> {
+  const key = JSON.stringify([id, direction ?? 0,choice,roadPattern]);
   let pending = previews.get(key);
   if (!pending) {
     pending = (async () => {
       const content = staticGroundArt(await bundledCatalog());
-      const layers = catalogPreviewLayers(content,id,direction,choice);
+      const layers = catalogPreviewLayers(content,id,direction,choice,roadPattern);
       const bounds = layers.map(({ position: [x, y, z], frame }) => ({
         x: 16 * (x + y) - frame.anchor![0], y: 8 * (y - x) - 16 * z - frame.anchor![1],
         w: frame.rectangle![2], h: frame.rectangle![3],
