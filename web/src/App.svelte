@@ -3,6 +3,7 @@
   import {fenceName,fenceSides} from './lib/fence-edit.ts';
   import RoadStyleDetails from './RoadStyleDetails.svelte';
   import {roadDirections,roadMask} from './lib/road-art.ts';
+  import {isCrossing} from './lib/crossing-art.ts';
   import CityPopulation from './CityPopulation.svelte';
   import {fixedCityInspection,completedFixedCityOwner,type FixedCityInspection} from './lib/fixed-city-edit.ts';
   import { formatGameTime } from './lib/game-time.ts';
@@ -389,7 +390,8 @@
             {#key `${read!.worldEpoch}/${platformSelection}`}<PlatformProperties bind:this={platformProperties} {model} {view} id={platformSelection} disabled={clockDisabled||synchronizing} ondraft={(dirty,canApply,draft)=>{platformDirty=dirty;platformCanApply=canApply;platformDraft=draft;}} onremove={()=>request(()=>{const p={...mapSelection!.position};panel=undefined;map.removeStation(p);})}/>{/key}
             {#if railwayDefinition}<p data-testid="railway-definition">{railwayDefinition.packId} · {railwayDefinition.contributionId} · {railwayDefinition.recipeId}</p><ObjectProvenance id={railwayDefinition.contributionId} packId={railwayDefinition.packId} locale={view.locale}/>{/if}
           {:else if mapSelection?.kind === 'railway' && (railwayVoxel || selectedPlatform) && railwayDefinition}
-            <p data-testid="railway-component">{text[({road:'roadStyle',rail:'track',pier:'pier',support:'railwaySupport',accessory:'railwayAccessory',stationary:'stationaryTask',speedLimit:'speedTask',platform:'platformTab'} as const)[mapSelection.component]]}</p>
+            <p data-testid="railway-component">{mapSelection.component==='accessory'&&isCrossing(railwayDefinition)?text.railwayCrossing:
+              text[({road:'roadStyle',rail:'track',pier:'pier',support:'railwaySupport',accessory:'railwayAccessory',stationary:'stationaryTask',speedLimit:'speedTask',platform:'platformTab'} as const)[mapSelection.component]]}</p>
             {#if selectedPlatform}<p data-testid="platform-identity">{selectedPlatform.name} · {selectedPlatform.id} · {selectedPlatform.revision}</p>{#if selectedPlatform.hostId===null}<p>{text.platformDisconnected}</p>{/if}{/if}
             <p data-testid="railway-definition">{railwayDefinition.packId} · {railwayDefinition.contributionId} · {railwayDefinition.recipeId}</p>
             <ObjectProvenance id={railwayDefinition.contributionId} packId={railwayDefinition.packId} locale={view.locale}/>

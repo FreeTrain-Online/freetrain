@@ -67,5 +67,5 @@ Japanese keyboard input, draft cancellation and peer publications. A mixed
 style branch verifies retained style and connectivity through peer edits,
 removal of one axis and the quoted loss of an attached fence.
 
-P7-23 owns crossing art and moving-train crossing acceptance. P7-24 owns
-road accessories and dummy cars. The optional inventory is source evidence.
+[P7-23](web-parity-road-crossings.md) covers crossing art and moving-train
+acceptance. P7-24 owns road accessories and dummy cars. The optional inventory is source evidence.

@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const entries = {
-  train: ['train-rendering.spec.ts', 'train-information.spec.ts'],
+  train: ['train-rendering.spec.ts', 'train-information.spec.ts', 'road-crossing.spec.ts'],
   passage: ['passage.spec.ts'],
   stair: ['passage.spec.ts'],
   city: ['city-rendering.spec.ts'],

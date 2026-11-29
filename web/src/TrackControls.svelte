@@ -31,6 +31,8 @@
   let poleType=$state<NonNullable<RailwayQuery['poleType']>>(poleTypes[0]);
   const signalDirection=$derived(view.signalDirection);
   let action=$state<'lay'|'remove'>('lay');
+  const layingTrack=$derived(infrastructure==='normal'&&action==='lay');
+  const removingTrack=$derived(infrastructure==='normal'&&action==='remove');
   let roadStyle=$state(roadStyles[0].definition.contributionId);
   let roadPattern=$state(0);
   const roadDefinition=$derived(roadStyles.find(s=>s.definition.contributionId===roadStyle)!.definition);
@@ -53,6 +55,14 @@
   function reset(){clearTimeout(hoverTimer);hoverKey='';requestRejected=false;version++;request?.abort();fence=undefined;result=undefined;status='idle';onpreview();}
   function points(){if(pointTool){onpoints(hasA?[{position:{x:ax,y:ay,z:level},label:'A'}]:[]);return;}onpoints([...(hasA?[{position:{x:ax,y:ay,z:level},label:'A'}]:[]),...via.map((p,i)=>({position:{...p,z:level},label:String.fromCharCode(66+i)})),...((hasB||hovering)&&!(hasA&&bx===ax&&by===ay)?[{position:{x:bx,y:by,z:level},label:String.fromCharCode(66+via.length)}]:[])]);}
   function edit(){reset();points();}
+  function changeAction(value:string){
+    action=value==='remove'?'remove':'lay';
+    if(removingTrack){
+      via=[];hovering=false;
+      if(routing==='closest')routing='source';
+    }
+    edit();
+  }
   export function usesSlopePick(){return infrastructure==='speed'&&speedSlope&&action==='remove';}
   export function isRemoving(){return action==='remove';}
   export function usesAutomaticPick(){return autoLevel&&(point==='from'||(infrastructure==='girder'||infrastructure==='tunnel')&&action==='lay');}
@@ -78,7 +88,7 @@
     if(pointTool){bx=ax;by=ay;}
     hasA=true;if(!live){hasB=true;hovering=false;}points();
     const routeVia=via.at(-1)?.x===bx&&via.at(-1)?.y===by?via.slice(0,-1):via;
-    const query:RailwayQuery={expectedWorldEpoch:read.worldEpoch,expectedMinute:read.tick,expectedGeometryRevision:revision,expectedContentVersion:read.contentVersion as RailwayQuery['expectedContentVersion'],from:{x:ax,y:ay,z:level},to:{x:bx,y:by,z:level},action:infrastructure==='normal'?'lay':action,routing:infrastructure==='road'?'source':routing,infrastructure,...(infrastructure==='road'&&action==='lay'?{roadDefinition}:{}),...(infrastructure==='normal'&&routeVia.length?{via:routeVia.map(p=>({...p,z:level})) as RailwayQuery['via']}:{}),...(infrastructure==='speed'?{speed,speedSlope,speedClimb}:{}),...(infrastructure==='signal'?{signalType,signalDirection}:{}),...(infrastructure==='pole'?{poleType}:{}),...(infrastructure==='stationary'?{stationaryType}:{}),...(infrastructure==='tunnel'&&action==='lay'?{tunnelRouting:autoLevel?'portals-auto' as const:'portals' as const}:{})};
+    const query:RailwayQuery={expectedWorldEpoch:read.worldEpoch,expectedMinute:read.tick,expectedGeometryRevision:revision,expectedContentVersion:read.contentVersion as RailwayQuery['expectedContentVersion'],from:{x:ax,y:ay,z:level},to:{x:bx,y:by,z:level},action,routing:infrastructure==='road'?'source':routing,infrastructure,...(infrastructure==='road'&&action==='lay'?{roadDefinition}:{}),...(layingTrack&&routeVia.length?{via:routeVia.map(p=>({...p,z:level})) as RailwayQuery['via']}:{}),...(infrastructure==='speed'?{speed,speedSlope,speedClimb}:{}),...(infrastructure==='signal'?{signalType,signalDirection}:{}),...(infrastructure==='pole'?{poleType}:{}),...(infrastructure==='stationary'?{stationaryType}:{}),...(infrastructure==='tunnel'&&action==='lay'?{tunnelRouting:autoLevel?'portals-auto' as const:'portals' as const}:{})};
     const id=version;fence=constructionFence(read);status='checking';request=new AbortController();
     try{
       const preview=await model.previewRailway(query,request.signal);
@@ -108,7 +118,7 @@
     if(blocked)return;
     reset();hovering=false;
     // The start is the loop-closing target, never a removable waypoint.
-    if(infrastructure==='normal'&&hasA&&p.x===ax&&p.y===ay){
+    if(layingTrack&&hasA&&p.x===ax&&p.y===ay){
       if(hasB&&(bx!==ax||by!==ay)&&!(via.at(-1)?.x===bx&&via.at(-1)?.y===by)){
         if(via.length>=8){points();return;}
         via=[...via,{x:bx,y:by,z:level}];
@@ -117,7 +127,7 @@
       if(hasB)void check(false,true);
       return;
     }
-    if(append&&infrastructure==='normal'&&hasA){
+    if(append&&layingTrack&&hasA){
       const nodes=[{x:ax,y:ay,z:level},...via,...(hasB?[{x:bx,y:by,z:level}]:[])];
       const index=nodes.findIndex(node=>node.x===p.x&&node.y===p.y);
       if(index!==-1){
@@ -138,13 +148,13 @@
       if(autoLevel)level=infrastructure==='girder'&&action==='lay'?(startLevel(p)??p.z):p.z;
       ax=p.x;ay=p.y;hasA=true;autoCoordinates=false;point=pointTool?'from':'to';
       if(pointTool){hasB=true;bx=ax;by=ay;}
-    }else if(append&&infrastructure==='normal'&&via.length<8){
+    }else if(append&&layingTrack&&via.length<8){
       const last=via.at(-1)??{x:ax,y:ay};
       if(p.x===last.x&&p.y===last.y){points();return;}
       bx=p.x;by=p.y;via=[...via,{...p,z:level}];hasB=false;
       points();void check(true);return;
     }else{bx=p.x;by=p.y;hasB=true;}
-    points();if(hasA&&hasB)void check(false,infrastructure==='normal'&&!append);
+    points();if(hasA&&hasB)void check(false,layingTrack&&!append);
   }
   $effect(()=>{const p=picked;if(p)untrack(()=>pickPosition(p));});
   $effect(()=>{
@@ -161,7 +171,7 @@
   <h2>{text[wording.task]}</h2>
   {#if infrastructure!=='normal'&&infrastructure!=='road'}<p>{text[wording.description]}</p>{/if}
   <p class="hint">{text[wording.help]}</p>
-  {#if infrastructure==='normal'}<p class="hint" data-testid="rail-nodes">{text.railNodeHelp} {hasA?1+via.length+(hasB?1:0):0}/10</p>{/if}
+  {#if layingTrack}<p class="hint" data-testid="rail-nodes">{text.railNodeHelp} {hasA?1+via.length+(hasB?1:0):0}/10</p>{/if}
   <form onsubmit={event=>{event.preventDefault();void check();}}>
     {#if infrastructure==='stationary'}
       {#if action==='lay'}<p data-testid="catalog-selection">{text.stationaryType}: {view.locale==='ja'?stationary.groupJa:stationary.groupEn} · {stationary.variant}</p><div class="form-actions"><button type="button" onclick={oncatalog}>{text.chooseFromCatalog}</button></div>{/if}
@@ -204,7 +214,7 @@
       <p data-testid="signal-direction">{text.signalDirection}: {text[signalDirections.find(d=>d.value===signalDirection)!.label]}</p>
     {/if}
     <div class="form-actions">
-      {#if infrastructure!=='normal'}<label>{text[infrastructure==='road'?'roadAction':'railAction']}<select aria-label={text[infrastructure==='road'?'roadAction':'railAction']} bind:value={action} disabled={view.pending} onchange={edit}><option value="lay">{text[infrastructure==='speed'?'speedAdd':infrastructure==='stationary'?'stationaryPlace':'railLay']}</option><option value="remove">{text.railRemove}</option></select></label>{/if}
+      <label>{text[infrastructure==='road'?'roadAction':'railAction']}<select aria-label={text[infrastructure==='road'?'roadAction':'railAction']} value={action} disabled={view.pending} onchange={event=>changeAction(event.currentTarget.value)}><option value="lay">{text[infrastructure==='speed'?'speedAdd':infrastructure==='stationary'?'stationaryPlace':'railLay']}</option><option value="remove">{text.railRemove}</option></select></label>
       <label>{levelLabel}<input aria-label={levelLabel} type="number" min="0" max={(view.read?.map.levels??1)-1} step="1" bind:value={level} disabled={view.pending} oninput={event=>{autoLevel=false;level=event.currentTarget.valueAsNumber;editLevel();}}/></label>
     </div>
     <label><input type="checkbox" aria-label={text.railAutoLevel} bind:checked={autoLevel} disabled={view.pending} onchange={event=>changeLevelMode(event.currentTarget.checked)}/>{text.railAutoLevel}</label>
@@ -220,7 +230,7 @@
       <button type="button" aria-pressed={point==='to'} onclick={()=>choosePoint('to')}>{text.railPickTo}</button>
     </div></fieldset>
     {/if}
-    {#if infrastructure==='normal'}<label>{text.railRouting}<select aria-label={text.railRouting} bind:value={routing} disabled={view.pending} onchange={edit}><option value="closest">{text.railClosest}</option><option value="source">{text.railSource}</option><option value="alternate">{text.railAlternate}</option></select></label>{/if}
+    {#if infrastructure==='normal'}<label>{text.railRouting}<select aria-label={text.railRouting} bind:value={routing} disabled={view.pending} onchange={edit}>{#if layingTrack}<option value="closest">{text.railClosest}</option>{/if}<option value="source">{text.railSource}</option><option value="alternate">{text.railAlternate}</option></select></label>{/if}
     {#if action==='remove'}<p class="hint">{text[wording.removal]}</p>{/if}
     <button disabled={blocked||status==='checking'}>{text.railCheck}</button>
   </form>
@@ -231,7 +241,7 @@
     {#if result.losses.length}<details open><summary>{text.railLossDetails}</summary><ul class="rail-losses">{#each result.losses as loss}<li>{text[railwayLossLabels[loss.kind]]}: {loss.position.x}, {loss.position.y}, {loss.position.z} · {text.owner}: {loss.ownerId}{#if loss.supportedOwnerId} · {text.railwaySupportedOwner}: {loss.supportedOwnerId}{/if}</li>{/each}</ul></details>{/if}
   {/if}
   {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}
-  <details><summary>{text.railRoutingHelp}</summary><p class="hint">{text[wording.rules]}</p><p class="hint">{text[infrastructure==='road'?'roadCutHelp':'railCutHelp']}</p></details>
+  <details><summary>{text.railRoutingHelp}</summary>{#if !removingTrack}<p class="hint">{text[wording.rules]}</p>{/if}<p class="hint">{text[infrastructure==='road'?'roadCutHelp':'railCutHelp']}</p></details>
   {#if !['idle','waiting','accepted'].includes(view.feedback)}<p role="status">{text[view.feedback]}</p>{/if}
   <div class="track-confirm">
     {#if result}<p data-testid="rail-cost">{text.cornerCost}: {BigInt(result.cost).toLocaleString(view.locale)} · {text.railCells}: {result.cells.length}{#if infrastructure!=='road'} · {text.railPiers}: {result.addedPiers.length}{/if} · {text.railLosses}: {result.losses.length}</p>{/if}

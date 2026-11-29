@@ -7,11 +7,12 @@ import { speedLimitFrame, speedIcons } from './speed-limit-display.ts';
 // Original authors; LGPL-2.1-or-later.
 import type { Definition, Position, RailwayVoxel, Heading } from '../generated/contracts.ts';
 import type { ReadState } from './session-client.ts';
-import { WorldSpace, offset, type Point } from './map-geometry.ts';
+import { WorldSpace, move, offset, type Point } from './map-geometry.ts';
 import { instantiate, variantKey, type Layer, type RenderCatalog, type Variant } from './content-recipes.ts';
 import { railwayProfile } from './mixed-state.ts';
 import { prepareCar, type TrainTarget } from './train-renderer.ts';
 import { roadDrawOrder, roadLayer, roadMask, roadStyle } from './road-art.ts';
+import { crossingFlash, isCrossing } from './crossing-art.ts';
 
 export interface RailwayTarget {
   kind:'railway'; id:string; position:Position;
@@ -141,9 +142,19 @@ export class RailwayRenderPlan {
         const op=prepareCar(read,owner.train,owner.index,c.rail,binding(c.rail.definition).handler,recipe,variant,space.centerX);
         this.layers.push(op.layer);ops.push(op);
       }
-      // Crossings have an authority binding before their P7-23 sprite passes.
-      if(c.accessory&&binding(c.accessory.definition).handler!=='crossing')
-        add(c.accessory.definition,'accessory',{axis:c.accessory.direction});
+      if(c.accessory) {
+        const definition=c.accessory.definition;
+        if(binding(definition).handler==='crossing') {
+          const ports=fleetRailPorts(c.rail!.pattern);
+          const trainAt=(voxel:RailwayVoxel|undefined)=>{
+            const car=voxel?.traffic?.car;
+            return car!=null&&cars.has(car.carId);
+          };
+          const state=trainAt(v)?2+crossingFlash(read.tick):
+            ports.some(port=>trainAt(this.voxels.get(key(move(v.position,port)))))?1:0;
+          add(definition,'accessory',{axis:ports[0]%4/2,state});
+        }else add(definition,'accessory',{axis:c.accessory.direction});
+      }
       if(c.rail) {
         const r=c.rail,b=binding(r.definition);
         if(b.handler==='signal') {
@@ -162,6 +173,7 @@ export class RailwayRenderPlan {
     for(const ops of this.columns.values())ops.sort((a,b)=>a.target.position.z-b.target.position.z||this.order(a)-this.order(b));
     for(const [index,voxels] of states)this.signatures.set(index,JSON.stringify([voxels,voxels.map(v=>limits.get(key(v.position))),
       this.columns.get(index)?.map(o=>o.tunnel),this.columns.get(index)?.filter(o=>o.target.kind==='railway'&&o.target.component==='platform').map(o=>[o.target,o.layer.recipeId,o.layer.frame.stage]),
+      this.columns.get(index)?.filter(o=>o.target.kind==='railway'&&o.target.component==='accessory'&&isCrossing(o.target.definition)).map(o=>o.layer.frame.key),
       this.columns.get(index)?.filter(o=>o.target.kind==='train').map(o=>[o.target,o.layer.recipeId,o.layer.frame.key,o.layer.frame.anchor])]));
   }
   signature(index:number):string|undefined {return this.signatures.get(index);}

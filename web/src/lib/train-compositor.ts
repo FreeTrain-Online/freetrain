@@ -5,11 +5,14 @@ import type { Point } from './map-geometry.ts';
 import { compareTrainLayers, movingCarLayer, type MovingCar } from './train-motion.ts';
 import type {TerrainOperationIndex} from './terrain-operation-index.ts';
 import { roadDrawOrder } from './road-art.ts';
+import { isCrossing } from './crossing-art.ts';
 
 type Bounds={left:number;top:number;right:number;bottom:number};
 const overlaps=(a:Bounds,b:Bounds)=>a.left<=b.right&&a.right>=b.left&&a.top<=b.bottom&&a.bottom>=b.top;
 const union=(a:Bounds,b:Bounds):Bounds=>({left:Math.min(a.left,b.left),top:Math.min(a.top,b.top),right:Math.max(a.right,b.right),bottom:Math.max(a.bottom,b.bottom)});
 const isPlatform=(op:TerrainOperation)=>op.target.kind==='railway'&&op.target.component==='platform';
+const isCrossingPass=(op:TerrainOperation)=>op.target.kind==='railway'&&
+  op.target.component==='accessory'&&isCrossing(op.target.definition);
 /** Replays damaged sprite regions in source order. The retained terrain raster
  * remains unchanged. A spatial index bounds work to overlapping operations;
  * completed paint and alpha picks share these exact fractional operations. */
@@ -124,20 +127,26 @@ export class TrainCompositor {
     return false;
   }
   private foregroundCovers(op:TerrainOperation,car:TerrainOperation) {
-    return this.tunnelCovers(op,car)||this.platformPass(op,car)==='foreground'||this.fencePass(op,car)==='foreground';
+    return this.tunnelCovers(op,car)||this.platformPass(op,car)==='foreground'||
+      this.tracksidePass(op,car)==='foreground';
   }
-  private fencePass(op:TerrainOperation,car:TerrainOperation) {
-    if(op.target.kind!=='fence'||car.target.kind!=='train')return;
+  private tracksidePass(op:TerrainOperation,car:TerrainOperation) {
+    const road=op.target.kind==='railway'&&op.target.component==='road';
+    if(car.target.kind!=='train'||op.target.kind!=='fence'&&!road&&!isCrossingPass(op))return;
     const route=this.routes.get(car.target.carId);
     const p=op.target.position;
-    if(route&&[route.from.position,route.to.position].some(q=>q.x===p.x&&q.y===p.y&&q.z===p.z))
+    if(!route||![route.from.position,route.to.position].some(q=>q.x===p.x&&q.y===p.y&&q.z===p.z))return;
+    if(road)return 'background';
+    if(op.target.kind==='fence')
       return op.target.side<2?'background':'foreground';
+    if('layer' in op)return (op.layer.frame.stage??20)>=30?'foreground':'background';
   }
   private maskedBy(op:TerrainOperation,car:TerrainOperation) {
     if(!this.isMoving(car)||car.target.kind!=='train')return false;
     if(this.isMoving(op)&&'layer' in op&&'layer' in car)return compareTrainLayers(op.layer,car.layer)<0;
-    if(this.platformPass(op,car)==='background'||this.fencePass(op,car)==='background')return true;
-    if(this.fencePass(op,car)==='foreground')return false;
+    const pass=this.tracksidePass(op,car);
+    if(this.platformPass(op,car)==='background'||pass==='background')return true;
+    if(pass==='foreground')return false;
     if(this.behindTrack(op,car))return true;
     const route=this.routes.get(car.target.carId)!;
     const pose=route.from.slope?route.from:route.to,slope=pose.slope;
@@ -190,7 +199,7 @@ export class TrainCompositor {
     // General foregrounds keep source order. Clip each car in its own small
     // surface once per replay, then reuse that mask for every overlapping bed.
     const masks=new Map<TerrainOperation,{image:OffscreenCanvas;left:number;top:number;width:number;height:number}|undefined>();
-    const foregrounds=ops.filter(op=>op.tunnel||isPlatform(op));
+    const foregrounds=ops.filter(op=>op.tunnel||isPlatform(op)||isCrossingPass(op));
     const blockers=new Map(moving.map(car=>[car,foregrounds.filter(op=>this.foregroundCovers(op,car)&&overlaps(this.scene!.boundsFor(op),this.scene!.boundsFor(car)))]));
     let maskCount=0;
     const clip=(car:TerrainOperation,covers:readonly TerrainOperation[])=>{

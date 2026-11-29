@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import type { Definition, RailwayPreview } from '../src/generated/contracts.ts';
 import { catalogPreviewLayers } from '../src/lib/catalog-preview.ts';
 import { RecipeImageCache, variantKey, type RenderCatalog, type Variant } from '../src/lib/content-recipes.ts';
+import { crossingCatalog, crossingId } from '../src/lib/crossing-art.ts';
 import { RailwayRenderPlan } from '../src/lib/railway-renderer.ts';
 import { roadMask, roadPreviewLayers, roadStyleMetadata, roadStyles } from '../src/lib/road-art.ts';
 import { TerrainScene } from '../src/lib/terrain-renderer.ts';
@@ -120,4 +121,31 @@ Deno.test('catalog pattern cycling and authority previews use the same per-style
     cells: [{ ...cell(0), beforeRoad: at(3, dh), afterRoad: at(1, dh) }, { ...cell(1), beforeRoad: at(10, a3) }],
   };
   assert.deepEqual(roadPreviewLayers(catalog, removal, 0, 2, 0).map(l => [l.recipeId, l.frame.selector.connections]), [[dh.recipeId, 1]]);
+});
+
+Deno.test('crossing art maps both source axes to rear and front Traffic passes', async () => {
+  const prepared = crossingCatalog(catalog);
+  assert.equal(prepared.renderRecipes.find(r => r.id === crossingId)!.frames.length, 16);
+  for (const [pattern, edges, axis] of [[10, 68, 0], [4, 17, 1]]) {
+    const world = cityScene(1, 1);
+    const owner = addRail(world, 0, 0);
+    const voxel = world.mixed!.voxels[0], traffic = voxel.traffic!;
+    traffic.rail = { ...traffic.rail!, pattern, definition: { ...dh, contributionId: `system:pattern/${pattern}`, recipeId: `system:pattern/${pattern}` } };
+    traffic.road = { definition: dh, edges };
+    traffic.accessory = { definition: { ...dh, contributionId: crossingId, recipeId: crossingId }, direction: 0 };
+    assert(validSnapshot(world));
+    const assets = new RecipeImageCache(async image => image.url.includes('crossing.bmp')
+      ? { image: {} as CanvasImageSource, width: 128, height: 104 }
+      : { image: {} as CanvasImageSource, width: media.get(image.url)!.width, height: media.get(image.url)!.height });
+    const scene = await TerrainScene.prepare(world, catalog, assets, day, 31);
+    const ordered = scene.operations.filter(op => op.target.id === owner);
+    assert.deepEqual(ordered.map(op => op.target.kind === 'railway' && op.target.component), ['road', 'accessory', 'rail', 'accessory']);
+    for (const [index, x, stage] of [[1, axis === 0 ? 96 : 32, 10], [3, axis === 0 ? 64 : 0, 50]]) {
+      const op = ordered[index];
+      assert('layer' in op);
+      assert.deepEqual(op.layer.frame.rectangle, [x, 0, 32, 32]);
+      assert.deepEqual(op.layer.frame.anchor, [0, 16]);
+      assert.equal(op.layer.frame.stage, stage);
+    }
+  }
 });

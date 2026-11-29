@@ -161,21 +161,61 @@ if(process.argv.includes('--check')){if(await readFile(cityOutput,'utf8')!==city
 execFileSync('python3', [fileURLToPath(new URL('../../scripts/variable-city-art.py', import.meta.url)), ...(process.argv.includes('--check') ? ['--check'] : [])], {stdio:'inherit'});
 
 // LandPropertyVoxel's exact 32x16 SimpleSprite, with verified alpha masks.
+async function preparedAlpha(media, width, height) {
+ const png=await readFile(new URL('../public'+media.url,import.meta.url));
+ if(createHash('sha256').update(png).digest('hex')!==media.sha256||png.readUInt32BE(16)!==width||
+    png.readUInt32BE(20)!==height||png[24]!==8||png[25]!==6)throw new Error('Invalid prepared PNG: '+media.url);
+ const chunks=[];
+ for(let pos=8;pos<png.length;){const n=png.readUInt32BE(pos);if(png.toString('ascii',pos+4,pos+8)==='IDAT')chunks.push(png.subarray(pos+8,pos+8+n));pos+=12+n;}
+ const raw=inflateSync(Buffer.concat(chunks)),stride=width*4+1;
+ if(raw.length!==height*stride)throw new Error('Invalid prepared pixels: '+media.url);
+ return Array.from({length:height},(_,y)=>{
+  if(raw[y*stride]!==0)throw new Error('Invalid prepared PNG filter: '+media.url);
+  return Array.from({length:width},(_,x)=>raw[y*stride+1+x*4+3]?'1':'0').join('');
+ });
+}
 const landAsset=catalog.assets.find(a=>a.path==='trunk/plugins/system/LandProperty.bmp');
 if(landAsset?.status!=='converted-surface'||landAsset.width!==32||landAsset.height!==16)throw new Error('Unavailable land property art');
 const landMasks={},landSets={},landFrameMasks={};
 for(const mode of ['day','night']){
- const media=landAsset[mode],png=await readFile(new URL('../public'+media.url,import.meta.url));
- if(createHash('sha256').update(png).digest('hex')!==media.sha256||png[24]!==8||png[25]!==6)throw new Error('Invalid property PNG');
- const chunks=[];for(let pos=8;pos<png.length;){const n=png.readUInt32BE(pos);if(png.toString('ascii',pos+4,pos+8)==='IDAT')chunks.push(png.subarray(pos+8,pos+8+n));pos+=12+n;}
- const raw=inflateSync(Buffer.concat(chunks)),stride=32*4+1;
- if(raw.length!==16*stride)throw new Error('Invalid property pixels');
- const rows=Array.from({length:16},(_,y)=>{if(raw[y*stride]!==0)throw new Error('Invalid property filter');return Array.from({length:32},(_,x)=>raw[y*stride+1+x*4+3]?'1':'0').join('');});
+ const media=landAsset[mode],rows=await preparedAlpha(media,32,16);
  const mask=createHash('sha256').update(rows.join('\n')).digest('hex');landMasks[mask]=rows;
  for(const season of ['spring','summer','autumn','winter']){const key=season+'/'+mode;landSets[key]={image:media,width:32,height:16,sourcePath:landAsset.path};landFrameMasks[key]=mask;}
 }
 const landArt={sourceRevision:catalog.source.revision,sets:landSets,masks:landMasks,frameMasks:landFrameMasks};
 const landArtPath=new URL('../src/generated/land-property-art.json',import.meta.url),landArtText=JSON.stringify(landArt,null,2)+'\n';
 if(process.argv.includes('--check')){if(await readFile(landArtPath,'utf8')!==landArtText)throw new Error('Stale property art');}else await writeFile(landArtPath,landArtText);
+
+// RRCrossing constructs its sprites directly from this registered picture.
+// Keep presentation-only crops out of the canonical pack identity.
+const crossingPicture=catalog.pictures.find(p=>p.id===crossing);
+const crossingAsset=catalog.assets.find(a=>a.path==='trunk/plugins/system/crossing.bmp');
+if(crossingAsset?.width!==128||crossingAsset.height!==104||crossingPicture?.status!=='prepared-picture')
+ throw new Error('Unavailable crossing art');
+const crossingSets={},crossingMasks={},crossingFrames=[],crossingAlpha=new Map();
+for(const variant of crossingPicture.variants)for(const mode of ['day','night']){
+ const {image,path}=variant[mode];
+ if(path!==crossingAsset.path||image.sha256!==crossingAsset[mode].sha256)throw new Error('Crossing art provenance changed');
+ if(!crossingAlpha.has(image.sha256))crossingAlpha.set(image.sha256,await preparedAlpha(image,128,104));
+ crossingSets[variant.season+'/'+mode]={image,width:128,height:104,sourcePath:path};
+}
+for(const axis of [0,1])for(const front of [false,true])for(const state of [0,1,2,3]){
+ const x=32*((axis===0?2:0)+(front?0:1)),y=24*state+(state===0?0:8),height=state===0?32:24;
+ const masks={};
+ for(const [key,{image}] of Object.entries(crossingSets)){
+  const rows=crossingAlpha.get(image.sha256).slice(y,y+height).map(row=>row.slice(x,x+32));
+  const hash=createHash('sha256').update(rows.join('\n')).digest('hex');
+  crossingMasks[hash]=rows;
+  masks[key]=hash;
+ }
+ crossingFrames.push({key:`${axis}/${front?'front':'rear'}/${state}`, pictureId:crossing, rectangle:[x,y,32,height],
+  anchor:[0,state===0?16:8],cell:[0,0,0],stage:front?50:10,selector:{axis,state},status:'ready',
+  surfaceSet:crossing,baseSurfaceSet:crossing,masks});
+}
+const crossingArt={sourceRevision:catalog.source.revision,sets:crossingSets,masks:crossingMasks,frames:crossingFrames};
+const crossingArtPath=new URL('../src/generated/crossing-art.json',import.meta.url),crossingArtText=JSON.stringify(crossingArt,null,2)+'\n';
+if(process.argv.includes('--check')){
+ if(await readFile(crossingArtPath,'utf8')!==crossingArtText)throw new Error('Stale crossing art');
+}else await writeFile(crossingArtPath,crossingArtText);
 
 execFileSync('python3', [fileURLToPath(new URL('../../scripts/static-ground-art.py', import.meta.url)), ...(process.argv.includes('--check') ? ['--check'] : [])], {stdio:'inherit'});

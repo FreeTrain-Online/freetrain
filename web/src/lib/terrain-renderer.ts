@@ -1,5 +1,6 @@
 import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import {landPropertyArt} from './land-property-art.ts';
+import {crossingCatalog,isCrossing} from './crossing-art.ts';
 import {CityRenderPlan,type CityTarget,type FenceTarget} from './city-renderer.ts';
 import { speedLimitCatalog } from './speed-limit-display.ts';
 import { terrainLookup, terrainChangedColumns } from './terrain-state.ts';
@@ -110,6 +111,7 @@ export class TerrainScene {
     if(!Number.isInteger(heightCut)||heightCut<0)throw new Error('Invalid terrain height cut');
     if(catalog.packId!==read.requiredPacks[0].id||catalog.version!==read.requiredPacks[0].version)throw new Error('Terrain catalog mismatch');
     if(read.mixed?.speedLimits)catalog=speedLimitCatalog(catalog);
+    if(read.mixed?.voxels.some(v=>v.traffic?.accessory&&isCrossing(v.traffic.accessory.definition)))catalog=crossingCatalog(catalog);
     // Apply crop corrections after catalog extensions so downstream consumers
     // receive the same cached, provenance-checked catalog identity.
     catalog=landPropertyArt(catalog);

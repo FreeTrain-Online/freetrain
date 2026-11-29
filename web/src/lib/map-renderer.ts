@@ -7,6 +7,7 @@ import {stationDefinitions} from './station-building-edit.ts';
 import {TrainColorCatalog} from './train-colors.ts';
 import { TrainMotionPlayer } from './train-motion.ts';
 import { TrainCompositor } from './train-compositor.ts';
+import { crossingFlash, isCrossing } from './crossing-art.ts';
 import { terrainCornerPoint } from './terrain-edit.ts';
 import content from '../generated/sprites.json' with { type: 'json' };
 import type { Position, Track } from '../generated/contracts.ts';
@@ -74,7 +75,12 @@ export class MapRenderer {
   setRead(read: ReadState) {
     this.motion.update(read,performance.now());
     this.read=read;
+    const closedCrossing=read.mixed?.voxels.some(v=>{
+      const traffic=v.traffic;
+      return traffic?.car&&traffic.accessory&&isCrossing(traffic.accessory.definition);
+    });
     this.visualKey=JSON.stringify([read.terrain?.geometryRevision,
+      closedCrossing?crossingFlash(read.tick):null,
       read.mixed&&[read.mixed.voxels,read.mixed.slopes,read.mixed.speedLimits,
         read.mixed.stationGraph?.buildings.map(b=>[b.id,b.definition,b.location]),
         read.mixed.stationGraph?.platforms.map(p=>[p.id,p.kind,p.location,p.direction,p.length,p.roof,p.yards]),

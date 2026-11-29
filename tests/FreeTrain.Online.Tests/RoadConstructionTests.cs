@@ -198,6 +198,184 @@ public class RoadConstructionTests
     }
 
     [Fact]
+    public void Real_curved_and_junction_rail_share_the_road_but_only_the_straight_axis_has_a_crossing()
+    {
+        var p = Start with { X = 15 };
+        var end = p with { X = 17 };
+        var empty = LandTradingTests.Empty().Construction;
+        var road = RoadConstruction.Apply(empty, Build(empty, Start, end));
+        var owner = road.World.At(p)!.OwnerId;
+        var north = p.Move(Heading.North).Move(Heading.North);
+        var south = p.Move(Heading.South).Move(Heading.South);
+        var branch = p.Move(Heading.SouthEast).Move(Heading.SouthEast);
+        var curve = BuildRail(road, north, branch, [p]);
+        Assert.Equal([0, 3], RailwayTopology.Ports(curve.World.At(p)!.Traffic!.Rail!.Pattern).Order());
+        Assert.Null(curve.World.At(p)!.Traffic!.Accessory);
+
+        var crossed = BuildRail(road, north, south);
+        Assert.Equal(owner, crossed.World.At(p)!.OwnerId);
+        Assert.Equal(RailwayHandler.Crossing, Profile.Resolve(crossed.World.At(p)!.Traffic!.Accessory!.Definition).Handler);
+        Assert.Equal("occupied", MixedTerrain.Draft(crossed.World).Preview(p, "raise").Reason);
+        var poleType = PoleRailwayConstruction.Double1;
+        var pole = PoleRailwayConstruction.Apply(crossed, PoleRailwayConstruction.Preview(crossed.World, p, poleType), Now);
+        Assert.Equal(RailwayHandler.Pole, Profile.Resolve(pole.World.At(p)!.Traffic!.Accessory!.Definition).Handler);
+        var unpinned = PoleRailwayConstruction.Apply(pole, PoleRailwayConstruction.Preview(pole.World, p, poleType, true), Now);
+        Assert.Equal(crossed.World.At(p)!.Traffic, unpinned.World.At(p)!.Traffic);
+        var junction = BuildRail(unpinned, p, branch);
+        Assert.Equal([0, 3, 4], RailwayTopology.Ports(junction.World.At(p)!.Traffic!.Rail!.Pattern).Order());
+        Assert.Equal(road.World.At(p)!.Traffic!.Road, junction.World.At(p)!.Traffic!.Road);
+        Assert.Null(junction.World.At(p)!.Traffic!.Accessory);
+        var restored = NormalRailwayConstruction.Apply(junction, NormalRailwayConstruction.PreviewRemoval(junction.World, p, branch), Now);
+        Assert.Equal(crossed.World.At(p), restored.World.At(p));
+    }
+
+    [Fact]
+    public void A_real_platform_center_blocks_the_road_but_a_straight_yard_keeps_its_rail_and_crossing()
+    {
+        var seed = LandTradingTests.Empty();
+        var p = Start with { X = 15 };
+        var end = p.Move(Heading.East);
+        var platform = WidePlatformConstruction.Preview(seed.World, p, Heading.South, 2, false);
+        Assert.True(platform.Legal, platform.Reason);
+        var wide = WidePlatformConstruction.Commit(seed, platform);
+        Assert.Equal("obstacle", Build(wide.Construction, Start.Move(Heading.West), end).Reason);
+
+        var thin = ThinPlatformConstruction.Preview(seed.World, p, Heading.South, 2, true);
+        Assert.True(thin.Legal, thin.Reason);
+        var yard = ThinPlatformConstruction.Commit(seed, thin).Construction;
+        var build = Build(yard, Start, end);
+        Assert.True(build.Cells.Single(c => c.Position == p).CreatesCrossing);
+        var crossing = RoadConstruction.Apply(yard, build);
+        var before = yard.World.At(p)!;
+        Assert.Equal(before.OwnerId, crossing.World.At(p)!.OwnerId);
+        Assert.Equal(before.Traffic!.Platform, crossing.World.At(p)!.Traffic!.Platform);
+        var railRemoval = NormalRailwayConstruction.PreviewRemoval(crossing.World, p, p.Move(Heading.South));
+        Assert.Equal("platformDependency", railRemoval.Reason);
+        var removeRoad = RoadConstruction.Apply(crossing, Remove(crossing, Start, end));
+        Assert.Equal(before, removeRoad.World.At(p));
+    }
+
+    [Theory]
+    [InlineData("street", "pavement", 3, "rho-4")]
+    [InlineData("street", "shoulder", 0, "rho-5")]
+    [InlineData("footpath", "pavement", 3, "rho-6")]
+    public void Built_roads_notify_and_removal_reveals_terrain_using_independent_conductivity(
+        string major, string sidewalk, int water, string vector)
+    {
+        using var fixtures = Fixtures();
+        var expected = ConductivityVector(fixtures, vector);
+        var source = WithRoadStyle(LandTradingTests.Empty(water).Construction, major, sidewalk);
+        var p = Start with { X = 15 };
+        var terrain = MixedTerrain.Draft(source.World);
+        var raise = terrain.Preview(p, "raise");
+        Assert.True(raise.Legal, raise.Reason);
+        terrain.Apply(raise);
+        source = MixedTerrain.Replace(source, terrain.Finish(), Now);
+        Assert.Equal(ConductivityVector(fixtures, water == 0 ? "rho-2" : "rho-3"), Rho(source, p));
+        var roadStart = Start with { Z = 4 };
+        var to = roadStart with { X = 16 };
+        var built = RoadConstruction.Apply(source, Build(source, roadStart, to));
+        Assert.Equal(expected, Rho(built, p));
+
+        // Water alone does not notify. A road edit in a flooded column uses the
+        // whole column when notification later occurs, including its terrain.
+        var dry = WaterLevel(built, 0);
+        Assert.Same(built.World.City!.State.Heat, dry.World.City!.State.Heat);
+        var gone = RoadConstruction.Apply(built, Remove(built, roadStart, to));
+        Assert.Equal(ConductivityVector(fixtures, water == 0 ? "rho-2" : "rho-3"), Rho(gone, p));
+        Assert.Equal(ConductivityVector(fixtures, "rho-2"),
+            Rho(RoadConstruction.Apply(dry, Remove(dry, roadStart, to)), p));
+    }
+
+    [Fact]
+    public void Bundled_crossing_conductivity_feeds_the_scheduled_diffusion_after_save_reopen()
+    {
+        var seed = LandTradingTests.Empty();
+        var p = Start with { X = 15 };
+        var road = RoadConstruction.Apply(seed.Construction, Build(seed.Construction, Start, p.Move(Heading.East)));
+        var crossing = BuildRail(road, p.Move(Heading.North), p.Move(Heading.South));
+        var callback = crossing.World.City!.State.HeatCallback!;
+        var state = new MixedSessionState(crossing, seed.Provenance,
+            clock: seed.Clock.Capture() with { AbsoluteMinute = callback.DueMinute - 1 },
+            random: seed.Random.Capture(), revision: crossing.World.Revision);
+        var bytes = SaveCodec.Write(state);
+        var reopened = SaveCodec.ReadWorld(bytes, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!;
+        Assert.Equal(bytes, SaveCodec.Write(reopened));
+        state.AdvanceOneMinute();
+        reopened.AdvanceOneMinute();
+        Assert.Equal(SaveCodec.Write(state), SaveCodec.Write(reopened));
+        var heat = state.World.City!.State.Heat;
+        var hv = state.World.Terrain.Space.ToStorage(p);
+        // P7-06 source kernel on a uniform 100 field with no gradient.
+        Assert.Equal(99.9f, heat.Q[heat.Index(hv.H, hv.V)]);
+        Assert.Equal(99f, heat.Q[heat.Index(hv.H, hv.V + 2)]);
+    }
+
+    [Fact]
+    public void Real_stack_edits_use_the_highest_Traffic_even_when_its_road_is_null()
+    {
+        using var fixtures = Fixtures();
+        var empty = WithRoadStyle(LandTradingTests.Empty(3).Construction, "street", "pavement");
+        var p = Start with { X = 15 };
+        var to = p.Move(Heading.East);
+        var lower = RoadConstruction.Apply(empty, Build(empty, Start, to));
+        Assert.Equal(ConductivityVector(fixtures, "rho-4"), Rho(lower, p));
+        var girderFrom = new Location(p.X, p.Y - 1, 4);
+        var girderTo = girderFrom with { Y = p.Y + 1 };
+        var rail = GirderRailwayConstruction.Apply(lower, GirderRailwayConstruction.Preview(lower.World, girderFrom, girderTo), Now);
+        Assert.Equal(ConductivityVector(fixtures, "rho-7"), Rho(rail, p));
+        var upperFrom = Start with { Z = 4 };
+        var upperTo = to with { Z = 4 };
+        var upper = RoadConstruction.Apply(rail, Build(rail, upperFrom, upperTo, Profile.City!.Roads[1].Reference));
+        Assert.Equal(ConductivityVector(fixtures, "rho-8"), Rho(upper, p));
+        var roadDetached = RoadConstruction.Apply(upper, Remove(upper, upperFrom, upperTo));
+        Assert.Null(roadDetached.World.At(p with { Z = 4 })!.Traffic!.Road);
+        Assert.Equal(ConductivityVector(fixtures, "rho-7"), CityHeat.Conductivity(roadDetached.World, p));
+        Assert.Equal(ConductivityVector(fixtures, "rho-8"), Rho(roadDetached, p)); // retained Traffic did not notify
+        var railRemoved = GirderRailwayConstruction.Apply(roadDetached,
+            GirderRailwayConstruction.Preview(roadDetached.World, girderFrom, girderTo, removal: true), Now);
+        Assert.Equal(ConductivityVector(fixtures, "rho-4"), Rho(railRemoved, p));
+        var bare = RoadConstruction.Apply(railRemoved, Remove(railRemoved, Start, to));
+        Assert.Equal(ConductivityVector(fixtures, "rho-1"), Rho(bare, p));
+    }
+
+    private static MixedConstructionState BuildRail(MixedConstructionState state, Location from, Location to,
+        IReadOnlyList<Location>? via = null)
+    {
+        var quote = NormalRailwayConstruction.PreviewBuild(state.World, from, to, via: via);
+        Assert.True(quote.Legal, quote.Reason);
+        return NormalRailwayConstruction.Apply(state, quote, Now);
+    }
+
+    private static float ConductivityVector(JsonDocument fixtures, string id) =>
+        Cases(fixtures, "conductivity").Single(row => row.GetProperty("id").GetString() == id)
+            .GetProperty("expected").GetProperty("rho").GetSingle();
+
+    private static float Rho(MixedConstructionState state, Location p)
+    {
+        var heat = state.World.City!.State.Heat;
+        var hv = state.World.Terrain.Space.ToStorage(p);
+        return heat.Rho[heat.Index(hv.H, hv.V)];
+    }
+
+    private static MixedConstructionState WithRoadStyle(MixedConstructionState state, string major, string sidewalk)
+    {
+        var world = state.World;
+        var city = Profile.City!;
+        var roads = city.Roads.SetItem(0, Style with { Style = major, Sidewalk = sidewalk });
+        var custom = new CityProfile(city.Packs, city.Bindings, city.Structures, roads, city.Ground);
+        var rail = new RailwayProfile(Profile.Terrain, Profile.Bindings, Profile.FleetProfile, Profile.Stations, custom);
+        return new(new MixedWorld(rail, world.Terrain, world.Spatial.Capture(), [], [], world.Revision,
+            city: new(custom, world.City!.State)), state.Accounts);
+    }
+
+    private static MixedConstructionState WaterLevel(MixedConstructionState state, int water)
+    {
+        var t = state.World.Terrain;
+        return MixedTerrain.Replace(state, t.Replace(t.Revision, t.Cells, water, t.Spatial.Capture(), t.Occupants), Now);
+    }
+
+    [Fact]
     public async Task Every_registered_style_round_trips_and_stale_or_rejected_quotes_preserve_save_bytes()
     {
         var seed = LandTradingTests.Empty();
