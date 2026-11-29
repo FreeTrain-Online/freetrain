@@ -352,3 +352,8 @@ P3 generation reuse, P7-07–24 actual construction/art/catalog and P8 event run
 are separate owners. This is source review, not fresh recipe/gallery/gameplay or
 optional-suite acceptance. The [text overlay](parity/city-localization-review.json)
 classifies stable/donor text without claiming EN/JA delivery.
+
+P7-20 consumes the 16 registered fence builders and one remover through the
+Land catalog and review. All 68 prepared direction frames participate in
+catalog or map rendering, with the manifest seasonal and hue variants.
+[Fence bindings and evidence](web-parity-fences.md).

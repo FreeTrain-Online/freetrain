@@ -328,8 +328,23 @@ public sealed class MixedWorld
         if (spatial.NextEntityId < Spatial.NextEntityId) throw new ArgumentException("Allocator rewind.");
         var members=voxels.ToImmutableArray();
         var limits=speedLimits ?? SpeedLimits.Clean(members.Where(v=>v.Traffic!=null).Select(v=>v.Position).ToHashSet());
-        var candidate = new MixedWorld(Profile, terrain, spatial, members, slopes, checked(Revision + 1),limits,fleet ?? Fleet,stations ?? Stations,city ?? City,
-            ReferenceEquals(terrain, Terrain) ? Spatial : null);
+        city ??= City;
+        var previousSpatial = ReferenceEquals(terrain, Terrain) ? Spatial : null;
+        if (City != null && city is { State.Fences.IsEmpty: false } && !City.State.Fences.IsEmpty &&
+            spatial.Entities != Spatial.Entities)
+        {
+            // Like the source voxel's fence array, inherited decorations
+            // disappear with the voxel, including Traffic and terrain owners.
+            // New decorations still go through strict host validation.
+            previousSpatial = Spatial.WithState(spatial);
+            var retained = city.State.Fences.Where(f =>
+                previousSpatial.At(f.Location).Entity?.Id == f.HostOwnerId ||
+                !City.ContainsFence(f)).ToImmutableArray();
+            if (retained.Length != city.State.Fences.Length)
+                city = new(city.Profile, city.State with { Fences = retained });
+        }
+        var candidate = new MixedWorld(Profile, terrain, spatial, members, slopes, checked(Revision + 1),limits,fleet ?? Fleet,stations ?? Stations,city,
+            previousSpatial);
         if (City != null)
         {
             var notified=CityHeat.NotifyChanges(candidate,ConductivityChanges(candidate));

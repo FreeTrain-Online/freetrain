@@ -65,6 +65,7 @@ export class TrainCompositor {
     let pass=0;
     if(op.target.kind==='train')pass=30;
     else if(op.target.kind==='railway')pass=op.target.component==='speedLimit'?60:op.target.component==='accessory'?((('layer' in op?op.layer.frame.stage:20)??20)>=30?50:10):((('layer' in op?op.layer.frame.stage:20)??20)>=30?40:20);
+    else if(op.target.kind==='fence')pass=op.target.side<2?5:70;
     return column*100000+p.z*100+pass;
   }
   private compose(ops:TerrainOperation[],dynamic:TerrainOperation[]) {
@@ -121,12 +122,20 @@ export class TrainCompositor {
     return false;
   }
   private foregroundCovers(op:TerrainOperation,car:TerrainOperation) {
-    return this.tunnelCovers(op,car)||this.platformPass(op,car)==='foreground';
+    return this.tunnelCovers(op,car)||this.platformPass(op,car)==='foreground'||this.fencePass(op,car)==='foreground';
+  }
+  private fencePass(op:TerrainOperation,car:TerrainOperation) {
+    if(op.target.kind!=='fence'||car.target.kind!=='train')return;
+    const route=this.routes.get(car.target.carId);
+    const p=op.target.position;
+    if(route&&[route.from.position,route.to.position].some(q=>q.x===p.x&&q.y===p.y&&q.z===p.z))
+      return op.target.side<2?'background':'foreground';
   }
   private maskedBy(op:TerrainOperation,car:TerrainOperation) {
     if(!this.isMoving(car)||car.target.kind!=='train')return false;
     if(this.isMoving(op)&&'layer' in op&&'layer' in car)return compareTrainLayers(op.layer,car.layer)<0;
-    if(this.platformPass(op,car)==='background')return true;
+    if(this.platformPass(op,car)==='background'||this.fencePass(op,car)==='background')return true;
+    if(this.fencePass(op,car)==='foreground')return false;
     if(this.behindTrack(op,car))return true;
     const route=this.routes.get(car.target.carId)!;
     const pose=route.from.slope?route.from:route.to,slope=pose.slope;

@@ -173,7 +173,7 @@ public class RailwayConstructionTests
         var terrain=Occupied(Occupied(Terrain(),End,TerrainOccupantKind.Creek),other,TerrainOccupantKind.Mountain,new(1,2,3,4));
         var w=World(terrain);var plan=NormalRailwayConstruction.PreviewBuild(w,P,End);
         Assert.True(plan.Legal,plan.Reason);Assert.Equal(18_000_000,plan.Booking.Total);
-        var loss=Assert.Single(plan.Reclaimed);Assert.Equal(TerrainOccupantKind.Creek,loss.Occupant.Kind);
+        var loss=Assert.Single(plan.Reclaimed);Assert.Equal(TerrainOccupantKind.Creek,loss.Occupant!.Kind);
         Assert.Single(loss.Entity.Footprint.Members);Assert.Equal(1,loss.Entity.Id);
         Assert.Equal(2,terrain.Occupants.Length); // preview did not reclaim anything
         var after=Apply(w,plan).World;

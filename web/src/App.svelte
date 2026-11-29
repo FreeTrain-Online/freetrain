@@ -1,5 +1,6 @@
 <script lang="ts">
   import LandValue from './LandValue.svelte';
+  import {fenceName,fenceSides} from './lib/fence-edit.ts';
   import CityPopulation from './CityPopulation.svelte';
   import {fixedCityInspection,completedFixedCityOwner,type FixedCityInspection} from './lib/fixed-city-edit.ts';
   import { formatGameTime } from './lib/game-time.ts';
@@ -101,6 +102,13 @@
   const stationBuilding = $derived(mapSelection?.kind === 'station' ? read?.mixed?.stationGraph?.buildings.find(b=>b.id===mapSelection?.id) : undefined);
   const station = $derived(mapSelection?.kind === 'station' ? read?.stations.find(item => item.id === mapSelection?.id) : undefined);
   const cityBuilding = $derived(mapSelection?.kind === 'building' ? read?.mixed?.city?.structures.find(b=>b.id===mapSelection?.id) : undefined);
+  const selectedFence=$derived.by(()=>{
+    const selection=mapSelection;
+    if(selection?.kind!=='fence')return;
+    const {x,y,z}=selection.position;
+    return read?.mixed?.city?.fences.find(f=>f.hostOwnerId===selection.hostOwnerId&&
+      f.side===selection.side&&f.location.x===x&&f.location.y===y&&f.location.z===z);
+  });
   const building = $derived(mapSelection?.kind === 'building' ? read?.buildings.find(item => item.id === mapSelection?.id) : undefined);
   const track = $derived(mapSelection?.kind === 'track' ? read?.tracks.find(item => (item.entityId ?? `${item.position.x},${item.position.y},${item.position.z}`) === mapSelection?.id) : undefined);
   const railwayVoxel = $derived(mapSelection?.kind === 'railway' ? read?.mixed?.voxels.find(v=>v.ownerId===mapSelection?.id&&v.position.x===mapSelection.position.x&&v.position.y===mapSelection.position.y&&v.position.z===mapSelection.position.z) : undefined);
@@ -332,7 +340,7 @@
           <StationList {model} {view} selected={informationStationId} onselect={id=>request(()=>{informationStationId=id;})} onmove={moveStation} oninspect={inspectStation}/>
         {:else if panel === 'inspector'}
           {#if fleetTrain}<TrainInformation selectable={false} fleet={read?.mixed?.fleet} locale={view.locale} trainId={fleetTrain.id} onselect={chooseInformationTrain} onmove={id=>{followingTrainId=undefined;map.focusTrain(id);}} following={followingTrainId} onfollow={id=>{followingTrainId=id;if(id)map.focusTrain(id);}}/>{/if}
-          {#if mapSelection && mapObjectPosition}<p data-testid="selected-object">{text[mapSelection.kind]} · {mapSelection.id} · {mapObjectPosition.x}, {mapObjectPosition.y}, {mapObjectPosition.z}</p>{/if}
+          {#if mapSelection && mapObjectPosition}<p data-testid="selected-object">{text[mapSelection.kind]} · {#if mapSelection.kind!=='fence'}{mapSelection.id} · {/if}{mapObjectPosition.x}, {mapObjectPosition.y}, {mapObjectPosition.z}</p>{/if}
           {#if mixed && mapObjectPosition}<LandValue {model} {view} position={mapObjectPosition}/>{/if}
           {#if train}
             <h3>{train.name}</h3><dl class="details"><div><dt>{text.cars}</dt><dd>{train.cars}</dd></div><div><dt>{text.position}</dt><dd data-testid="train-position">{train.position.x}, {train.position.y}, {train.position.z}</dd></div><div><dt>{text.trainState}</dt><dd data-testid="train-state">{text[train.state]}</dd></div></dl>
@@ -382,6 +390,9 @@
               <FleetControllerManager {model} {view} location={railwayVoxel?.position} disabled={clockDisabled||synchronizing}/>
             {/if}
             {#if railwayVoxel?.supportedOwnerId}<p>{text.railwaySupportedOwner}: {railwayVoxel?.supportedOwnerId}</p>{/if}
+          {:else if selectedFence}
+            <p data-testid="fence-selection">{text[fenceName(selectedFence.definition.recipeId)]} · {text[fenceSides[selectedFence.side]]}</p>
+            <ObjectProvenance id={selectedFence.definition.contributionId} packId={selectedFence.definition.packId} locale={view.locale}/>
           {:else if mapSelection?.kind === 'terrain'}<p data-testid="terrain-surface">{text[({ground:'terrainGround',mountain:'terrainMountain',water:'terrainWater',underground:'terrainUnderground',terrace:'terrainTerrace',forest:'terrainForest',creek:'terrainCreek',cliff:'terrainCliff'} as const)[mapSelection.surface]]}</p><p>{text.terrainWorldHint}</p>
           {:else}<p>{mapSelection ? text.unavailableObject : text.pickObject}</p>{/if}
           {#if controllerStation || selectedPlatform}

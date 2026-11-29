@@ -25,6 +25,7 @@ import { demoCar, demoLoop } from './demo-railway-path.ts';
 import type { RailwayPickPolicy } from './railway-renderer.ts';
 import {stationNamePositions,type StationLabels} from './station-labels.ts';
 import {creekPreviewLayers} from './land-edit.ts';
+import {fencePreviewLayers} from './fence-edit.ts';
 export type SpriteKey = keyof typeof content.sprites;
 export type Selection = SceneTarget | { kind: 'train' | 'station' | 'building' | 'track'; id: string; position: Position };
 export interface MapOptions { landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; fleetPreview?:import('../generated/contracts.ts').FleetDeploymentCar[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; heightCut: number; level: number; night: boolean; winter: boolean; season?:Variant['season']; demoTime?:number; recolor: boolean; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
@@ -43,8 +44,8 @@ export class MapRenderer {
   private renderCatalog?:RenderCatalog;
   private stationGhostKey='';
   private stationGhost?:Awaited<ReturnType<RecipeImageCache['ready']>>;
-  private creekGhostKey='';
-  private creekGhost?:Awaited<ReturnType<RecipeImageCache['ready']>>;
+  private landGhostKey='';
+  private landGhost?:Awaited<ReturnType<RecipeImageCache['ready']>>;
   private motionPainted=false;
   resetTrainMotion() {this.motion.reset();this.motionPainted=false;}
   resumeTrainMotion(now:number) {this.motion.resume(now);this.motionPainted=false;}
@@ -75,6 +76,7 @@ export class MapRenderer {
         read.mixed.stationGraph?.buildings.map(b=>[b.id,b.definition,b.location]),
         read.mixed.stationGraph?.platforms.map(p=>[p.id,p.kind,p.location,p.direction,p.length,p.roof,p.yards]),
         read.mixed.city?.structures.map(b=>[b.id,b.definition,b.location,b.height,b.construction,b.halves]),
+        read.mixed.city?.fences,
         read.mixed.fleet?.trains.map(t=>[t.id,t.isReversed,t.cars.map(c=>[c.id,c.definition,c.state])])]]);
     delete this.canvas.dataset.demoTrain;delete this.canvas.dataset.demoLoop;
     this.space=mapSpace(read.map);
@@ -194,22 +196,25 @@ export class MapRenderer {
         const p=toScreen(site.position,camera,width,height,this.space);ctx.strokeStyle=site.skipped?'#b00020':options.remove?'#bf4a19':'#126e79';ctx.fillStyle=site.skipped?'#b0002030':options.remove?'#bf4a1940':'#126e7940';ctx.lineWidth=2;
         ctx.beginPath();ctx.moveTo(p.x,p.y-8*camera.zoom);ctx.lineTo(p.x+16*camera.zoom,p.y);ctx.lineTo(p.x,p.y+8*camera.zoom);ctx.lineTo(p.x-16*camera.zoom,p.y);ctx.closePath();ctx.fill();ctx.stroke();
       }
-      const creek=options.landPreview;
-      const creekKey=creek&&this.renderCatalog?JSON.stringify([creek,variant,options.heightCut]):'';
-      if(creekKey!==this.creekGhostKey){
-        this.creekGhostKey=creekKey;this.creekGhost=undefined;
-        if(creekKey&&creek&&this.renderCatalog){
-          const layers=creekPreviewLayers(this.renderCatalog,creek,Math.trunc((read.map.height-1)/2),options.heightCut,
-            options.heightCut===read.map.levels-1?read.terrain!.waterLevel:0);
+      const land=options.landPreview;
+      const water=options.heightCut>=read.map.levels-1?read.terrain!.waterLevel:0;
+      const landKey=land&&this.renderCatalog?JSON.stringify([land,variant,options.heightCut,water]):'';
+      if(landKey!==this.landGhostKey){
+        this.landGhostKey=landKey;this.landGhost=undefined;
+        if(landKey&&land&&this.renderCatalog){
+          const previewLayers=land.query.action==='fence'?fencePreviewLayers:creekPreviewLayers;
+          const layers=previewLayers(this.renderCatalog,land,Math.trunc((read.map.height-1)/2),options.heightCut,water);
           if(layers.length)void this.terrainCache.ready(this.renderCatalog,layers,variant).then(ready=>{
-            if(this.creekGhostKey===creekKey){this.creekGhost=ready;this.invalidate();}
-          }).catch(()=>{if(this.creekGhostKey===creekKey)this.invalidate();});
+            if(this.landGhostKey===landKey){this.landGhost=ready;this.invalidate();}
+          }).catch(()=>{if(this.landGhostKey===landKey)this.invalidate();});
         }
       }
-      if(this.creekGhost){
-        ctx.save();ctx.globalAlpha=.55;this.creekGhost.draw(ctx,this.terrainView);ctx.restore();
+      if(this.landGhost){
+        ctx.save();ctx.globalAlpha=.55;this.landGhost.draw(ctx,this.terrainView);ctx.restore();
       }
-      this.canvas.dataset.creekGhostCells=String(this.creekGhost?.layers.length??0);
+      const fencePreview=land?.query.action==='fence',ghostCount=this.landGhost?.layers.length??0;
+      this.canvas.dataset.creekGhostCells=String(fencePreview?0:ghostCount);
+      this.canvas.dataset.fenceGhostEdges=String(fencePreview?ghostCount:0);
       // The ghost uses the server's exact visited cells and patterns. A height
       // cut hides the overlay at that level just as it hides constructed rail.
       ctx.save();

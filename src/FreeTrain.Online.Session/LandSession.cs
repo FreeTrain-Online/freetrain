@@ -8,8 +8,9 @@ public sealed partial class SessionHost
     private MixedSessionState LandState(LandQuery q)
     {
         if(q.Anchor==null || q.End==null || q.ExpectedWorldEpoch<1 || q.ExpectedGeometryRevision<0 || q.ExpectedMinute<0 ||
-            q.Action is not ("buy" or "sell" or "inspect" or "cover" or "removeCover" or "bulldoze") ||
-            (q.Action=="cover" ? q.Definition==null : q.Definition!=null)) throw new ArgumentException("invalidInput");
+            q.Action is not ("buy" or "sell" or "inspect" or "cover" or "removeCover" or "bulldoze" or "fence") ||
+            (q.Action is "cover" or "fence" ? q.Definition==null : q.Definition!=null) ||
+            (q.Action=="fence" ? q.FenceSide is <0 or >3 : q.FenceSide!=null)) throw new ArgumentException("invalidInput");
         var state=RailwayState(q.ExpectedWorldEpoch,q.ExpectedGeometryRevision,q.ExpectedContentVersion);
         ValidateQuoteMinute(q.ExpectedMinute);
         return CityHeat.Enable(state); // private candidate only; inspection never activates shared state
@@ -19,6 +20,8 @@ public sealed partial class SessionHost
         var before = new CityCandidate(state.Construction, state.Clock.Capture(), state.Random.Capture());
         var anchor = new Location(q.Anchor.X, q.Anchor.Y, q.Anchor.Z);
         var end = new Location(q.End.X, q.End.Y, q.End.Z);
+        if (q.Action == "fence" && q.Definition is {} fence)
+            return FenceConstruction.Preview(before, anchor, end, new(fence.PackId, fence.ContributionId, fence.RecipeId), q.FenceSide);
         if (q.Action == "cover" && q.Definition is {} d)
         {
             var definition = new DefinitionReference(d.PackId, d.ContributionId, d.RecipeId);
@@ -42,11 +45,13 @@ public sealed partial class SessionHost
                 try
                 {
                     var plan=PlanLand(state,q);
-                    if(q.Action=="cover" || q.Action!="inspect" && plan.Cells.Any(c=>c.Status is "buyable" or "sellable" or "placeable" or "removable")) MixedWire.ValidateTransition(state,LandTrading.Commit(state,plan));
-                    var legal=q.Action is "inspect" or "cover" || plan.Cells.Any(c=>c.Status is "buyable" or "sellable" or "placeable" or "removable");
+                    var legal = CanApplyLand(q, plan);
+                    if (q.Action != "inspect" && legal) MixedWire.ValidateTransition(state, LandTrading.Commit(state, plan));
                     PositionRead Position(Location p)=>new(p.X,p.Y,p.Z);
+                    DefinitionRead? Definition(DefinitionReference? d)=>d==null?null:new(d.PackId,d.ContributionId,d.RecipeId);
                     return new(q,legal,legal?null:"noEligibleCells",plan.Amount,
-                        plan.Cells.Select(c=>new LandCellRead(Position(c.Position),c.Status,c.Value,c.OwnerId,c.Definition is {} d?new(d.PackId,d.ContributionId,d.RecipeId):null,c.CreekConnections)).ToArray(),
+                        plan.Cells.Select(c=>new LandCellRead(Position(c.Position),c.Status,c.Value,c.OwnerId,Definition(c.Definition),c.CreekConnections,
+                            c.FenceEdges.IsDefault ? null : c.FenceEdges.Select(e=>new LandFenceEdgeRead(e.Side,Definition(e.Previous))).ToArray())).ToArray(),
                         plan.Reclaimed.Select(r=>new LandReclamationRead(r.Owner.Id,Position(r.Owner.Anchor),r.Owner.Value,r.RemovalCost)).ToArray(),
                         plan.Cells.Select(c=>c.Position).Concat(plan.Reclaimed.SelectMany(r=>r.Owner.Footprint.At(r.Owner.Anchor).Select(c=>c.Position)))
                             .Distinct().Select(Position).ToArray());
@@ -63,7 +68,7 @@ public sealed partial class SessionHost
             if(command.Query.Action=="inspect") return "invalidInput";
             using var review=ReviewQuote(command.Query,()=>PreviewLand(command.Query));
             var state=LandState(command.Query);var plan=PlanLand(state,command.Query);
-            if(command.Query.Action!="cover" && !plan.Cells.Any(c=>c.Status is "buyable" or "sellable" or "placeable" or "removable")) return "invalidPlacement";
+            if(!CanApplyLand(command.Query, plan)) return "invalidPlacement";
             if(plan.Amount!=command.ExpectedAmount) return "staleRevision";
             var after=LandTrading.Commit(state,plan);MixedWire.ValidateTransition(state,after);
             mixedState=after;terrainState=null;ConsumeQuote(command.Query);return null;
@@ -71,4 +76,7 @@ public sealed partial class SessionHost
         catch(InvalidOperationException ex) when(ex.Message is "staleEpoch" or "staleRevision" or "operationUnavailable") {return ex.Message;}
         catch(Exception ex) when(ex is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException) {return "invalidPlacement";}
     }
+    private static bool CanApplyLand(LandQuery query, LandTradePlan plan) =>
+        query.Action is "inspect" or "cover" || query.Action == "fence" && query.FenceSide == null ||
+        plan.Cells.Any(c => c.Status is "buyable" or "sellable" or "placeable" or "removable");
 }

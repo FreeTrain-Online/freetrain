@@ -141,7 +141,7 @@ public class TunnelConstructionTests
         terrain=new(Profile.Terrain,terrain.Name,new(40,32,8),0,grid,new(id+2,entities.ToImmutableArray()),occupants);
         w=MixedWorld.FromTerrain(Profile,terrain);
         var plan=TunnelRailwayConstruction.Preview(w,Start,Start with{X=16});
-        Assert.NotNull(Assert.Single(plan.Reclaimed).Occupant.Forest);Assert.Equal(36_000_000,plan.Booking.Total);
+        Assert.NotNull(Assert.Single(plan.Reclaimed).Occupant!.Forest);Assert.Equal(36_000_000,plan.Booking.Total);
         w=Apply(w,plan);
         var request=new EmptyWorldRequest(WorldCreationProfile.Id,terrain.Name,new(40,32,8),0);
         var session=new MixedSessionState(new(w),TerrainProvenance.From(request),revision:w.Revision);

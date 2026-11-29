@@ -68,12 +68,13 @@ public static class StationBuildingConstruction
                     if (occupancy.Entity is {} entity)
                     {
                         var occupant = terrain.OccupantAt(p);
-                        if (occupant == null) return Reject("unavailableReclamationHandler");
+                        if (occupant == null && world.City?.IsFenceHost(entity.Id) != true)
+                            return Reject("unavailableReclamationHandler");
                         reclaimed.TryAdd(entity.Id,new(entity,occupant));
                     }
                 }
                 foreach (var id in reclaimed.Keys) entities.Remove(id);
-                if (reclaimed.Count != 0)
+                if (reclaimed.Values.Any(r => r.Occupant != null))
                     terrain = terrain.Replace(terrain.Revision,terrain.Cells,terrain.WaterLevel,
                         new(terrain.Spatial.NextEntityId,terrain.Spatial.Entities.Where(e=>!reclaimed.ContainsKey(e.Id)).ToImmutableArray()),
                         terrain.Occupants.Where(o=>!reclaimed.ContainsKey(o.EntityId)));
@@ -93,7 +94,7 @@ public static class StationBuildingConstruction
                 if (!listener.Stations.SequenceEqual(graph.Listeners.Single(l=>l.ProviderId == listener.ProviderId).Stations))
                     entities[listener.ProviderId] = entities[listener.ProviderId] with {Revision=checked(entities[listener.ProviderId].Revision+1)};
             var candidate = world.Replace(world.Revision,terrain,new(next,entities.Values.OrderBy(e=>e.Id).ToImmutableArray()),
-                world.Voxels,world.Slopes,stations:changed,city:world.City?.WithSpatialRevisions(entities.Values));
+                world.Voxels,world.Slopes,stations:changed,city:world.City?.ReclaimFenceHosts(reclaimed.Keys).WithSpatialRevisions(entities.Values));
             return new(world,candidate,removal,building,type.Bounds(building.Location).Locations(),reclaimed.Values,booking);
         }
         catch (OverflowException) { return Reject("constructionOverflow"); }

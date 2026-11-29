@@ -27,10 +27,13 @@ public sealed record CancelCityConstructionCommand(CityQuery Query) : CommandPay
 
 public sealed record LandQuery(long ExpectedWorldEpoch, long ExpectedGeometryRevision, long ExpectedMinute,
     string ExpectedContentVersion, string Action, PositionRead Anchor, PositionRead End,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefinitionRead? Definition = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefinitionRead? Definition = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? FenceSide = null);
 public sealed record LandCellRead(PositionRead Position, string Status, long Value, long? OwnerId,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefinitionRead? Definition = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? CreekConnections = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? CreekConnections = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LandFenceEdgeRead[]? FenceEdges = null);
+public sealed record LandFenceEdgeRead(int Side, DefinitionRead? Previous);
 public sealed record LandReclamationRead(long OwnerId, PositionRead Position, long Value, long RemovalCost);
 public sealed record LandPreviewRead(LandQuery Query, bool Legal, string? Reason, long Amount,
     LandCellRead[] Cells, LandReclamationRead[] Reclaimed, PositionRead[] Positions);

@@ -3,6 +3,7 @@ import { RecipeImageCache, instantiate, traversal, type RenderCatalog } from './
 import {cityCatalogChoice,fixedCityDefinitions,type CityCatalogChoice} from './fixed-city-edit.ts';
 import { bundledCatalog } from './bundled-catalog.ts';
 import type { SignalDirection } from './building-catalog.ts';
+import {fenceLayer} from './fence-edit.ts';
 
 const cache = new RecipeImageCache();
 const previews = new Map<string, Promise<string>>();
@@ -36,6 +37,13 @@ export function catalogPreviewLayers(content:RenderCatalog,id:string,direction?:
   content=staticGroundArt(content);
   const recipe=content.renderRecipes.find(recipe=>recipe.id===id);
   if(!recipe)throw new Error('Catalog preview unavailable');
+  if(recipe.handler==='fence'){
+    const layers=[];
+    for(let i=0;i<=3;i++)layers.push(
+      fenceLayer(recipe,id,{x:i,y:0,z:0},0,0),fenceLayer(recipe,id,{x:i,y:3,z:0},0,2),
+      fenceLayer(recipe,id,{x:0,y:i,z:0},0,3),fenceLayer(recipe,id,{x:3,y:i,z:0},0,1));
+    return traversal(layers);
+  }
   if(recipe.handler==='creek')return traversal(Array.from({length:9},(_,y)=>instantiate(recipe,id,[0,y,0],{selectors:{connections:10}})).flat());
   if(recipe.handler==='vinyl')return traversal(Array.from({length:9},(_,i)=>{
     const x=i%3,y=Math.floor(i/3);

@@ -1639,10 +1639,11 @@ export interface LandQuery {
   expectedGeometryRevision: Counter;
   expectedMinute: Counter;
   expectedContentVersion: "terrain-content-1" | "mixed-railway-content-1";
-  action: "buy" | "sell" | "inspect" | "cover" | "removeCover" | "bulldoze";
+  action: "buy" | "sell" | "inspect" | "cover" | "removeCover" | "bulldoze" | "fence";
   anchor: Position;
   end: Position;
   definition?: Definition | null;
+  fenceSide?: number;
 }
 export interface Accepted {
   type: "accepted";
@@ -2594,6 +2595,19 @@ export interface LandCell {
   ownerId: Counter | null;
   definition?: Definition;
   creekConnections?: number;
+  /**
+   * @minItems 1
+   * @maxItems 4
+   */
+  fenceEdges?:
+    | [LandFenceEdge]
+    | [LandFenceEdge, LandFenceEdge]
+    | [LandFenceEdge, LandFenceEdge, LandFenceEdge]
+    | [LandFenceEdge, LandFenceEdge, LandFenceEdge, LandFenceEdge];
+}
+export interface LandFenceEdge {
+  side: number;
+  previous: Definition | null;
 }
 export interface LandReclamation {
   ownerId: Counter;

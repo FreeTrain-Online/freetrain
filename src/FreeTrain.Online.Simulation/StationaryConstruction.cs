@@ -68,12 +68,13 @@ public static class StationaryConstruction
                     {
                         if (!entity.SilentlyReclaimable) return Reject("obstacle");
                         var occupant = terrain.OccupantAt(q);
-                        if (occupant == null) return Reject("unavailableReclamationHandler");
+                        if (occupant == null && world.City?.IsFenceHost(entity.Id) != true)
+                            return Reject("unavailableReclamationHandler");
                         reclaimed.TryAdd(entity.Id,new(entity,occupant));
                     }
                 }
                 foreach (var id in reclaimed.Keys) entities.Remove(id);
-                if (reclaimed.Count != 0)
+                if (reclaimed.Values.Any(r => r.Occupant != null))
                     terrain = terrain.Replace(terrain.Revision,terrain.Cells,terrain.WaterLevel,
                         new(terrain.Spatial.NextEntityId,terrain.Spatial.Entities.Where(e => !reclaimed.ContainsKey(e.Id)).ToImmutableArray()),
                         terrain.Occupants.Where(o => !reclaimed.ContainsKey(o.EntityId)));
@@ -87,7 +88,7 @@ public static class StationaryConstruction
                 booking = ConstructionBooking.None;
             }
             if (voxels.Count > NormalRailwayConstruction.MaximumRailwayVoxels) return Reject("railwayCapacityLimit");
-            var candidate = world.Replace(world.Revision,terrain,new(nextId,entities.Values.OrderBy(e => e.Id).ToImmutableArray()),voxels.Values,world.Slopes);
+            var candidate = world.Replace(world.Revision,terrain,new(nextId,entities.Values.OrderBy(e => e.Id).ToImmutableArray()),voxels.Values,world.Slopes,city:world.City?.ReclaimFenceHosts(reclaimed.Keys));
             return new(Topology(),candidate,booking,reclaimed.Values,[],[],[],RailwayHandler.Stationary);
         }
         catch (OverflowException) { return Reject("constructionOverflow"); }
@@ -116,7 +117,7 @@ public static class StationaryConstruction
                 pending.Add(new(order,order,due,Handler(cell),0)); order = checked(order+1);
             }
         }
-        candidate = before.World.Replace(before.World.Revision,candidate.Terrain,candidate.Spatial.Capture(),voxels.Values,candidate.Slopes);
+        candidate = before.World.Replace(before.World.Revision,candidate.Terrain,candidate.Spatial.Capture(),voxels.Values,candidate.Slopes,city:candidate.City);
         var accounts = before.Construction.Accounts.Book(plan.Booking,candidate.Revision,before.Clock.Time,plan.Topology.Removal?"stationaryRemoval":"stationarySite");
         return before.Successor(before.Revision,new(candidate,accounts),before.ConstructionMode,random.Capture(),clock with { NextOrder=order,Pending=pending.ToImmutable() });
     }

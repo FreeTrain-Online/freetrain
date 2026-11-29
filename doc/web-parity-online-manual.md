@@ -147,3 +147,16 @@ mixes, rectangle/level selection, catalog art, exact full-area cost review and
 real removal. This is separate from buying/selling property or inspecting live
 land value. Enter confirms after review; Escape cancels. Source crop/remover
 dispositions and later forest/rice/creek owners remain explicit in the report.
+
+## P7-20 portable fence editing
+
+Open **Land and ground cover** (`O`), choose **Fences**, and select a style or
+**Remove fence**. For a straight line, pick two points on the map at one level.
+The second point sets the side of the snapped line. With coordinates, choose
+a parallel side using **Side of cell**. Lines are free. A rectangle edits its
+perimeter and costs ¥1 per cell in the whole rectangle.
+
+Review the displayed edges and charge, then confirm with Enter or the
+confirmation button. Escape cancels a draft. Inspect a visible fence to read
+its style and side. When both sides of a shared boundary have fences, removing
+one side leaves the other. [Fence source and browser evidence](web-parity-fences.md).

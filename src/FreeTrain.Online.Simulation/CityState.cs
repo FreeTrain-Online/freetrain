@@ -246,6 +246,13 @@ public sealed class CityGraph
             throw new ArgumentException("Invalid city owner callback binding.");
     }
     public bool IsSpatialOwner(long id) => structures.ContainsKey(id)||ground.ContainsKey(id)||properties.Contains(id)||fenceHosts.ContainsKey(id);
+    internal bool ContainsFence(CityFence fence) => fencesByOwner.GetValueOrDefault(fence.HostOwnerId)?.Contains(fence) == true;
+    internal bool IsFenceHost(long id) => fenceHosts.ContainsKey(id);
+    internal CityGraph ReclaimFenceHosts(IEnumerable<long> ids)
+    {
+        var reclaimed = ids.Where(IsFenceHost).ToHashSet();
+        return reclaimed.Count == 0 ? this : new(Profile, CityConstruction.Without(State, reclaimed));
+    }
     public CityStructure Structure(long id) => structures.TryGetValue(id,out var s) ? s : throw new ArgumentException("Unknown city structure.");
     public Population ProducerPopulation(long ownerId)
     {

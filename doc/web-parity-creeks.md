@@ -47,7 +47,7 @@ The authority is ExAV 2.1.1.12, Git `883cf7d81cf49db25ff38cd3a25d0f140afe31a0`,
 | 1 CreekBuilder | P7-19 owned Land flow plus P3 unowned authoring. |
 | 2 greenhouse builders | P7-19. X caps run 2,1,0 and Y caps run 0,1,2. A singleton uses 2 in either direction. Both have three prepared 32×24 crops and a base-5 agricultural listener. The source books ¥200,000 per successful owned cell, then ¥200,000 per selected cell. Replacement and removal detach both sides of catchment membership. |
 | 1 Bulldozer | P7-19 Land action for one-level rectangle clearing of ground cover, property, creek and flat Mountains. It charges ¥5,000,000 per removed owner. Clearing a non-flat Mountain's trees preserves the corners and is free. The broad native dispatch for buildings, rail, and other infrastructure is source-only here. Those objects use their own existing browser tools with their own dependency and booking checks. The commented BulldozerEx is unregistered. |
-| 16 fence builders and 1 fence remover | P7-20. |
+| 16 fence builders and 1 fence remover | [P7-20](web-parity-fences.md). |
 
 All 66 registrations are accounted for. Variable-level streams remain the
 optional STRETCH-WATER enhancement. The bundled creek is a decorative ground
@@ -66,5 +66,5 @@ The rendering tests exercise all mask selectors and alpha picks, joined preview
 crops, invalid quote rejection, and the six greenhouse crops.
 
 Chromium evidence and run counts are recorded in
-`tmp/p7-19-validation.json`. Native desktop, optional content, fences and P7
-phase acceptance retain their own gates.
+`tmp/p7-19-validation.json`. Native desktop, optional content and P7 phase
+acceptance retain their own gates.

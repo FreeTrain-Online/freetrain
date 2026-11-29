@@ -1,4 +1,5 @@
 import {cityProfile,cityOwners,validCitySuccessor} from './city-state.ts';
+import {fenceSelection,findFence} from './fence-edit.ts';
 import {retainUnchanged} from './immutable-sharing.ts';
 import {entitiesById} from './entity-index.ts';
 import {passagePath} from './passage-edit.ts';
@@ -173,12 +174,15 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
       new Set(delta.terrain.occupants.map(o=>o.entityId)).size!==delta.terrain.occupants.length||
       delta.terrain.occupants.some(o=>delta.removed.entityIds?.includes(o.entityId)))return;
     const old={get:(id:string)=>terrainById(state.entities!,id,e=>e.id)};
-    // City owners can be created and revised between coalesced publications.
-    // Their original identity must still be at or above the prior allocator.
+    // A mixed catch-up delta can span owner creation and a later fence edit,
+    // including a Traffic or terrain owner. Bound new revisions by the number
+    // of publications represented and retain the allocator check.
+    const publicationCount=mixed?BigInt(delta.revision)-BigInt(state.revision):1n;
     const cityIds=new Set(cityOwners(nextMixed?.city).map(o=>o.id));
     for(const e of delta.entities!) {
       const before=old.get(e.id);
-      if(!before?(BigInt(e.id)<BigInt(mixed?state.mixed!.nextEntityId:state.terrain.nextEntityId)||e.revision!=='0'&&!cityIds.has(e.id)):
+      if(!before?(BigInt(e.id)<BigInt(mixed?state.mixed!.nextEntityId:state.terrain.nextEntityId)||
+        BigInt(e.revision)>=publicationCount&&!cityIds.has(e.id)):
         (BigInt(e.revision)<BigInt(before.revision)||
           e.revision===before.revision&&JSON.stringify(e)!==JSON.stringify(before)))return;
     }
@@ -377,6 +381,24 @@ export function parseLandPreview(value:unknown):import('../generated/contracts.t
    p.cells.some(c=>BigInt(c.value)<0n||c.ownerId!==null&&BigInt(c.ownerId)<1n) ||
    p.reclaimed.some(r=>BigInt(r.ownerId)<1n||BigInt(r.value)<0n||BigInt(r.removalCost)<0n))throw new Error('Inconsistent land preview');
  const q=p.query,sx=Math.abs(q.end.x-q.anchor.x)+1,sy=Math.abs(q.end.y-q.anchor.y)+1;
+ if(q.action==='fence'){
+  const d=findFence(q.definition), selection=fenceSelection(q.anchor,q.end,q.fenceSide);
+  if(!d||p.reclaimed.length||p.positions.length!==p.cells.length)throw new Error('Invalid fence review');
+  if(!p.legal&&p.reason==='invalidPlacement'&&!p.cells.length)return p;
+  if(!selection||p.cells.length!==selection.cells.length||p.cells.some((c,i)=>{
+   const expected=selection.cells[i],edges=c.fenceEdges;
+   if(key(c.position)!==key(expected.position)||key(c.position)!==key(p.positions[i])||c.value!=='0'||c.definition||c.creekConnections!==undefined)return true;
+   if(c.status==='outside')return edges!==undefined||c.ownerId!==null;
+   return edges?.length!==expected.sides.length||edges.some((e,j)=>e.side!==expected.sides[j]||
+    e.previous!==null&&(!c.ownerId||findFence(e.previous)?.remover!==false))||
+    c.status!==(d.remover?edges.some(e=>e.previous!==null)?'removable':'notCover':'placeable');
+  }))throw new Error('Invalid fence edges');
+  const legal=q.fenceSide===undefined||p.cells.some(c=>c.status==='placeable'||c.status==='removable');
+  const amount=legal&&q.fenceSide===undefined?BigInt(d.price)*BigInt(selection.area):0n;
+  if(legal!==p.legal||amount!==BigInt(p.amount)||!legal&&p.reason!=='noEligibleCells')throw new Error('Invalid fence amount');
+  return p;
+ }
+ if(q.fenceSide!==undefined||p.cells.some(c=>c.fenceEdges!==undefined))throw new Error('Unexpected fence selection');
  const d=cityProfile.ground.find(d=>d.reference.packId===q.definition?.packId&&d.reference.contributionId===q.definition?.contributionId&&d.reference.recipeId===q.definition?.recipeId);
  if(q.action==='cover'&&d?.handler==='creek'){
   if(!p.legal){if(p.cells.length||p.reclaimed.length||p.positions.length)throw new Error('Invalid creek rejection');return p;}

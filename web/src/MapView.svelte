@@ -1,5 +1,6 @@
 <script lang="ts">
  import LandControls from './LandControls.svelte';
+ import {alignFenceEnd,fencePointerSide} from './lib/fence-edit.ts';
  import FixedCityControls from './FixedCityControls.svelte';
   import {initialStationLabels,persistStationLabels} from './lib/station-labels.ts';
   import TrainInformation from './TrainInformation.svelte';
@@ -59,7 +60,7 @@
   let night = $state(false), winter = $state(false), recolor = $state(false);
   let preview = $state<Position>(), selectedPosition = $state<Position>();
   let railControls=$state<{cancelDraft:()=>boolean;usesAutomaticPick:()=>boolean;isRemoving?:()=>boolean;usesSlopePick?:()=>boolean;pickPosition?:(p:Position,append?:boolean)=>void;hoverPosition?:(p?:Position)=>void}>();
-  let landControls=$state<LandControls>(),landPicked=$state<Position>(),landPreview=$state<import('./generated/contracts.ts').LandPreview>();
+  let landControls=$state<LandControls>(),landPicked=$state<{position:Position;side?:number}>(),landPreview=$state<import('./generated/contracts.ts').LandPreview>();
   let cityControls=$state<FixedCityControls>(),cityPicked=$state<Position>(),cityPreview=$state<import('./generated/contracts.ts').FixedCityPreview>();
   export async function removeCity(position:Position){if(tool!=='remove')activateTool('remove');await tick();removePicked={...position};}
   let stationControls=$state<StationControls>(),stationPicked=$state<Position>(),stationPreview=$state<import('./generated/contracts.ts').StationBuildingPreview>(),platformPreview=$state<import('./lib/wide-platform-edit.ts').StationAccessoryPreview>();
@@ -261,7 +262,20 @@
     if(deploymentPicking&&!blocked){const location=renderer?.pickLocation(p,{kind:'railOrGround'});if(location)ondeploymentpick(location);}
     else if (tool === 'inspect') { onselect(renderer?.pick(p, camera.zoom)); }
     else if(tool==='terrain'&&!blocked&&!panel)pickCorner(event,false);
-    else if(railway&&tool==='land'&&!blocked&&!panel){landPicked=landControls?.usesAutomaticPick()?renderer?.pickLocation(p,{kind:'ground'}):tileAt(p,railLevel,camera,width,height,space);}
+    else if(railway&&tool==='land'&&!blocked&&!panel){
+      const policy=landControls?.pickPolicy()??{kind:'ground'};
+      const position=policy.kind==='sameLevel'?tileAt(p,policy.level,camera,width,height,space):renderer?.pickLocation(p,policy);
+      if(position){
+        const anchor=landControls?.fenceAnchor();
+        const aligned=anchor&&alignFenceEnd(anchor,position);
+        const endpoint=aligned&&space.project(aligned);
+        const side=anchor&&aligned&&endpoint?fencePointerSide(anchor,aligned,{
+          x:Math.floor((p.x-width/2)/camera.zoom+camera.x-endpoint.x),
+          y:Math.floor((p.y-height/2)/camera.zoom+camera.y-endpoint.y),
+        }):undefined;
+        landPicked={position,side};
+      }
+    }
     else if(railway&&tool==='city'&&!blocked&&!panel){cityPicked=cityControls?.usesAutomaticPick()?renderer?.pickLocation(p,{kind:'ground'}):tileAt(p,railLevel,camera,width,height,space);}
     else if(railway&&tool==='station'&&!blocked&&!panel){
       const selected=stationControls?.isRemoving()?renderer?.pick(p,camera.zoom):undefined;
@@ -501,7 +515,7 @@
     {#key cornerGeneration}<RemoveControls oncitypreview={p=>{cityPreview=p;dirty=true;}} onstationpreview={p=>{stationPreview=p;dirty=true;}} bind:this={removeControls} {model} {view} picked={removePicked} bind:level={removeLevel} {heightCut} onpreview={p=>{terrainSites=[...(p?.positions??[]).map(position=>({position,skipped:false})),...(p?.skipped??[]).map(s=>({position:s.position,skipped:true}))];removalPath=p?.path??[];dirty=true;}} onpoints={p=>{railPoints=p;dirty=true;}} onreset={()=>{removePicked=undefined;}} onreveal={()=>{heightCut=removeLevel;}}/>{/key}
   {/if}
   {#if railway && tool==='land' && !panel}
-    {#key cornerGeneration}<LandControls bind:this={landControls} {model} {view} picked={landPicked} bind:level={railLevel} {heightCut} onpreview={p=>{landPreview=p?.cells.some(c=>c.creekConnections!==undefined)?p:undefined;terrainSites=p?.cells.length?p.cells.map(c=>({position:c.position,skipped:!['buyable','sellable','placeable','removable'].includes(c.status)})):p?.positions.map(position=>({position,skipped:false}));dirty=true;}} onpick={()=>{landPicked=undefined;focusMap();}} onreveal={()=>{heightCut=railLevel;}}/>{/key}
+    {#key cornerGeneration}<LandControls bind:this={landControls} {model} {view} picked={landPicked} bind:level={railLevel} {heightCut} onpreview={p=>{landPreview=p?.legal&&(p.query.action==='fence'||p.cells.some(c=>c.creekConnections!==undefined))?p:undefined;terrainSites=p?.cells.length?p.cells.map(c=>({position:c.position,skipped:!['buyable','sellable','placeable','removable'].includes(c.status)})):p?.positions.map(position=>({position,skipped:false}));dirty=true;}} onpick={()=>{landPicked=undefined;focusMap();}} onreveal={()=>{heightCut=railLevel;}}/>{/key}
   {/if}
   {#if railway && tool==='city' && !panel}
     {#key cornerGeneration}<FixedCityControls bind:this={cityControls} {model} {view} picked={cityPicked} bind:level={railLevel} {heightCut} onpreview={p=>{cityPreview=p;dirty=true;}} onpick={()=>{cityPicked=undefined;focusMap();}} onreveal={()=>{heightCut=view.read!.map.levels-1;}} {oncatalog}/>{/key}

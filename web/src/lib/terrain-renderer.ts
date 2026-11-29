@@ -1,6 +1,6 @@
 import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import {landPropertyArt} from './land-property-art.ts';
-import {CityRenderPlan,type CityTarget} from './city-renderer.ts';
+import {CityRenderPlan,type CityTarget,type FenceTarget} from './city-renderer.ts';
 import { speedLimitCatalog } from './speed-limit-display.ts';
 import { terrainLookup, terrainChangedColumns } from './terrain-state.ts';
 // Stable ExAV 2.1.1.12: QuarterViewDrawer, MountainVoxel.drawGround/drawTrees,
@@ -16,7 +16,7 @@ import type { TrainTarget } from './train-renderer.ts';
 import {StationRenderPlan,type StationTarget} from './station-renderer.ts';
 type Occupant=NonNullable<ReadState['terrain']>['occupants'][number];
 export interface TerrainTarget { kind:'terrain'; id:string; position:Position; surface:'ground'|'mountain'|'water'|'underground'|'terrace'|'forest'|'creek'|'cliff' }
-export type SceneTarget=TerrainTarget|RailwayTarget|TrainTarget|StationTarget|CityTarget;
+export type SceneTarget=TerrainTarget|RailwayTarget|TrainTarget|StationTarget|CityTarget|FenceTarget;
 type TerrainMask={left:number;top:number;rows:readonly string[];key:string};
 type Operation = ({ target:SceneTarget; points:Point[]; color:string; edge?:string } | {target:SceneTarget; layer:Layer;widePlatformAxis?:'x'|'y'}) & {tunnel?:'portal'|'interior';terrainMasks?:readonly TerrainMask[]};
 export type TerrainOperation = Operation;
@@ -156,7 +156,7 @@ export class TerrainScene {
     // behind rail overhangs, without changing terrain's source depth order.
     const gridBuckets=new Map<string,{mask:TerrainMask;z:number;rail:boolean;right:number;bottom:number}[]>();
     if(railway)for(const index of new Set([...stations.columnIndices,...city.columnIndices,...read.mixed!.voxels.map(v=>{const s=space.storage(v.position);return s.v*read.map.width+s.h;})])) {
-      for(const op of [...railway.operations(index,cut,t.waterLevel,full,t.cells[index].ground),...stations.operations(index,cut,t.waterLevel,full),...city.operations(index,cut,t.waterLevel,full)])if('layer' in op&&op.target.kind!=='train') {
+      for(const op of [...railway.operations(index,cut,t.waterLevel,full,t.cells[index].ground),...stations.operations(index,cut,t.waterLevel,full),...city.operations(index,cut,t.waterLevel,full),...city.fenceOperations(index,cut,t.waterLevel,full)])if('layer' in op&&op.target.kind!=='train') {
         const l=op.layer,f=l.frame,maskId=f.masks![`${variant.season}/${variant.night?'night':'day'}`],rows=catalog.masks[maskId];
         const [x,y,z]=l.position,[ax,ay]=f.anchor!,[,,w,h]=f.rectangle!;
         const left=16*(x+y)-ax,top=8*(y-x)-16*z-ay;
@@ -273,9 +273,20 @@ export class TerrainScene {
         if(railway) {
           if(!reused) {
             const column=ops.splice(start);
+            const groundCount=column.length;
             column.push(...railway.operations(index,cut,t.waterLevel,full,t.cells[index].ground));
             column.push(...stations.operations(index,cut,t.waterLevel,full),...city.operations(index,cut,t.waterLevel,full));
-            column.sort((a,b)=>a.target.position.z-b.target.position.z);ops.push(...column);
+            const fences=city.fenceOperations(index,cut,t.waterLevel,full);
+            // Plain terrain precedes the voxel. North and east are painted
+            // behind its payload, south and west in front of it.
+            if(fences.length){
+              const ground=new Set(column.slice(0,groundCount).filter(op=>op.target.kind==='terrain'&&
+                ['ground','water','underground'].includes(op.target.surface)));
+              const pass=(op:Operation)=>op.target.kind==='fence'?op.target.side<2?1:3:ground.has(op)?0:2;
+              column.push(...fences);
+              column.sort((a,b)=>a.target.position.z-b.target.position.z||pass(a)-pass(b));
+            }else column.sort((a,b)=>a.target.position.z-b.target.position.z);
+            ops.push(...column);
           }
           if(cellCache.size<maximumCachedCells)cellCache.set(index,{signature,operations:ops.slice(start)});
         }

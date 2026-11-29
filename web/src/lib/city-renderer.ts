@@ -7,13 +7,17 @@ import {WorldSpace,type Point} from './map-geometry.ts';
 import {instantiate,variableFrames,variantKey,type Layer,type RecipeOptions,type RenderCatalog,type Variant} from './content-recipes.ts';
 import {cityProfile} from './city-state.ts';
 import {constructionParts} from './construction-renderer.ts';
+import {fenceLayer} from './fence-edit.ts';
 export type CityTarget = {kind:'building';id:string;position:Position;definition:Definition} | {kind:'terrain';id:string;position:Position;surface:'ground'};
+export type FenceTarget={kind:'fence';id:string;hostOwnerId:string;position:Position;side:number};
+type FenceOperation={target:FenceTarget;layer:Layer};
 export type CityOperation={target:CityTarget;layer:Layer;halfHeight?:number}|{target:CityTarget;points:Point[];color:string};
 const key=(p:Position)=>`${p.x},${p.y},${p.z}`;
 export class CityRenderPlan {
   readonly layers:Layer[]=[];
   readonly columnIndices=new Set<number>();
   private columns=new Map<number,{operations:CityOperation[];bases:CityTarget[]}>();
+  private fences=new Map<number,FenceOperation[]>();
   private halves=new Set<string>();
   private tops=new Map<string,number>();
   private colors=new Map<string,string>();
@@ -88,7 +92,25 @@ export class CityRenderPlan {
       const column=this.columns.get(index)??{operations:[],bases:[]};this.columns.set(index,column);
       for(const layer of instantiate(checked(landPropertyRecipe),property.id,[p.x-space.centerX,p.y,p.z])){this.layers.push(layer);column.operations.push({target,layer});}
     }
-    for(const [index,column] of this.columns)this.signatures.set(index,JSON.stringify([column,column.bases.map(t=>this.tops.get(t.id))]));
+    for(const fence of read.mixed?.city?.fences??[]){
+      const p=fence.location,s=space.storage(p),index=s.v*space.horizontalSize+s.h;
+      const id=`${fence.hostOwnerId}/${key(p)}/${fence.side}`;
+      const target:FenceTarget={kind:'fence',id,hostOwnerId:fence.hostOwnerId,position:p,side:fence.side};
+      const recipe=checked(fence.definition.recipeId);
+      const layer=fenceLayer(recipe,id,p,space.centerX,fence.side);
+      if(recipe.handler!=='fence'||!layer)throw new Error('Fence recipe unavailable: '+recipe.id);
+      const column=this.fences.get(index)??[];
+      this.fences.set(index,column);
+      column.push({target,layer});this.layers.push(layer);this.columnIndices.add(index);
+    }
+    for(const index of this.columnIndices){
+      const column=this.columns.get(index),fences=this.fences.get(index);
+      fences?.sort((a,b)=>a.target.position.z-b.target.position.z||a.target.side-b.target.side);
+      this.signatures.set(index,JSON.stringify([column,column?.bases.map(t=>this.tops.get(t.id)),fences]));
+    }
+  }
+  fenceOperations(index:number,cut:number,water:number,full:boolean):FenceOperation[]{
+    return (this.fences.get(index)??[]).filter(({target:{position}})=>position.z<=cut&&(!full||position.z>=water));
   }
   contains(p:Position):boolean{return this.occupied.has(key(p));}
   signature(index:number):string|undefined{return this.signatures.get(index);}

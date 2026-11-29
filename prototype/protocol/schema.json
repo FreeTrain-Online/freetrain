@@ -7280,7 +7280,8 @@
             "inspect",
             "cover",
             "removeCover",
-            "bulldoze"
+            "bulldoze",
+            "fence"
           ]
         },
         "anchor": {
@@ -7298,6 +7299,11 @@
               "type": "null"
             }
           ]
+        },
+        "fenceSide": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
         }
       },
       "required": [
@@ -7353,6 +7359,14 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 15
+        },
+        "fenceEdges": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/LandFenceEdge"
+          }
         }
       },
       "required": [
@@ -7361,6 +7375,28 @@
         "value",
         "ownerId"
       ]
+    },
+    "LandFenceEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "side": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Definition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["side", "previous"]
     },
     "LandReclamation": {
       "type": "object",

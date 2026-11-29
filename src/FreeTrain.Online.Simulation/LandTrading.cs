@@ -4,7 +4,9 @@ using System.Collections.Immutable;
 namespace FreeTrain.Online.Simulation;
 
 public sealed record LandCell(Location Position, string Status, long Value, long? OwnerId,
-    DefinitionReference? Definition = null, int? CreekConnections = null);
+    DefinitionReference? Definition = null, int? CreekConnections = null,
+    ImmutableArray<LandFenceEdge> FenceEdges = default);
+public sealed record LandFenceEdge(int Side, DefinitionReference? Previous);
 public sealed record LandReclamation(SpatialEntity Owner, long RemovalCost);
 public sealed record LandTradePlan(CityCandidate Source, CityCandidate Candidate,
     ImmutableArray<LandCell> Cells, ImmutableArray<LandReclamation> Reclaimed, long Amount);

@@ -6,7 +6,7 @@ using System.Collections.Immutable;
 
 namespace FreeTrain.Online.Simulation;
 
-public sealed record RailwayReclamation(SpatialEntity Entity, TerrainOccupant Occupant);
+public sealed record RailwayReclamation(SpatialEntity Entity, TerrainOccupant? Occupant);
 public sealed record RailwayComponentLoss(Location Position, AccessoryComponent Accessory);
 
 // A detached, read-only quote. Candidate identities are provisional: no IDs,
@@ -77,10 +77,9 @@ public static class NormalRailwayConstruction
                 if (world.Spatial.At(p).Entity is {} entity && world.At(p)?.Kind != RailwayVoxelKind.Traffic)
                 {
                     if (!entity.SilentlyReclaimable) return Reject("obstacle");
-                    // Every currently registered reclaimable occupant is terrain.
-                    // Future handlers must implement whole-entity removal explicitly.
-                    var occupant=world.Terrain.OccupantAt(p);
-                    if (occupant == null) return Reject("unavailableReclamationHandler");
+                    var occupant = world.Terrain.OccupantAt(p);
+                    if (occupant == null && world.City?.IsFenceHost(entity.Id) != true)
+                        return Reject("unavailableReclamationHandler");
                     reclaimed.TryAdd(entity.Id,new(entity,occupant));
                     value=entity.Value; // Source quotes per visited cell, not per unique owner.
                 }
@@ -153,11 +152,11 @@ public static class NormalRailwayConstruction
             }
             if (voxels.Count > MaximumRailwayVoxels) return Reject("railwayCapacityLimit");
             var terrain=world.Terrain;
-            if (reclaimed.Count != 0)
+            if (reclaimed.Values.Any(r => r.Occupant != null))
                 terrain=terrain.Replace(terrain.Revision,terrain.Cells,terrain.WaterLevel,
                     new(terrain.Spatial.NextEntityId,terrain.Spatial.Entities.Where(e=>!reclaimed.ContainsKey(e.Id)).ToImmutableArray()),
                     terrain.Occupants.Where(o=>!reclaimed.ContainsKey(o.EntityId)));
-            var candidate=world.Replace(world.Revision,terrain,new(nextId,entities.Values.OrderBy(e=>e.Id).ToImmutableArray()),voxels.Values,world.Slopes);
+            var candidate=world.Replace(world.Revision,terrain,new(nextId,entities.Values.OrderBy(e=>e.Id).ToImmutableArray()),voxels.Values,world.Slopes, city: world.City?.ReclaimFenceHosts(reclaimed.Keys));
             return new(topology,candidate,booking,reclaimed.Values,removed,elected,losses);
         }
         catch (InvalidOperationException e) when (e.Message == "unavailableCrossingBinding") { return Reject(e.Message); }
@@ -178,6 +177,6 @@ public static class NormalRailwayConstruction
         if (!actual.Legal) throw new InvalidOperationException(actual.Reason);
         var candidate=actual.Candidate!;
         return state.Replace(state.World.Revision,candidate.Terrain,candidate.Spatial.Capture(),candidate.Voxels,candidate.Slopes,
-            actual.Booking,time,plan.Topology.Removal ? "normalRailRemoval" : "normalRailBuild");
+            actual.Booking,time,plan.Topology.Removal ? "normalRailRemoval" : "normalRailBuild", city: candidate.City);
     }
 }
