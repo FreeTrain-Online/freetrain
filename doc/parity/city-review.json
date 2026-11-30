@@ -20105,7 +20105,7 @@
     },
     {
       "id": "CITY-D022",
-      "status": "retain-source",
+      "status": "existing-plan-adaptation",
       "operations": [
         "development"
       ],
@@ -20116,8 +20116,8 @@
         "core/world/structs/ConstructionSite.cs"
       ],
       "sourceBehavior": "FitPlace's isOutsideWorld(cube) tests the eight corners, including the exclusive far ends x2/y2, with toHV only and ignores z. A variable-height plan taller than the remaining levels passes. getEntities yields fresh non-owned OutOfWorldVoxels for the upper cells (value 0, replaceable, remove() does nothing). FitPlace removes the replaced entities, then ConstructionSite skips only horizontally outside cells (isInsideWorld also ignores z); registering a voxel at z >= levels throws an uncaught IndexOutOfRangeException in the World voxel setter, leaving the removals applied.",
-      "disposition": "Retain the corner test, including far-end rejection and z-blind admission. Out-of-world upper cells have no port entity and add nothing to replacement or variable-height cost. Building a plan whose cube leaves the world vertically has no portable source result: it is an explicit invalid state rejected atomically, with no partial removal and no truncated site, unless P7-26/P7-27 record an adaptation before scheduling builds.",
-      "acceptance": "A variable plan at the top levels passes the corner test; its build is rejected with the world, accounts, random streams and queue unchanged; plans touching the far horizontal edge are rejected at FitPlace before removal.",
+      "disposition": "Retain the corner test, including far-end rejection and z-blind admission, and the replaceability check with its penalty. Out-of-world upper cells have no port entity and add nothing to replacement or variable-height cost. Building a plan whose cube leaves the world vertically has no portable source result, and an invalid state would halt the world each time a tall plan is drafted. P7-27 adaptation: after an accepted fit and before any removal, a plan whose top exceeds the world's levels returns to Start with strength, budget spend and the stale plan as for a misplaced cube; nothing is removed, built, drawn or charged.",
+      "acceptance": "A variable plan at the top levels passes the corner test; at its build step the plan returns to Start with the world, accounts, random streams and queue unchanged apart from the plan and the re-registered timer; plans touching the far horizontal edge are rejected at FitPlace before removal.",
       "authority": "Pinned stable behavior; portable changes limited to existing session/random/preview safety and explicit direct-catalog plan adaptations."
     },
     {
@@ -44501,5 +44501,5 @@
       "requirement": "Implement minimum source valuation/repricing with temporal continuation before consumers; do not wait for full market UI or use constants."
     }
   ],
-  "reviewSha256": "2aeee8d864a9a5085e8b3a41591f0699ac876a0441f4c64f3d21a9ee9c460c47"
+  "reviewSha256": "f30c6a9c3ae2cd375d316af1c000562ae0ade434d17d63343a85c31574e11ed7"
 }

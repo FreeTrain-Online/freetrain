@@ -13,6 +13,9 @@ public sealed class Clock
 {
     private readonly SortedDictionary<(long Minute, long Order), ScheduledAction> queue = [];
     private readonly IReadOnlyDictionary<string, Action> handlers;
+    // Optional pure binding for handler families created during a minute
+    // (P7-27 development sites). It never replaces an explicit binding.
+    private readonly Func<string, Action?>? resolve;
     private readonly List<Action> endOfTurn = [];
     private readonly HashSet<long> cancelled = [];
     private ScheduledAction? executing;
@@ -23,9 +26,11 @@ public sealed class Clock
     public long NextOrder { get; private set; }
     public event Action? DayNightChanged;
 
-    public Clock(long absoluteMinute = GameTime.StartMinute, IReadOnlyDictionary<string, Action>? handlers = null)
+    public Clock(long absoluteMinute = GameTime.StartMinute, IReadOnlyDictionary<string, Action>? handlers = null,
+        Func<string, Action?>? resolve = null)
     {
         Time = new(absoluteMinute);
+        this.resolve = resolve;
         this.handlers = handlers == null ? new Dictionary<string, Action>() : new Dictionary<string, Action>(handlers, StringComparer.Ordinal);
         if (this.handlers.Any(p => string.IsNullOrWhiteSpace(p.Key) || p.Value == null)) throw new ArgumentException("Invalid clock bindings.");
     }
@@ -38,7 +43,7 @@ public sealed class Clock
     public long Schedule(string handlerId, long delay, long interval = 0) => ScheduleAt(handlerId, checked(Time.AbsoluteMinute + delay), interval);
     public long ScheduleAt(string handlerId, long absoluteMinute, long interval = 0)
     {
-        if (!handlers.ContainsKey(handlerId)) throw new ArgumentException("Unbound clock action.", nameof(handlerId));
+        if (!Bound(handlerId)) throw new ArgumentException("Unbound clock action.", nameof(handlerId));
         if (absoluteMinute <= Time.AbsoluteMinute || absoluteMinute > GameTime.MaximumMinute || interval < 0
             || interval > GameTime.MaximumMinute) throw new ArgumentOutOfRangeException(nameof(absoluteMinute));
         if (queue.Count >= MaximumPending) throw new InvalidOperationException("Clock queue full.");
@@ -48,6 +53,9 @@ public sealed class Clock
         NextOrder = next;
         return order;
     }
+    private bool Bound(string handlerId) => handlers.ContainsKey(handlerId) || resolve?.Invoke(handlerId) != null;
+    private Action Handler(string handlerId) => handlers.TryGetValue(handlerId, out var handler) ? handler
+        : resolve?.Invoke(handlerId) ?? throw new InvalidOperationException("Unbound clock action.");
     public void Unregister(long registration)
     {
         foreach (var key in queue.Where(p => p.Value.Registration == registration).Select(p => p.Key).ToArray()) queue.Remove(key);
@@ -77,7 +85,7 @@ public sealed class Clock
                 executing = entry.Value;
                 try
                 {
-                    handlers[entry.Value.HandlerId]();
+                    Handler(entry.Value.HandlerId)();
                     if (entry.Value.Interval > 0 && !cancelled.Contains(entry.Value.Registration))
                     {
                         var due = checked(Time.AbsoluteMinute + entry.Value.Interval);
@@ -102,10 +110,11 @@ public sealed class Clock
         if (advancing || faulted) throw new InvalidOperationException("Capture only at a successful clock boundary.");
         return new(Time.AbsoluteMinute, NextOrder, queue.Values.ToImmutableArray());
     }
-    public static Clock Restore(ClockState state, IReadOnlyDictionary<string, Action>? handlers = null)
+    public static Clock Restore(ClockState state, IReadOnlyDictionary<string, Action>? handlers = null,
+        Func<string, Action?>? resolve = null)
     {
         ArgumentNullException.ThrowIfNull(state);
-        var clock = new Clock(state.AbsoluteMinute, handlers);
+        var clock = new Clock(state.AbsoluteMinute, handlers, resolve);
         if (state.NextOrder < 0 || state.Pending.IsDefault || state.Pending.Length > MaximumPending) throw new ArgumentException("Invalid clock state.");
         var registrations = new HashSet<long>();
         var orders = new HashSet<long>();
@@ -115,7 +124,7 @@ public sealed class Clock
                 || !orders.Add(action.Order) || !registrations.Add(action.Registration)
                 || action.DueMinute <= state.AbsoluteMinute || action.DueMinute > GameTime.MaximumMinute
                 || action.Interval < 0 || action.Interval > GameTime.MaximumMinute
-                || !clock.handlers.ContainsKey(action.HandlerId)) throw new ArgumentException("Invalid or unbound clock action.");
+                || !clock.Bound(action.HandlerId)) throw new ArgumentException("Invalid or unbound clock action.");
             clock.queue.Add((action.DueMinute, action.Order), action);
         }
         clock.NextOrder = state.NextOrder;

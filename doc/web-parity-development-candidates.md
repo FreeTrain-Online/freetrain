@@ -16,8 +16,9 @@ replaced. Scheduling them is left to later slices. `CityDevelopment`
   amplitude.
 
 [P7-26](web-parity-development-search.md) schedules the search phases.
-P7-27 removes replaced owners and builds the plan. No player control is added:
-automatic development has no force-growth tool.
+[P7-27](web-parity-development-construction.md) removes replaced owners and
+builds the plan. No player control is added: automatic development has no
+force-growth tool.
 
 ## Unused land value
 
@@ -156,17 +157,11 @@ the whole detached candidate. Nothing is clamped.
 [P7-26](web-parity-development-search.md) consumes the FitPlace rules: the
 z-blind corner test (CITY-D022), `isOnGround`'s mountain rejection,
 `IsReplaceable` at the scanning cell's land value, and the rejection penalty
-`(int)Math.Pow(plan.value, 1/0.2)` (CITY-D023). P7-27 still owns:
-
-- CITY-D022's build outcome. FitPlace's `isOutsideWorld(cube)` ignores Z, so a
-  tall plan passes while its upper cells are outside the world. Those cells
-  have no entity in the port. The source removes the replaced owners and then
-  faults while registering site voxels above the world. In the port that build
-  is an explicit invalid state, rejected atomically, unless P7-27 records an
-  adaptation.
-- `Build` subtracts `Math.Pow(finalPrice, 5)` from the strength.
-- Removal order, bookings, and the `LandPlan` grid snap in
-  `LandBuilderContribution.create`.
+`(int)Math.Pow(plan.value, 1/0.2)` (CITY-D023).
+[P7-27](web-parity-development-construction.md) delivers the rest: CITY-D022's
+build outcome (a tall plan restarts before removal), the `Build` strength
+reduction by `Math.Pow(finalPrice, 5)`, removal order and fees, and the
+`LandPlan` grid snap, which is the identity for every bundled 1×1 grid.
 
 ## Verification
 

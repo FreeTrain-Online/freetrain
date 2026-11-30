@@ -43,8 +43,8 @@ empty catalog volume can be elevated or below the water plane; the legacy caller
 still requires the ground level. Implicit underground terrain and outside cells
 reject safely. Mountain and protected railway/station occupants reject. Owned
 railway/terrace/half reclamation requires those families' actual removal policies
-and is not approximated by deleting their spatial records; automatic mixed-family
-fit remains P7-27. The reviewed obsolete inverted builder predicate remains
+and is not approximated by deleting their spatial records. Automatic fit and
+replacement are [P7-27's development construction](web-parity-development-construction.md). The reviewed obsolete inverted builder predicate remains
 source evidence rather than an additional executable broken entry point.
 
 ## One successor for geometry, bookings and listener lifecycle

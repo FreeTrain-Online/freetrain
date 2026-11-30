@@ -67,6 +67,8 @@ public class CityDevelopmentSearchTests
     static CitySearchPlan PlanOf(MixedSessionState s, long id) => s.World.City!.State.Plans.Single(p => p.StationId == id);
     static long Id(MixedSessionState s, int index = 0) => s.World.Stations!.Buildings.OrderBy(b => b.Id).ElementAt(index).Id;
     static string Key(RandomStreamState x) => x.Id + ":" + x.State.Index + ":" + string.Join(',', x.State.Values);
+    static string Others(RandomStreamsState r) =>
+        string.Join("|", r.Streams.Where(x => x.Id is not (CityDevelopment.RandomStream or "land-selection")).Select(Key));
     static string Stream(RandomStreamsState r, bool development) =>
         string.Join("|", r.Streams.Where(x => (x.Id == CityDevelopment.RandomStream) == development).Select(Key));
     // Scripted draws: Next(0) consumes a sample and returns 0, like GameRandom.
@@ -150,12 +152,14 @@ public class CityDevelopmentSearchTests
         Assert.Equal((CitySearchPhase.FitPlace, 4), (plan.Phase, plan.Budget));
         Assert.Equal(new CityLandCache(site, 3, 5, 300, 0), Assert.Single(state.LandCache));
         var drafted = state;
-        // Hour 4: empty level ground fits. P7-26 stops in Build without removal,
-        // construction or strength change; P7-27 owns that same-call work.
+        // Hour 4: empty level ground fits. Process reports the accepted fit as
+        // Build; the hourly caller then removes, builds and reduces strength
+        // in the same call (P7-27, CityDevelopmentBuildTests).
         (plan, state) = CityDevelopmentSearch.Process(w, state, plan, 4, pools, Script([], draws));
         Assert.Equal((CitySearchPhase.Build, 3, 24.0), (plan.Phase, plan.Budget, plan.Strength));
         Assert.Same(drafted, state);
-        // Hours 5..7 spend the remaining budget; hour 8 has none and changes nothing.
+        // A plan saved in Build by P7-26 repeats FitPlace at each step without
+        // drawing; hour 8 has no budget and changes nothing.
         for (var hour = 5; hour <= 7; hour++)
             (plan, state) = CityDevelopmentSearch.Process(w, state, plan, hour, pools, Script([], draws));
         Assert.Equal((CitySearchPhase.Build, 0), (plan.Phase, plan.Budget));
@@ -279,13 +283,18 @@ public class CityDevelopmentSearchTests
     // ---- Live production traces ---------------------------------------------------
 
     // Independent source-rule model of one station's SearchPlan in a flat,
-    // land-20 world whose only obstacles are owned cells.
-    sealed class Oracle(Location station, WorldSpace space, CityBuilderPools pools, Func<int, int, bool> owned, Func<int, int> next)
+    // land-20 world whose only obstacles are owned cells. P7-27: an accepted
+    // fit builds unowned land (worth far more than 2.5 x 20, so it blocks
+    // later picks and fits), zeroes strength and ends.
+    sealed class Oracle(Location station, WorldSpace space, CityBuilderPools pools, Func<int, int, bool> owned, Func<int, int> next,
+        Func<int, int> land)
     {
         public double Strength; public int Budget; public CitySearchPhase Phase = CitySearchPhase.Start;
         public Location? Scanning = new Location(0, 0, 0); public CitySelectedPlan? Selected;
         public List<CitySearchPhase> Seen { get; } = [];
+        public Dictionary<(int, int), DefinitionReference> Built { get; } = [];
         bool Inside(int x, int y) => space.ContainsHorizontal(new(x, y, 0));
+        bool Blocked(int x, int y) => owned(x, y) || Built.ContainsKey((x, y));
         public void Midnight(double strength, int budget) { Strength = strength; Budget = budget; }
         public void Hour(int hour)
         {
@@ -302,7 +311,7 @@ public class CityDevelopmentSearchTests
                         {
                             var a = next(12); var b = next(12); var x = station.X + a - b;
                             a = next(12); b = next(12); var y = station.Y + a - b;
-                            if (Inside(x, y) && !owned(x, y)) Scanning = new Location(x, y, 2);
+                            if (Inside(x, y) && !Blocked(x, y)) Scanning = new Location(x, y, 2);
                         }
                     }
                     if (Scanning is {} p && Inside(p.X, p.Y)) Phase = CitySearchPhase.SelectStruct1;
@@ -322,38 +331,47 @@ public class CityDevelopmentSearchTests
                     if (!Inside(c.Site.X, c.Site.Y) || !Inside(x2, c.Site.Y) || !Inside(c.Site.X, y2) || !Inside(x2, y2))
                     { Phase = CitySearchPhase.Start; break; }
                     var blocked = false;
-                    for (var x = c.Site.X; x < x2; x++) for (var y = c.Site.Y; y < y2; y++) blocked |= owned(x, y);
-                    if (blocked) { Strength += int.MinValue; Phase = CitySearchPhase.Start; } // value^5 >> Int32
-                    else Phase = CitySearchPhase.Build;
+                    for (var x = c.Site.X; x < x2; x++) for (var y = c.Site.Y; y < y2; y++) blocked |= Blocked(x, y);
+                    if (blocked) { Strength += int.MinValue; Phase = CitySearchPhase.Start; break; } // value^5 >> Int32
+                    // LandPlan.build: x outer, y inner; random land draws one selection per cell.
+                    var d = Profile.GroundDefinition(c.Definition);
+                    for (var x = c.Site.X; x < x2; x++) for (var y = c.Site.Y; y < y2; y++)
+                        Built[(x, y)] = d.Handler == "random-land" ? d.Selections[land(d.Selections.Length)] : d.Reference;
+                    Strength -= Math.Min(Math.Pow(c.FinalPrice, 5), Strength);
+                    Phase = CitySearchPhase.End;
                     break;
                 case CitySearchPhase.End: Phase = CitySearchPhase.Start; break;
             }
         }
     }
 
-    // Owned parcels on every fourth column make fits fail often, so search
+    // Owned parcels on every `period`th column make fits fail often, so search
     // continues across days; the station itself is owned too.
-    static MixedSessionState Striped(MixedSessionState s)
+    static MixedSessionState Striped(MixedSessionState s, int period = 4)
     {
         var space = s.World.Terrain.Space; var id = s.World.Spatial.NextEntityId; var properties = new List<CityProperty>();
         for (var x = 0; x < 60; x++) for (var y = 0; y < 60; y++)
-            if (x % 4 == 0 && space.ContainsVoxel(new(x, y, 2)) && new Location(x, y, 2) != S) properties.Add(new(id++, 0, new(x, y, 2)));
+            if (x % period == 0 && space.ContainsVoxel(new(x, y, 2)) && new Location(x, y, 2) != S) properties.Add(new(id++, 0, new(x, y, 2)));
         return LandTradingTests.With(s, s.World.City!.State with { Properties = [..properties] });
     }
 
     [Theory]
-    [InlineData(7)]
-    [InlineData(11)]
-    [InlineData(42)]
-    public void Saturday_logs_feed_midnight_plans_and_three_days_of_hours_match_the_oracle_with_exact_reopen(int seed)
+    [InlineData(7, 4)]
+    [InlineData(11, 4)]
+    [InlineData(42, 4)]
+    [InlineData(7, 8)]
+    [InlineData(11, 8)]
+    [InlineData(5, 8)]
+    [InlineData(13, 8)]
+    public void Saturday_logs_feed_midnight_plans_and_three_days_of_hours_match_the_oracle_with_exact_reopen(int seed, int period)
     {
-        var s = Striped(Scene(Saturday - 60, seed: seed)); var id = Id(s);
+        var s = Striped(Scene(Saturday - 60, seed: seed), period); var id = Id(s);
         // Six earlier days of 32 train calls, 243 imports and 1024 exports
         // (fifth roots 2, 3 and 4) plus today's counts.
         StationTransportLog Log(int today) => new(Today: today, ThisWeek: 6 * Math.Pow(today, 1.0 / 5.0));
         s = Logs(s, id, Log(243), Log(1024), Log(32));
         double Rotated(int today) => Math.Pow((6 * Math.Pow(today, 1.0 / 5.0) + Math.Pow(today, 1.0 / 5.0)) / 7.0, 5.0);
-        var others = Stream(s.Random.Capture(), false);
+        var others = Others(s.Random.Capture());
         Assert.Null(s.World.City!.State.DevelopmentCallback);
         s.AdvanceOneMinute(); // activation: first due at the next whole hour
         var timer = s.World.City!.State.DevelopmentCallback!;
@@ -363,7 +381,7 @@ public class CityDevelopmentSearchTests
         var probe = RandomStreams.Restore(s.Random.Capture());
         var owned = s.World.City.State.Properties.Select(p => (p.Location.X, p.Location.Y)).Append((S.X, S.Y)).ToHashSet();
         var oracle = new Oracle(S, s.World.Terrain.Space, CityBuilderPools.For(Profile), (x, y) => owned.Contains((x, y)),
-            b => probe[CityDevelopment.RandomStream].Next(b));
+            b => probe[CityDevelopment.RandomStream].Next(b), b => probe["land-selection"].Next(b));
         To(s, Saturday);
         // The station day timer (registered at the previous midnight) rotates
         // the logs before development reads them in the same minute.
@@ -382,6 +400,11 @@ public class CityDevelopmentSearchTests
             Assert.Equal((oracle.Phase, oracle.Strength, oracle.Budget, oracle.Scanning, oracle.Selected),
                 (plan.Phase, plan.Strength, plan.Budget, plan.Scanning, plan.Selected));
             Assert.Equal(Stream(probe.Capture(), true), Stream(s.Random.Capture(), true));
+            Assert.Equal(Key(probe.Capture().Streams.Single(x => x.Id == "land-selection")),
+                Key(s.Random.Capture().Streams.Single(x => x.Id == "land-selection")));
+            Assert.Equal(oracle.Built.OrderBy(b => b.Key), s.World.City!.State.Ground.Select(g => KeyValuePair.Create((g.Location.X, g.Location.Y), g.Definition))
+                .OrderBy(b => b.Key));
+            Assert.All(s.World.City.State.Ground, g => Assert.False(g.Owned));
             var bytes = SaveCodec.Write(s);
             Assert.Equal(bytes, SaveCodec.Write(reopened));
             if (hour <= 24) reopened = Open(bytes); // exact continuation from every phase of day one
@@ -389,9 +412,11 @@ public class CityDevelopmentSearchTests
             Assert.Equal((timer.Registration, minute + 60), (t.Registration, t.DueMinute));
             Assert.Contains(t, s.Clock.Capture().Pending);
         }
-        Assert.Equal(others, Stream(s.Random.Capture(), false)); // no other stream draws
+        Assert.Equal(others, Others(s.Random.Capture())); // no other stream draws
         Assert.Contains(CitySearchPhase.FitPlace, oracle.Seen);
         Assert.Contains(CitySearchPhase.SelectStruct2, oracle.Seen);
+        if (period == 8) Assert.NotEmpty(oracle.Built); // these seeds reach accepted fits and build
+        Assert.Empty(s.Construction.Accounts.Transactions.Where(t => t.Operation == "cityDevelopment"));
     }
 
     [Fact]

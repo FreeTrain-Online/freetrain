@@ -17,6 +17,7 @@ public static class CityHandlers
     public static string Subsidiary(long id) => "city/subsidiary/"+id.ToString(CultureInfo.InvariantCulture);
     public static string Construction(long id,Location offset) => string.Create(CultureInfo.InvariantCulture,
         $"city/construction/{id}/{offset.X}/{offset.Y}/{offset.Z}");
+    public static bool IsConstruction(string handler) => handler.StartsWith("city/construction/",StringComparison.Ordinal);
 }
 public sealed record CityHalf(DefinitionReference Definition, HalfSide Side, int Direction, int Color = 0);
 public sealed record CityProperty(long Id, long Revision, Location Location);

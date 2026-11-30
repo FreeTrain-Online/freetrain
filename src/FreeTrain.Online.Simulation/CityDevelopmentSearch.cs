@@ -6,8 +6,8 @@
 //
 // P7-26: the hourly timer, midnight create/update, SearchPlan.Process phases,
 // pickPlace and FitPlace's fit and replacement checks with their no-result
-// branches. An accepted fit stops in Build with its plan. P7-27 replaces that
-// boundary with the source's same-call removal, build and strength reduction.
+// branches. P7-27: an accepted fit removes the replaced entities, builds the
+// plan and reduces strength in the same call (CityConstruction.Develop).
 using System.Collections.Immutable;
 
 namespace FreeTrain.Online.Simulation;
@@ -45,12 +45,38 @@ public static class CityDevelopmentSearch
         var timer = graph.State.DevelopmentCallback ?? throw new ArgumentException("Missing development timer.");
         if (timer.DueMinute != clock.Time.AbsoluteMinute) throw new ArgumentException("Development timer is not due.");
         var hour = clock.Time.HourOfDay;
-        var state = hour == 0 ? Midnight(world, graph.State) : Hour(world, graph.State, hour, random[CityDevelopment.RandomStream].Next);
+        if (hour != 0) return Hour(before, clock, random, hour);
+        return Publish(before, world, Midnight(world, graph.State), [], clock);
+    }
+
+    // One development call is one world successor. Same-hour builds of earlier
+    // plans are visible to later plans through private intermediate worlds;
+    // the published successor folds them into one revision and one booking.
+    private static MixedConstructionState Publish(MixedConstructionState before, MixedWorld draft, CityState state,
+        IReadOnlyList<AccountCharge> charges, Clock clock)
+    {
+        var world = before.World;
+        var timer = world.City!.State.DevelopmentCallback!;
         // The repeated wrapper re-registers after this handler with the next order.
         var next = timer with { Order = clock.NextOrder, DueMinute = checked(timer.DueMinute + timer.Interval) };
-        var city = new CityGraph(graph.Profile, state with { DevelopmentCallback = next });
-        return new(world.Replace(world.Revision, world.Terrain, world.Spatial.Capture(), world.Voxels, world.Slopes,
-            world.SpeedLimits, city: city), before.Accounts);
+        var city = new CityGraph(world.City.Profile, state with { DevelopmentCallback = next });
+        if (ReferenceEquals(draft, world))
+            return new(world.Replace(world.Revision, world.Terrain, world.Spatial.Capture(), world.Voxels, world.Slopes,
+                world.SpeedLimits, city: city), before.Accounts);
+        // Each existing station whose catchment several builds touched
+        // publishes one successor revision; new owners keep revision 0.
+        var stations = draft.Stations;
+        if (stations != null && world.Stations != null)
+        {
+            var original = world.Stations.Buildings.ToDictionary(b => b.Id, b => b.Revision);
+            stations = new(stations.Profile, stations.Buildings.Select(b => original.TryGetValue(b.Id, out var r) && b.Revision > r
+                ? b with { Revision = checked(r + 1) } : b), stations.Platforms, stations.Passages, stations.NextStationName,
+                stations.NextPlatformName, stations.Listeners, stations.ListenerMemberships);
+        }
+        var revisions = stations?.Identities.ToDictionary(i => i.Id, i => i.Revision) ?? [];
+        var entities = draft.Spatial.Entities.Select(e => revisions.TryGetValue(e.Id, out var r) ? e with { Revision = r } : e);
+        return before.Replace(world.Revision, draft.Terrain, new(draft.Spatial.NextEntityId, [..entities]), draft.Voxels, draft.Slopes,
+            new ConstructionBooking(charges), clock.Time, "cityDevelopment", draft.SpeedLimits, stations: stations, city: city);
     }
 
     // doClock at hour 0: every station with ScoreTrains > 0 updates its plan or
@@ -71,25 +97,66 @@ public static class CityDevelopmentSearch
     }
 
     // doClock at hours 1..23: Process every plan once, in station-ID order.
-    public static CityState Hour(MixedWorld world, CityState state, int hour, Func<int, int> next)
+    // An accepted fit builds before the next plan runs, as in the source.
+    private static MixedConstructionState Hour(MixedConstructionState before, Clock clock, RandomStreams random, int hour)
     {
-        if (state.Plans.IsEmpty) return state;
-        var pools = CityBuilderPools.For(world.City!.Profile);
-        var plans = state.Plans.ToBuilder();
-        foreach (var i in Enumerable.Range(0, plans.Count).OrderBy(i => plans[i].StationId))
+        var draft = before.World; var state = draft.City!.State;
+        var charges = new List<AccountCharge>();
+        if (!state.Plans.IsEmpty)
         {
-            var (plan, after) = Process(world, state, plans[i], hour, pools, next);
-            plans[i] = plan; state = after;
+            var pools = CityBuilderPools.For(draft.City.Profile);
+            Func<int, int> next = random[CityDevelopment.RandomStream].Next;
+            var plans = state.Plans.ToBuilder();
+            foreach (var i in Enumerable.Range(0, plans.Count).OrderBy(i => plans[i].StationId))
+            {
+                var (plan, after, accepted) = Step(draft, state, plans[i], hour, pools, next);
+                plans[i] = plan; state = after;
+                if (!accepted) continue;
+                (plan, draft, var spent) = Build(new(draft, before.Accounts), state with { Plans = plans.ToImmutable() }, plan, clock, random);
+                plans[i] = plan; state = draft.City!.State; charges.AddRange(spent);
+            }
+            state = state with { Plans = plans.ToImmutable() };
         }
-        return state with { Plans = plans.ToImmutable() };
+        return Publish(before, draft, state, charges, clock);
     }
 
+    // FitPlace after an accepted fit: remove every entity of the cube, build,
+    // `strength -= Math.Min(Math.Pow(finalPrice, 1/F_MaxPricePower), strength)`
+    // and advance twice, from FitPlace through Build to End.
+    private static (CitySearchPlan Plan, MixedWorld World, ImmutableArray<AccountCharge> Charges) Build(MixedConstructionState before,
+        CityState state, CitySearchPlan plan, Clock clock, RandomStreams random)
+    {
+        var world = before.World;
+        var selected = plan.Selected!;
+        // CITY-D022 adaptation: the z-blind corner test admits a plan taller
+        // than the world. The source removes the replaced entities and then
+        // faults registering site voxels above the world. The port restarts
+        // the search instead, before removing anything, like a misplaced cube.
+        if (checked(selected.Site.Z + selected.Height) > world.Terrain.Space.Levels)
+            return (plan with { Phase = CitySearchPhase.Start }, Draft(world, state), []);
+        var (after, charges) = CityConstruction.Develop(new(Draft(world, state), before.Accounts), state, selected, clock, random);
+        var price = Math.Pow(selected.FinalPrice, 1.0 / state.Settings.MaximumPricePower);
+        plan = plan with { Strength = Strength(plan.Strength - Math.Min(price, plan.Strength)), Phase = CitySearchPhase.End };
+        return (plan, after.World, charges);
+    }
+    // A private intermediate world carrying this hour's plans and cache.
+    private static MixedWorld Draft(MixedWorld world, CityState state) => ReferenceEquals(world.City!.State, state) ? world :
+        world.Replace(world.Revision, world.Terrain, world.Spatial.Capture(), world.Voxels, world.Slopes, world.SpeedLimits,
+            city: new(world.City.Profile, state));
+
     // SearchPlan.Process. Only SelectStruct2 (Next(n), land sizes) and Start's
-    // pickPlace draw from the saved development stream.
+    // pickPlace draw from the saved development stream. An accepted fit
+    // returns Build; the hourly caller then performs the same-call build.
     public static (CitySearchPlan Plan, CityState State) Process(MixedWorld world, CityState state, CitySearchPlan plan, int hour,
         CityBuilderPools pools, Func<int, int> next)
     {
-        if (plan.Budget <= 0) return (plan, state);
+        var (result, after, _) = Step(world, state, plan, hour, pools, next);
+        return (result, after);
+    }
+    private static (CitySearchPlan Plan, CityState State, bool Accepted) Step(MixedWorld world, CityState state, CitySearchPlan plan,
+        int hour, CityBuilderPools pools, Func<int, int> next)
+    {
+        if (plan.Budget <= 0) return (plan, state, false);
         plan = plan with { Budget = plan.Budget - 1 };
         var settings = state.Settings;
         switch (plan.Phase)
@@ -112,12 +179,16 @@ public static class CityDevelopmentSearch
                 break;
             case CitySearchPhase.SelectStruct2:
                 var selection = CityDevelopment.Select(pools, plan.Work, next);
-                if (selection.Outcome == CitySelectionOutcome.End) return (plan with { Phase = CitySearchPhase.End }, state);
+                if (selection.Outcome == CitySelectionOutcome.End) return (plan with { Phase = CitySearchPhase.End }, state, false);
                 if (selection.Outcome == CitySelectionOutcome.Retry) break;
                 var draft = CityDevelopment.Plan(world, state, selection.Builder!, plan.Scanning!.Value, next);
                 state = draft.State;
                 plan = plan with { Selected = draft.Plan, Phase = CitySearchPhase.FitPlace };
                 break;
+            // P7-26 saved accepted fits in Build. The source never processes
+            // Build, because FitPlace builds in the same call; a saved Build
+            // plan resumes by repeating FitPlace against the current world.
+            case CitySearchPhase.Build:
             case CitySearchPhase.FitPlace:
                 var selected = plan.Selected!;
                 switch (Fit(world, selected, CityHeat.Value(world, plan.Scanning!.Value)))
@@ -130,18 +201,14 @@ public static class CityDevelopmentSearch
                         plan = plan with { Strength = Strength(plan.Strength + penalty), Phase = CitySearchPhase.Start };
                         break;
                     default:
-                        // P7-27 boundary: nothing is removed, built or charged yet.
-                        plan = plan with { Phase = CitySearchPhase.Build };
-                        break;
+                        return (plan with { Phase = CitySearchPhase.Build }, state, true);
                 }
                 break;
-            case CitySearchPhase.Build:
-                break; // the source never processes Build; P7-27 resumes it
             case CitySearchPhase.End:
                 plan = plan with { Phase = CitySearchPhase.Start };
                 break;
         }
-        return (plan, state);
+        return (plan, state, false);
     }
 
     // ---- pickPlace -------------------------------------------------------------

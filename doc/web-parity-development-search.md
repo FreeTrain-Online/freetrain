@@ -9,10 +9,10 @@ the midnight update, `SearchPlan.Process`, `pickPlace` and FitPlace's fit and
 replacement checks. It uses the [P7-25 rules](web-parity-development-candidates.md)
 for land value, candidates, selection, plans and replacement.
 
-An accepted fit stops in the `Build` phase with its plan. Nothing is removed,
-built or charged, and strength is unchanged. In the source, FitPlace removes the
-replaced owners, builds the plan and reduces strength in the same call; P7-27
-replaces this boundary with that work. No player control is added.
+In the source, FitPlace removes the replaced owners, builds the plan and
+reduces strength in the same call. P7-26 stopped an accepted fit in `Build`;
+[P7-27](web-parity-development-construction.md) now does that same-call work.
+No player control is added.
 
 ## Hourly timer (CITY-D024)
 
@@ -68,7 +68,7 @@ budget is skipped. Otherwise the budget drops by one before the phase runs.
 | `SelectStruct1` | Price window from the land value at scanning, then the four `work` indexes. | none |
 | `SelectStruct2` | `n <= 0` goes to `End` without a draw. The source retry branch keeps the phase. Otherwise the selected builder's plan is drafted at scanning, populating the ULV cache, and the phase becomes `FitPlace`. | `Next(n)`; land sizes `Next(2)` ×4 |
 | `FitPlace` | See below. | none |
-| `Build` | P7-27 boundary: spends budget only. The source never processes `Build`. | none |
+| `Build` | The source never processes `Build`. A plan saved in `Build` by P7-26 repeats FitPlace (P7-27). | none |
 | `End` | Back to `Start`. | none |
 
 `pickPlace` makes up to four attempts around the station's base location. The
@@ -97,7 +97,7 @@ advances.
 | --- | --- |
 | Outside or not on the ground | Back to `Start`; strength unchanged. |
 | An entity is not replaceable | Strength gains `(int)Math.Pow(plan.value, 1/0.2)`; back to `Start`. The stale plan stays saved, as in the source. |
-| Accepted | `Build` with the plan (P7-27 boundary). |
+| Accepted | Removal, build, strength reduction and `End` in the same call ([P7-27](web-parity-development-construction.md)). |
 
 ### Rejection penalty (CITY-D023)
 
@@ -167,8 +167,9 @@ The hourly timer appears in every active city:
   fixture was last generated.
 - `city-transport.spec.ts` stepped into a minute where development was an
   unsupported consumer and expected the minute to be rejected. Development is
-  now supported there, so the spec checks that the saved `Build` plan spends one
-  budget hour and the timer re-registers. The .NET suite covers rollback.
+  now supported there, so the spec checked that the saved `Build` plan spends
+  one budget hour and the timer re-registers. P7-27 changed that step to a
+  build. The .NET suite covers rollback.
 - The station-capacity probe expects the timer once heat activates.
 - Five final hashes in `tests/fixtures/performance/backend-expectations.json`
   were refreshed. Saved states differ only in the timer, FIFO numbers and
@@ -185,8 +186,8 @@ The hourly timer appears in every active city:
   Scripted hours walk every phase with the named draws
   `(12,3) (12,1) (12,0) (12,2) (26,0) (2,0) (2,1) (2,1) (2,0)`: scanning
   (23,14,2), work `[0,26,0,0]`, a 3×5 greenhouse plan worth 800,000 with final
-  price 3,000,000, the cached sample (300, 0), the fit and `Build`, budget
-  exhaustion, and a midnight update.
+  price 3,000,000, the cached sample (300, 0), the fit reported as `Build`,
+  budget exhaustion, and a midnight update.
 - A rejected fit gives strength 24 + Int32.MinValue and later steps draw nothing.
   The far-corner and raised-ground cases restart without a penalty. A tall
   variable plan passes the corner test with no entities above the world.

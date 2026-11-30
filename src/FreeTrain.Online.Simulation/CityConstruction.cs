@@ -118,6 +118,76 @@ public static class CityConstruction
             terrain:terrain,reclaimed:reclaimed);
         return new(after,before.Clock with {NextOrder=order,Pending=pending.OrderBy(a=>a.DueMinute).ThenBy(a=>a.Order).ToImmutableArray()},random.Capture());
     }
+    // P7-27: DevelopmentAlgorithm FitPlace's same-call work after an accepted
+    // fit: `foreach(Entity e in plan.cube.getEntities()) e.remove();` and then
+    // `plan.build()`. It runs inside the development callback on the minute's
+    // live clock and random bank. The caller books the returned removal spends
+    // with the minute's single development successor.
+    internal static (MixedConstructionState State, ImmutableArray<AccountCharge> Charges) Develop(MixedConstructionState before,
+        CityState state, CitySelectedPlan plan, Clock clock, RandomStreams random)
+    {
+        var world=before.World;
+        var profile=world.City!.Profile;
+        // getEntities collects into an unordered Set (CLR object-hash order).
+        // The port removes in the cube's X/Y/Z discovery order, the order the
+        // reclaiming selector already uses for nested demolition (CITY-D007).
+        var removed=new List<long>();
+        foreach(var p in new Cube(plan.Site,plan.SizeX,plan.SizeY,plan.Height).Locations())
+            if(world.Spatial.At(p).Entity is {} e && !removed.Contains(e.Id)) removed.Add(e.Id);
+        var charges=ImmutableArray.CreateBuilder<AccountCharge>();
+        foreach(var id in removed)
+        {
+            // FitPlace admitted only replaceable entities: unowned completed
+            // city owners and unowned land. PThreeDimStructure/VarHeightBuilding
+            // .remove() spends the source demolition fee; LandVoxel.remove()
+            // spends nothing. Any other entity has no reviewed removal handler.
+            if(state.Structures.SingleOrDefault(s=>s.Id==id) is {} s)
+            {
+                if(s.Owned || !s.Construction.IsEmpty || !s.Halves.IsEmpty)
+                    throw new CityDevelopmentInvalidStateException("protectedReplacement");
+                charges.AddRange(RemovalBooking(profile.Structure(s.Definition),false).Charges);
+                if(s.Subsidiary?.Callback is {} callback) clock.Unregister(callback.Registration);
+            }
+            else if(!state.Ground.Any(g=>g.Id==id && !g.Owned))
+                throw new CityDevelopmentInvalidStateException("replacementHandler");
+        }
+        var reclaimed=removed.ToHashSet();
+        state=Without(state,reclaimed);
+        var nextId=world.Spatial.NextEntityId;
+        ImmutableArray<long> attach=[];
+        if(profile.Structures.Any(d=>d.Reference==plan.Definition))
+        {
+            // CommercialStructurePlan/VarHeightBuildingPlan.build(): a site with
+            // no completion owner yet; completion creates the unowned owner.
+            var d=profile.Structure(plan.Definition);
+            if(d.Kind==CityStructureKind.Half || d.ComputerCannotBuild) throw new CityDevelopmentInvalidStateException("candidateKind");
+            var id=nextId;nextId=checked(id+1);
+            var cells=ImmutableArray.CreateBuilder<CityConstructionVoxel>();
+            // ConstructionSite: h outer, then x, then y. Each VoxelImpl draws its
+            // door (except the southwest column) and then registers its delay.
+            for(var z=0;z<plan.Height;z++) for(var x=0;x<d.SizeX;x++) for(var y=0;y<d.SizeY;y++)
+            {
+                var offset=new Location(x,y,z);
+                var cell=ConstructionLifecycle.Initial(x==0 && y==d.SizeY-1,random["construction"].Next);
+                cells.Add(new(offset,cell,Schedule(clock,CityHandlers.Construction(id,offset),ConstructionLifecycle.Delay(random["construction"].Next))));
+            }
+            var site=new CityStructure(id,0,d.Reference,plan.Site,plan.Height,false,null,[],cells.ToImmutable(),CityConstructionCaller.Automated);
+            state=state with {Structures=state.Structures.Add(site)};
+        }
+        else
+        {
+            var (added,next)=StaticGroundConstruction.Develop(profile,plan,nextId,random,
+                new(world.Terrain.Space,nextId,world.Spatial.Entities.Where(e=>!reclaimed.Contains(e.Id))));
+            nextId=next;
+            var producers=added.Where(g=>profile.GroundDefinition(g.Definition).Population!=null).ToImmutableArray();
+            state=state with {Ground=state.Ground.AddRange(added),
+                Producers=state.Producers.AddRange(producers.Select(g=>new CityProducer(g.Id,g.Definition,1)))};
+            attach=[..producers.Select(g=>g.Id)];
+        }
+        var after=Replace(before,state,nextId,ConstructionBooking.None,clock.Time,"cityDevelopment",
+            reclaimed:reclaimed,attachMany:attach.IsEmpty?null:attach);
+        return (after,charges.ToImmutable());
+    }
     public static CityCandidate Remove(CityCandidate before,long ownerId)
     {
         var world=before.Construction.World;var graph=world.City!;var s=graph.Structure(ownerId);
@@ -161,7 +231,9 @@ public static class CityConstruction
             var handler=CityHandlers.Subsidiary(next+i);
             bindings.TryAdd(handler,()=>throw new InvalidOperationException("New subsidiary cannot run in its construction minute."));
         }
-        clock=Clock.Restore(before.Clock,bindings);
+        // Development (P7-27) can start a site whose handlers are new this minute.
+        clock=Clock.Restore(before.Clock,bindings,handler=>CityHandlers.IsConstruction(handler) ? ()=>
+            working=Dispatch(working,clock,random,handler,totalLandValue,other) : null);
         clock.Advance();
         return new(working,clock.Capture(),random.Capture());
     }

@@ -77,6 +77,10 @@ public sealed class MixedSessionState
         }
         return result;
     }
+    // P7-27: an hourly development step can start a construction site whose
+    // voxel handlers did not exist when the minute's bindings were made.
+    private Func<string, Action?>? Resolver(MixedWorld world) => world.Profile.City == null ? null :
+        handler => CityHandlers.IsConstruction(handler) ? () => TickCity(handler) : null;
     public MixedSessionState(MixedConstructionState construction, TerrainProvenance provenance, bool constructionMode = false,
         ClockState? clock = null, bool paused = true, RandomStreamsState? random = null, long revision = 0,
         TrainCallback? trainCallback = null, StationCallback? stationCallback = null,
@@ -89,7 +93,7 @@ public sealed class MixedSessionState
         this.stationCallback=stationCallback ?? StationStatistics.Tick;
         CityDispatcher=cityCallback; CityLandValue=cityLandValue ?? CityHeat.TotalLandValue;
         var bindings = Bindings(World);
-        Clock = clock == null ? new(handlers:bindings) : Clock.Restore(clock,bindings);
+        Clock = clock == null ? new(handlers:bindings,resolve:Resolver(World)) : Clock.Restore(clock,bindings,Resolver(World));
         Random = random == null ? new(RandomStreams.ReferenceSeed) : RandomStreams.Restore(random);
         ValidateBoundary();
     }
@@ -172,7 +176,7 @@ public sealed class MixedSessionState
         var next=Freeze(); next.ActivateDevelopment(); next.Clock.Advance(); next.Revision=checked(next.Revision+1);
         var passengerEffects=next.PassengerEffects; var departureBells=next.DepartureBells;
         next=next.Freeze();
-        var clock=Clock.Restore(next.Clock.Capture(),Bindings(next.World));
+        var clock=Clock.Restore(next.Clock.Capture(),Bindings(next.World),Resolver(next.World));
         Construction=next.Construction; Random=next.Random; Revision=next.Revision; Clock=clock;
         PassengerEffects=passengerEffects; DepartureBells=departureBells;
     }

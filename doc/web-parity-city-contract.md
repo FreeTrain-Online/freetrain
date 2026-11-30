@@ -126,7 +126,7 @@ creating a new approval flow.
 | CITY-D019 | Half owner retains constructor's listener on second-half add/partial removal; no sum/refresh or second charge. Both creation orders and save continuation required. P7-11/13. |
 | CITY-D020 | Player direct-catalog adaptation binds charged reachable selector unit/height price and timed site; legacy no-spend witnesses remain caller-qualified, automated plan uncharged. P7-07/09/10/12/27. |
 | CITY-D021 | Out-of-world ULV surface cells give the uncached null at every level; at level 0 the source would sample an `OutOfWorldVoxel` and read heat padding or fault. FitPlace still rejects the plan. Adaptation. P7-25. |
-| CITY-D022 | FitPlace's corner test ignores Z, so a too-tall variable plan passes, removes its replaced owners and then faults while registering site voxels above the world. Retain the test; out-of-world upper cells add no entity; such a build is an explicit atomic invalid state unless P7-26/27 record an adaptation. P7-26/27. |
+| CITY-D022 | FitPlace's corner test ignores Z, so a too-tall variable plan passes, removes its replaced owners and then faults while registering site voxels above the world. Retain the test and the replaceability check; out-of-world upper cells add no entity. After an accepted fit and before any removal, a plan whose top is above the world returns to Start with nothing removed, built, drawn or charged. Adaptation. P7-26/27. |
 | CITY-D023 | FitPlace's rejection penalty `(int)Math.Pow(plan.value, 5)` is far above Int32 for every bundled V2 plan. Use the stable .NET Framework x86/x64 result: in range truncates; out of range, infinite or NaN gives Int32.MinValue, so search stops until midnight. Not an invalid state, which would halt every world. Adaptation. P7-26. |
 | CITY-D024 | The source registers the hourly development timer at world creation (08:00), so it fires on whole hours. A city without the timer receives it at the start of its next advanced live minute, first due at the next whole hour; restore and detached city minutes never schedule it. Adaptation. P7-26. |
 
@@ -141,6 +141,11 @@ D008 and D009, and the CITY-D023 and CITY-D024 adaptations in
 [Scheduled development search](web-parity-development-search.md). It retains
 CITY-D022's z-blind corner test. It builds nothing, so the D022 build outcome
 remains with P7-27.
+
+P7-27 implements FitPlace's same-call removal, build and strength reduction,
+the removal-order part of CITY-D007, the construction and land-selection
+streams of CITY-D008, the automated part of CITY-D020 and the CITY-D022
+adaptation in [Development construction](web-parity-development-construction.md).
 
 Development's live source strength is `(ScoreImported + 0.1*ScoreExported)*0.2`;
 budget truncates ScoreTrains. Midnight creates/updates scored-station plans;
@@ -207,7 +212,7 @@ not P7-02 fixtures or executed results.
 | `roads` | MAN-M04, MAN-O04, MAN-E11, MAN-A14, MAN-A16, MAN-A20, DEV-P13, EXAV-11, EXAV-13 | P7-21/P7-22/P7-23 | Three bundled styles; hierarchy/description; preview pattern cycle0..2; Place/Remove; cardinal two-point route and cost. |
 | `road-extensions` | MAN-O04, MAN-E17, MAN-A20, DEV-D06 | P7-24/P9 | Safe empty accessory/dummy picker; optional supported definitions only; no moving bus command. |
 | `providers-feedback` | MAN-A06, MAN-A16, MAN-E10, DEV-A05, EXAV-06, EXAV-07 | P7-13/P7-14 | Residents/outgoing/incoming inspection; station waiting/demand; live value refresh; no fixture provider editor. |
-| `development` | MAN-A13, MAN-A20, DEV-A07, EXAV-06, EXAV-07 | P7-25/P7-26/P7-27 | Automatic hourly search; station-score consumer; no player force-growth controls. P7-25 delivers the ULV cache, candidate pools, price window, selection, plan drafting and replacement rules without a player control. [ULV, candidates and replacement](web-parity-development-candidates.md). P7-26 runs the hourly search from actual station logs; an accepted fit waits in Build for P7-27. [Scheduled development search](web-parity-development-search.md). |
+| `development` | MAN-A13, MAN-A20, DEV-A07, EXAV-06, EXAV-07 | P7-25/P7-26/P7-27 | Automatic hourly search; station-score consumer; no player force-growth controls. P7-25 delivers the ULV cache, candidate pools, price window, selection, plan drafting and replacement rules without a player control. [ULV, candidates and replacement](web-parity-development-candidates.md). P7-26 runs the hourly search from actual station logs. [Scheduled development search](web-parity-development-search.md). P7-27 removes replaced owners, builds the accepted plan in the same call and completes it through the construction lifecycle. [Development construction](web-parity-development-construction.md). |
 | `settings` | MAN-M02, MAN-E03, MAN-A16, MAN-A20, EXAV-07 | P7-28 | 11 fields; Apply/Cancel/Save settings/Load settings; defaults, units, errors and authoritative revision. |
 | `valuation` | MAN-A20, MAN-E04, EXAV-15 | P7-03/P7-07/P7-25/P8 | P7 ownership/entity-value inputs and receipt inspection; P8 subsidiary market/history/report controls. P7-25 replacement reads live entity values and the live centre land price. [ULV, candidates and replacement](web-parity-development-candidates.md). |
 | `stadium-boundary` | MAN-M05, MAN-A20, EXAV-06, EXAV-15 | P7-03/P7-13/P8 | P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results. |

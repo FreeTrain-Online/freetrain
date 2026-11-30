@@ -8,6 +8,43 @@ public static class StaticGroundConstruction
     private const long BulldozeUnitCost = 5_000_000;
     // Source min takes precedence for singleton rows/columns. Variant = X*3+Y.
     private static int RiceIndex(int min,int value,int max)=>value==min?0:value==max?2:1;
+    private static int Variant(CityGroundDefinition d,bool vinylX,Location anchor,Location end,Location p) => d.Handler switch
+    {
+        "rice" => RiceIndex(Math.Min(anchor.X,end.X),p.X,Math.Max(anchor.X,end.X))*3+
+            RiceIndex(Math.Min(anchor.Y,end.Y),p.Y,Math.Max(anchor.Y,end.Y)),
+        "vinyl" when vinylX => p.X==Math.Min(anchor.X,end.X)?2:p.X==Math.Max(anchor.X,end.X)?0:1,
+        "vinyl" => p.Y==Math.Max(anchor.Y,end.Y)?2:p.Y==Math.Min(anchor.Y,end.Y)?0:1,
+        _ => 0
+    };
+    private static bool VinylX(CityProfile profile,DefinitionReference definition) =>
+        profile.Bindings.Single(b=>b.Reference==definition).Implementation.EndsWith(".XVinylHouseBuilder",StringComparison.Ordinal);
+
+    // P7-27 LandPlan.build(): contrib.create(loc, loc+(sx-1,sy-1,0), false).
+    // FitPlace has already removed every entity of the plan cube and checked
+    // its level ground, so each cell passes LandVoxel.canBeBuilt. Unowned
+    // land spends nothing (rice/vinyl per-cell and area spends are owned-only).
+    // Every computer-buildable bundled builder has a 1x1 grid, where the
+    // source grid snap is the identity; another grid is an invalid state.
+    internal static (ImmutableArray<CityGround> Added, long NextId) Develop(CityProfile profile,CitySelectedPlan plan,
+        long nextId,RandomStreams random,SpatialIndex spatial)
+    {
+        var d=profile.GroundDefinition(plan.Definition);
+        if(d.ComputerCannotBuild || d.Handler is not ("land-0d" or "random-land" or "rice" or "vinyl"))
+            throw new CityDevelopmentInvalidStateException("landBuilder");
+        if(d.GridX!=1 || d.GridY!=1) throw new CityDevelopmentInvalidStateException("landGrid");
+        var anchor=plan.Site;var end=new Location(checked(anchor.X+plan.SizeX-1),checked(anchor.Y+plan.SizeY-1),anchor.Z);
+        var vinylX=VinylX(profile,d.Reference);
+        var added=ImmutableArray.CreateBuilder<CityGround>();
+        for(var x=anchor.X;x<=end.X;x++)
+        for(var y=anchor.Y;y<=end.Y;y++)
+        {
+            var p=new Location(x,y,anchor.Z);
+            if(spatial.At(p).Status!=VoxelStatus.Vacant) throw new CityDevelopmentInvalidStateException("landCell");
+            var selected=d.Handler=="random-land"?d.Selections[random["land-selection"].Next(d.Selections.Length)]:d.Reference;
+            added.Add(new(nextId,0,selected,p,false,Variant(d,vinylX,anchor,end,p)));nextId=checked(nextId+1);
+        }
+        return (added.ToImmutable(),nextId);
+    }
     public static LandTradePlan Preview(CityCandidate before,Location anchor,Location end,string action,DefinitionReference? definition)
     {
         var world=before.Construction.World;var graph=world.City!;
@@ -20,7 +57,7 @@ public static class StaticGroundConstruction
         var binding=d==null?null:graph.Profile.Bindings.Single(b=>b.Reference==definition);
         if(d!=null && (d.Handler is not ("land-0d" or "random-land" or "rice" or "vinyl") || binding!.PlayerCannotBuild || d.GridX!=1 || d.GridY!=1))
             throw new ArgumentException("Unavailable ground definition.");
-        var vinylX=binding?.Implementation.EndsWith(".XVinylHouseBuilder",StringComparison.Ordinal)==true;
+        var vinylX=d!=null && VinylX(graph.Profile,d.Reference);
         var sx=Math.Abs((long)end.X-anchor.X)+1;var sy=Math.Abs((long)end.Y-anchor.Y)+1;
         if(sx>LandTrading.MaximumCells || sy>LandTrading.MaximumCells || sx*sy>LandTrading.MaximumCells)
             throw new ArgumentException("Ground selection capacity exceeded.");
@@ -70,15 +107,7 @@ public static class StaticGroundConstruction
                 if(!remove)
                 {
                     selected=random==null?definition!:d!.Selections[random["land-selection"].Next(d.Selections.Length)];
-                    var variant=d!.Handler switch
-                    {
-                        "rice" => RiceIndex(Math.Min(anchor.X,end.X),p.X,Math.Max(anchor.X,end.X))*3+
-                            RiceIndex(Math.Min(anchor.Y,end.Y),p.Y,Math.Max(anchor.Y,end.Y)),
-                        "vinyl" when vinylX => p.X==Math.Min(anchor.X,end.X)?2:p.X==Math.Max(anchor.X,end.X)?0:1,
-                        "vinyl" => p.Y==Math.Max(anchor.Y,end.Y)?2:p.Y==Math.Min(anchor.Y,end.Y)?0:1,
-                        _ => 0
-                    };
-                    added.Add(new(next,0,selected,p,true,variant));next=checked(next+1);
+                    added.Add(new(next,0,selected,p,true,Variant(d!,vinylX,anchor,end,p)));next=checked(next+1);
                 }
             }
             cells.Add(new(p,status,demolitionCost,owner?.Id,selected));

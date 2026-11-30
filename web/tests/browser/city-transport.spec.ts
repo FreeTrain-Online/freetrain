@@ -57,12 +57,16 @@ test('P7-05 EN/JA clients preserve city continuations, enforce cancellation auth
   for(const i of [0,1])await expect.poll(()=>latest(i)?.tick).toBe(String(BigInt(saved.clock.absoluteMinute)+1n));
   for(let i=1;i<19;i++)expect((await send({kind:'step'})).type).toBe('accepted');
   const boundary=(await snapshot(page)).mixed.city!;
-  // P7-26: the production development consumer runs in that minute. The
-  // saved plan waits in Build for P7-27 and only spends one budget hour; the
-  // hourly timer re-registers. Rollback is covered by the .NET suite.
+  // The production development consumer runs in that minute. P7-27: the plan
+  // saved in Build repeats FitPlace on its free level cell and builds in the
+  // same call, an uncharged automated site; strength drops to zero and the
+  // plan ends. The hourly timer re-registers. Rollback is in the .NET suite.
   expect((await send({kind:'step'})).type).toBe('accepted');
   const city=(await snapshot(page)).mixed.city!,plan=boundary.plans[0];
-  expect(city.plans).toEqual([{...plan,budget:plan.budget-1}]);
+  expect(city.plans).toEqual([{...plan,phase:'end',strength:0,budget:plan.budget-1}]);
+  const site=city.structures.find(o=>!boundary.structures.some(b=>b.id===o.id))!;
+  expect(site).toMatchObject({location:plan.selected!.site,definition:plan.selected!.definition,height:1,owned:false,caller:'automated',subsidiary:null});
+  expect(site.construction.map(c=>c.callback!.handlerId)).toEqual([`city/construction/${site.id}/0/0/0`]);
   expect(BigInt(city.developmentCallback!.dueMinute)).toBe(BigInt(boundary.developmentCallback!.dueMinute)+60n);
   expect(city.developmentCallback!.registration).toBe(boundary.developmentCallback!.registration);
   expect(errors).toEqual([]);

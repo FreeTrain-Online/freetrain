@@ -135,7 +135,7 @@ def validate(review, locale, source_root=None):
         require(row['sources'] and set(row['sources']) <= sources.keys() and
                 set(row['operations']) == {o['id'] for o in operations.values() if row['id'] in o['decisions']},
                 'Nonreciprocal decision')
-        adaptations = {f'CITY-D{i:03}' for i in (4, 7, 8, 10, 13, 21, 23, 24)}
+        adaptations = {f'CITY-D{i:03}' for i in (4, 7, 8, 10, 13, 21, 22, 23, 24)}
         require((row['status'] == 'existing-plan-adaptation') == (row['id'] in adaptations),
                 'Source quirk silently reclassified')
     deps = index(review['dependencies'], 'id', 'dependency')
