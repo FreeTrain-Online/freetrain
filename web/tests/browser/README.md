@@ -4,6 +4,7 @@ Tests are grouped by the behavior they protect.
 
 | Suite | Coverage |
 | --- | --- |
+| `mixed-city.spec.ts` | P7-29 EN desktop Owner and JA narrow touch Observer on a commands-built mixed city one minute before seeded development: exact site and completion states, real map picks of the site and building, station service and demand, Run/Pause/Step, save/reopen and backend restart. Uses `MixedCityScenarioTests` fixtures. |
 | `ricefield.spec.ts` | P7-18 EN keyboard/JA phone touch both source styles, cancellation, paid rectangle art, ordered double charges, real providers, exact peers/reopen/checkpoint restart and free removal. Uses focused `RiceFieldTests` fixtures and shared session checkpoints. |
 | `forest.spec.ts` | P7-17 EN keyboard/JA phone touch paid planting, authored catalog treatments, cancellation, owned replanting, actual forest picks, peers, free removal and exact reopen/checkpoint restart. Uses focused `ForestConstructionTests` fixtures. |
 | `city-heat.spec.ts` | P7-06 EN/JA peers receive production Single heat diffusion, enforce Observer authority, replay receipts without duplicate effects, and preserve buffers/relative timer through save/reopen and checkpoint restart. |

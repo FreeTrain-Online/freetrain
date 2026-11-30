@@ -34,6 +34,12 @@ export const fixtureFamilies = {
     suffixes: ['', '.before.json', '.snapshot.json', '.delta.json'],
     consumers: [{file:'city-building.spec.ts',title:/P7-13/}],
   },
+  mixedCity: {
+    env: 'FREETRAIN_MIXED_CITY_OUTPUT',
+    producers: ['Seeded_service_and_development_match_the_independent_model_and_reopen_exactly_at_every_milestone'],
+    suffixes: ['', '.site.json', '.completed.json', '.milestones.json'],
+    consumers: ['mixed-city.spec.ts'],
+  },
   city: {
     env: 'FREETRAIN_PLAYABLE_CITY_OUTPUT',
     producers: [
