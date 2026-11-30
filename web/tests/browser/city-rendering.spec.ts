@@ -39,6 +39,12 @@ test('real site completion renders canonical owners in EN and JA narrow DPR2 and
    const c=p.locator('canvas');await expect(c).toHaveAttribute('data-presentation','ready');
    const point=await c.evaluate((el:any,p:any)=>{const r=el.getBoundingClientRect(),[cx,cy]=el.dataset.camera.split(',').map(Number),z=Number(el.dataset.zoom);return {x:r.x+r.width/2+(p.x-cx)*z,y:r.y+r.height/2+(p.y-cy)*z};},pixel);
    await p.mouse.click(point.x,point.y);await expect(p.getByTestId('selected-object')).toContainText((locale==='ja'?'建物':'Building')+' · '+b.id);
+   // P7-28: Structure.name (ConstructionSite's 建設現場 or the definition name) and isOwned.
+   const sourceName=catalog.contributions.find((c:any)=>c.id===b.definition.contributionId).declaration.children.find((c:any)=>c.tag==='name').text;
+   const name=p.getByTestId('city-building-name'),site=locale==='ja'?'建設現場':'Construction site';
+   if(b.construction.length)await expect(name).toContainText(site);else await expect(name).not.toContainText(site);
+   if(locale==='ja')await expect(name).toContainText(sourceName);else await expect(name).not.toContainText(b.definition.contributionId);
+   await expect(p.getByTestId('city-ownership')).toHaveAttribute('data-owned',String(b.owned));
    await p.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-${locale}-${b.construction.length?'site':'completed'}.png`});if(close)await closePanel(p);
   }
   // The naturally constructed source fixture sits near the west map edge.

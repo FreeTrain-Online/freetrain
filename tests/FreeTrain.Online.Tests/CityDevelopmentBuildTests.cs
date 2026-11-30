@@ -12,11 +12,11 @@ namespace FreeTrain.Online.Tests;
 // completion and station catchment, with phase-by-phase save/reopen.
 public class CityDevelopmentBuildTests
 {
-    static RailwayProfile Rail => RailwayProfiles.Bundled;
-    static CityProfile Profile => Rail.City!;
+    internal static RailwayProfile Rail => RailwayProfiles.Bundled;
+    internal static CityProfile Profile => Rail.City!;
     static readonly Location S = new(21, 16, 2);
     static StationDefinition Station => Rail.Stations!.Definitions.First(d => d.SizeX == 1 && d.SizeY == 1 && d.Height == 1);
-    static CityStructureDefinition Fixed(int x, int y) => Profile.Structures.First(d => d.Kind == CityStructureKind.Fixed &&
+    internal static CityStructureDefinition Fixed(int x, int y) => Profile.Structures.First(d => d.Kind == CityStructureKind.Fixed &&
         d.SizeX == x && d.SizeY == y && d.MinimumHeight == 1 && !d.ComputerCannotBuild && d.Population != null);
     static CityStructureDefinition Tower => Profile.Structures.First(d => d.Kind == CityStructureKind.Variable && d.SizeX == 1 &&
         d.SizeY == 1 && d.MinimumHeight == 2 && d.MaximumHeight >= 3 && !d.ComputerCannotBuild && d.Population != null);
@@ -25,7 +25,7 @@ public class CityDevelopmentBuildTests
     static CityGroundDefinition RandomLand => Profile.Ground.First(g => g.Handler == "random-land" && !g.ComputerCannotBuild);
 
     // Flat ground at level 2; q=11 gives land value 20 everywhere.
-    static MixedSessionState Scene(long minute, Location[]? stations = null, int levels = 16, int ground = 2)
+    internal static MixedSessionState Scene(long minute, Location[]? stations = null, int levels = 16, int ground = 2)
     {
         var request = new EmptyWorldRequest(WorldCreationProfile.Id, "Development", new(40, 32, levels), 0);
         var terrain = new TerrainWorld(TerrainProfiles.Bundled, request.Name, new(40, 32, levels), 0,
@@ -42,10 +42,10 @@ public class CityDevelopmentBuildTests
         }
         return s;
     }
-    static long Id(MixedSessionState s, int index = 0) => s.World.Stations!.Buildings.OrderBy(b => b.Id).ElementAt(index).Id;
-    static MixedSessionState Reopen(MixedSessionState s, MixedWorld w, ClockState? clock = null, RandomStreamsState? random = null) =>
+    internal static long Id(MixedSessionState s, int index = 0) => s.World.Stations!.Buildings.OrderBy(b => b.Id).ElementAt(index).Id;
+    internal static MixedSessionState Reopen(MixedSessionState s, MixedWorld w, ClockState? clock = null, RandomStreamsState? random = null) =>
         new(new(w, s.Construction.Accounts), s.Provenance, clock: clock ?? s.Clock.Capture(), random: random ?? s.Random.Capture(), revision: s.Revision);
-    static MixedSessionState City(MixedSessionState s, CityState state, ClockState? clock = null)
+    internal static MixedSessionState City(MixedSessionState s, CityState state, ClockState? clock = null)
     {
         var w = s.World;
         return Reopen(s, new MixedWorld(w.Profile, w.Terrain, w.Spatial.Capture(), w.Voxels, w.Slopes, w.Revision, w.SpeedLimits, w.Fleet,
@@ -53,8 +53,8 @@ public class CityDevelopmentBuildTests
     }
     // Arms the hourly timer for `due` with the given plans, like a timer that
     // fired at the previous whole hour.
-    static MixedSessionState Arm(MixedSessionState s, long due, params CitySearchPlan[] plans) => Arm(s, due, null, plans);
-    static MixedSessionState Arm(MixedSessionState s, long due, CityDevelopmentSettings? settings, params CitySearchPlan[] plans)
+    internal static MixedSessionState Arm(MixedSessionState s, long due, params CitySearchPlan[] plans) => Arm(s, due, null, plans);
+    internal static MixedSessionState Arm(MixedSessionState s, long due, CityDevelopmentSettings? settings, params CitySearchPlan[] plans)
     {
         var clock = s.Clock.Capture(); var city = s.World.City!.State;
         var timer = new ScheduledAction(clock.NextOrder, clock.NextOrder, due, CityHandlers.Development, CityDevelopmentSearch.Interval);
@@ -74,25 +74,25 @@ public class CityDevelopmentBuildTests
     }
     static int Index(MixedSessionState s, string stream) => s.Random.Capture().Streams.Single(r => r.Id == stream).State.Index;
     static string Stream(MixedSessionState s, string stream) => JsonSerializer.Serialize(s.Random.Capture().Streams.Single(r => r.Id == stream));
-    static MixedSessionState Open(byte[] bytes) => SaveCodec.ReadWorld(bytes, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!;
-    static MixedSessionState Exact(MixedSessionState s, MixedSessionState? other = null)
+    internal static MixedSessionState Open(byte[] bytes) => SaveCodec.ReadWorld(bytes, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!;
+    internal static MixedSessionState Exact(MixedSessionState s, MixedSessionState? other = null)
     {
         var bytes = SaveCodec.Write(s);
         if (other != null) Assert.Equal(bytes, SaveCodec.Write(other));
         var reopened = Open(bytes); Assert.Equal(bytes, SaveCodec.Write(reopened));
         return reopened;
     }
-    static void To(MixedSessionState s, long minute) { while (s.Clock.Time.AbsoluteMinute < minute) s.AdvanceOneMinute(); }
-    static CitySearchPlan PlanOf(MixedSessionState s, long id) => s.World.City!.State.Plans.Single(p => p.StationId == id);
-    static CitySearchPlan Fitting(long station, CitySelectedPlan plan, double strength = 24, int budget = 3,
+    internal static void To(MixedSessionState s, long minute) { while (s.Clock.Time.AbsoluteMinute < minute) s.AdvanceOneMinute(); }
+    internal static CitySearchPlan PlanOf(MixedSessionState s, long id) => s.World.City!.State.Plans.Single(p => p.StationId == id);
+    internal static CitySearchPlan Fitting(long station, CitySelectedPlan plan, double strength = 24, int budget = 3,
         CitySearchPhase phase = CitySearchPhase.FitPlace) => new(station, phase, strength, budget, [0, 0, 0, 0], plan.Site, plan);
-    static CitySelectedPlan Selected(CityStructureDefinition d, Location at, int? height = null) =>
+    internal static CitySelectedPlan Selected(CityStructureDefinition d, Location at, int? height = null) =>
         new(d.Reference, at, d.SizeX, d.SizeY, height ?? d.MinimumHeight, d.Price(height ?? d.MinimumHeight), d.Price(height ?? d.MinimumHeight));
     static CitySelectedPlan Selected(CityGroundDefinition d, Location at, int sx, int sy) =>
         new(d.Reference, at, sx, sy, 1, d.Price * 4, d.Price * sx * sy);
     static ImmutableArray<ScheduledAction> Sites(MixedSessionState s) =>
         [..s.Clock.Capture().Pending.Where(a => CityHandlers.IsConstruction(a.HandlerId))];
-    static MixedSessionState Complete(MixedSessionState s, long siteId, Action<MixedSessionState>? each = null)
+    internal static MixedSessionState Complete(MixedSessionState s, long siteId, Action<MixedSessionState>? each = null)
     {
         for (var i = 0; i < 20000 && s.World.City!.State.Structures.Any(x => x.Id == siteId); i++) { s.AdvanceOneMinute(); each?.Invoke(s); }
         Assert.DoesNotContain(s.World.City!.State.Structures, x => x.Id == siteId);

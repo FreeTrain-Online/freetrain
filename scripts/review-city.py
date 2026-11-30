@@ -119,7 +119,7 @@ def validate(review, locale, source_root=None):
     operations = index(review['operations'], 'id', 'operation')
     require(operations.keys() == OPERATIONS, 'Operation scope drift')
     decisions = index(review['decisions'], 'id', 'decision')
-    require(decisions.keys() == {f'CITY-D{i:03}' for i in range(1, 25)}, 'Decision scope drift')
+    require(decisions.keys() == {f'CITY-D{i:03}' for i in range(1, 27)}, 'Decision scope drift')
     for row in operations.values():
         require(all(row.get(k) for k in ('owner', 'requirements', 'controls', 'semantics', 'acceptance', 'decisions'))
                 and row['status'] == 'source-contract-specified', 'Incomplete operation contract')
@@ -135,7 +135,7 @@ def validate(review, locale, source_root=None):
         require(row['sources'] and set(row['sources']) <= sources.keys() and
                 set(row['operations']) == {o['id'] for o in operations.values() if row['id'] in o['decisions']},
                 'Nonreciprocal decision')
-        adaptations = {f'CITY-D{i:03}' for i in (4, 7, 8, 10, 13, 21, 22, 23, 24)}
+        adaptations = {f'CITY-D{i:03}' for i in (4, 7, 8, 10, 13, 21, 22, 23, 24, 25, 26)}
         require((row['status'] == 'existing-plan-adaptation') == (row['id'] in adaptations),
                 'Source quirk silently reclassified')
     deps = index(review['dependencies'], 'id', 'dependency')

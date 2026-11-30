@@ -59,9 +59,9 @@ public sealed record CityDevelopmentSettings(double StrengthDiffusion = 0.2, dou
                 LandValuePower,(double)Alpha,Diffusion,BareConductivity}.Any(v=>!double.IsFinite(v)) ||
             UpdateFrequencyHours<1 || MaximumPricePower==0 || !double.IsFinite(1/MaximumPricePower))
             throw new ArgumentException("Invalid city settings state.");
-        // Reachable world/content-specific powers/products/Next bounds require
-        // P7-28's full admission validation. No finite value gets blanket runtime
-        // approval from this representation check, nor an invented balance cap.
+        // Representation only. CitySettings.Admit/Context perform P7-28's full
+        // admission against the world; no finite value gets blanket runtime
+        // approval from this check, nor an invented balance cap.
     }
 }
 public sealed record CityHeatState(int HorizontalSize, int VerticalSize, ImmutableArray<float> Q,

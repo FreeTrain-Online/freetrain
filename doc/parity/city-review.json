@@ -19320,7 +19320,9 @@
       "decisions": [
         "CITY-D008",
         "CITY-D010",
-        "CITY-D011"
+        "CITY-D011",
+        "CITY-D025",
+        "CITY-D026"
       ]
     },
     {
@@ -20150,6 +20152,42 @@
       "sourceBehavior": "World's constructor registers DevelopmentAlgorithm.handleClock as a repeated one-hour timer at creation (START_TIME 08:00), before any station, so it always fires on whole hours and its repeated wrapper re-registers after each call. Plans live in the serialized DevelopmentAlgorithm. At a shared minute the earlier registration runs first: the station day timer (registered at the previous midnight) rotates TransportLog before the midnight update, and heat (registered up to ten hours earlier) runs before development.",
       "disposition": "The port's city field starts at first city activation, and cities saved before P7-26 have no development timer. A city without the timer receives it at the start of its next advanced live session minute, first due at the next whole hour with a 60-minute interval. Restoring never schedules it, and the detached city minute dispatches an existing timer but, like heat activation, never creates one. No plan exists before activation; a source plan there could only search a zero land value without building. Same-minute FIFO ties follow re-registration as in the source; only the initial order against hourly station timers can differ, and development reads none of their state.",
       "acceptance": "Activation at minutes 1979, 1980 and 1999 is first due at 1980 (firing in that minute), 2040 and 2040; restore and the detached city minute leave the queue unchanged; an activated detached minute dispatches like the live one; a world without a city gets no timer; the Saturday day timer rotates logs before the same-minute midnight plan update.",
+      "authority": "Pinned stable behavior; portable changes limited to existing session/random/preview safety and explicit direct-catalog plan adaptations."
+    },
+    {
+      "id": "CITY-D025",
+      "status": "existing-plan-adaptation",
+      "operations": [
+        "settings"
+      ],
+      "owner": "P7-28",
+      "sources": [
+        "core/framework/GlobalOptions.cs",
+        "core/world/World.cs",
+        "core/world/development/DevelopConfigure.cs",
+        "core/world/development/LandValue.cs"
+      ],
+      "sourceBehavior": "LandValue exists from World construction and registers its repeated diffusion callback then, using the UPDATE_FREQUENCY static current at creation; DevelopConfigure Apply only assigns statics and never creates or re-registers that callback.",
+      "disposition": "The port activates the city field at its first land-value consumer (CITY-D024 for development). An Owner Apply on a world whose city is not yet active activates it first through the same activation, capturing the source default 600-minute interval, and then replaces the eleven values in the same successor. Identical values are an accepted no-op and activate nothing. Later cadence changes scale deposits only; no Apply restarts, reschedules or duplicates the diffusion timer, and bare conductivity changes do not rescan rho.",
+      "acceptance": "Apply on an inactive city creates exactly one heat callback with interval 600 whatever cadence is applied; deposits use the applied cadence/4; identical-value Apply leaves the world and queue unchanged; save/reopen and restart keep the applied values and the captured callback.",
+      "authority": "Pinned stable behavior; portable changes limited to existing session/random/preview safety and explicit direct-catalog plan adaptations."
+    },
+    {
+      "id": "CITY-D026",
+      "status": "existing-plan-adaptation",
+      "operations": [
+        "settings"
+      ],
+      "owner": "P7-28",
+      "sources": [
+        "core/framework/GlobalOptions.cs",
+        "core/world/World.cs",
+        "core/world/development/DevelopConfigure.cs",
+        "core/world/development/LandValue.cs"
+      ],
+      "sourceBehavior": "The dialog shows values with {0:0.00} or {0:0.000}, so Apply of an unedited dialog re-parses rounded text and changes LAND_VAL_POWER from (double)0.3f to 0.3 (and any value finer than the format). Load settings copies Core.options.devParams, which is eleven zeros until Save settings has run; zero cadence and zero MaxPricePower are unsafe.",
+      "disposition": "Fields show the shortest decimal text that reads back to the stored float32 or double, so Apply of unchanged fields changes nothing; Single fields are parsed, compared and sent as the nearest float32, matching float.Parse. Save settings and Load settings use a validated preset kept only in the browser; Load with no valid preset changes no field and says so, and Load never applies. Source label ranges remain unenforced hints.",
+      "acceptance": "Unedited defaults (including 0.30000001192092896) produce no change and keep Apply disabled; float text 0.24 compares equal to 0.24f; a missing, corrupt or invalid preset loads nothing; a loaded preset changes the world only after Apply.",
       "authority": "Pinned stable behavior; portable changes limited to existing session/random/preview safety and explicit direct-catalog plan adaptations."
     }
   ],
@@ -44501,5 +44539,5 @@
       "requirement": "Implement minimum source valuation/repricing with temporal continuation before consumers; do not wait for full market UI or use constants."
     }
   ],
-  "reviewSha256": "f30c6a9c3ae2cd375d316af1c000562ae0ade434d17d63343a85c31574e11ed7"
+  "reviewSha256": "33338ab8ea70b29f7d3759a04670c003e726f547ce387f1efacf9aaf728aa191"
 }

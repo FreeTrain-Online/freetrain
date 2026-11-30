@@ -425,3 +425,22 @@ book at most 8,192 entries (`accountCapacityLimit`); a full journal never blocks
 construction or the clock. A save with a baseline is rejected by servers that
 predate it, so roll back only to a pre-baseline backup.
 
+
+## Development settings
+
+`configureCitySettings` applies the eleven registered DevelopConfigure values as
+one world rule. `expected` must equal the world's current values exactly (the
+defaults when its city is not yet active); a different value rejects as
+`staleRevision`. Only the Owner applies; Operator receives `notAuthorized`.
+All values are JSON numbers. The server admits `updateFrequencyHours` as a
+positive Int32 integer, `alpha`, `diffusion` and `bareConductivity` within
+float32, a positive `maximumPricePower` with a finite reciprocal and
+nonnegative `populationPower`/`landValuePower`. It then evaluates the candidate
+against the current land values, next diffusion pass, price window, replacement
+threshold, pickPlace bounds and station strengths. A refused candidate returns
+`invalidInput` with `reason` and comma-separated `fields` arguments and changes
+nothing. Identical values are an accepted no-op. Applying changes no timer: the
+diffusion callback keeps its captured interval and later deposits use the new
+cadence. An inactive city activates first with the default 600-minute timer.
+Local Save/Load presets never reach the server. See
+[development settings](../../doc/web-parity-development-settings.md).

@@ -338,9 +338,11 @@ findings and phase owners. These are source findings, not silent fixes:
   inconsistent obsolete dummy controller is not in its project's compile list.
   Empty extension shells do not establish bus simulation. See
   [P7-24](web-parity-road-extensions.md).
-- **Development tuning:** the parameter dialog and plugin class exist but no
-  baseline manifest registers `DevelopConfigurePlugin`. This is source-only UI;
-  the reachable LandValue/development simulation remains P7 scope.
+- **Development tuning:** `system/plugin.xml` registers `DevelopConfigurePlugin`
+  (ACTION-014), so the dialog is reachable. Its Apply can assign some values
+  before a later parse fails. P7-28 replaces it with an atomic Owner command,
+  browser-local presets and the CITY-D025/D026 adaptations. See
+  [development settings](web-parity-development-settings.md).
 - **Profiles:** `Core.parseProfile` returns an unpopulated set. This source gap
   does not cancel the owner's separately required optional-pack build/run path.
 - **Footbridges:** the type selector is not consumed, and empty-voxel passage
@@ -690,7 +692,7 @@ DEV-D06 economics or moving buses. P8 retains full market/report/stadium events.
 | `road-extensions` | MAN-O04, MAN-E17, MAN-A20, DEV-D06 | P7-24/P9 | Road Construction (`D`) has a read-only accessory and car disclosure that reports both bundled catalogs as empty. It has no placement, removal or bus command, and optional definitions remain EXTRA-06. [Road accessories and dummy cars](web-parity-road-extensions.md). |
 | `providers-feedback` | MAN-A06, MAN-A16, MAN-E10, DEV-A05, EXAV-06, EXAV-07 | P7-13/P7-14 | Residents/outgoing/incoming inspection; station waiting/demand; live value refresh; no fixture provider editor. |
 | `development` | MAN-A13, MAN-A20, DEV-A07, EXAV-06, EXAV-07 | P7-25/P7-26/P7-27 | Automatic hourly search; station-score consumer; no player force-growth controls. P7-25 delivers the ULV cache, candidate pools, price window, selection, plan drafting and replacement rules without a player control. [ULV, candidates and replacement](web-parity-development-candidates.md). P7-26 runs the hourly search from actual station logs. [Scheduled development search](web-parity-development-search.md). P7-27 removes replaced owners, builds the accepted plan in the same call and completes it through the construction lifecycle. [Development construction](web-parity-development-construction.md). |
-| `settings` | MAN-M02, MAN-E03, MAN-A16, MAN-A20, EXAV-07 | P7-28 | 11 fields; Apply/Cancel/Save settings/Load settings; defaults, units, errors and authoritative revision. |
+| `settings` | MAN-M02, MAN-E03, MAN-A16, MAN-A20, EXAV-07 | P7-28 | Development settings panel: the eleven DevelopConfigure fields with source labels, tooltips and hints; Owner-only atomic Apply with conflict detection and named refusals; Cancel; browser-local Save settings/Load settings; no timer restart. [Development settings](web-parity-development-settings.md). |
 | `valuation` | MAN-A20, MAN-E04, EXAV-15 | P7-03/P7-07/P7-25/P8 | P7 ownership/entity-value inputs and receipt inspection; P8 subsidiary market/history/report controls. P7-25 replacement reads live entity values and the live centre land price. [ULV, candidates and replacement](web-parity-development-candidates.md). |
 | `stadium-boundary` | MAN-M05, MAN-A20, EXAV-06, EXAV-15 | P7-03/P7-13/P8 | P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results. |
 

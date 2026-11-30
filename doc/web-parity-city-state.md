@@ -95,12 +95,12 @@ selected plan must survive round-trip, rather than being regenerated from a seed
 or current geometry. [P7-25](web-parity-development-candidates.md) implements the source pool/search ordering, not this
 state slice.
 
-Settings currently have representation checks for finite numeric values, positive
-integral cadence and a finite nonzero reciprocal price power. This is **not**
-complete runtime settings admission. P7-28 must validate reachable powers, casts,
-products and `Next` bounds against actual world/content values under CITY-D010,
-without imposing balancing ranges. A saved timer interval remains separate from
-the current cadence/deposit setting.
+Settings have representation checks for finite numeric values, positive
+integral cadence and a finite nonzero reciprocal price power. Complete admission
+is [P7-28's](web-parity-development-settings.md): it validates reachable powers,
+casts, products and `Next` bounds against the current world under CITY-D010,
+without balancing ranges. A saved timer interval remains separate from the
+current cadence/deposit setting.
 
 P7-03 verifies complete detached `CityState`, clock and random JSON round-trips,
 including a mixed station/fleet/road world. These are in-process data-contract

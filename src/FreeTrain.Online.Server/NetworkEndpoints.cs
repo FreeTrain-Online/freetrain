@@ -793,6 +793,7 @@ public static class NetworkEndpoints
             (group.ParentId==null || group.ParentId>=0) && (group.ExpectedParentRevision==null || group.ExpectedParentRevision>=0),
         ConfigureFleetColorCommand color => color.ExpectedRevision>=0 && color.Configuration is {} c && c.Template!=null &&
             new[]{c.Body,c.Line1,c.Line2,c.Line3}.All(v=>v is {Length:7}),
+        ConfigureCitySettingsCommand settings => settings.Expected != null && settings.Settings != null,
         RenameFleetCommand rename => rename.TrainId > 0 && rename.ExpectedRevision >= 0 && rename.Name is {Length: <= 256},
         AcquireControlCommand acquire => !string.IsNullOrWhiteSpace(acquire.TrainId),
         ReleaseControlCommand release => !string.IsNullOrWhiteSpace(release.TrainId) && !string.IsNullOrWhiteSpace(release.LeaseId),

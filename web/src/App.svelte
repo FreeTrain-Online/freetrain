@@ -5,6 +5,8 @@
   import {roadDirections,roadMask} from './lib/road-art.ts';
   import {isCrossing} from './lib/crossing-art.ts';
   import CityPopulation from './CityPopulation.svelte';
+  import DevelopmentSettings,{type DevelopmentDraft} from './DevelopmentSettings.svelte';
+  import CityOwnerInformation from './CityOwnerInformation.svelte';
   import {fixedCityInspection,completedFixedCityOwner,type FixedCityInspection} from './lib/fixed-city-edit.ts';
   import { formatGameTime } from './lib/game-time.ts';
   import type { HaltReason } from './generated/contracts.ts';
@@ -59,6 +61,7 @@
   let view = $state.raw(model.state);
   let mapSelection = $state<Selection>();
   let map: MapView;
+  let developmentDraft=$state<DevelopmentDraft>();
   let colorDraft=$state<{configuration:import('./generated/contracts.ts').FleetColorTest;expectedRevision:string;epoch:string}>();
   let informationStationId=$state<string>();
   let informationTrainId=$state<string>(),followingTrainId=$state<string>();
@@ -136,7 +139,7 @@
   $effect(() => { if (!live) { catalogOpen = false; panel = undefined; menu = false; mapSelection = undefined; navigation = undefined; creditsOpen = false; optionalCredits = undefined; licenseOpen = false; } });
   $effect(() => {
     if (read) {
-      if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); if (panel === 'inspector') panel = undefined; menu = false; mapSelection = undefined; informationStationId=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; navigation = undefined; }
+      if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); if (panel === 'inspector') panel = undefined; menu = false; mapSelection = undefined; informationStationId=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; navigation = undefined; }
       previousEpoch = read.worldEpoch;
     }
   });
@@ -338,7 +341,7 @@
       {#snippet platformActions()}
         <button class="primary" type="submit" form="platform-properties-form" disabled={!platformCanApply}>{text.platformApply}</button><button type="button" disabled={view.pending} onclick={()=>platformProperties?.resetDraft()}>{text.resetDraft}</button>
       {/snippet}
-      <PanelFrame locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || (panel === 'inspector' && (mapSelection?.kind === 'station'||!!platformSelection))} footer={panel === 'inspector' ? platformSelection ? platformActions : mapSelection?.kind === 'station' ? stationActions : undefined : undefined}>
+      <PanelFrame locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || (panel === 'inspector' && (mapSelection?.kind === 'station'||!!platformSelection))} footer={panel === 'inspector' ? platformSelection ? platformActions : mapSelection?.kind === 'station' ? stationActions : undefined : undefined}>
         {#if panel === 'fleet'}
           <FleetControls picked={deploymentPicked} onmap={v=>{deploymentPicking=v;if(v){deploymentPicked=undefined;map?.focusMap();}}} onpreview={p=>{deploymentPreview=p;}} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||menu||!!navigation||creditsOpen||!!optionalCredits||licenseOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
         {:else if panel === 'stations'}
@@ -372,6 +375,7 @@
               <p class="hint" id="draft-hint">{draftConflict ? text.draftConflict : text.draft}</p>
             </form>
           {:else if cityBuilding}
+            <CityOwnerInformation building={cityBuilding} locale={view.locale}/>
             <CityPopulation {model} {view} id={cityBuilding.id}/>
             <dl class="details"><div><dt>{text.height}</dt><dd>{cityBuilding.height}</dd></div></dl>
             <p data-testid="city-progress">{cityBuilding.construction.length ? `${text.cityProgress}: ${cityBuilding.construction.reduce((sum,v)=>sum+v.cell.state,0)}/${4*cityBuilding.construction.length}` : text.cityComplete}</p>
@@ -430,6 +434,8 @@
           <TrainColorControls {model} {view} bind:draft={colorDraft}/>
           <BellControls locale={view.locale}/>
           <button onclick={async () => { if (soundEnabled) { audio.disable(); soundEnabled = false; } else { soundEnabled = await audio.enable(); soundFailed = !soundEnabled; } }}>{soundEnabled ? text.disableSound : text.enableSound}</button><p data-testid="sound-feedback">{soundFailed ? text.soundFailed : soundEnabled ? text.soundOn : text.soundOff}</p>
+        {:else if panel === 'development'}
+          <DevelopmentSettings {model} {view} bind:draft={developmentDraft}/>
         {:else if panel === 'session'}
           {#if reference}<p>{worldHint}</p>{/if}
           {#if read?.ruleset==='prototype-reference-1'}<p data-testid="compatibility-mode">{text.temporaryReferenceWorld}</p>{/if}

@@ -1,0 +1,34 @@
+{
+  "type": "command",
+  "requestId": "city-settings-example",
+  "expectedWorldEpoch": "1",
+  "payload": {
+    "kind": "configureCitySettings",
+    "expected": {
+      "landPriceScale": 1,
+      "maximumPricePower": 0.2,
+      "strengthDiffusion": 0.2,
+      "replacementFactor": 2.5,
+      "populationScale": 0.1,
+      "populationPower": 1,
+      "alpha": 0.23999999463558197,
+      "updateFrequencyHours": 10,
+      "landValuePower": 0.30000001192092896,
+      "diffusion": 0.9900000095367432,
+      "bareConductivity": 0.800000011920929
+    },
+    "settings": {
+      "landPriceScale": 1.5,
+      "maximumPricePower": 0.2,
+      "strengthDiffusion": 0.2,
+      "replacementFactor": 2.5,
+      "populationScale": 0.1,
+      "populationPower": 1,
+      "alpha": 0.23999999463558197,
+      "updateFrequencyHours": 4,
+      "landValuePower": 0.30000001192092896,
+      "diffusion": 0.9900000095367432,
+      "bareConductivity": 0.800000011920929
+    }
+  }
+}

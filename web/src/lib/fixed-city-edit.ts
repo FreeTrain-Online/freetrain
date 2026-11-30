@@ -28,6 +28,13 @@ export function fixedCityCatalog(catalog:RenderCatalog,locale:string){return fix
  const sourceGroup=c.declaration.children.find(c=>c.tag==='group')?.text??'',sourceSubgroup=c.declaration.children.find(c=>c.tag==='subgroup')?.text??'';
  return {...d,pluginId:c.pluginId,title:localized('name')||localized('group'),description:localized('description'),orientation:localized('type'),sourceGroup,sourceSubgroup,group:localized('group'),subgroup:localized('subgroup')};
 });}
+// Commercial/VarHeightBuilding.name is the definition name for every city
+// definition, including computer-only ones absent from the player catalog.
+export function cityDefinitionName(catalog:RenderCatalog,contributionId:string,locale:string):string|undefined{
+ const c=catalog.contributions?.find(c=>c.id===contributionId);if(!c)return;
+ const localized=(tag:string)=>contentText(bundledLocalization,catalog,c,tag,c.declaration.children.find(c=>c.tag===tag)?.text??'',locale);
+ return localized('name')||localized('group')||undefined;
+}
 // Completion replaces the site identity. Follow only that one source lifecycle
 // handoff; deletion, rebuilding and replacement must not select another object.
 export interface FixedCityInspection {epoch:string;id:string;definition:Definition;location:Position;height:number;allocator:string}

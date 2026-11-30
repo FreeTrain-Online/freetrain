@@ -1334,6 +1334,26 @@
           "additionalProperties": false,
           "properties": {
             "kind": {
+              "const": "configureCitySettings"
+            },
+            "expected": {
+              "$ref": "#/$defs/CitySettingsValues"
+            },
+            "settings": {
+              "$ref": "#/$defs/CitySettingsValues"
+            }
+          },
+          "required": [
+            "kind",
+            "expected",
+            "settings"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
               "const": "editStationBuilding"
             },
             "query": {
@@ -8901,6 +8921,59 @@
         "last",
         "history"
       ]
+    },
+    "CitySettingsValues": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "P7-28 DevelopConfigure fields in source dialog order. JSON numbers cannot carry NaN or Infinity; the server admits the cadence as a positive Int32 integer and the three Single fields within float32.",
+      "required": [
+        "landPriceScale",
+        "maximumPricePower",
+        "strengthDiffusion",
+        "replacementFactor",
+        "populationScale",
+        "populationPower",
+        "alpha",
+        "updateFrequencyHours",
+        "landValuePower",
+        "diffusion",
+        "bareConductivity"
+      ],
+      "properties": {
+        "landPriceScale": {
+          "type": "number"
+        },
+        "maximumPricePower": {
+          "type": "number"
+        },
+        "strengthDiffusion": {
+          "type": "number"
+        },
+        "replacementFactor": {
+          "type": "number"
+        },
+        "populationScale": {
+          "type": "number"
+        },
+        "populationPower": {
+          "type": "number"
+        },
+        "alpha": {
+          "type": "number"
+        },
+        "updateFrequencyHours": {
+          "type": "number"
+        },
+        "landValuePower": {
+          "type": "number"
+        },
+        "diffusion": {
+          "type": "number"
+        },
+        "bareConductivity": {
+          "type": "number"
+        }
+      }
     }
   }
 }

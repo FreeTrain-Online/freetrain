@@ -267,6 +267,11 @@ export type CommandPayload =
       configuration: FleetColorTest;
     }
   | {
+      kind: "configureCitySettings";
+      expected: CitySettingsValues;
+      settings: CitySettingsValues;
+    }
+  | {
       kind: "editStationBuilding";
       query: StationBuildingQuery;
       expectedCost: Money;
@@ -1550,6 +1555,22 @@ export interface FleetDeploymentQuery {
   action: "place" | "withdraw" | "reverse";
   tail: Position | null;
   reverse: boolean;
+}
+/**
+ * P7-28 DevelopConfigure fields in source dialog order. JSON numbers cannot carry NaN or Infinity; the server admits the cadence as a positive Int32 integer and the three Single fields within float32.
+ */
+export interface CitySettingsValues {
+  landPriceScale: number;
+  maximumPricePower: number;
+  strengthDiffusion: number;
+  replacementFactor: number;
+  populationScale: number;
+  populationPower: number;
+  alpha: number;
+  updateFrequencyHours: number;
+  landValuePower: number;
+  diffusion: number;
+  bareConductivity: number;
 }
 export interface StationBuildingQuery {
   expectedWorldEpoch: Counter;

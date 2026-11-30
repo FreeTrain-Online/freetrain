@@ -22,7 +22,7 @@ class CityReviewTests(unittest.TestCase):
 
     def test_checked_contract(self):
         result = self.validate()
-        self.assertEqual((result['contributions'], result['controls'], result['decisions']), (209, 215, 24))
+        self.assertEqual((result['contributions'], result['controls'], result['decisions']), (209, 215, 26))
 
     def test_source_and_registered_dependencies_cannot_disappear(self):
         self.review['sourceReviews'].pop()

@@ -31,6 +31,7 @@ export const browserSpecs = {
     'city-building.spec.ts',
     'city-transport.spec.ts',
     'city-heat.spec.ts',
+    'development-settings.spec.ts',
     'fixed-city.spec.ts',
     'city-rendering.spec.ts',
     'station-continuation.spec.ts',

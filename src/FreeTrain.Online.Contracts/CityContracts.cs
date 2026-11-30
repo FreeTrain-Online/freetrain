@@ -19,6 +19,14 @@ public sealed record CityHeatRead(int HorizontalSize, int VerticalSize, Immutabl
 public sealed record CitySettingsRead(double StrengthDiffusion, double PopulationPower, int PopulationBase, double PopulationScale, double LandPriceScale, double ReplacementFactor, double MaximumPricePower, float Alpha, float Diffusion, int UpdateFrequencyHours, double LandValuePower, float BareConductivity);
 public sealed record CityRead(int Format, CityPropertyRead[] Properties, CityStructureRead[] Structures, CityGroundRead[] Ground, CityProducerRead[] Producers, CityFenceRead[] Fences, CityHeatRead Heat, CitySettingsRead Settings, CitySearchPlanRead[] Plans, CityLandCacheRead[] LandCache, CityFenceHostRead[] FenceHosts, MixedActionRead? HeatCallback, MixedActionRead? DevelopmentCallback);
 
+// P7-28: the eleven DevelopConfigure fields in source dialog order. Every value
+// is a JSON number; the cadence is admitted as an integer by the server.
+public sealed record CitySettingsValuesRead(double LandPriceScale, double MaximumPricePower, double StrengthDiffusion,
+    double ReplacementFactor, double PopulationScale, double PopulationPower, double Alpha, double UpdateFrequencyHours,
+    double LandValuePower, double Diffusion, double BareConductivity);
+// Compare-and-set on the complete current values; no partial assignment.
+public sealed record ConfigureCitySettingsCommand(CitySettingsValuesRead Expected, CitySettingsValuesRead Settings) : CommandPayload;
+
 public sealed record CityQuery(long ExpectedWorldEpoch, long ExpectedRevision, long ExpectedMinute,
     string ExpectedContentVersion, long OwnerId, long ExpectedOwnerRevision);
 public sealed record CityPreviewRead(CityQuery Query, bool CanCancel, string? Reason, long Cost, CityStructureRead Structure, CityPopulationRead? Population = null);

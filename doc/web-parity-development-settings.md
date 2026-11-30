@@ -1,0 +1,163 @@
+# P7-28 development settings and city information
+
+Stable ExAV 2.1.1.12 (`883cf7d`, `trunk/core/world/development/`) registers
+`DevelopConfigurePlugin` in `plugins/system/plugin.xml`. Its menu item
+発展パラメータ調整 opens `DevelopConfigure`: eleven text boxes in three groups,
+Apply (適用), Cancel (ｷｬﾝｾﾙ), Save settings (設定保存) and Load settings
+(設定読込). Apply parses each box and assigns the `SearchPlan` and `LandValue`
+statics in turn. A failed parse leaves the earlier assignments applied. Save
+and Load copy `Core.options.devParams`, a local preference separate from the
+world. `LandValueInspectorPlugin` (地価の検査) shows the pointed land value.
+
+The port keeps the eleven values per world in `CityDevelopmentSettings`
+(Save11, unchanged format). The browser has a **Development settings** panel
+in the Game menu. Only the Owner applies changes. The domain is
+`CitySettings` (`src/FreeTrain.Online.Simulation/CitySettings.cs`), the command
+is `configureCitySettings` (`CitySettingsSession.cs`), and the panel is
+`DevelopmentSettings.svelte` with `web/src/lib/city-settings.ts`.
+
+## Fields
+
+Source dialog groups and order, top to bottom. Labels keep the source Japanese
+text, including its suggested ranges. The English wording is new and
+follows the meaning. Each field also shows its source tooltip and the hint
+label under it.
+
+| Group | Field (wire) | Source static | Type | Default | Consumer |
+| --- | --- | --- | --- | --- | --- |
+| 地価 Land value | `bareConductivity` | `RHO_BARE_LAND` | float32 | 0.8f | Diffusion branch test and rho written by later voxel changes |
+| | `diffusion` | `DIFF` | float32 | 0.99f | Bare-land diffusion `back*DIFF + tr*ALPHA*rho` |
+| | `alpha` | `ALPHA` | float32 | 0.24f | Both diffusion branches |
+| | `updateFrequencyHours` | `UPDATE_FREQUENCY` | Int32 | 10 | Deposit `amount*f/4`; interval of a newly activated timer |
+| | `landValuePower` | `LAND_VAL_POWER` | double | (double)0.3f | `(int)pow(q, p)*10`: every land value, provider caps, development |
+| 発展度 Development | `populationPower` | `F_PopAmpPower` | double | 1 | pickPlace amplitude `10 + (int)(pow(land, p)*s)` |
+| | `populationScale` | `F_PopAmpScale` | double | 0.1 | Same |
+| | `strengthDiffusion` | `F_StrDiffuse` | double | 0.2 | Midnight strength and Start's growth `s + s*(1-F)/7` |
+| 建物価格 Building price | `landPriceScale` | `F_LandPriceScale` | double | 1 | SelectStruct1 price window |
+| | `maximumPricePower` | `F_MaxPricePower` | double | 0.2 | FitPlace penalty and build strength reduction, `pow(x, 1/F)` |
+| | `replacementFactor` | `F_ReplacePriceFactor` | double | 2.5 | Replacement threshold |
+
+`F_PopAmpBase` (10) has no box and stays 10. The cadence is a whole number of
+game hours. The other ten values are dimensionless coefficients or exponents.
+The panel also shows the captured diffusion interval, for example "every 10
+hours".
+
+## Admission
+
+The source labels' ranges, such as `(0.0～1.0)`, are hints. The port rejects
+only values that break an actual calculation (CITY-D010). Every rule below
+has a consumer and a test; there is no balancing range.
+
+State-independent rules, mirrored in the browser so errors show per field:
+
+| Reason | Rule | Fixture |
+| --- | --- | --- |
+| `invalid-number` | Not decimal text: no grouping, empty or other text | browser only |
+| `nonfinite` | NaN, ±Infinity, or a double overflow such as `1e400` | settings-17–19 |
+| `outside-float32` | A Single field outside float32 (`float.Parse` throws) | settings-12 |
+| `nonpositive-or-noninteger-cadence` | Cadence below 1 or fractional | settings-0–4 |
+| `outside-Int32` | Cadence above 2147483647 | — |
+| `invalid-reciprocal-power` | `maximumPricePower` ≤ 0 or `1/value` not finite | settings-5, 6, 13 |
+| `nonfinite-power-at-zero` | Negative `populationPower` or `landValuePower`: `pow(0, negative)` is infinite and zero land value is always reachable | settings-14, 15 |
+
+The source label for the cadence suggests `>= 0`, but zero would register a
+zero-length repeated callback in a newly created source world (settings-2).
+
+Context rules, server only. The candidate is evaluated against the world it
+would govern now:
+
+| Reason | Check |
+| --- | --- |
+| `land-value-range` | Every cell's land value with the new power |
+| `heat-diffusion-range` | One diffusion pass on the current heat |
+| `price-window-range` | Price window at the lowest and highest current land value |
+| `replacement-threshold-range` | Replacement threshold at the same two values |
+| `negative-Next-bound` / `invalid-Int32-Next-bound` | pickPlace amplitude at both values (settings-7–11), and `Rand` reach at each current station |
+| `strength-range` | Midnight strength for each scored station and the next growth of each plan |
+
+These checks are monotonic or exact for the current state. A later state can
+still overflow, for example after heat grows. The checked runtime arithmetic
+then rejects that minute and the host halts with `minuteRejected`. Settings can
+still be applied while halted.
+
+A negative conductivity shows why some of this depends on the world. On a
+flat field the next pass is finite. Once a road-like cell (rho above the bare
+value) has a higher neighbour, the source takes the square root of a negative
+product.
+
+## Apply, Cancel, Save settings, Load settings
+
+- **Apply** sends all eleven values with the values the draft started from.
+  The server replaces all eleven at once or nothing. If the world's values no
+  longer equal the draft's base, it rejects `staleRevision`. A context refusal
+  returns `invalidInput` with `reason` and `fields` arguments, which the panel
+  names. Identical values are an accepted no-op without a new revision.
+  Return in a field applies; the panel's Apply is its default action.
+- **Cancel** discards the draft. The source closes the dialog; the port panel
+  stays open on the current values. The draft survives closing the panel and is
+  discarded on world replacement.
+- **Save settings / Load settings** use one preset in browser `localStorage`
+  (`freetrain.developmentPreset.v1`), never the world. Save requires valid
+  values. Load fills the fields only; Apply is still needed. A missing, corrupt
+  or invalid preset loads nothing (CITY-D026).
+- Applying never restarts, reschedules or duplicates the diffusion timer. A new
+  cadence scales later deposits (10→4 changes the factor from 2.5 to 1); the
+  timer keeps its captured 600-minute interval (CITY-D011). A new bare
+  conductivity does not rescan rho.
+- A new land-value power refreshes provider land values and their spatial
+  revisions in the same successor, so station demand caps follow at once.
+
+Operators and Observers see the live values read-only, with the reason. The
+panel follows other Owners' changes while no draft is open. An open draft whose
+base changed shows a conflict; Cancel shows the current values again.
+
+## Adaptations
+
+- **CITY-D025.** The source `LandValue` exists from world creation. The port
+  activates the city at its first land-value consumer. Apply on an inactive
+  city activates it first, capturing the default 600-minute interval, then sets
+  the values in the same successor.
+- **CITY-D026.** The source dialog shows `{0:0.00}`/`{0:0.000}` text, so Apply of
+  an unedited dialog changed `LAND_VAL_POWER` from (double)0.3f to 0.3. The
+  port shows the shortest text that reads back to the stored float32 or double,
+  for example `0.30000001192092896`. Single fields are parsed, compared and
+  sent as float32. Snapshots may write them as float text (`0.24`); that
+  compares equal to 0.24f. The source's unsaved preset is eleven zeros; the
+  port's Load with no preset changes nothing.
+- The source dialog's note says the values are kept in FreeTrain's preferences,
+  not game data, and reset to defaults on restart until Load. The port's help
+  says they are rules of this world, saved with it.
+
+## Information
+
+Building, ownership, population and construction information stays read-only
+in the Selected object panel:
+
+| Row | Source | Port |
+| --- | --- | --- |
+| Building | `Structure.name`: definition name; ConstructionSite 建設現場 | Localized definition name, prefixed by Construction site while building |
+| Owner | `Entity.isOwned` | Your railway company, or None. Sites and city buildings have separate wording: development can rebuild only completed unowned buildings |
+| Current land value | `LandValueInspector` status text | Existing inspector (P7-15), now following the live power |
+| Residents/outgoing/incoming | `PopulatedStructure` | Existing P7-13 rows |
+| Construction progress | ConstructionSite voxels | Existing P7-07 row |
+
+Search plans, phases, the ULV cache and fixtures stay internal. No player
+control forces growth or shows search state.
+
+## Verification
+
+- `CitySettingsTests`: all 20 reviewed settings fixtures, including the
+  captured 600-minute interval and deposit factors 2.5 and 1. It also covers
+  context refusals and finite values outside the suggestions; the next
+  production SelectStruct1 using an applied price scale, with exact reopen;
+  provider land-value refresh after a power change; and Owner-only host Apply
+  with operator/observer, stale, static and context refusals leaving save bytes
+  unchanged, no-op, float-text compare and reopen.
+- `web/tests/city-settings.test.ts`: the 17 state-independent fixture checks
+  mirrored in the browser, exact text, parsing, presets and EN/JA coverage.
+- `development-settings.spec.ts` (Chromium): EN Owner local error, context
+  refusal, Return Apply, timer unchanged; JA narrow Observer read-only and live;
+  another Owner command makes the draft stale; Save/Load preset; backend
+  restart with exact save bytes.
+- `city-rendering.spec.ts` real-site test: site and completed owner name and
+  ownership rows in EN and JA.
