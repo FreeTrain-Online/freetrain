@@ -34,6 +34,7 @@
     "check:content": "deno run --allow-run=python3 scripts/import-content.ts --check",
     "check:locales": "deno run --allow-read scripts/check-locales.ts",
     "test:browser:run": "deno run -A npm:@playwright/test@1.64.1 test",
+    "test:browser:smoke": "deno task build && deno task test:browser:run --config playwright.smoke.config.ts",
     "test:browser:extended": "deno task build && deno task test:browser:run --config playwright.extended.config.ts",
     "test:browser:publication": "deno run -A tests/browser-publication/run.ts",
     "test:browser:performance": "deno task build && deno task test:browser:run --config playwright.performance.config.ts",

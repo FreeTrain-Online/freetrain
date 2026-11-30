@@ -22,7 +22,7 @@ async function pixel(page:Page,x:number,y:number,z:number,dx:number,dy:number){r
  return {x:r.x+r.width/2+(16*(args.x+args.y-20)+args.dx-cx)*zoom,y:r.y+r.height/2+(8*(-args.x+args.y+20)-16*args.z+args.dy-cy)*zoom};
 },{x,y,z,dx,dy});}
 
-test('corner EN coordinate preview is read-only, confirms exactly once, preserves canvas and saves, then lowers after reopening',async({page})=>{
+test('corner EN coordinate preview is read-only, confirms exactly once, preserves canvas and saves, then lowers after reopening', { tag: '@smoke' }, async({page})=>{
  await page.goto('/');await ready(page);const original=await(await page.request.get('/api/saves/download')).body();
  const errors:string[]=[];page.on('pageerror',error=>errors.push(String(error)));
  try{

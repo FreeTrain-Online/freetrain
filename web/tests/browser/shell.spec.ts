@@ -5,7 +5,7 @@ import { percentiles } from './publication-statistics.ts';
 
 const step = (page: Page) => page.getByRole('button', { name: 'Single step', exact: false });
 
-test('real game runs, steps, renames Japanese station and recovers on refresh', async ({ page }) => {
+test('real game runs, steps, renames Japanese station and recovers on refresh', { tag: '@smoke' }, async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   await page.goto('/'); await ready(page);
   await selectTrain(page);

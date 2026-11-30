@@ -77,7 +77,7 @@ test('station placement and removal near completed city buildings preserve deman
  await assertExact((await state(page)).mixed,removed.mixed,"(await state(page)).mixed");
 });
 
-for(const ja of [false,true])test(`playable station ${ja?'JA narrow touch':'EN desktop keyboard'} build name remove and exact save reopen with operator peer`,async({page,browser,baseURL})=>{
+for(const ja of [false,true])test(`playable station ${ja?'JA narrow touch':'EN desktop keyboard'} build name remove and exact save reopen with operator peer`,{tag:ja?[]:['@smoke']},async({page,browser,baseURL})=>{
  test.setTimeout(120000);
  if(ja)await page.setViewportSize({width:430,height:860});
  await page.addInitScript(ja=>{localStorage.setItem('freetrain-online.locale',ja?'ja':'en');},ja);

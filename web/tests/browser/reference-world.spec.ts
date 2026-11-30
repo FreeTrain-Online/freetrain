@@ -72,7 +72,7 @@ test('source H/V targeting checks eight-direction snapping without changing the 
 
 });
 
-test('real Save 9 download, upload confirmation and socket epoch replacement preserve the canvas',async({page})=>{
+test('real Save 9 download, upload confirmation and socket epoch replacement preserve the canvas', { tag: '@smoke' }, async({page})=>{
   await page.goto('/');await ready(page);const before=await bootstrap(page),canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','save-preserved'));
   const save=await(await page.request.get('/api/saves/download')).body();expect(JSON.parse(save.toString()).saveVersion).toBe(11);
   await openPanel(page,'saves');await expect(page.getByRole('button',{name:'Save slot',exact:true})).toBeEnabled();
@@ -172,7 +172,7 @@ test('save availability must be known before upload, and Cancel never sends a re
   }finally{release();}
 });
 
-test('canonical clock step, shared run/pause, panel navigation and Save 9 continuation',async({page,browser})=>{
+test('canonical clock step, shared run/pause, panel navigation and Save 9 continuation', { tag: '@smoke' }, async({page,browser})=>{
   const observerContext=await browser.newContext();
   try{
     await page.goto('/');await ready(page);
@@ -231,7 +231,7 @@ test('invalid entity graphs report localized save errors before confirmation and
   }
 });
 
-for(const exhaustive of [false,true])test(`bundled recipe gallery ${exhaustive?'exhaustive':'representative'} season/light variants with attributed paths`,{tag:exhaustive?'@extended':'@smoke'},async({page})=>{
+for(const exhaustive of [false,true])test(`bundled recipe gallery ${exhaustive?'exhaustive':'representative'} season/light variants with attributed paths`,{tag:exhaustive?['@extended']:[]},async({page})=>{
   test.setTimeout(exhaustive?300_000:30_000);
   const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
   const before=await bootstrap(page);

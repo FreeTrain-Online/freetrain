@@ -4,7 +4,7 @@ import { test, expect } from './fixtures.ts';
 import { canonicalState, openPanel, ready } from './browser-helpers.ts';
 import { fit } from './layout-helpers.ts';
 
-test('Trains opens from the map toolbar in English and Japanese and returns focus on close', async ({ page }, testInfo) => {
+test('Trains opens from the map toolbar in English and Japanese and returns focus on close', { tag: '@smoke' }, async ({ page }, testInfo) => {
   await page.goto('/'); await ready(page);
   for (const locale of ['en', 'ja'] as const) {
     if (locale === 'ja') {
@@ -32,7 +32,7 @@ test('Trains opens from the map toolbar in English and Japanese and returns focu
   await page.screenshot({ path: testInfo.outputPath('trains-toolbar.png') });
 });
 
-test('shared speed confirms across peers, survives reconnect, and keeps pause and step authoritative', async ({ page, browser, baseURL }) => {
+test('shared speed confirms across peers, survives reconnect, and keeps pause and step authoritative', { tag: '@smoke' }, async ({ page, browser, baseURL }) => {
   const before = await canonicalState(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch=' + before.worldEpoch,
     { data: readFileSync('../prototype/protocol/saves/mixed-v11.json') })).ok()).toBe(true);

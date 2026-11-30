@@ -123,7 +123,7 @@ async function build(page:Page,text:typeof en){
  }
  await page.getByRole('button',{name:text.referenceInspect,exact:true}).click();
 }
-for(const locale of ['en','ja'] as const)test(`${locale} playable purchase deploy ramp run inspect withdraw redeploy and checkpoint with a peer`,async({page,browser,baseURL,worldServer})=>{
+for(const locale of ['en','ja'] as const)test(`${locale} playable purchase deploy ramp run inspect withdraw redeploy and checkpoint with a peer`,{tag:locale==='en'?['@smoke']:[]},async({page,browser,baseURL,worldServer})=>{
  test.setTimeout(90000);const text=locale==='ja'?ja:en,errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  let socket:WebSocketRoute|undefined,last:any;const receipts:any[]=[];
  // transport-test: Replay exact deployment requests and verify stale-query rejection.

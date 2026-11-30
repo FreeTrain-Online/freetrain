@@ -37,7 +37,7 @@ test('owner and observer inspect drags survive running world updates', async ({ 
   }
 });
 
-test('trackpad pans, wheel and keyboard zoom, and tool shortcuts select without toggling', async ({ page }) => {
+test('trackpad pans, wheel and keyboard zoom, and tool shortcuts select without toggling', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/'); await ready(page);
   const canvas = page.locator('canvas');
   await canvas.focus();

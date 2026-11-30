@@ -2,7 +2,7 @@ import { assertExact } from './assertions.ts';
 import { expect,test } from './fixtures.ts';
 import { openPanel, ready } from './browser-helpers.ts';
 
-test('fresh service renders generated hills and trees and reopens the saved terrain',async({page})=>{
+test('fresh service renders generated hills and trees and reopens the saved terrain', { tag: '@smoke' }, async({page})=>{
   const errors:string[]=[];page.on('pageerror',error=>errors.push(String(error)));
   await page.goto('/');await ready(page);
   const canvas=page.locator('canvas');
@@ -19,7 +19,7 @@ test('fresh service renders generated hills and trees and reopens the saved terr
   expect(errors).toEqual([]);
 });
 
-test('fresh paused world can quote and purchase the initially selected train',async({page})=>{
+test('fresh paused world can quote and purchase the initially selected train', { tag: '@smoke' }, async({page})=>{
   await page.goto('/');await ready(page);
   await openPanel(page,'fleet');
   const response=page.waitForResponse(r=>r.url().includes('/api/fleet/preview'));

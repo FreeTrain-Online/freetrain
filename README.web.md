@@ -471,6 +471,7 @@ Capacity benchmarks require separately prepared inputs and their dedicated
 | Task (from `web/`) | Scope |
 | --- | --- |
 | `deno task test:browser` | Build/check and default browser regressions, with representative content and language/direction lifecycles |
+| `deno task test:browser:smoke` | Build/check and the `@smoke`-tagged CI subset: one representative case per critical workflow (startup, session, map, multiplayer, saves, clock, construction, trains) without generated fixtures |
 | `deno task test:browser:run` | Same browser selection using an already-current build; accepts Playwright filters and `--workers` |
 | `deno task test:browser:extended` | Build/check and comprehensive regressions, including all recipe variants, full EN/JA and direction lifecycles; excludes `@performance` |
 | `deno task test:browser:performance` | Build/check and only the publication/large-world regressions, using one worker |
@@ -504,11 +505,12 @@ continuation, optional content and capacity use their dedicated configurations.
 `@extended` matrices belong to extended; `@performance` cases belong exclusively
 to the sequential performance task. Optional/capacity commands remain opt-in.
 
-PR/push CI runs the required functional selection in two shards. The
-`Exhaustive browser validation` workflow runs extended, mixed continuation and
-sequential performance on separate Linux runners weekly, on published releases,
-and through manual dispatch. These use the same frozen dependencies and tasks
-as local runs. No worker count or correctness timeout is changed.
+PR/push CI runs only `test:browser:smoke`, selected by the `@smoke` tag through
+`playwright.smoke.config.ts`. Smoke cases must stay fast, reliable and free of
+C#-generated fixtures; tag a new case only when it is the sole witness of a
+critical workflow. The default, extended, continuation and performance tasks are
+not run in CI; run them locally before merging changes in their areas and for
+release validation. CI uses the same frozen dependencies and tasks as local runs.
 
 Each invocation gets a fresh `tmp/browser-run-*` artifact directory. Set
 `FREETRAIN_BROWSER_ARTIFACT_ROOT` to a unique absolute path to choose it. It holds

@@ -12,7 +12,7 @@ async function setup(page:Page,locale='en'){
  if(locale==='ja'){await openPanel(page,'settings');await page.getByLabel(en.language,{exact:true}).selectOption('ja');await closePanel(page);}
  return state(page);
 }
-for(const locale of ['en','ja'] as const)test(`${locale} information, local labels, Move, Follow and replacement`,async({page})=>{
+for(const locale of ['en','ja'] as const)test(`${locale} information, local labels, Move, Follow and replacement`,{tag:locale==='en'?['@smoke']:[]},async({page})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));const text=locale==='ja'?ja:en;
  await page.addInitScript(()=>{const original=HTMLImageElement.prototype.decode;(window as any).__decodes=0;HTMLImageElement.prototype.decode=function(){(window as any).__decodes++;return original.call(this);};});
  const initial=await setup(page,locale),train=initial.mixed.fleet.trains[1],unplaced=initial.mixed.fleet.trains[0];

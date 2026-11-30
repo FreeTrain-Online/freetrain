@@ -288,7 +288,7 @@ test('first track confirmation keeps the live world visible during a delayed rai
  }finally{release();await replace(page,original);}
 });
 
-test('two map points preview/cancel/build, attach, branch and remove in two peers without replacing canvas, camera or shared time',async({page,browser})=>{
+test('two map points preview/cancel/build, attach, branch and remove in two peers without replacing canvas, camera or shared time', { tag: '@smoke' }, async({page,browser})=>{
  await page.goto('/');await ready(page);const original=await save(page);const context=await browser.newContext(),peer=await context.newPage();
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  try{

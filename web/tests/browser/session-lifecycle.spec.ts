@@ -55,7 +55,7 @@ test('asset failure keeps sign-in available on a plain backdrop', async ({ page 
 
 });
 
-test('disconnect clears targeting, blocks shortcuts and restores same-world camera without replay', async ({ page }) => {
+test('disconnect clears targeting, blocks shortcuts and restores same-world camera without replay', { tag: '@smoke' }, async ({ page }) => {
   let drop!: () => void, offline = false, commandCount = 0;
   await page.route('**/api/bootstrap?*', route => offline ? route.fulfill({ status: 503 }) : route.continue());
  // transport-test: Exercise incompatible joins, disconnects and revoked access.

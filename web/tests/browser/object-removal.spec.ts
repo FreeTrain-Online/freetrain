@@ -85,7 +85,7 @@ test('Japanese narrow two-point removal accepts keyboard coordinates and confirm
  }finally{const s=await state(page);await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:original});await context.close();}
 });
 
-test('Remove picks one rail with its pier, previews/cancels, then confirms once in both peers and survives reload',async({page,browser})=>{
+test('Remove picks one rail with its pier, previews/cancels, then confirms once in both peers and survives reload', { tag: '@smoke' }, async({page,browser})=>{
  await page.goto('/');await ready(page);const original=await save(page),peer=await browser.newPage();
  // transport-test: Count outgoing removal commands while preview is unavailable.
  let commands=0;await page.routeWebSocket('**/api/session?*',route=>{const server=route.connectToServer();route.onMessage(m=>{if(JSON.parse(String(m)).payload?.kind==='removeObject')commands++;server.send(m);});});

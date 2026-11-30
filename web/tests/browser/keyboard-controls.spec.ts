@@ -25,7 +25,7 @@ test('panel/menu gestures isolate the world, return focus and invalidate geometr
   await openPanel(page, 'catalog'); await expect(page.getByTestId('building-name')).toHaveText('Condominium 1');
 });
 
-test('keyboard toolbars, native editing, Escape layers and deliberate map focus', async ({ page }) => {
+test('keyboard toolbars, native editing, Escape layers and deliberate map focus', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/'); await ready(page);
   const game = page.getByRole('button',{name:'Game ▾',exact:true}); await game.focus();
   await page.keyboard.press('End'); await expect(page.getByRole('button',{name:/Session ·/})).toBeFocused();

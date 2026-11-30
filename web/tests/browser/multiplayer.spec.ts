@@ -1,7 +1,7 @@
 import { bootstrap,openPanel,ready,selectStation,selectTrain } from './browser-helpers.ts';
 import { expect,test,type Page } from './fixtures.ts';
 
-test('independent browsers share edits; reconnect and hidden tabs preserve the shared world', async ({ browser }) => {
+test('independent browsers share edits; reconnect and hidden tabs preserve the shared world', { tag: '@smoke' }, async ({ browser }) => {
   const first = await browser.newContext({ locale: 'en-US' });
   const second = await browser.newContext({ locale: 'en-US' });
   const a = await first.newPage(), b = await second.newPage();

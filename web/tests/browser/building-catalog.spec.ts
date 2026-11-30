@@ -39,7 +39,7 @@ test('plugin attribution follows language changes while the catalog stays open',
   }
 });
 
-for (const ja of [false, true]) test(`independent catalog, category browsing and synchronized construction ${ja ? 'JA' : 'EN'}`, async ({ page }) => {
+for (const ja of [false, true]) test(`independent catalog, category browsing and synchronized construction ${ja ? 'JA' : 'EN'}`, { tag: ja ? [] : ['@smoke'] }, async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/'); await ready(page); const original = await save(page);
   try {
