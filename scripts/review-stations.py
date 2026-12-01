@@ -14,6 +14,16 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
+# Last commit that signed station-review.json inputs (P6-20 re-signed the P6-01 review).
+INPUTS_SIGNED_AT = '02f665756d2f24ca01d2f67e8fb2effaba4ef4c7'
+
+
+def reviewed_input(path):
+    try:
+        return subprocess.check_output(['git', '-C', str(ROOT), 'show', f'{INPUTS_SIGNED_AT}:{path}'],
+                                       stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError):
+        raise ValueError(f'Input evidence unavailable at {INPUTS_SIGNED_AT[:8]} (full git history required): {path}')
 OPERATIONS = {'station-building', 'thin-platform', 'wide-platform', 'host-graph',
               'passage-stairs', 'providers', 'listeners', 'timers-logs',
               'passenger-fare', 'yard-controller', 'departure-events', 'information-list'}
@@ -107,10 +117,9 @@ def validate(review, locale, source_root=None):
     require(review['policies'] == POLICIES and review['approvalGates'] == [], 'Portable policy drift')
     require(set(unique(review['inputs'], 'path', 'input')) == INPUTS, 'Missing prerequisite evidence')
     for r in review['inputs']:
-        # P6-01 inputs are historical evidence. P7-05 extended the live runtime
-        # policy; the exact reviewed bytes are retained in the frozen snapshot.
-        path = {'doc/web-parity-runtime-policy.md': 'doc/parity/p7-01-runtime-policy.txt'}.get(r['path'], r['path'])
-        require(hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == r['sha256'],
+        # Inputs are historical evidence: verify the bytes the review was signed
+        # against, not the live files later slices legitimately extend.
+        require(hashlib.sha256(reviewed_input(r['path'])).hexdigest() == r['sha256'],
                 'Input evidence drift: ' + r['path'])
     sources = unique(review['sourceReviews'], 'path', 'source')
     ledger = {r['baselinePath'].removeprefix('trunk/'): r['sha256']

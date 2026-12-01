@@ -8,692 +8,216 @@
     "engineVersion": "2.1.1.12",
     "pluginFamily": "V2"
   },
-  "catalogHash": "649b36541215d3e3f15ec4122ee9725249c382c47802b4076e2af33b2d981122",
-  "profileCatalogHash": "649b36541215d3e3f15ec4122ee9725249c382c47802b4076e2af33b2d981122",
-  "inputs": {
-    "doc/parity/city-review.json": "8e368f90ee668e4a288d6cd6e4fcbd832a8db881123cf5fb48e864402c43ead5",
-    "doc/parity/city-localization-review.json": "8b95a8e4eba6a0dd46353e386ba581b2656e1ede5f9984b46691595e10dafbd6",
-    "doc/parity/city-fixtures.json": "cbaf166236c7b7d7966aa76c3bb4a8c604b684861aec3d59945291e7e2802c6a",
-    "doc/parity/city-building-localization-review.json": "e63ef824675a07bde32eeab3cf1ff9712e6450196b8c2737b50e4e01a07351f4",
-    "doc/parity/city-half-localization-review.json": "bdc9f2568058ce1df3597aa32518e7226034f70824ee6f8923241939eca9ec9f",
-    "web/src/generated/city-profile.json": "239e6a20a8ca1c9337db9defb6d8bf2dbebbe821a4a614747b0675d4663c3c76",
-    "web/src/generated/variable-city-art.json": "e14395754e81f22a4d6d21ffdb31bb6e77220452f9e408d1e69bd80a3a05d7c0",
-    "web/src/generated/static-ground-art.json": "32989ef9b15bd6252281b987b8ac137dbd14f634d86d7e26d6e3dfdd8d5daa82",
-    "web/src/generated/land-property-art.json": "4a8bc4ed9cbdb8aa089b9ec73a146d45ddeff4c3ff9d9ee56cc5df164387bbaa",
-    "web/src/generated/crossing-art.json": "8c739de02bc1b77bcf2b392dffb35dba99df09013281cdc85ffadf0de2e1265d",
-    "web/src/locales/en/app.json": "75ed79e0031894d8dbc08a0bbfb9d039719a9321f41614c9664579a93e5390d5",
-    "web/src/locales/ja/app.json": "6ad068c1158137de4a0934034105e9cd4916cbcf697c66e58f9e7acd2d753495",
-    "content/localization/exav-stable-bundled/source.json": "590ceb7d034e15387ac61e65e731b1c86832c14233a6ef3459c4c69df36491b3",
-    "content/localization/exav-stable-bundled/en.json": "5b2d83fb1d5271b66d642fcceff86b5d08b484265485b406ad314454548819e5",
-    "content/localization/exav-stable-bundled/plugin-en.json": "fec35054a8158efc0d981632225c8a3133d450ea65447dfcc69c098c4b5733a0"
-  },
+  "inputs": [
+    "doc/parity/city-review.json",
+    "doc/parity/city-localization-review.json",
+    "doc/parity/city-fixtures.json",
+    "doc/parity/city-building-localization-review.json",
+    "doc/parity/city-half-localization-review.json",
+    "web/src/generated/city-profile.json",
+    "web/src/generated/variable-city-art.json",
+    "web/src/generated/static-ground-art.json",
+    "web/src/generated/land-property-art.json",
+    "web/src/generated/crossing-art.json",
+    "web/src/locales/en/app.json",
+    "web/src/locales/ja/app.json",
+    "content/localization/exav-stable-bundled/source.json",
+    "content/localization/exav-stable-bundled/en.json",
+    "content/localization/exav-stable-bundled/plugin-en.json"
+  ],
   "bindings": {
     "property": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/LandTrading.cs",
-        "sha256": "58e2656dc5fd159adf8001923aa1e3a68657e5e24a80781d9d690f9c82edd872"
-      },
-      {
-        "path": "src/FreeTrain.Online.Simulation/LandTradeTraversal.cs",
-        "sha256": "dadc258e59618d0089a8d881019ad1fc0a6b5f272b129484ac7503d5846517f8"
-      },
-      {
-        "path": "src/FreeTrain.Online.Session/LandSession.cs",
-        "sha256": "cf94470afc7484f9f7230244616578bc6948c8fb33a8013ffc807975f51d4676"
-      },
-      {
-        "path": "web/src/LandControls.svelte",
-        "sha256": "7f1bc134a1328cd685daf0fd8533d795fc92072a53a9bbb61eec7f1c3db3bf0e"
-      },
-      {
-        "path": "web/src/lib/land-edit.ts",
-        "sha256": "e127a48f01bf91b029d156cd99425cfe2543a11bab55a8aecf7513a0c29d9b54"
-      },
-      {
-        "path": "web/src/lib/land-property-art.ts",
-        "sha256": "31a3610cf5c3795df5864c5eca57ba62e24b74f83728f001cb78f44bc817e414"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/LandTradingTests.cs",
-        "sha256": "ffcd6907b02adf9f104b82f622c013951f6e7c3dc6a6f4294b637f340c727f06"
-      },
-      {
-        "path": "web/tests/land-trading.test.ts",
-        "sha256": "5252d04c68b7ffdbf5b62768bcf33680a9ab5cb6645a2e3c3c0fa5fb13fb179f"
-      },
-      {
-        "path": "web/tests/browser/land-trading.spec.ts",
-        "sha256": "6a7a61f4f0b9595002345594d20f8f2a123052183a6915edfc77f39c27b0ee2d"
-      },
-      {
-        "path": "doc/web-parity-land-trading.md",
-        "sha256": "58522b57b829a8f69ff14ad65a0b2e82a3cdc9cdf2e1e32839e9d940f11e1a9f"
-      }
+      "src/FreeTrain.Online.Simulation/LandTrading.cs",
+      "src/FreeTrain.Online.Simulation/LandTradeTraversal.cs",
+      "src/FreeTrain.Online.Session/LandSession.cs",
+      "web/src/LandControls.svelte",
+      "web/src/lib/land-edit.ts",
+      "web/src/lib/land-property-art.ts",
+      "tests/FreeTrain.Online.Tests/LandTradingTests.cs",
+      "web/tests/land-trading.test.ts",
+      "web/tests/browser/land-trading.spec.ts",
+      "doc/web-parity-land-trading.md"
     ],
     "land-value": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/CityHeat.cs",
-        "sha256": "39b53a1b17e9a2fd58432269293aafa75c632549b68fb5e5872cf80f52f3254b"
-      },
-      {
-        "path": "web/src/LandValue.svelte",
-        "sha256": "cb71b1f8753aff5da80c19b89ca848548dd90757026e714e43a2e6ad9267cc69"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/CityHeatTests.cs",
-        "sha256": "ee47535fd968ff05dc472436b5bb3a61f98b62f1abe9908c82a658af81193a49"
-      },
-      {
-        "path": "web/tests/browser/city-heat.spec.ts",
-        "sha256": "20d46b90b4a258dd22403490967e928bd6cb0d9c6c411b755e4d38a07656d7dd"
-      },
-      {
-        "path": "doc/web-parity-city-heat.md",
-        "sha256": "3e6cb1abdd7f12637734e2266be144fc5f7eefd474552cf8d4bdaaba11bd5fdf"
-      }
+      "src/FreeTrain.Online.Simulation/CityHeat.cs",
+      "web/src/LandValue.svelte",
+      "tests/FreeTrain.Online.Tests/CityHeatTests.cs",
+      "web/tests/browser/city-heat.spec.ts",
+      "doc/web-parity-city-heat.md"
     ],
     "fixed-buildings": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/FixedCityConstruction.cs",
-        "sha256": "dc8ec4c218161e5bb2d04330bec83a1fb8d5432337b9f69eb9eeff715092c465"
-      },
-      {
-        "path": "src/FreeTrain.Online.Session/FixedCitySession.cs",
-        "sha256": "91c29eae76c71a96121bf878f45da24d284d905d72d8d35a424fb93524749902"
-      },
-      {
-        "path": "web/src/FixedCityControls.svelte",
-        "sha256": "50f7af7fe7d1c6118027e4906beb8cf7ea9c165aeb280d0ede66577d91e1ac76"
-      },
-      {
-        "path": "web/src/lib/fixed-city-edit.ts",
-        "sha256": "4fdf390fb549dfcb0cae2d96a9557d144a7f7f0ca22aa546724cfc85e521fb44"
-      },
-      {
-        "path": "web/src/lib/city-renderer.ts",
-        "sha256": "7938456c583b52b454a84ed9246a7595c8728bfaffeee5825c12a2f4f333951a"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/FixedCityConstructionTests.cs",
-        "sha256": "612c2181be62f734912a667e3518a7b6e44a66964552ca5dac1ab41c26748c5d"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/FixedCitySessionTests.cs",
-        "sha256": "8f3cc04017829bc4d9dc68c37aebd4f46e7ffe5563f609d6cf7c1685a2699e09"
-      },
-      {
-        "path": "web/tests/fixed-city-edit.test.ts",
-        "sha256": "3e0443ad88ef10011944f08e0c5c90cc812f4a3930258bf20f728be083a075cb"
-      },
-      {
-        "path": "web/tests/browser/fixed-city.spec.ts",
-        "sha256": "4438fdfa0d816b6f39663425afe9ba0bdf347b0bed761c5689a9bcab48304509"
-      },
-      {
-        "path": "web/tests/browser/city-building.spec.ts",
-        "sha256": "df424aa9e9eaf52fb1f924b37f244b73ff3b689e3127a441d2af3feb0d19a7a0"
-      },
-      {
-        "path": "web/tests/browser/city-rendering.spec.ts",
-        "sha256": "729e4380da93b1a74a54cf3a7cf1cd3213c4052c0748cf00fe030e22b31fff52"
-      },
-      {
-        "path": "doc/web-parity-fixed-city.md",
-        "sha256": "e4267282aee5679bc813ce96d125f816ba8905f4357883352b9678ded20dc498"
-      },
-      {
-        "path": "doc/web-parity-city-building.md",
-        "sha256": "a85d933c5964769ee3cf551d540ab31fd202d438be51dc81316329c9e0fa7dc2"
-      },
-      {
-        "path": "doc/web-parity-city-rendering.md",
-        "sha256": "3661af2aef363271e88e603f25d151e152bddd8d28b77861e781fa0cfac83d34"
-      }
+      "src/FreeTrain.Online.Simulation/FixedCityConstruction.cs",
+      "src/FreeTrain.Online.Session/FixedCitySession.cs",
+      "web/src/FixedCityControls.svelte",
+      "web/src/lib/fixed-city-edit.ts",
+      "web/src/lib/city-renderer.ts",
+      "tests/FreeTrain.Online.Tests/FixedCityConstructionTests.cs",
+      "tests/FreeTrain.Online.Tests/FixedCitySessionTests.cs",
+      "web/tests/fixed-city-edit.test.ts",
+      "web/tests/browser/fixed-city.spec.ts",
+      "web/tests/browser/city-building.spec.ts",
+      "web/tests/browser/city-rendering.spec.ts",
+      "doc/web-parity-fixed-city.md",
+      "doc/web-parity-city-building.md",
+      "doc/web-parity-city-rendering.md"
     ],
     "variable-buildings": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/CityConstruction.cs",
-        "sha256": "9f4e226d5bf1ef6c3ee278bfe8475d86b18072cefeec397967d2e52dcbdd9a79"
-      },
-      {
-        "path": "web/src/FixedCityControls.svelte",
-        "sha256": "50f7af7fe7d1c6118027e4906beb8cf7ea9c165aeb280d0ede66577d91e1ac76"
-      },
-      {
-        "path": "web/src/lib/variable-city-art.ts",
-        "sha256": "2d4e4066988ab32145c3b3c7d303544311d3eb83d22e46216f554717065ccb65"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/VariableCityConstructionTests.cs",
-        "sha256": "7cc6f01bfd381230e782f93c04982605eb56ff7f542504b8e5a0136497e8a81b"
-      },
-      {
-        "path": "web/tests/browser/city-building.spec.ts",
-        "sha256": "df424aa9e9eaf52fb1f924b37f244b73ff3b689e3127a441d2af3feb0d19a7a0"
-      },
-      {
-        "path": "web/tests/browser/city-rendering.spec.ts",
-        "sha256": "729e4380da93b1a74a54cf3a7cf1cd3213c4052c0748cf00fe030e22b31fff52"
-      },
-      {
-        "path": "doc/web-parity-variable-city.md",
-        "sha256": "fdce499849ebe5c5ffa17ef40c6820d047c6dcdcec2e6031301cce3c71bb7403"
-      }
+      "src/FreeTrain.Online.Simulation/CityConstruction.cs",
+      "web/src/FixedCityControls.svelte",
+      "web/src/lib/variable-city-art.ts",
+      "tests/FreeTrain.Online.Tests/VariableCityConstructionTests.cs",
+      "web/tests/browser/city-building.spec.ts",
+      "web/tests/browser/city-rendering.spec.ts",
+      "doc/web-parity-variable-city.md"
     ],
     "half-voxel": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/HalfCityConstruction.cs",
-        "sha256": "0fb735c70cc082c9a458dba40e6dc0bfa15c64bd49d2e9943c3acd9265997653"
-      },
-      {
-        "path": "web/src/FixedCityControls.svelte",
-        "sha256": "50f7af7fe7d1c6118027e4906beb8cf7ea9c165aeb280d0ede66577d91e1ac76"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/HalfCityConstructionTests.cs",
-        "sha256": "c94403ed9f35bd5f554c66fc0e2e6b14918bd7a02656f4fc69318f795a863d50"
-      },
-      {
-        "path": "web/tests/half-city.test.ts",
-        "sha256": "de5f4629cb13bfd38c1feedae648c99e8527ee92ac8a41570abd5874b9245d5b"
-      },
-      {
-        "path": "web/tests/browser/city-building.spec.ts",
-        "sha256": "df424aa9e9eaf52fb1f924b37f244b73ff3b689e3127a441d2af3feb0d19a7a0"
-      },
-      {
-        "path": "web/tests/browser/city-rendering.spec.ts",
-        "sha256": "729e4380da93b1a74a54cf3a7cf1cd3213c4052c0748cf00fe030e22b31fff52"
-      },
-      {
-        "path": "doc/web-parity-half-city.md",
-        "sha256": "8dcf4593d533f5b593744f492f7976e4b2d36adc76b64dc5bf70cad6eab43881"
-      }
+      "src/FreeTrain.Online.Simulation/HalfCityConstruction.cs",
+      "web/src/FixedCityControls.svelte",
+      "tests/FreeTrain.Online.Tests/HalfCityConstructionTests.cs",
+      "web/tests/half-city.test.ts",
+      "web/tests/browser/city-building.spec.ts",
+      "web/tests/browser/city-rendering.spec.ts",
+      "doc/web-parity-half-city.md"
     ],
     "catalog": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/CityDefinitions.cs",
-        "sha256": "48a9a38b6bf6bd111b73db48fd446ba4cfaa925373e69c8a73394bd8a9178588"
-      },
-      {
-        "path": "web/src/BuildingCatalog.svelte",
-        "sha256": "7ea71110ee10032e9fa74bdce482d01568d4abe6c4352dcb0ac03431ae8c64f2"
-      },
-      {
-        "path": "web/src/lib/building-catalog.ts",
-        "sha256": "980b99f742499b773c49e867f6bab89f4217dbf273ae3cd9f1afebea9df495fa"
-      },
-      {
-        "path": "web/src/lib/content-localization.ts",
-        "sha256": "ccfdb4a6815649a8785410030c201a98ce607e594c397482ffa4e03b312f1452"
-      },
-      {
-        "path": "web/src/lib/plugin-localization.ts",
-        "sha256": "064db8a179b680ee9d58ff9626c802fdd76e9a8b98113566e3c3c77d6f52c21e"
-      },
-      {
-        "path": "web/src/ObjectProvenance.svelte",
-        "sha256": "555d2a99493ed1582cc2098d1f0d56a071b78d15775b154cee2ea2c5c0f70959"
-      },
-      {
-        "path": "web/tests/browser/building-catalog.spec.ts",
-        "sha256": "98763fbe5a011c8e40ae8e6c8b0da3ad49ee1e425dd7323fbb494c3a8b37fa14"
-      },
-      {
-        "path": "doc/web-parity-city-catalog.md",
-        "sha256": "32bc8f0b33e25d5d4d570fada30f8800a065fe6f188882c6e38068fbbd14bcd0"
-      }
+      "src/FreeTrain.Online.Simulation/CityDefinitions.cs",
+      "web/src/BuildingCatalog.svelte",
+      "web/src/lib/building-catalog.ts",
+      "web/src/lib/content-localization.ts",
+      "web/src/lib/plugin-localization.ts",
+      "web/src/ObjectProvenance.svelte",
+      "web/tests/browser/building-catalog.spec.ts",
+      "doc/web-parity-city-catalog.md"
     ],
     "construction": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/ConstructionLifecycle.cs",
-        "sha256": "5365747eaa84d62ffa5e7a0463a5aeb8b8ae817e0097be5ff655ab19a39ff55e"
-      },
-      {
-        "path": "src/FreeTrain.Online.Simulation/CityConstruction.cs",
-        "sha256": "9f4e226d5bf1ef6c3ee278bfe8475d86b18072cefeec397967d2e52dcbdd9a79"
-      },
-      {
-        "path": "web/src/lib/construction-renderer.ts",
-        "sha256": "357c0b3454075b360a20282383cc74c2cbef33d1da922a54ecb3ac8a4289ca1a"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/CityConstructionTests.cs",
-        "sha256": "8841242babd795edb02e5c5a5f8bbb96434f9e2289ea1bd8b8186a12c5b9edd5"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/CityConstructionGuardTests.cs",
-        "sha256": "b1e755bebbebaf4ff92b15b0e6756f735c053532306355f456797df26859e314"
-      },
-      {
-        "path": "web/tests/browser/city-rendering.spec.ts",
-        "sha256": "729e4380da93b1a74a54cf3a7cf1cd3213c4052c0748cf00fe030e22b31fff52"
-      },
-      {
-        "path": "doc/web-parity-city-construction.md",
-        "sha256": "b0e9931a0655a898eb3acad4d0b9351d0d989afeed2f0afcf6e5cd505493716c"
-      }
+      "src/FreeTrain.Online.Simulation/ConstructionLifecycle.cs",
+      "src/FreeTrain.Online.Simulation/CityConstruction.cs",
+      "web/src/lib/construction-renderer.ts",
+      "tests/FreeTrain.Online.Tests/CityConstructionTests.cs",
+      "tests/FreeTrain.Online.Tests/CityConstructionGuardTests.cs",
+      "web/tests/browser/city-rendering.spec.ts",
+      "doc/web-parity-city-construction.md"
     ],
     "ground": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/StaticGroundConstruction.cs",
-        "sha256": "ee047307bbde9e661e3609505e302d6dbd3aebd6316671c7d0fdcba2ca0c4350"
-      },
-      {
-        "path": "src/FreeTrain.Online.Simulation/ForestConstruction.cs",
-        "sha256": "fac9b9dabcecc269a10182709c89ded3ac963fc859485d8f261cac4c25582212"
-      },
-      {
-        "path": "src/FreeTrain.Online.Simulation/CreekConstruction.cs",
-        "sha256": "ce2f9807cd8c9483e26ea4c7adec7c350740bf75a4fbced7fcc811a958794fca"
-      },
-      {
-        "path": "web/src/LandControls.svelte",
-        "sha256": "7f1bc134a1328cd685daf0fd8533d795fc92072a53a9bbb61eec7f1c3db3bf0e"
-      },
-      {
-        "path": "web/src/lib/land-edit.ts",
-        "sha256": "e127a48f01bf91b029d156cd99425cfe2543a11bab55a8aecf7513a0c29d9b54"
-      },
-      {
-        "path": "web/src/lib/static-ground-art.ts",
-        "sha256": "6a16689ed8448e5ecddcd7282c0329e82e169393ef17bbce42fc5840dba0b8ff"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/StaticGroundTests.cs",
-        "sha256": "3a405aa85de7fdab08bb59741a081f4adbaabca9600f822337143236cd315c7b"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/ForestConstructionTests.cs",
-        "sha256": "3329378e0d84bbe902934017bce2d281d60238f6e09e1574cc4cd3233ed29b75"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/RiceFieldTests.cs",
-        "sha256": "8760ccb43c343bcbfbb9be07bd5e37b53235cd47339e6281608114bd69122201"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/CreekConstructionTests.cs",
-        "sha256": "7d9efdef493e7e9ff5050999ab7f47cba1c1f159830d9348969a94c9a95cbc97"
-      },
-      {
-        "path": "web/tests/static-ground.test.ts",
-        "sha256": "a3365ecb6404646f652cce5a597e8c51bed9e4a2b8fb0696aeed5796eab94211"
-      },
-      {
-        "path": "web/tests/forest.test.ts",
-        "sha256": "b8ba8edd65a2c18f9c38c6b96247ef17a7aebe09a9f840149193814f36b02dcf"
-      },
-      {
-        "path": "web/tests/ricefield.test.ts",
-        "sha256": "a7d1fbbb0da8cbd927afdbe103cc0ead4475cde744da95729ca75cfda323da90"
-      },
-      {
-        "path": "web/tests/browser/static-ground.spec.ts",
-        "sha256": "1de631777734a1017aa52780c28eb7133353de0f3818115d471898d1487d93a5"
-      },
-      {
-        "path": "web/tests/browser/forest.spec.ts",
-        "sha256": "7c78e139b80b7772da991c73cc2fce7efb3712117737453b850bd351399a5c19"
-      },
-      {
-        "path": "web/tests/browser/ricefield.spec.ts",
-        "sha256": "19de48a7c22dde93c99d27af36f6649224abf6439fe352860a7f595f46f6c547"
-      },
-      {
-        "path": "web/tests/browser/creek.spec.ts",
-        "sha256": "6558be1b5234b41152927448a90c25fd613720bca7ef596d9bea3d844776be34"
-      },
-      {
-        "path": "doc/web-parity-static-ground.md",
-        "sha256": "93685243b4f86b89b1d49301f34f174ce3556bc92a74e83cc32dfa610c7ccf40"
-      },
-      {
-        "path": "doc/web-parity-forest-authoring.md",
-        "sha256": "679e95b59aa3d30c45d9d4ad18a5100861f9aee0fcc9608642cb111ff3ce6d54"
-      },
-      {
-        "path": "doc/web-parity-ricefields.md",
-        "sha256": "2194f368b46b5ef0da1710a9ab497453746a522db4e901cbe922715ad95bcd2d"
-      },
-      {
-        "path": "doc/web-parity-creeks.md",
-        "sha256": "08ebd929039e8160cabb617c52c5dbac2ca985b225242ffb2c78ab21b4530473"
-      }
+      "src/FreeTrain.Online.Simulation/StaticGroundConstruction.cs",
+      "src/FreeTrain.Online.Simulation/ForestConstruction.cs",
+      "src/FreeTrain.Online.Simulation/CreekConstruction.cs",
+      "web/src/LandControls.svelte",
+      "web/src/lib/land-edit.ts",
+      "web/src/lib/static-ground-art.ts",
+      "tests/FreeTrain.Online.Tests/StaticGroundTests.cs",
+      "tests/FreeTrain.Online.Tests/ForestConstructionTests.cs",
+      "tests/FreeTrain.Online.Tests/RiceFieldTests.cs",
+      "tests/FreeTrain.Online.Tests/CreekConstructionTests.cs",
+      "web/tests/static-ground.test.ts",
+      "web/tests/forest.test.ts",
+      "web/tests/ricefield.test.ts",
+      "web/tests/browser/static-ground.spec.ts",
+      "web/tests/browser/forest.spec.ts",
+      "web/tests/browser/ricefield.spec.ts",
+      "web/tests/browser/creek.spec.ts",
+      "doc/web-parity-static-ground.md",
+      "doc/web-parity-forest-authoring.md",
+      "doc/web-parity-ricefields.md",
+      "doc/web-parity-creeks.md"
     ],
     "fences": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/FenceConstruction.cs",
-        "sha256": "da77e885320672c51fbd97fc8120a0686cf94dbf559aa7db7a435c6030021371"
-      },
-      {
-        "path": "web/src/LandControls.svelte",
-        "sha256": "7f1bc134a1328cd685daf0fd8533d795fc92072a53a9bbb61eec7f1c3db3bf0e"
-      },
-      {
-        "path": "web/src/lib/fence-edit.ts",
-        "sha256": "4aa24e57b846e4bbec633876f105ca4b1f731dbcea77f4e09c7f435aee4f5bca"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/FenceConstructionTests.cs",
-        "sha256": "5621d412abc57e00d9316091d499cb272c0cddb96e80638459a1a04f0ed703fa"
-      },
-      {
-        "path": "web/tests/fence.test.ts",
-        "sha256": "0eadfe8638a9556ffee97431ca333c3d4dfef428a0d46681ae06320eeef082f0"
-      },
-      {
-        "path": "web/tests/browser/fence.spec.ts",
-        "sha256": "81e02da61bd852201e7bf289f97bd3a2c276b80d19b710ed3d3bc664e4e0dae5"
-      },
-      {
-        "path": "doc/web-parity-fences.md",
-        "sha256": "14ccd9faef98117c6ea0d406deb129c80643291c32b63d448e57ab84c77d5828"
-      }
+      "src/FreeTrain.Online.Simulation/FenceConstruction.cs",
+      "web/src/LandControls.svelte",
+      "web/src/lib/fence-edit.ts",
+      "tests/FreeTrain.Online.Tests/FenceConstructionTests.cs",
+      "web/tests/fence.test.ts",
+      "web/tests/browser/fence.spec.ts",
+      "doc/web-parity-fences.md"
     ],
     "roads": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/RoadConstruction.cs",
-        "sha256": "a0e1ff17c839b18cce0a45ce4aac3f5fd2894984957c9599e4b82b977c9f8988"
-      },
-      {
-        "path": "web/src/TrackControls.svelte",
-        "sha256": "18525d51be0971c35889acff9c7f71b71dacea140a013f5d6b87c1ecaa8ed632"
-      },
-      {
-        "path": "web/src/RoadStyleDetails.svelte",
-        "sha256": "ba11f8fcf920f96a43382642a570846df7d173159a14c678cc2d1f156138e647"
-      },
-      {
-        "path": "web/src/lib/road-art.ts",
-        "sha256": "33bc5d56c555d7695414600242b4f69cced59acf46dd13ab959f3aa528863baf"
-      },
-      {
-        "path": "web/src/lib/crossing-art.ts",
-        "sha256": "a842fd753e18fa1623c121a96d20636ad6d2b89194fd1960359f570cad133c35"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/RoadConstructionTests.cs",
-        "sha256": "f502900ed9c471b982ce2a0d315eb4c7570297af36cf5d5ab57a27ba2a9505d0"
-      },
-      {
-        "path": "web/tests/road-renderer.test.ts",
-        "sha256": "e07ef9a9fc62a2a2ab79c2a60c7a123ecf104e1553c1a4c90c4bfb30be32e437"
-      },
-      {
-        "path": "web/tests/browser/road-topology.spec.ts",
-        "sha256": "77f3f58f13a9fe45147ffe59cdda4575658c0c47d0ffecfb610445ab15b2d354"
-      },
-      {
-        "path": "web/tests/browser/road-crossing.spec.ts",
-        "sha256": "5e0f0b41e99fbe68e204dbfcb7f55f024bc5e318a7d9e6dd2235f3d0073c9d0c"
-      },
-      {
-        "path": "doc/web-parity-road-topology.md",
-        "sha256": "7a464c07bc3f161702e9d979955bea221e79daa12692ca4cfa43a5e7c9c461e9"
-      },
-      {
-        "path": "doc/web-parity-road-rendering.md",
-        "sha256": "03c39894b4df9eddbcb618bbca8d167365c9b314ca98f35ffd625683720f5ac0"
-      },
-      {
-        "path": "doc/web-parity-road-crossings.md",
-        "sha256": "85e2f538dd30f99a4e51e07dbde4038f8ca28da071f00af3d9d703b56e51c94c"
-      }
+      "src/FreeTrain.Online.Simulation/RoadConstruction.cs",
+      "web/src/TrackControls.svelte",
+      "web/src/RoadStyleDetails.svelte",
+      "web/src/lib/road-art.ts",
+      "web/src/lib/crossing-art.ts",
+      "tests/FreeTrain.Online.Tests/RoadConstructionTests.cs",
+      "web/tests/road-renderer.test.ts",
+      "web/tests/browser/road-topology.spec.ts",
+      "web/tests/browser/road-crossing.spec.ts",
+      "doc/web-parity-road-topology.md",
+      "doc/web-parity-road-rendering.md",
+      "doc/web-parity-road-crossings.md"
     ],
     "road-extensions": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/CityDefinitions.cs",
-        "sha256": "48a9a38b6bf6bd111b73db48fd446ba4cfaa925373e69c8a73394bd8a9178588"
-      },
-      {
-        "path": "web/src/RoadExtensions.svelte",
-        "sha256": "fc0e1f1c820bae50b060bbd57e0bed6f210aca90fb91a35ae63e71bbe23f9d14"
-      },
-      {
-        "path": "web/src/lib/road-extensions.ts",
-        "sha256": "2216f3f1ecaafdeff50752928e751c4ae3b6923371c3ce18b17ba449d31d9ea2"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/RoadConstructionTests.cs",
-        "sha256": "f502900ed9c471b982ce2a0d315eb4c7570297af36cf5d5ab57a27ba2a9505d0"
-      },
-      {
-        "path": "web/tests/browser/road-topology.spec.ts",
-        "sha256": "77f3f58f13a9fe45147ffe59cdda4575658c0c47d0ffecfb610445ab15b2d354"
-      },
-      {
-        "path": "doc/web-parity-road-extensions.md",
-        "sha256": "fc6ccc55cb8071e55adf3c9ac1e8201c9505418c36fbfa9535bc5936df6c8b2e"
-      }
+      "src/FreeTrain.Online.Simulation/CityDefinitions.cs",
+      "web/src/RoadExtensions.svelte",
+      "web/src/lib/road-extensions.ts",
+      "tests/FreeTrain.Online.Tests/RoadConstructionTests.cs",
+      "web/tests/browser/road-topology.spec.ts",
+      "doc/web-parity-road-extensions.md"
     ],
     "providers-feedback": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/CityPopulation.cs",
-        "sha256": "af736f0b789459baad742967f780423cc67b81ad8cfa34d1d24db4b0a0a3d7e8"
-      },
-      {
-        "path": "src/FreeTrain.Online.Simulation/Population.cs",
-        "sha256": "cc7e4b4242ebc66ebb09083e8d2f3e379f901c28cb201c28fef4df5734498074"
-      },
-      {
-        "path": "src/FreeTrain.Online.Simulation/StationPassengerFeedback.cs",
-        "sha256": "0446841962b2dcfdc6bb15a69f281075e4964bd376f6e29bdf401e30d8d7865b"
-      },
-      {
-        "path": "web/src/CityPopulation.svelte",
-        "sha256": "ee24c57725b9f6a2a71760db266869369307c161c234def0e8a8d0053dc24b6e"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/CityPopulationTests.cs",
-        "sha256": "234002154f254da66bf70e29e1ced180166540d43de7d4b5946a2a1d6efb8492"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/CityPassengerFeedbackTests.cs",
-        "sha256": "831b4de7394e1150157b9f02cdfc2b1f5e14494f676b218f3a6b3368e01116b7"
-      },
-      {
-        "path": "web/tests/city-population.test.ts",
-        "sha256": "1631d42bcc7271f4c1114490b745a65479bf6a90c0df312596455f0b3e27b358"
-      },
-      {
-        "path": "web/tests/passenger-feedback.test.ts",
-        "sha256": "8b0ff7b28b1d34d8c4c2758b309c0463d159c9dcbe1c5b9bbc767fbab2c799a0"
-      },
-      {
-        "path": "web/tests/browser/passenger-feedback.spec.ts",
-        "sha256": "fb1c8c3e650403db362380660605377b4dd9e2fcee3172246e73caa2351539b3"
-      },
-      {
-        "path": "doc/web-parity-city-population.md",
-        "sha256": "c31817c5d2a8d9ed8af611368f82ab83317fde7bd64101cc18f5dc93eabdec1e"
-      },
-      {
-        "path": "doc/web-parity-city-passenger-feedback.md",
-        "sha256": "d77f5654d40ba97a37cd9a7657a43da196a463ab3d7a903343d87a54bf126b92"
-      }
+      "src/FreeTrain.Online.Simulation/CityPopulation.cs",
+      "src/FreeTrain.Online.Simulation/Population.cs",
+      "src/FreeTrain.Online.Simulation/StationPassengerFeedback.cs",
+      "web/src/CityPopulation.svelte",
+      "tests/FreeTrain.Online.Tests/CityPopulationTests.cs",
+      "tests/FreeTrain.Online.Tests/CityPassengerFeedbackTests.cs",
+      "web/tests/city-population.test.ts",
+      "web/tests/passenger-feedback.test.ts",
+      "web/tests/browser/passenger-feedback.spec.ts",
+      "doc/web-parity-city-population.md",
+      "doc/web-parity-city-passenger-feedback.md"
     ],
     "development": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/CityDevelopment.cs",
-        "sha256": "b12f356320726469540d35e152fc5b3b8438151ad82227dfa69afdb11535bd28"
-      },
-      {
-        "path": "src/FreeTrain.Online.Simulation/CityDevelopmentSearch.cs",
-        "sha256": "f2bd4252e665e1ef11e27d8759a66592403d7a1672cdd97802f50e8469887200"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/CityDevelopmentCandidateTests.cs",
-        "sha256": "7a759c77863d54c7045fdebe230dd3315414f20734c61b5054957c690503761f"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/CityDevelopmentSearchTests.cs",
-        "sha256": "8b06b9203c799bf07ac3cfb611aa1156fd6ebebcea37fe4a9a3a241c1435c143"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/CityDevelopmentBuildTests.cs",
-        "sha256": "8b4bf9b3e161d47951690210caa9005f48538a8aa64f96c787d04eec1c8aa744"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/MixedCityScenarioTests.cs",
-        "sha256": "b41dbdee8c40a6abffb415a373a31b6b61ea19222d8eeccc6e1591871ba459bb"
-      },
-      {
-        "path": "web/tests/browser/city-transport.spec.ts",
-        "sha256": "109aa7b593b6b0e7354a1d69fe265e501a563b1c34487e0b46d8e4fa34bf5395"
-      },
-      {
-        "path": "web/tests/browser/mixed-city.spec.ts",
-        "sha256": "76e182aeb8e3185b87e92fc9959aab06ec569335b2a9a63ee8f58fa2ecb978c8"
-      },
-      {
-        "path": "doc/web-parity-development-candidates.md",
-        "sha256": "6d144ee9ceae56c9f3211b6c5ebaa221c5aed1c0c7619dc66c3e489a77ea5894"
-      },
-      {
-        "path": "doc/web-parity-development-search.md",
-        "sha256": "9001d34b30ae1f1feee4b135aa43d34fec5f60b9b674ff65a5a28309a1493549"
-      },
-      {
-        "path": "doc/web-parity-development-construction.md",
-        "sha256": "1408184761eaa4cb81fef0eb07ce230a8bacbf48c9dd12fa90b8032d25f09438"
-      },
-      {
-        "path": "doc/web-parity-mixed-city.md",
-        "sha256": "c7ff99601f8f7993ee8840cd0e254a7cdf0a8c8fc491ae83c18101a1cee56644"
-      }
+      "src/FreeTrain.Online.Simulation/CityDevelopment.cs",
+      "src/FreeTrain.Online.Simulation/CityDevelopmentSearch.cs",
+      "tests/FreeTrain.Online.Tests/CityDevelopmentCandidateTests.cs",
+      "tests/FreeTrain.Online.Tests/CityDevelopmentSearchTests.cs",
+      "tests/FreeTrain.Online.Tests/CityDevelopmentBuildTests.cs",
+      "tests/FreeTrain.Online.Tests/MixedCityScenarioTests.cs",
+      "web/tests/browser/city-transport.spec.ts",
+      "web/tests/browser/mixed-city.spec.ts",
+      "doc/web-parity-development-candidates.md",
+      "doc/web-parity-development-search.md",
+      "doc/web-parity-development-construction.md",
+      "doc/web-parity-mixed-city.md"
     ],
     "settings": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/CitySettings.cs",
-        "sha256": "ff2a596462b68f7a60527c6f4f3c4ca975af8c8d97d04bffbbfde6caa4006f60"
-      },
-      {
-        "path": "src/FreeTrain.Online.Session/CitySettingsSession.cs",
-        "sha256": "ec15cd4a8477962aa17f6774bd9438710dbdd3984f798334ccfdcf1be53807d2"
-      },
-      {
-        "path": "web/src/DevelopmentSettings.svelte",
-        "sha256": "eae6ecdd6d1ee113701caecaeeccd0fd371795f0ced8db15818124bcecb94145"
-      },
-      {
-        "path": "web/src/lib/city-settings.ts",
-        "sha256": "7ce5b195d32031e2e1dd05854b69a2d901318c4e818e49f0a48e9723d8a59932"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/CitySettingsTests.cs",
-        "sha256": "928642aaaa872445096e38953aaee9d08b9f56f39c5393e855b1443dfb345bdf"
-      },
-      {
-        "path": "web/tests/city-settings.test.ts",
-        "sha256": "8b7c7372e2238d07038573f492ab35f7277219e684594ec593d91e0e03e9b758"
-      },
-      {
-        "path": "web/tests/browser/development-settings.spec.ts",
-        "sha256": "7fa96ad247983a521c541d4010abb355367a58f6f76173d66d95c40e7b894788"
-      },
-      {
-        "path": "doc/web-parity-development-settings.md",
-        "sha256": "da3009f2315fadd3d5197970ef0deab12ea5fe77e9861dc144d8a1193a116049"
-      }
+      "src/FreeTrain.Online.Simulation/CitySettings.cs",
+      "src/FreeTrain.Online.Session/CitySettingsSession.cs",
+      "web/src/DevelopmentSettings.svelte",
+      "web/src/lib/city-settings.ts",
+      "tests/FreeTrain.Online.Tests/CitySettingsTests.cs",
+      "web/tests/city-settings.test.ts",
+      "web/tests/browser/development-settings.spec.ts",
+      "doc/web-parity-development-settings.md"
     ],
     "valuation": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/CityValuation.cs",
-        "sha256": "6e44019aa0c69207bc5a7d888f1a49ea46d1551001bae366b7866f5238fc236d"
-      },
-      {
-        "path": "web/src/CityOwnerInformation.svelte",
-        "sha256": "d7f563a55dd56014f51570a71757693568aae9ecefd0d52e1887da7c8cc23c4c"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/CityStateTests.cs",
-        "sha256": "4480799ef65e4235e51d0825ebb13218bc7fb0ee8ef7f4acaf9c572ddd2c6482"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/CityPersistenceTests.cs",
-        "sha256": "549c091b71d155aea8edc444caf627f28aa9e03de42d13d42b2b575d7bf27cd2"
-      },
-      {
-        "path": "web/tests/browser/city-building.spec.ts",
-        "sha256": "df424aa9e9eaf52fb1f924b37f244b73ff3b689e3127a441d2af3feb0d19a7a0"
-      },
-      {
-        "path": "doc/web-parity-city-state.md",
-        "sha256": "545ff32ab970b2e754322ffaa100aea241df09da44eef8243c8fe6e27112865d"
-      }
+      "src/FreeTrain.Online.Simulation/CityValuation.cs",
+      "web/src/CityOwnerInformation.svelte",
+      "tests/FreeTrain.Online.Tests/CityStateTests.cs",
+      "tests/FreeTrain.Online.Tests/CityPersistenceTests.cs",
+      "web/tests/browser/city-building.spec.ts",
+      "doc/web-parity-city-state.md"
     ],
     "stadium-boundary": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/Population.cs",
-        "sha256": "cc7e4b4242ebc66ebb09083e8d2f3e379f901c28cb201c28fef4df5734498074"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/CityDevelopmentCandidateTests.cs",
-        "sha256": "7a759c77863d54c7045fdebe230dd3315414f20734c61b5054957c690503761f"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/StationDemandTests.cs",
-        "sha256": "754b302ff046a1b18df9e5dfd450f0ca9237a9cdb2fbb6b3b0410faf85582560"
-      },
-      {
-        "path": "doc/web-parity-city-population.md",
-        "sha256": "c31817c5d2a8d9ed8af611368f82ab83317fde7bd64101cc18f5dc93eabdec1e"
-      },
-      {
-        "path": "doc/web-parity-p7-p8-station-handoff.md",
-        "sha256": "ce1f9a1afb39f5da577c473fc7a1922623fc44c649a62bab93b7ee9ee3f6b173"
-      }
+      "src/FreeTrain.Online.Simulation/Population.cs",
+      "tests/FreeTrain.Online.Tests/CityDevelopmentCandidateTests.cs",
+      "tests/FreeTrain.Online.Tests/StationDemandTests.cs",
+      "doc/web-parity-city-population.md",
+      "doc/web-parity-p7-p8-station-handoff.md"
     ]
   },
   "integration": [
-    {
-      "path": "tests/FreeTrain.Online.Tests/MixedCityScenarioTests.cs",
-      "sha256": "b41dbdee8c40a6abffb415a373a31b6b61ea19222d8eeccc6e1591871ba459bb"
-    },
-    {
-      "path": "tests/FreeTrain.Online.Tests/MixedCityRegressionTests.cs",
-      "sha256": "da3074b0c6f183261280a9322e65cde8d959b5653e3709071656c507bb5941c9"
-    },
-    {
-      "path": "tests/FreeTrain.Online.Tests/MixedCityContinuationTests.cs",
-      "sha256": "0958fb0658d9581579b3de12ec1b8380e44d4273f7e0926d512f406e57bd2c3f"
-    },
-    {
-      "path": "tests/FreeTrain.Online.Tests/CityCapacityTests.cs",
-      "sha256": "ec1fecdb507c492ea2d9b3ab6da7a52a8db14c04e8fbf7f81aefc2646048fd59"
-    },
-    {
-      "path": "web/tests/browser/mixed-city.spec.ts",
-      "sha256": "76e182aeb8e3185b87e92fc9959aab06ec569335b2a9a63ee8f58fa2ecb978c8"
-    },
-    {
-      "path": "web/tests/browser/city-multiplayer.spec.ts",
-      "sha256": "cd70db12d50792e91dfe88e6261620bd97f6ec54855e10248840cf6718a00fca"
-    },
-    {
-      "path": "web/tests/browser/city-continuation.spec.ts",
-      "sha256": "d00875c38c2bc785469ffdd2311567ba6a5262cddef1c852bafc487aa3cb6f82"
-    },
-    {
-      "path": "web/tests/browser/city-capacity.spec.ts",
-      "sha256": "eed6db8c29574207411eeb1fedfb1a269308c52278a7f09bfe2f38bfceed4bce"
-    },
-    {
-      "path": "doc/web-parity-mixed-city.md",
-      "sha256": "c7ff99601f8f7993ee8840cd0e254a7cdf0a8c8fc491ae83c18101a1cee56644"
-    },
-    {
-      "path": "doc/web-parity-city-regression.md",
-      "sha256": "a1771bf2c2178e831a5cb90a9fb7c384e6732d6c8cfb386d4e4241edc95656ae"
-    },
-    {
-      "path": "doc/web-parity-city-continuation.md",
-      "sha256": "91d2ddbc1a9506527227f871cf5e96fd6e9585fa6541aa7825a64913c8143133"
-    },
-    {
-      "path": "doc/web-parity-city-capacity.md",
-      "sha256": "81b213e3b577585e6fb05505730e9f7af39229667258e59962eea24aa5520697"
-    }
+    "tests/FreeTrain.Online.Tests/MixedCityScenarioTests.cs",
+    "tests/FreeTrain.Online.Tests/MixedCityRegressionTests.cs",
+    "tests/FreeTrain.Online.Tests/MixedCityContinuationTests.cs",
+    "tests/FreeTrain.Online.Tests/CityCapacityTests.cs",
+    "web/tests/browser/mixed-city.spec.ts",
+    "web/tests/browser/city-multiplayer.spec.ts",
+    "web/tests/browser/city-continuation.spec.ts",
+    "web/tests/browser/city-capacity.spec.ts",
+    "doc/web-parity-mixed-city.md",
+    "doc/web-parity-city-regression.md",
+    "doc/web-parity-city-continuation.md",
+    "doc/web-parity-city-capacity.md"
   ],
   "uiKeys": {
     "property": [

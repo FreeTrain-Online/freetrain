@@ -32,8 +32,9 @@ BR = 'web/tests/browser/'
 DOC = 'doc/web-parity-'
 
 # Production consumers, focused .NET/client tests and EN/JA browser witnesses for
-# every P7-01 operation. Existence and hashes close the binding; they are never a
-# claim that a test ran. Fresh execution is recorded separately in the report.
+# every P7-01 operation. Existence closes the binding; it is never a claim that a
+# test ran. No live-file hashes are recorded, so ordinary later edits cannot break
+# --check; point-in-time hashes live in city-delivery-results.json and git.
 BINDINGS = {
     'property': [SIM + 'LandTrading.cs', SIM + 'LandTradeTraversal.cs', SES + 'LandSession.cs', UI + 'LandControls.svelte',
                  UI + 'lib/land-edit.ts', UI + 'lib/land-property-art.ts', CS + 'LandTradingTests.cs', UT + 'land-trading.test.ts',
@@ -108,7 +109,7 @@ def bound_files():
     files = sorted({p for paths in BINDINGS.values() for p in paths} | set(INTEGRATION))
     missing = [p for p in files if not (ROOT / p).is_file()]
     assert not missing, f'Missing witness binding: {missing}'
-    return {p: sha(p) for p in files}
+    return files
 
 
 # Content/plugin text resolvers use `.text` fields, not UI message keys.
@@ -398,6 +399,8 @@ def reconcile(catalog, profile, english, japanese):
     english_content = read('content/localization/exav-stable-bundled/en.json')
     plugin_notes = read('content/localization/exav-stable-bundled/plugin-en.json')['entries']
     assert set(BINDINGS) == {x['id'] for x in source['operations']}, 'Operation closure'
+    assert profile['requiredPacks'][0]['catalogHash'] == sha('src/FreeTrain.Online.Content/bundled-v2.json'), \
+        'City profile was generated from a different catalog'
     files = bound_files()
     ui = ui_keys(english, japanese)
     labels = feature_labels()
@@ -451,8 +454,7 @@ def reconcile(catalog, profile, english, japanese):
         reciprocal[x['id']] = listed
     return dict(
         schemaVersion=1, slice='P7-33', authority=source['authority'],
-        catalogHash=sha('src/FreeTrain.Online.Content/bundled-v2.json'), profileCatalogHash=profile['requiredPacks'][0]['catalogHash'],
-        inputs={p: sha(p) for p in ('doc/parity/city-review.json', 'doc/parity/city-localization-review.json',
+        inputs=[p for p in ('doc/parity/city-review.json', 'doc/parity/city-localization-review.json',
                                     'doc/parity/city-fixtures.json', 'doc/parity/city-building-localization-review.json',
                                     'doc/parity/city-half-localization-review.json', 'web/src/generated/city-profile.json',
                                     'web/src/generated/variable-city-art.json', 'web/src/generated/static-ground-art.json',
@@ -460,9 +462,8 @@ def reconcile(catalog, profile, english, japanese):
                                     'web/src/locales/en/app.json', 'web/src/locales/ja/app.json',
                                     'content/localization/exav-stable-bundled/source.json',
                                     'content/localization/exav-stable-bundled/en.json',
-                                    'content/localization/exav-stable-bundled/plugin-en.json')},
-        bindings={k: [dict(path=p, sha256=files[p]) for p in v] for k, v in BINDINGS.items()},
-        integration=[dict(path=p, sha256=files[p]) for p in INTEGRATION],
+                                    'content/localization/exav-stable-bundled/plugin-en.json')],
+        bindings={k: list(v) for k, v in BINDINGS.items()}, integration=list(INTEGRATION),
         uiKeys=ui, featureLabels=keys_by_id,
         operations=[dict(id=x['id'], historicalOwner=x['owner'], requirements=x['requirements'],
                          reciprocalRequirements=reciprocal[x['id']], workflows=x['workflows'],

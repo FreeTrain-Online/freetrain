@@ -36,7 +36,7 @@ All 16 operations, 215 source control/action records, 26 decisions (15
 retain-source and 11 existing-plan adaptations), four dependency chains and four
 follow-ups bind to production code, focused .NET/client tests, browser specs and
 their slice reports. They also bind to the shared P7-29–32 integrated witnesses.
-That makes 137 hashed files in total. The records reconcile semantics; they do not
+That makes 137 bound files in total, each required to exist. The records reconcile semantics; they do not
 claim a separate web widget for every desktop control. The 10 EXAV scenarios and seven acceptance companions
 (SCN-D01, EXAV-CITY-GROW, search phases, vertical FIFO, settings hazards, booking
 callers and the gallery) name their witnesses. Inherited fixtures grant no
@@ -87,12 +87,30 @@ simulation. CITY-T001–T005 meaning decisions are unchanged.
 
 ## Historical evidence
 
-P7-05 froze the reviewed runtime policy as `doc/parity/p7-01-runtime-policy.txt`.
-The P6-01 station review pinned the same bytes and has failed since P7-05; it now
-reads that snapshot as well. The P5-29 and P6-27 delivery overlays were
-regenerated: only the catalog hash and the hashes of later-edited bound files
-moved, and every closure assertion still holds. Their historical fresh-run
-results are unchanged.
+Earlier checks failed on ordinary later edits because they mixed point-in-time
+evidence with live checks. The follow-up to P7-33 separates the two:
+
+- **Source reviews** (`review-stations.py`, `review-city.py`) verify their recorded
+  input hashes against the bytes at the commit that signed them: `02f66575` (P6-01,
+  re-signed in P6-20) and `e80c762c` (P7-01). Live runtime-policy and handoff docs
+  can change freely. A full git history is required. The P7-05 archival copies
+  `p7-01-runtime-policy.txt` and `p7-01-station-handoff.txt` were removed.
+- **Delivery overlays** (P5-29 train, P6-27 station, P7-33 city) no longer record
+  live-file or catalog hashes. `--check` re-proves closure and requires every bound
+  file to exist; immutable archive, asset and source hashes remain. Point-in-time
+  hashes live in the results files and git. The city overlay asserts that the
+  generated city profile was built from the current catalog.
+- Changing a bound file, the runtime policy or the station handoff now leaves all
+  five checks passing, while the 46 review and delivery corruption tests still fail
+  real closure breaks.
+- `review-city.py` and `reconcile-train-delivery.py` now run in
+  `check-web-prototype.sh`; their absence is why the earlier failures went
+  unnoticed. The explicit P7-20 `fences` DEV-P26/DEV-P28 addition remains a
+  reviewed allowlist entry.
+
+The [execution results](parity/city-delivery-results.json) describe commit
+`1a1b9bcd`. After this follow-up, the source/fixture checks, the archive review and
+the Python suite (277/278 with the existing skip) were rerun; no runtime code changed.
 
 ## Distribution and fresh execution
 

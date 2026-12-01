@@ -8,7 +8,6 @@
     "engineVersion": "2.1.1.12",
     "pluginFamily": "V2"
   },
-  "catalogHash": "649b36541215d3e3f15ec4122ee9725249c382c47802b4076e2af33b2d981122",
   "bindings": {
     "stock": [
       "web/src/lib/stock-catalog.ts",

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Reconcile P6-27 delivery without rewriting the historical P6-01 source review."""
 import argparse
-import hashlib
 import json
 import re
 from pathlib import Path
@@ -12,10 +11,6 @@ OUTPUT = ROOT / 'doc/parity/station-delivery.json'
 
 def read(path):
     return json.loads((ROOT / path).read_bytes())
-
-
-def sha(path):
-    return hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
 
 
 # Explicit runtime and independently executable witnesses: existence is binding
@@ -99,7 +94,9 @@ def reconcile(catalog, profile, english, japanese):
             assert recipe['frames'][0]['rectangle'] == [288, 4, 32, 36], 'Correction provenance drift'
         geometry.append(dict(id=identity, sourcePath=recipe['sourcePath'], sourceSymbol=recipe['sourceSymbol'],
                              correction=correction, frames=len(recipe['frames'])))
-    bindings = {key: [dict(path=p, sha256=sha(p)) for p in paths] for key, paths in BINDINGS.items()}
+    missing = [p for paths in BINDINGS.values() for p in paths if not (ROOT / p).is_file()]
+    assert not missing, f'Missing witness binding: {missing}'
+    bindings = {key: list(paths) for key, paths in BINDINGS.items()}
     ui_keys = {}
     for key, paths in BINDINGS.items():
         keys = sorted({k for p in paths if p.endswith('.svelte') for k in (re.findall(r'\btext\.([A-Za-z][A-Za-z0-9_]*)', (ROOT / p).read_text()) +
@@ -131,12 +128,13 @@ def reconcile(catalog, profile, english, japanese):
                 'EXAV-SCN-030': 'Daily/weekly station aggregates only; development consumer remains P7/P9.'}.get(x['id'],
                 'station-facing runtime only; cross-phase companions retain their own acceptance')))
         for x in source['scenarioBindings']]
+    # No live-file hashes: closure is re-proved on every run; point-in-time hashes
+    # live in the slice's results/commit, so ordinary later edits cannot break --check.
     return dict(schemaVersion=1, slice='P6-27', authority=source['authority'],
-        catalogHash=sha('src/FreeTrain.Online.Content/bundled-v2.json'),
-        inputs={p: sha(p) for p in ('doc/parity/station-review.json', 'doc/parity/station-localization-review.json',
+        inputs=[p for p in ('doc/parity/station-review.json', 'doc/parity/station-localization-review.json',
                 'doc/parity/station-fixtures.json', 'web/src/generated/station-profile.json',
                 'web/src/locales/en/app.json', 'web/src/locales/ja/app.json',
-                'content/localization/exav-stable-bundled/source.json', 'content/localization/exav-stable-bundled/en.json')},
+                'content/localization/exav-stable-bundled/source.json', 'content/localization/exav-stable-bundled/en.json')],
         bindings=bindings, uiKeys=ui_keys, contributions=contributions, geometryRecipes=geometry,
         operations=[dict(id=x['id'], requirements=x['requirements'], controls=x['controls'], binding=x['id']) for x in source['operations']],
         actions=[dict(id=x['sourceAction']['id'], binding=x['operation']) for x in source['actions']],

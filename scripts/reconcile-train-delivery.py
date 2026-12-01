@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Reconcile P5-29 delivery with the immutable P5-01 source inventories."""
 import argparse
-import hashlib
 import json
 import re
 from pathlib import Path
@@ -115,8 +114,9 @@ def reconcile(catalog, profile, stocks):
         assert runtime['pricePerCar'] == int(recipe['fields']['price']), 'Formation price drift'
         assert all(runtime[k] == recipe['fields']['composition'].get(k) for k in ('head', 'body', 'tail')), 'Composition source drift'
         compositions.append(dict(id=stock['id'], lengths=stock['lengths'], head=runtime['head'], body=runtime['body'], tail=runtime['tail']))
+    # No live-file hashes: closure is re-proved on every run; point-in-time hashes
+    # live in the slice's results/commit, so ordinary later edits cannot break --check.
     return dict(schemaVersion=1, slice='P5-29', authority=source['authority'],
-                catalogHash=hashlib.sha256((ROOT/'src/FreeTrain.Online.Content/bundled-v2.json').read_bytes()).hexdigest(),
                 bindings=bindings, uiKeys=ui_keys, contributions=contributions, compositions=compositions,
                 operations=[dict(id=x['id'], requirements=x['requirements'], binding=operation_groups[x['id']]) for x in source['operations']],
                 sourceTexts=[dict(id=x['id'], source=x['source'], sourceSha256=x['sourceSha256'],

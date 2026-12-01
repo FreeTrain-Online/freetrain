@@ -146,7 +146,9 @@ Commands, final counts, tool versions, logs and artifact hashes are recorded in
 `tmp/p7-05-validation.json` and the ordered checklist. P7-01 review still validates
 its original runtime-policy hash against a byte-exact archival copy at
 `doc/parity/p7-01-runtime-policy.txt`; source review/fixture digests and expected
-outputs are unchanged. Current format policy is documented separately.
+outputs are unchanged. Current format policy is documented separately. (Since
+P7-33 the check reads the signed bytes from git commit `e80c762c` and the archival
+copy was removed; see [city delivery](web-parity-city-delivery.md#historical-evidence).)
 
 Next: **P7-06 actual heat-based land value**, followed by P7-07 producer construction
 and attachment. Family tools/rendering, live development, P8 economy, optional

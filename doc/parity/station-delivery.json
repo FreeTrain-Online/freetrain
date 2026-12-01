@@ -8,259 +8,96 @@
     "engineVersion": "2.1.1.12",
     "pluginFamily": "V2"
   },
-  "catalogHash": "649b36541215d3e3f15ec4122ee9725249c382c47802b4076e2af33b2d981122",
-  "inputs": {
-    "doc/parity/station-review.json": "b0b693c4b165e444941bf5b126416fd5bd7c04401c88e36f205162f5163d50cc",
-    "doc/parity/station-localization-review.json": "5299bd01314f1b2e57bc6669c2ad710531865ecc2d39c5f70e251c462378e3b9",
-    "doc/parity/station-fixtures.json": "66c55c2c4005c91a9303e8399f724a236dd00791993a8c350e62a01897637970",
-    "web/src/generated/station-profile.json": "82a46bea8ad2fd8cb1a9091b46bcb7bf943112fb919f9fb4877ec48ee8d1958f",
-    "web/src/locales/en/app.json": "75ed79e0031894d8dbc08a0bbfb9d039719a9321f41614c9664579a93e5390d5",
-    "web/src/locales/ja/app.json": "6ad068c1158137de4a0934034105e9cd4916cbcf697c66e58f9e7acd2d753495",
-    "content/localization/exav-stable-bundled/source.json": "590ceb7d034e15387ac61e65e731b1c86832c14233a6ef3459c4c69df36491b3",
-    "content/localization/exav-stable-bundled/en.json": "5b2d83fb1d5271b66d642fcceff86b5d08b484265485b406ad314454548819e5"
-  },
+  "inputs": [
+    "doc/parity/station-review.json",
+    "doc/parity/station-localization-review.json",
+    "doc/parity/station-fixtures.json",
+    "web/src/generated/station-profile.json",
+    "web/src/locales/en/app.json",
+    "web/src/locales/ja/app.json",
+    "content/localization/exav-stable-bundled/source.json",
+    "content/localization/exav-stable-bundled/en.json"
+  ],
   "bindings": {
     "station-building": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/StationBuildingConstruction.cs",
-        "sha256": "3e80a5e682dc80a9a0dcc68e1d2ff6fe89fc404276f6573bb6aabc17e24ba8db"
-      },
-      {
-        "path": "web/src/StationBuildingControls.svelte",
-        "sha256": "d8e4ad8bf98c40780d408ef64bd27b14ef7aa094d8c3e31628bd4daccfe83a43"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/StationBuildingConstructionTests.cs",
-        "sha256": "0552a26036c2a4e089dbd782ab5417f6eacf5a07a02db3e0c5ca5edabc5e50e8"
-      },
-      {
-        "path": "web/tests/browser/station-building-domain.spec.ts",
-        "sha256": "2fc5c0c28efe3e475fbaab16eddb01ed09dcd14457078fde3514b3c4d028ee03"
-      }
+      "src/FreeTrain.Online.Simulation/StationBuildingConstruction.cs",
+      "web/src/StationBuildingControls.svelte",
+      "tests/FreeTrain.Online.Tests/StationBuildingConstructionTests.cs",
+      "web/tests/browser/station-building-domain.spec.ts"
     ],
     "thin-platform": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/ThinPlatformConstruction.cs",
-        "sha256": "3ef5112c9b6e450e4b45429f3444ee9a8fe7b965db09acbb02e41a67a8dc045b"
-      },
-      {
-        "path": "web/src/PlatformControls.svelte",
-        "sha256": "0cd92fcec69c2fb04f3cf830b8158f0368a4e522467a555115e432ed80a7ccc1"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/ThinPlatformConstructionTests.cs",
-        "sha256": "3dbcd534b95dc6b23c5f5da1977f30517c3800b188eb7bc75d88ded42f3729e9"
-      },
-      {
-        "path": "web/tests/browser/thin-platform.spec.ts",
-        "sha256": "f325146dae310b6971149faa0d13d7b960f1a711ce5a2116546815af7310a727"
-      }
+      "src/FreeTrain.Online.Simulation/ThinPlatformConstruction.cs",
+      "web/src/PlatformControls.svelte",
+      "tests/FreeTrain.Online.Tests/ThinPlatformConstructionTests.cs",
+      "web/tests/browser/thin-platform.spec.ts"
     ],
     "wide-platform": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/WidePlatformConstruction.cs",
-        "sha256": "313c52f0587122b6c057987fcb1ed621784175279c477d1776a1631de11510b3"
-      },
-      {
-        "path": "web/src/WidePlatformLanes.svelte",
-        "sha256": "78e7ce20884ac6b4de96d94ce8d3fbd49990a9c009383b0688f67663cf6a623d"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/WidePlatformLaneTests.cs",
-        "sha256": "73a32e0c022be774fff43f52ea779c2545973f1fe5949822ff021e1dc02a5620"
-      },
-      {
-        "path": "web/tests/browser/platform-lanes.spec.ts",
-        "sha256": "1725fc75383d5c01d696915d23e890c3386a54fe44a94c4aef6b8bca02c5fe60"
-      }
+      "src/FreeTrain.Online.Simulation/WidePlatformConstruction.cs",
+      "web/src/WidePlatformLanes.svelte",
+      "tests/FreeTrain.Online.Tests/WidePlatformLaneTests.cs",
+      "web/tests/browser/platform-lanes.spec.ts"
     ],
     "host-graph": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/StationHostConnections.cs",
-        "sha256": "8eb8ac3138f1d5a39d7ecf3e19af4cab0afd31ca08075ca32f821dda70b737e5"
-      },
-      {
-        "path": "src/FreeTrain.Online.Simulation/PlatformProperties.cs",
-        "sha256": "40c0e2f2e0b61e5e7df3125f141d0c5c3c0df70204dce12fde3e2e1327683699"
-      },
-      {
-        "path": "web/src/PlatformProperties.svelte",
-        "sha256": "c67cc2d76cf54f14c88726667fa91819653201ddb2ea8ebd4c95a2f737b9c949"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/StationHostConnectionTests.cs",
-        "sha256": "208c9b5e90ea8267af698da1bc6690ec79fdbe6a1f9b4cecdebc93bde53d6fa0"
-      },
-      {
-        "path": "web/tests/browser/station-hosts.spec.ts",
-        "sha256": "008165c4acc19faa42f359d21d61c2939e7d6bd1d284af5e18bfac82fe461906"
-      },
-      {
-        "path": "web/tests/browser/platform-properties.spec.ts",
-        "sha256": "aedbe670c629a778bbf83c4a923056b5046d03977245a92980638352ed54b592"
-      }
+      "src/FreeTrain.Online.Simulation/StationHostConnections.cs",
+      "src/FreeTrain.Online.Simulation/PlatformProperties.cs",
+      "web/src/PlatformProperties.svelte",
+      "tests/FreeTrain.Online.Tests/StationHostConnectionTests.cs",
+      "web/tests/browser/station-hosts.spec.ts",
+      "web/tests/browser/platform-properties.spec.ts"
     ],
     "passage-stairs": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/PassageConstruction.cs",
-        "sha256": "a80f9655cd15c8be69140153c65a5c3d2305f8b5ff1b8878e8fa7449daa345bb"
-      },
-      {
-        "path": "web/src/PassageControls.svelte",
-        "sha256": "142d1215d253c9e501be7e3d6db5258f318db82b598d3cc4e2dadad227f30f8a"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/PassageConstructionTests.cs",
-        "sha256": "7ec4d8b33ffd5c662d9d4d22edf36ae419a6509c0b88b7dd6dc1c4bf2c2ac434"
-      },
-      {
-        "path": "web/tests/browser/passage.spec.ts",
-        "sha256": "40dc80af9e28569f59556acda02a14048affc39fe27894640427be723fde060b"
-      }
+      "src/FreeTrain.Online.Simulation/PassageConstruction.cs",
+      "web/src/PassageControls.svelte",
+      "tests/FreeTrain.Online.Tests/PassageConstructionTests.cs",
+      "web/tests/browser/passage.spec.ts"
     ],
     "providers": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/StationCatchment.cs",
-        "sha256": "6487a65adbca7d07fff7f618bb04c4df0731b5d9ab37fc98b4d33517b5654ffd"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/StationDemandTests.cs",
-        "sha256": "754b302ff046a1b18df9e5dfd450f0ca9237a9cdb2fbb6b3b0410faf85582560"
-      },
-      {
-        "path": "doc/web-parity-station-demand.md",
-        "sha256": "940789b15cd05b5f4e8696b488b2dfff970d0310a495f9df261e0a54ef819eb6"
-      }
+      "src/FreeTrain.Online.Simulation/StationCatchment.cs",
+      "tests/FreeTrain.Online.Tests/StationDemandTests.cs",
+      "doc/web-parity-station-demand.md"
     ],
     "listeners": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/StationCatchment.cs",
-        "sha256": "6487a65adbca7d07fff7f618bb04c4df0731b5d9ab37fc98b4d33517b5654ffd"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/StationDemandTests.cs",
-        "sha256": "754b302ff046a1b18df9e5dfd450f0ca9237a9cdb2fbb6b3b0410faf85582560"
-      },
-      {
-        "path": "doc/web-parity-station-demand.md",
-        "sha256": "940789b15cd05b5f4e8696b488b2dfff970d0310a495f9df261e0a54ef819eb6"
-      }
+      "src/FreeTrain.Online.Simulation/StationCatchment.cs",
+      "tests/FreeTrain.Online.Tests/StationDemandTests.cs",
+      "doc/web-parity-station-demand.md"
     ],
     "timers-logs": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/StationStatistics.cs",
-        "sha256": "5d3a7c33f602ab1561595de3a84d4d926f7bcad0aea08f717088f5c92f499cdb"
-      },
-      {
-        "path": "src/FreeTrain.Online.Simulation/StationLifecycle.cs",
-        "sha256": "53bdef99ff94fdef603466727735c1b9bd7daef5862954779b8dc746b9e7dce6"
-      },
-      {
-        "path": "web/src/StationInformation.svelte",
-        "sha256": "e864d557470d70123a9eb55dbf38677714a7550ceb63e6f40a8b17d3d31ba259"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/StationStatisticsTests.cs",
-        "sha256": "31285648fc4de31c311f4d3d41e2c7f802786e455b7ba670d25ab0d15a808b4c"
-      },
-      {
-        "path": "web/tests/browser/station-information.spec.ts",
-        "sha256": "e0cd47f83ff9ae9a83c18fb1ba4179d9fac2f55090b01bde4008665b8e943671"
-      }
+      "src/FreeTrain.Online.Simulation/StationStatistics.cs",
+      "src/FreeTrain.Online.Simulation/StationLifecycle.cs",
+      "web/src/StationInformation.svelte",
+      "tests/FreeTrain.Online.Tests/StationStatisticsTests.cs",
+      "web/tests/browser/station-information.spec.ts"
     ],
     "passenger-fare": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/StationPassengerExchange.cs",
-        "sha256": "a32c2630193e073d32b3e967e6937b2803680b14ebed26020c588d36d0155ed3"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/StationPassengerExchangeTests.cs",
-        "sha256": "d777e46c475b7cd1e9d1a42db8ea000a86fc71d54a6ae5ac31c2eae166d42351"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/StationPassengerServiceTests.cs",
-        "sha256": "6373897ccde20f5cec0262fba4e070f8639359ca3af7da785427be8d9ea2724e"
-      },
-      {
-        "path": "web/tests/browser/passenger-service.spec.ts",
-        "sha256": "ecff2afd271327f4073f33c2b793bcb3d32d6d5528cb71694bea20fbeba62623"
-      }
+      "src/FreeTrain.Online.Simulation/StationPassengerExchange.cs",
+      "tests/FreeTrain.Online.Tests/StationPassengerExchangeTests.cs",
+      "tests/FreeTrain.Online.Tests/StationPassengerServiceTests.cs",
+      "web/tests/browser/passenger-service.spec.ts"
     ],
     "yard-controller": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/StationYardStop.cs",
-        "sha256": "2d392e6110d2546ab7bfa54478dffabc839a0c3020c32378eee8a601706e09aa"
-      },
-      {
-        "path": "web/src/FleetRuleEditor.svelte",
-        "sha256": "29c8665c7a9599e153f10ed4a28c69afae384eb2237653e1c17b8cbcd7f97e87"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/StationControllerMatrixTests.cs",
-        "sha256": "fdd6cd26f49f789fd4ea43b8646205f811c441b00bb147f3cdfd3e1a8782d215"
-      },
-      {
-        "path": "web/tests/browser/station-controller.spec.ts",
-        "sha256": "cf4a95d299b68d2092c7086778153fa7bf4bbccebc11ee6a282ed74d426a855b"
-      }
+      "src/FreeTrain.Online.Simulation/StationYardStop.cs",
+      "web/src/FleetRuleEditor.svelte",
+      "tests/FreeTrain.Online.Tests/StationControllerMatrixTests.cs",
+      "web/tests/browser/station-controller.spec.ts"
     ],
     "departure-events": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/StationYardStop.cs",
-        "sha256": "2d392e6110d2546ab7bfa54478dffabc839a0c3020c32378eee8a601706e09aa"
-      },
-      {
-        "path": "web/src/lib/browser-audio.ts",
-        "sha256": "653e8cfbbb9ab3e026599b9e400fa3972608b0152d7fb570233d744ef5bcccde"
-      },
-      {
-        "path": "web/src/PlatformProperties.svelte",
-        "sha256": "c67cc2d76cf54f14c88726667fa91819653201ddb2ea8ebd4c95a2f737b9c949"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/StationDepartureBellTests.cs",
-        "sha256": "5268f47d58990537aeca9151769444718e08bb16b8baa6beaf33ae9b7c56d6ae"
-      },
-      {
-        "path": "web/tests/browser/departure-bells.spec.ts",
-        "sha256": "88879b20911d8c7b0f77962642468a85a05149a3dd5eb3b1d097b30f171a7dd0"
-      }
+      "src/FreeTrain.Online.Simulation/StationYardStop.cs",
+      "web/src/lib/browser-audio.ts",
+      "web/src/PlatformProperties.svelte",
+      "tests/FreeTrain.Online.Tests/StationDepartureBellTests.cs",
+      "web/tests/browser/departure-bells.spec.ts"
     ],
     "information-list": [
-      {
-        "path": "web/src/StationList.svelte",
-        "sha256": "f78c176a685c63d314f1067306b3be6c79a19f159abe2552936dd254d3c8bb5a"
-      },
-      {
-        "path": "web/src/StationInformation.svelte",
-        "sha256": "e864d557470d70123a9eb55dbf38677714a7550ceb63e6f40a8b17d3d31ba259"
-      },
-      {
-        "path": "web/src/lib/station-information.ts",
-        "sha256": "6d40cd8c3b392ce7b3ccf09706245919179515a17316bbac756481b220d8f1cd"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/StationInformationTests.cs",
-        "sha256": "261a652f7f004861748544473fd1d58069cbcfe1fb460550c857cbeea090d1f0"
-      },
-      {
-        "path": "web/tests/browser/station-information.spec.ts",
-        "sha256": "e0cd47f83ff9ae9a83c18fb1ba4179d9fac2f55090b01bde4008665b8e943671"
-      }
+      "web/src/StationList.svelte",
+      "web/src/StationInformation.svelte",
+      "web/src/lib/station-information.ts",
+      "tests/FreeTrain.Online.Tests/StationInformationTests.cs",
+      "web/tests/browser/station-information.spec.ts"
     ],
     "p4-decoration": [
-      {
-        "path": "src/FreeTrain.Online.Simulation/StationaryConstruction.cs",
-        "sha256": "91bd6bcb1058197f535ee8985110451f9abfad696bdbe8bd0a027520ac642b36"
-      },
-      {
-        "path": "tests/FreeTrain.Online.Tests/StationaryConstructionTests.cs",
-        "sha256": "be6c4d401de322391601bf689a2d5d0e0ec8e0091cbf38b9598c81a2e4cb9368"
-      },
-      {
-        "path": "web/tests/browser/stationary-construction.spec.ts",
-        "sha256": "40d315c9c83db733704d8002b0303886cc26210f0a22200dc96b4c795df7af78"
-      }
+      "src/FreeTrain.Online.Simulation/StationaryConstruction.cs",
+      "tests/FreeTrain.Online.Tests/StationaryConstructionTests.cs",
+      "web/tests/browser/stationary-construction.spec.ts"
     ]
   },
   "uiKeys": {

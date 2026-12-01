@@ -12,6 +12,16 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
+# Commit whose inputs P7-01 signed; later review edits (P7-27/28) did not re-sign inputs.
+INPUTS_SIGNED_AT = 'e80c762cd8128283918daccbb821564f6ccfb142'
+
+
+def reviewed_input(path):
+    try:
+        return subprocess.check_output(['git', '-C', str(ROOT), 'show', f'{INPUTS_SIGNED_AT}:{path}'],
+                                       stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError):
+        raise ValueError(f'Input evidence unavailable at {INPUTS_SIGNED_AT[:8]} (full git history required): {path}')
 OPERATIONS = {'property', 'land-value', 'fixed-buildings', 'variable-buildings',
               'half-voxel', 'catalog', 'construction', 'ground', 'fences', 'roads',
               'road-extensions', 'providers-feedback', 'development', 'settings',
@@ -94,11 +104,9 @@ def validate(review, locale, source_root=None):
     require(review['policies'] == POLICIES, 'Unapproved semantic/runtime policy')
     require(index(review['inputs'], 'path', 'input').keys() == INPUTS, 'Input scope drift')
     for row in review['inputs']:
-        # P7-01 inputs are historical evidence. Later slices extend the live
-        # runtime policy/handoff; retain the exact reviewed bytes and digests.
-        path = {'doc/web-parity-runtime-policy.md':'doc/parity/p7-01-runtime-policy.txt',
-                'doc/web-parity-p7-p8-station-handoff.md':'doc/parity/p7-01-station-handoff.txt'}.get(row['path'],row['path'])
-        require(sha((ROOT / path).read_bytes()) == row['sha256'], 'Input hash drift: ' + row['path'])
+        # Inputs are historical evidence: verify the bytes P7-01 was signed
+        # against, not the live policy/handoff later slices legitimately extend.
+        require(sha(reviewed_input(row['path'])) == row['sha256'], 'Input hash drift: ' + row['path'])
     ledger = {r['baselinePath'].removeprefix('trunk/'): r for r in read('exav-ledger.json')['fileInventory']}
     sources = index(review['sourceReviews'], 'path', 'source')
     require(len(sources) == 193, 'Source denominator drift')
