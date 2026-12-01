@@ -1,0 +1,246 @@
+{
+ "schemaVersion": 1,
+ "slice": "P7-34",
+ "recordedOn": "2026-12-02",
+ "implementationBase": "2da3aea1789c24f9856cde00f480eb09588c391e",
+ "scope": "bundled browser/portable city: real producers, passenger feedback, source development; P8/P9/P10/P11, native and optional qualifications explicit",
+ "productionChanges": "none",
+ "saveVersion": 11,
+ "protocolVersion": 13,
+ "catalogHash": "649b36541215d3e3f15ec4122ee9725249c382c47802b4076e2af33b2d981122",
+ "hostDeno": "2.9.8",
+ "pinnedDeno": "2.9.8",
+ "containerDeno": "2.9.7",
+ "containerBuilt": false,
+ "dotnetSdk": "10.0.402",
+ "checks": {
+  "dotnet": {
+   "passed": 2682,
+   "failed": 0,
+   "skipped": 0
+  },
+  "client": {
+   "passed": 495,
+   "failed": 0
+  },
+  "python": {
+   "run": 278,
+   "passed": 277,
+   "failed": 0,
+   "skipped": 1,
+   "skipReason": "Owner-supplied historical persistence sample not distributed"
+  },
+  "sourceChecks": [
+   "reconcile-city-delivery",
+   "review-city (pinned archive)",
+   "review-stations",
+   "reconcile-station-delivery",
+   "reconcile-train-delivery",
+   "city-fixtures (703 cases/197 files)",
+   "prepare-bundled-content",
+   "check-project-boundaries",
+   "git diff --check"
+  ],
+  "svelte": {
+   "files": 349,
+   "errors": 0,
+   "warnings": 0
+  },
+  "browser": {
+   "policy": "owner requested only critical specs",
+   "project": "canonical",
+   "specs": [
+    "mixed-city.spec.ts",
+    "city-multiplayer.spec.ts",
+    "city-continuation.spec.ts"
+   ],
+   "passed": 3,
+   "failed": 0,
+   "skipped": 0,
+   "retries": 0,
+   "runs": 1,
+   "fixtureGenerators": {
+    "passed": 2,
+    "failed": 0
+   },
+   "inspected": [
+    "tmp/p7-34-browser/mixed-city-en-completed.png",
+    "tmp/p7-34-browser/mixed-city-ja-station.png"
+   ],
+   "observations": [
+    "EN inspector narrow label column wraps 'Owner' as 'Owne r' (cosmetic, P9 panel layout)"
+   ],
+   "coverCountFix": {
+    "specs": [
+     "forest.spec.ts",
+     "static-ground.spec.ts"
+    ],
+    "change": "cover option expectation 45 -> 48 (creek and two greenhouse orientations since P7-19)",
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "runs": 1
+   }
+  }
+ },
+ "decisions": {
+  "total": 26,
+  "retainSource": 15,
+  "existingPlanAdaptation": 11,
+  "unassigned": 0
+ },
+ "declarations": {
+  "total": 209,
+  "runtimeBound": 198,
+  "browserAdaptation": 5,
+  "reviewedEmpty": 4,
+  "p8Owned": 2
+ },
+ "unaccepted": [
+  "P8 subsidiary markets/finance reports/banking/stocks",
+  "P8 soccer stadium structures, events and StadiumPopulation scheduling",
+  "P9 final action map/manual/help and colour-test workflow",
+  "P10 historical city imports",
+  "CITY-CAP-002",
+  "CITY-CAP-BUDGET (large/extent inadmissible under protocol 13)",
+  "browser city capacity (city-capacity.spec.ts unmeasured)",
+  "medium development+heat minute up to 435 ms",
+  "year rollover continuation, Linux container runtime, long soak",
+  "P4-CAP-001/002",
+  "FLEET-CAP-001/002",
+  "STATION-CAP-001/002/004",
+  "native/human/original-runtime/other-engine fidelity",
+  "real optional suites"
+ ],
+ "openTestMaintenance": [
+  "station-building.spec.ts EN station-family replacement does not reload (recorded P7-26/27)"
+ ],
+ "historicalOnly": [
+  "P7-01..33 slice counts",
+  "P7-32 capacity measurements",
+  "P7-33 container/publish/synthetic mounts",
+  "non-critical city Chromium specs"
+ ],
+ "inputs": [
+  {
+   "path": "doc/web-parity-p7-acceptance.md",
+   "sha256": "90a075af0df7bb5f299b30f12eb66c9e64113a109d016df87981c4674358a7b5"
+  },
+  {
+   "path": "doc/web-parity-p8-city-handoff.md",
+   "sha256": "bfbfcd3e880099ef5dff5ce0b2c4ce693cb17077f4dba510e8c31e5dd5a4e0c8"
+  },
+  {
+   "path": "doc/parity/city-delivery.json",
+   "sha256": "f06bd60b47cd61e0d9b5b8e4a6b88b09237245dc86cf498a3a257bfac25da054"
+  },
+  {
+   "path": "doc/parity/city-review.json",
+   "sha256": "8e368f90ee668e4a288d6cd6e4fcbd832a8db881123cf5fb48e864402c43ead5"
+  },
+  {
+   "path": "doc/parity/city-fixtures.json",
+   "sha256": "cbaf166236c7b7d7966aa76c3bb4a8c604b684861aec3d59945291e7e2802c6a"
+  },
+  {
+   "path": "doc/parity/city-capacity-results.json",
+   "sha256": "34c629b5ec6cf6fda6f168213aae36d6d0bf3a48f31d041a98070ae941f9a397"
+  },
+  {
+   "path": "doc/parity/city-delivery-results.json",
+   "sha256": "24fa5ef752b510b6c851dd46d6d6e7d7d2d8d1af126d1f0726fd7b3386374da2"
+  },
+  {
+   "path": "web/tests/browser/mixed-city.spec.ts",
+   "sha256": "76e182aeb8e3185b87e92fc9959aab06ec569335b2a9a63ee8f58fa2ecb978c8"
+  },
+  {
+   "path": "web/tests/browser/city-multiplayer.spec.ts",
+   "sha256": "cd70db12d50792e91dfe88e6261620bd97f6ec54855e10248840cf6718a00fca"
+  },
+  {
+   "path": "web/tests/browser/city-continuation.spec.ts",
+   "sha256": "d00875c38c2bc785469ffdd2311567ba6a5262cddef1c852bafc487aa3cb6f82"
+  },
+  {
+   "path": "web/tests/browser/forest.spec.ts",
+   "sha256": "f3f17ae3c864021fa156538a59c9617a24f3898d813ec4063f9f11fd764058cd"
+  },
+  {
+   "path": "web/tests/browser/static-ground.spec.ts",
+   "sha256": "fa8be3d31bef06613776f09d016a63e1a419f264b221c2ab6bb82b9127f030d3"
+  }
+ ],
+ "logs": [
+  {
+   "path": "tmp/p7-34-dotnet-build.log",
+   "sha256": "2a7d7072930427dfe0e1690b8eacb38be3e6de68061cfde1561a34c4f8cd4e29"
+  },
+  {
+   "path": "tmp/p7-34-dotnet.log",
+   "sha256": "65d88201a59220e858443cd9812941376a7c57ab2b6401ffed17ac3f146e5980"
+  },
+  {
+   "path": "tmp/p7-34-deno.log",
+   "sha256": "bd95c593e305606d2bd342a855f1694cfd53391c23aa68d8f785a3e06e4f422b"
+  },
+  {
+   "path": "tmp/p7-34-python.log",
+   "sha256": "14e765ea8bed165930c46e98878e2a8156577521ebe774bb974de52680a3bd56"
+  },
+  {
+   "path": "tmp/p7-34-source.log",
+   "sha256": "cfd392a994b288c8b96e77af2627f98c183f1a7cff4e5384c2138bbf6715f459"
+  },
+  {
+   "path": "tmp/p7-34-web-build.log",
+   "sha256": "e203452cb2574548c9ea01a13052c9c84d5721d6f2c9ed487cfb2a43bb774d7f"
+  },
+  {
+   "path": "tmp/p7-34-chromium.log",
+   "sha256": "d45757ca470a8e9200722e1d9e0114501c7a12d66b65d83eb4f8ac4c8e048327"
+  },
+  {
+   "path": "tmp/p7-34-whitespace.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "tmp/p7-34-cover-chromium.log",
+   "sha256": "701cc24e3ff4379aba4cf66af640b290db457de4103d8f7b2e9f2acf87b26926"
+  }
+ ],
+ "captures": [
+  {
+   "path": "tmp/p7-34-browser/city-continuation-en-restored.png",
+   "sha256": "aedad2b5246662874756bc724ff25cf74276444d14c8dbc0c64f43563d8584fa"
+  },
+  {
+   "path": "tmp/p7-34-browser/city-continuation-ja-recovered.png",
+   "sha256": "0174443c112a041d736b74ea85232d21268b7651241e1edc7af3eba1e6caa07d"
+  },
+  {
+   "path": "tmp/p7-34-browser/city-multiplayer-en-draft.png",
+   "sha256": "4733ac6c44e7b2c1aa50ef9bc37d53aca55d1984a0b42fe32707afca7c395df3"
+  },
+  {
+   "path": "tmp/p7-34-browser/city-multiplayer-ja-operator.png",
+   "sha256": "214d6fa7699976c44d2e6f401d2f897e8bf203a69faa331a36761ff43f877256"
+  },
+  {
+   "path": "tmp/p7-34-browser/mixed-city-en-completed.png",
+   "sha256": "fe9d2f62d1cfd148716f9ce14f742ac0e61f5d446f0e0a268deb17b2bfe7b3ac"
+  },
+  {
+   "path": "tmp/p7-34-browser/mixed-city-en-site.png",
+   "sha256": "ded1b37ddd7078fbd0bc047880690aef602f2537c2b25bdfa9e87f70a13dc60a"
+  },
+  {
+   "path": "tmp/p7-34-browser/mixed-city-ja-site.png",
+   "sha256": "1d26858df89aeee8c500624127e71394301fe74b8e779a0ab5b447ca6af9cba2"
+  },
+  {
+   "path": "tmp/p7-34-browser/mixed-city-ja-station.png",
+   "sha256": "36aae55c9417d8d999bed1f775df2aa0ab82e8fd9014336f14beaea597ee1308"
+  }
+ ]
+}

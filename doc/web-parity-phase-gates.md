@@ -1,5 +1,13 @@
 # Parity phase review — 21 October 2026
 
+**P7 integrated review — 1 December 2026:** [P7 acceptance](web-parity-p7-acceptance.md)
+closes bundled browser/portable city scope. A legal mixed city grows from real
+producers, committed passenger feedback and source development rules. All 209
+declarations and 26 decisions have dispositions; [the P8 handoff](web-parity-p8-city-handoff.md)
+names valuation, booking, station-score/settings and special-provider interfaces.
+P8 economy/stadium, P10 import, native/human/optional and P11 capacity acceptance
+retain their owners. Fresh 2,682 .NET/495 client/277 Python (one existing skip)/3 critical Chromium cases pass. Earlier entries retain their historical scope.
+
 **P6 integrated review — 11 November 2026:** [P6 acceptance](web-parity-p6-acceptance.md)
 closes bundled browser/portable station/passenger scope with controlled supply.
 Every exit criterion and all14 source decisions have explicit dispositions;
