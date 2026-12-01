@@ -112,12 +112,16 @@ Every open item has an owner. None is waived by this closure.
 - **Optional suites (P2-03/EXTRA-06):** 197 road accessories, 108 dummy cars, Ayase
   sidewalks and other optional city content. Synthetic source/prepared mounts
   grant no real optional-suite credit.
-- **Browser regression maintenance:** the EN station-family replacement in
-  `station-building.spec.ts` does not reload (first recorded in P7-26/27). It was
-  not run here and belongs to the next browser-suite maintenance pass before P11.
-  The stale cover-catalog count in `forest.spec.ts` and `static-ground.spec.ts`
-  (45, but 48 since P7-19 added the creek and two greenhouse orientations) is
-  corrected; both specs pass 4/4 in EN and JA.
+- **Browser regression maintenance: resolved.** The stale cover-catalog count in
+  `forest.spec.ts` and `static-ground.spec.ts` (45, but 48 since P7-19 added the
+  creek and two greenhouse orientations) is corrected; both specs pass 4/4 in EN
+  and JA. The EN station-family failure (first recorded in P7-26/27) was a client
+  defect. Since `6ce5f19a`, a planned `worldProfileChanged` re-bootstrap counted
+  as a transport failure. Repeated whole-profile save loads therefore escalated
+  the reconnect backoff 0.25→5 s, past the page-ready wait. `reconnectSchedule`
+  now reconnects a planned re-bootstrap at 250 ms without growing the failure
+  backoff, and two unit tests cover it. The EN all-families case (35 definitions)
+  and the JA representative case pass 2/2; the `@extended` JA sweep was not run.
 
 ## Fresh validation and historical evidence
 
@@ -136,6 +140,7 @@ builds and optional, native or original-runtime comparisons were not rerun.
 | Generated/content/locales/browser policy/Svelte and production build | Pass; svelte-check 0 errors, 0 warnings over 349 files; existing bundle-size advisory | `tmp/p7-34-web-build.log` |
 | Critical Chromium (owner request) | **3/3 on the first run**, zero skips or retries: `mixed-city`, `city-multiplayer`, `city-continuation`; their two fixture generators pass | `tmp/p7-34-chromium.log`, `tmp/p7-34-browser/` |
 | Corrected cover-count specs | `forest` and `static-ground` **4/4 on the first run** after the 45→48 expectation fix; browser-test policy passes | `tmp/p7-34-cover-chromium.log` |
+| Reconnect fix | Client **497/497** (two new backoff cases), build and svelte-check 0/0; `station-building` P6-28 EN all-families and JA representative **2/2 on the first run** | `tmp/p7-34-reconnect-deno.log`, `tmp/p7-34-station-family-fixed.log` |
 | `git diff --check` | Pass | `tmp/p7-34-whitespace.log` |
 
 Host Deno and `.deno-version` are 2.9.8; the Dockerfile still pins 2.9.7 and no
@@ -171,6 +176,7 @@ From `web/` (built Release backend and browser sockets required):
 deno task build
 deno run -A npm:@playwright/test@1.64.1 test mixed-city.spec.ts city-multiplayer.spec.ts city-continuation.spec.ts --project=canonical --workers=1
 deno run -A npm:@playwright/test@1.64.1 test forest.spec.ts static-ground.spec.ts --project=canonical --workers=1
+deno run -A npm:@playwright/test@1.64.1 test station-building.spec.ts --project=canonical --grep "P6-28 (EN desktop constructs and reopens every|JA narrow touch constructs and reopens a representative)" --workers=1
 ```
 
 P7's qualified exit is met. P8 economy and game plugins are next. This report and

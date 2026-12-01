@@ -8,3 +8,13 @@ export function sessionCloseReason(reason:string):string {
   }
   return result;
 }
+
+// Failure backoff: 250 ms doubling to 5 s, reset after 10 s of readiness.
+// A planned re-bootstrap after a validated whole-profile world replacement is
+// not a transport failure: it reconnects at the first step and leaves the
+// failure backoff at rest, so repeated save loads never wait out the cap.
+export function reconnectSchedule(attempts: number, readyForMs: number | undefined, planned = false): { delay: number; attempts: number } {
+  if (planned) return { delay: 250, attempts: 0 };
+  const base = readyForMs !== undefined && readyForMs >= 10_000 ? 0 : attempts;
+  return { delay: Math.min(5000, 250 * 2 ** Math.min(base, 5)), attempts: base + 1 };
+}

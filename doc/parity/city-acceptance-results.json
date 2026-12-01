@@ -81,6 +81,28 @@
     "skipped": 0,
     "runs": 1
    }
+  },
+  "reconnectFix": {
+   "defect": "planned worldProfileChanged re-bootstrap escalated failure backoff (since 6ce5f19a), exceeding page-ready wait after repeated whole-profile save loads",
+   "change": "reconnectSchedule: planned re-bootstrap reconnects at 250 ms and resets failure attempts",
+   "client": {
+    "passed": 497,
+    "failed": 0
+   },
+   "browser": {
+    "specs": [
+     "station-building.spec.ts P6-28 EN all families",
+     "station-building.spec.ts P6-28 JA representative"
+    ],
+    "passed": 2,
+    "failed": 0,
+    "retries": 0,
+    "runs": 1,
+    "enDefinitions": 35
+   },
+   "notRun": [
+    "station-building.spec.ts P6-28 JA all families (@extended)"
+   ]
   }
  },
  "decisions": {
@@ -112,9 +134,7 @@
   "native/human/original-runtime/other-engine fidelity",
   "real optional suites"
  ],
- "openTestMaintenance": [
-  "station-building.spec.ts EN station-family replacement does not reload (recorded P7-26/27)"
- ],
+ "openTestMaintenance": [],
  "historicalOnly": [
   "P7-01..33 slice counts",
   "P7-32 capacity measurements",
@@ -124,7 +144,7 @@
  "inputs": [
   {
    "path": "doc/web-parity-p7-acceptance.md",
-   "sha256": "90a075af0df7bb5f299b30f12eb66c9e64113a109d016df87981c4674358a7b5"
+   "sha256": "bcf9c66c9ac974d140ba01736d18480ce73a602642951221b122d4ca542fbb7e"
   },
   {
    "path": "doc/web-parity-p8-city-handoff.md",
@@ -169,6 +189,18 @@
   {
    "path": "web/tests/browser/static-ground.spec.ts",
    "sha256": "fa8be3d31bef06613776f09d016a63e1a419f264b221c2ab6bb82b9127f030d3"
+  },
+  {
+   "path": "web/src/lib/remote-session-client.ts",
+   "sha256": "3fa790e2f5833c09f0222a9cb020d83137b38813021c9461fbb1ffdc690a7c4a"
+  },
+  {
+   "path": "web/src/lib/session-close.ts",
+   "sha256": "68b8db934c6a1b6ec8a00bb5a55da1f04208445f026a4be3cc515b95959ac509"
+  },
+  {
+   "path": "web/tests/remote-client.test.ts",
+   "sha256": "5de8a7df66ade471afed7c908be62a9d8882a675a575f24f50b13c9139502ad8"
   }
  ],
  "logs": [
@@ -207,6 +239,18 @@
   {
    "path": "tmp/p7-34-cover-chromium.log",
    "sha256": "701cc24e3ff4379aba4cf66af640b290db457de4103d8f7b2e9f2acf87b26926"
+  },
+  {
+   "path": "tmp/p7-34-reconnect-deno.log",
+   "sha256": "2a90adcb208584d25407c0d842d0dea018da4a6f498e2731b43a53ca84e152ef"
+  },
+  {
+   "path": "tmp/p7-34-reconnect-build.log",
+   "sha256": "7065e5b4a4f847cf3a3f239bfeb1b20d1a484e1d6713176ea88c0d3de9ee5893"
+  },
+  {
+   "path": "tmp/p7-34-station-family-fixed.log",
+   "sha256": "5e947ab8c041e3db2f4554cb8b6fdd5b118a6fe05f90d286917d10f50cc3cb29"
   }
  ],
  "captures": [

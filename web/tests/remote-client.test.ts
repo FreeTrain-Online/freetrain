@@ -2,7 +2,7 @@ import { applyDelta, parseMessage } from '../src/lib/protocol.ts';
 import fixture from '../../prototype/protocol/fixtures/snapshot.json' with { type: 'json' };
 import removal from '../../prototype/protocol/fixtures/delta-removal.json' with { type: 'json' };
 import type { Delta, Snapshot } from '../src/generated/contracts.ts';
-import {sessionCloseReason} from '../src/lib/session-close.ts';
+import {reconnectSchedule, sessionCloseReason} from '../src/lib/session-close.ts';
 function assert(condition: unknown): asserts condition { if (!condition) throw new Error('Assertion failed'); }
 Deno.test('delta applies complete scalar/entity/track changes immutably with explicit removals', () => {
   const state = structuredClone(fixture) as Snapshot;
@@ -65,4 +65,19 @@ Deno.test('session close reasons stay within the browser UTF-8 limit and preserv
   assert(new TextDecoder('utf-8',{fatal:true}).decode(new TextEncoder().encode(reason))===reason);
  }
  assert(sessionCloseReason('commandAcknowledgementTimeout/controllerInput')==='commandAcknowledgementTimeout/controllerInput');
+});
+Deno.test('failure backoff grows to its cap and resets only after ten seconds of readiness',()=>{
+  let attempts=0;const delays=[];
+  for(let i=0;i<8;i++){const next=reconnectSchedule(attempts,1500);delays.push(next.delay);attempts=next.attempts;}
+  assert(delays.join()==='250,500,1000,2000,4000,5000,5000,5000');
+  const reset=reconnectSchedule(attempts,10_000);assert(reset.delay===250&&reset.attempts===1);
+  const unready=reconnectSchedule(3,undefined);assert(unready.delay===2000&&unready.attempts===4);
+});
+Deno.test('planned profile re-bootstraps reconnect promptly and never escalate the failure backoff',()=>{
+  // Repeated whole-profile save loads, each ready for well under ten seconds.
+  let attempts=0;
+  for(let i=0;i<10;i++){const next=reconnectSchedule(attempts,1000,true);assert(next.delay===250);attempts=next.attempts;}
+  assert(attempts===0);
+  // A later genuine failure still starts the ordinary backoff.
+  assert(reconnectSchedule(attempts,1000).delay===250&&reconnectSchedule(5,1000).delay===5000);
 });

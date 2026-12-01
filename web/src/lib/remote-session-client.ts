@@ -9,7 +9,7 @@ import { isRailwayPromotion, railwayQueryKey, slopeQueryKey, RailwayPreviewReque
 import {snapshotRead} from './live-mixed-state.ts';
 import { IncompatibleWorldError, sameIdentity, isMixedWorld } from './world-identity.ts';
 import { StateAssembler } from './state-transfer.ts';
-import {sessionCloseReason} from './session-close.ts';
+import {reconnectSchedule, sessionCloseReason} from './session-close.ts';
 
 const transferDeadlineMs = 32_000;
 const compatibility = 'protocolVersion=13&contentVersion=reference-spatial-content-2&contentVersion=prototype-content-1&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
@@ -55,15 +55,16 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
     for (const item of pending.values()) { clearTimeout(item.timer); item.reject(new Error('unresolved')); }
     pending.clear();
   };
-  const fail = (reason = 'transportLost') => {
+  const fail = (reason = 'transportLost', planned = false) => {
     if (!disposed) console.warn('[FreeTrain] Session reconnecting', { reason });
     clearInterval(heartbeat); clearTimeout(connectionTimer); clearPending();
     if (socket) { socket.onclose = null; socket.close(4001,sessionCloseReason(reason)); socket = undefined; }
     join = undefined; departures.reset();
-    if (readySince !== undefined && performance.now() - readySince >= 10_000) attempts = 0;
+    const schedule = reconnectSchedule(attempts, readySince === undefined ? undefined : performance.now() - readySince, planned);
+    attempts = schedule.attempts;
     readySince = undefined;
     if (disposed) return;
-    const delay = Math.min(5000, 250 * 2 ** Math.min(attempts++, 5));
+    const delay = schedule.delay;
     retryAt = Date.now() + delay;
     setStatus('disconnected');
     clearTimeout(reconnectTimer);
@@ -151,7 +152,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
               // profile. Re-bootstrap its exact pack identity before revealing it.
               if(!sameIdentity(join,message)){
                 if(read&&isRailwayPromotion(read,message))join={...join,ruleset:message.ruleset,contentVersion:message.contentVersion,requiredPacks:message.requiredPacks,snapshot:message};
-                else {fail('worldProfileChanged');break;}
+                else {fail('worldProfileChanged',true);break;}
               }
               clearTimeout(connectionTimer); resyncing = false;
               if (read && read.worldEpoch !== message.worldEpoch) clearPending();
