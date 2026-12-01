@@ -34,6 +34,7 @@ export const browserSpecs = {
     'development-settings.spec.ts',
     'mixed-city.spec.ts',
     'city-multiplayer.spec.ts',
+    'city-continuation.spec.ts',
     'fixed-city.spec.ts',
     'city-rendering.spec.ts',
     'station-continuation.spec.ts',

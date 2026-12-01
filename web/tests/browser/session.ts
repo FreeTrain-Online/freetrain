@@ -31,10 +31,10 @@ export async function sessionBootstrap(page: Page): Promise<BootstrapObservation
   throw new Error(`Unexpected bootstrap ${message.type}`);
 }
 
-export async function restartWorldServer(server: { restart?: () => Promise<void> }) {
-  const restart = server.restart?.bind(server);
+export async function restartWorldServer(server: { restart?: () => Promise<void>; crash?: () => Promise<void> }, crash = false) {
+  const restart = (crash ? server.crash : server.restart)?.bind(server);
   if (!restart) throw new Error('Checkpoint restart requires a managed world server');
-  await test.step('Restart the checkpoint server', restart);
+  await test.step(crash ? 'Kill and restart the checkpoint server' : 'Restart the checkpoint server', restart);
 }
 
 export class ObservedSession {
@@ -216,8 +216,8 @@ export class SessionFixture {
     if (target.worldEpoch !== before.worldEpoch || BigInt(target.tick) !== BigInt(before.tick) + 1n) throw new Error(`Single-minute target mismatch: ${JSON.stringify(receipt)}`);
     return this.converge(target, phase);
   }
-  async restartCheckpoint(server: { restart?: () => Promise<void> }, peers: readonly { session: ObservedSession; secret?: string }[], phase: string) {
-    await restartWorldServer(server);
+  async restartCheckpoint(server: { restart?: () => Promise<void>; crash?: () => Promise<void> }, peers: readonly { session: ObservedSession; secret?: string }[], phase: string, crash = false) {
+    await restartWorldServer(server, crash);
     for (const { session, secret = '' } of peers) {
       const response = await session.page.request.post('/api/access', { data: { secret } });
       if (!response.ok()) throw new Error(`Restart authentication HTTP ${response.status()}`);

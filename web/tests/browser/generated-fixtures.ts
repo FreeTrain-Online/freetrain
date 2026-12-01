@@ -40,6 +40,12 @@ export const fixtureFamilies = {
     suffixes: ['', '.site.json', '.completed.json', '.milestones.json'],
     consumers: ['mixed-city.spec.ts', 'city-multiplayer.spec.ts'],
   },
+  cityContinuation: {
+    env: 'FREETRAIN_CITY_CONTINUATION_OUTPUT',
+    producers: ['City_continuation_browser_fixtures_are_uninterrupted_trace_successors'],
+    suffixes: ['', '.site.json', '.expected.json'],
+    consumers: ['city-continuation.spec.ts'],
+  },
   city: {
     env: 'FREETRAIN_PLAYABLE_CITY_OUTPUT',
     producers: [

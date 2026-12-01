@@ -12,7 +12,7 @@ import { clearCompletedTraceScratch } from './trace-storage.ts';
 
 export * from '@playwright/test';
 
-type WorldServer = { pid?: () => number | undefined; baseURL?: string; restart?: () => Promise<void>; reset?: () => Promise<void> };
+type WorldServer = { pid?: () => number | undefined; baseURL?: string; restart?: () => Promise<void>; crash?: () => Promise<void>; reset?: () => Promise<void> };
 const managedProjects = ['canonical', 'prototype-regression', 'startup'];
 
 async function freePort(): Promise<number> {
@@ -147,6 +147,14 @@ export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnost
       let first = true;
       await use({ baseURL, pid: () => children[0].pid, restart: async () => {
         await stop(children[0]);
+        children[0] = await startBackend();
+      }, crash: async () => {
+        // No shutdown checkpoint: recovery uses the last checkpoint on disk.
+        const child = children[0];
+        if (child.exitCode === null && child.signalCode === null) {
+          const exited = new Promise<void>(resolve => child.once('exit', () => resolve()));
+          child.kill('SIGKILL'); await exited;
+        }
         children[0] = await startBackend();
       }, reset: async () => {
         if (first) { first = false; return; }
