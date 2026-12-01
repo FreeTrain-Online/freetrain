@@ -1,5 +1,7 @@
 # Wire protocol 13
 
+P7-33 reconciles the [city operations and delivery evidence](../../doc/web-parity-city-delivery.md) without a wire/save revision. Protocol13 and Save11 are current; city ownership, construction, producers, heat, development plans and settings persist in Save11.
+
 Protocol 13 changes `liveMixed.journalCursor` and `mixedPatch.journalCursor` from a bounded
 integer count to a `Counter` string holding the last booked account sequence, and adds the
 optional `accounts.baseline` (see [Account journal](#account-journal)).

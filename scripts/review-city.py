@@ -27,6 +27,8 @@ POLICIES = dict(save='current-format-only-Save10-protocol9-unchanged',
                 fixtures='P7-02-independent-not-generated-here', approvalGates=[])
 FACTORIES = {'GenericStructure', 'GenericLand', 'HalfVoxelStructure', 'roadAccessory',
              'DummyCar', 'commercial', 'varHeightBuilding', 'land', 'road'}
+# P7-20 fences consume DEV-P26 sprite tags and DEV-P28 voxel bounds (reconciled by P7-33).
+IMPLEMENTING_ADDITIONS = {'fences': ['DEV-P26', 'DEV-P28']}
 
 
 def require(value, message):
@@ -212,14 +214,19 @@ def validate(review, locale, source_root=None):
                 for r in review['scenarioBindings']), 'Scenario expectation drift')
     require({r['id'] for r in review['followUps']} == {f'CITY-F{i:03}' for i in range(1, 5)} and
             all(r['owner'] and r['requirement'] for r in review['followUps']), 'Follow-up ownership drift')
-    # Exact reciprocal records keep implementing MAN/DEV controls reviewable.
+    # Exact reciprocal records keep implementing MAN/DEV controls reviewable. An
+    # implementing slice may add obligations it consumes; each addition is listed
+    # here (and in the P7-33 delivery overlay), never inferred. The P7-01 review is unchanged.
     for file, heading in [('doc/web-parity-city-contract.md', 'Operation and MAN/DEV bindings'),
                           ('doc/web-parity-actions.md', 'P7-01 city workflow bindings'),
                           ('doc/web-parity-manual.md', 'P7-01 city source reconciliation')]:
         section = (ROOT / file).read_text().split('## ' + heading, 1)[1]
         for row in operations.values():
             line = next((l for l in section.splitlines() if l.startswith('| `' + row['id'] + '` |')), '')
-            require(line and [q.strip() for q in line.split('|')[2].split(',')] == row['requirements'] and
+            listed = [q.strip() for q in line.split('|')[2].split(',')] if line else []
+            reciprocal = row['requirements'] + IMPLEMENTING_ADDITIONS.get(row['id'], [])
+            require(line and sorted(listed) == sorted(reciprocal) and len(set(listed)) == len(listed) and
+                    [q for q in listed if q in row['requirements']] == row['requirements'] and
                     row['owner'] in line, 'Missing reciprocal MAN/DEV/action binding: ' + row['id'])
     require(set(locale['sourcePaths']) == {p for p in sources if p.endswith('.cs')}, 'Text source scope drift')
     expected_text = [r for r in actions['translationEntries'] if 'line' in r and

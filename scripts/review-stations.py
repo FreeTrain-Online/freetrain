@@ -107,7 +107,10 @@ def validate(review, locale, source_root=None):
     require(review['policies'] == POLICIES and review['approvalGates'] == [], 'Portable policy drift')
     require(set(unique(review['inputs'], 'path', 'input')) == INPUTS, 'Missing prerequisite evidence')
     for r in review['inputs']:
-        require(hashlib.sha256((ROOT / r['path']).read_bytes()).hexdigest() == r['sha256'],
+        # P6-01 inputs are historical evidence. P7-05 extended the live runtime
+        # policy; the exact reviewed bytes are retained in the frozen snapshot.
+        path = {'doc/web-parity-runtime-policy.md': 'doc/parity/p7-01-runtime-policy.txt'}.get(r['path'], r['path'])
+        require(hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == r['sha256'],
                 'Input evidence drift: ' + r['path'])
     sources = unique(review['sourceReviews'], 'path', 'source')
     ledger = {r['baselinePath'].removeprefix('trunk/'): r['sha256']

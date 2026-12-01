@@ -15,6 +15,7 @@ if (!installed || installed[1] !== minimum[1] || installed[2] !== minimum[2] || 
 python3 scripts/check-project-boundaries.py
 python3 scripts/review-stations.py --check
 python3 scripts/reconcile-station-delivery.py --check
+python3 scripts/reconcile-city-delivery.py --check
 python3 scripts/prepare-bundled-content.py --check
 python3 -m unittest discover -s scripts/tests
 python3 scripts/relief-fixtures.py --check

@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "slice": "P7-33",
+  "recordedOn": "2026-12-01",
+  "deliverySha256": "5ea1daf2bbcd0d5cbd6d878cfe416f5af141189b7f484dfebbc144ce197b25ce",
+  "generatorSha256": "d92c8fb7c0a23c4f78dcccad778586f35f2b311875ee326e868e9fbbcfdc9110",
+  "catalogHash": "649b36541215d3e3f15ec4122ee9725249c382c47802b4076e2af33b2d981122",
+  "checks": {
+    "dotnet": {
+      "total": 2682,
+      "passed": 2681,
+      "failed": 1,
+      "skipped": 0,
+      "failedCase": "HeightmapTests allocation envelope 32x32x64 under full parallel load",
+      "rerunAlone": {
+        "passed": 3,
+        "failed": 0
+      }
+    },
+    "client": {
+      "passed": 495,
+      "failed": 0,
+      "skipped": 0
+    },
+    "python": {
+      "run": 278,
+      "passed": 277,
+      "failed": 0,
+      "skipped": 1,
+      "skipReason": "Owner-supplied historical persistence sample not distributed"
+    },
+    "cityDelivery": {
+      "passed": 12,
+      "failed": 0
+    },
+    "sourceChecks": [
+      "review-city (archive)",
+      "review-stations",
+      "reconcile-station-delivery",
+      "reconcile-train-delivery",
+      "reconcile-city-delivery",
+      "prepare-bundled-content",
+      "city/station/relief/coast/water/forest fixtures",
+      "project boundaries",
+      "git diff --check"
+    ],
+    "svelte": {
+      "files": 349,
+      "errors": 0,
+      "warnings": 0
+    },
+    "browser": {
+      "policy": "owner requested only critical specs",
+      "specs": [
+        "city-rendering.spec.ts",
+        "building-catalog.spec.ts"
+      ],
+      "project": "canonical",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "runs": 1,
+      "inspected": [
+        "tmp/p7-33-browser/evidence/city-winter-night.png",
+        "tmp/p7-33-browser/evidence/city-ja-completed.png"
+      ]
+    },
+    "hostDeno": "2.9.8",
+    "pinnedDeno": "2.9.8",
+    "containerDeno": "2.9.7",
+    "dotnetSdk": "10.0.402"
+  },
+  "artifacts": {
+    "staticFiles": 610,
+    "imageFiles": 854,
+    "publishedFiles": 247,
+    "staticMatch": true,
+    "notices": 4,
+    "optionalManifests": 0,
+    "catalogHash": "649b36541215d3e3f15ec4122ee9725249c382c47802b4076e2af33b2d981122"
+  },
+  "containerChecks": {
+    "bundledPlatforms": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "assets": 238,
+    "media": 505,
+    "notices": 4,
+    "syntheticOptionalPlatform": "linux/arm64",
+    "syntheticModes": [
+      {
+        "mode": "source",
+        "packs": 2
+      },
+      {
+        "mode": "prepared",
+        "packs": 2
+      },
+      {
+        "mode": "base-after-optional",
+        "packs": 0
+      }
+    ],
+    "realOptionalSuiteAcceptance": false
+  },
+  "historicalCorrections": [
+    "review-city.py accepts the explicit P7-20 fences DEV-P26/DEV-P28 reciprocal addition (failing since P7-20).",
+    "review-stations.py reads the frozen P7-01 runtime-policy snapshot holding the P6-01-reviewed bytes (failing since P7-05).",
+    "P5-29/P6-27 delivery overlays regenerated: catalog and bound-file hashes only; closure unchanged."
+  ],
+  "logs": [
+    {
+      "path": "tmp/p7-33-dotnet.log",
+      "sha256": "e85537747dc069c5ab87ac6c2b0338730ede861e32da545be6c3cc27719a487d"
+    },
+    {
+      "path": "tmp/p7-33-dotnet-heightmap.log",
+      "sha256": "a6f729325b58a18ffd1cd9d314d0d39edd2e6468838591ca0e7ff4a613f75c4f"
+    },
+    {
+      "path": "tmp/p7-33-python.log",
+      "sha256": "c48d83bc12a07e8532c0833d79537622e591c2ea50700c2834dfa97fc2988fc1"
+    },
+    {
+      "path": "tmp/p7-33-deno.log",
+      "sha256": "b3e2be79c6819980edce7a513982702ed400199b57f0e12f9614a94468752873"
+    },
+    {
+      "path": "tmp/p7-33-deno-check.log",
+      "sha256": "6fddeb9146456dabca29b50eb8cc22f4cf0e84e755cc51b9835b71c8e59c0e78"
+    },
+    {
+      "path": "tmp/p7-33-web-build.log",
+      "sha256": "cfc2e870ff3f4b29d60b1e53723bf0b4444ab56f860c9f1bef100acc93b7f280"
+    },
+    {
+      "path": "tmp/p7-33-publish.log",
+      "sha256": "ae02ab77292262defba07182442ce5606137091548eb47d7c095134245b75456"
+    },
+    {
+      "path": "tmp/p7-33-source.log",
+      "sha256": "d5ca3bd18f5502c2c5ef09a687d29eb599dcba9b1fc93fc13e046f0c6bce8e93"
+    },
+    {
+      "path": "tmp/p7-33-review-city.log",
+      "sha256": "21fc55e0a964769603fb8391a70b3061044480f6637e0c1a989f97668b874b92"
+    },
+    {
+      "path": "tmp/p7-33-boundaries.log",
+      "sha256": "672f3409f4a1b1bfeea5830a079dd3aa4f044ac34835d9ad8a27f42543103fc6"
+    },
+    {
+      "path": "tmp/p7-33-whitespace.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tmp/p7-33-container-amd64-build.log",
+      "sha256": "71462ea78b0da55310465d8024b42c1fdf45be9ded533346c09f440a2a5802e1"
+    },
+    {
+      "path": "tmp/p7-33-container-build.log",
+      "sha256": "50f34421900a401ca7dc4840f48b80798706591783b5934c23c3958c6bef3d25"
+    },
+    {
+      "path": "tmp/p7-33-bundled-amd64.log",
+      "sha256": "c0afced58fa7bb5470c666b742aafec5e1d3f4f360b680715aac59f85d3abb3d"
+    },
+    {
+      "path": "tmp/p7-33-bundled-container.log",
+      "sha256": "c0afced58fa7bb5470c666b742aafec5e1d3f4f360b680715aac59f85d3abb3d"
+    },
+    {
+      "path": "tmp/p7-33-optional-container.log",
+      "sha256": "23477493bd2f96658f590aea546a3927a5791c66496f0badb533ebddc24f5b5b"
+    },
+    {
+      "path": "tmp/p7-33-chromium.log",
+      "sha256": "82a7e49272bea6104c627175b1cea6fae388d027eb7eb6df45be5dddedabcb20"
+    },
+    {
+      "path": "tmp/p7-33-artifact-comparison.json",
+      "sha256": "7b119b2f9c25fbb1db219ddfbba6c14bc78f5138fa92a9650c1b999606f71c6b"
+    }
+  ],
+  "visualInspection": [
+    "tmp/p7-33-browser/evidence/city-winter-night.png",
+    "tmp/p7-33-browser/evidence/city-ja-completed.png"
+  ],
+  "qualifications": [
+    "Only critical Chromium specs ran (owner request); other city specs keep their recorded slice evidence.",
+    "Container frontend uses pinned Deno 2.9.7 while .deno-version/host are 2.9.8; static output matched byte for byte. No pin changed.",
+    "Native/original-runtime/human/other-engine and real optional suites are not accepted.",
+    "P7-34 integrated acceptance; P8 stadium/market/reports, P9 action-map closure, P10 imports and P11 capacity findings remain open."
+  ]
+}

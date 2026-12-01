@@ -1,5 +1,14 @@
 # Operating multiplayer games
 
+**1 December 2026:** the default canonical world also supports land trading,
+ground cover, fences, roads and crossings, fixed/variable/half-voxel buildings,
+actual city population, passenger feedback and automatic development. Owner and
+Operator can submit legal city edits. Development settings are Owner-only.
+Observer reads/previews remain nonmutating. Save11/protocol13 retain exact city,
+station and fleet state across reopen, checkpoint and crash recovery. See the
+[P7-33 operation/witness reconciliation](web-parity-city-delivery.md). The
+11 November note below is historical.
+
 **11 November 2026:** the default canonical world supports constructed stations,
 platform/host/lane/passage/stair edits and actual Simple/shared TAT passenger
 service with controlled population inputs. Owner and Operator can submit legal

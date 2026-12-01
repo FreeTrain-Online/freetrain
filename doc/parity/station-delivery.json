@@ -8,26 +8,26 @@
     "engineVersion": "2.1.1.12",
     "pluginFamily": "V2"
   },
-  "catalogHash": "2c0e68ac49484cc0918a94f0b53d2f82dbb8b5ac3fab4ccdf8b3c291841c1c79",
+  "catalogHash": "649b36541215d3e3f15ec4122ee9725249c382c47802b4076e2af33b2d981122",
   "inputs": {
     "doc/parity/station-review.json": "b0b693c4b165e444941bf5b126416fd5bd7c04401c88e36f205162f5163d50cc",
     "doc/parity/station-localization-review.json": "5299bd01314f1b2e57bc6669c2ad710531865ecc2d39c5f70e251c462378e3b9",
     "doc/parity/station-fixtures.json": "66c55c2c4005c91a9303e8399f724a236dd00791993a8c350e62a01897637970",
     "web/src/generated/station-profile.json": "82a46bea8ad2fd8cb1a9091b46bcb7bf943112fb919f9fb4877ec48ee8d1958f",
-    "web/src/locales/en/app.json": "eaa613662b60d29d3aaacc9f2f39e478cb047aa31508a6d28d1377845d53b6ed",
-    "web/src/locales/ja/app.json": "7232e1d925ca4d12ee242381246b99ae56d492161c0fb2f60ec0f2a191e70e53",
-    "content/localization/exav-stable-bundled/source.json": "09500798455fc28d4576cfb93f152355ebe59ffefa0318a06b57fdaeb87763b1",
-    "content/localization/exav-stable-bundled/en.json": "c56796d1a0f65ca6060a02f8e64c774f0cde419f72b5d790be1d8cd602a54b74"
+    "web/src/locales/en/app.json": "75ed79e0031894d8dbc08a0bbfb9d039719a9321f41614c9664579a93e5390d5",
+    "web/src/locales/ja/app.json": "6ad068c1158137de4a0934034105e9cd4916cbcf697c66e58f9e7acd2d753495",
+    "content/localization/exav-stable-bundled/source.json": "590ceb7d034e15387ac61e65e731b1c86832c14233a6ef3459c4c69df36491b3",
+    "content/localization/exav-stable-bundled/en.json": "5b2d83fb1d5271b66d642fcceff86b5d08b484265485b406ad314454548819e5"
   },
   "bindings": {
     "station-building": [
       {
         "path": "src/FreeTrain.Online.Simulation/StationBuildingConstruction.cs",
-        "sha256": "ca6fffca2e8670f732fff602360b6c25476d8b1aae59d13f3390ab86c4b13ef7"
+        "sha256": "3e80a5e682dc80a9a0dcc68e1d2ff6fe89fc404276f6573bb6aabc17e24ba8db"
       },
       {
         "path": "web/src/StationBuildingControls.svelte",
-        "sha256": "f9556f2e90ab47c4b2cf1a7552a2c80ba7626450c2ec449a5102837a33408365"
+        "sha256": "d8e4ad8bf98c40780d408ef64bd27b14ef7aa094d8c3e31628bd4daccfe83a43"
       },
       {
         "path": "tests/FreeTrain.Online.Tests/StationBuildingConstructionTests.cs",
@@ -35,7 +35,7 @@
       },
       {
         "path": "web/tests/browser/station-building-domain.spec.ts",
-        "sha256": "2d282eda28384e1878813c56c3a6aadd64b253bbf0082af0acb1008979b3dbbf"
+        "sha256": "2fc5c0c28efe3e475fbaab16eddb01ed09dcd14457078fde3514b3c4d028ee03"
       }
     ],
     "thin-platform": [
@@ -45,15 +45,15 @@
       },
       {
         "path": "web/src/PlatformControls.svelte",
-        "sha256": "ec90d3cf37ccd360a8fbe8550b1b595644d70929bbfdefc6d8c77efe07872d79"
+        "sha256": "0cd92fcec69c2fb04f3cf830b8158f0368a4e522467a555115e432ed80a7ccc1"
       },
       {
         "path": "tests/FreeTrain.Online.Tests/ThinPlatformConstructionTests.cs",
-        "sha256": "6decc043c65f433e76957c896098f0c9124ffdaf89e01019e97a2d33379d037c"
+        "sha256": "3dbcd534b95dc6b23c5f5da1977f30517c3800b188eb7bc75d88ded42f3729e9"
       },
       {
         "path": "web/tests/browser/thin-platform.spec.ts",
-        "sha256": "4ab8d20742dd82006ea29632008e935bc8699e6e5bbc8029af0ff0988d0d221d"
+        "sha256": "f325146dae310b6971149faa0d13d7b960f1a711ce5a2116546815af7310a727"
       }
     ],
     "wide-platform": [
@@ -63,15 +63,15 @@
       },
       {
         "path": "web/src/WidePlatformLanes.svelte",
-        "sha256": "de4464f158030c3d615782ba6efd914da99939abfdab2f0fc805f310382e04b6"
+        "sha256": "78e7ce20884ac6b4de96d94ce8d3fbd49990a9c009383b0688f67663cf6a623d"
       },
       {
         "path": "tests/FreeTrain.Online.Tests/WidePlatformLaneTests.cs",
-        "sha256": "820c2ee777b4983363844c1b2c11c8f1d6e02ad7b13b8dc1bebf179e518f148f"
+        "sha256": "73a32e0c022be774fff43f52ea779c2545973f1fe5949822ff021e1dc02a5620"
       },
       {
         "path": "web/tests/browser/platform-lanes.spec.ts",
-        "sha256": "55e170e6300917c70a28fda584a9c2e7ed709191c578760dbf3e84e18f8ca616"
+        "sha256": "1725fc75383d5c01d696915d23e890c3386a54fe44a94c4aef6b8bca02c5fe60"
       }
     ],
     "host-graph": [
@@ -93,11 +93,11 @@
       },
       {
         "path": "web/tests/browser/station-hosts.spec.ts",
-        "sha256": "caee559449223ba8869dcd20cbc13affb64a682271d6c55bf5a9cf564b13473b"
+        "sha256": "008165c4acc19faa42f359d21d61c2939e7d6bd1d284af5e18bfac82fe461906"
       },
       {
         "path": "web/tests/browser/platform-properties.spec.ts",
-        "sha256": "d8e5023fa7d4e54277e0017a18bd120c83cf3876a0a6ce227fdcae349faf8521"
+        "sha256": "aedbe670c629a778bbf83c4a923056b5046d03977245a92980638352ed54b592"
       }
     ],
     "passage-stairs": [
@@ -107,7 +107,7 @@
       },
       {
         "path": "web/src/PassageControls.svelte",
-        "sha256": "9ca342c947dd8e1121095899f4c875bbf8959ffdeb9bcaaa1adfb7f730099bbf"
+        "sha256": "142d1215d253c9e501be7e3d6db5258f318db82b598d3cc4e2dadad227f30f8a"
       },
       {
         "path": "tests/FreeTrain.Online.Tests/PassageConstructionTests.cs",
@@ -115,13 +115,13 @@
       },
       {
         "path": "web/tests/browser/passage.spec.ts",
-        "sha256": "ad231db01af78322475c6fc0e60aeca269f572bbee282a21c8bddd600c90d40a"
+        "sha256": "40dc80af9e28569f59556acda02a14048affc39fe27894640427be723fde060b"
       }
     ],
     "providers": [
       {
         "path": "src/FreeTrain.Online.Simulation/StationCatchment.cs",
-        "sha256": "be8526f9f6e0567dec2429c00fcf3ff3f851d998b7e482360315399e1818d912"
+        "sha256": "6487a65adbca7d07fff7f618bb04c4df0731b5d9ab37fc98b4d33517b5654ffd"
       },
       {
         "path": "tests/FreeTrain.Online.Tests/StationDemandTests.cs",
@@ -135,7 +135,7 @@
     "listeners": [
       {
         "path": "src/FreeTrain.Online.Simulation/StationCatchment.cs",
-        "sha256": "be8526f9f6e0567dec2429c00fcf3ff3f851d998b7e482360315399e1818d912"
+        "sha256": "6487a65adbca7d07fff7f618bb04c4df0731b5d9ab37fc98b4d33517b5654ffd"
       },
       {
         "path": "tests/FreeTrain.Online.Tests/StationDemandTests.cs",
@@ -153,7 +153,7 @@
       },
       {
         "path": "src/FreeTrain.Online.Simulation/StationLifecycle.cs",
-        "sha256": "d674f7c345a87faf77ca89ea1c914b2f3fb576e37f0f571bcd91974559e6ff75"
+        "sha256": "53bdef99ff94fdef603466727735c1b9bd7daef5862954779b8dc746b9e7dce6"
       },
       {
         "path": "web/src/StationInformation.svelte",
@@ -165,13 +165,13 @@
       },
       {
         "path": "web/tests/browser/station-information.spec.ts",
-        "sha256": "5609cb6e8d00db8bd45143cf1fbade728ec0b0e82b680c3325e824f7e071a34c"
+        "sha256": "e0cd47f83ff9ae9a83c18fb1ba4179d9fac2f55090b01bde4008665b8e943671"
       }
     ],
     "passenger-fare": [
       {
         "path": "src/FreeTrain.Online.Simulation/StationPassengerExchange.cs",
-        "sha256": "d5c31896ed65a4ca6a795f6e1a3ef143f8d10feab2943de15ceb201903432687"
+        "sha256": "a32c2630193e073d32b3e967e6937b2803680b14ebed26020c588d36d0155ed3"
       },
       {
         "path": "tests/FreeTrain.Online.Tests/StationPassengerExchangeTests.cs",
@@ -183,7 +183,7 @@
       },
       {
         "path": "web/tests/browser/passenger-service.spec.ts",
-        "sha256": "aa03c6189b8b92d3e62b18172459dbef90a17831854dd2c585c019bbed90e3c6"
+        "sha256": "ecff2afd271327f4073f33c2b793bcb3d32d6d5528cb71694bea20fbeba62623"
       }
     ],
     "yard-controller": [
@@ -197,11 +197,11 @@
       },
       {
         "path": "tests/FreeTrain.Online.Tests/StationControllerMatrixTests.cs",
-        "sha256": "a4f37ccd62ddaf235d00da0b9430295286bbda338e97eafda7d5e5401985ddd7"
+        "sha256": "fdd6cd26f49f789fd4ea43b8646205f811c441b00bb147f3cdfd3e1a8782d215"
       },
       {
         "path": "web/tests/browser/station-controller.spec.ts",
-        "sha256": "39c6aa7cd850fbf39516286c520def670fa2d6f5ecea1e56e37453cff188e749"
+        "sha256": "cf4a95d299b68d2092c7086778153fa7bf4bbccebc11ee6a282ed74d426a855b"
       }
     ],
     "departure-events": [
@@ -219,11 +219,11 @@
       },
       {
         "path": "tests/FreeTrain.Online.Tests/StationDepartureBellTests.cs",
-        "sha256": "fec3a193bab8801eb782e44c447b20c4522c287d9cd1c545954f9283be4d6a33"
+        "sha256": "5268f47d58990537aeca9151769444718e08bb16b8baa6beaf33ae9b7c56d6ae"
       },
       {
         "path": "web/tests/browser/departure-bells.spec.ts",
-        "sha256": "b09914b43be7f82f79a515d8bfdd17b68baa2f68788380e4c6d211ecce9072eb"
+        "sha256": "88879b20911d8c7b0f77962642468a85a05149a3dd5eb3b1d097b30f171a7dd0"
       }
     ],
     "information-list": [
@@ -241,25 +241,25 @@
       },
       {
         "path": "tests/FreeTrain.Online.Tests/StationInformationTests.cs",
-        "sha256": "dc8d579e6da5202749817d1748fd3ec5519f836e3d2fbe6742095d459a59695e"
+        "sha256": "261a652f7f004861748544473fd1d58069cbcfe1fb460550c857cbeea090d1f0"
       },
       {
         "path": "web/tests/browser/station-information.spec.ts",
-        "sha256": "5609cb6e8d00db8bd45143cf1fbade728ec0b0e82b680c3325e824f7e071a34c"
+        "sha256": "e0cd47f83ff9ae9a83c18fb1ba4179d9fac2f55090b01bde4008665b8e943671"
       }
     ],
     "p4-decoration": [
       {
         "path": "src/FreeTrain.Online.Simulation/StationaryConstruction.cs",
-        "sha256": "04eace760388bfc2132bf8a9bdbc917852dc7cb2f066b8160a5891f43ecd2dea"
+        "sha256": "91bd6bcb1058197f535ee8985110451f9abfad696bdbe8bd0a027520ac642b36"
       },
       {
         "path": "tests/FreeTrain.Online.Tests/StationaryConstructionTests.cs",
-        "sha256": "a52a8143a3da5afaa8cd7f07459b40b10a20b26c1f2c2187d1b344355482f35a"
+        "sha256": "be6c4d401de322391601bf689a2d5d0e0ec8e0091cbf38b9598c81a2e4cb9368"
       },
       {
         "path": "web/tests/browser/stationary-construction.spec.ts",
-        "sha256": "e23e3a855ec9351a89fda97e18a2916d6da5dea7c59ae9b27bfd51642a57830e"
+        "sha256": "40d315c9c83db733704d8002b0303886cc26210f0a22200dc96b4c795df7af78"
       }
     ]
   },

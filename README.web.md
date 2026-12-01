@@ -1,3 +1,5 @@
+**P7-33 city delivery audit — 1 December:** [City content, distribution and bilingual reconciliation](doc/web-parity-city-delivery.md) binds all 209 city declarations, 200 structure/ground/road recipes (2,417 frames, 18 corrected source crops), 16 operations and 215 source controls to current implementation and runtime witnesses. Clean amd64/arm64 images and local publish pass. Save11/protocol13 remain current; P7-34 integrated acceptance, P8 economy/stadium, native fidelity and P11 capacity findings remain open.
+
 **P7-18 ricefields — 17 November:** [Ricefield authoring and calendar lifecycle](doc/web-parity-ricefields.md)
 adds both source styles to EN/JA Land and ground cover (`O`), exact rectangle
 edge/corner art, the source’s successful-cell plus full-area charges, real
