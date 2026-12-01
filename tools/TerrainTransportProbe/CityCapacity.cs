@@ -171,10 +171,11 @@ static class CityCapacity
             else { s = LandTrading.Commit(s, ForestConstruction.Preview(Candidate(s), p, end, forest)); forests++; }
         }
 
-        // ---- Catalog structures in four daily construction waves -----------------
+        // ---- Catalog structures in daily construction waves -----------------------
         // Every placeable definition once (Monday, with the tall/large ones), then
-        // a 1x1 fill split over Monday-Thursday 09:00 so each wave works through
-        // its own working day. Sites complete through the production lifecycle.
+        // a 1x1 fill split over Monday-Thursday 09:00 (medium: Monday-Wednesday)
+        // so each wave works through its own working day. Sites complete through
+        // the production lifecycle.
         var placeable = city.Structures.Where(d => !city.Bindings.Single(b => b.Reference == d.Reference).PlayerCannotBuild).ToArray();
         var small = placeable.Where(d => d.SizeX == 1 && d.SizeY == 1).ToArray();
         var structures = 0; var instantiated = new HashSet<DefinitionReference>();
@@ -200,7 +201,11 @@ static class CityCapacity
                 if (minute % 60 == 0) Console.WriteLine($"  {minute}: sites {sitesAfter}, {total.Elapsed.TotalSeconds:F1}s");
             }
         }
-        int waveCount = costHours == null ? 4 : 1;
+        // Medium places its fill Monday-Wednesday so the last wave has three
+        // working days. Source construction has no deadline (ExAV
+        // ConstructionSite), and a Thursday wave left sites open at the
+        // accepted minute (owner decision, 1 December 2026).
+        int waveCount = costHours != null ? 1 : mode == "medium" ? 3 : 4;
         for (int wave = 0; wave < waveCount; wave++)
         {
             Advance(BuildMinute + wave * 1440L);

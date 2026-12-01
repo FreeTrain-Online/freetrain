@@ -70,7 +70,12 @@ def summarize(root, browser_modes):
             entry = dict(id='CITY-CAP-BUDGET', scene=mode, owner='P11 integrated city/resource performance',
                          reason='No accepted fixture: the production construction lifecycle did not reach the accepted minute in the bounded run',
                          actual=None, target=PROPOSED[mode]['structures'])
-            if not log.exists():
+            if mode in ('large', 'extent'):
+                # Owner decision 1 Dec 2026: recorded infeasible, budget not revised.
+                entry['reason'] = ('Inadmissible under protocol 13: CityWire.ValidateLimits caps city owners (properties, structures, '
+                                   'ground, fence hosts) and total construction cells at 8,192; a 10,000-structure city fails save admission')
+                entry['limit'] = LIMITS['railwayVoxels']
+            elif not log.exists():
                 entry['reason'] = ('Not attempted: medium construction already ran below the slowest nominal clock and per-callback '
                                    'and placement costs grow with world entity count; projected build time is hours on this host')
             else:
