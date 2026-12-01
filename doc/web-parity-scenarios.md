@@ -115,6 +115,9 @@ full-city simulation procedure below retain their later-phase acceptance gates.
 8/32/128 stations, one three-car passenger train per constructed ring, explicitly
 controlled rail-owner demand and a full stored-map extension. It retains actual
 clock/command misses and does not close these proposed full-city budgets.
+[P7-32](web-parity-city-capacity.md) instantiates EXAV-CITY-S exactly with actual
+catalog producers, roads, land and development. Medium construction runs below the
+slowest clock. M/L remain unmet proposals with P11 owners (CITY-CAP-001/002).
 
 A 16×32 H,V storage-grid module contains a 36-cell octagonal rail ring at
 ground z=2, water=0,

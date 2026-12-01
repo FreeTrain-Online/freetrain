@@ -1,0 +1,692 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-01",
+  "scope": "P7-32 legal mixed-city capacity and resource measurements; P8 economy and P11 performance/soak/device acceptance remain open",
+  "environment": {
+    "os": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "dotnet": "10.0.402",
+    "deno": "deno 2.9.8 (stable, release, aarch64-apple-darwin)",
+    "hardware": {
+      "hw.model": "MacBookPro18,2",
+      "machdep.cpu.brand_string": "Apple M1 Max",
+      "hw.memsize": "68719476736",
+      "hw.logicalcpu": "10"
+    },
+    "macOS": "26.7.1"
+  },
+  "limits": {
+    "railwayVoxels": 8192,
+    "pendingCallbacks": 65536,
+    "fleetTrains": 128,
+    "fleetCars": 1024,
+    "mixedBytes": 16777216,
+    "stateBytes": 268435456
+  },
+  "budgets": {
+    "frameP95Ms": 33.333333333333336,
+    "localFeedbackP95Ms": 100,
+    "rtt100FeedbackP95Ms": 250,
+    "minimumClockProgressFraction": 0.9,
+    "slowestNominalMsPerMinute": 400
+  },
+  "reconciliation": {
+    "small": {
+      "proposed": {
+        "dimensions": [
+          64,
+          64,
+          16
+        ],
+        "trains": 8,
+        "cars": 32,
+        "stations": 8,
+        "structures": 200
+      },
+      "instantiated": {
+        "dimensions": [
+          64,
+          64,
+          16
+        ],
+        "trains": 8,
+        "cars": 32,
+        "stations": 8,
+        "structures": 200
+      },
+      "structureKinds": {
+        "Fixed": 99,
+        "Variable": 77,
+        "Half": 24
+      },
+      "placeableDefinitions": 129,
+      "instantiatedDefinitions": 129,
+      "roadCells": 128,
+      "crossings": 0,
+      "parcels": 4,
+      "farms": 4,
+      "forests": 4,
+      "ground": 36,
+      "properties": 36,
+      "fences": 12,
+      "producers": 208,
+      "listeners": 208,
+      "railwayVoxels": 272,
+      "entities": 588,
+      "pendingCallbacks": 234,
+      "rejected": [],
+      "headroom": {
+        "railwayVoxels": 7920,
+        "pendingCallbacks": 65302,
+        "trains": 120,
+        "cars": 992
+      },
+      "sectionBytes": {
+        "geometryRevision": 7,
+        "nextEntityId": 5,
+        "voxels": 124080,
+        "slopes": 2,
+        "accounts": 935388,
+        "fleet": 14024,
+        "queue": 25479,
+        "stationGraph": 74280,
+        "city": 213975,
+        "city.sections": {
+          "format": 1,
+          "properties": 2188,
+          "structures": 100539,
+          "ground": 9001,
+          "producers": 41841,
+          "fences": 2686,
+          "heat": 57072,
+          "settings": 272,
+          "plans": 2,
+          "landCache": 2,
+          "fenceHosts": 2,
+          "heatCallback": 97,
+          "developmentCallback": 105
+        }
+      }
+    }
+  },
+  "fixtures": {
+    "small": {
+      "mode": "small",
+      "budget": {
+        "rings": 4,
+        "length": 4,
+        "structures": 200,
+        "roadCells": 128,
+        "parcels": 4,
+        "companion": true
+      },
+      "scope": "P7-32 legal mixed-city capacity: actual catalog producers through the production construction lifecycle; P8 economy and P11 performance/soak remain open",
+      "seed": 3,
+      "landPriceScale": 2.5,
+      "buildMinute": "1980",
+      "acceptedMinute": "8580",
+      "dimensions": {
+        "h": 64,
+        "v": 64,
+        "z": 16
+      },
+      "rings": 4,
+      "trains": 8,
+      "cars": 32,
+      "stations": 8,
+      "platforms": 8,
+      "providers": 208,
+      "stock": {
+        "packId": "exav-stable-bundled",
+        "version": "2",
+        "catalogHash": "649b36541215d3e3f15ec4122ee9725249c382c47802b4076e2af33b2d981122",
+        "contributionId": "{3983B298-ADB1-4905-94E5-03B7AAE5A221}"
+      },
+      "station": {
+        "packId": "exav-stable-bundled",
+        "contributionId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}",
+        "recipeId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}"
+      },
+      "saveSha256": "d624e816090aabb6da07735f5aa72c0e93d6971e0a3710288867c57bb3fda9ae",
+      "railwaySha256": "efdc75c43059cd7f3b5b00d3322f670eb281ae9a71d00d49b2dec060b0e8d3ba",
+      "expectedSha256": "46deeceeb4d9fab19cc2bf06f4576bb7adb02b3efe1a8c770a79d8513945c048",
+      "contentSha256": "649b36541215d3e3f15ec4122ee9725249c382c47802b4076e2af33b2d981122",
+      "saveBytes": 1698623,
+      "packetBytes": 1666808,
+      "reopenMs": 74.1705,
+      "accepted": {
+        "minute": "8580",
+        "structures": 200,
+        "kinds": {
+          "Fixed": 99,
+          "Variable": 77,
+          "Half": 24
+        },
+        "sites": 0,
+        "automated": 0,
+        "constructionVoxels": 0,
+        "ground": 36,
+        "properties": 36,
+        "fences": 12,
+        "producers": 208,
+        "listeners": 208,
+        "plans": 0,
+        "entities": 588,
+        "railwayVoxels": 272,
+        "roadCells": 128,
+        "crossings": 0,
+        "pending": 234,
+        "transactions": 4583,
+        "lastSequence": "4583",
+        "cash": "8604620400",
+        "imports": "2674",
+        "exports": "2701",
+        "trainCalls": "336"
+      },
+      "build": {
+        "structures": 200,
+        "instantiatedDefinitions": 129,
+        "placeableDefinitions": 129,
+        "roadCells": 128,
+        "roads": 6,
+        "parcels": 4,
+        "farms": 4,
+        "forests": 4,
+        "rejected": [],
+        "waves": [
+          {
+            "minute": "1980",
+            "placed": 146
+          },
+          {
+            "minute": "3420",
+            "placed": 18
+          },
+          {
+            "minute": "4860",
+            "placed": 18
+          },
+          {
+            "minute": "6300",
+            "placed": 18
+          }
+        ],
+        "placementMs": {
+          "count": 200,
+          "p50": 17.0895,
+          "p95": 35.3308,
+          "max": 55.4705
+        },
+        "stationMs": {
+          "count": 8,
+          "p50": 1.6138,
+          "p95": 23.6496,
+          "max": 23.6496
+        },
+        "roadPreviewMs": {
+          "count": 6,
+          "p50": 2.1455,
+          "p95": 4.2127,
+          "max": 4.2127
+        },
+        "buildSeconds": 257.2617593,
+        "construction": {
+          "minutes": 6600,
+          "callbacks": 55942,
+          "completed": 176,
+          "cpuSeconds": 252.54078589999997,
+          "msPerCallback": 4.200927086982947,
+          "maximumOpenSites": 130,
+          "tickMs": {
+            "count": 6600,
+            "p50": 17.8581,
+            "p95": 115.8277,
+            "max": 297.3157
+          },
+          "constructionTickMs": {
+            "count": 3544,
+            "p50": 66.3922,
+            "p95": 126.1427,
+            "max": 297.3157
+          },
+          "worstSimulatedHourCpuSeconds": 6.722814299999999
+        }
+      },
+      "candidateMs": {
+        "count": 30,
+        "p50": 0.1666,
+        "p95": 1.2302,
+        "max": 1.2574
+      },
+      "removalPreviewMs": {
+        "count": 30,
+        "p50": 4.7476,
+        "p95": 9.641,
+        "max": 9.7426
+      },
+      "editMs": {
+        "count": 30,
+        "p50": 5.5854,
+        "p95": 7.4211,
+        "max": 7.5802
+      },
+      "days": [
+        {
+          "census": {
+            "minute": "10020",
+            "structures": 200,
+            "kinds": {
+              "Fixed": 99,
+              "Variable": 77,
+              "Half": 24
+            },
+            "sites": 0,
+            "automated": 0,
+            "constructionVoxels": 0,
+            "ground": 36,
+            "properties": 36,
+            "fences": 12,
+            "producers": 208,
+            "listeners": 208,
+            "plans": 8,
+            "entities": 588,
+            "railwayVoxels": 272,
+            "roadCells": 128,
+            "crossings": 0,
+            "pending": 234,
+            "transactions": 5559,
+            "lastSequence": "5559",
+            "cash": "8539050900",
+            "imports": "3958",
+            "exports": "4062",
+            "trainCalls": "336"
+          },
+          "tickMs": {
+            "count": 1440,
+            "p50": 0.6041,
+            "p95": 23.1499,
+            "max": 56.7848
+          }
+        },
+        {
+          "census": {
+            "minute": "11460",
+            "structures": 201,
+            "kinds": {
+              "Fixed": 100,
+              "Variable": 77,
+              "Half": 24
+            },
+            "sites": 1,
+            "automated": 1,
+            "constructionVoxels": 4,
+            "ground": 36,
+            "properties": 36,
+            "fences": 12,
+            "producers": 208,
+            "listeners": 208,
+            "plans": 8,
+            "entities": 589,
+            "railwayVoxels": 272,
+            "roadCells": 128,
+            "crossings": 0,
+            "pending": 238,
+            "transactions": 6527,
+            "lastSequence": "6527",
+            "cash": "8489977400",
+            "imports": "4837",
+            "exports": "4965",
+            "trainCalls": "336"
+          },
+          "tickMs": {
+            "count": 1440,
+            "p50": 0.6335,
+            "p95": 23.1195,
+            "max": 57.1609
+          }
+        },
+        {
+          "census": {
+            "minute": "12900",
+            "structures": 202,
+            "kinds": {
+              "Fixed": 101,
+              "Variable": 77,
+              "Half": 24
+            },
+            "sites": 1,
+            "automated": 2,
+            "constructionVoxels": 4,
+            "ground": 51,
+            "properties": 36,
+            "fences": 12,
+            "producers": 224,
+            "listeners": 224,
+            "plans": 8,
+            "entities": 605,
+            "railwayVoxels": 272,
+            "roadCells": 128,
+            "crossings": 0,
+            "pending": 239,
+            "transactions": 7511,
+            "lastSequence": "7511",
+            "cash": "8450674400",
+            "imports": "5615",
+            "exports": "5578",
+            "trainCalls": "332"
+          },
+          "tickMs": {
+            "count": 1440,
+            "p50": 0.6471,
+            "p95": 22.8257,
+            "max": 58.8445
+          }
+        },
+        {
+          "census": {
+            "minute": "14340",
+            "structures": 202,
+            "kinds": {
+              "Fixed": 101,
+              "Variable": 77,
+              "Half": 24
+            },
+            "sites": 0,
+            "automated": 2,
+            "constructionVoxels": 0,
+            "ground": 63,
+            "properties": 36,
+            "fences": 12,
+            "producers": 237,
+            "listeners": 237,
+            "plans": 8,
+            "entities": 617,
+            "railwayVoxels": 272,
+            "roadCells": 128,
+            "crossings": 0,
+            "pending": 236,
+            "transactions": 8192,
+            "lastSequence": "8495",
+            "cash": "8473986400",
+            "imports": "9423",
+            "exports": "9423",
+            "trainCalls": "336"
+          },
+          "tickMs": {
+            "count": 1440,
+            "p50": 0.7038,
+            "p95": 27.7571,
+            "max": 62.5118
+          }
+        },
+        {
+          "census": {
+            "minute": "15780",
+            "structures": 202,
+            "kinds": {
+              "Fixed": 101,
+              "Variable": 77,
+              "Half": 24
+            },
+            "sites": 0,
+            "automated": 2,
+            "constructionVoxels": 0,
+            "ground": 63,
+            "properties": 36,
+            "fences": 12,
+            "producers": 237,
+            "listeners": 237,
+            "plans": 8,
+            "entities": 617,
+            "railwayVoxels": 272,
+            "roadCells": 128,
+            "crossings": 0,
+            "pending": 236,
+            "transactions": 8192,
+            "lastSequence": "9471",
+            "cash": "8546468900",
+            "imports": "12765",
+            "exports": "13084",
+            "trainCalls": "332"
+          },
+          "tickMs": {
+            "count": 1440,
+            "p50": 0.6045,
+            "p95": 23.8465,
+            "max": 46.2045
+          }
+        },
+        {
+          "census": {
+            "minute": "17220",
+            "structures": 205,
+            "kinds": {
+              "Fixed": 104,
+              "Variable": 77,
+              "Half": 24
+            },
+            "sites": 1,
+            "automated": 5,
+            "constructionVoxels": 2,
+            "ground": 63,
+            "properties": 36,
+            "fences": 12,
+            "producers": 239,
+            "listeners": 239,
+            "plans": 8,
+            "entities": 620,
+            "railwayVoxels": 272,
+            "roadCells": 128,
+            "crossings": 0,
+            "pending": 240,
+            "transactions": 8192,
+            "lastSequence": "10439",
+            "cash": "8651801900",
+            "imports": "14077",
+            "exports": "14388",
+            "trainCalls": "336"
+          },
+          "tickMs": {
+            "count": 1440,
+            "p50": 0.658,
+            "p95": 26.5291,
+            "max": 70.6423
+          }
+        },
+        {
+          "census": {
+            "minute": "18660",
+            "structures": 207,
+            "kinds": {
+              "Fixed": 106,
+              "Variable": 77,
+              "Half": 24
+            },
+            "sites": 1,
+            "automated": 7,
+            "constructionVoxels": 4,
+            "ground": 63,
+            "properties": 36,
+            "fences": 12,
+            "producers": 241,
+            "listeners": 241,
+            "plans": 8,
+            "entities": 622,
+            "railwayVoxels": 272,
+            "roadCells": 128,
+            "crossings": 0,
+            "pending": 242,
+            "transactions": 8192,
+            "lastSequence": "11415",
+            "cash": "8785361900",
+            "imports": "15914",
+            "exports": "16347",
+            "trainCalls": "336"
+          },
+          "tickMs": {
+            "count": 1440,
+            "p50": 0.633,
+            "p95": 24.0975,
+            "max": 63.1897
+          }
+        }
+      ],
+      "callbacks": 234,
+      "finalCallbacks": 242,
+      "managedRetainedBytes": "42748328",
+      "tickMs": {
+        "count": 1440,
+        "p50": 0.6041,
+        "p95": 23.1499,
+        "max": 56.7848
+      },
+      "ordinaryTickMs": {
+        "count": 1416,
+        "p50": 0.5958,
+        "p95": 19.7112,
+        "max": 50.4563
+      },
+      "hourBurstMs": {
+        "count": 23,
+        "p50": 32.8509,
+        "p95": 39.7157,
+        "max": 56.7848
+      },
+      "midnightBurstMs": {
+        "count": 1,
+        "p50": 52.383,
+        "p95": 52.383,
+        "max": 52.383
+      },
+      "developmentBurstMs": {
+        "count": 24,
+        "p50": 32.8509,
+        "p95": 52.383,
+        "max": 56.7848
+      },
+      "heatDiffusionMs": {
+        "count": 2,
+        "p50": 32.3854,
+        "p95": 56.7848,
+        "max": 56.7848
+      },
+      "constructionTickMs": {
+        "count": 0
+      },
+      "maximumDueCallbacks": 26,
+      "twentyFourHourCpuSeconds": 8.9759475,
+      "domainRealTimeFactorAtSlowest": 0.0155832421875,
+      "rawReport": "tmp/p7-32-capacity/small/measurement.json",
+      "rawReportSha256": "b63a6f04e694044bcbaa3e3a38ef1590fa32fee4ff09c33c19fee5575509e075"
+    }
+  },
+  "browser": {},
+  "misses": [
+    {
+      "id": "CITY-CAP-BUDGET",
+      "scene": "medium",
+      "owner": "P11 integrated city/resource performance",
+      "reason": "No accepted fixture: the production construction lifecycle did not reach the accepted minute in the bounded run",
+      "actual": null,
+      "target": 2000,
+      "log": "tmp/p7-32-capacity/medium.log",
+      "logSha256": "9ce5c7d0ec581bab6abd3638d744e1bea7e5b1fd3d68d2af6717d3bbdefc1a9f",
+      "placedStructures": 2000,
+      "stoppedAtMinute": 6780,
+      "openSitesAtStop": 142,
+      "maximumOpenSites": 535,
+      "wallSecondsPerSimulatedHour": {
+        "count": 79,
+        "p50": 35.29999999999973,
+        "p95": 64.5,
+        "max": 88.0
+      },
+      "hoursSlowerThanSlowestNominal": 78
+    },
+    {
+      "id": "CITY-CAP-BUDGET",
+      "scene": "large",
+      "owner": "P11 integrated city/resource performance",
+      "reason": "Not attempted: medium construction already ran below the slowest nominal clock and per-callback and placement costs grow with world entity count; projected build time is hours on this host",
+      "actual": null,
+      "target": 10000
+    },
+    {
+      "id": "CITY-CAP-BUDGET",
+      "scene": "extent",
+      "owner": "P11 integrated city/resource performance",
+      "reason": "Not attempted: medium construction already ran below the slowest nominal clock and per-callback and placement costs grow with world entity count; projected build time is hours on this host",
+      "actual": null,
+      "target": 10000
+    }
+  ],
+  "validation": {
+    "chromiumReports": 0
+  },
+  "buildAndHarnessHashes": {
+    "tools/TerrainTransportProbe/CityCapacity.cs": "7240d2daae1b2a9cae6d60fd87ea10f6c5e205d97ee40b1d79f753795a0bdd3a",
+    "tools/TerrainTransportProbe/RailwayCapacity.cs": "713c26ca4d365672fc1ded6bf74f33940dd9956a172f50fef4a9fc1b99ded586",
+    "web/tests/browser/capacity-harness.ts": "4ef8dd828f0272b5f6282c20681e9bf44ad23c2086ebd65ce068f2bf59f0d4e0",
+    "web/tests/browser/city-capacity.spec.ts": "eed6db8c29574207411eeb1fedfb1a269308c52278a7f09bfe2f38bfceed4bce",
+    "web/playwright.city-capacity.config.ts": "5d0f6b12e6ad827edb18e1b26b711bb96557f6cde9c3f61443d99b333cbb49af",
+    "tests/FreeTrain.Online.Tests/CityCapacityTests.cs": "d121ec73ec951765d0ea1113ee5c62e71266a2ac0b90ab5553377daf7e416df6",
+    "scripts/summarize-city-capacity.py": "a0c31fd39b212bc9fbea7e41f971ca0c0b4025603d3b2a461fa87cf77fcf4a9a",
+    "web/public/content/bundled-v2/catalog.json": "649b36541215d3e3f15ec4122ee9725249c382c47802b4076e2af33b2d981122",
+    "src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Content.dll": "7b8af727a36edb9af835aa9b5bc7d22a43650f3c5c2231aad248b86080d83861",
+    "src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Contracts.dll": "f7a1bfcdb95a8fc60736610f1633f7f3f0b046559131e3fffbd8b7d52ee04dd4",
+    "src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Online.Content.dll": "3721d48ed0c7aaa9dd71e9ea37d45d1064f13878db217b11efffae90a692f202",
+    "src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Online.Contracts.dll": "767abfeedd5d87644670f2335baed1a8483c6f8347e8dc2ca901673c3026ef26",
+    "src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Online.Persistence.dll": "6a018816a8ba657e3caa8f94ebf40e3e508328035cf7d60d308be0d5d2cc6e43",
+    "src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Online.Plugins.ManualController.dll": "b0bad87fbff7503e3d979883e0875cbc9734d59ea52f2837de35f503c1b60d7b",
+    "src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Online.Server.dll": "e9121078392a7fe9d0fb1aa5170590379402eaf83cfc0df9a4a7a66198b0c46a",
+    "src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Online.Session.dll": "258aaf16da70e73ac36036ade9f495cda730837c1b7c75135496dd0dab0d273d",
+    "src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Online.Simulation.dll": "e0913b887567584d4a86b9f5897be800d50cdcb7075d224c57106a4260c406a2",
+    "src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Persistence.dll": "8d679ab79a323f11de48132093f35694709bb30833f5ad8cf381091acf8355c1",
+    "src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Plugins.ManualController.dll": "8568f609530a07e4733e136d75c33b6d83a784c49c288a57d9808c9054daafd3",
+    "src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Server.dll": "3b0adc9ba1b87874f6714b7a6d2aea0cff5d32cac464dec853319db620158916",
+    "src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Session.dll": "e8dc59af4714c6287a618146173a6d11315a149c0921487c49c203990601b77e",
+    "src/FreeTrain.Online.Server/bin/Release/net10.0/FreeTrain.Simulation.dll": "6bb81e10166065c37e0ebe1e7f1630236bde06a0863948c8566f3c7f0394830e",
+    "web/dist/index.html": "9cee40b843ce9e0380a43707cc0b7a36c3d0853d76b5d49759ff25a35488507b",
+    "web/dist/assets/.DS_Store": "d65165279105ca6773180500688df4bdc69a2c7b771752f0a46ef120b7fd8ec3",
+    "web/dist/assets/COPYING.txt": "49b07772b218bd3837383e6af3761166ea68914ed00fe0312ab561715a35ed5d",
+    "web/dist/assets/FTOicon.png": "5bcf0d38894508b9fcb41aba01284397daccf74f4a732f10876a2598a7c20f3b",
+    "web/dist/assets/NOTICE.txt": "1528463db9230e5904cf2e1e0deee11526fb801d93ca971de156d9a5d3d5121f",
+    "web/dist/assets/app-BUVkWqy2.js": "724f96a2f9d03d8e21bce626b57afb6c518780ed05439191ec1bcb8777edf2a9",
+    "web/dist/assets/app-CCHyc14i.css": "27670a7509b77c3ae5eae2c18e70c89d7f350c577b933c86a34cfc09ea648ecd",
+    "web/dist/assets/condo-bottom-night.png": "1982557510004b7cedbcffca67b0e35a8e31f5f25bd7dc07e9d929683fc51512",
+    "web/dist/assets/condo-bottom-tint.png": "b19d8dd1b507d150684f5ebb7b1b6fab304bb46b64a8fef82e829f55fda9f51e",
+    "web/dist/assets/condo-bottom.png": "d1075b5f6504a0e5f60cdee73a59d2e24f718f7c78cd34ff660fb116f36029b5",
+    "web/dist/assets/condo-middle-night.png": "26781866cce89f0ecdb6df8b189e7e34a01dcb1c13d5b958cb590ba9514bca0e",
+    "web/dist/assets/condo-middle-tint.png": "5f6c62531b0ad6857c56636afa5454908bf05a41bfc4d157bc8173b085544396",
+    "web/dist/assets/condo-middle.png": "02c4bd8dd3fbe472e252cb55ee0d4fa65bbfeb6f65b8be5776d7ff3654eaaf00",
+    "web/dist/assets/condo-top-night.png": "2cf6b2c93039c35c84f41f7d2019e43a6f9930cd3d324123ee471c79297434d5",
+    "web/dist/assets/condo-top-tint.png": "7ed1cd171bfcd56aad6858d76b270013f5758bc31602bb41f3de831d8bbb643f",
+    "web/dist/assets/condo-top.png": "6c8c5d8a3b3684e92c2d9f56f5a5d35a40051ff88bc92119ef144489a6c0fbe3",
+    "web/dist/assets/content-recipes-D43-Boff.js": "a153e99ca96c23f7487f7830dac22095b7896f8728bf7f2c3e0222fab0375a68",
+    "web/dist/assets/contentGallery-B0JRc-wT.css": "bd18727a22c83e953629c7922299f1613fce8b5184da1976bf9bd91629026d8c",
+    "web/dist/assets/contentGallery-Cfse--XE.js": "77384c39ca5da445e50f410c308a64b4cb3d5e0952c1273b22a552a9e8a97d56",
+    "web/dist/assets/fence-night.png": "f4407f733673725977947b5fce6694979461a30533de64afa5ca51dbb654307e",
+    "web/dist/assets/fence-tint.png": "f78fa2b6c504a9a8dfb3ef051361b6cbbdcc0d70ebe0820f274c20ff2a25e659",
+    "web/dist/assets/fence.png": "04f369a47d41cb2ed087861bf82f5f412a680ad6647dfedeaf399d83027c7c24",
+    "web/dist/assets/freetrain-online-logo.svg": "874cd2a16dc81a08171e1cf1919f242862e2be080cf0b25375a5f3d8b5995bc1",
+    "web/dist/assets/pier-night.png": "73c0ad8b11bd1628d6f5e2f7eebd94ee2f11dfb5a32c0ddb62cf326fff0abfe5",
+    "web/dist/assets/pier-tint.png": "5f013bf69796f04edf5a88ae2ad03ab5a01e2243fb5f61a0da561d4c70e811b3",
+    "web/dist/assets/pier.png": "b9bd95c6e812c6f5b1961cc466066a5db2ba46fe4c3c86daa4a37959e69f85d5",
+    "web/dist/assets/slope-night.png": "21a7ffe4d4a5f2586060e15f3a30c7c584d6cf97d6434eb6291e2dd7cc295893",
+    "web/dist/assets/slope-tint.png": "e009f3c50606949322fdab557fb2bdbaddaf0d894f58c46778de0dab8e48fe35",
+    "web/dist/assets/slope.png": "c4281707b48c9ae6ad6becb5019556899d83138d0face1b04a44f7789e06e7a2",
+    "web/dist/assets/station.wav": "d65f1213bb9044b9f4e44af97cd1a59130ba4aee9e356eff8fd190c83dd2a168",
+    "web/dist/assets/train-east-night.png": "92aaa5a9898de1d709f1f6fca2268754e3a706dec57163c70e060f698ec64f91",
+    "web/dist/assets/train-east-tint.png": "0df404e941f74fc5386c3a01c70ed915e9ec06411ed10963da3f873e0e3f379a",
+    "web/dist/assets/train-east.png": "e8a6ccd3ef545c6383f2d056dc5d937931d0e02f2f5c90b7e695bc7d6894480b",
+    "web/dist/assets/train-north-night.png": "18a413d2427727ba81335e834c1314085a4f44b355aa536fcda1d59b874a3da9",
+    "web/dist/assets/train-north-tint.png": "a1cdadaac811f4e6ae5b6c9ad052dc32874647e2036d509d2bdae156eb00f056",
+    "web/dist/assets/train-north.png": "e9db98b41e6b82b81f026d246e427209259d8ae9adf2eb627032a16bab590c89",
+    "web/dist/assets/train-south-night.png": "18a413d2427727ba81335e834c1314085a4f44b355aa536fcda1d59b874a3da9",
+    "web/dist/assets/train-south-tint.png": "a1cdadaac811f4e6ae5b6c9ad052dc32874647e2036d509d2bdae156eb00f056",
+    "web/dist/assets/train-south.png": "e9db98b41e6b82b81f026d246e427209259d8ae9adf2eb627032a16bab590c89",
+    "web/dist/assets/train-west-night.png": "92aaa5a9898de1d709f1f6fca2268754e3a706dec57163c70e060f698ec64f91",
+    "web/dist/assets/train-west-tint.png": "0df404e941f74fc5386c3a01c70ed915e9ec06411ed10963da3f873e0e3f379a",
+    "web/dist/assets/train-west.png": "e8a6ccd3ef545c6383f2d056dc5d937931d0e02f2f5c90b7e695bc7d6894480b"
+  }
+}

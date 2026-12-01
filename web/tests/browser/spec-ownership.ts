@@ -117,6 +117,7 @@ export const browserSpecs = {
   ],
   'capacity': [
     'capacity.spec.ts',
+    'city-capacity.spec.ts',
     'fleet-capacity.spec.ts',
     'railway-capacity.spec.ts',
     'station-capacity.spec.ts',

@@ -10,7 +10,9 @@ import {test,expect} from './fixtures.ts';
 import {ready,openPanel,closePanel} from './browser-helpers.ts';
 const hash=(b:Buffer)=>createHash('sha256').update(b).digest('hex');
 const stats=(v:number[])=>{const a=[...v].sort((a,b)=>a-b);return {count:a.length,p50:a[Math.max(0,Math.ceil(a.length*.5)-1)],p95:a[Math.max(0,Math.ceil(a.length*.95)-1)],max:a.at(-1)};};
-export function registerCapacitySuite(root:string,output:string,modes:string[],phase:string,station=false){
+// P7-32 city scenes keep the station checks; shared development may replace or
+// add city producers while running, so their listener count is recorded instead.
+export function registerCapacitySuite(root:string,output:string,modes:string[],phase:string,station=false,city=false){
 for(const mode of modes)test(`${phase} ${mode} legal resources, feedback, sustained motion and restart`,async({page,browser,baseURL,worldServer})=>{
  mkdirSync(output,{recursive:true});
  const bytes=readFileSync(join(root,mode,'world.json')),fixture=JSON.parse(readFileSync(join(root,mode,'measurement.json'),'utf8'));
@@ -115,14 +117,17 @@ for(const mode of modes)test(`${phase} ${mode} legal resources, feedback, sustai
   if(running)await button('pause').click();
   const trace=await page.evaluate(()=>{const c=(window as any).cap;c.record=false;return {frames:c.frames,paint:c.paint,wire:c.wire};});
   const state=JSON.parse((await saved()).toString());
-  if(station){expect(state.mixed.stationGraph.buildings).toHaveLength(fixture.stations);expect(state.mixed.stationGraph.listeners).toHaveLength(fixture.providers);
+  if(station){expect(state.mixed.stationGraph.buildings).toHaveLength(fixture.stations);if(!city||!running)expect(state.mixed.stationGraph.listeners).toHaveLength(fixture.providers);
    if(running)expect((await savedMixed(page)).accounts.transactions.some((t:any)=>t.operation==='stationUnload'&&BigInt(t.revenue)>0n)).toBe(true);}
 
   expect(state.mixed.fleet.trains).toHaveLength(fixture.trains);
   if(running)expect(Math.min(...state.mixed.fleet.trains.map((t:any)=>t.moveCount))).toBeGreaterThan(0);else await assertSaveBytes(await saved(),bytes,{phase:'capacity checkpoint',peer:'owner'});
   const view=await canvas.evaluate(c=>({camera:c.dataset.camera,zoom:c.dataset.zoom,width:c.width,height:c.height,dpr:devicePixelRatio}));
   windows.push({running,view,elapsedMs:Date.now()-start,frameMs:stats(trace.frames),paintMs:stats(trace.paint),trace,finalTick:state.clock?.absoluteMinute??state.tick,
-   moves:state.mixed.fleet.trains.map((t:any)=>t.moveCount),transactions:state.mixed.journalCursor,stationStats:station?state.mixed.stationGraph.buildings.map((b:any)=>({id:b.id,passengers:b.passengers,exports:b.exports,imports:b.imports,trains:b.trains})):undefined});
+   moves:state.mixed.fleet.trains.map((t:any)=>t.moveCount),transactions:state.mixed.journalCursor,stationStats:station?state.mixed.stationGraph.buildings.map((b:any)=>({id:b.id,passengers:b.passengers,exports:b.exports,imports:b.imports,trains:b.trains})):undefined,
+   cityStats:city?{structures:state.mixed.city.structures.length,sites:state.mixed.city.structures.filter((x:any)=>x.construction.length).length,
+    automated:state.mixed.city.structures.filter((x:any)=>x.caller==='automated').length,producers:state.mixed.city.producers.length,
+    listeners:state.mixed.stationGraph.listeners.length,plans:state.mixed.city.plans.length,ground:state.mixed.city.ground.length}:undefined});
  }
  await cdp.send('HeapProfiler.collectGarbage');await memory();
  const images=await page.evaluate(()=>(window as any).cap.images);

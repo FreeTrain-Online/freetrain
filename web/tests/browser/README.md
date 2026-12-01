@@ -245,8 +245,8 @@ deno run -A npm:@playwright/test@1.64.1 show-trace /absolute/path/to/trace.zip
 Optional/capacity configurations now use the same diagnostics and retain their
 own server ownership, selection and budgets. Select them explicitly with
 `--config playwright.optional.config.ts`, `playwright.capacity.config.ts`,
-`playwright.railway-capacity.config.ts`, `playwright.fleet-capacity.config.ts` or
-`playwright.station-capacity.config.ts`. Generate the documented capacity fixtures
+`playwright.railway-capacity.config.ts`, `playwright.fleet-capacity.config.ts`,
+`playwright.station-capacity.config.ts` or `playwright.city-capacity.config.ts` (P7-32). Generate the documented capacity fixtures
 first and retain the printed artifact root alongside measurement evidence.
 `playwright.extended.config.ts` and the continuation tasks remain separate;
 none of these opt-in selections is implied by a default-suite pass.
