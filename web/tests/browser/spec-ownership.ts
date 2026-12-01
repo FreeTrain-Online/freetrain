@@ -33,6 +33,7 @@ export const browserSpecs = {
     'city-heat.spec.ts',
     'development-settings.spec.ts',
     'mixed-city.spec.ts',
+    'city-multiplayer.spec.ts',
     'fixed-city.spec.ts',
     'city-rendering.spec.ts',
     'station-continuation.spec.ts',

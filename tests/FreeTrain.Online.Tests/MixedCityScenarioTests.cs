@@ -310,7 +310,7 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
 
     internal sealed record Milestone(string Name, long Minute, byte[] Save);
     internal sealed record Trace(byte[] Constructed, List<Milestone> Milestones, List<string> Events, Dictionary<string, long> Facts);
-    static readonly Lazy<Task<Trace>> Traced = new(Run);
+    internal static readonly Lazy<Task<Trace>> Traced = new(Run);
 
     static async Task<Trace> Run()
     {
@@ -404,9 +404,9 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
     // Pinned results of seed 3 with the accepted settings; every hourly plan,
     // draw and weekly score up to them was checked against the model above.
     internal const long SiteMinute = 13200, CompletedMinute = 13857, RejectedMinute = 14640;
-    static readonly DefinitionReference Developed =
+    internal static readonly DefinitionReference Developed =
         City.Structures.Single(d => d.Reference.ContributionId == "{7775E0B1-AF3E-46A4-A0E6-06AF87989A7E}").Reference;
-    static readonly Location DevelopedAt = new(39, 18, 2);
+    internal static readonly Location DevelopedAt = new(39, 18, 2);
 
     [Fact]
     public async Task Seeded_service_and_development_match_the_independent_model_and_reopen_exactly_at_every_milestone()
