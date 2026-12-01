@@ -39,7 +39,7 @@ public static class CityConstruction
         var terrainIds=terrain==null?new HashSet<long>():world.Terrain.Spatial.Entities.Select(e=>e.Id).ToHashSet();
         var entities=world.Spatial.Entities.Where(e=>!world.City.IsSpatialOwner(e.Id) && !terrainIds.Contains(e.Id) && !(reclaimed?.Contains(e.Id) ?? false))
             .Concat(terrain?.Spatial.Entities ?? [])
-            .Concat(graph.Identities.Select(i=>graph.SpatialOwner(i.Id))).OrderBy(e=>e.Id).ToImmutableArray();
+            .Concat(graph.Identities.Select(i=>world.Unchanged(graph.SpatialOwner(i.Id)))).OrderBy(e=>e.Id).ToImmutableArray();
         if(attach is {} id) stations=AttachProducer(world,graph,nextId,entities,stations,id);
         foreach(var groundId in attachMany ?? []) stations=AttachProducer(world,graph,nextId,entities,stations,groundId);
         // Several source listener operations remain ordered inside one publication.
@@ -51,7 +51,7 @@ public static class CityConstruction
                 ? b with {Revision=checked(revision+1)}:b),stations.Platforms,stations.Passages,stations.NextStationName,stations.NextPlatformName,stations.Listeners,stations.ListenerMemberships);
         }
         var revisions=stations?.Identities.ToDictionary(i=>i.Id,i=>i.Revision) ?? [];
-        entities=entities.Select(e=>revisions.TryGetValue(e.Id,out var revision) ? e with {Revision=revision} : e).ToImmutableArray();
+        entities=entities.Select(e=>revisions.TryGetValue(e.Id,out var revision) && revision!=e.Revision ? e with {Revision=revision} : e).ToImmutableArray();
         return before.Replace(world.Revision,terrain ?? world.Terrain,new(nextId,entities),world.Voxels,world.Slopes,
             booking,time,operation,stations:stations,city:graph);
     }
@@ -116,7 +116,29 @@ public static class CityConstruction
                 terrain.Occupants.Where(o=>!reclaimed.Contains(o.EntityId)));
         var after=Replace(before.Construction,state,nextId,booking,new(before.Clock.AbsoluteMinute),"cityConstructionStart",
             terrain:terrain,reclaimed:reclaimed);
-        return new(after,before.Clock with {NextOrder=order,Pending=pending.OrderBy(a=>a.DueMinute).ThenBy(a=>a.Order).ToImmutableArray()},random.Capture());
+        return new(after,before.Clock with {NextOrder=order,Pending=Merge(retained,pending.ToImmutable()[retained.Length..])},random.Capture());
+    }
+    // Same result as OrderBy(DueMinute).ThenBy(Order) over retained+added: the
+    // captured queue is already in (DueMinute, Order) order, so only the new
+    // site's actions are sorted and merged in. Any other input is sorted whole.
+    private static ImmutableArray<ScheduledAction> Merge(ImmutableArray<ScheduledAction> retained,ImmutableArray<ScheduledAction> added)
+    {
+        static int Compare(ScheduledAction a,ScheduledAction b)
+        {
+            var c=a.DueMinute.CompareTo(b.DueMinute);
+            return c!=0 ? c : a.Order.CompareTo(b.Order);
+        }
+        for(var i=1;i<retained.Length;i++)
+            if(Compare(retained[i-1],retained[i])>=0)
+                return retained.AddRange(added).OrderBy(a=>a.DueMinute).ThenBy(a=>a.Order).ToImmutableArray();
+        var sorted=added.OrderBy(a=>a.DueMinute).ThenBy(a=>a.Order).ToArray();
+        var result=ImmutableArray.CreateBuilder<ScheduledAction>(retained.Length+sorted.Length);
+        int r=0,n=0;
+        while(r<retained.Length && n<sorted.Length)
+            result.Add(Compare(retained[r],sorted[n])<=0 ? retained[r++] : sorted[n++]);
+        while(r<retained.Length) result.Add(retained[r++]);
+        while(n<sorted.Length) result.Add(sorted[n++]);
+        return result.MoveToImmutable();
     }
     // P7-27: DevelopmentAlgorithm FitPlace's same-call work after an accepted
     // fit: `foreach(Entity e in plan.cube.getEntities()) e.remove();` and then
@@ -217,23 +239,22 @@ public static class CityConstruction
         // activated by the live session minute (CITY-D024), never here.
         var random=RandomStreams.Restore(before.Random);
         Clock clock=null!;
-        var bindings=before.Clock.Pending.ToDictionary(a=>a.HandlerId,a=>(Action)(()=>
+        // Construction cells (pending or started by development this minute,
+        // P7-27) resolve on demand; the rest of the queue is bound up front.
+        var bindings=before.Clock.Pending.Where(a=>!CityHandlers.IsConstruction(a.HandlerId)).ToDictionary(a=>a.HandlerId,a=>(Action)(()=>
         {
             working=Dispatch(working,clock,random,a.HandlerId,totalLandValue,other);
         }),StringComparer.Ordinal);
-        // New handlers (subsidiary completion) need bindings before scheduling.
-        // Clock bindings are immutable; install potential completion identities too.
+        // New handlers (subsidiary completion) need bindings before scheduling:
+        // the potential completion identities [next, next + open sites), which
+        // must not run in their construction minute. Tick rejects actual
+        // allocator exhaustion atomically.
         var next=working.World.Spatial.NextEntityId;
         var count=working.World.City!.State.Structures.Count(s=>!s.Construction.IsEmpty);
-        for(var i=0;i<count;i++)
-        {
-            if(i>long.MaxValue-next) break; // Tick rejects actual allocator exhaustion atomically.
-            var handler=CityHandlers.Subsidiary(next+i);
-            bindings.TryAdd(handler,()=>throw new InvalidOperationException("New subsidiary cannot run in its construction minute."));
-        }
-        // Development (P7-27) can start a site whose handlers are new this minute.
+        Action newSubsidiary=()=>throw new InvalidOperationException("New subsidiary cannot run in its construction minute.");
         clock=Clock.Restore(before.Clock,bindings,handler=>CityHandlers.IsConstruction(handler) ? ()=>
-            working=Dispatch(working,clock,random,handler,totalLandValue,other) : null);
+            working=Dispatch(working,clock,random,handler,totalLandValue,other) :
+            CityHandlers.TryParseSubsidiary(handler,out var id) && id>=next && id-next<count ? newSubsidiary : null);
         clock.Advance();
         return new(working,clock.Capture(),random.Capture());
     }
@@ -242,8 +263,14 @@ public static class CityConstruction
     {
         var world = before.World;
         var graph = world.City!;
-        var site = graph.State.Structures.SingleOrDefault(s => s.Construction.Any(c => c.Callback?.HandlerId == handler));
-        if (site != null) return Tick(before, site, handler, clock, random, totalLandValue);
+        // Handler ids are unique across the graph and a site's cell handler is
+        // city/construction/{site}/{x}/{y}/{z}. Resolve the site by id and the
+        // cell by offset; anything else (unknown, stale or completed cell)
+        // keeps the non-construction path and its exception.
+        if (CityHandlers.TryParseConstruction(handler, out var siteId, out var offset) &&
+            graph.TryStructure(siteId) is { } site && Cell(site, offset) is { } index &&
+            site.Construction[index].Callback?.HandlerId == handler)
+            return Tick(before, site, index, clock, random, totalLandValue);
         if (other?.Invoke(before, clock, random, handler) is { } candidate) return candidate;
         if (handler == CityHandlers.Heat) return CityHeat.Tick(before, clock);
         if (handler == CityHandlers.Development) return CityDevelopmentSearch.Tick(before, clock, random);
@@ -257,24 +284,50 @@ public static class CityConstruction
         return Replace(before, state, world.Spatial.NextEntityId, ConstructionBooking.None, clock.Time, "citySubsidiaryReprice");
     }
 
-    private static MixedConstructionState Tick(MixedConstructionState before,CityStructure site,string handler,
+    private static int? Cell(CityStructure site,Location offset)
+    {
+        for(var i=0;i<site.Construction.Length;i++) if(site.Construction[i].Offset==offset) return i;
+        return null;
+    }
+    private static MixedConstructionState Tick(MixedConstructionState before,CityStructure site,int index,
         Clock clock,RandomStreams random,Func<MixedWorld,CityStructure,long> totalLandValue)
     {
         var graph=before.World.City!;
-        var voxel=site.Construction.Single(c=>c.Callback?.HandlerId==handler);
+        var voxel=site.Construction[index];
+        var handler=voxel.Callback!.HandlerId;
         var p=voxel.Offset;
-        var below=site.Construction.SingleOrDefault(c=>c.Offset==p with {Z=p.Z-1});
-        var above=site.Construction.SingleOrDefault(c=>c.Offset==p with {Z=p.Z+1});
-        int Floor(int z)=>site.Construction.Where(c=>c.Offset.Z==z).Min(c=>c.Cell.State);
+        // One pass: the cells directly below/above and the source's per-floor
+        // minimum state of those two floors. Offsets are unique per site.
+        CityConstructionVoxel? below=null,above=null;
+        int belowFloor=int.MaxValue,aboveFloor=int.MaxValue;
+        foreach(var c in site.Construction)
+        {
+            if(c.Offset.Z==p.Z-1)
+            {
+                belowFloor=Math.Min(belowFloor,c.Cell.State);
+                if(c.Offset.X==p.X && c.Offset.Y==p.Y) below=c;
+            }
+            else if(c.Offset.Z==p.Z+1)
+            {
+                aboveFloor=Math.Min(aboveFloor,c.Cell.State);
+                if(c.Offset.X==p.X && c.Offset.Y==p.Y) above=c;
+            }
+        }
         var allowed=ConstructionLifecycle.CanProceed(clock.Time.IsWeekend,clock.Time.HourOfDay,voxel.Cell.State,
-            below?.Cell.State,below==null?0:Floor(below.Offset.Z),above?.Cell.State,above==null?0:Floor(above.Offset.Z));
+            below?.Cell.State,below==null?0:belowFloor,above?.Cell.State,above==null?0:aboveFloor);
         var cell=allowed ? ConstructionLifecycle.Progress(voxel.Cell,random["construction"].Next) : voxel.Cell;
         var action=cell.State<4 ? Schedule(clock,handler,ConstructionLifecycle.Delay(random["construction"].Next)) : null;
-        var updated=site with {Revision=checked(site.Revision+1),Construction=site.Construction.Replace(voxel,new(p,cell,action))};
+        var updated=site with {Revision=checked(site.Revision+1),Construction=site.Construction.SetItem(index,new(p,cell,action))};
+        var complete=updated.Construction.All(c=>c.Cell.State==4);
+        // Progress only: swap the one site instead of rebuilding the world. Any
+        // other shape returns null and takes the complete path below.
+        if(!complete && graph.WithProgress(site,updated) is {} progressed &&
+            before.World.ReplaceCityProgress(before.World.Revision,progressed,site.Id) is {} progressedWorld)
+            return new(progressedWorld,before.Accounts.Book(ConstructionBooking.None,progressedWorld.Revision,clock.Time,"cityConstructionProgress"));
         var state=graph.State;
         var nextId=before.World.Spatial.NextEntityId;
         StationGraph? stations=null;
-        if(updated.Construction.All(c=>c.Cell.State==4))
+        if(complete)
         {
             // Remove site, create a fresh owner, then attach population at source
             // constructor point, before fixed subsidiary initialization.

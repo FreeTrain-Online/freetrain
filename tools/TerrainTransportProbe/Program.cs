@@ -11,6 +11,7 @@ using FreeTrain.Online.Simulation;
 var json = new JsonSerializerOptions(WireJson.CreateOptions()) { WriteIndented = true };
 if(args is ["--city-catalog"]){CityCapacity.Catalog();return;}
 if(args is ["--city-capacity",var cityMode,var cityDirectory]){CityCapacity.Run(cityMode,cityDirectory);return;}
+if(args is ["--city-construction-cost",var costMode,var costDirectory,..var costRest]){CityCapacity.Run(costMode,costDirectory,costRest is [var h]?int.Parse(h):2);return;}
 if(args is ["--station-capacity",var stationMode,var stationDirectory]){StationCapacity.Run(stationMode,stationDirectory);return;}
 if(args is ["--fleet-capacity",var fleetMode,var fleetDirectory]){FleetCapacity.Run(fleetMode,fleetDirectory);return;}
 if(args is ["--railway-verify",var railVerificationDirectory]){RailwayCapacity.Verify(railVerificationDirectory);return;}

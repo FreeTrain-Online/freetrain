@@ -48,7 +48,11 @@ static class CityCapacity
         Console.WriteLine($"stock {Stock.Create(4).NormalCapacity}/{Stock.Create(4).PackedCapacity}");
     }
 
-    public static void Run(string mode, string directory)
+    // costHours: the construction cost harness. Places the whole budget in
+    // one wave at BuildMinute, runs that many construction hours, writes
+    // cost.json (placement ms against structure count, construction-callback
+    // ms against spatial entity count) and stops before acceptance.
+    public static void Run(string mode, string directory, int? costHours = null)
     {
         var budget = For(mode);
         var total = Stopwatch.StartNew();
@@ -178,6 +182,10 @@ static class CityCapacity
         int cursor = 0, fill = 0;
         var fillTotal = Math.Max(0, budget.Structures - placeable.Length);
         var buildTicks = new List<object>();
+        // Canonical save hashes at every wave minute (after the day's
+        // construction, then after placement): the construction-performance guard.
+        var checkpoints = new List<string>();
+        void Checkpoint(string name) => checkpoints.Add($"{name} {s.Clock.Time.AbsoluteMinute} {Hash(SaveCodec.Write(s))}");
         void Advance(long until)
         {
             while (s.Clock.Time.AbsoluteMinute < until)
@@ -192,10 +200,12 @@ static class CityCapacity
                 if (minute % 60 == 0) Console.WriteLine($"  {minute}: sites {sitesAfter}, {total.Elapsed.TotalSeconds:F1}s");
             }
         }
-        for (int wave = 0; wave < 4; wave++)
+        int waveCount = costHours == null ? 4 : 1;
+        for (int wave = 0; wave < waveCount; wave++)
         {
             Advance(BuildMinute + wave * 1440L);
-            var target = Math.Min(budget.Structures, placeable.Length + (int)((long)fillTotal * (wave + 1) / 4));
+            Checkpoint($"wave{wave}-start");
+            var target = Math.Min(budget.Structures, placeable.Length + (int)((long)fillTotal * (wave + 1) / waveCount));
             var order = wave == 0 ? placeable.Concat(Enumerable.Range(0, int.MaxValue).Select(i => small[i % small.Length]))
                 : Enumerable.Range(0, int.MaxValue).Select(i => small[(structures + i) % small.Length]);
             int first = structures;
@@ -226,11 +236,19 @@ static class CityCapacity
                 if (structures % 250 == 0) Console.WriteLine($"  placed {structures}: last {placementMs[^1]:F1}ms, {total.Elapsed.TotalSeconds:F1}s");
             }
             waves.Add(new { minute = s.Clock.Time.AbsoluteMinute, placed = structures - first });
+            Checkpoint($"wave{wave}-placed");
             Console.WriteLine($"{mode}: wave {wave} placed {structures - first} (total {structures}); {total.Elapsed.TotalSeconds:F1}s");
             MixedWire.ValidateAdmission(s);
         }
         Console.WriteLine($"{mode}: {structures} structures, {roadCells} road cells, {parcels}/{farms}/{forests} land; {total.Elapsed.TotalSeconds:F1}s");
         if (structures < budget.Structures) rejected.Add(new { family = "structure", reason = "noVacantFootprint", placed = structures, budget = budget.Structures });
+
+        if (costHours is {} hours)
+        {
+            Advance(BuildMinute + hours * 60L);
+            Cost(mode, directory, structures, placementMs, buildTicks, total.Elapsed.TotalSeconds);
+            return;
+        }
 
         // ---- Production construction lifecycle to the accepted minute -------------
         Advance(AcceptedMinute);
@@ -239,11 +257,12 @@ static class CityCapacity
         if (openSites != 0) throw new Exception($"{openSites} catalog sites did not complete by the accepted minute.");
         Validate(s, budget);
         var bytes = SaveCodec.Write(s); File.WriteAllBytes(Path.Combine(directory, "world.json"), bytes);
+        checkpoints.Add($"accepted {s.Clock.Time.AbsoluteMinute} {Hash(bytes)}");
         var build = new
         {
             structures, instantiatedDefinitions = instantiated.Count, placeableDefinitions = placeable.Length,
             roadCells, roads, parcels, farms, forests, rejected, waves, placementMs, stationMs = timings["station"],
-            roadPreviewMs = timings.GetValueOrDefault("roadPreview") ?? [], buildTicks,
+            roadPreviewMs = timings.GetValueOrDefault("roadPreview") ?? [], buildTicks, checkpoints,
             buildSeconds = total.Elapsed.TotalSeconds
         };
         Measure(mode, directory, budget, bytes, railBytes, build);
@@ -385,6 +404,42 @@ static class CityCapacity
         };
         File.WriteAllText(Path.Combine(directory, "measurement.json"), JsonSerializer.Serialize(report, new JsonSerializerOptions(WireJson.CreateOptions()) { WriteIndented = true }) + "\n");
         Console.WriteLine($"City {mode}: exact {(end - AcceptedMinute) / 60}-hour continuation.");
+    }
+
+    static void Cost(string mode, string directory, int structures, List<double> placementMs, List<object> buildTicks, double seconds)
+    {
+        var placement = placementMs.Chunk(250).Select((c, i) => new
+        {
+            structures = i * 250 + c.Length, p50 = c.Order().ElementAt(c.Length / 2), mean = c.Average(), max = c.Max()
+        }).ToArray();
+        var ticks = buildTicks.Select(t => JsonSerializer.SerializeToElement(t)).ToArray();
+        var hourly = ticks.Where(t => t.GetProperty("construction").GetInt32() > 0)
+            .GroupBy(t => (t.GetProperty("minute").GetInt64() - 1) / 60).Select(g => new
+            {
+                hour = g.Key % 24, callbacks = g.Sum(t => t.GetProperty("construction").GetInt32()),
+                ms = g.Sum(t => t.GetProperty("ms").GetDouble()),
+                msPerCallback = g.Sum(t => t.GetProperty("ms").GetDouble()) / g.Sum(t => t.GetProperty("construction").GetInt32()),
+                entities = g.Max(t => t.GetProperty("entities").GetInt32()), sites = g.Max(t => t.GetProperty("sites").GetInt32())
+            }).ToArray();
+        int callbacks = hourly.Sum(h => h.callbacks); double ms = hourly.Sum(h => h.ms);
+        // Net of the minute's other work: subtract the median quiet (no
+        // construction) minute from every construction minute.
+        var quiet = ticks.Where(t => t.GetProperty("construction").GetInt32() == 0).Select(t => t.GetProperty("ms").GetDouble()).Order().ToArray();
+        double quietMs = quiet.Length == 0 ? 0 : quiet[quiet.Length / 2];
+        int constructionMinutes = ticks.Count(t => t.GetProperty("construction").GetInt32() > 0);
+        double netMsPerCallback = callbacks == 0 ? 0 : (ms - quietMs * constructionMinutes) / callbacks;
+        // Marginal cost: least-squares slope of minute ms against the minute's
+        // construction callbacks (the intercept is the minute's other work).
+        var xs = ticks.Select(t => (double)t.GetProperty("construction").GetInt32()).ToArray();
+        var ys = ticks.Select(t => t.GetProperty("ms").GetDouble()).ToArray();
+        double mx = xs.Average(), my = ys.Average();
+        double sxx = xs.Sum(x => (x - mx) * (x - mx)), sxy = xs.Zip(ys).Sum(p => (p.First - mx) * (p.Second - my));
+        double marginalMsPerCallback = sxx == 0 ? 0 : sxy / sxx, minuteInterceptMs = my - marginalMsPerCallback * mx;
+        var report = new { mode, structures, seconds, placement, hourly, callbacks, ms, msPerCallback = callbacks == 0 ? 0 : ms / callbacks, quietMs, netMsPerCallback, marginalMsPerCallback, minuteInterceptMs };
+        File.WriteAllText(Path.Combine(directory, "cost.json"), JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }) + "\n");
+        foreach (var p in placement) Console.WriteLine($"placement {p.structures}: p50 {p.p50:F2} ms, mean {p.mean:F2} ms, max {p.max:F2} ms");
+        foreach (var h in hourly) Console.WriteLine($"construction hour {h.hour}: {h.callbacks} callbacks, {h.msPerCallback:F3} ms/callback, {h.entities} entities, {h.sites} sites");
+        Console.WriteLine($"{mode} cost: {structures} structures, {callbacks} callbacks, {report.msPerCallback:F3} ms/callback, quiet minute {quietMs:F2} ms, net {netMsPerCallback:F3} ms/callback, marginal {marginalMsPerCallback:F3} ms/callback + {minuteInterceptMs:F2} ms/minute; {seconds:F1}s");
     }
 
     static object Stats(List<double> v)

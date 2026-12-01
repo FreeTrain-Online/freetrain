@@ -57,6 +57,9 @@ public sealed class MixedSessionState
         foreach (var timer in world.City?.Callbacks ?? [])
         {
             var handler=timer.HandlerId;
+            // Dispatching clocks resolve construction cells (Resolver) without a
+            // closure per cell; the inert key set still lists every handler.
+            if(dispatch && CityHandlers.IsConstruction(handler)) continue;
             result.Add(handler,()=> { if(dispatch) TickCity(handler); });
         }
         // Passenger feedback can activate the lazy city field during a callback.
@@ -70,7 +73,8 @@ public sealed class MixedSessionState
         // A site's completion allocates a fresh identity and schedules its first
         // subsidiary callback. Bind potential IDs before advancing the clock.
         var sites=world.City?.State.Structures.Count(s=>!s.Construction.IsEmpty) ?? 0;
-        for(var i=0;i<sites && i<=long.MaxValue-world.Spatial.NextEntityId;i++)
+        // Dispatching clocks resolve this id range (Resolver) instead.
+        for(var i=0;!dispatch && i<sites && i<=long.MaxValue-world.Spatial.NextEntityId;i++)
         {
             var handler=CityHandlers.Subsidiary(world.Spatial.NextEntityId+i);
             result.TryAdd(handler,()=> { if(dispatch) TickCity(handler); });
@@ -79,8 +83,16 @@ public sealed class MixedSessionState
     }
     // P7-27: an hourly development step can start a construction site whose
     // voxel handlers did not exist when the minute's bindings were made.
-    private Func<string, Action?>? Resolver(MixedWorld world) => world.Profile.City == null ? null :
-        handler => CityHandlers.IsConstruction(handler) ? () => TickCity(handler) : null;
+    // Also the potential subsidiary ids of the minute: [next, next + open sites),
+    // exactly the handlers Bindings would otherwise list.
+    private Func<string, Action?>? Resolver(MixedWorld world)
+    {
+        if (world.Profile.City == null) return null;
+        var next=world.Spatial.NextEntityId;
+        var sites=world.City?.State.Structures.Count(s=>!s.Construction.IsEmpty) ?? 0;
+        return handler => CityHandlers.IsConstruction(handler) ||
+            CityHandlers.TryParseSubsidiary(handler,out var id) && id>=next && id-next<sites ? () => TickCity(handler) : null;
+    }
     public MixedSessionState(MixedConstructionState construction, TerrainProvenance provenance, bool constructionMode = false,
         ClockState? clock = null, bool paused = true, RandomStreamsState? random = null, long revision = 0,
         TrainCallback? trainCallback = null, StationCallback? stationCallback = null,

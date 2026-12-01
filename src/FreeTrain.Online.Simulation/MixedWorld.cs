@@ -22,7 +22,10 @@ public sealed class MixedWorld
     private readonly FrozenDictionary<Location, RailwayVoxel> voxels;
     private readonly FrozenDictionary<long, ImmutableArray<RailwayVoxel>> byOwner;
     private readonly FrozenDictionary<long, SlopeOwnership> slopeOwners;
-    private readonly FrozenDictionary<long, SpatialEntity> entities;
+    // Built eagerly by the validating constructor; a progress successor (which
+    // changes one entity's revision only) builds it on first use.
+    private FrozenDictionary<long, SpatialEntity>? entityIndex;
+    private FrozenDictionary<long, SpatialEntity> entities => entityIndex ??= Spatial.Entities.ToFrozenDictionary(e => e.Id);
     // Share membership across replacements of the same immutable terrain. Weak
     // keys and values containing only entities cannot retain obsolete worlds.
     private static readonly ConditionalWeakTable<TerrainWorld, FrozenDictionary<long, SpatialEntity>> TerrainOwners = new();
@@ -65,7 +68,7 @@ public sealed class MixedWorld
         var matchedTerrainOwners = 0;
         slopeOwners = Slopes.ToFrozenDictionary(s => s.EntityId);
         var slopeIds = Slopes.ToDictionary(s => s.EntityId);
-        entities = Spatial.Entities.ToFrozenDictionary(e => e.Id);
+        entityIndex = Spatial.Entities.ToFrozenDictionary(e => e.Id);
         foreach (var e in Spatial.Entities)
         {
             if (terrainOwners.TryGetValue(e.Id, out var te))
@@ -115,6 +118,44 @@ public sealed class MixedWorld
         Fleet?.ValidateWorld(this);
         Stations?.ValidateWorld(this);
         City?.ValidateWorld(this);
+    }
+
+    private MixedWorld(MixedWorld previous, SpatialIndex spatial, CityGraph city)
+    {
+        Profile = previous.Profile; Terrain = previous.Terrain; Spatial = spatial; Revision = checked(previous.Revision + 1);
+        Voxels = previous.Voxels; Slopes = previous.Slopes; SpeedLimits = previous.SpeedLimits;
+        Fleet = previous.Fleet; Stations = previous.Stations; City = city;
+        voxels = previous.voxels; byOwner = previous.byOwner; slopeOwners = previous.slopeOwners; terrainOwners = previous.terrainOwners;
+    }
+
+    // City construction progress (performance step 4, C2): the successor that
+    // Replace would build when one city owner changes only its revision, with
+    // the same checks restricted to that owner. Terrain, railway payloads,
+    // speed limits, stations, fleet and every other owner are shared; with
+    // geometry unchanged no heat column or fence host changes. Null means the
+    // shape does not hold and the caller must take the complete Replace path.
+    internal MixedWorld? ReplaceCityProgress(long expectedRevision, CityGraph city, long id)
+    {
+        if (expectedRevision != Revision) throw new InvalidOperationException("staleRevision");
+        if (City == null || city.Profile != City.Profile) return null;
+        var list = Spatial.Entities;
+        int low = 0, high = list.Length - 1, index = -1;
+        while (low <= high)
+        {
+            var mid = low + (high - low) / 2; var at = list[mid].Id;
+            if (at == id) { index = mid; break; }
+            if (at < id) low = mid + 1; else high = mid - 1;
+        }
+        if (index < 0) return null;
+        var previous = list[index];
+        var derived = city.SpatialOwner(id);
+        if (derived.Revision != checked(previous.Revision + 1) || !SameEntity(previous, derived with { Revision = previous.Revision }))
+            return null;
+        var entity = previous with { Revision = derived.Revision };
+        var candidate = new MixedWorld(this, Spatial.WithEntity(index, entity), city);
+        city.ValidateProgress(City, candidate, entity);
+        candidate.previousValidationIdentity = validationIdentity;
+        return candidate;
     }
 
     public static MixedWorld FromTerrain(RailwayProfile profile, TerrainWorld terrain) =>
@@ -231,6 +272,11 @@ public sealed class MixedWorld
             !(Stations != null && Profile.Stations?.IsPlatformArt(platform) == true) && Profile.Resolve(platform).Handler != RailwayHandler.Platform))
             throw new ArgumentException("Invalid platform component.");
     }
+
+    // The current instance when a re-derived owner has identical fields, so
+    // successor checks and the spatial overlay can take their identity paths.
+    internal SpatialEntity Unchanged(SpatialEntity derived) =>
+        entities.TryGetValue(derived.Id, out var current) && SameEntity(current, derived) ? current : derived;
 
     private static bool SameEntity(SpatialEntity a, SpatialEntity b) =>
         ReferenceEquals(a, b) || a.Id == b.Id && a.Revision == b.Revision && a.Definition == b.Definition &&
@@ -353,7 +399,9 @@ public sealed class MixedWorld
             if (!ReferenceEquals(notified,candidate.City)) candidate=new(Profile,terrain,spatial,members,candidate.Slopes,candidate.Revision,
                 limits,candidate.Fleet,candidate.Stations,notified,candidate.Spatial);
         }
-        if (City != null) candidate.City!.ValidateSuccessor(City,Spatial.NextEntityId);
+        // A graph is trivially its own successor (every revision and payload
+        // equal); only a changed graph needs the identity walk.
+        if (City != null) { if (!ReferenceEquals(candidate.City, City)) candidate.City!.ValidateSuccessor(City,Spatial.NextEntityId); }
         else if (candidate.City != null && candidate.City.Identities.Any(i => i.Id < Spatial.NextEntityId || i.Revision != 0))
             throw new ArgumentException("Reused initial city identity.");
         if (Stations != null) candidate.Stations!.ValidateSuccessor(Stations,Spatial.NextEntityId);

@@ -6,6 +6,15 @@ using System.Collections.Immutable;
 namespace FreeTrain.Online.Simulation;
 
 public enum CityStructureKind { Fixed, Variable, Half }
+// Immutable origin boxes shared across graphs, so a re-derived city owner keeps
+// the same Footprint instance (identity is only ever a shortcut for equality).
+// Keys are bounded by the catalog's sizes and heights.
+internal static class CityFootprints
+{
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(int X,int Y,int Z,bool Transparent),Footprint> Boxes = new();
+    public static Footprint Box(int x,int y,int z,bool transparent) => Boxes.GetOrAdd((x,y,z,transparent),
+        static k => Footprint.Box(new(new(0,0,0),k.X,k.Y,k.Z),k.Transparent));
+}
 public sealed record CityContentBinding(DefinitionReference Reference, string SourceType, string Implementation,
     string Handler, bool ComputerCannotBuild, bool PlayerCannotBuild);
 public sealed record CityHalfVariant(int Direction, int Side, int Color);
@@ -24,7 +33,7 @@ public sealed record CityStructureDefinition(DefinitionReference Reference, City
     {
         Price(height);
         // HalfDividedVoxel occupies ONE full storage cell regardless of visual height.
-        return Simulation.Footprint.Box(new(new(0,0,0),SizeX,SizeY,Kind == CityStructureKind.Half ? 1 : height));
+        return CityFootprints.Box(SizeX,SizeY,Kind == CityStructureKind.Half ? 1 : height,false);
     }
     public Population? PopulationAt(int height) => Population == null ? null : Kind == CityStructureKind.Variable
         ? new("MultiplierPopulation",Factor:height,Children:[Population]) : Population;
@@ -113,9 +122,23 @@ public sealed class CityProfile
         PropertyDefinition=new(Packs[0].Id,"system:land-property","system:land-property");
         FenceHostDefinition=new(Packs[0].Id,"system:fence-dummy","geometry:fence-dummy-1");
     }
-    public CityStructureDefinition Structure(DefinitionReference reference) => structures.TryGetValue(reference,out var d)
-        ? d : throw new ArgumentException("Unavailable city structure.");
-    public CityGroundDefinition GroundDefinition(DefinitionReference reference) => ground.TryGetValue(reference,out var d)
-        ? d : throw new ArgumentException("Unavailable city ground definition.");
+    // Hot lookups resolve each reference INSTANCE once (records hash three
+    // strings per lookup). Weak keys never retain a structure's reference.
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<DefinitionReference,CityStructureDefinition> structureCache=new();
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<DefinitionReference,CityGroundDefinition> groundCache=new();
+    public CityStructureDefinition Structure(DefinitionReference reference)
+    {
+        if(reference!=null && structureCache.TryGetValue(reference,out var cached)) return cached;
+        var d=structures.TryGetValue(reference!,out var found) ? found : throw new ArgumentException("Unavailable city structure.");
+        structureCache.TryAdd(reference!,d);
+        return d;
+    }
+    public CityGroundDefinition GroundDefinition(DefinitionReference reference)
+    {
+        if(reference!=null && groundCache.TryGetValue(reference,out var cached)) return cached;
+        var d=ground.TryGetValue(reference!,out var found) ? found : throw new ArgumentException("Unavailable city ground definition.");
+        groundCache.TryAdd(reference!,d);
+        return d;
+    }
     public CityRoadDefinition? Road(DefinitionReference reference) => roads.GetValueOrDefault(reference);
 }

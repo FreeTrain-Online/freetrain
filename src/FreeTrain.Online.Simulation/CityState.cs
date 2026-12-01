@@ -18,6 +18,29 @@ public static class CityHandlers
     public static string Construction(long id,Location offset) => string.Create(CultureInfo.InvariantCulture,
         $"city/construction/{id}/{offset.X}/{offset.Y}/{offset.Z}");
     public static bool IsConstruction(string handler) => handler.StartsWith("city/construction/",StringComparison.Ordinal);
+    // Inverse of Subsidiary for canonical ids only.
+    internal static bool TryParseSubsidiary(string handler,out long id)
+    {
+        id=0;
+        return handler.StartsWith("city/subsidiary/",StringComparison.Ordinal) &&
+            long.TryParse(handler.AsSpan("city/subsidiary/".Length),NumberStyles.None,CultureInfo.InvariantCulture,out id) &&
+            Subsidiary(id)==handler;
+    }
+    // Inverse of Construction for canonical ids only; any other spelling is not a site cell.
+    internal static bool TryParseConstruction(string handler,out long id,out Location offset)
+    {
+        id=0; offset=default;
+        if(!IsConstruction(handler)) return false;
+        var parts=handler.AsSpan("city/construction/".Length);
+        Span<Range> ranges=stackalloc Range[5];
+        if(parts.Split(ranges,'/')!=4 ||
+            !long.TryParse(parts[ranges[0]],NumberStyles.None,CultureInfo.InvariantCulture,out id) ||
+            !int.TryParse(parts[ranges[1]],NumberStyles.AllowLeadingSign,CultureInfo.InvariantCulture,out var x) ||
+            !int.TryParse(parts[ranges[2]],NumberStyles.AllowLeadingSign,CultureInfo.InvariantCulture,out var y) ||
+            !int.TryParse(parts[ranges[3]],NumberStyles.AllowLeadingSign,CultureInfo.InvariantCulture,out var z)) return false;
+        offset=new(x,y,z);
+        return Construction(id,offset)==handler;
+    }
 }
 public sealed record CityHalf(DefinitionReference Definition, HalfSide Side, int Direction, int Color = 0);
 public sealed record CityProperty(long Id, long Revision, Location Location);
@@ -119,9 +142,14 @@ public sealed class CityGraph
 {
     public CityProfile Profile { get; }
     public CityState State { get; }
-    private readonly FrozenDictionary<long, CityStructure> structures;
+    // Id -> position in State.Structures. A progress successor keeps the order
+    // and ids, so it shares this map and swaps only the array element.
+    private readonly FrozenDictionary<long, int> structureIndex;
+    private CityStructure? StructureOrNull(long id) => structureIndex.TryGetValue(id,out var i) ? State.Structures[i] : null;
     private readonly FrozenDictionary<long, CityGround> ground;
-    private readonly FrozenSet<long> properties;
+    private readonly FrozenDictionary<long, CityProperty> properties;
+    // Owner id -> producer. Ids are validated distinct before it is built.
+    private readonly FrozenDictionary<long, CityProducer> producers;
     private readonly FrozenDictionary<long,CityFenceHost> fenceHosts;
     private readonly FrozenDictionary<long,FrozenSet<CityFence>> fencesByOwner;
     public ImmutableArray<(long Id,long Revision)> Identities { get; }
@@ -134,13 +162,15 @@ public sealed class CityGraph
             state.Properties.Any(p=>p==null) || state.Structures.Any(s=>s==null) || state.Ground.Any(g=>g==null) || state.FenceHosts.Any(f=>f==null))
             throw new ArgumentException("Incomplete city graph.");
         state.Settings.Validate();
+        Callbacks=CollectCallbacks(state);
         Identities=state.Properties.Select(p=>(p.Id,p.Revision)).Concat(state.Structures.Select(s=>(s.Id,s.Revision)))
             .Concat(state.Ground.Select(g=>(g.Id,g.Revision))).Concat(state.FenceHosts.Select(f=>(f.Id,f.Revision))).ToImmutableArray();
         if(Identities.Length>SpatialIndex.MaximumOccupiedCells || Identities.Any(i=>i.Id<1||i.Revision<0) ||
             Identities.Select(i=>i.Id).Distinct().Count()!=Identities.Length)
             throw new ArgumentException("Invalid city identity graph.");
-        structures=state.Structures.ToFrozenDictionary(s=>s.Id); ground=state.Ground.ToFrozenDictionary(g=>g.Id);
-        properties=state.Properties.Select(p=>p.Id).ToFrozenSet();
+        structureIndex=state.Structures.Select((s,i)=>(s.Id,i)).ToFrozenDictionary(p=>p.Id,p=>p.i);
+        structureOwners=new SpatialEntity?[state.Structures.Length]; ground=state.Ground.ToFrozenDictionary(g=>g.Id);
+        properties=state.Properties.ToFrozenDictionary(p=>p.Id);
         fenceHosts=state.FenceHosts.ToFrozenDictionary(f=>f.Id);
         foreach(var s in state.Structures) ValidateStructure(s);
         foreach(var g in state.Ground)
@@ -152,12 +182,13 @@ public sealed class CityGraph
         }
         if(state.Producers.Any(p=>p==null || !IsProducer(p)) || state.Producers.Select(p=>p.OwnerId).Distinct().Count()!=state.Producers.Length)
             throw new ArgumentException("Invalid city producer reference/lifecycle.");
+        producers=state.Producers.ToFrozenDictionary(p=>p.OwnerId);
         // Every population-bearing completed owner has exactly one producer.
         foreach(var s in state.Structures)
-            if(s.Construction.IsEmpty && HasPopulation(s) != state.Producers.Any(p=>p.OwnerId==s.Id))
+            if(s.Construction.IsEmpty && HasPopulation(s) != producers.ContainsKey(s.Id))
                 throw new ArgumentException("Missing/unexpected completed city producer.");
         foreach(var g in state.Ground)
-            if((profile.GroundDefinition(g.Definition).Population!=null) != state.Producers.Any(p=>p.OwnerId==g.Id))
+            if((profile.GroundDefinition(g.Definition).Population!=null) != producers.ContainsKey(g.Id))
                 throw new ArgumentException("Missing/unexpected ground producer.");
         if(state.Fences.Any(f=>f==null || f.HostOwnerId<1 || f.Side is <0 or >3 ||
                 profile.GroundDefinition(f.Definition).Handler!="fence" ||
@@ -209,7 +240,7 @@ public sealed class CityGraph
     private bool HasPopulation(CityStructure s) => Profile.Structure(s.Definition).Population!=null;
     private bool IsProducer(CityProducer p)
     {
-        if(structures.TryGetValue(p.OwnerId,out var s))
+        if(StructureOrNull(p.OwnerId) is {} s)
         {
             var d=Profile.Structure(p.InitialDefinition);
             return s.Construction.IsEmpty && d.Population!=null && p.InitialHeight>=d.MinimumHeight && p.InitialHeight<=d.MaximumHeight &&
@@ -248,7 +279,10 @@ public sealed class CityGraph
             s.Subsidiary?.Callback is {} subCallback && (subCallback.HandlerId!=CityHandlers.Subsidiary(s.Id) || subCallback.Interval!=0))
             throw new ArgumentException("Invalid city owner callback binding.");
     }
-    public bool IsSpatialOwner(long id) => structures.ContainsKey(id)||ground.ContainsKey(id)||properties.Contains(id)||fenceHosts.ContainsKey(id);
+    public bool IsSpatialOwner(long id) => structureIndex.ContainsKey(id)||ground.ContainsKey(id)||properties.ContainsKey(id)||fenceHosts.ContainsKey(id);
+    // Indexed lookups keep LINQ Single's failure for a missing element.
+    private CityProducer Producer(long ownerId) => producers.TryGetValue(ownerId,out var p) ? p : throw NoMatch();
+    private static InvalidOperationException NoMatch() => new("Sequence contains no matching element");
     internal bool ContainsFence(CityFence fence) => fencesByOwner.GetValueOrDefault(fence.HostOwnerId)?.Contains(fence) == true;
     internal bool IsFenceHost(long id) => fenceHosts.ContainsKey(id);
     // DevelopmentAlgorithm.onStationRemoved: the removed station's plan goes
@@ -260,33 +294,46 @@ public sealed class CityGraph
         var reclaimed = ids.Where(IsFenceHost).ToHashSet();
         return reclaimed.Count == 0 ? this : new(Profile, CityConstruction.Without(State, reclaimed));
     }
-    public CityStructure Structure(long id) => structures.TryGetValue(id,out var s) ? s : throw new ArgumentException("Unknown city structure.");
+    public CityStructure Structure(long id) => StructureOrNull(id) ?? throw new ArgumentException("Unknown city structure.");
+    internal CityStructure? TryStructure(long id) => StructureOrNull(id);
     public Population ProducerPopulation(long ownerId)
     {
-        var p=State.Producers.Single(p=>p.OwnerId==ownerId);
-        return structures.ContainsKey(ownerId) ? Profile.Structure(p.InitialDefinition).PopulationAt(p.InitialHeight)! :
+        var p=Producer(ownerId);
+        return structureIndex.ContainsKey(ownerId) ? Profile.Structure(p.InitialDefinition).PopulationAt(p.InitialHeight)! :
             Profile.GroundDefinition(p.InitialDefinition).Population!;
     }
     public long StructurePrice(CityStructure s) => s.Halves.IsEmpty ? Profile.Structure(s.Definition).Price(s.Height) :
         s.Halves.Aggregate(0L,(sum,h)=>checked(sum+Profile.Structure(h.Definition).UnitPrice));
+    // Pure in the immutable graph: a structure's owner is derived once and
+    // shared by the repeated world/successor checks (every train move validates
+    // the city). Indexed like State.Structures; a racing write stores an equal
+    // value. A progress successor inherits every slot but the changed site's.
+    private readonly SpatialEntity?[] structureOwners;
     public SpatialEntity SpatialOwner(long id)
     {
-        if(structures.TryGetValue(id,out var s))
+        if(!structureIndex.TryGetValue(id,out var index)) return DeriveSpatialOwner(id);
+        return structureOwners[index] ??= DeriveSpatialOwner(id);
+    }
+    private SpatialEntity DeriveSpatialOwner(long id)
+    {
+        if(StructureOrNull(id) is {} s)
         {
             var d=Profile.Structure(s.Definition);
             var value=s.Construction.IsEmpty ? d.Kind==CityStructureKind.Variable ? StructurePrice(s) : s.Subsidiary!.MarketPrice : 0;
             return new(id,s.Revision,s.Definition,s.Location,d.Footprint(s.Height),s.Owned,false,value);
         }
-        if(ground.TryGetValue(id,out var g)) return new(id,g.Revision,g.Definition,g.Location,Footprint.Box(new(new(0,0,0),1,1,1),true),
+        if(ground.TryGetValue(id,out var g)) return new(id,g.Revision,g.Definition,g.Location,CityFootprints.Box(1,1,1,true),
             g.Owned,true,Profile.GroundDefinition(g.Definition).Price);
         if(fenceHosts.TryGetValue(id,out var f)) return new(id,f.Revision,Profile.FenceHostDefinition,f.Location,
-            Footprint.Box(new(new(0,0,0),1,1,1),true),true,true,0);
-        var p=State.Properties.Single(p=>p.Id==id);
-        return new(id,p.Revision,Profile.PropertyDefinition,p.Location,Footprint.Box(new(new(0,0,0),1,1,1)),true,true,0);
+            CityFootprints.Box(1,1,1,true),true,true,0);
+        var p=properties.TryGetValue(id,out var property) ? property : throw NoMatch();
+        return new(id,p.Revision,Profile.PropertyDefinition,p.Location,CityFootprints.Box(1,1,1,false),true,true,0);
     }
-    public ImmutableArray<ScheduledAction> Callbacks => State.Structures.SelectMany(s=>s.Construction.Where(c=>c.Callback!=null).Select(c=>c.Callback!))
-        .Concat(State.Structures.Where(s=>s.Subsidiary?.Callback!=null).Select(s=>s.Subsidiary!.Callback!))
-        .Concat(new[]{State.HeatCallback,State.DevelopmentCallback}.OfType<ScheduledAction>()).ToImmutableArray();
+    // Computed once per immutable graph (it was recomputed on every access).
+    public ImmutableArray<ScheduledAction> Callbacks { get; }
+    private static ImmutableArray<ScheduledAction> CollectCallbacks(CityState state) => state.Structures.SelectMany(s=>s.Construction.Where(c=>c.Callback!=null).Select(c=>c.Callback!))
+        .Concat(state.Structures.Where(s=>s.Subsidiary?.Callback!=null).Select(s=>s.Subsidiary!.Callback!))
+        .Concat(new[]{state.HeatCallback,state.DevelopmentCallback}.OfType<ScheduledAction>()).ToImmutableArray();
     private static void ValidateCallback(ScheduledAction a)
     {
         if(a.Registration<0 || a.Order<a.Registration || a.DueMinute<0 || a.DueMinute>GameTime.MaximumMinute || a.Interval<0 ||
@@ -300,12 +347,8 @@ public sealed class CityGraph
         var reserved=(world.Stations?.Identities.Select(i=>i.Id) ?? []).Concat(world.Fleet?.Identities.Select(i=>i.Id) ?? [])
             .Concat(world.Terrain.Spatial.Entities.Select(e=>e.Id)).ToHashSet();
         foreach(var (id,_) in Identities)
-        {
-            var expected=SpatialOwner(id);
-            if(id>=world.Spatial.NextEntityId || reserved.Contains(id) || !entities.TryGetValue(id,out var e) ||
-                e with {Footprint=expected.Footprint}!=expected || !e.Footprint.Members.ToHashSet().SetEquals(expected.Footprint.Members) ||
-                e.Footprint.At(e.Anchor).Any(c=>world.At(c.Position)!=null)) throw new ArgumentException("Invalid city spatial owner.");
-        }
+            if(id>=world.Spatial.NextEntityId || reserved.Contains(id) || !entities.TryGetValue(id,out var e) || !MatchesOwner(world,e))
+                throw new ArgumentException("Invalid city spatial owner.");
         foreach(var f in State.Fences)
             if(world.Spatial.At(f.Location).Entity?.Id!=f.HostOwnerId) throw new ArgumentException("Dangling fence voxel host.");
         foreach(var p in State.Plans)
@@ -333,7 +376,7 @@ public sealed class CityGraph
                     throw new ArgumentException("City provider requires an actual city owner.");
                 continue;
             }
-            var producer=State.Producers.SingleOrDefault(p=>p.OwnerId==listener.ProviderId);
+            var producer=producers.GetValueOrDefault(listener.ProviderId);
             if(producer==null || listener.Provider is not {} provider)
                 throw new ArgumentException("City listener requires completed producer.");
             var expected=Provider(producer.OwnerId,provider.LandValue);
@@ -353,8 +396,8 @@ public sealed class CityGraph
     }
     public StationProvider Provider(long ownerId,int actualLandValue)
     {
-        var producer=State.Producers.Single(p=>p.OwnerId==ownerId);
-        var structure=structures.GetValueOrDefault(ownerId);
+        var producer=Producer(ownerId);
+        var structure=StructureOrNull(ownerId);
         var definition=structure==null ? null : Profile.Structure(producer.InitialDefinition);
         var kind=definition==null ? "city-ground" : "city-"+definition.Kind.ToString().ToLowerInvariant();
         return new(ProducerPopulation(ownerId),actualLandValue,definition==null ? 1 : definition.Area,
@@ -370,30 +413,98 @@ public sealed class CityGraph
         if(Profile!=previous.Profile) throw new ArgumentException("City profile changed.");
         var old=previous.Identities.ToDictionary(i=>i.Id,i=>i.Revision);
         foreach(var (id,revision) in Identities)
+            ValidateSuccessorIdentity(previous,id,revision,old.TryGetValue(id,out var rev) ? rev : null,allocator);
+    }
+    private void ValidateSuccessorIdentity(CityGraph previous,long id,long revision,long? before,long allocator)
+    {
+        if(before is not {} rev)
+        { if(id<allocator || revision!=0) throw new ArgumentException("Reused city identity."); }
+        else if(revision!=rev && revision!=checked(rev+1)) throw new ArgumentException("Invalid city revision.");
+        else if(previous.structureIndex.ContainsKey(id)!=structureIndex.ContainsKey(id) || previous.ground.ContainsKey(id)!=ground.ContainsKey(id) ||
+            previous.properties.ContainsKey(id)!=properties.ContainsKey(id) || previous.fenceHosts.ContainsKey(id)!=fenceHosts.ContainsKey(id) ||
+            previous.SpatialOwner(id) is var a && SpatialOwner(id) is var b && (a.Definition!=b.Definition || a.Anchor!=b.Anchor) ||
+            StructureOrNull(id) is {} s && (s.Height!=previous.StructureOrNull(id)!.Height || s.Caller!=previous.StructureOrNull(id)!.Caller))
+            throw new ArgumentException("City owner kind cannot change.");
+        else if(revision==rev && !SamePayload(previous,id)) throw new ArgumentException("Changed city payload requires revision.");
+        if(before!=null && previous.producers.GetValueOrDefault(id) is {} p &&
+            producers.GetValueOrDefault(id)!=p)
+            throw new ArgumentException("Initial city population snapshot cannot change.");
+    }
+    // The world's entity for a city identity is exactly its derived owner, and
+    // no railway payload sits in its footprint.
+    private bool MatchesOwner(MixedWorld world,SpatialEntity e)
+    {
+        var expected=SpatialOwner(e.Id);
+        return e with {Footprint=expected.Footprint}==expected &&
+            (ReferenceEquals(e.Footprint,expected.Footprint) || e.Footprint.Members.ToHashSet().SetEquals(expected.Footprint.Members)) &&
+            !e.Footprint.At(e.Anchor).Any(c=>world.At(c.Position)!=null);
+    }
+
+    // C2 progress successor (city construction performance step 4). A construction
+    // progress tick changes ONE site's cells, its revision and at most one cell
+    // callback; footprint, value, ownership, producers and listeners are fixed.
+    // Returns null whenever that shape does not hold; the caller then takes the
+    // complete constructor/Replace path, which keeps every failure as before.
+    internal CityGraph? WithProgress(CityStructure site,CityStructure updated)
+    {
+        if(!structureIndex.TryGetValue(site.Id,out var index) || !ReferenceEquals(State.Structures[index],site) ||
+            updated.Id!=site.Id || site.Construction.IsEmpty || updated.Construction.IsEmpty ||
+            updated.Construction.Length!=site.Construction.Length ||
+            updated with {Revision=site.Revision,Construction=site.Construction}!=site)
+            return null;
+        var changed=-1;
+        for(var k=0;k<site.Construction.Length;k++)
         {
-            if(!old.TryGetValue(id,out var rev))
-            { if(id<allocator || revision!=0) throw new ArgumentException("Reused city identity."); }
-            else if(revision!=rev && revision!=checked(rev+1)) throw new ArgumentException("Invalid city revision.");
-            else if(previous.structures.ContainsKey(id)!=structures.ContainsKey(id) || previous.ground.ContainsKey(id)!=ground.ContainsKey(id) ||
-                previous.properties.Contains(id)!=properties.Contains(id) || previous.fenceHosts.ContainsKey(id)!=fenceHosts.ContainsKey(id) ||
-                previous.SpatialOwner(id).Definition!=SpatialOwner(id).Definition || previous.SpatialOwner(id).Anchor!=SpatialOwner(id).Anchor ||
-                structures.TryGetValue(id,out var s) && (s.Height!=previous.structures[id].Height || s.Caller!=previous.structures[id].Caller))
-                throw new ArgumentException("City owner kind cannot change.");
-            else if(revision==rev && !SamePayload(previous,id)) throw new ArgumentException("Changed city payload requires revision.");
-            if(old.ContainsKey(id) && previous.State.Producers.SingleOrDefault(p=>p.OwnerId==id) is {} p &&
-                State.Producers.SingleOrDefault(p=>p.OwnerId==id)!=p)
-                throw new ArgumentException("Initial city population snapshot cannot change.");
+            if(ReferenceEquals(site.Construction[k],updated.Construction[k])) continue;
+            if(changed>=0 || site.Construction[k].Offset!=updated.Construction[k].Offset) return null;
+            changed=k;
         }
+        if(changed<0 || site.Construction[changed].Callback is not {} old) return null;
+        var position=-1;
+        for(var i=0;i<Callbacks.Length;i++) if(ReferenceEquals(Callbacks[i],old)) { position=i; break; }
+        if(position<0) return null;
+        var callback=updated.Construction[changed].Callback;
+        if(callback!=null && callback.HandlerId!=old.HandlerId) return null;
+        // The checks the complete constructor applies to what changed.
+        if(updated.Revision<0) throw new ArgumentException("Invalid city identity graph.");
+        ValidateStructure(updated);
+        if(callback!=null)
+        {
+            ValidateCallback(callback);
+            for(var i=0;i<Callbacks.Length;i++)
+                if(i!=position && (Callbacks[i].Registration==callback.Registration || Callbacks[i].Order==callback.Order))
+                    throw new ArgumentException("Duplicate city callback handles.");
+        }
+        return new(this,index,updated,callback==null ? Callbacks.RemoveAt(position) : Callbacks.SetItem(position,callback));
+    }
+    private CityGraph(CityGraph previous,int index,CityStructure updated,ImmutableArray<ScheduledAction> callbacks)
+    {
+        Profile=previous.Profile;
+        State=previous.State with {Structures=previous.State.Structures.SetItem(index,updated)};
+        Identities=previous.Identities.SetItem(previous.State.Properties.Length+index,(updated.Id,updated.Revision));
+        Callbacks=callbacks;
+        structureIndex=previous.structureIndex; ground=previous.ground; properties=previous.properties;
+        fenceHosts=previous.fenceHosts; fencesByOwner=previous.fencesByOwner; producers=previous.producers;
+        structureOwners=(SpatialEntity?[])previous.structureOwners.Clone();
+        structureOwners[index]=null;
+    }
+    // The world/successor checks of one changed identity (see WithProgress).
+    internal void ValidateProgress(CityGraph previous,MixedWorld world,SpatialEntity entity)
+    {
+        var id=entity.Id;
+        var before=previous.Identities[previous.State.Properties.Length+previous.structureIndex[id]];
+        ValidateSuccessorIdentity(previous,id,StructureOrNull(id)!.Revision,before.Revision,0);
+        if(!MatchesOwner(world,entity)) throw new ArgumentException("Invalid city spatial owner.");
     }
     private bool SamePayload(CityGraph before,long id)
     {
-        var a=before.structures.GetValueOrDefault(id);var b=structures.GetValueOrDefault(id);
+        var a=before.StructureOrNull(id);var b=StructureOrNull(id);
         return (a==null ? b==null : b!=null && a with {Halves=b.Halves,Construction=b.Construction}==b &&
                 a.Halves.SequenceEqual(b.Halves) && a.Construction.SequenceEqual(b.Construction)) &&
-            before.State.Properties.SingleOrDefault(p=>p.Id==id)==State.Properties.SingleOrDefault(p=>p.Id==id) &&
+            before.properties.GetValueOrDefault(id)==properties.GetValueOrDefault(id) &&
             before.ground.GetValueOrDefault(id)==ground.GetValueOrDefault(id) &&
             before.fenceHosts.GetValueOrDefault(id)==fenceHosts.GetValueOrDefault(id) &&
-            before.State.Producers.SingleOrDefault(p=>p.OwnerId==id)==State.Producers.SingleOrDefault(p=>p.OwnerId==id) &&
+            before.producers.GetValueOrDefault(id)==producers.GetValueOrDefault(id) &&
             SameFences(before,id);
     }
     internal bool SameFences(CityGraph? before,long id)
@@ -421,20 +532,31 @@ public sealed class CityCandidate
         if(callbacks.Where(a=>a.HandlerId.StartsWith("city/construction/",StringComparison.Ordinal))
                 .Any(a=>a.DueMinute-clock.AbsoluteMinute>119))
             throw new ArgumentException("City schedule capacity exceeded.");
-        if(callbacks.Any(a=>!clock.Pending.Contains(a))) throw new ArgumentException("Missing city callback registration.");
+        if(!callbacks.IsEmpty)
+        {
+            // One hash set instead of a linear Contains per callback. The struct
+            // enumerator keeps the default-array failure a NullReferenceException.
+            var pending=new HashSet<ScheduledAction>(clock.Pending.Length);
+            foreach(var a in clock.Pending) pending.Add(a);
+            if(callbacks.Any(a=>!pending.Contains(a))) throw new ArgumentException("Missing city callback registration.");
+        }
         var railway=StationaryConstruction.Bindings(construction.World).Keys.ToHashSet(StringComparer.Ordinal);
         if(clock.Pending.Any(a=>railway.Contains(a.HandlerId) && (a.Interval!=0 || a.DueMinute-clock.AbsoluteMinute>119)))
             throw new ArgumentException("Invalid railway construction schedule in city candidate.");
-        var trains=(construction.World.Fleet?.Trains ?? []).Where(t=>t.State!=TrainOperationalState.Unplaced).Select(t=>MixedSessionState.TrainHandler(t.Id));
-        if(clock.Pending.Any(a=>trains.Contains(a.HandlerId) && a.Interval!=0))
+        var trains=(construction.World.Fleet?.Trains ?? []).Where(t=>t.State!=TrainOperationalState.Unplaced).Select(t=>MixedSessionState.TrainHandler(t.Id)).ToArray();
+        var trainSet=trains.ToHashSet(StringComparer.Ordinal);
+        if(clock.Pending.Any(a=>trainSet.Contains(a.HandlerId) && a.Interval!=0))
             throw new ArgumentException("Invalid city train callback interval.");
         var station=StationLifecycle.Timers(construction.World.Stations);
         var expected=railway.Concat(trains).Concat(station.Select(a=>a.HandlerId)).Concat(callbacks.Select(a=>a.HandlerId)).ToArray();
         if(expected.Distinct(StringComparer.Ordinal).Count()!=expected.Length || clock.Pending.IsDefault ||
             clock.Pending.Length!=expected.Length || clock.Pending.Select(a=>a.HandlerId).Distinct(StringComparer.Ordinal).Count()!=expected.Length)
             throw new ArgumentException("Invalid detached city queue membership.");
-        var bindings=expected.ToDictionary(id=>id,_=>(Action)(()=>{}),StringComparer.Ordinal);
-        Simulation.Clock.Restore(clock,bindings); RandomStreams.Restore(random);
+        // Every pending handler must be one of the expected (distinct) ones:
+        // a set lookup instead of a no-op closure per handler.
+        var bound=new HashSet<string>(expected,StringComparer.Ordinal);
+        Action noop=()=>{};
+        Simulation.Clock.Restore(clock,null,id=>bound.Contains(id) ? noop : null); RandomStreams.Restore(random);
         StationLifecycle.Validate(construction.World.Stations,clock);
         if(construction.Accounts.Transactions.Any(t=>t.AbsoluteMinute>clock.AbsoluteMinute) ||
             construction.World.Fleet?.Trains.Any(t=>t.PurchaseMinute>clock.AbsoluteMinute)==true)

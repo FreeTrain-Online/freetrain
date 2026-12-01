@@ -174,6 +174,20 @@ public sealed class SpatialIndex
         if (builder == null && state.NextEntityId == NextEntityId) return this;
         return new(this, state.NextEntityId, next, builder?.ToImmutable() ?? edits);
     }
+    // One entity with unchanged id, anchor and footprint (a new revision): the
+    // overlay entries of its cells now point at it, as WithState would set them.
+    internal SpatialIndex WithEntity(int index, SpatialEntity entity)
+    {
+        var previous = Entities[index];
+        if (entity.Id != previous.Id || entity.Anchor != previous.Anchor || !ReferenceEquals(entity.Footprint, previous.Footprint) ||
+            entity.Revision < 0 || entity.Definition == null)
+            throw new ArgumentException("Invalid entity graph.");
+        entity.Definition.Validate();
+        var builder = edits.ToBuilder();
+        foreach (var (position, transparent) in entity.Footprint.At(entity.Anchor))
+            builder[position] = (entity, transparent);
+        return new(this, NextEntityId, Entities.SetItem(index, entity), builder.ToImmutable());
+    }
     public VoxelOccupancy At(Location position)
     {
         if (!Space.ContainsVoxel(position)) return new(VoxelStatus.Outside, null, true);
