@@ -1603,7 +1603,8 @@
             "leaseRequired",
             "controlBusy",
             "operationUnavailable",
-            "controllerReferenced"
+            "controllerReferenced",
+            "moneyLimit"
           ]
         },
         "arguments": {
@@ -8816,7 +8817,8 @@
         "cityConsumerUnavailable",
         "controllerUnavailable",
         "minuteRejected",
-        "clockLimit"
+        "clockLimit",
+        "moneyLimit"
       ],
       "description": "Why the host paused the clock by itself. Reads carry it until a successful run or minute, or a world replacement; absent means no halt."
     },

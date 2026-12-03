@@ -162,6 +162,26 @@ symbols, dispositions, owners and acceptance conditions. Corrections also carry
 | ECON-D019 | Int32 trade totals/commission/price impact wrap on large trades. | Checked Int64 intermediates. |
 | ECON-D024 | Zero business-type score throws in company accounting. | Zero sales/share. |
 
+## Addendum: ECON-D033 money limit (3 December 2026)
+
+The owner directed this correction after P8-01 was signed. The pinned review
+JSON is unchanged, so ECON-D033 lives here and in the code it governs.
+
+| Decision | Status | ExAV discrepancy | Adapted behavior |
+| --- | --- | --- | --- |
+| ECON-D033 | **Correction** (ECON-POLICY-001) | Cash is a `long`, but ExAV builds with `CheckForOverflowUnderflow=false`. Earning past Int64 wraps cash negative, and `AccountManager.transact` then adds the bankruptcy increment about 10^9 times, each with a modal message. | Money stays within signed Int64. A booking that would push cash, the rescue total or genre history past that range throws `MoneyLimitException` and changes nothing. Commands and previews report `moneyLimit`, with one EN/JA message that names the maximum. A scheduled booking rolls its minute back and halts with `haltReason` `moneyLimit`. Commands still run while halted, so players can spend before Run. |
+
+Cash was already 64-bit end to end: the port ledger uses checked `long`, the wire
+sends decimal strings, and the client formats with `BigInt`. No type or save change
+was needed, and protocol 13 gains only additive enum values. Spending never hits the
+limit, because rescues keep cash representable. Earnings and history totals can.
+The code comment sits on `MoneyLimitException` in `ConstructionAccounting.cs`.
+
+Genre history folds lazily, so a history-total overflow surfaces at journal
+compaction or at `HistoryAt` rather than at the booking that caused it. P8-03,
+which extends the ledger, and P8-06, whose reports read `HistoryAt`, must refuse
+it at booking time. Reports must never throw.
+
 ## Cross-phase dependency handoff
 
 Consume [P7's city handoff](web-parity-p8-city-handoff.md) as delivered:

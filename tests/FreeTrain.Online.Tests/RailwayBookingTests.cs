@@ -168,7 +168,7 @@ public class RailwayBookingTests
             if (Str(e,"outcome") == "reject")
             {
                 if (Long(i,"increment") <= 0) Assert.Throws<ArgumentException>(() => Book());
-                else Assert.Throws<OverflowException>(() => Book());
+                else Assert.Throws<MoneyLimitException>(() => Book()); // cash leaving Int64 (ECON-D033)
             }
             else
             {
@@ -178,11 +178,11 @@ public class RailwayBookingTests
         }
         var huge = new ConstructionAccounts(0,new(1)).Book(ConstructionBooking.Spend(long.MaxValue),1,new(0),"large-rescue");
         Assert.Equal(0,huge.Cash); Assert.Equal(long.MaxValue,huge.TopUps);
-        Assert.Throws<OverflowException>(() => huge.Book(ConstructionBooking.Spend(1),2,new(0),"counter-overflow"));
-        Assert.Throws<OverflowException>(() => new ConstructionAccounts(-1,new(1)).Book(ConstructionBooking.Spend(long.MaxValue),1,new(0),"count-overflow"));
+        Assert.Throws<MoneyLimitException>(() => huge.Book(ConstructionBooking.Spend(1),2,new(0),"counter-overflow"));
+        Assert.Throws<MoneyLimitException>(() => new ConstructionAccounts(-1,new(1)).Book(ConstructionBooking.Spend(long.MaxValue),1,new(0),"count-overflow"));
         var nearlyFull = new ConstructionAccounts(0,new(1)).Book(ConstructionBooking.Spend(long.MaxValue-1),1,new(0),"prepare");
         var before = nearlyFull.Capture();
-        Assert.Throws<OverflowException>(() => nearlyFull.Book(new([new(AccountGenre.RailService,1),new(AccountGenre.RailService,1)]),2,new(0),"late-failure"));
+        Assert.Throws<MoneyLimitException>(() => nearlyFull.Book(new([new(AccountGenre.RailService,1),new(AccountGenre.RailService,1)]),2,new(0),"late-failure"));
         Assert.Equal(before,nearlyFull.Capture());
     }
 
@@ -269,13 +269,13 @@ public class RailwayBookingTests
         var state = new MixedConstructionState(MixedWorld.FromTerrain(RailwayProfiles.Bundled,terrain),new(long.MinValue));
         var before = JsonSerializer.Serialize(state.Accounts.Capture());
         var charge = ConstructionBooking.Spend(1); var spatial = new SpatialState(2,[entity]);
-        Assert.Throws<OverflowException>(() => state.Replace(0,terrain,spatial,[voxel],[],charge,new(0),"overflow"));
+        Assert.Throws<MoneyLimitException>(() => state.Replace(0,terrain,spatial,[voxel],[],charge,new(0),"overflow"));
         Assert.Throws<InvalidOperationException>(() => state.Replace(1,terrain,spatial,[voxel],[],charge,new(0),"stale"));
         Assert.Throws<ArgumentException>(() => state.Replace(0,terrain,spatial,[],[],charge,new(0),"partial"));
         Assert.Throws<ArgumentException>(() => state.Replace(0,terrain,spatial,[voxel],[],charge,new(0),""));
         var edited = CornerTerrain.Apply(terrain,CornerTerrain.Preview(terrain,new(14,14,2),"raise"));
         var id = edited.Spatial.NextEntityId; var (newEntity,newVoxel) = Track(id);
-        Assert.Throws<OverflowException>(() => state.Replace(0,edited,new(id+1,edited.Spatial.Entities.Add(newEntity)),
+        Assert.Throws<MoneyLimitException>(() => state.Replace(0,edited,new(id+1,edited.Spatial.Entities.Add(newEntity)),
             [newVoxel],[],charge,new(0),"late-terrain-overflow"));
         Assert.Equal(before,JsonSerializer.Serialize(state.Accounts.Capture()));
         Assert.Same(terrain,state.World.Terrain); Assert.Empty(state.World.Spatial.Entities);

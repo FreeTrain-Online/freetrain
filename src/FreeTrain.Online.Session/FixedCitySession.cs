@@ -61,7 +61,7 @@ public sealed partial class SessionHost
                     return new(q,true,null,FixedCityCost(plan),positions,[]);
                 }
                 catch(Exception ex) when(ex is ArgumentException or OverflowException or InvalidDataException)
-                { return new(q,false,"invalidPlacement",0,[],[]); }
+                { return new(q,false,Rejections.Code(ex,"invalidPlacement"),0,[],[]); }
             }, q.ExpectedMinute);
         }
     }
@@ -79,6 +79,6 @@ public sealed partial class SessionHost
             ConsumeQuote(command.Query); return null;
         }
         catch(InvalidOperationException ex) when(ex.Message is "staleEpoch" or "staleRevision" or "operationUnavailable") {return ex.Message;}
-        catch(Exception ex) when(ex is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException) {return "invalidPlacement";}
+        catch(Exception ex) when(ex is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException) {return Rejections.Code(ex,"invalidPlacement");}
     }
 }

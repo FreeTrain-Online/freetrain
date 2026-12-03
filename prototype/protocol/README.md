@@ -94,6 +94,13 @@ minute, or a world replacement, clears it. A failing Step on an already paused w
 publishes no revision. Its `operationUnavailable` rejection instead carries the
 cause as `arguments.reason`. The field was added within protocol 12 and is never saved.
 
+Money stays within signed Int64 (ECON-D033). A command or quote whose booking would
+take cash, rescue totals or genre history past that range is refused atomically with
+the rejection code `moneyLimit`; previews report it as their `reason`. A scheduled
+booking that would do so rolls the minute back and halts with `haltReason`
+`moneyLimit`, so players can spend funds before running again. ExAV instead wrapped
+cash negative. Both enum values are additive within protocol 13.
+
 `prototype-profile.json` / `prototypeXY` remain explicit historical regression data.
 Unknown identities block reveal. Clients can advertise multiple installed content
 versions with repeated `contentVersion` query parameters; the server requires its

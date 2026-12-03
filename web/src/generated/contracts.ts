@@ -85,7 +85,8 @@ export type PlaybackRate = 0.125 | 0.25 | 0.5 | 1 | 2;
 /**
  * Why the host paused the clock by itself. Reads carry it until a successful run or minute, or a world replacement; absent means no halt.
  */
-export type HaltReason = "cityConsumerUnavailable" | "controllerUnavailable" | "minuteRejected" | "clockLimit";
+export type HaltReason =
+  "cityConsumerUnavailable" | "controllerUnavailable" | "minuteRejected" | "clockLimit" | "moneyLimit";
 export type CommandPayload =
   | {
       kind: "run";
@@ -1693,7 +1694,8 @@ export interface Rejected {
     | "leaseRequired"
     | "controlBusy"
     | "operationUnavailable"
-    | "controllerReferenced";
+    | "controllerReferenced"
+    | "moneyLimit";
   arguments: {
     [k: string]: string;
   };

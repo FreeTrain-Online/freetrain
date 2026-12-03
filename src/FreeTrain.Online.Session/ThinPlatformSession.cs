@@ -36,7 +36,7 @@ public sealed partial class SessionHost
                 {
                     try { MixedWire.ValidateTransition(state,ThinPlatformConstruction.Commit(state,plan)); }
                     catch (Exception ex) when (ex is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException)
-                    { reason = plan.Booking.Charges.Length > NormalRailwayConstruction.MaximumAccountTransactions
+                    { reason = ex is MoneyLimitException ? Rejections.MoneyLimit : plan.Booking.Charges.Length > NormalRailwayConstruction.MaximumAccountTransactions
                         ? "accountCapacityLimit" : "constructionOverflow"; }
                 }
                 static PositionRead P(Location p) => new(p.X,p.Y,p.Z);
@@ -62,6 +62,6 @@ public sealed partial class SessionHost
         }
         catch (InvalidOperationException ex) when (ex.Message is "staleEpoch" or "staleRevision" or "operationUnavailable") { return ex.Message; }
         catch (Exception ex) when (ex is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException)
-        { return "invalidPlacement"; }
+        { return Rejections.Code(ex,"invalidPlacement"); }
     }
 }

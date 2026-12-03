@@ -57,7 +57,7 @@ public sealed partial class SessionHost
                             .Distinct().Select(Position).ToArray());
                 }
                 catch(Exception ex) when(ex is ArgumentException or OverflowException or InvalidDataException)
-                {return new(q,false,"invalidPlacement",0,[],[],[]);}
+                {return new(q,false,Rejections.Code(ex,"invalidPlacement"),0,[],[],[]);}
             },q.ExpectedMinute);
         }
     }
@@ -74,7 +74,7 @@ public sealed partial class SessionHost
             mixedState=after;terrainState=null;ConsumeQuote(command.Query);return null;
         }
         catch(InvalidOperationException ex) when(ex.Message is "staleEpoch" or "staleRevision" or "operationUnavailable") {return ex.Message;}
-        catch(Exception ex) when(ex is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException) {return "invalidPlacement";}
+        catch(Exception ex) when(ex is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException) {return Rejections.Code(ex,"invalidPlacement");}
     }
     private static bool CanApplyLand(LandQuery query, LandTradePlan plan) =>
         query.Action is "inspect" or "cover" || query.Action == "fence" && query.FenceSide == null ||

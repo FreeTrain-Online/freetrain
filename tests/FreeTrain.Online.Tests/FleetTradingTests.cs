@@ -144,7 +144,8 @@ public class FleetTradingTests
         if(cause=="cash")s=Session(accounts:new(long.MinValue));
         if(cause=="revision")s=new(s.Construction,s.Provenance,revision:long.MaxValue);
         var bytes=SaveCodec.Write(s);
-        Assert.Throws<OverflowException>(()=>FleetTrading.QuotePurchase(s,Stock.Binding,1,1));
+        var error=Assert.ThrowsAny<OverflowException>(()=>FleetTrading.QuotePurchase(s,Stock.Binding,1,1));
+        Assert.Equal(cause=="cash",error is MoneyLimitException); // ECON-D033 money limit vs other overflow
         Assert.Equal(bytes,SaveCodec.Write(s));
     }
 
@@ -261,7 +262,7 @@ public class FleetTradingTests
     [Fact]
     public void Revenue_overflow_malformed_records_zero_receipts_and_negative_cash_keep_source_accounting_rules()
     {
-        var accounts=new ConstructionAccounts(long.MaxValue);Assert.Throws<OverflowException>(()=>accounts.Earn(1,1,new(0),"overflow"));
+        var accounts=new ConstructionAccounts(long.MaxValue);Assert.Throws<MoneyLimitException>(()=>accounts.Earn(1,1,new(0),"overflow"));
         Assert.Empty(accounts.Transactions);Assert.Equal(long.MaxValue,accounts.Cash);
         var earned=new ConstructionAccounts(-20,new(100)).Earn(5,1,new(0),"earn");
         Assert.Equal(85,earned.Cash);Assert.Equal(1,earned.TopUps);Assert.Equal(5,earned.Transactions[0].Revenue);
@@ -270,6 +271,6 @@ public class FleetTradingTests
             Assert.Throws<ArgumentException>(()=>ConstructionAccounts.Restore(earned.Capture() with{Transactions=[entry]}));
         Assert.Single(new ConstructionAccounts().Earn(0,1,new(0),"zero").Transactions);
         var s=Buy(Session());s=Session(s.World,new(long.MaxValue));var bytes=SaveCodec.Write(s);
-        Assert.Throws<OverflowException>(()=>FleetTrading.QuoteSale(s,s.Fleet!.Trains[0].Id));Assert.Equal(bytes,SaveCodec.Write(s));
+        Assert.Throws<MoneyLimitException>(()=>FleetTrading.QuoteSale(s,s.Fleet!.Trains[0].Id));Assert.Equal(bytes,SaveCodec.Write(s));
     }
 }

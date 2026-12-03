@@ -200,7 +200,7 @@ public class LandTradingTests
         var original=SaveCodec.Write(s);Assert.Throws<OverflowException>(()=>Plan(s,b:P with {X=15}));Assert.Equal(original,SaveCodec.Write(s));
         s=Trade(Empty(),b:P with {X=15});
         s=new(new(s.World,new ConstructionAccounts(long.MaxValue-30)),s.Provenance,clock:s.Clock.Capture(),random:s.Random.Capture(),revision:s.Revision);
-        original=SaveCodec.Write(s);Assert.Throws<OverflowException>(()=>Plan(s,"sell",b:P with {X=15}));Assert.Equal(original,SaveCodec.Write(s));
+        original=SaveCodec.Write(s);Assert.Throws<MoneyLimitException>(()=>Plan(s,"sell",b:P with {X=15}));Assert.Equal(original,SaveCodec.Write(s));
     }
     [Fact]
     public void Land_browser_fixture_and_transport_use_actual_canonical_trade_successor()

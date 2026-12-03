@@ -302,7 +302,7 @@ public class RailwayConstructionTests
         Rejected(NormalRailwayConstruction.PreviewBuild(w,P,End),"constructionOverflow");
         var accounts=new ConstructionAccounts(long.MinValue);w=World();var state=new MixedConstructionState(w,accounts);
         var plan=NormalRailwayConstruction.PreviewBuild(w,P,End);
-        Assert.True(plan.Legal);Assert.Throws<OverflowException>(()=>NormalRailwayConstruction.Apply(state,plan,new(GameTime.StartMinute)));
+        Assert.True(plan.Legal);Assert.Throws<MoneyLimitException>(()=>NormalRailwayConstruction.Apply(state,plan,new(GameTime.StartMinute)));
         Assert.Empty(w.Voxels);Assert.Empty(accounts.Transactions);Assert.Equal(1,w.Spatial.NextEntityId);
         Assert.Equal(ProtocolIdentity.MaximumRailwayVoxels,NormalRailwayConstruction.MaximumRailwayVoxels);
         Assert.Equal(ProtocolIdentity.MaximumAccountTransactions,NormalRailwayConstruction.MaximumAccountTransactions);

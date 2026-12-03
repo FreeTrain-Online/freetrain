@@ -36,7 +36,7 @@ public sealed partial class SessionHost
             } else return "invalidInput";
             changed=changed with {Revision=checked(selected.Revision+1)};
             return PublishControllers(state,new(f.Profile,f.RootGroupId,f.Trains,f.Groups,f.Controllers.Replace(selected,changed),f.ColorTest),state.World.Spatial.NextEntityId);
-        } catch(Exception e) when(e is ArgumentException or InvalidOperationException or OverflowException or InvalidDataException or FormatException){return "invalidInput";}
+        } catch(Exception e) when(e is ArgumentException or InvalidOperationException or OverflowException or InvalidDataException or FormatException){return Rejections.Code(e,"invalidInput");}
     }
     // All controller edits enter the same FIFO/receipt/epoch boundary as train
     // commands. Drafts carry member revisions, independent of the moving clock.
@@ -141,7 +141,7 @@ public sealed partial class SessionHost
             }
             return PublishControllers(state,new(f.Profile,f.RootGroupId,f.Trains,f.Groups,rows,f.ColorTest),nextId);
         }
-        catch(Exception e) when(e is ArgumentException or InvalidOperationException or OverflowException or InvalidDataException){return "invalidInput";}
+        catch(Exception e) when(e is ArgumentException or InvalidOperationException or OverflowException or InvalidDataException){return Rejections.Code(e,"invalidInput");}
     }
     private string? AssignFleetController(AssignFleetControllerCommand command)
     {
@@ -167,6 +167,6 @@ public sealed partial class SessionHost
             var error=PublishControllers(state,new(f.Profile,f.RootGroupId,trains,groups,f.Controllers,f.ColorTest),state.World.Spatial.NextEntityId);
             return error;
         }
-        catch(Exception e) when(e is ArgumentException or InvalidOperationException or OverflowException or InvalidDataException){return "invalidInput";}
+        catch(Exception e) when(e is ArgumentException or InvalidOperationException or OverflowException or InvalidDataException){return Rejections.Code(e,"invalidInput");}
     }
 }

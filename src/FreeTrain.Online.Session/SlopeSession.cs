@@ -65,6 +65,6 @@ public sealed partial class SessionHost
         }
         catch (InvalidOperationException ex) when (ex.Message is "staleEpoch" or "staleRevision" or "operationUnavailable") { return ex.Message; }
         catch (Exception ex) when (ex is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException)
-        { return "invalidPlacement"; }
+        { return Rejections.Code(ex,"invalidPlacement"); }
     }
 }

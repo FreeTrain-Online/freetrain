@@ -271,7 +271,7 @@ public class MixedCityRegressionTests(ITestOutputHelper output)
             }), typeof(ArgumentException),
             (_, after) => after.PassengerEffects.Any(e => e is StationPassengerEffect.LandValue { Amount: > 0 })),
         // Cash exactly one unit short: the first real unload revenue overflows.
-        "booking" => new(false, false, s => Overfunded(s), typeof(OverflowException),
+        "booking" => new(false, false, s => Overfunded(s), typeof(MoneyLimitException),
             (before, after) => after.Construction.Accounts.Transactions.Any(t => t.Revenue > 0 && t.Sequence > before.Construction.Accounts.Transactions[^1].Sequence)),
         // The development handler draws, fits and builds; a later failure in
         // the same callback discards the site and every draw.
@@ -347,13 +347,15 @@ public class MixedCityRegressionTests(ITestOutputHelper output)
         var state = fault.Transparent ? fault.Inject(M.Open(saved)) : M.Open(saved);
         using var h = new SessionHost(state, "owner", TerrainProfiles.Resolve, RailwayProfiles.Resolve);
         var snapshot = h.Snapshot();
+        // Money leaving Int64 has its own reason (ECON-D033); other faults are generic.
+        var reason = kind == "booking" ? HaltReasons.MoneyLimit : HaltReasons.MinuteRejected;
         var step = Assert.IsType<RejectedMessage>(await M.Send(h, new StepCommand()));
-        Assert.Equal(("operationUnavailable", HaltReasons.MinuteRejected), (step.Code, step.Arguments!["reason"]));
+        Assert.Equal(("operationUnavailable", reason), (step.Code, step.Arguments!["reason"]));
         Assert.Equal(saved, await M.Save(h)); Assert.Equal(snapshot.Revision, h.Snapshot().Revision);
         Assert.IsType<AcceptedMessage>(await M.Send(h, new RunCommand()));
         h.Pump(1);
         var halted = h.Snapshot();
-        Assert.True(halted.Paused); Assert.Equal(snapshot.Tick, halted.Tick); Assert.Equal(HaltReasons.MinuteRejected, halted.HaltReason);
+        Assert.True(halted.Paused); Assert.Equal(snapshot.Tick, halted.Tick); Assert.Equal(reason, halted.HaltReason);
         // Run and the halt each publish a session revision; nothing else changes.
         Assert.Equal(WithoutRevision(saved), WithoutRevision(await M.Save(h)));
         if (kind is "completion" or "allocator")

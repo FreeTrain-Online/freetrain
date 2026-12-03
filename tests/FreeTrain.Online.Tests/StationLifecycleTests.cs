@@ -280,7 +280,7 @@ public class StationLifecycleTests
     public void Late_booking_overflow_and_clock_range_or_capacity_failure_leave_every_original_subset_unchanged()
     {
         var s=Session(accounts:new(long.MinValue));var before=Snapshot(s);var candidate=Candidate(s,Graph([Building()],[Platform()]));
-        Assert.Throws<OverflowException>(()=>StationLifecycle.Commit(s,candidate,ConstructionBooking.Spend(1),"overflow"));Assert.Equal(before,Snapshot(s));
+        Assert.Throws<MoneyLimitException>(()=>StationLifecycle.Commit(s,candidate,ConstructionBooking.Spend(1),"overflow"));Assert.Equal(before,Snapshot(s));
         var atEnd=Session(GameTime.MaximumMinute-1);before=Snapshot(atEnd);
         Assert.Throws<ArgumentOutOfRangeException>(()=>StationLifecycle.Commit(atEnd,Candidate(atEnd,Graph([Building()])),ConstructionBooking.None,"range"));
         Assert.Equal(before,Snapshot(atEnd));

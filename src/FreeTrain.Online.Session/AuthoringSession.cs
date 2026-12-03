@@ -18,7 +18,7 @@ public sealed partial class SessionHost
             var candidate=(mixedState is {} mixed ? MixedTerrain.Draft(mixed.World) : new CornerTerrainDraft(state.World)).Finish();
             PublishTerrain(candidate,command.Enabled);return null;
         }
-        catch(Exception ex) when(ex is ArgumentException or OverflowException or InvalidDataException){return "invalidPlacement";}
+        catch(Exception ex) when(ex is ArgumentException or OverflowException or InvalidDataException){return Rejections.Code(ex,"invalidPlacement");}
     }
     private (AuthoringTerrainPlan Plan,RandomStreamsState Random) PlanAuthoring(CornerTerrainQuery query)
     {
@@ -60,6 +60,6 @@ public sealed partial class SessionHost
             PublishTerrain(candidate,random:random,reclaimedCity:reclaimed);ConsumeQuote(query); return null;
         }
         catch(InvalidOperationException ex) when(ex.Message is "staleEpoch" or "staleRevision" or "operationUnavailable"){return ex.Message;}
-        catch(Exception ex) when(ex is ArgumentException or OverflowException or InvalidDataException){return "invalidPlacement";}
+        catch(Exception ex) when(ex is ArgumentException or OverflowException or InvalidDataException){return Rejections.Code(ex,"invalidPlacement");}
     }
 }

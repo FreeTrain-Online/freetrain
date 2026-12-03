@@ -165,8 +165,9 @@ public class StationBuildingSessionTests
         {
             var state=new MixedSessionState(new(w,accounts),empty.Provenance,clock:new(517,0,[]),revision:w.Revision);
             using var h=Host(state);var before=await Save(h);var q=Query(h);
-            Assert.Equal("constructionOverflow",h.PreviewStationBuilding(q).Reason);
-            Assert.Equal("invalidPlacement",Assert.IsType<RejectedMessage>(await Send(h,new EditStationBuildingCommand(q,Definition.Price))).Code);
+            // Cash leaving Int64 is a money-limit refusal (ECON-D033), not a geometry overflow.
+            Assert.Equal("moneyLimit",h.PreviewStationBuilding(q).Reason);
+            Assert.Equal("moneyLimit",Assert.IsType<RejectedMessage>(await Send(h,new EditStationBuildingCommand(q,Definition.Price))).Code);
             Assert.Equal(before,await Save(h));
         }
     }

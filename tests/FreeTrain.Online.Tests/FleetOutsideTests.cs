@@ -186,7 +186,8 @@ public partial class FleetMovementTests
         }
         else s=Session(s.World,s.Clock.Capture(),new(long.MaxValue));
         var bytes=SaveCodec.Write(s);var world=s.World;
-        Assert.Throws<OverflowException>(()=>s.AdvanceOneMinute());Assert.Same(world,s.World);Assert.Equal(bytes,SaveCodec.Write(s));AssertOccupancy(s);
+        var error=Assert.ThrowsAny<OverflowException>(()=>s.AdvanceOneMinute());Assert.Equal(failure=="cash",error is MoneyLimitException); // ECON-D033
+        Assert.Same(world,s.World);Assert.Equal(bytes,SaveCodec.Write(s));AssertOccupancy(s);
     }
 
     [Fact]

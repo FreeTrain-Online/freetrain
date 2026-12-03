@@ -153,7 +153,7 @@ public class StationPassengerExchangeTests
         var s = WithPassengers(Scene(), 39, new(18, 17, 6));
         s = new(new(s.World, new ConstructionAccounts(long.MaxValue)), s.Provenance, clock: s.Clock.Capture(), revision: s.Revision);
         var before = SaveCodec.Write(s);
-        Assert.Throws<OverflowException>(() => StationPassengerExchange.Unload(s, 1, s.Fleet!.Trains[0].Id));
+        Assert.Throws<MoneyLimitException>(() => StationPassengerExchange.Unload(s, 1, s.Fleet!.Trains[0].Id));
         Assert.Equal(before, SaveCodec.Write(s));
     }
 

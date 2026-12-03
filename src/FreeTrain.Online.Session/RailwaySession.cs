@@ -88,7 +88,7 @@ public sealed partial class SessionHost
                 {
                     try { MixedWire.ValidateTransition(state,StationaryConstruction.Commit(state,plan)); }
                     catch (Exception ex) when (ex is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException)
-                    { reason = "constructionOverflow"; }
+                    { reason = Rejections.Code(ex,"constructionOverflow"); }
                 }
                 static PositionRead P(Location p) => new(p.X,p.Y,p.Z);
                 var losses = plan.Reclaimed.Select(r => new RailwayLossRead("reclamation",P(r.Entity.Anchor),r.Entity.Id,null))
@@ -151,7 +151,7 @@ public sealed partial class SessionHost
         }
         catch (InvalidOperationException ex) when (ex.Message is "staleEpoch" or "staleRevision" or "operationUnavailable") { return ex.Message; }
         catch (Exception ex) when (ex is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException)
-        { return "invalidPlacement"; }
+        { return Rejections.Code(ex,"invalidPlacement"); }
     }
 
     private static (RoadConstructionPlan? Plan, MixedSessionState? After) PlanRoad(MixedSessionState state, RailwayQuery query)
@@ -182,7 +182,7 @@ public sealed partial class SessionHost
         }
         catch (Exception e) when (e is ArgumentException or OverflowException or InvalidDataException)
         {
-            return new(query, false, "constructionOverflow", 0, false, [], [], []);
+            return new(query, false, Rejections.Code(e,"constructionOverflow"), 0, false, [], [], []);
         }
     }
 }

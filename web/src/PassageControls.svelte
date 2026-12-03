@@ -63,7 +63,7 @@
  </fieldset>
  </form>
  <details><summary>{text.help}</summary><p class="hint">{text.passageHelp}</p></details>
- <p role="status" data-testid="passage-status">{checking?text.checkingGeometry:failed?text.geometryFailed:stale?text.railStale:result?result.legal?(part==='stairs'?text.stairLegal:text.passageLegal):result.reason==='outside'?text.trainOutside:result.reason==='stairTarget'?text.stairTarget:result.reason==='stairNeighbor'?text.stairNeighbor:result.reason==='passageTarget'?text.passageTarget:text.passageGeometry:anchor?text.passagePickEnd:part==='stairs'?text.stairPick:text.passagePick}</p>
+ <p role="status" data-testid="passage-status">{checking?text.checkingGeometry:failed?text.geometryFailed:stale?text.railStale:result?result.legal?(part==='stairs'?text.stairLegal:text.passageLegal):result.reason==='outside'?text.trainOutside:result.reason==='stairTarget'?text.stairTarget:result.reason==='stairNeighbor'?text.stairNeighbor:result.reason==='passageTarget'?text.passageTarget:result.reason==='moneyLimit'?text.moneyLimit:text.passageGeometry:anchor?text.passagePickEnd:part==='stairs'?text.stairPick:text.passagePick}</p>
  {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}
  {#if result}<p data-testid="passage-cost">{text.cornerCost}: ¥{result.cost} · {text.stationCells}: {result.positions.length}</p>{/if}
  {#if result?.positions.length}<button type="button" onclick={()=>onframe(result!.positions)}>{text.passageFrame}</button>{/if}

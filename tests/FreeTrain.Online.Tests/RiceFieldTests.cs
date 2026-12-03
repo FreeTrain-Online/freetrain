@@ -108,7 +108,7 @@ public class RiceFieldTests
     public void Later_source_receipt_overflow_abandons_prior_staged_rice_cells_and_charges()
     {
         var seed=Seed();var s=new MixedSessionState(new(seed.World,new ConstructionAccounts(long.MinValue+3000000,new(1))),seed.Provenance,clock:seed.Clock.Capture(),random:seed.Random.Capture(),revision:seed.Revision);
-        var bytes=SaveCodec.Write(s);Assert.Throws<OverflowException>(()=>Plan(s,b:new(15,13,2)));Assert.Equal(bytes,SaveCodec.Write(s));
+        var bytes=SaveCodec.Write(s);Assert.Throws<MoneyLimitException>(()=>Plan(s,b:new(15,13,2)));Assert.Equal(bytes,SaveCodec.Write(s));
     }
     [Fact]
     public void Rice_replaces_static_farms_but_preserves_forest_mountains_and_real_rail_neighbors()

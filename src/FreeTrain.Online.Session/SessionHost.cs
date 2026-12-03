@@ -431,6 +431,13 @@ public sealed partial class SessionHost : IDisposable
             Halt(HaltReasons.ControllerUnavailable);
             return false;
         }
+        catch (MoneyLimitException)
+        {
+            // A scheduled booking would take funds past Int64 (ECON-D033). The minute
+            // has rolled back; commands still run, so players can spend before Run.
+            Halt(HaltReasons.MoneyLimit);
+            return false;
+        }
         catch (Exception e) when (e is OverflowException or ArgumentException or CityDevelopmentInvalidStateException)
         {
             // Candidate validation/arithmetic, or an explicit development

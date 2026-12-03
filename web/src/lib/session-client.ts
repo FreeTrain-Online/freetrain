@@ -5,6 +5,8 @@ import type { Accepted, Command, Rejected, CornerTerrainQuery, CornerTerrainPrev
 type DeepReadonly<T> = T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T;
 export type ReadState = DeepReadonly<Snapshot>;
 export type ConnectionStatus = 'loading' | 'ready' | 'disconnected' | 'accessRequired' | 'incompatible';
+// A quote refused because funds would leave the range the server can record (ECON-D033).
+export class MoneyLimitError extends Error {}
 export interface SessionClient {
   readonly anonymousAccess?: boolean;
   readonly connectionStage?: 'bootstrap' | 'joining' | 'synchronizing';

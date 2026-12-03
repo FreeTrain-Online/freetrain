@@ -110,6 +110,6 @@ public sealed partial class SessionHost
             ConsumeQuote(query); return null;
         }
         catch (InvalidOperationException ex) when (ex.Message is "staleEpoch" or "staleRevision" or "operationUnavailable") { return ex.Message; }
-        catch (Exception ex) when (ex is ArgumentException or OverflowException or InvalidDataException) { return "invalidPlacement"; }
+        catch (Exception ex) when (ex is ArgumentException or OverflowException or InvalidDataException) { return Rejections.Code(ex,"invalidPlacement"); }
     }
 }

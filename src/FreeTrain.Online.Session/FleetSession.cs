@@ -45,7 +45,7 @@ public sealed partial class SessionHost
             mixedState=after;terrainState=null;ConsumeQuote(command.Query); return null;
         }
         catch(InvalidOperationException e) when(e.Message is "staleEpoch" or "staleRevision" or "operationUnavailable"){return e.Message;}
-        catch(Exception e) when(e is ArgumentException or OverflowException or InvalidOperationException or InvalidDataException){return "invalidInput";}
+        catch(Exception e) when(e is ArgumentException or OverflowException or InvalidOperationException or InvalidDataException){return Rejections.Code(e,"invalidInput");}
     }
     private MixedSessionState DeploymentState(FleetDeploymentQuery query)
     {
@@ -91,7 +91,7 @@ public sealed partial class SessionHost
         }
         catch(InvalidOperationException e) when(e.Message is "staleEpoch" or "staleRevision" or "operationUnavailable"){return e.Message;}
         catch(InvalidOperationException e) when(DeploymentReason(e.Message)){return "invalidPlacement";}
-        catch(Exception e) when(e is ArgumentException or OverflowException or InvalidOperationException or InvalidDataException){return "invalidInput";}
+        catch(Exception e) when(e is ArgumentException or OverflowException or InvalidOperationException or InvalidDataException){return Rejections.Code(e,"invalidInput");}
     }
     private string? RenameFleet(RenameFleetCommand command)
     {
@@ -108,6 +108,6 @@ public sealed partial class SessionHost
             var after=state.Successor(state.Revision,new(world,state.Construction.Accounts),state.ConstructionMode);
             MixedWire.ValidateTransition(state,after);mixedState=after;return null;
         }
-        catch(Exception e) when(e is ArgumentException or OverflowException or InvalidOperationException or InvalidDataException){return "invalidInput";}
+        catch(Exception e) when(e is ArgumentException or OverflowException or InvalidOperationException or InvalidDataException){return Rejections.Code(e,"invalidInput");}
     }
 }

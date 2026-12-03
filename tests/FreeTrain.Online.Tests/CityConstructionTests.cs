@@ -129,7 +129,7 @@ public class CityConstructionTests
     public void Rejected_start_minute_and_demolition_preserve_accounts_allocator_clock_and_random()
     {
         var s=Empty(accounts:new(long.MinValue,new(1)));var saved=Json(s.Random);var clock=Json(s.Clock);
-        Assert.Throws<OverflowException>(()=>Start(s));
+        Assert.Throws<MoneyLimitException>(()=>Start(s));
         Assert.Equal(saved,Json(s.Random));Assert.Equal(clock,Json(s.Clock));Assert.Equal(1,s.Construction.World.Spatial.NextEntityId);
         Assert.Empty(s.Construction.Accounts.Transactions);
         s=Script(Empty(),[(80,0),(2,1),(80,0),(80,0),(80,0)]);s=Start(s);

@@ -5,6 +5,7 @@
   import {onDestroy,tick} from 'svelte';
   import {messages} from './lib/localization.ts';
   import type {ShellModel,ShellState} from './lib/shell-model.ts';
+  import {MoneyLimitError} from './lib/session-client.ts';
   import type {FleetTradePreview,FleetTradeQuery} from './generated/contracts.ts';
   import {stocks,stockText,stockAvailable,formationCars,formationPreviewCars,tradeQuery,currentQuote,permittedLengths} from './lib/stock-catalog.ts';
   import CatalogPreview from './CatalogPreview.svelte';
@@ -16,7 +17,7 @@
   const text=$derived(messages[view.locale]), read=$derived(view.read!);
   let tab=$state<'purchase'|'owned'|'controllers'>('purchase'),company=$state(''),type=$state(''),search=$state(''),stockId=$state(stocks[0].id);
   let length=$state(1),quantity=$state(1),trainId=$state(''),draft=$state(''),draftRevision=$state(''),dirty=$state(false),composing=$state(false);
-  let quote=$state<FleetTradePreview>(),loading=$state(false),failed=$state(false),submitting=$state(false);
+  let quote=$state<FleetTradePreview>(),loading=$state(false),failed=$state(false),moneyLimit=$state(false),submitting=$state(false);
   let deploymentControls=$state<FleetDeploymentControls>();
   export function cancelDeployment(){return deploymentControls?.cancelDraft()??false;}
   let controller:AbortController|undefined;
@@ -51,9 +52,9 @@
   async function preview(query:FleetTradeQuery){
     if(disabled||loading)return;
     quoteLauncher=document.activeElement instanceof HTMLElement?document.activeElement:undefined;
-    cancel();const request=new AbortController();controller=request;loading=true;failed=false;
+    cancel();const request=new AbortController();controller=request;loading=true;failed=false;moneyLimit=false;
     try{const result=await model.previewFleetTrade(query,request.signal);if(controller===request)quote=result;}
-    catch{if(!request.signal.aborted)failed=true;}
+    catch(error){if(!request.signal.aborted){failed=true;moneyLimit=error instanceof MoneyLimitError;}}
     finally{if(controller===request){loading=false;controller=undefined;}}
   }
   async function confirm(){
@@ -148,7 +149,7 @@
       </div>
     </div>
   {/if}
-  {#if failed}<p role="alert">{text.stockQuoteFailed}</p>{/if}
+  {#if failed}<p role="alert">{moneyLimit?text.moneyLimit:text.stockQuoteFailed}</p>{/if}
 </div>
 {#if quote}
   <DecisionModal leftAligned title={text[quote.query.action==='buy'?'stockBuying':'stockSelling']} oncancel={()=>{if(!submitting)cancel(true);}}>

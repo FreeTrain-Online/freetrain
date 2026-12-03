@@ -130,7 +130,7 @@ public static class NetworkEndpoints
                 return Results.Json(session.PreviewSpatial(query), NetworkSession.Json);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
-            { return Results.BadRequest(new { code = "invalidInput" }); }
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
             catch (InvalidOperationException)
             { return Results.Json(new { code = "staleEpoch" }, statusCode: 409); }
         });
@@ -151,7 +151,7 @@ public static class NetworkEndpoints
                 return Results.Json(session.PreviewCorner(query),NetworkSession.Json);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
-            { return Results.BadRequest(new { code = "invalidInput" }); }
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
@@ -172,7 +172,7 @@ public static class NetworkEndpoints
                 return Results.Json(session.PreviewRemoval(query),NetworkSession.Json);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
-            { return Results.BadRequest(new { code = "invalidInput" }); }
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
@@ -193,7 +193,7 @@ public static class NetworkEndpoints
                 return Results.Json(session.PreviewFleetTrade(query),NetworkSession.Json);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
-            { return Results.BadRequest(new { code = "invalidInput" }); }
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
@@ -214,7 +214,7 @@ public static class NetworkEndpoints
                 return Results.Json(session.PreviewFleetDeployment(query),NetworkSession.Json);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
-            { return Results.BadRequest(new { code = "invalidInput" }); }
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
@@ -235,7 +235,7 @@ public static class NetworkEndpoints
                 return Results.Json(session.PreviewCity(query),NetworkSession.Json);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
-            { return Results.BadRequest(new { code = "invalidInput" }); }
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
@@ -256,7 +256,7 @@ public static class NetworkEndpoints
                 return Results.Json(session.PreviewLand(query),NetworkSession.Json);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
-            { return Results.BadRequest(new { code = "invalidInput" }); }
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
@@ -277,7 +277,7 @@ public static class NetworkEndpoints
                 return Results.Json(session.PreviewFixedCity(query),NetworkSession.Json);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
-            { return Results.BadRequest(new { code = "invalidInput" }); }
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
@@ -298,7 +298,7 @@ public static class NetworkEndpoints
                 return Results.Json(session.PreviewStationBuilding(query),NetworkSession.Json);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
-            { return Results.BadRequest(new { code = "invalidInput" }); }
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
@@ -319,7 +319,7 @@ public static class NetworkEndpoints
                 return Results.Json(session.PreviewPassage(query),NetworkSession.Json);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
-            { return Results.BadRequest(new { code = "invalidInput" }); }
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
@@ -340,7 +340,7 @@ public static class NetworkEndpoints
                 return Results.Json(session.PreviewThinPlatform(query),NetworkSession.Json);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
-            { return Results.BadRequest(new { code = "invalidInput" }); }
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
@@ -361,7 +361,7 @@ public static class NetworkEndpoints
                 return Results.Json(session.PreviewWidePlatform(query),NetworkSession.Json);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
-            { return Results.BadRequest(new { code = "invalidInput" }); }
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
@@ -382,7 +382,7 @@ public static class NetworkEndpoints
                 return Results.Json(session.PlatformProperties(query),NetworkSession.Json);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
-            { return Results.BadRequest(new { code = "invalidInput" }); }
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
@@ -403,7 +403,7 @@ public static class NetworkEndpoints
                 return Results.Json(session.StationInformation(query),NetworkSession.Json);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
-            { return Results.BadRequest(new { code = "invalidInput" }); }
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
@@ -424,7 +424,7 @@ public static class NetworkEndpoints
                 return Results.Json(session.PreviewRailway(query),NetworkSession.Json);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
-            { return Results.BadRequest(new { code = "invalidInput" }); }
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
@@ -445,7 +445,7 @@ public static class NetworkEndpoints
                 return Results.Json(session.PreviewSlope(query),NetworkSession.Json);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
-            { return Results.BadRequest(new { code = "invalidInput" }); }
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });

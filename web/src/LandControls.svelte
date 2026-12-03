@@ -100,7 +100,7 @@
  <button type="button" onclick={()=>{cancelDraft();onpick();}}>{pickLabel}</button>
  </fieldset><p class="hint">{help}</p><button disabled={blocked||status==='checking'}>{text[editingFence?'fenceReview':groundAction?'groundCheck':'landCheck']}</button>
  </form>
- <p role="status" data-testid="land-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:result?result.legal?text[editingFence?'fenceReviewReady':groundAction?'groundReviewReady':'cityLegal']:result.reason==='noEligibleCells'?text.landNoCells:text.cityInvalid:pickLabel}</p>
+ <p role="status" data-testid="land-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:result?result.legal?text[editingFence?'fenceReviewReady':groundAction?'groundReviewReady':'cityLegal']:result.reason==='noEligibleCells'?text.landNoCells:result.reason==='moneyLimit'?text.moneyLimit:text.cityInvalid:pickLabel}</p>
  {#if result}<details><summary>{text.landSkipped}: {skipped.length}</summary><ul>{#each skipped as c}<li>{c.position.x}, {c.position.y}, {c.position.z} · {text[editingFence&&c.status==='notCover'?'fenceEmpty':skipReasons[c.status as keyof typeof skipReasons]??'landNotProperty']}</li>{/each}</ul></details>
  {#if result.reclaimed.length}<details open><summary>{text.landReclaimed}: {result.reclaimed.length}</summary><ul>{#each result.reclaimed as r}<li>{r.ownerId} · {r.position.x}, {r.position.y}, {r.position.z}{#if !groundAction} · ¥{(BigInt(r.value)+BigInt(r.removalCost)).toLocaleString(view.locale)}{/if}</li>{/each}</ul></details>{/if}{/if}
  {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}

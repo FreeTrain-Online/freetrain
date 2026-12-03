@@ -3,6 +3,8 @@ import fixture from '../../prototype/protocol/fixtures/snapshot.json' with { typ
 import removal from '../../prototype/protocol/fixtures/delta-removal.json' with { type: 'json' };
 import type { Delta, Snapshot } from '../src/generated/contracts.ts';
 import {reconnectSchedule, sessionCloseReason} from '../src/lib/session-close.ts';
+import { locales } from '../src/lib/localization.ts';
+import { railwayReasons } from '../src/lib/railway-edit.ts';
 function assert(condition: unknown): asserts condition { if (!condition) throw new Error('Assertion failed'); }
 Deno.test('delta applies complete scalar/entity/track changes immutably with explicit removals', () => {
   const state = structuredClone(fixture) as Snapshot;
@@ -17,6 +19,15 @@ Deno.test('delta applies complete scalar/entity/track changes immutably with exp
   assert(result.tracks.some(t => t.position.x === 23 && t.shape === 'buffer'));
   assert(Object.isFrozen(result) && Object.isFrozen(result.tracks));
   assert(state.revision === '0' && state.trains.length === 1);
+});
+Deno.test('money limit (ECON-D033) is a halt reason and rejection code with text in every locale', () => {
+  const halted = parseMessage(JSON.stringify({ ...removal, paused: true, haltReason: 'moneyLimit' })) as Delta;
+  assert(applyDelta(structuredClone(fixture) as Snapshot, halted)!.haltReason === 'moneyLimit');
+  const rejected = parseMessage(JSON.stringify({ type: 'rejected', requestId: 'r1', code: 'moneyLimit', arguments: {} }));
+  assert(rejected.type === 'rejected' && rejected.code === 'moneyLimit');
+  assert(railwayReasons.moneyLimit === 'moneyLimit');
+  for (const locale of Object.values(locales))
+    assert(locale.messages.moneyLimit.includes('9,223,372,036,854,775,807') && locale.messages.haltMoneyLimit.trim().length > 0);
 });
 Deno.test('host halt reason parses, applies with its delta and clears when a later delta omits it', () => {
   const state = structuredClone(fixture) as Snapshot;

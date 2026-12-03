@@ -44,7 +44,7 @@ export const railwayReasons = {
   existingMiddleRail:'railMiddle',cannotAttach:'railAttach',invalidRailPattern:'railPattern',
   unavailableRailBinding:'railBinding',unavailablePierBinding:'railBinding',unavailableCrossingBinding:'railBinding',
   unavailableReclamationHandler:'railBinding',platformDependency:'railPlatform',railwayCapacityLimit:'railVoxelCapacity',
-  accountCapacityLimit:'railJournalCapacity',constructionOverflow:'railOverflow',
+  accountCapacityLimit:'railJournalCapacity',constructionOverflow:'railOverflow',moneyLimit:'moneyLimit',
 } as const;
 
 export const railwayLossLabels = {

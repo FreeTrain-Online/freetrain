@@ -123,6 +123,8 @@ public static class HaltReasons
     public const string ControllerUnavailable = "controllerUnavailable";
     public const string MinuteRejected = "minuteRejected";
     public const string ClockLimit = "clockLimit";
+    // A scheduled booking would take funds past the largest Int64 amount (ECON-D033).
+    public const string MoneyLimit = "moneyLimit";
 }
 public sealed record RemovedRead(string[] TrainIds, string[] StationIds, string[] BuildingIds, PositionRead[] TrackPositions,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long[]? EntityIds = null);

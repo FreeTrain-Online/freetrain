@@ -2,7 +2,7 @@ import {currentCityDraft} from './city-edit.ts';
 import { createDepartureEvents } from './departure-events.ts';
 import { loadEnabledContent, type EnabledContent } from './optional-content.ts';
 import type { Accepted, Command, Join, Rejected, SoundEvent, DepartureBell } from '../generated/contracts.ts';
-import type { ConnectionStatus, ReadState, SessionClient } from './session-client.ts';
+import { MoneyLimitError, type ConnectionStatus, type ReadState, type SessionClient } from './session-client.ts';
 import { applyDelta, immutable, parseMessage, parseSpatialPreview, parseCornerPreview, parseRailwayPreview, parseSlopePreview, parseRemovalPreview, parseCityPreview, parseFixedCityPreview, parseLandPreview, parseStationBuildingPreview, parseThinPlatformPreview, parsePassagePreview, parseWidePlatformPreview, parsePlatformProperties, parseStationInformation, parseFleetTradePreview, parseFleetDeploymentPreview } from './protocol.ts';
 import { removalQueryKey } from './object-removal.ts';
 import { isRailwayPromotion, railwayQueryKey, slopeQueryKey, RailwayPreviewRequestError } from './railway-edit.ts';
@@ -331,6 +331,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
       const identity=join;
       if(disposed||status!=='ready'||!identity)throw new Error('Unavailable');
       const response=await fetch(`/api/fleet/preview?${selectedCompatibility}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(query),credentials:'same-origin',signal:AbortSignal.any([signal,controller.signal,AbortSignal.timeout(10000)])});
+      if(response.status===400&&(await response.json().catch(()=>null))?.code==='moneyLimit')throw new MoneyLimitError('Fleet quote exceeds the money limit');
       if(!response.ok)throw new Error('Fleet quote unavailable');
       const preview=parseFleetTradePreview(await response.json());
       if(disposed||join!==identity||status!=='ready'||JSON.stringify(preview.query)!==JSON.stringify(query))throw new Error('Stale fleet quote');

@@ -24,6 +24,6 @@ public sealed partial class SessionHost
             if(command.Configuration.Revision!=revision)return "invalidInput";
             var graph=new FleetGraph(fleet.Profile,fleet.RootGroupId,fleet.Trains,fleet.Groups,fleet.Controllers,FleetWire.Color(command.Configuration));
             return PublishControllers(state,graph,next);
-        } catch(Exception e) when(e is ArgumentException or InvalidOperationException or OverflowException or InvalidDataException){return "invalidInput";}
+        } catch(Exception e) when(e is ArgumentException or InvalidOperationException or OverflowException or InvalidDataException){return Rejections.Code(e,"invalidInput");}
     }
 }

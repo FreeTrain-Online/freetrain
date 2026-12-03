@@ -32,7 +32,7 @@ public sealed partial class SessionHost
         }
         catch (InvalidOperationException e) when (e.Message is "staleEpoch" or "staleRevision" or "operationUnavailable") { return e.Message; }
         catch (CityConsumerUnavailableException) { return "operationUnavailable"; }
-        catch (Exception e) when (e is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException) { return "invalidInput"; }
+        catch (Exception e) when (e is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException) { return Rejections.Code(e,"invalidInput"); }
     }
     private static CitySettingsCandidate Candidate(CitySettingsValuesRead v) => new(v.LandPriceScale, v.MaximumPricePower,
         v.StrengthDiffusion, v.ReplacementFactor, v.PopulationScale, v.PopulationPower, v.Alpha, v.UpdateFrequencyHours,

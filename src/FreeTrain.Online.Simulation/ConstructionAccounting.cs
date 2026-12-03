@@ -16,6 +16,23 @@ public static class AccountGenres
         _ => throw new ArgumentException("Unknown account genre.") };
 }
 
+// ECON-D033 (owner-directed, 3 December 2026): ExAV keeps cash in an unchecked
+// Int64 (CheckForOverflowUnderflow=false), so earning past Int64.MaxValue wraps cash
+// negative and AccountManager.transact then adds the bankruptcy increment about 10^9
+// times. The port refuses instead: a booking that would take cash, rescue totals or
+// genre history outside Int64 throws this, leaving the accounts unchanged. Commands
+// report `moneyLimit`; a scheduled minute rolls back and halts with `moneyLimit`.
+// It derives from OverflowException so every existing overflow guard still rejects.
+public sealed class MoneyLimitException() : OverflowException("Money amount exceeds the largest representable value.");
+internal static class Money
+{
+    public static long Add(long a, long b)
+    {
+        try { return checked(a + b); }
+        catch (OverflowException) { throw new MoneyLimitException(); }
+    }
+}
+
 public sealed record EconomicSettings(long BankruptcyIncrement = 10_000_000_000);
 public sealed record AccountCharge(AccountGenre Genre, long Amount);
 
@@ -55,8 +72,8 @@ public sealed record AccountRecorder(long Day, long Month, long Year, long Yeste
 {
     public const int DayAgoLength = 32, MonthAgoLength = 13;
     public static AccountRecorder Zero { get; } = new(0,0,0,0,0,0,ImmutableArray.Create(new long[DayAgoLength]),ImmutableArray.Create(new long[MonthAgoLength]));
-    public long MonthTotal => checked(Day + Month);
-    public long YearTotal => checked(MonthTotal + Year);
+    public long MonthTotal => Money.Add(Day, Month);
+    public long YearTotal => Money.Add(MonthTotal, Year);
     public bool IsZero => Day == 0 && Month == 0 && Year == 0 && Yesterday == 0 && LastMonth == 0 && LastYear == 0 &&
         DayAgo.All(v => v == 0) && MonthAgo.All(v => v == 0);
     public bool Same(AccountRecorder other) => Day == other.Day && Month == other.Month && Year == other.Year &&
@@ -69,16 +86,16 @@ public sealed record AccountRecorder(long Day, long Month, long Year, long Yeste
             throw new ArgumentException("Invalid account history.");
         _ = YearTotal;
     }
-    internal AccountRecorder Add(long amount) => amount == 0 ? this : this with { Day = checked(Day + amount) };
+    internal AccountRecorder Add(long amount) => amount == 0 ? this : this with { Day = Money.Add(Day, amount) };
     // Source onClock at 0:00 of `day`, whose calendar date selects month and
     // April fiscal-year rollover.
     internal AccountRecorder Roll(GameTime day)
     {
         if (IsZero) return this;
-        var month = checked(Month + Day);
+        var month = Money.Add(Month, Day);
         var next = this with { Day = 0, Month = month, Yesterday = Day, DayAgo = Shift(DayAgo, Day) };
         if (day.DayOfMonth != 1) return next;
-        next = next with { Year = checked(next.Year + month), LastMonth = month, MonthAgo = Shift(MonthAgo, month), Month = 0 };
+        next = next with { Year = Money.Add(next.Year, month), LastMonth = month, MonthAgo = Shift(MonthAgo, month), Month = 0 };
         return day.Month == 4 ? next with { LastYear = next.Year, Year = 0 } : next;
     }
     private static ImmutableArray<long> Shift(ImmutableArray<long> values, long first)
@@ -189,7 +206,7 @@ public sealed class ConstructionAccounts
             (cash, var rescues) = Spend(cash,checked(entry.Expenditure-entry.Revenue),state.Settings.BankruptcyIncrement);
             if (entry.Sequence != sequence || entry.TopUps != rescues || entry.CashAfter != cash)
                 throw new ArgumentException("Inconsistent transaction history.");
-            sequence = checked(sequence + 1); topUps = checked(topUps + rescues); previous = entry;
+            sequence = checked(sequence + 1); topUps = Money.Add(topUps, rescues); previous = entry;
         }
         return new(state.InitialCash,state.Settings,state.Transactions,state.Baseline,cash,topUps,sequence);
     }
@@ -210,7 +227,7 @@ public sealed class ConstructionAccounts
         var history = Baseline?.History ?? AccountHistory.Zero; var topUps = Baseline?.TopUps ?? 0; var last = Baseline?.Last;
         foreach (var entry in Transactions.AsSpan(0, excess))
         {
-            history = Fold(history,last,entry); topUps = checked(topUps + entry.TopUps); last = entry;
+            history = Fold(history,last,entry); topUps = Money.Add(topUps, entry.TopUps); last = entry;
         }
         return new(InitialCash,Settings,Transactions.RemoveRange(0,excess),new(topUps,last!,history),Cash,TopUps,NextSequence);
     }
@@ -255,7 +272,7 @@ public sealed class ConstructionAccounts
         foreach (var charge in booking.Charges)
         {
             (cash, var rescueCount) = Spend(cash,charge.Amount,Settings.BankruptcyIncrement);
-            topUps = checked(topUps + rescueCount);
+            topUps = Money.Add(topUps, rescueCount);
             entries.Add(new(sequence,worldRevision,time.AbsoluteMinute,operation,charge.Genre,charge.Amount,rescueCount,cash));
             sequence = checked(sequence + 1);
         }
@@ -280,16 +297,21 @@ public sealed class ConstructionAccounts
         ValidateContext(worldRevision,time,operation,Previous,allowSameRevision);
         var (cash, rescues) = Spend(Cash,-amount,Settings.BankruptcyIncrement);
         var entry = new AccountTransaction(NextSequence,worldRevision,time.AbsoluteMinute,operation,genre,0,rescues,cash,amount);
-        return new(InitialCash,Settings,Transactions.Add(entry),Baseline,cash,checked(TopUps+rescues),checked(NextSequence+1));
+        return new(InitialCash,Settings,Transactions.Add(entry),Baseline,cash,Money.Add(TopUps,rescues),checked(NextSequence+1));
     }
 
     // Closed form of the source while(cash < 0) loop. Widening the rescue
     // calculation avoids negating Int64.MinValue and billions of loop iterations;
     // the actual subtraction and final counters must still fit signed Int64.
+    // ExAV wraps here instead (unchecked long); see MoneyLimitException (ECON-D033).
     internal static (long Cash, long TopUps) Spend(long cash, long amount, long increment)
     {
-        var remainder = checked(cash - amount);
-        var count = remainder < 0 ? (-(Int128)remainder + increment - 1) / increment : 0;
-        return (checked((long)(remainder + count * increment)),checked((long)count));
+        try
+        {
+            var remainder = checked(cash - amount);
+            var count = remainder < 0 ? (-(Int128)remainder + increment - 1) / increment : 0;
+            return (checked((long)(remainder + count * increment)),checked((long)count));
+        }
+        catch (OverflowException) { throw new MoneyLimitException(); }
     }
 }

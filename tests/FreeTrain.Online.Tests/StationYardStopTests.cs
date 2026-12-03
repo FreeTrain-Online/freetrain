@@ -263,7 +263,9 @@ public partial class StationYardStopTests
         }
         var target=s.Clock.Capture().Pending.Single(t=>t.HandlerId.StartsWith("train/",StringComparison.Ordinal)).DueMinute;
         while(s.Clock.Time.AbsoluteMinute<target-1)s.AdvanceOneMinute();
-        var before=SaveCodec.Write(s);Assert.Throws<OverflowException>(()=>s.AdvanceOneMinute());
+        // Cash leaving Int64 is the money limit (ECON-D033); counters/queue/late stay generic overflow.
+        var before=SaveCodec.Write(s);var error=Assert.ThrowsAny<OverflowException>(()=>s.AdvanceOneMinute());
+        Assert.Equal(failure is "cash" or "departureCash",error is MoneyLimitException);
         Assert.Equal(before,SaveCodec.Write(s));Assert.Empty(s.PassengerEffects);Assert.Empty(s.DepartureBells);
     }
 }
