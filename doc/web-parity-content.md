@@ -362,3 +362,16 @@ P7-22 uses the two Standard definitions and one A3 definition in road
 construction, the catalog and the map inspector. Existing prepared crops,
 seasonal surfaces and keyed alpha masks serve all three styles.
 [Road bindings and MAN-O04 optional membership](web-parity-road-rendering.md).
+
+## P8-01 economy content denominator
+
+2 December 2026: [economy source contract](web-parity-economy-contract.md) and
+[exact declaration/data records](parity/economy-review.json) reconcile the 13
+P8-assigned declarations (five account genres, four docking panels, two menus with
+their `<settings>`, the stadium picker and structure) and the bundled stock data:
+39 business types, 71 companies and 9 events in manifest order, Shift_JIS, with
+commented examples excluded. `sample.xml` is commented out of the manifest and
+stays inert source-only data. No optional pack declares an account genre. This is
+source review, not import, recipe/gallery or gameplay acceptance; the
+[text overlay](parity/economy-localization-review.json) classifies the
+manifest/data names without claiming EN/JA delivery.

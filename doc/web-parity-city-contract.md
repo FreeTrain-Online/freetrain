@@ -165,6 +165,8 @@ replacement protects owned entities and construction sites. Station scores are
 nonlinear transport-log values and train-call counts, not unique trains or
 arithmetic daily passenger means.
 
+**P8-01 supersession — 2 December 2026:** under the owner porting policy, [ECON-D010](web-parity-economy-contract.md#decision-register) replaces CITY-D015's accumulating `price +=` with assignment of the current valuation from P8-09, when the price first becomes tradable. ExAV (and original FreeTrain) grow the list price without bound on every 14–28-day repricing. P7 consumers read the corrected price and P7 traces are rebased once, together with the new `subsidiaries` listing draw (ECON-D009). The P7-01 records above stay unchanged as historical evidence.
+
 ## Cross-phase dependency handoff
 
 Consume [P6's concrete interfaces](web-parity-p7-p8-station-handoff.md): extend

@@ -172,3 +172,14 @@ inspector/settings/authority delivery follows P7's playable slices. See the
 three bundled road definitions, empty extension menus, settings presets versus
 world saves, actual category metadata versus proposed economics, and event-driven
 stadium demand remain distinct meanings.
+
+## P8-01 economy text scope — 2 December 2026
+
+The [economy localization review](parity/economy-localization-review.json)
+classifies 898 source literals and 141 manifest/data text records with stable
+hashes, context and historical English donors. Shared option/appearance literals
+stay with P1/P9. No wording is credited as shipped. Meaning decisions ECON-T001–006
+fix that 借入/負債総額 mean outstanding bank loans, bank amounts are yen (the
+designer 千円 labels are residue), stock quantities are units of 100 shares and
+時間外 does not block trading, the balance sheet is computed, opponent names stay
+proper nouns, and bankruptcy shows one notification per booking.

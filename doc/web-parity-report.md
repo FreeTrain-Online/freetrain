@@ -286,3 +286,24 @@ This review authorizes no new source semantic correction, save/protocol/content
 change, limit increase or runtime/native/optional/P11 acceptance. EXAV-06/07/11/
 13/15, MAN-O04/05/A20 and DEV-A07/D06 are reconciled through reciprocal operations;
 P9 final action/manual closure and all earlier measured capacity misses remain.
+
+## P8-01 economy decision and coverage overlay — 2 December 2026
+
+[Economy contract](web-parity-economy-contract.md), [source records](parity/economy-review.json)
+and [text dispositions](parity/economy-localization-review.json) close source review
+for 13 P8 declarations and 325 controls, with 79 pinned source/manifest/data/project
+files and 24 resources. P8 gameplay remains unimplemented; P8-02 independent
+fixtures are next. Existing P0 and P7 evidence remains immutable.
+
+The owner porting policy (ECON-POLICY-001) keeps ExAV behavior unless it is an
+obvious bug or an order-of-magnitude mismatch. ECON-D005/010/011/012/014/016/019/024
+are such corrections: bank liabilities shown as 0, the cumulative subsidiary price
+(superseding CITY-D015's accumulation from P8-09), EXAV-SCN-D02 bank totals, the
+unscaled 5,000,000 loan limit, the counter's closing-hour admission, the dead 30-day
+loan warning, Int32 stock trade arithmetic (EXAV-SCN-D04) and a zero-score division.
+Each records the ExAV discrepancy and the code comment its implementing slice must
+leave. Ungated stock trading, whole-year interest and half-owner subsidiary trading
+stay source-faithful. Streams, callbacks, bookings, genres and roles follow existing
+plan adaptations. No save/protocol/content change, limit increase or runtime/native/
+optional/P11 acceptance is granted; the fifth genre is P8-03's reviewed contract
+change.

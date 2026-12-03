@@ -703,3 +703,28 @@ stack/volume/cost review, natural construction, owner inspection/removal and act
 height-multiplied station demand. Browser/domain/pixel evidence is scoped in that
 report. P7-12 full catalog reconciliation, P7-13 comprehensive provider refresh,
 P7-25–29 growth and native/optional/performance gates remain with their owners.
+
+## P8-01 economy workflow bindings
+
+2 December 2026: [source contract](web-parity-economy-contract.md),
+[exact records](parity/economy-review.json) and [translation dispositions](parity/economy-localization-review.json).
+All 13 P8-assigned declarations and 325 controls in 17 workflow families have named
+owners; 34 shared option/appearance controls stay with P1/P9. Source specification
+only; P8-02 independent fixtures and runtime delivery remain open. MAN-A20 bank,
+stock, subsidiary and balance-sheet obligations, MAN-W10/A13 report periods and
+histories, MAN-M05 stadium construction and MAN-E16 bankruptcy options are
+reconciled. Eight owner-directed corrections (ECON-POLICY-001) carry recorded ExAV
+discrepancies; DEV-P42/D06 proposal economics and alpha multipliers stay excluded.
+
+| Operation | Requirements | Owner | Controls / source contract |
+| --- | --- | --- | --- |
+| `ledger` | MAN-A10, MAN-E09, MAN-A20, DEV-A05, DEV-A06, DEV-P16, DEV-P42, DEV-D06, EXAV-02, EXAV-04, EXAV-11, EXAV-12, EXAV-D01 | P8-03/P8-04/P8-05 | No player control of its own; every P8 transaction books through it and every report/inspector reads it. |
+| `reports` | MAN-M02, MAN-W10, MAN-A13, MAN-E04, EXAV-14 | P8-06 | Sales report: cash and debts lines; six period tabs (today, yesterday, this month, last month, this year, last year); per-genre sales/expenditure/balance rows; genre display editor (available/selected lists, OK/Cancel); local font; history window launchers. |
+| `histories` | MAN-A13, MAN-E04, EXAV-14 | P8-07 | 30-day and 12-month history tables; Sales/Expenditures/Balance selector; genre display editor; local font. |
+| `bankruptcy` | MAN-E16, MAN-A20, EXAV-02, EXAV-D01 | P8-08 | Owner-only shared bankruptcy increment (10,000,000,000 / 100,000,000,000 / 1,000,000,000,000); local show-message preference; bankruptcy notification. |
+| `balance-sheet` | MAN-A20, MAN-E04 | P8-21 | Balance-sheet view: computed assets (cash, deposits, securities, subsidiaries, owned land), liabilities (bank loans) and net position; no editing. |
+| `subsidiary-market` | MAN-A20, MAN-E04, EXAV-07, EXAV-15 | P8-09/P8-10 | Own/other-company toggle; listing (name, valuation, profit, sales, cost); Go to; Buy/Sell with quote review and Confirm/Cancel. |
+| `bank` | MAN-A20, EXAV-02, EXAV-15, EXAV-D01 | P8-11/P8-12 | Counter: borrow (1/3/5 years, MAX, amount), repay (selected loans, MAX), fixed deposit (1/3/5 years, 95/75/50/25%), cancel now / at maturity; rate and interest displays; cash and liabilities. Bankbook: loans and deposits list, status (open/closed/holiday), counter call. |
+| `stocks` | MAN-A20, EXAV-15, EXAV-D01 | P8-13/P8-14/P8-15/P8-16 | Market list and selected company; buy/sell number editors (units of 100 shares) with commission and total; daily/monthly price chart; holdings list with assessed value and gain; market status. |
+| `stadium` | MAN-M05, MAN-A20, DEV-P15, EXAV-06, EXAV-15 | P8-17/P8-18/P8-19/P8-20 | Special-structure picker; placement/removal on flat ground; property dialog: stadium and team names, reinforce and PR (10,000,000 each), season record, past results with score/attendance and upcoming fixtures. |
+| `options-boundary` | MAN-E16, EXAV-14 | P1/P9 | Not a P8 control set: message style, names/poles/bounding box/trees, fonts, surface allocation and day/night appearance remain local presentation owned by P1/P9. |
