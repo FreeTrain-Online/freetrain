@@ -19,13 +19,13 @@ Deno.test('literal mixed Save10 schema, snapshot and complete removal delta pres
  assert.equal(next.cash,'6999800000');assert.equal(next.mixed!.voxels.length,3);assert.equal(next.mixed!.voxels[0].supportedOwnerId,'7');
  assert.equal(next.entities!.length,6);assert.equal(next.terrain!.nextEntityId,'7');assert.equal(next.mixed!.nextEntityId,'11');
  assert.equal(before.mixed!.voxels.length,4);assert.equal(next.mixed!.accounts.transactions.length,3);
- const schema=await json('save-v11.schema.json'),validate=new Ajv({strict:true}).compile(schema),save=await json('saves/mixed-v11.json');
+ const schema=await json('save-v12.schema.json'),validate=new Ajv({strict:true}).compile(schema),save=await json('saves/mixed-v12.json');
  assert(validate(save),JSON.stringify(validate.errors));assert.equal(validate({...save,saveVersion:7}),false);
 });
 Deno.test('a folded journal baseline replays like the entries it replaced and the retained window slides across deltas',async()=>{
  const before=await scene(),delta=parseMessageValue(await json('fixtures/delta-mixed.json')) as Delta;
  const zero={day:'0',month:'0',year:'0',yesterday:'0',lastMonth:'0',lastYear:'0',dayAgo:Array(32).fill('0'),monthAgo:Array(13).fill('0')};
- const genres=['{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}','{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}','{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}','{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}'] as const;
+ const genres=['{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}','{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}','{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}','{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}','{2669F15B-66F2-4c77-8A48-1A20783EB9F5}'] as const;
  type Accounts=NonNullable<NonNullable<Snapshot['mixed']>['accounts']>;
  const fold=(a:Accounts,n:number):Accounts=>({...a,transactions:a.transactions.slice(n),baseline:{
   topUps:String(a.transactions.slice(0,n).reduce((sum,e)=>sum+BigInt(e.topUps),0n)),last:a.transactions[n-1],
@@ -35,6 +35,11 @@ Deno.test('a folded journal baseline replays like the entries it replaced and th
  assert(validSnapshot(parseMessageValue(folded) as Snapshot));
  const tampered=structuredClone(folded);tampered.mixed!.accounts!.baseline!.last.cashAfter='1';
  assert.throws(()=>parseMessageValue(tampered),/Incompatible world/);
+ // P8-03: five genres in registration order; the four-genre (protocol 13) shape is refused.
+ const four=structuredClone(folded);four.mixed!.accounts!.baseline!.history.pop();
+ assert.equal(validSnapshot(four as Snapshot),false);
+ const reordered=structuredClone(folded);reordered.mixed!.accounts!.baseline!.history.reverse();
+ assert.equal(validSnapshot(reordered as Snapshot),false);
  // The successor folds a retained entry: its baseline must end at that entry.
  const slid=structuredClone(delta);slid.mixed!.accounts=fold(delta.mixed!.accounts!,1);
  assert(applyDelta(immutable(before),parseMessageValue(slid) as Delta));
@@ -65,7 +70,7 @@ Deno.test('mixed deltas reject owner revision loss, allocator rewind, journal re
  assert.equal(before.entities!.length,7);assert.equal(before.mixed!.geometryRevision,'5');
 });
 Deno.test('mixed chunk transfer retains railway header entities and publishes only the complete validated graph',async()=>{
- const snapshot=await scene(),saved=await json('saves/mixed-v11.json');
+ const snapshot=await scene(),saved=await json('saves/mixed-v12.json');
  const header={...snapshot,terrain:undefined,entities:saved.spatial.entities};
  const bytes=new TextEncoder().encode(JSON.stringify({message:header,packedTerrain:saved.packedTerrain})+' '.repeat(stateChunkBytes));
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');

@@ -48,7 +48,7 @@ public static class FleetTrading
             var profile=w.Profile.FleetProfile ?? throw new InvalidOperationException("operationUnavailable");
             var initial=FleetGraph.Empty(profile,w.Spatial.NextEntityId);
             var initialized=new MixedWorld(w.Profile,w.Terrain,new(checked(w.Spatial.NextEntityId+3),w.Spatial.Entities),
-                w.Voxels,w.Slopes,w.Revision,w.SpeedLimits,initial,w.Stations,w.City);
+                w.Voxels,w.Slopes,w.Revision,w.SpeedLimits,initial,w.Stations,w.City,w.Economy);
             var detached=new MixedSessionState(new(initialized,session.Construction.Accounts),session.Provenance,
                 session.ConstructionMode,session.Clock.Capture(),session.Paused,session.Random.Capture(),session.Revision,
                 trainCallback:session.TrainDispatcher,stationCallback:session.StationDispatcher,
@@ -59,7 +59,7 @@ public static class FleetTrading
             var firstGraph=new FleetGraph(profile,initial.RootGroupId,candidate.Fleet!.Trains,
                 candidate.Fleet.Groups.Select(g=>g with {Revision=0}),candidate.Fleet.Controllers);
             var firstWorld=new MixedWorld(w.Profile,w.Terrain,candidate.Spatial.Capture(),candidate.Voxels,candidate.Slopes,
-                candidate.Revision,candidate.SpeedLimits,firstGraph,candidate.Stations,candidate.City);
+                candidate.Revision,candidate.SpeedLimits,firstGraph,candidate.Stations,candidate.City,candidate.Economy);
             return Plan(session,firstWorld,firstQuote.Candidate.Accounts,firstQuote.TrainIds,firstQuote.Price,firstQuote.Purchase);
         }
         var f=w.Fleet;

@@ -6,6 +6,8 @@ namespace FreeTrain.Online.Tests;
 // service/development companion with an exactly reopened twin. The medium,
 // large and full-extent scenes use the same code through the probe CLI
 // (`--city-capacity`); see doc/web-parity-city-capacity.md.
+// P8-03 re-pinned the hashes for the Save12 format only (verified identical with
+// saveVersion 11 and the all-zero fifth genre history removed).
 public class CityCapacityTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     // Construction-performance guard (tmp/city-construction-performance-checklist.md):
@@ -13,18 +15,18 @@ public class CityCapacityTests(Xunit.Abstractions.ITestOutputHelper output)
     // seven-day continuation, generated before the optimizations.
     static readonly string[] Checkpoints =
     [
-        "wave0-start 1980 0d33746b9d5fc0ee5912ece4e2b19722465d62987ce4a21d202751c23d0842b5",
-        "wave0-placed 1980 e05bdb91cb891f73bc9ed24926f2a5a2b5594fbe94113e3c551fb5440dbb05e2",
-        "wave1-start 3420 e03c70725a22f85eacf934d50073f2a03c282d2131d003ce8e183ae5e8f219b2",
-        "wave1-placed 3420 b93ceb275a40d6ba0b0d33b0359a2b28e2b2f0a54fb81ce4e0d90a9f32239981",
-        "wave2-start 4860 c396df1ac36e9c9eea9d71219a269af5059d1c6f6ee20d22b243e565956d2fd9",
-        "wave2-placed 4860 422d1fb24056c91ae2fb1116a1515efeb7659bd6ad480913ae01a103b1d53182",
-        "wave3-start 6300 5a6fc46207c60965ea9f9bf0a98d259c3d71737e088218efe508f237785c6ce0",
-        "wave3-placed 6300 51a5c07cb8e48bca0acf9eec95197f772e40ad3f7480b1c3435bd06de83361ea",
-        "accepted 8580 d624e816090aabb6da07735f5aa72c0e93d6971e0a3710288867c57bb3fda9ae",
+        "wave0-start 1980 cfd78a4467a40efa26cc55df9a8a62834866ff1b2d5763cd49490df7a3e91a54",
+        "wave0-placed 1980 3dc4657152f01c8d40c7a0ae0e20991bfcf71e11ec4b2f9490d81eeb91d47960",
+        "wave1-start 3420 9dd2d1fd87dd1e5b6b822f611c939a7f1abbc42cda64a484680564853032dd82",
+        "wave1-placed 3420 50fc4744ade604b4bad1dab7ac203812fa436dcd5df95a9f35748b3f48789043",
+        "wave2-start 4860 1ad2638f84837fcfa3d757adf7a27c81d417bb4fd5ebf8a738db4adcffbf84e1",
+        "wave2-placed 4860 9933629d61a31a72f7f2bb2e038ca2468ca49b4decc74fd11462971f68c40a97",
+        "wave3-start 6300 2da8b0942d230d0d0f87a8a00fc321b61c29458e5d84cd526e2aeb0712e3d479",
+        "wave3-placed 6300 67baec651d98f61543744b3a76ec4220870dfe92bbf13ad41f262848d624f5be",
+        "accepted 8580 7e0bf2414edfa8f021dc95aaff84edf58b83e4da5726ae0298f74214ea32c6c2",
     ];
-    const string AcceptedSha256 = "d624e816090aabb6da07735f5aa72c0e93d6971e0a3710288867c57bb3fda9ae";
-    const string ExpectedSha256 = "46deeceeb4d9fab19cc2bf06f4576bb7adb02b3efe1a8c770a79d8513945c048";
+    const string AcceptedSha256 = "7e0bf2414edfa8f021dc95aaff84edf58b83e4da5726ae0298f74214ea32c6c2";
+    const string ExpectedSha256 = "b02d8dbbc126aabb967d0cd7763bab9b05e3d7fb0e3be3c307701f67b20bde8b";
 
     [Fact]
     public void P7_32_small_mixed_city_meets_its_budget_completes_construction_and_continues_exactly_for_seven_days()

@@ -1,6 +1,6 @@
 {
   "type": "join",
-  "protocolVersion": 13,
+  "protocolVersion": 14,
   "contentVersion": "prototype-content-1",
   "serverIncarnation": "fixture-incarnation",
   "sessionId": "reference",

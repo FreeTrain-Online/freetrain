@@ -19,6 +19,9 @@ public sealed class MixedWorld
     public FleetGraph? Fleet { get; }
     public StationGraph? Stations { get; }
     public CityGraph? City { get; }
+    // P8-03 detached economy (subsidiary market, bank, stocks, stadiums). It
+    // references city/spatial owners by stable id and has no live consumer yet.
+    public EconomyGraph? Economy { get; }
     private readonly FrozenDictionary<Location, RailwayVoxel> voxels;
     private readonly FrozenDictionary<long, ImmutableArray<RailwayVoxel>> byOwner;
     private readonly FrozenDictionary<long, SlopeOwnership> slopeOwners;
@@ -37,15 +40,16 @@ public sealed class MixedWorld
     internal bool IsValidatedSuccessorOf(MixedWorld previous) =>
         ReferenceEquals(previousValidationIdentity, previous.validationIdentity);
     public RailwayVoxel? At(Location p) => voxels.GetValueOrDefault(p);
+    internal SpatialEntity? Entity(long id) => entities.GetValueOrDefault(id);
 
     public MixedWorld(RailwayProfile profile, TerrainWorld terrain, SpatialState spatial,
         IEnumerable<RailwayVoxel> voxels, IEnumerable<SlopeOwnership> slopes, long revision = 0, SpeedLimits? speedLimits = null,
-        FleetGraph? fleet = null, StationGraph? stations = null, CityGraph? city = null)
-        : this(profile, terrain, spatial, voxels, slopes, revision, speedLimits, fleet, stations, city, null) { }
+        FleetGraph? fleet = null, StationGraph? stations = null, CityGraph? city = null, EconomyGraph? economy = null)
+        : this(profile, terrain, spatial, voxels, slopes, revision, speedLimits, fleet, stations, city, economy, null) { }
 
     private MixedWorld(RailwayProfile profile, TerrainWorld terrain, SpatialState spatial,
         IEnumerable<RailwayVoxel> voxels, IEnumerable<SlopeOwnership> slopes, long revision, SpeedLimits? speedLimits,
-        FleetGraph? fleet, StationGraph? stations, CityGraph? city, SpatialIndex? previousSpatial)
+        FleetGraph? fleet, StationGraph? stations, CityGraph? city, EconomyGraph? economy, SpatialIndex? previousSpatial)
     {
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(terrain);
@@ -53,7 +57,7 @@ public sealed class MixedWorld
         if (spatial.Entities.IsDefault || profile.Terrain != terrain.Profile || revision < terrain.Revision ||
             spatial.NextEntityId < terrain.Spatial.NextEntityId)
             throw new ArgumentException("Invalid mixed-world profile/revision/allocator.");
-        Profile = profile; Terrain = terrain; Revision = revision; Fleet = fleet; Stations = stations; City = city;
+        Profile = profile; Terrain = terrain; Revision = revision; Fleet = fleet; Stations = stations; City = city; Economy = economy;
         Voxels = voxels.Take(SpatialIndex.MaximumOccupiedCells + 1).ToImmutableArray();
         Slopes = slopes.Take(SpatialIndex.MaximumOccupiedCells / 8 + 1).ToImmutableArray();
         if (Voxels.Length > SpatialIndex.MaximumOccupiedCells || Voxels.Any(v => v is null || !Enum.IsDefined(v.Kind)) ||
@@ -118,13 +122,14 @@ public sealed class MixedWorld
         Fleet?.ValidateWorld(this);
         Stations?.ValidateWorld(this);
         City?.ValidateWorld(this);
+        Economy?.ValidateWorld(this);
     }
 
     private MixedWorld(MixedWorld previous, SpatialIndex spatial, CityGraph city)
     {
         Profile = previous.Profile; Terrain = previous.Terrain; Spatial = spatial; Revision = checked(previous.Revision + 1);
         Voxels = previous.Voxels; Slopes = previous.Slopes; SpeedLimits = previous.SpeedLimits;
-        Fleet = previous.Fleet; Stations = previous.Stations; City = city;
+        Fleet = previous.Fleet; Stations = previous.Stations; City = city; Economy = previous.Economy;
         voxels = previous.voxels; byOwner = previous.byOwner; slopeOwners = previous.slopeOwners; terrainOwners = previous.terrainOwners;
     }
 
@@ -154,6 +159,7 @@ public sealed class MixedWorld
         var entity = previous with { Revision = derived.Revision };
         var candidate = new MixedWorld(this, Spatial.WithEntity(index, entity), city);
         city.ValidateProgress(City, candidate, entity);
+        candidate.Economy?.ValidateWorld(candidate);
         candidate.previousValidationIdentity = validationIdentity;
         return candidate;
     }
@@ -368,13 +374,14 @@ public sealed class MixedWorld
     // Candidate validation and identity checks finish before a replacement is returned.
     public MixedWorld Replace(long expectedRevision, TerrainWorld terrain, SpatialState spatial,
         IEnumerable<RailwayVoxel> voxels, IEnumerable<SlopeOwnership> slopes, SpeedLimits? speedLimits = null, FleetGraph? fleet = null,
-        StationGraph? stations = null, CityGraph? city = null, IEnumerable<Location>? roadNotifications = null)
+        StationGraph? stations = null, CityGraph? city = null, IEnumerable<Location>? roadNotifications = null,
+        EconomyGraph? economy = null)
     {
         if (expectedRevision != Revision) throw new InvalidOperationException("staleRevision");
         if (spatial.NextEntityId < Spatial.NextEntityId) throw new ArgumentException("Allocator rewind.");
         var members=voxels.ToImmutableArray();
         var limits=speedLimits ?? SpeedLimits.Clean(members.Where(v=>v.Traffic!=null).Select(v=>v.Position).ToHashSet());
-        city ??= City;
+        city ??= City; economy ??= Economy;
         var previousSpatial = ReferenceEquals(terrain, Terrain) ? Spatial : null;
         if (City != null && city is { State.Fences.IsEmpty: false } && !City.State.Fences.IsEmpty &&
             spatial.Entities != Spatial.Entities)
@@ -390,14 +397,14 @@ public sealed class MixedWorld
                 city = new(city.Profile, city.State with { Fences = retained });
         }
         var candidate = new MixedWorld(Profile, terrain, spatial, members, slopes, checked(Revision + 1),limits,fleet ?? Fleet,stations ?? Stations,city,
-            previousSpatial);
+            economy,previousSpatial);
         if (City != null)
         {
             var columns = ConductivityChanges(candidate);
             if (roadNotifications != null) columns.UnionWith(roadNotifications.Select(p => p with { Z = 0 }));
             var notified=CityHeat.NotifyChanges(candidate,columns);
             if (!ReferenceEquals(notified,candidate.City)) candidate=new(Profile,terrain,spatial,members,candidate.Slopes,candidate.Revision,
-                limits,candidate.Fleet,candidate.Stations,notified,candidate.Spatial);
+                limits,candidate.Fleet,candidate.Stations,notified,candidate.Economy,candidate.Spatial);
         }
         // A graph is trivially its own successor (every revision and payload
         // equal); only a changed graph needs the identity walk.

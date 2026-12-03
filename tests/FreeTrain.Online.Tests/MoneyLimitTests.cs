@@ -33,18 +33,19 @@ public class MoneyLimitTests
         Assert.Equal((8_145_224_193L, 922_337_203L), (spent.Cash, spent.TopUps));
     }
 
+    // P8-03 follow-up: history folds lazily, so the refusal happens at the booking
+    // that would overflow the genre total; reports of accepted states never throw.
     [Fact]
-    public void Genre_history_totals_past_the_limit_are_refused_when_folded()
+    public void Genre_history_totals_past_the_limit_are_refused_at_booking()
     {
-        var accounts = new ConstructionAccounts()
-            .Book(ConstructionBooking.Spend(long.MaxValue), 1, Start, "quote")
-            .Book(ConstructionBooking.Spend(1), 2, Start, "quote");
-        Assert.Throws<MoneyLimitException>(() => accounts.HistoryAt(Start));
-        // A later midnight folds today into the month and must refuse as well.
-        var split = new ConstructionAccounts()
-            .Book(ConstructionBooking.Spend(long.MaxValue), 1, Start, "quote")
-            .Book(ConstructionBooking.Spend(1), 2, new(GameTime.StartMinute + GameTime.Day), "quote");
-        Assert.Throws<MoneyLimitException>(() => split.HistoryAt(new(GameTime.StartMinute + 2 * GameTime.Day)));
+        var full = new ConstructionAccounts().Book(ConstructionBooking.Spend(long.MaxValue), 1, Start, "quote");
+        Assert.Throws<MoneyLimitException>(() => full.Book(ConstructionBooking.Spend(1), 2, Start, "quote"));
+        // A later midnight folds today into the month: the year total still refuses.
+        var tomorrow = new GameTime(GameTime.StartMinute + GameTime.Day);
+        Assert.Throws<MoneyLimitException>(() => full.Book(ConstructionBooking.Spend(1), 2, tomorrow, "quote"));
+        Assert.Equal(long.MaxValue, full.HistoryAt(new(GameTime.StartMinute + 2 * GameTime.Day))[AccountGenre.RailService].Expenditures.YearTotal);
+        // Other genres keep their own totals.
+        Assert.Equal(1, full.Book(ConstructionBooking.Spend(1, AccountGenre.Others), 2, tomorrow, "quote").HistoryAt(tomorrow)[AccountGenre.Others].Expenditures.Day);
     }
 
     static SessionHost TerrainHost()

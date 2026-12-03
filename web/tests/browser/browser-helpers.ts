@@ -19,7 +19,7 @@ export async function canonicalState(page:Page) {
   }
   return response;
 }
-/** Project independent Save 11 fixtures for comparisons with the live stream. */
+/** Project independent Save 12 fixtures for comparisons with the live stream. */
 export function liveCity({heat: _heat, ...city}: City): LiveCity { return city; }
 export function liveMixed({accounts, city, ...mixed}: Mixed): LiveMixed {
   return {...mixed, journalCursor:String(accounts.transactions.length), ...(city ? {city: liveCity(city)} : {})};
@@ -28,7 +28,7 @@ export async function savedMixed(page: Page): Promise<Mixed> {
   const response = await page.request.get('/api/saves/download');
   if (!response.ok()) throw new Error(`Canonical save HTTP ${response.status()}`);
   const {mixed} = await response.json();
-  if (!mixed) throw new Error('Expected a mixed Save 11 checkpoint');
+  if (!mixed) throw new Error('Expected a mixed Save 12 checkpoint');
   return mixed;
 }
 export async function bootstrapSnapshot(page: Page, path: string) {

@@ -122,3 +122,9 @@ All owners reuse the shared spatial allocator; roads reuse Traffic. Complete
 detached data round-trips preceded the live Save11/protocol10 boundary delivered
 by P7-05. City callbacks share the existing clock; missing later consumers reject
 the entire minute. See the [state contract](../../doc/web-parity-city-state.md).
+
+P8-03 adds the detached `EconomyGraph` (subsidiary market, bank, stock market,
+stadiums) to `MixedWorld` beside the city graph, the fifth account genre and
+ordered spend/earn ledger calls (`ConstructionAccounts.Post`). Genre-history
+overflow is refused at booking. Live sessions and codecs refuse economy state
+until P8-04/P8-05. See the [state contract](../../doc/web-parity-economy-state.md).

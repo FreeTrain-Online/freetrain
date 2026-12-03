@@ -147,7 +147,7 @@ public sealed class MixedAdmissionTests
     [Fact]
     public void Worlds_without_optional_sections_match_full_encoding()
     {
-        var state = SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v11.json")),
+        var state = SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v12.json")),
             FreeTrain.Online.Content.TerrainProfiles.Resolve,FreeTrain.Online.Content.RailwayProfiles.Resolve).Mixed!;
         Assert.Null(state.World.City);
         Assert.Null(FreshRead(state).Queue);

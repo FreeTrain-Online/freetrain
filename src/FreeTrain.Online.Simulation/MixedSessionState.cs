@@ -111,6 +111,9 @@ public sealed class MixedSessionState
     }
     private void ValidateBoundary()
     {
+        // P8-03 economy state is detached only: no clock binding, dispatcher or
+        // codec exists before P8-04/P8-05, so a live session refuses it whole.
+        if (World.Economy != null) throw new ArgumentException("Economy state has no live consumer.");
         var clock = Clock.Capture(); var pending = clock.Pending;
         StationLifecycle.Validate(World.Stations,clock);
         if(World.City != null)
@@ -220,9 +223,10 @@ public sealed class MixedSessionState
         if (Fleet != null && candidate.World.Fleet == null) throw new ArgumentException("Cannot discard fleet graph.");
         if (World.Stations != null && candidate.World.Stations == null) throw new ArgumentException("Cannot discard station graph.");
         if(World.City != null && candidate.World.City == null) throw new ArgumentException("Cannot discard city graph.");
+        if(World.Economy != null && candidate.World.Economy == null) throw new ArgumentException("Cannot discard economy graph.");
         if (!candidate.World.IsValidatedSuccessorOf(World))
             World.Replace(World.Revision,candidate.World.Terrain,candidate.World.Spatial.Capture(),candidate.World.Voxels,candidate.World.Slopes,
-                candidate.World.SpeedLimits,candidate.World.Fleet,candidate.World.Stations,candidate.World.City);
+                candidate.World.SpeedLimits,candidate.World.Fleet,candidate.World.Stations,candidate.World.City,economy:candidate.World.Economy);
         var before=Construction.Accounts; var after=candidate.Accounts;
         if (before.InitialCash != after.InitialCash || before.Settings != after.Settings || !ReferenceEquals(before.Baseline,after.Baseline) ||
             after.Transactions.Length < before.Transactions.Length ||

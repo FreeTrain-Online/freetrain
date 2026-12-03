@@ -5,7 +5,10 @@ using System.Collections.Immutable;
 namespace FreeTrain.Online.Simulation;
 
 // Original contribution identities; names and money formatting belong to presentation.
-public enum AccountGenre { RailService, RoadService, Subsidiaries, Others }
+// A closed bundled set in registration (report) order: the four system genres, then
+// the soccer stadium plug-in's サッカーチーム (Const.GENRE). No optional pack declares a
+// genre; another one needs its own contract decision (ECON-D002).
+public enum AccountGenre { RailService, RoadService, Subsidiaries, Others, SoccerTeam }
 public static class AccountGenres
 {
     public static string SourceId(this AccountGenre genre) => genre switch {
@@ -13,7 +16,15 @@ public static class AccountGenres
         AccountGenre.RoadService => "{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}",
         AccountGenre.Subsidiaries => "{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}",
         AccountGenre.Others => "{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}",
+        // Exact manifest spelling, lower-case "4c77" included.
+        AccountGenre.SoccerTeam => "{2669F15B-66F2-4c77-8A48-1A20783EB9F5}",
         _ => throw new ArgumentException("Unknown account genre.") };
+    // Ordinal: identities are exact strings, never case-folded GUIDs.
+    public static AccountGenre FromSourceId(string id)
+    {
+        foreach (var genre in Enum.GetValues<AccountGenre>()) if (genre.SourceId() == id) return genre;
+        throw new ArgumentException("Unknown account genre.");
+    }
 }
 
 // ECON-D033 (owner-directed, 3 December 2026): ExAV keeps cash in an unchecked
@@ -35,6 +46,15 @@ internal static class Money
 
 public sealed record EconomicSettings(long BankruptcyIncrement = 10_000_000_000);
 public sealed record AccountCharge(AccountGenre Genre, long Amount);
+// One source AccountManager/AccountGenre spend or earn call. P8 operations mix
+// both in source order under any genre (a stadium game day spends its fixed cost,
+// then earns the gate; a new loan earns its principal), so one atomic command
+// posts an ordered list under one revision, each call with its own rescues.
+public sealed record AccountCall(AccountGenre Genre, long Amount, bool Earn = false)
+{
+    public static AccountCall Spend(long amount, AccountGenre genre) => new(genre, amount);
+    public static AccountCall Revenue(long amount, AccountGenre genre) => new(genre, amount, true);
+}
 
 // An ordered sequence of source spend calls, including zero charges and repeated
 // garage subtotals. Empty means no spend call. It is a quote, never a cash mutation.
@@ -140,10 +160,16 @@ public sealed record AccountHistory(ImmutableArray<AccountGenreHistory> Genres)
         }
         return new(genres.MoveToImmutable());
     }
+    // ECON-D033 follow-up: rollover only ever moves amounts within YearTotal
+    // (day into month into year, copies into the closed periods/windows), so
+    // refusing a booking whose YearTotal would leave Int64 keeps every later
+    // fold, compaction and HistoryAt read representable and non-throwing.
     internal AccountHistory Add(AccountTransaction entry)
     {
         var g = this[entry.Genre];
-        return new(Genres.SetItem((int)entry.Genre, new(g.Sales.Add(entry.Revenue), g.Expenditures.Add(entry.Expenditure))));
+        var next = new AccountGenreHistory(g.Sales.Add(entry.Revenue), g.Expenditures.Add(entry.Expenditure));
+        _ = next.Sales.YearTotal; _ = next.Expenditures.YearTotal;
+        return new(Genres.SetItem((int)entry.Genre, next));
     }
 }
 
@@ -170,17 +196,21 @@ public sealed class ConstructionAccounts
     public long TopUps { get; }
     public long NextSequence { get; }
     public long LastSequence => NextSequence - 1;
+    // Per-genre history folded through the newest entry, as of that entry's
+    // minute. Maintained per booking so the overflow check runs where the
+    // booking is made and HistoryAt only rolls forward from it.
+    private readonly AccountHistory current;
     public const int JournalWindow = NormalRailwayConstruction.MaximumAccountTransactions;
 
     public ConstructionAccounts(long initialCash = DefaultInitialCash, EconomicSettings? settings = null)
-        : this(initialCash, settings ?? new(), [], null, initialCash, 0, 1) { }
+        : this(initialCash, settings ?? new(), [], null, initialCash, 0, 1, AccountHistory.Zero) { }
 
     private ConstructionAccounts(long initialCash, EconomicSettings settings, ImmutableArray<AccountTransaction> transactions,
-        AccountBaseline? baseline, long cash, long topUps, long nextSequence)
+        AccountBaseline? baseline, long cash, long topUps, long nextSequence, AccountHistory current)
     {
         if (settings.BankruptcyIncrement <= 0) throw new ArgumentException("Invalid bankruptcy increment.");
         InitialCash = initialCash; Settings = settings; Transactions = transactions; Baseline = baseline;
-        Cash = cash; TopUps = topUps; NextSequence = nextSequence;
+        Cash = cash; TopUps = topUps; NextSequence = nextSequence; this.current = current;
     }
     private AccountTransaction? Previous => Transactions.IsEmpty ? Baseline?.Last : Transactions[^1];
 
@@ -191,7 +221,7 @@ public sealed class ConstructionAccounts
         if (state.Settings is null || state.Transactions.IsDefault) throw new ArgumentException("Invalid accounts.");
         var accounts = new ConstructionAccounts(state.InitialCash,state.Settings);
         var cash = accounts.Cash; long topUps = 0, sequence = 1;
-        AccountTransaction? previous = null;
+        AccountTransaction? previous = null; var history = AccountHistory.Zero;
         if (state.Baseline is {} baseline)
         {
             if (baseline.Last is not {} last || baseline.History is null) throw new ArgumentException("Invalid account baseline.");
@@ -199,6 +229,7 @@ public sealed class ConstructionAccounts
             baseline.History.Validate();
             if (last.Sequence < 1 || baseline.TopUps < last.TopUps) throw new ArgumentException("Invalid account baseline.");
             cash = last.CashAfter; topUps = baseline.TopUps; sequence = checked(last.Sequence + 1); previous = last;
+            history = baseline.History;
         }
         foreach (var entry in state.Transactions)
         {
@@ -206,9 +237,10 @@ public sealed class ConstructionAccounts
             (cash, var rescues) = Spend(cash,checked(entry.Expenditure-entry.Revenue),state.Settings.BankruptcyIncrement);
             if (entry.Sequence != sequence || entry.TopUps != rescues || entry.CashAfter != cash)
                 throw new ArgumentException("Inconsistent transaction history.");
-            sequence = checked(sequence + 1); topUps = Money.Add(topUps, rescues); previous = entry;
+            sequence = checked(sequence + 1); topUps = Money.Add(topUps, rescues);
+            history = Fold(history,previous,entry); previous = entry;
         }
-        return new(state.InitialCash,state.Settings,state.Transactions,state.Baseline,cash,topUps,sequence);
+        return new(state.InitialCash,state.Settings,state.Transactions,state.Baseline,cash,topUps,sequence,history);
     }
     private static void ValidateEntry(AccountTransaction? entry, AccountTransaction? previous)
     {
@@ -229,19 +261,18 @@ public sealed class ConstructionAccounts
         {
             history = Fold(history,last,entry); topUps = Money.Add(topUps, entry.TopUps); last = entry;
         }
-        return new(InitialCash,Settings,Transactions.RemoveRange(0,excess),new(topUps,last!,history),Cash,TopUps,NextSequence);
+        return new(InitialCash,Settings,Transactions.RemoveRange(0,excess),new(topUps,last!,history),Cash,TopUps,NextSequence,current);
     }
     private static AccountHistory Fold(AccountHistory history, AccountTransaction? previous, AccountTransaction entry)
         => (previous == null ? history : history.RollTo(previous.AbsoluteMinute,entry.AbsoluteMinute)).Add(entry);
 
     // Source per-genre totals at `now`: the baseline plus every retained entry,
-    // rolled over through each midnight up to `now`.
+    // rolled over through each midnight up to `now`. Never overflows (see Add).
     public AccountHistory HistoryAt(GameTime now)
     {
-        var history = Baseline?.History ?? AccountHistory.Zero; var last = Baseline?.Last;
-        foreach (var entry in Transactions) { history = Fold(history,last,entry); last = entry; }
-        if (last != null && now.AbsoluteMinute < last.AbsoluteMinute) throw new ArgumentException("History is older than its bookings.");
-        return last == null ? history : history.RollTo(last.AbsoluteMinute,now.AbsoluteMinute);
+        if (Previous is not {} last) return current;
+        if (now.AbsoluteMinute < last.AbsoluteMinute) throw new ArgumentException("History is older than its bookings.");
+        return current.RollTo(last.AbsoluteMinute,now.AbsoluteMinute);
     }
 
     private static void ValidateContext(long worldRevision, GameTime time, string operation,
@@ -269,14 +300,33 @@ public sealed class ConstructionAccounts
         ValidateContext(worldRevision,time,operation,Previous,allowSameRevision);
         if (booking.Charges.IsEmpty) return this;
         var entries = Transactions.ToBuilder(); var cash = Cash; var topUps = TopUps; var sequence = NextSequence;
+        var history = current; var previous = Previous;
         foreach (var charge in booking.Charges)
         {
             (cash, var rescueCount) = Spend(cash,charge.Amount,Settings.BankruptcyIncrement);
             topUps = Money.Add(topUps, rescueCount);
-            entries.Add(new(sequence,worldRevision,time.AbsoluteMinute,operation,charge.Genre,charge.Amount,rescueCount,cash));
+            var entry = new AccountTransaction(sequence,worldRevision,time.AbsoluteMinute,operation,charge.Genre,charge.Amount,rescueCount,cash);
+            entries.Add(entry); history = Fold(history,previous,entry); previous = entry;
             sequence = checked(sequence + 1);
         }
-        return new(InitialCash,Settings,entries.ToImmutable(),Baseline,cash,topUps,sequence);
+        return new(InitialCash,Settings,entries.ToImmutable(),Baseline,cash,topUps,sequence,history);
+    }
+
+    // Ordered spend/earn calls of one atomic operation (ECON-D001): zero amounts
+    // are calls, an empty list is no booking. Any failure abandons every call.
+    public ConstructionAccounts Post(IEnumerable<AccountCall> calls, long worldRevision, GameTime time, string operation)
+    {
+        ArgumentNullException.ThrowIfNull(calls);
+        ValidateContext(worldRevision,time,operation,Previous,false);
+        var result=this; var subsequent=false;
+        foreach (var call in calls)
+        {
+            if (call is null || !Enum.IsDefined(call.Genre) || call.Amount < 0) throw new ArgumentException("Invalid account call.");
+            result = call.Earn ? result.Earn(call.Amount,worldRevision,time,operation,call.Genre,subsequent)
+                : result.Book(ConstructionBooking.Spend(call.Amount,call.Genre),worldRevision,time,operation,subsequent);
+            subsequent = true;
+        }
+        return result;
     }
 
     // Rectangle sales retain one source earn call (including zero) per cell.
@@ -297,7 +347,8 @@ public sealed class ConstructionAccounts
         ValidateContext(worldRevision,time,operation,Previous,allowSameRevision);
         var (cash, rescues) = Spend(Cash,-amount,Settings.BankruptcyIncrement);
         var entry = new AccountTransaction(NextSequence,worldRevision,time.AbsoluteMinute,operation,genre,0,rescues,cash,amount);
-        return new(InitialCash,Settings,Transactions.Add(entry),Baseline,cash,Money.Add(TopUps,rescues),checked(NextSequence+1));
+        return new(InitialCash,Settings,Transactions.Add(entry),Baseline,cash,Money.Add(TopUps,rescues),checked(NextSequence+1),
+            Fold(current,Previous,entry));
     }
 
     // Closed form of the source while(cash < 0) loop. Widening the rescue

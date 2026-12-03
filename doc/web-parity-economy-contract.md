@@ -182,6 +182,19 @@ compaction or at `HistoryAt` rather than at the booking that caused it. P8-03,
 which extends the ledger, and P8-06, whose reports read `HistoryAt`, must refuse
 it at booking time. Reports must never throw.
 
+## Addendum: P8-03 delivery (3 December 2026)
+
+The [economy state contract](web-parity-economy-state.md) delivers ECON-D002 (fifth
+genre, Save12/protocol14) and the ECON-D033 follow-up above: a booking whose genre
+history would leave Int64 is now refused at booking, so `HistoryAt` never throws.
+It also adds `ConstructionAccounts.Post` for ordered spend/earn calls (ECON-D001).
+The detached state can represent ECON-Q001/Q002 either way. It also resolves the
+new **ECON-Q003** as owner-directed correction **ECON-D034**.
+
+| Decision | Status | ExAV discrepancy | Adapted behavior |
+| --- | --- | --- | --- |
+| ECON-D034 | **Correction** (ECON-POLICY-001) | `StadiumStructure.playGame` asserts that the played game is first, then `futureGames.RemoveAt(0)`. Release builds skip the assertion. After the +91-day December reschedule a December-built stadium's list leaves date order, so it removes the wrong fixture: played games stay listed and pending ones disappear (callbacks still fire). | Remove the played game. Fixtures are derived as the unplayed games in scheduling order; the code comment is on `StadiumState.Future`. |
+
 ## Cross-phase dependency handoff
 
 Consume [P7's city handoff](web-parity-p8-city-handoff.md) as delivered:

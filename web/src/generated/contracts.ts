@@ -343,7 +343,7 @@ export type LiveCityPatch =
 
 export interface Join {
   type: "join";
-  protocolVersion: 13;
+  protocolVersion: 14;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;
@@ -637,7 +637,8 @@ export interface AccountTransaction {
     | "{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}"
     | "{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}"
     | "{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}"
-    | "{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}";
+    | "{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}"
+    | "{2669F15B-66F2-4c77-8A48-1A20783EB9F5}";
   expenditure: Counter;
   topUps: Counter;
   cashAfter: Counter;
@@ -650,17 +651,18 @@ export interface AccountBaseline {
   topUps: Counter;
   last: AccountTransaction;
   /**
-   * @minItems 4
-   * @maxItems 4
+   * @minItems 5
+   * @maxItems 5
    */
-  history: [AccountGenreHistory, AccountGenreHistory, AccountGenreHistory, AccountGenreHistory];
+  history: [AccountGenreHistory, AccountGenreHistory, AccountGenreHistory, AccountGenreHistory, AccountGenreHistory];
 }
 export interface AccountGenreHistory {
   genre:
     | "{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}"
     | "{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}"
     | "{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}"
-    | "{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}";
+    | "{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}"
+    | "{2669F15B-66F2-4c77-8A48-1A20783EB9F5}";
   sales: AccountRecorder;
   expenditures: AccountRecorder;
 }
@@ -2191,7 +2193,7 @@ export interface StateChunk {
 }
 export interface SessionOffer {
   type: "sessionOffer";
-  protocolVersion: 13;
+  protocolVersion: 14;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;

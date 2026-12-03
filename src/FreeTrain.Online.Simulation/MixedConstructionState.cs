@@ -27,4 +27,16 @@ public sealed class MixedConstructionState
         var accounts = Accounts.Book(booking,candidate.Revision,time,operation);
         return new(candidate,accounts);
     }
+
+    // P8-03 detached economy successor: geometry, railway, fleet, stations and
+    // city are carried unchanged; the economy and every ordered spend/earn call
+    // validate before anything is returned, so rejection preserves world AND accounts.
+    public MixedConstructionState ReplaceEconomy(long expectedRevision, EconomyGraph economy,
+        IEnumerable<AccountCall> calls, GameTime time, string operation)
+    {
+        ArgumentNullException.ThrowIfNull(economy);
+        var candidate = World.Replace(expectedRevision,World.Terrain,World.Spatial.Capture(),World.Voxels,World.Slopes,
+            World.SpeedLimits,economy:economy);
+        return new(candidate,Accounts.Post(calls,candidate.Revision,time,operation));
+    }
 }

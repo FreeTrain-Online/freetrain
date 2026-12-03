@@ -18,7 +18,7 @@ test('map picking waits for completed tool and pan draws, then exposes the same 
   });
   const session = await sessions.observe(page);
   await page.goto('/'); await ready(page);
-  await sessions.replaceSave(session, readFileSync('tests/fixtures/station-controller-v11.json'), 'pick harness scene');
+  await sessions.replaceSave(session, readFileSync('tests/fixtures/station-controller-v12.json'), 'pick harness scene');
   await page.getByRole('button', { name: 'Stations', exact: true }).click();
   await page.getByRole('button', { name: 'Close building catalog', exact: true }).click();
   await renderedTool(page, 'station');

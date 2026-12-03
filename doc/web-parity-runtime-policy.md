@@ -39,6 +39,11 @@ directions, heat/search/settings/cache state and exact callback/random continuat
 Only Save11 is read and written. Save10 files/schema are retained solely as
 rejection fixtures under `historical/save-v10`; no conversion is installed.
 
+[P8-03 economy state](web-parity-economy-state.md) adds the stadium account genre.
+The five-entry genre history changes the format, so the current contract is
+**Save12/protocol14**. Save11 is rejected as `incompatibleSave` and retained only
+under `historical/save-v11`; no conversion is installed.
+
 ## Current behavior
 
 - Prototype, unknown-version and incompatible identity inputs return `incompatibleSave`.
@@ -50,7 +55,7 @@ rejection fixtures under `historical/save-v10`; no conversion is installed.
   explicit and shutdown checkpoint writes remain enabled. Named slots and rejected
   uploads are preserved. If the checkpoint cannot be deleted, startup fails rather
   than continuing with stale recovery data.
-- Valid Save11 uploads are checked before the browser offers replacement confirmation.
+- Valid Save12 uploads are checked before the browser offers replacement confirmation.
   Confirmed load joins the authority FIFO and rechecks Owner role and expected
   epoch. Success advances the epoch and publishes a full coherent snapshot (bounded chunks for large state); queued requests
   for the old epoch become stale. Earlier formats return `incompatibleSave`; no upgrade parser is retained.
@@ -58,9 +63,9 @@ rejection fixtures under `historical/save-v10`; no conversion is installed.
   the canonical codec. The explicit historical regression harness cannot write
   saves or accept a canonical replacement into a prototype host.
 
-The wire uses protocol10. Default identity and exact pack hash are in
+The wire uses protocol14. Default identity and exact pack hash are in
 [`canonical-profile.json`](../prototype/protocol/canonical-profile.json).
-The [Save11 schema](../prototype/protocol/save-v11.schema.json) is structural;
+The [Save12 schema](../prototype/protocol/save-v12.schema.json) is structural;
 the server additionally verifies the exact selected profile: the reference loop and rail ports,
 or the complete terrain grid/corners/occupancy/forest/terrace/creek graph and provenance,
 plus the complete stock/controller/group/occupancy graph, location-keyed harbor data, allocator, definitions and explicit callback queue. Deployed fleets require an installed trusted dispatcher; saves carry no executable code. Unknown random algorithms/versions are incompatible; malformed, missing,

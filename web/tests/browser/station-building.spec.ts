@@ -52,7 +52,7 @@ test('station placement remains usable while the simulation runs',async({page})=
 
 test('station placement and removal near completed city buildings preserve demand connections',async({page})=>{
  await page.goto('/');await ready(page);
- const initial=await state(page),seed=readFileSync('tests/fixtures/fixed-city-v11.json');
+ const initial=await state(page),seed=readFileSync('tests/fixtures/fixed-city-v12.json');
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:seed})).ok()).toBe(true);
  await expect.poll(async()=>(await state(page)).worldEpoch).not.toBe(initial.worldEpoch);
  await page.getByRole('button',{name:'Single step',exact:false}).click();

@@ -1,4 +1,14 @@
-# Wire protocol 13
+# Wire protocol 14
+
+P8-03 adds the soccer stadium's account genre `{2669F15B-66F2-4c77-8A48-1A20783EB9F5}`
+as the fifth genre (registration order: rail, road, subsidiaries, others, soccer team).
+Both genre enums gain it, and the account baseline `history` now holds exactly five
+entries. That changes the format, so **Protocol 14 and Save 12 are current**.
+Save 11 returns `incompatibleSave` without conversion; its fixtures and schema
+are retained under `historical/save-v11`. Under the current-format-only policy a
+protocol 14 server starts fresh over a Save 11 checkpoint and reports it rejected,
+so back up Save 11 volumes before deploying. Economy state itself has no wire or
+save form yet (P8-05). See the [economy state contract](../../doc/web-parity-economy-state.md).
 
 P7-33 reconciles the [city operations and delivery evidence](../../doc/web-parity-city-delivery.md) without a wire/save revision. Protocol13 and Save11 are current; city ownership, construction, producers, heat, development plans and settings persist in Save11.
 
@@ -25,7 +35,7 @@ coordinates and counts are bounded JSON integers; money, ticks, epochs,
 revisions, input order, and event order are decimal strings. Consumers compare
 those using `BigInt` or `long`, never lexicographic or floating-point ordering.
 
-Versions are independent: protocol **13**, default content `reference-spatial-content-2`, canonical **Save 11**. Online prototype Save 1 is retired. The explicit historical regression harness still identifies `prototype-content-1`.
+Versions are independent: protocol **14**, default content `reference-spatial-content-2`, canonical **Save 12**. Online prototype Save 1 is retired. The explicit historical regression harness still identifies `prototype-content-1`.
 Join conveys server incarnation, participant/session identity, server-assigned role,
 epoch and initial snapshot. A `metadataOnly=true` HTTP bootstrap returns `sessionOffer` without world geometry; large-world bootstrap always uses this bounded offer. Commands cannot choose participant identity or authority.
 
@@ -49,7 +59,7 @@ Protocols 1 and 2 are rejected with HTTP 426; deploy matching static and server 
 Online prototype Save 1 is unsupported. The current schema and generated types
 contain no Save 1 model. Historical data is kept only under `historical/save-v1`
 and the archived implementation. The runtime rejects unsupported input with
-`incompatibleSave`. Canonical Save 11 uses `save-v11.schema.json` and `saves/reference-v11.json`; the codec additionally validates topology, clock ranges, bound scheduler actions and the complete versioned random bank. Only the current format is supported during parity iteration; Saves 1/2/3/4/5/6/7/8/9/10 return `incompatibleSave` without conversion. Retired schemas and rejection fixtures live under `historical/save-v1`, `historical/save-v2` `historical/save-v3` and `historical/save-v4`. Prototype writes remain unavailable. See the
+`incompatibleSave`. Canonical Save 12 uses `save-v12.schema.json` and `saves/reference-v12.json`; the codec additionally validates topology, clock ranges, bound scheduler actions and the complete versioned random bank. Only the current format is supported during parity iteration; Saves 1/2/3/4/5/6/7/8/9/10/11 return `incompatibleSave` without conversion. Retired schemas and rejection fixtures live under `historical/save-v1`, `historical/save-v2` `historical/save-v3` and `historical/save-v4`. Prototype writes remain unavailable. See the
 [owner-directed policy](../../doc/web-parity-runtime-policy.md).
 
 Run from the repo root:
@@ -131,12 +141,12 @@ The historical prototype omits these fields. Optional schema fields preserve the
 common protocol-3 envelope; exact ruleset dispatch enforces their presence for
 canonical reads. Unknown or inconsistent graphs block reveal.
 
-Save 11 also stores `spatial.nextEntityId`; removed IDs are never allocated again.
+Save 12 also stores `spatial.nextEntityId`; removed IDs are never allocated again.
 The allocator is private durable state and is absent from public reads. See
 [P1-04](../../doc/web-parity-spatial-contracts.md) for source mapping
 ## Compact mixed publications
 
-The server negotiates protocol 13 before a join. A mixed snapshot carries `liveMixed` with the railway, fleet, station and city graph, callback metadata and journal cursor. Cash is in the snapshot or delta envelope. Save 11 still contains the retained account journal, its baseline and all three heat buffers. Land values continue to come from the authoritative land preview.
+The server negotiates protocol 14 before a join. A mixed snapshot carries `liveMixed` with the railway, fleet, station and city graph, callback metadata and journal cursor. Cash is in the snapshot or delta envelope. Save 12 still contains the retained account journal, its baseline and all three heat buffers. Land values continue to come from the authoritative land preview.
 
 A mixed delta carries `mixedPatch` for exactly the envelope's `worldEpoch`, `baseRevision` and target `revision`. Its `geometryRevision`, `nextEntityId` and `journalCursor` describe the target. A missing patch member reuses the corresponding predecessor. Keyed arrays use `upsert`, `remove` and, when needed, a complete target `order`. The order key is the record ID, the queue handler ID, or the composite key documented in the shared decoder. Removing a row requires its existing key. An optional section can be attached or cleared using `replace.value`, with a null value representing a clear. Nested field wrappers use the same null convention.
 
@@ -189,7 +199,7 @@ The client validates the merged graph before exposing it. Name, dimensions and
 provenance changes require an epoch replacement snapshot. Coalesced entity revision
 advances are supported, allocator rewind and removed-ID reuse are rejected.
 
-Save 11 supports reference, terrain or mixed railway profiles; Saves 1–10 are rejected without conversion.
+Save 12 supports reference, terrain or mixed railway profiles; Saves 1–11 are rejected without conversion.
 Save/upload/assembled state have a 256 MiB limit; ordinary incoming commands remain 16 KiB. Large terrain snapshots and joins use `stateChunk` messages, with at most 48 KiB of payload per chunk, one transfer ID/epoch/revision, declared total/count/lengths and SHA-256. The payload has `message` (the scalar snapshot/join header) and `packedTerrain`. A client checks shape, structure, integrity, exact profile and complete geometry before atomic reveal. Duplicate/conflicting/stale/corrupt transfers fail closed; out-of-order chunks are assembled by index. Missing chunks expire after 30 seconds. One assembly per socket and two server state writers bound transient transfers; live changes coalesce until the snapshot writer finishes, then resume from the last queued revision.
 
 Packed terrain uses `terrain-packed-1`: one byte per row-major ground cell, an interned definition table, 43-byte little-endian occupant headers and three bytes per realized tree. All Int64 values remain exact. The [capacity report](../../doc/web-parity-map-capacity.md) specifies the binary layout, resource bounds, current tested scenes and the later full-city qualification. The logical in-process snapshot and delta contracts retain explicit cells, occupants, ownership and geometry. Source algorithms and content identities are unchanged.

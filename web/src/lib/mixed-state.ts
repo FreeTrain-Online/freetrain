@@ -160,7 +160,7 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
  if(!validMixedAccounts(read)||!validFleet(read)||!validStations(read)||!validMixedQueue(read)||!validCity(read))return false;
  validatedMixed.add(read);return true;
 }
-const accountGenres=['{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}','{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}','{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}','{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}'];
+const accountGenres=['{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}','{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}','{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}','{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}','{2669F15B-66F2-4c77-8A48-1A20783EB9F5}'];
 function validMixedAccounts(read:Snapshot):boolean {
  const m=read.mixed!;
  const accounts=m.accounts;
@@ -173,7 +173,7 @@ function validMixedAccounts(read:Snapshot):boolean {
  if(base){
   const last=base.last;
   if(BigInt(base.topUps)<BigInt(last.topUps)||BigInt(last.worldRevision)>BigInt(m.geometryRevision)||BigInt(last.absoluteMinute)>BigInt(read.tick)||
-    BigInt(last.expenditure)>0n&&BigInt(last.revenue??'0')>0n||base.history.some((h,i)=>h.genre!==accountGenres[i]))return false;
+    BigInt(last.expenditure)>0n&&BigInt(last.revenue??'0')>0n||base.history.length!==accountGenres.length||base.history.some((h,i)=>h.genre!==accountGenres[i]))return false;
   cash=BigInt(last.cashAfter);sequence=BigInt(last.sequence)+1n;topUps=BigInt(base.topUps);
   revision=BigInt(last.worldRevision);minute=BigInt(last.absoluteMinute);operation=last.operation;
   if(cash<minimum||cash>maximum)return false;

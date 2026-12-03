@@ -23,6 +23,7 @@
     <None Include="../../doc/parity/train-fixtures.json" Link="Spatial/train-fixtures.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../doc/parity/city-fixtures.json" Link="Spatial/city-fixtures.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../doc/parity/city-review.json" Link="Spatial/city-review.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../doc/parity/economy-fixtures.json" Link="Spatial/economy-fixtures.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../doc/parity/station-fixtures.json" Link="Spatial/station-fixtures.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../doc/parity/train-placement-fixtures.json" Link="Spatial/train-placement-fixtures.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../doc/parity/relief-fixtures.json" Link="Spatial/relief-fixtures.json" CopyToOutputDirectory="PreserveNewest" />
@@ -32,11 +33,11 @@
     <None Include="../../src/FreeTrain.Online.Content/reference-spatial.json" Link="Spatial/reference-spatial.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../prototype/protocol/fixtures/*.json" Link="Fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../prototype/protocol/historical/save-v1/*.json" Link="RetiredSaves/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../prototype/protocol/historical/save-v2/reference-*.json;../../prototype/protocol/historical/save-v3/reference-*.json;../../prototype/protocol/historical/save-v4/reference-*.json;../../prototype/protocol/historical/save-v5/reference-*.json;../../prototype/protocol/historical/save-v6/*-v6.json;../../prototype/protocol/historical/save-v7/*-v7.json;../../prototype/protocol/historical/save-v8/*-v8.json;../../prototype/protocol/historical/save-v10/*-v10.json;../../prototype/protocol/historical/save-v9/*-v9.json" Link="RetiredSaves/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../prototype/protocol/historical/save-v2/reference-*.json;../../prototype/protocol/historical/save-v3/reference-*.json;../../prototype/protocol/historical/save-v4/reference-*.json;../../prototype/protocol/historical/save-v5/reference-*.json;../../prototype/protocol/historical/save-v6/*-v6.json;../../prototype/protocol/historical/save-v7/*-v7.json;../../prototype/protocol/historical/save-v8/*-v8.json;../../prototype/protocol/historical/save-v10/*-v10.json;../../prototype/protocol/historical/save-v11/*-v11.json;../../prototype/protocol/historical/save-v9/*-v9.json" Link="RetiredSaves/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../prototype/scenarios/spatial-vectors.json" Link="Spatial/spatial-vectors.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../prototype/protocol/prototype-profile.json" Link="Spatial/prototype-profile.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/tests/fixtures/station-information-midnight-v11.json" Link="PassengerService/station-information-midnight-v11.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/tests/fixtures/station-controller-v11.json" Link="PassengerService/station-controller-v11.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../web/tests/fixtures/station-information-midnight-v12.json" Link="PassengerService/station-information-midnight-v12.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../web/tests/fixtures/station-controller-v12.json" Link="PassengerService/station-controller-v12.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/passenger-service-*.json" Link="PassengerService/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/src/generated/city-profile.json" Link="Spatial/city-profile.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/src/generated/fleet-profile.json" Link="Spatial/fleet-profile.json" CopyToOutputDirectory="PreserveNewest" />

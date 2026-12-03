@@ -44,7 +44,7 @@ public static class MixedWire
     private static AccountTransactionRead ReadTransaction(AccountTransaction t) => new(t.Sequence,
         t.WorldRevision,t.AbsoluteMinute,t.Operation,t.Genre.SourceId(),t.Expenditure,t.TopUps,t.CashAfter,t.Revenue);
     private static AccountTransaction RestoreTransaction(AccountTransactionRead t) => new(t.Sequence,t.WorldRevision,t.AbsoluteMinute,t.Operation,
-        Enum.GetValues<AccountGenre>().Single(g => g.SourceId() == t.Genre),t.Expenditure,t.TopUps,t.CashAfter,t.Revenue);
+        AccountGenres.FromSourceId(t.Genre),t.Expenditure,t.TopUps,t.CashAfter,t.Revenue);
     private static AccountRecorderRead ReadRecorder(AccountRecorder r) =>
         new(r.Day,r.Month,r.Year,r.Yesterday,r.LastMonth,r.LastYear,r.DayAgo.ToArray(),r.MonthAgo.ToArray());
     private static AccountRecorder RestoreRecorder(AccountRecorderRead r) =>
@@ -70,6 +70,8 @@ public static class MixedWire
     private static MixedRead Read(MixedConstructionState state, ConstructionAccountsRead accounts)
     {
         var w = state.World; var a = state.Accounts;
+        // P8-03 economy state has no codec until P8-05: never drop it silently.
+        if (w.Economy != null) throw new NotSupportedException("Economy state has no codec.");
         if (w.Voxels.Any(v => v.Traffic?.Rail?.ControllerId != null)) throw new ArgumentException("Reserved signal controller must be null (TRAIN-D010).");
         if (w.Voxels.Length > ProtocolIdentity.MaximumRailwayVoxels || a.Transactions.Length > ProtocolIdentity.MaximumAccountTransactions)
             throw new InvalidDataException("saveTooLarge");

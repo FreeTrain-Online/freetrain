@@ -5,7 +5,7 @@ import type { ObservedSession } from './session.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {ready} from './browser-helpers.ts';
-const compatibility='protocolVersion=13&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compatibility='protocolVersion=14&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const state=(p:Page)=>bootstrapSnapshot(p,'/api/bootstrap?'+compatibility);
 const save=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
 const root=()=>process.env.FREETRAIN_PASSENGER_FEEDBACK_OUTPUT??'tests/fixtures/passenger-feedback';
