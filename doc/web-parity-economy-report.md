@@ -3,7 +3,8 @@
 **Delivered at bundled browser/portable scope.** P8-06 ships the first playable
 economy panel: ExAV's `AccountSummaryWindow` (売上レポート, "Sales report") with its
 `GenreSelectorDialog`. It reads the ledger P4–P8 already book into. It adds no
-booking, timer, random draw or saved state. Daily and monthly histories are P8-07.
+booking, timer, random draw or saved state. Daily and monthly histories are
+[P8-07](web-parity-economy-history.md).
 Bankruptcy settings are P8-08.
 
 Inputs: the [P8-01 contract](web-parity-economy-contract.md) (operation `reports`;
@@ -96,7 +97,7 @@ discards it.
 - The font menu: local presentation settings already cover fonts.
 - The unwired graph item: no chart is invented.
 - The dead Close menu item: the panel has its own close control.
-- The 過去30日/過去12ヶ月 history launchers: P8-07.
+- The 過去30日/過去12ヶ月 history launchers: delivered by P8-07 ([daily and monthly histories](web-parity-economy-history.md)).
 
 **World replacement.** Replacing the world resynchronizes the client, which closes
 panels as before. Reopening re-keys the report on the new epoch.

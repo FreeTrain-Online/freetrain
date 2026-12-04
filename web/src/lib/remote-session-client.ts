@@ -4,7 +4,7 @@ import { createDepartureEvents } from './departure-events.ts';
 import { loadEnabledContent, type EnabledContent } from './optional-content.ts';
 import type { Accepted, Command, Join, Rejected, SoundEvent, DepartureBell } from '../generated/contracts.ts';
 import { MoneyLimitError, type ConnectionStatus, type ReadState, type SessionClient } from './session-client.ts';
-import { applyDelta, immutable, parseMessage, parseSpatialPreview, parseCornerPreview, parseRailwayPreview, parseSlopePreview, parseRemovalPreview, parseCityPreview, parseEconomyPreview, parseFixedCityPreview, parseLandPreview, parseStationBuildingPreview, parseThinPlatformPreview, parsePassagePreview, parseWidePlatformPreview, parsePlatformProperties, parseStationInformation, parseAccountReport, parseFleetTradePreview, parseFleetDeploymentPreview } from './protocol.ts';
+import { applyDelta, immutable, parseMessage, parseSpatialPreview, parseCornerPreview, parseRailwayPreview, parseSlopePreview, parseRemovalPreview, parseCityPreview, parseEconomyPreview, parseFixedCityPreview, parseLandPreview, parseStationBuildingPreview, parseThinPlatformPreview, parsePassagePreview, parseWidePlatformPreview, parsePlatformProperties, parseStationInformation, parseAccountReport, parseAccountHistory, parseFleetTradePreview, parseFleetDeploymentPreview } from './protocol.ts';
 import { removalQueryKey } from './object-removal.ts';
 import { isRailwayPromotion, railwayQueryKey, slopeQueryKey, RailwayPreviewRequestError } from './railway-edit.ts';
 import {snapshotRead} from './live-mixed-state.ts';
@@ -317,6 +317,15 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
       const report=parseAccountReport(await response.json());
       if(disposed||join!==identity||status!=='ready'||JSON.stringify(report.query)!==JSON.stringify(query))throw new Error('Stale account report');
       return report;
+    },
+    async accountHistory(query,signal) {
+      const identity=join;
+      if(disposed||status!=='ready'||!identity)throw new Error('Unavailable');
+      const response=await fetch(`/api/economy/account-history?${selectedCompatibility}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(query),credentials:'same-origin',signal:AbortSignal.any([signal,controller.signal,AbortSignal.timeout(10000)])});
+      if(!response.ok)throw new Error('Account history unavailable');
+      const history=parseAccountHistory(await response.json());
+      if(disposed||join!==identity||status!=='ready'||JSON.stringify(history.query)!==JSON.stringify(query))throw new Error('Stale account history');
+      return history;
     },
     async platformProperties(query,signal) {
       const identity=join;

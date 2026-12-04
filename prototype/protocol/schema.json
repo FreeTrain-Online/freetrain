@@ -104,6 +104,9 @@
     },
     {
       "$ref": "#/$defs/AccountReport"
+    },
+    {
+      "$ref": "#/$defs/AccountHistoryReport"
     }
   ],
   "$defs": {
@@ -10096,6 +10099,91 @@
         "query",
         "cash",
         "debts",
+        "genres",
+        "journalCursor",
+        "observedRevision",
+        "observedMinute"
+      ]
+    },
+    "AccountWindows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "daysAgo": {
+          "type": "array",
+          "minItems": 31,
+          "maxItems": 31,
+          "items": {
+            "$ref": "#/$defs/Counter"
+          }
+        },
+        "monthsAgo": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/Counter"
+          }
+        }
+      },
+      "required": [
+        "daysAgo",
+        "monthsAgo"
+      ]
+    },
+    "AccountGenreWindows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "genre": {
+          "enum": [
+            "{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}",
+            "{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}",
+            "{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}",
+            "{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}",
+            "{2669F15B-66F2-4c77-8A48-1A20783EB9F5}"
+          ]
+        },
+        "sales": {
+          "$ref": "#/$defs/AccountWindows"
+        },
+        "expenditures": {
+          "$ref": "#/$defs/AccountWindows"
+        }
+      },
+      "required": [
+        "genre",
+        "sales",
+        "expenditures"
+      ]
+    },
+    "AccountHistoryReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "$ref": "#/$defs/AccountReportQuery"
+        },
+        "genres": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/AccountGenreWindows"
+          }
+        },
+        "journalCursor": {
+          "$ref": "#/$defs/Counter"
+        },
+        "observedRevision": {
+          "$ref": "#/$defs/Counter"
+        },
+        "observedMinute": {
+          "$ref": "#/$defs/Counter"
+        }
+      },
+      "required": [
+        "query",
         "genres",
         "journalCursor",
         "observedRevision",

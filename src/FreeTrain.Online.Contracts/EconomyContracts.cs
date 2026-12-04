@@ -69,3 +69,12 @@ public sealed record AccountGenreReportRead(string Genre, AccountPeriodsRead Sal
 // booking from a rollover.
 public sealed record AccountReportRead(AccountReportQuery Query, long Cash, long Debts, AccountGenreReportRead[] Genres,
     long JournalCursor, long ObservedRevision, long ObservedMinute);
+
+// P8-07 daily and monthly histories (HistoryViewDays/HistoryViewMonths): each
+// genre's visible TransactionHistory.dayAgo[0..30] and monthAgo[0..11] windows
+// at the current minute. Index 0 is one day (month) ago. The recorder's hidden
+// 32nd/13th slots are never displayed by the source and stay server-side.
+public sealed record AccountWindowsRead(long[] DaysAgo, long[] MonthsAgo);
+public sealed record AccountGenreWindowsRead(string Genre, AccountWindowsRead Sales, AccountWindowsRead Expenditures);
+public sealed record AccountHistoryReportRead(AccountReportQuery Query, AccountGenreWindowsRead[] Genres,
+    long JournalCursor, long ObservedRevision, long ObservedMinute);

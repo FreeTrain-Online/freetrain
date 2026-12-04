@@ -14,29 +14,29 @@ public class AccountReportTests
 {
     const long Day = GameTime.Day;
     static readonly int[] MonthDays = [31,28,31,30,31,30,31,31,30,31,30,31];
-    static JsonDocument Fixtures() => JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Spatial/economy-fixtures.json")));
-    static MixedSessionState Railway() => SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v13.json")),
+    internal static JsonDocument Fixtures() => JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Spatial/economy-fixtures.json")));
+    internal static MixedSessionState Railway() => SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v13.json")),
         TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!;
-    static SessionHost Host(MixedSessionState s) => new(s,"owner",TerrainProfiles.Resolve,RailwayProfiles.Resolve);
-    static AccountReportQuery Query(SnapshotMessage s, bool latest = false) => new(s.WorldEpoch,s.Revision,s.Tick,latest);
+    internal static SessionHost Host(MixedSessionState s) => new(s,"owner",TerrainProfiles.Resolve,RailwayProfiles.Resolve);
+    internal static AccountReportQuery Query(SnapshotMessage s, bool latest = false) => new(s.WorldEpoch,s.Revision,s.Tick,latest);
     static AccountReportRead Report(SessionHost h) => h.AccountReport(Query(h.Snapshot()));
     static string Json(AccountReportRead r) => JsonSerializer.Serialize(r,WireJson.CreateOptions());
-    static async Task<byte[]> Save(SessionHost h) { var task = h.CaptureSave(); h.Pump(0); return await task; }
-    static async Task<WireMessage> Send(SessionHost h, CommandPayload payload)
+    internal static async Task<byte[]> Save(SessionHost h) { var task = h.CaptureSave(); h.Pump(0); return await task; }
+    internal static async Task<WireMessage> Send(SessionHost h, CommandPayload payload)
     { var task = h.Enqueue(new("owner"),new(Guid.NewGuid().ToString(),h.WorldEpoch,payload)); h.Pump(0); return await task; }
 
     // Fixture instants "Y1-04-01 08:00" on the port calendar (365-day years).
-    static long Minute(string at)
+    internal static long Minute(string at)
     {
         var y = int.Parse(at[1..at.IndexOf('-')]); var parts = at[(at.IndexOf('-')+1)..].Split(' ','-',':').Select(int.Parse).ToArray();
         return (y-1)*GameTime.Year + (MonthDays.Take(parts[0]-1).Sum() + parts[1]-1)*Day + parts[2]*60 + parts[3];
     }
-    static long Get(JsonElement periods, string period, string? field = null) =>
+    internal static long Get(JsonElement periods, string period, string? field = null) =>
         field == null ? periods.GetProperty(period).GetInt64() : periods.GetProperty(period).GetProperty(field).GetInt64();
 
     // A railway world carrying exactly these calls (one revision each) and a
     // clock at `at`; bookings after `at` are not yet made.
-    static SessionHost At(IEnumerable<(long Minute, AccountCall Call)> bookings, long at)
+    internal static SessionHost At(IEnumerable<(long Minute, AccountCall Call)> bookings, long at)
     {
         var s = Railway(); var w = s.World; var calls = bookings.Where(b => b.Minute <= at).ToArray();
         while (w.Revision < calls.Length) w = w.Replace(w.Revision,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes);

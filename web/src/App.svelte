@@ -262,7 +262,7 @@
     event.preventDefault();
     if(panel==='fleet'&&fleetControls?.cancelDeployment())return;
     if(panel==='inspector'&&inspectorFleetControls?.cancelDraft())return;
-    if(panel==='accounts'&&accountSummary?.cancelEditor())return;
+    if(panel==='accounts'&&accountSummary?.escape())return;
     if (panel) closePanel(); else map?.escape();
   }
   function uiFocus(event: FocusEvent) { if (!(event.target instanceof HTMLCanvasElement)) map?.suspendInput(); }

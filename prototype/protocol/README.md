@@ -1,5 +1,11 @@
 # Wire protocol 15
 
+P8-07 adds, within protocol 15, the read-only `POST /api/economy/account-history`:
+the same `AccountReportQuery` returns an `AccountHistoryReport` with each genre's
+visible 31-day and 12-month sales and expenditure windows (`daysAgo`, `monthsAgo`;
+index 0 is one day or month ago) as of the observed minute. It is additive (no save,
+snapshot or `AccountReport` change). See the [daily and monthly histories](../../doc/web-parity-economy-history.md).
+
 P8-06 adds, within protocol 15, the read-only `POST /api/economy/accounts`: an
 `AccountReportQuery` (expected epoch/revision/minute, optional `latest`) returns an
 `AccountReport` with cash, the bank debt total and each genre's six source sales and

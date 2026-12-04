@@ -34,7 +34,8 @@ export type GameDocument =
   | LandPreview
   | EconomyPreview
   | AccountReportQuery
-  | AccountReport;
+  | AccountReport
+  | AccountHistoryReport;
 export type WireMessage =
   | Join
   | Command
@@ -3014,4 +3015,82 @@ export interface AccountPeriods {
   lastMonth: Counter;
   thisYear: Counter;
   lastYear: Counter;
+}
+export interface AccountHistoryReport {
+  query: AccountReportQuery;
+  /**
+   * @minItems 5
+   * @maxItems 5
+   */
+  genres: [AccountGenreWindows, AccountGenreWindows, AccountGenreWindows, AccountGenreWindows, AccountGenreWindows];
+  journalCursor: Counter;
+  observedRevision: Counter;
+  observedMinute: Counter;
+}
+export interface AccountGenreWindows {
+  genre:
+    | "{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}"
+    | "{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}"
+    | "{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}"
+    | "{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}"
+    | "{2669F15B-66F2-4c77-8A48-1A20783EB9F5}";
+  sales: AccountWindows;
+  expenditures: AccountWindows;
+}
+export interface AccountWindows {
+  /**
+   * @minItems 31
+   * @maxItems 31
+   */
+  daysAgo: [
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter
+  ];
+  /**
+   * @minItems 12
+   * @maxItems 12
+   */
+  monthsAgo: [
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter,
+    Counter
+  ];
 }

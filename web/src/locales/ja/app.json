@@ -1274,5 +1274,16 @@
   "accountGenreDown": "下へ",
   "accountGenresOk": "OK",
   "accountGenresCancel": "キャンセル",
-  "accountGenresSaveFailed": "このブラウザに表示項目を保存できませんでした。ページを再読み込みするまでは適用されます。"
+  "accountGenresSaveFailed": "このブラウザに表示項目を保存できませんでした。ページを再読み込みするまでは適用されます。",
+  "accountPast30Days": "過去30日",
+  "accountPast12Months": "過去12ヶ月",
+  "accountDaysTitle": "月間売上履歴",
+  "accountMonthsTitle": "年間売上履歴",
+  "accountHistoryBack": "売上レポートに戻る",
+  "accountHistoryMode": "表示",
+  "accountOneDayAgo": "1日前",
+  "accountDaysAgo": "{count}日前",
+  "accountOneMonthAgo": "1ヶ月前",
+  "accountMonthsAgo": "{count}ヶ月前",
+  "accountHistoryHelp": "各行は締められた1日または1か月分で、新しい順に並びます。今日と今月の分は売上レポートで確認できます。売上・経費・収支（売上から経費を引いた額で、マイナスになることがあります）を切り替えられます。表示項目は履歴ごとに、このブラウザだけで設定されます。"
 }

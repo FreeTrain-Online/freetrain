@@ -371,6 +371,16 @@ export function parseAccountReport(value:unknown):import('../generated/contracts
    BigInt(r.thisMonth)<BigInt(r.today)||BigInt(r.thisYear)<BigInt(r.thisMonth))))throw new Error('Inconsistent account report');
  return p;
 }
+const validateAccountHistory=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/AccountHistoryReport'});
+// P8-07: one entry per genre in registration order, observed no earlier than asked.
+export function parseAccountHistory(value:unknown):import('../generated/contracts.ts').AccountHistoryReport {
+ if(!validateAccountHistory(value))throw new Error('Invalid account history');
+ const p=value as import('../generated/contracts.ts').AccountHistoryReport;
+ if(BigInt(p.observedRevision)<BigInt(p.query.expectedRevision)||BigInt(p.observedMinute)<BigInt(p.query.expectedMinute)||
+   !p.query.latest&&(p.observedRevision!==p.query.expectedRevision||p.observedMinute!==p.query.expectedMinute))throw new Error('Stale account history');
+ if(p.genres.some((g,i)=>g.genre!==accountGenres[i]))throw new Error('Inconsistent account history');
+ return p;
+}
 const validateProperties=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/PlatformProperties'});
 export function parsePlatformProperties(value:unknown):import('../generated/contracts.ts').PlatformProperties {
  if(!validateProperties(value))throw new Error('Invalid platform properties');

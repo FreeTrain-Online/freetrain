@@ -1274,5 +1274,16 @@
   "accountGenreDown": "Move down",
   "accountGenresOk": "OK",
   "accountGenresCancel": "Cancel",
-  "accountGenresSaveFailed": "This browser could not store the displayed items; they apply until the page is reloaded."
+  "accountGenresSaveFailed": "This browser could not store the displayed items; they apply until the page is reloaded.",
+  "accountPast30Days": "Past 30 days",
+  "accountPast12Months": "Past 12 months",
+  "accountDaysTitle": "30-day sales history",
+  "accountMonthsTitle": "12-month sales history",
+  "accountHistoryBack": "Back to sales report",
+  "accountHistoryMode": "Show",
+  "accountOneDayAgo": "1 day ago",
+  "accountDaysAgo": "{count} days ago",
+  "accountOneMonthAgo": "1 month ago",
+  "accountMonthsAgo": "{count} months ago",
+  "accountHistoryHelp": "Each row is one closed day or month, newest first; today and this month are on the sales report. Choose sales, expenses or balance (sales minus expenses, possibly negative). Each history keeps its own displayed items, in this browser only."
 }
