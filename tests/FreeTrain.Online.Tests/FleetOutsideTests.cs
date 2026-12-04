@@ -109,7 +109,7 @@ public partial class FleetMovementTests
         Assert.Equal(27,charges);Assert.Single(s.Construction.Accounts.Transactions.Where(a=>a.Revenue>0));
     }
 
-    static MixedSessionState OutsideSession(int countdown=51,bool forwarding=false,bool connected=true)
+    internal static MixedSessionState OutsideSession(int countdown=51,bool forwarding=false,bool connected=true)
     {
         var s=connected?BorderRun():Purchase(Empty(),3);var t=s.Fleet!.Trains[0];
         t=t with {Revision=t.Revision+1,State=TrainOperationalState.Moving,Passengers=39,Forwarding=forwarding,

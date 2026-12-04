@@ -74,7 +74,7 @@ test('source H/V targeting checks eight-direction snapping without changing the 
 
 test('real Save 9 download, upload confirmation and socket epoch replacement preserve the canvas', { tag: '@smoke' }, async({page})=>{
   await page.goto('/');await ready(page);const before=await bootstrap(page),canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','save-preserved'));
-  const save=await(await page.request.get('/api/saves/download')).body();expect(JSON.parse(save.toString()).saveVersion).toBe(11);
+  const save=await(await page.request.get('/api/saves/download')).body();expect(JSON.parse(save.toString()).saveVersion).toBe(13);
   await openPanel(page,'saves');await expect(page.getByRole('button',{name:'Save slot',exact:true})).toBeEnabled();
   await page.getByLabel('Upload save',{exact:true}).setInputFiles({name:'canonical.json',mimeType:'application/json',buffer:save});
   const confirmation=page.getByRole('dialog',{name:'Replace the current game with this save?',exact:true});
@@ -411,7 +411,7 @@ test('mixed Save10 loads into the playable railway shell, steps and saves exactl
   await page.getByRole('button',{name:'Step',exact:false}).first().click();
   await expect.poll(async()=>(await bootstrap(page)).tick).toBe('130082');
   const saved=JSON.parse((await(await page.request.get('/api/saves/download')).body()).toString());
-  expect(saved.saveVersion).toBe(11);await assertExact(saved.mixed,JSON.parse(data.toString()).mixed,"saved.mixed");
+  expect(saved.saveVersion).toBe(13);await assertExact(saved.mixed,JSON.parse(data.toString()).mixed,"saved.mixed");
  // transport-test: Count joins and inject lifecycle transport during world creation.
   await page.routeWebSocket('**/api/session?*',route=>{
     const server=route.connectToServer();server.onMessage(message=>{const body=JSON.parse(String(message));if(body.type==='join')body.snapshot.liveMixed.geometryRevision='9223372036854775807';route.send(JSON.stringify(body));});

@@ -50,7 +50,7 @@ test('P6-05/P6-16 EN/JA peers retain station providers through rejected upload, 
   badProvider.mixed.stationGraph.listeners[0].provider.population.kind='MultiplierPopulation';
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:Buffer.from(JSON.stringify(badProvider))})).ok()).toBe(false);
   await assertExact((await snapshot(page)),before,"(await snapshot(page))");
-  const downloaded=await(await page.request.get('/api/saves/download')).json();expect(downloaded.saveVersion).toBe(11);
+  const downloaded=await(await page.request.get('/api/saves/download')).json();expect(downloaded.saveVersion).toBe(13);
   await sessions.replaceSave(observed[0],Buffer.from(JSON.stringify(downloaded)),'station provider save replacement');
   for(const i of [0,1])await expect.poll(()=>latest(i)?.worldEpoch).toBe(String(BigInt(before.worldEpoch)+1n));
   for(const p of [page,peer]){await assertExact((await snapshot(p)).mixed,liveMixed(downloaded.mixed),"(await snapshot(p)).mixed");await expect(p.locator('canvas')).toHaveAttribute('data-instance','station-transport');}

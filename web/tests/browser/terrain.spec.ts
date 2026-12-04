@@ -391,7 +391,7 @@ test('lakes and rivers preview exact geometry, preserve drafts and publish to bo
   await ready(page);await ready(watcher);await expect.poll(async()=>(await state(watcher)).worldEpoch).not.toBe(before);
   await expect(page.locator('canvas')).toHaveAttribute('data-instance','water-preserved');
   await assertExact((await state(page)).terrain.cells.map((c:any)=>c.ground),final.ground,"(await state(page)).terrain.cells.map((c:any)=>c.ground)");
-  const saved=await(await page.request.get('/api/saves/download')).body();expect(saved.length).toBe(final.saveBytes);const document=JSON.parse(saved.toString());expect(document.saveVersion).toBe(11);
+  const saved=await(await page.request.get('/api/saves/download')).body();expect(saved.length).toBe(final.saveBytes);const document=JSON.parse(saved.toString());expect(document.saveVersion).toBe(13);
   const provenance=JSON.parse(document.packedTerrain.provenance.requestJson);expect(provenance.Options.Lakes.Count).toBe(0);expect(provenance.Options.Rivers.Width).toBe(8);expect(provenance.Options.Rivers.Direction).toBe(1);expect(provenance.Options.Rivers).not.toHaveProperty('Count');expect(provenance.Options.Rivers).not.toHaveProperty('Outlet');
   await closePanel(page);
   await page.reload();await ready(page);await assertExact(await(await page.request.get('/api/saves/download')).body(),saved,"await(await page.request.get('/api/saves/download')).body()");

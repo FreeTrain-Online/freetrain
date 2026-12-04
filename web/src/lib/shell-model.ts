@@ -213,6 +213,13 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
       if(disposed||signal.aborted||current!==generation||client!==active||state.connection!=='ready'||state.read?.worldEpoch!==query.expectedWorldEpoch||!query.latest&&(state.read?.revision!==query.expectedRevision||state.read?.tick!==query.expectedMinute))throw new Error('Stale station information');
       return result;
     },
+    async accountReport(query:import('../generated/contracts.ts').AccountReportQuery,signal:AbortSignal) {
+      const current=generation,active=client;
+      if(disposed||state.connection!=='ready'||!active?.accountReport)throw new Error('Unavailable');
+      const result=await active.accountReport(query,signal);
+      if(disposed||signal.aborted||current!==generation||client!==active||state.connection!=='ready'||state.read?.worldEpoch!==query.expectedWorldEpoch)throw new Error('Stale account report');
+      return result;
+    },
     async platformProperties(query:import('../generated/contracts.ts').PlatformPropertiesQuery,signal:AbortSignal) {
       const current=generation,active=client;
       if(disposed||state.connection!=='ready'||!active?.platformProperties)throw new Error('Unavailable');

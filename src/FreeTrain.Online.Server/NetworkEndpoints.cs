@@ -260,6 +260,27 @@ public static class NetworkEndpoints
             catch (InvalidOperationException ex)
             { return Results.Json(new { code = ex.Message },statusCode:409); }
         });
+        app.MapPost("/api/economy/accounts", async Task<IResult> (HttpContext context) =>
+        {
+            if (!Authorized(context)) return Results.Unauthorized();
+            if (!Compatible(context)) return Results.StatusCode(426);
+            try
+            {
+                using var buffer = new MemoryStream(); var chunk = new byte[1024]; int count;
+                while ((count = await context.Request.Body.ReadAsync(chunk, context.RequestAborted)) > 0)
+                {
+                    if (buffer.Length + count > MaximumMessageBytes) return Results.StatusCode(413);
+                    buffer.Write(chunk,0,count);
+                }
+                var query = JsonSerializer.Deserialize<AccountReportQuery>(buffer.ToArray(),NetworkSession.Json);
+                if (query == null) return Results.BadRequest(new { code = "invalidInput" });
+                return Results.Json(session.AccountReport(query),NetworkSession.Json);
+            }
+            catch (Exception ex) when (ex is JsonException or ArgumentException or OverflowException)
+            { return Results.BadRequest(new { code = ex is MoneyLimitException ? "moneyLimit" : "invalidInput" }); }
+            catch (InvalidOperationException ex)
+            { return Results.Json(new { code = ex.Message },statusCode:409); }
+        });
         app.MapPost("/api/land/preview", async Task<IResult> (HttpContext context) =>
         {
             if (!Authorized(context)) return Results.Unauthorized();
@@ -793,7 +814,7 @@ public static class NetworkEndpoints
             }
         }
     }
-    private static bool Valid(CommandMessage command) => !string.IsNullOrWhiteSpace(command.RequestId) && command.RequestId.Length <= 128 && command.ExpectedWorldEpoch >= 0 && command.Payload switch
+    internal static bool Valid(CommandMessage command) => !string.IsNullOrWhiteSpace(command.RequestId) && command.RequestId.Length <= 128 && command.ExpectedWorldEpoch >= 0 && command.Payload switch
     {
         DeployFleetCommand deploy => deploy.Query is {} q && q.TrainId>0 && q.ExpectedWorldEpoch>=0 && q.ExpectedRevision>=0 && q.ExpectedMinute>=0 &&
             q.ExpectedContentVersion==ProtocolIdentity.MixedContent && (q.Action=="place"&&q.Tail!=null||(q.Action is "withdraw" or "reverse")&&q.Tail==null&&!q.Reverse),
@@ -815,6 +836,10 @@ public static class NetworkEndpoints
         ConfigureFleetColorCommand color => color.ExpectedRevision>=0 && color.Configuration is {} c && c.Template!=null &&
             new[]{c.Body,c.Line1,c.Line2,c.Line3}.All(v=>v is {Length:7}),
         ConfigureCitySettingsCommand settings => settings.Expected != null && settings.Settings != null,
+        // P8-05 economy command (missing from this shape check until P8-06): the
+        // session revalidates subject, action, quote and cost and names its refusal.
+        InvestStadiumCommand invest => invest.Query is {Subject: not null, Id: not null} q && q.ExpectedWorldEpoch >= 0 &&
+            q.ExpectedRevision >= 0 && q.ExpectedMinute >= 0 && q.ExpectedContentVersion != null && invest.Action != null && invest.ExpectedCost >= 0,
         RenameFleetCommand rename => rename.TrainId > 0 && rename.ExpectedRevision >= 0 && rename.Name is {Length: <= 256},
         AcquireControlCommand acquire => !string.IsNullOrWhiteSpace(acquire.TrainId),
         ReleaseControlCommand release => !string.IsNullOrWhiteSpace(release.TrainId) && !string.IsNullOrWhiteSpace(release.LeaseId),

@@ -6,6 +6,7 @@ import {passagePath} from './passage-edit.ts';
 import {validStationSuccessor} from './station-state.ts';
 import {validTrainMotion} from './train-motion-contract.ts';
 import {validFleetSuccessor} from './fleet-state.ts';
+import {accountGenres} from './account-report.ts';
 import Ajv from 'ajv';
 import schema from '../../../prototype/protocol/schema.json' with { type: 'json' };
 import type { Delta, SpatialPreview, CornerTerrainPreview, WireMessage } from '../generated/contracts.ts';
@@ -356,6 +357,18 @@ export function parseStationInformation(value:unknown):import('../generated/cont
    (p.reason==='disconnected')!==absent||p.waiting!==null&&p.waiting>p.demand!||
    (p.reason==='wait'?p.waitMinutes<=0:p.waitMinutes!==0)||
    ['wait','pass','forwarding','ready'].includes(p.reason)&&(p.stopIndex===null||p.stopIndex<0||p.yardIndex!==p.stopIndex||!p.controllerId||p.controllerId==='0'))throw new Error('Inconsistent station information');
+ return p;
+}
+const validateAccountReport=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/AccountReport'});
+// P8-06: one entry per genre in registration order; recorder totals nest
+// (month = day + completed days, year = month + completed months).
+export function parseAccountReport(value:unknown):import('../generated/contracts.ts').AccountReport {
+ if(!validateAccountReport(value))throw new Error('Invalid account report');
+ const p=value as import('../generated/contracts.ts').AccountReport;
+ if(BigInt(p.observedRevision)<BigInt(p.query.expectedRevision)||BigInt(p.observedMinute)<BigInt(p.query.expectedMinute)||
+   !p.query.latest&&(p.observedRevision!==p.query.expectedRevision||p.observedMinute!==p.query.expectedMinute))throw new Error('Stale account report');
+ if(p.genres.some((g,i)=>g.genre!==accountGenres[i]||[g.sales,g.expenditures].some(r=>
+   BigInt(r.thisMonth)<BigInt(r.today)||BigInt(r.thisYear)<BigInt(r.thisMonth))))throw new Error('Inconsistent account report');
  return p;
 }
 const validateProperties=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/PlatformProperties'});

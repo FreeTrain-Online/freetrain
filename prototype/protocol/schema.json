@@ -98,6 +98,12 @@
     },
     {
       "$ref": "#/$defs/EconomyPreview"
+    },
+    {
+      "$ref": "#/$defs/AccountReportQuery"
+    },
+    {
+      "$ref": "#/$defs/AccountReport"
     }
   ],
   "$defs": {
@@ -9973,6 +9979,128 @@
           "$ref": "#/$defs/Money"
         }
       }
+    },
+    "AccountReportQuery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedWorldEpoch": {
+          "$ref": "#/$defs/Counter"
+        },
+        "expectedRevision": {
+          "$ref": "#/$defs/Counter"
+        },
+        "expectedMinute": {
+          "$ref": "#/$defs/Counter"
+        },
+        "latest": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "expectedWorldEpoch",
+        "expectedRevision",
+        "expectedMinute"
+      ]
+    },
+    "AccountPeriods": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "today": {
+          "$ref": "#/$defs/Counter"
+        },
+        "yesterday": {
+          "$ref": "#/$defs/Counter"
+        },
+        "thisMonth": {
+          "$ref": "#/$defs/Counter"
+        },
+        "lastMonth": {
+          "$ref": "#/$defs/Counter"
+        },
+        "thisYear": {
+          "$ref": "#/$defs/Counter"
+        },
+        "lastYear": {
+          "$ref": "#/$defs/Counter"
+        }
+      },
+      "required": [
+        "today",
+        "yesterday",
+        "thisMonth",
+        "lastMonth",
+        "thisYear",
+        "lastYear"
+      ]
+    },
+    "AccountGenreReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "genre": {
+          "enum": [
+            "{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}",
+            "{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}",
+            "{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}",
+            "{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}",
+            "{2669F15B-66F2-4c77-8A48-1A20783EB9F5}"
+          ]
+        },
+        "sales": {
+          "$ref": "#/$defs/AccountPeriods"
+        },
+        "expenditures": {
+          "$ref": "#/$defs/AccountPeriods"
+        }
+      },
+      "required": [
+        "genre",
+        "sales",
+        "expenditures"
+      ]
+    },
+    "AccountReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "$ref": "#/$defs/AccountReportQuery"
+        },
+        "cash": {
+          "$ref": "#/$defs/Money"
+        },
+        "debts": {
+          "$ref": "#/$defs/Money"
+        },
+        "genres": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/AccountGenreReport"
+          }
+        },
+        "journalCursor": {
+          "$ref": "#/$defs/Counter"
+        },
+        "observedRevision": {
+          "$ref": "#/$defs/Counter"
+        },
+        "observedMinute": {
+          "$ref": "#/$defs/Counter"
+        }
+      },
+      "required": [
+        "query",
+        "cash",
+        "debts",
+        "genres",
+        "journalCursor",
+        "observedRevision",
+        "observedMinute"
+      ]
     }
   }
 }

@@ -1,5 +1,11 @@
 # Wire protocol 15
 
+P8-06 adds, within protocol 15, the read-only `POST /api/economy/accounts`: an
+`AccountReportQuery` (expected epoch/revision/minute, optional `latest`) returns an
+`AccountReport` with cash, the bank debt total and each genre's six source sales and
+expenditure totals as of the observed minute. It is additive (no save or snapshot
+field changes). See the [account summary report](../../doc/web-parity-economy-report.md).
+
 P8-05 adds the economy component (Economy format 1): the subsidiary market, the
 bank, the stock market and soccer stadiums with their exact callbacks, in saves
 (`mixed.economy`), live snapshots (`liveMixed.economy`) and deltas

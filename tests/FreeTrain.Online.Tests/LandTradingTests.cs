@@ -11,7 +11,7 @@ namespace FreeTrain.Online.Tests;
 
 public class LandTradingTests
 {
-    static readonly Location P=new(14,12,2);
+    internal static readonly Location P=new(14,12,2);
     static CityCandidate Capture(MixedSessionState s)=>new(s.Construction,s.Clock.Capture(),s.Random.Capture());
     public static MixedSessionState Empty(int water=0)
     {
@@ -31,7 +31,7 @@ public class LandTradingTests
             s.Provenance,clock:s.Clock.Capture(),random:s.Random.Capture(),revision:s.Revision);
     }
     static LandTradePlan Plan(MixedSessionState s,string action="buy",Location? a=null,Location? b=null)=>LandTrading.Preview(Capture(s),a??P,b??a??P,action);
-    static MixedSessionState Trade(MixedSessionState s,string action="buy",Location? a=null,Location? b=null)=>LandTrading.Commit(s,Plan(s,action,a,b));
+    internal static MixedSessionState Trade(MixedSessionState s,string action="buy",Location? a=null,Location? b=null)=>LandTrading.Commit(s,Plan(s,action,a,b));
     static void Exact(MixedSessionState s){var bytes=SaveCodec.Write(s);Assert.Equal(bytes,SaveCodec.Write(SaveCodec.ReadWorld(bytes,TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!));}
     public static MixedSessionState Fixture()
     {

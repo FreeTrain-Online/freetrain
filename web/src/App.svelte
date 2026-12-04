@@ -6,6 +6,7 @@
   import {isCrossing} from './lib/crossing-art.ts';
   import CityPopulation from './CityPopulation.svelte';
   import DevelopmentSettings,{type DevelopmentDraft} from './DevelopmentSettings.svelte';
+  import AccountSummary from './AccountSummary.svelte';
   import CityOwnerInformation from './CityOwnerInformation.svelte';
   import {fixedCityInspection,completedFixedCityOwner,type FixedCityInspection} from './lib/fixed-city-edit.ts';
   import { formatGameTime } from './lib/game-time.ts';
@@ -62,6 +63,7 @@
   let mapSelection = $state<Selection>();
   let map: MapView;
   let developmentDraft=$state<DevelopmentDraft>();
+  let accountSummary=$state<ReturnType<typeof AccountSummary>>();
   let colorDraft=$state<{configuration:import('./generated/contracts.ts').FleetColorTest;expectedRevision:string;epoch:string}>();
   let informationStationId=$state<string>();
   let informationTrainId=$state<string>(),followingTrainId=$state<string>();
@@ -260,6 +262,7 @@
     event.preventDefault();
     if(panel==='fleet'&&fleetControls?.cancelDeployment())return;
     if(panel==='inspector'&&inspectorFleetControls?.cancelDraft())return;
+    if(panel==='accounts'&&accountSummary?.cancelEditor())return;
     if (panel) closePanel(); else map?.escape();
   }
   function uiFocus(event: FocusEvent) { if (!(event.target instanceof HTMLCanvasElement)) map?.suspendInput(); }
@@ -437,6 +440,8 @@
           <button onclick={async () => { if (soundEnabled) { audio.disable(); soundEnabled = false; } else { soundEnabled = await audio.enable(); soundFailed = !soundEnabled; } }}>{soundEnabled ? text.disableSound : text.enableSound}</button><p data-testid="sound-feedback">{soundFailed ? text.soundFailed : soundEnabled ? text.soundOn : text.soundOff}</p>
         {:else if panel === 'development'}
           <DevelopmentSettings {model} {view} bind:draft={developmentDraft}/>
+        {:else if panel === 'accounts'}
+          {#key read?.worldEpoch}<AccountSummary bind:this={accountSummary} {model} {view}/>{/key}
         {:else if panel === 'session'}
           {#if reference}<p>{worldHint}</p>{/if}
           {#if read?.ruleset==='prototype-reference-1'}<p data-testid="compatibility-mode">{text.temporaryReferenceWorld}</p>{/if}

@@ -53,3 +53,19 @@ public sealed record EconomyPreviewRead(EconomyQuery Query, string? Reason, long
 // StadiumStructure.reinforce / doPR: spend the upkeep cost under the SoccerTeam
 // genre. Action is reinforce or publicize; the expected cost is the quote.
 public sealed record InvestStadiumCommand(EconomyQuery Query, string Action, long ExpectedCost) : CommandPayload;
+
+// P8-06 sales report (AccountSummaryWindow): a read-only observation of the
+// ledger's per-genre TransactionHistory at the current minute. Latest admits a
+// newer observation than the expected revision/minute, as station information does.
+public sealed record AccountReportQuery(long ExpectedWorldEpoch, long ExpectedRevision, long ExpectedMinute,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Latest = false);
+// Source TransactionSummary selectors, tab order: day, yesterday, month (day plus
+// the completed days), last month, year (month plus the completed months), last year.
+public sealed record AccountPeriodsRead(long Today, long Yesterday, long ThisMonth, long LastMonth, long ThisYear, long LastYear);
+public sealed record AccountGenreReportRead(string Genre, AccountPeriodsRead Sales, AccountPeriodsRead Expenditures);
+// Every genre in registration order; the display list is a client preference
+// (ECON-D004). Debts is the bank's outstanding-loan total (ECON-D005). The
+// journal cursor names the newest booking included, so peers can tell a
+// booking from a rollover.
+public sealed record AccountReportRead(AccountReportQuery Query, long Cash, long Debts, AccountGenreReportRead[] Genres,
+    long JournalCursor, long ObservedRevision, long ObservedMinute);

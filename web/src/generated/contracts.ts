@@ -32,7 +32,9 @@ export type GameDocument =
   | CityPreview
   | FixedCityPreview
   | LandPreview
-  | EconomyPreview;
+  | EconomyPreview
+  | AccountReportQuery
+  | AccountReport;
 export type WireMessage =
   | Join
   | Command
@@ -2975,4 +2977,41 @@ export interface SubsidiaryQuote {
   owned: boolean;
   listedMinute: Counter | null;
   marketPrice: Money;
+}
+export interface AccountReportQuery {
+  expectedWorldEpoch: Counter;
+  expectedRevision: Counter;
+  expectedMinute: Counter;
+  latest?: boolean;
+}
+export interface AccountReport {
+  query: AccountReportQuery;
+  cash: Money;
+  debts: Money;
+  /**
+   * @minItems 5
+   * @maxItems 5
+   */
+  genres: [AccountGenreReport, AccountGenreReport, AccountGenreReport, AccountGenreReport, AccountGenreReport];
+  journalCursor: Counter;
+  observedRevision: Counter;
+  observedMinute: Counter;
+}
+export interface AccountGenreReport {
+  genre:
+    | "{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}"
+    | "{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}"
+    | "{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}"
+    | "{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}"
+    | "{2669F15B-66F2-4c77-8A48-1A20783EB9F5}";
+  sales: AccountPeriods;
+  expenditures: AccountPeriods;
+}
+export interface AccountPeriods {
+  today: Counter;
+  yesterday: Counter;
+  thisMonth: Counter;
+  lastMonth: Counter;
+  thisYear: Counter;
+  lastYear: Counter;
 }

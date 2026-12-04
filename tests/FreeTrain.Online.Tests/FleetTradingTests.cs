@@ -13,13 +13,13 @@ public class FleetTradingTests
 {
     static StockTrain Stock => RollingStockCatalog.Bundled.Trains.Single(t=>t.Binding.ContributionId=="{F3604C61-D0D5-4c9c-ADD6-405610FA6250}");
     static TrainCallbackResult Wait(MixedSessionState s,long id) => new(s.Construction,2);
-    static MixedSessionState Session(MixedWorld? world=null, ConstructionAccounts? accounts=null, long minute=GameTime.StartMinute)
+    internal static MixedSessionState Session(MixedWorld? world=null, ConstructionAccounts? accounts=null, long minute=GameTime.StartMinute)
     {
         var w=world??GarageConstructionTests.World().EnableFleet(RollingStockCatalog.Bundled.FleetProfile);
         var provenance=TerrainProvenance.From(new EmptyWorldRequest(WorldCreationProfile.Id,w.Terrain.Name,new(40,32,8),0));
         return new(new(w,accounts),provenance,clock:new(minute,0,[]),revision:w.Revision,trainCallback:Wait);
     }
-    static MixedSessionState Buy(MixedSessionState s,int length=1,int quantity=1) =>
+    internal static MixedSessionState Buy(MixedSessionState s,int length=1,int quantity=1) =>
         FleetTrading.Commit(s,FleetTrading.QuotePurchase(s,Stock.Binding,length,quantity));
     static MixedSessionState Decode(byte[] bytes) => SaveCodec.ReadWorld(bytes,TerrainProfiles.Resolve,RailwayProfiles.Resolve,Wait).Mixed!;
 

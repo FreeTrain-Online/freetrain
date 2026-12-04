@@ -181,7 +181,7 @@ test('fleet Save10 two-peer load, scalar delta, rejected upload and reconnect re
   await expect.poll(async()=>(await snapshot(page)).tick).toBe('130090');
   await expect(peer.getByTestId('game-time')).not.toHaveText(beforeTime!);
   await sessions.checkpoint(observed[0],'scalar minute applied');for(const session of observed)await assertExact(session.latest()!.mixed!.fleet,save.mixed.fleet,"session.latest()!.mixed!.fleet");
-  const saved=await(await page.request.get('/api/saves/download')).json();expect(saved.saveVersion).toBe(11);await assertExact(saved.mixed,save.mixed,"saved.mixed");
+  const saved=await(await page.request.get('/api/saves/download')).json();expect(saved.saveVersion).toBe(13);await assertExact(saved.mixed,save.mixed,"saved.mixed");
   const bad=structuredClone(saved);bad.mixed.fleet.trains[0].controllerId='999';
   const current=await snapshot(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+current.worldEpoch,{data:Buffer.from(JSON.stringify(bad))})).status()).toBe(400);
