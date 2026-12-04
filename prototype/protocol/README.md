@@ -11,6 +11,14 @@ settings-only change advances the session revision but not `geometryRevision`.
 Protocol 15 clients receive HTTP 426. See
 [bankruptcy settings and notification](../../doc/web-parity-economy-bankruptcy.md).
 
+P8-09 adds, within protocol 16, the `tradeSubsidiary` command: an `EconomyQuery`
+with subject `subsidiary`, `action` `buy` or `sell` and `expectedPrice`. It buys a
+listed company or sells an owned one at its current market price under the
+Subsidiaries genre. `SubsidiaryQuote` gains `profit`, `sales` and `cost` (signed).
+Snapshot, delta and save shapes are unchanged. A city world without economy state is
+the empty market: subsidiary previews work in it, and the `economy` section attaches
+with its first listing or trade. See the [subsidiary market](../../doc/web-parity-economy-subsidiaries.md).
+
 P8-07 adds, within protocol 15, the read-only `POST /api/economy/account-history`:
 the same `AccountReportQuery` returns an `AccountHistoryReport` with each genre's
 visible 31-day and 12-month sales and expenditure windows (`daysAgo`, `monthsAgo`;

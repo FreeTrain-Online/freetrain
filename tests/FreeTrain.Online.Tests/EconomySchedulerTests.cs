@@ -541,8 +541,9 @@ public class EconomySchedulerTests
             if(listed.Any()) Assert.Equal(At(e.GetProperty("at").GetString()!),listed.Single().ListedMinute);
         }
         Assert.Equal((3,4),(Consumed(c.Random,"subsidiaries"),Consumed(c.Random,"time-length")));
-        // An owned company draws only its reschedule; an economy-less (P7) world
-        // never draws `subsidiaries`, so P7 traces are unchanged.
+        // An owned company draws only its reschedule. P8-09: a world without
+        // economy state is the empty market, so the same unowned company draws
+        // `subsidiaries` exactly as it does with economy state (P7 traces rebased).
         var owned=MarketWorld(T0+Day);
         var w=owned.Construction.World;var city=w.City!;
         var ownedCity=new CityGraph(city.Profile,city.State with {Structures=city.State.Structures.Select(s=>s.Id==2 ? s with {Owned=true} : s).ToImmutableArray()});
@@ -553,8 +554,11 @@ public class EconomySchedulerTests
         var plain=new CityCandidate(new(EconomyStateTests.CityWorld() is var pw ? new MixedWorld(pw.Profile,pw.Terrain,pw.Spatial.Capture(),pw.Voxels,pw.Slopes,pw.Revision,pw.SpeedLimits,pw.Fleet,pw.Stations,
             owned.Construction.World.City) : null!),owned.Clock with {AbsoluteMinute=T0+Day-1},owned.Random);
         var p7=CityConstruction.AdvanceOneMinute(plain,(_,_)=>1);
-        Assert.Equal(Consumed(owned.Random,"subsidiaries"),Consumed(p7.Random,"subsidiaries"));
+        Assert.Equal(Consumed(owned.Random,"subsidiaries")+1,Consumed(p7.Random,"subsidiaries"));
         Assert.Equal(Consumed(owned.Random,"time-length")+1,Consumed(p7.Random,"time-length"));
+        var withEconomy=EconomyScheduler.AdvanceOneMinute(At(MarketWorld(T0+Day),T0+Day-1),totalLandValue:(_,_)=>1);
+        Assert.Equal(withEconomy.Random.Streams.Select(x=>(x.Id,x.State.Index,x.State.Values.ToArray())),p7.Random.Streams.Select(x=>(x.Id,x.State.Index,x.State.Values.ToArray())));
+        Assert.Equal(withEconomy.Construction.World.Economy?.State.Subsidiaries.Listed.IsEmpty ?? true,p7.Construction.World.Economy?.State.Subsidiaries.Listed.IsEmpty ?? true);
     }
 
     [Fact]

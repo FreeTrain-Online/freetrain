@@ -326,7 +326,8 @@ export type CommandPayload =
       query: LandQuery;
       expectedAmount: Money;
     }
-  | InvestStadium;
+  | InvestStadium
+  | TradeSubsidiary;
 export type LiveFleetPatch =
   | {
       replace: LiveFleetPatchReplacement;
@@ -2113,6 +2114,15 @@ export interface EconomyQuery {
   subject: "subsidiary" | "loan" | "deposit" | "company" | "stadium";
   id: string;
 }
+/**
+ * P8-09 subsidiary market buy or sell (SubsidiaryCompany.buy/sell) at the reviewed current market price under the Subsidiaries genre; the session revalidates the price, listing (buy) and ownership (sell).
+ */
+export interface TradeSubsidiary {
+  kind: "tradeSubsidiary";
+  query: EconomyQuery;
+  action: "buy" | "sell";
+  expectedPrice: Money;
+}
 export interface Accepted {
   type: "accepted";
   requestId: string;
@@ -3282,12 +3292,18 @@ export interface EconomyPreview {
   company?: StockCompany;
   stadium?: Stadium;
 }
+/**
+ * Subsidiary inspection. P8-09 adds the market window's profit (収支), sales (売上) and cost (経費) columns; profit and sales may be negative.
+ */
 export interface SubsidiaryQuote {
   structureId: EntityId;
   listed: boolean;
   owned: boolean;
   listedMinute: Counter | null;
   marketPrice: Money;
+  profit: Money;
+  sales: Money;
+  cost: Money;
 }
 export interface AccountReportQuery {
   expectedWorldEpoch: Counter;

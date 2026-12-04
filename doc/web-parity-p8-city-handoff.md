@@ -41,6 +41,11 @@ callback lifecycle), `LandTradingTests` (six source vectors, current-value sale,
 listener teardown) and `CityDevelopmentCandidateTests` (ULV per-cell sums and
 whole-entity deduplication).
 
+**P8-09 consumption (4 December).** Repricing now assigns the current valuation
+(ECON-D010, superseding CITY-D015's `price +=`) and draws the `subsidiaries` listing
+for unowned companies in every city world. Buying or selling toggles `Owned` for
+fixed and variable owners. See the [subsidiary market](web-parity-economy-subsidiaries.md).
+
 ## Ordered bookings and account history
 
 [ConstructionAccounts](../src/FreeTrain.Online.Simulation/ConstructionAccounting.cs)

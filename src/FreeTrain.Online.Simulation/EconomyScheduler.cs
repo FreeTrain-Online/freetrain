@@ -523,11 +523,14 @@ public static class SubsidiaryMarketSchedule
     // After the price update and before the time-length reschedule: an unowned
     // listed company leaves the buy list; an unowned unlisted one is listed when
     // Next(10) == 0 on the `subsidiaries` stream (ECON-D009). Owned companies
-    // draw nothing. Applied only to a world that carries economy state.
+    // draw nothing. P8-09: every city world has the source market (ExAV creates
+    // SubsidiaryMarket.BUY/SELL on first use in World.otherObjects), so a world
+    // without economy state is the empty economy and gains it with its first
+    // listing. P7 continuation traces are rebased by these draws.
     internal static EconomyGraph? Reprice(MixedWorld world, CityStructure owner, RandomStreams random, GameTime now)
     {
-        if (world.Economy is not { } economy) return null;
-        var market = economy.State.Subsidiaries;
+        var economy = world.Economy?.State ?? EconomyState.Empty;
+        var market = economy.Subsidiaries;
         var half = world.City!.Profile.Structure(owner.Definition).Kind == CityStructureKind.Half;
         if (half ? market.OwnedHalves.Contains(owner.Id) : owner.Owned) return null;
         var listing = market.Listed.FirstOrDefault(l => l.StructureId == owner.Id);
@@ -536,6 +539,6 @@ public static class SubsidiaryMarketSchedule
         else if (random["subsidiaries"].Next(MarketRatio) == 0)
             listed = market.Listed.Add(new(owner.Id, now.AbsoluteMinute)).OrderBy(l => l.ListedMinute).ThenBy(l => l.StructureId).ToImmutableArray();
         else return null;
-        return new(economy.State with { Subsidiaries = market with { Listed = listed } });
+        return new(economy with { Subsidiaries = market with { Listed = listed } });
     }
 }

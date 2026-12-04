@@ -1,0 +1,18 @@
+{
+  "type": "command",
+  "requestId": "subsidiary-1",
+  "expectedWorldEpoch": "1",
+  "payload": {
+    "kind": "tradeSubsidiary",
+    "query": {
+      "expectedWorldEpoch": "1",
+      "expectedRevision": "42",
+      "expectedMinute": "13200",
+      "expectedContentVersion": "mixed-railway-content-1",
+      "subject": "subsidiary",
+      "id": "90"
+    },
+    "action": "buy",
+    "expectedPrice": "12248730"
+  }
+}

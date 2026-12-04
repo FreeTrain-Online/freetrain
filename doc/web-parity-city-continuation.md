@@ -41,7 +41,7 @@ needed. After each reopen an invariant check requires:
 
 The test runs the city from its construction (minute 480, 1 January 08:00) to
 minute 44,641 (1 February 00:01). It classifies every minute by what that
-minute executes. For each of 27 classes, it cuts at the first occurrence: one
+minute executes. For each of 30 classes, it cuts at the first occurrence: one
 minute before, at it and after it. Each cut writes a checkpoint through one
 `SaveStorage` lifetime and reads it through another. The bytes must round-trip
 exactly. The reopened branch then runs beside the uninterrupted one past the
@@ -67,9 +67,15 @@ next hour, compared every minute for three minutes and again at the end.
 | Search `End` | 8,880 |
 | Search `FitPlace`; development site | 13,200 |
 | Development completion | 13,857 |
+| Subsidiary repricing; `subsidiaries` draw; listing (P8-09) | 23,803 |
 | Month (February) | 44,640 |
 
-Result: 62 branches over 3,368 branch minutes. Separately, a twin of the
+**P8-09 rebase (4 December).** Three classes were added for the subsidiary market:
+repricing, a `subsidiaries` draw and a listing change. All three first occur at
+minute 23,803, when the half building is repriced, draws 0 and is listed (ECON-D009).
+Prices are assigned (ECON-D010). See the [subsidiary market](web-parity-economy-subsidiaries.md).
+
+Result: 67 branches over 3,460 branch minutes (62 over 3,368 before P8-09). Separately, a twin of the
 whole run is reopened from disk at every cut, and in memory at every minute
 from 13,199 to 13,858 (656 reopens). It runs to 15,297 and equals the
 uninterrupted run at every cut and at its end. The uninterrupted run then

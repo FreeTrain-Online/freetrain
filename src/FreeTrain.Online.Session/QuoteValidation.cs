@@ -31,9 +31,11 @@ public sealed partial class SessionHost
     {
         // An economy quote commits to its amount and outcome, not to the
         // inspected subject, which game days and timers revise every minute.
+        // P8-09: a subsidiary changes only when repriced or traded, so its listing,
+        // ownership and market values stay committed (ECON-D008 fresh review).
         object value = preview switch {
             CornerTerrainPreviewRead terrain => terrain with { GeometryRevision = 0 },
-            EconomyPreviewRead economy => economy with { Subsidiary = null, Loan = null, Deposit = null, Company = null, Stadium = null },
+            EconomyPreviewRead economy => economy with { Loan = null, Deposit = null, Company = null, Stadium = null },
             _ => preview!
         };
         IEnumerable<PositionRead> positions = preview switch {

@@ -41,7 +41,9 @@ public sealed record LiveEconomyChanges(
 // owner id). Numeric ids use the canonical decimal form.
 public sealed record EconomyQuery(long ExpectedWorldEpoch, long ExpectedRevision, long ExpectedMinute,
     string ExpectedContentVersion, string Subject, string Id);
-public sealed record SubsidiaryQuoteRead(long StructureId, bool Listed, bool Owned, long? ListedMinute, long MarketPrice);
+// P8-09 adds the market window's 収支/売上/経費 (profit, sales, cost) columns.
+public sealed record SubsidiaryQuoteRead(long StructureId, bool Listed, bool Owned, long? ListedMinute, long MarketPrice,
+    long Profit, long Sales, long Cost);
 // Amount is the subject's quote: the market price, the maturity amount, the
 // per-unit share price or the stadium upkeep cost.
 public sealed record EconomyPreviewRead(EconomyQuery Query, string? Reason, long Amount,
@@ -53,6 +55,10 @@ public sealed record EconomyPreviewRead(EconomyQuery Query, string? Reason, long
 // StadiumStructure.reinforce / doPR: spend the upkeep cost under the SoccerTeam
 // genre. Action is reinforce or publicize; the expected cost is the quote.
 public sealed record InvestStadiumCommand(EconomyQuery Query, string Action, long ExpectedCost) : CommandPayload;
+// P8-09 SubsidiaryCompany.buy / sell (MarketWindow 購入/売却): spend or earn the
+// current market price under the Subsidiaries genre. Action is buy or sell; the
+// expected price is the reviewed quote, revalidated with listing and ownership.
+public sealed record TradeSubsidiaryCommand(EconomyQuery Query, string Action, long ExpectedPrice) : CommandPayload;
 
 // P8-08 (ECON-D006): the shared bankruptcy increment, Owner only. Expected is the
 // increment the Owner reviewed; a different current value is staleRevision.

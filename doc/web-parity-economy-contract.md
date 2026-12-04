@@ -208,6 +208,16 @@ No new decision is added. ECON-Q001/Q002 remain open: a due callback on a closed
 instrument refuses the minute until the owner settles ECON-Q002, which must happen
 before P8-11.
 
+## Addendum: P8-09 delivery (4 December 2026)
+
+The [subsidiary market](web-parity-economy-subsidiaries.md) applies ECON-D008, D009
+and D010 in production. ECON-D010 assigns the current valuation in
+`CityValuation.Reprice` (code comment at the site), superseding CITY-D015's
+accumulation. A city world without economy state is the empty market (source
+`SubsidiaryMarket.theInstance` creates the market on first use), so the listing draw
+runs in every city world and the P7 traces are rebased as recorded there. No new
+decision is added.
+
 ## Cross-phase dependency handoff
 
 Consume [P7's city handoff](web-parity-p8-city-handoff.md) as delivered:

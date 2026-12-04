@@ -217,21 +217,29 @@ public class CityStateTests
         Assert.Throws<ArgumentException>(()=>new CityGraph(Profile,state with {Producers=[badProducer]}));
     }
     [Fact]
-    public void All_three_literal_valuation_traces_keep_cumulative_market_price_separate_from_variable_entity_value()
+    public void All_three_literal_valuation_traces_assign_the_current_price_separate_from_variable_entity_value()
     {
+        // P8-09 ECON-D010: the port assigns each period's valuation; the P7-02
+        // literals keep the source cumulative `price +=`, which is their running sum.
         using var fixtures=Fixtures();var count=0;
         foreach(var row in Cases(fixtures,"valuation"))
         {
-            var input=row.GetProperty("input");var expected=row.GetProperty("expected");var subsidiary=new CitySubsidiary(0,0);var prices=new List<long>();
+            var input=row.GetProperty("input");var expected=row.GetProperty("expected");var subsidiary=new CitySubsidiary(0,0);
+            var prices=new List<long>();var cumulative=new List<long>();
             foreach(var land in input.GetProperty("land").EnumerateArray())
-            { subsidiary=CityValuation.Reprice(subsidiary,input.GetProperty("structure").GetInt64(),land.GetInt64());prices.Add(subsidiary.MarketPrice); }
-            Assert.Equal(expected.GetProperty("marketPrices").EnumerateArray().Select(n=>n.GetInt64()),prices);count++;
+            {
+                subsidiary=CityValuation.Reprice(subsidiary,input.GetProperty("structure").GetInt64(),land.GetInt64());prices.Add(subsidiary.MarketPrice);
+                cumulative.Add(checked(cumulative.LastOrDefault()+subsidiary.MarketPrice));
+                Assert.Equal(land.GetInt64(),subsidiary.TotalLandValue);
+            }
+            Assert.Equal(expected.GetProperty("marketPrices").EnumerateArray().Select(n=>n.GetInt64()),cumulative);
+            Assert.Equal(prices[0],cumulative[0]);count++;
         }
         Assert.Equal(3,count);
         var d=Profile.Structures.First(d=>d.Kind==CityStructureKind.Variable);var s=Complete(d,height:d.MaximumHeight);
         var w=World(WithStructures(s));Assert.Equal(d.Price(s.Height),w.Spatial.Entities.Single().Value);
         Assert.NotEqual(s.Subsidiary!.MarketPrice,w.Spatial.Entities.Single().Value);
-        Assert.Throws<OverflowException>(()=>CityValuation.Reprice(new(long.MaxValue,0),1,0));
+        Assert.Throws<OverflowException>(()=>CityValuation.Reprice(new(0,0),long.MaxValue,1));
         Assert.Throws<OverflowException>(()=>CityValuation.Profit(long.MaxValue,0));
     }
     [Fact]

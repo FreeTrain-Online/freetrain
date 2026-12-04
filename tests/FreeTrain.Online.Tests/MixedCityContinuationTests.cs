@@ -37,6 +37,7 @@ public class MixedCityContinuationTests(ITestOutputHelper output)
     };
 
     // Classes of the minute that `before` executes to reach `after`.
+    static long Drawn(MixedSessionState s, string stream) => s.Random.Capture().Streams.Single(x => x.Id == stream).State.Index;
     static IEnumerable<string> Classes(MixedSessionState before, MixedSessionState after)
     {
         var minute = after.Clock.Time.AbsoluteMinute;
@@ -55,6 +56,12 @@ public class MixedCityContinuationTests(ITestOutputHelper output)
         if (a.Structures.Any(x => x.Caller == CityConstructionCaller.Automated && !b.Structures.Any(y => y.Id == x.Id)))
             yield return "development-site";
         if (a.Producers.Length > b.Producers.Length) yield return "provider-attach";
+        // P8-09 rebase: repricing assigns the current valuation (ECON-D010) and an
+        // unowned company draws `subsidiaries` between repricing and reschedule.
+        if (due.Any(h => h.StartsWith("city/subsidiary/", StringComparison.Ordinal))) yield return "subsidiary-reprice";
+        if (Drawn(after, "subsidiaries") != Drawn(before, "subsidiaries")) yield return "subsidiary-draw"; // ring index: one draw moves it
+        if (!(after.World.Economy?.State.Subsidiaries.Listed ?? []).SequenceEqual(before.World.Economy?.State.Subsidiaries.Listed ?? []))
+            yield return "subsidiary-listing";
         if (after.PassengerEffects.Any(e => e is StationPassengerEffect.LandValue)) yield return "passenger-land-value";
         if (after.PassengerEffects.Any(e => e is StationPassengerEffect.Transport)) yield return "passenger-transport";
         if (after.Construction.Accounts.Transactions.Length > before.Construction.Accounts.Transactions.Length &&
@@ -85,6 +92,9 @@ public class MixedCityContinuationTests(ITestOutputHelper output)
         "provider-attach", "passenger-land-value", "passenger-transport", "unload-revenue", "station-hour", "station-day",
         "hour", "midnight", "week", "month", "holiday", "vacation", "weekend",
         "equal-time-development", "equal-time-heat", "equal-time-construction",
+        // P8-09 rebase: the half owner's first repricing (minute 23,803) draws
+        // `subsidiaries` and lists it; the owned catalog companies draw nothing.
+        "subsidiary-reprice", "subsidiary-draw", "subsidiary-listing",
     ];
 
     // ---- Comparison ------------------------------------------------------------
@@ -234,6 +244,9 @@ public class MixedCityContinuationTests(ITestOutputHelper output)
             }
             Invariants(s);
             Assert.Equal((2, 1), (s.Clock.Time.Month, s.Clock.Time.DayOfMonth));
+            var market = s.World.Economy?.State.Subsidiaries;
+            output.WriteLine($"P8-09 market at February: economy {(s.World.Economy == null ? "absent" : "present")}, listed [{string.Join(",", market?.Listed.Select(l => $"{l.StructureId}@{l.ListedMinute}") ?? [])}], " +
+                $"prices [{string.Join(",", s.World.City!.State.Structures.Where(x => x.Subsidiary != null).Select(x => $"{x.Id}:{(x.Owned ? "owned" : "unowned")}:{x.Subsidiary!.MarketPrice}"))}]");
         }
         finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
         foreach (var (c, m) in first.OrderBy(x => x.Value)) output.WriteLine($"{c} first {m} count {counts[c]}");
@@ -242,6 +255,7 @@ public class MixedCityContinuationTests(ITestOutputHelper output)
         // The pinned P7-29 milestones are among the classes.
         Assert.Equal(M.SiteMinute, first["development-site"]);
         Assert.Equal(M.CompletedMinute, first["development-completion"]);
+        Assert.Equal(first["subsidiary-reprice"], first["subsidiary-listing"]);
     }
 
     // ---- Edits with cancelled and replaced timers ------------------------------

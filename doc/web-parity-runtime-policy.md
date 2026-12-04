@@ -49,6 +49,11 @@ economy component (Economy format 1), so the current contract is
 **Save13/protocol15**. Save12 is rejected as `incompatibleSave` and retained only
 under `historical/save-v12`; no conversion is installed.
 
+[P8-09 subsidiary market](web-parity-economy-subsidiaries.md) adds the
+`tradeSubsidiary` command and three subsidiary quote columns within protocol16.
+A city world without economy state is the empty market, so no save change or
+migration is needed. Save13 is unchanged.
+
 [P8-08 bankruptcy settings](web-parity-economy-bankruptcy.md) add the
 `configureBankruptcy` command and the live increment and rescue receipts, so the
 wire is **protocol16**. Save13 is unchanged.

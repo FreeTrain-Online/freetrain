@@ -39,6 +39,16 @@ Deno.test('station construction uses exact definition identities and canonical d
   }
   const invalid=structuredClone(fixture);invalid.payload.query.definition.extra='unexpected';assert.equal(validate(invalid),false);
 });
+Deno.test('subsidiary trades carry an economy query, buy or sell and a canonical price', async () => {
+  const fixture=JSON.parse(await readFile(new URL('fixtures/command-subsidiary.json',root),'utf8'));
+  assert.ok(validate(fixture),JSON.stringify(validate.errors));
+  for(const [field,value] of [['action','lease'],['expectedPrice',12248730],['expectedPrice','012248730'],['query',null]]) {
+    const invalid=structuredClone(fixture);invalid.payload[field]=value;
+    assert.equal(validate(invalid),false,field);
+  }
+  const sell=structuredClone(fixture);sell.payload.action='sell';assert.ok(validate(sell));
+  const extra=structuredClone(fixture);extra.payload.half=true;assert.equal(validate(extra),false);
+});
 Deno.test('bankruptcy settings carry canonical positive increments only', async () => {
   const fixture=JSON.parse(await readFile(new URL('fixtures/command-bankruptcy.json',root),'utf8'));
   assert.ok(validate(fixture),JSON.stringify(validate.errors));

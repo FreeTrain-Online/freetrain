@@ -149,6 +149,13 @@ public class AccountReportTests
         Assert.False(FreeTrain.Online.Server.NetworkEndpoints.Valid(Message(new InvestStadiumCommand(null!,"reinforce",0))));
         Assert.False(FreeTrain.Online.Server.NetworkEndpoints.Valid(Message(new InvestStadiumCommand(q,"reinforce",-1))));
         Assert.False(FreeTrain.Online.Server.NetworkEndpoints.Valid(Message(new InvestStadiumCommand(q with { ExpectedMinute = -1 },"reinforce",0))));
+        // P8-09 tradeSubsidiary: the same shape rules; the session reviews the rest.
+        var s = q with { Subject = "subsidiary", Id = "2" };
+        Assert.True(FreeTrain.Online.Server.NetworkEndpoints.Valid(Message(new TradeSubsidiaryCommand(s,"buy",123_456_789))));
+        Assert.True(FreeTrain.Online.Server.NetworkEndpoints.Valid(Message(new TradeSubsidiaryCommand(s,"lease",0))));
+        Assert.False(FreeTrain.Online.Server.NetworkEndpoints.Valid(Message(new TradeSubsidiaryCommand(null!,"buy",0))));
+        Assert.False(FreeTrain.Online.Server.NetworkEndpoints.Valid(Message(new TradeSubsidiaryCommand(s,null!,0))));
+        Assert.False(FreeTrain.Online.Server.NetworkEndpoints.Valid(Message(new TradeSubsidiaryCommand(s,"sell",-1))));
     }
 
     [Fact]

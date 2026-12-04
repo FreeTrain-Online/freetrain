@@ -80,6 +80,16 @@ Deno.test('economy quotes are strict, echo their subject and follow the joined s
  const query=economyQuery(s,'stadium','5');assert(query);
  assert.equal(economyQuery(s,'stadium','4'),undefined);assert.equal(economyQuery(s,'loan','99'),undefined);
  assert(economyQuery(s,'subsidiary','2'));assert(economyQuery(s,'company','1001'));
+ // P8-09: a city world without economy state still inspects its companies.
+ const plain={...s,mixed:{...s.mixed!,economy:undefined}} as ReadState;
+ assert(economyQuery(plain,'subsidiary','2'));assert.equal(economyQuery(plain,'stadium','5'),undefined);
+ const sub=s.mixed!.city!.structures.find(x=>x.id==='2')!.subsidiary!;
+ const subsidiaryQuery=economyQuery(s,'subsidiary','2')!;
+ const quote:EconomyPreview={query:subsidiaryQuery,reason:null,amount:sub.marketPrice,
+  subsidiary:{structureId:'2',listed:true,owned:false,listedMinute:'0',marketPrice:sub.marketPrice,profit:'-5',sales:'7',cost:'12'}};
+ assert.deepEqual(parseEconomyPreview(structuredClone(quote)),quote);
+ assert.throws(()=>parseEconomyPreview({...quote,subsidiary:{...quote.subsidiary!,cost:undefined}}));
+ assert.throws(()=>parseEconomyPreview({...quote,amount:String(BigInt(sub.marketPrice)+1n)}));
  assert(currentEconomyDraft(s,query));
  assert.equal(currentEconomyDraft({...s,worldEpoch:'2'},query),false);
  assert.equal(currentEconomyDraft({...s,tick:String(BigInt(s.tick)+721n)},query),false);

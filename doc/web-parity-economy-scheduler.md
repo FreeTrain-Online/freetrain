@@ -132,6 +132,11 @@ shape.
   enables the market. P8-09 still owns buy/sell, the ECON-D010 price assignment and
   the P7 trace rebase.
 
+**P8-09 update (4 December).** A city world without economy state is now the empty
+market: market selection runs in every city world and the economy state appears with
+the first listing. P7 traces are rebased; see the
+[subsidiary market](web-parity-economy-subsidiaries.md).
+
 ## Owner teardown (ECON-D029/D030)
 
 A world successor that omits the economy now follows removed owners in the same

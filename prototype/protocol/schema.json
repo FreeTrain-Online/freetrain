@@ -1551,6 +1551,9 @@
         },
         {
           "$ref": "#/$defs/InvestStadium"
+        },
+        {
+          "$ref": "#/$defs/TradeSubsidiary"
         }
       ]
     },
@@ -9982,7 +9985,10 @@
         "listed",
         "owned",
         "listedMinute",
-        "marketPrice"
+        "marketPrice",
+        "profit",
+        "sales",
+        "cost"
       ],
       "properties": {
         "structureId": {
@@ -10006,8 +10012,18 @@
         },
         "marketPrice": {
           "$ref": "#/$defs/Money"
+        },
+        "profit": {
+          "$ref": "#/$defs/Money"
+        },
+        "sales": {
+          "$ref": "#/$defs/Money"
+        },
+        "cost": {
+          "$ref": "#/$defs/Money"
         }
-      }
+      },
+      "description": "Subsidiary inspection. P8-09 adds the market window's profit (収支), sales (売上) and cost (経費) columns; profit and sales may be negative."
     },
     "EconomyPreview": {
       "type": "object",
@@ -10072,6 +10088,34 @@
           ]
         },
         "expectedCost": {
+          "$ref": "#/$defs/Money"
+        }
+      }
+    },
+    "TradeSubsidiary": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "P8-09 subsidiary market buy or sell (SubsidiaryCompany.buy/sell) at the reviewed current market price under the Subsidiaries genre; the session revalidates the price, listing (buy) and ownership (sell).",
+      "required": [
+        "kind",
+        "query",
+        "action",
+        "expectedPrice"
+      ],
+      "properties": {
+        "kind": {
+          "const": "tradeSubsidiary"
+        },
+        "query": {
+          "$ref": "#/$defs/EconomyQuery"
+        },
+        "action": {
+          "enum": [
+            "buy",
+            "sell"
+          ]
+        },
+        "expectedPrice": {
           "$ref": "#/$defs/Money"
         }
       }

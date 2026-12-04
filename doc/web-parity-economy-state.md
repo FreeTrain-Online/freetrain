@@ -103,6 +103,11 @@ streams.
   `owned + inMarket ≤ total` and `total ≥ 1` hold. Content that adds such effects
   needs a new decision at P8-13/14.
 
+**P8-09 update (4 December).** A missing `MixedWorld.Economy` in a city world is the
+empty economy for the subsidiary market; repricing or a trade materializes it. Buy and
+sell toggle `CityStructure.Owned` (fixed/variable) or `OwnedHalves` (half) and delist
+in the same successor. See the [subsidiary market](web-parity-economy-subsidiaries.md).
+
 ## ECON-D034: fixture removal (owner-directed correction, 3 December 2026)
 
 This was raised as owner question ECON-Q003 and settled by the owner the same day.

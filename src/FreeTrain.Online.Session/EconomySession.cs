@@ -20,7 +20,10 @@ public sealed partial class SessionHost
             throw new ArgumentException("invalidInput");
         if (query.ExpectedWorldEpoch != WorldEpoch) throw new InvalidOperationException("staleEpoch");
         var state = mixedState ?? throw new InvalidOperationException("operationUnavailable");
-        if (state.World.Economy == null) throw new InvalidOperationException("operationUnavailable");
+        // P8-09: every city world has the subsidiary market; without economy state
+        // it is the empty economy. Other families need their state.
+        if (state.World.Economy == null && !(query.Subject == EconomySubsidiary && state.World.City != null))
+            throw new InvalidOperationException("operationUnavailable");
         if (query.ExpectedContentVersion != ProtocolIdentity.MixedContent) throw new ArgumentException("invalidInput");
         ValidateQuoteRevision(query.ExpectedRevision, state.Revision);
         ValidateQuoteMinute(query.ExpectedMinute);
@@ -33,7 +36,7 @@ public sealed partial class SessionHost
 
     private static EconomyPreviewRead InspectEconomy(MixedSessionState state, EconomyQuery query)
     {
-        var economy = state.World.Economy!.State;
+        var economy = state.World.Economy?.State ?? Simulation.EconomyState.Empty;
         // A subject that is absent now (removed, repaid, matured) needs a fresh review.
         InvalidOperationException Gone() => new("staleRevision");
         switch (query.Subject)
@@ -41,13 +44,10 @@ public sealed partial class SessionHost
             case EconomySubsidiary:
             {
                 var id = EconomyId(query.Id);
-                var city = state.World.City ?? throw Gone();
-                var s = city.State.Structures.SingleOrDefault(c => c.Id == id) is { Construction.IsEmpty: true, Subsidiary: {} } c ? c : throw Gone();
-                var market = economy.Subsidiaries;
-                var listing = market.Listed.SingleOrDefault(l => l.StructureId == id);
-                var owned = city.Profile.Structure(s.Definition).Kind == CityStructureKind.Half ? market.OwnedHalves.Contains(id) : s.Owned;
-                return new(query, null, s.Subsidiary!.MarketPrice,
-                    Subsidiary: new(id, listing != null, owned, listing?.ListedMinute, s.Subsidiary.MarketPrice));
+                var company = SubsidiaryTrading.Company(state.World, id) ?? throw Gone();
+                var v = SubsidiaryTrading.View(state.World, company);
+                return new(query, null, v.MarketPrice,
+                    Subsidiary: new(id, v.Listed, v.Owned, v.ListedMinute, v.MarketPrice, v.Profit, v.Sales, v.Cost));
             }
             case EconomyLoan:
             {
@@ -82,6 +82,34 @@ public sealed partial class SessionHost
         {
             return BuildQuote<EconomyQuery, EconomyPreviewRead>(query, () => InspectEconomy(EconomyState(query), query), query.ExpectedMinute);
         }
+    }
+
+    // P8-09 MarketWindow 購入/売却 (ECON-D008, D031). The quote's price is the
+    // amount; FIFO revalidates it with the listing and ownership. A company
+    // repriced, delisted, bought, sold or removed since review is staleRevision;
+    // buying an unlisted or owned company, or selling an unowned one, on a
+    // current quote is operationUnavailable (the source window never offers it).
+    private string? TradeSubsidiary(TradeSubsidiaryCommand command)
+    {
+        try
+        {
+            if (command.Query.Subject != EconomySubsidiary) return "invalidInput";
+            var trade = command.Action switch { "buy" => SubsidiaryTrade.Buy, "sell" => SubsidiaryTrade.Sell, _ => (SubsidiaryTrade?)null };
+            if (trade == null) return "invalidInput";
+            using var review = ReviewQuote(command.Query, () => PreviewEconomy(command.Query));
+            var before = EconomyState(command.Query);
+            var quote = InspectEconomy(before, command.Query);
+            if (quote.Amount != command.ExpectedPrice) return "staleRevision";
+            var company = SubsidiaryTrading.Company(before.World, quote.Subsidiary!.StructureId)!;
+            if (!SubsidiaryTrading.CanTrade(before.World, company, trade.Value)) return "operationUnavailable";
+            var next = SubsidiaryTrading.Trade(before.Construction, company.Id, trade.Value, before.Clock.Time);
+            var after = before.Successor(before.Revision, next, before.ConstructionMode);
+            MixedWire.ValidateTransition(before, after);
+            mixedState = after;
+            ConsumeQuote(command.Query); return null;
+        }
+        catch (InvalidOperationException ex) when (ex.Message is "staleEpoch" or "staleRevision" or "operationUnavailable") { return ex.Message; }
+        catch (Exception ex) when (ex is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException) { return Rejections.Code(ex, "invalidInput"); }
     }
 
     private static MixedSessionState InvestStadiumCandidate(MixedSessionState state, long owner, string action)
