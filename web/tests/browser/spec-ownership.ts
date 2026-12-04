@@ -35,6 +35,7 @@ export const browserSpecs = {
     'account-summary.spec.ts',
     'account-history.spec.ts',
     'bankruptcy.spec.ts',
+    'subsidiary-market.spec.ts',
     'mixed-city.spec.ts',
     'city-multiplayer.spec.ts',
     'city-continuation.spec.ts',

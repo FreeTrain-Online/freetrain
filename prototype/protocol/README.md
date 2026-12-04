@@ -11,6 +11,14 @@ settings-only change advances the session revision but not `geometryRevision`.
 Protocol 15 clients receive HTTP 426. See
 [bankruptcy settings and notification](../../doc/web-parity-economy-bankruptcy.md).
 
+P8-10 adds, within protocol 16, the read-only `POST /api/economy/subsidiary-market`:
+the sales report's `AccountReportQuery` returns a `SubsidiaryMarketReport` with the
+market window's two lists as `SubsidiaryQuote` rows. `sell` holds every owned company
+(city structure order) and `buy` the listed companies, newest listing first, as of the
+observed revision and minute. It issues no quote: a trade still reviews one company
+through `/api/economy/preview`. Snapshot, delta, command and save shapes are unchanged.
+See [subsidiary trading](../../doc/web-parity-economy-market.md).
+
 P8-09 adds, within protocol 16, the `tradeSubsidiary` command: an `EconomyQuery`
 with subject `subsidiary`, `action` `buy` or `sell` and `expectedPrice`. It buys a
 listed company or sells an owned one at its current market price under the

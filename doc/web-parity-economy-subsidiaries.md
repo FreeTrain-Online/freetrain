@@ -142,5 +142,5 @@ python3 -m unittest discover -s scripts/tests
 | `MixedCityContinuationTests` | The rebased seed-3 trace with the three subsidiary boundary classes. |
 | `contracts.test.mjs`, `economy-state.test.ts` | Command fixture `command-subsidiary.json`; the quote's new columns; subsidiary inspection without economy state. |
 
-P8-10 owns the market panel, Go to, the city inspector's ownership and market value,
-and the EN/JA browser journeys.
+P8-10 delivers the market panel, Go to, the city inspector's ownership and market value
+and the EN/JA browser journeys: see [subsidiary trading](web-parity-economy-market.md).

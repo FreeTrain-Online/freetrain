@@ -19,6 +19,7 @@ public class ContractTests
             "station-information.json" => JsonSerializer.Serialize(JsonSerializer.Deserialize<StationInformationRead>(source, options), options),
             "account-report.json" => JsonSerializer.Serialize(JsonSerializer.Deserialize<AccountReportRead>(source, options), options),
             "account-history.json" => JsonSerializer.Serialize(JsonSerializer.Deserialize<AccountHistoryReportRead>(source, options), options),
+            "subsidiary-market.json" => JsonSerializer.Serialize(JsonSerializer.Deserialize<SubsidiaryMarketReportRead>(source, options), options),
             "preview-station-building.json" => JsonSerializer.Serialize(JsonSerializer.Deserialize<StationBuildingPreviewRead>(source, options), options),
             "preview-passage.json" or "preview-stairs.json" => JsonSerializer.Serialize(JsonSerializer.Deserialize<PassagePreviewRead>(source, options), options),
             "preview-thin-platform.json" => JsonSerializer.Serialize(JsonSerializer.Deserialize<ThinPlatformPreviewRead>(source, options), options),

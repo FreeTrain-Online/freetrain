@@ -2,7 +2,7 @@ import type { messages } from './localization.ts';
 export type Tool = 'land' | 'city' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road';
 export const panels = {
   newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'view',
-  stations: 'stationList', settings: 'settings', development: 'developmentSettings', accounts: 'accountSummary', session: 'session', help: 'help',
+  stations: 'stationList', settings: 'settings', development: 'developmentSettings', accounts: 'accountSummary', market: 'subsidiaryMarket', session: 'session', help: 'help',
 } as const satisfies Record<string, keyof typeof messages.en>;
 export type Panel = keyof typeof panels;
 
@@ -56,6 +56,12 @@ export const registry = {
   settings: { kind: 'panel', panel: 'settings', labelKey: 'settings', icon: 'window', availability: 'live' },
   development: { kind: 'panel', panel: 'development', labelKey: 'developmentSettings', icon: 'window', availability: 'live' },
   accounts: { kind: 'panel', panel: 'accounts', labelKey: 'accountSummary', icon: 'window', availability: 'live' },
+  market: { kind: 'panel', panel: 'market', labelKey: 'subsidiaryMarket', icon: 'window', availability: 'live' },
+  'market-mode': field('marketShow', 'market', 'local'),
+  'market-go': action('marketGo', 'market', 'local'),
+  'market-inspect': action('marketInspect', 'inspector', 'local'),
+  'market-buy': action('marketBuy', 'market', 'mutation'),
+  'market-sell': action('marketSell', 'market', 'mutation'),
   session: { kind: 'panel', panel: 'session', labelKey: 'session', icon: 'window', availability: 'live' },
   help: { kind: 'panel', panel: 'help', labelKey: 'help', icon: 'window', availability: 'live' },
   credits: action('credits', 'credits-modal', 'local'), // Also available in the session gate.

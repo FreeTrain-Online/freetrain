@@ -383,6 +383,23 @@ export function parseAccountHistory(value:unknown):import('../generated/contract
  if(p.genres.some((g,i)=>g.genre!==accountGenres[i]))throw new Error('Inconsistent account history');
  return p;
 }
+const validateSubsidiaryMarket=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/SubsidiaryMarketReport'});
+// P8-10: SELL rows are owned and unlisted (in city structure order); BUY rows
+// are listed and unowned, newest listing first (ECON-D009); each company once.
+export function parseSubsidiaryMarket(value:unknown):import('../generated/contracts.ts').SubsidiaryMarketReport {
+ if(!validateSubsidiaryMarket(value))throw new Error('Invalid subsidiary market');
+ const p=value as import('../generated/contracts.ts').SubsidiaryMarketReport;
+ if(BigInt(p.observedRevision)<BigInt(p.query.expectedRevision)||BigInt(p.observedMinute)<BigInt(p.query.expectedMinute)||
+   !p.query.latest&&(p.observedRevision!==p.query.expectedRevision||p.observedMinute!==p.query.expectedMinute))throw new Error('Stale subsidiary market');
+ const ids=[...p.sell,...p.buy].map(c=>c.structureId);
+ const newest=()=>p.buy.every((c,i)=>i===0||BigInt(p.buy[i-1].listedMinute!)>BigInt(c.listedMinute!)||
+  p.buy[i-1].listedMinute===c.listedMinute&&BigInt(p.buy[i-1].structureId)>BigInt(c.structureId));
+ if(new Set(ids).size!==ids.length||p.sell.some(c=>!c.owned||c.listed||c.listedMinute!==null)||
+   p.buy.some(c=>c.owned||!c.listed||c.listedMinute===null||BigInt(c.listedMinute)>BigInt(p.observedMinute))||
+   [...p.sell,...p.buy].some(c=>BigInt(c.sales)!==BigInt(c.cost)+BigInt(c.profit))||
+   !newest())throw new Error('Inconsistent subsidiary market');
+ return p;
+}
 const validateProperties=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/PlatformProperties'});
 export function parsePlatformProperties(value:unknown):import('../generated/contracts.ts').PlatformProperties {
  if(!validateProperties(value))throw new Error('Invalid platform properties');

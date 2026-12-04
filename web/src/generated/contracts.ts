@@ -35,7 +35,8 @@ export type GameDocument =
   | EconomyPreview
   | AccountReportQuery
   | AccountReport
-  | AccountHistoryReport;
+  | AccountHistoryReport
+  | SubsidiaryMarketReport;
 export type WireMessage =
   | Join
   | Command
@@ -3419,4 +3420,20 @@ export interface AccountWindows {
     Counter,
     Counter
   ];
+}
+/**
+ * P8-10 subsidiary market window lists as observed at the current minute: sell is every owned company in structure order, buy the listed companies newest listing first. Read-only; a trade reviews one company through EconomyPreview.
+ */
+export interface SubsidiaryMarketReport {
+  query: AccountReportQuery;
+  /**
+   * @maxItems 8192
+   */
+  sell: SubsidiaryQuote[];
+  /**
+   * @maxItems 8192
+   */
+  buy: SubsidiaryQuote[];
+  observedRevision: Counter;
+  observedMinute: Counter;
 }

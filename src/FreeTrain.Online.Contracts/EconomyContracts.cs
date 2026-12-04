@@ -92,3 +92,10 @@ public sealed record AccountWindowsRead(long[] DaysAgo, long[] MonthsAgo);
 public sealed record AccountGenreWindowsRead(string Genre, AccountWindowsRead Sales, AccountWindowsRead Expenditures);
 public sealed record AccountHistoryReportRead(AccountReportQuery Query, AccountGenreWindowsRead[] Genres,
     long JournalCursor, long ObservedRevision, long ObservedMinute);
+
+// P8-10 subsidiary market window (MarketWindow): both source lists as observed at
+// the current minute, each row the P8-09 inspection with its 評価額/収支/売上/経費
+// columns. Sell (自社) is every owned company in structure order; Buy (他社) is the
+// listed companies, newest listing first (ECON-D009). Fenced like the sales report.
+public sealed record SubsidiaryMarketReportRead(AccountReportQuery Query, SubsidiaryQuoteRead[] Sell, SubsidiaryQuoteRead[] Buy,
+    long ObservedRevision, long ObservedMinute);

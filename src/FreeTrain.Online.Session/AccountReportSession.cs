@@ -45,8 +45,29 @@ public sealed partial class SessionHost
         }
     }
 
+    // P8-10 MarketWindow lists: read-only for every role, under the same fence.
+    // Profit, cost and sales are binary64 Math.Log values, so the client reads
+    // them here rather than recomputing them. No quote is issued: trades still
+    // review one company through /api/economy/preview.
+    public SubsidiaryMarketReportRead SubsidiaryMarketReport(AccountReportQuery query)
+    {
+        lock (gate)
+        {
+            var (state, now) = ObserveMinute(query);
+            static SubsidiaryQuoteRead Row(SubsidiaryCompanyView v) =>
+                new(v.StructureId, v.Listed, v.Owned, v.ListedMinute, v.MarketPrice, v.Profit, v.Sales, v.Cost);
+            return new(query, [.. SubsidiaryTrading.Market(state.World, SubsidiaryTrade.Sell).Select(Row)],
+                [.. SubsidiaryTrading.Market(state.World, SubsidiaryTrade.Buy).Select(Row)], state.Revision, now.AbsoluteMinute);
+        }
+    }
+
     // Fenced like station information: exact unless latest, never ahead of the session.
     private (MixedSessionState State, GameTime Now, AccountHistory History) ObserveAccounts(AccountReportQuery query)
+    {
+        var (state, now) = ObserveMinute(query);
+        return (state, now, state.Construction.Accounts.HistoryAt(now));
+    }
+    private (MixedSessionState State, GameTime Now) ObserveMinute(AccountReportQuery query)
     {
         if (query.ExpectedWorldEpoch < 1 || query.ExpectedRevision < 0 || query.ExpectedMinute < 0)
             throw new ArgumentException("invalidInput");
@@ -56,6 +77,6 @@ public sealed partial class SessionHost
         if (query.ExpectedRevision > state.Revision || query.ExpectedMinute > now.AbsoluteMinute ||
             !query.Latest && (query.ExpectedRevision != state.Revision || query.ExpectedMinute != now.AbsoluteMinute))
             throw new InvalidOperationException("staleRevision");
-        return (state, now, state.Construction.Accounts.HistoryAt(now));
+        return (state, now);
     }
 }

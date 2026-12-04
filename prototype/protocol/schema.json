@@ -107,6 +107,9 @@
     },
     {
       "$ref": "#/$defs/AccountHistoryReport"
+    },
+    {
+      "$ref": "#/$defs/SubsidiaryMarketReport"
     }
   ],
   "$defs": {
@@ -10326,6 +10329,43 @@
         "observedRevision",
         "observedMinute"
       ]
+    },
+    "SubsidiaryMarketReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "$ref": "#/$defs/AccountReportQuery"
+        },
+        "sell": {
+          "type": "array",
+          "maxItems": 8192,
+          "items": {
+            "$ref": "#/$defs/SubsidiaryQuote"
+          }
+        },
+        "buy": {
+          "type": "array",
+          "maxItems": 8192,
+          "items": {
+            "$ref": "#/$defs/SubsidiaryQuote"
+          }
+        },
+        "observedRevision": {
+          "$ref": "#/$defs/Counter"
+        },
+        "observedMinute": {
+          "$ref": "#/$defs/Counter"
+        }
+      },
+      "required": [
+        "query",
+        "sell",
+        "buy",
+        "observedRevision",
+        "observedMinute"
+      ],
+      "description": "P8-10 subsidiary market window lists as observed at the current minute: sell is every owned company in structure order, buy the listed companies newest listing first. Read-only; a trade reviews one company through EconomyPreview."
     }
   }
 }

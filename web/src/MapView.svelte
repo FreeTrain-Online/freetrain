@@ -344,6 +344,15 @@
     camera={...camera,x:position.x-(center.x-width/2)/camera.zoom,y:position.y-(center.y-height/2)/camera.zoom};
     heightCut=Math.max(heightCut,station.location.z);dirty=true;
   }
+  // P8-10 MarketWindow 移動 (primaryMapView.moveTo(owner.locationClue)).
+  export function focusCity(id:string) {
+    const structure=view.read?.mixed?.city?.structures.find(s=>s.id===id);
+    if(!structure||!live)return;
+    const position=space.center(structure.location),center=visibleCenter();
+    followingTrainId=undefined;
+    camera={...camera,x:position.x-(center.x-width/2)/camera.zoom,y:position.y-(center.y-height/2)/camera.zoom};
+    heightCut=Math.max(heightCut,structure.location.z);dirty=true;
+  }
   export function focusTrain(id = selectedTrain?.id) {
     const location=trainLocation(view.read,id);
     if (location && id && live) {
