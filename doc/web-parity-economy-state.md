@@ -148,6 +148,13 @@ Callback registrations and orders must be unique.
 Removing a referenced owner without its economy successor is rejected whole. P8-04
 owns teardown in the same successor.
 
+**P8-04 update (4 December).** Teardown is delivered: a successor that omits the
+economy now drops the listings, owned halves and stadiums of removed owners, with
+their callbacks, in that same successor. Naming a stale economy is still rejected.
+The `Past` rule is relaxed from strictly increasing to non-decreasing dates in play
+order: a December game and the next week's January game can share a minute. See the
+[scheduler contract](web-parity-economy-scheduler.md).
+
 The live session (`MixedSessionState`) rejects a world that carries economy state.
 `MixedWire.Read` throws `NotSupportedException`. No clock binding, dispatcher or
 codec exists before P8-04/P8-05, so neither path can drop the state silently.

@@ -81,6 +81,9 @@ def reconcile(catalog, profile, stocks):
             assert (ROOT / path).is_file(), path
     english = read('web/src/locales/en/app.json')
     japanese = read('web/src/locales/ja/app.json')
+    # UI keys are scanned from live panels and checked for EN/JA wording on every
+    # run, but not frozen into the report: a later panel adding a key (ECON-D033's
+    # moneyLimit) is not evidence drift.
     ui_keys = {}
     for group, paths in bindings.items():
         keys = sorted({key for path in paths if path.endswith('.svelte')
@@ -117,7 +120,7 @@ def reconcile(catalog, profile, stocks):
     # No live-file hashes: closure is re-proved on every run; point-in-time hashes
     # live in the slice's results/commit, so ordinary later edits cannot break --check.
     return dict(schemaVersion=1, slice='P5-29', authority=source['authority'],
-                bindings=bindings, uiKeys=ui_keys, contributions=contributions, compositions=compositions,
+                bindings=bindings, contributions=contributions, compositions=compositions,
                 operations=[dict(id=x['id'], requirements=x['requirements'], binding=operation_groups[x['id']]) for x in source['operations']],
                 sourceTexts=[dict(id=x['id'], source=x['source'], sourceSha256=x['sourceSha256'],
                                   jaSha256=x['jaSha256'], classification=x['classification'], binding=family(x['source']))

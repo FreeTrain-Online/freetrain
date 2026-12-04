@@ -65,6 +65,7 @@ public static class LandTrading
         if(action=="sell") construction=new(construction.World,construction.Accounts.EarnMany(traversal.Revenues,construction.World.Revision,time,operation,AccountGenre.Subsidiaries));
         var registrations=graph.State.Structures.Where(s=>removed.Contains(s.Id)).SelectMany(s=>s.Construction.Where(c=>c.Callback!=null).Select(c=>c.Callback!.Registration)
             .Concat(s.Subsidiary?.Callback is {} a?[a.Registration]:Array.Empty<long>())).ToHashSet();
+        registrations.UnionWith(EconomyTeardown.Registrations(world,construction.World));
         var candidate=new CityCandidate(construction,before.Clock with {Pending=before.Clock.Pending.Where(a=>!registrations.Contains(a.Registration)).ToImmutableArray()},before.Random);
         return new(before,candidate,cells.ToImmutable(),reclaimed.ToImmutableArray(),traversal.Amount);
     }

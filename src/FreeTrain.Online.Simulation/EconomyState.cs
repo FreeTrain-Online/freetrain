@@ -28,6 +28,53 @@ public static class EconomyHandlers
     public static string GameReturnStart(long owner, long game) => Id($"economy/stadium/{owner}/game/{game}/return-start");
     public static string GameReturnEnd(long owner, long game) => Id($"economy/stadium/{owner}/game/{game}/return-end");
     private static string Id(FormattableString value) => value.ToString(CultureInfo.InvariantCulture);
+
+    public const string Prefix = "economy/";
+    public static bool IsEconomy(string handler) => handler.StartsWith(Prefix, StringComparison.Ordinal);
+    // Inverse of the builders above for canonical ids only; any other spelling
+    // is Unknown, so a forged or stale id never reaches a family consumer.
+    public static EconomyHandlerKey Parse(string handler)
+    {
+        ArgumentNullException.ThrowIfNull(handler);
+        if (handler == StockMajor) return new(EconomyHandlerKind.StockMajor);
+        if (handler == StockMinor) return new(EconomyHandlerKind.StockMinor);
+        var parts = handler.Split('/');
+        long N(int i) => long.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out var v) ? v : -1;
+        EconomyHandlerKey key = parts switch
+        {
+            ["economy", "bank", "loan", _, "due"] => new(EconomyHandlerKind.LoanDue, N(3)),
+            ["economy", "bank", "loan", _, "warning"] => new(EconomyHandlerKind.LoanWarning, N(3)),
+            ["economy", "bank", "deposit", _, "due"] => new(EconomyHandlerKind.DepositDue, N(3)),
+            ["economy", "stadium", _, "decay"] => new(EconomyHandlerKind.StadiumDecay, N(2)),
+            ["economy", "stadium", _, "new-year"] => new(EconomyHandlerKind.StadiumNewYear, N(2)),
+            ["economy", "stadium", _, "game", _, "play"] => new(EconomyHandlerKind.GamePlay, N(2), N(4)),
+            ["economy", "stadium", _, "game", _, "timeout"] => new(EconomyHandlerKind.GameTimeout, N(2), N(4)),
+            ["economy", "stadium", _, "game", _, "return-start"] => new(EconomyHandlerKind.GameReturnStart, N(2), N(4)),
+            ["economy", "stadium", _, "game", _, "return-end"] => new(EconomyHandlerKind.GameReturnEnd, N(2), N(4)),
+            _ => new(EconomyHandlerKind.Unknown),
+        };
+        return key.Kind != EconomyHandlerKind.Unknown && key.Id >= 0 && key.Game >= 0 && key.Handler == handler ? key : new(EconomyHandlerKind.Unknown);
+    }
+}
+public enum EconomyHandlerKind { Unknown, StockMajor, StockMinor, LoanDue, LoanWarning, DepositDue,
+    StadiumDecay, StadiumNewYear, GamePlay, GameTimeout, GameReturnStart, GameReturnEnd }
+public sealed record EconomyHandlerKey(EconomyHandlerKind Kind, long Id = 0, long Game = 0)
+{
+    public string? Handler => Kind switch
+    {
+        EconomyHandlerKind.StockMajor => EconomyHandlers.StockMajor,
+        EconomyHandlerKind.StockMinor => EconomyHandlers.StockMinor,
+        EconomyHandlerKind.LoanDue => EconomyHandlers.LoanDue(Id),
+        EconomyHandlerKind.LoanWarning => EconomyHandlers.LoanWarning(Id),
+        EconomyHandlerKind.DepositDue => EconomyHandlers.DepositDue(Id),
+        EconomyHandlerKind.StadiumDecay => EconomyHandlers.StadiumDecay(Id),
+        EconomyHandlerKind.StadiumNewYear => EconomyHandlers.StadiumNewYear(Id),
+        EconomyHandlerKind.GamePlay => EconomyHandlers.GamePlay(Id, Game),
+        EconomyHandlerKind.GameTimeout => EconomyHandlers.GameTimeout(Id, Game),
+        EconomyHandlerKind.GameReturnStart => EconomyHandlers.GameReturnStart(Id, Game),
+        EconomyHandlerKind.GameReturnEnd => EconomyHandlers.GameReturnEnd(Id, Game),
+        _ => null,
+    };
 }
 
 // ---- Subsidiary market (SubsidiaryMarket BUY/SELL, SubsidiaryCompany) ----
@@ -128,7 +175,8 @@ public static class StadiumOpponents
         new(40, 60), new(50, 70), new(50, 50), new(50, 60), new(60, 90), new(60, 70), new(70, 70), new(90, 100), new(100, 80),
     ];
 }
-// Goals from the stadium's side; the source formats "home-away" with the winner first.
+// Goals from the stadium's side: the source formats "s1-s2" for a win or draw and
+// "s2-s1" for a loss (s1 >= s2), so Home-Away reproduces its string.
 public sealed record StadiumScore(int Home, int Away);
 public sealed record StadiumResult(StadiumScore Score, int Audience, int ReturningAudience);
 // One Game object. A game stays alive while it is a fixture, in the record list
@@ -314,7 +362,9 @@ public sealed class EconomyGraph
         var games = s.Games.ToFrozenDictionary(g => g.Id);
         if (s.Past.Distinct().Count() != s.Past.Length ||
             s.Past.Any(id => !games.ContainsKey(id)) || s.Past.Any(id => games[id].Result is null) ||
-            s.Past.Zip(s.Past.Skip(1)).Any(p => games[p.First].DateMinute >= games[p.Second].DateMinute))
+            // Play order. A December game (+91 days) and the next week's January
+            // game (+84) can share a minute, so equal dates are legal (P8-04).
+            s.Past.Zip(s.Past.Skip(1)).Any(p => games[p.First].DateMinute > games[p.Second].DateMinute))
             throw new ArgumentException("Invalid stadium fixture lists.");
         var past = s.Past.ToFrozenSet();
         var capacity = Math.Max(StadiumState.MinimumAttendanceCapacity, s.Capacity);
@@ -378,4 +428,23 @@ public sealed class EconomyGraph
     private static CityStructure Subsidiary(MixedWorld world, long id) =>
         world.City!.TryStructure(id) is { Construction.IsEmpty: true, Subsidiary: not null } s ? s
             : throw new ArgumentException("Subsidiary market entry is not a completed city company.");
+
+    // P8-04 owner teardown (ECON-D029/D030, SubsidiaryCompany.onOwnerRemoved,
+    // StadiumStructure.remove): a successor that removes a referenced owner
+    // without naming an economy drops its listing, half ownership or stadium,
+    // and with them every callback they own, in the same successor. An owner
+    // that survives but changes ownership is not torn down: the reference stays
+    // and the carrying world rejects it (buy and sell delist explicitly).
+    internal EconomyGraph Retaining(SpatialState spatial, CityGraph? city)
+    {
+        bool Company(long id) => city?.TryStructure(id) is { Construction.IsEmpty: true, Subsidiary: not null };
+        var market = State.Subsidiaries;
+        var listed = market.Listed.Where(l => Company(l.StructureId)).ToImmutableArray();
+        var halves = market.OwnedHalves.Where(Company).ToImmutableArray();
+        var hosts = State.Stadiums.IsEmpty ? null : spatial.Entities.Select(e => e.Id).ToHashSet();
+        var stadiums = hosts == null ? State.Stadiums : State.Stadiums.Where(s => hosts.Contains(s.OwnerId)).ToImmutableArray();
+        if (listed.Length == market.Listed.Length && halves.Length == market.OwnedHalves.Length && stadiums.Length == State.Stadiums.Length)
+            return this;
+        return new(State with { Subsidiaries = new(listed, halves), Stadiums = stadiums });
+    }
 }

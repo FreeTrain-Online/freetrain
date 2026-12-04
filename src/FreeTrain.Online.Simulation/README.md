@@ -128,3 +128,10 @@ stadiums) to `MixedWorld` beside the city graph, the fifth account genre and
 ordered spend/earn ledger calls (`ConstructionAccounts.Post`). Genre-history
 overflow is refused at booking. Live sessions and codecs refuse economy state
 until P8-04/P8-05. See the [state contract](../../doc/web-parity-economy-state.md).
+
+P8-04 adds `EconomyScheduler`: typed economy callbacks with source timing on the
+shared clock, a detached `EconomyCandidate` minute (FIFO, whole-minute rollback),
+`RandomEx`, named receipts (`EconomyReceipts`/`EconomyOperations`), stadium,
+bank-timer and market-selection consumers, and owner teardown in the removing
+successor. `CityCandidate` and `EconomyCandidate` share one queue-membership check.
+See the [scheduler contract](../../doc/web-parity-economy-scheduler.md).

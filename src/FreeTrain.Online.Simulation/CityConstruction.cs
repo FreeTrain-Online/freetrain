@@ -30,7 +30,8 @@ public static class CityConstruction
 
     internal static MixedConstructionState Replace(MixedConstructionState before,CityState state,long nextId,
         ConstructionBooking booking,GameTime time,string operation, TerrainWorld? terrain = null,
-        StationGraph? stations = null, IReadOnlySet<long>? reclaimed = null, long? attach = null, IEnumerable<long>? attachMany = null)
+        StationGraph? stations = null, IReadOnlySet<long>? reclaimed = null, long? attach = null, IEnumerable<long>? attachMany = null,
+        EconomyGraph? economy = null)
     {
         var world=before.World;
         var graph=new CityGraph(world.City!.Profile,state);
@@ -53,7 +54,7 @@ public static class CityConstruction
         var revisions=stations?.Identities.ToDictionary(i=>i.Id,i=>i.Revision) ?? [];
         entities=entities.Select(e=>revisions.TryGetValue(e.Id,out var revision) && revision!=e.Revision ? e with {Revision=revision} : e).ToImmutableArray();
         return before.Replace(world.Revision,terrain ?? world.Terrain,new(nextId,entities),world.Voxels,world.Slopes,
-            booking,time,operation,stations:stations,city:graph);
+            booking,time,operation,stations:stations,city:graph,economy:economy);
     }
     private static StationGraph AttachProducer(MixedWorld world,CityGraph graph,long nextId,
         ImmutableArray<SpatialEntity> entities,StationGraph? stations,long id) => StationCatchment.Attach(
@@ -116,7 +117,10 @@ public static class CityConstruction
                 terrain.Occupants.Where(o=>!reclaimed.Contains(o.EntityId)));
         var after=Replace(before.Construction,state,nextId,booking,new(before.Clock.AbsoluteMinute),"cityConstructionStart",
             terrain:terrain,reclaimed:reclaimed);
-        return new(after,before.Clock with {NextOrder=order,Pending=Merge(retained,pending.ToImmutable()[retained.Length..])},random.Capture());
+        var added=pending.ToImmutable()[retained.Length..];
+        var dropped=EconomyTeardown.Registrations(world,after.World);
+        if(dropped.Count!=0) retained=retained.Where(a=>!dropped.Contains(a.Registration)).ToImmutableArray();
+        return new(after,before.Clock with {NextOrder=order,Pending=Merge(retained,added)},random.Capture());
     }
     // Same result as OrderBy(DueMinute).ThenBy(Order) over retained+added: the
     // captured queue is already in (DueMinute, Order) order, so only the new
@@ -208,6 +212,7 @@ public static class CityConstruction
         }
         var after=Replace(before,state,nextId,ConstructionBooking.None,clock.Time,"cityDevelopment",
             reclaimed:reclaimed,attachMany:attach.IsEmpty?null:attach);
+        foreach(var registration in EconomyTeardown.Registrations(world,after.World)) clock.Unregister(registration);
         return (after,charges.ToImmutable());
     }
     public static CityCandidate Remove(CityCandidate before,long ownerId)
@@ -219,6 +224,7 @@ public static class CityConstruction
         var removed=new HashSet<long>{ownerId};
         var state=Without(graph.State,removed);
         var after=Replace(before.Construction,state,world.Spatial.NextEntityId,booking,new(before.Clock.AbsoluteMinute),"cityConstructionRemoval",reclaimed:removed);
+        registrations.UnionWith(EconomyTeardown.Registrations(world,after.World));
         return new(after,before.Clock with {Pending=before.Clock.Pending.Where(a=>!registrations.Contains(a.Registration)).ToImmutableArray()},before.Random);
     }
     internal static CityState Without(CityState state,IReadOnlySet<long> ids) => state with {
@@ -252,7 +258,7 @@ public static class CityConstruction
         var next=working.World.Spatial.NextEntityId;
         var count=working.World.City!.State.Structures.Count(s=>!s.Construction.IsEmpty);
         Action newSubsidiary=()=>throw new InvalidOperationException("New subsidiary cannot run in its construction minute.");
-        clock=Clock.Restore(before.Clock,bindings,handler=>CityHandlers.IsConstruction(handler) ? ()=>
+        clock=Clock.Restore(before.Clock,bindings,handler=>CityHandlers.IsConstruction(handler) || EconomyHandlers.IsEconomy(handler) ? ()=>
             working=Dispatch(working,clock,random,handler,totalLandValue,other) :
             CityHandlers.TryParseSubsidiary(handler,out var id) && id>=next && id-next<count ? newSubsidiary : null);
         clock.Advance();
@@ -261,6 +267,8 @@ public static class CityConstruction
     internal static MixedConstructionState Dispatch(MixedConstructionState before, Clock clock, RandomStreams random,
         string handler, Func<MixedWorld, CityStructure, long> totalLandValue, CityScheduledCallback? other)
     {
+        // Economy handlers run with their own consumers, even in a city world.
+        if (EconomyHandlers.IsEconomy(handler)) return EconomyScheduler.Dispatch(before, clock, random, handler);
         var world = before.World;
         var graph = world.City!;
         // Handler ids are unique across the graph and a site's cell handler is
@@ -278,10 +286,14 @@ public static class CityConstruction
         var owner = graph.State.Structures.SingleOrDefault(s => s.Subsidiary?.Callback?.HandlerId == handler);
         if (owner?.Subsidiary is not { } subsidiary) throw new CityConsumerUnavailableException(handler);
         var repriced = CityValuation.Reprice(subsidiary, graph.StructurePrice(owner), totalLandValue(world, owner));
+        // P8-04: with economy state, SubsidiaryCompany.clockHandler's market
+        // selection runs between the price update and the reschedule (ECON-D009).
+        // Without it (every P7 world) nothing is drawn and P7 traces are unchanged.
+        var economy = SubsidiaryMarketSchedule.Reprice(world, owner, random, clock.Time);
         var callback = Schedule(clock, handler, CityValuation.RepricingDelay(random));
         var updated = owner with { Revision = checked(owner.Revision + 1), Subsidiary = repriced with { Callback = callback } };
         var state = graph.State with { Structures = graph.State.Structures.Replace(owner, updated) };
-        return Replace(before, state, world.Spatial.NextEntityId, ConstructionBooking.None, clock.Time, "citySubsidiaryReprice");
+        return Replace(before, state, world.Spatial.NextEntityId, ConstructionBooking.None, clock.Time, "citySubsidiaryReprice", economy: economy);
     }
 
     private static int? Cell(CityStructure site,Location offset)

@@ -402,6 +402,9 @@ def reconcile(catalog, profile, english, japanese):
     assert profile['requiredPacks'][0]['catalogHash'] == sha('src/FreeTrain.Online.Content/bundled-v2.json'), \
         'City profile was generated from a different catalog'
     files = bound_files()
+    # UI keys are scanned from live panels and checked for EN/JA wording on every
+    # run, but not frozen into the report: a later panel adding a key (ECON-D033's
+    # moneyLimit) is not evidence drift.
     ui = ui_keys(english, japanese)
     labels = feature_labels()
     keys_by_id = ground_keys(profile, labels)
@@ -464,7 +467,7 @@ def reconcile(catalog, profile, english, japanese):
                                     'content/localization/exav-stable-bundled/en.json',
                                     'content/localization/exav-stable-bundled/plugin-en.json')],
         bindings={k: list(v) for k, v in BINDINGS.items()}, integration=list(INTEGRATION),
-        uiKeys=ui, featureLabels=keys_by_id,
+        featureLabels=keys_by_id,
         operations=[dict(id=x['id'], historicalOwner=x['owner'], requirements=x['requirements'],
                          reciprocalRequirements=reciprocal[x['id']], workflows=x['workflows'],
                          controls=x['controls'], delivered=DELIVERY[x['id']]) for x in source['operations']],

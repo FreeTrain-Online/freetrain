@@ -381,7 +381,11 @@ public sealed class MixedWorld
         if (spatial.NextEntityId < Spatial.NextEntityId) throw new ArgumentException("Allocator rewind.");
         var members=voxels.ToImmutableArray();
         var limits=speedLimits ?? SpeedLimits.Clean(members.Where(v=>v.Traffic!=null).Select(v=>v.Position).ToHashSet());
-        city ??= City; economy ??= Economy;
+        city ??= City;
+        // P8-04 owner teardown: an omitted economy follows removed owners in
+        // this same successor (EconomyGraph.Retaining); a named one is used as is.
+        economy ??= Economy == null || spatial.Entities == Spatial.Entities && ReferenceEquals(city, City) ? Economy
+            : Economy.Retaining(spatial, city);
         var previousSpatial = ReferenceEquals(terrain, Terrain) ? Spatial : null;
         if (City != null && city is { State.Fences.IsEmpty: false } && !City.State.Fences.IsEmpty &&
             spatial.Entities != Spatial.Entities)

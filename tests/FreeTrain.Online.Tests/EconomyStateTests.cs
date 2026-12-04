@@ -114,7 +114,7 @@ public class EconomyStateTests
     static CityStructure Structure(CityStructureDefinition d, long id, int x, bool owned) =>
         new(id,0,d.Reference,new(x,20,2),d.MinimumHeight,owned,new(123_456_789,20),[],[]);
     // 1 owned fixed (SELL), 2 unowned fixed, 3 unowned variable, 4 half, 5 protected stadium host.
-    static MixedWorld CityWorld()
+    internal static MixedWorld CityWorld()
     {
         var fixedDef=Profile.Structures.First(d=>d.Kind==CityStructureKind.Fixed && d.SizeX==1 && d.SizeY==1 && d.MinimumHeight==1);
         var variable=Profile.Structures.First(d=>d.Kind==CityStructureKind.Variable && d.SizeX==1 && d.SizeY==1);
@@ -347,16 +347,20 @@ public class EconomyStateTests
     }
 
     [Fact]
-    public void Owner_teardown_without_its_economy_successor_is_rejected_whole()
+    public void Owner_teardown_follows_removal_unless_a_stale_economy_is_named()
     {
-        // P8-04 owns teardown (delisting, callback cancellation) in the same
-        // successor; until then a removal that strands a reference is refused.
+        // P8-04 owns teardown: a removal that omits the economy delists in the
+        // same successor; naming an economy that still references the owner is
+        // rejected whole (EconomySchedulerTests cover callback cancellation).
         var w=CityWorld();
         var with=new MixedConstructionState(w).ReplaceEconomy(w.Revision,new(Economy),[],new(T0),"economy").World;
         var city=new CityGraph(Profile,with.City!.State with {Structures=with.City.State.Structures.Where(s=>s.Id!=2).ToImmutableArray(),
             Producers=with.City.State.Producers.Where(p=>p.OwnerId!=2).ToImmutableArray()});
         var spatial=new SpatialState(with.Spatial.NextEntityId,with.Spatial.Entities.Where(e=>e.Id!=2).ToImmutableArray());
-        Assert.Throws<ArgumentException>(()=>with.Replace(with.Revision,with.Terrain,spatial,with.Voxels,with.Slopes,city:city));
+        var torn=with.Replace(with.Revision,with.Terrain,spatial,with.Voxels,with.Slopes,city:city).Economy!;
+        Assert.Equal([3L,4],torn.State.Subsidiaries.Listed.Select(l=>l.StructureId));
+        Assert.Equal(with.Economy!.State.Stadiums.AsEnumerable(),torn.State.Stadiums.AsEnumerable(),ReferenceEqualityComparer.Instance);Assert.Equal(with.Economy.Callbacks.AsEnumerable(),torn.Callbacks.AsEnumerable());
+        Assert.Throws<ArgumentException>(()=>with.Replace(with.Revision,with.Terrain,spatial,with.Voxels,with.Slopes,city:city,economy:with.Economy));
         var delisted=new EconomyGraph(Economy with {Subsidiaries=new([new(3,T0-Day),new(4,T0)],[])});
         Assert.Same(delisted,with.Replace(with.Revision,with.Terrain,spatial,with.Voxels,with.Slopes,city:city,economy:delisted).Economy);
     }

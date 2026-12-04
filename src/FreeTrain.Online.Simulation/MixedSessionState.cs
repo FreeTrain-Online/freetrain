@@ -62,6 +62,13 @@ public sealed class MixedSessionState
             if(dispatch && CityHandlers.IsConstruction(handler)) continue;
             result.Add(handler,()=> { if(dispatch) TickCity(handler); });
         }
+        // P8-04: every economy callback binds to the economy dispatcher. The
+        // session still refuses economy state until P8-05 adds its codecs.
+        foreach (var timer in world.Economy?.Callbacks ?? [])
+        {
+            var handler=timer.HandlerId;
+            result.Add(handler,()=> { if(dispatch) TickEconomy(handler); });
+        }
         // Passenger feedback can activate the lazy city field during a callback.
         // Bind it now without scheduling anything until the first real deposit.
         if (world.City == null && world.Profile.City != null)
@@ -87,10 +94,13 @@ public sealed class MixedSessionState
     // exactly the handlers Bindings would otherwise list.
     private Func<string, Action?>? Resolver(MixedWorld world)
     {
-        if (world.Profile.City == null) return null;
+        // Economy follow-ups created during a minute (next game, record timeout,
+        // audience phases) resolve to the economy dispatcher, which validates them.
+        var economy=world.Economy != null;
+        if (world.Profile.City == null) return economy ? handler => EconomyHandlers.IsEconomy(handler) ? () => TickEconomy(handler) : null : null;
         var next=world.Spatial.NextEntityId;
         var sites=world.City?.State.Structures.Count(s=>!s.Construction.IsEmpty) ?? 0;
-        return handler => CityHandlers.IsConstruction(handler) ||
+        return handler => economy && EconomyHandlers.IsEconomy(handler) ? () => TickEconomy(handler) : CityHandlers.IsConstruction(handler) ||
             CityHandlers.TryParseSubsidiary(handler,out var id) && id>=next && id-next<sites ? () => TickCity(handler) : null;
     }
     public MixedSessionState(MixedConstructionState construction, TerrainProvenance provenance, bool constructionMode = false,
@@ -138,6 +148,12 @@ public sealed class MixedSessionState
     private void TickCity(string handler)
     {
         var candidate = CityConstruction.Dispatch(Construction, Clock, Random, handler, CityLandValue, CityDispatcher);
+        ValidateCandidate(candidate);
+        Construction=candidate; Revision=checked(Revision+1);
+    }
+    private void TickEconomy(string handler)
+    {
+        var candidate = EconomyScheduler.Dispatch(Construction, Clock, Random, handler);
         ValidateCandidate(candidate);
         Construction=candidate; Revision=checked(Revision+1);
     }

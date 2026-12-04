@@ -195,6 +195,19 @@ new **ECON-Q003** as owner-directed correction **ECON-D034**.
 | --- | --- | --- | --- |
 | ECON-D034 | **Correction** (ECON-POLICY-001) | `StadiumStructure.playGame` asserts that the played game is first, then `futureGames.RemoveAt(0)`. Release builds skip the assertion. After the +91-day December reschedule a December-built stadium's list leaves date order, so it removes the wrong fixture: played games stay listed and pending ones disappear (callbacks still fire). | Remove the played game. Fixtures are derived as the unplayed games in scheduling order; the code comment is on `StadiumState.Future`. |
 
+## Addendum: P8-04 delivery (4 December 2026)
+
+The [scheduler contract](web-parity-economy-scheduler.md) registers every
+state-changing callback with its source timing and runs them in one detached minute.
+It adds `RandomEx.Next2D`/`NextDouble2D` (ECON-D022 keeps `Next2DExt` unported), named
+operations and receipts for every source booking, and teardown in the removing
+successor (ECON-D029/D030). It ships stadium, bank-timer and subsidiary
+market-selection consumers; stock updates wait for P8-13/14 content.
+
+No new decision is added. ECON-Q001/Q002 remain open: a due callback on a closed
+instrument refuses the minute until the owner settles ECON-Q002, which must happen
+before P8-11.
+
 ## Cross-phase dependency handoff
 
 Consume [P7's city handoff](web-parity-p8-city-handoff.md) as delivered:

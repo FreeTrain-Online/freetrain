@@ -527,18 +527,32 @@ public sealed class CityCandidate
     public RandomStreamsState Random { get; }
     public CityCandidate(MixedConstructionState construction,ClockState clock,RandomStreamsState random)
     {
-        var graph=construction.World.City ?? throw new ArgumentException("Missing city graph.");
-        var callbacks=graph.Callbacks;
+        _=construction.World.City ?? throw new ArgumentException("Missing city graph.");
+        DetachedQueue.Validate(construction,clock,random);
+        Construction=construction; Clock=clock; Random=random;
+    }
+}
+
+// Queue membership shared by detached city and economy candidates: railway
+// construction, deployed trains, station timers, city and economy callbacks.
+internal static class DetachedQueue
+{
+    internal static void Validate(MixedConstructionState construction,ClockState clock,RandomStreamsState random)
+    {
+        var callbacks=construction.World.City?.Callbacks ?? [];
+        // P8-04: economy callbacks share the queue; each must be registered.
+        var economy=construction.World.Economy?.Callbacks ?? [];
         if(callbacks.Where(a=>a.HandlerId.StartsWith("city/construction/",StringComparison.Ordinal))
                 .Any(a=>a.DueMinute-clock.AbsoluteMinute>119))
             throw new ArgumentException("City schedule capacity exceeded.");
-        if(!callbacks.IsEmpty)
+        if(!callbacks.IsEmpty || !economy.IsEmpty)
         {
             // One hash set instead of a linear Contains per callback. The struct
             // enumerator keeps the default-array failure a NullReferenceException.
             var pending=new HashSet<ScheduledAction>(clock.Pending.Length);
             foreach(var a in clock.Pending) pending.Add(a);
             if(callbacks.Any(a=>!pending.Contains(a))) throw new ArgumentException("Missing city callback registration.");
+            if(economy.Any(a=>!pending.Contains(a))) throw new ArgumentException("Missing economy callback registration.");
         }
         var railway=StationaryConstruction.Bindings(construction.World).Keys.ToHashSet(StringComparer.Ordinal);
         if(clock.Pending.Any(a=>railway.Contains(a.HandlerId) && (a.Interval!=0 || a.DueMinute-clock.AbsoluteMinute>119)))
@@ -548,7 +562,7 @@ public sealed class CityCandidate
         if(clock.Pending.Any(a=>trainSet.Contains(a.HandlerId) && a.Interval!=0))
             throw new ArgumentException("Invalid city train callback interval.");
         var station=StationLifecycle.Timers(construction.World.Stations);
-        var expected=railway.Concat(trains).Concat(station.Select(a=>a.HandlerId)).Concat(callbacks.Select(a=>a.HandlerId)).ToArray();
+        var expected=railway.Concat(trains).Concat(station.Select(a=>a.HandlerId)).Concat(callbacks.Select(a=>a.HandlerId)).Concat(economy.Select(a=>a.HandlerId)).ToArray();
         if(expected.Distinct(StringComparer.Ordinal).Count()!=expected.Length || clock.Pending.IsDefault ||
             clock.Pending.Length!=expected.Length || clock.Pending.Select(a=>a.HandlerId).Distinct(StringComparer.Ordinal).Count()!=expected.Length)
             throw new ArgumentException("Invalid detached city queue membership.");
@@ -561,6 +575,5 @@ public sealed class CityCandidate
         if(construction.Accounts.Transactions.Any(t=>t.AbsoluteMinute>clock.AbsoluteMinute) ||
             construction.World.Fleet?.Trains.Any(t=>t.PurchaseMinute>clock.AbsoluteMinute)==true)
             throw new ArgumentException("City booking is newer than clock.");
-        Construction=construction; Clock=clock; Random=random;
     }
 }
