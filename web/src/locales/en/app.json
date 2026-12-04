@@ -203,6 +203,7 @@
   "scenario": "Reference scenario v1",
   "running": "Running",
   "haltCityConsumerUnavailable": "Stopped: a city handler is unavailable",
+  "haltEconomyConsumerUnavailable": "Stopped: an economy handler is unavailable",
   "haltControllerUnavailable": "Stopped: a train controller is unavailable",
   "haltMinuteRejected": "Stopped: the next game minute was rejected",
   "haltClockLimit": "Stopped: the game calendar has ended",

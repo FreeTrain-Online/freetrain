@@ -19,8 +19,9 @@ public sealed class MixedWorld
     public FleetGraph? Fleet { get; }
     public StationGraph? Stations { get; }
     public CityGraph? City { get; }
-    // P8-03 detached economy (subsidiary market, bank, stocks, stadiums). It
-    // references city/spatial owners by stable id and has no live consumer yet.
+    // P8-03 economy (subsidiary market, bank, stocks, stadiums). It references
+    // city/spatial owners by stable id; P8-04 schedules it, P8-05 saves and
+    // publishes it.
     public EconomyGraph? Economy { get; }
     private readonly FrozenDictionary<Location, RailwayVoxel> voxels;
     private readonly FrozenDictionary<long, ImmutableArray<RailwayVoxel>> byOwner;

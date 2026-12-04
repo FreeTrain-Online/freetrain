@@ -222,6 +222,7 @@ public sealed partial class NetworkSession
     public LandPreviewRead PreviewLand(LandQuery query) { lock(gate) return host.PreviewLand(query); }
     public FixedCityPreviewRead PreviewFixedCity(FixedCityQuery query) { lock(gate) return host.PreviewFixedCity(query); }
     public CityPreviewRead PreviewCity(CityQuery query) { lock(gate) return host.PreviewCity(query); }
+    public EconomyPreviewRead PreviewEconomy(EconomyQuery query) { lock(gate) return host.PreviewEconomy(query); }
     public StationBuildingPreviewRead PreviewStationBuilding(StationBuildingQuery query) { lock (gate) return host.PreviewStationBuilding(query); }
     public RailwayPreviewRead PreviewRailway(RailwayQuery query) { lock (gate) return host.PreviewRailway(query); }
     public FleetDeploymentPreviewRead PreviewFleetDeployment(FleetDeploymentQuery query) { lock (gate) return host.PreviewFleetDeployment(query); }

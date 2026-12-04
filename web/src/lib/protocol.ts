@@ -46,6 +46,20 @@ export function parseCityPreview(value:unknown):import('../generated/contracts.t
     p.canCancel!==!!p.structure.construction.length||(p.canCancel?p.reason!==null:p.reason!=='operationUnavailable'))throw new Error('Inconsistent city preview');
   return p;
 }
+const validateEconomy=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/EconomyPreview'});
+const economyAmounts:Record<string,string>={stadium:'10000000'};
+export function parseEconomyPreview(value:unknown):import('../generated/contracts.ts').EconomyPreview {
+  if(!validateEconomy(value))throw new Error('Invalid economy preview');
+  const p=value as import('../generated/contracts.ts').EconomyPreview,q=p.query;
+  // Exactly the inspected subject, whose identity echoes the query.
+  const subjects={subsidiary:p.subsidiary?.structureId,loan:p.loan?.id,deposit:p.deposit?.id,company:p.company?.id,stadium:p.stadium?.ownerId};
+  const present=Object.entries(subjects).filter(([,id])=>id!==undefined);
+  if(present.length!==1||present[0][0]!==q.subject||present[0][1]!==q.id||
+    q.subject==='subsidiary'&&p.amount!==p.subsidiary!.marketPrice||q.subject==='company'&&p.amount!==String(p.company!.price)||
+    q.subject in economyAmounts&&p.amount!==economyAmounts[q.subject]||
+    (q.subject==='loan'||q.subject==='deposit')&&(p.reason===null)===(p.loan??p.deposit)!.closed)throw new Error('Inconsistent economy preview');
+  return p;
+}
 const validateRemoval=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/RemovalPreview'});
 export function parseRemovalPreview(value:unknown):import('../generated/contracts.ts').RemovalPreview {
   if(!validateRemoval(value))throw new Error('Invalid removal preview');

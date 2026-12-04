@@ -37,10 +37,16 @@ public sealed class MixedSessionState
     // Failed minutes retain the previous publication and expose no new effects.
     public ImmutableArray<StationPassengerEffect> PassengerEffects { get; private set; } = [];
     public ImmutableArray<DepartureBellIntent> DepartureBells { get; private set; } = [];
+    // ECON-D016 notifications of the last successful minute (P8-04 Notices),
+    // derived by comparing its committed economies; never state or saved.
+    public ImmutableArray<EconomyNotice> EconomyNotices { get; private set; } = [];
     public void ReviseSession() => Revision = checked(Revision + 1);
     private readonly TrainCallback trainCallback;
     private readonly StationCallback stationCallback;
     public CityScheduledCallback? CityDispatcher { get; }
+    // Trusted consumer for economy handlers whose rules belong to a later slice
+    // (stock updates, P8-14). Without one such a due callback fails the minute.
+    public EconomyScheduledCallback? EconomyDispatcher { get; }
     public Func<MixedWorld,CityStructure,long> CityLandValue { get; }
     public TrainCallback TrainDispatcher => trainCallback;
     public StationCallback StationDispatcher => stationCallback;
@@ -62,8 +68,7 @@ public sealed class MixedSessionState
             if(dispatch && CityHandlers.IsConstruction(handler)) continue;
             result.Add(handler,()=> { if(dispatch) TickCity(handler); });
         }
-        // P8-04: every economy callback binds to the economy dispatcher. The
-        // session still refuses economy state until P8-05 adds its codecs.
+        // P8-04: every economy callback binds to the economy dispatcher.
         foreach (var timer in world.Economy?.Callbacks ?? [])
         {
             var handler=timer.HandlerId;
@@ -106,14 +111,15 @@ public sealed class MixedSessionState
     public MixedSessionState(MixedConstructionState construction, TerrainProvenance provenance, bool constructionMode = false,
         ClockState? clock = null, bool paused = true, RandomStreamsState? random = null, long revision = 0,
         TrainCallback? trainCallback = null, StationCallback? stationCallback = null,
-        CityScheduledCallback? cityCallback = null, Func<MixedWorld,CityStructure,long>? cityLandValue = null)
+        CityScheduledCallback? cityCallback = null, Func<MixedWorld,CityStructure,long>? cityLandValue = null,
+        EconomyScheduledCallback? economyCallback = null)
     {
         if (revision < construction.World.Revision) throw new ArgumentException("Invalid mixed session revision.");
         provenance.Validate(construction.World.Terrain);
         Construction=construction; Provenance=provenance; ConstructionMode=constructionMode; Paused=paused; Revision=revision;
         this.trainCallback=trainCallback ?? FleetMovement.Tick;
         this.stationCallback=stationCallback ?? StationStatistics.Tick;
-        CityDispatcher=cityCallback; CityLandValue=cityLandValue ?? CityHeat.TotalLandValue;
+        CityDispatcher=cityCallback; CityLandValue=cityLandValue ?? CityHeat.TotalLandValue; EconomyDispatcher=economyCallback;
         var bindings = Bindings(World);
         Clock = clock == null ? new(handlers:bindings,resolve:Resolver(World)) : Clock.Restore(clock,bindings,Resolver(World));
         Random = random == null ? new(RandomStreams.ReferenceSeed) : RandomStreams.Restore(random);
@@ -121,14 +127,14 @@ public sealed class MixedSessionState
     }
     private void ValidateBoundary()
     {
-        // P8-03 economy state is detached only: no clock binding, dispatcher or
-        // codec exists before P8-04/P8-05, so a live session refuses it whole.
-        if (World.Economy != null) throw new ArgumentException("Economy state has no live consumer.");
         var clock = Clock.Capture(); var pending = clock.Pending;
         StationLifecycle.Validate(World.Stations,clock);
-        if(World.City != null)
+        // P8-05: economy state is live. Its callbacks join the shared detached
+        // queue check (DetachedQueue), with or without a city.
+        if(World.City != null || World.Economy != null)
         {
-            _=new CityCandidate(Construction,clock,Random.Capture());
+            if(World.City != null) _=new CityCandidate(Construction,clock,Random.Capture());
+            else _=new EconomyCandidate(Construction,clock,Random.Capture());
             if((Fleet?.Trains ?? []).Any(t=>t.PurchaseMinute>clock.AbsoluteMinute))
                 throw new ArgumentException("Purchase is newer than clock.");
             return;
@@ -153,7 +159,7 @@ public sealed class MixedSessionState
     }
     private void TickEconomy(string handler)
     {
-        var candidate = EconomyScheduler.Dispatch(Construction, Clock, Random, handler);
+        var candidate = EconomyScheduler.Dispatch(Construction, Clock, Random, handler, EconomyDispatcher);
         ValidateCandidate(candidate);
         Construction=candidate; Revision=checked(Revision+1);
     }
@@ -197,7 +203,7 @@ public sealed class MixedSessionState
     {
         return new(World.Terrain,Provenance,ConstructionMode,Clock.Capture(),Paused,Random.Capture(),Revision,Bindings(World,false));
     }
-    public MixedSessionState Freeze() => new(Construction,Provenance,ConstructionMode,Clock.Capture(),Paused,Random.Capture(),Revision,trainCallback,stationCallback,CityDispatcher,CityLandValue);
+    public MixedSessionState Freeze() => new(Construction,Provenance,ConstructionMode,Clock.Capture(),Paused,Random.Capture(),Revision,trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher);
     public void SetPaused(bool paused)
     { if (Paused==paused) return; var next=checked(Revision+1); Paused=paused; Revision=next; }
     public void AdvanceOneMinute()
@@ -206,10 +212,11 @@ public sealed class MixedSessionState
         // Any bad callback, booking, RNG use or queue overflow discards the batch.
         var next=Freeze(); next.ActivateDevelopment(); next.Clock.Advance(); next.Revision=checked(next.Revision+1);
         var passengerEffects=next.PassengerEffects; var departureBells=next.DepartureBells;
+        var notices=EconomyScheduler.Notices(World.Economy,next.World.Economy);
         next=next.Freeze();
         var clock=Clock.Restore(next.Clock.Capture(),Bindings(next.World),Resolver(next.World));
         Construction=next.Construction; Random=next.Random; Revision=next.Revision; Clock=clock;
-        PassengerEffects=passengerEffects; DepartureBells=departureBells;
+        PassengerEffects=passengerEffects; DepartureBells=departureBells; EconomyNotices=notices;
     }
     // CITY-D024: the source registers DevelopmentAlgorithm hourly at world
     // creation. Here a city without it (new, or saved before P7-26) gets one
@@ -265,6 +272,6 @@ public sealed class MixedSessionState
         // Cancel ONLY callbacks owned by removed trains/sites/stations/platforms. Unknown
         // payloads must reject, rather than disappearing through a broad filter.
         schedule=schedule with {Pending=schedule.Pending.Where(a => !previous.ContainsKey(a.HandlerId) || active.ContainsKey(a.HandlerId)).ToImmutableArray()};
-        return new(candidate,Provenance,constructionMode,schedule,Paused,random ?? Random.Capture(),checked(Revision+1),trainCallback,stationCallback,CityDispatcher,CityLandValue);
+        return new(candidate,Provenance,constructionMode,schedule,Paused,random ?? Random.Capture(),checked(Revision+1),trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher);
     }
 }

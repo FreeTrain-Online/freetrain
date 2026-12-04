@@ -6,7 +6,7 @@ import { canonicalState,closePanel,openPanel,ready } from './browser-helpers.ts'
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
 const state=canonicalState;
 const savedGround=(s:any)=>[...Buffer.from(s.packedTerrain.cells,'base64')].map(n=>n&63);
-const save=readFileSync('../prototype/protocol/saves/terrain-v12.json');
+const save=readFileSync('../prototype/protocol/saves/terrain-v13.json');
 async function replace(page:Page,bytes:Buffer){const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:bytes})).ok()).toBe(true);}
 async function point(page:Page,x:number,y:number){return page.locator('canvas').evaluate((canvas,args)=>{
  const r=canvas.getBoundingClientRect(),[cx,cy]=(canvas as HTMLCanvasElement).dataset.camera!.split(',').map(Number),z=Number((canvas as HTMLCanvasElement).dataset.zoom);

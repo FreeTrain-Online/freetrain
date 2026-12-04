@@ -135,3 +135,9 @@ shared clock, a detached `EconomyCandidate` minute (FIFO, whole-minute rollback)
 bank-timer and market-selection consumers, and owner teardown in the removing
 successor. `CityCandidate` and `EconomyCandidate` share one queue-membership check.
 See the [scheduler contract](../../doc/web-parity-economy-scheduler.md).
+
+P8-05 lifts the live-session refusal: `MixedSessionState` accepts economy state when
+every economy callback is queued (`CityCandidate`/`EconomyCandidate`), carries a trusted
+`EconomyDispatcher` for later consumers, and publishes `EconomyNotices` per successful
+minute. Codecs live in `FreeTrain.Online.Persistence/EconomyWire.cs`. See the
+[transport contract](../../doc/web-parity-economy-transport.md).

@@ -96,7 +96,7 @@
   const haltMessages = {
     cityConsumerUnavailable: 'haltCityConsumerUnavailable',
     controllerUnavailable: 'haltControllerUnavailable', minuteRejected: 'haltMinuteRejected', clockLimit: 'haltClockLimit',
-    moneyLimit: 'haltMoneyLimit',
+    moneyLimit: 'haltMoneyLimit', economyConsumerUnavailable: 'haltEconomyConsumerUnavailable',
   } as const satisfies Record<HaltReason, keyof typeof text>;
   const read = $derived(view.read);
   // A same-socket state transfer keeps the completed world on screen.

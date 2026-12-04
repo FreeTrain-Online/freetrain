@@ -9,7 +9,7 @@ import {browserFixture} from './generated-fixtures.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {ready,closePanel} from './browser-helpers.ts';
-const boot='/api/bootstrap?protocolVersion=14&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const boot='/api/bootstrap?protocolVersion=15&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const snapshot=(page:Page)=>bootstrapSnapshot(page,boot);
 
 test('P5-14 Outside exit exchange and return agree for EN/JA peers through HTTP reopen and restart',async({page,browser,baseURL,worldServer,sessions})=>{
@@ -156,7 +156,7 @@ test('P5-13 limited movement timing and 39-passenger costs agree for EN/JA peers
 // Inventory regression is self-contained; the moving case below consumes a
 // gameplay-built save emitted by the focused backend movement test.
 function inventory(){
- const save=JSON.parse(readFileSync('../prototype/protocol/saves/fleet-v12.json','utf8'));
+ const save=JSON.parse(readFileSync('../prototype/protocol/saves/fleet-v13.json','utf8'));
  const sold=JSON.parse(readFileSync('../prototype/protocol/fixtures/delta-fleet-sale.json','utf8'));
  save.mixed=sold.mixed;save.revision=sold.revision;
  save.spatial.entities=save.spatial.entities.map((e:any)=>sold.entities.find((changed:any)=>changed.id===e.id)??e);

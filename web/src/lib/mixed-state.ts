@@ -1,5 +1,6 @@
 import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import {cityOwners,cityProfile,validCity} from './city-state.ts';
+import {validEconomy} from './economy-state.ts';
 import {entitiesById} from './entity-index.ts';
 import {validStations,validMixedQueue} from './station-state.ts';
 import {fleetRailPorts,validFleet} from './fleet-state.ts';
@@ -45,7 +46,7 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
  if(!m||!t||!read.entities||read.tracks.length||read.trains.length||read.stations.length||read.buildings.length||
     BigInt(m.geometryRevision)>BigInt(read.revision)||BigInt(m.geometryRevision)<BigInt(t.geometryRevision)||BigInt(m.nextEntityId)<BigInt(t.nextEntityId))return false;
  if(previous&&Object.isFrozen(previous)&&validatedMixed.has(previous)&&sameMovingGeometry(previous,read)) {
-  if(BigInt(read.tick)>maximumGameMinute||!(m.accounts!==undefined&&m.accounts===previous.mixed!.accounts?read.cash===previous.cash:validMixedAccounts(read))||!validFleet(read)||!validStations(read)||!validMixedQueue(read)||!validCity(read))return false;
+  if(BigInt(read.tick)>maximumGameMinute||!(m.accounts!==undefined&&m.accounts===previous.mixed!.accounts?read.cash===previous.cash:validMixedAccounts(read))||!validFleet(read)||!validStations(read)||!validMixedQueue(read)||!validCity(read)||!validEconomy(read))return false;
   shareTerrainValidation(previous,read);validatedMixed.add(read);return true;
  }
  const terrainIds=new Set(t.occupants.map(o=>o.entityId)),terrainEntities=read.entities.filter(e=>terrainIds.has(e.id));
@@ -157,7 +158,7 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
    }else if(h!=='pole'||c.accessory.direction>1)return false;
   }
  }
- if(!validMixedAccounts(read)||!validFleet(read)||!validStations(read)||!validMixedQueue(read)||!validCity(read))return false;
+ if(!validMixedAccounts(read)||!validFleet(read)||!validStations(read)||!validMixedQueue(read)||!validCity(read)||!validEconomy(read))return false;
  validatedMixed.add(read);return true;
 }
 const accountGenres=['{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}','{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}','{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}','{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}','{2669F15B-66F2-4c77-8A48-1A20783EB9F5}'];

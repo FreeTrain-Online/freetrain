@@ -6,7 +6,7 @@ namespace FreeTrain.Online.Contracts;
 
 public static class ProtocolIdentity
 {
-    public const int Version = 14;
+    public const int Version = 15;
     public const int MaximumDeltaBytes = 16 * 1024 * 1024;
     public const int MaximumStateBytes = 256 * 1024 * 1024;
     public const int StateChunkBytes = 48 * 1024;
@@ -125,6 +125,9 @@ public static class HaltReasons
     public const string ClockLimit = "clockLimit";
     // A scheduled booking would take funds past the largest Int64 amount (ECON-D033).
     public const string MoneyLimit = "moneyLimit";
+    // A due economy callback has no reviewed consumer yet (stock updates before
+    // P8-14) or meets an open owner question (ECON-Q002). The minute rolled back.
+    public const string EconomyConsumerUnavailable = "economyConsumerUnavailable";
 }
 public sealed record RemovedRead(string[] TrainIds, string[] StationIds, string[] BuildingIds, PositionRead[] TrackPositions,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long[]? EntityIds = null);
@@ -185,6 +188,7 @@ public sealed record SpatialPreviewRead(long WorldEpoch, long Revision, string R
 [JsonDerivedType(typeof(ConfigureFleetColorCommand), "configureFleetColor")]
 [JsonDerivedType(typeof(DeployFleetCommand), "deployFleet")]
 [JsonDerivedType(typeof(ConfigureCitySettingsCommand), "configureCitySettings")]
+[JsonDerivedType(typeof(InvestStadiumCommand), "investStadium")]
 public abstract record CommandPayload;
 public sealed record FleetDeploymentQuery(long ExpectedWorldEpoch, long ExpectedRevision, long ExpectedMinute,
     string ExpectedContentVersion, long TrainId, string Action, PositionRead? Tail, bool Reverse);
@@ -369,7 +373,8 @@ public sealed record MixedRead(long GeometryRevision, long NextEntityId, Railway
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FleetRead? Fleet = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MixedQueueRead? Queue = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StationGraphRead? StationGraph = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CityRead? City = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CityRead? City = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EconomyRead? Economy = null);
 public sealed record SpeedLimitsRead(PositionRead[] Low, PositionRead[] Medium, PositionRead[] Fast);
 
 // Explicit data-only fleet contract. IDs/counters use the canonical Int64 converter.

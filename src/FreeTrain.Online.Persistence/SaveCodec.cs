@@ -10,7 +10,7 @@ namespace FreeTrain.Online.Persistence;
 public static class SaveCodec
 {
     public const int MaximumBytes = ProtocolIdentity.MaximumStateBytes;
-    public const int Version = 12;
+    public const int Version = 13;
     public sealed record MapData(int Width, int Height, int Levels, string CoordinateSystem);
     public sealed record RailData(int X, int Y, int Z, int Pattern, long EntityId);
     public sealed record SpatialData(long NextEntityId, SpatialEntityRead[] Entities);
@@ -93,7 +93,8 @@ public static class SaveCodec
         Func<string, string, IEnumerable<TerrainPack>, TerrainProfile?>? terrainResolver = null,
         Func<string, string, IEnumerable<TerrainPack>, RailwayProfile?>? railwayResolver = null,
         TrainCallback? trainCallback = null, StationCallback? stationCallback = null,
-        CityScheduledCallback? cityCallback = null, Func<MixedWorld,CityStructure,long>? cityLandValue = null)
+        CityScheduledCallback? cityCallback = null, Func<MixedWorld,CityStructure,long>? cityLandValue = null,
+        EconomyScheduledCallback? economyCallback = null)
     {
         if (bytes.Length > MaximumBytes) throw new InvalidDataException("saveTooLarge");
         try
@@ -126,7 +127,7 @@ public static class SaveCodec
                 var t = data.PackedTerrain.Restore(new(data.Map.Width,data.Map.Height,data.Map.Levels,"hv"),mixedProfile.Terrain,
                     data.Clock,data.Paused,data.Random,data.Revision, MixedWire.TunnelBackups(data.Mixed,mixedProfile),MixedWire.ConstructionBindings(data.Mixed));
                 var construction = MixedWire.Restore(data.Mixed,mixedProfile,t.World,data.Spatial.Entities);
-                var state = new MixedSessionState(construction,t.Provenance,t.ConstructionMode,data.Clock,data.Paused,data.Random,data.Revision,trainCallback,stationCallback,cityCallback,cityLandValue);
+                var state = new MixedSessionState(construction,t.Provenance,t.ConstructionMode,data.Clock,data.Paused,data.Random,data.Revision,trainCallback,stationCallback,cityCallback,cityLandValue,economyCallback);
                 MixedWire.ValidateAdmission(state);
                 return new(null,null,state);
             }
@@ -222,6 +223,25 @@ public static class SaveCodec
                 foreach (var membership in ArrayBound(stations,"listenerMemberships",buildings.GetArrayLength()).EnumerateArray())
                     memberships += ArrayBound(membership,"providers",max).GetArrayLength();
                 if (children > max || yards > max || memberships > 4L * max) throw new JsonException("Station edge limit.");
+            }
+            if (state.TryGetProperty("economy", out var economy))
+            {
+                // P8-05 wire bounds, checked before deserialization.
+                var market = ObjectProperty(economy,"subsidiaries");
+                ArrayBound(market,"listed",EconomyWire.MaximumListings); ArrayBound(market,"ownedHalves",EconomyWire.MaximumListings);
+                var bank = ObjectProperty(economy,"bank");
+                if (ArrayBound(bank,"loans",EconomyWire.MaximumBankAssets).GetArrayLength() +
+                    ArrayBound(bank,"deposits",EconomyWire.MaximumBankAssets).GetArrayLength() > EconomyWire.MaximumBankAssets)
+                    throw new JsonException("Bank asset limit.");
+                if (economy.TryGetProperty("stocks", out var stocks) && stocks.ValueKind == JsonValueKind.Object)
+                {
+                    ArrayBound(stocks,"nextEventDays",StockMarketState.EventFrequencies);
+                    ArrayBound(stocks,"businesses",EconomyWire.MaximumBusinesses);
+                    foreach (var company in ArrayBound(stocks,"companies",EconomyWire.MaximumCompanies).EnumerateArray())
+                    { ArrayBound(company,"daily",StockMarketCompany.LogLength); ArrayBound(company,"monthly",StockMarketCompany.LogLength); }
+                }
+                foreach (var stadium in ArrayBound(economy,"stadiums",EconomyWire.MaximumStadiums).EnumerateArray())
+                { ArrayBound(stadium,"games",StadiumState.MaximumGames); ArrayBound(stadium,"past",StadiumState.MaximumGames); }
             }
             if (state.TryGetProperty("queue",out var queue)) ArrayBound(queue,"pending",Clock.MaximumPending);
             if (state.TryGetProperty("fleet", out var fleet))

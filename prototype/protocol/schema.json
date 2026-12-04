@@ -95,6 +95,9 @@
     },
     {
       "$ref": "#/$defs/LandPreview"
+    },
+    {
+      "$ref": "#/$defs/EconomyPreview"
     }
   ],
   "$defs": {
@@ -1515,6 +1518,9 @@
             "query",
             "expectedAmount"
           ]
+        },
+        {
+          "$ref": "#/$defs/InvestStadium"
         }
       ]
     },
@@ -1629,7 +1635,7 @@
           "const": "join"
         },
         "protocolVersion": {
-          "const": 14
+          "const": 15
         },
         "contentVersion": {
           "type": "string",
@@ -2451,7 +2457,7 @@
           "const": "sessionOffer"
         },
         "protocolVersion": {
-          "const": 14
+          "const": 15
         },
         "contentVersion": {
           "type": "string",
@@ -3435,6 +3441,9 @@
         },
         "city": {
           "$ref": "#/$defs/City"
+        },
+        "economy": {
+          "$ref": "#/$defs/Economy"
         }
       },
       "required": [
@@ -3476,10 +3485,21 @@
               "required": [
                 "city"
               ]
+            },
+            {
+              "properties": {
+                "economy": {}
+              },
+              "required": [
+                "economy"
+              ]
             }
           ]
         },
         "city": [
+          "queue"
+        ],
+        "economy": [
           "queue"
         ]
       }
@@ -7578,6 +7598,9 @@
         "journalCursor": {
           "$ref": "#/$defs/Counter",
           "description": "Last booked account sequence; zero before any booking."
+        },
+        "economy": {
+          "$ref": "#/$defs/Economy"
         }
       },
       "required": [
@@ -8805,6 +8828,9 @@
         },
         "city": {
           "$ref": "#/$defs/LiveCityPatch"
+        },
+        "economy": {
+          "$ref": "#/$defs/LiveEconomyPatch"
         }
       },
       "required": [
@@ -8819,7 +8845,8 @@
         "controllerUnavailable",
         "minuteRejected",
         "clockLimit",
-        "moneyLimit"
+        "moneyLimit",
+        "economyConsumerUnavailable"
       ],
       "description": "Why the host paused the clock by itself. Reads carry it until a successful run or minute, or a world replacement; absent means no halt."
     },
@@ -8976,6 +9003,974 @@
         },
         "bareConductivity": {
           "type": "number"
+        }
+      }
+    },
+    "SubsidiaryListing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "structureId",
+        "listedMinute"
+      ],
+      "properties": {
+        "structureId": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "listedMinute": {
+          "$ref": "#/$defs/Counter"
+        }
+      }
+    },
+    "SubsidiaryMarket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "listed",
+        "ownedHalves"
+      ],
+      "properties": {
+        "listed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SubsidiaryListing"
+          },
+          "maxItems": 8192
+        },
+        "ownedHalves": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityId"
+          },
+          "maxItems": 8192
+        }
+      },
+      "description": "P8-05 subsidiary market: the BUY list ordered by listing minute then id, and half owners owned as subsidiaries. SELL is derived."
+    },
+    "BankLoan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "principal",
+        "rate",
+        "startMinute",
+        "dueMinute",
+        "fixedInterest",
+        "closed",
+        "dueCallback",
+        "warningCallback"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "principal": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "startMinute": {
+          "$ref": "#/$defs/Counter"
+        },
+        "dueMinute": {
+          "$ref": "#/$defs/Counter"
+        },
+        "fixedInterest": {
+          "$ref": "#/$defs/Counter"
+        },
+        "closed": {
+          "type": "boolean"
+        },
+        "dueCallback": {
+          "$ref": "#/$defs/MixedAction"
+        },
+        "warningCallback": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MixedAction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "BankDeposit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "principal",
+        "rate",
+        "minimumRate",
+        "startMinute",
+        "dueMinute",
+        "renewAtDue",
+        "closed",
+        "dueCallback"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "principal": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minimumRate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "startMinute": {
+          "$ref": "#/$defs/Counter"
+        },
+        "dueMinute": {
+          "$ref": "#/$defs/Counter"
+        },
+        "renewAtDue": {
+          "type": "boolean"
+        },
+        "closed": {
+          "type": "boolean"
+        },
+        "dueCallback": {
+          "$ref": "#/$defs/MixedAction"
+        }
+      }
+    },
+    "Bank": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "loans",
+        "deposits",
+        "totalDebt",
+        "totalDeposit",
+        "nextAssetId"
+      ],
+      "properties": {
+        "loans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BankLoan"
+          },
+          "maxItems": 8192
+        },
+        "deposits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BankDeposit"
+          },
+          "maxItems": 8192
+        },
+        "totalDebt": {
+          "$ref": "#/$defs/Money"
+        },
+        "totalDeposit": {
+          "$ref": "#/$defs/Money"
+        },
+        "nextAssetId": {
+          "$ref": "#/$defs/EntityId"
+        }
+      },
+      "description": "Running totals are source state (ECON-D011) and may differ from any sum of the lists."
+    },
+    "StockTrend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "current",
+        "turning",
+        "target",
+        "velocity",
+        "steps"
+      ],
+      "properties": {
+        "current": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "turning": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "target": {
+          "type": "integer",
+          "minimum": -80000,
+          "maximum": 80000
+        },
+        "velocity": {
+          "type": "number"
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      }
+    },
+    "StockCandle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "high",
+        "low",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "high": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "low": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "end": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        }
+      }
+    },
+    "StockBusiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "marketScale",
+        "trend"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "marketScale": {
+          "$ref": "#/$defs/Money"
+        },
+        "trend": {
+          "$ref": "#/$defs/StockTrend"
+        }
+      }
+    },
+    "StockCompany": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "capital",
+        "sales",
+        "brand",
+        "marketing",
+        "quality",
+        "rationality",
+        "development",
+        "trend",
+        "total",
+        "inMarket",
+        "owned",
+        "moneySpent",
+        "dividend",
+        "price",
+        "properPrice",
+        "today",
+        "daily",
+        "monthly"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "capital": {
+          "$ref": "#/$defs/Money"
+        },
+        "sales": {
+          "$ref": "#/$defs/Money"
+        },
+        "brand": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "marketing": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "quality": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "rationality": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "development": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "trend": {
+          "$ref": "#/$defs/StockTrend"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "inMarket": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "owned": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "moneySpent": {
+          "$ref": "#/$defs/Counter"
+        },
+        "dividend": {
+          "type": "number",
+          "minimum": 0
+        },
+        "price": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "properPrice": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "today": {
+          "$ref": "#/$defs/StockCandle"
+        },
+        "daily": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StockCandle"
+          },
+          "maxItems": 31,
+          "minItems": 31
+        },
+        "monthly": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StockCandle"
+          },
+          "maxItems": 31,
+          "minItems": 31
+        }
+      }
+    },
+    "StockMarket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "businessTrend",
+        "nextEventDays",
+        "businesses",
+        "companies",
+        "majorCallback",
+        "minorCallback"
+      ],
+      "properties": {
+        "businessTrend": {
+          "$ref": "#/$defs/StockTrend"
+        },
+        "nextEventDays": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Counter"
+          },
+          "maxItems": 8,
+          "minItems": 8
+        },
+        "businesses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StockBusiness"
+          },
+          "maxItems": 256
+        },
+        "companies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StockCompany"
+          },
+          "maxItems": 1024
+        },
+        "majorCallback": {
+          "$ref": "#/$defs/MixedAction"
+        },
+        "minorCallback": {
+          "$ref": "#/$defs/MixedAction"
+        }
+      }
+    },
+    "StadiumScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "home",
+        "away"
+      ],
+      "properties": {
+        "home": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "away": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        }
+      }
+    },
+    "StadiumResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "score",
+        "audience",
+        "returningAudience"
+      ],
+      "properties": {
+        "score": {
+          "$ref": "#/$defs/StadiumScore"
+        },
+        "audience": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "returningAudience": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        }
+      }
+    },
+    "StadiumGame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "opponent",
+        "dateMinute",
+        "result",
+        "playCallback",
+        "timeoutCallback",
+        "returnStartCallback",
+        "returnEndCallback"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "opponent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 17
+        },
+        "dateMinute": {
+          "$ref": "#/$defs/Counter"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StadiumResult"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "playCallback": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MixedAction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timeoutCallback": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MixedAction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "returnStartCallback": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MixedAction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "returnEndCallback": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MixedAction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Stadium": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ownerId",
+        "stadiumName",
+        "teamName",
+        "capacity",
+        "strength",
+        "popularity",
+        "matches",
+        "wins",
+        "draws",
+        "base",
+        "entering",
+        "games",
+        "past",
+        "nextGameId",
+        "decayCallback",
+        "newYearCallback"
+      ],
+      "properties": {
+        "ownerId": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "stadiumName": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "teamName": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "strength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "popularity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "matches": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "wins": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "draws": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "base": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "entering": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "games": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StadiumGame"
+          },
+          "maxItems": 64
+        },
+        "past": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityId"
+          },
+          "maxItems": 64
+        },
+        "nextGameId": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "decayCallback": {
+          "$ref": "#/$defs/MixedAction"
+        },
+        "newYearCallback": {
+          "$ref": "#/$defs/MixedAction"
+        }
+      }
+    },
+    "Economy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "subsidiaries",
+        "bank",
+        "stocks",
+        "stadiums"
+      ],
+      "properties": {
+        "format": {
+          "const": 1
+        },
+        "subsidiaries": {
+          "$ref": "#/$defs/SubsidiaryMarket"
+        },
+        "bank": {
+          "$ref": "#/$defs/Bank"
+        },
+        "stocks": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StockMarket"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stadiums": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Stadium"
+          },
+          "maxItems": 256
+        }
+      },
+      "description": "P8-05 economy continuation (Economy format 1): subsidiary market, bank, stock market and soccer stadiums with their exact callbacks."
+    },
+    "LiveStadiumRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Stadium"
+          },
+          "maxItems": 256,
+          "minItems": 1
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveStocksField": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StockMarket"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value"
+      ]
+    },
+    "LiveEconomyChanges": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "subsidiaries": {
+          "$ref": "#/$defs/SubsidiaryMarket"
+        },
+        "bank": {
+          "$ref": "#/$defs/Bank"
+        },
+        "stocks": {
+          "$ref": "#/$defs/LiveStocksField"
+        },
+        "stadiums": {
+          "$ref": "#/$defs/LiveStadiumRows"
+        }
+      },
+      "minProperties": 1,
+      "description": "Changed economy members; subsidiaries and bank are replaced whole, stadium rows are keyed by owner id."
+    },
+    "LiveEconomyPatchReplacement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Economy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value"
+      ]
+    },
+    "LiveEconomyPatch": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "replace": {
+              "$ref": "#/$defs/LiveEconomyPatchReplacement"
+            }
+          },
+          "required": [
+            "replace"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "changes": {
+              "$ref": "#/$defs/LiveEconomyChanges"
+            }
+          },
+          "required": [
+            "changes"
+          ]
+        }
+      ]
+    },
+    "EconomyQuery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expectedWorldEpoch",
+        "expectedRevision",
+        "expectedMinute",
+        "expectedContentVersion",
+        "subject",
+        "id"
+      ],
+      "properties": {
+        "expectedWorldEpoch": {
+          "$ref": "#/$defs/Counter"
+        },
+        "expectedRevision": {
+          "$ref": "#/$defs/Counter"
+        },
+        "expectedMinute": {
+          "$ref": "#/$defs/Counter"
+        },
+        "expectedContentVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "enum": [
+            "subsidiary",
+            "loan",
+            "deposit",
+            "company",
+            "stadium"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "description": "Read-only economy inspection and quote fence (P8-05). Numeric subjects use canonical decimal ids."
+    },
+    "SubsidiaryQuote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "structureId",
+        "listed",
+        "owned",
+        "listedMinute",
+        "marketPrice"
+      ],
+      "properties": {
+        "structureId": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "listed": {
+          "type": "boolean"
+        },
+        "owned": {
+          "type": "boolean"
+        },
+        "listedMinute": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Counter"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "marketPrice": {
+          "$ref": "#/$defs/Money"
+        }
+      }
+    },
+    "EconomyPreview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query",
+        "reason",
+        "amount"
+      ],
+      "properties": {
+        "query": {
+          "$ref": "#/$defs/EconomyQuery"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "amount": {
+          "$ref": "#/$defs/Money"
+        },
+        "subsidiary": {
+          "$ref": "#/$defs/SubsidiaryQuote"
+        },
+        "loan": {
+          "$ref": "#/$defs/BankLoan"
+        },
+        "deposit": {
+          "$ref": "#/$defs/BankDeposit"
+        },
+        "company": {
+          "$ref": "#/$defs/StockCompany"
+        },
+        "stadium": {
+          "$ref": "#/$defs/Stadium"
+        }
+      },
+      "maxProperties": 4,
+      "description": "Exactly one inspected subject accompanies the quote amount."
+    },
+    "InvestStadium": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "query",
+        "action",
+        "expectedCost"
+      ],
+      "properties": {
+        "kind": {
+          "const": "investStadium"
+        },
+        "query": {
+          "$ref": "#/$defs/EconomyQuery"
+        },
+        "action": {
+          "enum": [
+            "reinforce",
+            "publicize"
+          ]
+        },
+        "expectedCost": {
+          "$ref": "#/$defs/Money"
         }
       }
     }

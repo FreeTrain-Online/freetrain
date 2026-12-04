@@ -149,6 +149,12 @@ refused by the queue check rather than run. Unlike the source, which leaves reco
 timeouts and audience phases registered after removal (P8-02 `upkeep-remove`, source
 output), the port leaves nothing pending.
 
+**P8-05 update (4 December).** The session and codec refusal is lifted. Live sessions
+run these consumers through `TickEconomy` with a trusted `EconomyDispatcher` for later
+slices; a missing consumer halts the host with `economyConsumerUnavailable`. Notices are
+published per successful minute as `MixedSessionState.EconomyNotices`. See the
+[transport contract](web-parity-economy-transport.md).
+
 ## Recorded implementation notes
 
 These are plan adaptations or recordings, not new owner corrections. No gameplay

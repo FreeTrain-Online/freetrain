@@ -277,7 +277,7 @@ public sealed partial class SessionHost : IDisposable
         });
         return await Task.Run(capture);
     }
-    public SaveCodec.LoadedWorld PrepareSave(ReadOnlyMemory<byte> save) => SaveCodec.ReadWorld(save.Span, terrainResolver, railwayResolver, mixedState?.TrainDispatcher, mixedState?.StationDispatcher,mixedState?.CityDispatcher,mixedState?.CityLandValue);
+    public SaveCodec.LoadedWorld PrepareSave(ReadOnlyMemory<byte> save) => SaveCodec.ReadWorld(save.Span, terrainResolver, railwayResolver, mixedState?.TrainDispatcher, mixedState?.StationDispatcher,mixedState?.CityDispatcher,mixedState?.CityLandValue,mixedState?.EconomyDispatcher);
     public Task<SnapshotMessage> LoadSave(ReadOnlyMemory<byte> save, long? expectedEpoch = null, ParticipantContext? participant = null) => AtBoundary<SnapshotMessage>(() =>
     {
         if (participant != null && participant.Role != ParticipantRole.Owner) throw new UnauthorizedAccessException();
@@ -424,6 +424,14 @@ public sealed partial class SessionHost : IDisposable
             Halt(HaltReasons.CityConsumerUnavailable);
             return false;
         }
+        catch (EconomyConsumerUnavailableException)
+        {
+            // P8-05: a due economy callback without a reviewed consumer (stock
+            // updates before P8-14) or on an open owner question (ECON-Q002)
+            // discarded the whole minute; commands, saves and loads stay available.
+            Halt(HaltReasons.EconomyConsumerUnavailable);
+            return false;
+        }
         catch (InvalidOperationException e) when (e.Message is "unboundJunctionController" or "unboundHarborController")
         {
             // A later-phase handler is unavailable. The detached minute has
@@ -486,6 +494,7 @@ public sealed partial class SessionHost : IDisposable
                             case TradeLandCommand trade when trade.Query != null: code = CommitLand(trade); break;
                             case EditFixedCityCommand edit when edit.Query != null: code = CommitFixedCity(edit); break;
                             case CancelCityConstructionCommand cancel when cancel.Query != null: code = CancelCityConstruction(cancel); break;
+                            case InvestStadiumCommand invest when invest.Query != null && invest.Action != null: code = InvestStadium(invest); break;
                             case EditStationBuildingCommand edit when edit.Query != null: code = CommitStationBuilding(edit); break;
                             case EditPassageCommand edit when edit.Query != null: code = CommitPassage(edit); break;
                             case EditThinPlatformCommand edit when edit.Query != null: code = CommitThinPlatform(edit); break;

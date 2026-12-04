@@ -26,7 +26,7 @@ test('all saved construction stages grounds and doors match literal source sheet
  writeFileSync(`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-construction-report.json`,JSON.stringify(reports,null,2));
 });
 test('real site completion renders canonical owners in EN and JA narrow DPR2 and preserves saves',async({page,browser,baseURL})=>{
- test.setTimeout(120000);const seed=readFileSync('tests/fixtures/fixed-city-v12.json'),context=await browser.newContext({baseURL,locale:'ja-JP',viewport:{width:430,height:860},deviceScaleFactor:2}),peer=await context.newPage(),errors:string[]=[];
+ test.setTimeout(120000);const seed=readFileSync('tests/fixtures/fixed-city-v13.json'),context=await browser.newContext({baseURL,locale:'ja-JP',viewport:{width:430,height:860},deviceScaleFactor:2}),peer=await context.newPage(),errors:string[]=[];
  for(const p of [page,peer])p.on('pageerror',e=>errors.push(String(e)));
  try{
   await page.goto('/');await ready(page);const initial=await canonicalState(page);

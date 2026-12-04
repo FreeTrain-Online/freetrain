@@ -1,9 +1,10 @@
 import {currentCityDraft} from './city-edit.ts';
+import {currentEconomyDraft} from './economy-edit.ts';
 import { createDepartureEvents } from './departure-events.ts';
 import { loadEnabledContent, type EnabledContent } from './optional-content.ts';
 import type { Accepted, Command, Join, Rejected, SoundEvent, DepartureBell } from '../generated/contracts.ts';
 import { MoneyLimitError, type ConnectionStatus, type ReadState, type SessionClient } from './session-client.ts';
-import { applyDelta, immutable, parseMessage, parseSpatialPreview, parseCornerPreview, parseRailwayPreview, parseSlopePreview, parseRemovalPreview, parseCityPreview, parseFixedCityPreview, parseLandPreview, parseStationBuildingPreview, parseThinPlatformPreview, parsePassagePreview, parseWidePlatformPreview, parsePlatformProperties, parseStationInformation, parseFleetTradePreview, parseFleetDeploymentPreview } from './protocol.ts';
+import { applyDelta, immutable, parseMessage, parseSpatialPreview, parseCornerPreview, parseRailwayPreview, parseSlopePreview, parseRemovalPreview, parseCityPreview, parseEconomyPreview, parseFixedCityPreview, parseLandPreview, parseStationBuildingPreview, parseThinPlatformPreview, parsePassagePreview, parseWidePlatformPreview, parsePlatformProperties, parseStationInformation, parseFleetTradePreview, parseFleetDeploymentPreview } from './protocol.ts';
 import { removalQueryKey } from './object-removal.ts';
 import { isRailwayPromotion, railwayQueryKey, slopeQueryKey, RailwayPreviewRequestError } from './railway-edit.ts';
 import {snapshotRead} from './live-mixed-state.ts';
@@ -12,7 +13,7 @@ import { StateAssembler } from './state-transfer.ts';
 import {reconnectSchedule, sessionCloseReason} from './session-close.ts';
 
 const transferDeadlineMs = 32_000;
-const compatibility = 'protocolVersion=14&contentVersion=reference-spatial-content-2&contentVersion=prototype-content-1&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compatibility = 'protocolVersion=15&contentVersion=reference-spatial-content-2&contentVersion=prototype-content-1&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 export async function authorize(secret: string): Promise<boolean> {
   const response = await fetch('/api/access', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ secret }), signal: AbortSignal.timeout(5000) });
   return response.ok;
@@ -137,7 +138,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
           } else if(assembly.pending)throw new Error('State interrupted');
           switch (message.type) {
             case 'join':
-              if (message.protocolVersion !== 14 || !sameIdentity(bootstrap,message) || message.worldEpoch !== message.snapshot.worldEpoch) throw new Error('Compatibility mismatch');
+              if (message.protocolVersion !== 15 || !sameIdentity(bootstrap,message) || message.worldEpoch !== message.snapshot.worldEpoch) throw new Error('Compatibility mismatch');
               if(isMixedWorld(message.snapshot)&&!message.snapshot.liveMixed)throw new IncompatibleWorldError('Missing live projection');
               clearTimeout(connectionTimer); join = message; resyncing = false; readySince = performance.now(); authorizedBefore = true; authRequiredAgain = false;
               departures.reset(message.snapshot.effectsBaseline);
@@ -243,6 +244,15 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
       if(!response.ok)throw new Error('City preview failed');
       const preview=parseCityPreview(await response.json());
       if(disposed||join!==identity||status!=='ready'||!read||!currentCityDraft(read,query)||JSON.stringify(preview.query)!==JSON.stringify(query))throw new Error('Stale city preview');
+      return preview;
+    },
+    async previewEconomy(query,signal) {
+      const identity=join;
+      if(disposed||status!=='ready'||!identity||!read||!currentEconomyDraft(read,query))throw new Error('Unavailable');
+      const response=await fetch(`/api/economy/preview?${selectedCompatibility}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(query),credentials:'same-origin',signal:AbortSignal.any([signal,controller.signal,AbortSignal.timeout(10000)])});
+      if(!response.ok)throw new Error('Economy preview failed');
+      const preview=parseEconomyPreview(await response.json());
+      if(disposed||join!==identity||status!=='ready'||!read||!currentEconomyDraft(read,query)||JSON.stringify(preview.query)!==JSON.stringify(query))throw new Error('Stale economy preview');
       return preview;
     },
     async previewLand(query,signal) {

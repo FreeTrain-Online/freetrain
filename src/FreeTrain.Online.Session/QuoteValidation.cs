@@ -20,6 +20,7 @@ public sealed partial class SessionHost
         ThinPlatformQuery q => q.ExpectedWorldEpoch, WidePlatformQuery q => q.ExpectedWorldEpoch,
         RailwayQuery q => q.ExpectedWorldEpoch, SlopeQuery q => q.ExpectedWorldEpoch,
         CornerTerrainQuery q => q.ExpectedWorldEpoch, RemovalQuery q => q.ExpectedWorldEpoch,
+        EconomyQuery q => q.ExpectedWorldEpoch,
         _ => throw new ArgumentException("Unsupported quote query.")
     };
 
@@ -28,7 +29,13 @@ public sealed partial class SessionHost
     private static string QuoteKey<T>(T query) => typeof(T).Name + ":" + JsonSerializer.Serialize(query, QuoteJson);
     private string QuoteFingerprint<T>(T preview)
     {
-        object value = preview is CornerTerrainPreviewRead terrain ? terrain with { GeometryRevision = 0 } : preview!;
+        // An economy quote commits to its amount and outcome, not to the
+        // inspected subject, which game days and timers revise every minute.
+        object value = preview switch {
+            CornerTerrainPreviewRead terrain => terrain with { GeometryRevision = 0 },
+            EconomyPreviewRead economy => economy with { Subsidiary = null, Loan = null, Deposit = null, Company = null, Stadium = null },
+            _ => preview!
+        };
         IEnumerable<PositionRead> positions = preview switch {
             RailwayPreviewRead p => p.Cells.Select(c => c.Position).Concat(p.AddedPiers),
             SlopePreviewRead p => p.Members.Select(c => c.Position).Concat(p.AddedPiers),

@@ -70,8 +70,6 @@ public static class MixedWire
     private static MixedRead Read(MixedConstructionState state, ConstructionAccountsRead accounts)
     {
         var w = state.World; var a = state.Accounts;
-        // P8-03 economy state has no codec until P8-05: never drop it silently.
-        if (w.Economy != null) throw new NotSupportedException("Economy state has no codec.");
         if (w.Voxels.Any(v => v.Traffic?.Rail?.ControllerId != null)) throw new ArgumentException("Reserved signal controller must be null (TRAIN-D010).");
         if (w.Voxels.Length > ProtocolIdentity.MaximumRailwayVoxels || a.Transactions.Length > ProtocolIdentity.MaximumAccountTransactions)
             throw new InvalidDataException("saveTooLarge");
@@ -85,7 +83,8 @@ public static class MixedWire
                 Read(v.Definition),v.Sprite,v.DrawGroundBelow,v.DrawGroundAbove,v.SupportedOwnerId,v.Construction is {} site ? new(site.State,site.Ground,site.NeedsDoor) : null)).ToArray(),
             w.Slopes.OrderBy(s => s.EntityId).Select(s => new SlopeOwnerRead(s.EntityId,s.Climb.Index)).ToArray(),
             accounts,
-            w.SpeedLimits.Locations.Any() ? new(w.SpeedLimits.Low.Select(P).ToArray(),w.SpeedLimits.Medium.Select(P).ToArray(),w.SpeedLimits.Fast.Select(P).ToArray()) : null, FleetWire.Read(w.Fleet), StationGraph: StationWire.Read(w.Stations), City: CityWire.Read(w.City));
+            w.SpeedLimits.Locations.Any() ? new(w.SpeedLimits.Low.Select(P).ToArray(),w.SpeedLimits.Medium.Select(P).ToArray(),w.SpeedLimits.Fast.Select(P).ToArray()) : null, FleetWire.Read(w.Fleet), StationGraph: StationWire.Read(w.Stations), City: CityWire.Read(w.City),
+            Economy: EconomyWire.Read(w.Economy));
     }
     public static IReadOnlyDictionary<string, Action> ConstructionBindings(MixedRead data) => data.Voxels
         .Where(v => v.Construction is {State: < 4}).ToDictionary(v => StationaryConstruction.Handler(new(
@@ -94,6 +93,7 @@ public static class MixedWire
             .Select(t => new KeyValuePair<string, Action>(MixedSessionState.TrainHandler(t.Id), () => {})))
         .Concat(CityWire.Timers(data.City).Select(t => new KeyValuePair<string, Action>(t.HandlerId, () => {})))
         .Concat(StationWire.Timers(data.StationGraph).Select(t => new KeyValuePair<string, Action>(t.HandlerId, () => {})))
+        .Concat(EconomyWire.Timers(data.Economy).Select(t => new KeyValuePair<string, Action>(t.HandlerId, () => {})))
         .ToDictionary();
     public static IReadOnlyDictionary<Location, QuarterCorners> TunnelBackups(MixedRead data, RailwayProfile profile) =>
         data.Voxels.Where(v => v.Traffic?.Rail is {} r && profile.Resolve(Restore(r.Definition)!).Handler == RailwayHandler.Tunnel)
@@ -120,7 +120,8 @@ public static class MixedWire
         var world = new MixedWorld(profile,terrain,spatial with { Entities = terrain.Spatial.Entities.AddRange(spatial.Entities) },voxels,
             data.Slopes.Select(s => new SlopeOwnership(s.EntityId,new(s.Climb))),data.GeometryRevision,
             data.SpeedLimits is {} limits ? new SpeedLimits(Locations(limits.Low),Locations(limits.Medium),Locations(limits.Fast)) : null,
-            FleetWire.Restore(data.Fleet, profile.FleetProfile), StationWire.Restore(data.StationGraph, profile.Stations), CityWire.Restore(data.City,profile.City));
+            FleetWire.Restore(data.Fleet, profile.FleetProfile), StationWire.Restore(data.StationGraph, profile.Stations), CityWire.Restore(data.City,profile.City),
+            EconomyWire.Restore(data.Economy));
         var accounts = ConstructionAccounts.Restore(new(data.Accounts.InitialCash,new(data.Accounts.BankruptcyIncrement),
             data.Accounts.Transactions.Select(RestoreTransaction).ToImmutableArray(),RestoreBaseline(data.Accounts.Baseline)));
         return new(world,accounts);
@@ -129,8 +130,10 @@ public static class MixedWire
     {
         var data = Published(state).Mixed;
         var clock = state.Clock.Capture();
-        return data with { Queue = state.Fleet == null && state.World.Stations == null && state.World.City == null ? null : FleetWire.Queue(clock) };
+        return data with { Queue = HasQueue(state.World) ? FleetWire.Queue(clock) : null };
     }
+    // Fleet, station, city and economy callbacks share the one saved queue.
+    private static bool HasQueue(MixedWorld w) => w.Fleet != null || w.Stations != null || w.City != null || w.Economy != null;
     public static SpatialEntityRead[] RailwayEntities(MixedWorld world)
     {
         // Share immutable owner membership, while keeping each caller's mutable
@@ -154,7 +157,7 @@ public static class MixedWire
         var publication = Published(state, live: true);
         var data = publication.Mixed;
         var city = data.City;
-        var queue = data.Fleet == null && data.StationGraph == null && city == null ? null : FleetWire.Queue(state.Clock.Capture());
+        var queue = HasQueue(state.World) ? FleetWire.Queue(state.Clock.Capture()) : null;
         return terrain with
         {
             Ruleset = ProtocolIdentity.MixedRuleset, ContentVersion = ProtocolIdentity.MixedContent,
@@ -162,7 +165,8 @@ public static class MixedWire
             LiveMixed = new(data.GeometryRevision, data.NextEntityId, state.Construction.Accounts.LastSequence,
                 data.Voxels, data.Slopes, data.SpeedLimits, data.Fleet, queue, data.StationGraph,
                 city == null ? null : new(city.Format, city.Properties, city.Structures, city.Ground, city.Producers,
-                    city.Fences, city.Settings, city.Plans, city.LandCache, city.FenceHosts, city.HeatCallback, city.DevelopmentCallback))
+                    city.Fences, city.Settings, city.Plans, city.LandCache, city.FenceHosts, city.HeatCallback, city.DevelopmentCallback),
+                data.Economy)
         };
     }
     // Bound complete save/snapshot bytes; successor delta bytes are checked below.
@@ -195,8 +199,7 @@ public static class MixedWire
                 JsonByteCount.Count(RailwayEntities(world),Json,ProtocolIdentity.MaximumStateBytes));
         });
         var accounts = accountBytes.GetValue(state.Construction.Accounts, a => new(Count(ReadAccounts(a)))).Value;
-        var queue = state.Fleet == null && state.World.Stations == null && state.World.City == null
-            ? null : FleetWire.Queue(state.Clock.Capture());
+        var queue = HasQueue(state.World) ? FleetWire.Queue(state.Clock.Capture()) : null;
         var queueBytes = queue == null ? 0 : Count(new QueueSection(queue)) - 1; // two braces -> one comma
         var mixedBytes = checked(sizes.MixedWithoutAccounts + accounts + queueBytes);
         if (mixedBytes > MaximumMixedBytes) throw new InvalidDataException("saveTooLarge");

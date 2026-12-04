@@ -159,6 +159,10 @@ The live session (`MixedSessionState`) rejects a world that carries economy stat
 `MixedWire.Read` throws `NotSupportedException`. No clock binding, dispatcher or
 codec exists before P8-04/P8-05, so neither path can drop the state silently.
 
+**P8-05 update (4 December).** The live session and the save/wire codecs now accept
+economy state (Save13/protocol15, Economy format 1). See the
+[transport contract](web-parity-economy-transport.md).
+
 ## Verification
 
 ```sh

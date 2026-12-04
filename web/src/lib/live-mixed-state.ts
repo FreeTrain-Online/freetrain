@@ -118,5 +118,14 @@ export function patchMixed(before: MixedRead, patch: LiveMixedPatch): MixedRead 
     developmentCallback: field(old.developmentCallback ?? undefined, d.developmentCallback) ?? null,
   }));
   if (city) next.city = city;
+  // P8-05: subsidiaries and bank are replaced whole; stadium rows by owner id.
+  const economy = section(before.economy, patch.economy, (old, d) => retainUnchanged(old, {
+    format: old.format,
+    subsidiaries: d.subsidiaries ?? old.subsidiaries,
+    bank: d.bank ?? old.bank,
+    stocks: d.stocks ? d.stocks.value : old.stocks,
+    stadiums: rows(old.stadiums, d.stadiums, row => row.ownerId),
+  }));
+  if (economy) next.economy = economy;
   return retainUnchanged(before, next);
 }

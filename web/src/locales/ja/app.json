@@ -203,6 +203,7 @@
   "scenario": "参照シナリオ v1",
   "running": "運転中",
   "haltCityConsumerUnavailable": "停止：都市の処理を利用できません",
+  "haltEconomyConsumerUnavailable": "停止：経済の処理を利用できません",
   "haltControllerUnavailable": "停止：列車の制御装置を利用できません",
   "haltMinuteRejected": "停止：次のゲーム時刻の処理が拒否されました",
   "haltClockLimit": "停止：ゲームの暦が終わりに達しました",

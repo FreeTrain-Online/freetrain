@@ -47,7 +47,8 @@ internal static class LiveMixedDifference
             Section(before.Fleet, after.Fleet, Fleet),
             Section(before.Queue, after.Queue, Queue),
             Section(before.StationGraph, after.StationGraph, Stations),
-            Section(before.City, after.City, City));
+            Section(before.City, after.City, City),
+            Section(before.Economy, after.Economy, Economy));
 
     private static LiveFleetChanges? Fleet(FleetRead before, FleetRead after)
     {
@@ -76,6 +77,16 @@ internal static class LiveMixedDifference
             Rows(before.ListenerMemberships, after.ListenerMemberships, row => Id(row.StationId)));
         return changes is { Buildings: null, Platforms: null, Passages: null, Listeners: null, ListenerMemberships: null }
             && before.NextStationName == after.NextStationName && before.NextPlatformName == after.NextPlatformName ? null : changes;
+    }
+
+    private static LiveEconomyChanges? Economy(EconomyRead before, EconomyRead after)
+    {
+        var changes = new LiveEconomyChanges(
+            Equal(before.Subsidiaries, after.Subsidiaries) ? null : after.Subsidiaries,
+            Equal(before.Bank, after.Bank) ? null : after.Bank,
+            Field(before.Stocks, after.Stocks),
+            Rows(before.Stadiums, after.Stadiums, row => Id(row.OwnerId)));
+        return changes is { Subsidiaries: null, Bank: null, Stocks: null, Stadiums: null } ? null : changes;
     }
 
     private static LiveCityChanges? City(LiveCityRead before, LiveCityRead after)

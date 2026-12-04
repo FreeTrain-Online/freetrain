@@ -1,5 +1,6 @@
 import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import {cityTimers} from './city-state.ts';
+import {economyTimers} from './economy-state.ts';
 import {entitiesById} from './entity-index.ts';
 import type {StationGraph,MixedAction,StationPlatform,Population} from '../generated/contracts.ts';
 import type {ReadState} from './session-client.ts';
@@ -26,9 +27,9 @@ export function validPopulation(root:Population):boolean {
 export function stationTimers(g:StationGraph|undefined):MixedAction[]{return [...(g?.buildings??[]).flatMap(b=>[b.hourTimer,b.dayTimer]),...(g?.platforms??[]).map(p=>p.dayTimer)].filter((t):t is MixedAction=>t!==null);}
 export function validMixedQueue(read:Snapshot):boolean {
  const m=read.mixed!,q=m.queue;
- if(!m.fleet&&!m.stationGraph&&!m.city)return q===undefined;
+ if(!m.fleet&&!m.stationGraph&&!m.city&&!m.economy)return q===undefined;
  if(!q)return false;
- const timers=new Map([...stationTimers(m.stationGraph),...cityTimers(m.city)].map(t=>[t.handlerId,t]));
+ const timers=new Map([...stationTimers(m.stationGraph),...cityTimers(m.city),...economyTimers(m.economy)].map(t=>[t.handlerId,t]));
  const expected=new Map(m.voxels.filter(v=>v.construction&&v.construction.state<4).map(v=>[`construction/${v.ownerId}/${v.position.x}/${v.position.y}/${v.position.z}`,true]));
  for(const t of m.fleet?.trains??[])if(t.state!=='unplaced')expected.set(`train/${t.id}`,false);
  for(const id of timers.keys())expected.set(id,false);

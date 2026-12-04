@@ -31,7 +31,8 @@ export type GameDocument =
   | CityQuery
   | CityPreview
   | FixedCityPreview
-  | LandPreview;
+  | LandPreview
+  | EconomyPreview;
 export type WireMessage =
   | Join
   | Command
@@ -86,7 +87,12 @@ export type PlaybackRate = 0.125 | 0.25 | 0.5 | 1 | 2;
  * Why the host paused the clock by itself. Reads carry it until a successful run or minute, or a world replacement; absent means no halt.
  */
 export type HaltReason =
-  "cityConsumerUnavailable" | "controllerUnavailable" | "minuteRejected" | "clockLimit" | "moneyLimit";
+  | "cityConsumerUnavailable"
+  | "controllerUnavailable"
+  | "minuteRejected"
+  | "clockLimit"
+  | "moneyLimit"
+  | "economyConsumerUnavailable";
 export type CommandPayload =
   | {
       kind: "run";
@@ -311,7 +317,8 @@ export type CommandPayload =
       kind: "tradeLand";
       query: LandQuery;
       expectedAmount: Money;
-    };
+    }
+  | InvestStadium;
 export type LiveFleetPatch =
   | {
       replace: LiveFleetPatchReplacement;
@@ -340,10 +347,17 @@ export type LiveCityPatch =
   | {
       changes: LiveCityChanges;
     };
+export type LiveEconomyPatch =
+  | {
+      replace: LiveEconomyPatchReplacement;
+    }
+  | {
+      changes: LiveEconomyChanges;
+    };
 
 export interface Join {
   type: "join";
-  protocolVersion: 14;
+  protocolVersion: 15;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;
@@ -561,6 +575,7 @@ export interface Mixed {
   queue?: MixedQueue;
   stationGraph?: StationGraph;
   city?: City;
+  economy?: Economy;
 }
 export interface RailwayVoxel {
   position: Position;
@@ -1344,6 +1359,246 @@ export interface CityFenceHost {
   revision: Counter;
   location: Position;
 }
+/**
+ * P8-05 economy continuation (Economy format 1): subsidiary market, bank, stock market and soccer stadiums with their exact callbacks.
+ */
+export interface Economy {
+  format: 1;
+  subsidiaries: SubsidiaryMarket;
+  bank: Bank;
+  stocks: StockMarket | null;
+  /**
+   * @maxItems 256
+   */
+  stadiums: Stadium[];
+}
+/**
+ * P8-05 subsidiary market: the BUY list ordered by listing minute then id, and half owners owned as subsidiaries. SELL is derived.
+ */
+export interface SubsidiaryMarket {
+  /**
+   * @maxItems 8192
+   */
+  listed: SubsidiaryListing[];
+  /**
+   * @maxItems 8192
+   */
+  ownedHalves: EntityId[];
+}
+export interface SubsidiaryListing {
+  structureId: EntityId;
+  listedMinute: Counter;
+}
+/**
+ * Running totals are source state (ECON-D011) and may differ from any sum of the lists.
+ */
+export interface Bank {
+  /**
+   * @maxItems 8192
+   */
+  loans: BankLoan[];
+  /**
+   * @maxItems 8192
+   */
+  deposits: BankDeposit[];
+  totalDebt: Money;
+  totalDeposit: Money;
+  nextAssetId: EntityId;
+}
+export interface BankLoan {
+  id: EntityId;
+  principal: EntityId;
+  rate: number;
+  startMinute: Counter;
+  dueMinute: Counter;
+  fixedInterest: Counter;
+  closed: boolean;
+  dueCallback: MixedAction;
+  warningCallback: MixedAction | null;
+}
+export interface BankDeposit {
+  id: EntityId;
+  principal: EntityId;
+  rate: number;
+  minimumRate: number;
+  startMinute: Counter;
+  dueMinute: Counter;
+  renewAtDue: boolean;
+  closed: boolean;
+  dueCallback: MixedAction;
+}
+export interface StockMarket {
+  businessTrend: StockTrend;
+  /**
+   * @minItems 8
+   * @maxItems 8
+   */
+  nextEventDays: [Counter, Counter, Counter, Counter, Counter, Counter, Counter, Counter];
+  /**
+   * @maxItems 256
+   */
+  businesses: StockBusiness[];
+  /**
+   * @maxItems 1024
+   */
+  companies: StockCompany[];
+  majorCallback: MixedAction;
+  minorCallback: MixedAction;
+}
+export interface StockTrend {
+  current: number;
+  turning: number;
+  target: number;
+  velocity: number;
+  steps: number;
+}
+export interface StockBusiness {
+  id: string;
+  marketScale: Money;
+  trend: StockTrend;
+}
+export interface StockCompany {
+  id: string;
+  capital: Money;
+  sales: Money;
+  brand: number;
+  marketing: number;
+  quality: number;
+  rationality: number;
+  development: number;
+  trend: StockTrend;
+  total: number;
+  inMarket: number;
+  owned: number;
+  moneySpent: Counter;
+  dividend: number;
+  price: number;
+  properPrice: number;
+  today: StockCandle;
+  /**
+   * @minItems 31
+   * @maxItems 31
+   */
+  daily: [
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle
+  ];
+  /**
+   * @minItems 31
+   * @maxItems 31
+   */
+  monthly: [
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle
+  ];
+}
+export interface StockCandle {
+  start: number;
+  high: number;
+  low: number;
+  end: number;
+}
+export interface Stadium {
+  ownerId: EntityId;
+  stadiumName: string | null;
+  teamName: string | null;
+  capacity: number;
+  strength: number;
+  popularity: number;
+  matches: number;
+  wins: number;
+  draws: number;
+  base: number;
+  entering: number;
+  /**
+   * @maxItems 64
+   */
+  games: StadiumGame[];
+  /**
+   * @maxItems 64
+   */
+  past: EntityId[];
+  nextGameId: EntityId;
+  decayCallback: MixedAction;
+  newYearCallback: MixedAction;
+}
+export interface StadiumGame {
+  id: EntityId;
+  opponent: number;
+  dateMinute: Counter;
+  result: StadiumResult | null;
+  playCallback: MixedAction | null;
+  timeoutCallback: MixedAction | null;
+  returnStartCallback: MixedAction | null;
+  returnEndCallback: MixedAction | null;
+}
+export interface StadiumResult {
+  score: StadiumScore;
+  audience: number;
+  returningAudience: number;
+}
+export interface StadiumScore {
+  home: number;
+  away: number;
+}
 export interface TrainMotion {
   sequence: string;
   reset: boolean;
@@ -1405,6 +1660,7 @@ export interface LiveMixed {
    * Last booked account sequence; zero before any booking.
    */
   journalCursor: string;
+  economy?: Economy;
 }
 export interface LiveCity {
   format: 1;
@@ -1671,6 +1927,23 @@ export interface LandQuery {
   definition?: Definition | null;
   fenceSide?: number;
 }
+export interface InvestStadium {
+  kind: "investStadium";
+  query: EconomyQuery;
+  action: "reinforce" | "publicize";
+  expectedCost: Money;
+}
+/**
+ * Read-only economy inspection and quote fence (P8-05). Numeric subjects use canonical decimal ids.
+ */
+export interface EconomyQuery {
+  expectedWorldEpoch: Counter;
+  expectedRevision: Counter;
+  expectedMinute: Counter;
+  expectedContentVersion: string;
+  subject: "subsidiary" | "loan" | "deposit" | "company" | "stadium";
+  id: string;
+}
 export interface Accepted {
   type: "accepted";
   requestId: string;
@@ -1779,6 +2052,7 @@ export interface LiveMixedPatch {
   queue?: LiveQueuePatch;
   stationGraph?: LiveStationPatch;
   city?: LiveCityPatch;
+  economy?: LiveEconomyPatch;
 }
 export interface LiveVoxelRows {
   /**
@@ -2160,6 +2434,38 @@ export interface LiveHeatTimerField {
 export interface LiveDevelopmentTimerField {
   value: MixedAction | null;
 }
+export interface LiveEconomyPatchReplacement {
+  value: Economy | null;
+}
+/**
+ * Changed economy members; subsidiaries and bank are replaced whole, stadium rows are keyed by owner id.
+ */
+export interface LiveEconomyChanges {
+  subsidiaries?: SubsidiaryMarket;
+  bank?: Bank;
+  stocks?: LiveStocksField;
+  stadiums?: LiveStadiumRows;
+}
+export interface LiveStocksField {
+  value: StockMarket | null;
+}
+export interface LiveStadiumRows {
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  upsert?: [Stadium, ...Stadium[]];
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  order?: [string, ...string[]];
+}
 export interface Resync {
   type: "resync";
 }
@@ -2193,7 +2499,7 @@ export interface StateChunk {
 }
 export interface SessionOffer {
   type: "sessionOffer";
-  protocolVersion: 14;
+  protocolVersion: 15;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;
@@ -2649,4 +2955,24 @@ export interface LandReclamation {
   position: Position;
   value: Money;
   removalCost: Money;
+}
+/**
+ * Exactly one inspected subject accompanies the quote amount.
+ */
+export interface EconomyPreview {
+  query: EconomyQuery;
+  reason: string | null;
+  amount: Money;
+  subsidiary?: SubsidiaryQuote;
+  loan?: BankLoan;
+  deposit?: BankDeposit;
+  company?: StockCompany;
+  stadium?: Stadium;
+}
+export interface SubsidiaryQuote {
+  structureId: EntityId;
+  listed: boolean;
+  owned: boolean;
+  listedMinute: Counter | null;
+  marketPrice: Money;
 }

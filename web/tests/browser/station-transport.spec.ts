@@ -15,7 +15,7 @@ test('P6-05/P6-16 EN/JA peers retain station providers through rejected upload, 
  // P6-07/09/10 own station/platform presentation. This live-map witness keeps
  // a building, logs and listener edges; full platform transport uses the shared
  // literal fixture in the .NET/client decoder/chunk tests.
- const save=JSON.parse(readFileSync('../prototype/protocol/saves/stations-v12.json').toString()),initial=await snapshot(page);
+ const save=JSON.parse(readFileSync('../prototype/protocol/saves/stations-v13.json').toString()),initial=await snapshot(page);
  const yardIds=new Set(save.mixed.stationGraph.platforms.flatMap((p:any)=>p.yards.map((y:any)=>y.trafficOwnerId)));
  save.spatial.entities=save.spatial.entities.filter((e:any)=>e.id!=='3'&&!yardIds.has(e.id));
  save.mixed.voxels=save.mixed.voxels.filter((v:any)=>!yardIds.has(v.ownerId));
@@ -64,7 +64,7 @@ test('P6-05/P6-16 EN/JA peers retain station providers through rejected upload, 
 
 test('P6-17 EN/JA peers publish aligned hour, midnight logs and relative platform upkeep exactly once',async({page,browser,baseURL,worldServer,sessions})=>{
  test.setTimeout(120000);
- const literal=JSON.parse(readFileSync('../prototype/protocol/saves/stations-v12.json','utf8'));
+ const literal=JSON.parse(readFileSync('../prototype/protocol/saves/stations-v13.json','utf8'));
  const stationCases=JSON.parse(readFileSync('../doc/parity/station-fixtures.json','utf8')).groups.stations.cases;
  const context=await browser.newContext({baseURL,locale:'ja-JP',viewport:{width:430,height:860},isMobile:true,hasTouch:true}),peer=await context.newPage();
  const observed: ObservedSession[]=[],errors:string[]=[];

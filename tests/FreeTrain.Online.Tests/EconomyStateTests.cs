@@ -9,7 +9,7 @@ using Xunit;
 namespace FreeTrain.Online.Tests;
 
 // P8-03: canonical detached economy state, the fifth account genre and the
-// ledger extension. No live workflow or codec exists for the economy yet.
+// ledger extension. P8-05 codecs and the live boundary: EconomyPersistenceTests.
 public class EconomyStateTests
 {
     const long Day = GameTime.Day;
@@ -17,7 +17,7 @@ public class EconomyStateTests
     static readonly long Half = long.MaxValue / 2 + 1;
     static CityProfile Profile => RailwayProfiles.Bundled.City!;
     static JsonDocument Fixtures() => JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Spatial/economy-fixtures.json")));
-    static MixedSessionState Mixed() => SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v12.json")),
+    static MixedSessionState Mixed() => SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v13.json")),
         TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!;
     static ScheduledAction A(long order, long due, string handler, long interval = 0) => new(order,order,due,handler,interval);
 
@@ -40,7 +40,7 @@ public class EconomyStateTests
     }
 
     [Fact]
-    public void Team_genre_books_separately_and_round_trips_through_a_compacted_Save12_baseline()
+    public void Team_genre_books_separately_and_round_trips_through_a_compacted_Save13_baseline()
     {
         var s=Mixed(); var w=s.World;
         var successor=w.Replace(w.Revision,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,w.SpeedLimits);
@@ -66,7 +66,7 @@ public class EconomyStateTests
         var bytes=SaveCodec.Write(state);
         var baseline=JsonNode.Parse(bytes)!["mixed"]!["accounts"]!["baseline"]!["history"]!.AsArray();
         Assert.Equal(Enum.GetValues<AccountGenre>().Select(g=>g.SourceId()),baseline.Select(h=>h!["genre"]!.GetValue<string>()));
-        Assert.Equal(12,JsonNode.Parse(bytes)!["saveVersion"]!.GetValue<int>());
+        Assert.Equal(13,JsonNode.Parse(bytes)!["saveVersion"]!.GetValue<int>());
         var reopened=SaveCodec.ReadWorld(bytes,TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!.Construction.Accounts;
         Assert.True(compacted.Baseline.Same(reopened.Baseline!));Assert.Equal(bytes,SaveCodec.Write(SaveCodec.ReadWorld(bytes,TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!));
         Assert.True(accounts.HistoryAt(s.Clock.Time).Same(reopened.HistoryAt(s.Clock.Time)));
@@ -330,19 +330,15 @@ public class EconomyStateTests
             StadiumOpponents.All.Select(o=>(o.Strength,o.Popularity)));
     }
 
+    // The P8-03 live-session/codec refusal was lifted by P8-05; queue membership,
+    // codecs and authority are covered by EconomyPersistenceTests.
     [Fact]
-    public void Live_session_and_codec_refuse_economy_state_until_its_consumers_exist()
+    public void Subsidiary_and_stadium_references_need_their_owners_on_a_railway_world()
     {
-        var s=Mixed();var original=SaveCodec.Write(s);
-        var graph=new EconomyGraph(EconomyState.Empty with {Bank=Bank});
-        var candidate=s.Construction.ReplaceEconomy(s.World.Revision,graph,[],s.Clock.Time,"economy");
-        Assert.Same(graph,candidate.World.Economy);
-        Assert.Throws<ArgumentException>(()=>s.Successor(s.Revision,candidate,s.ConstructionMode));
-        Assert.Throws<ArgumentException>(()=>new MixedSessionState(candidate,s.Provenance,s.ConstructionMode,s.Clock.Capture(),s.Paused,s.Random.Capture(),s.Revision+1));
-        Assert.Throws<NotSupportedException>(()=>MixedWire.Read(candidate));
-        Assert.Equal(original,SaveCodec.Write(s));
-        // Subsidiary and stadium references need their owners: a railway world has none.
+        var s=Mixed();
         Assert.Throws<ArgumentException>(()=>s.Construction.ReplaceEconomy(s.World.Revision,new EconomyGraph(EconomyState.Empty with {Subsidiaries=new([new(9,T0)],[])}),
+            [],s.Clock.Time,"economy"));
+        Assert.Throws<ArgumentException>(()=>s.Construction.ReplaceEconomy(s.World.Revision,new EconomyGraph(EconomyState.Empty with {Stadiums=[Stadium]}),
             [],s.Clock.Time,"economy"));
     }
 

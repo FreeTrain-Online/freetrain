@@ -6,10 +6,10 @@ import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
 import { closePanel,openPanel,ready } from './browser-helpers.ts';
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
-const bootPath='/api/bootstrap?protocolVersion=14&contentVersion=reference-spatial-content-2&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const bootPath='/api/bootstrap?protocolVersion=15&contentVersion=reference-spatial-content-2&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const bootstrap=(page:Page)=>bootstrapSnapshot(page,bootPath);
 // Rail-loop coverage deliberately loads its fixture; fresh services now generate terrain.
-const referenceSave=readFileSync('../prototype/protocol/saves/reference-v12.json');
+const referenceSave=readFileSync('../prototype/protocol/saves/reference-v13.json');
 let previousWorld:Buffer;
 test.beforeEach(async({request})=>{
   const before=await(await request.get(bootPath)).json();
@@ -148,7 +148,7 @@ test('canonical Observer can inspect and query geometry while save endpoints enf
     const page=await context.newPage();expect((await page.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);
     await page.goto('/');await ready(page);await expect(page.getByTestId('participant-role')).toHaveText('Observer');
     const before=await bootstrap(page);
-    const response=await page.request.post('/api/spatial/preview?protocolVersion=14&contentVersion=reference-spatial-content-2',{data:{expectedWorldEpoch:before.worldEpoch,position:{x:27,y:24,z:0},anchor:null,snap:0}});
+    const response=await page.request.post('/api/spatial/preview?protocolVersion=15&contentVersion=reference-spatial-content-2',{data:{expectedWorldEpoch:before.worldEpoch,position:{x:27,y:24,z:0},anchor:null,snap:0}});
     expect(response.ok()).toBe(true);expect((await response.json()).storage).toEqual({h:10,v:28,z:0});
     expect((await page.request.post('/api/saves/slot1/save?expectedWorldEpoch='+before.worldEpoch)).status()).toBe(403);
     expect((await page.request.get('/api/saves/download')).status()).toBe(403);
@@ -401,7 +401,7 @@ test('gallery language switching keeps the composition canvas, decoded images an
 });
 
 test('mixed Save10 loads into the playable railway shell, steps and saves exactly while malformed mixed peers block reveal',async({page})=>{
-  const data=readFileSync('../prototype/protocol/saves/mixed-v12.json');
+  const data=readFileSync('../prototype/protocol/saves/mixed-v13.json');
   const before=await bootstrap(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data})).ok()).toBe(true);
   await page.goto('/');await ready(page);

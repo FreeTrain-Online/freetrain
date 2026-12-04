@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import Ajv from 'ajv';
-import schema from '../../prototype/protocol/save-v12.schema.json' with {type:'json'};
+import schema from '../../prototype/protocol/save-v13.schema.json' with {type:'json'};
 import literal from '../../prototype/protocol/fixtures/snapshot-city.json' with {type:'json'};
 import removal from '../../prototype/protocol/fixtures/delta-city.json' with {type:'json'};
-import save from './fixtures/city-v12.json' with {type:'json'};
+import save from './fixtures/city-v13.json' with {type:'json'};
 import {parseMessageValue,immutable,applyDelta,parseCityPreview} from '../src/lib/protocol.ts';
 import {cityQuery,currentCityDraft} from '../src/lib/city-edit.ts';
 import {StateAssembler,stateChunkBytes} from '../src/lib/state-transfer.ts';
@@ -132,8 +132,8 @@ Deno.test('coalesced city publications accept advanced owner revisions and newly
  const reused=structuredClone(d);reused.mixed!.city!.properties.at(-1)!.id='19';reused.entities!.at(-1)!.id='19';assert.equal(applyDelta(before,reused),undefined);
 });
 Deno.test('live heat publication retains exact Single diffusion, both buffers and repeated timer cookies',async()=>{
- const before=JSON.parse(await Deno.readTextFile(new URL('./fixtures/city-heat-v12.json',import.meta.url)));
- const after=parseMessageValue(JSON.parse(await Deno.readTextFile(new URL('./fixtures/city-heat-v12.json.snapshot.json',import.meta.url)))) as Snapshot;
+ const before=JSON.parse(await Deno.readTextFile(new URL('./fixtures/city-heat-v13.json',import.meta.url)));
+ const after=parseMessageValue(JSON.parse(await Deno.readTextFile(new URL('./fixtures/city-heat-v13.json.snapshot.json',import.meta.url)))) as Snapshot;
  const heat=after.mixed!.city!.heat,index=(h:number,v:number)=>h*(heat.verticalSize+2)+v;
  assert.equal(before.mixed.city.heat.q[index(2,2)],10);
  assert.equal(heat.q[index(2,2)],3.7559996); // server round-trip Single representation
@@ -144,7 +144,7 @@ Deno.test('live heat publication retains exact Single diffusion, both buffers an
 });
 
 Deno.test('natural fixed building completion publishes fresh owner, actual population, both station directions and its timer atomically',async()=>{
- const read=async(name:string)=>JSON.parse(await Deno.readTextFile(new URL('./fixtures/fixed-city-v12.json'+name,import.meta.url)));
+ const read=async(name:string)=>JSON.parse(await Deno.readTextFile(new URL('./fixtures/fixed-city-v13.json'+name,import.meta.url)));
  const saved=await read(''),after=parseMessageValue(await read('.snapshot.json')) as Snapshot;
  const delta=parseMessageValue(await read('.delta.json')) as Delta;
  const before=immutable(parseMessageValue(await read('.before.json')) as Snapshot);

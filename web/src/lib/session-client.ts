@@ -24,6 +24,7 @@ export interface SessionClient {
   previewCorner?(query:CornerTerrainQuery,signal:AbortSignal):Promise<CornerTerrainPreview>;
   previewSlope?(query:import('../generated/contracts.ts').SlopeQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').SlopePreview>;
   previewCity?(query:import('../generated/contracts.ts').CityQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').CityPreview>;
+  previewEconomy?(query:import('../generated/contracts.ts').EconomyQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').EconomyPreview>;
   previewStationBuilding?(query:import('../generated/contracts.ts').StationBuildingQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').StationBuildingPreview>;
   previewLand?(query:import('../generated/contracts.ts').LandQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').LandPreview>;
   previewFixedCity?(query:import('../generated/contracts.ts').FixedCityQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').FixedCityPreview>;
