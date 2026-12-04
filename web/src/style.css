@@ -89,6 +89,11 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .map-navigation.beside-panel { inset-inline-end: calc(var(--panel) + 16px); }
 .command-feedback { position: absolute; inset-block-end: 4px; inset-inline-start: calc(var(--strip) + 8px); max-width: min(480px, calc(100% - var(--strip) - 16px)); margin: 0; padding: 2px 4px; background: var(--ui-notice-background); border: 1px solid var(--border); z-index: 10; pointer-events: none; font-size: 12px; }
 .command-feedback:empty { padding: 0; border: 0; }
+/* Above open panels (30), below the command bar and game menu (40). */
+.bankruptcy-notices { position: absolute; inset-block-end: 32px; inset-inline-start: calc(var(--strip) + 8px); max-width: min(480px, calc(100% - var(--strip) - 16px)); display: grid; gap: 4px; z-index: 35; }
+.bankruptcy-notice { margin: 0; display: flex; gap: 4px; align-items: start; padding: 2px 4px; background: var(--ui-notice-background); border: 1px solid var(--border); font-size: 12px; }
+.bankruptcy-notice span { flex: 1; }
+.bankruptcy-notice button { min-width: var(--target, 24px); min-height: var(--target, 24px); }
 .game-menu { position: absolute; inset-block-start: 0; inset-inline-start: 4px; width: min(280px, calc(100% - 12px)); max-height: calc(100% - 12px); overflow: auto; overscroll-behavior: contain; padding: 4px; z-index: 40; display: grid; gap: 4px; }
 .game-menu button { text-align: start; }
 .session-scrim { position: absolute; inset: 0; background: #17241e55; display: grid; place-items: center; padding: 8px; z-index: 50; }
@@ -103,6 +108,7 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 @media (max-width: 1023px) {
   .command-bar { column-gap: 3px; }
   .command-feedback { inset-block-end: calc(var(--target) + 16px); }
+  .bankruptcy-notices { inset-block-end: calc(var(--target) + 44px); }
 }
 @media (max-width: 760px) { .clock-summary, .bar-end { display: none; } .command-bar { gap: 2px; } }
 @media (pointer: coarse) {
@@ -125,6 +131,8 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
   .map-navigation.beside-panel { inset-inline-end: 8px; }
   .tool-card { inset-inline-start: 8px; width: calc(100% - 16px); max-height: 58%; }
   .command-feedback { inset-inline-start: 8px; max-width: calc(100% - 16px); inset-block-end: calc(var(--target) + 16px); }
+  /* The bottom sheet covers the lower map, so notices sit under the tool strip. */
+  .bankruptcy-notices { inset-inline-start: 8px; max-width: calc(100% - 16px); inset-block-start: calc(var(--bar) + var(--strip) + 8px); inset-block-end: auto; }
 }
 @media (max-width: 639px) and (min-height: 601px) {
   .primary-panel { max-height: 52%; }

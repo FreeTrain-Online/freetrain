@@ -163,12 +163,19 @@ public static class MixedWire
             Ruleset = ProtocolIdentity.MixedRuleset, ContentVersion = ProtocolIdentity.MixedContent,
             Cash = state.Construction.Accounts.Cash, Entities = publication.Combined,
             LiveMixed = new(data.GeometryRevision, data.NextEntityId, state.Construction.Accounts.LastSequence,
+                state.Construction.Accounts.Settings.BankruptcyIncrement, Rescues(state.Construction.Accounts),
                 data.Voxels, data.Slopes, data.SpeedLimits, data.Fleet, queue, data.StationGraph,
                 city == null ? null : new(city.Format, city.Properties, city.Structures, city.Ground, city.Producers,
                     city.Fences, city.Settings, city.Plans, city.LandCache, city.FenceHosts, city.HeatCallback, city.DevelopmentCallback),
                 data.Economy)
         };
     }
+    // P8-08: the newest retained rescue receipts. Cached per immutable accounts value
+    // so unchanged publications share one array (and compare by reference).
+    private static readonly ConditionalWeakTable<ConstructionAccounts, AccountRescueRead[]> rescues = new();
+    internal static AccountRescueRead[] Rescues(ConstructionAccounts accounts) => rescues.GetValue(accounts, a =>
+        a.RecentRescues(ProtocolIdentity.MaximumRescues).Select(r => new AccountRescueRead(r.Entry.Sequence,r.Entry.AbsoluteMinute,
+            r.Entry.Operation,r.Entry.Genre.SourceId(),r.Entry.TopUps,r.Increment,r.Entry.CashAfter)).ToArray());
     // Bound complete save/snapshot bytes; successor delta bytes are checked below.
     public static void ValidateAdmission(MixedSessionState state)
     {

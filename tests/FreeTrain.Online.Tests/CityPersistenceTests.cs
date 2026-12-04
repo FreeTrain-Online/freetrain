@@ -104,7 +104,7 @@ public class CityPersistenceTests
             var successor=before.Successor(before.Revision,removed.Construction,before.ConstructionMode,removed.Random,removed.Clock);
             File.WriteAllText(path+".delta.json",JsonSerializer.Serialize<WireMessage>(StateDifference.Between(MixedWire.Snapshot(before,1),MixedWire.Snapshot(successor,1)),WireJson.CreateOptions()));
         }
-        Assert.Equal(13,SaveCodec.Version);Assert.Equal(15,ProtocolIdentity.Version);
+        Assert.Equal(13,SaveCodec.Version);Assert.Equal(16,ProtocolIdentity.Version);
         Assert.Equal(bytes,SaveCodec.Write(after));
         Assert.Equal(new long[]{1,2,3,5},after.World.Stations!.Listeners.Single(l=>l.ProviderId==10).Stations);
         Assert.DoesNotContain(10,after.World.Stations!.ListenerMemberships.SingleOrDefault(m=>m.StationId==5)?.Providers??[]);

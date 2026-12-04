@@ -44,7 +44,16 @@ internal static class Money
     }
 }
 
-public sealed record EconomicSettings(long BankruptcyIncrement = 10_000_000_000);
+public sealed record EconomicSettings(long BankruptcyIncrement = 10_000_000_000)
+{
+    // P8-08 (ECON-D006): ConfigDialog's three 破産 radios. The Owner command admits
+    // exactly these; any other value is refused without changing the setting.
+    public static ImmutableArray<long> OfferedIncrements { get; } = [10_000_000_000, 100_000_000_000, 1_000_000_000_000];
+    public static bool IsOffered(long increment) => OfferedIncrements.Contains(increment);
+}
+// One retained journal entry that needed rescues, with the increment it was rescued
+// by (the setting at its booking, which a later Owner change does not rewrite).
+public sealed record AccountRescue(AccountTransaction Entry, long Increment);
 public sealed record AccountCharge(AccountGenre Genre, long Amount);
 // One source AccountManager/AccountGenre spend or earn call. P8 operations mix
 // both in source order under any genre (a stadium game day spends its fixed cost,
@@ -234,14 +243,61 @@ public sealed class ConstructionAccounts
         foreach (var entry in state.Transactions)
         {
             ValidateEntry(entry,previous);
-            (cash, var rescues) = Spend(cash,checked(entry.Expenditure-entry.Revenue),state.Settings.BankruptcyIncrement);
-            if (entry.Sequence != sequence || entry.TopUps != rescues || entry.CashAfter != cash)
-                throw new ArgumentException("Inconsistent transaction history.");
-            sequence = checked(sequence + 1); topUps = Money.Add(topUps, rescues);
+            _ = RescueIncrement(cash,entry,state.Settings);
+            if (entry.Sequence != sequence) throw new ArgumentException("Inconsistent transaction history.");
+            cash = entry.CashAfter; sequence = checked(sequence + 1); topUps = Money.Add(topUps, entry.TopUps);
             history = Fold(history,previous,entry); previous = entry;
         }
         return new(state.InitialCash,state.Settings,state.Transactions,state.Baseline,cash,topUps,sequence,history);
     }
+    // P8-08: the increment is a shared Owner setting that affects later bookings only
+    // (ECON-D006), so a retained entry may have been rescued under an earlier offer.
+    // Its increment is exact from the entry itself: the funds added, cashAfter minus the
+    // remainder, divided by its rescue count. It must be the current setting or one of
+    // the three offers, and the count must be the source loop's (0 <= cashAfter <
+    // increment), so no per-entry increment is stored and Save 13 is unchanged. Returns
+    // 0 for an entry without rescues; an inconsistent entry throws.
+    private static long RescueIncrement(long cashBefore, AccountTransaction entry, EconomicSettings settings)
+    {
+        long remainder;
+        try { remainder = checked(cashBefore - checked(entry.Expenditure - entry.Revenue)); }
+        catch (OverflowException) { throw new MoneyLimitException(); }
+        if (entry.TopUps == 0)
+            return remainder >= 0 && entry.CashAfter == remainder ? 0 : throw new ArgumentException("Inconsistent transaction history.");
+        var added = (Int128)entry.CashAfter - remainder;
+        if (remainder >= 0 || added % entry.TopUps != 0) throw new ArgumentException("Inconsistent transaction history.");
+        var increment = added / entry.TopUps;
+        if (increment > long.MaxValue || (long)increment != settings.BankruptcyIncrement && !EconomicSettings.IsOffered((long)increment) ||
+            entry.CashAfter < 0 || entry.CashAfter >= increment)
+            throw new ArgumentException("Inconsistent transaction history.");
+        return (long)increment;
+    }
+
+    // P8-08 (ECON-D006): only the increment changes. Cash, journal, rescue totals and
+    // history are kept; the next booking rescues by the new value.
+    public ConstructionAccounts WithSettings(EconomicSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return settings == Settings ? this : new(InitialCash,settings,Transactions,Baseline,Cash,TopUps,NextSequence,current);
+    }
+
+    // The newest retained entries that needed rescues (at most `limit`, oldest first),
+    // each with its own increment. Entries folded into the baseline are not listed.
+    public ImmutableArray<AccountRescue> RecentRescues(int limit)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(limit);
+        var found = new List<AccountRescue>();
+        for (var i = Transactions.Length - 1; i >= 0 && found.Count < limit; i--)
+        {
+            var entry = Transactions[i];
+            if (entry.TopUps == 0) continue;
+            var before = i > 0 ? Transactions[i - 1].CashAfter : Baseline?.Last.CashAfter ?? InitialCash;
+            found.Add(new(entry, RescueIncrement(before, entry, Settings)));
+        }
+        found.Reverse();
+        return [..found];
+    }
+
     private static void ValidateEntry(AccountTransaction? entry, AccountTransaction? previous)
     {
         if (entry is null) throw new ArgumentException("Missing transaction.");

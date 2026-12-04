@@ -1,7 +1,7 @@
 import { expect, type Page, type Response } from '@playwright/test';
 import type { Join } from '../../src/generated/contracts.ts';
 
-export const protocolVersion: Join['protocolVersion'] = 15;
+export const protocolVersion: Join['protocolVersion'] = 16;
 export function compatibilityURL(path: string, contentVersions: readonly string[]) {
   const query = new URLSearchParams({ protocolVersion: String(protocolVersion) });
   for (const version of contentVersions) query.append('contentVersion', version);

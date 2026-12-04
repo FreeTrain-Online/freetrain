@@ -282,6 +282,11 @@ export type CommandPayload =
       settings: CitySettingsValues;
     }
   | {
+      kind: "configureBankruptcy";
+      expectedIncrement: EntityId;
+      increment: EntityId;
+    }
+  | {
       kind: "editStationBuilding";
       query: StationBuildingQuery;
       expectedCost: Money;
@@ -360,7 +365,7 @@ export type LiveEconomyPatch =
 
 export interface Join {
   type: "join";
-  protocolVersion: 15;
+  protocolVersion: 16;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;
@@ -1663,6 +1668,150 @@ export interface LiveMixed {
    * Last booked account sequence; zero before any booking.
    */
   journalCursor: string;
+  /**
+   * P8-08 shared bankruptcy increment used by later bookings.
+   */
+  bankruptcyIncrement: string;
+  /**
+   * P8-08: the newest retained journal entries that needed rescues, oldest first.
+   *
+   * @maxItems 16
+   */
+  rescues:
+    | []
+    | [AccountRescue]
+    | [AccountRescue, AccountRescue]
+    | [AccountRescue, AccountRescue, AccountRescue]
+    | [AccountRescue, AccountRescue, AccountRescue, AccountRescue]
+    | [AccountRescue, AccountRescue, AccountRescue, AccountRescue, AccountRescue]
+    | [AccountRescue, AccountRescue, AccountRescue, AccountRescue, AccountRescue, AccountRescue]
+    | [AccountRescue, AccountRescue, AccountRescue, AccountRescue, AccountRescue, AccountRescue, AccountRescue]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ];
   economy?: Economy;
 }
 export interface LiveCity {
@@ -1702,6 +1851,23 @@ export interface LiveCity {
   fenceHosts: CityFenceHost[];
   heatCallback: MixedAction | null;
   developmentCallback: MixedAction | null;
+}
+/**
+ * P8-08: a retained journal entry that needed bankruptcy rescues, with the increment it was rescued by.
+ */
+export interface AccountRescue {
+  sequence: EntityId;
+  absoluteMinute: Counter;
+  operation: string;
+  genre:
+    | "{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}"
+    | "{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}"
+    | "{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}"
+    | "{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}"
+    | "{2669F15B-66F2-4c77-8A48-1A20783EB9F5}";
+  topUps: EntityId;
+  increment: EntityId;
+  cashAfter: Counter;
 }
 export interface Command {
   type: "command";
@@ -2056,6 +2222,150 @@ export interface LiveMixedPatch {
   stationGraph?: LiveStationPatch;
   city?: LiveCityPatch;
   economy?: LiveEconomyPatch;
+  /**
+   * P8-08 shared bankruptcy increment used by later bookings.
+   */
+  bankruptcyIncrement: string;
+  /**
+   * P8-08: when present, replaces the rescue receipt list.
+   *
+   * @maxItems 16
+   */
+  rescues?:
+    | []
+    | [AccountRescue]
+    | [AccountRescue, AccountRescue]
+    | [AccountRescue, AccountRescue, AccountRescue]
+    | [AccountRescue, AccountRescue, AccountRescue, AccountRescue]
+    | [AccountRescue, AccountRescue, AccountRescue, AccountRescue, AccountRescue]
+    | [AccountRescue, AccountRescue, AccountRescue, AccountRescue, AccountRescue, AccountRescue]
+    | [AccountRescue, AccountRescue, AccountRescue, AccountRescue, AccountRescue, AccountRescue, AccountRescue]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ]
+    | [
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue,
+        AccountRescue
+      ];
 }
 export interface LiveVoxelRows {
   /**
@@ -2502,7 +2812,7 @@ export interface StateChunk {
 }
 export interface SessionOffer {
   type: "sessionOffer";
-  protocolVersion: 15;
+  protocolVersion: 16;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;

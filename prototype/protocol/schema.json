@@ -1364,6 +1364,27 @@
         {
           "type": "object",
           "additionalProperties": false,
+          "description": "P8-08 shared bankruptcy increment (Owner only). The session admits exactly 10000000000, 100000000000 or 1000000000000; expectedIncrement is the reviewed current value.",
+          "properties": {
+            "kind": {
+              "const": "configureBankruptcy"
+            },
+            "expectedIncrement": {
+              "$ref": "#/$defs/EntityId"
+            },
+            "increment": {
+              "$ref": "#/$defs/EntityId"
+            }
+          },
+          "required": [
+            "kind",
+            "expectedIncrement",
+            "increment"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
           "properties": {
             "kind": {
               "const": "editStationBuilding"
@@ -1644,7 +1665,7 @@
           "const": "join"
         },
         "protocolVersion": {
-          "const": 15
+          "const": 16
         },
         "contentVersion": {
           "type": "string",
@@ -2466,7 +2487,7 @@
           "const": "sessionOffer"
         },
         "protocolVersion": {
-          "const": 15
+          "const": 16
         },
         "contentVersion": {
           "type": "string",
@@ -3328,6 +3349,51 @@
       "required": [
         "entityId",
         "climb"
+      ]
+    },
+    "AccountRescue": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "P8-08: a retained journal entry that needed bankruptcy rescues, with the increment it was rescued by.",
+      "properties": {
+        "sequence": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "absoluteMinute": {
+          "$ref": "#/$defs/Counter"
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "genre": {
+          "enum": [
+            "{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}",
+            "{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}",
+            "{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}",
+            "{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}",
+            "{2669F15B-66F2-4c77-8A48-1A20783EB9F5}"
+          ]
+        },
+        "topUps": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "increment": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "cashAfter": {
+          "$ref": "#/$defs/Counter"
+        }
+      },
+      "required": [
+        "sequence",
+        "absoluteMinute",
+        "operation",
+        "genre",
+        "topUps",
+        "increment",
+        "cashAfter"
       ]
     },
     "AccountTransaction": {
@@ -7608,6 +7674,18 @@
           "$ref": "#/$defs/Counter",
           "description": "Last booked account sequence; zero before any booking."
         },
+        "bankruptcyIncrement": {
+          "$ref": "#/$defs/EntityId",
+          "description": "P8-08 shared bankruptcy increment used by later bookings."
+        },
+        "rescues": {
+          "type": "array",
+          "description": "P8-08: the newest retained journal entries that needed rescues, oldest first.",
+          "items": {
+            "$ref": "#/$defs/AccountRescue"
+          },
+          "maxItems": 16
+        },
         "economy": {
           "$ref": "#/$defs/Economy"
         }
@@ -7617,7 +7695,9 @@
         "nextEntityId",
         "voxels",
         "slopes",
-        "journalCursor"
+        "journalCursor",
+        "bankruptcyIncrement",
+        "rescues"
       ]
     },
     "LiveCity": {
@@ -8840,12 +8920,25 @@
         },
         "economy": {
           "$ref": "#/$defs/LiveEconomyPatch"
+        },
+        "bankruptcyIncrement": {
+          "$ref": "#/$defs/EntityId",
+          "description": "P8-08 shared bankruptcy increment used by later bookings."
+        },
+        "rescues": {
+          "type": "array",
+          "description": "P8-08: when present, replaces the rescue receipt list.",
+          "items": {
+            "$ref": "#/$defs/AccountRescue"
+          },
+          "maxItems": 16
         }
       },
       "required": [
         "geometryRevision",
         "nextEntityId",
-        "journalCursor"
+        "journalCursor",
+        "bankruptcyIncrement"
       ]
     },
     "HaltReason": {

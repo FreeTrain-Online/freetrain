@@ -1,0 +1,10 @@
+{
+  "type": "command",
+  "requestId": "bankruptcy-1",
+  "expectedWorldEpoch": "1",
+  "payload": {
+    "kind": "configureBankruptcy",
+    "expectedIncrement": "10000000000",
+    "increment": "100000000000"
+  }
+}

@@ -162,11 +162,27 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
  validatedMixed.add(read);return true;
 }
 const accountGenres=['{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}','{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}','{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}','{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}','{2669F15B-66F2-4c77-8A48-1A20783EB9F5}'];
+// P8-08 (ECON-D006): ConfigDialog's three offers, plus the world's current value.
+export const offeredBankruptcyIncrements=['10000000000','100000000000','1000000000000'] as const;
+const rescueIncrementAllowed=(value:bigint,current:bigint)=>value===current||offeredBankruptcyIncrements.some(o=>BigInt(o)===value);
+// Live rescue receipts: at most 16 retained entries, oldest first, booked no later
+// than the cursor and the clock, each a minimal source rescue by a positive increment.
+function validRescues(rescues:NonNullable<Snapshot['mixed']>['rescues'],current:string|undefined,cursor:string,tick:string):boolean {
+ if(!rescues||current===undefined||rescues.length>16)return false;
+ let previous=0n,minute=0n;
+ for(const r of rescues){
+  const sequence=BigInt(r.sequence),at=BigInt(r.absoluteMinute),increment=BigInt(r.increment),after=BigInt(r.cashAfter);
+  if(sequence<=previous||sequence>BigInt(cursor)||at<minute||at>BigInt(tick)||!r.operation.trim()||
+     !rescueIncrementAllowed(increment,BigInt(current))||after>=increment||BigInt(r.topUps)*increment>maximum)return false;
+  previous=sequence;minute=at;
+ }
+ return true;
+}
 function validMixedAccounts(read:Snapshot):boolean {
  const m=read.mixed!;
  const accounts=m.accounts;
- if(m.journalCursor!==undefined)return accounts===undefined;
- if(!accounts)return false;
+ if(m.journalCursor!==undefined)return accounts===undefined&&validRescues(m.rescues,m.bankruptcyIncrement,m.journalCursor,read.tick);
+ if(!accounts||m.rescues!==undefined||m.bankruptcyIncrement!==undefined)return false;
  let cash=BigInt(accounts.initialCash),sequence=1n,revision=0n,minute=0n,operation='',topUps=0n;
  const increment=BigInt(accounts.bankruptcyIncrement);if(increment<=0n)return false;
  // Entries older than the retained journal are folded into the baseline.
@@ -185,8 +201,14 @@ function validMixedAccounts(read:Snapshot):boolean {
      r===revision&&(time!==minute||e.operation!==operation)||!e.operation.trim()||e.operation.length>128||/[\u0000-\u001f\u007f-\u009f]/u.test(e.operation))return false;
   if(amount>0n&&revenue>0n)return false;
   cash+=revenue-amount;if(cash<minimum||cash>maximum)return false;
-  const rescue=cash<0n?(-cash+increment-1n)/increment:0n;cash+=rescue*increment;topUps+=rescue;
-  if(rescue!==BigInt(e.topUps)||cash!==BigInt(e.cashAfter)||cash>maximum||topUps>maximum||sequence>maximum)return false;
+  // P8-08: an entry may have been rescued under an earlier Owner setting. Its own
+  // increment is (cashAfter - remainder) / topUps; it must be current or offered,
+  // with the source loop's minimal count (ConstructionAccounts.RescueIncrement).
+  const rescue=BigInt(e.topUps),after=BigInt(e.cashAfter);
+  if(rescue===0n?cash<0n||after!==cash:cash>=0n||(after-cash)%rescue!==0n||
+     !rescueIncrementAllowed((after-cash)/rescue,increment)||after<0n||after>=(after-cash)/rescue)return false;
+  cash=after;topUps+=rescue;
+  if(cash>maximum||topUps>maximum||sequence>maximum)return false;
   revision=r;minute=time;operation=e.operation;
  }
  return cash===BigInt(read.cash);

@@ -7,7 +7,7 @@ import {browserFixture} from './generated-fixtures.ts';
 import {canonicalState as state,ready,closePanel,exposeMapPoint} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const bytes=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
-const compatibility='protocolVersion=15&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compatibility='protocolVersion=16&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 async function point(p:Page,x:number,y:number){return p.locator('canvas.world-canvas').evaluate((el,w)=>{const r=el.getBoundingClientRect(),[x,y]=el.dataset.camera!.split(',').map(Number),z=Number(el.dataset.zoom);return {x:r.x+r.width/2+(w.x-x)*z,y:r.y+r.height/2+(w.y-y)*z};},{x:16*(x-15+y)+16,y:8*(y-(x-15))-32+8});}
 async function quote(p:Page,t:any,x=14,y=12,ex=15,ey=13){
  for(const [label,value] of [[t.landAnchorX,x],[t.landAnchorY,y],[t.landEndX,ex],[t.landEndY,ey]] as const)await p.getByLabel(label,{exact:true}).fill(String(value));

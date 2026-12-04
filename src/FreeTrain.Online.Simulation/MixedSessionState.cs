@@ -257,6 +257,18 @@ public sealed class MixedSessionState
             after.Transactions.Skip(before.Transactions.Length).Any(t => t.WorldRevision != candidate.World.Revision || t.AbsoluteMinute != Clock.Time.AbsoluteMinute))
             throw new ArgumentException("Invalid booking successor.");
     }
+    // P8-08 (ECON-D006): the shared bankruptcy increment is an accounts rule, not a
+    // world change. World, clock, queue and random streams carry over unchanged and
+    // nothing is rescheduled; only later bookings rescue by the new value. The session
+    // revision advances so the change is published like any other committed command.
+    public MixedSessionState WithEconomicSettings(long expectedRevision, EconomicSettings settings)
+    {
+        if (Revision != expectedRevision) throw new InvalidOperationException("staleRevision");
+        var accounts = Construction.Accounts.WithSettings(settings);
+        if (ReferenceEquals(accounts, Construction.Accounts)) return this;
+        return new(new(World,accounts),Provenance,ConstructionMode,Clock.Capture(),Paused,Random.Capture(),checked(Revision+1),
+            trainCallback,stationCallback,CityDispatcher,CityLandValue,EconomyDispatcher);
+    }
     public MixedSessionState Successor(long expectedRevision, MixedConstructionState candidate, bool constructionMode,
         RandomStreamsState? random = null, ClockState? clock = null)
     {

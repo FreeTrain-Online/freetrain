@@ -1,4 +1,15 @@
-# Wire protocol 15
+# Wire protocol 16
+
+P8-08 changes the live projection, so **Protocol 16 is current** (Save 13 is
+unchanged). The new `configureBankruptcy` command sets the shared bankruptcy
+increment: `expectedIncrement` and `increment`, Owner only, exactly 10000000000,
+100000000000 or 1000000000000. `liveMixed` gains the required `bankruptcyIncrement`
+and `rescues`, the newest (at most 16) retained journal entries that needed rescues,
+oldest first, each an `AccountRescue` with its own increment. `mixedPatch` always
+carries `bankruptcyIncrement`; `rescues`, when present, replaces the list. A
+settings-only change advances the session revision but not `geometryRevision`.
+Protocol 15 clients receive HTTP 426. See
+[bankruptcy settings and notification](../../doc/web-parity-economy-bankruptcy.md).
 
 P8-07 adds, within protocol 15, the read-only `POST /api/economy/account-history`:
 the same `AccountReportQuery` returns an `AccountHistoryReport` with each genre's
@@ -62,7 +73,7 @@ coordinates and counts are bounded JSON integers; money, ticks, epochs,
 revisions, input order, and event order are decimal strings. Consumers compare
 those using `BigInt` or `long`, never lexicographic or floating-point ordering.
 
-Versions are independent: protocol **15**, default content `reference-spatial-content-2`, canonical **Save 13**. Online prototype Save 1 is retired. The explicit historical regression harness still identifies `prototype-content-1`.
+Versions are independent: protocol **16**, default content `reference-spatial-content-2`, canonical **Save 13**. Online prototype Save 1 is retired. The explicit historical regression harness still identifies `prototype-content-1`.
 Join conveys server incarnation, participant/session identity, server-assigned role,
 epoch and initial snapshot. A `metadataOnly=true` HTTP bootstrap returns `sessionOffer` without world geometry; large-world bootstrap always uses this bounded offer. Commands cannot choose participant identity or authority.
 
@@ -173,7 +184,7 @@ The allocator is private durable state and is absent from public reads. See
 [P1-04](../../doc/web-parity-spatial-contracts.md) for source mapping
 ## Compact mixed publications
 
-The server negotiates protocol 15 before a join. A mixed snapshot carries `liveMixed` with the railway, fleet, station, city and economy graph, callback metadata and journal cursor. Cash is in the snapshot or delta envelope. Save 13 still contains the retained account journal, its baseline and all three heat buffers. Land values continue to come from the authoritative land preview.
+The server negotiates protocol 16 before a join. A mixed snapshot carries `liveMixed` with the railway, fleet, station, city and economy graph, callback metadata, journal cursor, bankruptcy increment and rescue receipts. Cash is in the snapshot or delta envelope. Save 13 still contains the retained account journal, its baseline and all three heat buffers. Land values continue to come from the authoritative land preview.
 
 A mixed delta carries `mixedPatch` for exactly the envelope's `worldEpoch`, `baseRevision` and target `revision`. Its `geometryRevision`, `nextEntityId` and `journalCursor` describe the target. A missing patch member reuses the corresponding predecessor. Keyed arrays use `upsert`, `remove` and, when needed, a complete target `order`. The order key is the record ID, the queue handler ID, or the composite key documented in the shared decoder. Removing a row requires its existing key. An optional section can be attached or cleared using `replace.value`, with a null value representing a clear. Nested field wrappers use the same null convention.
 
@@ -470,6 +481,24 @@ predecessor retained. Entries both retain must match by sequence. One operation 
 book at most 8,192 entries (`accountCapacityLimit`); a full journal never blocks
 construction or the clock. A save with a baseline is rejected by servers that
 predate it, so roll back only to a pre-baseline backup.
+
+Since P8-08, readers do not replay entries with the single current
+`bankruptcyIncrement`. An entry with `topUps > 0` was rescued by
+`(cashAfter − (cashBefore − expenditure + revenue)) / topUps`. That value must be
+an exact positive integer, either the current setting or one of the three
+offers, with `0 ≤ cashAfter <` that increment. An entry without rescues must
+leave a nonnegative remainder equal to `cashAfter`. Earlier rescues therefore
+reopen exactly after an Owner change.
+
+## Bankruptcy settings
+
+`configureBankruptcy` sets the rescue increment as one world rule.
+`expectedIncrement` must equal the current value, or the command is rejected
+with `staleRevision`. Only the Owner applies; Operators and Observers receive
+`notAuthorized`. Any value other than the three offers returns `invalidInput`
+and changes nothing. The current value is an accepted no-op. A change keeps
+the journal, cash, clock, queue and random streams and affects only later
+bookings. The show-message flag is client-local and never sent.
 
 
 ## Development settings

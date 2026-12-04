@@ -1285,5 +1285,20 @@
   "accountDaysAgo": "{count} days ago",
   "accountOneMonthAgo": "1 month ago",
   "accountMonthsAgo": "{count} months ago",
-  "accountHistoryHelp": "Each row is one closed day or month, newest first; today and this month are on the sales report. Choose sales, expenses or balance (sales minus expenses, possibly negative). Each history keeps its own displayed items, in this browser only."
+  "accountHistoryHelp": "Each row is one closed day or month, newest first; today and this month are on the sales report. Choose sales, expenses or balance (sales minus expenses, possibly negative). Each history keeps its own displayed items, in this browser only.",
+  "bankruptcySettings": "Bankruptcy",
+  "bankruptcyShowMessage": "Show a message on bankruptcy",
+  "bankruptcyMessageHelp": "A setting of this browser only. When a payment would leave the company's funds below zero, funds are added automatically; with this on, each such payment shows one notice with the number of top-ups.",
+  "bankruptcyMessageSaveFailed": "This browser could not store the message setting; it applies until the page is reloaded.",
+  "bankruptcyUnavailable": "Bankruptcy settings are available in terrain, railway and city worlds.",
+  "bankruptcyIncrement": "Funds added automatically on bankruptcy",
+  "bankruptcyIncrementHelp": "A rule of this world, saved with it. Everyone sees the current amount; only the owner can apply a change. It affects later payments only. Top-ups add funds but never count as sales.",
+  "bankruptcyOwnerOnly": "Only the owner can change the amount.",
+  "bankruptcyStale": "The amount changed after you chose a new one. Cancel to see the current amount, then choose again.",
+  "bankruptcyApplied": "Bankruptcy amount applied.",
+  "bankruptcyApply": "Apply",
+  "bankruptcyCancel": "Cancel",
+  "bankruptcyNotices": "Bankruptcy notices",
+  "bankruptcyNotice": "Bankrupt. Funds were increased to continue: {count} × {increment} ({total}) for a {genre} payment. Funds are now {cash}.",
+  "bankruptcyDismiss": "Dismiss notice"
 }

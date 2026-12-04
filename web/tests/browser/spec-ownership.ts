@@ -34,6 +34,7 @@ export const browserSpecs = {
     'development-settings.spec.ts',
     'account-summary.spec.ts',
     'account-history.spec.ts',
+    'bankruptcy.spec.ts',
     'mixed-city.spec.ts',
     'city-multiplayer.spec.ts',
     'city-continuation.spec.ts',

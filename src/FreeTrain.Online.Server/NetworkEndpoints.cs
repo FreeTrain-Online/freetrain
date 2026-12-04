@@ -861,6 +861,8 @@ public static class NetworkEndpoints
         // session revalidates subject, action, quote and cost and names its refusal.
         InvestStadiumCommand invest => invest.Query is {Subject: not null, Id: not null} q && q.ExpectedWorldEpoch >= 0 &&
             q.ExpectedRevision >= 0 && q.ExpectedMinute >= 0 && q.ExpectedContentVersion != null && invest.Action != null && invest.ExpectedCost >= 0,
+        // P8-08: positive amounts; the session admits only the three offers.
+        ConfigureBankruptcyCommand bankruptcy => bankruptcy.ExpectedIncrement > 0 && bankruptcy.Increment > 0,
         RenameFleetCommand rename => rename.TrainId > 0 && rename.ExpectedRevision >= 0 && rename.Name is {Length: <= 256},
         AcquireControlCommand acquire => !string.IsNullOrWhiteSpace(acquire.TrainId),
         ReleaseControlCommand release => !string.IsNullOrWhiteSpace(release.TrainId) && !string.IsNullOrWhiteSpace(release.LeaseId),

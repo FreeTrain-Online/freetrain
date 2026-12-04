@@ -22,7 +22,18 @@ export async function canonicalState(page:Page) {
 /** Project independent Save 12 fixtures for comparisons with the live stream. */
 export function liveCity({heat: _heat, ...city}: City): LiveCity { return city; }
 export function liveMixed({accounts, city, ...mixed}: Mixed): LiveMixed {
-  return {...mixed, journalCursor:String(accounts.transactions.length), ...(city ? {city: liveCity(city)} : {})};
+  return {...mixed, journalCursor:String(accounts.transactions.length), bankruptcyIncrement:accounts.bankruptcyIncrement,
+    rescues:liveRescues(accounts) as LiveMixed['rescues'], ...(city ? {city: liveCity(city)} : {})};
+}
+/** P8-08: the newest 16 retained rescues, each with its own increment (MixedWire.Rescues). */
+export function liveRescues(accounts: Mixed['accounts']) {
+  let cash=BigInt(accounts.baseline?.last.cashAfter ?? accounts.initialCash);
+  const all=accounts.transactions.flatMap(t=>{
+    const remainder=cash-BigInt(t.expenditure)+BigInt(t.revenue ?? '0');cash=BigInt(t.cashAfter);
+    return t.topUps==='0'?[]:[{sequence:t.sequence,absoluteMinute:t.absoluteMinute,operation:t.operation,genre:t.genre,topUps:t.topUps,
+      increment:String((cash-remainder)/BigInt(t.topUps)),cashAfter:t.cashAfter}];
+  });
+  return all.slice(-16);
 }
 export async function savedMixed(page: Page): Promise<Mixed> {
   const response = await page.request.get('/api/saves/download');

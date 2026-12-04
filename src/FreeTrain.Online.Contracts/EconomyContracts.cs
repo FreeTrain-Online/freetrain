@@ -54,6 +54,14 @@ public sealed record EconomyPreviewRead(EconomyQuery Query, string? Reason, long
 // genre. Action is reinforce or publicize; the expected cost is the quote.
 public sealed record InvestStadiumCommand(EconomyQuery Query, string Action, long ExpectedCost) : CommandPayload;
 
+// P8-08 (ECON-D006): the shared bankruptcy increment, Owner only. Expected is the
+// increment the Owner reviewed; a different current value is staleRevision.
+public sealed record ConfigureBankruptcyCommand(long ExpectedIncrement, long Increment) : CommandPayload;
+// One recent journal entry that needed rescues: the receipt behind the per-client
+// bankruptcy notification. Increment is the value it was rescued by.
+public sealed record AccountRescueRead(long Sequence, long AbsoluteMinute, string Operation, string Genre,
+    long TopUps, long Increment, long CashAfter);
+
 // P8-06 sales report (AccountSummaryWindow): a read-only observation of the
 // ledger's per-genre TransactionHistory at the current minute. Latest admits a
 // newer observation than the expected revision/minute, as station information does.

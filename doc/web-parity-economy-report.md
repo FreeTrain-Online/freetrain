@@ -5,7 +5,7 @@ economy panel: ExAV's `AccountSummaryWindow` (売上レポート, "Sales report"
 `GenreSelectorDialog`. It reads the ledger P4–P8 already book into. It adds no
 booking, timer, random draw or saved state. Daily and monthly histories are
 [P8-07](web-parity-economy-history.md).
-Bankruptcy settings are P8-08.
+Bankruptcy settings are [P8-08](web-parity-economy-bankruptcy.md).
 
 Inputs: the [P8-01 contract](web-parity-economy-contract.md) (operation `reports`;
 ECON-D002/D003/D004/D005/D032), the [P8-02 fixtures](web-parity-economy-fixtures.md)

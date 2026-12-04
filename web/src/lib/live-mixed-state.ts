@@ -4,8 +4,8 @@ import type {
 import {retainUnchanged} from './immutable-sharing.ts';
 
 export type CityRead = LiveCity & Partial<Pick<City, 'heat'>>;
-export type MixedRead = Omit<LiveMixed, 'city' | 'journalCursor'> &
-  Partial<Pick<LiveMixed, 'journalCursor'>> & Partial<Pick<Mixed, 'accounts'>> & {city?: CityRead};
+export type MixedRead = Omit<LiveMixed, 'city' | 'journalCursor' | 'bankruptcyIncrement' | 'rescues'> &
+  Partial<Pick<LiveMixed, 'journalCursor' | 'bankruptcyIncrement' | 'rescues'>> & Partial<Pick<Mixed, 'accounts'>> & {city?: CityRead};
 export type SnapshotRead = Omit<Snapshot, 'mixed' | 'liveMixed'> & {mixed?: MixedRead};
 
 const projected = new WeakMap<Snapshot, SnapshotRead>();
@@ -78,6 +78,9 @@ export function patchMixed(before: MixedRead, patch: LiveMixedPatch): MixedRead 
     geometryRevision: patch.geometryRevision,
     nextEntityId: patch.nextEntityId,
     journalCursor: patch.journalCursor,
+    // P8-08: the shared increment is always sent; rescues replace the list when present.
+    bankruptcyIncrement: patch.bankruptcyIncrement,
+    rescues: patch.rescues ? retainUnchanged(before.rescues, patch.rescues) : before.rescues,
     voxels: rows(before.voxels, patch.voxels, row => `${row.ownerId}/${pos(row.position)}`),
     slopes: rows(before.slopes, patch.slopes, row => row.entityId),
   };

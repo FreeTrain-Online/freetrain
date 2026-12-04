@@ -79,7 +79,7 @@ public class EconomyPersistenceTests
     {
         var before = Fixture(); var bytes = SaveCodec.Write(before);
         var node = JsonNode.Parse(bytes)!;
-        Assert.Equal(13,node["saveVersion"]!.GetValue<int>());Assert.Equal(13,SaveCodec.Version);Assert.Equal(15,ProtocolIdentity.Version);
+        Assert.Equal(13,node["saveVersion"]!.GetValue<int>());Assert.Equal(13,SaveCodec.Version);Assert.Equal(16,ProtocolIdentity.Version);
         var economy = node["mixed"]!["economy"]!;
         Assert.Equal(1,economy["format"]!.GetValue<int>());
         Assert.Equal(new[]{"2","3"},economy["subsidiaries"]!["listed"]!.AsArray().Select(l => l!["structureId"]!.GetValue<string>()));

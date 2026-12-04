@@ -49,6 +49,10 @@ economy component (Economy format 1), so the current contract is
 **Save13/protocol15**. Save12 is rejected as `incompatibleSave` and retained only
 under `historical/save-v12`; no conversion is installed.
 
+[P8-08 bankruptcy settings](web-parity-economy-bankruptcy.md) add the
+`configureBankruptcy` command and the live increment and rescue receipts, so the
+wire is **protocol16**. Save13 is unchanged.
+
 ## Current behavior
 
 - Prototype, unknown-version and incompatible identity inputs return `incompatibleSave`.
@@ -68,7 +72,7 @@ under `historical/save-v12`; no conversion is installed.
   the canonical codec. The explicit historical regression harness cannot write
   saves or accept a canonical replacement into a prototype host.
 
-The wire uses protocol15. Default identity and exact pack hash are in
+The wire uses protocol16. Default identity and exact pack hash are in
 [`canonical-profile.json`](../prototype/protocol/canonical-profile.json).
 The [Save13 schema](../prototype/protocol/save-v13.schema.json) is structural;
 the server additionally verifies the exact selected profile: the reference loop and rail ports,

@@ -7,6 +7,9 @@
   import CityPopulation from './CityPopulation.svelte';
   import DevelopmentSettings,{type DevelopmentDraft} from './DevelopmentSettings.svelte';
   import AccountSummary from './AccountSummary.svelte';
+  import BankruptcySettings,{type BankruptcyDraft} from './BankruptcySettings.svelte';
+  import {createRescueTracker,loadBankruptcyMessage,rescueNoticeText} from './lib/bankruptcy.ts';
+  import type {AccountRescue} from './generated/contracts.ts';
   import CityOwnerInformation from './CityOwnerInformation.svelte';
   import {fixedCityInspection,completedFixedCityOwner,type FixedCityInspection} from './lib/fixed-city-edit.ts';
   import { formatGameTime } from './lib/game-time.ts';
@@ -18,7 +21,7 @@
   import FleetDeploymentControls from './FleetDeploymentControls.svelte';
   import { isReferenceWorld, isTerrainWorld, isMixedWorld } from './lib/world-identity.ts';
   import { toolbar } from './lib/toolbar.ts';
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import { appName, messages, persistLocale, initialLocale } from './lib/localization.ts';
   import { createShellModel, catalog } from './lib/shell-model.ts';
   import { createRemoteSessionClient, leaveGame } from './lib/remote-session-client.ts';
@@ -64,6 +67,12 @@
   let map: MapView;
   let developmentDraft=$state<DevelopmentDraft>();
   let accountSummary=$state<ReturnType<typeof AccountSummary>>();
+  // P8-08: shared increment draft (kept by the shell), this browser's message
+  // preference, and one non-blocking notice per rescue receipt (ECON-D006).
+  let bankruptcyDraft=$state<BankruptcyDraft>();
+  let showBankruptcyMessage=$state(loadBankruptcyMessage());
+  let bankruptcyNotices=$state<{id:string;rescue:AccountRescue}[]>([]);
+  const rescueTracker=createRescueTracker();
   let colorDraft=$state<{configuration:import('./generated/contracts.ts').FleetColorTest;expectedRevision:string;epoch:string}>();
   let informationStationId=$state<string>();
   let informationTrainId=$state<string>(),followingTrainId=$state<string>();
@@ -142,10 +151,17 @@
   $effect(() => { if (!live) { catalogOpen = false; panel = undefined; menu = false; mapSelection = undefined; navigation = undefined; creditsOpen = false; optionalCredits = undefined; licenseOpen = false; } });
   $effect(() => {
     if (read) {
-      if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); if (panel === 'inspector') panel = undefined; menu = false; mapSelection = undefined; informationStationId=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; navigation = undefined; }
+      if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); if (panel === 'inspector') panel = undefined; menu = false; mapSelection = undefined; informationStationId=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; bankruptcyDraft=undefined; bankruptcyNotices=[]; navigation = undefined; }
       previousEpoch = read.worldEpoch;
     }
   });
+  $effect(() => {
+    const current=read,fresh=rescueTracker.observe(current);
+    if(!fresh.length||!showBankruptcyMessage)return;
+    // Newest last; a burst keeps the latest four so the map stays usable.
+    untrack(()=>{bankruptcyNotices=[...bankruptcyNotices,...fresh.map(r=>({id:`${current!.worldEpoch}:${r.sequence}`,rescue:r}))].slice(-4);});
+  });
+  $effect(() => { if(!showBankruptcyMessage) bankruptcyNotices=[]; });
   let priorCityInspection:FixedCityInspection|undefined;
   $effect(()=>{
     const next=read;
@@ -437,6 +453,7 @@
           <LanguageSelect locale={view.locale} onchange={model.setLocale}/>
           <TrainColorControls {model} {view} bind:draft={colorDraft}/>
           <BellControls locale={view.locale}/>
+          <BankruptcySettings {model} {view} bind:draft={bankruptcyDraft} bind:showMessage={showBankruptcyMessage}/>
           <button onclick={async () => { if (soundEnabled) { audio.disable(); soundEnabled = false; } else { soundEnabled = await audio.enable(); soundFailed = !soundEnabled; } }}>{soundEnabled ? text.disableSound : text.enableSound}</button><p data-testid="sound-feedback">{soundFailed ? text.soundFailed : soundEnabled ? text.soundOn : text.soundOff}</p>
         {:else if panel === 'development'}
           <DevelopmentSettings {model} {view} bind:draft={developmentDraft}/>
@@ -476,5 +493,8 @@
   {/if}
   {#if live && creditsOpen}<CreditsDialog locale={view.locale} onclose={() => { creditsOpen = false; }}/>{/if}
   {#if live && licenseOpen}<LicenseDialog locale={view.locale} onclose={() => { licenseOpen = false; }}/>{/if}
-  {#if live}<p id="mutation-help" class="sr-only">{reference ? worldHint : text.observerHint}</p><p class="command-feedback" role="status" aria-live="polite" aria-atomic="true">{view.draftInterrupted ? text.draftInterrupted + ' ' : ''}{view.feedback === 'idle' || successExpired ? '' : text[view.feedback]}</p>{/if}
+  {#if live}<p id="mutation-help" class="sr-only">{reference ? worldHint : text.observerHint}</p><p class="command-feedback" role="status" aria-live="polite" aria-atomic="true">{view.draftInterrupted ? text.draftInterrupted + ' ' : ''}{view.feedback === 'idle' || successExpired ? '' : text[view.feedback]}</p>
+    <section class="bankruptcy-notices" aria-label={text.bankruptcyNotices} aria-live="polite" data-testid="bankruptcy-notices">
+      {#each bankruptcyNotices as notice (notice.id)}<p class="bankruptcy-notice" data-sequence={notice.rescue.sequence}><span>{rescueNoticeText(notice.rescue,text,view.locale)}</span><button type="button" aria-label={text.bankruptcyDismiss} onclick={() => { bankruptcyNotices = bankruptcyNotices.filter(n => n.id !== notice.id); }}>×</button></p>{/each}
+    </section>{/if}
 </div>

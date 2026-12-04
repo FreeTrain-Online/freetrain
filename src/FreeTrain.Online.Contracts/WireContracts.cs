@@ -6,7 +6,7 @@ namespace FreeTrain.Online.Contracts;
 
 public static class ProtocolIdentity
 {
-    public const int Version = 15;
+    public const int Version = 16;
     public const int MaximumDeltaBytes = 16 * 1024 * 1024;
     public const int MaximumStateBytes = 256 * 1024 * 1024;
     public const int StateChunkBytes = 48 * 1024;
@@ -14,6 +14,8 @@ public static class ProtocolIdentity
     public const string MixedContent = "mixed-railway-content-1";
     public const int MaximumRailwayVoxels = 8192;
     public const int MaximumAccountTransactions = 8192;
+    // P8-08: rescue receipts published in the live projection.
+    public const int MaximumRescues = 16;
     public const string ReferenceRuleset = "reference-spatial-4";
     public const string ReferenceContent = "reference-spatial-content-2";
     public static RequiredPackRead[] ReferencePacks => [new("reference-spatial", "2", "7dd845abcb42aa1797e5d15185881300fa98ffafcefc3e0bbbd5259559c87d82")];
@@ -189,6 +191,7 @@ public sealed record SpatialPreviewRead(long WorldEpoch, long Revision, string R
 [JsonDerivedType(typeof(DeployFleetCommand), "deployFleet")]
 [JsonDerivedType(typeof(ConfigureCitySettingsCommand), "configureCitySettings")]
 [JsonDerivedType(typeof(InvestStadiumCommand), "investStadium")]
+[JsonDerivedType(typeof(ConfigureBankruptcyCommand), "configureBankruptcy")]
 public abstract record CommandPayload;
 public sealed record FleetDeploymentQuery(long ExpectedWorldEpoch, long ExpectedRevision, long ExpectedMinute,
     string ExpectedContentVersion, long TrainId, string Action, PositionRead? Tail, bool Reverse);

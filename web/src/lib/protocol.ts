@@ -291,7 +291,9 @@ export function applyDelta(state: ReadState, delta: Delta): ReadState | undefine
     if(terrainChanged&&BigInt(delta.terrain!.geometryRevision)<=BigInt(state.terrain!.geometryRevision))return;
     // retainUnchanged has already compared all received fields by value and
     // preserved equal subtrees. Comparing identities here never serializes heat.
-    const mixedChanged=Object.keys({...before,...after}).some(k=>k!=='queue'&&!Object.is(before[k as keyof typeof before],after[k as keyof typeof after]));
+    // P8-08: the bankruptcy increment is an accounts rule; changing it revises the
+    // session, never the geometry (MixedSessionState.WithEconomicSettings).
+    const mixedChanged=Object.keys({...before,...after}).some(k=>k!=='queue'&&k!=='bankruptcyIncrement'&&!Object.is(before[k as keyof typeof before],after[k as keyof typeof after]));
     if((mixedChanged||terrainChanged||delta.entities!.length||delta.removed.entityIds!.length||
         delta.terrain!.constructionMode!==state.terrain!.constructionMode)&&BigInt(after.geometryRevision)<=BigInt(before.geometryRevision))return;
     const priorVoxels=new Map<string,unknown[]>(),nowVoxels=new Map<string,unknown[]>();

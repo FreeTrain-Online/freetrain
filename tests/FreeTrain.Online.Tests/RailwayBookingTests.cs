@@ -218,7 +218,11 @@ public class RailwayBookingTests
             Assert.ThrowsAny<ArgumentException>(() => ConstructionAccounts.Restore(state with { Transactions = state.Transactions.SetItem(0,bad) }));
         foreach (var bad in new[] { last with { AbsoluteMinute = 99 },last with { AbsoluteMinute = 101 },last with { Operation = "other" } })
             Assert.Throws<ArgumentException>(() => ConstructionAccounts.Restore(state with { Transactions = state.Transactions.SetItem(1,bad) }));
-        Assert.Throws<ArgumentException>(() => ConstructionAccounts.Restore(state with { Settings = new(1) }));
+        // P8-08: an entry keeps the increment it was rescued by (here 10^10), so a later
+        // setting restores exactly; a rescue by an unoffered increment still rejects.
+        Assert.Equal((accounts.Cash,accounts.TopUps),(ConstructionAccounts.Restore(state with { Settings = new(1) }) is var r ? (r.Cash,r.TopUps) : default));
+        Assert.Throws<ArgumentException>(() => ConstructionAccounts.Restore(state with { Settings = new(1),
+            Transactions = state.Transactions.SetItem(0,first with { TopUps = first.TopUps*2 }).SetItem(1,last with { TopUps = last.TopUps*2 }) }));
         Assert.Throws<ArgumentException>(() => ConstructionAccounts.Restore(state with { Transactions = default }));
         Assert.Throws<ArgumentException>(() => new ConstructionAccounts(0,new(0)));
         Assert.Throws<ArgumentException>(() => accounts.Book(ConstructionBooking.Spend(1),1,new(100),"replay"));

@@ -1285,5 +1285,20 @@
   "accountDaysAgo": "{count}日前",
   "accountOneMonthAgo": "1ヶ月前",
   "accountMonthsAgo": "{count}ヶ月前",
-  "accountHistoryHelp": "各行は締められた1日または1か月分で、新しい順に並びます。今日と今月の分は売上レポートで確認できます。売上・経費・収支（売上から経費を引いた額で、マイナスになることがあります）を切り替えられます。表示項目は履歴ごとに、このブラウザだけで設定されます。"
+  "accountHistoryHelp": "各行は締められた1日または1か月分で、新しい順に並びます。今日と今月の分は売上レポートで確認できます。売上・経費・収支（売上から経費を引いた額で、マイナスになることがあります）を切り替えられます。表示項目は履歴ごとに、このブラウザだけで設定されます。",
+  "bankruptcySettings": "破産",
+  "bankruptcyShowMessage": "破産時にメッセージを表示する",
+  "bankruptcyMessageHelp": "このブラウザだけの設定です。支払いで資金がマイナスになると、資金が自動的に補填されます。オンにすると、そのような支払いごとに補填回数を示すお知らせを1件表示します。",
+  "bankruptcyMessageSaveFailed": "このブラウザにメッセージの設定を保存できませんでした。ページを再読み込みするまでは適用されます。",
+  "bankruptcyUnavailable": "破産の設定は地形・鉄道・都市のワールドで利用できます。",
+  "bankruptcyIncrement": "破産時に自動復活する資金額",
+  "bankruptcyIncrementHelp": "このワールドのルールで、ワールドと一緒に保存されます。現在の額は全員が確認でき、変更を適用できるのはオーナーだけです。変更はその後の支払いにだけ影響します。補填は資金に加わりますが、売上には含まれません。",
+  "bankruptcyOwnerOnly": "額を変更できるのはオーナーだけです。",
+  "bankruptcyStale": "新しい額を選んだ後に額が変わりました。「キャンセル」で現在の額を表示してから、もう一度選んでください。",
+  "bankruptcyApplied": "破産時の資金額を適用しました。",
+  "bankruptcyApply": "適用",
+  "bankruptcyCancel": "キャンセル",
+  "bankruptcyNotices": "破産のお知らせ",
+  "bankruptcyNotice": "破産しました。お金を増やして続行します（{genre}の支払い：{increment} × {count}回 = {total}、資金 {cash}）。",
+  "bankruptcyDismiss": "お知らせを閉じる"
 }

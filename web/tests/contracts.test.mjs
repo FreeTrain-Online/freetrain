@@ -39,3 +39,12 @@ Deno.test('station construction uses exact definition identities and canonical d
   }
   const invalid=structuredClone(fixture);invalid.payload.query.definition.extra='unexpected';assert.equal(validate(invalid),false);
 });
+Deno.test('bankruptcy settings carry canonical positive increments only', async () => {
+  const fixture=JSON.parse(await readFile(new URL('fixtures/command-bankruptcy.json',root),'utf8'));
+  assert.ok(validate(fixture),JSON.stringify(validate.errors));
+  for(const [field,value] of [['increment','0'],['increment',100000000000],['expectedIncrement','010000000000'],['increment','-1']]) {
+    const invalid=structuredClone(fixture);invalid.payload[field]=value;
+    assert.equal(validate(invalid),false,field);
+  }
+  const extra=structuredClone(fixture);extra.payload.showMessage=true;assert.equal(validate(extra),false);
+});

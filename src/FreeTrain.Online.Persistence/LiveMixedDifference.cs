@@ -40,7 +40,7 @@ internal static class LiveMixedDifference
     }
 
     public static LiveMixedPatch Between(LiveMixedRead before, LiveMixedRead after) =>
-        new(after.GeometryRevision, after.NextEntityId, after.JournalCursor,
+        new(after.GeometryRevision, after.NextEntityId, after.JournalCursor, after.BankruptcyIncrement,
             Rows(before.Voxels, after.Voxels, row => $"{Id(row.OwnerId)}/{Position(row.Position)}"),
             Rows(before.Slopes, after.Slopes, row => Id(row.EntityId)),
             Field(before.SpeedLimits, after.SpeedLimits),
@@ -48,7 +48,8 @@ internal static class LiveMixedDifference
             Section(before.Queue, after.Queue, Queue),
             Section(before.StationGraph, after.StationGraph, Stations),
             Section(before.City, after.City, City),
-            Section(before.Economy, after.Economy, Economy));
+            Section(before.Economy, after.Economy, Economy),
+            Equal(before.Rescues, after.Rescues) ? null : after.Rescues);
 
     private static LiveFleetChanges? Fleet(FleetRead before, FleetRead after)
     {
