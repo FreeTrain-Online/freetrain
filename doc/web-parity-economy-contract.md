@@ -68,6 +68,8 @@ their consuming overlay.
 Bundled stock data, loaded in manifest order: **39 business types, 71 companies and
 9 events** (Shift_JIS; commented examples excluded). `sample.xml` (one type, two
 companies) is commented out of the manifest and is inert source-only data.
+P8-13 prepares these records into the bundled catalog
+([stock market content](web-parity-economy-stock-content.md)).
 
 ## Callers, lifecycle and accounting
 
@@ -237,6 +239,19 @@ repayment can drive a loan's principal to zero or below, and its due would then 
 a negative amount. The port refuses that payment atomically, while a full repayment is
 always admitted. This guards an unrepresentable state; it is not a new decision. It is
 flagged for owner review.
+
+## Addendum: P8-13 owner decisions (5 December 2026)
+
+Two owner decisions came with the [stock market content](web-parity-economy-stock-content.md):
+
+- **ECON-T007.** English shows the stock market's fictional company names romanized,
+  with company types translated and readings that avoid real-brand homophones where
+  the kanji allow it. Japanese shows the source names. Real-brand references, including readings that
+  match real trademarks, are to be removed after parity (POST-BRANDS).
+- **ECON-T008 (relaxes ECON-D023).** Invented player-visible news is now allowed, but
+  each news design needs the owner's approval before it is implemented. ECON-D023's
+  schedule, arithmetic and "no dividend booking" stay as they are. Only its "no
+  invented event news" clause is relaxed. The pinned review JSON is unchanged.
 
 ## Cross-phase dependency handoff
 

@@ -54,6 +54,12 @@ Unknown, missing, conflicting or changed inputs fail preparation. Stale generate
 files are rejected by `--check` and removed only within the dedicated bundled
 output root during generation.
 
+P8-13 adds the inert `stockMarket` section: the stock plugin's business types,
+companies and events in manifest load order, prepared by
+`scripts/content_stock_market.py` from the checked-in Shift_JIS data files and
+checked by `scripts/check-stock-market-content.py`. See
+[stock market content](../doc/web-parity-economy-stock-content.md).
+
 Outputs are the byte-identical server/browser catalogs at
 `src/FreeTrain.Online.Content/bundled-v2.json` and
 `web/public/content/bundled-v2/catalog.json`, their hashes, converted media and

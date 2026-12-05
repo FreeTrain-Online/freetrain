@@ -133,7 +133,7 @@ To refresh expectations deliberately:
 4. Rerun the focused tests and the full C# suite. Include the reason for the
    refresh and the state-comparison evidence in the change description.
 
-The current pins were refreshed for commit `99c67d5a`'s bitmap alpha correction.
+The pins were refreshed for commit `99c67d5a`'s bitmap alpha correction.
 Replacing only its new catalog identity with the preceding identity reproduced
 all 18 previous save hashes; the behavior and retention checks also passed.
 
@@ -144,6 +144,10 @@ preceding commit differed only in the new `city/development` timer, FIFO
 registration/order numbers and world/session revisions. Heat buffers, accounts,
 construction progress, station logs and random streams were identical, and the
 initial hashes and operation counts were unchanged.
+
+P8-13's stock market data changed the catalog identity again. With the previous
+identity substituted before hashing, all 18 initial/final hashes reproduced the
+preceding expectations, and the operation counts were unchanged.
 
 ## Interpretation
 

@@ -10,6 +10,9 @@ namespace FreeTrain.Online.Tests;
 // saveVersion 11 and the all-zero fifth genre history removed).
 // P8-05 re-pinned them for Save13 only (every previous hash was reproduced
 // exactly with saveVersion rewritten to 12; worlds without economy are unchanged).
+// P8-13 re-pinned them for the bundled catalog identity only: the stock market data
+// changed the catalog hash every save names, and substituting the previous hash
+// before hashing reproduced every previous value exactly.
 public class CityCapacityTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     // Construction-performance guard (tmp/city-construction-performance-checklist.md):
@@ -17,18 +20,18 @@ public class CityCapacityTests(Xunit.Abstractions.ITestOutputHelper output)
     // seven-day continuation, generated before the optimizations.
     static readonly string[] Checkpoints =
     [
-        "wave0-start 1980 c9c3bc791ba7400dc7e92642fa5d30a7c0ac13c511f2653ef5970230049ef6b4",
-        "wave0-placed 1980 dc8d2cf1ad7e3df2cf11d2f31055bc033936d3345987b0ed4637ed60fdbb5076",
-        "wave1-start 3420 8f51111cd2d288276a786667964ee24688949573be24f4594898e494e192fd9d",
-        "wave1-placed 3420 45578773bf8b5d84fb18ee173ea0a50f3201c8659309501f1c9fbaf6d41b830a",
-        "wave2-start 4860 56c92c39e605685ba2e4463c664de273453734b746bdac09a7bbaa90a2a10e48",
-        "wave2-placed 4860 3ecc2c96911490b97e92f72a15546ef44ace1fb4a34a3ea0d1c7ee3c9ea51c71",
-        "wave3-start 6300 46fa59f3596e2a76cfcfd398ae5c02141148c4d9fb7d5a7ceceb8e9e0b87081e",
-        "wave3-placed 6300 1d012d3e3b50ae158782b891b707c79800a9b3fb56716e716bc5e9fd71ede337",
-        "accepted 8580 5b5833b4ced580255c9a8a9058c3f4cdedd4109eae3d644ddbea0c7ddc4c12a0",
+        "wave0-start 1980 9748f9cecfd01a42f925c6cef5f9b2fbddbf183bc850b5b8f8f920536c1bcf5c",
+        "wave0-placed 1980 1eec4acfa97fa03983d57865bec8dd83d499291976a01780e6a79cbdccc1ca5f",
+        "wave1-start 3420 55592f542b412dd932d86b30b168c3976a03f82a8ca61abc342b408c647a4c5c",
+        "wave1-placed 3420 d8adafb4711da66ac960b0f383f0586077a7c51b87bc1bbf9ebe428f2c349c92",
+        "wave2-start 4860 4d7231f4e342edca1a7097c2c596de701ffbe55685ae0639065c418aa7fce02b",
+        "wave2-placed 4860 6518b319506bad6b99a130ec5e2510e9f81e3dfa9c2043f9c87019b9c1e4426d",
+        "wave3-start 6300 3edafe7177d430d29054cfd64e9f3d8e19b343509bf3b53d90bc16f8669dc008",
+        "wave3-placed 6300 247a3fa0fa8e325e4bbcb6bff14d98d1fdbe66f340a731796a199445bb4cbeb0",
+        "accepted 8580 6196e691588e3b4eb63b16c4533b10331b75b8f4a8c528b67f27a78dbb1c6f4b",
     ];
-    const string AcceptedSha256 = "5b5833b4ced580255c9a8a9058c3f4cdedd4109eae3d644ddbea0c7ddc4c12a0";
-    const string ExpectedSha256 = "0f14e1735acc4615c8554f74ba2da9c6a976273caa84902587c09d3aa9ac3565";
+    const string AcceptedSha256 = "6196e691588e3b4eb63b16c4533b10331b75b8f4a8c528b67f27a78dbb1c6f4b";
+    const string ExpectedSha256 = "98008765933c8419a034a843f8508b54d2333e8fb996742f41d2e6860ccbb40e";
 
     [Fact]
     public void P7_32_small_mixed_city_meets_its_budget_completes_construction_and_continues_exactly_for_seven_days()

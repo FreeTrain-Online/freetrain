@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 
 from content_bitmap import decode, surface, png
 from content_recipes import Compiler, transform_pixel
+import content_stock_market
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUT = ROOT / 'content/bundled-v2'
@@ -530,6 +531,8 @@ def prepare(root=INPUT):
                                pictures=len(pictures), preparedPictures=sum(p['status']=='prepared-picture' for p in pictures.values()),
                                assets=len(assets), convertedBitmaps=sum(a['mediaType']=='bmp' for a in assets),
                                excluded=len(excluded)))
+    # P8-13: inert stock market data in manifest load order, bound by this catalog's hash.
+    catalog['stockMarket'] = content_stock_market.prepare(definitions, files, resolve_resource)
     catalog['renderRecipes'] = Compiler(catalog).run()
     catalog['renderRecipes'].extend(system_recipes(catalog, review))
     render_surfaces(catalog, files, artifact)

@@ -31,6 +31,8 @@ public sealed class PreparedContentCatalog
     public ImmutableArray<PreparedDefinition> Factories { get; }
     public ImmutableArray<PreparedPicture> Pictures { get; }
     public ImmutableArray<RenderRecipe> RenderRecipes { get; }
+    /// <summary>P8-13 stock market business types, companies and events in manifest load order.</summary>
+    public PreparedStockMarket StockMarket { get; }
     public bool GameplayAvailable => false;
 
     public PreparedDefinition? FindDefinition(string packId, string id) =>
@@ -136,6 +138,9 @@ public sealed class PreparedContentCatalog
         foreach (var alias in root.GetProperty("selections").EnumerateArray())
             if (!definitions.ContainsKey(alias.GetProperty("target").GetString()!))
                 throw new ArgumentException("Unresolved prepared selection.");
+        StockMarket = new PreparedStockMarket(root.GetProperty("stockMarket"));
+        if (!definitions.TryGetValue(PreparedStockMarket.ContributionId, out var menu) || menu.PluginId != PreparedStockMarket.PluginId)
+            throw new ArgumentException("Unbound prepared stock market contribution.");
     }
 
     private static PreparedContentCatalog LoadEmbedded()

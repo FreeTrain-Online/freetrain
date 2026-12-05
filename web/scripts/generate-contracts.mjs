@@ -125,6 +125,18 @@ const stockCatalog=catalog.contributions.filter(c=>c.type==='train').map(c=>{
 const stockOutput=new URL('../src/generated/stock-catalog.json',import.meta.url),stockJson=JSON.stringify(stockCatalog,null,2)+'\n';
 if(process.argv.includes('--check')){if(await readFile(stockOutput,'utf8')!==stockJson)throw new Error('Generated stock catalog is stale.');}else await writeFile(stockOutput,stockJson);
 
+// P8-13 stock market names in manifest load order; economics stay server-side (P8-14).
+const market=catalog.stockMarket;
+const marketDescriptions=(prefix,rows)=>rows.flatMap((a,k)=>a.kind==='action'
+  ?(a.description===null?[]:[{key:`${prefix}/${k}/description`,text:a.description}])
+  :a.branches.flatMap((b,i)=>marketDescriptions(`${prefix}/${k}/branches/${i}/actions`,b.actions)));
+const stockMarket={binding:terrain.requiredPacks[0],
+  businessTypes:market.businessTypes.map(t=>({id:t.id,name:t.name})),
+  companies:market.companies.map(c=>({id:c.id,name:c.name,type:c.type})),
+  events:market.events.map(e=>({id:e.id,frequency:e.frequency,descriptions:marketDescriptions(`event/${e.id}/actions`,e.actions)}))};
+const marketOutput=new URL('../src/generated/stock-market.json',import.meta.url),marketJson=JSON.stringify(stockMarket,null,2)+'\n';
+if(process.argv.includes('--check')){if(await readFile(marketOutput,'utf8')!==marketJson)throw new Error('Generated stock market catalog is stale.');}else await writeFile(marketOutput,marketJson);
+
 // Station geometry admission data; no tool activation or rendering fallback.
 const stationProfile={definitions:catalog.contributions.filter(c=>c.type==='station').map(c=>{
  const f=catalog.renderRecipes.find(r=>r.id===c.id).fields;

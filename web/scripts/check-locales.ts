@@ -5,6 +5,8 @@ import { sha256 } from '../src/lib/content-recipes.ts';
 import stockCatalog from '../src/generated/stock-catalog.json' with {type:'json'};
 import stockEnglish from '../../content/localization/exav-stable-bundled/stock-en.json' with {type:'json'};
 import { bundledPluginLocalization } from '../src/lib/plugin-localization.ts';
+import stockMarket from '../src/generated/stock-market.json' with {type:'json'};
+import marketEnglish from '../../content/localization/exav-stable-bundled/stock-market-en.json' with {type:'json'};
 
 export function parameters(text: string): string[] {
   return [...new Set([...text.matchAll(/\{([a-zA-Z][a-zA-Z0-9]*)\}/g)].map(m => m[1]))].sort();
@@ -22,6 +24,17 @@ export async function checkLocales() {
   for(const stock of stockCatalog)for(const field of ['company','type','name','author','description'] as const){
     const e=stockEntries[`${stock.id}/${field}`];
     if(stock.binding.catalogHash!==stockEnglish.catalogHash||!e?.text.trim()||e.original!==stock[field])throw new Error(`Stale stock translation: ${stock.id}/${field}`);
+  }
+  // P8-13: every stock market name/message is classified against its exact source text.
+  const marketEntries=marketEnglish.entries as Record<string,{original:string;text:string|null;status:string}>;
+  const marketTexts:[string,string][]=[...stockMarket.businessTypes.map(t=>[`business/${t.id}/name`,t.name] as [string,string]),
+    ...stockMarket.companies.map(c=>[`company/${c.id}/name`,c.name] as [string,string]),
+    ...stockMarket.events.flatMap(e=>e.descriptions.map(d=>[d.key,d.text] as [string,string]))];
+  if(Object.keys(marketEntries).filter(k=>/^(business|company|event)\//.test(k)).length!==marketTexts.length)throw new Error('Stock market text coverage changed');
+  for(const [key,original] of marketTexts){
+    const e=marketEntries[key];
+    if(e?.original!==original||typeof e.text!=='string'||!e.text.trim())throw new Error(`Stale stock market text: ${key}`);
+    if(e.status==='retained-source-name'?e.text!==original:/[\u3040-\u30ff\u3400-\u9fff]/.test(e.text))throw new Error(`Unreviewed stock market text: ${key}`);
   }
   const source = locales.en;
   for (const [id, locale] of Object.entries(locales)) {

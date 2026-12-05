@@ -183,3 +183,18 @@ fix that 借入/負債総額 mean outstanding bank loans, bank amounts are yen (
 designer 千円 labels are residue), stock quantities are units of 100 shares and
 時間外 does not block trading, the balance sheet is computed, opponent names stay
 proper nouns, and bankruptcy shows one notification per booking.
+
+## P8-13 stock market text — 5 December 2026
+
+[`stock-market-en.json`](../content/localization/exav-stable-bundled/stock-market-en.json)
+classifies all 129 stock market names and messages. Each entry is bound to its
+source path, key, hash and exact text, and 127 of them to P8-01 review rows.
+Japanese shows the source text. English shows reviewed wording only while the
+prepared text still matches (`stockMarketText`). Business types use conventional
+English sector names (ECON-T009). The 71 company names are fictional parodies; by
+owner decision English shows them romanized, with company types translated and
+readings chosen to avoid real-brand homophones where the kanji allow it (五菱
+Itsuhishi, 日参 Hizan). Japanese shows them as written (ECON-T007). Event descriptions are
+source Debug output; their wording is recorded, and presenting it as news waits for
+the owner's approval of a news design (ECON-T008). `check:locales` requires
+exact coverage. See [stock market content](web-parity-economy-stock-content.md).

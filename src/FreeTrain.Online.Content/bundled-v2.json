@@ -74121,6 +74121,2530 @@
     "convertedBitmaps": 213,
     "excluded": 2
   },
+  "stockMarket": {
+    "schemaVersion": 1,
+    "status": "prepared; gameplay-unavailable",
+    "pluginId": "jp.co.tripod.chiname.financial.stockmarket",
+    "contributionId": "{7DA77890-54E8-43EB-C477-F9B7C7F6F31C}",
+    "sourcePath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/plugin.xml",
+    "decisions": [
+      "ECON-D020",
+      "ECON-D021",
+      "ECON-D022"
+    ],
+    "settings": {
+      "businessHour": {
+        "open": 9,
+        "close": 17
+      },
+      "eventSpans": {
+        "text": "1,2,4,8,10,20,30",
+        "slots": [
+          0,
+          30,
+          20,
+          10,
+          8,
+          4,
+          2,
+          1
+        ]
+      },
+      "debug": false
+    },
+    "dataFiles": [
+      {
+        "file": "typelist.xml",
+        "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/typelist.xml",
+        "sourceSha256": "30fa8d8548b78cc3c87d09e4176e563157d7cbdb741ca44dfcee30856bce49a5",
+        "encoding": "Shift_JIS",
+        "root": "companies",
+        "businessTypes": 39,
+        "companies": 0,
+        "events": 0
+      },
+      {
+        "file": "companies.xml",
+        "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/companies.xml",
+        "sourceSha256": "7ec2eec9866195794060d8b9a60269d6f0e9b58daf2e9f7adac762b932ebf42a",
+        "encoding": "Shift_JIS",
+        "root": "companies",
+        "businessTypes": 0,
+        "companies": 71,
+        "events": 0
+      },
+      {
+        "file": "events.xml",
+        "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/events.xml",
+        "sourceSha256": "779118381cea6d076961fae134d60d1f2439b032b3e033bd174472d3fa108921",
+        "encoding": "Shift_JIS",
+        "root": "events",
+        "businessTypes": 0,
+        "companies": 0,
+        "events": 9
+      }
+    ],
+    "excludedFiles": [
+      {
+        "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/sample.xml",
+        "sourceSha256": "ebbb4af84cd255a9e4764e8250b789c0501d96d7a976ce879c4b8db8eae98956",
+        "reason": "Not referenced by the StockMarket manifest (commented out); inert source-only data (ECON-D021)."
+      }
+    ],
+    "counts": {
+      "businessTypes": 39,
+      "companies": 71,
+      "events": 9
+    },
+    "businessTypes": [
+      {
+        "id": "010",
+        "name": "水産・林業",
+        "file": "typelist.xml",
+        "accountFixed": 0.3,
+        "marketScale": 5000000000000,
+        "cycle": 365,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 1,
+        "weights": {
+          "brand": 5,
+          "marketing": 4,
+          "quality": 3
+        }
+      },
+      {
+        "id": "011",
+        "name": "農業",
+        "file": "typelist.xml",
+        "accountFixed": 0.3,
+        "marketScale": 5000000000000,
+        "cycle": 365,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 1,
+        "weights": {
+          "brand": 5,
+          "marketing": 4,
+          "quality": 3
+        }
+      },
+      {
+        "id": "012",
+        "name": "鉱業",
+        "file": "typelist.xml",
+        "accountFixed": 0.4,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 1,
+        "weights": {
+          "brand": 5,
+          "marketing": 2,
+          "quality": 2
+        }
+      },
+      {
+        "id": "020",
+        "name": "建設",
+        "file": "typelist.xml",
+        "accountFixed": 0.35,
+        "marketScale": 5000000000000,
+        "cycle": 60,
+        "amplitude": 5,
+        "exDependency": 3,
+        "progressivity": 3,
+        "weights": {
+          "brand": 5,
+          "marketing": 5,
+          "quality": 5
+        }
+      },
+      {
+        "id": "021",
+        "name": "食品",
+        "file": "typelist.xml",
+        "accountFixed": 0.3,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 3,
+        "progressivity": 3,
+        "weights": {
+          "brand": 8,
+          "marketing": 7,
+          "quality": 5
+        }
+      },
+      {
+        "id": "022",
+        "name": "繊維",
+        "file": "typelist.xml",
+        "accountFixed": 0.3,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 4,
+        "progressivity": 4,
+        "weights": {
+          "brand": 8,
+          "marketing": 6,
+          "quality": 6
+        }
+      },
+      {
+        "id": "023",
+        "name": "パルプ・紙",
+        "file": "typelist.xml",
+        "accountFixed": 0.3,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 2,
+        "weights": {
+          "brand": 3,
+          "marketing": 5,
+          "quality": 5
+        }
+      },
+      {
+        "id": "030",
+        "name": "化学",
+        "file": "typelist.xml",
+        "accountFixed": 0.35,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 6,
+        "weights": {
+          "brand": 3,
+          "marketing": 3,
+          "quality": 9
+        }
+      },
+      {
+        "id": "031",
+        "name": "医薬品",
+        "file": "typelist.xml",
+        "accountFixed": 0.3,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 8,
+        "weights": {
+          "brand": 6,
+          "marketing": 5,
+          "quality": 9
+        }
+      },
+      {
+        "id": "032",
+        "name": "石油・石炭",
+        "file": "typelist.xml",
+        "accountFixed": 0.35,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 4,
+        "weights": {
+          "brand": 3,
+          "marketing": 3,
+          "quality": 4
+        }
+      },
+      {
+        "id": "033",
+        "name": "ゴム",
+        "file": "typelist.xml",
+        "accountFixed": 0.3,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 3,
+        "weights": {
+          "brand": 4,
+          "marketing": 3,
+          "quality": 5
+        }
+      },
+      {
+        "id": "034",
+        "name": "ガラス",
+        "file": "typelist.xml",
+        "accountFixed": 0.3,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 2,
+        "weights": {
+          "brand": 2,
+          "marketing": 3,
+          "quality": 4
+        }
+      },
+      {
+        "id": "035",
+        "name": "窯業",
+        "file": "typelist.xml",
+        "accountFixed": 0.3,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 2,
+        "weights": {
+          "brand": 2,
+          "marketing": 3,
+          "quality": 4
+        }
+      },
+      {
+        "id": "036",
+        "name": "鉄鋼",
+        "file": "typelist.xml",
+        "accountFixed": 0.35,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 2,
+        "weights": {
+          "brand": 3,
+          "marketing": 3,
+          "quality": 6
+        }
+      },
+      {
+        "id": "037",
+        "name": "非鉄",
+        "file": "typelist.xml",
+        "accountFixed": 0.35,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 3,
+        "weights": {
+          "brand": 3,
+          "marketing": 3,
+          "quality": 6
+        }
+      },
+      {
+        "id": "038",
+        "name": "金属製品",
+        "file": "typelist.xml",
+        "accountFixed": 0.35,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 4,
+        "weights": {
+          "brand": 5,
+          "marketing": 4,
+          "quality": 7
+        }
+      },
+      {
+        "id": "040",
+        "name": "機械",
+        "file": "typelist.xml",
+        "accountFixed": 0.35,
+        "marketScale": 50000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 6,
+        "progressivity": 5,
+        "weights": {
+          "brand": 6,
+          "marketing": 5,
+          "quality": 8
+        }
+      },
+      {
+        "id": "041",
+        "name": "電気機器",
+        "file": "typelist.xml",
+        "accountFixed": 0.3,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 7,
+        "weights": {
+          "brand": 8,
+          "marketing": 7,
+          "quality": 8
+        }
+      },
+      {
+        "id": "042",
+        "name": "自動車",
+        "file": "typelist.xml",
+        "accountFixed": 0.35,
+        "marketScale": 10000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 5,
+        "weights": {
+          "brand": 9,
+          "marketing": 6,
+          "quality": 9
+        }
+      },
+      {
+        "id": "043",
+        "name": "造船",
+        "file": "typelist.xml",
+        "accountFixed": 0.35,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 5,
+        "weights": {
+          "brand": 7,
+          "marketing": 3,
+          "quality": 8
+        }
+      },
+      {
+        "id": "044",
+        "name": "航空機",
+        "file": "typelist.xml",
+        "accountFixed": 0.35,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 5,
+        "weights": {
+          "brand": 9,
+          "marketing": 3,
+          "quality": 9
+        }
+      },
+      {
+        "id": "045",
+        "name": "輸送用機器",
+        "file": "typelist.xml",
+        "accountFixed": 0.35,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 5,
+        "weights": {
+          "brand": 7,
+          "marketing": 3,
+          "quality": 8
+        }
+      },
+      {
+        "id": "046",
+        "name": "精密機器",
+        "file": "typelist.xml",
+        "accountFixed": 0.35,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 6,
+        "progressivity": 8,
+        "weights": {
+          "brand": 8,
+          "marketing": 4,
+          "quality": 9
+        }
+      },
+      {
+        "id": "047",
+        "name": "印刷",
+        "file": "typelist.xml",
+        "accountFixed": 0.3,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 6,
+        "progressivity": 8,
+        "weights": {
+          "brand": 8,
+          "marketing": 4,
+          "quality": 9
+        }
+      },
+      {
+        "id": "048",
+        "name": "その他製造",
+        "file": "typelist.xml",
+        "accountFixed": 0.3,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 5,
+        "weights": {
+          "brand": 5,
+          "marketing": 5,
+          "quality": 5
+        }
+      },
+      {
+        "id": "050",
+        "name": "電力・ガス",
+        "file": "typelist.xml",
+        "accountFixed": 0.35,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 2,
+        "progressivity": 1,
+        "weights": {
+          "brand": 3,
+          "marketing": 3,
+          "quality": 3
+        }
+      },
+      {
+        "id": "061",
+        "name": "陸運",
+        "file": "typelist.xml",
+        "accountFixed": 0.3,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 1,
+        "weights": {
+          "brand": 3,
+          "marketing": 7,
+          "quality": 5
+        }
+      },
+      {
+        "id": "062",
+        "name": "海運",
+        "file": "typelist.xml",
+        "accountFixed": 0.35,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 1,
+        "weights": {
+          "brand": 4,
+          "marketing": 5,
+          "quality": 6
+        }
+      },
+      {
+        "id": "063",
+        "name": "空運",
+        "file": "typelist.xml",
+        "accountFixed": 0.25,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 1,
+        "weights": {
+          "brand": 4,
+          "marketing": 5,
+          "quality": 6
+        }
+      },
+      {
+        "id": "064",
+        "name": "不動産",
+        "file": "typelist.xml",
+        "accountFixed": 0.15,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 6,
+        "progressivity": 1,
+        "weights": {
+          "brand": 3,
+          "marketing": 6,
+          "quality": 5
+        }
+      },
+      {
+        "id": "065",
+        "name": "倉庫・運輸",
+        "file": "typelist.xml",
+        "accountFixed": 0.25,
+        "marketScale": 50000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 6,
+        "progressivity": 1,
+        "weights": {
+          "brand": 3,
+          "marketing": 6,
+          "quality": 5
+        }
+      },
+      {
+        "id": "070",
+        "name": "情報・通信",
+        "file": "typelist.xml",
+        "accountFixed": 0.3,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 3,
+        "progressivity": 4,
+        "weights": {
+          "brand": 4,
+          "marketing": 6,
+          "quality": 6
+        }
+      },
+      {
+        "id": "071",
+        "name": "商業（卸売）",
+        "file": "typelist.xml",
+        "accountFixed": 0.25,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 6,
+        "progressivity": 1,
+        "weights": {
+          "brand": 3,
+          "marketing": 2,
+          "quality": 3
+        }
+      },
+      {
+        "id": "072",
+        "name": "商業（小売）",
+        "file": "typelist.xml",
+        "accountFixed": 0.25,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 7,
+        "progressivity": 1,
+        "weights": {
+          "brand": 5,
+          "marketing": 7,
+          "quality": 5
+        }
+      },
+      {
+        "id": "080",
+        "name": "金融（銀行）",
+        "file": "typelist.xml",
+        "accountFixed": 0.15,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 7,
+        "progressivity": 1,
+        "weights": {
+          "brand": 9,
+          "marketing": 8,
+          "quality": 4
+        }
+      },
+      {
+        "id": "081",
+        "name": "金融（証券）",
+        "file": "typelist.xml",
+        "accountFixed": 0.15,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 7,
+        "progressivity": 1,
+        "weights": {
+          "brand": 8,
+          "marketing": 9,
+          "quality": 4
+        }
+      },
+      {
+        "id": "082",
+        "name": "金融（保険）",
+        "file": "typelist.xml",
+        "accountFixed": 0.15,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 5,
+        "progressivity": 2,
+        "weights": {
+          "brand": 9,
+          "marketing": 9,
+          "quality": 5
+        }
+      },
+      {
+        "id": "083",
+        "name": "金融（その他）",
+        "file": "typelist.xml",
+        "accountFixed": 0.25,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 6,
+        "progressivity": 2,
+        "weights": {
+          "brand": 7,
+          "marketing": 8,
+          "quality": 5
+        }
+      },
+      {
+        "id": "091",
+        "name": "サービス",
+        "file": "typelist.xml",
+        "accountFixed": 0.25,
+        "marketScale": 5000000000000,
+        "cycle": 100,
+        "amplitude": 5,
+        "exDependency": 7,
+        "progressivity": 3,
+        "weights": {
+          "brand": 4,
+          "marketing": 6,
+          "quality": 6
+        }
+      }
+    ],
+    "companies": [
+      {
+        "id": "1801",
+        "name": "大製建設",
+        "type": "020",
+        "file": "companies.xml",
+        "capital": 10000000,
+        "sales": 16000000000,
+        "capacity": {
+          "brand": 9,
+          "marketing": 5,
+          "quality": 7,
+          "rationality": 3,
+          "development": 3
+        },
+        "stock": {
+          "total": 1100000,
+          "share": 200000
+        }
+      },
+      {
+        "id": "1802",
+        "name": "雄林組",
+        "type": "020",
+        "file": "companies.xml",
+        "capital": 6000000,
+        "sales": 2500000000,
+        "capacity": {
+          "brand": 9,
+          "marketing": 5,
+          "quality": 8,
+          "rationality": 3,
+          "development": 3
+        },
+        "stock": {
+          "total": 120000,
+          "share": 50000
+        }
+      },
+      {
+        "id": "1942",
+        "name": "西電工",
+        "type": "020",
+        "file": "companies.xml",
+        "capital": 1000000,
+        "sales": 4500000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 6,
+          "quality": 7,
+          "rationality": 4,
+          "development": 3
+        },
+        "stock": {
+          "total": 200000,
+          "share": 100000
+        }
+      },
+      {
+        "id": "2002",
+        "name": "日進製粉グループ",
+        "type": "021",
+        "file": "companies.xml",
+        "capital": 350000,
+        "sales": 45000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 4,
+          "quality": 6,
+          "rationality": 1,
+          "development": 2
+        },
+        "stock": {
+          "total": 20000,
+          "share": 5600
+        }
+      },
+      {
+        "id": "2503",
+        "name": "雷神麦酒",
+        "type": "021",
+        "file": "companies.xml",
+        "capital": 100000000,
+        "sales": 900000000,
+        "capacity": {
+          "brand": 5,
+          "marketing": 6,
+          "quality": 7,
+          "rationality": 3,
+          "development": 1
+        },
+        "stock": {
+          "total": 300000,
+          "share": 30000
+        }
+      },
+      {
+        "id": "3103",
+        "name": "ユニニカ",
+        "type": "022",
+        "file": "companies.xml",
+        "capital": 200000,
+        "sales": 700000000,
+        "capacity": {
+          "brand": 6,
+          "marketing": 6,
+          "quality": 5,
+          "rationality": 3,
+          "development": 4
+        },
+        "stock": {
+          "total": 5000000,
+          "share": 3000000
+        }
+      },
+      {
+        "id": "3402",
+        "name": "大レ",
+        "type": "022",
+        "file": "companies.xml",
+        "capital": 800000,
+        "sales": 80000000,
+        "capacity": {
+          "brand": 7,
+          "marketing": 3,
+          "quality": 7,
+          "rationality": 4,
+          "development": 2
+        },
+        "stock": {
+          "total": 200000,
+          "share": 100000
+        }
+      },
+      {
+        "id": "3861",
+        "name": "澁澤製紙",
+        "type": "023",
+        "file": "companies.xml",
+        "capital": 1000000,
+        "sales": 550000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 4,
+          "quality": 5,
+          "rationality": 5,
+          "development": 4
+        },
+        "stock": {
+          "total": 1000000,
+          "share": 500000
+        }
+      },
+      {
+        "id": "3872",
+        "name": "五菱製紙",
+        "type": "023",
+        "file": "companies.xml",
+        "capital": 800000,
+        "sales": 35000000,
+        "capacity": {
+          "brand": 2,
+          "marketing": 6,
+          "quality": 6,
+          "rationality": 3,
+          "development": 3
+        },
+        "stock": {
+          "total": 250000,
+          "share": 30000
+        }
+      },
+      {
+        "id": "4023",
+        "name": "暮羽化学",
+        "type": "030",
+        "file": "companies.xml",
+        "capital": 4500000,
+        "sales": 700000000,
+        "capacity": {
+          "brand": 3,
+          "marketing": 4,
+          "quality": 5,
+          "rationality": 6,
+          "development": 1
+        },
+        "stock": {
+          "total": 200000,
+          "share": 100000
+        }
+      },
+      {
+        "id": "4208",
+        "name": "宇部鉱産",
+        "type": "030",
+        "file": "companies.xml",
+        "capital": 8000000,
+        "sales": 300000000,
+        "capacity": {
+          "brand": 7,
+          "marketing": 5,
+          "quality": 6,
+          "rationality": 4,
+          "development": 2
+        },
+        "stock": {
+          "total": 520000,
+          "share": 40000
+        }
+      },
+      {
+        "id": "4503",
+        "name": "濱之内製薬",
+        "type": "031",
+        "file": "companies.xml",
+        "capital": 2800000,
+        "sales": 700000000,
+        "capacity": {
+          "brand": 7,
+          "marketing": 5,
+          "quality": 6,
+          "rationality": 3,
+          "development": 2
+        },
+        "stock": {
+          "total": 30000,
+          "share": 10000
+        }
+      },
+      {
+        "id": "4535",
+        "name": "大賞製薬",
+        "type": "031",
+        "file": "companies.xml",
+        "capital": 2000000,
+        "sales": 400000000,
+        "capacity": {
+          "brand": 5,
+          "marketing": 9,
+          "quality": 5,
+          "rationality": 4,
+          "development": 4
+        },
+        "stock": {
+          "total": 50000,
+          "share": 10000
+        }
+      },
+      {
+        "id": "5001",
+        "name": "にっぽん石油",
+        "type": "032",
+        "file": "companies.xml",
+        "capital": 6400000,
+        "sales": 5000000000,
+        "capacity": {
+          "brand": 5,
+          "marketing": 8,
+          "quality": 6,
+          "rationality": 3,
+          "development": 6
+        },
+        "stock": {
+          "total": 300000,
+          "share": 40000
+        }
+      },
+      {
+        "id": "5002",
+        "name": "旭石油",
+        "type": "032",
+        "file": "companies.xml",
+        "capital": 5300000,
+        "sales": 5000000000,
+        "capacity": {
+          "brand": 6,
+          "marketing": 2,
+          "quality": 9,
+          "rationality": 4,
+          "development": 3
+        },
+        "stock": {
+          "total": 200000,
+          "share": 55000
+        }
+      },
+      {
+        "id": "5108",
+        "name": "ブリヂエスト",
+        "type": "033",
+        "file": "companies.xml",
+        "capital": 1200000,
+        "sales": 350000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 3,
+          "quality": 6,
+          "rationality": 3,
+          "development": 5
+        },
+        "stock": {
+          "total": 200000,
+          "share": 100000
+        }
+      },
+      {
+        "id": "5201",
+        "name": "朝日グラス",
+        "type": "034",
+        "file": "companies.xml",
+        "capital": 2500000,
+        "sales": 5000000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 3,
+          "quality": 3,
+          "rationality": 6,
+          "development": 6
+        },
+        "stock": {
+          "total": 1300000,
+          "share": 300000
+        }
+      },
+      {
+        "id": "5232",
+        "name": "清友関西セメント",
+        "type": "035",
+        "file": "companies.xml",
+        "capital": 8000000,
+        "sales": 1600000000,
+        "capacity": {
+          "brand": 4,
+          "marketing": 6,
+          "quality": 4,
+          "rationality": 3,
+          "development": 5
+        },
+        "stock": {
+          "total": 3200000,
+          "share": 2200000
+        }
+      },
+      {
+        "id": "5233",
+        "name": "太洋セメント",
+        "type": "035",
+        "file": "companies.xml",
+        "capital": 10000000,
+        "sales": 150000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 3,
+          "quality": 2,
+          "rationality": 6,
+          "development": 2
+        },
+        "stock": {
+          "total": 200000,
+          "share": 150000
+        }
+      },
+      {
+        "id": "5405",
+        "name": "清友金属工業",
+        "type": "036",
+        "file": "companies.xml",
+        "capital": 1500000,
+        "sales": 1000000000,
+        "capacity": {
+          "brand": 5,
+          "marketing": 5,
+          "quality": 5,
+          "rationality": 3,
+          "development": 3
+        },
+        "stock": {
+          "total": 5000000,
+          "share": 3000000
+        }
+      },
+      {
+        "id": "5406",
+        "name": "阪神製鋼",
+        "type": "036",
+        "file": "companies.xml",
+        "capital": 1000000,
+        "sales": 480000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 3,
+          "quality": 9,
+          "rationality": 3,
+          "development": 6
+        },
+        "stock": {
+          "total": 3000000,
+          "share": 2000000
+        }
+      },
+      {
+        "id": "5711",
+        "name": "五菱マテリアル",
+        "type": "037",
+        "file": "companies.xml",
+        "capital": 5000000,
+        "sales": 2600000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 3,
+          "quality": 6,
+          "rationality": 3,
+          "development": 5
+        },
+        "stock": {
+          "total": 3000000,
+          "share": 1000000
+        }
+      },
+      {
+        "id": "5713",
+        "name": "清友金属鉱山",
+        "type": "037",
+        "file": "companies.xml",
+        "capital": 3000000,
+        "sales": 1000000000,
+        "capacity": {
+          "brand": 5,
+          "marketing": 8,
+          "quality": 8,
+          "rationality": 2,
+          "development": 3
+        },
+        "stock": {
+          "total": 500000,
+          "share": 250000
+        }
+      },
+      {
+        "id": "5631",
+        "name": "大和製鋼所",
+        "type": "040",
+        "file": "companies.xml",
+        "capital": 15000000,
+        "sales": 45000000000,
+        "capacity": {
+          "brand": 5,
+          "marketing": 6,
+          "quality": 5,
+          "rationality": 1,
+          "development": 6
+        },
+        "stock": {
+          "total": 350000,
+          "share": 250000
+        }
+      },
+      {
+        "id": "7011",
+        "name": "五菱重工業",
+        "type": "040",
+        "file": "companies.xml",
+        "capital": 30000000,
+        "sales": 600000000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 6,
+          "quality": 8,
+          "rationality": 4,
+          "development": 3
+        },
+        "stock": {
+          "total": 8000000,
+          "share": 5000000
+        }
+      },
+      {
+        "id": "7013",
+        "name": "森島播磨重工業",
+        "type": "040",
+        "file": "companies.xml",
+        "capital": 50000000,
+        "sales": 400000000000,
+        "capacity": {
+          "brand": 9,
+          "marketing": 8,
+          "quality": 7,
+          "rationality": 3,
+          "development": 5
+        },
+        "stock": {
+          "total": 3100000,
+          "share": 1800000
+        }
+      },
+      {
+        "id": "6501",
+        "name": "常陸製作所",
+        "type": "041",
+        "file": "companies.xml",
+        "capital": 28000000,
+        "sales": 350000000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 3,
+          "quality": 9,
+          "rationality": 2,
+          "development": 3
+        },
+        "stock": {
+          "total": 100000,
+          "share": 67000
+        }
+      },
+      {
+        "id": "6502",
+        "name": "芝電",
+        "type": "041",
+        "file": "companies.xml",
+        "capital": 30000000,
+        "sales": 300000000000,
+        "capacity": {
+          "brand": 7,
+          "marketing": 4,
+          "quality": 6,
+          "rationality": 2,
+          "development": 5
+        },
+        "stock": {
+          "total": 100000,
+          "share": 70000
+        }
+      },
+      {
+        "id": "6742",
+        "name": "京賛製作所",
+        "type": "041",
+        "file": "companies.xml",
+        "capital": 620000,
+        "sales": 6000000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 7,
+          "quality": 8,
+          "rationality": 5,
+          "development": 8
+        },
+        "stock": {
+          "total": 6300,
+          "share": 4
+        }
+      },
+      {
+        "id": "6752",
+        "name": "松鹿電器産業",
+        "type": "041",
+        "file": "companies.xml",
+        "capital": 26000000,
+        "sales": 100000000000,
+        "capacity": {
+          "brand": 9,
+          "marketing": 8,
+          "quality": 7,
+          "rationality": 2,
+          "development": 6
+        },
+        "stock": {
+          "total": 24000,
+          "share": 8000
+        }
+      },
+      {
+        "id": "6758",
+        "name": "ソナ",
+        "type": "041",
+        "file": "companies.xml",
+        "capital": 50000000,
+        "sales": 400000000000,
+        "capacity": {
+          "brand": 10,
+          "marketing": 10,
+          "quality": 5,
+          "rationality": 10,
+          "development": 8
+        },
+        "stock": {
+          "total": 35000,
+          "share": 2600
+        }
+      },
+      {
+        "id": "7201",
+        "name": "日参自動車",
+        "type": "042",
+        "file": "companies.xml",
+        "capital": 6000000,
+        "sales": 6000000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 5,
+          "quality": 9,
+          "rationality": 9,
+          "development": 9
+        },
+        "stock": {
+          "total": 60000,
+          "share": 15000
+        }
+      },
+      {
+        "id": "7203",
+        "name": "トヨト自動車",
+        "type": "042",
+        "file": "companies.xml",
+        "capital": 4000000,
+        "sales": 30000000000,
+        "capacity": {
+          "brand": 10,
+          "marketing": 9,
+          "quality": 6,
+          "rationality": 8,
+          "development": 5
+        },
+        "stock": {
+          "total": 100000,
+          "share": 54000
+        }
+      },
+      {
+        "id": "7267",
+        "name": "半田技研工業",
+        "type": "042",
+        "file": "companies.xml",
+        "capital": 1000000,
+        "sales": 25000000000,
+        "capacity": {
+          "brand": 6,
+          "marketing": 7,
+          "quality": 7,
+          "rationality": 9,
+          "development": 5
+        },
+        "stock": {
+          "total": 36000,
+          "share": 24000
+        }
+      },
+      {
+        "id": "7004",
+        "name": "常陸造船",
+        "type": "043",
+        "file": "companies.xml",
+        "capital": 3000000,
+        "sales": 60000000000,
+        "capacity": {
+          "brand": 5,
+          "marketing": 1,
+          "quality": 6,
+          "rationality": 3,
+          "development": 6
+        },
+        "stock": {
+          "total": 1000000,
+          "share": 200000
+        }
+      },
+      {
+        "id": "7003",
+        "name": "光井造船",
+        "type": "043",
+        "file": "companies.xml",
+        "capital": 5000000,
+        "sales": 80000000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 8,
+          "quality": 8,
+          "rationality": 6,
+          "development": 2
+        },
+        "stock": {
+          "total": 2500000,
+          "share": 150000
+        }
+      },
+      {
+        "id": "7701",
+        "name": "縞津製作所",
+        "type": "046",
+        "file": "companies.xml",
+        "capital": 8500000,
+        "sales": 10000000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 4,
+          "quality": 6,
+          "rationality": 3,
+          "development": 8
+        },
+        "stock": {
+          "total": 2000000,
+          "share": 500000
+        }
+      },
+      {
+        "id": "7741",
+        "name": "HOWA",
+        "type": "046",
+        "file": "companies.xml",
+        "capital": 9000000,
+        "sales": 7000000000,
+        "capacity": {
+          "brand": 3,
+          "marketing": 5,
+          "quality": 6,
+          "rationality": 5,
+          "development": 3
+        },
+        "stock": {
+          "total": 12000,
+          "share": 4000
+        }
+      },
+      {
+        "id": "7911",
+        "name": "日本凸版",
+        "type": "047",
+        "file": "companies.xml",
+        "capital": 5700000,
+        "sales": 60000000,
+        "capacity": {
+          "brand": 6,
+          "marketing": 5,
+          "quality": 6,
+          "rationality": 2,
+          "development": 1
+        },
+        "stock": {
+          "total": 82000,
+          "share": 42000
+        }
+      },
+      {
+        "id": "7914",
+        "name": "合同印刷",
+        "type": "047",
+        "file": "companies.xml",
+        "capital": 2800000,
+        "sales": 90000000,
+        "capacity": {
+          "brand": 5,
+          "marketing": 3,
+          "quality": 5,
+          "rationality": 2,
+          "development": 3
+        },
+        "stock": {
+          "total": 380000,
+          "share": 300000
+        }
+      },
+      {
+        "id": "7951",
+        "name": "ヤマバ",
+        "type": "048",
+        "file": "companies.xml",
+        "capital": 35000000,
+        "sales": 3000000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 7,
+          "quality": 6,
+          "rationality": 3,
+          "development": 4
+        },
+        "stock": {
+          "total": 300000,
+          "share": 25000
+        }
+      },
+      {
+        "id": "7964",
+        "name": "サガ",
+        "type": "048",
+        "file": "companies.xml",
+        "capital": 200000,
+        "sales": 2000000000,
+        "capacity": {
+          "brand": 5,
+          "marketing": 2,
+          "quality": 8,
+          "rationality": 1,
+          "development": 3
+        },
+        "stock": {
+          "total": 180000,
+          "share": 80000
+        }
+      },
+      {
+        "id": "8002",
+        "name": "忠紅",
+        "type": "071",
+        "file": "companies.xml",
+        "capital": 300000000,
+        "sales": 200000000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 4,
+          "quality": 3,
+          "rationality": 6,
+          "development": 1
+        },
+        "stock": {
+          "total": 300000,
+          "share": 100000
+        }
+      },
+      {
+        "id": "8058",
+        "name": "五菱商事",
+        "type": "071",
+        "file": "companies.xml",
+        "capital": 240000000,
+        "sales": 1200000000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 6,
+          "quality": 8,
+          "rationality": 2,
+          "development": 3
+        },
+        "stock": {
+          "total": 520000,
+          "share": 87000
+        }
+      },
+      {
+        "id": "8233",
+        "name": "鷹島屋",
+        "type": "072",
+        "file": "companies.xml",
+        "capital": 50000000,
+        "sales": 5000000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 5,
+          "quality": 8,
+          "rationality": 3,
+          "development": 2
+        },
+        "stock": {
+          "total": 380000,
+          "share": 54000
+        }
+      },
+      {
+        "id": "8251",
+        "name": "パルク",
+        "type": "072",
+        "file": "companies.xml",
+        "capital": 31000000,
+        "sales": 10000000000,
+        "capacity": {
+          "brand": 6,
+          "marketing": 5,
+          "quality": 7,
+          "rationality": 4,
+          "development": 3
+        },
+        "stock": {
+          "total": 980000,
+          "share": 34000
+        }
+      },
+      {
+        "id": "9831",
+        "name": "ヤハダ電機",
+        "type": "072",
+        "file": "companies.xml",
+        "capital": 1000000,
+        "sales": 500000000,
+        "capacity": {
+          "brand": 6,
+          "marketing": 8,
+          "quality": 1,
+          "rationality": 6,
+          "development": 1
+        },
+        "stock": {
+          "total": 6000,
+          "share": 3000
+        }
+      },
+      {
+        "id": "8307",
+        "name": "GFJホールディングス",
+        "type": "080",
+        "file": "companies.xml",
+        "capital": 20000000,
+        "sales": 100000000000,
+        "capacity": {
+          "brand": 7,
+          "marketing": 7,
+          "quality": 5,
+          "rationality": 2,
+          "development": 2
+        },
+        "stock": {
+          "total": 30000,
+          "share": 10000
+        }
+      },
+      {
+        "id": "8308",
+        "name": "りそうホールディングス",
+        "type": "080",
+        "file": "companies.xml",
+        "capital": 80000000,
+        "sales": 90000000000,
+        "capacity": {
+          "brand": 6,
+          "marketing": 8,
+          "quality": 6,
+          "rationality": 3,
+          "development": 3
+        },
+        "stock": {
+          "total": 850000,
+          "share": 200000
+        }
+      },
+      {
+        "id": "8411",
+        "name": "むさしフィナンシャルグループ",
+        "type": "080",
+        "file": "companies.xml",
+        "capital": 43000000,
+        "sales": 2000000000000,
+        "capacity": {
+          "brand": 6,
+          "marketing": 5,
+          "quality": 7,
+          "rationality": 4,
+          "development": 1
+        },
+        "stock": {
+          "total": 780000,
+          "share": 400000
+        }
+      },
+      {
+        "id": "8403",
+        "name": "清友信託銀行",
+        "type": "081",
+        "file": "companies.xml",
+        "capital": 2000000,
+        "sales": 550000000,
+        "capacity": {
+          "brand": 6,
+          "marketing": 3,
+          "quality": 6,
+          "rationality": 3,
+          "development": 4
+        },
+        "stock": {
+          "total": 380000,
+          "share": 20000
+        }
+      },
+      {
+        "id": "8604",
+        "name": "乃浦ホールディングス",
+        "type": "081",
+        "file": "companies.xml",
+        "capital": 1300000,
+        "sales": 700000000,
+        "capacity": {
+          "brand": 5,
+          "marketing": 8,
+          "quality": 4,
+          "rationality": 5,
+          "development": 2
+        },
+        "stock": {
+          "total": 190000,
+          "share": 100000
+        }
+      },
+      {
+        "id": "8752",
+        "name": "光井清友海上火災保険",
+        "type": "082",
+        "file": "companies.xml",
+        "capital": 5000000,
+        "sales": 800000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 5,
+          "quality": 6,
+          "rationality": 3,
+          "development": 2
+        },
+        "stock": {
+          "total": 100000,
+          "share": 25000
+        }
+      },
+      {
+        "id": "8761",
+        "name": "あおい損害保険",
+        "type": "082",
+        "file": "companies.xml",
+        "capital": 8100000,
+        "sales": 3500000000,
+        "capacity": {
+          "brand": 7,
+          "marketing": 8,
+          "quality": 4,
+          "rationality": 3,
+          "development": 2
+        },
+        "stock": {
+          "total": 860000,
+          "share": 500000
+        }
+      },
+      {
+        "id": "8574",
+        "name": "プロミネンス",
+        "type": "083",
+        "file": "companies.xml",
+        "capital": 5600000,
+        "sales": 9500000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 6,
+          "quality": 3,
+          "rationality": 8,
+          "development": 3
+        },
+        "stock": {
+          "total": 60000,
+          "share": 7000
+        }
+      },
+      {
+        "id": "8591",
+        "name": "オリエンタル",
+        "type": "083",
+        "file": "companies.xml",
+        "capital": 3000000,
+        "sales": 26000000000,
+        "capacity": {
+          "brand": 5,
+          "marketing": 6,
+          "quality": 2,
+          "rationality": 6,
+          "development": 5
+        },
+        "stock": {
+          "total": 50000,
+          "share": 33000
+        }
+      },
+      {
+        "id": "8801",
+        "name": "光井不動産",
+        "type": "064",
+        "file": "companies.xml",
+        "capital": 16000000,
+        "sales": 12000000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 6,
+          "quality": 3,
+          "rationality": 6,
+          "development": 2
+        },
+        "stock": {
+          "total": 350000,
+          "share": 200000
+        }
+      },
+      {
+        "id": "8804",
+        "name": "日本建物",
+        "type": "064",
+        "file": "companies.xml",
+        "capital": 50000000,
+        "sales": 15000000000,
+        "capacity": {
+          "brand": 3,
+          "marketing": 4,
+          "quality": 7,
+          "rationality": 3,
+          "development": 3
+        },
+        "stock": {
+          "total": 1800000,
+          "share": 800000
+        }
+      },
+      {
+        "id": "9062",
+        "name": "全日本通運",
+        "type": "061",
+        "file": "companies.xml",
+        "capital": 20000000,
+        "sales": 400000000,
+        "capacity": {
+          "brand": 5,
+          "marketing": 5,
+          "quality": 6,
+          "rationality": 3,
+          "development": 3
+        },
+        "stock": {
+          "total": 200000,
+          "share": 50000
+        }
+      },
+      {
+        "id": "9064",
+        "name": "ヤマネコ運輸",
+        "type": "061",
+        "file": "companies.xml",
+        "capital": 30000000,
+        "sales": 300000000,
+        "capacity": {
+          "brand": 9,
+          "marketing": 9,
+          "quality": 8,
+          "rationality": 5,
+          "development": 4
+        },
+        "stock": {
+          "total": 85000,
+          "share": 30000
+        }
+      },
+      {
+        "id": "9101",
+        "name": "日本汽船",
+        "type": "062",
+        "file": "companies.xml",
+        "capital": 3100000,
+        "sales": 280000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 6,
+          "quality": 5,
+          "rationality": 4,
+          "development": 3
+        },
+        "stock": {
+          "total": 500000,
+          "share": 100000
+        }
+      },
+      {
+        "id": "9104",
+        "name": "商船光井",
+        "type": "062",
+        "file": "companies.xml",
+        "capital": 7000000,
+        "sales": 160000000,
+        "capacity": {
+          "brand": 3,
+          "marketing": 3,
+          "quality": 6,
+          "rationality": 3,
+          "development": 3
+        },
+        "stock": {
+          "total": 300000,
+          "share": 20000
+        }
+      },
+      {
+        "id": "9202",
+        "name": "全日航",
+        "type": "063",
+        "file": "companies.xml",
+        "capital": 3000000,
+        "sales": 50000000,
+        "capacity": {
+          "brand": 5,
+          "marketing": 5,
+          "quality": 4,
+          "rationality": 3,
+          "development": 1
+        },
+        "stock": {
+          "total": 1000000,
+          "share": 200000
+        }
+      },
+      {
+        "id": "9205",
+        "name": "日本空運",
+        "type": "063",
+        "file": "companies.xml",
+        "capital": 1000000,
+        "sales": 10000000,
+        "capacity": {
+          "brand": 9,
+          "marketing": 9,
+          "quality": 5,
+          "rationality": 2,
+          "development": 1
+        },
+        "stock": {
+          "total": 400000,
+          "share": 200000
+        }
+      },
+      {
+        "id": "9301",
+        "name": "五菱倉庫",
+        "type": "065",
+        "file": "companies.xml",
+        "capital": 500000,
+        "sales": 300000000,
+        "capacity": {
+          "brand": 5,
+          "marketing": 6,
+          "quality": 8,
+          "rationality": 3,
+          "development": 4
+        },
+        "stock": {
+          "total": 350000,
+          "share": 180000
+        }
+      },
+      {
+        "id": "9303",
+        "name": "清友倉庫",
+        "type": "065",
+        "file": "companies.xml",
+        "capital": 1400000,
+        "sales": 800000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 7,
+          "quality": 6,
+          "rationality": 5,
+          "development": 2
+        },
+        "stock": {
+          "total": 3500000,
+          "share": 900000
+        }
+      },
+      {
+        "id": "9404",
+        "name": "にっぽんテレビ",
+        "type": "070",
+        "file": "companies.xml",
+        "capital": 25000000,
+        "sales": 300000000000,
+        "capacity": {
+          "brand": 3,
+          "marketing": 5,
+          "quality": 4,
+          "rationality": 3,
+          "development": 2
+        },
+        "stock": {
+          "total": 40000,
+          "share": 5600
+        }
+      },
+      {
+        "id": "9432",
+        "name": " ＮＮＴ",
+        "type": "070",
+        "file": "companies.xml",
+        "capital": 8500000,
+        "sales": 5000000000,
+        "capacity": {
+          "brand": 8,
+          "marketing": 4,
+          "quality": 5,
+          "rationality": 6,
+          "development": 2
+        },
+        "stock": {
+          "total": 6000,
+          "share": 3500
+        }
+      },
+      {
+        "id": "9501",
+        "name": "東日本電力",
+        "type": "050",
+        "file": "companies.xml",
+        "capital": 33000000,
+        "sales": 220000000000,
+        "capacity": {
+          "brand": 6,
+          "marketing": 5,
+          "quality": 8,
+          "rationality": 4,
+          "development": 2
+        },
+        "stock": {
+          "total": 280000,
+          "share": 100000
+        }
+      },
+      {
+        "id": "9502",
+        "name": "中央電力",
+        "type": "050",
+        "file": "companies.xml",
+        "capital": 20000000,
+        "sales": 50000000000,
+        "capacity": {
+          "brand": 3,
+          "marketing": 8,
+          "quality": 5,
+          "rationality": 3,
+          "development": 1
+        },
+        "stock": {
+          "total": 65000,
+          "share": 30000
+        }
+      },
+      {
+        "id": "9503",
+        "name": "阪神電力",
+        "type": "050",
+        "file": "companies.xml",
+        "capital": 10000000,
+        "sales": 30000000000,
+        "capacity": {
+          "brand": 7,
+          "marketing": 3,
+          "quality": 6,
+          "rationality": 2,
+          "development": 3
+        },
+        "stock": {
+          "total": 48000,
+          "share": 20000
+        }
+      }
+    ],
+    "events": [
+      {
+        "id": "s001",
+        "file": "events.xml",
+        "frequency": 1,
+        "actions": [
+          {
+            "kind": "action",
+            "targets": [
+              {
+                "kind": "economy"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "effect",
+                "field": "trend",
+                "by": "ratio",
+                "value": 2.0,
+                "dispersion": 0.5,
+                "days": 180
+              }
+            ],
+            "description": "好景気の波"
+          }
+        ],
+        "followEvents": null
+      },
+      {
+        "id": "s002",
+        "file": "events.xml",
+        "frequency": 1,
+        "actions": [
+          {
+            "kind": "action",
+            "targets": [
+              {
+                "kind": "economy"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "effect",
+                "field": "trend",
+                "by": "ratio",
+                "value": 0.2,
+                "dispersion": 0.1,
+                "days": 15
+              }
+            ],
+            "description": "不景気の波"
+          }
+        ],
+        "followEvents": null
+      },
+      {
+        "id": "s003",
+        "file": "events.xml",
+        "frequency": 4,
+        "actions": [
+          {
+            "kind": "action",
+            "targets": [
+              {
+                "kind": "economy"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "effect",
+                "field": "trend",
+                "by": "ratio",
+                "value": 1.2,
+                "dispersion": 0.8,
+                "days": 10
+              }
+            ],
+            "description": "%target%微変動"
+          }
+        ],
+        "followEvents": null
+      },
+      {
+        "id": "s004",
+        "file": "events.xml",
+        "frequency": 3,
+        "actions": [
+          {
+            "kind": "action",
+            "targets": [
+              {
+                "kind": "randomTarget",
+                "forEach": "business"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "effect",
+                "field": "trend",
+                "by": "ratio",
+                "value": 2.0,
+                "dispersion": 0.5,
+                "days": 30
+              }
+            ],
+            "description": "%target%好調"
+          },
+          {
+            "kind": "action",
+            "targets": [
+              {
+                "kind": "randomTarget",
+                "forEach": "business"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "effect",
+                "field": "trend",
+                "by": "ratio",
+                "value": 1.8,
+                "dispersion": 0.5,
+                "days": 30
+              }
+            ],
+            "description": null
+          },
+          {
+            "kind": "action",
+            "targets": [
+              {
+                "kind": "randomTarget",
+                "forEach": "business"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "effect",
+                "field": "trend",
+                "by": "ratio",
+                "value": 1.5,
+                "dispersion": 0.5,
+                "days": 30
+              }
+            ],
+            "description": null
+          }
+        ],
+        "followEvents": null
+      },
+      {
+        "id": "s005",
+        "file": "events.xml",
+        "frequency": 3,
+        "actions": [
+          {
+            "kind": "action",
+            "targets": [
+              {
+                "kind": "randomTarget",
+                "forEach": "business"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "effect",
+                "field": "trend",
+                "by": "ratio",
+                "value": 0.2,
+                "dispersion": 0.1,
+                "days": 15
+              }
+            ],
+            "description": "%target%不振"
+          },
+          {
+            "kind": "action",
+            "targets": [
+              {
+                "kind": "randomTarget",
+                "forEach": "business"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "effect",
+                "field": "trend",
+                "by": "ratio",
+                "value": 0.4,
+                "dispersion": 0.2,
+                "days": 15
+              }
+            ],
+            "description": null
+          },
+          {
+            "kind": "action",
+            "targets": [
+              {
+                "kind": "randomTarget",
+                "forEach": "business"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "effect",
+                "field": "trend",
+                "by": "ratio",
+                "value": 0.7,
+                "dispersion": 0.3,
+                "days": 15
+              }
+            ],
+            "description": null
+          }
+        ],
+        "followEvents": null
+      },
+      {
+        "id": "s006",
+        "file": "events.xml",
+        "frequency": 6,
+        "actions": [
+          {
+            "kind": "action",
+            "targets": [
+              {
+                "kind": "randomTarget",
+                "forEach": "business"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "effect",
+                "field": "trend",
+                "by": "ratio",
+                "value": 1.0,
+                "dispersion": 0.5,
+                "days": 7
+              }
+            ],
+            "description": "%target%小幅値動き"
+          }
+        ],
+        "followEvents": null
+      },
+      {
+        "id": "s007",
+        "file": "events.xml",
+        "frequency": 6,
+        "actions": [
+          {
+            "kind": "action",
+            "targets": [
+              {
+                "kind": "randomTarget",
+                "forEach": "business"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "effect",
+                "field": "trend",
+                "by": "ratio",
+                "value": 1.0,
+                "dispersion": 0.2,
+                "days": 7
+              }
+            ],
+            "description": "%target%微動"
+          }
+        ],
+        "followEvents": null
+      },
+      {
+        "id": "s008",
+        "file": "events.xml",
+        "frequency": 5,
+        "actions": [
+          {
+            "kind": "action",
+            "targets": [
+              {
+                "kind": "randomTarget",
+                "forEach": "company"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "effect",
+                "field": "trend",
+                "by": "ratio",
+                "value": 1.4,
+                "dispersion": 0.3,
+                "days": 7
+              },
+              {
+                "kind": "randomEffect",
+                "branches": [
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "kind": "effect",
+                        "field": "sales",
+                        "by": "ratio",
+                        "value": 2.0,
+                        "dispersion": 0.5,
+                        "days": null
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "kind": "effect",
+                        "field": "brand",
+                        "by": "absolute",
+                        "value": 1.0,
+                        "dispersion": 1.0,
+                        "days": null
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "kind": "effect",
+                        "field": "marketing",
+                        "by": "absolute",
+                        "value": 1.0,
+                        "dispersion": 1.0,
+                        "days": null
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "kind": "effect",
+                        "field": "quality",
+                        "by": "absolute",
+                        "value": 1.0,
+                        "dispersion": 1.0,
+                        "days": null
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "kind": "effect",
+                        "field": "rationality",
+                        "by": "absolute",
+                        "value": 1.0,
+                        "dispersion": 1.0,
+                        "days": null
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "description": "%target%の社内改革"
+          }
+        ],
+        "followEvents": null
+      },
+      {
+        "id": "s009",
+        "file": "events.xml",
+        "frequency": 5,
+        "actions": [
+          {
+            "kind": "action",
+            "targets": [
+              {
+                "kind": "randomTarget",
+                "forEach": "company"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "effect",
+                "field": "trend",
+                "by": "ratio",
+                "value": 0.4,
+                "dispersion": 0.3,
+                "days": 7
+              },
+              {
+                "kind": "randomEffect",
+                "branches": [
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "kind": "effect",
+                        "field": "sales",
+                        "by": "ratio",
+                        "value": 0.5,
+                        "dispersion": 0.3,
+                        "days": null
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "kind": "effect",
+                        "field": "brand",
+                        "by": "absolute",
+                        "value": -2.0,
+                        "dispersion": 1.0,
+                        "days": null
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "kind": "effect",
+                        "field": "marketing",
+                        "by": "absolute",
+                        "value": -2.0,
+                        "dispersion": 1.0,
+                        "days": null
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "kind": "effect",
+                        "field": "quality",
+                        "by": "absolute",
+                        "value": -2.0,
+                        "dispersion": 1.0,
+                        "days": null
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "kind": "effect",
+                        "field": "rationality",
+                        "by": "absolute",
+                        "value": -2.0,
+                        "dispersion": 1.0,
+                        "days": null
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "description": "%target%の事故・醜聞"
+          }
+        ],
+        "followEvents": null
+      }
+    ]
+  },
   "renderRecipes": [
     {
       "id": "{COLORLIB-NULL}",

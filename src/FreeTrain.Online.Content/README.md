@@ -2,7 +2,9 @@
 
 `PreparedContentCatalog.Bundled` validates and indexes the prepared stable ExAV
 bundled catalog at server startup. Its 448 contribution records remain inert
-for gameplay. All 159 picture bindings and 813 browser render recipes are
+for gameplay. `StockMarket` exposes the P8-13 stock market data (39 business
+types, 71 companies, 9 events) as typed, revalidated records for the P8-14
+economy. All 159 picture bindings and 813 browser render recipes are
 available as immutable, pack-qualified metadata with exact hashes. Original
 notices ship in managed output; generated media preserve original plugin
 namespaces and per-image provenance. Default preparation reads

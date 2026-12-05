@@ -195,6 +195,7 @@ class PreparedInputs(unittest.TestCase):
             for source in ('content/bundled-v2', 'web/public/content/bundled-v2'):
                 shutil.copytree(bundled.ROOT / source, root / source)
             paths = [Path('scripts/prepare-bundled-content.py'), Path('scripts/content_bitmap.py'), Path('scripts/content_recipes.py'),
+                     Path('scripts/content_stock_market.py'),
                      Path('prototype/content-artifacts.json'), Path('src/FreeTrain.Online.Content/bundled-v2.json'),
                      Path('src/FreeTrain.Online.Content/bundled-v2.sha256')]
             frozen = json.loads((bundled.ROOT / 'prototype/content-artifacts.json').read_text())
