@@ -332,7 +332,8 @@ export type CommandPayload =
   | BorrowBank
   | DepositBank
   | RepayBank
-  | CancelDeposit;
+  | CancelDeposit
+  | TradeStock;
 export type LiveFleetPatch =
   | {
       replace: LiveFleetPatchReplacement;
@@ -2172,6 +2173,16 @@ export interface CancelDeposit {
   deposits: [EntityId, ...EntityId[]];
   mode: "now" | "atMaturity";
   expectedAmount: Counter;
+}
+/**
+ * P8-15 stock market buy or sell (StockMarketForm 購入/売却 through StockCompanyModule.buy/sell): amount trading units of 100 shares at the reviewed unit price, spending amount*price plus the 1% truncated commission (buy) or earning amount*price less it (sell) under Others, with price impact price*amount/total. The session revalidates the company quote's price, then refuses (never re-clamps) more units than the market floats (buy) or than are held (sell), more than the MAX the current cash allows (buy, calcBuyableStocks), and a stored price out of the Int32 range (ECON-D019). No trading-hour gate (ECON-D018).
+ */
+export interface TradeStock {
+  kind: "tradeStock";
+  query: EconomyQuery;
+  action: "buy" | "sell";
+  amount: number;
+  expectedPrice: Money;
 }
 export interface Accepted {
   type: "accepted";

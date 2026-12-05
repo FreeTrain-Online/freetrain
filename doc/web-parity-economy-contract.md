@@ -270,6 +270,20 @@ prices are recomputed and company trends re-aimed from the loaded price. The por
 exact continuation instead (the existing round-trip rule) and neither collapses nor
 re-accounts at load.
 
+## Addendum: P8-15 trade revalidation finding (5 December 2026)
+
+[Stock trading](web-parity-economy-stock-trading.md) applies ECON-D018, D019 and D025
+and adds no decision. The pinned review JSON is unchanged. It records one finding,
+flagged for owner review:
+
+**ECON-F004.** ECON-D018 keeps "FIFO price/quantity/cash revalidation". The only cash
+bound in ExAV is the buy editor's MAX (`calcBuyableStocks`: 99% of cash in whole units,
+capped by the float). `NumberEditEx` applies `numberMax` to its `+` and MAX buttons but
+not to typed digits, and `StockData.buy` checks no cash, so in ExAV a typed purchase can
+exceed the MAX and spend into bankruptcy rescues. The port reads the cash revalidation
+as the MAX with the current cash: a larger purchase is refused atomically
+(`StockTrading.Trade`), and a MAX purchase never needs a rescue.
+
 ## Cross-phase dependency handoff
 
 Consume [P7's city handoff](web-parity-p8-city-handoff.md) as delivered:

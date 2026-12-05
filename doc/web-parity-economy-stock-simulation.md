@@ -8,7 +8,7 @@ settle the month-start company accounts. All draws come from the saved
 `stock-economy`, `stock-effects` and `stock-tables` streams in source order. Seeded
 traces of more than a year across April match an independent model update by update.
 A save continues exactly, and a failed minute rolls back whole. Delivered at
-domain/session scope. Trading is P8-15; the market panel and any event news are P8-16.
+domain/session scope. Trading is [P8-15](web-parity-economy-stock-trading.md); the market panel and any event news are P8-16.
 Save 13 and protocol 16 are unchanged: the `stocks` state, codec and wire section
 already existed since P8-03/P8-05.
 

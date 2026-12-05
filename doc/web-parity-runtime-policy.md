@@ -49,6 +49,11 @@ economy component (Economy format 1), so the current contract is
 **Save13/protocol15**. Save12 is rejected as `incompatibleSave` and retained only
 under `historical/save-v12`; no conversion is installed.
 
+[P8-15 stock trading](web-parity-economy-stock-trading.md) adds the `tradeStock`
+command within protocol16 under the existing `company` quote. Holdings already lived
+in the saved `stocks` state, so no save change or migration is needed. Save13 is
+unchanged.
+
 [P8-11 bank domain](web-parity-economy-bank.md) adds the `bank` quote subject and the
 `borrowBank`, `depositBank`, `repayBank` and `cancelDeposit` commands within
 protocol16. Every mixed world has the (empty) bank, so no save change or migration is

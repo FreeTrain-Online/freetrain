@@ -66,6 +66,19 @@ Deno.test('bank commands carry the bank quote, an offered term and canonical pos
   const subject=structuredClone(borrow);subject.payload.query.subject='bond';assert.equal(validate(subject),false);
   const extra=structuredClone(borrow);extra.payload.loans=['1'];assert.equal(validate(extra),false);
 });
+Deno.test('stock trades carry a company quote, buy or sell, positive units and a canonical price', async () => {
+  const fixture=JSON.parse(await readFile(new URL('fixtures/command-stock-trade.json',root),'utf8'));
+  assert.ok(validate(fixture),JSON.stringify(validate.errors));
+  for(const [field,value] of [['action','short'],['amount',0],['amount','10'],['amount',1.5],['amount',2147483648],
+    ['expectedPrice',10000],['expectedPrice','010000'],['query',null]]) {
+    const invalid=structuredClone(fixture);invalid.payload[field]=value;
+    assert.equal(validate(invalid),false,field);
+  }
+  const sell=structuredClone(fixture);sell.payload.action='sell';assert.ok(validate(sell));
+  const negative=structuredClone(fixture);negative.payload.expectedPrice='-5';assert.ok(validate(negative));
+  const extra=structuredClone(fixture);extra.payload.status='open';assert.equal(validate(extra),false);
+  const missing=structuredClone(fixture);delete missing.payload.amount;assert.equal(validate(missing),false);
+});
 Deno.test('bankruptcy settings carry canonical positive increments only', async () => {
   const fixture=JSON.parse(await readFile(new URL('fixtures/command-bankruptcy.json',root),'utf8'));
   assert.ok(validate(fixture),JSON.stringify(validate.errors));

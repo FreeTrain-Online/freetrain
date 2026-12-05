@@ -892,6 +892,8 @@ public static class NetworkEndpoints
         RepayBankCommand repay => Economy(repay.Query) && repay.Amount > 0 && repay.Loans is {Length: > 0 and <= ProtocolIdentity.MaximumRailwayVoxels},
         CancelDepositCommand cancel => Economy(cancel.Query) && cancel.Mode != null && cancel.ExpectedAmount >= 0 &&
             cancel.Deposits is {Length: > 0 and <= ProtocolIdentity.MaximumRailwayVoxels},
+        // P8-15: the session revalidates subject, action, price, quantity and cash.
+        TradeStockCommand stock => Economy(stock.Query) && stock.Action != null && stock.Amount > 0 && stock.ExpectedPrice >= 0,
         // P8-08: positive amounts; the session admits only the three offers.
         ConfigureBankruptcyCommand bankruptcy => bankruptcy.ExpectedIncrement > 0 && bankruptcy.Increment > 0,
         RenameFleetCommand rename => rename.TrainId > 0 && rename.ExpectedRevision >= 0 && rename.Name is {Length: <= 256},

@@ -41,9 +41,9 @@ do not record original-runtime observations.
 | Bank hours | 20 | 08:59/09:00/16:59/17:00/17:59/18:00, Thursday/Friday after close, weekend, Monday opening, weekday national holiday open; source `spanToOpen` admission versus the ECON-D014 gate and next opening. P8-11/12. |
 | Bank settings | 5 | Bundled manifest (9/17, all four operations), defaults, `available="false"` precedence, 0..24 clamps, equal hours skipping the close timer. P8-11/12. |
 | Bank traces | 11 | Borrow, partial/full/multi-loan repayment, MAX fill and clamps, warning, due, deposit renewal compounding, cancel-at-due, early cancellation in years 0/1/2, quick 95/25% deposits; source and corrected traces side by side. P8-11/12. |
-| Stock trades | 5 | SCN-029, clamps and rejections, average-cost reset, Int32 boundary at product+commission, stored-price overflow rejection. P8-13/16. |
+| Stock trades | 5 | SCN-029, clamps and rejections, average-cost reset, Int32 boundary at product+commission, stored-price overflow rejection. P8-13/16; consumed through production by [P8-15](web-parity-economy-stock-trading.md). |
 | Stock trends | 14 | Creation draws, rising/falling/still/negative-truncation progressions, apply with/without intensity, setGap without re-aiming and its clamp. P8-13/14. |
-| Bundled companies | 71 | Every bundled company: score, sales, benefit, dividend, trend-neutral unit price and the MAX purchase at 15,000,000,000 (ECON-F002). P8-13/15. |
+| Bundled companies | 71 | Every bundled company: score, sales, benefit, dividend, trend-neutral unit price and the MAX purchase at 15,000,000,000 (ECON-F002). P8-13/15; MAX purchases booked through production by P8-15. |
 | Stock accounting | 6 | Undersupplied/saturated branches, negative benefit, trend-applied price with economy dependency, zero total score in both branches (ECON-D024). P8-13/15. |
 | Stock schedule | 2 | Updates at 01/04/07/…/22 from an 08:00 creation, new-day/events at 01:00, month-start accounts, UI refresh gate and market status. P8-13/14. |
 | Stock events | 6 | `eventSpans` parsing (bundled, the commented suffix list, short and long lists), creation seeding from day-of-month and the firing/rescheduling draw order. P8-13/14. |

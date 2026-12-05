@@ -1569,6 +1569,9 @@
         },
         {
           "$ref": "#/$defs/CancelDeposit"
+        },
+        {
+          "$ref": "#/$defs/TradeStock"
         }
       ]
     },
@@ -10368,6 +10371,40 @@
         },
         "expectedAmount": {
           "$ref": "#/$defs/Counter"
+        }
+      }
+    },
+    "TradeStock": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "P8-15 stock market buy or sell (StockMarketForm 購入/売却 through StockCompanyModule.buy/sell): amount trading units of 100 shares at the reviewed unit price, spending amount*price plus the 1% truncated commission (buy) or earning amount*price less it (sell) under Others, with price impact price*amount/total. The session revalidates the company quote's price, then refuses (never re-clamps) more units than the market floats (buy) or than are held (sell), more than the MAX the current cash allows (buy, calcBuyableStocks), and a stored price out of the Int32 range (ECON-D019). No trading-hour gate (ECON-D018).",
+      "required": [
+        "kind",
+        "query",
+        "action",
+        "amount",
+        "expectedPrice"
+      ],
+      "properties": {
+        "kind": {
+          "const": "tradeStock"
+        },
+        "query": {
+          "$ref": "#/$defs/EconomyQuery"
+        },
+        "action": {
+          "enum": [
+            "buy",
+            "sell"
+          ]
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expectedPrice": {
+          "$ref": "#/$defs/Money"
         }
       }
     },

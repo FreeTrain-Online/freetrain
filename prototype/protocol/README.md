@@ -19,6 +19,15 @@ observed revision and minute. It issues no quote: a trade still reviews one comp
 through `/api/economy/preview`. Snapshot, delta, command and save shapes are unchanged.
 See [subsidiary trading](../../doc/web-parity-economy-market.md).
 
+P8-15 adds, within protocol 16, the `tradeStock` command: an `EconomyQuery` with subject
+`company`, `action` `buy` or `sell`, a positive integer `amount` in trading units of 100
+shares and `expectedPrice` (the quoted unit price). It spends or earns
+`amount*price` plus or minus the 1% truncated commission under Others and moves the
+price by `price*amount/total`. The session refuses a moved price as `staleRevision`, and
+more units than float or are held, more than the cash MAX allows, or a stored price out
+of range as `operationUnavailable`. There is no trading-hour gate. Snapshot, delta and
+save shapes are unchanged. See [stock trading](../../doc/web-parity-economy-stock-trading.md).
+
 P8-11 adds, within protocol 16, the bank. `EconomyQuery` gains the subject `bank`
 (id `1`), whose `EconomyPreview.bank` is the counter: status, next opening, debt limit
 (the amount), totals, the 1/3/5-year rates, and each loan and deposit's `amountToday` and

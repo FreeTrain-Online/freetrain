@@ -116,6 +116,7 @@ inconsistent result is refused and needs resynchronization.
 No other family has a command yet: subsidiary buy/sell (P8-09), bank (P8-11, after
 ECON-Q001/Q002) and stock trades (P8-15) reuse this query fence, quote review and
 FIFO path. P8-11 delivers the bank commands; see the [bank domain](web-parity-economy-bank.md).
+P8-15 delivers `tradeStock`; see [stock trading](web-parity-economy-stock-trading.md).
 
 ## Verification
 

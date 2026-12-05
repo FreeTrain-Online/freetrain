@@ -68,6 +68,14 @@ public sealed record InvestStadiumCommand(EconomyQuery Query, string Action, lon
 // expected price is the reviewed quote, revalidated with listing and ownership.
 public sealed record TradeSubsidiaryCommand(EconomyQuery Query, string Action, long ExpectedPrice) : CommandPayload;
 
+// P8-15 StockMarketForm 購入/売却 (StockCompanyModule.buy/sell) under a company
+// quote: Action is buy or sell, Amount the units (百株, 100 shares each) the
+// reviewing client offered, ExpectedPrice the quoted unit price. FIFO revalidates
+// the price, the units in the market (buy) or held (sell) and the MAX the current
+// cash allows (buy), refusing rather than re-clamping; there is no trading-hour
+// gate (ECON-D018). Spend or earn amount*price +/- the 1% commission under Others.
+public sealed record TradeStockCommand(EconomyQuery Query, string Action, int Amount, long ExpectedPrice) : CommandPayload;
+
 // P8-11 bank counter transactions (BankCounterForm), each under a bank quote
 // (subject bank, id 1) and the status-OPEN gate at execution (ECON-D014). Years is
 // 1, 3 or 5. Amounts are already clamped by the reviewing client; an amount the

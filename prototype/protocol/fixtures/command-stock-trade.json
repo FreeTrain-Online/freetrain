@@ -1,0 +1,19 @@
+{
+  "type": "command",
+  "requestId": "stock-trade-1",
+  "expectedWorldEpoch": "1",
+  "payload": {
+    "kind": "tradeStock",
+    "query": {
+      "expectedWorldEpoch": "1",
+      "expectedRevision": "42",
+      "expectedMinute": "480",
+      "expectedContentVersion": "mixed-railway-content-1",
+      "subject": "company",
+      "id": "1801"
+    },
+    "action": "buy",
+    "amount": 10,
+    "expectedPrice": "10000"
+  }
+}
