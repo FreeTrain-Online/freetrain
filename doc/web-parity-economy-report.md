@@ -53,8 +53,9 @@ is always 0. No bundled caller constructs a core `Debt`, and `FloatingAsset`'s
 `addDebt` call is commented out. The port shows `BankState.TotalDebt`; a world
 without economy state shows 0. A code comment in
 [AccountReportSession.cs](../src/FreeTrain.Online.Session/AccountReportSession.cs)
-records the discrepancy. `TotalDebt` is the bank's running total (ECON-Q001 is
-still open for P8-11), so the parser accepts any Int64 and shows it raw.
+records the discrepancy. `TotalDebt` is the bank's running total, so the parser
+accepts any Int64 and shows it raw. P8-11 settled ECON-Q001 as ECON-D035, but partial
+repayments can still make the total negative.
 
 ## Browser workflow
 

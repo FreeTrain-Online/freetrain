@@ -53,12 +53,16 @@ export function parseEconomyPreview(value:unknown):import('../generated/contract
   if(!validateEconomy(value))throw new Error('Invalid economy preview');
   const p=value as import('../generated/contracts.ts').EconomyPreview,q=p.query;
   // Exactly the inspected subject, whose identity echoes the query.
-  const subjects={subsidiary:p.subsidiary?.structureId,loan:p.loan?.id,deposit:p.deposit?.id,company:p.company?.id,stadium:p.stadium?.ownerId};
+  const subjects={subsidiary:p.subsidiary?.structureId,loan:p.loan?.id,deposit:p.deposit?.id,company:p.company?.id,stadium:p.stadium?.ownerId,
+    bank:p.bank&&'1'};
   const present=Object.entries(subjects).filter(([,id])=>id!==undefined);
   if(present.length!==1||present[0][0]!==q.subject||present[0][1]!==q.id||
     q.subject==='subsidiary'&&p.amount!==p.subsidiary!.marketPrice||q.subject==='company'&&p.amount!==String(p.company!.price)||
     q.subject in economyAmounts&&p.amount!==economyAmounts[q.subject]||
-    (q.subject==='loan'||q.subject==='deposit')&&(p.reason===null)===(p.loan??p.deposit)!.closed)throw new Error('Inconsistent economy preview');
+    (q.subject==='loan'||q.subject==='deposit')&&(p.reason===null)===(p.loan??p.deposit)!.closed||
+    // P8-11: the bank quote is the debt limit; only an open counter has no reason.
+    q.subject==='bank'&&(p.amount!==p.bank!.debtLimit||(p.reason===null)!==(p.bank!.status==='open')||
+      p.bank!.terms.map(t=>t.years).join()!=='1,3,5'))throw new Error('Inconsistent economy preview');
   return p;
 }
 const validateRemoval=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/RemovalPreview'});

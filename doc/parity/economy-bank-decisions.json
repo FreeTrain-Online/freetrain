@@ -1,0 +1,717 @@
+{
+ "schemaVersion": 1,
+ "slice": "P8-11",
+ "reviewedOn": "2026-12-05",
+ "status": "owner-decided-bank-traces",
+ "policy": "ECON-POLICY-001",
+ "fixturesSha256": "feaf2382d5efc69ee84c16a242693cb93b76282e71e6e58919e19461e176cad2",
+ "decisions": [
+  {
+   "id": "ECON-D035",
+   "question": "ECON-Q001",
+   "status": "owner-directed-correction",
+   "decidedOn": "2026-12-05",
+   "exavDiscrepancy": "BankModule.repay applies `_totalDebt -= amount` after DebtEx.Repay. A repayment that closes the loan has already cancelled it, and Cancel recalculated the totals. Under ECON-D011 (remove, then recalculate) the closing repayment is therefore subtracted twice: a sole loan repaid in full leaves totalDebt at minus the payment (-619,462 in bank-loan-partial-then-full), the ECON-D012 limit above 5,000,000,000 and ECON-D005 liabilities negative.",
+   "adaptedBehavior": "When a repayment closes the loan, the totals come from the recalculation only; the trailing decrement applies to partial repayments alone. Partial repayments keep the source running-total arithmetic (ECON-D011).",
+   "codeComment": "BankCounter.Repay",
+   "fixtures": [
+    "bank-loan-partial-then-full",
+    "bank-two-loans-remainder"
+   ]
+  },
+  {
+   "id": "ECON-D036",
+   "question": "ECON-Q002",
+   "status": "owner-directed-correction",
+   "decidedOn": "2026-12-05",
+   "exavDiscrepancy": "FloatingAsset registers its due one-shot once and Cancel never unregisters it. A loan repaid in full is charged principal plus interest again at its original due date (640,217 in bank-loan-partial-then-full); an early-cancelled deposit renews silently every term; a deposit set to cancel at maturity and then cancelled pays out twice (bank-deposit-double-payout).",
+   "adaptedBehavior": "Cancelling an instrument (full repayment, immediate deposit cancellation, due) removes it with its due callback, as ECON-D016/D029/D030 already do for the warning and owner removal. A closed instrument is never retained.",
+   "codeComment": "BankCounter.Close",
+   "fixtures": [
+    "bank-loan-partial-then-full",
+    "bank-deposit-orphan-renewal",
+    "bank-deposit-double-payout"
+   ]
+  }
+ ],
+ "traces": [
+  {
+   "id": "bank-loan-full-cycle",
+   "ownerQuestions": [],
+   "decided": [
+    {
+     "at": "Y1-04-03 10:00",
+     "event": "borrow",
+     "bookings": [
+      [
+       "earn",
+       1000000
+      ]
+     ],
+     "cash": 15001000000,
+     "totalDebt": 1000000,
+     "totalDeposit": 0,
+     "limit": 4999000000,
+     "summaryLiabilities": 1000000,
+     "principal": 1000000,
+     "clamped": false
+    },
+    {
+     "at": "Y2-03-04 10:00",
+     "event": "loanWarning",
+     "bookings": [],
+     "cash": 15001000000,
+     "totalDebt": 1000000,
+     "totalDeposit": 0,
+     "limit": 4999000000,
+     "summaryLiabilities": 1000000,
+     "loan": 0,
+     "warned": true,
+     "orphan": false
+    },
+    {
+     "at": "Y2-04-03 10:00",
+     "event": "loanDue",
+     "bookings": [
+      [
+       "spend",
+       1049999
+      ]
+     ],
+     "cash": 14999950001,
+     "totalDebt": 0,
+     "totalDeposit": 0,
+     "limit": 5000000000,
+     "summaryLiabilities": 0,
+     "loan": 0,
+     "orphan": false
+    }
+   ]
+  },
+  {
+   "id": "bank-loan-partial-then-full",
+   "ownerQuestions": [
+    "ECON-Q001",
+    "ECON-Q002"
+   ],
+   "decided": [
+    {
+     "at": "Y1-04-03 10:00",
+     "event": "borrow",
+     "bookings": [
+      [
+       "earn",
+       1000000
+      ]
+     ],
+     "cash": 15001000000,
+     "totalDebt": 1000000,
+     "totalDeposit": 0,
+     "limit": 4999000000,
+     "summaryLiabilities": 1000000,
+     "principal": 1000000,
+     "clamped": false
+    },
+    {
+     "at": "Y1-10-02 10:00",
+     "event": "repay",
+     "bookings": [
+      [
+       "spend",
+       400000
+      ]
+     ],
+     "cash": 15000600000,
+     "totalDebt": 600000,
+     "totalDeposit": 0,
+     "limit": 4999400000,
+     "summaryLiabilities": 600000,
+     "clamped": false
+    },
+    {
+     "at": "Y1-10-03 10:00",
+     "event": "repay",
+     "bookings": [
+      [
+       "spend",
+       619462
+      ]
+     ],
+     "cash": 14999980538,
+     "totalDebt": 0,
+     "totalDeposit": 0,
+     "limit": 5000000000,
+     "summaryLiabilities": 0,
+     "clamped": true
+    }
+   ]
+  },
+  {
+   "id": "bank-two-loans-remainder",
+   "ownerQuestions": [
+    "ECON-Q001"
+   ],
+   "decided": [
+    {
+     "at": "Y1-04-03 10:00",
+     "event": "borrow",
+     "bookings": [
+      [
+       "earn",
+       2000000
+      ]
+     ],
+     "cash": 15002000000,
+     "totalDebt": 2000000,
+     "totalDeposit": 0,
+     "limit": 4998000000,
+     "summaryLiabilities": 2000000,
+     "principal": 2000000,
+     "clamped": false
+    },
+    {
+     "at": "Y1-04-03 11:00",
+     "event": "borrow",
+     "bookings": [
+      [
+       "earn",
+       1000000
+      ]
+     ],
+     "cash": 15003000000,
+     "totalDebt": 3000000,
+     "totalDeposit": 0,
+     "limit": 4997000000,
+     "summaryLiabilities": 3000000,
+     "principal": 1000000,
+     "clamped": false
+    },
+    {
+     "at": "Y1-04-04 10:00",
+     "event": "repay",
+     "bookings": [
+      [
+       "spend",
+       1000000
+      ],
+      [
+       "spend",
+       500000
+      ]
+     ],
+     "cash": 15001500000,
+     "totalDebt": 1599999,
+     "totalDeposit": 0,
+     "limit": 4998400001,
+     "summaryLiabilities": 1599999,
+     "clamped": false
+    },
+    {
+     "at": "Y1-04-05 10:00",
+     "event": "borrow",
+     "bookings": [
+      [
+       "earn",
+       4998400001
+      ]
+     ],
+     "cash": 19999900001,
+     "totalDebt": 5000000000,
+     "totalDeposit": 0,
+     "limit": 0,
+     "summaryLiabilities": 5000000000,
+     "principal": 4998400001,
+     "clamped": true
+    },
+    {
+     "at": "Y2-03-04 10:00",
+     "event": "loanWarning",
+     "bookings": [],
+     "cash": 19999900001,
+     "totalDebt": 5000000000,
+     "totalDeposit": 0,
+     "limit": 0,
+     "summaryLiabilities": 5000000000,
+     "loan": 0,
+     "warned": true,
+     "orphan": false
+    },
+    {
+     "at": "Y2-04-03 10:00",
+     "event": "loanDue",
+     "bookings": [
+      [
+       "spend",
+       1575072
+      ]
+     ],
+     "cash": 19998324929,
+     "totalDebt": 6747840001,
+     "totalDeposit": 0,
+     "limit": -1747840001,
+     "summaryLiabilities": 6747840001,
+     "loan": 0,
+     "orphan": false
+    }
+   ]
+  },
+  {
+   "id": "bank-loan-limit-clamp",
+   "ownerQuestions": [],
+   "decided": [
+    {
+     "at": "Y1-04-03 10:00",
+     "event": "borrow",
+     "bookings": [
+      [
+       "earn",
+       4000000
+      ]
+     ],
+     "cash": 15004000000,
+     "totalDebt": 4000000,
+     "totalDeposit": 0,
+     "limit": 4996000000,
+     "summaryLiabilities": 4000000,
+     "principal": 4000000,
+     "clamped": false
+    },
+    {
+     "at": "Y1-04-03 10:10",
+     "event": "borrow",
+     "bookings": [
+      [
+       "earn",
+       4996000000
+      ]
+     ],
+     "cash": 20000000000,
+     "totalDebt": 5000000000,
+     "totalDeposit": 0,
+     "limit": 0,
+     "summaryLiabilities": 5000000000,
+     "principal": 4996000000,
+     "clamped": true
+    },
+    {
+     "at": "Y1-04-03 10:20",
+     "event": "borrow",
+     "bookings": [],
+     "cash": 20000000000,
+     "totalDebt": 5000000000,
+     "totalDeposit": 0,
+     "limit": 0,
+     "summaryLiabilities": 5000000000,
+     "principal": 0,
+     "clamped": true
+    }
+   ]
+  },
+  {
+   "id": "bank-deposit-renewal",
+   "ownerQuestions": [],
+   "decided": [
+    {
+     "at": "Y1-04-03 10:00",
+     "event": "deposit",
+     "bookings": [
+      [
+       "spend",
+       100000
+      ]
+     ],
+     "cash": 14999900000,
+     "totalDebt": 0,
+     "totalDeposit": 100000,
+     "limit": 5000000000,
+     "summaryLiabilities": 0,
+     "principal": 100000,
+     "clamped": false
+    },
+    {
+     "at": "Y2-04-03 10:00",
+     "event": "depositRenewed",
+     "bookings": [],
+     "cash": 14999900000,
+     "totalDebt": 0,
+     "totalDeposit": 100000,
+     "limit": 5000000000,
+     "summaryLiabilities": 0,
+     "deposit": 0,
+     "corpus": 100250,
+     "due": "Y3-04-03 10:00",
+     "orphan": false
+    },
+    {
+     "at": "Y3-04-03 10:00",
+     "event": "depositRenewed",
+     "bookings": [],
+     "cash": 14999900000,
+     "totalDebt": 0,
+     "totalDeposit": 100000,
+     "limit": 5000000000,
+     "summaryLiabilities": 0,
+     "deposit": 0,
+     "corpus": 100500,
+     "due": "Y4-04-03 10:00",
+     "orphan": false
+    }
+   ]
+  },
+  {
+   "id": "bank-deposit-cancel-at-due",
+   "ownerQuestions": [],
+   "decided": [
+    {
+     "at": "Y1-04-03 10:00",
+     "event": "deposit",
+     "bookings": [
+      [
+       "spend",
+       100000
+      ]
+     ],
+     "cash": 14999900000,
+     "totalDebt": 0,
+     "totalDeposit": 100000,
+     "limit": 5000000000,
+     "summaryLiabilities": 0,
+     "principal": 100000,
+     "clamped": false
+    },
+    {
+     "at": "Y1-04-03 10:10",
+     "event": "cancelAtDue",
+     "bookings": [],
+     "cash": 14999900000,
+     "totalDebt": 0,
+     "totalDeposit": 100000,
+     "limit": 5000000000,
+     "summaryLiabilities": 0
+    },
+    {
+     "at": "Y2-04-03 10:00",
+     "event": "depositMatured",
+     "bookings": [
+      [
+       "earn",
+       100250
+      ]
+     ],
+     "cash": 15000000250,
+     "totalDebt": 0,
+     "totalDeposit": 0,
+     "limit": 5000000000,
+     "summaryLiabilities": 0,
+     "deposit": 0,
+     "orphan": false
+    }
+   ]
+  },
+  {
+   "id": "bank-deposit-early-cancel-years",
+   "ownerQuestions": [],
+   "decided": [
+    {
+     "at": "Y1-04-03 10:00",
+     "event": "deposit",
+     "bookings": [
+      [
+       "spend",
+       1000000
+      ]
+     ],
+     "cash": 14999000000,
+     "totalDebt": 0,
+     "totalDeposit": 1000000,
+     "limit": 5000000000,
+     "summaryLiabilities": 0,
+     "principal": 1000000,
+     "clamped": false
+    },
+    {
+     "at": "Y1-04-03 10:00",
+     "event": "deposit",
+     "bookings": [
+      [
+       "spend",
+       1000000
+      ]
+     ],
+     "cash": 14998000000,
+     "totalDebt": 0,
+     "totalDeposit": 2000000,
+     "limit": 5000000000,
+     "summaryLiabilities": 0,
+     "principal": 1000000,
+     "clamped": false
+    },
+    {
+     "at": "Y1-04-03 10:00",
+     "event": "deposit",
+     "bookings": [
+      [
+       "spend",
+       1000000
+      ]
+     ],
+     "cash": 14997000000,
+     "totalDebt": 0,
+     "totalDeposit": 3000000,
+     "limit": 5000000000,
+     "summaryLiabilities": 0,
+     "principal": 1000000,
+     "clamped": false
+    },
+    {
+     "at": "Y1-08-01 10:00",
+     "event": "cancelNow",
+     "bookings": [
+      [
+       "earn",
+       1000000
+      ]
+     ],
+     "cash": 14998000000,
+     "totalDebt": 0,
+     "totalDeposit": 2045000,
+     "limit": 5000000000,
+     "summaryLiabilities": 0
+    },
+    {
+     "at": "Y2-04-03 10:00",
+     "event": "cancelNow",
+     "bookings": [
+      [
+       "earn",
+       1002500
+      ]
+     ],
+     "cash": 14999002500,
+     "totalDebt": 0,
+     "totalDeposit": 1022500,
+     "limit": 5000000000,
+     "summaryLiabilities": 0
+    },
+    {
+     "at": "Y3-04-04 10:00",
+     "event": "cancelNow",
+     "bookings": [
+      [
+       "earn",
+       1005000
+      ]
+     ],
+     "cash": 15000007500,
+     "totalDebt": 0,
+     "totalDeposit": 0,
+     "limit": 5000000000,
+     "summaryLiabilities": 0
+    }
+   ]
+  },
+  {
+   "id": "bank-quick-deposit-and-recalc",
+   "ownerQuestions": [],
+   "decided": [
+    {
+     "at": "Y1-04-03 10:00",
+     "event": "borrow",
+     "bookings": [
+      [
+       "earn",
+       1000000
+      ]
+     ],
+     "cash": 21000000,
+     "totalDebt": 1000000,
+     "totalDeposit": 0,
+     "limit": 4999000000,
+     "summaryLiabilities": 1000000,
+     "principal": 1000000,
+     "clamped": false
+    },
+    {
+     "at": "Y1-04-03 10:10",
+     "event": "deposit",
+     "bookings": [
+      [
+       "spend",
+       19950000
+      ]
+     ],
+     "cash": 1050000,
+     "totalDebt": 1000000,
+     "totalDeposit": 19950000,
+     "limit": 4999000000,
+     "summaryLiabilities": 1000000,
+     "principal": 19950000,
+     "clamped": false
+    },
+    {
+     "at": "Y1-04-03 10:20",
+     "event": "deposit",
+     "bookings": [
+      [
+       "spend",
+       262500
+      ]
+     ],
+     "cash": 787500,
+     "totalDebt": 1000000,
+     "totalDeposit": 20212500,
+     "limit": 4999000000,
+     "summaryLiabilities": 1000000,
+     "principal": 262500,
+     "clamped": false
+    },
+    {
+     "at": "Y1-04-03 10:30",
+     "event": "deposit",
+     "bookings": [
+      [
+       "spend",
+       787500
+      ]
+     ],
+     "cash": 0,
+     "totalDebt": 1000000,
+     "totalDeposit": 21000000,
+     "limit": 4999000000,
+     "summaryLiabilities": 1000000,
+     "principal": 787500,
+     "clamped": true
+    },
+    {
+     "at": "Y1-04-03 10:40",
+     "event": "cancelNow",
+     "bookings": [
+      [
+       "earn",
+       262500
+      ]
+     ],
+     "cash": 262500,
+     "totalDebt": 1049999,
+     "totalDeposit": 21986343,
+     "limit": 4998950001,
+     "summaryLiabilities": 1049999
+    }
+   ]
+  },
+  {
+   "id": "bank-deposit-orphan-renewal",
+   "ownerQuestions": [
+    "ECON-Q002"
+   ],
+   "decided": [
+    {
+     "at": "Y1-04-03 10:00",
+     "event": "deposit",
+     "bookings": [
+      [
+       "spend",
+       100000
+      ]
+     ],
+     "cash": 14999900000,
+     "totalDebt": 0,
+     "totalDeposit": 100000,
+     "limit": 5000000000,
+     "summaryLiabilities": 0,
+     "principal": 100000,
+     "clamped": false
+    },
+    {
+     "at": "Y1-06-01 10:00",
+     "event": "cancelNow",
+     "bookings": [
+      [
+       "earn",
+       100000
+      ]
+     ],
+     "cash": 15000000000,
+     "totalDebt": 0,
+     "totalDeposit": 0,
+     "limit": 5000000000,
+     "summaryLiabilities": 0
+    }
+   ]
+  },
+  {
+   "id": "bank-deposit-double-payout",
+   "ownerQuestions": [
+    "ECON-Q002"
+   ],
+   "decided": [
+    {
+     "at": "Y1-04-03 10:00",
+     "event": "deposit",
+     "bookings": [
+      [
+       "spend",
+       100000
+      ]
+     ],
+     "cash": 14999900000,
+     "totalDebt": 0,
+     "totalDeposit": 100000,
+     "limit": 5000000000,
+     "summaryLiabilities": 0,
+     "principal": 100000,
+     "clamped": false
+    },
+    {
+     "at": "Y1-04-03 10:10",
+     "event": "cancelAtDue",
+     "bookings": [],
+     "cash": 14999900000,
+     "totalDebt": 0,
+     "totalDeposit": 100000,
+     "limit": 5000000000,
+     "summaryLiabilities": 0
+    },
+    {
+     "at": "Y1-06-01 10:00",
+     "event": "cancelNow",
+     "bookings": [
+      [
+       "earn",
+       100000
+      ]
+     ],
+     "cash": 15000000000,
+     "totalDebt": 0,
+     "totalDeposit": 0,
+     "limit": 5000000000,
+     "summaryLiabilities": 0
+    }
+   ]
+  },
+  {
+   "id": "bank-loan-max-fill",
+   "ownerQuestions": [],
+   "decided": [
+    {
+     "at": "Y1-04-03 10:00",
+     "event": "borrow",
+     "bookings": [
+      [
+       "earn",
+       5000000000
+      ]
+     ],
+     "cash": 20000000000,
+     "totalDebt": 5000000000,
+     "totalDeposit": 0,
+     "limit": 0,
+     "summaryLiabilities": 5000000000,
+     "principal": 5000000000,
+     "clamped": false
+    }
+   ]
+  }
+ ],
+ "sha256": "6b5e47569f219514259ad16c530b7557019777ba9d89a2b5e7335b9994069a3b"
+}

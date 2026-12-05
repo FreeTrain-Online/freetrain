@@ -33,9 +33,12 @@ public sealed partial class SessionHost
         // inspected subject, which game days and timers revise every minute.
         // P8-09: a subsidiary changes only when repriced or traded, so its listing,
         // ownership and market values stay committed (ECON-D008 fresh review).
+        // P8-11: a bank quote commits to the debt limit and the open status (the
+        // amount and reason); its next-opening minute and instrument values are
+        // revalidated by each transaction instead.
         object value = preview switch {
             CornerTerrainPreviewRead terrain => terrain with { GeometryRevision = 0 },
-            EconomyPreviewRead economy => economy with { Loan = null, Deposit = null, Company = null, Stadium = null },
+            EconomyPreviewRead economy => economy with { Loan = null, Deposit = null, Company = null, Stadium = null, Bank = null },
             _ => preview!
         };
         IEnumerable<PositionRead> positions = preview switch {

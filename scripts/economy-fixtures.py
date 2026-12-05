@@ -302,7 +302,12 @@ def bank_settings(i):
                 closeStatusTimer=hours['open'] % 24 != hours['close'] % 24)
 
 
-def bank_trace(i, adapted):
+def bank_trace(i, adapted, decided=False):
+    # decided applies the P8-11 owner decisions on top of the adapted rules (never
+    # used for P8-02 literals): ECON-D035 (ECON-Q001) takes the totals of a
+    # closing repayment from the recalculation only, and ECON-D036 (ECON-Q002)
+    # cancels a closed instrument's due callback with it.
+    require(adapted or not decided, 'Decisions apply to the adapted trace only')
     cash = i['cash']; debts, deposits, made = [], [], []; tot = dict(debt=0, deposit=0); queue = []; seq = [0]; out = []
     limit = lambda: (5_000_000_000 if adapted else 5_000_000) - tot['debt']
 
@@ -345,7 +350,7 @@ def bank_trace(i, adapted):
     ops = sorted(((minute(o['at']), n, o) for n, o in enumerate(i['operations'])), key=lambda x: x[:2])
     end = minute(i['until'])
     while True:
-        while queue and adapted and queue[0][2] == 'loanWarning' and not made[queue[0][3]]['open']:
+        while queue and adapted and (decided or queue[0][2] == 'loanWarning') and not made[queue[0][3]]['open']:
             heapq.heappop(queue)
         if ops and (not queue or ops[0][0] < queue[0][0]):
             t, _, o = ops.pop(0); op = o['op']
@@ -374,10 +379,11 @@ def bank_trace(i, adapted):
                     part = pay if pay < left else left
                     if part == today(a, t):
                         money('spend', part); close(a)
+                        if not decided: tot['debt'] -= part
                     else:
                         real = trunc(part / (1.0 + a['rate'] * (t - a['begin']) / YEAR))
                         money('spend', part); a['fixed'] += part - real; a['corpus'] -= real
-                    tot['debt'] -= part
+                        tot['debt'] -= part
                     if pay >= left: break
                     left -= pay
                 emit(t, 'repay', clamped=o['amount'] > most)

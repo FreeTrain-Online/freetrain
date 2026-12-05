@@ -8,6 +8,8 @@ function present(read:ReadState,subject:Subject,id:string):boolean {
  // P8-09: every city world has the subsidiary market; before its first listing
  // or trade the world carries no economy state (the empty economy).
  if(subject==='subsidiary')return !!read.mixed?.city?.structures.some(s=>s.id===id&&s.subsidiary&&!s.construction.length);
+ // P8-11: every mixed world has the single bank (id 1), empty until first used.
+ if(subject==='bank')return !!read.mixed&&id==='1';
  const e=read.mixed?.economy;if(!e)return false;
  switch(subject){
   case 'loan':return e.bank.loans.some(l=>l.id===id);

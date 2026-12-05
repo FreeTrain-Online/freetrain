@@ -1,0 +1,18 @@
+{
+  "type": "command",
+  "requestId": "bank-borrow-1",
+  "expectedWorldEpoch": "1",
+  "payload": {
+    "kind": "borrowBank",
+    "query": {
+      "expectedWorldEpoch": "1",
+      "expectedRevision": "42",
+      "expectedMinute": "133080",
+      "expectedContentVersion": "mixed-railway-content-1",
+      "subject": "bank",
+      "id": "1"
+    },
+    "years": 3,
+    "amount": "2000000"
+  }
+}

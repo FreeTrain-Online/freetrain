@@ -44,14 +44,22 @@ public sealed record EconomyQuery(long ExpectedWorldEpoch, long ExpectedRevision
 // P8-09 adds the market window's 収支/売上/経費 (profit, sales, cost) columns.
 public sealed record SubsidiaryQuoteRead(long StructureId, bool Listed, bool Owned, long? ListedMinute, long MarketPrice,
     long Profit, long Sales, long Cost);
+// P8-11 bank counter (subject bank, id 1): BankModule.status with the next
+// opening (ECON-D014), the ECON-D012 debt limit, the running totals, the three
+// offered terms' binary64 rates and every instrument's amountToday/amountDue.
+public sealed record BankTermRead(int Years, double LoanRate, double DepositRate);
+public sealed record BankInstrumentRead(long Id, long AmountToday, long AmountDue);
+public sealed record BankCounterRead(string Status, long NextOpening, long DebtLimit, long TotalDebt, long TotalDeposit,
+    BankTermRead[] Terms, BankInstrumentRead[] Loans, BankInstrumentRead[] Deposits);
 // Amount is the subject's quote: the market price, the maturity amount, the
-// per-unit share price or the stadium upkeep cost.
+// per-unit share price, the stadium upkeep cost or the bank's debt limit.
 public sealed record EconomyPreviewRead(EconomyQuery Query, string? Reason, long Amount,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SubsidiaryQuoteRead? Subsidiary = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BankLoanRead? Loan = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BankDepositRead? Deposit = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StockCompanyRead? Company = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StadiumRead? Stadium = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StadiumRead? Stadium = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BankCounterRead? Bank = null);
 // StadiumStructure.reinforce / doPR: spend the upkeep cost under the SoccerTeam
 // genre. Action is reinforce or publicize; the expected cost is the quote.
 public sealed record InvestStadiumCommand(EconomyQuery Query, string Action, long ExpectedCost) : CommandPayload;
@@ -59,6 +67,18 @@ public sealed record InvestStadiumCommand(EconomyQuery Query, string Action, lon
 // current market price under the Subsidiaries genre. Action is buy or sell; the
 // expected price is the reviewed quote, revalidated with listing and ownership.
 public sealed record TradeSubsidiaryCommand(EconomyQuery Query, string Action, long ExpectedPrice) : CommandPayload;
+
+// P8-11 bank counter transactions (BankCounterForm), each under a bank quote
+// (subject bank, id 1) and the status-OPEN gate at execution (ECON-D014). Years is
+// 1, 3 or 5. Amounts are already clamped by the reviewing client; an amount the
+// fresh limit, cash or repayable total exceeds is refused, never re-clamped.
+// Borrow earns, deposit spends and repay spends under Others. Repay spreads the
+// amount over the loans in the given order. Cancel is now (expectedAmount is the
+// payout) or atMaturity (expectedAmount 0; renewal stops, nothing is booked).
+public sealed record BorrowBankCommand(EconomyQuery Query, int Years, long Amount) : CommandPayload;
+public sealed record DepositBankCommand(EconomyQuery Query, int Years, long Amount) : CommandPayload;
+public sealed record RepayBankCommand(EconomyQuery Query, long[] Loans, long Amount) : CommandPayload;
+public sealed record CancelDepositCommand(EconomyQuery Query, long[] Deposits, string Mode, long ExpectedAmount) : CommandPayload;
 
 // P8-08 (ECON-D006): the shared bankruptcy increment, Owner only. Expected is the
 // increment the Owner reviewed; a different current value is staleRevision.

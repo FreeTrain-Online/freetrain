@@ -1,0 +1,21 @@
+{
+  "type": "command",
+  "requestId": "bank-repay-1",
+  "expectedWorldEpoch": "1",
+  "payload": {
+    "kind": "repayBank",
+    "query": {
+      "expectedWorldEpoch": "1",
+      "expectedRevision": "42",
+      "expectedMinute": "133080",
+      "expectedContentVersion": "mixed-railway-content-1",
+      "subject": "bank",
+      "id": "1"
+    },
+    "loans": [
+      "2",
+      "1"
+    ],
+    "amount": "1500000"
+  }
+}

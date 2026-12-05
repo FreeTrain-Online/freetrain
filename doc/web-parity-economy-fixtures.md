@@ -84,7 +84,12 @@ companies. Company 3872 overflows only once the commission is added, so
 **62** source spends wrap. The smallest capital whose MAX purchase crosses Int32
 is **2,169,176,146** (company 5405).
 
-## Open owner questions (block P8-11)
+## Owner questions (settled 5 December 2026 for P8-11)
+
+The owner settled both questions as recommended: ECON-Q001 as **ECON-D035** and
+ECON-Q002 as **ECON-D036**. This signed record keeps them as they stood. The decided
+traces are a separate checked record, [economy-bank-decisions.json](parity/economy-bank-decisions.json),
+derived by this oracle's `decided` mode; see the [bank domain](web-parity-economy-bank.md).
 
 Deriving the corrected traces exposed two bank issues the P8-01 register does not
 settle. The adapted literals apply the decisions **as worded**. They keep source

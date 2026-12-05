@@ -328,7 +328,11 @@ export type CommandPayload =
       expectedAmount: Money;
     }
   | InvestStadium
-  | TradeSubsidiary;
+  | TradeSubsidiary
+  | BorrowBank
+  | DepositBank
+  | RepayBank
+  | CancelDeposit;
 export type LiveFleetPatch =
   | {
       replace: LiveFleetPatchReplacement;
@@ -2112,7 +2116,7 @@ export interface EconomyQuery {
   expectedRevision: Counter;
   expectedMinute: Counter;
   expectedContentVersion: string;
-  subject: "subsidiary" | "loan" | "deposit" | "company" | "stadium";
+  subject: "subsidiary" | "loan" | "deposit" | "company" | "stadium" | "bank";
   id: string;
 }
 /**
@@ -2123,6 +2127,51 @@ export interface TradeSubsidiary {
   query: EconomyQuery;
   action: "buy" | "sell";
   expectedPrice: Money;
+}
+/**
+ * P8-11 BankModule.borrow at the counter: earn the amount under Others and open a loan for 1, 3 or 5 years. The session re-reviews the bank quote and refuses a closed counter or an amount above the current debt limit (the reviewing client clamps).
+ */
+export interface BorrowBank {
+  kind: "borrowBank";
+  query: EconomyQuery;
+  years: 1 | 3 | 5;
+  amount: EntityId;
+}
+/**
+ * P8-11 BankModule.deposit at the counter: spend the amount under Others into a fixed deposit for 1, 3 or 5 years (renewed at maturity unless cancelled). Refused when closed or above current cash (the reviewing client clamps).
+ */
+export interface DepositBank {
+  kind: "depositBank";
+  query: EconomyQuery;
+  years: 1 | 3 | 5;
+  amount: EntityId;
+}
+/**
+ * P8-11 BankModule.repay over the selected loans in order: each is repaid in full while the remainder exceeds its amountToday, then partially. Refused when closed or above the selection's amountToday total.
+ */
+export interface RepayBank {
+  kind: "repayBank";
+  query: EconomyQuery;
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  loans: [EntityId, ...EntityId[]];
+  amount: EntityId;
+}
+/**
+ * P8-11 BankModule.cancelDeposit: now earns each selected deposit's amountToday (amountDue once due) under Others and closes it (expectedAmount is that total); atMaturity stops renewal and books nothing (expectedAmount 0).
+ */
+export interface CancelDeposit {
+  kind: "cancelDeposit";
+  query: EconomyQuery;
+  /**
+   * @minItems 1
+   * @maxItems 8192
+   */
+  deposits: [EntityId, ...EntityId[]];
+  mode: "now" | "atMaturity";
+  expectedAmount: Counter;
 }
 export interface Accepted {
   type: "accepted";
@@ -3292,6 +3341,7 @@ export interface EconomyPreview {
   deposit?: BankDeposit;
   company?: StockCompany;
   stadium?: Stadium;
+  bank?: BankCounter;
 }
 /**
  * Subsidiary inspection. P8-09 adds the market window's profit (収支), sales (売上) and cost (経費) columns; profit and sales may be negative.
@@ -3305,6 +3355,42 @@ export interface SubsidiaryQuote {
   profit: Money;
   sales: Money;
   cost: Money;
+}
+/**
+ * P8-11 bank counter quote (subject bank, id 1): BankModule.status, the next opening (now when open, else the next weekday 09:00; ECON-D014), the ECON-D012 debt limit (the quote amount; may be negative), the running totals, the three offered terms' rates and every instrument in id order.
+ */
+export interface BankCounter {
+  status: "open" | "closed" | "holiday";
+  nextOpening: Counter;
+  debtLimit: Money;
+  totalDebt: Money;
+  totalDeposit: Money;
+  /**
+   * @minItems 3
+   * @maxItems 3
+   */
+  terms: [BankTerm, BankTerm, BankTerm];
+  /**
+   * @maxItems 8192
+   */
+  loans: BankInstrument[];
+  /**
+   * @maxItems 8192
+   */
+  deposits: BankInstrument[];
+}
+export interface BankTerm {
+  years: 1 | 3 | 5;
+  loanRate: number;
+  depositRate: number;
+}
+/**
+ * One loan or deposit as the counter values it: amountToday (what repaying or cancelling it now involves) and amountDue (at maturity).
+ */
+export interface BankInstrument {
+  id: EntityId;
+  amountToday: Money;
+  amountDue: Money;
 }
 export interface AccountReportQuery {
   expectedWorldEpoch: Counter;

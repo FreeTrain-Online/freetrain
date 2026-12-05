@@ -258,7 +258,10 @@ public class HeightmapTests(ITestOutputHelper output)
     {
         var owner=new ParticipantContext("owner",ParticipantRole.Owner,"heightmap-test");
         using var host=SessionComposition.CreateReferenceHost();host.RegisterParticipant(owner);
-        async Task<T> Drain<T>(Task<T> task){host.Pump();return await task;}
+        // GetAllocatedBytesForCurrentThread is a per-thread running total, so the
+        // measured body must not resume on another thread after an await (a 4.4 GB
+        // delta in ~100 ms was observed once test scheduling changed). Drain blocks.
+        Task<T> Drain<T>(Task<T> task){host.Pump();return Task.FromResult(task.GetAwaiter().GetResult());}
         long before=GC.GetAllocatedBytesForCurrentThread();var timer=System.Diagnostics.Stopwatch.StartNew();
         var image=HeightmapDecoder.Decode(Bmp(64,64,(x,y)=>{byte c=(byte)((x+y)%2*255);return(c,c,c);}));
         var request=Request(image.Input,h,v,z);var job=await Drain(host.BeginHeightmap(request,WorldCreationCapabilities.EmptyReady(),host.WorldEpoch,host.Snapshot().Revision,owner));

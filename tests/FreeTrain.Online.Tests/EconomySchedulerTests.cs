@@ -382,18 +382,18 @@ public class EconomySchedulerTests
             Assert.Equal(2*40_000L*1000-2000L*(Audience(after,first)+Audience(after,second)),
                 before.Construction.Accounts.Cash-after.Construction.Accounts.Cash);
         }
-        // A later callback of the same minute that has no settled consumer (a
-        // closed loan's surviving due, ECON-Q002) discards both games and draws.
+        // A later callback of the same minute that fails (a loan due whose amount
+        // leaves Int64, ECON-D013) discards both games and draws. Before P8-11 this
+        // used a closed loan's surviving due (ECON-Q002), now unrepresentable (ECON-D036).
         {
             var c=Two(5,1);var due=NextDue(c);var s=c.Construction.World.Economy!.State;
             var clock=Live(c.Clock);
             var reg=clock.ScheduleAt(EconomyHandlers.LoanDue(1),due);
-            var loan=new BankLoan(1,1_000_000,BankTimers.LoanRate(60*Day),due-60*Day,due,0,true,new(reg,reg,due,EconomyHandlers.LoanDue(1),0),null);
+            var loan=new BankLoan(1,long.MaxValue-10,BankTimers.LoanRate(60*Day),due-60*Day,due,100,false,new(reg,reg,due,EconomyHandlers.LoanDue(1),0),null);
             c=new(c.Construction.ReplaceEconomy(c.Construction.World.Revision,new(s with {Bank=s.Bank with {Loans=[loan],NextAssetId=2}}),[],clock.Time,"economy"),clock.Capture(),c.Random);
             var before=At(c,due-1);before=new(before.Construction,before.Clock,Script(before.Random,"stadium",game));
             var saved=(before.Construction,before.Clock,before.Random);
-            var error=Assert.Throws<EconomyConsumerUnavailableException>(()=>EconomyScheduler.AdvanceOneMinute(before));
-            Assert.Contains("ECON-Q002",error.Message);
+            Assert.Throws<OverflowException>(()=>EconomyScheduler.AdvanceOneMinute(before));
             Assert.Equal(saved,(before.Construction,before.Clock,before.Random));
             Assert.All(before.Construction.World.Economy!.State.Stadiums,x=>Assert.All(x.Games,g=>Assert.Null(g.Result)));
         }

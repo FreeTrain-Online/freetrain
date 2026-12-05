@@ -1557,6 +1557,18 @@
         },
         {
           "$ref": "#/$defs/TradeSubsidiary"
+        },
+        {
+          "$ref": "#/$defs/BorrowBank"
+        },
+        {
+          "$ref": "#/$defs/DepositBank"
+        },
+        {
+          "$ref": "#/$defs/RepayBank"
+        },
+        {
+          "$ref": "#/$defs/CancelDeposit"
         }
       ]
     },
@@ -9969,7 +9981,8 @@
             "loan",
             "deposit",
             "company",
-            "stadium"
+            "stadium",
+            "bank"
           ]
         },
         "id": {
@@ -10063,6 +10076,9 @@
         },
         "stadium": {
           "$ref": "#/$defs/Stadium"
+        },
+        "bank": {
+          "$ref": "#/$defs/BankCounter"
         }
       },
       "maxProperties": 4,
@@ -10120,6 +10136,238 @@
         },
         "expectedPrice": {
           "$ref": "#/$defs/Money"
+        }
+      }
+    },
+    "BankTerm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "years",
+        "loanRate",
+        "depositRate"
+      ],
+      "properties": {
+        "years": {
+          "enum": [
+            1,
+            3,
+            5
+          ]
+        },
+        "loanRate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "depositRate": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "BankInstrument": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One loan or deposit as the counter values it: amountToday (what repaying or cancelling it now involves) and amountDue (at maturity).",
+      "required": [
+        "id",
+        "amountToday",
+        "amountDue"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "amountToday": {
+          "$ref": "#/$defs/Money"
+        },
+        "amountDue": {
+          "$ref": "#/$defs/Money"
+        }
+      }
+    },
+    "BankCounter": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "P8-11 bank counter quote (subject bank, id 1): BankModule.status, the next opening (now when open, else the next weekday 09:00; ECON-D014), the ECON-D012 debt limit (the quote amount; may be negative), the running totals, the three offered terms' rates and every instrument in id order.",
+      "required": [
+        "status",
+        "nextOpening",
+        "debtLimit",
+        "totalDebt",
+        "totalDeposit",
+        "terms",
+        "loans",
+        "deposits"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "open",
+            "closed",
+            "holiday"
+          ]
+        },
+        "nextOpening": {
+          "$ref": "#/$defs/Counter"
+        },
+        "debtLimit": {
+          "$ref": "#/$defs/Money"
+        },
+        "totalDebt": {
+          "$ref": "#/$defs/Money"
+        },
+        "totalDeposit": {
+          "$ref": "#/$defs/Money"
+        },
+        "terms": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/BankTerm"
+          }
+        },
+        "loans": {
+          "type": "array",
+          "maxItems": 8192,
+          "items": {
+            "$ref": "#/$defs/BankInstrument"
+          }
+        },
+        "deposits": {
+          "type": "array",
+          "maxItems": 8192,
+          "items": {
+            "$ref": "#/$defs/BankInstrument"
+          }
+        }
+      }
+    },
+    "BorrowBank": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "P8-11 BankModule.borrow at the counter: earn the amount under Others and open a loan for 1, 3 or 5 years. The session re-reviews the bank quote and refuses a closed counter or an amount above the current debt limit (the reviewing client clamps).",
+      "required": [
+        "kind",
+        "query",
+        "years",
+        "amount"
+      ],
+      "properties": {
+        "kind": {
+          "const": "borrowBank"
+        },
+        "query": {
+          "$ref": "#/$defs/EconomyQuery"
+        },
+        "years": {
+          "enum": [
+            1,
+            3,
+            5
+          ]
+        },
+        "amount": {
+          "$ref": "#/$defs/EntityId"
+        }
+      }
+    },
+    "DepositBank": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "P8-11 BankModule.deposit at the counter: spend the amount under Others into a fixed deposit for 1, 3 or 5 years (renewed at maturity unless cancelled). Refused when closed or above current cash (the reviewing client clamps).",
+      "required": [
+        "kind",
+        "query",
+        "years",
+        "amount"
+      ],
+      "properties": {
+        "kind": {
+          "const": "depositBank"
+        },
+        "query": {
+          "$ref": "#/$defs/EconomyQuery"
+        },
+        "years": {
+          "enum": [
+            1,
+            3,
+            5
+          ]
+        },
+        "amount": {
+          "$ref": "#/$defs/EntityId"
+        }
+      }
+    },
+    "RepayBank": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "P8-11 BankModule.repay over the selected loans in order: each is repaid in full while the remainder exceeds its amountToday, then partially. Refused when closed or above the selection's amountToday total.",
+      "required": [
+        "kind",
+        "query",
+        "loans",
+        "amount"
+      ],
+      "properties": {
+        "kind": {
+          "const": "repayBank"
+        },
+        "query": {
+          "$ref": "#/$defs/EconomyQuery"
+        },
+        "loans": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/EntityId"
+          }
+        },
+        "amount": {
+          "$ref": "#/$defs/EntityId"
+        }
+      }
+    },
+    "CancelDeposit": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "P8-11 BankModule.cancelDeposit: now earns each selected deposit's amountToday (amountDue once due) under Others and closes it (expectedAmount is that total); atMaturity stops renewal and books nothing (expectedAmount 0).",
+      "required": [
+        "kind",
+        "query",
+        "deposits",
+        "mode",
+        "expectedAmount"
+      ],
+      "properties": {
+        "kind": {
+          "const": "cancelDeposit"
+        },
+        "query": {
+          "$ref": "#/$defs/EconomyQuery"
+        },
+        "deposits": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/EntityId"
+          }
+        },
+        "mode": {
+          "enum": [
+            "now",
+            "atMaturity"
+          ]
+        },
+        "expectedAmount": {
+          "$ref": "#/$defs/Counter"
         }
       }
     },

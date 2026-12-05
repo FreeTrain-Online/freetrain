@@ -134,8 +134,8 @@ public class EconomyStateTests
         A(30,T0+5*60,EconomyHandlers.StockMajor,360),A(31,T0+2*60,EconomyHandlers.StockMinor,360));
     static BankState Bank => new(
         [new(1,1_000_000,0.045+1/200.0,T0,T0+365*Day,0,false,A(10,T0+365*Day,EconomyHandlers.LoanDue(1)),A(11,T0+335*Day,EconomyHandlers.LoanWarning(1))),
-         // Repaid in full but still referenced by its due one-shot (ECON-Q002 source shape).
-         new(3,2_000_000,0.045+3/200.0,T0,T0+3*365*Day,1_234,true,A(12,T0+3*365*Day,EconomyHandlers.LoanDue(3)),null)],
+         // Partially repaid (fixed interest share) after its warning ran.
+         new(3,2_000_000,0.045+3/200.0,T0,T0+3*365*Day,1_234,false,A(12,T0+3*365*Day,EconomyHandlers.LoanDue(3)),null)],
         [new(2,500_000,1/400.0,1/400.0,T0,T0+365*Day,true,false,A(13,T0+365*Day,EconomyHandlers.DepositDue(2)))],
         3_049_999,500_000,4);
     static readonly long G = T0+2*Day+6*60; // 14:00 two days later.
@@ -218,7 +218,7 @@ public class EconomyStateTests
     public static TheoryData<string> IntrinsicRejections => new() {
         "listing order","listing duplicate","listing minute","owned halves order","listed and owned half",
         "asset id reused","asset id unallocated","loan order","principal","rate","term","fixed interest","missing due","due minute",
-        "due handler","due interval","one-shot registration","closed warning","warning minute","minimum rate",
+        "due handler","due interval","one-shot registration","closed loan","closed deposit","warning minute","minimum rate",
         "event slots","event day","trend steps","trend target","trend velocity","company counts","money without shares","dividend",
         "log length","candle","company id","business duplicate","missing major","major phase","minor interval",
         "level","record","population","name","opponent","stale fixture","past unplayed","past order",
@@ -250,7 +250,8 @@ public class EconomyStateTests
             "due handler" => e with {Bank=b with {Loans=b.Loans.SetItem(0,b.Loans[0] with {DueCallback=b.Loans[0].DueCallback! with {HandlerId=EconomyHandlers.DepositDue(1)}})}},
             "due interval" => e with {Bank=b with {Deposits=[b.Deposits[0] with {DueCallback=b.Deposits[0].DueCallback! with {Interval=365*Day}}]}},
             "one-shot registration" => e with {Bank=b with {Deposits=[b.Deposits[0] with {DueCallback=b.Deposits[0].DueCallback! with {Order=99}}]}},
-            "closed warning" => e with {Bank=b with {Loans=b.Loans.SetItem(0,b.Loans[0] with {Closed=true})}},
+            "closed loan" => e with {Bank=b with {Loans=b.Loans.SetItem(0,b.Loans[0] with {Closed=true})}},
+            "closed deposit" => e with {Bank=b with {Deposits=[b.Deposits[0] with {Closed=true}]}},
             "warning minute" => e with {Bank=b with {Loans=b.Loans.SetItem(0,b.Loans[0] with {WarningCallback=b.Loans[0].WarningCallback! with {DueMinute=T0+336*Day}})}},
             "minimum rate" => e with {Bank=b with {Deposits=[b.Deposits[0] with {MinimumRate=-0.01}]}},
             "event slots" => e with {Stocks=k with {NextEventDays=k.NextEventDays.RemoveAt(7)}},
@@ -304,7 +305,7 @@ public class EconomyStateTests
     }
 
     [Fact]
-    public void Open_bank_question_shapes_stay_representable_and_stadium_fixtures_follow_ECON_D034()
+    public void Settled_bank_questions_reject_closed_instruments_and_stadium_fixtures_follow_ECON_D034()
     {
         // ECON-D034 (was ECON-Q003): fixtures are exactly the unplayed games in
         // scheduling (id) order. Playing game 3 before game 2, as a December-built
@@ -318,10 +319,12 @@ public class EconomyStateTests
         // Scheduling order, not date order: a later id may fall due earlier.
         var gap=s with {Games=g.SetItem(4,g[4] with {DateMinute=G+3*Day,PlayCallback=g[4].PlayCallback! with {DueMinute=G+3*Day}})};
         Assert.Equal([2L,3,4,5],new EconomyGraph(Economy with {Stadiums=[gap]}).State.Stadiums[0].Future.Select(f=>f.Id));
-        // ECON-Q002: closed loans/deposits may still own their due one-shot.
+        // ECON-D036 (was ECON-Q002): a closed instrument leaves with its due callback.
         var b=Bank;
-        Assert.NotNull(new EconomyGraph(Economy with {Bank=b with {Deposits=[b.Deposits[0] with {Closed=true}]}}));
-        // ECON-Q001: running totals are state and may go negative under D011 as worded.
+        Assert.Throws<ArgumentException>(()=>new EconomyGraph(Economy with {Bank=b with {Deposits=[b.Deposits[0] with {Closed=true}]}}));
+        // ECON-D035 (was ECON-Q001) ends the double subtraction on a closing repayment,
+        // but partial repayments still decrement the running total (ECON-D011), which
+        // can go negative, so it stays unconstrained state.
         Assert.NotNull(new EconomyGraph(Economy with {Bank=b with {TotalDebt=-619_462}}));
         Assert.NotNull(new EconomyGraph(EconomyState.Empty));
         using var doc=Fixtures();

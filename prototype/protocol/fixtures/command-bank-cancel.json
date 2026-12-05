@@ -1,0 +1,21 @@
+{
+  "type": "command",
+  "requestId": "bank-cancel-1",
+  "expectedWorldEpoch": "1",
+  "payload": {
+    "kind": "cancelDeposit",
+    "query": {
+      "expectedWorldEpoch": "1",
+      "expectedRevision": "42",
+      "expectedMinute": "133080",
+      "expectedContentVersion": "mixed-railway-content-1",
+      "subject": "bank",
+      "id": "1"
+    },
+    "deposits": [
+      "3"
+    ],
+    "mode": "now",
+    "expectedAmount": "500000"
+  }
+}

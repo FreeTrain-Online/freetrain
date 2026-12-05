@@ -175,7 +175,10 @@ existing ECON corrections.
 - **ECON-Q002 stays open.** A due callback on a closed (early-repaid or cancelled) loan
   or deposit raises `EconomyConsumerUnavailableException("ECON-Q002 …")`, so the
   minute is refused and no answer is chosen. Closed instruments cannot exist before
-  P8-11's commands. **ECON-Q001/Q002 must be settled before P8-11.**
+  P8-11's commands. **ECON-Q001/Q002 must be settled before P8-11.** *P8-11 (5
+  December):* settled as ECON-D035/D036. The due consumers close through
+  `BankCounter.Close`, and a closed instrument no longer exists, so this refusal is
+  gone. See the [bank domain](web-parity-economy-bank.md).
 - **Stock first delay.** The source's first delay is not positive when the market is
   created inside a slot hour after :00 (a debug assertion). The source creates the
   market only at world creation, 08:00, giving 300/120 minutes. The clock refuses a

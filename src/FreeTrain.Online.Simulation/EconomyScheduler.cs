@@ -245,7 +245,7 @@ public static class BankTimers
     public static long AmountDue(BankLoan l) => checked(l.Principal + checked(InterestDue(l.Principal, l.Rate, l.Term) + l.FixedInterest));
     public static long AmountDue(BankDeposit d) => checked(d.Principal + InterestDue(d.Principal, d.Rate, d.Term));
 
-    // BankModule.borrow after its gates (P8-11): the FloatingAsset constructor
+    // BankModule.borrow after its gates (BankCounter.Borrow): the FloatingAsset constructor
     // registers the due one-shot, then DebtEx earns the principal and registers
     // the warning 30 days before due; the running total grows by the principal.
     public static (BankState State, ImmutableArray<AccountCall> Receipts) OpenLoan(BankState bank, long principal, long term, Clock clock)
@@ -279,23 +279,19 @@ public static class BankTimers
     // total and removes the closing instrument before recalculating, for both.
     // amountDue sums at recalculation are otherwise the source arithmetic.
     internal static BankState Recalculate(BankState bank) => bank with {
-        TotalDebt = bank.Loans.Where(l => !l.Closed).Aggregate(0L, (t, l) => checked(t + AmountDue(l))),
-        TotalDeposit = bank.Deposits.Where(d => !d.Closed).Aggregate(0L, (t, d) => checked(t + AmountDue(d))) };
+        TotalDebt = bank.Loans.Aggregate(0L, (t, l) => checked(t + AmountDue(l))),
+        TotalDeposit = bank.Deposits.Aggregate(0L, (t, d) => checked(t + AmountDue(d))) };
 
     // DebtEx.onDue: spend amountDue minus the fixed interest, then Cancel, which
-    // delists the loan (and, ECON-D016, its warning) and recalculates.
+    // delists the loan (and, ECON-D016, its warning) and recalculates. ECON-D036:
+    // a loan closed earlier took its due one-shot with it, so only open loans are due.
     internal static (EconomyState, ImmutableArray<AccountCall>, string) LoanDue(EconomyState state, long id, string handler, GameTime now)
     {
         var bank = state.Bank;
         var loan = bank.Loans.SingleOrDefault(l => l.Id == id && l.DueCallback?.HandlerId == handler && l.DueMinute == now.AbsoluteMinute)
             ?? throw new EconomyConsumerUnavailableException(handler);
-        // ECON-Q002 (open owner question, blocks P8-11): a repaid loan's due
-        // one-shot survives in the source and charges again. No answer is chosen
-        // here; such a minute is refused whole until the owner settles it.
-        if (loan.Closed) throw new EconomyConsumerUnavailableException("ECON-Q002 " + handler);
         var amount = checked(AmountDue(loan) - loan.FixedInterest);
-        var after = Recalculate(bank with { Loans = bank.Loans.Remove(loan) });
-        return (state with { Bank = after }, EconomyReceipts.LoanDue(amount), EconomyOperations.BankLoanDue);
+        return (state with { Bank = BankCounter.Close(bank, loan) }, EconomyReceipts.LoanDue(amount), EconomyOperations.BankLoanDue);
     }
     // ECON-D016 (owner-directed correction, ECON-POLICY-001): ExAV's
     // FloatingAsset.canceled starts true and is never set false, so
@@ -315,9 +311,8 @@ public static class BankTimers
         var bank = state.Bank; var now = clock.Time.AbsoluteMinute;
         var deposit = bank.Deposits.SingleOrDefault(d => d.Id == id && d.DueCallback?.HandlerId == handler && d.DueMinute == now)
             ?? throw new EconomyConsumerUnavailableException(handler);
-        // ECON-Q002: an early-cancelled deposit's due one-shot survives in the
-        // source (silent renewal or a second payout). Refused until settled.
-        if (deposit.Closed) throw new EconomyConsumerUnavailableException("ECON-Q002 " + handler);
+        // ECON-D036: an early-cancelled deposit left with its due one-shot, so it
+        // neither renews silently nor pays out a second time.
         if (deposit.RenewAtDue)
         {
             var term = deposit.Term;
@@ -326,8 +321,7 @@ public static class BankTimers
             return (state with { Bank = bank with { Deposits = bank.Deposits.Replace(deposit, renewed) } }, [], EconomyOperations.BankDepositDue);
         }
         var amount = AmountDue(deposit); // clock >= due: Cancel earns amountDue.
-        var after = Recalculate(bank with { Deposits = bank.Deposits.Remove(deposit) });
-        return (state with { Bank = after }, EconomyReceipts.DepositClosed(amount), EconomyOperations.BankDepositDue);
+        return (state with { Bank = BankCounter.Close(bank, deposit) }, EconomyReceipts.DepositClosed(amount), EconomyOperations.BankDepositDue);
     }
 }
 

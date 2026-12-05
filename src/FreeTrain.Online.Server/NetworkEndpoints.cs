@@ -885,6 +885,13 @@ public static class NetworkEndpoints
         // P8-09: the session revalidates subject, action, listing/ownership and price.
         TradeSubsidiaryCommand trade => trade.Query is {Subject: not null, Id: not null} q2 && q2.ExpectedWorldEpoch >= 0 &&
             q2.ExpectedRevision >= 0 && q2.ExpectedMinute >= 0 && q2.ExpectedContentVersion != null && trade.Action != null && trade.ExpectedPrice >= 0,
+        // P8-11: the session revalidates the bank quote, status, term, limit,
+        // cash, selection and payout and names its refusal.
+        BorrowBankCommand borrow => Economy(borrow.Query) && borrow.Amount > 0 && borrow.Years > 0,
+        DepositBankCommand deposit => Economy(deposit.Query) && deposit.Amount > 0 && deposit.Years > 0,
+        RepayBankCommand repay => Economy(repay.Query) && repay.Amount > 0 && repay.Loans is {Length: > 0 and <= ProtocolIdentity.MaximumRailwayVoxels},
+        CancelDepositCommand cancel => Economy(cancel.Query) && cancel.Mode != null && cancel.ExpectedAmount >= 0 &&
+            cancel.Deposits is {Length: > 0 and <= ProtocolIdentity.MaximumRailwayVoxels},
         // P8-08: positive amounts; the session admits only the three offers.
         ConfigureBankruptcyCommand bankruptcy => bankruptcy.ExpectedIncrement > 0 && bankruptcy.Increment > 0,
         RenameFleetCommand rename => rename.TrainId > 0 && rename.ExpectedRevision >= 0 && rename.Name is {Length: <= 256},
@@ -962,4 +969,8 @@ public static class NetworkEndpoints
         RunCommand or PauseCommand or StepCommand => true,
         _ => false
     };
+    // P8-11 bank commands: an economy query with every fence present; the session
+    // checks subject, id, content version and quote.
+    private static bool Economy(EconomyQuery? q) => q is {Subject: not null, Id: not null, ExpectedContentVersion: not null} &&
+        q.ExpectedWorldEpoch >= 0 && q.ExpectedRevision >= 0 && q.ExpectedMinute >= 0;
 }

@@ -67,7 +67,7 @@ mixed, 16 MiB delta and 256 MiB state limits and the 48 KiB transfer chunks are 
 - `EconomyDispatcher` is the trusted handoff for economy handlers owned by a later
   slice (stock updates, P8-14), like `CityDispatcher`. It is carried by `Freeze`,
   `Successor`, `SaveCodec.ReadWorld` and host loads; saves contain no executable code.
-- Without a consumer, a due stock update (or an ECON-Q002 due on a closed instrument)
+- Without a consumer, a due stock update (or, until P8-11's ECON-D036, a due on a closed instrument)
   raises `EconomyConsumerUnavailableException`. The host discards the whole minute,
   pauses with `haltReason` `economyConsumerUnavailable`, and answers an explicit Step
   with `operationUnavailable` and that reason. Commands, saves and loads stay available.
@@ -114,7 +114,7 @@ inconsistent result is refused and needs resynchronization.
 
 No other family has a command yet: subsidiary buy/sell (P8-09), bank (P8-11, after
 ECON-Q001/Q002) and stock trades (P8-15) reuse this query fence, quote review and
-FIFO path.
+FIFO path. P8-11 delivers the bank commands; see the [bank domain](web-parity-economy-bank.md).
 
 ## Verification
 

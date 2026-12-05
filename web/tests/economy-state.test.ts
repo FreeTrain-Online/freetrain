@@ -60,6 +60,8 @@ Deno.test('economy snapshots reject forged references, handlers, order and queue
   ['loan handler',(e:any)=>{e.bank.loans[0].dueCallback.handlerId='economy/bank/loan/9/due';}],
   ['loan term',(e:any)=>{e.bank.loans[0].startMinute=e.bank.loans[0].dueMinute;}],
   ['asset allocator',(e:any)=>{e.bank.nextAssetId='2';}],
+  // ECON-D036 (P8-11): a closed instrument is never retained.
+  ['closed loan',(e:any)=>{e.bank.loans[0].closed=true;}],
   ['stock phase',(e:any)=>{e.stocks.majorCallback.dueMinute=String(BigInt(e.stocks.majorCallback.dueMinute)+1n);}],
   ['candle',(e:any)=>{e.stocks.companies[0].today.low=e.stocks.companies[0].today.high+1;}],
   ['shares',(e:any)=>{e.stocks.companies[0].owned=e.stocks.companies[0].total;}],
@@ -103,4 +105,15 @@ Deno.test('economy quotes are strict, echo their subject and follow the joined s
  const loan=s.mixed!.economy!.bank.loans[0],loanQuery=economyQuery(s,'loan',loan.id)!;
  assert(parseEconomyPreview({query:loanQuery,reason:null,amount:'1004500',loan}));
  assert.throws(()=>parseEconomyPreview({query:loanQuery,reason:'operationUnavailable',amount:'1004500',loan}));
+ // P8-11: every mixed world has the single bank (id 1), with or without economy state.
+ const bankQuery=economyQuery(plain,'bank','1')!;assert(bankQuery);assert.equal(economyQuery(s,'bank','2'),undefined);
+ const terms=[{years:1,loanRate:0.049999999999999996,depositRate:0.0025},{years:3,loanRate:0.06,depositRate:0.0075},{years:5,loanRate:0.07,depositRate:0.0125}];
+ const bank:EconomyPreview={query:bankQuery,reason:null,amount:'4999000000',bank:{status:'open',nextOpening:s.tick,debtLimit:'4999000000',
+  totalDebt:'1000000',totalDeposit:'0',terms,loans:[{id:'1',amountToday:'1000000',amountDue:'1049999'}],deposits:[]}};
+ assert.deepEqual(parseEconomyPreview(structuredClone(bank)),bank);
+ assert.throws(()=>parseEconomyPreview({...bank,amount:'5000000000'}));
+ assert.throws(()=>parseEconomyPreview({...bank,reason:'operationUnavailable'}));
+ assert.deepEqual(parseEconomyPreview({...bank,reason:'operationUnavailable',bank:{...bank.bank!,status:'holiday'}}).bank!.status,'holiday');
+ assert.throws(()=>parseEconomyPreview({...bank,bank:{...bank.bank!,terms:[...terms].reverse()}}));
+ assert.throws(()=>parseEconomyPreview({...bank,query:{...bankQuery,id:'2'}}));
 });

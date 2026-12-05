@@ -19,6 +19,16 @@ observed revision and minute. It issues no quote: a trade still reviews one comp
 through `/api/economy/preview`. Snapshot, delta, command and save shapes are unchanged.
 See [subsidiary trading](../../doc/web-parity-economy-market.md).
 
+P8-11 adds, within protocol 16, the bank. `EconomyQuery` gains the subject `bank`
+(id `1`), whose `EconomyPreview.bank` is the counter: status, next opening, debt limit
+(the amount), totals, the 1/3/5-year rates, and each loan and deposit's `amountToday` and
+`amountDue`. Four commands carry that query. `borrowBank` and `depositBank` take
+`years` (1, 3 or 5) and a positive `amount`. `repayBank` takes ordered unique `loans` and
+an `amount`. `cancelDeposit` takes `deposits`, `mode` (`now` or `atMaturity`) and
+`expectedAmount` (the payout; 0 at maturity). Bank records keep `closed`, but it must be
+`false` (ECON-D036). Snapshot, delta and save shapes are unchanged. See the
+[bank domain](../../doc/web-parity-economy-bank.md).
+
 P8-09 adds, within protocol 16, the `tradeSubsidiary` command: an `EconomyQuery`
 with subject `subsidiary`, `action` `buy` or `sell` and `expectedPrice`. It buys a
 listed company or sells an owned one at its current market price under the

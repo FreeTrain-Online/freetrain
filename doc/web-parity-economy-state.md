@@ -95,10 +95,14 @@ streams.
 - **Closed bank assets.** A repaid or cancelled instrument is delisted but stays
   referenced by its pending due one-shot, which the source never unregisters
   (ECON-Q002). The `Closed` flag represents both possible answers without a format
-  change. Closed loans have no warning (ECON-D016).
+  change. Closed loans have no warning (ECON-D016). *P8-11:* settled as ECON-D036.
+  Closing removes the instrument with its due callback, and the graph now rejects
+  `Closed` (the field stays in the format; see the [bank domain](web-parity-economy-bank.md)).
 - **Running totals.** `TotalDebt`/`TotalDeposit` move by principal/repayment
   between recalculations (ECON-D011). They are therefore state and may go
-  negative under ECON-Q001 as worded.
+  negative under ECON-Q001 as worded. *P8-11:* ECON-D035 removes the double
+  subtraction on a closing repayment. Partial repayments can still make the total
+  negative, so it stays unconstrained.
 - **Stock-count invariant.** Bundled events never change share counts, so
   `owned + inMarket ≤ total` and `total ≥ 1` hold. Content that adds such effects
   needs a new decision at P8-13/14.

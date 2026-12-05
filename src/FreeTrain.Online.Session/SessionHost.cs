@@ -496,6 +496,10 @@ public sealed partial class SessionHost : IDisposable
                             case CancelCityConstructionCommand cancel when cancel.Query != null: code = CancelCityConstruction(cancel); break;
                             case InvestStadiumCommand invest when invest.Query != null && invest.Action != null: code = InvestStadium(invest); break;
                             case TradeSubsidiaryCommand trade when trade.Query != null && trade.Action != null: code = TradeSubsidiary(trade); break;
+                            case BorrowBankCommand borrow when borrow.Query != null: code = BorrowBank(borrow); break;
+                            case DepositBankCommand deposit when deposit.Query != null: code = DepositBank(deposit); break;
+                            case RepayBankCommand repay when repay.Query != null && repay.Loans != null: code = RepayBank(repay); break;
+                            case CancelDepositCommand cancel when cancel.Query != null && cancel.Deposits != null && cancel.Mode != null: code = CancelDeposit(cancel); break;
                             case ConfigureBankruptcyCommand bankruptcy: code = ConfigureBankruptcy(queued.Participant, bankruptcy); break;
                             case EditStationBuildingCommand edit when edit.Query != null: code = CommitStationBuilding(edit); break;
                             case EditPassageCommand edit when edit.Query != null: code = CommitPassage(edit); break;

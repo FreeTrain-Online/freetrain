@@ -193,6 +193,10 @@ public sealed record SpatialPreviewRead(long WorldEpoch, long Revision, string R
 [JsonDerivedType(typeof(InvestStadiumCommand), "investStadium")]
 [JsonDerivedType(typeof(ConfigureBankruptcyCommand), "configureBankruptcy")]
 [JsonDerivedType(typeof(TradeSubsidiaryCommand), "tradeSubsidiary")]
+[JsonDerivedType(typeof(BorrowBankCommand), "borrowBank")]
+[JsonDerivedType(typeof(DepositBankCommand), "depositBank")]
+[JsonDerivedType(typeof(RepayBankCommand), "repayBank")]
+[JsonDerivedType(typeof(CancelDepositCommand), "cancelDeposit")]
 public abstract record CommandPayload;
 public sealed record FleetDeploymentQuery(long ExpectedWorldEpoch, long ExpectedRevision, long ExpectedMinute,
     string ExpectedContentVersion, long TrainId, string Action, PositionRead? Tail, bool Reverse);

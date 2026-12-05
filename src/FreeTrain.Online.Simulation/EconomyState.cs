@@ -94,9 +94,10 @@ public sealed record SubsidiaryMarketState(ImmutableArray<SubsidiaryListing> Lis
 // period equals the term, no unit-period timer exists and _lastUnitTime always
 // equals the start; the term is Due - Start (renewal keeps it). Ids follow creation
 // order and replace the source's hash-ordered Set.
-// Closed: canceled and delisted (Cancel ran), but still referenced by its pending
-// due one-shot, which the source never unregisters (ECON-Q002, open for P8-11).
-// The flag lets either answer be represented without a format change.
+// Closed is retained in the Economy format 1 wire shape only. P8-03 kept it so that
+// either answer to ECON-Q002 fitted without a format change; the owner settled it as
+// ECON-D036 (P8-11): Cancel removes the instrument with its due callback, so a
+// retained instrument is never closed and the graph rejects the flag.
 public sealed record BankLoan(long Id, long Principal, double Rate, long StartMinute, long DueMinute,
     long FixedInterest, bool Closed, ScheduledAction? DueCallback, ScheduledAction? WarningCallback)
 {
@@ -108,8 +109,9 @@ public sealed record BankDeposit(long Id, long Principal, double Rate, double Mi
     public long Term => DueMinute - StartMinute;
 }
 // TotalDebt/TotalDeposit are the source's running totals, not sums: they move by
-// principal/repayment between recalculations (ECON-D011, ECON-Q001), so they are
-// state and may legitimately differ from any sum of the lists.
+// principal/partial repayment between recalculations (ECON-D011, ECON-D035), so
+// they are state and may legitimately differ from any sum of the lists. Partial
+// repayments pay the fixed interest share too, so TotalDebt may still go negative.
 public sealed record BankState(ImmutableArray<BankLoan> Loans, ImmutableArray<BankDeposit> Deposits,
     long TotalDebt, long TotalDeposit, long NextAssetId)
 {
@@ -286,10 +288,10 @@ public sealed class EconomyGraph
         foreach (var l in bank.Loans)
         {
             ValidateAsset(l.Principal, l.Rate, l.StartMinute, l.DueMinute);
-            // A closed loan's warning was cancelled with it (ECON-D016); its due
-            // one-shot may survive (ECON-Q002). Every retained loan has one.
-            if (l.FixedInterest < 0 || l.DueCallback is not {} due || due.DueMinute != l.DueMinute ||
-                l.WarningCallback is {} warning && (l.Closed || warning.DueMinute != l.DueMinute - 30 * GameTime.Day))
+            // Every retained loan is open with its due one-shot (ECON-D036); the
+            // warning is pending until it runs (ECON-D016).
+            if (l.Closed || l.FixedInterest < 0 || l.DueCallback is not {} due || due.DueMinute != l.DueMinute ||
+                l.WarningCallback is {} warning && warning.DueMinute != l.DueMinute - 30 * GameTime.Day)
                 throw new ArgumentException("Invalid bank loan.");
             callbacks.Add((due, EconomyHandlers.LoanDue(l.Id), 0));
             if (l.WarningCallback is {} w) callbacks.Add((w, EconomyHandlers.LoanWarning(l.Id), 0));
@@ -297,7 +299,7 @@ public sealed class EconomyGraph
         foreach (var d in bank.Deposits)
         {
             ValidateAsset(d.Principal, d.Rate, d.StartMinute, d.DueMinute);
-            if (!double.IsFinite(d.MinimumRate) || d.MinimumRate < 0 || d.DueCallback is not {} due || due.DueMinute != d.DueMinute)
+            if (d.Closed || !double.IsFinite(d.MinimumRate) || d.MinimumRate < 0 || d.DueCallback is not {} due || due.DueMinute != d.DueMinute)
                 throw new ArgumentException("Invalid bank deposit.");
             callbacks.Add((due, EconomyHandlers.DepositDue(d.Id), 0));
         }

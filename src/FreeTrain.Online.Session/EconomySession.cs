@@ -12,7 +12,7 @@ namespace FreeTrain.Online.Session;
 public sealed partial class SessionHost
 {
     public const string EconomySubsidiary = "subsidiary", EconomyLoan = "loan", EconomyDeposit = "deposit",
-        EconomyCompany = "company", EconomyStadium = "stadium";
+        EconomyCompany = "company", EconomyStadium = "stadium", EconomyBank = "bank";
 
     private MixedSessionState EconomyState(EconomyQuery query)
     {
@@ -20,9 +20,11 @@ public sealed partial class SessionHost
             throw new ArgumentException("invalidInput");
         if (query.ExpectedWorldEpoch != WorldEpoch) throw new InvalidOperationException("staleEpoch");
         var state = mixedState ?? throw new InvalidOperationException("operationUnavailable");
-        // P8-09: every city world has the subsidiary market; without economy state
-        // it is the empty economy. Other families need their state.
-        if (state.World.Economy == null && !(query.Subject == EconomySubsidiary && state.World.City != null))
+        // P8-09: every city world has the subsidiary market; P8-11: every mixed
+        // world has the bank. Without economy state they are the empty economy.
+        // Stocks and stadiums need their state.
+        if (state.World.Economy == null && !(query.Subject == EconomySubsidiary && state.World.City != null) &&
+            query.Subject is not (EconomyBank or EconomyLoan or EconomyDeposit))
             throw new InvalidOperationException("operationUnavailable");
         if (query.ExpectedContentVersion != ProtocolIdentity.MixedContent) throw new ArgumentException("invalidInput");
         ValidateQuoteRevision(query.ExpectedRevision, state.Revision);
@@ -72,6 +74,13 @@ public sealed partial class SessionHost
                 var id = EconomyId(query.Id);
                 var stadium = economy.Stadiums.SingleOrDefault(s => s.OwnerId == id) ?? throw Gone();
                 return new(query, null, StadiumSeason.UpkeepCost, Stadium: EconomyWire.Stadium(stadium));
+            }
+            case EconomyBank:
+            {
+                // The single bank (BankModule's otherObjects entry) is id 1.
+                if (query.Id != BankId) throw new ArgumentException("invalidInput");
+                var counter = BankCounterRead(economy.Bank, state.Clock.Time);
+                return new(query, counter.Status == "open" ? null : "operationUnavailable", counter.DebtLimit, Bank: counter);
             }
             default: throw new ArgumentException("invalidInput");
         }

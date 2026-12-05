@@ -49,6 +49,23 @@ Deno.test('subsidiary trades carry an economy query, buy or sell and a canonical
   const sell=structuredClone(fixture);sell.payload.action='sell';assert.ok(validate(sell));
   const extra=structuredClone(fixture);extra.payload.half=true;assert.equal(validate(extra),false);
 });
+Deno.test('bank commands carry the bank quote, an offered term and canonical positive amounts', async () => {
+  const load=async name=>JSON.parse(await readFile(new URL(`fixtures/command-bank-${name}.json`,root),'utf8'));
+  const [borrow,deposit,repay,cancel]=await Promise.all(['borrow','deposit','repay','cancel'].map(load));
+  for(const fixture of [borrow,deposit,repay,cancel]) assert.ok(validate(fixture),JSON.stringify(validate.errors));
+  for(const fixture of [borrow,deposit]) for(const [field,value] of [['years',2],['years','1'],['amount','0'],['amount','-5'],['amount',5]]) {
+    const invalid=structuredClone(fixture);invalid.payload[field]=value;assert.equal(validate(invalid),false,field);
+  }
+  for(const [field,value] of [['loans',[]],['loans',['1','1']],['loans',['0']],['amount','0']]) {
+    const invalid=structuredClone(repay);invalid.payload[field]=value;assert.equal(validate(invalid),false,field);
+  }
+  for(const [field,value] of [['mode','later'],['expectedAmount','-1'],['deposits',[]]]) {
+    const invalid=structuredClone(cancel);invalid.payload[field]=value;assert.equal(validate(invalid),false,field);
+  }
+  const later=structuredClone(cancel);later.payload.mode='atMaturity';later.payload.expectedAmount='0';assert.ok(validate(later));
+  const subject=structuredClone(borrow);subject.payload.query.subject='bond';assert.equal(validate(subject),false);
+  const extra=structuredClone(borrow);extra.payload.loans=['1'];assert.equal(validate(extra),false);
+});
 Deno.test('bankruptcy settings carry canonical positive increments only', async () => {
   const fixture=JSON.parse(await readFile(new URL('fixtures/command-bankruptcy.json',root),'utf8'));
   assert.ok(validate(fixture),JSON.stringify(validate.errors));

@@ -1,0 +1,18 @@
+{
+  "type": "command",
+  "requestId": "bank-deposit-1",
+  "expectedWorldEpoch": "1",
+  "payload": {
+    "kind": "depositBank",
+    "query": {
+      "expectedWorldEpoch": "1",
+      "expectedRevision": "42",
+      "expectedMinute": "133080",
+      "expectedContentVersion": "mixed-railway-content-1",
+      "subject": "bank",
+      "id": "1"
+    },
+    "years": 1,
+    "amount": "500000"
+  }
+}

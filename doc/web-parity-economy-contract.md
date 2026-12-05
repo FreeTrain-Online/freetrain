@@ -218,6 +218,26 @@ accumulation. A city world without economy state is the empty market (source
 runs in every city world and the P7 traces are rebased as recorded there. No new
 decision is added.
 
+## Addendum: P8-11 owner decisions (5 December 2026)
+
+The owner settled ECON-Q001 and ECON-Q002 before P8-11, as recommended, as
+owner-directed corrections under ECON-POLICY-001. The pinned review JSON and the
+signed P8-02 fixtures are unchanged. The decisions, their fixtures and the decided
+traces live in [economy-bank-decisions.json](parity/economy-bank-decisions.json) and in
+the code they govern. The [bank domain](web-parity-economy-bank.md) applies them,
+together with ECON-D011 to D017.
+
+| Decision | Status | ExAV discrepancy | Adapted behavior |
+| --- | --- | --- | --- |
+| ECON-D035 (was ECON-Q001) | **Correction** (ECON-POLICY-001) | `BankModule.repay` subtracts the payment from `_totalDebt` after `DebtEx.Repay` closed the loan and `Cancel` recalculated. Under ECON-D011 the closing payment is subtracted twice: a sole loan repaid in full leaves totalDebt at minus the payment. | A closing repayment takes the totals from the recalculation only; partial repayments keep the decrement. Code comment: `BankCounter.RepayOne`. |
+| ECON-D036 (was ECON-Q002) | **Correction** (ECON-POLICY-001) | `FloatingAsset`'s due one-shot is never unregistered, so a repaid loan is charged again, a cancelled deposit renews silently, and a deposit marked to cancel at maturity and then cancelled pays out twice. | Closing an instrument removes it with its due callback; no closed instrument is retained, so the graph rejects `closed`. Code comment: `BankCounter.Close`. |
+
+P8-11 also records finding **ECON-F003**. In source arithmetic, a large late partial
+repayment can drive a loan's principal to zero or below, and its due would then spend
+a negative amount. The port refuses that payment atomically, while a full repayment is
+always admitted. This guards an unrepresentable state; it is not a new decision. It is
+flagged for owner review.
+
 ## Cross-phase dependency handoff
 
 Consume [P7's city handoff](web-parity-p8-city-handoff.md) as delivered:

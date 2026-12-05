@@ -35,10 +35,11 @@ export function validEconomy(read:Snapshot):boolean {
  const b=e.bank,ids=[...b.loans.map(l=>l.id),...b.deposits.map(d=>d.id)];
  if(new Set(ids).size!==ids.length||ids.some(id=>BigInt(id)>=BigInt(b.nextAssetId))||!ascending(b.loans.map(l=>l.id))||!ascending(b.deposits.map(d=>d.id)))return false;
  for(const l of b.loans){const due=BigInt(l.dueMinute);
-  if(due<=BigInt(l.startMinute)||!callback(l.dueCallback,`economy/bank/loan/${l.id}/due`,due)||
-   l.warningCallback&&(l.closed||!callback(l.warningCallback,`economy/bank/loan/${l.id}/warning`,due-warningLead)))return false;}
+  // ECON-D036 (P8-11): a closed instrument leaves with its callbacks; none is retained.
+  if(l.closed||due<=BigInt(l.startMinute)||!callback(l.dueCallback,`economy/bank/loan/${l.id}/due`,due)||
+   l.warningCallback&&!callback(l.warningCallback,`economy/bank/loan/${l.id}/warning`,due-warningLead))return false;}
  for(const d of b.deposits){const due=BigInt(d.dueMinute);
-  if(due<=BigInt(d.startMinute)||!callback(d.dueCallback,`economy/bank/deposit/${d.id}/due`,due))return false;}
+  if(d.closed||due<=BigInt(d.startMinute)||!callback(d.dueCallback,`economy/bank/deposit/${d.id}/due`,due))return false;}
  // Stock market: declaration order, six-hourly phases, consistent share counts and candles.
  const k=e.stocks;
  if(k){
