@@ -41,6 +41,7 @@
     <None Include="../../web/tests/fixtures/station-controller-v13.json" Link="PassengerService/station-controller-v13.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/economy-v13.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/subsidiary-market-v13.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../web/tests/fixtures/bank-v13.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/passenger-service-*.json" Link="PassengerService/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/src/generated/city-profile.json" Link="Spatial/city-profile.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/src/generated/fleet-profile.json" Link="Spatial/fleet-profile.json" CopyToOutputDirectory="PreserveNewest" />

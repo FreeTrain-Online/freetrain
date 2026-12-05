@@ -2,7 +2,7 @@ import type { messages } from './localization.ts';
 export type Tool = 'land' | 'city' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road';
 export const panels = {
   newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'view',
-  stations: 'stationList', settings: 'settings', development: 'developmentSettings', accounts: 'accountSummary', market: 'subsidiaryMarket', session: 'session', help: 'help',
+  stations: 'stationList', settings: 'settings', development: 'developmentSettings', accounts: 'accountSummary', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', session: 'session', help: 'help',
 } as const satisfies Record<string, keyof typeof messages.en>;
 export type Panel = keyof typeof panels;
 
@@ -62,6 +62,25 @@ export const registry = {
   'market-inspect': action('marketInspect', 'inspector', 'local'),
   'market-buy': action('marketBuy', 'market', 'mutation'),
   'market-sell': action('marketSell', 'market', 'mutation'),
+  bank: { kind: 'panel', panel: 'bank', labelKey: 'bankCounter', icon: 'window', availability: 'live' },
+  'bank-tab': field('bankCounter', 'bank', 'local'),
+  'bank-loan-term': field('bankLoanTerm', 'bank', 'local'),
+  'bank-loan-amount': field('bankLoanAmount', 'bank', 'local'),
+  'bank-loan-max': action('bankMax', 'bank', 'local'),
+  'bank-borrow': action('bankBorrow', 'bank', 'mutation'),
+  'bank-repay-selection': field('bankLoans', 'bank', 'local'),
+  'bank-repay-amount': field('bankRepayAmount', 'bank', 'local'),
+  'bank-repay': action('bankRepay', 'bank', 'mutation'),
+  'bank-deposit-term': field('bankDepositTerm', 'bank', 'local'),
+  'bank-deposit-amount': field('bankDepositAmount', 'bank', 'local'),
+  'bank-deposit-fill': action('bankOfFunds', 'bank', 'local'),
+  'bank-deposit': action('bankDeposit', 'bank', 'mutation'),
+  'bank-cancel-selection': field('bankDeposits', 'bank', 'local'),
+  'bank-cancel-now': action('bankCancelNow', 'bank', 'mutation'),
+  'bank-cancel-at-maturity': action('bankCancelAtMaturity', 'bank', 'mutation'),
+  bankbook: { kind: 'panel', panel: 'bankbook', labelKey: 'bankbook', icon: 'window', availability: 'live' },
+  'bankbook-tab': field('bankbook', 'bankbook', 'local'),
+  'bankbook-counter': action('bankCounter', 'bank', 'local'),
   session: { kind: 'panel', panel: 'session', labelKey: 'session', icon: 'window', availability: 'live' },
   help: { kind: 'panel', panel: 'help', labelKey: 'help', icon: 'window', availability: 'live' },
   credits: action('credits', 'credits-modal', 'local'), // Also available in the session gate.

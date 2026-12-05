@@ -142,11 +142,8 @@ python3 scripts/review-economy.py --check [--source-root <archive>]
 
 ## Handoff to P8-12
 
-- The counter panel reads the `bank` quote: status and next opening, the limit, rates,
-  and the instrument values for the repay and cancel selections. It clamps with the
-  source messages (`BankCounter.Clamp` semantics) and sends the clamped amount.
-- The bankbook can list loans and deposits from the published `economy.bank` together
-  with the quote's `amountToday`/`amountDue`. A fenced read-only list query, like
-  `/api/economy/subsidiary-market`, remains an option.
-- The ECON-D016 warning is already a published `EconomyNotice` (P8-05). P8-12 shows
-  it as a non-blocking shared notification.
+P8-12 delivers the panels: see [bank counter and bankbook](web-parity-economy-bank-counter.md).
+Transactions review the `bank` quote and clamp with the source messages. The lists derive
+their values from the published `economy.bank` (no list query was needed). The ECON-D016
+warning is presented from the published loan transition; `EconomyNotices` itself stays
+server-side.

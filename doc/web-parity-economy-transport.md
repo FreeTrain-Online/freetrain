@@ -74,7 +74,8 @@ mixed, 16 MiB delta and 256 MiB state limits and the 48 KiB transfer chunks are 
   EN/JA text: “Stopped: an economy handler is unavailable” / 「停止：経済の処理を利用できません」.
 - `EconomyNotices` publishes `EconomyScheduler.Notices` (the ECON-D016 loan warning)
   for the last successful minute only, like `PassengerEffects`. They are never saved,
-  frozen or replayed. P8-12 presents them.
+  frozen or replayed. P8-12 presents the warning from the same transition in the
+  published bank ([bank counter and bankbook](web-parity-economy-bank-counter.md)).
 
 ## Publication
 
