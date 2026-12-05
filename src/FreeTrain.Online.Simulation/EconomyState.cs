@@ -142,9 +142,12 @@ public sealed record StockMarketBusiness(string Id, long MarketScale, StockMarke
 // columns (ECON-D021), so they are not state. Today is sp_today; Daily/Monthly
 // are the StockPriceLogger rings, newest first, whose slot 0 excludes today's
 // candle until the 01:00 roll (the source getter's merge-on-read is idempotent).
-// ExAV marks _properPriceU [NonSerialized], so after a reload it is 0 and every
-// six-hourly update collapses the price until the next month start. The port keeps
-// it durable so that save/restart continues exactly (plan rule, not a correction).
+// ExAV marks _properPriceU [NonSerialized], but StockCompanyModule.onNewWorld also
+// runs on every load and ends with Economy.runEconomy(), which recomputes it and
+// re-aims each company trend (setGap) from the loaded price: a reload re-accounts.
+// (P8-03 recorded a price collapse until month start instead; P8-14 corrected the
+// observation.) The port keeps the proper price durable and does not re-account at
+// load, so save/restart continues exactly (plan rule, not a correction).
 public sealed record StockMarketCompany(string Id, long Capital, long Sales, int Brand, int Marketing, int Quality,
     int Rationality, int Development, StockMarketTrend Trend, int Total, int InMarket, int Owned, long MoneySpent,
     double Dividend, int Price, int ProperPrice, StockMarketCandle Today,
@@ -420,6 +423,11 @@ public sealed class EconomyGraph
         foreach (var id in market.OwnedHalves)
             if (world.City!.Profile.Structure(Subsidiary(world, id).Definition).Kind != CityStructureKind.Half)
                 throw new ArgumentException("Only half owners record subsidiary ownership separately.");
+        // P8-14: a market lists exactly its world's stock content, in declaration order.
+        if (State.Stocks is {} stocks && (world.Profile.StockMarket is not {} content ||
+            !stocks.Businesses.Select(b => b.Id).SequenceEqual(content.Businesses.Select(b => b.Id), StringComparer.Ordinal) ||
+            !stocks.Companies.Select(c => c.Id).SequenceEqual(content.Companies.Select(c => c.Id), StringComparer.Ordinal)))
+            throw new ArgumentException("Stock market does not match its content.");
         foreach (var stadium in State.Stadiums)
         {
             if (world.Entity(stadium.OwnerId) is not {} e || !e.Owned || e.SilentlyReclaimable ||

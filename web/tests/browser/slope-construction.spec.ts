@@ -32,10 +32,17 @@ async function wire(browser:Browser,q:any,secret?:string,duplicate=false){
  try{
   if(secret)expect((await p.request.post('/api/access',{data:{secret}})).ok()).toBe(true);
  // transport-test: Duplicate or drop acknowledgements to test command replay handling.
-  await p.routeWebSocket('**/api/session?*',route=>{const server=route.connectToServer();let n=0;
+  await p.routeWebSocket('**/api/session?*',route=>{const server=route.connectToServer();let sent=false,replayed=false;
+   const c=JSON.stringify({type:'command',requestId:'slope-receipt',expectedWorldEpoch:q.expectedWorldEpoch,payload:{kind:'editSlope',query:q}});
+   // Commands before the client acknowledges its state are refused as `synchronizing`.
+   route.onMessage(message=>{server.send(message);const m=JSON.parse(String(message));
+    if(sent||m.type!=='stateApplied'||m.worldEpoch!==q.expectedWorldEpoch)return;
+    sent=true;server.send(c);
+   });
    server.onMessage(message=>{const m=JSON.parse(String(message));route.send(message);
-    if(m.type==='join'){const c=JSON.stringify({type:'command',requestId:'slope-receipt',expectedWorldEpoch:q.expectedWorldEpoch,payload:{kind:'editSlope',query:q}});server.send(c);if(duplicate)server.send(c);}
-    if(m.type==='rejected'||m.type==='accepted'&&++n===(duplicate?2:1))finish(m);
+    // A duplicate replays after the first receipt and must be answered from it.
+    if(m.type==='accepted'&&duplicate&&!replayed){replayed=true;server.send(c);return;}
+    if(m.type==='rejected'||m.type==='accepted')finish(m);
    });
   });await p.goto('/');await ready(p);
   if(secret)await expect(p.getByRole('button',{name:'Slope',exact:true})).toBeDisabled();
@@ -151,7 +158,7 @@ test('late/stale slope drafts, Observer rejection and duplicate receipts retain 
   const first=target(page);await expect.poll(()=>delayed).toBe(true);await target(page,30,28);release();await first;await expect(page.getByTestId('slope-base')).toContainText('30, 28, 1');
   await peer.goto('/');await ready(peer);await peer.getByRole('button',{name:'Slope',exact:true}).click();await target(peer,30,32);await confirm(peer);await expect(page.getByTestId('slope-status')).toContainText('world changed');await expect(page.getByRole('button',{name:'Confirm slope change',exact:true})).toBeDisabled();
   await target(page,30,28);await confirm(page);const s=await state(page),q={expectedWorldEpoch:s.worldEpoch,expectedGeometryRevision:s.mixed.geometryRevision,expectedContentVersion:s.contentVersion,position:{x:30,y:25,z:1},climb:2,action:'lay'};
-  expect((await wire(browser,q,'observer-test')).code).toBe('notAuthorized');expect((await wire(browser,q,undefined,true)).type).toBe('accepted');expect((await state(page)).mixed.journalCursor).toBe('3');
+  expect((await wire(browser,q,'observer-test')).code).toBe('notAuthorized');{const r=await wire(browser,q,undefined,true);expect(r.type,JSON.stringify(r)).toBe('accepted');}expect((await state(page)).mixed.journalCursor).toBe('3');
  }finally{release();await replace(page,original);await context.close();}
 });
 

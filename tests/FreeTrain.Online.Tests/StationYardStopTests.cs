@@ -103,10 +103,10 @@ public partial class StationYardStopTests
         if(stop.Bell!=null)trace.Add("bell");
         Assert.Equal(e.GetProperty("calls").EnumerateArray().Select(v=>v.GetString()),trace);
         Assert.Equal(Int(e,"result"),stop.Decision.SourceMinutes);Assert.Equal(before,SaveCodec.Write(s));
-        trace.Clear();var worldRevision=s.World.Revision;var trainBefore=s.Fleet.Trains[0];var stationBefore=Station(s);var accounts=s.Construction.Accounts;
+        trace.Clear();var worldRevision=s.World.Revision;var worldBefore=s.World;var trainBefore=s.Fleet.Trains[0];var stationBefore=Station(s);var accounts=s.Construction.Accounts;
         s=Bind(s,handler);Call(s);var after=s.Fleet!.Trains[0];
         var deposits=stop.Exchange?.Effects.OfType<StationPassengerEffect.LandValue>().Count(e=>e.Amount>0) ?? 0;
-        Assert.Equal(worldRevision+1+deposits+(deposits>0?1:0),s.World.Revision);Assert.Equal(trainBefore.Revision+1,after.Revision);
+        Assert.Equal(worldRevision+1+deposits+(deposits>0?1:0)+StockQueue.Opened(worldBefore,s.World),s.World.Revision);Assert.Equal(trainBefore.Revision+1,after.Revision);
         Assert.Equal(stationBefore.Revision+(stop.Exchange==null?0:1),Station(s).Revision);
         Assert.Equal(Station(s).Revision,s.World.Spatial.Entities.Single(v=>v.Id==Station(s).Id).Revision);
         Assert.Equal<StationPassengerEffect>(stop.Exchange?.Effects ?? [],s.PassengerEffects);Assert.Equal(stop.Bell==null?0:1,s.DepartureBells.Length);
@@ -136,9 +136,9 @@ public partial class StationYardStopTests
     public void Production_Simple_unloads_waits_boards_and_moves_with_one_publication_and_exact_reopen(bool wide,int lane)
     {
         var s=Scene(wide:wide,lane:lane);var train=s.Fleet!.Trains[0];var count=s.Construction.Accounts.Transactions.Length;
-        var before=SaveCodec.Write(s);var originalRevision=s.World.Revision;
+        var before=SaveCodec.Write(s);var originalRevision=s.World.Revision;var originalWorld=s.World;
         if(!wide && Environment.GetEnvironmentVariable("FREETRAIN_YARD_FLEET_OUTPUT") is {} path)File.WriteAllBytes(path,before);
-        Call(s);Assert.Equal(originalRevision+1,s.World.Revision);Assert.Equal(1,Station(s).Trains.Today);
+        Call(s);Assert.Equal(originalRevision+1+StockQueue.Opened(originalWorld,s.World),s.World.Revision);Assert.Equal(1,Station(s).Trains.Today);
         if(!wide && Environment.GetEnvironmentVariable("FREETRAIN_YARD_FLEET_OUTPUT") is {} arrivalPath)File.WriteAllBytes(arrivalPath+".arrived.json",SaveCodec.Write(s));
         Assert.Equal(1,s.Fleet!.Trains[0].StopCallCount);Assert.Equal(count,s.Construction.Accounts.Transactions.Length);
         Assert.Empty(s.DepartureBells);Assert.Equal(0,s.Fleet.Trains[0].MoveCount);
@@ -249,7 +249,8 @@ public partial class StationYardStopTests
         }
         if(failure=="cash")s=new(new(s.World,new ConstructionAccounts(long.MaxValue)),s.Provenance,clock:s.Clock.Capture(),revision:s.Revision);
         if(failure=="departureCash")s=new(new(s.World,new ConstructionAccounts(long.MinValue)),s.Provenance,clock:s.Clock.Capture(),revision:s.Revision);
-        if(failure=="queue")s=new(s.Construction,s.Provenance,clock:s.Clock.Capture() with {NextOrder=long.MaxValue},revision:s.Revision);
+        // P8-14 (ECON-D037): the stock market's two registrations on the first minute come first.
+        if(failure=="queue")s=new(s.Construction,s.Provenance,clock:s.Clock.Capture() with {NextOrder=long.MaxValue-2},revision:s.Revision);
         if(failure=="late")
         {
             var clock=s.Clock.Capture();var due=540L;

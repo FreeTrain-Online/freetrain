@@ -52,7 +52,9 @@ static class FleetCapacity
             throw new Exception("Overlapping/missing occupied car cells.");
         foreach(var (t,c,p) in inside)
             if(s.World.At(p)?.Traffic?.Car!=new CarComponent(c.Definition,t.Id,c.Id))throw new Exception("Occupancy mismatch.");
-        var pending=s.Clock.Capture().Pending;
+        // P8-14: the stock market's six-hourly updates share the queue (ECON-D037).
+        var economy=s.World.Economy?.Callbacks ?? [];
+        var pending=s.Clock.Capture().Pending.Where(a=>!economy.Contains(a)).ToArray();
         if(pending.Length!=trains||fleet.Trains.Any(t=>pending.Count(a=>a.HandlerId==MixedSessionState.TrainHandler(t.Id)&&a.Interval==0)!=1))
             throw new Exception("Callback mismatch.");
         MixedWire.ValidateAdmission(s);

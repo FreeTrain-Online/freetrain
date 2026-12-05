@@ -253,6 +253,23 @@ Two owner decisions came with the [stock market content](web-parity-economy-stoc
   schedule, arithmetic and "no dividend booking" stay as they are. Only its "no
   invented event news" clause is relaxed. The pinned review JSON is unchanged.
 
+## Addendum: P8-14 activation and a corrected observation (5 December 2026)
+
+The [stock economy simulation](web-parity-economy-stock-simulation.md) records one plan
+adaptation. It is not a correction of ExAV behavior, and the pinned review JSON is
+unchanged.
+
+| Decision | Status | ExAV behavior | Adapted behavior |
+| --- | --- | --- | --- |
+| ECON-D037 | Plan adaptation | `StockCompanyModule.onNewWorld` creates the market with every world, seeds the event dates from the day of month and registers the six-hourly updates, whose first delay can be zero or negative when created inside a slot hour. | A mixed world whose profile carries the stock content opens its market on its first advanced minute (as CITY-D024 activates development), on the frozen successor, as its own world revision. Event dates are seeded from the elapsed day + 1, which equals the source seed at world start; a clock before the 08:00 start seeds from day 1. A non-positive first delay takes the next slot. A world run from 08:00 opens exactly as ExAV's does. Code comments: `MixedSessionState.ActivateStocks`, `StockEconomy.SeedEvents`, `StockMarketSchedule.FirstDelays`. |
+
+**Corrected observation.** P8-03 recorded that a reload leaves `_properPriceU` at 0, so
+the price collapses until month start. In fact `StockCompanyModule.onNewWorld` also runs
+on load and ends with `Economy.runEconomy()`, which re-accounts every company: proper
+prices are recomputed and company trends re-aimed from the loaded price. The port keeps
+exact continuation instead (the existing round-trip rule) and neither collapses nor
+re-accounts at load.
+
 ## Cross-phase dependency handoff
 
 Consume [P7's city handoff](web-parity-p8-city-handoff.md) as delivered:

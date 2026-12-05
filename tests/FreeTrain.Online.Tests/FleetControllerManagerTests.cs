@@ -63,7 +63,7 @@ public partial class FleetMovementTests
         Assert.Equal(bytes,await FleetSave(reopened));
         await FleetStep(h,20);await FleetStep(reopened,20);Assert.Equal(await FleetSave(h),await FleetSave(reopened));
         var running=h.Snapshot();Assert.All(running.Mixed!.Fleet!.Trains,t=>Assert.Equal(1,t.StopCallCount));
-        Assert.Equal(new long[]{133,480},running.Mixed.Queue!.Pending.Select(a=>a.DueMinute).ToArray());
+        Assert.Equal(new long[]{133,480},running.Mixed.Queue!.Pending.WithoutStocks().Select(a=>a.DueMinute).ToArray());
         Assert.All(running.Mixed.Fleet.Trains,t=>Assert.Equal(0,t.MoveCount));
         Assert.NotEqual(save,bytes);
     }

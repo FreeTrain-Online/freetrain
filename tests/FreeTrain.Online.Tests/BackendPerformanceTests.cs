@@ -204,7 +204,7 @@ public sealed class BackendPerformanceTests(ITestOutputHelper output)
             revisions[i] = Assert.IsType<JoinMessage>(await session.ReadOutput(peers[i])).Snapshot.Revision;
         var compactDeltas = 0;
         var invalidBases = 0;
-        long wireBytes = 0, maxDeltaBytes = 0;
+        long wireBytes = 0, maxDeltaBytes = 0, maxStockDeltaBytes = 0;
         void Tick()
         {
             now += TimeSpan.FromMilliseconds(50);
@@ -222,7 +222,12 @@ public sealed class BackendPerformanceTests(ITestOutputHelper output)
                     revisions[i] = delta.Revision;
                     if (delta.MixedPatch != null && delta.Mixed == null && delta.CityHeatBaseRevision == null)
                         compactDeltas++;
-                    maxDeltaBytes = Math.Max(maxDeltaBytes, encoded.Length);
+                    // P8-14: a stock opening or six-hourly update republishes the whole
+                    // `stocks` field (71 companies, 63 candles each); it is measured on
+                    // its own so the established bound keeps guarding everything else.
+                    if (delta.MixedPatch?.Economy is { } economy && (economy.Replace != null || economy.Changes?.Stocks != null))
+                        maxStockDeltaBytes = Math.Max(maxStockDeltaBytes, encoded.Length);
+                    else maxDeltaBytes = Math.Max(maxDeltaBytes, encoded.Length);
                 }
         }
         // Warm snapshots and queue polling without advancing the starting phase.
@@ -238,7 +243,7 @@ public sealed class BackendPerformanceTests(ITestOutputHelper output)
         // peer's last RECEIVED revision, rather than the latest host revision.
         Array.Clear(received);
         compactDeltas = invalidBases = 0;
-        wireBytes = maxDeltaBytes = 0;
+        wireBytes = maxDeltaBytes = maxStockDeltaBytes = 0;
         var ticks = running ? 17 : 128; // Finish on a publication slot in both cases.
         var measured = Measure(ticks, Tick);
         foreach (var peer in peers) Assert.False(peer.Stop.IsCancellationRequested);
@@ -251,6 +256,7 @@ public sealed class BackendPerformanceTests(ITestOutputHelper output)
             Assert.Equal(received.Sum(), compactDeltas);
             Assert.Equal(0, invalidBases);
             Assert.InRange(maxDeltaBytes, 1, 100_000);
+            Assert.InRange(maxStockDeltaBytes, 0, 300_000);   // recorded publication size (P8-14 doc)
         }
         else
         {

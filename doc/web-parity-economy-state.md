@@ -84,11 +84,14 @@ streams.
 - **Declaration order replaces hash order.** The source iterates `Hashtable`/`Set`
   values for businesses, companies and bank assets. The port uses declaration
   order (ECON-D020) and creation (id) order.
-- **Durable proper price.** ExAV marks `_properPriceU` `[NonSerialized]`, so it is 0
-  after a reload and every six-hourly update collapses the price until the next
-  month start. The port keeps it durable so that save/restart continuation stays
-  exact. This follows the existing round-trip rule and is not a new correction; the
-  code comment records the discrepancy.
+- **Durable proper price.** ExAV marks `_properPriceU` `[NonSerialized]`. The port
+  keeps it durable so that save/restart continuation stays exact. This follows the
+  existing round-trip rule and is not a new correction; the code comment records the
+  discrepancy. *P8-14 correction of this record:* the source does not leave the price
+  collapsing until month start. `StockCompanyModule.onNewWorld` also runs on every
+  load and ends with `Economy.runEconomy()`, which recomputes the proper prices and
+  re-aims each company trend from the loaded price. The port does not re-account at
+  load either; see the [stock simulation](web-parity-economy-stock-simulation.md).
 - **Today's candle.** The source getter merges `sp_today` into log slot 0 on read.
   That merge is idempotent with the 01:00 roll, so the port stores today apart and
   never mutates on read.

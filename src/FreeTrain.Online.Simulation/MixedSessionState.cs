@@ -44,8 +44,8 @@ public sealed class MixedSessionState
     private readonly TrainCallback trainCallback;
     private readonly StationCallback stationCallback;
     public CityScheduledCallback? CityDispatcher { get; }
-    // Trusted consumer for economy handlers whose rules belong to a later slice
-    // (stock updates, P8-14). Without one such a due callback fails the minute.
+    // Optional trusted consumer tried before the built-in economy rules (tests).
+    // A handler no consumer or rule accepts fails the minute.
     public EconomyScheduledCallback? EconomyDispatcher { get; }
     public Func<MixedWorld,CityStructure,long> CityLandValue { get; }
     public TrainCallback TrainDispatcher => trainCallback;
@@ -73,6 +73,13 @@ public sealed class MixedSessionState
         {
             var handler=timer.HandlerId;
             result.Add(handler,()=> { if(dispatch) TickEconomy(handler); });
+        }
+        // A world awaiting its stock market (ECON-D037) gains it at the start of
+        // the next advanced minute; bind its two update handlers before that minute.
+        if (NeedsStocks(world))
+        {
+            result.Add(EconomyHandlers.StockMajor,()=> { if(dispatch) TickEconomy(EconomyHandlers.StockMajor); });
+            result.Add(EconomyHandlers.StockMinor,()=> { if(dispatch) TickEconomy(EconomyHandlers.StockMinor); });
         }
         // Passenger feedback can activate the lazy city field during a callback.
         // Bind it now without scheduling anything until the first real deposit.
@@ -210,7 +217,7 @@ public sealed class MixedSessionState
     {
         // Validate and rebind the entire detached successor BEFORE publication.
         // Any bad callback, booking, RNG use or queue overflow discards the batch.
-        var next=Freeze(); next.ActivateDevelopment(); next.Clock.Advance(); next.Revision=checked(next.Revision+1);
+        var next=Freeze(); next.ActivateDevelopment(); next.ActivateStocks(); next.Clock.Advance(); next.Revision=checked(next.Revision+1);
         var passengerEffects=next.PassengerEffects; var departureBells=next.DepartureBells;
         var notices=EconomyScheduler.Notices(World.Economy,next.World.Economy);
         next=next.Freeze();
@@ -232,6 +239,27 @@ public sealed class MixedSessionState
         var candidate=new MixedConstructionState(world,Construction.Accounts);
         ValidateCandidate(candidate);
         Construction=candidate;
+    }
+    // ECON-D037 (plan adaptation, P8-14): ExAV creates the stock market with every
+    // world (StockCompanyModule.onNewWorld). Here the economy lives on the mixed
+    // world, so a mixed world whose profile carries the stock content and that has
+    // no market yet (new, promoted from terrain, or saved before P8-14) opens it on
+    // the frozen successor before its clock advances: creation draws on
+    // `stock-economy`, then the major and minor registrations. A failed minute
+    // discards it too; restoring never opens one. A world run from its 08:00
+    // start is opened exactly as the source opens it.
+    private static bool NeedsStocks(MixedWorld world) => world.Profile.StockMarket != null && world.Economy?.State.Stocks == null;
+    private void ActivateStocks()
+    {
+        if(!NeedsStocks(World)) return;
+        var economy=World.Economy?.State ?? EconomyState.Empty;
+        var stocks=StockEconomy.Create(World.Profile.StockMarket!,Clock,StockDraws.From(Random));
+        var candidate=Construction.ReplaceEconomy(World.Revision,new EconomyGraph(economy with {Stocks=stocks}),[],Clock.Time,EconomyOperations.StockOpen);
+        ValidateCandidate(candidate);
+        // The opening is its own world revision, as an economy tick is, so the
+        // session revision keeps pace with it (development activation shares the
+        // minute's own increment).
+        Construction=candidate; Revision=checked(Revision+1);
     }
     private void ValidateCandidate(MixedConstructionState candidate, bool allowUnchanged = false)
     {

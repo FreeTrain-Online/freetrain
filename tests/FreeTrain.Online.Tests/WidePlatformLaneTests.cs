@@ -52,12 +52,12 @@ public class WidePlatformLaneTests
             {
                 var emptyStrip=WidePlatformConstruction.Preview(s.World,p.Location,p.Direction,p.Length,removal:true,platformId:p.Id,expectedPlatformRevision:p.Revision);
                 Assert.True(emptyStrip.Legal,emptyStrip.Reason);var removed=WidePlatformConstruction.Commit(s,emptyStrip);
-                Assert.Empty(removed.World.Stations!.Platforms);Assert.Equal(2,removed.Clock.Capture().Pending.Length);
+                Assert.Empty(removed.World.Stations!.Platforms);Assert.Equal(2,removed.Clock.Capture().Owned().Length);
             }
         }
         var gone=WidePlatformConstruction.Preview(s.World,Platform(s).Location,new(0),1,removal:true,platformId:original.Id,expectedPlatformRevision:Platform(s).Revision);
         s=WidePlatformConstruction.Commit(s,gone);Assert.Empty(s.World.Stations!.Platforms);
-        Assert.Equal(2,s.Clock.Capture().Pending.Length);Assert.All(s.World.Voxels,v=>Assert.Null(v.Traffic!.Platform));
+        Assert.Equal(2,s.Clock.Capture().Owned().Length);Assert.All(s.World.Voxels,v=>Assert.Null(v.Traffic!.Platform));
     }
     [Fact]
     public void Lane_restoration_retains_accessories_duplicate_speed_lists_ground_flags_and_allocator()

@@ -44,7 +44,7 @@ public partial class FleetMovementTests
         p=s.World.Stations!.Platform(p.Id);
         s=ThinPlatformConstruction.Commit(s,ThinPlatformConstruction.Preview(s.World,Base,Heading.East,4,true,true,p.Id,p.Revision));
         Assert.Equal(rail,s.World.At(Base)!.Traffic!.Rail);Assert.NotNull(s.World.At(Base)!.Traffic!.Accessory);
-        Assert.True(s.World.SpeedLimits.Contains(Base));Assert.Empty(s.Clock.Capture().Pending);
+        Assert.True(s.World.SpeedLimits.Contains(Base));Assert.Empty(s.Clock.Capture().Owned());
         Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(SaveCodec.ReadWorld(SaveCodec.Write(s),TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!));
     }
 

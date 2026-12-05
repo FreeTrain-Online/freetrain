@@ -75,11 +75,11 @@ public class FleetDeploymentTests
                 headings.Add(state.Heading.Index);Assert.Equal(car.Id,after.World.At(state.Location)!.Traffic!.Car!.CarId);
             }
             Assert.Equal(s.World.Spatial.NextEntityId,after.World.Spatial.NextEntityId);Assert.Same(s.Construction.Accounts,after.Construction.Accounts);
-            var action=Assert.Single(after.Clock.Capture().Pending);Assert.Equal(s.Clock.Time.AbsoluteMinute+2,action.DueMinute);
+            var action=Assert.Single(after.Clock.Capture().Owned());Assert.Equal(s.Clock.Time.AbsoluteMinute+2,action.DueMinute);
             Assert.Equal(s.Clock.NextOrder,action.Order);Assert.Equal(0,action.Interval);
             Assert.Equal(SaveCodec.Write(after),SaveCodec.Write(Decode(SaveCodec.Write(after))));
             var withdrawn=FleetDeployment.Commit(after,FleetDeployment.PreviewWithdrawal(after,t.Id));
-            Assert.Empty(withdrawn.Clock.Capture().Pending);Assert.All(withdrawn.World.Voxels,v=>Assert.Null(v.Traffic!.Car));
+            Assert.Empty(withdrawn.Clock.Capture().Owned());Assert.All(withdrawn.World.Voxels,v=>Assert.Null(v.Traffic!.Car));
             Assert.Equal(t.IsReversed,withdrawn.Fleet!.Train(t.Id).IsReversed);count++;
         }
         Assert.Equal(48,count);Assert.Equal(Enumerable.Range(0,8),headings.Order());
@@ -201,7 +201,7 @@ public class FleetDeploymentTests
         var s=Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/fleet-v13.json")));
         var before=s.Fleet!.Train(17);var after=FleetDeployment.Commit(s,FleetDeployment.PreviewWithdrawal(s,17));
         Assert.All(after.Fleet!.Train(17).Cars,c=>Assert.IsType<FleetCarState.Unplaced>(c.State));
-        Assert.Empty(after.Clock.Capture().Pending);Assert.Null(after.World.Voxels[0].Traffic!.Car);
+        Assert.Empty(after.Clock.Capture().Owned());Assert.Null(after.World.Voxels[0].Traffic!.Car);
         Assert.Equal(before.Passengers,after.Fleet.Train(17).Passengers);Assert.Equal(before.IsReversed,after.Fleet.Train(17).IsReversed);
         Assert.Equal(s.Fleet.Trains.Length,after.Fleet.Trains.Length);Assert.Same(s.Construction.Accounts,after.Construction.Accounts);
         Assert.Equal(SaveCodec.Write(after),SaveCodec.Write(Decode(SaveCodec.Write(after))));
@@ -237,7 +237,7 @@ public class FleetDeploymentTests
         Assert.Equal((TrainCallback)FleetMovement.Tick,production.TrainDispatcher);
         Assert.NotNull(FleetDeployment.PreviewPlacement(production,id,P));
         w=s.World;var limited=w.Replace(w.Revision,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,new([P],[],[]),w.Fleet);
-        s=Session(limited);after=Place(s,id,P);Assert.Equal(2,Assert.Single(after.Clock.Capture().Pending).DueMinute-s.Clock.Time.AbsoluteMinute);
+        s=Session(limited);after=Place(s,id,P);Assert.Equal(2,Assert.Single(after.Clock.Capture().Owned()).DueMinute-s.Clock.Time.AbsoluteMinute);
     }
 
     [Fact]
@@ -309,7 +309,7 @@ public class FleetDeploymentTests
         {
             var w=Empty();for(var n=0;n<5;n++)w=Rail(w,P with{X=P.X+n});
             var s=Buy(w,5,stock:stock);var after=Place(s,s.Fleet!.Trains[0].Id,P,true);
-            Assert.Equal(stock.MinutesPerVoxel,Assert.Single(after.Clock.Capture().Pending).DueMinute-s.Clock.Time.AbsoluteMinute);
+            Assert.Equal(stock.MinutesPerVoxel,Assert.Single(after.Clock.Capture().Owned()).DueMinute-s.Clock.Time.AbsoluteMinute);
             Assert.Equal(stock.Create(5).Cars.Reverse().Select(c=>c.Reference),after.Fleet!.Trains[0].Cars.Select(c=>c.Definition));
             Assert.Equal(SaveCodec.Write(after),SaveCodec.Write(Decode(SaveCodec.Write(after))));
         }

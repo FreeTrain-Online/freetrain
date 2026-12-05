@@ -35,6 +35,33 @@ export function liveRescues(accounts: Mixed['accounts']) {
   });
   return all.slice(-16);
 }
+// P8-14 (ECON-D037): every mixed world opens its stock market on its first live minute;
+// queue assertions about other owners read the queue without its two stock updates.
+export const withoutStocks = <T extends {handlerId: string}>(pending: T[]) =>
+  pending.filter((a) => !a.handlerId.startsWith('economy/stocks/'));
+// A mixed world (wire or save) as it would be without a stock market opening between
+// `before` and `after`: no economy section, no stock callbacks, the two stock
+// registrations removed from later orders and one geometry revision less. Mirrors the
+// .NET StockQueue.WithoutOpening; returns `after` unchanged when `before` already traded.
+// deno-lint-ignore no-explicit-any
+export function withoutStockOpening(before: any, after: any): any {
+  if (before.economy?.stocks?.companies?.length) return after;
+  // deno-lint-ignore no-explicit-any
+  const stocks = (after.queue?.pending ?? []).filter((a: any) => a.handlerId.startsWith('economy/stocks/'));
+  if (before.economy !== undefined || !after.economy?.stocks?.companies?.length || stocks.length !== 2) {
+    throw new Error('Not a stock market opening.');
+  }
+  // deno-lint-ignore no-explicit-any
+  const first = stocks.map((a: any) => BigInt(a.order)).reduce((a: bigint, b: bigint) => a < b ? a : b);
+  const shift = (v: string) => BigInt(v) > first ? String(BigInt(v) - 2n) : v;
+  const { economy: _economy, queue, ...rest } = after;
+  // deno-lint-ignore no-explicit-any
+  const pending = withoutStocks(queue.pending).map((a: any) => ({ ...a, order: shift(a.order), registration: shift(a.registration) }));
+  const result = { ...rest, geometryRevision: String(BigInt(after.geometryRevision) - 1n) };
+  if (before.queue !== undefined) return { ...result, queue: { ...queue, nextOrder: String(BigInt(queue.nextOrder) - 2n), pending } };
+  if (pending.length) throw new Error('A stock opening created a queue with other owners.');
+  return result;
+}
 export async function savedMixed(page: Page): Promise<Mixed> {
   const response = await page.request.get('/api/saves/download');
   if (!response.ok()) throw new Error(`Canonical save HTTP ${response.status()}`);

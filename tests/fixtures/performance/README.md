@@ -149,6 +149,14 @@ P8-13's stock market data changed the catalog identity again. With the previous
 identity substituted before hashing, all 18 initial/final hashes reproduced the
 preceding expectations, and the operation counts were unchanged.
 
+P8-14 opens the stock market in every bundled mixed world on its first minute
+(ECON-D037), so the same five final hashes were refreshed. With the opening
+disabled in a disposable diagnostic copy, all 18 initial/final hashes reproduced
+the preceding expectations; the initial hashes and operation counts are unchanged.
+The running-publication cases now also measure stock-bearing deltas (an opening or
+six-hourly update republishes the whole `stocks` field) against their own recorded
+bound, while every other delta keeps the 100,000-byte bound.
+
 ## Interpretation
 
 `GC.GetAllocatedBytesForCurrentThread` brackets synchronous operations with no

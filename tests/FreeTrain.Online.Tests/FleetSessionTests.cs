@@ -4,6 +4,7 @@ using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Session;
 using FreeTrain.Online.Simulation;
+using FreeTrain.Online.Tests;
 using Xunit;
 
 public class FleetSessionTests
@@ -150,7 +151,7 @@ public class FleetSessionTests
         var accounts=h.Snapshot().Mixed!.Accounts;var withdraw=Deployment(h,"withdraw");Assert.Empty(h.PreviewFleetDeployment(withdraw).Cars);
         Assert.IsType<AcceptedMessage>(await Send(h,new DeployFleetCommand(withdraw)));
         s=h.Snapshot();Assert.Equal("unplaced",s.Mixed!.Fleet!.Trains[0].State);
-        Assert.All(s.Mixed.Voxels,v=>Assert.Null(v.Traffic?.Car));Assert.Empty(s.Mixed.Queue!.Pending);
+        Assert.All(s.Mixed.Voxels,v=>Assert.Null(v.Traffic?.Car));Assert.Empty(s.Mixed.Queue!.Pending.WithoutStocks());
         Assert.Equal(accounts.InitialCash,s.Mixed.Accounts.InitialCash);Assert.Equal(accounts.Transactions,s.Mixed.Accounts.Transactions);Assert.Equal(placed.Id,s.Mixed.Fleet.Trains[0].Id);
         Assert.IsType<AcceptedMessage>(await Send(h,new DeployFleetCommand(Deployment(h,reverse:!reverse))));
     }

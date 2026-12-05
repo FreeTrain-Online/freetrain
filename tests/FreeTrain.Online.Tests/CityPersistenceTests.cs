@@ -309,8 +309,10 @@ public class CityPersistenceTests
         var terrain=StationStateTests.Terrain();var city=CityGraph.Empty(City,terrain.Space);
         var world=new MixedWorld(Rail,terrain,terrain.Spatial.Capture(),[],[],city:city);
         var state=new MixedSessionState(new(world),Provenance(terrain));var bytes=SaveCodec.Write(state);
-        var restored=Read(bytes);Assert.Null(restored.Fleet);Assert.Null(restored.World.Stations);Assert.Empty(restored.Clock.Capture().Pending);
-        Assert.Equal(bytes,SaveCodec.Write(restored));restored.AdvanceOneMinute();Assert.Equal(1,restored.Revision);
+        var restored=Read(bytes);Assert.Null(restored.Fleet);Assert.Null(restored.World.Stations);Assert.Empty(restored.Clock.Capture().Owned());
+        Assert.Equal(bytes,SaveCodec.Write(restored));restored.AdvanceOneMinute();
+        // The minute and the stock market it opens (P8-14, ECON-D037); no other timer is invented.
+        Assert.Equal(2,restored.Revision);Assert.Empty(restored.Clock.Capture().Owned().Where(a=>a.HandlerId!=CityHandlers.Development));
     }
     [Fact]
     public void Controlled_city_timer_adapter_preserves_repeated_FIFO_cookies_and_new_orders_after_reopen()

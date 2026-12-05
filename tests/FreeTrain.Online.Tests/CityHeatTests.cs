@@ -335,11 +335,13 @@ public class CityHeatTests
         // No callback adapter is loaded from this save. Completion samples the
         // actual zero field and passes that result to the existing valuation.
         var restored=Read(SaveCodec.Write(CityPersistenceTests.Fixture(false)));
-        // Both runtimes start from the same activated hourly development timer;
-        // only the live minute would activate it (CITY-D024).
+        // Both runtimes start from the same activated hourly development timer and
+        // open stock market; only the live minute would activate them (CITY-D024,
+        // ECON-D037).
         var c=restored.Clock.Capture();var (activated,timer)=CityDevelopmentSearch.Activate(restored.World,c.AbsoluteMinute,c.NextOrder);
         c=c with {NextOrder=c.NextOrder+1,Pending=c.Pending.Add(timer).OrderBy(a=>a.DueMinute).ThenBy(a=>a.Order).ToImmutableArray()};
-        restored=new(new(activated,restored.Construction.Accounts),restored.Provenance,clock:c,random:restored.Random.Capture(),revision:restored.Revision+1);
+        var (opened,oc,or)=StockQueue.OpenStocks(new(activated,restored.Construction.Accounts),c,restored.Random.Capture());
+        restored=new(opened,restored.Provenance,clock:oc,random:or,revision:restored.Revision+2);
         var detached=CityConstruction.AdvanceOneMinute(new(restored.Construction,restored.Clock.Capture(),restored.Random.Capture()));
         restored.AdvanceOneMinute();
         var complete=restored.World.City!.State.Structures.Single(b=>b.Id>20);

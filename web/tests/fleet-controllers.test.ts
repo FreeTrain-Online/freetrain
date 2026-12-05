@@ -98,3 +98,17 @@ Deno.test('retired Manual fleet controller records fail wire and save validation
  const save=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/saves/fleet-v13.json',import.meta.url)));
  save.mixed.fleet.controllers[2].kind='manual';assert.equal(ajv.compile(schema)(save),false);
 });
+Deno.test('P8-14 junction drafts survive unrelated revisions and stale only when their junction is gone',async()=>{
+ const {junctionDraftStale}=await import('../src/lib/fleet-controllers.ts');
+ const junction={x:22,y:20,z:2},straight={x:26,y:20,z:2};
+ const read=(geometryRevision:string,junctions=[junction])=>({mixed:{geometryRevision,voxels:[
+  ...junctions.map(position=>({position,traffic:{rail:{pattern:12}}})),{position:straight,traffic:{rail:{pattern:0}}}]}}) as any;
+ // A stock update (or train movement) advances the revision without touching the junction.
+ assert.equal(junctionDraftStale(read('9'),'7',junction),false);
+ assert.equal(junctionDraftStale(read('9'),'7'),false);
+ assert.equal(junctionDraftStale(read('9',[]),'7',junction),true);
+ // A current draft for a non-junction is bad input for the server, not a conflict.
+ assert.equal(junctionDraftStale(read('7',[]),'7',junction),false);
+ assert.equal(junctionDraftStale(read('6'),'7',junction),true);
+ assert.equal(junctionDraftStale(undefined,'7',junction),true);
+});

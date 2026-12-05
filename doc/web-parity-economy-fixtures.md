@@ -168,3 +168,12 @@ The full Python suite and the P8-01 review are recorded with the commands, logs
 and hashes under `tmp/p8-02-*`, including `p8-02-validation.json` and the
 authoring worksheet. No economy runtime, browser, native, optional or P8-exit
 credit is claimed.
+
+**P8-14 consumption (5 December).** `StockEconomyTests` runs every stock trend,
+creation, bundled company, accounting, effect, table, event-flow, event-schedule and
+log case through production `StockEconomy` with its literal draws; the P8-04 stock
+schedule cases now run the production consumer. Beyond these source fixtures,
+[economy-stock-traces.json](parity/economy-stock-traces.json) records two seeded
+year traces across April, re-derived by the independent
+`scripts/economy-stock-traces.py` (it imports this oracle's arithmetic and data only).
+See the [stock simulation](web-parity-economy-stock-simulation.md).

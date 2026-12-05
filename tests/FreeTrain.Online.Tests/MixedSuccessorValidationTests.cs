@@ -122,7 +122,7 @@ public partial class FleetMovementTests
             callbacks++;
             var w = result.Candidate.World;
             var copy = new MixedWorld(w.Profile, w.Terrain, w.Spatial.Capture(), w.Voxels, w.Slopes,
-                w.Revision, w.SpeedLimits, w.Fleet, w.Stations, w.City);
+                w.Revision, w.SpeedLimits, w.Fleet, w.Stations, w.City, w.Economy);
             return result with { Candidate = new(copy, result.Candidate.Accounts) };
         }
         var uncertified = Session(initial.World, initial.Clock.Capture(), initial.Construction.Accounts, Uncertified);

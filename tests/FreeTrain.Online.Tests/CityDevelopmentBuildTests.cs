@@ -49,7 +49,7 @@ public class CityDevelopmentBuildTests
     {
         var w = s.World;
         return Reopen(s, new MixedWorld(w.Profile, w.Terrain, w.Spatial.Capture(), w.Voxels, w.Slopes, w.Revision, w.SpeedLimits, w.Fleet,
-            w.Stations, new(w.City!.Profile, state)), clock);
+            w.Stations, new(w.City!.Profile, state), w.Economy), clock);
     }
     // Arms the hourly timer for `due` with the given plans, like a timer that
     // fired at the previous whole hour.

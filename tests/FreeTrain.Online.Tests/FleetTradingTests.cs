@@ -33,7 +33,7 @@ public class FleetTradingTests
         Assert.Equal(original,SaveCodec.Write(s)); // quoting and cancelling consume nothing
         var after=FleetTrading.Commit(s,p);
         Assert.Equal(3,after.Fleet!.Trains.Length);Assert.Equal(22,after.World.Spatial.NextEntityId);
-        Assert.Empty(after.World.Spatial.Entities);Assert.Empty(after.Clock.Capture().Pending);
+        Assert.Empty(after.World.Spatial.Entities);Assert.Empty(after.Clock.Capture().Owned());
         Assert.Equal(new long[]{4,10,16},p.TrainIds);
         Assert.Equal(p.TrainIds,after.Fleet.Groups.Single(g=>g.Id==after.Fleet.RootGroupId).Members);
         Assert.All(after.Fleet.Trains,t=>{
@@ -168,7 +168,7 @@ public class FleetTradingTests
             var bytes=SaveCodec.Write(s);var plan=FleetTrading.QuoteSale(s,4);var after=FleetTrading.Commit(s,plan);
             Assert.Equal(expected.GetProperty("revenue").GetInt64(),plan.Price);
             Assert.Equal(expected.GetProperty("cash").GetInt64(),after.Construction.Accounts.Cash);
-            Assert.Empty(after.Fleet!.Trains);Assert.Empty(after.Fleet.Groups[0].Members);Assert.Empty(after.Clock.Capture().Pending);
+            Assert.Empty(after.Fleet!.Trains);Assert.Empty(after.Fleet.Groups[0].Members);Assert.Empty(after.Clock.Capture().Owned());
             if(age.ValueKind==JsonValueKind.Null)Assert.Empty(after.Construction.Accounts.Transactions);
             else
             {

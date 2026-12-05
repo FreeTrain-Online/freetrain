@@ -3,7 +3,7 @@
  import {readRuleFile,writeRuleFile,encodeAppendRules,maximumRuleFileBytes} from './lib/fleet-rule-file.ts';
  import DecisionModal from './DecisionModal.svelte';
  import {messages,locales} from './lib/localization.ts';
- import {blankFleetRule,sameRuleMask,validFleetRule,maximumLocationRules,maximumControllerRules} from './lib/fleet-controllers.ts';
+ import {blankFleetRule,sameRuleMask,validFleetRule,maximumLocationRules,maximumControllerRules,junctionDraftStale} from './lib/fleet-controllers.ts';
  import type {FleetRule,Position} from './generated/contracts.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  let {model,view,controllerId,location,settingKind,epoch,disabled=false,onclose}:{model:ShellModel;view:ShellState;controllerId:string;location:Position;settingKind:'harbor'|'junction';epoch:string;disabled?:boolean;onclose:()=>void}=$props();
@@ -46,7 +46,7 @@
  }
  let lastEntry=$state<FleetRule>();
  let draft=$state<{operation:'add'|'replace'|'copy'|'move'|'remove'|'clear';index:number;offset:number;rule:FleetRule|null;revision:string;epoch:string;geometry:string}>();
- const stale=$derived(!!draft&&(controller?.revision!==draft.revision||view.read?.worldEpoch!==draft.epoch||junction&&view.read?.mixed?.geometryRevision!==draft.geometry));
+ const stale=$derived(!!draft&&(controller?.revision!==draft.revision||view.read?.worldEpoch!==draft.epoch||junction&&junctionDraftStale(view.read,draft.geometry,location)));
  const duplicate=$derived(!!draft&&draft.operation==='add'&&!junction&&!!draft.rule&&rules.some(r=>sameRuleMask(r,draft!.rule!)));
  const valid=$derived(!!draft&&!duplicate&&(!draft.rule||validFleetRule(draft.rule,junction)));
  const fields=['month','day','dayOfWeek','hour','minutes'] as const;

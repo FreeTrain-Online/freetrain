@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Page } from './fixtures.ts';
 import { sourcePixelCounts } from './pixel-helpers.ts';
-import { closePanel,openPanel,ready,canonicalState as state } from './browser-helpers.ts';
+import { closePanel,openPanel,ready,canonicalState as state,withoutStocks } from './browser-helpers.ts';
 const types=JSON.parse(readFileSync('src/generated/stationary-types.json','utf8'));
 const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
 const map=(p:Page)=>p.locator('canvas.world-canvas');
@@ -43,7 +43,7 @@ for(const ja of [false,true])test(`stationary source lifecycle, detached preview
   await page.getByRole('button',{name:ja?'一時停止':'Pause',exact:false}).click();await expect(map(page)).toHaveAttribute('data-presentation','ready');
 
   await page.getByLabel(ja?'線路の操作':'Track action',{exact:true}).selectOption('remove');await target(page,ja,30,27,2);await expect(confirm).toBeEnabled();await confirm.click();await expect(page.getByTestId('rail-route')).toHaveCount(0);
-  built=await state(page);expect(built.mixed.voxels).toHaveLength(0);expect(built.mixed.journalCursor).toBe('0');expect(JSON.parse((await save(page)).toString()).clock.pending).toHaveLength(0);
+  built=await state(page);expect(built.mixed.voxels).toHaveLength(0);expect(built.mixed.journalCursor).toBe('0');expect(withoutStocks(JSON.parse((await save(page)).toString()).clock.pending)).toHaveLength(0);
   await target(page,ja);await expect(confirm).toBeDisabled();
   if(ja){await openPanel(page,'settings','ja');await page.getByLabel('言語',{exact:true}).selectOption('en');await closePanel(page);}
  }finally{await peer.close();await replace(page,original);}

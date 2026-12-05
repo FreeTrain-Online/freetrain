@@ -10,7 +10,14 @@ public sealed partial class SessionHost
     {
         if (query.ExpectedWorldEpoch < 0 || query.ExpectedGeometryRevision < 0 || query.PlatformId <= 0 || query.ExpectedPlatformRevision < 0)
             throw new ArgumentException("invalidInput");
-        var state = RailwayState(query.ExpectedWorldEpoch,query.ExpectedGeometryRevision,query.ExpectedContentVersion);
+        // Owner decision (5 December, P8-14): unrelated world revisions (stock
+        // updates, train movement, other sites) must not stale a properties draft.
+        // Accept an older geometry revision, never a future one: the platform
+        // revision here and Apply's host/station candidate revisions are the
+        // affected-site checks.
+        MixedSessionState state;
+        using (new QuoteScope(this,true,reviewingQuote))
+            state = RailwayState(query.ExpectedWorldEpoch,query.ExpectedGeometryRevision,query.ExpectedContentVersion);
         if (state.World.Stations?.Platforms.SingleOrDefault(p=>p.Id==query.PlatformId) is not {} platform ||
             platform.Revision != query.ExpectedPlatformRevision) throw new InvalidOperationException("staleRevision");
         return state;

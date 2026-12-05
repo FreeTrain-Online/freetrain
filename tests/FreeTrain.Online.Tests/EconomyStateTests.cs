@@ -130,7 +130,10 @@ public class EconomyStateTests
     static ImmutableArray<StockMarketCandle> Log => Enumerable.Repeat(StockMarketCandle.Zero,StockMarketCompany.LogLength).ToImmutableArray();
     static StockMarketCompany Company => new("1001",1_000_000_000,500_000_000,5,5,5,5,5,Trend,10_000,7_000,100,1_234_567,10,12_345,12_000,
         new(12_000,12_500,11_900,12_345),Log,Log);
-    static StockMarketState Stocks => new(Trend,[0,10,20,30,40,50,60,70],[new("10",10_000_000,Trend)],[Company],
+    // P8-14: a market lists exactly its world's stock content, in load order.
+    static StockMarketProfile Content => RailwayProfiles.Bundled.StockMarket!;
+    static StockMarketState Stocks => new(Trend,[0,10,20,30,40,50,60,70],[..Content.Businesses.Select(b=>new StockMarketBusiness(b.Id,10_000_000,Trend))],
+        [..Content.Companies.Select(d=>Company with {Id=d.Id})],
         A(30,T0+5*60,EconomyHandlers.StockMajor,360),A(31,T0+2*60,EconomyHandlers.StockMinor,360));
     static BankState Bank => new(
         [new(1,1_000_000,0.045+1/200.0,T0,T0+365*Day,0,false,A(10,T0+365*Day,EconomyHandlers.LoanDue(1)),A(11,T0+335*Day,EconomyHandlers.LoanWarning(1))),
@@ -181,7 +184,7 @@ public class EconomyStateTests
     }
 
     public static TheoryData<string> WorldRejections => new() {"owned fixed listed","non-half owned","unknown","stadium host unknown",
-        "stadium host listed","stadium host unowned","overflowing booking"};
+        "stadium host listed","stadium host unowned","overflowing booking","stock company missing","stock company order","stock business unknown"};
     [Theory]
     [MemberData(nameof(WorldRejections))]
     public void World_reference_or_booking_rejection_preserves_the_prior_world_and_accounts(string change)
@@ -197,6 +200,10 @@ public class EconomyStateTests
             case "stadium host unknown": e=e with {Stadiums=[Rehost(Stadium,99)]};break;
             case "stadium host listed": e=e with {Stadiums=[Rehost(Stadium,2)]};break;
             case "stadium host unowned": e=e with {Subsidiaries=SubsidiaryMarketState.Empty,Stadiums=[Rehost(Stadium,3)]};break;
+            // P8-14: the market must list exactly the world's stock content in load order.
+            case "stock company missing": e=e with {Stocks=e.Stocks! with {Companies=e.Stocks.Companies.RemoveAt(5)}};break;
+            case "stock company order": e=e with {Stocks=e.Stocks! with {Companies=e.Stocks.Companies.Reverse().ToImmutableArray()}};break;
+            case "stock business unknown": e=e with {Stocks=e.Stocks! with {Businesses=e.Stocks.Businesses.SetItem(2,e.Stocks.Businesses[2] with {Id="X"})}};break;
             case "overflowing booking": calls=[AccountCall.Spend(Half,AccountGenre.SoccerTeam),AccountCall.Revenue(1,AccountGenre.Others),
                 AccountCall.Spend(Half,AccountGenre.SoccerTeam)];break;
         }
@@ -230,7 +237,7 @@ public class EconomyStateTests
     public void Strict_validation_rejects_each_malformed_family_member(string change)
     {
         var e=Economy;var b=e.Bank;var k=e.Stocks!;var c=k.Companies[0];var s=Stadium;var g=s.Games;
-        StockMarketState Co(StockMarketCompany x) => k with {Companies=[x]};
+        StockMarketState Co(StockMarketCompany x) => k with {Companies=k.Companies.SetItem(0,x)};
         StadiumState Gm(int i, StadiumGame x) => s with {Games=g.SetItem(i,x)};
         e=change switch {
             "listing order" => e with {Subsidiaries=new([new(3,T0),new(2,T0)],[])},
@@ -258,14 +265,14 @@ public class EconomyStateTests
             "event day" => e with {Stocks=k with {NextEventDays=k.NextEventDays.SetItem(3,-1)}},
             "trend steps" => e with {Stocks=k with {BusinessTrend=Trend with {Steps=0}}},
             "trend target" => e with {Stocks=Co(c with {Trend=Trend with {Target=80_001}})},
-            "trend velocity" => e with {Stocks=k with {Businesses=[k.Businesses[0] with {Trend=Trend with {Velocity=double.PositiveInfinity}}]}},
+            "trend velocity" => e with {Stocks=k with {Businesses=k.Businesses.SetItem(0,k.Businesses[0] with {Trend=Trend with {Velocity=double.PositiveInfinity}})}},
             "company counts" => e with {Stocks=Co(c with {InMarket=9_901})},
             "money without shares" => e with {Stocks=Co(c with {Owned=0})},
             "dividend" => e with {Stocks=Co(c with {Dividend=double.NaN})},
             "log length" => e with {Stocks=Co(c with {Daily=c.Daily.RemoveAt(0)})},
             "candle" => e with {Stocks=Co(c with {Monthly=c.Monthly.SetItem(2,new(5,10,6,7))})},
             "company id" => e with {Stocks=Co(c with {Id=""})},
-            "business duplicate" => e with {Stocks=k with {Businesses=[k.Businesses[0],k.Businesses[0]]}},
+            "business duplicate" => e with {Stocks=k with {Businesses=k.Businesses.SetItem(1,k.Businesses[0])}},
             "missing major" => e with {Stocks=k with {MajorCallback=null}},
             "major phase" => e with {Stocks=k with {MajorCallback=k.MajorCallback! with {DueMinute=T0+4*60}}},
             "minor interval" => e with {Stocks=k with {MinorCallback=k.MinorCallback! with {Interval=180}}},

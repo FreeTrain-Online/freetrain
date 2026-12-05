@@ -41,11 +41,11 @@ public class StationaryConstructionTests
             Assert.All(s.World.Spatial.Entities,e=>Assert.False(e.Owned));
             Assert.All(s.World.Spatial.Entities.SelectMany(e=>e.Footprint.Members),m=>Assert.False(m.Transparent));
             Assert.Equal(type.Height,s.Clock.Capture().Pending.Length);
-            Assert.All(s.Clock.Capture().Pending,a=>Assert.InRange(a.DueMinute-s.Clock.Time.AbsoluteMinute,40,119));
+            Assert.All(s.Clock.Capture().Owned(),a=>Assert.InRange(a.DueMinute-s.Clock.Time.AbsoluteMinute,40,119));
             Assert.All(s.World.Voxels,v=>Assert.False(v.Construction!.NeedsDoor)); // All bundled footprints are 1x1.
             var siteOwner=s.World.Voxels[0].OwnerId;
             var max=0;while(s.World.Voxels[0].Construction!=null&&max++<2000)s.AdvanceOneMinute();
-            Assert.True(max<2000,id); Assert.Empty(s.Clock.Capture().Pending);
+            Assert.True(max<2000,id); Assert.Empty(s.Clock.Capture().Owned());
             Assert.NotEqual(siteOwner,s.World.Voxels[0].OwnerId);
             Assert.All(s.World.Spatial.Entities,e=>{Assert.True(e.Owned);Assert.False(e.SilentlyReclaimable);Assert.Equal(0,e.Value);});
             Assert.All(s.World.Spatial.Entities.SelectMany(e=>e.Footprint.Members),m=>Assert.True(m.Transparent));
@@ -55,7 +55,7 @@ public class StationaryConstructionTests
             var remove=StationaryConstruction.Preview(s.World,P with{Z=P.Z+type.Height-1},"different selected type",true);
             Assert.True(remove.Legal); Assert.Equal(500_000,remove.Booking.Total);
             s=StationaryConstruction.Commit(s,remove);
-            Assert.Empty(s.World.Voxels);Assert.Empty(s.World.Spatial.Entities);Assert.Empty(s.Clock.Capture().Pending);
+            Assert.Empty(s.World.Voxels);Assert.Empty(s.World.Spatial.Entities);Assert.Empty(s.Clock.Capture().Owned());
             Assert.Equal(AccountGenre.Subsidiaries,s.Construction.Accounts.Transactions[^1].Genre);
             Assert.Equal(500_000,s.Construction.Accounts.Transactions[^1].Expenditure);
         }
@@ -78,15 +78,15 @@ public class StationaryConstructionTests
     [Fact]
     public void Cancellation_and_bulldozer_cancel_all_callbacks_without_completion_spend_or_extra_draws()
     {
-        var s=Start(Empty(),Types[0]);var random=JsonSerializer.Serialize(s.Random.Capture());
+        var s=Start(Empty(),Types[0]);var random=StockQueue.OtherStreams(s.Random.Capture());
         var plan=StationaryConstruction.Preview(s.World,P,Types[^1],true);s=StationaryConstruction.Commit(s,plan);
-        Assert.Empty(s.Clock.Capture().Pending);Assert.Empty(s.Construction.Accounts.Transactions);
+        Assert.Empty(s.Clock.Capture().Owned());Assert.Empty(s.Construction.Accounts.Transactions);
         for(var i=0;i<500;i++)s.AdvanceOneMinute();
-        Assert.Equal(random,JsonSerializer.Serialize(s.Random.Capture()));Assert.Empty(s.World.Voxels);
+        Assert.Equal(random,StockQueue.OtherStreams(s.Random.Capture()));Assert.Empty(s.World.Voxels);
         s=Start(s,Types[0]);
         var (candidate,kind,reason)=ObjectRemoval.Mixed(s.World,P);Assert.Null(reason);Assert.NotNull(candidate);
         s=s.Successor(s.Revision,new(candidate!,s.Construction.Accounts),s.ConstructionMode);
-        Assert.Empty(s.Clock.Capture().Pending);Assert.Empty(s.World.Spatial.Entities);
+        Assert.Empty(s.Clock.Capture().Owned());Assert.Empty(s.World.Spatial.Entities);
     }
     [Fact]
     public void Weekends_nights_and_floor_gates_preserve_source_work_hours()
@@ -150,7 +150,7 @@ public class StationaryConstructionTests
         Assert.Empty(after.World.Terrain.Occupants);Assert.Equal(id+1,after.World.At(P)!.OwnerId);
         after=StationaryConstruction.Commit(after,StationaryConstruction.Preview(after.World,P,Types[0],true));
         Assert.Empty(after.Construction.Accounts.Transactions);Assert.Empty(after.World.Spatial.Entities);
-        Assert.Empty(after.Clock.Capture().Pending);Assert.Empty(after.World.Terrain.Occupants);
+        Assert.Empty(after.Clock.Capture().Owned());Assert.Empty(after.World.Terrain.Occupants);
     }
     [Fact]
     public void Pending_completion_reserves_no_journal_capacity_against_other_construction()

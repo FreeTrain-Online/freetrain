@@ -119,7 +119,9 @@ static class StationCapacity
         var expected=stationTimers.Select(t=>t.HandlerId)
             .Concat(s.Fleet!.Trains.Select(t=>MixedSessionState.TrainHandler(t.Id)))
             .Concat(heat is null ? [] : new[]{CityHandlers.Heat})
-            .Concat(development is null ? [] : new[]{CityHandlers.Development}).ToHashSet(StringComparer.Ordinal);
+            .Concat(development is null ? [] : new[]{CityHandlers.Development})
+            // P8-14: the stock market's six-hourly updates (ECON-D037).
+            .Concat((s.World.Economy?.Callbacks ?? []).Select(a=>a.HandlerId)).ToHashSet(StringComparer.Ordinal);
         if(stationTimers.Length!=rings*6 || pending.Length!=expected.Count ||
             !expected.SetEquals(pending.Select(p=>p.HandlerId)))throw new Exception("Callback identities/count differ.");
         foreach(var timer in stationTimers.Concat(new[]{heat,development}.OfType<ScheduledAction>()))

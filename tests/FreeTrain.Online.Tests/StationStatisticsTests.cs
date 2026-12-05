@@ -109,7 +109,7 @@ public class StationStatisticsTests
             Until(direct, boundary); Until(resumed, boundary);
             Assert.Equal(SaveCodec.Write(direct), SaveCodec.Write(resumed));
             resumed = Reopen(resumed);
-            var pending = resumed.Clock.Capture().Pending;
+            var pending = resumed.Clock.Capture().Owned();   // P8-14: the stock updates open with the first minute
             Assert.Equal(3, pending.Length); Assert.Equal(3, pending.Select(t => t.HandlerId).Distinct().Count());
             Assert.All(pending, t => Assert.Equal(cookies[t.HandlerId], t.Registration));
         }

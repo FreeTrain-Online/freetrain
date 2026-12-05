@@ -126,7 +126,7 @@ public class StationLifecycleTests
         Assert.Equal(before,Snapshot(s));Assert.Equal(1,after.World.Revision);Assert.Equal(1,after.Revision);
         Assert.Equal(authoring,after.ConstructionMode);Assert.Equal(2,after.Construction.Accounts.Transactions.Length);
         Assert.All(after.Construction.Accounts.Transactions,t=>{Assert.Equal(1,t.WorldRevision);Assert.Equal(517,t.AbsoluteMinute);});
-        Assert.Equal(3,after.Clock.Capture().Pending.Length);Assert.Empty(StationaryConstruction.Pending(after.World));
+        Assert.Equal(3,after.Clock.Capture().Owned().Length);Assert.Empty(StationaryConstruction.Pending(after.World));
         Assert.Equal(540,after.World.Stations!.Building(1).HourTimer!.DueMinute);
         Assert.Equal(1440,after.World.Stations.Building(1).DayTimer!.DueMinute);
         Assert.Equal(1957,after.World.Stations.Platform(2).DayTimer!.DueMinute);
@@ -138,7 +138,7 @@ public class StationLifecycleTests
     {
         var s=Built();var g=s.World.Stations!;var before=Snapshot(s);
         var removed=StationLifecycle.Commit(s,Candidate(s,Graph(platforms:g.Platforms)),StationBooking.BuildingRemoval(1,1),"station-remove");
-        Assert.Equal(before,Snapshot(s));Assert.Single(removed.Clock.Capture().Pending);
+        Assert.Equal(before,Snapshot(s));Assert.Single(removed.Clock.Capture().Owned());
         Assert.Equal(g.Platform(2).DayTimer,removed.Clock.Capture().Pending[0]);
         Assert.Equal(AccountGenre.Subsidiaries,removed.Construction.Accounts.Transactions[^1].Genre);
         var candidate=removed.World;var graph=Graph();
@@ -146,7 +146,7 @@ public class StationLifecycleTests
         var spatial=candidate.Spatial.Capture() with {Entities=candidate.Spatial.Entities.Select(e=>e with{Revision=e.Revision+1}).ToImmutableArray()};
         var world=candidate.Replace(candidate.Revision,candidate.Terrain,spatial,candidate.Voxels.Select(v=>v with{Traffic=v.Traffic! with{Platform=null}}),[],stations:graph);
         var empty=StationLifecycle.Commit(removed,world,StationBooking.PlatformRemoval,"platform-remove");
-        Assert.Empty(empty.Clock.Capture().Pending);Assert.Equal(removed.Construction.Accounts.Capture(),empty.Construction.Accounts.Capture());
+        Assert.Empty(empty.Clock.Capture().Owned());Assert.Equal(removed.Construction.Accounts.Capture(),empty.Construction.Accounts.Capture());
         Assert.Equal(4,empty.World.Voxels.Length);Assert.All(empty.World.Voxels,v=>Assert.Null(v.Traffic!.Platform));
     }
     [Fact]
@@ -269,11 +269,13 @@ public class StationLifecycleTests
             revision:world.Revision,trainCallback:Wait,stationCallback:s.StationDispatcher);
         s.AdvanceOneMinute();
         Assert.Equal(new[]{"station/1/hour","station/1/day","train"},trace);
-        var after=s.Clock.Capture().Pending;
-        Assert.Equal(5,after.Single(a=>a.HandlerId=="station/1/hour").Order);
-        Assert.Equal(6,after.Single(a=>a.HandlerId=="station/1/day").Order);
-        Assert.Equal(7,after.Single(a=>a.HandlerId==site.HandlerId).Order);
-        Assert.Equal(8,after.Single(a=>a.HandlerId==MixedSessionState.TrainHandler(t.Id)).Order);
+        // P8-14 (ECON-D037): the stock market opens first in this minute and takes
+        // two registrations before the re-registrations below.
+        var after=s.Clock.Capture().Owned();const int stockOrders=2;
+        Assert.Equal(5+stockOrders,after.Single(a=>a.HandlerId=="station/1/hour").Order);
+        Assert.Equal(6+stockOrders,after.Single(a=>a.HandlerId=="station/1/day").Order);
+        Assert.Equal(7+stockOrders,after.Single(a=>a.HandlerId==site.HandlerId).Order);
+        Assert.Equal(8+stockOrders,after.Single(a=>a.HandlerId==MixedSessionState.TrainHandler(t.Id)).Order);
         Assert.Equal(5,after.Length);
     }
     [Fact]

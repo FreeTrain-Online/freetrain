@@ -55,6 +55,9 @@ public partial class FleetMovementTests
             ?e with{Revision=e.Revision+1}:e).ToImmutableArray()),voxels,w.Slopes,w.SpeedLimits,graph);
     }
     static void AdvanceTo(MixedSessionState s,long minute){while(s.Clock.Time.AbsoluteMinute<minute)s.AdvanceOneMinute();}
+    // P8-14 (ECON-D037): the stock market opens on a world's first minute and its
+    // major and minor registrations precede the train's re-registration.
+    const int StockOrders=2;
     static MixedSessionState Restore(byte[] bytes)=>SaveCodec.ReadWorld(bytes,TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!;
     static void AssertPose(FleetTrain train,JsonElement poses,int offset=0)
     {
@@ -101,9 +104,9 @@ public partial class FleetMovementTests
             Assert.Equal(e.GetProperty("isReversed").GetBoolean(),after.IsReversed);Assert.Equal(e.GetProperty("forwarding").GetBoolean(),after.Forwarding);
             Assert.Equal(e.GetProperty("state").GetString(),after.State.ToString());Assert.Equal(Int(e,"moveCount"),after.MoveCount);
             Assert.Equal(Int(e,"cash"),s.Construction.Accounts.Cash);Assert.Equal(Int(e,"stopCallCount"),after.StopCallCount);
-            Assert.Equal(11,s.Clock.NextOrder);var queue=s.Clock.Capture().Pending;Assert.Equal(2,queue.Length);
+            Assert.Equal(11+StockOrders,s.Clock.NextOrder);var queue=s.Clock.Capture().Owned();Assert.Equal(2,queue.Length);
             Assert.Equal(MixedSessionState.TrainHandler(neighbor.Id),queue[0].HandlerId);Assert.Equal(9,queue[0].Order);
-            Assert.Equal(e.GetProperty("queue")[1].GetProperty("due").GetInt64(),queue[1].DueMinute);Assert.Equal(10,queue[1].Order);
+            Assert.Equal(e.GetProperty("queue")[1].GetProperty("due").GetInt64(),queue[1].DueMinute);Assert.Equal(10+StockOrders,queue[1].Order);
             Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(Restore(SaveCodec.Write(s))));count++;
         }
         Assert.Equal(18,count);
@@ -141,12 +144,12 @@ public partial class FleetMovementTests
             Assert.Equal(SaveCodec.Write(reversed),SaveCodec.Write(Restore(SaveCodec.Write(reversed))));
             foreach(var step in e.GetProperty("steps").EnumerateArray())
             {
-                var restored=Restore(SaveCodec.Write(s));var due=Assert.Single(s.Clock.Capture().Pending).DueMinute;
+                var restored=Restore(SaveCodec.Write(s));var due=Assert.Single(s.Clock.Capture().Owned()).DueMinute;
                 var oldOwner=s.World.Spatial.Entities.Single(a=>a.Definition==w.Profile.SlopeOwner);
                 AdvanceTo(s,due);AdvanceTo(restored,due);Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
                 AssertPose(s.Fleet!.Train(train.Id),step.GetProperty("cars"),offset);AssertOccupancy(s);
                 Assert.Equal(Int(step,"moveCount"),s.Fleet.Train(train.Id).MoveCount);Assert.Equal(Int(step,"cash"),s.Construction.Accounts.Cash);
-                var q=Assert.Single(s.Clock.Capture().Pending);Assert.Equal(Int(step,"due"),q.DueMinute);Assert.Equal(Int(step,"order"),q.Order);
+                var q=Assert.Single(s.Clock.Capture().Owned());Assert.Equal(Int(step,"due"),q.DueMinute);Assert.Equal(Int(step,"order")+StockOrders,q.Order);
                 Assert.Equal(oldOwner.Revision+1,s.World.Spatial.Entities.Single(a=>a.Id==oldOwner.Id).Revision);
             }
             count++;
@@ -168,7 +171,7 @@ public partial class FleetMovementTests
             var w=Install(s.World,t);w=w.Replace(w.Revision,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,new([p],[],[]),w.Fleet);
             s=Session(w,new(199,10,[new(8,8,200,MixedSessionState.TrainHandler(t.Id),0)]),new(1_000_000));s.AdvanceOneMinute();
             Assert.Equal(Pose(e.GetProperty("car")),s.Fleet!.Train(t.Id).Head.State);AssertOccupancy(s);
-            Assert.Equal(Int(e,"due"),Assert.Single(s.Clock.Capture().Pending).DueMinute);
+            Assert.Equal(Int(e,"due"),Assert.Single(s.Clock.Capture().Owned()).DueMinute);
             var bytes=SaveCodec.Write(s);Assert.Equal(bytes,SaveCodec.Write(Restore(bytes)));
             var restored=Restore(bytes);AdvanceTo(s,202);AdvanceTo(restored,202);
             Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
@@ -289,7 +292,9 @@ public partial class FleetMovementTests
         var run=host.Enqueue(new("owner"),new("rollback-motion",host.WorldEpoch,new RunCommand()));
         host.Pump();Assert.IsType<AcceptedMessage>(await run);host.Pump(2);
         var after=host.Snapshot();Assert.True(after.Paused);
-        Assert.Equal(before.Cash,after.Cash);Assert.Equal(before.Mixed!.Fleet!.Trains,after.Mixed!.Fleet!.Trains);
+        Assert.Equal(before.Cash,after.Cash);
+        // The stock market opens in the first (successful) minute, so the snapshot is rebuilt: compare content.
+        Assert.Equal(System.Text.Json.JsonSerializer.Serialize(before.Mixed!.Fleet!.Trains),System.Text.Json.JsonSerializer.Serialize(after.Mixed!.Fleet!.Trains));
         Assert.Equal(0,after.TrainMotion!.Sequence);Assert.Empty(after.TrainMotion.Steps);
         Assert.Empty(StateDifference.Between(before,after).TrainMotion!.Steps);
     }
@@ -428,7 +433,7 @@ public partial class FleetMovementTests
         {
             AdvanceTo(s,100+2*n);AdvanceTo(restored,100+2*n);Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
             Assert.Equal(t.Cars.ToArray(),s.Fleet!.Train(first).Cars.ToArray());Assert.False(s.Fleet.Train(first).IsReversed);
-            Assert.Equal(2,s.Clock.Capture().Pending.Length);AssertOccupancy(s);
+            Assert.Equal(2,s.Clock.Capture().Owned().Length);AssertOccupancy(s);
         }
         var blocked=s.Fleet!.Train(first);
         Assert.Equal(t.Cars.ToArray(),blocked.Cars.ToArray());Assert.Equal(0,blocked.MoveCount);
@@ -437,7 +442,7 @@ public partial class FleetMovementTests
         s=FleetDeployment.Commit(s,FleetDeployment.PreviewWithdrawal(s,second));restored=Restore(SaveCodec.Write(s));
         AdvanceTo(s,108);AdvanceTo(restored,108);Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
         Assert.Equal(1,s.Fleet!.Train(first).MoveCount);Assert.Equal(TrainOperationalState.Moving,s.Fleet.Train(first).State);
-        AssertOccupancy(s);Assert.Single(s.Clock.Capture().Pending);
+        AssertOccupancy(s);Assert.Single(s.Clock.Capture().Owned());
     }
 
     [Theory]
@@ -492,7 +497,8 @@ public partial class FleetMovementTests
                 e with{Revision=long.MaxValue}).ToImmutableArray()),w.Voxels,w.Slopes,w.Revision,w.SpeedLimits,w.Fleet);
             s=Session(w,s.Clock.Capture(),s.Construction.Accounts);
         }
-        if(fault=="order")s=Session(s.World,s.Clock.Capture() with{NextOrder=long.MaxValue},s.Construction.Accounts);
+        // P8-14 (ECON-D037): the stock market's two registrations on the first minute come first.
+        if(fault=="order")s=Session(s.World,s.Clock.Capture() with{NextOrder=long.MaxValue-StockOrders},s.Construction.Accounts);
         if(fault=="late-fault")
         {
             TrainCallbackResult Callback(MixedSessionState state,long trainId)

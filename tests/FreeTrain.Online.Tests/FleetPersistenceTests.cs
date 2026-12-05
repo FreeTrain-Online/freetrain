@@ -27,7 +27,7 @@ public class FleetPersistenceTests
         var expected=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures/snapshot-fleet.json"));
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(expected),JsonNode.Parse(Json<WireMessage>(MixedWire.Snapshot(s,1)))));
         Assert.Equal(9007199254741003,s.World.Spatial.NextEntityId);
-        Assert.Equal(9007199254740993,Assert.Single(s.Clock.Capture().Pending).Registration);
+        Assert.Equal(9007199254740993,Assert.Single(s.Clock.Capture().Owned()).Registration);
         Assert.Equal(new long[]{19,18},s.Fleet!.Train(17).Cars.Select(c=>c.Id));
         Assert.Equal(15,s.Fleet.EffectiveController(17).Id);
         Assert.Equal(new Location(-123,456,2),s.Fleet.Controllers.Single(c=>c.Id==15).Harbors[0].Location);
@@ -35,9 +35,9 @@ public class FleetPersistenceTests
         var restored=Decode(written);
         s.AdvanceOneMinute();restored.AdvanceOneMinute();
         Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
-        Assert.Equal(130084,Assert.Single(restored.Clock.Capture().Pending).DueMinute);
+        Assert.Equal(130084,Assert.Single(restored.Clock.Capture().Owned()).DueMinute);
         // Queue changes are published even if the immutable construction object stays identical.
-        Assert.Equal(130084,Assert.Single(MixedWire.Snapshot(restored,1).Mixed!.Queue!.Pending).DueMinute);
+        Assert.Equal(130084,Assert.Single(MixedWire.Snapshot(restored,1).Mixed!.Queue!.Pending.WithoutStocks()).DueMinute);
     }
     [Fact]
     public void Deployed_restore_binds_production_dispatcher_and_never_activates_input_code()
@@ -109,9 +109,13 @@ public class FleetPersistenceTests
         var before=MixedWire.Snapshot(s,1);var after=MixedWire.Snapshot(next,1);
         var expected=JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures/delta-fleet.json")))!;
         expected["revision"]="8"; // explicit graph mutation + minute advancement
-        Assert.True(JsonNode.DeepEquals(expected,JsonNode.Parse(Json<WireMessage>(StateDifference.Between(before,after)))));
+        // The fixture save predates P8-14, so this minute also opens the stock market
+        // (ECON-D037). Undoing exactly that opening leaves the literal fleet delta.
+        var actual=JsonNode.Parse(Json<WireMessage>(StateDifference.Between(before,after)))!;
+        Assert.True(JsonNode.DeepEquals(expected,StockQueue.WithoutOpening(actual)));
         using var packed=JsonDocument.Parse(StateTransfer.Serialize(after));
-        Assert.Equal(9007199254740995,packed.RootElement.GetProperty("message").GetProperty("mixed").GetProperty("queue").GetProperty("nextOrder").GetString() is {} order?long.Parse(order):0);
+        // +2: the stock market opened in this minute registers twice (P8-14).
+        Assert.Equal(9007199254740995+2,packed.RootElement.GetProperty("message").GetProperty("mixed").GetProperty("queue").GetProperty("nextOrder").GetString() is {} order?long.Parse(order):0);
         Assert.Single(after.Mixed!.Fleet!.Trains);Assert.Equal(3,after.Mixed.Fleet.Controllers.Length);
         Assert.Equal(StateTransfer.Serialize(after).Length,StateTransfer.Chunks(after).Sum(c=>c.Data.Length));
     }
@@ -132,7 +136,7 @@ public class FleetPersistenceTests
         var b=Assert.IsType<DeltaMessage>(await session.ReadOutput(observer));
         Assert.Equal(Json(a),Json(b));Assert.Equal(130082,a.Tick);
         var successor = host.LiveSnapshot().LiveMixed!;
-        Assert.Equal(130084,Assert.Single(a.MixedPatch!.Queue!.Changes!.Pending!.Upsert!).DueMinute);
+        Assert.Equal(130084,Assert.Single(a.MixedPatch!.Queue!.Changes!.Pending!.Upsert!.WithoutStocks()).DueMinute);
         Assert.Equal(2,successor.Fleet!.Trains.Length);
         var capture=session.CaptureSave();session.Tick(now.AddMilliseconds(100));var bytes=await capture;
         var prepared=host.PrepareSave(bytes);

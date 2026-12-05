@@ -66,6 +66,26 @@ public class QuoteValidityTests
         var result=await Send(h,command);
         Assert.True(result is AcceptedMessage,$"{kind}: {result}");
     }
+    // Owner decision (5 December, P8-14): stock-market changes never make a draft
+    // stale. The opening (ECON-D037) and every update are world revisions, so a
+    // quote issued before the market opens must still confirm after the opening,
+    // the 10:00 minor and the 13:00 major updates.
+    [Theory]
+    [InlineData("train")][InlineData("rail")][InlineData("slope")][InlineData("terrain")]
+    [InlineData("station")][InlineData("building")][InlineData("thin")][InlineData("wide")][InlineData("passage")]
+    public async Task Stock_market_opening_and_updates_do_not_stale_issued_quotes(string kind)
+    {
+        using var h=Host();
+        Assert.Null(h.Snapshot().Mixed!.Economy?.Stocks);
+        var command=Quote(h,kind);var revision=h.Snapshot().Mixed!.GeometryRevision;
+        await Advance(h,301);
+        var after=h.Snapshot().Mixed!;
+        Assert.NotNull(after.Economy?.Stocks);
+        // Opening, minor and major: the market alone moved the world.
+        Assert.Equal(revision+3,after.GeometryRevision);
+        var result=await Send(h,command);
+        Assert.True(result is AcceptedMessage,$"{kind}: {result}");
+    }
     [Theory]
     [InlineData("train")][InlineData("rail")][InlineData("slope")][InlineData("terrain")]
     [InlineData("station")][InlineData("building")][InlineData("thin")][InlineData("wide")][InlineData("passage")]

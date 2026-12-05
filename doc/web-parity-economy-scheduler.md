@@ -32,8 +32,8 @@ spelling its builders produce, so a forged or stale id never reaches a consumer.
 | `DebtEx` due | `economy/bank/loan/{id}/due` | start + term | `BankTimers.LoanDue` |
 | `DebtEx.warningBeforeDue` | `economy/bank/loan/{id}/warning` | due − 30 days, registered after the due one-shot | `BankTimers.LoanWarning` (ECON-D016) |
 | `FixedDeposit` due | `economy/bank/deposit/{id}/due` | start + term; renewal re-registers + term | `BankTimers.DepositDue` |
-| `Economy` major update | `economy/stocks/major` | repeated 6 h from the first slot ≥ the current hour (1, 7, 13, 19) | none: P8-14 binds it (needs P8-13 content) |
-| `Economy` minor update | `economy/stocks/minor` | repeated 6 h from 4, 10, 16, 22 | none: P8-14 |
+| `Economy` major update | `economy/stocks/major` | repeated 6 h from the first slot ≥ the current hour (1, 7, 13, 19) | `StockEconomy.Update` (P8-14; a non-positive first delay takes the next slot, ECON-D037) |
+| `Economy` minor update | `economy/stocks/minor` | repeated 6 h from 4, 10, 16, 22 | `StockEconomy.Update` (P8-14) |
 | `StadiumStructure.onClock` | `economy/stadium/{owner}/decay` | repeated 30 days, first after 30 days | `StadiumSeason.Decay` |
 | `StadiumStructure.onNewYear` | `economy/stadium/{owner}/new-year` | (13 − month) × 30 + 5 days, then every 365 days | `StadiumSeason.NewYear` |
 | `Game.onGameDate` | `economy/stadium/{owner}/game/{game}/play` | four weekly fixtures from the first weekend; each game adds one 28 days later, or 91 days when played in December | `StadiumSeason.PlayGame` |
@@ -94,7 +94,7 @@ absent.
 | `stadium` | Opening: per fixture `Next(2)` then `Next(18)`. Game: attendance `Next(bound)`, `NextDouble` × 2, `Next(100)` only when the scores differ, `Next(18)` for the follow-up | decay, new year, timeout, audience phases, reinforce/PR, removal |
 | `subsidiaries` | Repricing of an unowned, unlisted company: `Next(10)`, listed when 0; drawn between the price update and the `time-length` reschedule (ECON-D009) | owned or listed companies, worlds without economy state, removal |
 | `time-length` | Unchanged P7 repricing delay | — |
-| `stock-economy`, `stock-effects`, `stock-tables` | Reserved for P8-13/14 consumers; `Next2D` is ready | every P8-04 path |
+| `stock-economy`, `stock-effects`, `stock-tables` | P8-14: market creation, event choice and dates (`stock-economy`), effect dispersion (`stock-effects`), random targets and tables (`stock-tables`), in source order; see the [stock simulation](web-parity-economy-stock-simulation.md) | every other path |
 
 ## Receipts and named operations
 
@@ -242,3 +242,10 @@ protocol or locale file changed, so the web suites were not rerun.
 Results, commands and log hashes are recorded under `tmp/p8-04-*`, including
 `p8-04-validation.json`. No browser, native or optional workflow and no P8-exit credit
 is claimed.
+
+**P8-14 update (5 December).** `EconomyScheduler.Dispatch` now runs both stock updates
+through `StockEconomy.Dispatch` (validated handler and due minute, `Requeued`). An
+injected `EconomyScheduledCallback` still runs first and may decline with null. Every
+bundled mixed world opens its market on its first live minute (ECON-D037), so its queue
+always holds the two stock updates after that minute. The P8-04 stock schedule test now
+runs the production consumer behind a declining recording hook.

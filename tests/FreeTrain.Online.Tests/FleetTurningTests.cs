@@ -90,11 +90,11 @@ public partial class FleetMovementTests
         Assert.Equal(1,after.MoveCount);Assert.Equal(0,after.StopCallCount);
         Assert.Equal(new FleetCarState.Inside(new(20-dx*length,20,2),new(heading==2?6:2)),after.Head.State);
         Assert.Equal(t.Cars.Select(c=>c.Id),after.Cars.Select(c=>c.Id));
-        var pending=s.Clock.Capture().Pending;Assert.Equal(2,pending.Length);
+        var pending=s.Clock.Capture().Owned();Assert.Equal(2,pending.Length);
         Assert.Equal(214,pending.Single(a=>a.HandlerId==MixedSessionState.TrainHandler(t.Id)).DueMinute);
         Assert.Equal(1,s.Fleet.Train(neighbor.Id).MoveCount);
         AdvanceTo(s,214);AdvanceTo(restored,214);Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
-        Assert.False(s.Fleet.Train(t.Id).Forwarding);Assert.Equal(2,s.Clock.Capture().Pending.Length);
+        Assert.False(s.Fleet.Train(t.Id).Forwarding);Assert.Equal(2,s.Clock.Capture().Owned().Length);
     }
 
     [Theory]
@@ -125,7 +125,7 @@ public partial class FleetMovementTests
         AdvanceTo(s,200);AdvanceTo(restored,200);Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
         var after=s.Fleet!.Train(t.Id);Assert.True(after.Forwarding);Assert.False(after.IsReversed);
         Assert.Equal(new FleetCarState.Inside(new(21,19,2),new(1)),after.Head.State);
-        Assert.Equal(1,after.MoveCount);Assert.Equal(0,after.StopCallCount);Assert.Single(s.Clock.Capture().Pending);AssertOccupancy(s);
+        Assert.Equal(1,after.MoveCount);Assert.Equal(0,after.StopCallCount);Assert.Single(s.Clock.Capture().Owned());AssertOccupancy(s);
     }
 
     [Fact]

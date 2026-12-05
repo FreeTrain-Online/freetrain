@@ -8,7 +8,7 @@ import type { ObservedSession } from './session.ts';
 import { compatibilityURL, protocolVersion } from './transport-helpers.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {ready} from './browser-helpers.ts';
+import {ready,withoutStocks} from './browser-helpers.ts';
 const boot=compatibilityURL('/api/bootstrap',['terrain-content-1','mixed-railway-content-1']);
 const snapshot=(p:Page)=>bootstrapSnapshot(p,boot);
 test('P6-05/P6-16 EN/JA peers retain station providers through rejected upload, reopen and checkpoint restart',async({page,browser,baseURL,worldServer,sessions})=>{
@@ -124,7 +124,7 @@ test('P6-17 EN/JA peers publish aligned hour, midnight logs and relative platfor
     expect(charges).toHaveLength(minute===1956?2:0);
     if(minute===1956){expect(charges.map((c:any)=>c.operation)).toEqual(['platform/2/day','platform/3/day']);expect(charges.map((c:any)=>c.expenditure)).toEqual(['720000','720000']);}
    }
-   expect(new Set(after.mixed.queue.pending.map((t:any)=>t.handlerId)).size).toBe(4);
+   expect(new Set(withoutStocks(after.mixed.queue.pending).map((t:any)=>t.handlerId)).size).toBe(4);
    const downloaded=await(await page.request.get('/api/saves/download')).json();
    // A duplicate receipt cannot execute the hour/day or charge platforms twice.
    const response=await observed[0].command(stepped.command);
@@ -132,6 +132,9 @@ test('P6-17 EN/JA peers publish aligned hour, midnight logs and relative platfor
    await assertExact((await(await page.request.get('/api/saves/download')).json()),downloaded,"(await(await page.request.get('/api/saves/download')).json())");
    expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+after.worldEpoch,{data:Buffer.from(JSON.stringify(downloaded))})).ok()).toBe(true);
    const reopened=await snapshot(page);await assertExact(reopened.mixed,after.mixed,"reopened.mixed");
+   // P8-14: the reopened world (now with a stock market) must reach the sessions before
+   // the next command, which is otherwise refused as `synchronizing`.
+   for(const i of [0,1])await expect.poll(()=>latest(i)?.worldEpoch).toBe(String(BigInt(after.worldEpoch)+1n));
    expect((await send({kind:'step'})).reply.type).toBe('accepted');
    await assertExact((await snapshot(page)).mixed,after.mixed,"(await snapshot(page)).mixed");
   }

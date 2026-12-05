@@ -147,10 +147,17 @@ async function wire(browser:Browser,q:any,secret?:string,duplicate=false){
  try{
   if(secret)expect((await p.request.post('/api/access',{data:{secret}})).ok()).toBe(true);
  // transport-test: Duplicate construction receipts to test replay behavior.
-  await p.routeWebSocket('**/api/session?*',route=>{const server=route.connectToServer();let n=0;
+  await p.routeWebSocket('**/api/session?*',route=>{const server=route.connectToServer();let sent=false,replayed=false;
+   const c=JSON.stringify({type:'command',requestId:'girder-receipt',expectedWorldEpoch:q.expectedWorldEpoch,payload:{kind:'editRailway',query:q}});
+   // Commands before the client acknowledges its state are refused as `synchronizing`.
+   route.onMessage(message=>{server.send(message);const m=JSON.parse(String(message));
+    if(sent||m.type!=='stateApplied'||m.worldEpoch!==q.expectedWorldEpoch)return;
+    sent=true;server.send(c);
+   });
    server.onMessage(message=>{const m=JSON.parse(String(message));route.send(message);
-    if(m.type==='join'){const c=JSON.stringify({type:'command',requestId:'girder-receipt',expectedWorldEpoch:q.expectedWorldEpoch,payload:{kind:'editRailway',query:q}});server.send(c);if(duplicate)server.send(c);}
-    if(m.type==='rejected'||m.type==='accepted'&&++n===(duplicate?2:1))finish(m);
+    // A duplicate replays after the first receipt and must be answered from it.
+    if(m.type==='accepted'&&duplicate&&!replayed){replayed=true;server.send(c);return;}
+    if(m.type==='rejected'||m.type==='accepted')finish(m);
    });
   });await p.goto('/');await ready(p);
   if(secret)await expect(p.getByRole('button',{name:'Girder viaduct',exact:true})).toBeDisabled();
@@ -167,7 +174,7 @@ test('late girder previews cannot replace edited drafts, Observer commits reject
   await target(page);await expect.poll(()=>delayed).toBe(true);await page.getByLabel('End X',{exact:true}).fill('35');release();await page.unrouteAll({behavior:'wait'});await waitForMapDraw(page);await expect(page.getByRole('button',{name:'Confirm girder change',exact:true})).toBeDisabled();
   await target(page);const s=await state(page),q={expectedWorldEpoch:s.worldEpoch,expectedGeometryRevision:s.terrain.geometryRevision,expectedContentVersion:s.contentVersion,from:{x:30,y:27,z:3},to:{x:34,y:27,z:3},action:'lay',routing:'closest',infrastructure:'girder'};
   const before=await save(page);expect((await wire(browser,q,'observer-test')).code).toBe('notAuthorized');await assertExact(await save(page),before,"await save(page)");
-  expect((await wire(browser,q,undefined,true)).type).toBe('accepted');await expect(page.getByTestId('rail-status')).toContainText('changed');expect((await state(page)).mixed.journalCursor).toBe('1');
+  {const r=await wire(browser,q,undefined,true);expect(r.type,JSON.stringify(r)).toBe('accepted');}await expect(page.getByTestId('rail-status')).toContainText('changed');expect((await state(page)).mixed.journalCursor).toBe('1');
   expect((await wire(browser,q)).code).toBe('staleRevision');
  }finally{release();await replace(page,original);}
 });

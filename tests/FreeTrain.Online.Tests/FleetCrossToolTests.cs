@@ -221,7 +221,7 @@ public partial class FleetMovementTests
         var construction=before.Mixed.Queue.Pending.Where(a=>!a.HandlerId.StartsWith("train/",StringComparison.Ordinal)).ToArray();
         Assert.Single(construction);await FleetStep(h,2);var after=h.Snapshot();
         Assert.Equal(1,after.Mixed!.Fleet!.Trains[0].MoveCount);
-        Assert.Equal(construction,after.Mixed.Queue!.Pending.Where(a=>!a.HandlerId.StartsWith("train/",StringComparison.Ordinal)));
+        Assert.Equal(construction,after.Mixed.Queue!.Pending.WithoutStocks().Where(a=>!a.HandlerId.StartsWith("train/",StringComparison.Ordinal)));
         Assert.Equal(before.Mixed.Voxels.Where(v=>v.Construction!=null),after.Mixed.Voxels.Where(v=>v.Construction!=null));
         bytes=await FleetSave(h);var restored=Restore(bytes);AssertOccupancy(restored);Assert.Equal(bytes,SaveCodec.Write(restored));
     }

@@ -78,7 +78,7 @@ public partial class FleetMovementTests
             var result=FleetDeployment.Commit(state,FleetDeployment.PreviewReversal(state,train.Id));
             Assert.Equal(new FleetCarState.Inside(new(39,20,2),new(0)),result.Fleet!.Train(train.Id).Head.State);
             AssertClock(queue,result.Clock.Capture());AdvanceTo(result,102);AssertOccupancy(result);
-            Assert.Single(result.Clock.Capture().Pending);Assert.Equal(5,result.Fleet.Train(train.Id).MoveCount);
+            Assert.Single(result.Clock.Capture().Owned());Assert.Equal(5,result.Fleet.Train(train.Id).MoveCount);
             if(ReferenceEquals(state,after))s=result;else Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(result));
         }
     }
@@ -98,7 +98,7 @@ public partial class FleetMovementTests
             Assert.Equal(n%2==1,t.IsReversed);Assert.Equal(0,t.MoveCount);Assert.Equal(accounts.Transactions,s.Construction.Accounts.Transactions);
             Assert.Equal(original.Cars.OrderBy(c=>c.Id).Select(c=>((FleetCarState.Inside)c.State).Location),
                 t.Cars.OrderBy(c=>c.Id).Select(c=>((FleetCarState.Inside)c.State).Location));
-            Assert.Equal(100+(n+1)*2,Assert.Single(s.Clock.Capture().Pending).DueMinute);AssertOccupancy(s);
+            Assert.Equal(100+(n+1)*2,Assert.Single(s.Clock.Capture().Owned()).DueMinute);AssertOccupancy(s);
             restored=Restore(SaveCodec.Write(s));
         }
         // Build a genuine reciprocal approach, retaining the stopped train/queue.
@@ -109,7 +109,7 @@ public partial class FleetMovementTests
         AdvanceTo(s,110);AdvanceTo(restored,110);Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
         var recovered=s.Fleet!.Train(id);Assert.Equal(TrainOperationalState.Moving,recovered.State);Assert.False(recovered.IsReversed);
         Assert.Equal(1,recovered.MoveCount);Assert.Equal(new FleetCarState.Inside(new(20+length,20,2),new(2)),recovered.Head.State);
-        Assert.Single(s.Clock.Capture().Pending);AssertOccupancy(s);
+        Assert.Single(s.Clock.Capture().Owned());AssertOccupancy(s);
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public partial class FleetMovementTests
         s=FleetDeployment.Commit(s,FleetDeployment.PreviewPlacement(s,id,new(20,20,2)));
         var before=s.Fleet!.Train(id);Assert.Equal(3,before.Cars.Select(c=>c.Definition).Distinct().Count());
         s=FleetDeployment.Commit(s,FleetDeployment.PreviewReversal(s,id));var restored=Restore(SaveCodec.Write(s));
-        var due=Assert.Single(s.Clock.Capture().Pending).DueMinute;AdvanceTo(s,due);AdvanceTo(restored,due);
+        var due=Assert.Single(s.Clock.Capture().Owned()).DueMinute;AdvanceTo(s,due);AdvanceTo(restored,due);
         Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));AssertOccupancy(s);
         var after=s.Fleet!.Train(id);Assert.True(after.IsReversed);Assert.Equal(1,after.MoveCount);
         Assert.Equal(before.Cars.Reverse().Select(c=>(c.Id,c.OriginalIndex,c.Definition)),after.Cars.Select(c=>(c.Id,c.OriginalIndex,c.Definition)));
@@ -139,7 +139,7 @@ public partial class FleetMovementTests
         var prior=s.World;var fleet=prior.Fleet!;
         var graph=new FleetGraph(fleet.Profile,fleet.RootGroupId,fleet.Trains.Select(a=>a.Id==id
             ?t with {Cars=t.Cars.Select(c=>c with {Revision=long.MaxValue}).ToImmutableArray()}:a),fleet.Groups,fleet.Controllers);
-        var w=new MixedWorld(prior.Profile,prior.Terrain,prior.Spatial.Capture(),prior.Voxels,prior.Slopes,prior.Revision,prior.SpeedLimits,graph);
+        var w=new MixedWorld(prior.Profile,prior.Terrain,prior.Spatial.Capture(),prior.Voxels,prior.Slopes,prior.Revision,prior.SpeedLimits,graph,economy:prior.Economy);
         s=Session(w,s.Clock.Capture(),s.Construction.Accounts);bytes=SaveCodec.Write(s);
         Assert.Throws<OverflowException>(()=>FleetDeployment.PreviewReversal(s,id));Assert.Equal(bytes,SaveCodec.Write(s));
     }

@@ -51,7 +51,7 @@ public partial class FleetMovementTests
         var stopped=s.Fleet!.Trains[0];Assert.Equal(TrainOperationalState.StoppingAtStation,stopped.State);
         Assert.Equal(1,stopped.StopCallCount);Assert.True(stopped.Forwarding);Assert.Equal(0,stopped.MoveCount);
         Assert.Equal(initialCars.ToArray(),stopped.Cars.ToArray());Assert.Same(accounts,s.Construction.Accounts);
-        Assert.Equal(230,Assert.Single(s.Clock.Capture().Pending).DueMinute);AssertOccupancy(s);
+        Assert.Equal(230,Assert.Single(s.Clock.Capture().Owned()).DueMinute);AssertOccupancy(s);
         var restored=RestoreCallback(s,callback);
         foreach(var minute in new[]{230,234,236})
         {
@@ -61,7 +61,7 @@ public partial class FleetMovementTests
         var t=s.Fleet!.Trains[0];Assert.Equal(2,t.MoveCount);Assert.Equal(1,t.StopCallCount);
         Assert.False(t.Forwarding);Assert.Equal(39,t.Passengers);Assert.Null(t.BoardingOrigin);
         Assert.Equal(new FleetCarState.Inside(new(22,20,2),new(2)),t.Head.State);
-        Assert.Equal(266,Assert.Single(s.Clock.Capture().Pending).DueMinute);
+        Assert.Equal(266,Assert.Single(s.Clock.Capture().Owned()).DueMinute);
         Assert.Equal(122_000,Assert.Single(s.Construction.Accounts.Transactions).Expenditure);
         Assert.Equal(new[]{0,1,1,0,0},calls.Select(c=>c.Count));
         Assert.All(calls,c=>{Assert.Equal(s.Fleet.Simple.Id,c.Id);Assert.Equal(0,c.Revision);Assert.Equal(station.Location,c.Harbor);});
@@ -94,7 +94,7 @@ public partial class FleetMovementTests
         Assert.Equal(reversed?original.Cars.Reverse().Select(c=>c.Id):original.Cars.Select(c=>c.Id),t.Cars.Select(c=>c.Id));
         Assert.All(t.Cars,c=>Assert.Equal(2,c.Revision));Assert.Equal(0,t.StopCallCount);
         Assert.Equal(1,t.MoveCount);Assert.Equal(TrainOperationalState.Moving,t.State);Assert.Equal(new[]{0},calls);
-        Assert.Equal(204,Assert.Single(s.Clock.Capture().Pending).DueMinute);
+        Assert.Equal(204,Assert.Single(s.Clock.Capture().Owned()).DueMinute);
         Assert.Equal(124_000,Assert.Single(s.Construction.Accounts.Transactions).Expenditure);AssertOccupancy(s);
         Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(RestoreCallback(s,callback)));
     }
@@ -116,7 +116,7 @@ public partial class FleetMovementTests
         Assert.Equal(before.Cars.Reverse().Select(c=>c.Id),wait.Cars.Select(c=>c.Id));
         Assert.Equal(1,wait.StopCallCount);Assert.Equal(0,wait.MoveCount);
         Assert.Equal(TrainOperationalState.StoppingAtStation,wait.State);Assert.Empty(s.Construction.Accounts.Transactions);
-        Assert.Equal(207,Assert.Single(s.Clock.Capture().Pending).DueMinute);AssertOccupancy(s);
+        Assert.Equal(207,Assert.Single(s.Clock.Capture().Owned()).DueMinute);AssertOccupancy(s);
         s=RestoreCallback(s,callback);AdvanceTo(s,207);var moved=s.Fleet!.Trains[0];
         Assert.Equal(new[]{0,1},counts);Assert.False(moved.Forwarding);Assert.True(moved.IsReversed);
         Assert.Equal(0,moved.StopCallCount);Assert.Equal(1,moved.MoveCount);
@@ -204,7 +204,7 @@ public partial class FleetMovementTests
         s=s.Successor(s.Revision,new(w,s.Construction.Accounts),false);s=Rebind(s,s.World,callback);
         var accounts=s.Construction.Accounts;AdvanceTo(s,102);
         Assert.All(s.Fleet!.Trains,t=>{Assert.Equal(1,t.StopCallCount);Assert.Equal(0,t.MoveCount);Assert.Equal(TrainOperationalState.StoppingAtStation,t.State);});
-        Assert.All(s.Clock.Capture().Pending,a=>Assert.Equal(109,a.DueMinute));Assert.Same(accounts,s.Construction.Accounts);
+        Assert.All(s.Clock.Capture().Owned(),a=>Assert.Equal(109,a.DueMinute));Assert.Same(accounts,s.Construction.Accounts);
         w=s.World;f=w.Fleet!;
         var changed=controller with {Revision=1,Harbors=[new(station.Location,FleetHarborKind.Fixed,11,false)]};
         FleetGraph Configuration(FleetController c)=>new(f.Profile,f.RootGroupId,f.Trains,f.Groups,f.Controllers.Select(a=>a.Id==id?c:a));
@@ -214,11 +214,11 @@ public partial class FleetMovementTests
         s=s.Successor(s.Revision,new(w,s.Construction.Accounts),false);
         Assert.Equal(7,controller.Harbors[0].Minutes);var restored=RestoreCallback(s,callback);
         AdvanceTo(s,109);AdvanceTo(restored,109);Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
-        Assert.All(s.Clock.Capture().Pending,a=>Assert.Equal(120,a.DueMinute));
+        Assert.All(s.Clock.Capture().Owned(),a=>Assert.Equal(120,a.DueMinute));
         Assert.All(s.Fleet!.Trains,t=>Assert.Equal(2,t.StopCallCount));Assert.Same(accounts,s.Construction.Accounts);
         AdvanceTo(s,120);AdvanceTo(restored,120);Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
         Assert.All(s.Fleet!.Trains,t=>{Assert.Equal(0,t.StopCallCount);Assert.Equal(1,t.MoveCount);Assert.Equal(TrainOperationalState.Moving,t.State);});
-        Assert.Equal(2,s.Clock.Capture().Pending.Length);AssertOccupancy(s);
+        Assert.Equal(2,s.Clock.Capture().Owned().Length);AssertOccupancy(s);
         Assert.Equal(new[]{0,0,1,1,1,1,2,2,2,2},calls.Select(c=>c.Count));
         Assert.All(calls,c=>{Assert.Equal(id,c.Controller);Assert.Equal(station.Location,c.Harbor);});
         Assert.All(calls.Take(2),c=>Assert.Equal(0,c.Revision));Assert.All(calls.Skip(2),c=>Assert.Equal(1,c.Revision));

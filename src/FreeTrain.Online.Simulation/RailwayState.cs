@@ -25,14 +25,16 @@ public sealed class RailwayProfile
     public FleetProfile? FleetProfile { get; }
     public StationProfile? Stations { get; }
     public CityProfile? City { get; }
+    // P8-14: the bundled stock market content (P8-13); null in profiles without it.
+    public StockMarketProfile? StockMarket { get; }
     private readonly FrozenDictionary<DefinitionReference, RailwayBinding> bindings;
     public DefinitionReference TrafficOwner { get; }
     public DefinitionReference SlopeOwner { get; }
     public RailwayProfile(TerrainProfile terrain, IEnumerable<RailwayBinding> bindings, FleetProfile? fleetProfile = null, StationProfile? stations = null,
-        CityProfile? city = null)
+        CityProfile? city = null, StockMarketProfile? stockMarket = null)
     {
         ArgumentNullException.ThrowIfNull(terrain);
-        Terrain = terrain; FleetProfile = fleetProfile; Stations = stations; City = city;
+        Terrain = terrain; FleetProfile = fleetProfile; Stations = stations; City = city; StockMarket = stockMarket;
         if (city != null && !terrain.Packs.OrderBy(p => p.Id).SequenceEqual(city.Packs.OrderBy(p => p.Id)))
             throw new ArgumentException("Railway/city pack mismatch.");
         if (stations != null && !terrain.Packs.OrderBy(p => p.Id).SequenceEqual(stations.Packs.OrderBy(p => p.Id)))

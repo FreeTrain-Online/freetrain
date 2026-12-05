@@ -93,13 +93,13 @@ public partial class FleetMovementTests
         var s=Timetableize(FleetLine(),[new(new(22,20,2),FleetHarborKind.Advanced,0,false,[Rule(action)]),
             new(new(26,20,2),FleetHarborKind.Advanced,0,false,[Rule(action)])]);
         AdvanceTo(s,102);Assert.All(s.Fleet!.Trains,t=>{Assert.Equal(1,t.StopCallCount);Assert.Equal(0,t.MoveCount);});
-        Assert.All(s.Clock.Capture().Pending,a=>Assert.Equal(112,a.DueMinute));
+        Assert.All(s.Clock.Capture().Owned(),a=>Assert.Equal(112,a.DueMinute));
         var restored=Restore(SaveCodec.Write(s));AdvanceTo(s,112);AdvanceTo(restored,112);
         Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
         var t=s.Fleet!.Trains[0];Assert.Equal(reversed,t.IsReversed);Assert.Equal(forwarding,t.Forwarding);
         Assert.Equal(0,t.StopCallCount);Assert.Equal(1,t.MoveCount);Assert.Equal(x,((FleetCarState.Inside)t.Head.State).Location.X);AssertOccupancy(s);
         AdvanceTo(s,114);AdvanceTo(restored,114);Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
-        Assert.False(s.Fleet.Trains[0].Forwarding);Assert.Equal(2,s.Clock.Capture().Pending.Length);
+        Assert.False(s.Fleet.Trains[0].Forwarding);Assert.Equal(2,s.Clock.Capture().Owned().Length);
     }
 
     [Fact]
@@ -182,6 +182,36 @@ public partial class FleetMovementTests
         Assert.IsType<AcceptedMessage>(await FleetSend(h,Edit("remove",1)));
         Assert.IsType<AcceptedMessage>(await FleetSend(h,Edit("clear")));
         Assert.Null(ManagerController(h).Junctions![0].Rules);Assert.Equal("straight",ManagerController(h).Junctions![0].DefaultRoute);
+    }
+    // Owner decision (5 December, P8-14): stock updates and other unrelated world
+    // revisions keep a junction draft; only its own junction disappearing stales it.
+    [Fact]
+    public async Task Junction_drafts_survive_unrelated_revisions_and_stale_only_when_their_junction_is_gone()
+    {
+        var s=OperationsLine(quantity:1);var p=new Location(22,20,2);
+        var branch=NormalRailwayConstruction.PreviewBuild(s.World,p,new(19,23,2));
+        s=s.Successor(s.Revision,NormalRailwayConstruction.Apply(s.Construction,branch,s.Clock.Time),false);
+        s=Timetableize(s,junctions:[new(p,FleetJunctionRoute.Curve)]);
+        using var h=new SessionHost(s,"owner",TerrainProfiles.Resolve,RailwayProfiles.Resolve);
+        var pos=new PositionRead(p.X,p.Y,p.Z);var straight=new PositionRead(26,20,2);
+        var geometry=h.Snapshot().Mixed!.GeometryRevision;Assert.Null(h.Snapshot().Mixed!.Economy?.Stocks);
+        Assert.IsType<AcceptedMessage>(await FleetSend(h,new StepCommand()));
+        var now=h.Snapshot().Mixed!;Assert.NotNull(now.Economy?.Stocks);Assert.True(now.GeometryRevision>geometry);
+        var c=ManagerController(h);var rule=new FleetRuleRead(-1,-1,-1,1,-1,"straight");
+        Assert.IsType<AcceptedMessage>(await FleetSend(h,new EditFleetRuleCommand(c.Id,c.Revision,pos,"junction","add",-1,0,rule,geometry)));
+        c=ManagerController(h);
+        Assert.IsType<AcceptedMessage>(await FleetSend(h,new ManageFleetControllerCommand("configure",c.Id,c.Revision,"",null,null,pos,[new(pos,"straight")],geometry)));
+        c=ManagerController(h);Assert.Equal("straight",c.Junctions![0].DefaultRoute);Assert.Single(c.Junctions[0].Rules!);
+        Assert.IsType<AcceptedMessage>(await FleetSend(h,new ManageFleetControllerCommand("cleanJunctions",c.Id,c.Revision,"",null,null,ExpectedGeometryRevision:geometry)));
+        c=ManagerController(h);var before=await FleetSave(h);var current=h.Snapshot().Mixed!.GeometryRevision;
+        // A location that is not a junction: a conflict for an older draft, bad input for a current one.
+        var target=new ManageFleetControllerCommand("configure",c.Id,c.Revision,"",null,null,straight,[new(straight,"straight")],geometry);
+        ManagerRejected(await FleetSend(h,target),"staleRevision");
+        ManagerRejected(await FleetSend(h,target with {ExpectedGeometryRevision=current}),"invalidInput");
+        ManagerRejected(await FleetSend(h,target with {ExpectedGeometryRevision=current+1}),"staleRevision");
+        ManagerRejected(await FleetSend(h,target with {ExpectedGeometryRevision=null}),"staleRevision");
+        ManagerRejected(await FleetSend(h,new EditFleetRuleCommand(c.Id,c.Revision,straight,"junction","add",-1,0,rule,geometry)),"staleRevision");
+        Assert.Equal(before,await FleetSave(h));
     }
 
     [Fact]

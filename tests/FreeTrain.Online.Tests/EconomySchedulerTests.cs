@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Text.Json;
+using FreeTrain.Online.Content;
 using FreeTrain.Online.Simulation;
 using Xunit;
 
@@ -477,23 +478,21 @@ public class EconomySchedulerTests
         var created=At(input.GetProperty("createdAt").GetString()!);var until=At(input.GetProperty("until").GetString()!);
         var from=input.GetProperty("reportFrom").ValueKind==JsonValueKind.Null ? created : At(input.GetProperty("reportFrom").GetString()!);
         Assert.Equal((300L,120L),StockMarketSchedule.FirstDelays(new(created)));
-        var clock=Live(new(created,0,[]));var (major,minor)=StockMarketSchedule.Register(clock);
-        Assert.Equal((0L,1L),(major.Registration,minor.Registration));
-        var trend=new StockMarketTrend(0,0,0,0,1);var log=Enumerable.Repeat(StockMarketCandle.Zero,StockMarketCompany.LogLength).ToImmutableArray();
-        var stocks=new StockMarketState(trend,[0,0,0,0,0,0,0,0],[],[],major,minor);
-        var c=WithEconomy(CityState(),EconomyState.Empty with {Stocks=stocks},clock.Capture(),new RandomStreams(7).Capture());
-        // Without the P8-14 consumer the minute is refused whole.
-        Assert.Throws<EconomyConsumerUnavailableException>(()=>EconomyScheduler.AdvanceOneMinute(At(c,NextDue(c)-1)));
-        var log2=new List<(long At,bool Major)>();
+        var clock=Live(new(created,0,[]));var random=new RandomStreams(7);
+        var stocks=StockEconomy.Create(RailwayProfiles.Bundled.StockMarket!,clock,StockDraws.From(random));
+        Assert.Equal((0L,1L),(stocks.MajorCallback!.Registration,stocks.MinorCallback!.Registration));
+        var c=WithEconomy(CityState(),EconomyState.Empty with {Stocks=stocks},clock.Capture(),random.Capture());
+        // P8-14: the production rules run each update; the recording hook declines.
+        var log2=new List<(long At,bool Major)>();var opened=c.Construction.World.Economy!.State.Stocks!;
         EconomyScheduledCallback consumer=(state,clk,random,handler)=>
         {
             var major=handler==EconomyHandlers.StockMajor;if(!major && handler!=EconomyHandlers.StockMinor) return null;
-            log2.Add((clk.Time.AbsoluteMinute,major));
-            var e=state.World.Economy!.State;var k=e.Stocks!;
-            k=major ? k with {MajorCallback=EconomyScheduler.Requeued(k.MajorCallback!,clk)} : k with {MinorCallback=EconomyScheduler.Requeued(k.MinorCallback!,clk)};
-            return state.ReplaceEconomy(state.World.Revision,new(e with {Stocks=k}),[],clk.Time,EconomyOperations.StockUpdate);
+            log2.Add((clk.Time.AbsoluteMinute,major));return null;
         };
         while(NextDue(c)<=until) c=EconomyScheduler.AdvanceOneMinute(At(c,NextDue(c)-1),consumer);
+        var after=c.Construction.World.Economy!.State.Stocks!;
+        Assert.NotEqual(opened.Companies.Select(x=>x.Trend),after.Companies.Select(x=>x.Trend));
+        Assert.True(after.MajorCallback!.DueMinute>until && after.MinorCallback!.DueMinute>until);
         var expected=row.GetProperty("expected").GetProperty("updates").EnumerateArray().Select(u=>(u.GetProperty("at").GetString()!,u.GetProperty("kind").GetString()!,
             u.GetProperty("newDay").GetBoolean(),u.GetProperty("events").GetBoolean(),u.GetProperty("monthlyAccounts").GetBoolean(),u.GetProperty("progress").GetBoolean(),
             u.GetProperty("uiRefresh").GetBoolean(),u.GetProperty("marketStatus").GetString()!)).ToArray();

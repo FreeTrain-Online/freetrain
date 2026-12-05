@@ -48,7 +48,7 @@ public class CityPopulationTests
         var timer=new ScheduledAction(c.NextOrder,c.NextOrder,c.AbsoluteMinute+1,CityHandlers.Heat,600);
         graph=new(graph.Profile,graph.State with {Heat=graph.State.Heat with {Q=q},HeatCallback=timer});
         var w=s.World;
-        w=new(w.Profile,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,w.Revision,w.SpeedLimits,w.Fleet,w.Stations,graph);
+        w=new(w.Profile,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,w.Revision,w.SpeedLimits,w.Fleet,w.Stations,graph,w.Economy);
         return new(new(w,s.Construction.Accounts),s.Provenance,clock:c with {NextOrder=c.NextOrder+1,Pending=c.Pending.Add(timer).OrderBy(a=>a.DueMinute).ThenBy(a=>a.Order).ToImmutableArray()},random:s.Random.Capture(),revision:s.Revision);
     }
     [Fact]
@@ -159,7 +159,7 @@ public class CityPopulationTests
         var s=HeatNext(Completed());var graph=s.World.City!;var owner=graph.State.Structures.Single();
         graph=new(graph.Profile,graph.State with {Structures=[owner with {Revision=long.MaxValue}]});
         var w=s.World;var entities=w.Spatial.Entities.Select(e=>e.Id==owner.Id?e with {Revision=long.MaxValue}:e).ToImmutableArray();
-        w=new(w.Profile,w.Terrain,new(w.Spatial.NextEntityId,entities),w.Voxels,w.Slopes,w.Revision,w.SpeedLimits,w.Fleet,w.Stations,graph);
+        w=new(w.Profile,w.Terrain,new(w.Spatial.NextEntityId,entities),w.Voxels,w.Slopes,w.Revision,w.SpeedLimits,w.Fleet,w.Stations,graph,w.Economy);
         s=new(new(w,s.Construction.Accounts),s.Provenance,clock:s.Clock.Capture(),random:s.Random.Capture(),revision:s.Revision);
         var before=SaveCodec.Write(s);Assert.Throws<OverflowException>(()=>s.AdvanceOneMinute());Assert.Equal(before,SaveCodec.Write(s));
     }
@@ -169,12 +169,13 @@ public class CityPopulationTests
         var s=Completed();var clock=s.Clock.Capture();
         // January 4 weekday 09:00: residents 600, outgoing 96*5=480,
         // incoming 12*5=60 (120*10/100, independently from outgoing).
-        // The jump skips the hourly development timer's due minute. Drop it, as
-        // in a city saved before P7-26; both continuations reactivate it alike.
+        // The jump skips the hourly development timer's and the stock updates' due
+        // minutes. Drop them, as in a city saved before P7-26 and P8-14; both
+        // continuations reactivate them alike.
         var development=s.World.City!.State.DevelopmentCallback!;var w=s.World;
         w=new(w.Profile,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,w.Revision,w.SpeedLimits,w.Fleet,w.Stations,
-            new(w.City!.Profile,w.City.State with {DevelopmentCallback=null}));
-        s=new(new(w,s.Construction.Accounts),s.Provenance,clock:clock with {AbsoluteMinute=4860,Pending=clock.Pending.Remove(development)},
+            new(w.City!.Profile,w.City.State with {DevelopmentCallback=null}),w.Economy is {} e ? new(e.State with {Stocks=null}) : null);
+        s=new(new(w,s.Construction.Accounts),s.Provenance,clock:clock with {AbsoluteMinute=4860,Pending=clock.Pending.Remove(development).WithoutStocks()},
             random:s.Random.Capture(),revision:s.Revision);
         s=HeatNext(s);var initial=SaveCodec.Write(s);var snapshot=MixedWire.Snapshot(s,1);var restored=Open(initial);
         s.AdvanceOneMinute();restored.AdvanceOneMinute();Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));

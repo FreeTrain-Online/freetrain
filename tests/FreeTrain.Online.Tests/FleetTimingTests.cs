@@ -57,7 +57,7 @@ public partial class FleetMovementTests
             else
             {
                 var s=TimingSession(native);s=Rebind(s,SetLimits(s.World,limits));s.AdvanceOneMinute();
-                Assert.Equal(200L+Int(e,"minutes"),Assert.Single(s.Clock.Capture().Pending).DueMinute);
+                Assert.Equal(200L+Int(e,"minutes"),Assert.Single(s.Clock.Capture().Owned()).DueMinute);
                 Assert.Equal(1,s.Fleet!.Trains[0].MoveCount);Assert.Equal(9_878_000,s.Construction.Accounts.Cash);
                 AssertOccupancy(s);live++;
             }
@@ -68,11 +68,11 @@ public partial class FleetMovementTests
         foreach(var native in new[]{2,3,4,5})
         {
             var s=TimingSession(native);s=Rebind(s,SetLimits(s.World,Limits(TimingHead,["fast","medium","low"])));
-            s.AdvanceOneMinute();Assert.Equal(204,Assert.Single(s.Clock.Capture().Pending).DueMinute);
+            s.AdvanceOneMinute();Assert.Equal(204,Assert.Single(s.Clock.Capture().Owned()).DueMinute);
         }
         // Also exercise Medium-over-Fast without Low masking that branch.
         var medium=TimingSession(5);medium=Rebind(medium,SetLimits(medium.World,Limits(TimingHead,["medium","fast"])));
-        medium.AdvanceOneMinute();Assert.Equal(203,Assert.Single(medium.Clock.Capture().Pending).DueMinute);
+        medium.AdvanceOneMinute();Assert.Equal(203,Assert.Single(medium.Clock.Capture().Owned()).DueMinute);
     }
 
     [Theory]
@@ -84,9 +84,9 @@ public partial class FleetMovementTests
         var locations=s.World.Voxels.Where(v=>v.Traffic!=null).Select(v=>v.Position).ToImmutableArray();
         s=Rebind(s,SetLimits(s.World,new(locations,locations,locations)));
         s=FleetDeployment.Commit(s,FleetDeployment.PreviewPlacement(s,t.Id,new(24,20,2),reverse));
-        Assert.Equal(102,Assert.Single(s.Clock.Capture().Pending).DueMinute);
+        Assert.Equal(102,Assert.Single(s.Clock.Capture().Owned()).DueMinute);
         var restored=Restore(SaveCodec.Write(s));AdvanceTo(s,102);AdvanceTo(restored,102);
-        Assert.Equal(106,Assert.Single(s.Clock.Capture().Pending).DueMinute);
+        Assert.Equal(106,Assert.Single(s.Clock.Capture().Owned()).DueMinute);
         Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));AssertOccupancy(s);
     }
 
@@ -114,7 +114,7 @@ public partial class FleetMovementTests
             else if(i.TryGetProperty("afterHead",out var after)&&after.GetString()=="outside")
                 callback=(minute,id)=>FleetMovement.CompleteMove(minute,minute.Fleet!.Train(id),new FleetCarState.Outside(new(0,0,2),new(2),100));
             s=Rebind(s,w,callback);s.AdvanceOneMinute();
-            Assert.Equal(200L+Int(row.GetProperty("expected"),"minutes"),Assert.Single(s.Clock.Capture().Pending).DueMinute);
+            Assert.Equal(200L+Int(row.GetProperty("expected"),"minutes"),Assert.Single(s.Clock.Capture().Owned()).DueMinute);
             var train=s.Fleet!.Trains[0];AssertOccupancy(s);
             if(i.TryGetProperty("stopMinutes",out _))
             {
@@ -139,7 +139,7 @@ public partial class FleetMovementTests
         var w=SetLimits(s.World,new([TimingHead],[],[new(18,20,2),new(17,20,2),new(21,20,2)]));
         s=Rebind(s,w,callback);var restored=RestoreCallback(s,callback);
         s.AdvanceOneMinute();restored.AdvanceOneMinute();Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
-        var train=s.Fleet!.Trains[0];Assert.Equal(204,Assert.Single(s.Clock.Capture().Pending).DueMinute);
+        var train=s.Fleet!.Trains[0];Assert.Equal(204,Assert.Single(s.Clock.Capture().Owned()).DueMinute);
         Assert.Equal(handlerReverse^(stop is -1 or -1000),train.IsReversed);
         Assert.Equal(stop is -999 or -1000,train.Forwarding);Assert.Equal(0,train.StopCallCount);
         Assert.Equal(124_000,Assert.Single(s.Construction.Accounts.Transactions).Expenditure);AssertOccupancy(s);
@@ -155,7 +155,7 @@ public partial class FleetMovementTests
         foreach(var (now,due,stops) in new[]{(200,207,1),(207,214,2),(214,216,0)})
         {
             AdvanceTo(s,now);AdvanceTo(restored,now);Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
-            var t=s.Fleet!.Trains[0];Assert.Equal(due,Assert.Single(s.Clock.Capture().Pending).DueMinute);
+            var t=s.Fleet!.Trains[0];Assert.Equal(due,Assert.Single(s.Clock.Capture().Owned()).DueMinute);
             Assert.Equal(stops,t.StopCallCount);Assert.True(t.IsReversed);AssertOccupancy(s);
             if(stops>0)
             {
@@ -181,7 +181,7 @@ public partial class FleetMovementTests
         var charged=new List<int>();
         for(var move=1;move<=17;move++)
         {
-            Assert.Equal(times[move-1],Assert.Single(s.Clock.Capture().Pending).DueMinute);
+            Assert.Equal(times[move-1],Assert.Single(s.Clock.Capture().Owned()).DueMinute);
             AdvanceTo(s,times[move-1]);AdvanceTo(restored,times[move-1]);
             Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));AssertOccupancy(s);Assert.Equal(move,s.Fleet!.Trains[0].MoveCount);
             if(s.Construction.Accounts.Transactions.Length>charged.Count)charged.Add(move);
@@ -221,7 +221,7 @@ public partial class FleetMovementTests
             var train=s.Fleet!.Trains[0];Assert.Equal(move,train.MoveCount);Assert.True(train.Forwarding);
             Assert.Equal(100-move,((FleetCarState.Outside)train.Head.State).Countdown);
             for(var n=1;n<train.Cars.Length;n++)Assert.Equal(prior.Cars[n-1].State,train.Cars[n].State);
-            Assert.Equal(200+move*2,Assert.Single(s.Clock.Capture().Pending).DueMinute);
+            Assert.Equal(200+move*2,Assert.Single(s.Clock.Capture().Owned()).DueMinute);
             Assert.Equal(10_000_000-((move+3)/4)*122_000,s.Construction.Accounts.Cash);
             if(move==8)restored=RestoreCallback(restored,callback);
         }
@@ -243,7 +243,7 @@ public partial class FleetMovementTests
         var after=s.Fleet!.Trains[0];Assert.Equal(t.Cars.ToArray(),after.Cars.ToArray());
         Assert.Equal(TrainOperationalState.EmergencyStopping,after.State);Assert.Equal(0,after.MoveCount);
         Assert.Equal(0,after.StopCallCount);Assert.True(after.Forwarding);Assert.Empty(s.Construction.Accounts.Transactions);
-        Assert.Equal(202,Assert.Single(s.Clock.Capture().Pending).DueMinute);AssertOccupancy(s);
+        Assert.Equal(202,Assert.Single(s.Clock.Capture().Owned()).DueMinute);AssertOccupancy(s);
     }
 
     [Theory]

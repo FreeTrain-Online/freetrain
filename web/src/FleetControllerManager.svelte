@@ -3,7 +3,7 @@
  import DecisionModal from './DecisionModal.svelte';
  import FleetGroupManager from './FleetGroupManager.svelte';
  import {messages} from './lib/localization.ts';
- import {controllerUsages,controllerCopyName,validControllerName,missingControllerJunctions} from './lib/fleet-controllers.ts';
+ import {controllerUsages,controllerCopyName,validControllerName,missingControllerJunctions,junctionDraftStale} from './lib/fleet-controllers.ts';
  import profile from './generated/fleet-profile.json' with {type:'json'};
  import type {FleetController,FleetHarbor,FleetJunction,Position} from './generated/contracts.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
@@ -22,7 +22,7 @@
  let draft=$state<{action:'create'|'rename'|'copy'|'delete'|'configure'|'cleanJunctions';source?:Pick<FleetController,'id'|'revision'|'name'|'kind'>;epoch:string;name:string;provider:string;harbors:FleetHarbor[];junctions:FleetJunction[];geometry:string;removedLocation?:Position}>();
  let configurationKind=$state<'harbor'|'junction'>('harbor');
  let x=$state(0),y=$state(0),z=$state(0),index=$state(0),composing=$state(false),changed=$state(false);
- const stale=$derived(!!draft&&((draft.action==='cleanJunctions'||draft.action==='configure'&&configurationKind==='junction')&&draft.geometry!==view.read?.mixed?.geometryRevision||draft.epoch!==view.read?.worldEpoch||!!draft.source&&!fleet?.controllers.some(c=>c.id===draft!.source!.id&&c.revision===draft!.source!.revision)));
+ const stale=$derived(!!draft&&((draft.action==='cleanJunctions'||draft.action==='configure'&&configurationKind==='junction')&&junctionDraftStale(view.read,draft.geometry,draft.action==='configure'&&!draft.removedLocation?draft.junctions[index]?.location:undefined)||draft.epoch!==view.read?.worldEpoch||!!draft.source&&!fleet?.controllers.some(c=>c.id===draft!.source!.id&&c.revision===draft!.source!.revision)));
  const draftUsages=$derived(draft?.source&&fleet?controllerUsages(fleet,draft.source.id):undefined);
  const referenced=$derived(!!draftUsages&&(draftUsages.trains.length+draftUsages.groups.length)>0);
  const setting=$derived(configurationKind==='harbor'?draft?.harbors[index]:undefined);

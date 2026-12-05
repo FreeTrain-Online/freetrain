@@ -30,7 +30,7 @@ public partial class FleetMovementTests
     {
         AssertOccupancy(s);
         var deployed=s.Fleet!.Trains.Where(t=>t.State!=TrainOperationalState.Unplaced).Select(t=>MixedSessionState.TrainHandler(t.Id));
-        Assert.Equal(deployed.Order(),s.Clock.Capture().Pending.Select(a=>a.HandlerId).Order());
+        Assert.Equal(deployed.Order(),s.Clock.Capture().Owned().Select(a=>a.HandlerId).Order());
         Assert.Equal(s.Clock.Capture().Pending.Length,s.Clock.Capture().Pending.Select(a=>a.Registration).Distinct().Count());
     }
     static void Trace(MixedSessionState s,long minute,(int X,int Y,int Z,int Heading,int Moves,TrainOperationalState State)[] expected)
@@ -77,14 +77,15 @@ public partial class FleetMovementTests
         if(output!=null&&!leaderFirst)await File.WriteAllBytesAsync(output,SaveCodec.Write(s));
         var accountCount=s.Construction.Accounts.Transactions.Length;
         var first=s.Fleet!.Trains[leaderFirst?1:0].Id;var second=s.Fleet.Trains[leaderFirst?0:1].Id;
-        Assert.Equal(new[]{MixedSessionState.TrainHandler(first),MixedSessionState.TrainHandler(second)},s.Clock.Capture().Pending.Select(a=>a.HandlerId));
+        Assert.Equal(new[]{MixedSessionState.TrainHandler(first),MixedSessionState.TrainHandler(second)},s.Clock.Capture().Owned().Select(a=>a.HandlerId));
         Trace(s,102,leaderFirst?[(21,20,2,2,1,Moving),(22,20,2,2,1,Moving)]:[(20,20,2,2,0,Blocked),(22,20,2,2,1,Moving)]);
         Assert.Equal(accountCount+(leaderFirst?2:1),s.Construction.Accounts.Transactions.Length);
-        Assert.Equal(new[]{2L,3L},s.Clock.Capture().Pending.Select(a=>a.Order));
+        // P8-14 (ECON-D037): the stock market's two registrations (first minute) come first.
+        Assert.Equal(new[]{4L,5L},s.Clock.Capture().Owned().Select(a=>a.Order));
         Trace(s,104,leaderFirst?[(22,20,2,2,2,Moving),(23,20,2,2,2,Moving)]:[(21,20,2,2,1,Moving),(23,20,2,2,2,Moving)]);
         Assert.Equal(accountCount+2,s.Construction.Accounts.Transactions.Length);
-        Assert.Equal(new[]{MixedSessionState.TrainHandler(first),MixedSessionState.TrainHandler(second)},s.Clock.Capture().Pending.Select(a=>a.HandlerId));
-        Assert.Equal(new[]{4L,5L},s.Clock.Capture().Pending.Select(a=>a.Order));
+        Assert.Equal(new[]{MixedSessionState.TrainHandler(first),MixedSessionState.TrainHandler(second)},s.Clock.Capture().Owned().Select(a=>a.HandlerId));
+        Assert.Equal(new[]{6L,7L},s.Clock.Capture().Owned().Select(a=>a.Order));
     }
 
     [Theory]
@@ -130,7 +131,7 @@ public partial class FleetMovementTests
         Assert.Equal(accounts+1,s.Construction.Accounts.Transactions.Length);
         var timer=s.Clock.Capture().Pending.Single(a=>a.HandlerId==MixedSessionState.TrainHandler(t.Id));
         s=FleetDeployment.Commit(s,FleetDeployment.PreviewWithdrawal(s,full.Id));
-        Assert.Equal(timer,Assert.Single(s.Clock.Capture().Pending));OperationsBoundary(s);
+        Assert.Equal(timer,Assert.Single(s.Clock.Capture().Owned()));OperationsBoundary(s);
     }
 
     [Theory]

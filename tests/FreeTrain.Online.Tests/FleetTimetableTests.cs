@@ -42,7 +42,7 @@ public partial class FleetMovementTests
         s=Session(s.World,new(arrival-1,1,[new(0,0,arrival,MixedSessionState.TrainHandler(id),0)]),s.Construction.Accounts,callback,s.Revision);
         s.AdvanceOneMinute();var t=s.Fleet!.Train(id);
         Assert.Equal(TrainOperationalState.StoppingAtStation,t.State);Assert.Equal(1,t.StopCallCount);Assert.Equal(0,t.MoveCount);
-        Assert.Equal(arrival+wait,Assert.Single(s.Clock.Capture().Pending).DueMinute);
+        Assert.Equal(arrival+wait,Assert.Single(s.Clock.Capture().Owned()).DueMinute);
         Assert.Null(s.World.At(TimingHead)!.Traffic!.Rail!.ControllerId);AssertOccupancy(s);
         var restored=RestoreCallback(s,callback);AdvanceTo(s,arrival+wait);AdvanceTo(restored,arrival+wait);
         Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
@@ -130,7 +130,7 @@ public partial class FleetMovementTests
             },time:minute.Clock.Time));
         var s=Timetableize(TimingSession(),[new(host.Location,FleetHarborKind.Fixed,17,false)]);
         s=Rebind(s,s.World,callback);AdvanceTo(s,200);
-        Assert.Equal(217,Assert.Single(s.Clock.Capture().Pending).DueMinute);
+        Assert.Equal(217,Assert.Single(s.Clock.Capture().Owned()).DueMinute);
         var restored=RestoreCallback(s,callback);AdvanceTo(s,217);AdvanceTo(restored,217);
         Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));AssertOccupancy(s);
         Assert.Equal(new[]{0,1,1},calls.Select(c=>c.Count));

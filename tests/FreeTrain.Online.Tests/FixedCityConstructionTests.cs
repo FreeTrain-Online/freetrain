@@ -169,7 +169,7 @@ public class FixedCityConstructionTests
         var d=City.Structures.First(d=>d.Kind==CityStructureKind.Fixed&&d.SizeX==1&&d.SizeY==1&&d.MinimumHeight==2);
         Assert.Throws<ArgumentException>(()=>FixedCityConstruction.Preview(Capture(upper),P,d.Reference));Assert.Equal(bytes,SaveCodec.Write(upper));
         var site=upper.World.City!.State.Structures.Single();var cancel=FixedCityConstruction.PreviewRemoval(Capture(upper),site.Location,site.Id,site.Revision);
-        var removed=FixedCityConstruction.Commit(upper,cancel);Assert.Empty(removed.Clock.Capture().Pending);Assert.Empty(removed.World.City!.State.Structures);
+        var removed=FixedCityConstruction.Commit(upper,cancel);Assert.Empty(removed.Clock.Capture().Owned());Assert.Empty(removed.World.City!.State.Structures);
         Assert.Equal(upper.Construction.Accounts.Transactions.Length,removed.Construction.Accounts.Transactions.Length);
         Assert.Equal(JsonSerializer.Serialize(upper.Random.Capture()),JsonSerializer.Serialize(removed.Random.Capture()));
         var plan=FixedCityConstruction.Preview(Capture(s),P,House.Reference);s.AdvanceOneMinute();

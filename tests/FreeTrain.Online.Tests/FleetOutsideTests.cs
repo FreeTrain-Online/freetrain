@@ -58,7 +58,7 @@ public partial class FleetMovementTests
             Assert.Equal(Int(e,"cash"),s.Construction.Accounts.Cash);
             Assert.Equal(Int(e,"spend"),s.Construction.Accounts.Transactions.Sum(a=>a.Expenditure));
             Assert.Equal(Int(e,"revenue"),s.Construction.Accounts.Transactions.Sum(a=>a.Revenue));
-            Assert.Equal(202,Assert.Single(s.Clock.Capture().Pending).DueMinute);
+            Assert.Equal(202,Assert.Single(s.Clock.Capture().Owned()).DueMinute);
             Assert.Equal(t.Cars.Select(c=>(c.Id,c.OriginalIndex,c.Definition)),after.Cars.Select(c=>(c.Id,c.OriginalIndex,c.Definition)));
             Assert.Equal(blocked?follower:t.Head.State,after.Cars[1].State);
             Assert.Equal(e.GetProperty("boardingSource").ValueKind==JsonValueKind.Null?null:OutsidePose(e.GetProperty("boardingSource")),after.BoardingOrigin);
@@ -102,7 +102,7 @@ public partial class FleetMovementTests
             for(var n=1;n<3;n++)Assert.Equal(prior.Cars[n-1].State,t.Cars[n].State);
             if(move<=101)Assert.Equal(new FleetCarState.Outside(new(40,20,2),new(2),101-move),t.Head.State);
             else Assert.Equal(new FleetCarState.Inside(new(141-move,20,2),new(6)),t.Head.State);
-            Assert.Equal(due+2,Assert.Single(s.Clock.Capture().Pending).DueMinute);AssertOccupancy(s);
+            Assert.Equal(due+2,Assert.Single(s.Clock.Capture().Owned()).DueMinute);AssertOccupancy(s);
             if(new[]{1,50,51,100,101,102,104}.Contains(move))restored=Restore(SaveCodec.Write(s));
             if(!string.IsNullOrWhiteSpace(output)&&new[]{50,101}.Contains(move))File.WriteAllBytes(output+"."+move,SaveCodec.Write(s));
         }
@@ -232,7 +232,7 @@ public partial class FleetMovementTests
         s=FleetDeployment.Commit(s,FleetDeployment.PreviewWithdrawal(s,other.Id));restored=Restore(SaveCodec.Write(s));
         AdvanceTo(s,206);AdvanceTo(restored,206);Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(restored));
         Assert.Equal(new FleetCarState.Inside(first,new(6)),s.Fleet!.Train(t.Id).Head.State);
-        Assert.True(s.Fleet.Train(t.Id).Forwarding);Assert.Equal(208,Assert.Single(s.Clock.Capture().Pending).DueMinute);
+        Assert.True(s.Fleet.Train(t.Id).Forwarding);Assert.Equal(208,Assert.Single(s.Clock.Capture().Owned()).DueMinute);
         Assert.Single(s.Construction.Accounts.Transactions);AssertOccupancy(s);
     }
 
@@ -276,6 +276,6 @@ public partial class FleetMovementTests
         Assert.Equal(new FleetCarState.Outside(new(38,18,2),new(0),62),after.Head.State);
         Assert.Equal(new FleetCarState.Outside(new(38,18,2),new(0),63),after.Cars[1].State);
         Assert.Equal(t.Cars.Reverse().Select(c=>c.Id),after.Cars.Select(c=>c.Id));Assert.Equal(5,after.MoveCount);
-        Assert.Equal(918_000,s.Construction.Accounts.Cash);Assert.Equal(202,Assert.Single(s.Clock.Capture().Pending).DueMinute);AssertOccupancy(s);
+        Assert.Equal(918_000,s.Construction.Accounts.Cash);Assert.Equal(202,Assert.Single(s.Clock.Capture().Owned()).DueMinute);AssertOccupancy(s);
     }
 }

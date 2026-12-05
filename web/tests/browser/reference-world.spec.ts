@@ -4,7 +4,7 @@ import { delayedResponse } from './transport-helpers.ts';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
-import { closePanel,openPanel,ready } from './browser-helpers.ts';
+import { closePanel,openPanel,ready,withoutStockOpening } from './browser-helpers.ts';
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
 const bootPath='/api/bootstrap?protocolVersion=16&contentVersion=reference-spatial-content-2&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const bootstrap=(page:Page)=>bootstrapSnapshot(page,bootPath);
@@ -411,7 +411,8 @@ test('mixed Save10 loads into the playable railway shell, steps and saves exactl
   await page.getByRole('button',{name:'Step',exact:false}).first().click();
   await expect.poll(async()=>(await bootstrap(page)).tick).toBe('130082');
   const saved=JSON.parse((await(await page.request.get('/api/saves/download')).body()).toString());
-  expect(saved.saveVersion).toBe(13);await assertExact(saved.mixed,JSON.parse(data.toString()).mixed,"saved.mixed");
+  // P8-14: the step opens the stock market; everything else is unchanged.
+  expect(saved.saveVersion).toBe(13);const original=JSON.parse(data.toString()).mixed;await assertExact(withoutStockOpening(original,saved.mixed),original,"saved.mixed");
  // transport-test: Count joins and inject lifecycle transport during world creation.
   await page.routeWebSocket('**/api/session?*',route=>{
     const server=route.connectToServer();server.onMessage(message=>{const body=JSON.parse(String(message));if(body.type==='join')body.snapshot.liveMixed.geometryRevision='9223372036854775807';route.send(JSON.stringify(body));});

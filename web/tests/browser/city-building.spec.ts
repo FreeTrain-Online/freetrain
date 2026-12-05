@@ -22,12 +22,12 @@ async function pickHouse(p:Page,touch:boolean){
  if(touch)await p.touchscreen.tap(q.x,q.y);else await p.mouse.click(q.x,q.y);
 }
 test.use({hasTouch:true});
-for(const ja of [false,true])test(`P7-09 playable populated building ${ja?'JA narrow touch':'EN keyboard'} natural demand remove rebuild reopen and peers`,async({page,browser,baseURL})=>{
+for(const ja of [false,true])test(`P7-09 playable populated building ${ja?'JA narrow touch':'EN keyboard'} natural demand remove rebuild reopen and peers`,async({page,browser,baseURL,sessions})=>{
  test.setTimeout(180000);const t=texts[ja?1:0],locale=ja?'ja':'en';
  if(ja)await page.setViewportSize({width:430,height:860});
  await page.addInitScript(ja=>localStorage.setItem('freetrain-online.locale',ja?'ja':'en'),ja);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
- const context=await browser.newContext({baseURL}),peer=await context.newPage();
+ const context=await browser.newContext({baseURL}),peer=await context.newPage(),owner=await sessions.observe(page,'owner');
  try{
   await page.goto('/');await ready(page,locale);
   const initial=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('city'))})).ok()).toBe(true);await ready(page,locale);
@@ -63,6 +63,8 @@ for(const ja of [false,true])test(`P7-09 playable populated building ${ja?'JA na
   await openPanel(page,'stations',locale);await page.getByLabel(t.stationSelect,{exact:true}).selectOption(completed.mixed.stationGraph.buildings[0].id);
   await expect(page.getByTestId('station-demand')).toHaveText(String(expectedDemand));await closePanel(page);
   const saved=await bytes(page),s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:saved})).ok()).toBe(true);await ready(page,locale);await assertExact(await bytes(page),saved,"await bytes(page)");
+  // The reopened world (with its stock market, P8-14) must reach the page before picking.
+  await expect.poll(()=>owner.latest()?.worldEpoch).toBe(String(BigInt(s.worldEpoch)+1n));
   await pickHouse(page,ja);await expect(page.getByTestId('city-progress')).toHaveText(t.cityComplete);
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-building-${locale}-inspector.png`});
   await page.getByRole('button',{name:t.cityRemove,exact:true}).click();const remove=page.getByRole('button',{name:t.confirmRemoval,exact:true});await expect(remove).toBeEnabled();await expect(page.getByTestId('city-remove-cost')).toBeInViewport();await expect(page.getByTestId('city-remove-cost')).toContainText('500,000');await assertExact(await bytes(page),saved,"await bytes(page)");await remove.click();
@@ -272,7 +274,7 @@ test('P7-12 observer catalog and peer edits preserve local choices while rejecti
   await cat.getByLabel(t.catalogCategory,{exact:true}).selectOption('signal');await expect(confirm).toBeEnabled();await cat.getByLabel(t.catalogCategory,{exact:true}).selectOption('city');
   await expect(page.getByLabel(t.cityHeight,{exact:true})).toHaveValue('16');await expect(confirm).toBeEnabled();
   await operator.getByRole('button',{name:t.cityTask,exact:true}).click();await operator.locator(`[data-catalog-variant="${half.reference.recipeId}"]`).click();await quote(operator,t);await operator.getByRole('button',{name:t.cityConfirm,exact:true}).click();
-  await expect.poll(async()=>(await state(page)).mixed.city.structures.length).toBe(1);await expect(page.getByLabel(t.cityHeight,{exact:true})).toHaveValue('16');
+  await expect.poll(async()=>(await state(page)).mixed.city?.structures.length).toBe(1);await expect(page.getByLabel(t.cityHeight,{exact:true})).toHaveValue('16');
   // Site leases are authoritatively re-reviewed on confirmation; unrelated
   // geometry and time updates intentionally retain an existing quote.
   const afterPeer=await bytes(page);await confirm.click();await expect(confirm).toBeDisabled();

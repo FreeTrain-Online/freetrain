@@ -69,6 +69,28 @@ public class PlatformPropertiesTests
         var op=new ParticipantContext("operator",ParticipantRole.Operator);h.RegisterParticipant(op);
         Assert.IsType<AcceptedMessage>(await Send(h,command,op));
     }
+    // Owner decision (5 December, P8-14): the stock market's opening and updates, like
+    // any world revision that leaves the platform and its candidates alone, keep a
+    // properties draft; a future geometry revision is still refused.
+    [Fact]
+    public async Task Unrelated_world_revisions_keep_a_properties_draft_but_never_a_future_one()
+    {
+        using var h=Host(Setup());var command=Command(h);var geometry=command.Query.ExpectedGeometryRevision;
+        Assert.Null(h.Snapshot().Mixed!.Economy?.Stocks);
+        for(var i=0;i<301;i++)Assert.IsType<AcceptedMessage>(await Send(h,new StepCommand()));
+        var after=h.Snapshot().Mixed!;Assert.NotNull(after.Economy?.Stocks);Assert.True(after.GeometryRevision>geometry);
+        // Stations revise hourly on their own, so take the host's current revisions
+        // through the old query: only the geometry revision is older here.
+        var host=Assert.Single(h.PlatformProperties(command.Query).Candidates,c=>c.Id==command.HostId);
+        command=command with {ExpectedHostRevision=host.Revision,ExpectedStationRevision=host.StationRevision};
+        var bytes=await Save(h);
+        var future=command with {Query=command.Query with {ExpectedGeometryRevision=after.GeometryRevision+1}};
+        Assert.Equal("staleRevision",Assert.IsType<RejectedMessage>(await Send(h,future)).Code);
+        Assert.Throws<InvalidOperationException>(()=>h.PlatformProperties(future.Query));
+        Assert.Equal(bytes,await Save(h));
+        Assert.IsType<AcceptedMessage>(await Send(h,command));
+        Assert.Equal(command.Name,h.Snapshot().Mixed!.StationGraph!.Platforms[0].Name);
+    }
     [Fact]
     public async Task Parent_rename_and_removal_invalidate_candidate_drafts_without_retargeting_or_losing_names()
     {

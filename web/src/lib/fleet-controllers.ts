@@ -12,6 +12,15 @@ export const validControllerName=(name:string)=>!!name.trim()&&name.trim().lengt
 export function controllerJunctionLocations(read:ReadState){
  return read.mixed?.voxels.filter(v=>v.traffic?.rail?.pattern!==undefined&&v.traffic.rail.pattern>=12&&v.traffic.rail.pattern<28).map(v=>v.position)??[];
 }
+// Owner decision (5 December, P8-14): unrelated world revisions (stock updates, train
+// movement, other sites) keep a junction draft. Settings are keyed by location, so the
+// draft is stale only once the revision has moved and its location holds no junction.
+export function junctionDraftStale(read:ReadState|undefined,geometry:string,location?:{x:number;y:number;z:number}){
+ const now=read?.mixed?.geometryRevision;
+ if(now===undefined||BigInt(now)<BigInt(geometry))return true;
+ if(now===geometry||!location)return false;
+ return !controllerJunctionLocations(read!).some(p=>p.x===location.x&&p.y===location.y&&p.z===location.z);
+}
 export function missingControllerJunctions(read:ReadState,id:string){
  const keys=new Set(controllerJunctionLocations(read).map(p=>`${p.x},${p.y},${p.z}`));
  return read.mixed?.fleet?.controllers.find(c=>c.id===id)?.junctions?.filter(j=>!keys.has(`${j.location.x},${j.location.y},${j.location.z}`))??[];

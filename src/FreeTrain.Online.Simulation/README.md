@@ -141,3 +141,11 @@ every economy callback is queued (`CityCandidate`/`EconomyCandidate`), carries a
 `EconomyDispatcher` for later consumers, and publishes `EconomyNotices` per successful
 minute. Codecs live in `FreeTrain.Online.Persistence/EconomyWire.cs`. See the
 [transport contract](../../doc/web-parity-economy-transport.md).
+
+P8-14 adds `StockEconomy`: the stock market's trends, business types, companies,
+six-hourly major/minor updates, candles, month-start accounting and event manager on
+the `stock-economy`/`stock-effects`/`stock-tables` streams, bound to the world's
+`RailwayProfile.StockMarket` content (mapped from the P8-13 catalog by
+`FreeTrain.Online.Content/StockMarketProfiles.cs`). `MixedSessionState` opens the
+market on a mixed world's first live minute (ECON-D037), and `EconomyScheduler.Dispatch`
+runs its updates. See the [stock simulation](../../doc/web-parity-economy-stock-simulation.md).

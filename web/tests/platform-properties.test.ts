@@ -1,17 +1,21 @@
 import assert from 'node:assert/strict';
 import {parsePlatformProperties,parseMessage} from '../src/lib/protocol.ts';
-import {currentPlatformProperties,platformPropertiesQuery,resolvedPlatformStation,validPlatformName} from '../src/lib/platform-properties.ts';
+import {currentPlatformProperties,outdatedPlatformProperties,platformPropertiesQuery,resolvedPlatformStation,validPlatformName} from '../src/lib/platform-properties.ts';
 import type {Snapshot} from '../src/generated/contracts.ts';
 const scene=async()=>parseMessage(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-stations.json',import.meta.url))) as Snapshot;
 Deno.test('platform editor retains exact candidate and root revisions across dirty drafts',async()=>{
  const read=await scene(),g=read.mixed!.stationGraph!,p=g.platforms[0],b=g.buildings[0];
  const q=platformPropertiesQuery(read,p),value={query:q,candidates:[{id:b.id,revision:b.revision,location:b.location,isStation:true,stationId:b.id,stationRevision:b.revision,stationLocation:b.location}]};
  assert(currentPlatformProperties(read,parsePlatformProperties(value)));assert.equal(resolvedPlatformStation(read,p.id)?.id,b.id);
- for(const mutate of [(r:Snapshot)=>r.worldEpoch='999',(r:Snapshot)=>r.mixed!.geometryRevision='999',(r:Snapshot)=>r.mixed!.stationGraph!.platforms[0].revision='999',
+ for(const mutate of [(r:Snapshot)=>r.worldEpoch='999',(r:Snapshot)=>r.mixed!.geometryRevision=String(BigInt(q.expectedGeometryRevision)-1n),(r:Snapshot)=>r.mixed!.stationGraph!.platforms[0].revision='999',
   (r:Snapshot)=>r.mixed!.stationGraph!.buildings[0].revision='999',(r:Snapshot)=>r.mixed!.stationGraph!.buildings=[]]){
   const changed=structuredClone(read);mutate(changed);assert(!currentPlatformProperties(changed,value));
  }
- assert(currentPlatformProperties(read,value));
+ assert(currentPlatformProperties(read,value));assert(!outdatedPlatformProperties(read,value));
+ // P8-14 owner decision: a later world revision (stock update, train movement, another
+ // site) keeps the draft; it is only outdated, so a clean draft refreshes.
+ const later=structuredClone(read);later.mixed!.geometryRevision=String(BigInt(q.expectedGeometryRevision)+3n);
+ assert(currentPlatformProperties(later,value));assert(outdatedPlatformProperties(later,value));
 });
 Deno.test('platform properties response rejects duplicate self inconsistent and malformed candidate identities',async()=>{
  const read=await scene(),p=read.mixed!.stationGraph!.platforms[0],b=read.mixed!.stationGraph!.buildings[0];

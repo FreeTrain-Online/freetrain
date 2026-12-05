@@ -8,7 +8,7 @@ import type { ObservedSession } from './session.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {ready,closePanel} from './browser-helpers.ts';
+import {ready,closePanel,withoutStocks,withoutStockOpening} from './browser-helpers.ts';
 const boot='/api/bootstrap?protocolVersion=16&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const snapshot=(page:Page)=>bootstrapSnapshot(page,boot);
 
@@ -49,7 +49,8 @@ test('P5-14 Outside exit exchange and return agree for EN/JA peers through HTTP 
    for(let now=phase.now+1;now<=phase.due;now++){
     await page.getByRole('button',{name:'Step',exact:false}).first().click();
     for(const i of [0,1])await expect.poll(()=>latest(i)?.tick).toBe(String(now));
-    if(now<phase.due){const waiting=await snapshot(page);await assertExact(waiting.mixed,before.mixed,"waiting.mixed");}
+    // P8-14: each uploaded phase save holds no market; its first minute opens one.
+    if(now<phase.due){const waiting=await snapshot(page);await assertExact(withoutStockOpening(before.mixed,waiting.mixed),before.mixed,"waiting.mixed");}
    }
    const current=await snapshot(page),train=current.mixed.fleet.trains[0];
    expect(train.moveCount).toBe(phase.move);expect(train.passengers).toBe(phase.passengers);expect(train.forwarding).toBe(false);
@@ -57,7 +58,7 @@ test('P5-14 Outside exit exchange and return agree for EN/JA peers through HTTP 
    expect(train.cars[0].state).toEqual(phase.countdown===null
     ?{kind:'inside',location:{x:39,y:20,z:2},heading:6,countdown:null}
     :{kind:'outside',location:{x:40,y:20,z:2},heading:2,countdown:phase.countdown});
-   expect(current.mixed.queue.pending).toHaveLength(1);expect(current.mixed.queue.pending[0].dueMinute).toBe(String(phase.due+2));
+   expect(withoutStocks(current.mixed.queue.pending)).toHaveLength(1);expect(withoutStocks(current.mixed.queue.pending)[0].dueMinute).toBe(String(phase.due+2));
    const inside=train.cars.filter((c:any)=>c.state.kind==='inside');
    expect(current.mixed.voxels.filter((v:any)=>v.traffic?.car)).toHaveLength(inside.length);
    for(const c of inside)await assertExact(current.mixed.voxels.find((v:any)=>v.traffic?.car?.carId===c.id).position,c.state.location,"current.mixed.voxels.find((v:any)=>v.traffic?.car?.carId===c.id).position");
@@ -134,8 +135,8 @@ test('P5-13 limited movement timing and 39-passenger costs agree for EN/JA peers
    expect(current.cash).toBe(String(10000000-charges.length*122000));
    await assertExact((await savedMixed(page)).accounts.transactions.map((a:any)=>a.absoluteMinute),charges.map(String),"(await savedMixed(page)).accounts.transactions.map((a:any)=>a.absoluteMinute)");
    for(const a of (await savedMixed(page)).accounts.transactions)expect(a).toMatchObject({operation:'trainMove',expenditure:'122000',genre:'{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}'});
-   expect(current.mixed.queue.pending).toHaveLength(1);
-   expect(current.mixed.queue.pending[0].dueMinute).toBe(String(times[index+1]??139));
+   expect(withoutStocks(current.mixed.queue.pending)).toHaveLength(1);
+   expect(withoutStocks(current.mixed.queue.pending)[0].dueMinute).toBe(String(times[index+1]??139));
    await assertExact(requireMixedState(latest(0)).mixed,current.mixed,"requireMixedState(latest(0)).mixed");await assertExact(requireMixedState(latest(1)).mixed,current.mixed,"requireMixedState(latest(1)).mixed");
    for(const c of fleet.trains[0].cars)expect(current.mixed.voxels.find((v:any)=>JSON.stringify(v.position)===JSON.stringify(c.state.location)).traffic.car.carId).toBe(c.id);
    if(move===4){
@@ -181,7 +182,7 @@ test('fleet Save10 two-peer load, scalar delta, rejected upload and reconnect re
   await expect.poll(async()=>(await snapshot(page)).tick).toBe('130090');
   await expect(peer.getByTestId('game-time')).not.toHaveText(beforeTime!);
   await sessions.checkpoint(observed[0],'scalar minute applied');for(const session of observed)await assertExact(session.latest()!.mixed!.fleet,save.mixed.fleet,"session.latest()!.mixed!.fleet");
-  const saved=await(await page.request.get('/api/saves/download')).json();expect(saved.saveVersion).toBe(13);await assertExact(saved.mixed,save.mixed,"saved.mixed");
+  const saved=await(await page.request.get('/api/saves/download')).json();expect(saved.saveVersion).toBe(13);await assertExact(withoutStockOpening(save.mixed,saved.mixed),save.mixed,"saved.mixed");
   const bad=structuredClone(saved);bad.mixed.fleet.trains[0].controllerId='999';
   const current=await snapshot(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+current.worldEpoch,{data:Buffer.from(JSON.stringify(bad))})).status()).toBe(400);
@@ -265,7 +266,7 @@ test('production fleet transport moves one coherent consist for two browser peer
   await assertExact(moved.mixed.fleet.trains[0].cars.map((c:any)=>c.state.location),[{x:24,y:17,z:2},{x:24,y:18,z:2},{x:24,y:19,z:2}],"moved.mixed.fleet.trains[0].cars.map((c:any)=>c.state.location)");
   expect(BigInt(moved.cash)).toBe(BigInt(joined[0].cash)-120000n);
   expect((await savedMixed(page)).accounts.transactions.at(-1)).toMatchObject({operation:'trainMove',expenditure:'120000',absoluteMinute:'102'});
-  expect(moved.mixed.queue.pending).toHaveLength(1);expect(moved.mixed.queue.pending[0].dueMinute).toBe('104');
+  expect(withoutStocks(moved.mixed.queue.pending)).toHaveLength(1);expect(withoutStocks(moved.mixed.queue.pending)[0].dueMinute).toBe('104');
   const saved=await(await page.request.get('/api/saves/download')).json();await assertExact(liveMixed(saved.mixed),moved.mixed,"saved.mixed");
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+moved.worldEpoch,{data:Buffer.from(JSON.stringify(saved))})).ok()).toBe(true);
   await observed[0].publication({worldEpoch:String(BigInt(moved.worldEpoch)+1n),revision:'0',tick:'0'});

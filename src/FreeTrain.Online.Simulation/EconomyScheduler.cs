@@ -38,7 +38,7 @@ public static class EconomyOperations
     public const string SubsidiaryBuy = "subsidiaryBuy", SubsidiarySell = "subsidiarySell";
     public const string BankBorrow = "bankBorrow", BankRepay = "bankRepay", BankLoanDue = "bankLoanDue", BankLoanWarning = "bankLoanWarning";
     public const string BankDeposit = "bankDeposit", BankDepositCancel = "bankDepositCancel", BankDepositDue = "bankDepositDue";
-    public const string StockBuy = "stockBuy", StockSell = "stockSell", StockUpdate = "stockUpdate";
+    public const string StockBuy = "stockBuy", StockSell = "stockSell", StockUpdate = "stockUpdate", StockOpen = "stockOpen";
     public const string StadiumCompletion = "stadiumCompletion", StadiumReinforce = "stadiumReinforce", StadiumPublicity = "stadiumPublicity";
     public const string StadiumGame = "stadiumGame", StadiumDecay = "stadiumDecay", StadiumNewYear = "stadiumNewYear";
     public const string StadiumRecordTimeout = "stadiumRecordTimeout", StadiumAudienceReturn = "stadiumAudienceReturn";
@@ -67,8 +67,8 @@ public static class EconomyReceipts
         [AccountCall.Spend(checked(capacity * 1000), AccountGenre.SoccerTeam), AccountCall.Revenue(checked(audience * 2000), AccountGenre.SoccerTeam)];
 }
 
-// Trusted consumer for economy handlers whose rules belong to a later slice (the
-// stock market at P8-14). Returning null declines the handler.
+// Trusted consumer for economy handlers whose rules belong to a later slice, or a
+// test double. Returning null declines the handler.
 public delegate MixedConstructionState? EconomyScheduledCallback(MixedConstructionState state, Clock clock, RandomStreams random, string handler);
 
 // A handler with no reviewed consumer yet, or an open owner question, fails the
@@ -183,8 +183,15 @@ public static class EconomyScheduler
                 result = (Stadium(state, h.Id, s => StadiumSeason.ReturnStart(s, h.Game, handler)), [], EconomyOperations.StadiumAudienceReturn); break;
             case { Kind: EconomyHandlerKind.GameReturnEnd } h:
                 result = (Stadium(state, h.Id, s => StadiumSeason.ReturnEnd(s, h.Game, handler)), [], EconomyOperations.StadiumAudienceReturn); break;
-            // Stock updates need the bundled business/company/event content
-            // (P8-13) and its rules (P8-14), which bind through `other`.
+            // P8-14: the six-hourly stock updates read the world's bundled stock
+            // content (P8-13); a world without it cannot run them.
+            case { Kind: EconomyHandlerKind.StockMajor or EconomyHandlerKind.StockMinor }:
+            {
+                var profile = before.World.Profile.StockMarket ?? throw new EconomyConsumerUnavailableException(handler);
+                var stocks = state.Stocks ?? throw new EconomyConsumerUnavailableException(handler);
+                result = (state with { Stocks = StockEconomy.Dispatch(stocks, profile, handler, clock, random) }, [], EconomyOperations.StockUpdate);
+                break;
+            }
             default: throw new EconomyConsumerUnavailableException(handler);
         }
         return before.ReplaceEconomy(before.World.Revision, new EconomyGraph(result.State), result.Calls, now, result.Operation);
@@ -334,16 +341,20 @@ public static class StockMarketSchedule
     public const int OpenHour = 9, CloseHour = 17;
     // First delays: the first slot hour (1 + 6k / 4 + 6k) not before the current
     // hour, minus the minutes already past. At world creation (08:00) these are
-    // 300 and 120. Inside a slot hour past :00 the source delay is not positive
-    // (a debug assertion); Clock refuses it. Only world creation registers in the
-    // source, so the case needs a decision if P8-13/14 ever attach a market later.
+    // 300 and 120. ECON-D037 (plan adaptation, P8-14): a market activated later
+    // can open inside a slot hour at or past :00, where the source delay is not
+    // positive (a debug assertion; Clock refuses it). It then takes the next slot,
+    // six hours on, so every first update is strictly after activation.
     public static (long Major, long Minor) FirstDelays(GameTime now)
     {
         long hour = now.HourOfDay, minutes = hour * GameTime.Hour + now.Minute;
         long major = 1, minor = 4;
         while (major < hour) major += 6;
         while (minor < hour) minor += 6;
-        return (major * GameTime.Hour - minutes, minor * GameTime.Hour - minutes);
+        long a = major * GameTime.Hour - minutes, b = minor * GameTime.Hour - minutes;
+        if (a <= 0) a += StockMarketState.UpdateInterval;
+        if (b <= 0) b += StockMarketState.UpdateInterval;
+        return (a, b);
     }
     // Registration order: major, then minor.
     public static (ScheduledAction Major, ScheduledAction Minor) Register(Clock clock)

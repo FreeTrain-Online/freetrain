@@ -67,8 +67,18 @@ test('a real clock publication carrying a validated mixed removal invalidates ra
    const server=route.connectToServer();server.onMessage(message=>{
     const body=JSON.parse(String(message));
     if(body.type==='delta'&&body.baseRevision==='6'){
-     const delta=JSON.parse(readFileSync('../prototype/protocol/fixtures/delta-mixed.json','utf8'));
-     route.send(JSON.stringify({...delta,worldEpoch:body.worldEpoch,baseRevision:body.baseRevision,revision:body.revision,tick:body.tick}));
+     // Live deltas carry a keyed `mixedPatch` (network optimization), not the full saved
+     // `mixed` of the protocol fixture. Keep the server's own patch for this minute (its
+     // clock, queue and stock opening) and add the fixture's removal as voxel rows.
+     type Row={ownerId:string;position:{x:number;y:number;z:number}};
+     const {mixed,...delta}=JSON.parse(readFileSync('../prototype/protocol/fixtures/delta-mixed.json','utf8'));
+     const before:Row[]=JSON.parse(readFileSync('../prototype/protocol/fixtures/snapshot-mixed.json','utf8')).mixed.voxels,after:Row[]=mixed.voxels;
+     const key=(v:Row)=>`${v.ownerId}/${v.position.x}/${v.position.y}/${v.position.z}`,old=new Map(before.map(v=>[key(v),v]));
+     const remove=before.map(key).filter(k=>!after.some(v=>key(v)===k));
+     const upsert=after.filter(v=>JSON.stringify(old.get(key(v)))!==JSON.stringify(v));
+     const voxels={...(remove.length?{remove}:{}),...(upsert.length?{upsert}:{})};
+     const mixedPatch={...body.mixedPatch,geometryRevision:mixed.geometryRevision,nextEntityId:mixed.nextEntityId,journalCursor:String(mixed.accounts.transactions.length),voxels};
+     route.send(JSON.stringify({...delta,mixedPatch,playbackRate:body.playbackRate,trainMotion:body.trainMotion,worldEpoch:body.worldEpoch,baseRevision:body.baseRevision,revision:body.revision,tick:body.tick}));
     }else route.send(message);
    });route.onMessage(message=>server.send(message));
   });

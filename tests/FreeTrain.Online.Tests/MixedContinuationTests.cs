@@ -98,12 +98,12 @@ public class MixedContinuationTests
             Assert.Contains(a.World.Voxels,v=>v.Traffic?.Rail is {} r&&a.World.Profile.Bindings.Any(x=>x.Reference==r.Definition&&x.Handler==handler));
         Assert.Equal(54,a.World.Voxels.Where(v=>v.Kind==RailwayVoxelKind.Stationary&&v.Construction==null).Select(v=>v.Definition).Distinct().Count());
         Assert.Equal(4,a.World.Voxels.Where(v=>v.Traffic?.Accessory!=null).Select(v=>v.Traffic!.Accessory!.Definition).Distinct().Count());
-        Assert.NotEmpty(a.Clock.Capture().Pending);Assert.Equal(2,a.Clock.Capture().Pending.Length);
+        Assert.NotEmpty(a.Clock.Capture().Owned());Assert.Equal(2,a.Clock.Capture().Owned().Length);
         for(var minute=0;minute<2200;minute++){
             a.AdvanceOneMinute();b.AdvanceOneMinute();
             if(minute%100==0){Assert.Equal(SaveCodec.Write(a),SaveCodec.Write(b));b=Decode(SaveCodec.Write(b));}
         }
-        Assert.Empty(a.Clock.Capture().Pending);Assert.Equal(SaveCodec.Write(a),SaveCodec.Write(b));
+        Assert.Empty(a.Clock.Capture().Owned());Assert.Equal(SaveCodec.Write(a),SaveCodec.Write(b));
         foreach(var id in RandomStreams.Ids)Assert.Equal(a.Random[id].Next(),b.Random[id].Next());
     }
 

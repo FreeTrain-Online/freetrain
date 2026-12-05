@@ -53,7 +53,7 @@ public partial class FleetMovementTests
         {
             File.WriteAllBytes(output,initial);File.WriteAllBytes(output+".expected",expected);
             Assert.All(uninterrupted.Fleet!.Trains,t=>Assert.Equal(8,t.MoveCount));
-            Assert.Equal(2,uninterrupted.Clock.Capture().Pending.Length);
+            Assert.Equal(2,uninterrupted.Clock.Capture().Owned().Length);
         }
     }
 
@@ -88,7 +88,7 @@ public partial class FleetMovementTests
         loaded=FleetTrading.Commit(loaded,FleetTrading.QuoteSale(loaded,id));
         Assert.Equal(SaveCodec.Write(live),SaveCodec.Write(loaded));
         Assert.Equal(price,loaded.Construction.Accounts.Transactions[^1].Revenue);
-        Assert.Empty(loaded.Clock.Capture().Pending);
+        Assert.Empty(loaded.Clock.Capture().Owned());
     }
 
     [Fact]

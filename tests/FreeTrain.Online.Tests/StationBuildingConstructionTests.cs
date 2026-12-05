@@ -51,7 +51,7 @@ public class StationBuildingConstructionTests
         var remove=StationBuildingConstruction.Preview(s.World,plan.Positions[^1],null,true,b.Id,b.Revision);
         Assert.True(remove.Legal,remove.Reason);Assert.Equal(expected.GetProperty("demolition").GetInt64(),remove.Booking.Total);
         var removed=StationBuildingConstruction.Commit(s,remove);MixedWire.ValidateTransition(s,removed);
-        Assert.Empty(removed.World.Stations!.Buildings);Assert.Empty(removed.World.Spatial.Entities);Assert.Empty(removed.Clock.Capture().Pending);
+        Assert.Empty(removed.World.Stations!.Buildings);Assert.Empty(removed.World.Spatial.Entities);Assert.Empty(removed.Clock.Capture().Owned());
         Assert.Equal(AccountGenre.Subsidiaries,removed.Construction.Accounts.Transactions[^1].Genre);
         Assert.Equal(remove.Booking.Total,removed.Construction.Accounts.Transactions[^1].Expenditure);
         Assert.Equal(SaveCodec.Write(removed),SaveCodec.Write(Open(SaveCodec.Write(removed))));
@@ -117,7 +117,7 @@ public class StationBuildingConstructionTests
         var after=StationBuildingConstruction.Commit(s,plan);MixedWire.ValidateTransition(s,after);
         Assert.All(after.World.Stations!.Platforms,p=>{Assert.Null(p.HostId);Assert.Empty(p.Children);Assert.Equal(1,p.Revision);});
         Assert.Empty(after.World.Stations.Listeners[0].Stations);Assert.Equal(1,after.World.Spatial.At(a.Yards[0].Location).Entity!.Revision);
-        Assert.Equal(2,after.Clock.Capture().Pending.Length);Assert.All(after.Clock.Capture().Pending,t=>Assert.StartsWith("platform/",t.HandlerId));
+        Assert.Equal(2,after.Clock.Capture().Owned().Length);Assert.All(after.Clock.Capture().Owned(),t=>Assert.StartsWith("platform/",t.HandlerId));
         Assert.Equal(SaveCodec.Write(after),SaveCodec.Write(Open(SaveCodec.Write(after))));
     }
     [Fact]
@@ -156,6 +156,6 @@ public class StationBuildingConstructionTests
         Assert.Equal(540,s.Clock.Time.AbsoluteMinute);
         Assert.Equal(600,s.World.Stations!.Buildings[0].HourTimer!.DueMinute);
         var b=s.World.Stations!.Buildings[0];s=StationBuildingConstruction.Commit(s,StationBuildingConstruction.Preview(s.World,b.Location,null,true,b.Id,b.Revision));
-        s.AdvanceOneMinute();Assert.Equal(541,s.Clock.Time.AbsoluteMinute);Assert.Empty(s.Clock.Capture().Pending);
+        s.AdvanceOneMinute();Assert.Equal(541,s.Clock.Time.AbsoluteMinute);Assert.Empty(s.Clock.Capture().Owned());
     }
 }

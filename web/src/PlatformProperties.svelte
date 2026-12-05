@@ -3,7 +3,7 @@
  import WidePlatformLanes from './WidePlatformLanes.svelte';
  import BellControls from './BellControls.svelte';
  import {messages} from './lib/localization.ts';
- import {currentPlatformProperties,platformPropertiesQuery,resolvedPlatformStation,validPlatformName} from './lib/platform-properties.ts';
+ import {currentPlatformProperties,outdatedPlatformProperties,platformPropertiesQuery,resolvedPlatformStation,validPlatformName} from './lib/platform-properties.ts';
  import profile from './generated/station-profile.json' with {type:'json'};
  import type {PlatformProperties} from './generated/contracts.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
@@ -32,7 +32,9 @@
   if(accepted&&current===version){await resetDraft();return true;}return false;
  }
  $effect(()=>{void id;untrack(()=>void resetDraft());});
- $effect(()=>{if(!dirty&&!loading&&stale&&platform)untrack(()=>void resetDraft());});
+ // A clean draft refreshes on any world revision (new host candidates); a dirty one
+ // stays usable until its own platform or candidates change.
+ $effect(()=>{if(!dirty&&!loading&&properties&&(stale||outdatedPlatformProperties(view.read,properties))&&platform)untrack(()=>void resetDraft());});
  $effect(()=>ondraft(dirty,canApply,name));
  onDestroy(()=>{version++;request?.abort();ondraft(false,false,'');});
 </script>

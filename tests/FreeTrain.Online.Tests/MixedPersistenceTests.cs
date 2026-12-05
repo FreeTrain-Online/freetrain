@@ -112,7 +112,7 @@ public class MixedPersistenceTests
         var stale=host.ApplyMixed(1,6,Edit(state),true,owner);host.Pump();await Assert.ThrowsAsync<InvalidOperationException>(()=>stale);
         var unavailable=host.Enqueue(owner,new("prototype",1,new BuildTrackCommand(new(1,0,4),"straightX")));host.Pump();Assert.Equal("operationUnavailable",Assert.IsType<RejectedMessage>(await unavailable).Code);
         var step=host.Enqueue(owner,new("step",1,new StepCommand()));host.Pump();Assert.IsType<AcceptedMessage>(await step);
-        Assert.Equal(130082,host.Snapshot().Tick);Assert.Equal(loaded.World.Revision,host.Snapshot().Mixed!.GeometryRevision);
+        Assert.Equal(130082,host.Snapshot().Tick);Assert.Equal(loaded.World.Revision+1,host.Snapshot().Mixed!.GeometryRevision); // +1: the stock market opens (P8-14)
     }
     [Fact]
     public async Task Real_checkpoint_restart_retains_mixed_state_and_current_only_policy()

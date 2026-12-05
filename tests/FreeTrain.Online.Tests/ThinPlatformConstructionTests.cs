@@ -42,7 +42,7 @@ public class ThinPlatformConstructionTests
             var remove=ThinPlatformConstruction.Preview(after.World,platform.Yards[^1].Location,new(0),1,false,true,platform.Id,platform.Revision);
             Assert.True(remove.Legal,remove.Reason);Assert.Equal(0,remove.Booking.Total);
             var restored=ThinPlatformConstruction.Commit(after,remove);MixedWire.ValidateTransition(after,restored);
-            Assert.Empty(restored.World.Stations!.Platforms);Assert.Empty(restored.Clock.Capture().Pending);
+            Assert.Empty(restored.World.Stations!.Platforms);Assert.Empty(restored.Clock.Capture().Owned());
             Assert.Equal(platform.Length,restored.World.Voxels.Length);
             foreach(var v in restored.World.Voxels){Assert.Null(v.Traffic!.Platform);Assert.Equal(after.World.At(v.Position)!.Traffic!.Rail,v.Traffic.Rail);Assert.Equal(after.World.At(v.Position)!.OwnerId,v.OwnerId);}
             Assert.Equal(SaveCodec.Write(restored),SaveCodec.Write(Open(SaveCodec.Write(restored))));count++;

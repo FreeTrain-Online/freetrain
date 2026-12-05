@@ -51,7 +51,7 @@ public class CityDevelopmentSearchTests
         var w = s.World; var g = w.Stations!;
         var stations = new StationGraph(g.Profile, g.Buildings.Select(b => b.Id == id ? b with { Imports = imports, Exports = exports, Trains = trains } : b),
             g.Platforms, g.Passages, g.NextStationName, g.NextPlatformName, g.Listeners, g.ListenerMemberships);
-        return Reopen(s, new MixedWorld(w.Profile, w.Terrain, w.Spatial.Capture(), w.Voxels, w.Slopes, w.Revision, w.SpeedLimits, w.Fleet, stations, w.City));
+        return Reopen(s, new MixedWorld(w.Profile, w.Terrain, w.Spatial.Capture(), w.Voxels, w.Slopes, w.Revision, w.SpeedLimits, w.Fleet, stations, w.City, w.Economy));
     }
     static MixedSessionState Scn023(MixedSessionState s, long id) =>
         Logs(s, id, new(LastWeekPerDay: 100), new(LastWeekPerDay: 200), new(LastWeekPerDay: 7.9));
@@ -60,15 +60,16 @@ public class CityDevelopmentSearchTests
     {
         var w = s.World;
         return Reopen(s, new MixedWorld(w.Profile, w.Terrain, w.Spatial.Capture(), w.Voxels, w.Slopes, w.Revision, w.SpeedLimits, w.Fleet,
-            w.Stations, new(w.City!.Profile, state)), clock);
+            w.Stations, new(w.City!.Profile, state), w.Economy), clock);
     }
     static MixedSessionState Open(byte[] bytes) => SaveCodec.ReadWorld(bytes, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!;
     static void To(MixedSessionState s, long minute) { while (s.Clock.Time.AbsoluteMinute < minute) s.AdvanceOneMinute(); }
     static CitySearchPlan PlanOf(MixedSessionState s, long id) => s.World.City!.State.Plans.Single(p => p.StationId == id);
     static long Id(MixedSessionState s, int index = 0) => s.World.Stations!.Buildings.OrderBy(b => b.Id).ElementAt(index).Id;
     static string Key(RandomStreamState x) => x.Id + ":" + x.State.Index + ":" + string.Join(',', x.State.Values);
+    // The stock market's own streams (P8-14) advance with its opening and updates.
     static string Others(RandomStreamsState r) =>
-        string.Join("|", r.Streams.Where(x => x.Id is not (CityDevelopment.RandomStream or "land-selection")).Select(Key));
+        string.Join("|", r.Streams.Where(x => x.Id is not (CityDevelopment.RandomStream or "land-selection") && !x.Id.StartsWith("stock-", StringComparison.Ordinal)).Select(Key));
     static string Stream(RandomStreamsState r, bool development) =>
         string.Join("|", r.Streams.Where(x => (x.Id == CityDevelopment.RandomStream) == development).Select(Key));
     // Scripted draws: Next(0) consumes a sample and returns 0, like GameRandom.
@@ -513,7 +514,7 @@ public class CityDevelopmentSearchTests
             var plain = new MixedSessionState(new(MixedWorld.FromTerrain(Rail, s.World.Terrain)), s.Provenance, clock: new(minute, 0, []));
             plain.AdvanceOneMinute();
             Assert.Null(plain.World.City);
-            Assert.Empty(plain.Clock.Capture().Pending);
+            Assert.Empty(plain.Clock.Capture().Owned());
         }
     }
 

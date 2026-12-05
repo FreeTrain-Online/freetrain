@@ -81,7 +81,9 @@ Deno.test('economy quotes are strict, echo their subject and follow the joined s
  const s=await before() as unknown as ReadState;
  const query=economyQuery(s,'stadium','5');assert(query);
  assert.equal(economyQuery(s,'stadium','4'),undefined);assert.equal(economyQuery(s,'loan','99'),undefined);
- assert(economyQuery(s,'subsidiary','2'));assert(economyQuery(s,'company','1001'));
+ // P8-14: the fixture market lists the bundled companies.
+ assert(economyQuery(s,'subsidiary','2'));assert(economyQuery(s,'company',s.mixed!.economy!.stocks!.companies[0].id));
+ assert.equal(economyQuery(s,'company','1001'),undefined);
  // P8-09: a city world without economy state still inspects its companies.
  const plain={...s,mixed:{...s.mixed!,economy:undefined}} as ReadState;
  assert(economyQuery(plain,'subsidiary','2'));assert.equal(economyQuery(plain,'stadium','5'),undefined);

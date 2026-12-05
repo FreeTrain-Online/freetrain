@@ -40,7 +40,7 @@ public class CityPassengerFeedbackTests
         var w=s.World;var g=w.Stations!;
         var stations=new StationGraph(g.Profile,g.Buildings.Select((b,i)=>i==1?b with {Imports=b.Imports with {LastWeekPerDay=25}}:b),
             g.Platforms,g.Passages,g.NextStationName,g.NextPlatformName,g.Listeners,g.ListenerMemberships);
-        w=new(w.Profile,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,w.Revision,w.SpeedLimits,w.Fleet,stations,w.City);
+        w=new(w.Profile,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,w.Revision,w.SpeedLimits,w.Fleet,stations,w.City,w.Economy);
         s=new(new(w,s.Construction.Accounts),s.Provenance,clock:s.Clock.Capture(),random:s.Random.Capture(),revision:s.Revision);
         s=FleetDeployment.Commit(s,FleetDeployment.PreviewPlacement(s,id,new(25,15,2)));
         s=StationYardStopTests.Edit(s,t=>t with {StopCallCount=2});
@@ -105,7 +105,7 @@ public class CityPassengerFeedbackTests
         {
             var w=s.World;var c=w.City!;
             c=new(c.Profile,c.State with {Settings=c.State.Settings with {LandValuePower=1000}});
-            w=new(w.Profile,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,w.Revision,w.SpeedLimits,w.Fleet,w.Stations,c);
+            w=new(w.Profile,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,w.Revision,w.SpeedLimits,w.Fleet,w.Stations,c,w.Economy);
             s=new(new(w,s.Construction.Accounts),s.Provenance,clock:s.Clock.Capture(),random:s.Random.Capture(),revision:s.Revision);
         }
         if(failure=="revision")s=new(s.Construction,s.Provenance,clock:s.Clock.Capture(),random:s.Random.Capture(),revision:long.MaxValue);

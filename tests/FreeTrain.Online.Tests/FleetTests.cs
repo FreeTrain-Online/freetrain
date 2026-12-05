@@ -62,7 +62,7 @@ public class FleetTests
         t=t with{Revision=1,PurchaseMinute=100,Forwarding=true,Passengers=150,MoveCount=17,StopCallCount=2,
             State=TrainOperationalState.StoppingAtStation,BoardingOrigin=new FleetCarState.Outside(new(0,0,2),new(0),51)};
         world=Change(world,t);var session=Session(world,Wait);var frozen=session.Freeze();
-        Assert.Same(world,frozen.World);Assert.Equal(t,frozen.Fleet!.Train(t.Id));Assert.Single(frozen.Clock.Capture().Pending);
+        Assert.Same(world,frozen.World);Assert.Equal(t,frozen.Fleet!.Train(t.Id));Assert.Single(frozen.Clock.Capture().Owned());
         Assert.Empty(empty.Fleet.Trains);Assert.Single(world.Spatial.Entities);
         Assert.NotEmpty(SaveCodec.Write(session));
         Assert.NotNull(MixedWire.Read(session.Construction).Fleet);
@@ -226,12 +226,12 @@ public class FleetTests
     public void Outside_only_train_owns_one_callback_and_withdrawal_cancels_only_its_own_action()
     {
         var w=Add(Add(Empty(),new FleetCarState.Outside(new(0,0,2),new(0),51)),new FleetCarState.Inside(P,new(2)));
-        var s=Session(w,Wait);Assert.Equal(2,s.Clock.Capture().Pending.Length);
+        var s=Session(w,Wait);Assert.Equal(2,s.Clock.Capture().Owned().Length);
         var t=s.Fleet!.Trains[0];var next=Change(w,t with{Revision=1,State=TrainOperationalState.Unplaced,
             Cars=t.Cars.Select(c=>c with{Revision=1,State=new FleetCarState.Unplaced()}).ToImmutableArray()},true);
         var survivor=s.Clock.Capture().Pending[1];s=s.Successor(s.Revision,new(next,s.Construction.Accounts),false);
-        Assert.Equal(survivor,Assert.Single(s.Clock.Capture().Pending));s.AdvanceOneMinute();
-        Assert.Equal(3423,Assert.Single(s.Clock.Capture().Pending).DueMinute);
+        Assert.Equal(survivor,Assert.Single(s.Clock.Capture().Owned()));s.AdvanceOneMinute();
+        Assert.Equal(3423,Assert.Single(s.Clock.Capture().Owned()).DueMinute);
         Assert.IsType<FleetCarState.Inside>(s.Fleet!.Trains[1].Head.State);
     }
 
@@ -254,10 +254,12 @@ public class FleetTests
         q=q with{AbsoluteMinute=3419,NextOrder=3,Pending=[q.Pending[0] with{DueMinute=3420},q.Pending[1] with{DueMinute=3420},site with{DueMinute=due}]};
         s=Session(s.World,Callback,q);s.AdvanceOneMinute();
         Assert.Equal(s.Fleet!.Trains.Select(t=>t.Id),calls);
-        var pending=s.Clock.Capture().Pending;
+        var pending=s.Clock.Capture().Owned();
         Assert.Equal(new[]{site.HandlerId}.Concat(calls.Select(MixedSessionState.TrainHandler)),pending.Select(a=>a.HandlerId));
-        Assert.Equal(expected.GetProperty("pending").EnumerateArray().Select(e=>e.GetProperty("order").GetInt64()),pending.Select(a=>a.Order));
-        Assert.All(pending,a=>Assert.Equal(due,a.DueMinute));Assert.Equal(5,s.Clock.Capture().NextOrder);
+        // P8-14 (ECON-D037): the stock market opens first in this minute, taking orders 3/4,
+        // so the train retries follow at 5/6; the site keeps its earlier registration.
+        Assert.Equal(expected.GetProperty("pending").EnumerateArray().Select((e,i)=>e.GetProperty("order").GetInt64()+(i==0?0:2)),pending.Select(a=>a.Order));
+        Assert.All(pending,a=>Assert.Equal(due,a.DueMinute));Assert.Equal(5+2,s.Clock.Capture().NextOrder);
         var frozen=SaveCodec.ReadWorld(SaveCodec.Write(s),TerrainProfiles.Resolve,RailwayProfiles.Resolve,Callback).Mixed!;
         Assert.Equal(SaveCodec.Write(s),SaveCodec.Write(frozen));
         Assert.Equal(s.Clock.Capture().Pending.AsEnumerable(),frozen.Clock.Capture().Pending.AsEnumerable());
@@ -298,7 +300,7 @@ public class FleetTests
             var accounts=s.Construction.Accounts.Book(ConstructionBooking.Spend(20),candidate.Revision,s.Clock.Time,"controlledCallback");
             return new(new(candidate,accounts),null);
         }
-        var s=Session(w,Callback);s.AdvanceOneMinute();Assert.Empty(s.Clock.Capture().Pending);
+        var s=Session(w,Callback);s.AdvanceOneMinute();Assert.Empty(s.Clock.Capture().Owned());
         Assert.Null(s.World.At(P)!.Traffic!.Car);Assert.NotNull(s.World.At(P)!.Traffic!.Rail);
         Assert.Equal(TrainOperationalState.Unplaced,s.Fleet!.Trains[0].State);
         Assert.Equal(20,Assert.Single(s.Construction.Accounts.Transactions).Expenditure);
@@ -319,7 +321,7 @@ public class FleetTests
         Assert.Throws<InvalidOperationException>(()=>s.AdvanceOneMinute());
         Assert.Same(before,s.World);Assert.Equal(revision,s.Revision);Assert.Equal(3420,s.Clock.Time.AbsoluteMinute);
         Assert.Equal(random,JsonSerializer.Serialize(s.Random.Capture()));Assert.Empty(s.Construction.Accounts.Transactions);
-        Assert.Equal(2,s.Clock.Capture().Pending.Length);
+        Assert.Equal(2,s.Clock.Capture().Owned().Length);
     }
 
     [Theory]

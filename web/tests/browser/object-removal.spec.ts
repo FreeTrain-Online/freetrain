@@ -32,14 +32,15 @@ async function empty(page:Page){
 }
 async function build(page:Page,tool:'Track'|'Bridge',from:number[],to:number[],level=1){
  const button=page.getByRole('button',{name:tool,exact:true});if(await button.getAttribute('aria-pressed')!=='true')await button.click();
- if(tool==='Track')await expect(page.getByLabel('Track action',{exact:true})).toHaveCount(0);
+ // P7-23 added Remove to the Track panel (doc/web-parity-road-crossings.md); building starts in Lay.
+ if(tool==='Track')await expect(page.getByLabel('Track action',{exact:true})).toHaveValue('lay');
  for(const [label,value] of [['Start X',from[0]],['Start Y',from[1]],['End X',to[0]],['End Y',to[1]],['Track level',level]] as const)await page.getByLabel(label,{exact:true}).fill(String(value));
  await page.getByRole('button',{name:'Preview route',exact:true}).click();
  await page.getByRole('button',{name:tool==='Track'?'Confirm track change':'Confirm bridge change',exact:true}).click();await expect(page.getByTestId('rail-route')).toHaveCount(0);
  await expect(page.locator('.command-feedback')).toContainText('Confirmed by server');
 }
 
-test('Track is build-only and one Remove line previews, cancels and removes tracks plus bridges across a gap in both peers',async({page,browser})=>{
+test('Track defaults to Lay and one Remove line previews, cancels and removes tracks plus bridges across a gap in both peers',async({page,browser})=>{
  await page.goto('/');await ready(page);const original=await save(page),peer=await browser.newPage();
  try{
   await empty(page);await build(page,'Track',[30,27],[32,27]);await build(page,'Bridge',[34,27],[36,27]);await build(page,'Track',[30,29],[32,29]);

@@ -45,13 +45,13 @@ public class WidePlatformConstructionTests
             Assert.Equal(centers.ToHashSet(),centerOwner.Footprint.At(p.Location).Select(c=>c.Position).ToHashSet());
             Assert.All(centers,c=>{Assert.Null(after.World.At(c));Assert.Equal(p.Id,after.World.Spatial.At(c).Entity!.Id);Assert.False(after.World.Spatial.At(c).Transparent);});
             Assert.All(p.Yards,y=>{Assert.Equal(y.TrafficOwnerId,after.World.At(y.Location)!.OwnerId);Assert.NotEqual(p.Id,y.TrafficOwnerId);Assert.Equal("system:yard",after.World.At(y.Location)!.Traffic!.Platform!.RecipeId);});
-            Assert.Equal(1957,p.DayTimer!.DueMinute);Assert.Single(after.Clock.Capture().Pending);
+            Assert.Equal(1957,p.DayTimer!.DueMinute);Assert.Single(after.Clock.Capture().Owned());
             var save=SaveCodec.Write(after);Assert.Equal(save,SaveCodec.Write(Open(save)));
             // Every center and both lanes resolve the same complete demolition.
             foreach(var cell in plan.Positions)Assert.True(Removal(after,cell).Legal);
             var remove=Removal(after,p.Yards[^1].Location);Assert.Equal(0,remove.Booking.Total);
             var restored=WidePlatformConstruction.Commit(after,remove);MixedWire.ValidateTransition(after,restored);
-            Assert.Empty(restored.World.Stations!.Platforms);Assert.Empty(restored.Clock.Capture().Pending);
+            Assert.Empty(restored.World.Stations!.Platforms);Assert.Empty(restored.Clock.Capture().Owned());
             Assert.DoesNotContain(restored.World.Spatial.Entities,e=>e.Id==p.Id);Assert.All(centers,c=>Assert.Null(restored.World.Spatial.At(c).Entity));
             Assert.Equal(lanes.Length,restored.World.Voxels.Length);
             foreach(var v in restored.World.Voxels){Assert.Null(v.Traffic!.Platform);Assert.Equal(after.World.At(v.Position)!.Traffic!.Rail,v.Traffic.Rail);Assert.Equal(after.World.At(v.Position)!.OwnerId,v.OwnerId);}

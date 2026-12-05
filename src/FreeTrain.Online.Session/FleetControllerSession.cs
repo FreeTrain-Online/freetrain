@@ -21,8 +21,9 @@ public sealed partial class SessionHost
             var rule=command.Rule==null?null:FleetWire.Rule(command.Rule);
             FleetController changed;
             if(command.SettingKind=="junction") {
-                if(command.ExpectedGeometryRevision!=state.World.Revision)return "staleRevision";
-                if(state.World.At(key)?.Traffic?.Rail is not {} rail || state.World.Profile.Resolve(rail.Definition).Handler!=RailwayHandler.Junction)return "invalidInput";
+                if(JunctionGeometry(command.ExpectedGeometryRevision,state) is {} fence)return fence;
+                if(state.World.At(key)?.Traffic?.Rail is not {} rail || state.World.Profile.Resolve(rail.Definition).Handler!=RailwayHandler.Junction)
+                    return MissingJunction(command.ExpectedGeometryRevision!.Value,state);
                 var rows=selected.Junctions.IsDefault?[]:selected.Junctions;
                 var setting=rows.SingleOrDefault(j=>j.Location==key);if(setting==null)return "invalidInput";
                 changed=selected with {Junctions=rows.Replace(setting,setting with {
@@ -38,6 +39,16 @@ public sealed partial class SessionHost
             return PublishControllers(state,new(f.Profile,f.RootGroupId,f.Trains,f.Groups,f.Controllers.Replace(selected,changed),f.ColorTest),state.World.Spatial.NextEntityId);
         } catch(Exception e) when(e is ArgumentException or InvalidOperationException or OverflowException or InvalidDataException or FormatException){return Rejections.Code(e,"invalidInput");}
     }
+    // Owner decision (5 December, P8-14): unrelated world revisions (stock updates,
+    // train movement, other sites) must not stale a junction draft. Junction
+    // settings are keyed by location, so the affected site is that location still
+    // holding a junction: accept an older geometry revision, never a future or
+    // missing one, and check the junction at commit.
+    private static string? JunctionGeometry(long? expected, MixedSessionState state) =>
+        expected is not {} g || g < 0 || g > state.World.Revision ? "staleRevision" : null;
+    // A junction removed after the draft was taken is a conflict, not bad input.
+    private static string MissingJunction(long expected, MixedSessionState state) =>
+        expected < state.World.Revision ? "staleRevision" : "invalidInput";
     // All controller edits enter the same FIFO/receipt/epoch boundary as train
     // commands. Drafts carry member revisions, independent of the moving clock.
     private string? PublishControllers(MixedSessionState state, FleetGraph graph, long nextId)
@@ -68,7 +79,7 @@ public sealed partial class SessionHost
             if(command.Name==null)return "invalidInput";
             var junctionEdit=command.Action=="cleanJunctions" || command.Action=="configure" && command.Junctions!=null;
             if(junctionEdit) {
-                if(command.ExpectedGeometryRevision!=state.World.Revision)return "staleRevision";
+                if(JunctionGeometry(command.ExpectedGeometryRevision,state) is {} fence)return fence;
             } else if(command.Junctions!=null || command.ExpectedGeometryRevision!=null)return "invalidInput";
             bool IsJunction(Location p)=>state.World.At(p)?.Traffic?.Rail is {} r &&
                 state.World.Profile.Resolve(r.Definition).Handler==RailwayHandler.Junction;
@@ -113,7 +124,7 @@ public sealed partial class SessionHost
                         var oldJunction=junctions.SingleOrDefault(j=>j.Location==junctionKey);
                         if(junctionSettings.Length==0) {if(oldJunction!=null)junctions=junctions.Remove(oldJunction);}
                         else {
-                            if(!IsJunction(junctionKey))return "invalidInput";
+                            if(!IsJunction(junctionKey))return MissingJunction(command.ExpectedGeometryRevision!.Value,state);
                             var replacement=new FleetJunctionSetting(junctionKey,junctionSettings[0].DefaultRoute=="curve"?FleetJunctionRoute.Curve:FleetJunctionRoute.Straight,oldJunction?.Rules??default);
                             junctions=oldJunction==null?junctions.Add(replacement):junctions.Replace(oldJunction,replacement);
                         }

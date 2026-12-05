@@ -38,7 +38,7 @@ public class EconomyPersistenceTests
     // Every family through its production registration kernel: a stadium on
     // protected host 5, a loan whose warning is 20 minutes away, a renewing
     // deposit, a stock market and two listed companies.
-    internal static MixedSessionState Fixture(bool stockConsumer = true, long loanWarning = 20)
+    internal static MixedSessionState Fixture(long loanWarning = 20, EconomyScheduledCallback? economyCallback = null)
     {
         var world = EconomyStateTests.CityWorld();
         var clock = Live(new(Built,1,[]));
@@ -46,27 +46,19 @@ public class EconomyPersistenceTests
         var (stadium,completed) = StadiumSeason.Open(5,40_000,330_000_000,clock,random["stadium"]);
         var (bank,borrowed) = BankTimers.OpenLoan(BankState.Empty,1_000_000,BankTimers.WarningLead+loanWarning,clock);
         (bank,var deposited) = BankTimers.OpenDeposit(bank,500_000,365*Day,clock);
-        var (major,minor) = StockMarketSchedule.Register(clock);
-        var stocks = new StockMarketState(Trend,[0,10,20,30,40,50,60,70],[new("10",10_000_000,Trend)],[Company],major,minor);
+        // P8-14: the production market of the world's stock content, with a held
+        // position in its first company (P8-15 buys; the fields are already wire state).
+        var stocks = StockEconomy.Create(world.Profile.StockMarket!,clock,StockDraws.From(random));
+        var first = stocks.Companies[0];
+        stocks = stocks with { Companies = stocks.Companies.SetItem(0,first with { Owned = 100, InMarket = Math.Min(first.InMarket,first.Total-100), MoneySpent = 1_234_567 }) };
         var economy = new EconomyState(new([new(2,Built),new(3,Built)],[]),bank,stocks,[stadium]);
         var construction = new MixedConstructionState(world).ReplaceEconomy(world.Revision,new(economy),
             [..completed,..borrowed,..deposited],clock.Time,EconomyOperations.StadiumCompletion);
         return new(construction,Provenance(world.Terrain),clock:clock.Capture(),random:random.Capture(),revision:construction.World.Revision,
-            economyCallback:stockConsumer ? Stocks : null);
+            economyCallback:economyCallback);
     }
-    // Controlled P8-14 stand-in: requeues the six-hourly update and draws once
-    // on stock-economy, so stream continuation is visible across a reopen.
-    static MixedConstructionState? Stocks(MixedConstructionState s, Clock clock, RandomStreams random, string handler)
-    {
-        if (handler is not (EconomyHandlers.StockMajor or EconomyHandlers.StockMinor)) return null;
-        var e = s.World.Economy!.State; var k = e.Stocks!;
-        var c = k.Companies[0] with { Price = k.Companies[0].Price + random["stock-economy"].Next(10) };
-        k = handler == EconomyHandlers.StockMajor ? k with { MajorCallback = EconomyScheduler.Requeued(k.MajorCallback!,clock) }
-            : k with { MinorCallback = EconomyScheduler.Requeued(k.MinorCallback!,clock) };
-        return s.ReplaceEconomy(s.World.Revision,new(e with { Stocks = k with { Companies = [c] } }),[],clock.Time,EconomyOperations.StockUpdate);
-    }
-    static MixedSessionState Read(byte[] bytes, bool stockConsumer = true) => SaveCodec.ReadWorld(bytes,TerrainProfiles.Resolve,RailwayProfiles.Resolve,
-        economyCallback:stockConsumer ? Stocks : null).Mixed!;
+    static MixedSessionState Read(byte[] bytes, EconomyScheduledCallback? economyCallback = null) =>
+        SaveCodec.ReadWorld(bytes,TerrainProfiles.Resolve,RailwayProfiles.Resolve,economyCallback:economyCallback).Mixed!;
     static SessionHost Host(MixedSessionState state) => new(state,"owner",TerrainProfiles.Resolve,RailwayProfiles.Resolve);
     static async Task<byte[]> Save(SessionHost h) { var task = h.CaptureSave(); h.Pump(0); return await task; }
     static async Task<WireMessage> Send(SessionHost h, CommandPayload payload, ParticipantContext? p = null)
@@ -147,8 +139,11 @@ public class EconomyPersistenceTests
     [Fact]
     public async Task Unsupported_later_consumers_reject_the_whole_minute_and_halt_without_publishing()
     {
-        // Without the P8-14 stock consumer, the 07:00 major update fails the minute.
-        var s = Fixture(stockConsumer:false);
+        // A later consumer that is unavailable for the 07:00 major stock update
+        // fails the minute (the same refusal any unimplemented family raises).
+        EconomyScheduledCallback refusing = (_,_,_,handler) =>
+            handler == EconomyHandlers.StockMajor ? throw new EconomyConsumerUnavailableException(handler) : null;
+        var s = Fixture(economyCallback:refusing);
         while (s.Clock.Time.AbsoluteMinute < s.World.Economy!.State.Stocks!.MajorCallback!.DueMinute - 1) s.AdvanceOneMinute();
         var saved = SaveCodec.Write(s); var revision = s.Revision;
         Assert.Throws<EconomyConsumerUnavailableException>(() => s.AdvanceOneMinute());
@@ -167,7 +162,7 @@ public class EconomyPersistenceTests
         foreach (var section in new[]{"mixed","clock","random","spatial","packedTerrain","paused"})
             Assert.True(JsonNode.DeepEquals(original[section],halted[section]),section);
         Assert.Equal(original["revision"]!.GetValue<string>(),(long.Parse(halted["revision"]!.GetValue<string>(),System.Globalization.CultureInfo.InvariantCulture)-2).ToString(System.Globalization.CultureInfo.InvariantCulture));
-        // The same save under a host with the trusted consumer continues.
+        // The same save under a host with the production consumers continues.
         var resumed = Read(saved); resumed.AdvanceOneMinute();
         Assert.True(resumed.Clock.Time.AbsoluteMinute > s.Clock.Time.AbsoluteMinute);
     }
@@ -289,7 +284,9 @@ public class EconomyPersistenceTests
         Assert.Equal(BankTimers.AmountDue(e.Bank.Loans[0]),loan.Amount);Assert.Null(loan.Reason);
         var deposit = host.PreviewEconomy(Query(before,"deposit",e.Bank.Deposits[0].Id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         Assert.Equal(500_000+BankTimers.InterestDue(500_000,0.0025,365*Day),deposit.Amount);
-        Assert.Equal(12_345,host.PreviewEconomy(Query(before,"company","1001")).Amount);
+        var listed = e.Stocks!.Companies[0];
+        Assert.Equal(listed.Price,host.PreviewEconomy(Query(before,"company",listed.Id)).Amount);
+        Assert.Equal("staleRevision",Assert.Throws<InvalidOperationException>(() => host.PreviewEconomy(Query(before,"company","1001"))).Message);
         var quote = Query(before,"stadium","5");
         var stadium = host.PreviewEconomy(quote);
         Assert.Equal(StadiumSeason.UpkeepCost,stadium.Amount);Assert.Equal(StadiumSeason.InitialLevel,stadium.Stadium!.Strength);
