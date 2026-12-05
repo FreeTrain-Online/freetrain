@@ -372,7 +372,7 @@ export type LiveEconomyPatch =
 
 export interface Join {
   type: "join";
-  protocolVersion: 16;
+  protocolVersion: 17;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;
@@ -1459,6 +1459,116 @@ export interface StockMarket {
   companies: StockCompany[];
   majorCallback: MixedAction;
   minorCallback: MixedAction;
+  /**
+   * The newest 16 fired economic events, oldest first (ECON-D039).
+   *
+   * @maxItems 16
+   */
+  news:
+    | []
+    | [StockNews]
+    | [StockNews, StockNews]
+    | [StockNews, StockNews, StockNews]
+    | [StockNews, StockNews, StockNews, StockNews]
+    | [StockNews, StockNews, StockNews, StockNews, StockNews]
+    | [StockNews, StockNews, StockNews, StockNews, StockNews, StockNews]
+    | [StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews]
+    | [StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews]
+    | [StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews]
+    | [StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews]
+    | [
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews
+      ]
+    | [
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews
+      ]
+    | [
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews
+      ]
+    | [
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews
+      ]
+    | [
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews
+      ]
+    | [
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews
+      ];
 }
 export interface StockTrend {
   current: number;
@@ -1570,6 +1680,36 @@ export interface StockCandle {
   high: number;
   low: number;
   end: number;
+}
+/**
+ * P8-16 market news entry (ECON-D039, owner-approved design): one fired economic event (EventManager.update) with its game minute, a sequence that increases by one per recorded event, and one line per executed action that has a description.
+ */
+export interface StockNews {
+  sequence: Counter;
+  minute: Counter;
+  event: string;
+  /**
+   * @minItems 1
+   * @maxItems 64
+   */
+  lines: [StockNewsLine, ...StockNewsLine[]];
+}
+/**
+ * One executed action's message: its description key (the P8-13 overlay key without /description) and the names that replace %target%.
+ */
+export interface StockNewsLine {
+  key: string;
+  /**
+   * @maxItems 64
+   */
+  names: StockNewsName[];
+}
+/**
+ * P8-16 market news target name token (ECON-D039, Target.getTargetNames): economy (経済), a business type or company by id, or the source connectors and (と) and others (など), whose id is null.
+ */
+export interface StockNewsName {
+  kind: "economy" | "business" | "company" | "and" | "others";
+  id: string | null;
 }
 export interface Stadium {
   ownerId: EntityId;
@@ -2175,7 +2315,7 @@ export interface CancelDeposit {
   expectedAmount: Counter;
 }
 /**
- * P8-15 stock market buy or sell (StockMarketForm 購入/売却 through StockCompanyModule.buy/sell): amount trading units of 100 shares at the reviewed unit price, spending amount*price plus the 1% truncated commission (buy) or earning amount*price less it (sell) under Others, with price impact price*amount/total. The session revalidates the company quote's price, then refuses (never re-clamps) more units than the market floats (buy) or than are held (sell), more than the MAX the current cash allows (buy, calcBuyableStocks), and a stored price out of the Int32 range (ECON-D019). No trading-hour gate (ECON-D018).
+ * P8-15 stock market buy or sell (StockMarketForm 購入/売却 through StockCompanyModule.buy/sell): amount trading units of 100 shares at the reviewed unit price, spending amount*price plus the 1% truncated commission (buy) or earning amount*price less it (sell) under Others, with price impact price*amount/total. The session revalidates the company quote's price, then refuses (never re-clamps) more units than the market floats (buy) or than are held (sell), more than the MAX the current cash allows (buy, calcBuyableStocks), and a stored price out of the Int32 range (ECON-D019). P8-16 (ECON-D038, owner-directed correction of ECON-D018): trades are admitted only while the market is open (weekdays 09:00-17:00); the company quote's reason is operationUnavailable otherwise, so a review held across the close is staleRevision and a trade on a closed quote is operationUnavailable.
  */
 export interface TradeStock {
   kind: "tradeStock";
@@ -2883,7 +3023,7 @@ export interface StateChunk {
 }
 export interface SessionOffer {
   type: "sessionOffer";
-  protocolVersion: 16;
+  protocolVersion: 17;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;

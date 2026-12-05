@@ -1,6 +1,6 @@
 import {stockMarket,stockMarketText,businessTypeName,companyName,businessTypeOf,stockMarketAvailable} from '../src/lib/stock-market-catalog.ts';
 import {sha256} from '../src/lib/content-recipes.ts';
-import mixed from '../../prototype/protocol/saves/mixed-v13.json' with {type:'json'};
+import mixed from '../../prototype/protocol/saves/mixed-v14.json' with {type:'json'};
 import assert from 'node:assert/strict';
 const assertEquals=assert.deepEqual;
 
@@ -29,8 +29,9 @@ Deno.test('business types translate, company names romanize and changed source t
   assertEquals(businessTypeOf(company).id,'020');
   assertEquals(businessTypeName({...fishery,name:'変更'},'en'),'変更');
   assertEquals(stockMarketText('business/999/name','サンプル業種','en'),'サンプル業種');
-  // Debug-only event messages are never presented (ECON-D023/T008).
-  assertEquals(stockMarketText('event/s001/actions/0/description','好景気の波','en'),'好景気の波');
+  // P8-16 presents the event messages as market news (ECON-T008, ECON-D039).
+  assertEquals(stockMarketText('event/s001/actions/0/description','好景気の波','en'),'A wave of prosperity');
+  assertEquals(stockMarketText('event/s001/actions/0/description','好景気の波','ja'),'好景気の波');
 });
 
 Deno.test('stock data is available only to worlds that require the exact bundled catalog',()=>{

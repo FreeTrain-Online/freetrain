@@ -17,8 +17,13 @@ public sealed record StockBusinessRead(string Id, long MarketScale, StockTrendRe
 public sealed record StockCompanyRead(string Id, long Capital, long Sales, int Brand, int Marketing, int Quality, int Rationality,
     int Development, StockTrendRead Trend, int Total, int InMarket, int Owned, long MoneySpent, double Dividend, int Price,
     int ProperPrice, StockCandleRead Today, StockCandleRead[] Daily, StockCandleRead[] Monthly);
+// P8-16 market news (ECON-D039): kind is economy, business, company, and or others;
+// id names the business type or company and is null otherwise.
+public sealed record StockNewsNameRead(string Kind, string? Id);
+public sealed record StockNewsLineRead(string Key, StockNewsNameRead[] Names);
+public sealed record StockNewsRead(long Sequence, long Minute, string Event, StockNewsLineRead[] Lines);
 public sealed record StockMarketRead(StockTrendRead BusinessTrend, long[] NextEventDays, StockBusinessRead[] Businesses,
-    StockCompanyRead[] Companies, MixedActionRead MajorCallback, MixedActionRead MinorCallback);
+    StockCompanyRead[] Companies, MixedActionRead MajorCallback, MixedActionRead MinorCallback, StockNewsRead[] News);
 public sealed record StadiumScoreRead(int Home, int Away);
 public sealed record StadiumResultRead(StadiumScoreRead Score, int Audience, int ReturningAudience);
 public sealed record StadiumGameRead(long Id, int Opponent, long DateMinute, StadiumResultRead? Result, MixedActionRead? PlayCallback,

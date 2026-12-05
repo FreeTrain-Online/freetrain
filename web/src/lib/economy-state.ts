@@ -50,6 +50,14 @@ export function validEconomy(read:Snapshot):boolean {
    if(c.owned+c.inMarket>c.total||c.owned===0&&c.moneySpent!=='0')return false;
    for(const v of [c.today,...c.daily,...c.monthly])if(v.low>v.high||v.start<v.low||v.start>v.high||v.end<v.low||v.end>v.high)return false;
   }
+  // P8-16 market news (ECON-D039): sequence order, past minutes, the world's names.
+  const businesses=new Set(k.businesses.map(x=>x.id)),companies=new Set(k.companies.map(x=>x.id));
+  for(let i=0;i<k.news.length;i++){
+   const n=k.news[i],p=k.news[i-1];
+   if(p&&(BigInt(p.sequence)>=BigInt(n.sequence)||BigInt(p.minute)>BigInt(n.minute))||BigInt(n.sequence)<1n||BigInt(n.minute)>BigInt(read.tick))return false;
+   for(const name of n.lines.flatMap(l=>l.names))
+    if(name.kind==='business'?!businesses.has(name.id!):name.kind==='company'?!companies.has(name.id!):name.id!==null)return false;
+  }
  }
  // Stadiums: protected hosts outside the market, games in id order with
  // callbacks that match their play state (ECON-D034: fixtures are derived).

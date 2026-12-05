@@ -38,6 +38,12 @@ source holdings list; the port derives holdings from `owned > 0` (P8-16).
 
 ## Decisions applied
 
+> **P8-16 update.** The owner corrected ECON-D018 as **ECON-D038**: trades are now
+> admitted only while the market is open (weekdays 09:00–17:00), and the `company`
+> quote's reason is `operationUnavailable` outside hours. The owner also kept the
+> ECON-F004 reading (refuse above the MAX). The night and weekend cases below describe
+> P8-15; see [the stock market panels](web-parity-economy-stock-panels.md).
+
 - **ECON-D018 (retain): no trading-hour gate.** Trades are admitted at any game time.
   `StockMarketSchedule.Status` (営業中/時間外/休日) stays informational. The tests trade
   on a Saturday (holiday) and on a Monday at 21:59 (closed).

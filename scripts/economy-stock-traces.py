@@ -130,6 +130,12 @@ class Model:
             self.reprice(c)
             self.set_params(c['trend'], 0, 5)
         self.accounts()
+        # ECON-D040: today and every daily/monthly slot open at the opening price
+        # after runEconomy, not at ExAV's StockPrice(0).
+        for c in self.companies:
+            p = tdiv(c['price'], UNIT)
+            c['today'] = candle(p)
+            c['daily'] = [candle(p) for _ in range(LOG)]; c['monthly'] = [candle(p) for _ in range(LOG)]
 
     # Trend.setParams / setGap
     @staticmethod

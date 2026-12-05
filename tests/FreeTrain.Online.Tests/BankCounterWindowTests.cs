@@ -116,7 +116,7 @@ public class BankCounterWindowTests
             File.WriteAllText(path+".counter.json",open);
             File.WriteAllText(path+".closed.json",closed);
         }
-        var fixture=Path.Combine(AppContext.BaseDirectory,"Economy/bank-v13.json");
+        var fixture=Path.Combine(AppContext.BaseDirectory,"Economy/bank-v14.json");
         Assert.Equal(File.ReadAllBytes(fixture),SaveCodec.Write(before));
         Assert.Equal(File.ReadAllText(fixture+".counter.json"),open);
         Assert.Equal(File.ReadAllText(fixture+".closed.json"),closed);

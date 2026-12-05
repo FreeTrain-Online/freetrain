@@ -62,7 +62,7 @@ test('P6-13 occupied lane and complete demolition reject after a moving train in
  test.setTimeout(120000);let serial=0;
  const observedSession=await sessions.observe(page,'page');
  const context=await browser.newContext({baseURL}),peer=await context.newPage();
- const compat='protocolVersion=16&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+ const compat='protocolVersion=17&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
  async function send(payload:any,expected='accepted'){return test.step("Send a correlated domain command",async()=>{const s=await state(page),requestId='occupancy-'+(++serial);const receipt=await observedSession.command({type:'command',requestId,expectedWorldEpoch:s.worldEpoch,payload});expect(receipt.type==='rejected'?receipt.code:receipt.type).toBe(expected);});}
  async function query(action:string,lane:number){const s=await state(page),p=s.mixed.stationGraph.platforms[0];return {expectedWorldEpoch:s.worldEpoch,expectedGeometryRevision:s.mixed.geometryRevision,expectedMinute:s.tick,expectedContentVersion:s.contentVersion,action,position:p.location,direction:p.direction,length:p.length,secondLane:lane===1,platformId:p.id,expectedPlatformRevision:p.revision};}
  async function preview(q:any){const r=await page.request.post('/api/station/wide-platform/preview?'+compat,{data:q});expect(r.ok()).toBe(true);return r.json();}

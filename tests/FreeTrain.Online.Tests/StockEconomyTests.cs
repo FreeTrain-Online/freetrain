@@ -139,8 +139,12 @@ public class StockEconomyTests
             var e=cases[c.Id].GetProperty("expected");var d=Bundled.Companies[Bundled.CompanyIndex(c.Id)];
             Assert.Equal((e.GetProperty("properPriceU").GetInt32(),e.GetProperty("priceU").GetInt32(),e.GetProperty("dividendU").GetDouble()),(c.ProperPrice,c.Price,c.Dividend));
             Assert.Equal(e.GetProperty("numInMarket").GetInt32(),c.InMarket);Assert.Equal(d.Type,e.GetProperty("type").GetString());
-            // The first-day candle keeps low 0 from its zero initialization (P8-02 stockLog).
-            Assert.Equal((0,0),(c.Today.Start,c.Today.Low));Assert.Equal(c.Price/StockEconomy.Unit,c.Today.End);
+            // ECON-D040: ExAV's StockPrice(0) gives today start and low 0 (P8-02 stockLog);
+            // today and all 31 daily and monthly slots open at the opening price instead.
+            var open=new StockMarketCandle(c.Price/StockEconomy.Unit,c.Price/StockEconomy.Unit,c.Price/StockEconomy.Unit,c.Price/StockEconomy.Unit);
+            Assert.Equal(open,c.Today);
+            Assert.Equal(31,c.Daily.Length);Assert.Equal(31,c.Monthly.Length);
+            Assert.All(c.Daily.Concat(c.Monthly),k=>Assert.Equal(open,k));
             // setGap(price - 10,000, 15) after setParams(0, 5).
             Assert.Equal(StockEconomy.SetGap(new(0,0,0,0,90),c.Price-10_000,StockEconomy.AccountingGapDays),c.Trend);
         }
@@ -376,10 +380,24 @@ public class StockEconomyTests
             var until=GameTime.StartMinute+395*Day;
             var days=t.GetProperty("days").EnumerateArray().ToArray();var months=t.GetProperty("months").EnumerateArray().ToArray();
             int dayIndex=-1,monthIndex=0,updates=0;IncrementalHash? hash=null;string? label=null;
-            void Close() { if (hash!=null) Assert.Equal(days[dayIndex].GetProperty("digest").GetString(),Convert.ToHexStringLower(hash.GetHashAndReset())); }
+            long fired=0;var before=s;
+            void Close()
+            {
+                if (hash==null) return;
+                Assert.Equal(days[dayIndex].GetProperty("digest").GetString(),Convert.ToHexStringLower(hash.GetHashAndReset()));
+                // P8-16 (ECON-D039): every event the model fires that day is the
+                // newest news, at that day's 01:00 major update, numbered in order.
+                var events=days[dayIndex].GetProperty("events").EnumerateArray().Select(e=>e[1].GetString()!).ToArray();
+                fired+=events.Length;
+                Assert.Equal(fired,before.News.IsEmpty ? 0 : before.News[^1].Sequence);
+                Assert.True(before.News.Length<=StockNews.Retained);
+                var today=before.News.TakeLast(Math.Min(events.Length,StockNews.Retained)).ToArray();
+                Assert.Equal(events.TakeLast(today.Length),today.Select(n=>n.Event));
+                foreach (var n in today) Assert.Equal((label,1,0),(Date(n.Minute),new GameTime(n.Minute).HourOfDay,new GameTime(n.Minute).Minute));
+            }
             while (c.Clock.Pending.Min(a=>a.DueMinute)<=until)
             {
-                c=Next(c);s=Stocks(c);updates++;var now=c.Clock.AbsoluteMinute;
+                before=s;c=Next(c);s=Stocks(c);updates++;var now=c.Clock.AbsoluteMinute;
                 if (Date(now)!=label)
                 {
                     Close();label=Date(now);dayIndex++;hash=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -396,8 +414,10 @@ public class StockEconomyTests
                 // Stock updates book nothing.
                 Assert.Empty(c.Construction.Accounts.Transactions);
             }
-            Close();
+            before=s;Close();
             Assert.Equal(days.Length,dayIndex+1);Assert.Equal(months.Length,monthIndex);
+            Assert.Equal(StockNews.Retained,s.News.Length);
+            Assert.Equal(Enumerable.Range(0,StockNews.Retained).Select(i=>fired-StockNews.Retained+1+i),s.News.Select(n=>n.Sequence));
             Assert.Contains(months,m=>m.GetProperty("at").GetString()=="Y2-04-01 01:00");
             var final=t.GetProperty("final");
             Assert.Equal(final.GetProperty("updates").GetInt32(),updates);
@@ -537,5 +557,104 @@ public class StockEconomyTests
         Assert.Equal(prepared.Companies.Select(x=>x.Id),Bundled.Companies.Select(x=>x.Id));
         Assert.Equal(prepared.Events.Select(x=>(x.Id,x.Frequency)),Bundled.Events.Select(x=>(x.Id,x.Frequency)));
         Assert.Equal(prepared.Settings.EventSpans.AsEnumerable(),Bundled.EventSpans.AsEnumerable());
+    }
+
+    // ---- P8-16 market news (ECON-D039, owner-approved design) ----
+    // SingleAction.execute: the message is the description with %target% replaced
+    // by the targets' names after the effects, so a random target names its latest
+    // selection (the last effect's draw).
+    [Fact]
+    public void Every_bundled_event_composes_its_news_from_its_described_actions_and_latest_targets()
+    {
+        using var doc=Fixtures();var count=0;
+        foreach (var row in Cases(doc,"stockEventFlows"))
+        {
+            var i=row.GetProperty("input");var e=row.GetProperty("expected");count++;
+            var id=i.GetProperty("event").GetString()!;
+            var definition=Bundled.Events.Single(x=>x.Id==id);
+            var script=new Script(i.GetProperty("draws"));
+            var (state,lines)=StockEconomy.Compose(Neutral,Bundled,definition,script.Draws);
+            Assert.Equal(Line(StockEconomy.Execute(Neutral,Bundled,definition,new Script(i.GetProperty("draws")).Draws)),Line(state));
+            var applications=e.GetProperty("applications").EnumerateArray().ToArray();
+            // Only each event's first action has a description (s004/s005 have three actions).
+            var line=Assert.Single(lines);
+            Assert.Equal($"event/{id}/actions/0",line.Key);
+            StockNewsName expected=id switch
+            {
+                "s001" or "s002" or "s003" => new(StockNewsNameKind.Economy,null),
+                "s004" or "s005" or "s006" or "s007" => new(StockNewsNameKind.Business,applications[0].GetProperty("rid").GetString()),
+                // Trend effect, then the random effect: the second draw names the company.
+                _ => new(StockNewsNameKind.Company,applications[1].GetProperty("rid").GetString()),
+            };
+            Assert.Equal(new[]{expected},line.Names.ToArray());
+        }
+        Assert.Equal(9,count);
+    }
+
+    // ArrayedTarget.getTargetNames: one name, "first と second", or "first など";
+    // a random branch with several targets is an array too.
+    [Fact]
+    public void News_names_join_arrays_and_random_branches_as_the_source()
+    {
+        var types=new[]{Type("T",1,4),Type("U",1,4)};
+        var companies=new[]{new StockCompanyDefinition("A","T",1,1,5,5,5,5,5,100,0),new StockCompanyDefinition("B","T",1,1,5,5,5,5,5,100,0),
+            new StockCompanyDefinition("C","U",1,1,5,5,5,5,5,100,0)};
+        StockFieldEffect Sales() => new(StockField.Sales,true,1,0,0);
+        StockFixedTarget Co(string id) => new(StockTargetType.Company,id);
+        var events=new[]
+        {
+            new StockEventDefinition("two",1,[new StockTargetedAction([Co("A"),Co("B")],[Sales()],"event/two/actions/0")],null),
+            new StockEventDefinition("three",1,[new StockTargetedAction([Co("A"),Co("B"),Co("C")],[Sales()],"event/three/actions/0")],null),
+            new StockEventDefinition("branch",1,[new StockTargetedAction([new StockRandomTarget(null,[new(1,[Co("C")]),new(1,[Co("B"),Co("A")])])],
+                [Sales(),Sales()],"event/branch/actions/0")],null),
+            new StockEventDefinition("quiet",1,[new StockTargetedAction([Co("A")],[Sales()])],ImmutableArray.Create<StockAction>(new StockTargetedAction([new StockFixedTarget(StockTargetType.Economy,null)],
+                [new StockFieldEffect(StockField.Trend,true,1,0,10)],"event/quiet/followEvents/0"))),
+        };
+        var profile=Synthetic(types,companies,events);
+        var open=StockEconomy.Open(profile,Start,Zero);
+        StockNewsName[] Names(string id, StockDraws draws) => Assert.Single(StockEconomy.Compose(open,profile,events.Single(e=>e.Id==id),draws).Lines).Names.ToArray();
+        StockNewsName C(string id) => new(StockNewsNameKind.Company,id);
+        StockNewsName And=new(StockNewsNameKind.And,null),Others=new(StockNewsNameKind.Others,null);
+        Assert.Equal(new[]{C("A"),And,C("B")},Names("two",Zero));
+        Assert.Equal(new[]{C("A"),Others},Names("three",Zero));
+        // The first effect draws branch 0 (C), the second branch 1 (B and A): the latest names.
+        var tables=new Queue<int>([0,1]);
+        Assert.Equal(new[]{C("B"),And,C("A")},Names("branch",new(_=>0,_=>0,_=>tables.Dequeue())));
+        tables=new Queue<int>([1,0]);
+        Assert.Equal(new[]{C("C")},Names("branch",new(_=>0,_=>0,_=>tables.Dequeue())));
+        // An action without a description writes nothing; a follow event's line follows.
+        var quiet=StockEconomy.Compose(open,profile,events[3],Zero).Lines;
+        Assert.Equal(new[]{"event/quiet/followEvents/0"},quiet.Select(l=>l.Key).ToArray());
+        Assert.Equal(new[]{new StockNewsName(StockNewsNameKind.Economy,null)},quiet[0].Names.ToArray());
+    }
+
+    [Fact]
+    public void News_keeps_the_newest_sixteen_reopens_exactly_and_the_graph_rejects_bad_entries()
+    {
+        var c=Created(RandomStreams.ReferenceSeed);
+        while (c.Clock.Pending.Min(a=>a.DueMinute)<=GameTime.StartMinute+40*Day) c=Next(c);
+        var k=Stocks(c);var w=c.Construction.World;var e=w.Economy!.State;
+        Assert.Equal(StockNews.Retained,k.News.Length);
+        Assert.True(k.News[0].Sequence>1);
+        Assert.All(k.News.Zip(k.News.Skip(1)),p=>Assert.Equal(p.First.Sequence+1,p.Second.Sequence));
+        // Profile keys carry through: every line names a described bundled action.
+        Assert.All(k.News.SelectMany(n=>n.Lines),l=>Assert.Matches("^event/s00[1-9]/actions/0$",l.Key));
+        // The wire codec keeps every entry.
+        var wire=EconomyWire.Read(new(e))!;
+        Assert.Equal(k.News.Select(n=>JsonSerializer.Serialize(n)),EconomyWire.Restore(wire)!.State.Stocks!.News.Select(n=>JsonSerializer.Serialize(n)));
+        var news=k.News;var first=news[0];
+        foreach (var bad in new[]
+        {
+            news.Add(news[^1] with {Sequence=news[^1].Sequence+1}),
+            news.SetItem(1,news[1] with {Sequence=first.Sequence}),
+            news.SetItem(1,news[1] with {Minute=first.Minute-1}),
+            news.SetItem(0,first with {Lines=[]}),
+            news.SetItem(0,first with {Event="no-such"}),
+            news.SetItem(0,first with {Lines=[first.Lines[0] with {Names=[new(StockNewsNameKind.Company,"no-such")]}]}),
+            news.SetItem(0,first with {Lines=[first.Lines[0] with {Names=[new(StockNewsNameKind.Business,"no-such")]}]}),
+            news.SetItem(0,first with {Lines=[first.Lines[0] with {Names=[new(StockNewsNameKind.And,"x")]}]}),
+            news.SetItem(0,first with {Lines=[first.Lines[0] with {Names=[new(StockNewsNameKind.Company,null)]}]}),
+        })
+            Assert.Throws<ArgumentException>(()=>c.Construction.ReplaceEconomy(w.Revision,new(e with {Stocks=k with {News=bad}}),[],Start,"economy"));
     }
 }

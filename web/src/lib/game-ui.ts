@@ -2,7 +2,7 @@ import type { messages } from './localization.ts';
 export type Tool = 'land' | 'city' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road';
 export const panels = {
   newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'view',
-  stations: 'stationList', settings: 'settings', development: 'developmentSettings', accounts: 'accountSummary', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', session: 'session', help: 'help',
+  stations: 'stationList', settings: 'settings', development: 'developmentSettings', accounts: 'accountSummary', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'help',
 } as const satisfies Record<string, keyof typeof messages.en>;
 export type Panel = keyof typeof panels;
 
@@ -81,6 +81,18 @@ export const registry = {
   bankbook: { kind: 'panel', panel: 'bankbook', labelKey: 'bankbook', icon: 'window', availability: 'live' },
   'bankbook-tab': field('bankbook', 'bankbook', 'local'),
   'bankbook-counter': action('bankCounter', 'bank', 'local'),
+  shares: { kind: 'panel', panel: 'shares', labelKey: 'sharesMarket', icon: 'window', availability: 'live' },
+  'shares-company': field('sharesCompany', 'shares', 'local'),
+  'shares-chart-scale': field('sharesChart', 'shares', 'local'),
+  'shares-tab': field('sharesMarket', 'shares', 'local'),
+  'shares-units': field('sharesUnits', 'shares', 'local'),
+  'shares-max': action('sharesMax', 'shares', 'local'),
+  'shares-buy': action('sharesBuy', 'shares', 'mutation'),
+  'shares-sell': action('sharesSell', 'shares', 'mutation'),
+  'shares-news-company': action('sharesNews', 'shares', 'local'),
+  holdings: { kind: 'panel', panel: 'holdings', labelKey: 'sharesHoldings', icon: 'window', availability: 'live' },
+  'holdings-selection': field('sharesCompany', 'holdings', 'local'),
+  'holdings-counter': action('sharesTradingCounter', 'shares', 'local'),
   session: { kind: 'panel', panel: 'session', labelKey: 'session', icon: 'window', availability: 'live' },
   help: { kind: 'panel', panel: 'help', labelKey: 'help', icon: 'window', availability: 'live' },
   credits: action('credits', 'credits-modal', 'local'), // Also available in the session gate.

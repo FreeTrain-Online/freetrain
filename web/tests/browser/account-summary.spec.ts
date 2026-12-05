@@ -17,7 +17,7 @@ const minute=(at:string)=>{const [y,m,d,h,mm]=at.slice(1).split(/[- :]/).map(Num
 // P8-02 report-balance: the April bookings on a railway world whose clock stands
 // at Y1-04-30 23:59; one Step crosses both midnight and the April month end.
 function seed(){
- const save=JSON.parse(readFileSync('../prototype/protocol/saves/mixed-v13.json','utf8'));
+ const save=JSON.parse(readFileSync('../prototype/protocol/saves/mixed-v14.json','utf8'));
  const c=economy.groups.reports.cases.find((c:{id:string})=>c.id==='report-balance');
  const at=minute('Y1-04-30 23:59');
  const bookings=c.input.bookings.filter((b:{at:string})=>minute(b.at)<=at);
@@ -135,7 +135,7 @@ test('P8-06 sales report: EN owner and JA narrow observer read exact P8-02 total
 
   // A live booking by another participant refreshes both reports, and debts
   // read the bank's outstanding loans (ECON-D005).
-  await sessions.replaceSave(owner,readFileSync('tests/fixtures/economy-v13.json'),'stadium and bank economy');
+  await sessions.replaceSave(owner,readFileSync('tests/fixtures/economy-v14.json'),'stadium and bank economy');
   // Replacing the world resynchronizes every client, which closes open panels.
   await ready(page);await ready(peer,'ja');
   await openPanel(page,'accounts');await openPanel(peer,'accounts','ja');

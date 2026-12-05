@@ -37,6 +37,7 @@ export const browserSpecs = {
     'bankruptcy.spec.ts',
     'subsidiary-market.spec.ts',
     'bank.spec.ts',
+    'stock-market.spec.ts',
     'mixed-city.spec.ts',
     'city-multiplayer.spec.ts',
     'city-continuation.spec.ts',

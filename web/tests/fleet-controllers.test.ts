@@ -92,10 +92,10 @@ Deno.test('retired Manual fleet controller records fail wire and save validation
  (controller as {kind:string}).kind='manual';
  assert.equal(validWireShape(read),false);assert.throws(()=>parseMessageValue(read));
  const {default:Ajv}=await import('ajv');
- const schema=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/save-v13.schema.json',import.meta.url)));
+ const schema=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/save-v14.schema.json',import.meta.url)));
  const ajv=new Ajv({strict:true});
  for(const name of ['int64','uint63'])ajv.addFormat(name,{type:'string',validate:()=>true});
- const save=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/saves/fleet-v13.json',import.meta.url)));
+ const save=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/saves/fleet-v14.json',import.meta.url)));
  save.mixed.fleet.controllers[2].kind='manual';assert.equal(ajv.compile(schema)(save),false);
 });
 Deno.test('P8-14 junction drafts survive unrelated revisions and stale only when their junction is gone',async()=>{

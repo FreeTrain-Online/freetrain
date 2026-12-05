@@ -39,3 +39,20 @@ supply bound to a real rail owner through the P7 interface. City producers remai
 The browser creates and edits its own additional shared TAT through the UI.
 The generator checks committed bytes on every ordinary run; for deliberate fixture
 regeneration update the committed save together with the domain generator.
+
+`stock-market-v14.json`, `stock-market-v14.json.night.json` and
+`stock-market-v14.json.expected.json` are the P8-16 stock market worlds written by
+`StockMarketWindowTests`: a bundled railway world run from its start, with shares
+bought and partly sold through `tradeStock` on Monday Y1-04-03, saved at 16:58 (two
+Steps reach the 17:00 close) and at 00:59 before the first 01:00 update whose news names
+the held company. The expected file holds the values the journey checks, computed by
+production `StockTrading`. The generator checks committed bytes on every run;
+regenerate with:
+
+```sh
+FREETRAIN_STOCK_OUTPUT="$PWD/web/tests/fixtures/stock-market-v14.json" dotnet test tests/FreeTrain.Online.Tests -c Release --filter FullyQualifiedName~StockMarketWindowTests
+```
+
+P8-16 moved every Save13 fixture here to Save14 by rewriting `saveVersion` and adding
+an empty stock `news` log after each `minorCallback`; regenerated fixtures equal the
+migrated bytes.

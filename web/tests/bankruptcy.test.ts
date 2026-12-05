@@ -10,7 +10,7 @@ import type {ReadState} from '../src/lib/session-client.ts';
 
 // P8-08: the live projection's increment and rescue receipts, the per-browser
 // message preference and one notification per rescuing booking (ECON-D006).
-const read=async(name:string)=>JSON.parse(await Deno.readTextFile(new URL('./fixtures/economy-v13.json'+name,import.meta.url)));
+const read=async(name:string)=>JSON.parse(await Deno.readTextFile(new URL('./fixtures/economy-v14.json'+name,import.meta.url)));
 const live=(value:unknown)=>immutable(snapshotRead(parseMessageValue(value) as Snapshot) as Snapshot) as ReadState;
 const rescue=(sequence:string,over:Partial<AccountRescue>={}):AccountRescue=>({sequence,absoluteMinute:'0',operation:'stadiumReinforce',
  genre:'{2669F15B-66F2-4c77-8A48-1A20783EB9F5}',topUps:'1',increment:'10000000000',cashAfter:'9995000000',...over});

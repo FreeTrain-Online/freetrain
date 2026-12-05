@@ -13,10 +13,11 @@ public enum StockTrade { Buy, Sell }
 public enum StockOwnership { New, Update, Lost }
 
 // Why an authoritative trade was refused. Nothing was booked or changed.
+// Closed: outside business hours or on a holiday (ECON-D038).
 // Quantity: more units than the market floats (buy) or than are held (sell).
 // Funds: more units than the MAX button would offer with the current cash.
 // Overflow: ECON-D019, a stored Int32 field (price, average) would leave its range.
-public enum StockRefusal { Quantity, Funds, Overflow }
+public enum StockRefusal { Closed, Quantity, Funds, Overflow }
 public sealed class StockRefusedException(StockRefusal reason) : InvalidOperationException("Stock trade refused: " + reason)
 {
     public StockRefusal Reason { get; } = reason;
@@ -120,8 +121,8 @@ public static class StockTrading
     // StockMarketForm.btnBuy_Click/btnSell_Click through StockCompanyModule.buy/sell,
     // as one authoritative command on the world's market. The reviewing client
     // offers at most the editor's limits; FIFO execution revalidates them against
-    // the current state (ECON-D018: price, quantity and cash, but no trading-hour
-    // gate) and refuses rather than re-clamps. The trade books one Others entry
+    // the current state (ECON-D018: price, quantity and cash; ECON-D038: business
+    // hours) and refuses rather than re-clamps. The trade books one Others entry
     // with its own bankruptcy rescues; a refusal books and changes nothing.
     public static MixedConstructionState Trade(MixedConstructionState before, string companyId, StockTrade trade, int amount, GameTime time)
     {
@@ -133,6 +134,11 @@ public static class StockTrading
         for (var i = 0; i < stocks.Companies.Length && index < 0; i++) if (stocks.Companies[i].Id == companyId) index = i;
         if (index < 0) throw new ArgumentException("Unknown listed company.");
         var company = stocks.Companies[index];
+        // ECON-D038 (owner-directed correction of ECON-D018, 5 December 2026): ExAV's
+        // StockMarketForm trades at any game time and shows the market status only
+        // as a label; the owner directed that trades be admitted only while the
+        // market is open (09:00-17:00 on weekdays), as the bank counter is.
+        if (StockMarketSchedule.Status(time) != StockMarketStatus.Open) throw new StockRefusedException(StockRefusal.Closed);
         if (amount > (trade == StockTrade.Buy ? company.InMarket : company.Owned)) throw new StockRefusedException(StockRefusal.Quantity);
         // The MAX (calcBuyableStocks) with the current cash is the most a buy may take.
         if (trade == StockTrade.Buy && amount > BuyableUnits(company, before.Accounts.Cash)) throw new StockRefusedException(StockRefusal.Funds);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import Ajv from 'ajv';
-import schema from '../../prototype/protocol/save-v13.schema.json' with {type:'json'};
-import save from './fixtures/economy-v13.json' with {type:'json'};
+import schema from '../../prototype/protocol/save-v14.schema.json' with {type:'json'};
+import save from './fixtures/economy-v14.json' with {type:'json'};
 import {parseMessageValue,immutable,applyDelta,parseEconomyPreview} from '../src/lib/protocol.ts';
 import {economyQuery,currentEconomyDraft} from '../src/lib/economy-edit.ts';
 import {economyTimers} from '../src/lib/economy-state.ts';
@@ -12,15 +12,15 @@ import type {ReadState} from '../src/lib/session-client.ts';
 // P8-05 fixtures are written by EconomyPersistenceTests (FREETRAIN_ECONOMY_OUTPUT):
 // the live snapshot one minute before the first game, the game-day delta and the
 // resulting snapshot, from the same deterministic production world.
-const read=async(name:string)=>JSON.parse(await Deno.readTextFile(new URL('./fixtures/economy-v13.json'+name,import.meta.url)));
+const read=async(name:string)=>JSON.parse(await Deno.readTextFile(new URL('./fixtures/economy-v14.json'+name,import.meta.url)));
 // The remote client applies deltas to the normalized, frozen live projection.
 const live=(value:unknown)=>immutable(snapshotRead(parseMessageValue(value) as Snapshot) as Snapshot);
 const before=async()=>live(await read('.before.json'));
 
-Deno.test('Save13 economy validates against the save schema and Save12 does not',()=>{
+Deno.test('Save14 economy validates against the save schema and Save13 does not',()=>{
  const validate=new Ajv({strict:true,validateFormats:false}).compile(schema);
  assert(validate(save),JSON.stringify(validate.errors));
- assert.equal(validate({...save,saveVersion:12}),false);
+ assert.equal(validate({...save,saveVersion:13}),false);
  const extra=structuredClone(save) as typeof save&{mixed:{economy:{bank:Record<string,unknown>}}};
  extra.mixed.economy.bank.extra=1;assert.equal(validate(extra),false);
  const noQueue=structuredClone(save) as Record<string,any>;delete noQueue.mixed.queue;delete noQueue.mixed.fleet;delete noQueue.mixed.stationGraph;delete noQueue.mixed.city;

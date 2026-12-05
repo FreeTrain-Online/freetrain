@@ -67,7 +67,10 @@ public sealed partial class SessionHost
             {
                 if (query.Id.Length is < 1 or > EconomyWire.MaximumStockId || query.Id.Any(char.IsControl)) throw new ArgumentException("invalidInput");
                 var company = economy.Stocks?.Companies.SingleOrDefault(c => c.Id == query.Id) ?? throw Gone();
-                return new(query, null, company.Price, Company: EconomyWire.Company(company));
+                // ECON-D038 (P8-16): a quote outside business hours says why it cannot
+                // execute, so a review held across the close is stale.
+                var open = StockMarketSchedule.Status(state.Clock.Time) == StockMarketStatus.Open;
+                return new(query, open ? null : "operationUnavailable", company.Price, Company: EconomyWire.Company(company));
             }
             case EconomyStadium:
             {

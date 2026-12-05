@@ -17,7 +17,7 @@ public class EconomyStateTests
     static readonly long Half = long.MaxValue / 2 + 1;
     static CityProfile Profile => RailwayProfiles.Bundled.City!;
     static JsonDocument Fixtures() => JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Spatial/economy-fixtures.json")));
-    static MixedSessionState Mixed() => SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v13.json")),
+    static MixedSessionState Mixed() => SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v14.json")),
         TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!;
     static ScheduledAction A(long order, long due, string handler, long interval = 0) => new(order,order,due,handler,interval);
 
@@ -40,7 +40,7 @@ public class EconomyStateTests
     }
 
     [Fact]
-    public void Team_genre_books_separately_and_round_trips_through_a_compacted_Save13_baseline()
+    public void Team_genre_books_separately_and_round_trips_through_a_compacted_Save14_baseline()
     {
         var s=Mixed(); var w=s.World;
         var successor=w.Replace(w.Revision,w.Terrain,w.Spatial.Capture(),w.Voxels,w.Slopes,w.SpeedLimits);
@@ -66,7 +66,7 @@ public class EconomyStateTests
         var bytes=SaveCodec.Write(state);
         var baseline=JsonNode.Parse(bytes)!["mixed"]!["accounts"]!["baseline"]!["history"]!.AsArray();
         Assert.Equal(Enum.GetValues<AccountGenre>().Select(g=>g.SourceId()),baseline.Select(h=>h!["genre"]!.GetValue<string>()));
-        Assert.Equal(13,JsonNode.Parse(bytes)!["saveVersion"]!.GetValue<int>());
+        Assert.Equal(14,JsonNode.Parse(bytes)!["saveVersion"]!.GetValue<int>());
         var reopened=SaveCodec.ReadWorld(bytes,TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!.Construction.Accounts;
         Assert.True(compacted.Baseline.Same(reopened.Baseline!));Assert.Equal(bytes,SaveCodec.Write(SaveCodec.ReadWorld(bytes,TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!));
         Assert.True(accounts.HistoryAt(s.Clock.Time).Same(reopened.HistoryAt(s.Clock.Time)));
@@ -134,7 +134,7 @@ public class EconomyStateTests
     static StockMarketProfile Content => RailwayProfiles.Bundled.StockMarket!;
     static StockMarketState Stocks => new(Trend,[0,10,20,30,40,50,60,70],[..Content.Businesses.Select(b=>new StockMarketBusiness(b.Id,10_000_000,Trend))],
         [..Content.Companies.Select(d=>Company with {Id=d.Id})],
-        A(30,T0+5*60,EconomyHandlers.StockMajor,360),A(31,T0+2*60,EconomyHandlers.StockMinor,360));
+        A(30,T0+5*60,EconomyHandlers.StockMajor,360),A(31,T0+2*60,EconomyHandlers.StockMinor,360),[]);
     static BankState Bank => new(
         [new(1,1_000_000,0.045+1/200.0,T0,T0+365*Day,0,false,A(10,T0+365*Day,EconomyHandlers.LoanDue(1)),A(11,T0+335*Day,EconomyHandlers.LoanWarning(1))),
          // Partially repaid (fixed interest share) after its warning ran.

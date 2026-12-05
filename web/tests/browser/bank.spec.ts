@@ -9,11 +9,11 @@ const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.jso
 // 09:00): loans 2 (3 yr, 2,000,000; its 30-day warning runs at 16:59) and 4
 // (1 yr, 1,000,000); deposits 1 (3 yr, 1,000,000, renewing) and 3 (5 yr,
 // 500,000, ending at maturity).
-const save=readFileSync('tests/fixtures/bank-v13.json');
+const save=readFileSync('tests/fixtures/bank-v14.json');
 type Instrument={id:string;amountToday:string;amountDue:string};
 type Counter={status:string;nextOpening:string;debtLimit:string;totalDebt:string;loans:Instrument[];deposits:Instrument[]};
-const counter:Counter=JSON.parse(readFileSync('tests/fixtures/bank-v13.json.counter.json','utf8'));
-const closedCounter:Counter=JSON.parse(readFileSync('tests/fixtures/bank-v13.json.closed.json','utf8'));
+const counter:Counter=JSON.parse(readFileSync('tests/fixtures/bank-v14.json.counter.json','utf8'));
+const closedCounter:Counter=JSON.parse(readFileSync('tests/fixtures/bank-v14.json.closed.json','utf8'));
 const money=(v:string|bigint)=>{const n=BigInt(v);return `${n<0n?'-':''}¥${(n<0n?-n:n).toLocaleString('en-US')}`;};
 const contentVersion='mixed-railway-content-1',others='{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}';
 const download=async(p:Page)=>(await (await p.request.get('/api/saves/download')).json()).mixed;

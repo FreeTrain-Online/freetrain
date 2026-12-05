@@ -35,7 +35,8 @@ public sealed partial class SessionHost
         // ownership and market values stay committed (ECON-D008 fresh review).
         // P8-11: a bank quote commits to the debt limit and the open status (the
         // amount and reason); its next-opening minute and instrument values are
-        // revalidated by each transaction instead.
+        // revalidated by each transaction instead. P8-15/16: a company quote
+        // commits to the unit price and the open status (ECON-D038).
         object value = preview switch {
             CornerTerrainPreviewRead terrain => terrain with { GeometryRevision = 0 },
             EconomyPreviewRead economy => economy with { Loan = null, Deposit = null, Company = null, Stadium = null, Bank = null },

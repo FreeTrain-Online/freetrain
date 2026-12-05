@@ -8,11 +8,11 @@ const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.jso
 // listing step (FREETRAIN_SUBSIDIARY_MARKET_OUTPUT): owned fixed companies 1 and 5,
 // listed companies 2 (fixed) and 4 (half, newest), unlisted variable company 3,
 // which one Step lists through its seeded `subsidiaries` draw.
-const save=readFileSync('tests/fixtures/subsidiary-market-v13.json');
+const save=readFileSync('tests/fixtures/subsidiary-market-v14.json');
 type Row={structureId:string;listed:boolean;owned:boolean;listedMinute:string|null;marketPrice:string;profit:string;sales:string;cost:string};
 type Lists={sell:Row[];buy:Row[]};
-const initial:Lists=JSON.parse(readFileSync('tests/fixtures/subsidiary-market-v13.json.market.json','utf8'));
-const stepped:Lists=JSON.parse(readFileSync('tests/fixtures/subsidiary-market-v13.json.stepped.json','utf8'));
+const initial:Lists=JSON.parse(readFileSync('tests/fixtures/subsidiary-market-v14.json.market.json','utf8'));
+const stepped:Lists=JSON.parse(readFileSync('tests/fixtures/subsidiary-market-v14.json.stepped.json','utf8'));
 const company=(id:string)=>[...initial.sell,...initial.buy,...stepped.buy].find(r=>r.structureId===id)!;
 const money=(v:string)=>{const n=BigInt(v);return `${n<0n?'-':''}¥${(n<0n?-n:n).toLocaleString('en-US')}`;};
 const contentVersion='mixed-railway-content-1';

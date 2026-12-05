@@ -18,6 +18,10 @@ namespace FreeTrain.Online.Tests;
 // diagnostic copy, every previous value was reproduced exactly; the saves differ
 // only by the market, its two callbacks, the shifted registrations and revisions
 // and the stock streams.
+// P8-16 re-pinned them for Save14 only: with saveVersion rewritten to 13 and
+// the stock news log removed (and an empty log restored on reopen) in a
+// disposable diagnostic copy of SaveCodec, every previous value was reproduced
+// exactly; the news log changes no other state.
 public class CityCapacityTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     // Construction-performance guard (tmp/city-construction-performance-checklist.md):
@@ -25,18 +29,18 @@ public class CityCapacityTests(Xunit.Abstractions.ITestOutputHelper output)
     // seven-day continuation, generated before the optimizations.
     static readonly string[] Checkpoints =
     [
-        "wave0-start 1980 9748f9cecfd01a42f925c6cef5f9b2fbddbf183bc850b5b8f8f920536c1bcf5c",
-        "wave0-placed 1980 1eec4acfa97fa03983d57865bec8dd83d499291976a01780e6a79cbdccc1ca5f",
-        "wave1-start 3420 778dd3dd9df0341b5cbf04f0eecdaab8739c50d3d45a3d16ce286de3d90dafd3",
-        "wave1-placed 3420 dfc57df9e3b240cfc34ee2b53eaf7b3ea4cdd8313bbcb23814c588018efb16ac",
-        "wave2-start 4860 e5610ce35bcacdcf0dab5c6c9d6737f8fcc7b1ab72aad72647c3cb3035ef540e",
-        "wave2-placed 4860 25e0aa41dba118dbc7a3cbe51ce2f3930b5090b18cf28d6c46a5df93c6b678d5",
-        "wave3-start 6300 e5a7b9183822f15a1453cbf50b226da0a35ffda8449cfa1b76c7f135e3880938",
-        "wave3-placed 6300 76b071e2e29bb0202ea8e00a6f21f0a61ce509fc8b9cb471064f2ed789432265",
-        "accepted 8580 630fe3888365bf048168766805ab626d143af6c7dd932f37e1541c71d6ecae88",
+        "wave0-start 1980 44b52ce6ced3b32556831dccd7aa4adac372951b6f30ccca18315ba58ee9fda4",
+        "wave0-placed 1980 494eebb201de1e900a64f098cb2c91c00091cb5a9dc9813d990226e94c20b0d2",
+        "wave1-start 3420 3e7717a3d36bc732e59df770b31e928400b071a0733ba6ce182942aadcef9bbf",
+        "wave1-placed 3420 b4adf2007e1d98385f2e705f5c613d452565a4aca5d58219030a8c853998478d",
+        "wave2-start 4860 94059e0d7a8812a4e5fc249d9c063f204af674e07220b6b662916d6230f8325a",
+        "wave2-placed 4860 204443854c150cb6c95af1e37f3e8260170bf2eea71c48cae452b3d2a40404ff",
+        "wave3-start 6300 11ca1cad8d2eb51e6b5e11aec02915be32cfa31a0afec178935323bfcef1c978",
+        "wave3-placed 6300 e6fd56b11ca1abd2a1d0a669191fb08c9ba68177612ca7666578f86a3d760177",
+        "accepted 8580 2d482fd55308efd3ecb246c02cc66e902e746b2ac7653273616a5fe798785f2d",
     ];
-    const string AcceptedSha256 = "630fe3888365bf048168766805ab626d143af6c7dd932f37e1541c71d6ecae88";
-    const string ExpectedSha256 = "379d0408552cd1a3aa9dabc659ae909cd9b777e004d6f230816956bda67ed859";
+    const string AcceptedSha256 = "2d482fd55308efd3ecb246c02cc66e902e746b2ac7653273616a5fe798785f2d";
+    const string ExpectedSha256 = "115782ae68c65003824b5f49113de018c58faa45d5e9a92d44b6eb1bf4c9534e";
 
     [Fact]
     public void P7_32_small_mixed_city_meets_its_budget_completes_construction_and_continues_exactly_for_seven_days()

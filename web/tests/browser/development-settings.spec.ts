@@ -11,7 +11,7 @@ const input=(p:Page,f:string)=>p.locator(`[data-testid="development-settings"] i
 
 test('P7-28 owner applies development settings by Return; JA narrow observer, conflicts, refusals, presets and restart keep the world exact',async({page,browser,baseURL,worldServer,sessions})=>{
  test.setTimeout(120000);const [en,ja]=texts;
- const seed=JSON.parse(readFileSync('tests/fixtures/city-heat-v13.json','utf8'));
+ const seed=JSON.parse(readFileSync('tests/fixtures/city-heat-v14.json','utf8'));
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  const context=await browser.newContext({baseURL,locale:'ja-JP',viewport:{width:430,height:860},isMobile:true,hasTouch:true}),peer=await context.newPage();
  peer.on('pageerror',e=>errors.push(String(e)));

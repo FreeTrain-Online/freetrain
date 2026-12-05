@@ -15,7 +15,7 @@ type Snapshot={at:string;daysAgo:number[];monthsAgo:number[]};
 // revision, spent under subsidiaries, so both recorders follow the fixture.
 // One Step crosses midnight, the March month end and the April 1 fiscal reset.
 function seed(){
- const save=JSON.parse(readFileSync('../prototype/protocol/saves/mixed-v13.json','utf8'));
+ const save=JSON.parse(readFileSync('../prototype/protocol/saves/mixed-v14.json','utf8'));
  const c=economy.groups.recorders.cases.find((c:{id:string})=>c.id==='recorder-april-first');
  const at=minute('Y2-03-31 23:59');
  const bookings=c.input.bookings.filter((b:{at:string})=>minute(b.at)<=at) as {at:string;amount:number}[];

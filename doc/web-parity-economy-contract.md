@@ -276,13 +276,29 @@ re-accounts at load.
 and adds no decision. The pinned review JSON is unchanged. It records one finding,
 flagged for owner review:
 
-**ECON-F004.** ECON-D018 keeps "FIFO price/quantity/cash revalidation". The only cash
+**ECON-F004.** ECON-D018 keeps "FIFO price/quantity/cash revalidation" (P8-16: ECON-D038 adds an hours gate; ECON-F004 settled as below). The only cash
 bound in ExAV is the buy editor's MAX (`calcBuyableStocks`: 99% of cash in whole units,
 capped by the float). `NumberEditEx` applies `numberMax` to its `+` and MAX buttons but
 not to typed digits, and `StockData.buy` checks no cash, so in ExAV a typed purchase can
 exceed the MAX and spend into bankruptcy rescues. The port reads the cash revalidation
 as the MAX with the current cash: a larger purchase is refused atomically
 (`StockTrading.Trade`), and a MAX purchase never needs a rescue.
+
+## Addendum: P8-16 owner decisions (5 December 2026)
+
+The owner decided three questions before the [stock market panels](web-parity-economy-stock-panels.md)
+and corrected one finding (ECON-F005, as ECON-D040) after it.
+The pinned review JSON is unchanged; the decisions live here and in the code they govern.
+
+| Decision | Status | ExAV behavior | Adapted behavior |
+| --- | --- | --- | --- |
+| ECON-D038 (corrects ECON-D018) | **Correction** (owner-directed) | `StockMarketForm` trades at any game time; the market status is only a label. | Trades are admitted only while the market is open (weekdays 09:00–17:00), as the bank is; closed or holiday trades are `operationUnavailable`, and the `company` quote carries that reason, so a review held across the close is `staleRevision`. Code comments: `StockTrading.Trade`, `StockMarketSchedule.Status`. |
+| ECON-D039 (approves a design under ECON-T008) | Plan adaptation | `EventManager.update` writes each fired event's message to Debug output only. | The newest 16 fired events are saved (Save 14/protocol 17) with their minute and per-action description key and target-name tokens; the Stock market panel lists them newest first, and an event naming a held company or the economy is one non-blocking notice on every peer. Code comments: `StockNews`, `Market.Report`. |
+| ECON-D040 (settles ECON-F005; amends ECON-D025 at creation only) | **Correction** (owner-directed) | `StockData` creates today's candle and every `StockPriceLogger` slot as `StockPrice(0)`, so the market's first day and first month open at 0 and reach down to 0 (on the monthly chart for 31 months), and the first day's 前日比 is the whole price. | Every price slot opens at the previous value. After `runEconomy` at creation, today and all 31 daily and 31 monthly slots hold the opening per-share price, so pre-market periods show flat and the first day's 前日比 is against the opening price. Later slots already open at today's close. Rollover and `priceChange` arithmetic are unchanged. No format change (Save 14 not yet released). Code comments: `StockEconomy.Company.OpenLog`, `scripts/economy-stock-traces.py`, `lib/stock-market.ts`. |
+
+**ECON-F004** is settled: the port keeps refusing a purchase above the MAX, and the
+browser clamps typed units to it. Finding **ECON-F005** (ExAV's zero-initialized
+price log) is settled as ECON-D040 above.
 
 ## Cross-phase dependency handoff
 

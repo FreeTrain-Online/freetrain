@@ -1,0 +1,80 @@
+{
+  "held": "9064",
+  "other": "1801",
+  "cash": "14996548464",
+  "openMinute": 133498,
+  "closeMinute": 133500,
+  "nextOpening": 134460,
+  "newsMinute": 133980,
+  "companies": {
+    "9064": {
+      "price": 161104,
+      "perShare": 1611,
+      "change": 48,
+      "inMarket": 54980,
+      "owned": 20,
+      "book": "3218820",
+      "averagePerShare": 1609,
+      "benefitPerShare": -14,
+      "assessed": "3222080",
+      "gain": "3260",
+      "buyMax": 54980,
+      "commission5": "8055",
+      "buyTotal5": "813575",
+      "sellTotal5": "797465"
+    },
+    "1801": {
+      "price": 20806,
+      "perShare": 208,
+      "change": 3,
+      "inMarket": 899990,
+      "owned": 10,
+      "book": "209312",
+      "averagePerShare": 209,
+      "benefitPerShare": -3,
+      "assessed": "208060",
+      "gain": "-1252",
+      "buyMax": 713572,
+      "commission5": "1040",
+      "buyTotal5": "105070",
+      "sellTotal5": "102990"
+    }
+  },
+  "news": [
+    {
+      "sequence": "1",
+      "minute": "132540",
+      "event": "s007",
+      "lines": [
+        {
+          "key": "event/s007/actions/0",
+          "names": [
+            {
+              "kind": "business",
+              "id": "021"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nightNews": [
+    {
+      "sequence": "2",
+      "minute": "133980",
+      "event": "s009",
+      "lines": [
+        {
+          "key": "event/s009/actions/0",
+          "names": [
+            {
+              "kind": "company",
+              "id": "9064"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nightNewsCount": 1
+}

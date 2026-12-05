@@ -11,7 +11,7 @@ const E10='10000000000',E11='100000000000',E12='1000000000000';
 // 5,000,000: the journal is replayed from a lower initial cash, so the next
 // 10,000,000 reinforce/PR spend is a forced deficit.
 function lowFunds(){
- const save=JSON.parse(readFileSync('tests/fixtures/economy-v13.json','utf8'));
+ const save=JSON.parse(readFileSync('tests/fixtures/economy-v14.json','utf8'));
  const accounts=save.mixed.accounts;const drop=14_665_500_000n;
  accounts.initialCash=String(BigInt(accounts.initialCash)-drop);
  for(const t of accounts.transactions)t.cashAfter=String(BigInt(t.cashAfter)-drop);

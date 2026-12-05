@@ -5,7 +5,7 @@ convert, continue or write it, or relabel its payload as a new format. Historica
 P0 compatibility requirements are superseded. Desktop ExAV imports remain P10 work.
 **Owner direction, current-format iteration:** support only the current canonical
 save format while rapidly implementing slices without a save-game corpus.
-Saves 2/3/4/5/6/7/8/9/10 are unsupported; do not parse, upgrade or convert them. Preserve version
+Saves 2/3/4/5/6/7/8/9/10 (and every later retired format, now through 13) are unsupported; do not parse, upgrade or convert them. Preserve version
 checks and rejected-file/current-world protection. Add migrations when saves need
 to be retained. The [decision record](parity/runtime-decisions.json) preserves these policies.
 
@@ -48,6 +48,11 @@ under `historical/save-v11`; no conversion is installed.
 economy component (Economy format 1), so the current contract is
 **Save13/protocol15**. Save12 is rejected as `incompatibleSave` and retained only
 under `historical/save-v12`; no conversion is installed.
+
+[P8-16 stock panels](web-parity-economy-stock-panels.md) advances the current contract to
+**Save14/protocol17**: the saved stock market gains the required market-news log
+(ECON-D039). Save13 files move under `historical/save-v13` and are refused as
+`incompatibleSave`; no conversion is installed.
 
 [P8-15 stock trading](web-parity-economy-stock-trading.md) adds the `tradeStock`
 command within protocol16 under the existing `company` quote. Holdings already lived

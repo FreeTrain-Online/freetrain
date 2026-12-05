@@ -136,7 +136,8 @@ that a plausible correction cannot slip in unreviewed:
   equals the default and slot 7 keeps 1. Frequencies 2 and 7 have no bundled
   events.
 - The first daily and monthly stock candles keep low 0 from their zero
-  initialization.
+  initialization. This is source behavior; the port opens them at the opening
+  price (ECON-D040, P8-16).
 - An unknown stored genre ID is a null element in the source getter, not the
   default list. The port's fallback is the ECON-D004 plan adaptation.
 

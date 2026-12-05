@@ -375,10 +375,22 @@ public static class StockMarketSchedule
     }
     public static bool IsHoliday(GameTime at) => at.IsWeekend; // weekends only, not national holidays
     public static bool IsBusinessHour(GameTime at) => !IsHoliday(at) && at.HourOfDay > OpenHour && at.HourOfDay < CloseHour;
-    // StockCompanyModule.status, derived from the clock (ECON-D030); informational
-    // only, trades are not gated (ECON-D018).
+    // StockCompanyModule.status, derived from the clock (ECON-D030). ECON-D038
+    // (owner-directed correction of ECON-D018, 5 December 2026): ExAV only shows it
+    // as a label (StocksWindow.tl_status) and admits trades at any time; the port
+    // admits trades only while it is Open (StockTrading.Trade).
     public static StockMarketStatus Status(GameTime at) => IsHoliday(at) ? StockMarketStatus.Holiday :
         at.HourOfDay >= OpenHour && at.HourOfDay < CloseHour ? StockMarketStatus.Open : StockMarketStatus.Closed;
+    // ECON-D038: the next minute trades are admitted: now when open, else the next
+    // weekday 09:00 (as BankCounter.NextOpening for the same hours).
+    public static long NextOpening(GameTime at)
+    {
+        if (Status(at) == StockMarketStatus.Open) return at.AbsoluteMinute;
+        var next = at.AbsoluteMinute - at.AbsoluteMinute % GameTime.Day + OpenHour * GameTime.Hour +
+            (at.HourOfDay >= OpenHour ? GameTime.Day : 0);
+        while (new GameTime(next).IsWeekend) next = checked(next + GameTime.Day);
+        return next;
+    }
 }
 
 // ---- Soccer stadium season (StadiumStructure, Game, PopulationImpl, Const) ----

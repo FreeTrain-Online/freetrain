@@ -1,4 +1,16 @@
-# Wire protocol 16
+# Wire protocol 17
+
+P8-16 makes **Protocol 17 and Save 14 current**. The economy's `stocks` gains the
+required `news`: the newest 16 fired economic events, oldest first, each a `StockNews`
+with `sequence`, `minute`, `event` and `lines` (`key` and `names` tokens `economy`,
+`business`, `company`, `and`, `others`; ECON-D039). `tradeStock` is admitted only while
+the market is open (weekdays 09:00–17:00, ECON-D038): outside hours the `company` quote's
+`reason` is `operationUnavailable`, a review held across the close is `staleRevision`
+and a trade on a closed quote is `operationUnavailable`. Protocol 16 clients receive
+HTTP 426; Save 13 files are refused as `incompatibleSave` and kept under
+`historical/save-v13`. See [stock panels](../../doc/web-parity-economy-stock-panels.md).
+
+## Protocol 16 (P8-08–P8-15)
 
 P8-08 changes the live projection, so **Protocol 16 is current** (Save 13 is
 unchanged). The new `configureBankruptcy` command sets the shared bankruptcy
@@ -25,7 +37,7 @@ shares and `expectedPrice` (the quoted unit price). It spends or earns
 `amount*price` plus or minus the 1% truncated commission under Others and moves the
 price by `price*amount/total`. The session refuses a moved price as `staleRevision`, and
 more units than float or are held, more than the cash MAX allows, or a stored price out
-of range as `operationUnavailable`. There is no trading-hour gate. Snapshot, delta and
+of range as `operationUnavailable`. There was no trading-hour gate until P8-16. Snapshot, delta and
 save shapes are unchanged. See [stock trading](../../doc/web-parity-economy-stock-trading.md).
 
 P8-11 adds, within protocol 16, the bank. `EconomyQuery` gains the subject `bank`

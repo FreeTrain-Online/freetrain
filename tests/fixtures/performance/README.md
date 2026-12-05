@@ -157,6 +157,11 @@ The running-publication cases now also measure stock-bearing deltas (an opening 
 six-hourly update republishes the whole `stocks` field) against their own recorded
 bound, while every other delta keeps the 100,000-byte bound.
 
+P8-16 moved saves to Save14 (the stock market news log), so all 18 initial/final
+hashes were refreshed. With saveVersion rewritten to 13 and the news log removed
+in a disposable diagnostic copy of `SaveCodec`, all 18 reproduced the preceding
+expectations; the operation counts are unchanged.
+
 ## Interpretation
 
 `GC.GetAllocatedBytesForCurrentThread` brackets synchronous operations with no

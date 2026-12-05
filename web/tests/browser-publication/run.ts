@@ -17,7 +17,7 @@ import { measure, serverOutput, serverRuntime, wireRates } from './measurements.
 import { bypass, lossControl, outageMs, playbackMs, profiles } from './profiles.ts';
 import { PublicationStack } from './stack.ts';
 
-const boot = '/api/bootstrap?protocolVersion=16&contentVersion=mixed-railway-content-1&metadataOnly=true';
+const boot = '/api/bootstrap?protocolVersion=17&contentVersion=mixed-railway-content-1&metadataOnly=true';
 const checkpointHash = 'd36d9ac7004b6eba54fd6d68ff83742e2e7eababf614c354d0ca28b10e90afbb';
 const wall = () => performance.timeOrigin + performance.now();
 await Deno.mkdir(resolve('../tmp'), { recursive: true });

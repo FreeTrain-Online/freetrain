@@ -14,7 +14,7 @@
     {
       "id": "ECON-T008",
       "owner": "P8-13",
-      "decision": "Event descriptions and their %target% composition are source Debug output (ECON-D023). Owner policy (5 December 2026): new player-visible news may be invented, but the owner approves each design first. English wording is recorded for review; nothing presents it until P8-16 (or a later slice) proposes the news presentation and the owner approves it."
+      "decision": "Event descriptions and their %target% composition are source Debug output (ECON-D023). Owner policy (5 December 2026): new player-visible news may be invented, but the owner approves each design first. English wording is recorded for review; nothing presents it until P8-16 (or a later slice) proposes the news presentation and the owner approves it. P8-16 (owner approval, 5 December 2026, ECON-D039): the market news presents the nine event descriptions with their %target% names and the と/など connectors (' and ' / ' and others')."
     },
     {
       "id": "ECON-T009",
@@ -1353,9 +1353,9 @@
       "originalTextSha256": "1365cd302767f4694a8cc8fb82e445f307a77cf57903137882e151f187b8b648",
       "inP801Review": true,
       "classification": "source-debug-message",
-      "status": "not-presented",
+      "status": "wording-reviewed",
       "text": "A wave of prosperity",
-      "owner": "P8-14/P8-16"
+      "owner": "P8-16"
     },
     "event/s002/actions/0/description": {
       "sourcePath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/events.xml",
@@ -1365,9 +1365,9 @@
       "originalTextSha256": "c4c64a5e76d1f1da48019c71618a07aa6a7524bf1ca99319b5f7ca64718b42f4",
       "inP801Review": true,
       "classification": "source-debug-message",
-      "status": "not-presented",
+      "status": "wording-reviewed",
       "text": "A wave of recession",
-      "owner": "P8-14/P8-16"
+      "owner": "P8-16"
     },
     "event/s003/actions/0/description": {
       "sourcePath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/events.xml",
@@ -1377,9 +1377,9 @@
       "originalTextSha256": "47de7376c0b348a46ad5f64f027e62e9cd093e3f600ca73fd4feba60fb195788",
       "inP801Review": true,
       "classification": "source-debug-message",
-      "status": "not-presented",
+      "status": "wording-reviewed",
       "text": "%target%: slight fluctuation",
-      "owner": "P8-14/P8-16"
+      "owner": "P8-16"
     },
     "event/s004/actions/0/description": {
       "sourcePath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/events.xml",
@@ -1389,9 +1389,9 @@
       "originalTextSha256": "c346d0d647b8b6476317c8fc07c862fc74fae9fda059633ecf2926c2c3770f10",
       "inP801Review": true,
       "classification": "source-debug-message",
-      "status": "not-presented",
+      "status": "wording-reviewed",
       "text": "%target%: strong performance",
-      "owner": "P8-14/P8-16"
+      "owner": "P8-16"
     },
     "event/s005/actions/0/description": {
       "sourcePath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/events.xml",
@@ -1401,9 +1401,9 @@
       "originalTextSha256": "66846adf12128baf0c6b3223fe21ed1e627681f4ab552188cfa42ddb77a3f1e7",
       "inP801Review": true,
       "classification": "source-debug-message",
-      "status": "not-presented",
+      "status": "wording-reviewed",
       "text": "%target%: slump",
-      "owner": "P8-14/P8-16"
+      "owner": "P8-16"
     },
     "event/s006/actions/0/description": {
       "sourcePath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/events.xml",
@@ -1413,9 +1413,9 @@
       "originalTextSha256": "ed845c1f9aa4862ca8dc1b143b0a5b0917a7ae1d64a5768adf9eb2691d61a680",
       "inP801Review": true,
       "classification": "source-debug-message",
-      "status": "not-presented",
+      "status": "wording-reviewed",
       "text": "%target%: narrow price moves",
-      "owner": "P8-14/P8-16"
+      "owner": "P8-16"
     },
     "event/s007/actions/0/description": {
       "sourcePath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/events.xml",
@@ -1425,9 +1425,9 @@
       "originalTextSha256": "4535640ff90bb6e873ead68a04f4b7ec3de4558045803928bc9e8fd3032e49c2",
       "inP801Review": true,
       "classification": "source-debug-message",
-      "status": "not-presented",
+      "status": "wording-reviewed",
       "text": "%target%: slight movement",
-      "owner": "P8-14/P8-16"
+      "owner": "P8-16"
     },
     "event/s008/actions/0/description": {
       "sourcePath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/events.xml",
@@ -1437,9 +1437,9 @@
       "originalTextSha256": "98c9ac09935888bd618780bf3a2961a50c8e477a80de0bbe7d7adebfbc4c196b",
       "inP801Review": true,
       "classification": "source-debug-message",
-      "status": "not-presented",
+      "status": "wording-reviewed",
       "text": "%target%: internal reform",
-      "owner": "P8-14/P8-16"
+      "owner": "P8-16"
     },
     "event/s009/actions/0/description": {
       "sourcePath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/events.xml",
@@ -1449,9 +1449,9 @@
       "originalTextSha256": "1c65b6174f27019cc396fd0114d95f798c4704bc586b8b0e11b32090c384dc16",
       "inP801Review": true,
       "classification": "source-debug-message",
-      "status": "not-presented",
+      "status": "wording-reviewed",
       "text": "%target%: accident or scandal",
-      "owner": "P8-14/P8-16"
+      "owner": "P8-16"
     },
     "literal/economy-name": {
       "sourcePath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/Economy.cs",
@@ -1461,10 +1461,10 @@
       "originalTextSha256": "aa926224404cef0630b5dd3b4c8d08f0c2ad952db1dbe56cadd9b28850562acb",
       "inP801Review": true,
       "classification": "message-composition",
-      "status": "not-presented",
+      "status": "wording-reviewed",
       "text": "Economy",
-      "owner": "P8-14",
-      "note": "The economy target name substituted for %target% (event s003)."
+      "owner": "P8-16",
+      "note": "The economy target name substituted for %target% (event s003); presented in market news (ECON-D039)."
     },
     "literal/target-and": {
       "sourcePath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/EconomicalEvent.cs",
@@ -1474,9 +1474,9 @@
       "originalTextSha256": "427566260604d16fb4a900e51400dd5dfac2ef749901179434735f0d0008d100",
       "inP801Review": true,
       "classification": "message-composition",
-      "status": "not-presented",
+      "status": "wording-reviewed",
       "text": " and ",
-      "owner": "P8-14",
+      "owner": "P8-16",
       "note": "ArrayedTarget.getTargetNames joiner for two targets; no bundled event has a target array."
     },
     "literal/target-others": {
@@ -1487,9 +1487,9 @@
       "originalTextSha256": "c02a6f347e300f2c53a24cbf5b6eb160a2444834a950628a24f447181ef2fae6",
       "inP801Review": true,
       "classification": "message-composition",
-      "status": "not-presented",
+      "status": "wording-reviewed",
       "text": " and others",
-      "owner": "P8-14",
+      "owner": "P8-16",
       "note": "ArrayedTarget.getTargetNames suffix for three or more targets; no bundled event has a target array."
     },
     "literal/null-business-type": {

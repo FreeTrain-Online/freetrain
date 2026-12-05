@@ -34,8 +34,11 @@ public abstract record StockEffect;
 public sealed record StockFieldEffect(StockField Field, bool ByRatio, double Value, double Dispersion, int Days) : StockEffect;
 public sealed record StockRandomEffect(ImmutableArray<StockBranch<StockEffect>> Branches) : StockEffect;
 public abstract record StockAction;
-// SingleAction: its targets and effects. The description is debug output only.
-public sealed record StockTargetedAction(ImmutableArray<StockTarget> Targets, ImmutableArray<StockEffect> Effects) : StockAction;
+// SingleAction: its targets and effects. News is the key of its description
+// (the P8-13 overlay key without "/description"), null without one; ExAV writes
+// the composed message to Debug output only, the port records it as market news
+// (ECON-D039).
+public sealed record StockTargetedAction(ImmutableArray<StockTarget> Targets, ImmutableArray<StockEffect> Effects, string? News = null) : StockAction;
 public sealed record StockRandomAction(ImmutableArray<StockBranch<StockAction>> Branches) : StockAction;
 // EconomicalEvent. FollowEvents is null without a <follow_events> element.
 public sealed record StockEventDefinition(string Id, int Frequency, ImmutableArray<StockAction> Actions,
@@ -82,6 +85,7 @@ public sealed class StockMarketProfile
         EventsByFrequency = [.. Enumerable.Range(0, Slots).Select(f => Events.Where(e => e.Frequency == f).ToImmutableArray())];
     }
     public int BusinessIndex(string id) => businessIndex.TryGetValue(id, out var i) ? i : throw new ArgumentException("Unknown business type.");
+    public bool HasEvent(string id) => Events.Any(e => e.Id == id);
     public int CompanyIndex(string id) => companyIndex.TryGetValue(id, out var i) ? i : throw new ArgumentException("Unknown listed company.");
 
     private static FrozenDictionary<string, int> Index(IEnumerable<string> ids, string what)
@@ -97,7 +101,7 @@ public sealed class StockMarketProfile
         switch (action)
         {
             case StockTargetedAction a:
-                if (a.Targets.IsDefault || a.Effects.IsDefault) throw new ArgumentException("Invalid stock action.");
+                if (a.Targets.IsDefault || a.Effects.IsDefault || a.News is { Length: 0 or > StockNewsLine.MaximumKey }) throw new ArgumentException("Invalid stock action.");
                 // ArrayedTarget casts each element to SingleTarget, so only a lone
                 // random target may stand in an action's target list.
                 if (a.Targets.Length > 1 && a.Targets.Any(t => t is not StockFixedTarget)) throw new ArgumentException("Invalid stock target array.");
@@ -220,17 +224,19 @@ public static class StockEconomy
             {
                 var half = b.Amplitude * StockMarketTrend.Range / 2;
                 return new Business(b, b.MarketScale, RandomTrend(draws, half, half, b.Cycle / 2));
-            })], []);
+            })], [], []);
         foreach (var d in profile.Companies)
         {
             // new Company(node): StockData(total, share) with its 10,000 initial and
             // proper prices and zero candles, updateStockPrice(), trend.setParams(0, 5).
+            // The candles open at the opening price after runEconomy (ECON-D040).
             var c = new Company(d, market.Businesses[profile.BusinessIndex(d.Type)]);
             market.Companies.Add(c);
             market.UpdatePrice(c);
             c.Trend.SetParams(0, CompanyTrendDays);
         }
         market.UpdateAccounts();  // runEconomy
+        foreach (var c in market.Companies) c.OpenLog();
         return market.Capture(null, null);
     }
     // Economy.setClockHandlers registers the major update, then the minor one.
@@ -343,11 +349,15 @@ public static class StockEconomy
     }
     // Executes one event (action list, then follow events) with its draws, as
     // EventManager.update does after choosing it.
-    public static StockMarketState Execute(StockMarketState state, StockMarketProfile profile, StockEventDefinition e, StockDraws draws)
+    public static StockMarketState Execute(StockMarketState state, StockMarketProfile profile, StockEventDefinition e, StockDraws draws) =>
+        Compose(state, profile, e, draws).State;
+    // ECON-D039: the same execution with the news lines its message composes.
+    public static (StockMarketState State, ImmutableArray<StockNewsLine> Lines) Compose(StockMarketState state, StockMarketProfile profile,
+        StockEventDefinition e, StockDraws draws)
     {
         var market = Market.Restore(state, profile);
-        market.Execute(e, draws);
-        return market.Capture(state.MajorCallback, state.MinorCallback);
+        var lines = market.Execute(e, draws);
+        return (market.Capture(state.MajorCallback, state.MinorCallback), lines);
     }
 
     // ---- Trend (Trend.cs) ----
@@ -454,6 +464,20 @@ public static class StockEconomy
             [.. Daily.Select(c => c.Capture())], [.. Monthly.Select(c => c.Capture())]);
         // currentPriceU's setter merges the per-share price (Int32 division) into today.
         public void SetPrice(int value) { Price = value; Today.Merge(value / Unit); }
+        // ECON-D040 (owner-directed correction, ECON-POLICY-001): ExAV creates today's
+        // candle and every log slot as StockPrice(0), so the market's first day and first
+        // month open at 0 and reach down to 0 (shown on the monthly chart for 31 months).
+        // Here today and all 31 daily and monthly slots open at the opening price once
+        // creation is complete (after runEconomy, not at the 10,000 initializer price):
+        // the pre-market periods show it flat, and the first day's priceChange is
+        // against it. Every later slot already opens at the previous close (NewDay).
+        public void OpenLog()
+        {
+            var open = Price / Unit;
+            Today = new(open);
+            for (var i = 0; i < Daily.Count; i++) Daily[i] = new(open);
+            for (var i = 0; i < Monthly.Count; i++) Monthly[i] = new(open);
+        }
         // StockData.onNewDay: today's candle closes into daily[0] and monthly[0], a new
         // one opens at its end, and the rings shift (the monthly one on day 1).
         public void NewDay(int dayOfMonth)
@@ -479,9 +503,11 @@ public static class StockEconomy
         }
     }
 
-    internal sealed class Market(StockMarketProfile profile, TrendWork economy, long[] nextEventDays, List<Business> businesses, List<Company> companies)
+    internal sealed class Market(StockMarketProfile profile, TrendWork economy, long[] nextEventDays, List<Business> businesses, List<Company> companies,
+        List<StockNews> news)
     {
         public StockMarketProfile Profile { get; } = profile;
+        public List<StockNews> News { get; } = news;
         public TrendWork Economy { get; } = economy;
         public long[] NextEventDays { get; } = nextEventDays;
         public List<Business> Businesses { get; } = businesses;
@@ -499,11 +525,11 @@ public static class StockEconomy
                 var d = profile.Companies[i];
                 return new Company(c, d, businesses[profile.BusinessIndex(d.Type)]);
             })];
-            return new(profile, TrendWork.From(s.BusinessTrend), [.. s.NextEventDays], businesses, companies);
+            return new(profile, TrendWork.From(s.BusinessTrend), [.. s.NextEventDays], businesses, companies, [.. s.News]);
         }
         public StockMarketState Capture(ScheduledAction? major, ScheduledAction? minor) =>
             new(Economy.Capture(), [.. NextEventDays], [.. Businesses.Select(b => new StockMarketBusiness(b.Definition.Id, b.Scale, b.Trend.Capture()))],
-                [.. Companies.Select(c => c.Capture())], major, minor);
+                [.. Companies.Select(c => c.Capture())], major, minor, [.. News]);
 
         // Company.updateStockPrice: the proper price through the company, business and
         // (by its dependency) economy trends. The Int64 to Int32 narrowing wraps as in
@@ -584,32 +610,78 @@ public static class StockEconomy
                 var events = Profile.EventsByFrequency[i];
                 if (NextEventDays[i] > day || events.IsEmpty) continue;
                 var e = events[draws.Economy(events.Length)];
-                ExecuteActions(e.Actions, draws);
+                var lines = new List<StockNewsLine>();
+                ExecuteActions(e.Actions, draws, lines);
                 NextEventDays[i] = checked(NextEventDays[i] + spans[i] + draws.Economy2D(spans[i] / 2));
-                if (e.FollowEvents is { } follow) ExecuteActions(follow, draws);
+                if (e.FollowEvents is { } follow) ExecuteActions(follow, draws, lines);
+                Report(now, e, lines);
             }
         }
-        public void Execute(StockEventDefinition e, StockDraws draws)
+        public ImmutableArray<StockNewsLine> Execute(StockEventDefinition e, StockDraws draws)
         {
-            ExecuteActions(e.Actions, draws);
-            if (e.FollowEvents is { } follow) ExecuteActions(follow, draws);
+            var lines = new List<StockNewsLine>();
+            ExecuteActions(e.Actions, draws, lines);
+            if (e.FollowEvents is { } follow) ExecuteActions(follow, draws, lines);
+            return [.. lines];
         }
-        private void ExecuteActions(ImmutableArray<StockAction> actions, StockDraws draws)
+        // ECON-D039 (owner-approved news design): where EventManager.update writes
+        // the fired event's message (and its follow event's) to Debug output, keep
+        // it as the newest news entry. An event whose actions have no description
+        // has an empty message and records nothing.
+        private void Report(GameTime now, StockEventDefinition e, List<StockNewsLine> lines)
         {
-            foreach (var a in actions) Execute(a, draws);
+            if (lines.Count == 0) return;
+            var sequence = News.Count == 0 ? 1 : checked(News[^1].Sequence + 1);
+            News.Add(new(sequence, now.AbsoluteMinute, e.Id, [.. lines.Take(StockNews.MaximumLines)]));
+            if (News.Count > StockNews.Retained) News.RemoveRange(0, News.Count - StockNews.Retained);
         }
-        private void Execute(StockAction action, StockDraws draws)
+        private void ExecuteActions(ImmutableArray<StockAction> actions, StockDraws draws, List<StockNewsLine> lines)
+        {
+            foreach (var a in actions) Execute(a, draws, lines);
+        }
+        private void Execute(StockAction action, StockDraws draws, List<StockNewsLine> lines)
         {
             switch (action)
             {
-                // SingleAction.execute: effect.apply(target).
-                case StockTargetedAction a: foreach (var e in a.Effects) Apply(e, a.Targets, draws); break;
+                // SingleAction.execute: effect.apply(target), then the message is the
+                // description with %target% replaced by the target's names.
+                case StockTargetedAction a:
+                {
+                    var latest = new Dictionary<StockRandomTarget, ImmutableArray<StockTarget>>(ReferenceEqualityComparer.Instance);
+                    foreach (var e in a.Effects) Apply(e, a.Targets, draws, latest);
+                    if (a.News is { } key) lines.Add(new(key, Names(a.Targets, latest)));
+                    break;
+                }
                 // RandomAction: the table chooses a branch, whose actions run in order.
-                case StockRandomAction r: ExecuteActions(Select(r.Branches, draws), draws); break;
+                case StockRandomAction r: ExecuteActions(Select(r.Branches, draws), draws, lines); break;
                 default: throw new ArgumentException("Invalid stock action.");
             }
         }
-        private void Apply(StockEffect effect, ImmutableArray<StockTarget> targets, StockDraws draws)
+        // Target.getTargetNames after the effects: a single target names its object;
+        // an array of 1, 2 or more names its first, "first と second" or "first など"
+        // (ArrayedTarget); a random target names its latest selection. ExAV keeps
+        // that selection on the shared definition object, so an action whose
+        // effects never enumerate a random target would repeat an earlier firing's
+        // names; here it names nothing (unreachable: every bundled action has an
+        // effect).
+        private static ImmutableArray<StockNewsName> Names(ImmutableArray<StockTarget> targets,
+            Dictionary<StockRandomTarget, ImmutableArray<StockTarget>> latest) => targets.Length switch
+        {
+            0 => [],
+            1 => Name(targets[0], latest),
+            2 => [.. Name(targets[0], latest), new(StockNewsNameKind.And, null), .. Name(targets[1], latest)],
+            _ => [.. Name(targets[0], latest), new(StockNewsNameKind.Others, null)],
+        };
+        private static ImmutableArray<StockNewsName> Name(StockTarget target, Dictionary<StockRandomTarget, ImmutableArray<StockTarget>> latest) => target switch
+        {
+            StockFixedTarget { Type: StockTargetType.Economy } => [new(StockNewsNameKind.Economy, null)],
+            StockFixedTarget { Type: StockTargetType.Business } f => [new(StockNewsNameKind.Business, f.Rid)],
+            StockFixedTarget f => [new(StockNewsNameKind.Company, f.Rid)],
+            StockRandomTarget r => latest.TryGetValue(r, out var chosen) ? Names(chosen, latest) : [],
+            _ => throw new ArgumentException("Invalid stock target."),
+        };
+        private void Apply(StockEffect effect, ImmutableArray<StockTarget> targets, StockDraws draws,
+            Dictionary<StockRandomTarget, ImmutableArray<StockTarget>> latest)
         {
             switch (effect)
             {
@@ -617,18 +689,20 @@ public static class StockEconomy
                 // again for every effect), then v = value + NextDouble2D(dispersion, 100).
                 case StockFieldEffect f:
                 {
-                    var resolved = Enumerate(targets, draws);
+                    var resolved = Enumerate(targets, draws, latest);
                     var v = f.Value;
                     v += draws.Effects2D(100) * f.Dispersion / 100;
                     foreach (var t in resolved) ApplyValue(f, t, v);
                     break;
                 }
                 // RandomEffect: the chosen branch's effects apply in order.
-                case StockRandomEffect r: foreach (var e in Select(r.Branches, draws)) Apply(e, targets, draws); break;
+                case StockRandomEffect r: foreach (var e in Select(r.Branches, draws)) Apply(e, targets, draws, latest); break;
                 default: throw new ArgumentException("Invalid stock effect.");
             }
         }
-        private List<StockFixedTarget> Enumerate(ImmutableArray<StockTarget> targets, StockDraws draws)
+        // RandomTarget.getEnumerator records its selection as latestTarget.
+        private List<StockFixedTarget> Enumerate(ImmutableArray<StockTarget> targets, StockDraws draws,
+            Dictionary<StockRandomTarget, ImmutableArray<StockTarget>> latest)
         {
             var result = new List<StockFixedTarget>();
             foreach (var t in targets)
@@ -636,11 +710,22 @@ public static class StockEconomy
                 {
                     case StockFixedTarget f: result.Add(f); break;
                     // ForEachTable.select: Next(count) over companies or business types.
-                    case StockRandomTarget { ForEach: StockTargetType.Company }:
-                        result.Add(new(StockTargetType.Company, Companies[draws.Tables(Companies.Count)].Definition.Id)); break;
-                    case StockRandomTarget { ForEach: StockTargetType.Business }:
-                        result.Add(new(StockTargetType.Business, Businesses[draws.Tables(Businesses.Count)].Definition.Id)); break;
-                    case StockRandomTarget r: result.AddRange(Enumerate(Select(r.Branches, draws), draws)); break;
+                    case StockRandomTarget { ForEach: StockTargetType.Company } r:
+                    {
+                        StockFixedTarget chosen = new(StockTargetType.Company, Companies[draws.Tables(Companies.Count)].Definition.Id);
+                        result.Add(chosen); latest[r] = [chosen]; break;
+                    }
+                    case StockRandomTarget { ForEach: StockTargetType.Business } r:
+                    {
+                        StockFixedTarget chosen = new(StockTargetType.Business, Businesses[draws.Tables(Businesses.Count)].Definition.Id);
+                        result.Add(chosen); latest[r] = [chosen]; break;
+                    }
+                    case StockRandomTarget r:
+                    {
+                        var items = Select(r.Branches, draws);
+                        latest[r] = items;
+                        result.AddRange(Enumerate(items, draws, latest)); break;
+                    }
                     default: throw new ArgumentException("Invalid stock target.");
                 }
             return result;

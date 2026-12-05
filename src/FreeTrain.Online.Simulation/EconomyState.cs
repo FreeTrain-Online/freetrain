@@ -159,14 +159,37 @@ public sealed record StockMarketCompany(string Id, long Capital, long Sales, int
 // Declaration order everywhere (ECON-D020). NextEventDays is EventManager.nextX_Day;
 // slot 0 is seeded but never fires. Economy.phase1/phase2 have no reachable caller
 // (ECON-D022) and are not state.
+// News is the P8-16 market news log (ECON-D039), oldest first.
 public sealed record StockMarketState(StockMarketTrend BusinessTrend, ImmutableArray<long> NextEventDays,
     ImmutableArray<StockMarketBusiness> Businesses, ImmutableArray<StockMarketCompany> Companies,
-    ScheduledAction? MajorCallback, ScheduledAction? MinorCallback)
+    ScheduledAction? MajorCallback, ScheduledAction? MinorCallback, ImmutableArray<StockNews> News)
 {
     public const int EventFrequencies = 8;
     public const long UpdateInterval = 6 * 60;
     // Major updates from 01:00 and minor from 04:00, every six hours.
     public const long MajorPhase = 60, MinorPhase = 4 * 60;
+}
+
+// ---- Market news (ECON-D039, owner-approved design, P8-16) ----
+// ExAV composes each fired event's message (SingleAction.execute: the description
+// with %target% replaced by Target.getTargetNames()) and writes it only to Debug
+// output (EventManager.update). ECON-T008 allows invented player-visible news with
+// the owner's approval of the design; the owner approved this one on 5 December
+// 2026: the newest 16 fired events are saved with the world, each with the game
+// minute and one line per executed action that has a description. A line keeps
+// the description key (the P8-13 overlay key without "/description") and its
+// target names as tokens, so every browser renders its own locale: a name refers
+// to the economy, a business type or a company; And and Others are the source's
+// と and など connectors (ArrayedTarget.getTargetNames).
+public enum StockNewsNameKind { Economy, Business, Company, And, Others }
+public sealed record StockNewsName(StockNewsNameKind Kind, string? Id);
+public sealed record StockNewsLine(string Key, ImmutableArray<StockNewsName> Names)
+{
+    public const int MaximumNames = 64, MaximumKey = 256;
+}
+public sealed record StockNews(long Sequence, long Minute, string Event, ImmutableArray<StockNewsLine> Lines)
+{
+    public const int Retained = 16, MaximumLines = 64;
 }
 
 // ---- Soccer stadium (StadiumStructure, Game, OpponentTeam, PopulationImpl) ----
@@ -347,7 +370,33 @@ public sealed class EconomyGraph
             throw new ArgumentException("Invalid stock market timers.");
         callbacks.Add((major, EconomyHandlers.StockMajor, StockMarketState.UpdateInterval));
         callbacks.Add((minor, EconomyHandlers.StockMinor, StockMarketState.UpdateInterval));
+        ValidateNews(stocks.News);
     }
+    // ECON-D039: at most the newest 16, in sequence order; content references are
+    // checked against the world's stock content (ValidateWorld).
+    private static void ValidateNews(ImmutableArray<StockNews> news)
+    {
+        if (news.IsDefault || news.Length > StockNews.Retained) throw new ArgumentException("Invalid stock market news.");
+        long sequence = 0, minute = 0;
+        foreach (var n in news)
+        {
+            if (n is null || n.Sequence <= sequence || n.Minute < minute || n.Minute > GameTime.MaximumMinute || !StockText(n.Event) ||
+                n.Lines.IsDefault || n.Lines.IsEmpty || n.Lines.Length > StockNews.MaximumLines)
+                throw new ArgumentException("Invalid stock market news.");
+            foreach (var line in n.Lines)
+            {
+                if (line is null || string.IsNullOrEmpty(line.Key) || line.Key.Length > StockNewsLine.MaximumKey || line.Key.Any(char.IsControl) ||
+                    line.Names.IsDefault || line.Names.Length > StockNewsLine.MaximumNames)
+                    throw new ArgumentException("Invalid stock market news.");
+                foreach (var name in line.Names)
+                    if (name is null || !Enum.IsDefined(name.Kind) ||
+                        (name.Kind is StockNewsNameKind.Business or StockNewsNameKind.Company ? !StockText(name.Id) : name.Id != null))
+                        throw new ArgumentException("Invalid stock market news.");
+            }
+            sequence = n.Sequence; minute = n.Minute;
+        }
+    }
+    private static bool StockText(string? id) => !string.IsNullOrEmpty(id) && id.Length <= 64 && !id.Any(char.IsControl);
     private static void ValidateTrend(StockMarketTrend? t)
     {
         if (t is null || t.Steps < 1 || !double.IsFinite(t.Velocity) || Math.Abs(t.Target) > StockMarketTrend.SafeRange)
@@ -428,6 +477,15 @@ public sealed class EconomyGraph
             !stocks.Businesses.Select(b => b.Id).SequenceEqual(content.Businesses.Select(b => b.Id), StringComparer.Ordinal) ||
             !stocks.Companies.Select(c => c.Id).SequenceEqual(content.Companies.Select(c => c.Id), StringComparer.Ordinal)))
             throw new ArgumentException("Stock market does not match its content.");
+        // ECON-D039: news names its world's events, business types and companies.
+        if (State.Stocks is {} stockState && world.Profile.StockMarket is {} stock)
+            foreach (var n in stockState.News)
+            {
+                if (!stock.HasEvent(n.Event)) throw new ArgumentException("Stock news names an unknown event.");
+                foreach (var name in n.Lines.SelectMany(l => l.Names))
+                    if (name.Kind == StockNewsNameKind.Business) stock.BusinessIndex(name.Id!);
+                    else if (name.Kind == StockNewsNameKind.Company) stock.CompanyIndex(name.Id!);
+            }
         foreach (var stadium in State.Stadiums)
         {
             if (world.Entity(stadium.OwnerId) is not {} e || !e.Owned || e.SilentlyReclaimable ||

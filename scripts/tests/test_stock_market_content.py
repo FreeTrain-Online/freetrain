@@ -152,7 +152,7 @@ class BundledStockMarket(unittest.TestCase):
     def test_preparation_check_binds_review_fixtures_and_text_overlay(self):
         result = check.check()
         self.assertEqual(82, result['fixtureCases'])
-        self.assertEqual(dict(additions=2, entries=129, excluded=3, p801Rows=127, retained=1, translated=112), result['overlay'])
+        self.assertEqual(dict(additions=2, entries=129, excluded=3, p801Rows=127, retained=1, translated=124), result['overlay'])
 
 
 if __name__ == '__main__':

@@ -39,10 +39,27 @@ public static class EconomyWire
         M(c.Trend),c.Total,c.InMarket,c.Owned,c.MoneySpent,c.Dividend,c.Price,c.ProperPrice,M(c.Today),c.Daily.Select(M).ToArray(),c.Monthly.Select(M).ToArray());
     private static StockMarketCompany M(StockCompanyRead c) => new(c.Id,c.Capital,c.Sales,c.Brand,c.Marketing,c.Quality,c.Rationality,c.Development,
         M(c.Trend),c.Total,c.InMarket,c.Owned,c.MoneySpent,c.Dividend,c.Price,c.ProperPrice,M(c.Today),c.Daily.Select(M).ToImmutableArray(),c.Monthly.Select(M).ToImmutableArray());
+    // P8-16 market news (ECON-D039).
+    private static string M(StockNewsNameKind k) => k switch
+    {
+        StockNewsNameKind.Economy => "economy", StockNewsNameKind.Business => "business", StockNewsNameKind.Company => "company",
+        StockNewsNameKind.And => "and", StockNewsNameKind.Others => "others", _ => throw new ArgumentException("Invalid stock news name."),
+    };
+    private static StockNewsNameKind NameKind(string k) => k switch
+    {
+        "economy" => StockNewsNameKind.Economy, "business" => StockNewsNameKind.Business, "company" => StockNewsNameKind.Company,
+        "and" => StockNewsNameKind.And, "others" => StockNewsNameKind.Others, _ => throw new ArgumentException("Invalid stock news name."),
+    };
+    public static StockNewsRead News(StockNews n) => new(n.Sequence,n.Minute,n.Event,
+        n.Lines.Select(l => new StockNewsLineRead(l.Key,l.Names.Select(x => new StockNewsNameRead(M(x.Kind),x.Id)).ToArray())).ToArray());
+    private static StockNews M(StockNewsRead n) => new(n.Sequence,n.Minute,n.Event,
+        [..n.Lines.Select(l => new StockNewsLine(l.Key,[..l.Names.Select(x => new StockNewsName(NameKind(x.Kind),x.Id))]))]);
     private static StockMarketRead M(StockMarketState s) => new(M(s.BusinessTrend),s.NextEventDays.ToArray(),
-        s.Businesses.Select(b=>new StockBusinessRead(b.Id,b.MarketScale,M(b.Trend))).ToArray(),s.Companies.Select(Company).ToArray(),R(s.MajorCallback),R(s.MinorCallback));
+        s.Businesses.Select(b=>new StockBusinessRead(b.Id,b.MarketScale,M(b.Trend))).ToArray(),s.Companies.Select(Company).ToArray(),R(s.MajorCallback),R(s.MinorCallback),
+        s.News.Select(News).ToArray());
     private static StockMarketState M(StockMarketRead s) => new(M(s.BusinessTrend),[..s.NextEventDays],
-        s.Businesses.Select(b=>new StockMarketBusiness(b.Id,b.MarketScale,M(b.Trend))).ToImmutableArray(),s.Companies.Select(M).ToImmutableArray(),T(s.MajorCallback),T(s.MinorCallback));
+        s.Businesses.Select(b=>new StockMarketBusiness(b.Id,b.MarketScale,M(b.Trend))).ToImmutableArray(),s.Companies.Select(M).ToImmutableArray(),T(s.MajorCallback),T(s.MinorCallback),
+        [..s.News.Select(M)]);
     private static StadiumGameRead M(StadiumGame g) => new(g.Id,g.Opponent,g.DateMinute,
         g.Result is not {} r ? null : new(new(r.Score.Home,r.Score.Away),r.Audience,r.ReturningAudience),
         T(g.PlayCallback),T(g.TimeoutCallback),T(g.ReturnStartCallback),T(g.ReturnEndCallback));
@@ -89,7 +106,10 @@ public static class EconomyWire
             e.Stadiums.Any(s => s.Games.Length > StadiumState.MaximumGames || s.Past.Length > StadiumState.MaximumGames) ||
             e.Stocks is {} k && (k.Businesses.Length > MaximumBusinesses || k.Companies.Length > MaximumCompanies ||
                 k.NextEventDays.Length != StockMarketState.EventFrequencies ||
-                k.Companies.Any(c => c.Daily.Length != StockMarketCompany.LogLength || c.Monthly.Length != StockMarketCompany.LogLength)))
+                k.Companies.Any(c => c.Daily.Length != StockMarketCompany.LogLength || c.Monthly.Length != StockMarketCompany.LogLength) ||
+                k.News is null || k.News.Length > StockNews.Retained ||
+                k.News.Any(n => n is null || n.Lines is null || n.Lines.Length > StockNews.MaximumLines ||
+                    n.Lines.Any(l => l is null || l.Names is null || l.Names.Length > StockNewsLine.MaximumNames))))
             throw new ArgumentException("Economy wire limit/format.");
     }
 }

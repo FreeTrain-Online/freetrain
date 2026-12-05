@@ -5,11 +5,12 @@ using FreeTrain.Online.Simulation;
 namespace FreeTrain.Online.Session;
 
 // P8-15 stock trading authority (ECON-D018, D019, D031). A trade re-reviews its
-// company quote, whose amount is the unit price; an intervening update or trade
-// that moved the price is staleRevision. The domain then revalidates the units in
-// the market or held and the cash MAX. Refusals book, change and draw nothing: too
-// many units, too little cash or a stored price out of range is
-// operationUnavailable. Trades are admitted at any game time (ECON-D018).
+// company quote, whose amount is the unit price and whose reason is the market
+// status; an intervening update or trade that moved the price, or the market
+// closing, is staleRevision. The domain then revalidates the hours (ECON-D038,
+// P8-16), the units in the market or held and the cash MAX. Refusals book, change
+// and draw nothing: a closed market, too many units, too little cash or a stored
+// price out of range is operationUnavailable.
 public sealed partial class SessionHost
 {
     private string? TradeStock(TradeStockCommand command)

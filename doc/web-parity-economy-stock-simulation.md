@@ -99,6 +99,8 @@ so the catalog hash is unchanged.
   `Next2DExt`/`initParams` stay unported.
 - **No bookings and no news.** Updates book nothing (dividends are not paid in ExAV) and
   events produce no player-visible message; ECON-T008 requires an approved design first.
+  P8-16 (ECON-D039) records each fired event's composed message as saved market news;
+  draws and every other field are unchanged ([stock panels](web-parity-economy-stock-panels.md)).
 - **Checked conversions.** A double-to-integer cast that would leave its range rejects
   the minute instead of saturating; unreachable with bundled content.
 - **Share counts.** No bundled event changes `stocktotal`/`stockshare`, so the economy
@@ -114,6 +116,11 @@ trend, event dates, each business, each company's fields, trend, today and both 
 rings). Month rows list prices and dividends after the 01:00 update. The final row holds
 the full digest, event dates, prices, economy trend, sample counts and a digest of each
 stream's generator state.
+
+P8-16 re-authored the record for ECON-D040: the price log now opens at the opening price
+instead of ExAV's zero candles. The model and production both changed, and only the
+candle-bearing digests moved. Prices, dividends, events, trends and streams are as first
+recorded ([stock panels](web-parity-economy-stock-panels.md)).
 
 `scripts/economy-stock-traces.py --check` re-derives every trace from an independent
 model. It imports no production, client or content-compiler code: it reuses the P8-02

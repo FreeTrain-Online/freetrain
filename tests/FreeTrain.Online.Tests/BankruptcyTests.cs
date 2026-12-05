@@ -222,7 +222,7 @@ public class BankruptcyTests
     [Fact]
     public async Task Terrain_worlds_take_the_setting_as_railway_worlds_and_reference_worlds_have_none()
     {
-        var terrain = SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/terrain-v13.json")),TerrainProfiles.Resolve).Terrain!;
+        var terrain = SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/terrain-v14.json")),TerrainProfiles.Resolve).Terrain!;
         using (var host = new SessionHost(terrain,"owner",TerrainProfiles.Resolve,railwayResolver:RailwayProfiles.Resolve))
         {
             Assert.Equal("staleRevision",Assert.IsType<RejectedMessage>(await Send(host,new ConfigureBankruptcyCommand(E11,E12))).Code);

@@ -149,3 +149,9 @@ the `stock-economy`/`stock-effects`/`stock-tables` streams, bound to the world's
 `FreeTrain.Online.Content/StockMarketProfiles.cs`). `MixedSessionState` opens the
 market on a mixed world's first live minute (ECON-D037), and `EconomyScheduler.Dispatch`
 runs its updates. See the [stock simulation](../../doc/web-parity-economy-stock-simulation.md).
+
+P8-15 adds `StockTrading` (buy/sell, commission, MAX, holdings values). P8-16 gates trades
+on the open market (`StockMarketSchedule.Status`/`NextOpening`, ECON-D038) and keeps the
+newest 16 fired events as `StockMarketState.News` (`StockNews` lines with description keys
+and target-name tokens, ECON-D039); `StockEconomy.Compose` returns an event's lines. See
+the [stock panels](../../doc/web-parity-economy-stock-panels.md).

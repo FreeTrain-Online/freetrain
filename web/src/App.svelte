@@ -11,6 +11,9 @@
   import BankCounter from './BankCounter.svelte';
   import Bankbook from './Bankbook.svelte';
   import {createLoanWarningTracker,formatBankDate} from './lib/bank-counter.ts';
+  import StockMarket from './StockMarket.svelte';
+  import StockHoldings from './StockHoldings.svelte';
+  import {createNewsTracker,newsLines,type StockNews} from './lib/stock-market.ts';
   import {companyStatus} from './lib/subsidiary-market.ts';
   import BankruptcySettings,{type BankruptcyDraft} from './BankruptcySettings.svelte';
   import {createRescueTracker,loadBankruptcyMessage,rescueNoticeText} from './lib/bankruptcy.ts';
@@ -77,6 +80,13 @@
   // P8-12: one non-blocking notice per loan whose 30-day warning ran (ECON-D016), on every peer.
   const loanWarnings=createLoanWarningTracker();
   let loanNotices=$state<{id:string;due:string}[]>([]);
+  // P8-16 (ECON-D039, owner-approved): market news that names a held company or the
+  // whole economy is one non-blocking notice on every peer; the stock market panel
+  // can open on a company chosen in the holdings window.
+  let sharesMarket=$state<ReturnType<typeof StockMarket>>();
+  let sharesSelection=$state<string>();
+  const marketNews=createNewsTracker();
+  let newsNotices=$state<{id:string;entry:StockNews}[]>([]);
   // P8-08: shared increment draft (kept by the shell), this browser's message
   // preference, and one non-blocking notice per rescue receipt (ECON-D006).
   let bankruptcyDraft=$state<BankruptcyDraft>();
@@ -161,7 +171,7 @@
   $effect(() => { if (!live) { catalogOpen = false; panel = undefined; menu = false; mapSelection = undefined; navigation = undefined; creditsOpen = false; optionalCredits = undefined; licenseOpen = false; } });
   $effect(() => {
     if (read) {
-      if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); if (panel === 'inspector') panel = undefined; menu = false; mapSelection = undefined; informationStationId=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; bankruptcyDraft=undefined; bankruptcyNotices=[]; loanNotices=[]; navigation = undefined; }
+      if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); if (panel === 'inspector') panel = undefined; menu = false; mapSelection = undefined; informationStationId=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; bankruptcyDraft=undefined; bankruptcyNotices=[]; loanNotices=[]; newsNotices=[]; sharesSelection=undefined; navigation = undefined; }
       previousEpoch = read.worldEpoch;
     }
   });
@@ -176,6 +186,11 @@
     const current=read,fresh=loanWarnings.observe(current);
     if(!fresh.length)return;
     untrack(()=>{loanNotices=[...loanNotices,...fresh.map(l=>({id:`${current!.worldEpoch}:${l.id}:${l.dueMinute}`,due:l.dueMinute}))].slice(-4);});
+  });
+  $effect(() => {
+    const current=read,fresh=marketNews.observe(current);
+    if(!fresh.length)return;
+    untrack(()=>{newsNotices=[...newsNotices,...fresh.map(entry=>({id:`${current!.worldEpoch}:${entry.sequence}`,entry}))].slice(-4);});
   });
   let priorCityInspection:FixedCityInspection|undefined;
   $effect(()=>{
@@ -299,6 +314,7 @@
     if(panel==='accounts'&&accountSummary?.escape())return;
     if(panel==='market'&&subsidiaryMarket?.escape())return;
     if(panel==='bank'&&bankCounter?.escape())return;
+    if(panel==='shares'&&sharesMarket?.escape())return;
     if (panel) closePanel(); else map?.escape();
   }
   function uiFocus(event: FocusEvent) { if (!(event.target instanceof HTMLCanvasElement)) map?.suspendInput(); }
@@ -381,7 +397,7 @@
       {#snippet platformActions()}
         <button class="primary" type="submit" form="platform-properties-form" disabled={!platformCanApply}>{text.platformApply}</button><button type="button" disabled={view.pending} onclick={()=>platformProperties?.resetDraft()}>{text.resetDraft}</button>
       {/snippet}
-      <PanelFrame locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || (panel === 'inspector' && (mapSelection?.kind === 'station'||!!platformSelection))} footer={panel === 'inspector' ? platformSelection ? platformActions : mapSelection?.kind === 'station' ? stationActions : undefined : undefined}>
+      <PanelFrame locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || panel === 'shares' || (panel === 'inspector' && (mapSelection?.kind === 'station'||!!platformSelection))} footer={panel === 'inspector' ? platformSelection ? platformActions : mapSelection?.kind === 'station' ? stationActions : undefined : undefined}>
         {#if panel === 'fleet'}
           <FleetControls picked={deploymentPicked} onmap={v=>{deploymentPicking=v;if(v){deploymentPicked=undefined;map?.focusMap();}}} onpreview={p=>{deploymentPreview=p;}} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||menu||!!navigation||creditsOpen||!!optionalCredits||licenseOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
         {:else if panel === 'stations'}
@@ -485,6 +501,10 @@
           {#key read?.worldEpoch}<BankCounter bind:this={bankCounter} {model} {view}/>{/key}
         {:else if panel === 'bankbook'}
           <Bankbook {view} oncounter={source=>openPanel('bank',source)}/>
+        {:else if panel === 'shares'}
+          {#key `${read?.worldEpoch}:${sharesSelection}`}<StockMarket bind:this={sharesMarket} {model} {view} initial={sharesSelection}/>{/key}
+        {:else if panel === 'holdings'}
+          <StockHoldings {view} onmarket={(id:string|undefined,source?:HTMLElement)=>{sharesSelection=id;openPanel('shares',source);}}/>
         {:else if panel === 'session'}
           {#if reference}<p>{worldHint}</p>{/if}
           {#if read?.ruleset==='prototype-reference-1'}<p data-testid="compatibility-mode">{text.temporaryReferenceWorld}</p>{/if}
@@ -522,6 +542,7 @@
   {#if live}<p id="mutation-help" class="sr-only">{reference ? worldHint : text.observerHint}</p><p class="command-feedback" role="status" aria-live="polite" aria-atomic="true">{view.draftInterrupted ? text.draftInterrupted + ' ' : ''}{view.feedback === 'idle' || successExpired ? '' : text[view.feedback]}</p>
     <section class="bankruptcy-notices" aria-label={text.economyNotices} aria-live="polite" data-testid="bankruptcy-notices">
       {#each bankruptcyNotices as notice (notice.id)}<p class="bankruptcy-notice" data-sequence={notice.rescue.sequence}><span>{rescueNoticeText(notice.rescue,text,view.locale)}</span><button type="button" aria-label={text.bankruptcyDismiss} onclick={() => { bankruptcyNotices = bankruptcyNotices.filter(n => n.id !== notice.id); }}>×</button></p>{/each}
+      {#each newsNotices as notice (notice.id)}<p class="bankruptcy-notice news-notice" data-testid="shares-news-notice" data-sequence={notice.entry.sequence} data-event={notice.entry.event}><span>{text.sharesNewsNotice.replace('{text}',newsLines(notice.entry,view.locale).join(' / '))}</span><button type="button" aria-label={text.bankruptcyDismiss} onclick={() => { newsNotices = newsNotices.filter(n => n.id !== notice.id); }}>×</button></p>{/each}
       {#each loanNotices as notice (notice.id)}<p class="bankruptcy-notice bank-notice" data-testid="bank-notice" data-due={notice.due}><span>{text.bankLoanWarning.replace('{date}',formatBankDate(notice.due))}</span><button type="button" aria-label={text.bankruptcyDismiss} onclick={() => { loanNotices = loanNotices.filter(n => n.id !== notice.id); }}>×</button></p>{/each}
     </section>{/if}
 </div>

@@ -1,5 +1,5 @@
 import type {Snapshot,CityStructure} from '../../src/generated/contracts.ts';
-import seed from '../fixtures/fixed-city-v13.json.snapshot.json' with {type:'json'};
+import seed from '../fixtures/fixed-city-v14.json.snapshot.json' with {type:'json'};
 import {stationScene} from './station-scene.ts';
 import {cityProfile} from '../../src/lib/city-state.ts';
 import {WorldSpace} from '../../src/lib/map-geometry.ts';

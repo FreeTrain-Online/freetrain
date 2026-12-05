@@ -67,11 +67,11 @@ public class EconomyPersistenceTests
     static long FirstGame(MixedSessionState s) => s.World.Economy!.State.Stadiums[0].Games.Min(g => g.DateMinute);
 
     [Fact]
-    public void Every_family_round_trips_exactly_through_Save13_and_continues_identically_after_reopen()
+    public void Every_family_round_trips_exactly_through_Save14_and_continues_identically_after_reopen()
     {
         var before = Fixture(); var bytes = SaveCodec.Write(before);
         var node = JsonNode.Parse(bytes)!;
-        Assert.Equal(13,node["saveVersion"]!.GetValue<int>());Assert.Equal(13,SaveCodec.Version);Assert.Equal(16,ProtocolIdentity.Version);
+        Assert.Equal(14,node["saveVersion"]!.GetValue<int>());Assert.Equal(14,SaveCodec.Version);Assert.Equal(17,ProtocolIdentity.Version);
         var economy = node["mixed"]!["economy"]!;
         Assert.Equal(1,economy["format"]!.GetValue<int>());
         Assert.Equal(new[]{"2","3"},economy["subsidiaries"]!["listed"]!.AsArray().Select(l => l!["structureId"]!.GetValue<string>()));
@@ -109,7 +109,7 @@ public class EconomyPersistenceTests
     {
         // The P8-03/04 refusal is lifted: a railway-only world (no city) and a
         // city world both carry economy state when every callback is queued.
-        var railway = SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v13.json")),
+        var railway = SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v14.json")),
             TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!;
         var original = SaveCodec.Write(railway);
         var clock = Live(railway.Clock.Capture());
@@ -211,7 +211,7 @@ public class EconomyPersistenceTests
             File.WriteAllText(path+".delta.json",JsonSerializer.Serialize<WireMessage>(delta,WireJson.CreateOptions()));
         }
         // The committed web fixtures are exactly these deterministic publications.
-        var fixture = Path.Combine(AppContext.BaseDirectory,"Economy/economy-v13.json");
+        var fixture = Path.Combine(AppContext.BaseDirectory,"Economy/economy-v14.json");
         Assert.Equal(File.ReadAllBytes(fixture),SaveCodec.Write(before));
         Assert.Equal(File.ReadAllText(fixture+".delta.json"),JsonSerializer.Serialize<WireMessage>(delta,WireJson.CreateOptions()));
     }
@@ -331,7 +331,7 @@ public class EconomyPersistenceTests
     [Fact]
     public async Task Worlds_without_economy_offer_no_economic_authority()
     {
-        var railway = SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v13.json")),
+        var railway = SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v14.json")),
             TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!;
         using var host = Host(railway);
         var s = host.Snapshot(); var query = Query(s,"stadium","5");

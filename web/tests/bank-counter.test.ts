@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fixtures from '../../doc/parity/economy-fixtures.json' with {type:'json'};
-import save from './fixtures/bank-v13.json' with {type:'json'};
-import counter from './fixtures/bank-v13.json.counter.json' with {type:'json'};
-import closed from './fixtures/bank-v13.json.closed.json' with {type:'json'};
+import save from './fixtures/bank-v14.json' with {type:'json'};
+import counter from './fixtures/bank-v14.json.counter.json' with {type:'json'};
+import closed from './fixtures/bank-v14.json.closed.json' with {type:'json'};
 import {bankStatus,bankbookTabs,cancellationPayout,clamp,counterTabs,createLoanWarningTracker,debtLimit,depositAmountDue,depositFill,depositRate,
  depositRows,formatBankDate,formatCounterRate,formatListRate,inListOrder,interestDue,loanAmountDue,loanRate,loanRows,maturity,nextOpening,
  parseAmount,publishedBank,repayAllocation,reviewBasis,reviewChanged,termYears,totalToday,untilOpening} from '../src/lib/bank-counter.ts';

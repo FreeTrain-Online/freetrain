@@ -9,7 +9,7 @@ import {browserFixture} from './generated-fixtures.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {ready,closePanel,withoutStocks,withoutStockOpening} from './browser-helpers.ts';
-const boot='/api/bootstrap?protocolVersion=16&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const boot='/api/bootstrap?protocolVersion=17&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const snapshot=(page:Page)=>bootstrapSnapshot(page,boot);
 
 test('P5-14 Outside exit exchange and return agree for EN/JA peers through HTTP reopen and restart',async({page,browser,baseURL,worldServer,sessions})=>{
@@ -157,7 +157,7 @@ test('P5-13 limited movement timing and 39-passenger costs agree for EN/JA peers
 // Inventory regression is self-contained; the moving case below consumes a
 // gameplay-built save emitted by the focused backend movement test.
 function inventory(){
- const save=JSON.parse(readFileSync('../prototype/protocol/saves/fleet-v13.json','utf8'));
+ const save=JSON.parse(readFileSync('../prototype/protocol/saves/fleet-v14.json','utf8'));
  const sold=JSON.parse(readFileSync('../prototype/protocol/fixtures/delta-fleet-sale.json','utf8'));
  save.mixed=sold.mixed;save.revision=sold.revision;
  save.spatial.entities=save.spatial.entities.map((e:any)=>sold.entities.find((changed:any)=>changed.id===e.id)??e);
@@ -182,7 +182,7 @@ test('fleet Save10 two-peer load, scalar delta, rejected upload and reconnect re
   await expect.poll(async()=>(await snapshot(page)).tick).toBe('130090');
   await expect(peer.getByTestId('game-time')).not.toHaveText(beforeTime!);
   await sessions.checkpoint(observed[0],'scalar minute applied');for(const session of observed)await assertExact(session.latest()!.mixed!.fleet,save.mixed.fleet,"session.latest()!.mixed!.fleet");
-  const saved=await(await page.request.get('/api/saves/download')).json();expect(saved.saveVersion).toBe(13);await assertExact(withoutStockOpening(save.mixed,saved.mixed),save.mixed,"saved.mixed");
+  const saved=await(await page.request.get('/api/saves/download')).json();expect(saved.saveVersion).toBe(14);await assertExact(withoutStockOpening(save.mixed,saved.mixed),save.mixed,"saved.mixed");
   const bad=structuredClone(saved);bad.mixed.fleet.trains[0].controllerId='999';
   const current=await snapshot(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+current.worldEpoch,{data:Buffer.from(JSON.stringify(bad))})).status()).toBe(400);
