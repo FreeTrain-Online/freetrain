@@ -12,7 +12,7 @@
   "ECON-D037",
   "ECON-D040"
  ],
- "fixturesSha256": "feaf2382d5efc69ee84c16a242693cb93b76282e71e6e58919e19461e176cad2",
+ "fixturesSha256": "01e467266730316c0a51e55796f5dba0b6dfe41550a09247a5c534278ad44653",
  "model": "scripts/economy-stock-traces.py: P8-02 oracle arithmetic, own Shift_JIS event interpreter, own seeded subtractive generator and stream-seed derivation; no production imports",
  "digest": "sha256 of comma-separated integers: economy trend (current, turning, target, velocity bits, steps), eight next event days, per business (scale, trend), per company (capital, sales, five capacities, trend, total, in market, owned, money spent, dividend bits, price, proper price, today and 31 daily and 31 monthly candles as start, high, low, end); day digests hash each update vector of the day plus a newline",
  "generatorCheck": {
@@ -12827,5 +12827,5 @@
    }
   }
  ],
- "sha256": "3260ae5275b822b6530a9135c6960f022d97bb2f1bbd9341dbb0bda397815c59"
+ "sha256": "5032fdaa7fd7964ff56f29786dccb1815b3e778e42dff0c0ab646edb2c977d16"
 }

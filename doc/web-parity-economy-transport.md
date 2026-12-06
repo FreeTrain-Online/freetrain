@@ -120,6 +120,9 @@ P8-15 delivers `tradeStock`; see [stock trading](web-parity-economy-stock-tradin
 P8-16 moves the economy to **Save 14/protocol 17**: `stocks` gains the required `news`
 log (at most 16 entries; ECON-D039) and the `company` quote's reason reports a closed
 market (ECON-D038). See [stock panels](web-parity-economy-stock-panels.md).
+P8-17 builds and removes stadiums with the existing `editFixedCity` command and adds
+the `city-stadium` provider input within Save 14/protocol 17; see the
+[stadium construction](web-parity-economy-stadium-construction.md).
 
 ## Verification
 

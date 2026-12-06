@@ -5,7 +5,9 @@ using System.Collections.Immutable;
 
 namespace FreeTrain.Online.Simulation;
 
-public enum CityStructureKind { Fixed, Variable, Half }
+// Stadium (P8-17): the soccer stadium plug-in's anonymous StructureContributionImpl,
+// a FixedSizeStructureContribution built only by its own special-structure tool.
+public enum CityStructureKind { Fixed, Variable, Half, Stadium }
 // Immutable origin boxes shared across graphs, so a re-derived city owner keeps
 // the same Footprint instance (identity is only ever a shortcut for equality).
 // Keys are bounded by the catalog's sizes and heights.
@@ -20,7 +22,7 @@ public sealed record CityContentBinding(DefinitionReference Reference, string So
 public sealed record CityHalfVariant(int Direction, int Side, int Color);
 public sealed record CityStructureDefinition(DefinitionReference Reference, CityStructureKind Kind, string Name,
     int SizeX, int SizeY, int MinimumHeight, int MaximumHeight, long UnitPrice, Population? Population,
-    bool ComputerCannotBuild, ImmutableArray<CityHalfVariant> HalfVariants = default)
+    bool ComputerCannotBuild, ImmutableArray<CityHalfVariant> HalfVariants = default, int Capacity = 0)
 {
     public int Area => checked(SizeX * SizeY);
     public long PricePerArea => Kind==CityStructureKind.Half ? checked(UnitPrice*2) : UnitPrice / Area; // Source integral division before double exposure.
@@ -92,6 +94,8 @@ public sealed class CityProfile
                 string.IsNullOrWhiteSpace(d.Name) ||
                 d.SizeX is <1 or >32 || d.SizeY is <1 or >32 || d.MinimumHeight<1 || d.MaximumHeight<d.MinimumHeight ||
                 d.MaximumHeight>256 || d.UnitPrice<0 || d.Kind!=CityStructureKind.Variable && d.MinimumHeight!=d.MaximumHeight ||
+                (d.Kind==CityStructureKind.Stadium) != (d.Capacity>0) || d.Capacity<0 ||
+                d.Kind==CityStructureKind.Stadium && d.Population?.Kind!="StadiumPopulation" ||
                 d.Kind==CityStructureKind.Half && (d.SizeX!=1 || d.SizeY!=1 || d.HalfVariants.IsDefaultOrEmpty ||
                     d.HalfVariants.Any(v=>v==null || v.Direction is <0 or >7 || v.Direction%2!=0 || v.Side is <0 or >1 || v.Color<0))) ||
             Roads.Any(d=>d == null || !refs.Contains(d.Reference) || string.IsNullOrWhiteSpace(d.Style) ||
@@ -100,8 +104,9 @@ public sealed class CityProfile
             throw new ArgumentException("Invalid city definitions.");
         foreach(var d in Structures) { d.Population?.Validate(); d.Price(d.MaximumHeight); d.Footprint(d.MaximumHeight); }
         foreach(var d in Ground) d.Population?.Validate();
-        if(Structures.Any(d=>source[d.Reference].SourceType!=(d.Kind switch {CityStructureKind.Fixed=>"commercial",CityStructureKind.Variable=>"varHeightBuilding",_=>"HalfVoxelStructure"}) ||
-                source[d.Reference].Handler!=(d.Kind switch {CityStructureKind.Fixed=>"fixed-3d",CityStructureKind.Variable=>"variable-height",_=>"half-voxel"}) ||
+        if(Structures.Any(d=>source[d.Reference].SourceType!=(d.Kind switch {CityStructureKind.Fixed=>"commercial",CityStructureKind.Variable=>"varHeightBuilding",
+                    CityStructureKind.Stadium=>"anonymous",_=>"HalfVoxelStructure"}) ||
+                source[d.Reference].Handler!=(d.Kind switch {CityStructureKind.Fixed or CityStructureKind.Stadium=>"fixed-3d",CityStructureKind.Variable=>"variable-height",_=>"half-voxel"}) ||
                 source[d.Reference].ComputerCannotBuild!=d.ComputerCannotBuild) ||
             Roads.Any(d=>source[d.Reference].SourceType!="road" || source[d.Reference].Handler!="road") ||
             Ground.Any(d=>source[d.Reference].SourceType!="land" || source[d.Reference].Handler!=d.Handler || source[d.Reference].ComputerCannotBuild!=d.ComputerCannotBuild))

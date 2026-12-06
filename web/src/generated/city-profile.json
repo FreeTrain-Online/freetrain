@@ -3,7 +3,7 @@
     {
       "id": "exav-stable-bundled",
       "version": "2",
-      "catalogHash": "dff3557298dfb980df45cb7a753f8580ae1b5bdb14b529ba88b722918741a8fe"
+      "catalogHash": "0d444d7e85fc1f941e8595aa29dc4eb6a86cc88c71017057ab07a249aa65f86f"
     }
   ],
   "propertyDefinition": {
@@ -2180,6 +2180,30 @@
       },
       "computerCannotBuild": false,
       "halfVariants": []
+    },
+    {
+      "reference": {
+        "packId": "exav-stable-bundled",
+        "contributionId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+        "recipeId": "{0EB17496-838E-43c8-941F-896EAF9396AF}"
+      },
+      "kind": "stadium",
+      "sizeX": 10,
+      "sizeY": 6,
+      "minimumHeight": 2,
+      "maximumHeight": 2,
+      "unitPrice": "330000000",
+      "population": {
+        "kind": "StadiumPopulation",
+        "base": 10,
+        "factor": 1,
+        "entering": 10,
+        "children": [],
+        "tables": []
+      },
+      "computerCannotBuild": false,
+      "halfVariants": [],
+      "capacity": 40000
     },
     {
       "reference": {

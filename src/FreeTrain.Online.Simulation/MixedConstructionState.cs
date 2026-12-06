@@ -36,8 +36,11 @@ public sealed class MixedConstructionState
         IEnumerable<AccountCall> calls, GameTime time, string operation)
     {
         ArgumentNullException.ThrowIfNull(economy);
-        var candidate = World.Replace(expectedRevision,World.Terrain,World.Spatial.Capture(),World.Voxels,World.Slopes,
-            World.SpeedLimits,economy:economy);
+        // P8-17: a stadium's special listener carries PopulationImpl populs/enters;
+        // a game-day phase that changes them updates it in the same successor.
+        var (stations, spatial, city) = StadiumListeners.Sync(World, economy);
+        var candidate = World.Replace(expectedRevision,World.Terrain,spatial ?? World.Spatial.Capture(),World.Voxels,World.Slopes,
+            World.SpeedLimits,stations:stations,city:city,economy:economy);
         return new(candidate,Accounts.Post(calls,candidate.Revision,time,operation));
     }
 }

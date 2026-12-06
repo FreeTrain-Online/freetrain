@@ -214,6 +214,33 @@ public static class EconomyScheduler
     }
 }
 
+// ---- Stadium listener population (PopulationImpl, SpecialStationListenerImpl) ----
+public static class StadiumListeners
+{
+    // The source listener reads PopulationImpl.populs/enters live. The port's
+    // listener stores them, so an economy successor that changes a stadium's
+    // Base/Entering rewrites that provider and advances its owner's revision
+    // (published like every other provider change). Null: nothing changed.
+    internal static (StationGraph? Stations, SpatialState? Spatial, CityGraph? City) Sync(MixedWorld world, EconomyGraph economy)
+    {
+        if (economy.State.Stadiums.IsEmpty || world.Stations is not {} stations || world.City is not {} city) return (null, null, null);
+        var changed = new HashSet<long>();
+        var listeners = stations.Listeners.Select(l =>
+        {
+            if (l.Provider is not { Input: CityGraph.StadiumInput } provider) return l;
+            var s = economy.State.Stadiums.FirstOrDefault(x => x.OwnerId == l.ProviderId);
+            if (s == null || provider.Population.Base == s.Base && provider.Population.Entering == s.Entering) return l;
+            changed.Add(l.ProviderId);
+            return l with { Provider = CityGraph.StadiumProvider(s.Base, s.Entering) };
+        }).ToImmutableArray();
+        if (changed.Count == 0) return (null, null, null);
+        var entities = world.Spatial.Entities.Select(e => changed.Contains(e.Id) ? e with { Revision = checked(e.Revision + 1) } : e).ToImmutableArray();
+        var graph = new StationGraph(stations.Profile, stations.Buildings, stations.Platforms, stations.Passages,
+            stations.NextStationName, stations.NextPlatformName, listeners, stations.ListenerMemberships);
+        return (graph, new(world.Spatial.NextEntityId, entities), city.WithSpatialRevisions(entities));
+    }
+}
+
 // ---- Owner teardown (ECON-D029/D030) ----
 public static class EconomyTeardown
 {

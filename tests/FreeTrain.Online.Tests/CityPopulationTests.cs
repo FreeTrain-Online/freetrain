@@ -125,7 +125,9 @@ public class CityPopulationTests
     public void All_129_registered_building_bindings_retain_exact_actual_producer_identity_geometry_and_hourly_queries()
     {
         var profile=RailwayProfiles.Bundled.City!;var count=0;var producers=0;
-        foreach(var d in profile.Structures)
+        // The P8-17 stadium exists only with its stadium state and special
+        // listener (StadiumConstructionTests); these are the 129 building bindings.
+        foreach(var d in profile.Structures.Where(d=>d.Kind!=CityStructureKind.Stadium))
         {
             var height=d.MaximumHeight;
             var owner=new CityStructure(1,0,d.Reference,new(20,20,2),height,true,new(0,0),

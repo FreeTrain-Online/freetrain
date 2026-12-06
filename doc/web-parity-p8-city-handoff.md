@@ -138,6 +138,13 @@ To deliver the stadium, P8 must:
 The listener asymmetry and the atomic-effect rules in the P6 handoff apply
 unchanged.
 
+**P8-17 update (6 December).** Items 1 and 2 are delivered: the `city-stadium` input
+(special, no land value) and its codec, and stadium construction through
+`CityConstruction` with completion-time booking and listener attachment. The game
+phases already drive `Base`/`Entering` on the listener; item 3's trace proof and item
+4's properties remain P8-18 and P8-19. See the
+[stadium construction](web-parity-economy-stadium-construction.md).
+
 Independent witnesses: `StationDemandTests` (special range and uncapped share,
 creation-order traces) and `StationPassengerExchangeTests`.
 

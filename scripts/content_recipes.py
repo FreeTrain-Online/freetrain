@@ -150,6 +150,9 @@ def slices(node, dimensions, mode):
     return list(records.values())
 
 
+STADIUM_STRUCTURE = 'freetrain.world.soccerstadium.StructureContributionImpl'
+
+
 class Compiler:
     def __init__(self, catalog):
         self.catalog = catalog
@@ -211,7 +214,10 @@ class Compiler:
                 fields[key] = str(integer(v['text'], -(2**63) if key=='price' and t!='train' else -(2**31),
                                           2**63-1 if key=='price' and t!='train' else 2**31-1))
         handler='metadata'
-        if t in ('commercial','station','railStationary'):
+        # The soccer stadium's anonymous StructureContributionImpl is a
+        # FixedSizeStructureContribution: the same 3D sprite loader as
+        # commercial structures reads its <sprite> (P8-17).
+        if t in ('commercial','station','railStationary') or d['implementation']['name']==STADIUM_STRUCTURE:
             size=pair(text(e,'size')); h=integer(text(e,'height'),1,256)
             self.load('voxel',child(e,'sprite'),[*size,h],'3d'); handler='fixed-3d'; fields['size']=size
         elif t=='varHeightBuilding':

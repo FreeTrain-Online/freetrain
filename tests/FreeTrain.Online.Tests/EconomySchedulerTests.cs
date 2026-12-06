@@ -58,8 +58,9 @@ public class EconomySchedulerTests
     static MixedConstructionState CityState() => new(EconomyStateTests.CityWorld());
     static EconomyCandidate WithEconomy(MixedConstructionState c, EconomyState economy, ClockState clock, RandomStreamsState random,
         IEnumerable<AccountCall>? calls = null, string operation = "economy") =>
-        new(c.ReplaceEconomy(c.World.Revision,new EconomyGraph(economy),calls ?? [],new(clock.AbsoluteMinute),operation),clock,random);
-    // Opens a stadium on protected host 5 (or another) exactly as its constructor would.
+        new(StadiumTestHosts.ReplaceEconomy(c,new EconomyGraph(economy),calls ?? [],new(clock.AbsoluteMinute),operation),clock,random);
+    // Opens a stadium on host 5 (or another) exactly as its constructor would; the
+    // completed stadium structure and its listener come with it (StadiumTestHosts).
     static EconomyCandidate OpenStadium(long builtAt, IEnumerable<int> draws, MixedConstructionState? state = null, long host = 5, EconomyState? economy = null)
     {
         state ??= CityState();
@@ -362,14 +363,16 @@ public class EconomySchedulerTests
             var clock=Live(a.Clock);var random=RandomStreams.Restore(Script(a.Random,"stadium",schedule));
             var (s,receipts)=StadiumSeason.Open(second,40_000,330_000_000,clock,random["stadium"]);
             var e=a.Construction.World.Economy!.State;
-            return new(a.Construction.ReplaceEconomy(a.Construction.World.Revision,new(e with {Stadiums=e.Stadiums.Add(s).OrderBy(x=>x.OwnerId).ToImmutableArray()}),
+            return new(StadiumTestHosts.ReplaceEconomy(a.Construction,new(e with {Stadiums=e.Stadiums.Add(s).OrderBy(x=>x.OwnerId).ToImmutableArray()}),
                 receipts,clock.Time,EconomyOperations.StadiumCompletion),clock.Capture(),random.Capture());
         }
         int Audience(EconomyCandidate c,long owner) => c.Construction.World.Economy!.State.Stadiums.Single(s=>s.OwnerId==owner).Games.Single(g=>g.Id==1).Result!.Audience;
         // Attendance draws 0 and 39999 (bound 11,625 on a first match).
         int[] game=[(int)(0.5/11_625*int.MaxValue),(int)(0.1*int.MaxValue),(int)(0.1*int.MaxValue),(int)(5.5/18*int.MaxValue),
             (int)(11_624.5/11_625*int.MaxValue),(int)(0.1*int.MaxValue),(int)(0.1*int.MaxValue),(int)(5.5/18*int.MaxValue)];
-        foreach(var (first,second) in new[]{(5L,1L),(1L,5L)})
+        // P8-17: hosts are real stadiums, allocated when each completes, so a
+        // later-registered stadium always has the higher id.
+        foreach(var (first,second) in new[]{(5L,9L)})
         {
             var c=Two(first,second);var due=NextDue(c);
             Assert.Equal(2,c.Clock.Pending.Count(a=>a.DueMinute==due));
@@ -387,7 +390,7 @@ public class EconomySchedulerTests
         // leaves Int64, ECON-D013) discards both games and draws. Before P8-11 this
         // used a closed loan's surviving due (ECON-Q002), now unrepresentable (ECON-D036).
         {
-            var c=Two(5,1);var due=NextDue(c);var s=c.Construction.World.Economy!.State;
+            var c=Two(5,9);var due=NextDue(c);var s=c.Construction.World.Economy!.State;
             var clock=Live(c.Clock);
             var reg=clock.ScheduleAt(EconomyHandlers.LoanDue(1),due);
             var loan=new BankLoan(1,long.MaxValue-10,BankTimers.LoanRate(60*Day),due-60*Day,due,100,false,new(reg,reg,due,EconomyHandlers.LoanDue(1),0),null);

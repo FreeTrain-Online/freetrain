@@ -36333,11 +36333,19 @@
          "game": 2
         }
        ],
-       "booking": null
+       "booking": {
+        "kind": "spend",
+        "genre": "{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}",
+        "amount": 30000000
+       }
       },
       "adapted": {
        "remaining": [],
-       "booking": null
+       "booking": {
+        "kind": "spend",
+        "genre": "{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}",
+        "amount": 30000000
+       }
       }
      },
      "classification": "plan-adaptation",
@@ -39189,5 +39197,5 @@
    "popularity": 80
   }
  ],
- "sha256": "02a306b79cb9db1e588e249f5922ceac3ef258bcb8c7942403082441701249e4"
+ "sha256": "70dcc3d82716ff759d8861ac46788ee33843d1455ace45f08052a15062f7926e"
 }

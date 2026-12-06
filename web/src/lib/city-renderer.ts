@@ -57,7 +57,7 @@ export class CityRenderPlan {
       if(recipe.handler!==(d.kind==='variable'?'variable-height':'fixed-3d'))throw new Error('City footprint recipe unavailable: '+b.definition.recipeId);
       const expanded=d.kind==='variable'?variableFrames(recipe,b.height):recipe.frames;
       const construction=new Map(b.construction.map(c=>[key(c.offset),c.cell]));
-      this.tops.set(b.id,b.location.z+b.height);this.colors.set(b.id,d.kind==='variable'?'#808080':'#b37333');
+      this.tops.set(b.id,b.location.z+b.height);this.colors.set(b.id,d.kind==='variable'?'#808080':d.kind==='stadium'?'#3373b3':'#b37333'); // StadiumStructure.hcColor (51,115,179)
       for(let x=0;x<d.sizeX;x++)for(let y=0;y<d.sizeY;y++)for(let z=0;z<b.height;z++) {
         const p={x:b.location.x+x,y:b.location.y+y,z:b.location.z+z},s=space.storage(p),index=s.v*space.horizontalSize+s.h;
         this.occupied.add(key(p));this.columnIndices.add(index);

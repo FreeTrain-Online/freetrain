@@ -22,6 +22,9 @@ public static class CityConstruction
         var price=definition.Price(height);
         return caller==CityConstructionCaller.CatalogPlayer ? ConstructionBooking.Spend(price,AccountGenre.Subsidiaries) : ConstructionBooking.None;
     }
+    // A completed stadium is a PThreeDimStructure: StadiumStructure.remove calls
+    // base.remove(), which spends the same 500000*sizeX*sizeY (30,000,000 for
+    // 10x6) under Subsidiaries (P8-17 finding ECON-F006).
     public static ConstructionBooking RemovalBooking(CityStructureDefinition definition,bool site) => site ? ConstructionBooking.None :
         // Preserve source Int32 arithmetic; reject overflow rather than publish a
         // wrapped negative charge. A whole half owner has the source flat fee.
@@ -215,6 +218,31 @@ public static class CityConstruction
         foreach(var registration in EconomyTeardown.Registrations(world,after.World)) clock.Unregister(registration);
         return (after,charges.ToImmutable());
     }
+    // P8-17: FixedSizeStructController's CompletionHandler creates the
+    // StadiumStructure. Its constructor (PThreeDimStructure) occupies the
+    // voxels, attaches SpecialStationListenerImpl (reach 20, uncapped share),
+    // registers the 30-day decay, spends the declared price under the team
+    // genre, registers the new-year one-shot and schedules four fixtures, each
+    // drawing on the `stadium` stream (StadiumSeason.Open). Everything is one
+    // successor; the listener precedes the economy registrations as in source.
+    private static MixedConstructionState CompleteStadium(MixedConstructionState before,CityStructure site,CityStructure updated,
+        Clock clock,RandomStreams random)
+    {
+        var world=before.World;var graph=world.City!;
+        var d=graph.Profile.Structure(site.Definition);
+        var id=world.Spatial.NextEntityId;var nextId=checked(id+1);
+        updated=updated with {Id=id,Revision=0,Owned=true,Subsidiary=null,Construction=[]};
+        var state=graph.State with {
+            Producers=graph.State.Producers.Add(new(id,d.Reference,site.Height)),
+            Structures=graph.State.Structures.Replace(site,updated),
+            Fences=graph.State.Fences.Where(f=>f.HostOwnerId!=site.Id).ToImmutableArray()};
+        var (stadium,receipts)=StadiumSeason.Open(id,d.Capacity,d.Price(site.Height),clock,random["stadium"]);
+        if(receipts.Any(r=>r.Earn)) throw new InvalidOperationException("Stadium completion only spends.");
+        var economy=world.Economy?.State ?? EconomyState.Empty;
+        economy=economy with {Stadiums=economy.Stadiums.Add(stadium).OrderBy(x=>x.OwnerId).ToImmutableArray()};
+        return Replace(before,state,nextId,new(receipts.Select(r=>new AccountCharge(r.Genre,r.Amount))),clock.Time,
+            EconomyOperations.StadiumCompletion,attach:id,economy:new EconomyGraph(economy));
+    }
     public static CityCandidate Remove(CityCandidate before,long ownerId)
     {
         var world=before.Construction.World;var graph=world.City!;var s=graph.Structure(ownerId);
@@ -339,6 +367,8 @@ public static class CityConstruction
         var state=graph.State;
         var nextId=before.World.Spatial.NextEntityId;
         StationGraph? stations=null;
+        if(complete && graph.Profile.Structure(site.Definition).Kind==CityStructureKind.Stadium)
+            return CompleteStadium(before,site,updated,clock,random);
         if(complete)
         {
             // Remove site, create a fresh owner, then attach population at source

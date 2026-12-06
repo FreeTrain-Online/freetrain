@@ -15,6 +15,8 @@ export const cityOwners=(c:City|undefined)=>c?[...c.properties,...c.structures,.
 export const cityTimers=(c:City|undefined):MixedAction[]=>c?[...c.structures.flatMap(s=>[...s.construction.map(v=>v.callback),s.subsidiary?.callback]),c.heatCallback,c.developmentCallback].filter((a):a is MixedAction=>!!a):[];
 const structureDefinition=(d:Definition)=>profile.structures.find(s=>same(s.reference,d));
 const groundDefinition=(d:Definition)=>profile.ground.find(s=>same(s.reference,d));
+// P8-17: the soccer stadium structure (its own special-structure tool).
+export const stadiumDefinition=(d:Definition)=>{const s=structureDefinition(d);return s?.kind==='stadium'?s:undefined;};
 const price=(d:NonNullable<ReturnType<typeof structureDefinition>>,height:number)=>BigInt(d.unitPrice)*BigInt(d.kind==='variable'?height:1);
 export function validCity(read:Snapshot):boolean {
  const c=read.mixed?.city;
@@ -23,6 +25,9 @@ export function validCity(read:Snapshot):boolean {
  if(!c)return listeners.every(l=>!l.provider||l.provider.input==='controlled');
  const space=new WorldSpace(read.map.width,read.map.height,read.map.levels),entities=entitiesById(read.entities!);
  const owners=cityOwners(c),ids=new Set(owners.map(o=>o.id)),producers=new Map(c.producers.map(p=>[p.ownerId,p]));
+ const stadiums=new Map((read.mixed?.economy?.stadiums??[]).map(t=>[t.ownerId,t]));
+ if(c.structures.some(s=>!s.construction.length&&structureDefinition(s.definition)?.kind==='stadium'&&
+  !listeners.some(l=>l.providerId===s.id)))return false;
  const reserved=new Set([...(read.mixed!.stationGraph?.buildings??[]).map(o=>o.id),
   ...(read.mixed!.stationGraph?.platforms??[]).map(o=>o.id),...(read.mixed!.fleet?.trains??[]).flatMap(t=>[t.id,...t.cars.map(v=>v.id)]),
   ...(read.mixed!.fleet?.groups??[]).map(o=>o.id),...(read.mixed!.fleet?.controllers??[]).map(o=>o.id)]);
@@ -53,7 +58,8 @@ export function validCity(read:Snapshot):boolean {
   if(s.halves.length&&(!s.owned||s.construction.length||new Set(s.halves.map(h=>h.side)).size!==s.halves.length||new Set(s.halves.map(h=>h.direction%4)).size!==1||s.halves.some(h=>{
    const v=structureDefinition(h.definition);return !v||v.kind!=='half'||!v.halfVariants.some(f=>f.direction===h.direction&&f.side===(h.side==='back'?0:1)&&f.color===h.color);
   })))return false;
-  const value=s.construction.length?0n:d.kind==='variable'?price(d,s.height):BigInt(s.subsidiary?.marketPrice??'-1');
+  // A completed stadium (PThreeDimStructure) is valued at its declared price.
+  const value=s.construction.length?0n:d.kind==='variable'||d.kind==='stadium'?price(d,s.height):BigInt(s.subsidiary?.marketPrice??'-1');
   if(!owner(s,s.definition,d.sizeX,d.sizeY,d.kind==='half'?1:s.height,s.owned,false,value,false))return false;
   if(s.construction.length){
    const offsets=new Set(s.construction.map(v=>key(v.offset)));
@@ -61,7 +67,8 @@ export function validCity(read:Snapshot):boolean {
     v.offset.x<0||v.offset.x>=d.sizeX||v.offset.y<0||v.offset.y>=d.sizeY||v.offset.z<0||v.offset.z>=s.height||
     v.cell.needsDoor&&v.offset.x===0&&v.offset.y===d.sizeY-1||(v.cell.state<4)!==!!v.callback||
     v.callback&&(v.callback.handlerId!==`city/construction/${s.id}/${v.offset.x}/${v.offset.y}/${v.offset.z}`||v.callback.interval!=='0'||BigInt(v.callback.dueMinute)-BigInt(read.tick)>119n)))return false;
-  }else if(!s.subsidiary)return false;
+  }else if(d.kind==='stadium'?s.subsidiary||!s.owned||!stadiums.has(s.id):!s.subsidiary)return false;
+  if(d.kind==='stadium'&&s.caller!=='legacyplayer')return false;
   if(s.subsidiary&&(BigInt(s.subsidiary.marketPrice)<0n||BigInt(s.subsidiary.totalLandValue)<0n||s.subsidiary.callback&&
     (s.subsidiary.callback.handlerId!==`city/subsidiary/${s.id}`||s.subsidiary.callback.interval!=='0')))return false;
  }
@@ -97,6 +104,11 @@ export function validCity(read:Snapshot):boolean {
   if(!ids.has(l.providerId)){if(l.provider&&l.provider.input!=='controlled')return false;continue;}
   const p=producers.get(l.providerId),v=l.provider;if(!p||!v)return false;
   const s=c.structures.find(s=>s.id===l.providerId),d=s?structureDefinition(p.initialDefinition):undefined,g=s?undefined:groundDefinition(p.initialDefinition);
+  // P8-17: the stadium's special listener mirrors its PopulationImpl populs/enters.
+  if(d?.kind==='stadium'){const t=stadiums.get(l.providerId);
+   if(!t||v.input!=='city-stadium'||!v.special||v.landValue!==0||v.xySize!==1||v.zSize!==1||
+    !equal(v.population,{kind:'StadiumPopulation',base:t.base,factor:1,entering:t.entering,children:[],tables:[]}))return false;
+   continue;}
   const population=d?.kind==='variable'?{kind:'MultiplierPopulation',base:0,factor:p.initialHeight,entering:0,children:[d.population],tables:[]}:d?.population??g?.population;
   if(v.input!==`city-${d?.kind??'ground'}`||v.special||v.xySize!==(d?d.sizeX*d.sizeY:1)||v.zSize!==(s&&d?.kind!=='half'?p.initialHeight:1)||!equal(v.population,population))return false;
  }

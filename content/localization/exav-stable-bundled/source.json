@@ -3025,6 +3025,24 @@
       "sourceSha256": "f0adca830f29e967d5fa2bc3bea33ebc415f897f620ea1227904fae45204989b",
       "originalText": "切妻二階建てH",
       "originalTextSha256": "d2f11d803d63e8391e8ed86d4046a40e78fe6c63d2d2b9b4ed2222aa69ba0728"
+    },
+    "org.kohsuke.freetrain.soccerStadium/{0EB17496-838E-43c8-941F-896EAF9396AF}/name": {
+      "pluginId": "org.kohsuke.freetrain.soccerStadium",
+      "contributionId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+      "field": "name",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/plugin.xml",
+      "sourceKey": "plug-in/contribution:{0EB17496-838E-43c8-941F-896EAF9396AF}/name[0]/text()",
+      "sourceSha256": "de6108fd34b1c19ca810ebea5eb883815a62cb9678fccc421781e8683eceeaa1",
+      "originalText": "サッカースタジアム",
+      "originalTextSha256": "2bb450a1bf272505cc6e2f3f226ccdf65d78faff781b1bae55b49cc686268537",
+      "englishDonor": {
+        "revision": "1f755ca6f291253b8cd5024ef53402b85d467170",
+        "path": "plugins/org.kohsuke.freetrain.soccerStadium/plugin.xml",
+        "key": "plug-in/contribution:{0EB17496-838E-43c8-941F-896EAF9396AF}/name[0]/text()",
+        "text": "Soccer Stadium",
+        "sourceSha256": "2708c9a440d409d7294bc95e740dafcfa28154fb7bdb8caf12bace96bdc52183"
+      },
+      "comparison": "changed-text; meaning-review-required"
     }
   }
 }

@@ -41,9 +41,17 @@ public class CityStateTests
     static Location Point(JsonElement a) => new(a[0].GetInt32(),a[1].GetInt32(),a[2].GetInt32());
 
     [Fact]
-    public void Prepared_bindings_cover_all_reviewed_city_declarations_without_enabling_empty_or_P8_content()
+    public void Prepared_bindings_cover_all_reviewed_city_declarations_and_enable_only_the_P8_stadium_structure()
     {
-        Assert.Equal(209,Profile.Bindings.Length);Assert.Equal(129,Profile.Structures.Length);
+        Assert.Equal(209,Profile.Bindings.Length);Assert.Equal(130,Profile.Structures.Length);
+        // P8-17: the soccer stadium's anonymous StructureContributionImpl (10x6x2,
+        // 330,000,000, capacity 40,000, PopulationImpl); its picker stays a binding.
+        var stadium=Profile.Structures.Single(d=>d.Kind==CityStructureKind.Stadium);
+        Assert.Equal(("{0EB17496-838E-43c8-941F-896EAF9396AF}",10,6,2,330_000_000L,40_000,"StadiumPopulation",10,10),
+            (stadium.Reference.ContributionId,stadium.SizeX,stadium.SizeY,stadium.MinimumHeight,stadium.UnitPrice,stadium.Capacity,
+             stadium.Population!.Kind,stadium.Population.Base,stadium.Population.Entering));
+        Assert.Equal(("anonymous","fixed-3d"),Profile.Bindings.Where(b=>b.Reference==stadium.Reference).Select(b=>(b.SourceType,b.Handler)).Single());
+        Assert.All(Profile.Structures.Where(d=>d.Kind!=CityStructureKind.Stadium),d=>Assert.Equal(0,d.Capacity));
         Assert.Equal(66,Profile.Ground.Length);Assert.Equal(3,Profile.Roads.Length);
         Assert.Equal(66,Profile.Structures.Count(d=>d.Kind==CityStructureKind.Fixed));
         Assert.Equal(55,Profile.Structures.Count(d=>d.Kind==CityStructureKind.Variable));

@@ -774,7 +774,11 @@ def stadium_upkeep(i):
                     label=dict(wins=st['wins'], losses=st['matches'] - st['wins'] - st['draws'], draws=st['draws']),
                     nextAt=text(minute(i['at']) + 365 * DAY))
     survivors = [p for p in i['pending'] if p['kind'] not in ('gameDate', 'decay', 'newYear')]
-    return dict(source=dict(remaining=survivors, booking=None), adapted=dict(remaining=[], booking=None))
+    # StadiumStructure.remove calls base.remove(): PThreeDimStructure.remove spends
+    # STRUCTURE_DESTRUCTION_UNIT_COST * size.x * size.y = 500000 * 10 * 6 under
+    # SUBSIDIARIES (P8-17 finding ECON-F006; P8-02 recorded no booking).
+    booking = dict(kind='spend', genre=GENRE_ORDER[2], amount=500_000 * 10 * 6)
+    return dict(source=dict(remaining=survivors, booking=booking), adapted=dict(remaining=[], booking=booking))
 
 
 def stadium_season(i, doc):

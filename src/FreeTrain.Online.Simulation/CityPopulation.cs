@@ -15,7 +15,9 @@ public static class CityPopulation
         var changed=new HashSet<long>();
         var listeners=stations.Listeners.Select(listener=>
         {
-            if(!owners.Contains(listener.ProviderId) || listener.Provider is not {} provider) return listener;
+            // A special (stadium) listener has no land value: SpecialStationListenerImpl
+            // returns the population directly.
+            if(!owners.Contains(listener.ProviderId) || listener.Provider is not {} provider || provider.Special) return listener;
             var owner=spatial[listener.ProviderId];
             var hv=world.Terrain.Space.ToStorage(owner.Anchor);
             var value=CityHeat.Value(city.State.Heat,city.State.Settings,hv.H,hv.V);

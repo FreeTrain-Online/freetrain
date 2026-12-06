@@ -20,6 +20,12 @@ public static class FixedCityConstruction
         var graph=world.City!;
         var d=graph.Profile.Structure(definition);
         if(d.Kind==CityStructureKind.Half || !Enum.IsDefined(caller)) throw new ArgumentException("Timed city definition/caller required.");
+        // P8-17: the stadium is anonymous (development never builds it) and only
+        // its own FixedSizeStructController places it: PThreeDimStructure
+        // legality (level ground, silently reclaimable occupants) and no spend
+        // at placement; StadiumStructure spends at completion (ECON-D026).
+        if(d.Kind==CityStructureKind.Stadium && caller!=CityConstructionCaller.LegacyPlayer)
+            throw new ArgumentException("Stadium requires its own placement tool.");
         var height=selectedHeight ?? d.MinimumHeight;
         d.Price(height);
         var binding=graph.Profile.Bindings.Single(b=>b.Reference==definition);

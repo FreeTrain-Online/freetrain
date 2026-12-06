@@ -5,7 +5,7 @@ using System.Collections.Immutable;
 namespace FreeTrain.Online.Simulation;
 
 // Immutable expression; Persistent retains its child binding rather than cloning
-// a legacy resolver. Stadium carries controlled outgoing/entering values until P8 events.
+// a legacy resolver. Stadium carries the StadiumState outgoing/entering values (P8-17).
 public sealed record Population(string Kind, int Base = 0, int Factor = 1, int Entering = 0,
     ImmutableArray<Population> Children = default, ImmutableArray<ImmutableArray<int>> Tables = default)
 {
@@ -86,7 +86,11 @@ public sealed record StationProvider(Population Population, int LandValue, int X
 {
     public void Validate()
     {
-        if (Population == null || LandValue < 0 || XYSize < 1 || ZSize < 1 || Input is not ("controlled" or "city-fixed" or "city-variable" or "city-half" or "city-ground"))
+        // P8-17: city-stadium is the soccer stadium's SpecialStationListenerImpl;
+        // it is always special and the only special city producer.
+        if (Population == null || LandValue < 0 || XYSize < 1 || ZSize < 1 ||
+            Input is not ("controlled" or "city-fixed" or "city-variable" or "city-half" or "city-ground" or "city-stadium") ||
+            (Input == "city-stadium" ? !Special : Special && Input != "controlled"))
             throw new ArgumentException("Invalid station provider.");
         Population.Validate();
     }

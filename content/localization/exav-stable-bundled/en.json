@@ -968,6 +968,11 @@
     "jp.co.tripod.chiname.structure.hv.oldhouse/{A5AD425E-BE10-4470-C477-204D881878E5}-7/name": {
       "text": "Two-story gabled house H",
       "status": "reviewed-with-feature"
+    },
+    "org.kohsuke.freetrain.soccerStadium/{0EB17496-838E-43c8-941F-896EAF9396AF}/name": {
+      "text": "Soccer stadium",
+      "status": "reviewed-with-feature",
+      "review": "P8-17 stadium construction: pinned source meaning; the historical donor \"Soccer Stadium\" agrees (sentence case)"
     }
   }
 }

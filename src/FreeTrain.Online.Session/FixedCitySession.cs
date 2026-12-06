@@ -40,6 +40,13 @@ public sealed partial class SessionHost
         if(q.Half!=null) throw new ArgumentException("Unexpected half selector.");
         if(s.World.City!.Profile.Structure(definition).Kind==CityStructureKind.Variable && q.Height==0)
             throw new ArgumentException("Variable city height required.");
+        // P8-17: the special-structure tool places the stadium with its own
+        // FixedSizeStructController (legacy player caller); no catalog spend.
+        if(s.World.City!.Profile.Structure(definition).Kind==CityStructureKind.Stadium)
+        {
+            if(q.Height!=0) throw new ArgumentException("Stadium height is fixed.");
+            return FixedCityConstruction.Preview(capture,p,definition,CityConstructionCaller.LegacyPlayer);
+        }
         return FixedCityConstruction.Preview(capture,p,definition,selectedHeight:q.Height==0 ? null : q.Height);
     }
     private static long FixedCityCost(FixedCityPlan plan) => plan.Candidate.Construction.Accounts.Transactions.Skip(plan.Source.Construction.Accounts.Transactions.Length).Sum(t=>t.Expenditure);

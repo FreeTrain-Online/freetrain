@@ -83,7 +83,10 @@ BINDINGS = {
     'valuation': [SIM + 'CityValuation.cs', UI + 'CityOwnerInformation.svelte', CS + 'CityStateTests.cs',
                   CS + 'CityPersistenceTests.cs', BR + 'city-building.spec.ts', DOC + 'city-state.md'],
     'stadium-boundary': [SIM + 'Population.cs', CS + 'CityDevelopmentCandidateTests.cs', CS + 'StationDemandTests.cs',
-                         DOC + 'city-population.md', DOC + 'p7-p8-station-handoff.md'],
+                         DOC + 'city-population.md', DOC + 'p7-p8-station-handoff.md',
+                         # P8-17: stadium producer, construction, rendering and tool.
+                         SIM + 'CityConstruction.cs', CS + 'StadiumConstructionTests.cs', UI + 'StadiumControls.svelte',
+                         BR + 'stadium.spec.ts', DOC + 'economy-stadium-construction.md'],
 }
 # Integrated witnesses shared by every operation (P7-29..32).
 INTEGRATION = [CS + 'MixedCityScenarioTests.cs', CS + 'MixedCityRegressionTests.cs', CS + 'MixedCityContinuationTests.cs',
@@ -101,7 +104,7 @@ DELIVERY = {
     'road-extensions': 'P7-24 empty bundled extension menus; moving dummy cars/P9 closure not parity requirements',
     'providers-feedback': 'P7-13/P7-14 bundled browser/portable', 'development': 'P7-25..27 portable; P7-29 one pinned browser city',
     'settings': 'P7-28 bundled browser/portable', 'valuation': 'P7-03/P7-07/P7-25 minimum valuation; P8 market/finance',
-    'stadium-boundary': 'P7 controlled stadium provider contract only; playable stadium/events P8',
+    'stadium-boundary': 'P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20',
 }
 
 
@@ -261,8 +264,8 @@ SPECIAL = {
     '{develop-config}': ('settings', 'browser-adaptation', 'Development tuning menu → DevelopmentSettings.svelte.'),
     'null-contrib': ('catalog', 'reviewed-empty', 'Zero-volume null sentinel; not registered or playable.'),
     'null-contrib-0:0': ('catalog', 'reviewed-empty', 'Generated null sentinel child; not registered or playable.'),
-    '{458C17B4-9426-4060-97B5-9A7090664175}': ('stadium-boundary', 'P8-owned', 'Stadium special structure: P7 controlled provider contract; playable stadium/events P8.'),
-    '{0EB17496-838E-43c8-941F-896EAF9396AF}': ('stadium-boundary', 'P8-owned', 'Stadium structure: P7 controlled provider contract; playable stadium/events P8.'),
+    # P8-17: the {0EB17496} structure is runtime-bound (city profile kind stadium).
+    '{458C17B4-9426-4060-97B5-9A7090664175}': ('stadium-boundary', 'browser-adaptation', 'Stadium special structure picker → StadiumControls.svelte (P8-17); seasons and properties P8-18..20.'),
 }
 
 
@@ -362,7 +365,7 @@ def source_texts(locale, ui):
         if disposition == 'semantic-browser-adaptation':
             assert ui[operation] or operation in {'valuation', 'stadium-boundary', 'construction', 'development'}, operation
             if operation == 'stadium-boundary':
-                disposition = 'P8-stadium-wording; P7 provider contract only'
+                disposition = 'P8-stadium-wording; P8-17 tool labels, P8-19 property wording'
         rows.append(dict(key=t['key'], path=t['path'], line=t.get('line'), sourceSha256=t['sourceSha256'],
                          originalTextSha256=t['originalTextSha256'], classification=row['classification'],
                          operation=operation, owner=row['owner'], disposition=disposition))

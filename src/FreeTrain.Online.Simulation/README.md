@@ -155,3 +155,10 @@ on the open market (`StockMarketSchedule.Status`/`NextOpening`, ECON-D038) and k
 newest 16 fired events as `StockMarketState.News` (`StockNews` lines with description keys
 and target-name tokens, ECON-D039); `StockEconomy.Compose` returns an event's lines. See
 the [stock panels](../../doc/web-parity-economy-stock-panels.md).
+
+P8-17 adds the stadium city family (`CityStructureKind.Stadium`): `FixedCityConstruction`
+admits it only with the `LegacyPlayer` caller, `CityConstruction.CompleteStadium` creates
+the owned stadium with `StadiumSeason.Open` and its special `city-stadium` listener
+(`CityGraph.StadiumProvider`), and `StadiumListeners.Sync` keeps that listener's population
+equal to the stadium's `Base`/`Entering`. See the
+[stadium construction](../../doc/web-parity-economy-stadium-construction.md).

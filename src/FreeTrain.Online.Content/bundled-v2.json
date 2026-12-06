@@ -168267,12 +168267,3242 @@
       "id": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
       "pluginId": "org.kohsuke.freetrain.soccerStadium",
       "sourcePath": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/plugin.xml",
-      "handler": "metadata",
-      "frames": [],
+      "handler": "fixed-3d",
+      "frames": [
+        {
+          "key": "voxel/0",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            0,
+            46,
+            16,
+            32
+          ],
+          "anchor": [
+            0,
+            16
+          ],
+          "cell": [
+            0,
+            0,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "ee3e5b5aee9b65afb56faab4d6de503a3d371a4def4ba073c451a92f2a331a0f",
+            "spring/night": "ee3e5b5aee9b65afb56faab4d6de503a3d371a4def4ba073c451a92f2a331a0f",
+            "summer/day": "ee3e5b5aee9b65afb56faab4d6de503a3d371a4def4ba073c451a92f2a331a0f",
+            "summer/night": "ee3e5b5aee9b65afb56faab4d6de503a3d371a4def4ba073c451a92f2a331a0f",
+            "autumn/day": "ee3e5b5aee9b65afb56faab4d6de503a3d371a4def4ba073c451a92f2a331a0f",
+            "autumn/night": "ee3e5b5aee9b65afb56faab4d6de503a3d371a4def4ba073c451a92f2a331a0f",
+            "winter/day": "ee3e5b5aee9b65afb56faab4d6de503a3d371a4def4ba073c451a92f2a331a0f",
+            "winter/night": "ee3e5b5aee9b65afb56faab4d6de503a3d371a4def4ba073c451a92f2a331a0f"
+          }
+        },
+        {
+          "key": "voxel/1",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            16,
+            38,
+            16,
+            32
+          ],
+          "anchor": [
+            0,
+            16
+          ],
+          "cell": [
+            1,
+            0,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "8f5f3226aea90481590b9d6d0e1d8ed90b421c4dabc40d4949dcab8699614fb1",
+            "spring/night": "8f5f3226aea90481590b9d6d0e1d8ed90b421c4dabc40d4949dcab8699614fb1",
+            "summer/day": "8f5f3226aea90481590b9d6d0e1d8ed90b421c4dabc40d4949dcab8699614fb1",
+            "summer/night": "8f5f3226aea90481590b9d6d0e1d8ed90b421c4dabc40d4949dcab8699614fb1",
+            "autumn/day": "8f5f3226aea90481590b9d6d0e1d8ed90b421c4dabc40d4949dcab8699614fb1",
+            "autumn/night": "8f5f3226aea90481590b9d6d0e1d8ed90b421c4dabc40d4949dcab8699614fb1",
+            "winter/day": "8f5f3226aea90481590b9d6d0e1d8ed90b421c4dabc40d4949dcab8699614fb1",
+            "winter/night": "8f5f3226aea90481590b9d6d0e1d8ed90b421c4dabc40d4949dcab8699614fb1"
+          }
+        },
+        {
+          "key": "voxel/2",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            32,
+            30,
+            16,
+            32
+          ],
+          "anchor": [
+            0,
+            16
+          ],
+          "cell": [
+            2,
+            0,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "spring/night": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "summer/day": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "summer/night": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "autumn/day": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "autumn/night": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "winter/day": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "winter/night": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac"
+          }
+        },
+        {
+          "key": "voxel/3",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            48,
+            22,
+            16,
+            32
+          ],
+          "anchor": [
+            0,
+            16
+          ],
+          "cell": [
+            3,
+            0,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "spring/night": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "summer/day": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "summer/night": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "autumn/day": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "autumn/night": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "winter/day": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "winter/night": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac"
+          }
+        },
+        {
+          "key": "voxel/4",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            64,
+            14,
+            16,
+            32
+          ],
+          "anchor": [
+            0,
+            16
+          ],
+          "cell": [
+            4,
+            0,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "spring/night": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "summer/day": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "summer/night": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "autumn/day": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "autumn/night": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "winter/day": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "winter/night": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac"
+          }
+        },
+        {
+          "key": "voxel/5",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            80,
+            6,
+            16,
+            32
+          ],
+          "anchor": [
+            0,
+            16
+          ],
+          "cell": [
+            5,
+            0,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "spring/night": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "summer/day": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "summer/night": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "autumn/day": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "autumn/night": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "winter/day": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac",
+            "winter/night": "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac"
+          }
+        },
+        {
+          "key": "voxel/6",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            96,
+            0,
+            16,
+            30
+          ],
+          "anchor": [
+            0,
+            14
+          ],
+          "cell": [
+            6,
+            0,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "96cc2926dde014ec7992c9d31d43fe4baa9fcb78fa0254cc98a11a2ba52d2f8f",
+            "spring/night": "96cc2926dde014ec7992c9d31d43fe4baa9fcb78fa0254cc98a11a2ba52d2f8f",
+            "summer/day": "96cc2926dde014ec7992c9d31d43fe4baa9fcb78fa0254cc98a11a2ba52d2f8f",
+            "summer/night": "96cc2926dde014ec7992c9d31d43fe4baa9fcb78fa0254cc98a11a2ba52d2f8f",
+            "autumn/day": "96cc2926dde014ec7992c9d31d43fe4baa9fcb78fa0254cc98a11a2ba52d2f8f",
+            "autumn/night": "96cc2926dde014ec7992c9d31d43fe4baa9fcb78fa0254cc98a11a2ba52d2f8f",
+            "winter/day": "96cc2926dde014ec7992c9d31d43fe4baa9fcb78fa0254cc98a11a2ba52d2f8f",
+            "winter/night": "96cc2926dde014ec7992c9d31d43fe4baa9fcb78fa0254cc98a11a2ba52d2f8f"
+          }
+        },
+        {
+          "key": "voxel/7",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            112,
+            0,
+            16,
+            22
+          ],
+          "anchor": [
+            0,
+            6
+          ],
+          "cell": [
+            7,
+            0,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "9d0936e4752efddf8e4958f95a1ca9d41b885a3a082056c5210a2f61de2c501a",
+            "spring/night": "9d0936e4752efddf8e4958f95a1ca9d41b885a3a082056c5210a2f61de2c501a",
+            "summer/day": "9d0936e4752efddf8e4958f95a1ca9d41b885a3a082056c5210a2f61de2c501a",
+            "summer/night": "9d0936e4752efddf8e4958f95a1ca9d41b885a3a082056c5210a2f61de2c501a",
+            "autumn/day": "9d0936e4752efddf8e4958f95a1ca9d41b885a3a082056c5210a2f61de2c501a",
+            "autumn/night": "9d0936e4752efddf8e4958f95a1ca9d41b885a3a082056c5210a2f61de2c501a",
+            "winter/day": "9d0936e4752efddf8e4958f95a1ca9d41b885a3a082056c5210a2f61de2c501a",
+            "winter/night": "9d0936e4752efddf8e4958f95a1ca9d41b885a3a082056c5210a2f61de2c501a"
+          }
+        },
+        {
+          "key": "voxel/8",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            128,
+            0,
+            16,
+            14
+          ],
+          "anchor": [
+            0,
+            -2
+          ],
+          "cell": [
+            8,
+            0,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "4768c2234db0716c8c1463c9627883f59bfe130e1da3ce3892b42078d3822e7c",
+            "spring/night": "4768c2234db0716c8c1463c9627883f59bfe130e1da3ce3892b42078d3822e7c",
+            "summer/day": "4768c2234db0716c8c1463c9627883f59bfe130e1da3ce3892b42078d3822e7c",
+            "summer/night": "4768c2234db0716c8c1463c9627883f59bfe130e1da3ce3892b42078d3822e7c",
+            "autumn/day": "4768c2234db0716c8c1463c9627883f59bfe130e1da3ce3892b42078d3822e7c",
+            "autumn/night": "4768c2234db0716c8c1463c9627883f59bfe130e1da3ce3892b42078d3822e7c",
+            "winter/day": "4768c2234db0716c8c1463c9627883f59bfe130e1da3ce3892b42078d3822e7c",
+            "winter/night": "4768c2234db0716c8c1463c9627883f59bfe130e1da3ce3892b42078d3822e7c"
+          }
+        },
+        {
+          "key": "voxel/9",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            144,
+            0,
+            32,
+            6
+          ],
+          "anchor": [
+            0,
+            -10
+          ],
+          "cell": [
+            9,
+            0,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "d1a65b1daf827d7a0cb120d23974db2f2164d16859319aef25b0440254ca9ff0",
+            "spring/night": "d1a65b1daf827d7a0cb120d23974db2f2164d16859319aef25b0440254ca9ff0",
+            "summer/day": "d1a65b1daf827d7a0cb120d23974db2f2164d16859319aef25b0440254ca9ff0",
+            "summer/night": "d1a65b1daf827d7a0cb120d23974db2f2164d16859319aef25b0440254ca9ff0",
+            "autumn/day": "d1a65b1daf827d7a0cb120d23974db2f2164d16859319aef25b0440254ca9ff0",
+            "autumn/night": "d1a65b1daf827d7a0cb120d23974db2f2164d16859319aef25b0440254ca9ff0",
+            "winter/day": "d1a65b1daf827d7a0cb120d23974db2f2164d16859319aef25b0440254ca9ff0",
+            "winter/night": "d1a65b1daf827d7a0cb120d23974db2f2164d16859319aef25b0440254ca9ff0"
+          }
+        },
+        {
+          "key": "voxel/10",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            16,
+            70,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            0,
+            1,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "7715650ecc34a5b0aa3e15bd38d03048edcdf2a4acbc6409af45401150082476",
+            "spring/night": "7715650ecc34a5b0aa3e15bd38d03048edcdf2a4acbc6409af45401150082476",
+            "summer/day": "7715650ecc34a5b0aa3e15bd38d03048edcdf2a4acbc6409af45401150082476",
+            "summer/night": "7715650ecc34a5b0aa3e15bd38d03048edcdf2a4acbc6409af45401150082476",
+            "autumn/day": "7715650ecc34a5b0aa3e15bd38d03048edcdf2a4acbc6409af45401150082476",
+            "autumn/night": "7715650ecc34a5b0aa3e15bd38d03048edcdf2a4acbc6409af45401150082476",
+            "winter/day": "7715650ecc34a5b0aa3e15bd38d03048edcdf2a4acbc6409af45401150082476",
+            "winter/night": "7715650ecc34a5b0aa3e15bd38d03048edcdf2a4acbc6409af45401150082476"
+          }
+        },
+        {
+          "key": "voxel/11",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            32,
+            62,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            1,
+            1,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/12",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            48,
+            54,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            2,
+            1,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/13",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            64,
+            46,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            3,
+            1,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/14",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            80,
+            38,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            4,
+            1,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/15",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            96,
+            30,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            5,
+            1,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/16",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            112,
+            22,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            6,
+            1,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/17",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            128,
+            14,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            7,
+            1,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/18",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            144,
+            6,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            8,
+            1,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/19",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            176,
+            0,
+            16,
+            14
+          ],
+          "anchor": [
+            -16,
+            -2
+          ],
+          "cell": [
+            9,
+            1,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "537377d4ac310dbd05abbafea7d14d8dae87dfdfcfc3c6f46bb6d36d771f764c",
+            "spring/night": "537377d4ac310dbd05abbafea7d14d8dae87dfdfcfc3c6f46bb6d36d771f764c",
+            "summer/day": "537377d4ac310dbd05abbafea7d14d8dae87dfdfcfc3c6f46bb6d36d771f764c",
+            "summer/night": "537377d4ac310dbd05abbafea7d14d8dae87dfdfcfc3c6f46bb6d36d771f764c",
+            "autumn/day": "537377d4ac310dbd05abbafea7d14d8dae87dfdfcfc3c6f46bb6d36d771f764c",
+            "autumn/night": "537377d4ac310dbd05abbafea7d14d8dae87dfdfcfc3c6f46bb6d36d771f764c",
+            "winter/day": "537377d4ac310dbd05abbafea7d14d8dae87dfdfcfc3c6f46bb6d36d771f764c",
+            "winter/night": "537377d4ac310dbd05abbafea7d14d8dae87dfdfcfc3c6f46bb6d36d771f764c"
+          }
+        },
+        {
+          "key": "voxel/20",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            32,
+            78,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            0,
+            2,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/21",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            48,
+            70,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            1,
+            2,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/22",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            64,
+            62,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            2,
+            2,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/23",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            80,
+            54,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            3,
+            2,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/24",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            96,
+            46,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            4,
+            2,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/25",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            112,
+            38,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            5,
+            2,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/26",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            128,
+            30,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            6,
+            2,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/27",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            144,
+            22,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            7,
+            2,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/28",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            160,
+            14,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            8,
+            2,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/29",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            192,
+            0,
+            16,
+            22
+          ],
+          "anchor": [
+            -16,
+            6
+          ],
+          "cell": [
+            9,
+            2,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "30b47adace3b177c41e296e941097ed077c4ca0c50ba84fc635b60723b612131",
+            "spring/night": "30b47adace3b177c41e296e941097ed077c4ca0c50ba84fc635b60723b612131",
+            "summer/day": "30b47adace3b177c41e296e941097ed077c4ca0c50ba84fc635b60723b612131",
+            "summer/night": "30b47adace3b177c41e296e941097ed077c4ca0c50ba84fc635b60723b612131",
+            "autumn/day": "30b47adace3b177c41e296e941097ed077c4ca0c50ba84fc635b60723b612131",
+            "autumn/night": "30b47adace3b177c41e296e941097ed077c4ca0c50ba84fc635b60723b612131",
+            "winter/day": "30b47adace3b177c41e296e941097ed077c4ca0c50ba84fc635b60723b612131",
+            "winter/night": "30b47adace3b177c41e296e941097ed077c4ca0c50ba84fc635b60723b612131"
+          }
+        },
+        {
+          "key": "voxel/30",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            48,
+            86,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            0,
+            3,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/31",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            64,
+            78,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            1,
+            3,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/32",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            80,
+            70,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            2,
+            3,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/33",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            96,
+            62,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            3,
+            3,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/34",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            112,
+            54,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            4,
+            3,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/35",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            128,
+            46,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            5,
+            3,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/36",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            144,
+            38,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            6,
+            3,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/37",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            160,
+            30,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            7,
+            3,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/38",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            176,
+            22,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            8,
+            3,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/39",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            208,
+            0,
+            16,
+            30
+          ],
+          "anchor": [
+            -16,
+            14
+          ],
+          "cell": [
+            9,
+            3,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "150d262ecb9e64b6a285a80e7277e7764f3167dc1227efb10d1e5149350e6602",
+            "spring/night": "150d262ecb9e64b6a285a80e7277e7764f3167dc1227efb10d1e5149350e6602",
+            "summer/day": "150d262ecb9e64b6a285a80e7277e7764f3167dc1227efb10d1e5149350e6602",
+            "summer/night": "150d262ecb9e64b6a285a80e7277e7764f3167dc1227efb10d1e5149350e6602",
+            "autumn/day": "150d262ecb9e64b6a285a80e7277e7764f3167dc1227efb10d1e5149350e6602",
+            "autumn/night": "150d262ecb9e64b6a285a80e7277e7764f3167dc1227efb10d1e5149350e6602",
+            "winter/day": "150d262ecb9e64b6a285a80e7277e7764f3167dc1227efb10d1e5149350e6602",
+            "winter/night": "150d262ecb9e64b6a285a80e7277e7764f3167dc1227efb10d1e5149350e6602"
+          }
+        },
+        {
+          "key": "voxel/40",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            64,
+            94,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            0,
+            4,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/41",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            80,
+            86,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            1,
+            4,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/42",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            96,
+            78,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            2,
+            4,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/43",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            112,
+            70,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            3,
+            4,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/44",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            128,
+            62,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            4,
+            4,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/45",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            144,
+            54,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            5,
+            4,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/46",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            160,
+            46,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            6,
+            4,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/47",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            176,
+            38,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            7,
+            4,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/48",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            192,
+            30,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            8,
+            4,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/49",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            224,
+            6,
+            16,
+            32
+          ],
+          "anchor": [
+            -16,
+            16
+          ],
+          "cell": [
+            9,
+            4,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "9ad8362cc00ee79cc34e010ec77b2460f27a8f2aff8b175d3db2ae41fc3aab89",
+            "spring/night": "9ad8362cc00ee79cc34e010ec77b2460f27a8f2aff8b175d3db2ae41fc3aab89",
+            "summer/day": "9ad8362cc00ee79cc34e010ec77b2460f27a8f2aff8b175d3db2ae41fc3aab89",
+            "summer/night": "9ad8362cc00ee79cc34e010ec77b2460f27a8f2aff8b175d3db2ae41fc3aab89",
+            "autumn/day": "9ad8362cc00ee79cc34e010ec77b2460f27a8f2aff8b175d3db2ae41fc3aab89",
+            "autumn/night": "9ad8362cc00ee79cc34e010ec77b2460f27a8f2aff8b175d3db2ae41fc3aab89",
+            "winter/day": "9ad8362cc00ee79cc34e010ec77b2460f27a8f2aff8b175d3db2ae41fc3aab89",
+            "winter/night": "9ad8362cc00ee79cc34e010ec77b2460f27a8f2aff8b175d3db2ae41fc3aab89"
+          }
+        },
+        {
+          "key": "voxel/50",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            80,
+            102,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            0,
+            5,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/51",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            96,
+            94,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            1,
+            5,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/52",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            112,
+            86,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            2,
+            5,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/53",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            128,
+            78,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            3,
+            5,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/54",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            144,
+            70,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            4,
+            5,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/55",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            160,
+            62,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            5,
+            5,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/56",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            176,
+            54,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            6,
+            5,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/57",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            192,
+            46,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            7,
+            5,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "spring/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "summer/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "autumn/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/day": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5",
+            "winter/night": "25184090f6c40c6804bffaa9f3d14747b43356b16af888b2b006e407b6afa3c5"
+          }
+        },
+        {
+          "key": "voxel/58",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            208,
+            38,
+            32,
+            16
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "cell": [
+            8,
+            5,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "0d025c19a83c8e9381fe64ac2fcd8104a62414c44269929858779d371d0e27bd",
+            "spring/night": "0d025c19a83c8e9381fe64ac2fcd8104a62414c44269929858779d371d0e27bd",
+            "summer/day": "0d025c19a83c8e9381fe64ac2fcd8104a62414c44269929858779d371d0e27bd",
+            "summer/night": "0d025c19a83c8e9381fe64ac2fcd8104a62414c44269929858779d371d0e27bd",
+            "autumn/day": "0d025c19a83c8e9381fe64ac2fcd8104a62414c44269929858779d371d0e27bd",
+            "autumn/night": "0d025c19a83c8e9381fe64ac2fcd8104a62414c44269929858779d371d0e27bd",
+            "winter/day": "0d025c19a83c8e9381fe64ac2fcd8104a62414c44269929858779d371d0e27bd",
+            "winter/night": "0d025c19a83c8e9381fe64ac2fcd8104a62414c44269929858779d371d0e27bd"
+          }
+        },
+        {
+          "key": "voxel/59",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            240,
+            14,
+            16,
+            32
+          ],
+          "anchor": [
+            -16,
+            16
+          ],
+          "cell": [
+            9,
+            5,
+            1
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "cc09d0e71e8309440f17b8a3c44968cbbf15c7fb43c34689c270814de9dac5e8",
+            "spring/night": "cc09d0e71e8309440f17b8a3c44968cbbf15c7fb43c34689c270814de9dac5e8",
+            "summer/day": "cc09d0e71e8309440f17b8a3c44968cbbf15c7fb43c34689c270814de9dac5e8",
+            "summer/night": "cc09d0e71e8309440f17b8a3c44968cbbf15c7fb43c34689c270814de9dac5e8",
+            "autumn/day": "cc09d0e71e8309440f17b8a3c44968cbbf15c7fb43c34689c270814de9dac5e8",
+            "autumn/night": "cc09d0e71e8309440f17b8a3c44968cbbf15c7fb43c34689c270814de9dac5e8",
+            "winter/day": "cc09d0e71e8309440f17b8a3c44968cbbf15c7fb43c34689c270814de9dac5e8",
+            "winter/night": "cc09d0e71e8309440f17b8a3c44968cbbf15c7fb43c34689c270814de9dac5e8"
+          }
+        },
+        {
+          "key": "voxel/60",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            0,
+            70,
+            16,
+            24
+          ],
+          "anchor": [
+            0,
+            8
+          ],
+          "cell": [
+            0,
+            0,
+            0
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "91c27f452bacaa10c6da13a626bd893de1506013f835bbe17487bf49f1b1b44d",
+            "spring/night": "91c27f452bacaa10c6da13a626bd893de1506013f835bbe17487bf49f1b1b44d",
+            "summer/day": "91c27f452bacaa10c6da13a626bd893de1506013f835bbe17487bf49f1b1b44d",
+            "summer/night": "91c27f452bacaa10c6da13a626bd893de1506013f835bbe17487bf49f1b1b44d",
+            "autumn/day": "91c27f452bacaa10c6da13a626bd893de1506013f835bbe17487bf49f1b1b44d",
+            "autumn/night": "91c27f452bacaa10c6da13a626bd893de1506013f835bbe17487bf49f1b1b44d",
+            "winter/day": "91c27f452bacaa10c6da13a626bd893de1506013f835bbe17487bf49f1b1b44d",
+            "winter/night": "91c27f452bacaa10c6da13a626bd893de1506013f835bbe17487bf49f1b1b44d"
+          }
+        },
+        {
+          "key": "voxel/61",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            16,
+            78,
+            16,
+            24
+          ],
+          "anchor": [
+            0,
+            8
+          ],
+          "cell": [
+            0,
+            1,
+            0
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "spring/night": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "summer/day": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "summer/night": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "autumn/day": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "autumn/night": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "winter/day": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "winter/night": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc"
+          }
+        },
+        {
+          "key": "voxel/62",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            32,
+            86,
+            16,
+            24
+          ],
+          "anchor": [
+            0,
+            8
+          ],
+          "cell": [
+            0,
+            2,
+            0
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "spring/night": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "summer/day": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "summer/night": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "autumn/day": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "autumn/night": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "winter/day": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "winter/night": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc"
+          }
+        },
+        {
+          "key": "voxel/63",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            48,
+            94,
+            16,
+            24
+          ],
+          "anchor": [
+            0,
+            8
+          ],
+          "cell": [
+            0,
+            3,
+            0
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "spring/night": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "summer/day": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "summer/night": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "autumn/day": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "autumn/night": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "winter/day": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "winter/night": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc"
+          }
+        },
+        {
+          "key": "voxel/64",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            64,
+            102,
+            16,
+            24
+          ],
+          "anchor": [
+            0,
+            8
+          ],
+          "cell": [
+            0,
+            4,
+            0
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "spring/night": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "summer/day": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "summer/night": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "autumn/day": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "autumn/night": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "winter/day": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc",
+            "winter/night": "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc"
+          }
+        },
+        {
+          "key": "voxel/65",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            80,
+            110,
+            32,
+            24
+          ],
+          "anchor": [
+            0,
+            8
+          ],
+          "cell": [
+            0,
+            5,
+            0
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "15f7b7fc32d6c4e07bf8e91e711cc8fc4793cc67de410a1ba247369b029388cc",
+            "spring/night": "15f7b7fc32d6c4e07bf8e91e711cc8fc4793cc67de410a1ba247369b029388cc",
+            "summer/day": "15f7b7fc32d6c4e07bf8e91e711cc8fc4793cc67de410a1ba247369b029388cc",
+            "summer/night": "15f7b7fc32d6c4e07bf8e91e711cc8fc4793cc67de410a1ba247369b029388cc",
+            "autumn/day": "15f7b7fc32d6c4e07bf8e91e711cc8fc4793cc67de410a1ba247369b029388cc",
+            "autumn/night": "15f7b7fc32d6c4e07bf8e91e711cc8fc4793cc67de410a1ba247369b029388cc",
+            "winter/day": "15f7b7fc32d6c4e07bf8e91e711cc8fc4793cc67de410a1ba247369b029388cc",
+            "winter/night": "15f7b7fc32d6c4e07bf8e91e711cc8fc4793cc67de410a1ba247369b029388cc"
+          }
+        },
+        {
+          "key": "voxel/66",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            112,
+            102,
+            16,
+            24
+          ],
+          "anchor": [
+            -16,
+            8
+          ],
+          "cell": [
+            1,
+            5,
+            0
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "spring/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "summer/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "summer/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "autumn/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "autumn/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "winter/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "winter/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa"
+          }
+        },
+        {
+          "key": "voxel/67",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            128,
+            94,
+            16,
+            24
+          ],
+          "anchor": [
+            -16,
+            8
+          ],
+          "cell": [
+            2,
+            5,
+            0
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "spring/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "summer/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "summer/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "autumn/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "autumn/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "winter/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "winter/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa"
+          }
+        },
+        {
+          "key": "voxel/68",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            144,
+            86,
+            16,
+            24
+          ],
+          "anchor": [
+            -16,
+            8
+          ],
+          "cell": [
+            3,
+            5,
+            0
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "spring/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "summer/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "summer/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "autumn/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "autumn/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "winter/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "winter/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa"
+          }
+        },
+        {
+          "key": "voxel/69",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            160,
+            78,
+            16,
+            24
+          ],
+          "anchor": [
+            -16,
+            8
+          ],
+          "cell": [
+            4,
+            5,
+            0
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "spring/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "summer/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "summer/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "autumn/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "autumn/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "winter/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "winter/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa"
+          }
+        },
+        {
+          "key": "voxel/70",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            176,
+            70,
+            16,
+            24
+          ],
+          "anchor": [
+            -16,
+            8
+          ],
+          "cell": [
+            5,
+            5,
+            0
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "spring/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "summer/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "summer/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "autumn/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "autumn/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "winter/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "winter/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa"
+          }
+        },
+        {
+          "key": "voxel/71",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            192,
+            62,
+            16,
+            24
+          ],
+          "anchor": [
+            -16,
+            8
+          ],
+          "cell": [
+            6,
+            5,
+            0
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "spring/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "summer/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "summer/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "autumn/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "autumn/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "winter/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "winter/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa"
+          }
+        },
+        {
+          "key": "voxel/72",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            208,
+            54,
+            16,
+            24
+          ],
+          "anchor": [
+            -16,
+            8
+          ],
+          "cell": [
+            7,
+            5,
+            0
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "spring/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "summer/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "summer/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "autumn/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "autumn/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "winter/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "winter/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa"
+          }
+        },
+        {
+          "key": "voxel/73",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            224,
+            46,
+            16,
+            24
+          ],
+          "anchor": [
+            -16,
+            8
+          ],
+          "cell": [
+            8,
+            5,
+            0
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "spring/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "summer/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "summer/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "autumn/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "autumn/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "winter/day": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa",
+            "winter/night": "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa"
+          }
+        },
+        {
+          "key": "voxel/74",
+          "pictureId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+          "rectangle": [
+            240,
+            38,
+            16,
+            24
+          ],
+          "anchor": [
+            -16,
+            8
+          ],
+          "cell": [
+            9,
+            5,
+            0
+          ],
+          "stage": 20,
+          "effect": {
+            "kind": "simple"
+          },
+          "selector": {},
+          "status": "ready",
+          "surfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "baseSurfaceSet": "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76",
+          "masks": {
+            "spring/day": "d6bfb2b2bbd61f11afa61206060776a8cfbd2b8367c8f43d7f56f9a24e8f659b",
+            "spring/night": "d6bfb2b2bbd61f11afa61206060776a8cfbd2b8367c8f43d7f56f9a24e8f659b",
+            "summer/day": "d6bfb2b2bbd61f11afa61206060776a8cfbd2b8367c8f43d7f56f9a24e8f659b",
+            "summer/night": "d6bfb2b2bbd61f11afa61206060776a8cfbd2b8367c8f43d7f56f9a24e8f659b",
+            "autumn/day": "d6bfb2b2bbd61f11afa61206060776a8cfbd2b8367c8f43d7f56f9a24e8f659b",
+            "autumn/night": "d6bfb2b2bbd61f11afa61206060776a8cfbd2b8367c8f43d7f56f9a24e8f659b",
+            "winter/day": "d6bfb2b2bbd61f11afa61206060776a8cfbd2b8367c8f43d7f56f9a24e8f659b",
+            "winter/night": "d6bfb2b2bbd61f11afa61206060776a8cfbd2b8367c8f43d7f56f9a24e8f659b"
+          }
+        },
+        {
+          "key": "voxel/75",
+          "cell": [
+            1,
+            0,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/76",
+          "cell": [
+            2,
+            0,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/77",
+          "cell": [
+            3,
+            0,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/78",
+          "cell": [
+            4,
+            0,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/79",
+          "cell": [
+            5,
+            0,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/80",
+          "cell": [
+            6,
+            0,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/81",
+          "cell": [
+            7,
+            0,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/82",
+          "cell": [
+            8,
+            0,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/83",
+          "cell": [
+            9,
+            0,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/84",
+          "cell": [
+            1,
+            1,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/85",
+          "cell": [
+            2,
+            1,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/86",
+          "cell": [
+            3,
+            1,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/87",
+          "cell": [
+            4,
+            1,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/88",
+          "cell": [
+            5,
+            1,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/89",
+          "cell": [
+            6,
+            1,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/90",
+          "cell": [
+            7,
+            1,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/91",
+          "cell": [
+            8,
+            1,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/92",
+          "cell": [
+            9,
+            1,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/93",
+          "cell": [
+            1,
+            2,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/94",
+          "cell": [
+            2,
+            2,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/95",
+          "cell": [
+            3,
+            2,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/96",
+          "cell": [
+            4,
+            2,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/97",
+          "cell": [
+            5,
+            2,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/98",
+          "cell": [
+            6,
+            2,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/99",
+          "cell": [
+            7,
+            2,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/100",
+          "cell": [
+            8,
+            2,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/101",
+          "cell": [
+            9,
+            2,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/102",
+          "cell": [
+            1,
+            3,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/103",
+          "cell": [
+            2,
+            3,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/104",
+          "cell": [
+            3,
+            3,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/105",
+          "cell": [
+            4,
+            3,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/106",
+          "cell": [
+            5,
+            3,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/107",
+          "cell": [
+            6,
+            3,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/108",
+          "cell": [
+            7,
+            3,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/109",
+          "cell": [
+            8,
+            3,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/110",
+          "cell": [
+            9,
+            3,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/111",
+          "cell": [
+            1,
+            4,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/112",
+          "cell": [
+            2,
+            4,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/113",
+          "cell": [
+            3,
+            4,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/114",
+          "cell": [
+            4,
+            4,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/115",
+          "cell": [
+            5,
+            4,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/116",
+          "cell": [
+            6,
+            4,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/117",
+          "cell": [
+            7,
+            4,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/118",
+          "cell": [
+            8,
+            4,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        },
+        {
+          "key": "voxel/119",
+          "cell": [
+            9,
+            4,
+            0
+          ],
+          "status": "invisible",
+          "selector": {}
+        }
+      ],
       "fields": {
         "price": "330000000",
         "capacity": "40000",
-        "height": "2"
+        "height": "2",
+        "size": [
+          10,
+          6
+        ]
       },
       "status": "ready"
     },
@@ -221436,6 +224666,88 @@
         "sourcePath": "trunk/plugins/org.kohsuke.freetrain.road.syosei/roads.bmp"
       }
     },
+    "2895a12e199538e07d12cc8faa34c13464689fcd80505e932915b1867a686b76": {
+      "spring/day": {
+        "image": {
+          "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.soccerStadium/media/stadium.bmp.day.bdc1b89f5d2c07b9f2e0b4674161fd46fe75a5a77d053a955fe9bed87ce93f98.png",
+          "sha256": "bdc1b89f5d2c07b9f2e0b4674161fd46fe75a5a77d053a955fe9bed87ce93f98",
+          "bytes": 6249
+        },
+        "width": 256,
+        "height": 134,
+        "sourcePath": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/stadium.bmp"
+      },
+      "spring/night": {
+        "image": {
+          "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.soccerStadium/media/stadium_n.bmp.day.754277b0387bf005d8d05c317edce3d8b20ddc23ee8d06e5ea880af73da32e09.png",
+          "sha256": "754277b0387bf005d8d05c317edce3d8b20ddc23ee8d06e5ea880af73da32e09",
+          "bytes": 6341
+        },
+        "width": 256,
+        "height": 134,
+        "sourcePath": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/stadium_n.bmp"
+      },
+      "summer/day": {
+        "image": {
+          "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.soccerStadium/media/stadium.bmp.day.bdc1b89f5d2c07b9f2e0b4674161fd46fe75a5a77d053a955fe9bed87ce93f98.png",
+          "sha256": "bdc1b89f5d2c07b9f2e0b4674161fd46fe75a5a77d053a955fe9bed87ce93f98",
+          "bytes": 6249
+        },
+        "width": 256,
+        "height": 134,
+        "sourcePath": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/stadium.bmp"
+      },
+      "summer/night": {
+        "image": {
+          "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.soccerStadium/media/stadium_n.bmp.day.754277b0387bf005d8d05c317edce3d8b20ddc23ee8d06e5ea880af73da32e09.png",
+          "sha256": "754277b0387bf005d8d05c317edce3d8b20ddc23ee8d06e5ea880af73da32e09",
+          "bytes": 6341
+        },
+        "width": 256,
+        "height": 134,
+        "sourcePath": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/stadium_n.bmp"
+      },
+      "autumn/day": {
+        "image": {
+          "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.soccerStadium/media/stadium.bmp.day.bdc1b89f5d2c07b9f2e0b4674161fd46fe75a5a77d053a955fe9bed87ce93f98.png",
+          "sha256": "bdc1b89f5d2c07b9f2e0b4674161fd46fe75a5a77d053a955fe9bed87ce93f98",
+          "bytes": 6249
+        },
+        "width": 256,
+        "height": 134,
+        "sourcePath": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/stadium.bmp"
+      },
+      "autumn/night": {
+        "image": {
+          "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.soccerStadium/media/stadium_n.bmp.day.754277b0387bf005d8d05c317edce3d8b20ddc23ee8d06e5ea880af73da32e09.png",
+          "sha256": "754277b0387bf005d8d05c317edce3d8b20ddc23ee8d06e5ea880af73da32e09",
+          "bytes": 6341
+        },
+        "width": 256,
+        "height": 134,
+        "sourcePath": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/stadium_n.bmp"
+      },
+      "winter/day": {
+        "image": {
+          "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.soccerStadium/media/stadium.bmp.day.bdc1b89f5d2c07b9f2e0b4674161fd46fe75a5a77d053a955fe9bed87ce93f98.png",
+          "sha256": "bdc1b89f5d2c07b9f2e0b4674161fd46fe75a5a77d053a955fe9bed87ce93f98",
+          "bytes": 6249
+        },
+        "width": 256,
+        "height": 134,
+        "sourcePath": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/stadium.bmp"
+      },
+      "winter/night": {
+        "image": {
+          "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.soccerStadium/media/stadium_n.bmp.day.754277b0387bf005d8d05c317edce3d8b20ddc23ee8d06e5ea880af73da32e09.png",
+          "sha256": "754277b0387bf005d8d05c317edce3d8b20ddc23ee8d06e5ea880af73da32e09",
+          "bytes": 6341
+        },
+        "width": 256,
+        "height": 134,
+        "sourcePath": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/stadium_n.bmp"
+      }
+    },
     "41d902f81e5e5bbb00f472223d60c43502dc63da3c10a7323af1eef52c79fbfb": {
       "spring/day": {
         "image": {
@@ -271848,6 +275160,494 @@
       "00000000000011111111000000000000",
       "00000000000000111100000000000000"
     ],
+    "ee3e5b5aee9b65afb56faab4d6de503a3d371a4def4ba073c451a92f2a331a0f": [
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000001",
+      "0000000000000001"
+    ],
+    "8f5f3226aea90481590b9d6d0e1d8ed90b421c4dabc40d4949dcab8699614fb1": [
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000011",
+      "0000000000001111",
+      "0000000000111111",
+      "0000000011111111",
+      "0000001111111111",
+      "0000111111111111",
+      "0011111111111111",
+      "0011111111111111",
+      "0011111111111111"
+    ],
+    "86fb9c3142c3d6195e5f16b53fbb02aca4241cd56a18bb553d96919fc0b04aac": [
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000011",
+      "0000000000001111",
+      "0000000000111111",
+      "0000000011111111",
+      "0000001111111111",
+      "0000111111111111",
+      "0011111111111111",
+      "1111111111111111",
+      "1111111111111111"
+    ],
+    "96cc2926dde014ec7992c9d31d43fe4baa9fcb78fa0254cc98a11a2ba52d2f8f": [
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000011",
+      "0000000000001111",
+      "0000000000111111",
+      "0000000011111111",
+      "0000001111111111",
+      "0000111111111111",
+      "0011111111111111",
+      "1111111111111111",
+      "1111111111111111"
+    ],
+    "9d0936e4752efddf8e4958f95a1ca9d41b885a3a082056c5210a2f61de2c501a": [
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000011",
+      "0000000000001111",
+      "0000000000111111",
+      "0000000011111111",
+      "0000001111111111",
+      "0000111111111111",
+      "0011111111111111",
+      "1111111111111111",
+      "1111111111111111"
+    ],
+    "4768c2234db0716c8c1463c9627883f59bfe130e1da3ce3892b42078d3822e7c": [
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000011",
+      "0000000000001111",
+      "0000000000111111",
+      "0000000011111111",
+      "0000001111111111",
+      "0000111111111111",
+      "0011111111111111",
+      "1111111111111111",
+      "1111111111111111"
+    ],
+    "d1a65b1daf827d7a0cb120d23974db2f2164d16859319aef25b0440254ca9ff0": [
+      "00000000111111111111110000000000",
+      "00000011111111111111111100000000",
+      "00001111111111111111111111000000",
+      "00111111111111111111111111110000",
+      "11111111111111111111111111111100",
+      "11111111111111111111111111111111"
+    ],
+    "7715650ecc34a5b0aa3e15bd38d03048edcdf2a4acbc6409af45401150082476": [
+      "00111111111111111111111111111111",
+      "00111111111111111111111111111111",
+      "00111111111111111111111111111111",
+      "00111111111111111111111111111111",
+      "01111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111"
+    ],
+    "537377d4ac310dbd05abbafea7d14d8dae87dfdfcfc3c6f46bb6d36d771f764c": [
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "1100000000000000",
+      "1111000000000000",
+      "1111110000000000",
+      "1111111100000000",
+      "1111111111000000",
+      "1111111111110000",
+      "1111111111111100",
+      "1111111111111111"
+    ],
+    "30b47adace3b177c41e296e941097ed077c4ca0c50ba84fc635b60723b612131": [
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "1100000000000000",
+      "1111000000000000",
+      "1111110000000000",
+      "1111111100000000",
+      "1111111111000000",
+      "1111111111110000",
+      "1111111111111100",
+      "1111111111111111"
+    ],
+    "150d262ecb9e64b6a285a80e7277e7764f3167dc1227efb10d1e5149350e6602": [
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "1100000000000000",
+      "1111000000000000",
+      "1111110000000000",
+      "1111111100000000",
+      "1111111111000000",
+      "1111111111110000",
+      "1111111111111100",
+      "1111111111111111"
+    ],
+    "9ad8362cc00ee79cc34e010ec77b2460f27a8f2aff8b175d3db2ae41fc3aab89": [
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "1100000000000000",
+      "1111000000000000",
+      "1111110000000000",
+      "1111111100000000",
+      "1111111111000000",
+      "1111111111110000",
+      "1111111111110000",
+      "1111111111110000"
+    ],
+    "0d025c19a83c8e9381fe64ac2fcd8104a62414c44269929858779d371d0e27bd": [
+      "11111111111111111111111111110000",
+      "11111111111111111111111111110000",
+      "11111111111111111111111111110000",
+      "11111111111111111111111111110000",
+      "11111111111111111111111111111000",
+      "11111111111111111111111111111110",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111"
+    ],
+    "cc09d0e71e8309440f17b8a3c44968cbbf15c7fb43c34689c270814de9dac5e8": [
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "1000000000000000",
+      "1110000000000000"
+    ],
+    "91c27f452bacaa10c6da13a626bd893de1506013f835bbe17487bf49f1b1b44d": [
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000001",
+      "0000000000000001",
+      "0000000000000001",
+      "0000000000000111",
+      "0000000000011111",
+      "0000000001111111",
+      "0000000111111111",
+      "0000001111111111",
+      "0000111111111111",
+      "0011111111111111",
+      "1111111111111111",
+      "0011111111111111",
+      "0000111111111111",
+      "0000001111111111",
+      "0000000011111111",
+      "0000000000111111",
+      "0000000000001111",
+      "0000000000000011"
+    ],
+    "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc": [
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "0011111111111111",
+      "0000111111111111",
+      "0000001111111111",
+      "0000000011111111",
+      "0000000000111111",
+      "0000000000001111",
+      "0000000000000011"
+    ],
+    "15f7b7fc32d6c4e07bf8e91e711cc8fc4793cc67de410a1ba247369b029388cc": [
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "11111111111111111111111111111111",
+      "00111111111111111111111111111100",
+      "00001111111111111111111111110000",
+      "00000011111111111111111111000000",
+      "00000000111111111111111100000000",
+      "00000000001111111111110000000000",
+      "00000000000011111111000000000000",
+      "00000000000000111100000000000000"
+    ],
+    "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa": [
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111100",
+      "1111111111110000",
+      "1111111111000000",
+      "1111111100000000",
+      "1111110000000000",
+      "1111000000000000",
+      "1100000000000000"
+    ],
+    "d6bfb2b2bbd61f11afa61206060776a8cfbd2b8367c8f43d7f56f9a24e8f659b": [
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000",
+      "1000000000000000",
+      "1110000000000000",
+      "1110000000000000",
+      "1111100000000000",
+      "1111111000000000",
+      "1111111110000000",
+      "1111111110000000",
+      "1111111111000000",
+      "1111111111110000",
+      "1111111111111100",
+      "1111111111111111",
+      "1111111111111100",
+      "1111111111110000",
+      "1111111111000000",
+      "1111111100000000",
+      "1111110000000000",
+      "1111000000000000",
+      "1100000000000000"
+    ],
     "2b9e25eafa6753c1abfcb2ba85093b35018963da18e97f286d172c3dc2dc97d2": [
       "00000000000000000000000000000000",
       "00000000000000000000000000000000",
@@ -274572,58 +278372,6 @@
       "0000000000001111",
       "0000000000000011"
     ],
-    "15f7b7fc32d6c4e07bf8e91e711cc8fc4793cc67de410a1ba247369b029388cc": [
-      "11111111111111111111111111111111",
-      "11111111111111111111111111111111",
-      "11111111111111111111111111111111",
-      "11111111111111111111111111111111",
-      "11111111111111111111111111111111",
-      "11111111111111111111111111111111",
-      "11111111111111111111111111111111",
-      "11111111111111111111111111111111",
-      "11111111111111111111111111111111",
-      "11111111111111111111111111111111",
-      "11111111111111111111111111111111",
-      "11111111111111111111111111111111",
-      "11111111111111111111111111111111",
-      "11111111111111111111111111111111",
-      "11111111111111111111111111111111",
-      "11111111111111111111111111111111",
-      "11111111111111111111111111111111",
-      "00111111111111111111111111111100",
-      "00001111111111111111111111110000",
-      "00000011111111111111111111000000",
-      "00000000111111111111111100000000",
-      "00000000001111111111110000000000",
-      "00000000000011111111000000000000",
-      "00000000000000111100000000000000"
-    ],
-    "741f1802bf50d9098055ccdd5be4ea1aad1424ce1bf0e111079a3317e9b6c2aa": [
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111100",
-      "1111111111110000",
-      "1111111111000000",
-      "1111111100000000",
-      "1111110000000000",
-      "1111000000000000",
-      "1100000000000000"
-    ],
     "be6e247e967b7f56be7cf7b42407c17eaff7b3dda284c10b5d44cf82e609dd9c": [
       "0000000000000000",
       "0000000000000000",
@@ -274949,32 +278697,6 @@
       "0000001111111111",
       "0000111111111111",
       "0011111111111111",
-      "1111111111111111",
-      "0011111111111111",
-      "0000111111111111",
-      "0000001111111111",
-      "0000000011111111",
-      "0000000000111111",
-      "0000000000001111",
-      "0000000000000011"
-    ],
-    "fd987d884dc1da3444510e5eae9d16821c242fabf8098165e2096dd7077a86dc": [
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
-      "1111111111111111",
       "1111111111111111",
       "0011111111111111",
       "0000111111111111",
@@ -293060,8 +296782,8 @@
   },
   "recipeCounts": {
     "recipes": 813,
-    "frames": 3177,
+    "frames": 3297,
     "invalidCrops": 18,
-    "surfaceSets": 170
+    "surfaceSets": 171
   }
 }

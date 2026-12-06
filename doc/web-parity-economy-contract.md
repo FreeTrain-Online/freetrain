@@ -338,6 +338,20 @@ alpha-branch multipliers (ALPHA-05/06/07) are not stable rules.
 | `stadium` | MAN-M05, MAN-A20, DEV-P15, EXAV-06, EXAV-15 | P8-17/P8-18/P8-19/P8-20 | Special-structure picker; placement/removal on flat ground; property dialog: stadium and team names, reinforce and PR (10,000,000 each), season record, past results with score/attendance and upcoming fixtures. |
 | `options-boundary` | MAN-E16, EXAV-14 | P1/P9 | Not a P8 control set: message style, names/poles/bounding box/trees, fonts, surface allocation and day/night appearance remain local presentation owned by P1/P9. |
 
+## Addendum: ECON-F006 stadium removal booking (6 December 2026)
+
+P8-17 found that ECON-D026 and the P8-02 `upkeep-remove` fixture misread stadium
+removal as free. The pinned review JSON is unchanged; the finding lives here, in the
+corrected fixture and in the code it governs.
+
+| Finding | Status | ExAV behavior | Port |
+| --- | --- | --- | --- |
+| ECON-F006 (corrects the ECON-D026 source reading) | Retain source | `StadiumStructure.remove` calls `base.remove()`; `PThreeDimStructure.remove` spends `STRUCTURE_DESTRUCTION_UNIT_COST * type.size.x * type.size.y` = 500,000 × 10 × 6 = 30,000,000 under `AccountGenre.SUBSIDIARIES`, as for every fixed city structure. | `CityConstruction.RemovalBooking` books the same 30,000,000 Subsidiaries spend when a completed stadium is removed; cancelling a construction site still books nothing. The P8-02 fixture's `source` and `adapted` bookings carry the spend; `economy-fixtures.py`, the fixture digest and the dependent bank/stock record hashes were regenerated. ECON-D029's callback teardown is unchanged. |
+
+ECON-D026's other clauses stand: completion-time booking of the price, protection
+(owned, not silently reclaimable) and the PThreeDimStructure legality. See the
+[stadium construction](web-parity-economy-stadium-construction.md).
+
 ## Verification and reproduction
 
 ```sh

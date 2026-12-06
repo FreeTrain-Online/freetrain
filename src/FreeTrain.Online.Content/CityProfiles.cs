@@ -9,6 +9,7 @@ namespace FreeTrain.Online.Content;
 // remain in their numbered slices. Metadata/empty definitions never own voxels.
 public static class CityProfiles
 {
+    public const string StadiumStructure = "freetrain.world.soccerstadium.StructureContributionImpl";
     private static readonly HashSet<string> supportIds = ["null-contrib", "null-contrib-0:0",
         "{2E1EE15E-101A-43E5-C477-95363F8E8AF0}", "{C7E08038-DADA-46FD-C477-AEB5A4112B1C}",
         "{01AA051B-6112-4C00-C477-DE82E240F19F}", "{3773CA2C-11B5-4DCC-C477-2296E9EBEBA7}",
@@ -36,10 +37,13 @@ public static class CityProfiles
             bindings.Add(new(reference,d.Type,d.Implementation,recipe.Handler,computer,player));
             population.TryGetValue(d.Id,out var pop);
             var price=long.Parse(Text("price","0"),CultureInfo.InvariantCulture);
-            if(d.Type is "commercial" or "varHeightBuilding" or "HalfVoxelStructure")
+            // P8-17: the soccer stadium's anonymous StructureContributionImpl is a
+            // fixed-size structure with its own placement tool and capacity.
+            var stadium=d.Type=="anonymous" && d.Implementation==StadiumStructure;
+            if(d.Type is "commercial" or "varHeightBuilding" or "HalfVoxelStructure" || stadium)
             {
-                var kind=d.Type switch { "commercial"=>CityStructureKind.Fixed,"varHeightBuilding"=>CityStructureKind.Variable,_=>CityStructureKind.Half };
-                if(recipe.Handler!=(kind switch {CityStructureKind.Fixed=>"fixed-3d",CityStructureKind.Variable=>"variable-height",_=>"half-voxel"}))
+                var kind=stadium ? CityStructureKind.Stadium : d.Type switch { "commercial"=>CityStructureKind.Fixed,"varHeightBuilding"=>CityStructureKind.Variable,_=>CityStructureKind.Half };
+                if(recipe.Handler!=(kind switch {CityStructureKind.Fixed or CityStructureKind.Stadium=>"fixed-3d",CityStructureKind.Variable=>"variable-height",_=>"half-voxel"}))
                     throw new ArgumentException("City structure recipe mismatch.");
                 var size=Text("size","1,1").Split(',').Select(s=>int.Parse(s,CultureInfo.InvariantCulture)).ToArray();
                 if(size.Length!=2) throw new ArgumentException("Invalid city size.");
@@ -50,7 +54,8 @@ public static class CityProfiles
                     var s=f.GetProperty("selector");
                     return new CityHalfVariant(s.GetProperty("direction").GetInt32(),1-s.GetProperty("side").GetInt32(),s.GetProperty("color").GetInt32());
                 }).Distinct().ToImmutableArray() : ImmutableArray<CityHalfVariant>.Empty;
-                structures.Add(new(reference,kind,Text("name",Text("group")),size[0],size[1],min,max,price,pop,computer,variants));
+                structures.Add(new(reference,kind,Text("name",Text("group")),size[0],size[1],min,max,price,pop,computer,variants,
+                    stadium ? Integer("capacity",0) : 0));
             }
             else if(d.Type=="road")
             {

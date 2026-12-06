@@ -54,6 +54,11 @@ under `historical/save-v12`; no conversion is installed.
 (ECON-D039). Save13 files move under `historical/save-v13` and are refused as
 `incompatibleSave`; no conversion is installed.
 
+[P8-17 stadium construction](web-parity-economy-stadium-construction.md) extends
+Save14/protocol17 additively: the provider input `city-stadium` and the stadium city
+structure. Every world that carries them names the new catalog (`0d444d7e…`), which
+earlier builds refuse as `incompatibleSave`.
+
 [P8-15 stock trading](web-parity-economy-stock-trading.md) adds the `tradeStock`
 command within protocol16 under the existing `company` quote. Holdings already lived
 in the saved `stocks` state, so no save change or migration is needed. Save13 is

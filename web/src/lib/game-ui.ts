@@ -1,5 +1,5 @@
 import type { messages } from './localization.ts';
-export type Tool = 'land' | 'city' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road';
+export type Tool = 'land' | 'city' | 'stadium' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road';
 export const panels = {
   newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'view',
   stations: 'stationList', settings: 'settings', development: 'developmentSettings', accounts: 'accountSummary', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'help',
@@ -23,6 +23,8 @@ const field = (labelKey: keyof typeof messages.en, destination: Extract<Descript
 export const registry = {
   land: { kind:'tool', tool:'land', labelKey:'landTask', icon:'rail', availability:'mutation' },
   city: { kind:'tool', tool:'city', labelKey:'cityTask', icon:'rail', availability:'mutation' },
+  // P8-17: the special-structure menu's soccer stadium (PlacementController).
+  stadium: { kind:'tool', tool:'stadium', labelKey:'stadiumTask', icon:'rail', availability:'mutation' },
   game: { kind: 'menu', menu: 'game', labelKey: 'game', icon: 'window', availability: 'live' },
   inspect: { kind: 'tool', tool: 'inspect', labelKey: 'inspectTool', icon: 'pointer', availability: 'live' },
   rail: { kind: 'tool', tool: 'build', labelKey: 'buildTool', icon: 'rail', availability: 'mutation' },
@@ -195,6 +197,7 @@ export const tools = [
   { id: 'station', shortcut: 'J', label: registry.station.labelKey, icon: 'station' },
   {id:'land',shortcut:'O',label:registry.land.labelKey,icon:'◇'},
   {id:'city',shortcut:'C',label:registry.city.labelKey,icon:'▤'},
+  {id:'stadium',shortcut:'K',label:registry.stadium.labelKey,icon:'⚽'},
   { id: 'stationary', shortcut: 'A', label: registry.stationary.labelKey, icon: '▥' },
   { id: 'speed', shortcut: 'L', label: registry.speed.labelKey, icon: '◴' },
   { id: 'pole', shortcut: 'E', label: registry.pole.labelKey, icon: 'pole' },

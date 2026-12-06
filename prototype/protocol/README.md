@@ -10,6 +10,14 @@ and a trade on a closed quote is `operationUnavailable`. Protocol 16 clients rec
 HTTP 426; Save 13 files are refused as `incompatibleSave` and kept under
 `historical/save-v13`. See [stock panels](../../doc/web-parity-economy-stock-panels.md).
 
+P8-17 adds, within protocol 17 and Save 14, the provider `input` value `city-stadium` (the
+soccer stadium's special listener: always `special`, `landValue` 0, sizes 1,
+`StadiumPopulation` equal to the stadium's `base`/`entering`) and admits the stadium
+definition as a city structure (no `subsidiary`, caller `legacyplayer`). `editFixedCity`
+places it (cost 0; the price is booked at completion) and removes a completed one (cost
+30,000,000). Worlds carrying either name the new catalog `0d444d7e…`. See
+[stadium construction](../../doc/web-parity-economy-stadium-construction.md).
+
 ## Protocol 16 (P8-08–P8-15)
 
 P8-08 changes the live projection, so **Protocol 16 is current** (Save 13 is

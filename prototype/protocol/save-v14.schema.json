@@ -2393,7 +2393,8 @@
             "city-fixed",
             "city-variable",
             "city-half",
-            "city-ground"
+            "city-ground",
+            "city-stadium"
           ]
         },
         "xySize": {

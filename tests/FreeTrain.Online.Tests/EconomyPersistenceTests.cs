@@ -35,8 +35,8 @@ public class EconomyPersistenceTests
             return m;
         }
     }
-    // Every family through its production registration kernel: a stadium on
-    // protected host 5, a loan whose warning is 20 minutes away, a renewing
+    // Every family through its production registration kernel: a stadium on its
+    // completed stadium structure 5 (StadiumTestHosts), a loan whose warning is 20 minutes away, a renewing
     // deposit, a stock market and two listed companies.
     internal static MixedSessionState Fixture(long loanWarning = 20, EconomyScheduledCallback? economyCallback = null)
     {
@@ -52,7 +52,7 @@ public class EconomyPersistenceTests
         var first = stocks.Companies[0];
         stocks = stocks with { Companies = stocks.Companies.SetItem(0,first with { Owned = 100, InMarket = Math.Min(first.InMarket,first.Total-100), MoneySpent = 1_234_567 }) };
         var economy = new EconomyState(new([new(2,Built),new(3,Built)],[]),bank,stocks,[stadium]);
-        var construction = new MixedConstructionState(world).ReplaceEconomy(world.Revision,new(economy),
+        var construction = StadiumTestHosts.ReplaceEconomy(new MixedConstructionState(world),new(economy),
             [..completed,..borrowed,..deposited],clock.Time,EconomyOperations.StadiumCompletion);
         return new(construction,Provenance(world.Terrain),clock:clock.Capture(),random:random.Capture(),revision:construction.World.Revision,
             economyCallback:economyCallback);

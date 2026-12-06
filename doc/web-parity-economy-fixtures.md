@@ -138,6 +138,9 @@ that a plausible correction cannot slip in unreviewed:
 - The first daily and monthly stock candles keep low 0 from their zero
   initialization. This is source behavior; the port opens them at the opening
   price (ECON-D040, P8-16).
+- `upkeep-remove` recorded stadium removal as free. `PThreeDimStructure.remove`
+  spends 500,000 × 10 × 6 = 30,000,000 under Subsidiaries; P8-17 corrected the
+  fixture's source and adapted bookings and its oracle (finding ECON-F006).
 - An unknown stored genre ID is a null element in the source getter, not the
   default list. The port's fallback is the ECON-D004 plan adaptation.
 

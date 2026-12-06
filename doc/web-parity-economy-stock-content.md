@@ -62,7 +62,8 @@ correction is applied to data.
 - **Catalog.** `src/FreeTrain.Online.Content/bundled-v2.json` and
   `web/public/content/bundled-v2/catalog.json` stay byte-identical, with the new
   hash `dff35572…`. Worlds already name this catalog in `requiredPacks`, so P8-14's
-  economy is pinned to its stock data with no separate save binding.
+  economy is pinned to its stock data with no separate save binding. (P8-17 adds the
+  stadium's fixed-3d recipe; the hash is now `0d444d7e…`.)
 - **Server.** `PreparedContentCatalog.StockMarket` (`PreparedStockMarket.cs`)
   revalidates the section at startup and exposes typed settings, business types,
   companies and event trees with `FindBusinessType`/`FindCompany`. A malformed

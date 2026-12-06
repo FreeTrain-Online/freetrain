@@ -274,7 +274,13 @@ public sealed class CityGraph
                 offsets.Count!=0 || s.Construction.All(c=>c.Cell.State==4))
                 throw new ArgumentException("Invalid city construction cells/ownership.");
         }
-        else if(s.Subsidiary==null) throw new ArgumentException("Completed city structure requires subsidiary inputs.");
+        // P8-17: a StadiumStructure is a PThreeDimStructure, not a Commercial
+        // company: always owned, no subsidiary. Only its own legacy
+        // FixedSizeStructController builds it (ECON-D026).
+        else if(d.Kind==CityStructureKind.Stadium ? s.Subsidiary!=null || !s.Owned : s.Subsidiary==null)
+            throw new ArgumentException("Completed city structure requires subsidiary inputs.");
+        if(d.Kind==CityStructureKind.Stadium && s.Caller!=CityConstructionCaller.LegacyPlayer)
+            throw new ArgumentException("Stadium requires its own placement caller.");
         if(s.Construction.Any(c=>c.Callback is {} a && a.HandlerId!=CityHandlers.Construction(s.Id,c.Offset)) ||
             s.Subsidiary?.Callback is {} subCallback && (subCallback.HandlerId!=CityHandlers.Subsidiary(s.Id) || subCallback.Interval!=0))
             throw new ArgumentException("Invalid city owner callback binding.");
@@ -319,7 +325,8 @@ public sealed class CityGraph
         if(StructureOrNull(id) is {} s)
         {
             var d=Profile.Structure(s.Definition);
-            var value=s.Construction.IsEmpty ? d.Kind==CityStructureKind.Variable ? StructurePrice(s) : s.Subsidiary!.MarketPrice : 0;
+            // PThreeDimStructure.entityValue is the declared price for a stadium.
+            var value=s.Construction.IsEmpty ? d.Kind is CityStructureKind.Variable or CityStructureKind.Stadium ? StructurePrice(s) : s.Subsidiary!.MarketPrice : 0;
             return new(id,s.Revision,s.Definition,s.Location,d.Footprint(s.Height),s.Owned,false,value);
         }
         if(ground.TryGetValue(id,out var g)) return new(id,g.Revision,g.Definition,g.Location,CityFootprints.Box(1,1,1,true),
@@ -379,11 +386,32 @@ public sealed class CityGraph
             var producer=producers.GetValueOrDefault(listener.ProviderId);
             if(producer==null || listener.Provider is not {} provider)
                 throw new ArgumentException("City listener requires completed producer.");
+            if(StructureOrNull(producer.OwnerId) is {} host && Profile.Structure(host.Definition).Kind==CityStructureKind.Stadium)
+            {
+                // The special listener carries the stadium's PopulationImpl
+                // populs/enters (StadiumState Base/Entering) and nothing else.
+                var stadium=world.Economy?.State.Stadiums.FirstOrDefault(x=>x.OwnerId==host.Id)
+                    ?? throw new ArgumentException("Stadium listener requires its stadium state.");
+                if(provider.Input!=StadiumInput || !provider.Special || provider.LandValue!=0 || provider.XYSize!=1 || provider.ZSize!=1 ||
+                    !SamePopulation(provider.Population,StadiumProvider(stadium.Base,stadium.Entering).Population))
+                    throw new ArgumentException("Stadium listener content/lifecycle mismatch.");
+                continue;
+            }
             var expected=Provider(producer.OwnerId,provider.LandValue);
             if(provider.Input!=expected.Input || provider.Special || provider.XYSize!=expected.XYSize || provider.ZSize!=expected.ZSize ||
                 !SamePopulation(provider.Population,expected.Population))
                 throw new ArgumentException("City listener content/lifecycle mismatch.");
         }
+        ValidateStadiums(world);
+    }
+    // P8-17: a completed stadium exists only with its stadium state and its
+    // special listener (StadiumStructure's constructor creates both).
+    private void ValidateStadiums(MixedWorld world)
+    {
+        foreach(var s in State.Structures)
+            if(s.Construction.IsEmpty && Profile.Structure(s.Definition).Kind==CityStructureKind.Stadium &&
+                (world.Economy?.State.Stadiums.Any(x=>x.OwnerId==s.Id)!=true || world.Stations?.Listeners.Any(l=>l.ProviderId==s.Id)!=true))
+                throw new ArgumentException("Stadium requires its stadium state and special listener.");
     }
     internal CityGraph WithSpatialRevisions(IEnumerable<SpatialEntity> entities)
     {
@@ -394,8 +422,15 @@ public sealed class CityGraph
             Properties=State.Properties.Select(s=>s with {Revision=revisions[s.Id]}).ToImmutableArray(),
             FenceHosts=State.FenceHosts.Select(s=>s with {Revision=revisions[s.Id]}).ToImmutableArray()});
     }
+    // SpecialStationListenerImpl: reach 20 and an uncapped share, with no land
+    // value or size factor (both are ignored for a special provider).
+    public const string StadiumInput="city-stadium";
+    public static StationProvider StadiumProvider(int outgoing,int entering) =>
+        new(new("StadiumPopulation",Base:outgoing,Entering:entering),0,1,1,true,StadiumInput);
+    public bool IsStadium(long ownerId) => StructureOrNull(ownerId) is {} s && Profile.Structure(s.Definition).Kind==CityStructureKind.Stadium;
     public StationProvider Provider(long ownerId,int actualLandValue)
     {
+        if(IsStadium(ownerId)) return StadiumProvider(StadiumState.BaseAudience,StadiumState.BaseAudience);
         var producer=Producer(ownerId);
         var structure=StructureOrNull(ownerId);
         var definition=structure==null ? null : Profile.Structure(producer.InitialDefinition);

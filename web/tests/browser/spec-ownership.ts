@@ -38,6 +38,7 @@ export const browserSpecs = {
     'subsidiary-market.spec.ts',
     'bank.spec.ts',
     'stock-market.spec.ts',
+    'stadium.spec.ts',
     'mixed-city.spec.ts',
     'city-multiplayer.spec.ts',
     'city-continuation.spec.ts',

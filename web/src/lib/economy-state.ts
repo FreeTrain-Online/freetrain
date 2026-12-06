@@ -2,6 +2,7 @@ import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import type {Economy,MixedAction} from '../generated/contracts.ts';
 import {entitiesById} from './entity-index.ts';
 import {maximumGameMinute} from './game-time.ts';
+import {stadiumDefinition} from './city-state.ts';
 
 // P8-05 economy component. The schema already bounds shapes and ranges; this
 // checks what the schema cannot: canonical order, owner references, the exact
@@ -65,6 +66,9 @@ export function validEconomy(read:Snapshot):boolean {
  if(!ascending(e.stadiums.map(s=>s.ownerId)))return false;
  for(const s of e.stadiums){
   const host=entities.get(s.ownerId),root=`economy/stadium/${s.ownerId}`;
+  // P8-17: the host is its own completed city stadium with that capacity.
+  const structure=read.mixed?.city?.structures.find(o=>o.id===s.ownerId),definition=structure&&stadiumDefinition(structure.definition);
+  if(!structure||structure.construction.length||!definition||definition.capacity!==s.capacity)return false;
   if(!host||!host.owned||host.silentlyReclaimable||listedIds.has(s.ownerId)||halves.includes(s.ownerId)||
    BigInt(s.wins)+BigInt(s.draws)>BigInt(s.matches)||!ascending(s.games.map(g=>g.id))||s.games.some(g=>BigInt(g.id)>=BigInt(s.nextGameId))||
    !callback(s.decayCallback,`${root}/decay`,undefined,decayInterval)||!callback(s.newYearCallback,`${root}/new-year`,undefined))return false;

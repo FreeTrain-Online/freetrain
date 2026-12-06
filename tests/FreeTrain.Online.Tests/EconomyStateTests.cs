@@ -113,14 +113,16 @@ public class EconomyStateTests
     // ---- Detached economy fixtures ----
     static CityStructure Structure(CityStructureDefinition d, long id, int x, bool owned) =>
         new(id,0,d.Reference,new(x,20,2),d.MinimumHeight,owned,new(123_456_789,20),[],[]);
-    // 1 owned fixed (SELL), 2 unowned fixed, 3 unowned variable, 4 half, 5 protected stadium host.
+    // 1 owned fixed (SELL), 2 unowned fixed, 3 unowned variable, 4 half. P8-17: the
+    // stadium's host 5 is a real completed stadium installed with its economy
+    // (StadiumTestHosts), no longer a placeholder fixed structure.
     internal static MixedWorld CityWorld()
     {
         var fixedDef=Profile.Structures.First(d=>d.Kind==CityStructureKind.Fixed && d.SizeX==1 && d.SizeY==1 && d.MinimumHeight==1);
         var variable=Profile.Structures.First(d=>d.Kind==CityStructureKind.Variable && d.SizeX==1 && d.SizeY==1);
         var half=Profile.Structures.First(d=>d.Kind==CityStructureKind.Half);
         CityStructure[] structures=[Structure(fixedDef,1,20,true),Structure(fixedDef,2,22,false),Structure(variable,3,24,false),
-            Structure(half,4,26,true) with {Halves=[new(half.Reference,HalfSide.Back,0)]},Structure(fixedDef,5,28,true)];
+            Structure(half,4,26,true) with {Halves=[new(half.Reference,HalfSide.Back,0)]}];
         var empty=CityGraph.Empty(Profile,new(80,32,64)).State;
         var state=empty with {Structures=structures.ToImmutableArray(),Producers=structures.Where(s=>Profile.Structure(s.Definition).Population!=null)
             .Select(s=>new CityProducer(s.Id,s.Definition,s.Height)).ToImmutableArray()};
@@ -157,9 +159,11 @@ public class EconomyStateTests
     {
         var w=CityWorld();var before=new MixedConstructionState(w);
         var graph=new EconomyGraph(Economy);
-        var after=before.ReplaceEconomy(w.Revision,graph,[],new(T0),"economy");
+        var after=StadiumTestHosts.ReplaceEconomy(before,graph,[],new(T0),"economy");
         Assert.Null(before.World.Economy);Assert.Same(graph,after.World.Economy);Assert.Same(graph.State,new EconomyGraph(graph.State).State);
-        Assert.Equal(w.Revision+1,after.World.Revision);Assert.Same(w.City,after.World.City);Assert.Same(before.Accounts,after.Accounts);
+        Assert.Equal(w.Revision+1,after.World.Revision);Assert.Equal(CityStructureKind.Stadium,Profile.Structure(after.World.City!.Structure(5).Definition).Kind);
+        Assert.Equal(before.Accounts.Capture(),after.Accounts.Capture());
+        w=after.World;
         Assert.Equal(new[]{
             "economy/bank/deposit/2/due","economy/bank/loan/1/due","economy/bank/loan/1/warning","economy/bank/loan/3/due",
             "economy/stadium/5/decay","economy/stadium/5/game/1/return-end","economy/stadium/5/game/1/timeout",
@@ -180,18 +184,18 @@ public class EconomyStateTests
         Assert.Same(delisted,carried.Economy);
         // Half owners record subsidiary ownership separately and stay protected.
         var halfOwned=new EconomyGraph(Economy with {Subsidiaries=new([new(2,T0)],[4])});
-        Assert.True(before.ReplaceEconomy(w.Revision,halfOwned,[],new(T0),"economy").World.Spatial.Entities.Single(e=>e.Id==4).Owned);
+        Assert.True(StadiumTestHosts.ReplaceEconomy(before,halfOwned,[],new(T0),"economy").World.Spatial.Entities.Single(e=>e.Id==4).Owned);
     }
 
     public static TheoryData<string> WorldRejections => new() {"owned fixed listed","non-half owned","unknown","stadium host unknown",
-        "stadium host listed","stadium host unowned","overflowing booking","stock company missing","stock company order","stock business unknown"};
+        "stadium host listed","stadium host unowned","stadium host fixed","overflowing booking","stock company missing","stock company order","stock business unknown"};
     [Theory]
     [MemberData(nameof(WorldRejections))]
     public void World_reference_or_booking_rejection_preserves_the_prior_world_and_accounts(string change)
     {
         var w=CityWorld();var accounts=new ConstructionAccounts();
         var before=new MixedConstructionState(w,accounts);var saved=accounts.Capture();
-        var e=Economy;AccountCall[] calls=[];
+        var e=Economy with {Stadiums=[]};AccountCall[] calls=[];
         switch(change)
         {
             case "owned fixed listed": e=e with {Subsidiaries=new([new(1,T0)],[])};break;
@@ -200,6 +204,8 @@ public class EconomyStateTests
             case "stadium host unknown": e=e with {Stadiums=[Rehost(Stadium,99)]};break;
             case "stadium host listed": e=e with {Stadiums=[Rehost(Stadium,2)]};break;
             case "stadium host unowned": e=e with {Subsidiaries=SubsidiaryMarketState.Empty,Stadiums=[Rehost(Stadium,3)]};break;
+            // P8-17: an owned completed fixed company is not a stadium host either.
+            case "stadium host fixed": e=e with {Subsidiaries=SubsidiaryMarketState.Empty,Stadiums=[Rehost(Stadium,1)]};break;
             // P8-14: the market must list exactly the world's stock content in load order.
             case "stock company missing": e=e with {Stocks=e.Stocks! with {Companies=e.Stocks.Companies.RemoveAt(5)}};break;
             case "stock company order": e=e with {Stocks=e.Stocks! with {Companies=e.Stocks.Companies.Reverse().ToImmutableArray()}};break;
@@ -359,7 +365,7 @@ public class EconomyStateTests
         // same successor; naming an economy that still references the owner is
         // rejected whole (EconomySchedulerTests cover callback cancellation).
         var w=CityWorld();
-        var with=new MixedConstructionState(w).ReplaceEconomy(w.Revision,new(Economy),[],new(T0),"economy").World;
+        var with=StadiumTestHosts.ReplaceEconomy(new MixedConstructionState(w),new(Economy),[],new(T0),"economy").World;
         var city=new CityGraph(Profile,with.City!.State with {Structures=with.City.State.Structures.Where(s=>s.Id!=2).ToImmutableArray(),
             Producers=with.City.State.Producers.Where(p=>p.OwnerId!=2).ToImmutableArray()});
         var spatial=new SpatialState(with.Spatial.NextEntityId,with.Spatial.Entities.Where(e=>e.Id!=2).ToImmutableArray());

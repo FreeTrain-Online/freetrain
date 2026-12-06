@@ -486,9 +486,15 @@ public sealed class EconomyGraph
                     if (name.Kind == StockNewsNameKind.Business) stock.BusinessIndex(name.Id!);
                     else if (name.Kind == StockNewsNameKind.Company) stock.CompanyIndex(name.Id!);
             }
+        // P8-17: a stadium's host is its own completed city stadium structure
+        // (always owned, never silently reclaimable), with that structure's
+        // capacity (CityGraph checks the converse: every completed stadium has one).
         foreach (var stadium in State.Stadiums)
         {
-            if (world.Entity(stadium.OwnerId) is not {} e || !e.Owned || e.SilentlyReclaimable ||
+            if (world.City?.TryStructure(stadium.OwnerId) is not { Construction.IsEmpty: true } host ||
+                world.City.Profile.Structure(host.Definition) is not { Kind: CityStructureKind.Stadium } definition ||
+                definition.Capacity != stadium.Capacity ||
+                world.Entity(stadium.OwnerId) is not {} e || !e.Owned || e.SilentlyReclaimable ||
                 listed.Contains(stadium.OwnerId) || ownedHalves.Contains(stadium.OwnerId))
                 throw new ArgumentException("Invalid stadium owner.");
         }

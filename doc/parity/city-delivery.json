@@ -202,7 +202,12 @@
       "tests/FreeTrain.Online.Tests/CityDevelopmentCandidateTests.cs",
       "tests/FreeTrain.Online.Tests/StationDemandTests.cs",
       "doc/web-parity-city-population.md",
-      "doc/web-parity-p7-p8-station-handoff.md"
+      "doc/web-parity-p7-p8-station-handoff.md",
+      "src/FreeTrain.Online.Simulation/CityConstruction.cs",
+      "tests/FreeTrain.Online.Tests/StadiumConstructionTests.cs",
+      "web/src/StadiumControls.svelte",
+      "web/tests/browser/stadium.spec.ts",
+      "doc/web-parity-economy-stadium-construction.md"
     ]
   },
   "integration": [
@@ -1165,7 +1170,7 @@
         "stadium"
       ],
       "controls": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8"
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20"
     }
   ],
   "contributions": [
@@ -2432,8 +2437,8 @@
       "owner": "P7-03/P7-13/P8",
       "sourceSha256": "de6108fd34b1c19ca810ebea5eb883815a62cb9678fccc421781e8683eceeaa1",
       "historicalDisposition": "P8-playable-stadium-P7-provider-contract",
-      "delivery": "P8-owned",
-      "note": "Stadium special structure: P7 controlled provider contract; playable stadium/events P8."
+      "delivery": "browser-adaptation",
+      "note": "Stadium special structure picker → StadiumControls.svelte (P8-17); seasons and properties P8-18..20."
     },
     {
       "id": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
@@ -2443,8 +2448,14 @@
       "owner": "P7-03/P7-13/P8",
       "sourceSha256": "de6108fd34b1c19ca810ebea5eb883815a62cb9678fccc421781e8683eceeaa1",
       "historicalDisposition": "P8-playable-stadium-P7-provider-contract",
-      "delivery": "P8-owned",
-      "note": "Stadium structure: P7 controlled provider contract; playable stadium/events P8."
+      "delivery": "runtime-bound",
+      "registration": "stadium",
+      "recipeId": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+      "computerCannotBuild": false,
+      "text": [
+        "org.kohsuke.freetrain.soccerStadium/{0EB17496-838E-43c8-941F-896EAF9396AF}/name"
+      ],
+      "halfVariants": 0
     },
     {
       "id": "{DBE8EACF-C94D-4e02-AA29-43AC34F96AC9}",
@@ -5009,6 +5020,16 @@
       "corrected": 0
     },
     {
+      "id": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
+      "handler": "fixed-3d",
+      "kind": "stadium",
+      "recipeStatus": "ready",
+      "frames": 120,
+      "ready": 75,
+      "invisible": 45,
+      "corrected": 0
+    },
+    {
       "id": "{DBE8EACF-C94D-4e02-AA29-43AC34F96AC9}",
       "handler": "fixed-3d",
       "kind": "fixed",
@@ -6695,9 +6716,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -6705,9 +6726,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -6715,9 +6736,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8363,9 +8384,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8373,9 +8394,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8383,9 +8404,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8393,9 +8414,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8403,9 +8424,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8413,9 +8434,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8423,9 +8444,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8433,9 +8454,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8443,9 +8464,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8453,9 +8474,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8463,9 +8484,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8473,9 +8494,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8483,9 +8504,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8493,9 +8514,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8503,9 +8524,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8513,9 +8534,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8523,9 +8544,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     },
     {
@@ -8533,9 +8554,9 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P7 controlled stadium provider contract only; playable stadium/events P8",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
       "surfaces": [
-        "no direct control; consumed by bound runtime"
+        "web/src/StadiumControls.svelte"
       ]
     }
   ],
@@ -8773,7 +8794,7 @@
       ],
       "owner": "P7-03/P7-13/P8/P7-13/P7-14/P7-03/P7-07/P7-25/P8",
       "delivered": [
-        "P7 controlled stadium provider contract only; playable stadium/events P8",
+        "P8-17 stadium producer, construction, rendering and removal at bundled browser/portable scope; seasons, properties and passenger service P8-18..20",
         "P7-13/P7-14 bundled browser/portable",
         "P7-03/P7-07/P7-25 minimum valuation; P8 market/finance"
       ]
@@ -18481,7 +18502,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:return:1",
@@ -18492,7 +18513,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:Debug.Print(:1",
@@ -18547,7 +18568,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:2",
@@ -18558,7 +18579,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:3",
@@ -18569,7 +18590,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:4",
@@ -18580,7 +18601,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:5",
@@ -18591,7 +18612,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:6",
@@ -18602,7 +18623,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:7",
@@ -18613,7 +18634,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:8",
@@ -18624,7 +18645,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:9",
@@ -18635,7 +18656,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:10",
@@ -18646,7 +18667,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:11",
@@ -18657,7 +18678,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:12",
@@ -18668,7 +18689,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:13",
@@ -18679,7 +18700,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:14",
@@ -18690,7 +18711,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:15",
@@ -18701,7 +18722,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:16",
@@ -18712,7 +18733,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:17",
@@ -18723,7 +18744,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:new OpponentTeam(:18",
@@ -18734,7 +18755,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:Debug.Print(:1",
@@ -18778,7 +18799,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.stadiumName.Name =:1",
@@ -18811,7 +18832,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.teamName.Name =:1",
@@ -18844,7 +18865,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.cancelButton.Name =:1",
@@ -18866,7 +18887,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.label3.Name =:1",
@@ -18888,7 +18909,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.pastGameView.Name =:1",
@@ -18910,7 +18931,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.columnHeader1.Text =:1",
@@ -18921,7 +18942,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.columnHeader2.Text =:1",
@@ -18932,7 +18953,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.columnHeader3.Text =:1",
@@ -18943,7 +18964,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.label4.Name =:1",
@@ -18965,7 +18986,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.upcomingGameView.Name =:1",
@@ -18987,7 +19008,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.columnHeader6.Text =:1",
@@ -18998,7 +19019,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.groupBox1.Name =:1",
@@ -19020,7 +19041,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.button1.Name =:1",
@@ -19042,7 +19063,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.advertise.Name =:1",
@@ -19064,7 +19085,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.labelwinlose.Name =:1",
@@ -19086,7 +19107,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.labelwinlose.Text = \"今シーズン対戦成績 \"+Wins.ToString()+:1",
@@ -19097,7 +19118,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.labelwinlose.Text = \"今シーズン対戦成績 \"+Wins.ToString()+\"勝 \"+Loses.ToString()+:1",
@@ -19108,7 +19129,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.labelwinlose.Text = \"今シーズン対戦成績 \"+Wins.ToString()+\"勝 \"+Loses.ToString()+\"敗 \"+Draws.ToString()+:1",
@@ -19119,7 +19140,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:this.Name =:1",
@@ -19141,7 +19162,7 @@
       "classification": "presentation-or-dynamic-wording",
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
-      "disposition": "P8-stadium-wording; P7 provider contract only"
+      "disposition": "P8-stadium-wording; P8-17 tool labels, P8-19 property wording"
     },
     {
       "key": "literal:score = s1+:1",
@@ -21362,8 +21383,8 @@
       "owner": "P7-03/P7-13/P8",
       "classification": "catalog-presentation",
       "donorSha256": "2708c9a440d409d7294bc95e740dafcfa28154fb7bdb8caf12bace96bdc52183",
-      "mechanism": "P8-owned",
-      "binding": "Stadium structure: P7 controlled provider contract; playable stadium/events P8."
+      "mechanism": "content-localization",
+      "binding": "org.kohsuke.freetrain.soccerStadium/{0EB17496-838E-43c8-941F-896EAF9396AF}/name"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.ayase/plugin.xml",

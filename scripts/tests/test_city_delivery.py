@@ -117,8 +117,9 @@ class CityDeliveryTests(unittest.TestCase):
         counts = tuple(len(result[k]) for k in ('operations', 'contributions', 'geometryRecipes', 'actions', 'decisions',
                                                 'dependencies', 'followUps', 'scenarios', 'acceptanceCompanions', 'resources',
                                                 'sourceTexts', 'catalogTexts'))
-        self.assertEqual(counts, (16, 209, 200, 215, 26, 4, 4, 10, 7, 194, 776, 324))
-        self.assertEqual(sum(x['delivery'] == 'runtime-bound' for x in result['contributions']), 198)
+        # P8-17: the stadium structure adds one geometry recipe and one runtime-bound declaration.
+        self.assertEqual(counts, (16, 209, 201, 215, 26, 4, 4, 10, 7, 194, 776, 324))
+        self.assertEqual(sum(x['delivery'] == 'runtime-bound' for x in result['contributions']), 199)
         self.assertEqual(sum(x['corrected'] for x in result['geometryRecipes']), 18)
         for row in result['actions']:
             self.assertIn(row['operation'], result['bindings'])

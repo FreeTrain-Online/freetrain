@@ -1065,7 +1065,7 @@ export interface StationProvider {
   landValue: number;
   zSize: number;
   special: boolean;
-  input: "controlled" | "city-fixed" | "city-variable" | "city-half" | "city-ground";
+  input: "controlled" | "city-fixed" | "city-variable" | "city-half" | "city-ground" | "city-stadium";
   xySize: number;
 }
 export interface Population {

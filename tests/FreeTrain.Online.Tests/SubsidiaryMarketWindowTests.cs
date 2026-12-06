@@ -126,11 +126,12 @@ public class SubsidiaryMarketWindowTests
     [Fact]
     public void A_city_world_without_economy_state_reports_its_owned_companies_and_an_empty_buy_list()
     {
-        // EconomyStateTests.CityWorld: the half (4) is entity-owned but not a subsidiary.
+        // EconomyStateTests.CityWorld: the half (4) is entity-owned but not a
+        // subsidiary. P8-17: the former placeholder stadium host 5 is gone.
         var world=EconomyStateTests.CityWorld();
         using var host=Host(new(new MixedConstructionState(world),Provenance(world),clock:new(T0,0,[])));
         var r=host.SubsidiaryMarketReport(Query(host.Snapshot()));
-        Assert.Equal(new[]{1L,5},r.Sell.Select(c=>c.StructureId));
+        Assert.Equal(new[]{1L},r.Sell.Select(c=>c.StructureId));
         Assert.Empty(r.Buy);
         // A mixed world without a city has the empty market.
         using var railway=Host(AccountReportTests.Railway());

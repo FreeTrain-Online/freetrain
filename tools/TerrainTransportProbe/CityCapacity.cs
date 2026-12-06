@@ -176,7 +176,9 @@ static class CityCapacity
         // a 1x1 fill split over Monday-Thursday 09:00 (medium: Monday-Wednesday)
         // so each wave works through its own working day. Sites complete through
         // the production lifecycle.
-        var placeable = city.Structures.Where(d => !city.Bindings.Single(b => b.Reference == d.Reference).PlayerCannotBuild).ToArray();
+        // The building catalog's definitions; the P8-17 stadium has its own tool.
+        var placeable = city.Structures.Where(d => d.Kind != CityStructureKind.Stadium &&
+            !city.Bindings.Single(b => b.Reference == d.Reference).PlayerCannotBuild).ToArray();
         var small = placeable.Where(d => d.SizeX == 1 && d.SizeY == 1).ToArray();
         var structures = 0; var instantiated = new HashSet<DefinitionReference>();
         var placementMs = new List<double>(); var waves = new List<object>();
