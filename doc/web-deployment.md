@@ -1,5 +1,7 @@
 # FreeTrain Online deployment and recovery
 
+**6 December 2026 — P8-27:** [Economy distribution checks](web-parity-economy-delivery.md) verify clean default amd64/arm64 packaging with the economy content, ephemeral bundled/source/prepared registration and byte-identical static files. **Save 14/protocol 17 are current**; deploy the matching server and web build together. Synthetic pack checks do not establish real optional-suite acceptance.
+
 **1 December 2026 — P7-33:** [City distribution checks](web-parity-city-delivery.md) verify clean default amd64/arm64 packaging with the city content, ephemeral bundled/source/prepared registration and byte-identical static files. **Save11/protocol13 are current**; deploy the matching server and web build together. Synthetic pack checks do not establish real optional-suite acceptance. The P6-27 note below is historical.
 
 **11 November 2026 — P6-27:** [Current station distribution checks](web-parity-station-delivery.md) verify clean default image packaging and ephemeral bundled/source/prepared registration. Save10/protocol9 are current. Synthetic pack checks do not establish real optional-suite acceptance; earlier versioned evidence below is historical.
@@ -27,7 +29,7 @@ From the repository root, with Docker Desktop or Linux Docker Engine/Compose:
 cat tmp/release/SHA256SUMS
 ```
 
-The build pins base-image digests, .NET SDK 10.0.402, Deno 2.9.7 and frozen
+The build pins base-image digests, .NET SDK 10.0.402, Deno 2.9.8 and frozen
 frontend/backend dependency locks. Native build stages produce portable managed
 assemblies; the final image targets `linux/amd64`. On an ARM Mac, Docker's x64
 emulation must be enabled. The final runtime is .NET/ASP.NET Core 10.0.13,

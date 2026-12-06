@@ -1,5 +1,7 @@
 # Wire protocol 17
 
+P8-27 reconciles the [economy operations and delivery evidence](../../doc/web-parity-economy-delivery.md) without a wire/save revision. Protocol 17 and Save 14 are current.
+
 P8-16 makes **Protocol 17 and Save 14 current**. The economy's `stocks` gains the
 required `news`: the newest 16 fired economic events, oldest first, each a `StockNews`
 with `sequence`, `minute`, `event` and `lines` (`key` and `names` tokens `economy`,

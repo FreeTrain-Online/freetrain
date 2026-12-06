@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1
-FROM --platform=$BUILDPLATFORM denoland/deno:2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432 AS frontend
+FROM --platform=$BUILDPLATFORM denoland/deno:2.9.8@sha256:a0d88a7fcbd44f062cba2748e19df67d30290ad12aa203c7c1e0b12462c483f0 AS frontend
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
 WORKDIR /source
 COPY web/deno.json web/deno.lock web/
 RUN deno install --config web/deno.json --frozen
 COPY web/ web/
-COPY scripts/prepare-bundled-content.py scripts/content_bitmap.py scripts/content_xml.py scripts/content_recipes.py scripts/
+COPY scripts/prepare-bundled-content.py scripts/content_bitmap.py scripts/content_xml.py scripts/content_recipes.py scripts/content_stock_market.py scripts/
 COPY scripts/variable-city-art.py scripts/static-ground-art.py scripts/
 COPY prototype/ prototype/
 COPY content/bundled-v2/ content/bundled-v2/
@@ -21,7 +21,7 @@ WORKDIR /source
 COPY global.json ./
 COPY eng/ eng/
 COPY src/ src/
-COPY scripts/prepare-optional-content.py scripts/prepare-bundled-content.py scripts/content_bitmap.py scripts/content_xml.py scripts/content_recipes.py scripts/
+COPY scripts/prepare-optional-content.py scripts/prepare-bundled-content.py scripts/content_bitmap.py scripts/content_xml.py scripts/content_recipes.py scripts/content_stock_market.py scripts/
 COPY content/bundled-v2/ content/bundled-v2/
 COPY doc/notices/StbImageSharp/ doc/notices/StbImageSharp/
 RUN dotnet restore src/FreeTrain.Online.Server/FreeTrain.Online.Server.csproj --locked-mode \

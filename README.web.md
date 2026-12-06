@@ -1,3 +1,5 @@
+**P8-27 economy delivery audit — 6 December:** [Economy content, distribution and bilingual reconciliation](doc/web-parity-economy-delivery.md) binds all 13 economy declarations, 10 operations, 325 source controls, 43 decisions, 122 stock records, 15 clock registrations, 898 source literals and 141 catalog strings to current implementation and runtime witnesses, with English and Japanese wording checked. Two converted menu icons (bank, stock market) are not drawn and go to P9. Save 14/protocol 17 are unchanged; P8-26 measurements stay partly open, and P8-28 acceptance, P9, P10 and P11 findings remain.
+
 **P8-25 economy recovery — 6 December:** no new controls. The bank, stock market, subsidiary market and stadium now survive restarts without a change in the result. Closing the server normally, killing it, restoring a backup and reopening a saved game around a stadium game, a company listing, a stock update or the April 1 year end all lead to the same world, minute for minute, as an uninterrupted game. Loan and deposit due dates are checked on a shorter-term test world against an independent calculation. Corrupt, mismatched or oversized saves are refused and leave the running game and your saved files unchanged. See [economy continuation](doc/web-parity-economy-continuation.md).
 
 **P8-24 economy multiplayer and rollback regression — 6 December:** no new controls. Banking, stock trading, subsidiary trades and the stadium now have a regression suite for players sharing one game. Observers cannot trade, and only the Owner changes the bankruptcy rule. Two players who review the same bank, share, company or stadium offer get one result and one "stale" refusal, never a double booking. A reply that is lost on the way is replayed rather than executed twice, even after the market has closed. A failure in any of the eleven economy timers (loan and deposit dates, stock updates and every stadium event) leaves the world exactly as it was a minute earlier. See [economy regression](doc/web-parity-economy-regression.md).
@@ -401,7 +403,7 @@ postponed in the separate repository.
 ## Prerequisites and checks
 
 Install the exact .NET SDK in `global.json` (10.0.402) and Deno in
-`.deno-version` (2.9.7). See the official
+`.deno-version` (2.9.8). See the official
 [.NET download](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and
 [Deno installation guide](https://docs.deno.com/runtime/getting_started/installation/).
 

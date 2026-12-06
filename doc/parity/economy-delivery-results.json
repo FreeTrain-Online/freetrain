@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "slice": "P8-27",
+  "recordedOn": "2026-12-06",
+  "deliverySha256": "76ce32eeddcf03eef7b62696b8143ce822bb579c32a29b8d72309821c8d945ec",
+  "generatorSha256": "18fda67e468aff72ca2f5b058b6df4fc84d9878fc512a6436e87e74bea6ffbf8",
+  "catalogHash": "0d444d7e85fc1f941e8595aa29dc4eb6a86cc88c71017057ab07a249aa65f86f",
+  "checks": {
+    "dotnet": {
+      "total": 3012,
+      "passed": 3012,
+      "failed": 0,
+      "skipped": 0,
+      "configuration": "Release, locked restore, full suite"
+    },
+    "client": {
+      "passed": 577,
+      "failed": 0,
+      "skipped": 0,
+      "note": "575 ordinary plus 2 retention"
+    },
+    "python": {
+      "run": 405,
+      "passed": 404,
+      "failed": 0,
+      "skipped": 1,
+      "skipReason": "Owner-supplied historical persistence sample not distributed"
+    },
+    "economyDelivery": {
+      "passed": 25,
+      "failed": 0
+    },
+    "sourceChecks": [
+      "review-economy (archive)",
+      "economy-fixtures (archive)",
+      "reconcile-registered-contributions (archive)",
+      "check-stadium-localization (archive)",
+      "check-stock-market-content (archive)",
+      "reconcile-city/station/train/economy-delivery",
+      "review-city",
+      "review-stations",
+      "prepare-bundled-content",
+      "economy bank/stock/stadium/balance-sheet/integrated predictions",
+      "project boundaries",
+      "git diff --check"
+    ],
+    "svelte": {
+      "files": 375,
+      "errors": 0,
+      "warnings": 0
+    },
+    "browser": {
+      "policy": "owner requested selected specs only; no full run",
+      "specs": [
+        "stock-market.spec.ts",
+        "bank.spec.ts",
+        "stadium.spec.ts",
+        "balance-sheet.spec.ts",
+        "registered-contributions.spec.ts"
+      ],
+      "project": "canonical",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "runs": 1,
+      "inspected": [
+        "tmp/p8-27-browser/evidence/stadium-en-completed.png",
+        "tmp/p8-27-browser/evidence/stock-market-ja-operator.png",
+        "tmp/p8-27-browser/evidence/balance-sheet-ja-narrow.png"
+      ]
+    },
+    "hostDeno": "2.9.8",
+    "pinnedDeno": "2.9.8",
+    "containerDeno": "2.9.7",
+    "dotnetSdk": "10.0.402"
+  },
+  "artifacts": {
+    "staticFiles": 610,
+    "publishedFiles": 248,
+    "staticMatch": true,
+    "notices": 4,
+    "optionalManifests": 0,
+    "assets": 238,
+    "uniqueMedia": 505,
+    "platforms": {
+      "linux/amd64": {
+        "bundled": "passed",
+        "source": "passed",
+        "prepared": "passed",
+        "baseAfterOptional": "passed"
+      },
+      "linux/arm64": {
+        "bundled": "passed",
+        "source": "passed",
+        "prepared": "passed",
+        "baseAfterOptional": "passed"
+      }
+    },
+    "syntheticSetHash": "c3695a398ae99de61a1b1efcdfa13f131ee112b18574904c3d6c62021a496fcc",
+    "baseOnlySetHash": "f18bd9aad2b688273c2f6f0323e64a1c2fc3e635e7bc6878d8a1ca26189bd609"
+  },
+  "findings": [
+    {
+      "id": "P8-27-F001",
+      "summary": "Clean image builds failed since P8-13: scripts/content_stock_market.py (imported by prepare-bundled-content.py) was absent from both Dockerfile script copy lists and from the server project's PluginPreparation/scripts content. Fixed in deploy/Dockerfile and FreeTrain.Online.Server.csproj; guarded by PreparationDistributionTests.",
+      "firstBadSlice": "P8-13"
+    }
+  ],
+  "notRun": [
+    "economy-capacity.spec.ts and the other P8-26 unmeasured items",
+    "full Chromium suite (owner policy)",
+    "other economy specs (account-history, subsidiary-market, integrated-economy, economy-continuation, economy-multiplayer) rely on their recorded P8-06..25 runs"
+  ]
+}
