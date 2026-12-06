@@ -1,0 +1,2417 @@
+{
+ "schemaVersion": 1,
+ "slice": "P8-22",
+ "reviewedOn": "2026-12-06",
+ "authority": {
+  "sourceId": "exav-883cf7d-trunk",
+  "revision": "883cf7d81cf49db25ff38cd3a25d0f140afe31a0",
+  "subtree": "trunk"
+ },
+ "inputs": [
+  {
+   "path": "doc/parity/exav-ledger.json",
+   "sha256": "8afcd1b4efd995d537e908497aea9a0b94db1d22a399611558af7603ecf68142"
+  },
+  {
+   "path": "doc/parity/exav-action-review.json",
+   "sha256": "4494ab2bf4456f4eff43ef5bbca778bafbe8240fdb5fc65c32eaae64e18fb94d"
+  },
+  {
+   "path": "doc/parity/train-delivery.json",
+   "sha256": "870f6f2ec5b092941101943fee077702facfa79fcd13edce29c0dfabd69466f1"
+  },
+  {
+   "path": "doc/parity/station-delivery.json",
+   "sha256": "dc62585fff847b1c85719fba8bd2366c75ad5b5b52dc37e859af5af4280451a2"
+  },
+  {
+   "path": "doc/parity/city-delivery.json",
+   "sha256": "96de1757d43aca134b3c167a6b3fcc2e440a6bcc10bf8e9df6e8253dae3df5fe"
+  },
+  {
+   "path": "doc/parity/economy-review.json",
+   "sha256": "2c37da39b69e4fea961dee40a842dd6f4ca3da782e72b86c3da4db3b2262dff2"
+  }
+ ],
+ "closureKinds": {
+  "runtime": "Delivered runtime implementation with production code and witnesses.",
+  "support": "Factory, picture, palette, loader or metadata consumed by an owning runtime route; no player command of its own.",
+  "empty-extension": "Registered extension shell whose bundled declarations supply zero instances; the browser shell is delivered.",
+  "owner-removed": "Removed by a named owner decision.",
+  "owner-deferred": "Deferred outside P0-P11 parity by a named owner decision.",
+  "owner-excluded": "Excluded by a named owner decision.",
+  "source-only": "No reachable registration in the pinned source; reviewed, nothing to implement.",
+  "assigned": "Non-gameplay remainder assigned to a named later phase."
+ },
+ "owners": {
+  "OWNER-MANUAL-2026-11-07": {
+   "decidedOn": "2026-11-07",
+   "decidedBy": "project owner",
+   "disposition": "owner-removed",
+   "decision": "Canonical Manual train driving is removed: browser rendering trails server state, so immediate manual input cannot be fair or accurate. The manual trainController contribution keeps its identity and source evidence; commands, leases and controls are absent and rejected.",
+   "references": [
+    "doc/web-parity-fleet-manual.md",
+    "tests/FreeTrain.Online.Tests/FleetManualRetirementTests.cs"
+   ]
+  },
+  "OWNER-AUDIO-2026-10-27": {
+   "decidedOn": "2026-10-27",
+   "decidedBy": "project owner",
+   "disposition": "owner-deferred",
+   "decision": "Background music (bundled BGM and Silence) is deferred to a future improvement project; it is not a P0-P11 parity exit requirement. Departure bells and sound effects stay in scope.",
+   "references": [
+    "doc/web-audio-policy.md"
+   ]
+  },
+  "OWNER-EXCLUSIONS-P0": {
+   "decidedOn": "2026-10-20",
+   "decidedBy": "project owner",
+   "disposition": "owner-excluded",
+   "decision": "The archived debug window, the video recorder (absent from stable trunk), the A4 music factory and temporary user-file BGM are excluded. Ordinary content/error diagnostics stay in scope.",
+   "references": [
+    "doc/web-parity-exav-integration.md",
+    "doc/web-parity-actions.md"
+   ]
+  },
+  "OWNER-MANUAL-SITE-2026-12-06": {
+   "decidedOn": "2026-12-06",
+   "decidedBy": "project owner",
+   "disposition": "assigned",
+   "decision": "The future game manual (P9-HELP) is a stand-alone website, not a static popup inside the game web app. It must be small-screen friendly so that a game dialog can also load it in an iframe as an alternative way to read it.",
+   "references": [
+    "doc/web-parity-economy-registrations.md"
+   ]
+  }
+ },
+ "routes": [
+  {
+   "id": "new-world",
+   "closure": "runtime",
+   "slices": [
+    "P3-01",
+    "P3-04",
+    "P3-12"
+   ],
+   "destinations": [
+    "newWorld"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/WorldCreation.cs",
+    "src/FreeTrain.Online.Simulation/HeightmapTerrain.cs",
+    "src/FreeTrain.Online.Session/WorldCreationSession.cs",
+    "web/src/EmptyWorldControls.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/EmptyWorldCreationTests.cs",
+    "tests/FreeTrain.Online.Tests/HeightmapTests.cs",
+    "tests/FreeTrain.Online.Tests/WorldCreationTests.cs",
+    "web/tests/browser/startup-world.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-empty-world.md",
+    "doc/web-parity-heightmap.md",
+    "doc/web-parity-world-generation.md"
+   ],
+   "note": "Both registered newGame providers: empty world and the terrain loader (heightmap import)."
+  },
+  {
+   "id": "save-session",
+   "closure": "runtime",
+   "slices": [
+    "P1",
+    "P2",
+    "P5-27",
+    "P6-25",
+    "P7-31"
+   ],
+   "destinations": [
+    "saves",
+    "session",
+    "leave"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Session/SessionHost.cs",
+    "web/src/SaveControls.svelte",
+    "web/src/lib/save-transfer.ts"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/PersistenceTests.cs",
+    "web/tests/browser/persistence.spec.ts",
+    "web/tests/browser/session-lifecycle.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-persistence.md"
+   ],
+   "remaining": [
+    {
+     "owner": "P10",
+     "scope": "Historical .ftgd/BZip2 imports, MRU and file-drop adaptations."
+    }
+   ]
+  },
+  {
+   "id": "clock",
+   "closure": "runtime",
+   "slices": [
+    "P1",
+    "P5-12"
+   ],
+   "destinations": [
+    "run",
+    "pause",
+    "step"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/Clock.cs",
+    "src/FreeTrain.Online.Simulation/GameTime.cs"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/ClockTests.cs",
+    "tests/FreeTrain.Online.Tests/PlaybackRateTests.cs",
+    "web/tests/browser/game-toolbar.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-clock.md"
+   ]
+  },
+  {
+   "id": "map",
+   "closure": "runtime",
+   "slices": [
+    "P2",
+    "P4",
+    "P5-25"
+   ],
+   "destinations": [
+    "zoom-in",
+    "zoom-out",
+    "reset-camera",
+    "height-cut",
+    "train-follow"
+   ],
+   "production": [
+    "web/src/MapView.svelte",
+    "web/src/lib/map-renderer.ts",
+    "web/src/lib/map-input.ts"
+   ],
+   "witnesses": [
+    "web/tests/map.test.ts",
+    "web/tests/browser/map.spec.ts",
+    "web/tests/browser/map-panning.spec.ts"
+   ],
+   "docs": [
+    "doc/web-game-ux.md"
+   ]
+  },
+  {
+   "id": "terrain",
+   "closure": "runtime",
+   "slices": [
+    "P3-13"
+   ],
+   "destinations": [
+    "terrain"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/CornerTerrain.cs",
+    "src/FreeTrain.Online.Session/CornerTerrainSession.cs",
+    "web/src/CornerTerrainControls.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/CornerTerrainTests.cs",
+    "web/tests/browser/corner-terrain.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-corner-terrain.md"
+   ]
+  },
+  {
+   "id": "rail",
+   "closure": "runtime",
+   "slices": [
+    "P4-09",
+    "P4-11"
+   ],
+   "destinations": [
+    "rail",
+    "slope"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/NormalRailwayConstruction.cs",
+    "src/FreeTrain.Online.Simulation/SlopeRailwayConstruction.cs",
+    "src/FreeTrain.Online.Session/RailwaySession.cs",
+    "src/FreeTrain.Online.Session/SlopeSession.cs",
+    "web/src/TrackControls.svelte",
+    "web/src/SlopeControls.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/RailwayConstructionTests.cs",
+    "tests/FreeTrain.Online.Tests/SlopeSessionTests.cs",
+    "web/tests/browser/railway-construction.spec.ts",
+    "web/tests/browser/slope-construction.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-normal-rail-tool.md",
+    "doc/web-parity-slope-tool.md"
+   ]
+  },
+  {
+   "id": "special-rail",
+   "closure": "runtime",
+   "slices": [
+    "P4-12",
+    "P4-13",
+    "P4-14",
+    "P4-15"
+   ],
+   "destinations": [
+    "bridge",
+    "girder",
+    "tunnel",
+    "garage"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/BridgeRailwayConstruction.cs",
+    "src/FreeTrain.Online.Simulation/GirderRailwayConstruction.cs",
+    "src/FreeTrain.Online.Simulation/TunnelRailwayConstruction.cs",
+    "src/FreeTrain.Online.Simulation/GarageRailwayConstruction.cs"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/BridgeSessionTests.cs",
+    "tests/FreeTrain.Online.Tests/GirderSessionTests.cs",
+    "tests/FreeTrain.Online.Tests/TunnelSessionTests.cs",
+    "tests/FreeTrain.Online.Tests/GarageSessionTests.cs",
+    "web/tests/browser/bridge-construction.spec.ts",
+    "web/tests/browser/girder-construction.spec.ts",
+    "web/tests/browser/tunnel-construction.spec.ts",
+    "web/tests/browser/garage-construction.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-bridge-tool.md",
+    "doc/web-parity-girder-tool.md",
+    "doc/web-parity-tunnel-tool.md",
+    "doc/web-parity-garage-tool.md"
+   ]
+  },
+  {
+   "id": "speed-limits",
+   "closure": "runtime",
+   "slices": [
+    "P4-19"
+   ],
+   "destinations": [
+    "speed",
+    "speed-limits-visible"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/SpeedLimits.cs",
+    "web/src/lib/speed-limit-display.ts"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/SpeedLimitSessionTests.cs",
+    "tests/FreeTrain.Online.Tests/SpeedLimitTests.cs",
+    "web/tests/browser/speed-limit.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-speed-limits.md"
+   ]
+  },
+  {
+   "id": "stations",
+   "closure": "runtime",
+   "slices": [
+    "P6-07",
+    "P6-08",
+    "P6-09"
+   ],
+   "destinations": [
+    "station"
+   ],
+   "deliveryRecord": "doc/parity/station-delivery.json",
+   "production": [
+    "src/FreeTrain.Online.Simulation/StationBuildingConstruction.cs",
+    "src/FreeTrain.Online.Simulation/PlatformConstruction.cs",
+    "web/src/StationBuildingControls.svelte",
+    "web/src/PlatformControls.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/StationBuildingSessionTests.cs",
+    "tests/FreeTrain.Online.Tests/StationLifecycleTests.cs",
+    "web/tests/browser/station-building.spec.ts",
+    "web/tests/browser/thin-platform.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-station-construction.md",
+    "doc/web-parity-station-delivery.md"
+   ]
+  },
+  {
+   "id": "station-info",
+   "closure": "runtime",
+   "slices": [
+    "P6-23"
+   ],
+   "destinations": [
+    "stations",
+    "station-information"
+   ],
+   "deliveryRecord": "doc/parity/station-delivery.json",
+   "production": [
+    "web/src/StationList.svelte",
+    "web/src/StationInformation.svelte",
+    "src/FreeTrain.Online.Session/StationInformationSession.cs"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/StationInformationTests.cs",
+    "web/tests/station-information.test.ts",
+    "web/tests/browser/station-information.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-station-information.md"
+   ]
+  },
+  {
+   "id": "train-info",
+   "closure": "runtime",
+   "slices": [
+    "P5-25"
+   ],
+   "destinations": [
+    "fleet",
+    "find-train",
+    "train-follow"
+   ],
+   "deliveryRecord": "doc/parity/train-delivery.json",
+   "production": [
+    "web/src/TrainInformation.svelte",
+    "web/src/lib/train-information.ts"
+   ],
+   "witnesses": [
+    "web/tests/train-information.test.ts",
+    "web/tests/browser/train-information.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-train-information.md"
+   ]
+  },
+  {
+   "id": "train-trading",
+   "closure": "runtime",
+   "slices": [
+    "P5-06",
+    "P5-10"
+   ],
+   "destinations": [
+    "fleet"
+   ],
+   "deliveryRecord": "doc/parity/train-delivery.json",
+   "production": [
+    "src/FreeTrain.Online.Simulation/FleetTrading.cs",
+    "src/FreeTrain.Online.Session/FleetSession.cs",
+    "web/src/FleetControls.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/FleetTradingTests.cs",
+    "web/tests/browser/fleet-trading.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-fleet-trading.md"
+   ]
+  },
+  {
+   "id": "timetables",
+   "closure": "runtime",
+   "slices": [
+    "P5-18",
+    "P5-19",
+    "P5-20",
+    "P5-21"
+   ],
+   "destinations": [
+    "fleet"
+   ],
+   "deliveryRecord": "doc/parity/train-delivery.json",
+   "production": [
+    "src/FreeTrain.Online.Simulation/FleetControllers.cs",
+    "src/FreeTrain.Online.Simulation/FleetTimetable.cs",
+    "src/FreeTrain.Online.Session/FleetControllerSession.cs",
+    "web/src/FleetControllerManager.svelte",
+    "web/src/FleetRuleEditor.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/FleetControllerManagerTests.cs",
+    "tests/FreeTrain.Online.Tests/FleetAdvancedTimetableTests.cs",
+    "web/tests/browser/fleet-controller-manager.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-fleet-controller-manager.md",
+    "doc/web-parity-advanced-tat.md"
+   ],
+   "note": "TAT and the engine Simple controller are delivered; the manual provider is owner-removed per contribution."
+  },
+  {
+   "id": "manual",
+   "closure": "owner-removed",
+   "owner": "OWNER-MANUAL-2026-11-07",
+   "slices": [
+    "P5-17"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/FleetManualRetirementTests.cs",
+    "web/tests/browser/fleet-controller-manager.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-fleet-manual.md"
+   ]
+  },
+  {
+   "id": "delegation",
+   "closure": "runtime",
+   "slices": [
+    "P5-22"
+   ],
+   "destinations": [
+    "fleet"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Session/FleetGroupSession.cs",
+    "web/src/FleetGroupManager.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/FleetGroupTests.cs",
+    "web/tests/browser/fleet-groups.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-fleet-groups.md"
+   ],
+   "remaining": [
+    {
+     "owner": "P10",
+     "scope": "Historical delegation/group import (EXAV-ACTION-015)."
+    }
+   ]
+  },
+  {
+   "id": "direct-buildings",
+   "closure": "runtime",
+   "slices": [
+    "P7-07",
+    "P7-09",
+    "P7-10",
+    "P7-12"
+   ],
+   "destinations": [
+    "city",
+    "catalog"
+   ],
+   "deliveryRecord": "doc/parity/city-delivery.json",
+   "production": [
+    "src/FreeTrain.Online.Simulation/FixedCityConstruction.cs",
+    "src/FreeTrain.Online.Simulation/CityConstruction.cs",
+    "src/FreeTrain.Online.Session/FixedCitySession.cs",
+    "web/src/FixedCityControls.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/FixedCitySessionTests.cs",
+    "tests/FreeTrain.Online.Tests/VariableCityConstructionTests.cs",
+    "web/tests/browser/city-building.spec.ts",
+    "web/tests/browser/fixed-city.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-city-building.md",
+    "doc/web-parity-variable-city.md"
+   ],
+   "note": "Planned P7 direct/catalog placement adaptation of the commented-out MainWindow commands (EXAV-ACTION-009)."
+  },
+  {
+   "id": "generic",
+   "closure": "runtime",
+   "slices": [
+    "P7-12"
+   ],
+   "destinations": [
+    "catalog",
+    "catalog-choice"
+   ],
+   "deliveryRecord": "doc/parity/city-delivery.json",
+   "production": [
+    "src/FreeTrain.Online.Simulation/CityDefinitions.cs",
+    "web/src/BuildingCatalog.svelte",
+    "web/src/lib/building-catalog.ts"
+   ],
+   "witnesses": [
+    "web/tests/browser/building-catalog.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-city-catalog.md",
+    "doc/web-building-catalog.md"
+   ]
+  },
+  {
+   "id": "half-voxel",
+   "closure": "runtime",
+   "slices": [
+    "P7-11"
+   ],
+   "destinations": [
+    "city"
+   ],
+   "deliveryRecord": "doc/parity/city-delivery.json",
+   "production": [
+    "src/FreeTrain.Online.Simulation/HalfCityConstruction.cs",
+    "web/src/FixedCityControls.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/HalfCityConstructionTests.cs",
+    "web/tests/half-city.test.ts",
+    "web/tests/browser/city-building.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-half-city.md"
+   ]
+  },
+  {
+   "id": "land",
+   "closure": "runtime",
+   "slices": [
+    "P3-16",
+    "P7-15",
+    "P7-16",
+    "P7-17",
+    "P7-18",
+    "P7-19",
+    "P7-20"
+   ],
+   "destinations": [
+    "land",
+    "demolish"
+   ],
+   "deliveryRecord": "doc/parity/city-delivery.json",
+   "production": [
+    "src/FreeTrain.Online.Simulation/LandTrading.cs",
+    "src/FreeTrain.Online.Simulation/StaticGroundConstruction.cs",
+    "src/FreeTrain.Online.Simulation/ForestConstruction.cs",
+    "src/FreeTrain.Online.Simulation/CreekConstruction.cs",
+    "src/FreeTrain.Online.Simulation/FenceConstruction.cs",
+    "src/FreeTrain.Online.Session/LandSession.cs",
+    "web/src/LandControls.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/LandTradingTests.cs",
+    "tests/FreeTrain.Online.Tests/StaticGroundTests.cs",
+    "tests/FreeTrain.Online.Tests/ForestConstructionTests.cs",
+    "tests/FreeTrain.Online.Tests/CreekConstructionTests.cs",
+    "tests/FreeTrain.Online.Tests/FenceConstructionTests.cs",
+    "tests/FreeTrain.Online.Tests/RiceFieldTests.cs",
+    "web/tests/browser/land-trading.spec.ts",
+    "web/tests/browser/static-ground.spec.ts",
+    "web/tests/browser/forest.spec.ts",
+    "web/tests/browser/creek.spec.ts",
+    "web/tests/browser/fence.spec.ts",
+    "web/tests/browser/ricefield.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-land-trading.md",
+    "doc/web-parity-static-ground.md",
+    "doc/web-parity-fences.md",
+    "doc/web-parity-creeks.md",
+    "doc/web-parity-ricefields.md",
+    "doc/web-parity-forest-authoring.md"
+   ]
+  },
+  {
+   "id": "roads",
+   "closure": "runtime",
+   "slices": [
+    "P7-21",
+    "P7-22",
+    "P7-23"
+   ],
+   "destinations": [
+    "road"
+   ],
+   "deliveryRecord": "doc/parity/city-delivery.json",
+   "production": [
+    "src/FreeTrain.Online.Simulation/RoadConstruction.cs",
+    "web/src/TrackControls.svelte",
+    "web/src/RoadStyleDetails.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/RoadConstructionTests.cs",
+    "web/tests/browser/road-topology.spec.ts",
+    "web/tests/browser/road-crossing.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-road-topology.md",
+    "doc/web-parity-road-crossings.md"
+   ]
+  },
+  {
+   "id": "road-extensions",
+   "closure": "empty-extension",
+   "slices": [
+    "P7-24"
+   ],
+   "destinations": [
+    "road"
+   ],
+   "deliveryRecord": "doc/parity/city-delivery.json",
+   "production": [
+    "web/src/RoadExtensions.svelte",
+    "web/src/lib/road-extensions.ts"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/RoadConstructionTests.cs",
+    "web/tests/browser/road-topology.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-road-extensions.md"
+   ],
+   "note": "Road accessory and dummy-car menus register zero bundled instances; no bus gameplay follows."
+  },
+  {
+   "id": "dummy-copy",
+   "closure": "source-only",
+   "owner": "P0-03 action review",
+   "docs": [
+    "doc/web-parity-actions.md"
+   ],
+   "note": "DummyCarController is outside every pinned Compile item; the registered ControllerForm route is road-extensions."
+  },
+  {
+   "id": "poles",
+   "closure": "runtime",
+   "slices": [
+    "P4-17"
+   ],
+   "destinations": [
+    "pole",
+    "poles-visible"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/PoleRailwayConstruction.cs"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/PoleSessionTests.cs",
+    "tests/FreeTrain.Online.Tests/PoleConstructionTests.cs",
+    "web/tests/browser/pole-construction.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-pole-tool.md"
+   ]
+  },
+  {
+   "id": "signals",
+   "closure": "runtime",
+   "slices": [
+    "P4-18",
+    "P5-24"
+   ],
+   "destinations": [
+    "signal"
+   ],
+   "deliveryRecord": "doc/parity/train-delivery.json",
+   "production": [
+    "src/FreeTrain.Online.Simulation/SignalRailwayConstruction.cs"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/SignalSessionTests.cs",
+    "tests/FreeTrain.Online.Tests/FleetSignalIntegrationTests.cs",
+    "web/tests/browser/signal-construction.spec.ts",
+    "web/tests/browser/signal-integration.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-signal-tool.md",
+    "doc/web-parity-fleet-signals.md"
+   ]
+  },
+  {
+   "id": "rail-accessories",
+   "closure": "runtime",
+   "slices": [
+    "P4-16"
+   ],
+   "destinations": [
+    "stationary"
+   ],
+   "deliveryRecord": "doc/parity/station-delivery.json",
+   "production": [
+    "src/FreeTrain.Online.Simulation/StationaryConstruction.cs"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/StationaryConstructionTests.cs",
+    "tests/FreeTrain.Online.Tests/StationarySessionTests.cs",
+    "web/tests/browser/stationary-construction.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-stationary-tool.md"
+   ]
+  },
+  {
+   "id": "special-structures",
+   "closure": "runtime",
+   "slices": [
+    "P3-14",
+    "P3-15",
+    "P8-17"
+   ],
+   "destinations": [
+    "terrain",
+    "stadium"
+   ],
+   "production": [
+    "web/src/RectangleTerrainControls.svelte",
+    "web/src/StadiumControls.svelte"
+   ],
+   "witnesses": [
+    "web/tests/browser/rectangle-terrain.spec.ts",
+    "web/tests/browser/terrace-terrain.spec.ts",
+    "web/tests/browser/stadium.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-rectangle-terrain.md",
+    "doc/web-parity-terraces.md",
+    "doc/web-parity-economy-stadium-construction.md"
+   ],
+   "note": "The three special structures: Mountain2 and terraces in the terrain tool, the stadium as its own tool."
+  },
+  {
+   "id": "terrain-two",
+   "closure": "runtime",
+   "slices": [
+    "P3-14"
+   ],
+   "destinations": [
+    "terrain"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/RectangleTerrain.cs",
+    "web/src/RectangleTerrainControls.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/RectangleTerrainTests.cs",
+    "web/tests/browser/rectangle-terrain.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-rectangle-terrain.md"
+   ]
+  },
+  {
+   "id": "terraces",
+   "closure": "runtime",
+   "slices": [
+    "P3-15"
+   ],
+   "destinations": [
+    "terrain"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/TerraceTerrain.cs"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/TerraceTerrainTests.cs",
+    "web/tests/browser/terrace-terrain.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-terraces.md"
+   ]
+  },
+  {
+   "id": "stadium",
+   "closure": "runtime",
+   "slices": [
+    "P8-17",
+    "P8-18",
+    "P8-19",
+    "P8-20"
+   ],
+   "destinations": [
+    "stadium"
+   ],
+   "deliveryRecord": "doc/parity/city-delivery.json",
+   "production": [
+    "src/FreeTrain.Online.Simulation/CityConstruction.cs",
+    "src/FreeTrain.Online.Simulation/EconomyScheduler.cs",
+    "web/src/StadiumControls.svelte",
+    "web/src/StadiumProperties.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/StadiumConstructionTests.cs",
+    "tests/FreeTrain.Online.Tests/StadiumSeasonTests.cs",
+    "tests/FreeTrain.Online.Tests/StadiumPropertiesTests.cs",
+    "tests/FreeTrain.Online.Tests/StadiumServiceTests.cs",
+    "web/tests/browser/stadium.spec.ts",
+    "web/tests/browser/stadium-properties.spec.ts",
+    "web/tests/browser/stadium-service.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-economy-stadium-construction.md",
+    "doc/web-parity-economy-season.md",
+    "doc/web-parity-economy-stadium-properties.md",
+    "doc/web-parity-economy-stadium-service.md"
+   ]
+  },
+  {
+   "id": "reports",
+   "closure": "runtime",
+   "slices": [
+    "P8-06",
+    "P8-07"
+   ],
+   "destinations": [
+    "accounts"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/ConstructionAccounting.cs",
+    "src/FreeTrain.Online.Session/AccountReportSession.cs",
+    "web/src/AccountSummary.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/AccountReportTests.cs",
+    "tests/FreeTrain.Online.Tests/AccountHistoryTests.cs",
+    "tests/FreeTrain.Online.Tests/RegisteredBookingTests.cs",
+    "web/tests/browser/account-summary.spec.ts",
+    "web/tests/browser/account-history.spec.ts",
+    "web/tests/browser/registered-contributions.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-economy-report.md",
+    "doc/web-parity-economy-history.md"
+   ],
+   "note": "Five accountGenre contributions are the closed AccountGenre set in registration order (ECON-D002)."
+  },
+  {
+   "id": "balance-sheet",
+   "closure": "runtime",
+   "slices": [
+    "P8-21"
+   ],
+   "destinations": [
+    "balance"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/BalanceSheet.cs",
+    "web/src/BalanceSheet.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/BalanceSheetTests.cs",
+    "web/tests/browser/balance-sheet.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-economy-balance-sheet.md"
+   ],
+   "note": "Owner-approved computed adaptation (ECON-D007/D041/D042) of the static placeholder."
+  },
+  {
+   "id": "subsidiaries",
+   "closure": "runtime",
+   "slices": [
+    "P8-09",
+    "P8-10"
+   ],
+   "destinations": [
+    "market"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/SubsidiaryTrading.cs",
+    "web/src/SubsidiaryMarket.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/SubsidiaryMarketTests.cs",
+    "tests/FreeTrain.Online.Tests/SubsidiaryMarketWindowTests.cs",
+    "web/tests/browser/subsidiary-market.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-economy-subsidiaries.md",
+    "doc/web-parity-economy-market.md"
+   ]
+  },
+  {
+   "id": "bank",
+   "closure": "runtime",
+   "slices": [
+    "P8-11",
+    "P8-12"
+   ],
+   "destinations": [
+    "bank",
+    "bankbook"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/BankCounter.cs",
+    "src/FreeTrain.Online.Session/BankSession.cs",
+    "web/src/BankCounter.svelte",
+    "web/src/Bankbook.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/BankCounterTests.cs",
+    "tests/FreeTrain.Online.Tests/BankCounterWindowTests.cs",
+    "web/tests/browser/bank.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-economy-bank.md",
+    "doc/web-parity-economy-bank-counter.md"
+   ]
+  },
+  {
+   "id": "stocks",
+   "closure": "runtime",
+   "slices": [
+    "P8-13",
+    "P8-14",
+    "P8-15",
+    "P8-16"
+   ],
+   "destinations": [
+    "shares",
+    "holdings"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/StockEconomy.cs",
+    "src/FreeTrain.Online.Simulation/StockTrading.cs",
+    "src/FreeTrain.Online.Session/StockSession.cs",
+    "web/src/StockMarket.svelte",
+    "web/src/StockHoldings.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/StockEconomyTests.cs",
+    "tests/FreeTrain.Online.Tests/StockTradingTests.cs",
+    "tests/FreeTrain.Online.Tests/StockMarketWindowTests.cs",
+    "web/tests/browser/stock-market.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-economy-stock-content.md",
+    "doc/web-parity-economy-stock-simulation.md",
+    "doc/web-parity-economy-stock-trading.md",
+    "doc/web-parity-economy-stock-panels.md"
+   ]
+  },
+  {
+   "id": "options",
+   "closure": "runtime",
+   "slices": [
+    "P4",
+    "P5-25",
+    "P6-23",
+    "P8-08"
+   ],
+   "destinations": [
+    "settings",
+    "view",
+    "station-labels",
+    "train-labels",
+    "poles-visible",
+    "night"
+   ],
+   "production": [
+    "web/src/BankruptcySettings.svelte",
+    "web/src/lib/ui-preferences.ts",
+    "web/src/lib/station-labels.ts"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/BankruptcyTests.cs",
+    "web/tests/browser/bankruptcy.spec.ts",
+    "web/tests/browser/ui-preferences.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-economy-bankruptcy.md"
+   ],
+   "remaining": [
+    {
+     "owner": "P9",
+     "scope": "Remaining configuration/view options; see options below."
+    }
+   ]
+  },
+  {
+   "id": "music",
+   "closure": "runtime",
+   "slices": [
+    "P6-21"
+   ],
+   "destinations": [
+    "sound"
+   ],
+   "deliveryRecord": "doc/parity/station-delivery.json",
+   "production": [
+    "web/src/BellControls.svelte",
+    "web/src/lib/browser-audio.ts",
+    "web/src/lib/bundled-audio.ts"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/StationDepartureBellTests.cs",
+    "web/tests/audio.test.ts",
+    "web/tests/browser/departure-bells.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-departure-bells.md"
+   ],
+   "note": "Six departure bells are delivered; the three bgm contributions are owner-deferred per contribution."
+  },
+  {
+   "id": "external-music",
+   "closure": "owner-excluded",
+   "owner": "OWNER-EXCLUSIONS-P0",
+   "docs": [
+    "doc/web-parity-actions.md",
+    "doc/web-audio-policy.md"
+   ]
+  },
+  {
+   "id": "support",
+   "closure": "runtime",
+   "slices": [
+    "P1",
+    "P2"
+   ],
+   "destinations": [
+    "credits",
+    "license",
+    "help"
+   ],
+   "production": [
+    "web/src/CreditsDialog.svelte",
+    "web/src/LicenseDialog.svelte",
+    "web/src/ObjectProvenance.svelte"
+   ],
+   "witnesses": [
+    "web/tests/browser/shell.spec.ts"
+   ],
+   "docs": [
+    "README.web.md"
+   ],
+   "remaining": [
+    {
+     "owner": "P9-HELP",
+     "decision": "OWNER-MANUAL-SITE-2026-12-06",
+     "scope": "The game manual: a stand-alone, small-screen friendly website that a game dialog can also load in an iframe."
+    }
+   ]
+  },
+  {
+   "id": "color-test",
+   "closure": "runtime",
+   "slices": [
+    "P5-25"
+   ],
+   "destinations": [
+    "train-color-template",
+    "train-color-copy",
+    "train-color-export",
+    "train-color-apply"
+   ],
+   "deliveryRecord": "doc/parity/train-delivery.json",
+   "production": [
+    "src/FreeTrain.Online.Session/FleetColorSession.cs",
+    "web/src/TrainColorControls.svelte",
+    "web/src/lib/train-colors.ts"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/FleetColorTests.cs",
+    "web/tests/browser/train-information.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-train-information.md"
+   ],
+   "remaining": [
+    {
+     "owner": "P9",
+     "scope": "Final action-map and help-chapter closure for the colour test (no gameplay remainder)."
+    }
+   ]
+  },
+  {
+   "id": "development-tuning",
+   "closure": "runtime",
+   "slices": [
+    "P7-28"
+   ],
+   "destinations": [
+    "development"
+   ],
+   "deliveryRecord": "doc/parity/city-delivery.json",
+   "production": [
+    "src/FreeTrain.Online.Simulation/CitySettings.cs",
+    "src/FreeTrain.Online.Session/CitySettingsSession.cs",
+    "web/src/DevelopmentSettings.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/CitySettingsTests.cs",
+    "web/tests/browser/development-settings.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-development-settings.md"
+   ]
+  },
+  {
+   "id": "land-value",
+   "closure": "runtime",
+   "slices": [
+    "P7-06",
+    "P7-15"
+   ],
+   "destinations": [
+    "inspect"
+   ],
+   "deliveryRecord": "doc/parity/city-delivery.json",
+   "production": [
+    "src/FreeTrain.Online.Simulation/CityHeat.cs",
+    "web/src/LandValue.svelte"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/CityHeatTests.cs",
+    "web/tests/browser/city-heat.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-city-heat.md"
+   ]
+  },
+  {
+   "id": "profile",
+   "closure": "source-only",
+   "owner": "P0-03 action review",
+   "production": [
+    "src/FreeTrain.Online.Content/OptionalPluginRegistry.cs"
+   ],
+   "witnesses": [
+    "web/tests/browser/optional-content.spec.ts"
+   ],
+   "docs": [
+    "doc/web-parity-optional-plugins.md"
+   ],
+   "note": "Core.parseProfile returns an unpopulated set; the separate optional-pack path is the owner requirement."
+  },
+  {
+   "id": "layout",
+   "closure": "support",
+   "production": [
+    "web/src/PanelFrame.svelte",
+    "web/src/lib/shell-model.ts",
+    "web/src/lib/game-ui.ts"
+   ],
+   "witnesses": [
+    "web/tests/shell-model.test.ts",
+    "web/tests/browser/keyboard-controls.spec.ts",
+    "web/tests/browser/responsive-layout.spec.ts"
+   ],
+   "docs": [
+    "doc/web-game-ux.md"
+   ],
+   "remaining": [
+    {
+     "owner": "P9",
+     "scope": "Final action map."
+    }
+   ]
+  },
+  {
+   "id": "resources",
+   "closure": "support",
+   "production": [
+    "src/FreeTrain.Online.Content/PreparedContentCatalog.cs",
+    "web/src/lib/content-recipes.ts",
+    "scripts/prepare-bundled-content.py"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/PreparedContentTests.cs",
+    "web/tests/content-recipes.test.ts"
+   ],
+   "docs": [
+    "doc/web-parity-content.md",
+    "doc/web-parity-recipes.md"
+   ]
+  },
+  {
+   "id": "excluded-debug",
+   "closure": "owner-excluded",
+   "owner": "OWNER-EXCLUSIONS-P0",
+   "docs": [
+    "doc/web-parity-exav-integration.md"
+   ]
+  },
+  {
+   "id": "undo-redo",
+   "closure": "source-only",
+   "owner": "P0-03 action review",
+   "docs": [
+    "doc/web-parity-actions.md"
+   ],
+   "note": "No implemented Undo/Redo command or binding in the pinned inventory."
+  }
+ ],
+ "overrides": [
+  {
+   "contributionId": "{5567FE11-FC2C-4a1d-836F-722EF9DC957C}",
+   "type": "trainController",
+   "closure": "owner-removed",
+   "owner": "OWNER-MANUAL-2026-11-07"
+  },
+  {
+   "type": "bgm",
+   "closure": "owner-deferred",
+   "owner": "OWNER-AUDIO-2026-10-27"
+  }
+ ],
+ "runtimeRegistrations": [
+  {
+   "id": "engine-simple-controller",
+   "closure": "runtime",
+   "route": "timetables",
+   "production": [
+    "src/FreeTrain.Online.Simulation/FleetControllers.cs"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/FleetControllerTests.cs"
+   ]
+  },
+  {
+   "id": "engine-group-delegation",
+   "closure": "runtime",
+   "route": "delegation",
+   "production": [
+    "src/FreeTrain.Online.Session/FleetGroupSession.cs"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/FleetGroupTests.cs"
+   ],
+   "remaining": [
+    {
+     "owner": "P10",
+     "scope": "Historical import of the source defect cases."
+    }
+   ]
+  },
+  {
+   "id": "local-bgm-factory-children",
+   "closure": "owner-excluded",
+   "owner": "OWNER-EXCLUSIONS-P0"
+  },
+  {
+   "id": "user-file-bgm",
+   "closure": "owner-excluded",
+   "owner": "OWNER-EXCLUSIONS-P0"
+  }
+ ],
+ "options": [
+  {
+   "id": "bankruptcy",
+   "source": [
+    "bunkruptplus1/2/3",
+    "showMessageatBunkrupt",
+    "buttonOK_Click"
+   ],
+   "closure": "runtime",
+   "slices": [
+    "P8-08"
+   ],
+   "production": [
+    "web/src/BankruptcySettings.svelte",
+    "src/FreeTrain.Online.Session/BankruptcySession.cs"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/BankruptcyTests.cs",
+    "web/tests/browser/bankruptcy.spec.ts"
+   ]
+  },
+  {
+   "id": "station-names",
+   "source": [
+    "drawStationNames",
+    "fontselectStation",
+    "fontDialogStation"
+   ],
+   "closure": "runtime",
+   "slices": [
+    "P6-23"
+   ],
+   "destinations": [
+    "station-labels",
+    "station-label-font",
+    "station-label-size",
+    "station-label-color"
+   ],
+   "production": [
+    "web/src/lib/station-labels.ts"
+   ],
+   "witnesses": [
+    "web/tests/browser/station-information.spec.ts"
+   ]
+  },
+  {
+   "id": "train-names",
+   "source": [
+    "drawTrainNames",
+    "fontselectTrain",
+    "fontDialogTrain"
+   ],
+   "closure": "runtime",
+   "slices": [
+    "P5-25"
+   ],
+   "destinations": [
+    "train-labels",
+    "train-label-font",
+    "train-label-size",
+    "train-label-color"
+   ],
+   "production": [
+    "web/src/TrainInformation.svelte"
+   ],
+   "witnesses": [
+    "web/tests/browser/train-information.spec.ts"
+   ]
+  },
+  {
+   "id": "electric-poles",
+   "source": [
+    "drawElectlicPoles"
+   ],
+   "closure": "runtime",
+   "slices": [
+    "P4-17"
+   ],
+   "destinations": [
+    "poles-visible"
+   ],
+   "production": [
+    "web/src/lib/map-display.ts"
+   ],
+   "witnesses": [
+    "web/tests/browser/pole-construction.spec.ts"
+   ]
+  },
+  {
+   "id": "day-night",
+   "source": [
+    "viewDayAndNight",
+    "viewAlwaysDay",
+    "viewAlwaysNight"
+   ],
+   "closure": "assigned",
+   "owner": "P9",
+   "note": "A local Night switch exists; the source-clock-following three-way appearance is P9 view work."
+  },
+  {
+   "id": "message-style",
+   "source": [
+    "radioStatus",
+    "radioMsgBox",
+    "msgStatusLength"
+   ],
+   "closure": "assigned",
+   "owner": "P9",
+   "note": "Local presentation of messages and their duration."
+  },
+  {
+   "id": "bounding-box",
+   "source": [
+    "showBoundingBox"
+   ],
+   "closure": "assigned",
+   "owner": "P9",
+   "note": "Local diagnostic overlay; not the excluded debug window."
+  },
+  {
+   "id": "hide-trees",
+   "source": [
+    "hideTrees"
+   ],
+   "closure": "assigned",
+   "owner": "P9",
+   "note": "Local view option."
+  },
+  {
+   "id": "surface-allocation",
+   "source": [
+    "comboSurfaceAlloc"
+   ],
+   "closure": "assigned",
+   "owner": "P9",
+   "note": "Native DirectDraw surface allocation has no browser equivalent; P9 records the portable disposition."
+  },
+  {
+   "id": "dialog-frame",
+   "source": [
+    "menuItem_option",
+    "optionTabControl",
+    "buttonCancel"
+   ],
+   "closure": "runtime",
+   "slices": [
+    "P1"
+   ],
+   "destinations": [
+    "settings"
+   ],
+   "production": [
+    "web/src/App.svelte"
+   ],
+   "witnesses": [
+    "web/tests/browser/ui-preferences.spec.ts"
+   ]
+  }
+ ],
+ "settings": [
+  {
+   "id": "bank-business-hours",
+   "manifest": "trunk/plugins/jp.co.tripod.chiname.financial.bank/plugin.xml",
+   "element": "businessHour",
+   "value": {
+    "open": "9",
+    "close": "17"
+   },
+   "closure": "runtime",
+   "slices": [
+    "P8-11"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/BankCounter.cs"
+   ],
+   "symbol": "OpenHour = 9, CloseHour = 17"
+  },
+  {
+   "id": "bank-deposit",
+   "manifest": "trunk/plugins/jp.co.tripod.chiname.financial.bank/plugin.xml",
+   "element": "deposit",
+   "value": {
+    "available": "true",
+    "cancelable": "true"
+   },
+   "closure": "runtime",
+   "slices": [
+    "P8-11"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/BankCounter.cs"
+   ],
+   "symbol": "deposit cancelable"
+  },
+  {
+   "id": "bank-debt",
+   "manifest": "trunk/plugins/jp.co.tripod.chiname.financial.bank/plugin.xml",
+   "element": "debt",
+   "value": {
+    "available": "true",
+    "repayable": "true"
+   },
+   "closure": "runtime",
+   "slices": [
+    "P8-11"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/BankCounter.cs"
+   ],
+   "symbol": "debt repayable"
+  },
+  {
+   "id": "stock-business-hours",
+   "manifest": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/plugin.xml",
+   "element": "businessHour",
+   "value": {
+    "open": "9",
+    "close": "17"
+   },
+   "closure": "runtime",
+   "slices": [
+    "P8-14"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/EconomyScheduler.cs"
+   ],
+   "symbol": "OpenHour = 9, CloseHour = 17"
+  },
+  {
+   "id": "stock-event-spans",
+   "manifest": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/plugin.xml",
+   "element": "eventSpans",
+   "value": {
+    "text": "1,2,4,8,10,20,30"
+   },
+   "closure": "runtime",
+   "slices": [
+    "P8-13",
+    "P8-14"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Simulation/StockEconomy.cs"
+   ],
+   "symbol": "EventSpans"
+  }
+ ],
+ "dataFiles": [
+  {
+   "id": "stock-typelist",
+   "file": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/typelist.xml",
+   "registration": "<data file=\"typelist.xml\"/>",
+   "closure": "runtime",
+   "slices": [
+    "P8-13"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Content/PreparedStockMarket.cs"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/PreparedStockMarketTests.cs"
+   ]
+  },
+  {
+   "id": "stock-companies",
+   "file": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/companies.xml",
+   "registration": "<data file=\"companies.xml\"/>",
+   "closure": "runtime",
+   "slices": [
+    "P8-13"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Content/PreparedStockMarket.cs"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/PreparedStockMarketTests.cs"
+   ]
+  },
+  {
+   "id": "stock-events",
+   "file": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/events.xml",
+   "registration": "<data file=\"events.xml\"/>",
+   "closure": "runtime",
+   "slices": [
+    "P8-13"
+   ],
+   "production": [
+    "src/FreeTrain.Online.Content/PreparedStockMarket.cs"
+   ],
+   "witnesses": [
+    "tests/FreeTrain.Online.Tests/PreparedStockMarketTests.cs"
+   ]
+  },
+  {
+   "id": "stock-sample",
+   "file": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/sample.xml",
+   "registration": "<!--<data file = \"sample.xml\"/>-->",
+   "closure": "source-only",
+   "owner": "P8-13 (commented out of the manifest; never loaded)"
+  },
+  {
+   "id": "category-tree",
+   "file": "trunk/plugins/jp.co.tripod.chiname.lib.generic/CategoryTree.xml",
+   "registration": "StructCategory.cs reads CategoryTree.xml",
+   "closure": "runtime",
+   "slices": [
+    "P7-12"
+   ],
+   "production": [
+    "web/src/lib/building-catalog.ts"
+   ],
+   "witnesses": [
+    "web/tests/browser/building-catalog.spec.ts"
+   ]
+  },
+  {
+   "id": "mountain-palette",
+   "file": "trunk/core/res/mountainPalette.xml",
+   "registration": "MountainVoxel.cs reads mountainPalette.xml",
+   "closure": "runtime",
+   "slices": [
+    "P2",
+    "P3"
+   ],
+   "production": [
+    "web/src/lib/terrain-palettes.json"
+   ],
+   "witnesses": [
+    "web/tests/terrain-renderer.test.ts"
+   ]
+  },
+  {
+   "id": "balance-sheet-page",
+   "file": "trunk/core/res/balanceSheet.html",
+   "registration": "BalanceSheetForm.cs navigates to balanceSheet.html",
+   "closure": "runtime",
+   "slices": [
+    "P8-21"
+   ],
+   "production": [
+    "web/src/BalanceSheet.svelte"
+   ],
+   "witnesses": [
+    "web/tests/browser/balance-sheet.spec.ts"
+   ],
+   "note": "Replaced by the computed sheet; the sample values are never shown (ECON-T004)."
+  },
+  {
+   "id": "about-page",
+   "file": "trunk/core/res/about.html",
+   "registration": "AboutDialog.cs navigates to about.html",
+   "closure": "runtime",
+   "slices": [
+    "P1"
+   ],
+   "production": [
+    "web/src/CreditsDialog.svelte",
+    "web/src/LicenseDialog.svelte"
+   ],
+   "witnesses": [
+    "web/tests/browser/shell.spec.ts"
+   ]
+  },
+  {
+   "id": "effect-sounds",
+   "file": "trunk/core/res/{train,construction,vehiclePurchase}.wav",
+   "registration": "Train.cs, ConstructionSite.cs, TrainTradingDialog.cs",
+   "closure": "assigned",
+   "owner": "P9",
+   "note": "P9 bundled-audio workflows; departure bells already play (P6-21)."
+  },
+  {
+   "id": "window-state",
+   "file": "main_window_state.xml, *.mru.dat",
+   "registration": "MainWindow.cs, MruHelper.cs",
+   "closure": "assigned",
+   "owner": "P10",
+   "note": "Native window layout and MRU lists; the browser keeps its own local preferences."
+  }
+ ],
+ "bookings": {
+  "genres": {
+   "RAIL_SERVICE": "RailService",
+   "ROAD_SERVICE": "RoadService",
+   "SUBSIDIARIES": "Subsidiaries",
+   "OTHERS": "Others",
+   "Const.GENRE": "SoccerTeam"
+  },
+  "rows": [
+   {
+    "id": "normal-build",
+    "phase": "P4",
+    "operations": [
+     "normalRailBuild"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/world/rail/SingleRailRoad.cs",
+      "lines": [
+       220
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/RailwayBooking.cs"
+   },
+   {
+    "id": "normal-removal",
+    "phase": "P4",
+    "operations": [
+     "normalRailRemoval"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/world/rail/SingleRailRoad.cs",
+      "lines": [
+       262
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/RailwayBooking.cs"
+   },
+   {
+    "id": "slope-build",
+    "phase": "P4",
+    "operations": [
+     "slopeBuild"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/world/rail/SlopeRailRoad.cs",
+      "lines": [
+       129
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/RailwayBooking.cs"
+   },
+   {
+    "id": "slope-removal",
+    "phase": "P4",
+    "operations": [
+     "slopeRemoval"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/world/rail/SlopeRailRoad.cs",
+      "lines": [
+       306
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/RailwayBooking.cs"
+   },
+   {
+    "id": "bridge-build",
+    "phase": "P4",
+    "operations": [
+     "bridgeBuild"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/world/rail/BridgeRail.cs",
+      "lines": [
+       118
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/BridgeRailwayConstruction.cs"
+   },
+   {
+    "id": "bridge-removal",
+    "phase": "P4",
+    "operations": [
+     "bridgeRemoval"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/world/rail/BridgeRail.cs",
+      "lines": [
+       178
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/BridgeRailwayConstruction.cs"
+   },
+   {
+    "id": "girder-build",
+    "phase": "P4",
+    "operations": [
+     "girderBuild"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/world/rail/StealSupportedRailContributionImpl.cs",
+      "lines": [
+       97
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/GirderRailwayConstruction.cs"
+   },
+   {
+    "id": "girder-removal",
+    "phase": "P4",
+    "operations": [
+     "girderRemoval"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/world/rail/StealSupportedRailContributionImpl.cs",
+      "lines": [
+       120
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/GirderRailwayConstruction.cs"
+   },
+   {
+    "id": "tunnel-build",
+    "phase": "P4",
+    "operations": [
+     "tunnelBuild"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/world/rail/TunnelRail.cs",
+      "lines": [
+       172
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/TunnelRailwayConstruction.cs"
+   },
+   {
+    "id": "tunnel-removal",
+    "phase": "P4",
+    "operations": [
+     "tunnelRemoval"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/world/rail/TunnelRail.cs",
+      "lines": [
+       213
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/TunnelRailwayConstruction.cs"
+   },
+   {
+    "id": "garage-build",
+    "phase": "P4",
+    "operations": [
+     "garageBuild"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/plugins/org.kohsuke.freetrain.rail.garage/src/TrainGarage.cs",
+      "lines": [
+       131
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/GarageRailwayConstruction.cs"
+   },
+   {
+    "id": "garage-removal",
+    "phase": "P4",
+    "operations": [
+     "garageRemoval"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/plugins/org.kohsuke.freetrain.rail.garage/src/TrainGarage.cs",
+      "lines": [
+       148
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/GarageRailwayConstruction.cs"
+   },
+   {
+    "id": "stationary-completion",
+    "phase": "P4",
+    "operations": [
+     "stationaryCompletion"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/world/rail/RailStationaryStructure.cs",
+      "lines": [
+       18
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/StationaryConstruction.cs"
+   },
+   {
+    "id": "three-dim-removal",
+    "phase": "P4/P6/P7",
+    "operations": [
+     "stationaryRemoval",
+     "stationRemoval",
+     "cityConstructionRemoval"
+    ],
+    "genre": "Subsidiaries",
+    "sources": [
+     {
+      "path": "trunk/core/world/structs/PThreeDimStructure.cs",
+      "lines": [
+       118
+      ]
+     },
+     {
+      "path": "trunk/core/world/structs/VarHeightBuilding.cs",
+      "lines": [
+       108
+      ]
+     },
+     {
+      "path": "trunk/plugins/jp.co.tripod.chiname.lib.halfvoxel/HVStructure.cs",
+      "lines": [
+       172
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/CityConstruction.cs"
+   },
+   {
+    "id": "station-placement",
+    "phase": "P6",
+    "operations": [
+     "stationPlacement"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/controllers/rail/PlatformController.cs",
+      "lines": [
+       661
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/StationBooking.cs"
+   },
+   {
+    "id": "platform-placement",
+    "phase": "P6",
+    "operations": [
+     "platformPlacement"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/controllers/rail/PlatformController.cs",
+      "lines": [
+       676,
+       695,
+       714
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/StationBooking.cs"
+   },
+   {
+    "id": "station-operation",
+    "phase": "P6",
+    "operations": [
+     "station/*/day"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/world/rail/Station.cs",
+      "lines": [
+       411,
+       431
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/StationLifecycle.cs"
+   },
+   {
+    "id": "platform-operation",
+    "phase": "P6",
+    "operations": [
+     "platform/*/day"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/world/rail/Platform.cs",
+      "lines": [
+       141
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/StationLifecycle.cs"
+   },
+   {
+    "id": "train-purchase",
+    "phase": "P5",
+    "operations": [
+     "trainPurchase"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/controllers/rail/TrainTradingDialog.cs",
+      "lines": [
+       581
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/FleetTrading.cs"
+   },
+   {
+    "id": "train-resale",
+    "phase": "P5",
+    "operations": [
+     "trainSale"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/world/rail/Train.cs",
+      "lines": [
+       189
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/FleetTrading.cs",
+    "note": "P5 resale: Train.sell reimburses price(length)/(useYears+2) as railway sales."
+   },
+   {
+    "id": "train-move",
+    "phase": "P5",
+    "operations": [
+     "trainMove"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/world/rail/Train.cs",
+      "lines": [
+       445,
+       560
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/FleetMovement.cs",
+    "note": "Operating expense; an Outside edge exit also earns its fare under the same move."
+   },
+   {
+    "id": "fare",
+    "phase": "P6",
+    "operations": [
+     "stationUnload"
+    ],
+    "genre": "RailService",
+    "sources": [
+     {
+      "path": "trunk/core/world/rail/Train.cs",
+      "lines": [
+       560
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/StationPassengerExchange.cs"
+   },
+   {
+    "id": "road-build",
+    "phase": "P7",
+    "operations": [
+     "roadBuild"
+    ],
+    "genre": "RoadService",
+    "sources": [
+     {
+      "path": "trunk/core/contributions/road/AbstractRoadContributionImpl.cs",
+      "lines": [
+       74
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/RoadConstruction.cs"
+   },
+   {
+    "id": "road-removal",
+    "phase": "P7",
+    "operations": [
+     "roadRemoval"
+    ],
+    "genre": "RoadService",
+    "sources": [
+     {
+      "path": "trunk/core/contributions/road/AbstractRoadContributionImpl.cs",
+      "lines": [
+       117
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/RoadConstruction.cs"
+   },
+   {
+    "id": "land-purchase",
+    "phase": "P7",
+    "operations": [
+     "landPurchase"
+    ],
+    "genre": "Subsidiaries",
+    "sources": [
+     {
+      "path": "trunk/core/controllers/land/LandPropertyController.cs",
+      "lines": [
+       199,
+       206
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/LandTradeTraversal.cs"
+   },
+   {
+    "id": "land-sale",
+    "phase": "P7",
+    "operations": [
+     "landSale"
+    ],
+    "genre": "Subsidiaries",
+    "sources": [
+     {
+      "path": "trunk/core/controllers/land/LandPropertyController.cs",
+      "lines": [
+       247
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/LandTrading.cs"
+   },
+   {
+    "id": "land-builder",
+    "phase": "P7",
+    "operations": [
+     "staticGroundConstruction",
+     "fenceConstruction",
+     "fenceRemoval",
+     "forestConstruction",
+     "creekConstruction"
+    ],
+    "genre": "Subsidiaries",
+    "sources": [
+     {
+      "path": "trunk/core/contributions/land/LandBuilderContribution.cs",
+      "lines": [
+       80
+      ]
+     },
+     {
+      "path": "trunk/plugins/org.kohsuke.freetrain.land.477/src/VinylHouseBuilder.cs",
+      "lines": [
+       54
+      ]
+     },
+     {
+      "path": "trunk/plugins/org.kohsuke.freetrain.land.ricefield/src/RiceFieldBuilder.cs",
+      "lines": [
+       66
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/StaticGroundConstruction.cs"
+   },
+   {
+    "id": "bulldoze",
+    "phase": "P7",
+    "operations": [
+     "landBulldoze"
+    ],
+    "genre": "Subsidiaries",
+    "sources": [
+     {
+      "path": "trunk/core/contributions/land/Bulldozer.cs",
+      "lines": [
+       47,
+       54,
+       58
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/StaticGroundConstruction.cs"
+   },
+   {
+    "id": "catalog-structure",
+    "phase": "P7",
+    "operations": [
+     "cityConstructionStart"
+    ],
+    "genre": "Subsidiaries",
+    "sources": [
+     {
+      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs",
+      "lines": [
+       167,
+       176
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/CityConstruction.cs",
+    "note": "P7 direct/catalog placement adaptation charges as the generic MultiSelectorController does (EXAV-ACTION-009)."
+   },
+   {
+    "id": "half-create",
+    "phase": "P7",
+    "operations": [
+     "cityHalfCreate"
+    ],
+    "genre": "Subsidiaries",
+    "sources": [
+     {
+      "path": "trunk/plugins/jp.co.tripod.chiname.lib.halfvoxel/HalfVoxelContribution.cs",
+      "lines": [
+       293
+      ]
+     }
+    ],
+    "production": "src/FreeTrain.Online.Simulation/HalfCityConstruction.cs"
+   }
+  ],
+  "noBooking": [
+   {
+    "operations": [
+     "signalBuild",
+     "signalRemoval",
+     "poleBuild",
+     "poleRemoval",
+     "speedLimitBuild",
+     "speedLimitRemoval"
+    ],
+    "reason": "The signal, pole and speed-limit plugins make no AccountManager/AccountGenre call."
+   },
+   {
+    "operations": [
+     "platformRemoval",
+     "passageEdit",
+     "platformProperties",
+     "platformHost"
+    ],
+    "reason": "Platform removal, passages and platform properties make no booking call in the source."
+   },
+   {
+    "operations": [
+     "staticGroundRemoval",
+     "cityHalfEdit",
+     "slopeEntityRemoval",
+     "cityConstructionProgress",
+     "cityConstructionCompletion",
+     "constructionProgress"
+    ],
+    "reason": "Clearing cover, adding or removing one half, bulldozing a slope entity and construction progress are free in the source."
+   }
+  ],
+  "unreachable": [
+   {
+    "source": {
+     "path": "trunk/core/contributions/road/AbstractRoadContributionImpl.cs",
+     "lines": [
+      72
+     ]
+    },
+    "genre": "RAIL_SERVICE",
+    "reason": "Only the railballast road style books railway; no bundled road declares it. RoadConstruction keeps the branch."
+   },
+   {
+    "source": {
+     "path": "trunk/core/world/structs/TwoDimStructure.cs",
+     "lines": [
+      75
+     ]
+    },
+    "genre": "SUBSIDIARIES",
+    "reason": "TwoDimStructure lacks selected-project membership and no bundled contribution creates one (EXAV-UI-DEP-02)."
+   }
+  ],
+  "p8Sources": [
+   "trunk/core/world/subsidiaries/",
+   "trunk/plugins/jp.co.tripod.chiname.financial.",
+   "trunk/plugins/org.kohsuke.freetrain.soccerStadium/"
+  ],
+  "p8Owner": "doc/parity/economy-review.json sourceBookings (P8-09..P8-20)",
+  "scenario": {
+   "save": "web/tests/fixtures/registered-bookings-v14.json",
+   "sha256": "346d9eee25eb9e6f8d0b38ec0f0a1dfd259229cb6be6b688cd23cb851bb39d8e",
+   "minute": 4800,
+   "producer": "tests/FreeTrain.Online.Tests/RegisteredBookingTests.cs CityWorld (FREETRAIN_REGISTERED_BOOKINGS_OUTPUT)",
+   "report": {
+    "RailService": {
+     "sales": {
+      "today": "2508800",
+      "yesterday": "5396800",
+      "thisMonth": "61865600",
+      "lastMonth": "0",
+      "thisYear": "61865600",
+      "lastYear": "0"
+     },
+     "expenditures": {
+      "today": "15898000",
+      "yesterday": "42308000",
+      "thisMonth": "875464000",
+      "lastMonth": "0",
+      "thisYear": "875464000",
+      "lastYear": "0"
+     }
+    },
+    "RoadService": {
+     "sales": {
+      "today": "0",
+      "yesterday": "0",
+      "thisMonth": "0",
+      "lastMonth": "0",
+      "thisYear": "0",
+      "lastYear": "0"
+     },
+     "expenditures": {
+      "today": "1500000",
+      "yesterday": "0",
+      "thisMonth": "9600000",
+      "lastMonth": "0",
+      "thisYear": "9600000",
+      "lastYear": "0"
+     }
+    },
+    "Subsidiaries": {
+     "sales": {
+      "today": "0",
+      "yesterday": "0",
+      "thisMonth": "0",
+      "lastMonth": "0",
+      "thisYear": "0",
+      "lastYear": "0"
+     },
+     "expenditures": {
+      "today": "1300000",
+      "yesterday": "0",
+      "thisMonth": "92500000",
+      "lastMonth": "0",
+      "thisYear": "92500000",
+      "lastYear": "0"
+     }
+    },
+    "Others": {
+     "sales": {
+      "today": "0",
+      "yesterday": "0",
+      "thisMonth": "0",
+      "lastMonth": "0",
+      "thisYear": "0",
+      "lastYear": "0"
+     },
+     "expenditures": {
+      "today": "0",
+      "yesterday": "0",
+      "thisMonth": "0",
+      "lastMonth": "0",
+      "thisYear": "0",
+      "lastYear": "0"
+     }
+    },
+    "SoccerTeam": {
+     "sales": {
+      "today": "0",
+      "yesterday": "0",
+      "thisMonth": "0",
+      "lastMonth": "0",
+      "thisYear": "0",
+      "lastYear": "0"
+     },
+     "expenditures": {
+      "today": "0",
+      "yesterday": "0",
+      "thisMonth": "0",
+      "lastMonth": "0",
+      "thisYear": "0",
+      "lastYear": "0"
+     }
+    }
+   }
+  }
+ },
+ "qualifications": [
+  "Closure binds each registration to existing production files and named witnesses; it is not a claim that a test ran.",
+  "Contribution-level detail for content routes stays in the P5/P6/P7 delivery records this closure cites.",
+  "Remaining non-gameplay items name their phase owner; no in-scope registered gameplay contribution lacks an implementation."
+ ],
+ "counts": {
+  "contributions": 483,
+  "byClosure": {
+   "empty-extension": 4,
+   "owner-deferred": 3,
+   "owner-excluded": 2,
+   "owner-removed": 1,
+   "runtime": 354,
+   "support": 119
+  },
+  "byBinding": {
+   "doc/parity/city-delivery.json": 209,
+   "doc/parity/registered-contributions.json": 141,
+   "doc/parity/station-delivery.json": 99,
+   "doc/parity/train-delivery.json": 34
+  }
+ }
+}

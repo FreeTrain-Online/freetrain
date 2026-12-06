@@ -28,6 +28,7 @@
     <None Include="../../doc/parity/economy-stadium-traces.json" Link="Spatial/economy-stadium-traces.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../doc/parity/economy-stadium-service.json" Link="Spatial/economy-stadium-service.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../doc/parity/economy-balance-sheet.json" Link="Economy/economy-balance-sheet.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../doc/parity/registered-contributions.json" Link="Economy/registered-contributions.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../doc/parity/economy-bank-decisions.json" Link="Spatial/economy-bank-decisions.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../doc/parity/economy-review.json" Link="Spatial/economy-review.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../doc/parity/station-fixtures.json" Link="Spatial/station-fixtures.json" CopyToOutputDirectory="PreserveNewest" />
@@ -50,6 +51,7 @@
     <None Include="../../web/tests/fixtures/stadium-service-v14.json*" Link="Stadium/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/subsidiary-market-v14.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/balance-sheet-v14.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../web/tests/fixtures/registered-bookings-v14.json" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/bank-v14.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/stock-market-v14.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/passenger-service-*.json" Link="PassengerService/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

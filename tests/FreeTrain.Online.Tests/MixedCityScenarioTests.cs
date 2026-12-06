@@ -136,7 +136,7 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
         return await Save(h);
     }
 
-    static readonly Lazy<Task<byte[]>> Constructed = new(Construct);
+    internal static readonly Lazy<Task<byte[]>> Constructed = new(Construct);
 
     [Fact]
     public async Task Commands_build_a_legal_mixed_city_with_every_delivered_family_and_reopen_exactly()
