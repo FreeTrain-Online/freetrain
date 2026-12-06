@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "slice": "P8-28",
+  "recordedOn": "2026-12-06",
+  "implementationBase": "f42df65b98d392c257785d617a767f51f5125da7",
+  "scope": "bundled browser/portable economy: reports, histories, balance sheet, bankruptcy, subsidiaries, bank, stocks and soccer stadium against independent models and across saves; P9/P10/P11, native and optional qualifications explicit; P8-26 capacity partial, moved to P11",
+  "productionChanges": "none (probe fill-loop correction in tools/TerrainTransportProbe/EconomyCapacity.cs and one new test)",
+  "saveVersion": 14,
+  "protocolVersion": 17,
+  "catalogHash": "0d444d7e85fc1f941e8595aa29dc4eb6a86cc88c71017057ab07a249aa65f86f",
+  "hostDeno": "2.9.8",
+  "pinnedDeno": "2.9.8",
+  "containerBuilt": false,
+  "dotnetSdk": "10.0.402",
+  "masterGate": {
+    "independentResults": "met: P8-23 integrated scenario and seven independent models (integrated scenario, bank timers, stadium service, balance sheet, stock traces, stadium traces, bank decisions), one seed and one schedule each",
+    "savedPluginState": "met: P8-05/P8-16 Save 14 codecs and P8-25 continuation for accounts, bank, stocks, subsidiaries and stadiums",
+    "registeredContributions": "met: P8-22, 483 contributions, 46 routes, 4 engine registrations closed by runtime evidence or owner decision"
+  },
+  "checks": {
+    "dotnet": {
+      "passed": 3013,
+      "failed": 0,
+      "skipped": 0,
+      "configuration": "Release, locked restore, full suite including BankAssetLimitRefusesTheNextInstrument; the base run before the new test passed 3012/3012"
+    },
+    "limitTest": {
+      "name": "EconomyCapacityTests.BankAssetLimitRefusesTheNextInstrument",
+      "passed": 1,
+      "failed": 0
+    },
+    "client": {
+      "passed": 577,
+      "failed": 0,
+      "note": "575 ordinary plus 2 retention"
+    },
+    "python": {
+      "run": 405,
+      "passed": 404,
+      "failed": 0,
+      "skipped": 1,
+      "skipReason": "Owner-supplied historical persistence sample not distributed"
+    },
+    "sourceChecks": {
+      "passed": 21,
+      "failed": 0,
+      "list": [
+        "review-economy (archive)",
+        "economy-fixtures (archive)",
+        "reconcile-registered-contributions (archive)",
+        "check-stadium-localization (archive)",
+        "check-stock-market-content (archive)",
+        "reconcile-city-delivery",
+        "reconcile-station-delivery",
+        "reconcile-train-delivery",
+        "reconcile-economy-delivery",
+        "review-city (archive)",
+        "review-stations",
+        "prepare-bundled-content",
+        "economy-integrated-scenario",
+        "economy-bank-timers",
+        "economy-stadium-service",
+        "economy-balance-sheet",
+        "economy-stock-traces",
+        "economy-stadium-traces",
+        "economy-bank-decisions",
+        "check-project-boundaries",
+        "git diff --check"
+      ]
+    },
+    "svelte": {
+      "files": 375,
+      "errors": 0,
+      "warnings": 0
+    },
+    "browser": {
+      "policy": "owner policy: selected specs only, no full suite",
+      "project": "canonical",
+      "specs": [
+        "integrated-economy.spec.ts",
+        "economy-multiplayer.spec.ts",
+        "economy-continuation.spec.ts"
+      ],
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "retries": 0,
+      "inspected": [
+        "tmp/p8-28-browser/evidence/integrated-economy-april-en.png",
+        "tmp/p8-28-browser/evidence/integrated-economy-stadium-ja-narrow.png",
+        "tmp/p8-28-browser/evidence/economy-continuation-game-ja-recovered.png"
+      ]
+    }
+  },
+  "decisions": {
+    "total": 43,
+    "retainSource": 16,
+    "ownerDirectedCorrection": 14,
+    "existingPlanAdaptation": 10,
+    "ownerApprovedAdaptation": 1,
+    "ownerDecision": 2,
+    "unassigned": 0
+  },
+  "findings": [
+    {
+      "id": "P8-28-F001",
+      "summary": "P8-26's '8,193rd instrument admitted' observation was a probe fill-loop bug: in small mode the counter advanced by 64 after opening 16, so rows labelled 128/512/2,048/8,192 instruments held 32/416/1,952/8,096 and the extra instrument was the 8,097th. Loop fixed; BankAssetLimitRefusesTheNextInstrument proves 8,192 admit and the 8,193rd is refused. Small-scale timings not re-measured.",
+      "production": false
+    }
+  ],
+  "unaccepted": [
+    "P9 final action map, economy help section, manual website (P9-HELP), bank/stock menu icons, 34 options-boundary controls, three effect sounds, EN inspector 'Owner' wrap",
+    "P10 desktop economy import: otherObjects roots, accounting repair callbacks, Economy._random, timer handles, bank totals and stadium fixtures carrying source defects, null boughtThisTrain, delegation import",
+    "ECON-CAP-001..004",
+    "P8-26 unmeasured: 90-day/April run, subsidiary purchases, game days with many stations in reach, medium twin continuation, medium 8,192 instruments and loan due, economy-capacity.spec.ts",
+    "whole stocks republish every three game hours",
+    "economy year-scale soak",
+    "two-architecture image comparison after the Deno 2.9.8 bump",
+    "P4-CAP-001/002",
+    "FLEET-CAP-001/002",
+    "STATION-CAP-001/002/004",
+    "CITY-CAP-002/BUDGET",
+    "browser city capacity",
+    "POST-BRANDS stock names and stadium opponents",
+    "native/human/original-runtime/other-engine fidelity",
+    "real optional suites"
+  ],
+  "notRun": [
+    "full Chromium suite (owner policy)",
+    "other economy specs (recorded P8-06..27 evidence stands)",
+    "economy-capacity.spec.ts and P8-26 probe runs",
+    "container builds",
+    "optional, native or original-runtime comparisons"
+  ],
+  "inputs": [
+    {
+      "path": "doc/web-parity-p8-acceptance.md",
+      "sha256": "816859b5824172356ea63ae8ef95c79a45db480c66e156d009efbdb416185a38"
+    },
+    {
+      "path": "doc/web-parity-p8-economy-handoff.md",
+      "sha256": "42a6935d9b65f3b22f612efb8a2b3eabf7caadd67f077b26b0544ca864b5ea47"
+    },
+    {
+      "path": "doc/parity/economy-delivery.json",
+      "sha256": "76ce32eeddcf03eef7b62696b8143ce822bb579c32a29b8d72309821c8d945ec"
+    },
+    {
+      "path": "doc/parity/economy-review.json",
+      "sha256": "2c37da39b69e4fea961dee40a842dd6f4ca3da782e72b86c3da4db3b2262dff2"
+    },
+    {
+      "path": "doc/parity/economy-fixtures.json",
+      "sha256": "01e467266730316c0a51e55796f5dba0b6dfe41550a09247a5c534278ad44653"
+    },
+    {
+      "path": "doc/parity/economy-capacity-results.json",
+      "sha256": "2932ff3f2a546a5a2e5a6894a8652b0ebb155701ce144db4ece7f93105835c26"
+    },
+    {
+      "path": "doc/parity/economy-integrated-scenario.json",
+      "sha256": "ecb6e780b12018d93a7962da1f491af7c93d368fe082cba2cd6ace393a49fbdc"
+    },
+    {
+      "path": "doc/parity/economy-bank-timers.json",
+      "sha256": "bbe5f11bf6992e17e0cd55278f287eb492d50ec155be18cd503da48da53de4cd"
+    },
+    {
+      "path": "doc/parity/economy-stadium-service.json",
+      "sha256": "af4820d7f56c814e87d79d6a26a963750848508eef7b4c3974c833974de1fa8a"
+    },
+    {
+      "path": "doc/parity/economy-balance-sheet.json",
+      "sha256": "6f6be82e12200c072231510866cfb09a43b785dc42d86e5fd6622bd9e092d0ba"
+    },
+    {
+      "path": "doc/parity/economy-stock-traces.json",
+      "sha256": "71adcadba09a12354c60c85d8084e5454f983d48b11d863f2b437ce835c726a6"
+    },
+    {
+      "path": "doc/parity/economy-stadium-traces.json",
+      "sha256": "78fd290da25e54f8332b1fd1d5075623ccce6f8d926901b63dff7539891cc985"
+    },
+    {
+      "path": "doc/parity/economy-bank-decisions.json",
+      "sha256": "978aa2e126bc6af384de0843dd61b7318de7063b48988392d2f8435c0e34113d"
+    },
+    {
+      "path": "doc/parity/registered-contributions.json",
+      "sha256": "a5bc04c201145ec0134a4803c8be18833c6055d19f0da6d9cf65d797ec6984b5"
+    },
+    {
+      "path": "tests/FreeTrain.Online.Tests/EconomyCapacityTests.cs",
+      "sha256": "7642cba2e9d29a408c58505cb75c41d710753a576e167cd9c9ef66f7040780d1"
+    },
+    {
+      "path": "tools/TerrainTransportProbe/EconomyCapacity.cs",
+      "sha256": "c1dfed7b041bdf05c7d4272be8209b71114f8b4a1ab01e4abda713f3b56ae17b"
+    }
+  ],
+  "logs": [
+    {
+      "path": "tmp/p8-28-dotnet-restore.log",
+      "sha256": "72029fc1b0ca373cbe0ede1dea6b4687dfb5fd33dc32ab205514301ee6fe8ae4"
+    },
+    {
+      "path": "tmp/p8-28-dotnet-build.log",
+      "sha256": "e27b90d7757bdf708161b6a1823b7caec5694a76f948e9a0925f486f9c8c4c90"
+    },
+    {
+      "path": "tmp/p8-28-dotnet-test.log",
+      "sha256": "2a6adcfdb46a8a5086074389e1714a5d70eeb1ec593f3090a3713b0d911eb8df"
+    },
+    {
+      "path": "tmp/p8-28-limit-build.log",
+      "sha256": "cfbc914d1d55296102fce568d5f8a587b27d16e17807cecafe00f5e0624c0616"
+    },
+    {
+      "path": "tmp/p8-28-limit.log",
+      "sha256": "09b97eb020f0b972f56dd206d86deace311e841a3b93a7fa96af3b420ae827cf"
+    },
+    {
+      "path": "tmp/p8-28-dotnet-test-final.log",
+      "sha256": "6b0defe94204d40c4e8c32fc68848efdd76e087c36cab755ef853e05c2475560"
+    },
+    {
+      "path": "tmp/p8-28-deno-test.log",
+      "sha256": "1d34d9f8f803005072c67ceac8145d15bce113a612af59974d2f7c75a544b670"
+    },
+    {
+      "path": "tmp/p8-28-web-build.log",
+      "sha256": "5d9914827be817e0d2f80d032d6ed41aa725638e00514e21dffa70bca7e1b5f0"
+    },
+    {
+      "path": "tmp/p8-28-python.log",
+      "sha256": "8c355aadb57926f58a1d2670e934e8bf7fc6afc8745ccda71e98a8b7195cb82c"
+    },
+    {
+      "path": "tmp/p8-28-source-checks.log",
+      "sha256": "bd81b337acb40224fc4d58da7d121e6b851749ab368414e3d03f1292cf396213"
+    },
+    {
+      "path": "tmp/p8-28-chromium.log",
+      "sha256": "924b6d1f76cf86c2ea70dfde15139b2882016021d9746babc9e460ec403cc0fe"
+    }
+  ],
+  "captures": [
+    {
+      "path": "tmp/p8-28-browser/evidence/economy-continuation-april-en-restored.png",
+      "sha256": "95c35b3d17eeee8159f2c82510e230b17f375775137d80113560d192ae06dbc1"
+    },
+    {
+      "path": "tmp/p8-28-browser/evidence/economy-continuation-april-ja-recovered.png",
+      "sha256": "1da0ee2c15589587833bf339132b9829b765d96f51e965691a97fadb4d788366"
+    },
+    {
+      "path": "tmp/p8-28-browser/evidence/economy-continuation-game-en-restored.png",
+      "sha256": "19eff52d3730b65ecd0094ce924ff96457534cdd06c2676f4c7516ab4d7996f8"
+    },
+    {
+      "path": "tmp/p8-28-browser/evidence/economy-continuation-game-ja-recovered.png",
+      "sha256": "ebea6d290d2d00f5304430fcd311adcdae8ea91ef98955af7e86a0ae80a98182"
+    },
+    {
+      "path": "tmp/p8-28-browser/evidence/economy-multiplayer-observer.png",
+      "sha256": "f72ea8eccafea96aa45ccf9f055fd6983dde70333f71e6a95e83e07899c4709f"
+    },
+    {
+      "path": "tmp/p8-28-browser/evidence/integrated-economy-april-en.png",
+      "sha256": "ac67a9541d3da0fb8686959dbcd91f17f5d506a33933db687b37fce8c945dfaa"
+    },
+    {
+      "path": "tmp/p8-28-browser/evidence/integrated-economy-stadium-ja-narrow.png",
+      "sha256": "17158f24bfc85212cb82adee9f8071c1ffbf774bbf8ff5623d2b700e17cb400b"
+    }
+  ]
+}

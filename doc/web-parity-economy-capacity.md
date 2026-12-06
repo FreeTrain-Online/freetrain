@@ -2,7 +2,7 @@
 
 6 December 2026. **Partially delivered; wrapped up early by owner request.** No production
 code, save (14), protocol (17), content or limit changed. Budgets are neither met nor revised;
-every miss has a P11 owner. [Results](parity/economy-capacity-results.json).
+every miss has a P11 owner. [Results](parity/economy-capacity-results.json). P8-28 moved the unmeasured items to P11-PERF and corrected the small instrument-scale labels (below); see [P8 acceptance](web-parity-p8-acceptance.md).
 
 ## Method
 
@@ -47,12 +47,12 @@ city-hour and stock minutes 230–240 ms p50; midnight 372 ms; maxima 359–439 
 
 | Instruments | Save | Reopen | Packet | Plain minute p50 | Repay command p50 |
 | --- | --- | --- | --- | --- | --- |
-| 128 | 2.4 MiB | 38 ms | 2.3 MiB | 0.56 ms | 11.8 ms |
-| 2,048 | 4.0 MiB | 81 ms | 3.5 MiB | 8.5 ms | 30 ms |
-| 8,192 (wire limit) | 8.0 MiB | 177 ms | 6.5 MiB | 40.6 ms | 105 ms |
+| 32 (labelled 128) | 2.4 MiB | 38 ms | 2.3 MiB | 0.56 ms | 11.8 ms |
+| 1,952 (labelled 2,048) | 4.0 MiB | 81 ms | 3.5 MiB | 8.5 ms | 30 ms |
+| 8,096 (labelled 8,192, the wire limit) | 8.0 MiB | 177 ms | 6.5 MiB | 40.6 ms | 105 ms |
 
 At 4,096 + 4,096: warning burst 18.4 s, deposit-due burst 14.8 s, loan-only run's due minute 5.6 s (31-day run p50 17 ms).
-The probe's 8,193rd instrument (4,097 loans + 4,096 deposits) was admitted by `ValidateAdmission`, save and reopen although `EconomyWire.MaximumBankAssets` is 8,192; the combined check was not found on that path. Recorded as an unreconciled observation for P11 (no limit changed). Commands on the
+**P8-28 correction.** The probe recorded an 8,193rd instrument as admitted by `ValidateAdmission`, save and reopen. That was a probe bug, not a limit hole. In small mode the fill loop advanced its counter by 64 after opening only 16, so the rows labelled 128, 512, 2,048 and 8,192 instruments (64/256/1,024/4,096 per kind) held 32, 416, 1,952 and 8,096 (16/208/976/4,048 per kind). The "8,192" world therefore held 8,096 instruments, and the extra one was the 8,097th. The labels in the results record are as measured; read them with this correction. The medium targets are multiples of 64 and were unaffected. The loop now advances by the number it opened. `EconomyCapacityTests.BankAssetLimitRefusesTheNextInstrument` shows that exactly 8,192 instruments save and reopen, and that the next one is refused (`saveTooLarge`) by admission and by the writer (`EconomyWire.ValidateLimits`). The small rows above keep their measured values under corrected labels; the 4,096 + 4,096 burst figures below are really 4,048 + 4,048. They were not re-measured. Commands on the
 loaded small city: stock buy/sell, bank deposit/borrow/repay/cancel 12–15 ms; reports ≤ 1.3 ms cold; a bank quote at 8,192
 instruments 11 ms cold; join packet 2.8 MiB at 144 instruments.
 

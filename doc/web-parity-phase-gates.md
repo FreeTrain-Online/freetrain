@@ -1,5 +1,13 @@
 # Parity phase review — 21 October 2026
 
+**P8 integrated review — 6 December 2026:** [P8 acceptance](web-parity-p8-acceptance.md)
+closes bundled browser/portable economy scope. Independent models match balances,
+dates and events; bank, stock, subsidiary, stadium and account state continues
+across saves; all 483 registered contributions are closed. All 43 decisions have
+dispositions; [the P8 economy handoff](web-parity-p8-economy-handoff.md) names the
+P9 action map and help facts, P10 import obligations and P11 capacity findings.
+P8-26 capacity stays partial and moves to P11. Fresh 3,013 .NET/577 client/404 Python (one existing skip)/21 source checks/3 selected Chromium pass. Earlier entries retain their historical scope.
+
 **P7 integrated review — 1 December 2026:** [P7 acceptance](web-parity-p7-acceptance.md)
 closes bundled browser/portable city scope. A legal mixed city grows from real
 producers, committed passenger feedback and source development rules. All 209

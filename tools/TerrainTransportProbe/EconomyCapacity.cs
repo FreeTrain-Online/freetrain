@@ -289,9 +289,11 @@ static class EconomyCapacity
         foreach (var target in targets)
         {
             var open = new List<double>();
-            for (; each < target; each += 64)
+            // P8-28: advance by the number opened (it advanced by 64, so the small rows held
+            // 16/208/976/4,048 of each kind, not 16/256/1,024/4,096).
+            for (int n; each < target; each += n)
             {
-                int n = Math.Min(64, target - each);
+                n = Math.Min(64, target - each);
                 watch.Restart(); s = OpenBatch(s, n, n, BankTimers.WarningLead + 30, 90, amount); open.Add(watch.Elapsed.TotalMilliseconds / (2 * n));
             }
             watch.Restart(); MixedWire.ValidateAdmission(s); var admission = watch.Elapsed.TotalMilliseconds;

@@ -1,4 +1,6 @@
 using System.Text.Json;
+using FreeTrain.Online.Content;
+using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Simulation;
 using Xunit;
 using Xunit.Abstractions;
@@ -40,5 +42,41 @@ public class EconomyCapacityTests(ITestOutputHelper output)
                 Assert.All(r.GetProperty("commands").GetProperty(name).GetProperty("results").EnumerateArray(), x => Assert.Equal("accepted", x.GetString()));
         }
         finally { if (parent == null && Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    // P8-28: P8-26 recorded an 8,193rd instrument as admitted. The probe's small fill loop
+    // had advanced its counter by 64 after opening 16, so that world held 8,096 instruments
+    // and the extra one was the 8,097th. Here the bank holds exactly the wire limit, which
+    // saves and reopens, and one more instrument is refused by admission and by the writer.
+    [Fact]
+    public void BankAssetLimitRefusesTheNextInstrument()
+    {
+        var world = EconomyStateTests.CityWorld();
+        var clock = Clock.Restore(new(EconomyPersistenceTests.Built,1,[]),null,h => EconomyHandlers.IsEconomy(h) ? () => {} : null);
+        var bank = BankState.Empty;
+        for (int i = 0; i < EconomyWire.MaximumBankAssets / 2; i++)
+        {
+            bank = BankTimers.OpenLoan(bank,1_000,BankTimers.WarningLead + 30,clock).State;
+            bank = BankTimers.OpenDeposit(bank,1_000,90,clock).State;
+        }
+        MixedSessionState State(BankState b)
+        {
+            var economy = new EconomyState(new([],[]),b,null,[]);
+            var construction = new MixedConstructionState(world).ReplaceEconomy(world.Revision,new(economy),[],clock.Time,EconomyOperations.BankBorrow);
+            var t = world.Terrain;
+            var provenance = TerrainProvenance.From(new EmptyWorldRequest(WorldCreationProfile.Id,t.Name,
+                new(t.Space.HorizontalSize,t.Space.VerticalSize,t.Space.Levels),t.WaterLevel));
+            return new(construction,provenance,clock:clock.Capture(),revision:construction.World.Revision);
+        }
+        var full = State(bank);
+        Assert.Equal(EconomyWire.MaximumBankAssets,bank.Loans.Length + bank.Deposits.Length);
+        MixedWire.ValidateAdmission(full);
+        var bytes = SaveCodec.Write(full);
+        var reopened = SaveCodec.ReadWorld(bytes,TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!;
+        Assert.Equal(bytes,SaveCodec.Write(reopened));
+
+        var over = State(BankTimers.OpenLoan(bank,1_000,BankTimers.WarningLead + 30,clock).State);
+        Assert.Equal("saveTooLarge",Assert.Throws<InvalidDataException>(() => MixedWire.ValidateAdmission(over)).Message);
+        Assert.Equal("saveTooLarge",Assert.Throws<InvalidDataException>(() => SaveCodec.Write(over)).Message);
     }
 }

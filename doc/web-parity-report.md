@@ -1,6 +1,8 @@
 **1 December 2026 — P7 integrated review:** [P7 acceptance](web-parity-p7-acceptance.md) closes bundled browser/portable city scope with all 26 city decisions disposed and explicit P8/P9/P10/P11, native and optional qualifications. [P8 consuming contracts](web-parity-p8-city-handoff.md) cover subsidiary valuation, ordered bookings and history, station scores/settings and the special stadium provider. Earlier source-review statuses below remain historical.
 
-**6 December 2026 — P8-27:** [Economy delivery reconciliation](web-parity-economy-delivery.md) supplies current runtime/content/control/translation bindings for P8. Earlier source-review status below is historical. P8-26's unrun measurements, P8-28 acceptance and P9/P10/P11 gates remain open.
+**6 December 2026 — P8 integrated review:** [P8 acceptance](web-parity-p8-acceptance.md) closes bundled browser/portable economy scope with all 43 economy decisions disposed and explicit P9/P10/P11, native and optional qualifications. The [P8 economy handoff](web-parity-p8-economy-handoff.md) covers the P9 action map and help facts, P10 desktop economy import and P11 capacity. Earlier source-review statuses below remain historical.
+
+**6 December 2026 — P8-27:** [Economy delivery reconciliation](web-parity-economy-delivery.md) supplies current runtime/content/control/translation bindings for P8. Earlier source-review status below is historical. P9/P10/P11 gates remain open; P8 acceptance is linked above.
 
 **1 December 2026 — P7-33:** [City delivery reconciliation](web-parity-city-delivery.md) supplies current runtime/content/control/translation bindings for P7. Earlier source-review status below is historical. P8/P9/P10/P11 gates remain open; integrated P7 acceptance is linked above.
 

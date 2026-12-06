@@ -104,7 +104,7 @@ Nothing in the economy is silently open. The qualifications below keep their own
 
 | Item | Owner |
 | --- | --- |
-| P8-26 not measured: 90-day run and April rollover, subsidiary purchases, game days with many stations in reach, medium twin continuation, 8,192 instruments on medium, and `economy-capacity.spec.ts` (written, never run). **P8-26 stays open until those run.** | P8-26 / P11 |
+| P8-26 not measured: 90-day run and April rollover, subsidiary purchases, game days with many stations in reach, medium twin continuation, 8,192 instruments on medium, and `economy-capacity.spec.ts` (written, never run). P8-28 moved these to P11-PERF; P8-26 stays partial. | P11 |
 | ECON-CAP-001..004 (linear per-instrument cost, burst misses above about 150 instruments in one minute, medium minute classes at or over 400 ms) | P11 |
 | Bank and stock menu icons are converted but not drawn | P9 |
 | Final action map, economy help-chapter facts, options and appearance | P9 |
