@@ -49,6 +49,7 @@ export class ObservedSession {
   private receipts = new Map<string, { serial: number; receipt: Receipt }>();
   private counts = new Map<WireMessage['type'], number>();
   private effects: Extract<WireMessage, { type: 'departureBell' }>[] = [];
+  /** Raw server frames by type; a chunked join counts as stateChunk. */
   count(type: WireMessage['type']): number { return this.counts.get(type) ?? 0; }
   get bells(): readonly Extract<WireMessage, { type: 'departureBell' }>[] { return this.effects; }
   constructor(readonly page: Page, readonly peer: string, private info: TestInfo) {}
@@ -165,11 +166,21 @@ export class ObservedSession {
     await expect(this.page.locator('canvas.world-canvas')).toHaveAttribute('data-render-revision', target.revision);
     await expect(this.page.locator('canvas.world-canvas')).toHaveAttribute('data-presentation', 'ready');
   }
-  async reconnect(action: () => Promise<unknown>, target: Snapshot, phase: string) {
+  /** Run a reload or reconnect and wait for a new connection to join (by
+   * default exactly one). Do not use count('join') for this: it counts raw
+   * frame types, and a join larger than the inline limit arrives as stateChunk
+   * frames. */
+  async rejoin(action: () => Promise<unknown>, exact = true): Promise<Snapshot> {
     const generation = this.observation.generation;
     const connected = this.wait(() => this.observation.generation, next => next > generation, 'Reconnect did not open a new session');
     connected.catch(() => {});
-    await action(); await connected; await this.ready(); await this.converge(target, phase);
+    await action(); await connected;
+    const joined = await this.ready();
+    if (exact && this.observation.generation !== generation + 1) throw new Error(`Expected one new session: peer=${this.peer} generation=${generation}->${this.observation.generation}`);
+    return joined;
+  }
+  async reconnect(action: () => Promise<unknown>, target: Snapshot, phase: string) {
+    await this.rejoin(action, false); await this.converge(target, phase);
   }
 }
 

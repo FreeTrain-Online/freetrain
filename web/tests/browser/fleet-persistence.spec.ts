@@ -81,10 +81,8 @@ test('P5-14 Outside exit exchange and return agree for EN/JA peers through HTTP 
   });
   const saved=await(await page.request.get('/api/saves/download')).json();
   await test.step('Reload JA peer from the saved world',async()=>{
-   const joins=observed[1].count('join');
-   await peer.reload();await ready(peer,'ja');
-   await expect.poll(()=>observed[1].count('join')).toBe(joins+1);
-   await assertExact((await observed[1].ready()).mixed,liveMixed(saved.mixed),"(await observed[1].ready()).mixed");
+   const rejoined=await observed[1].rejoin(()=>peer.reload());await ready(peer,'ja');
+   await assertExact(rejoined.mixed,liveMixed(saved.mixed),"rejoined.mixed");
    await expect(page.locator('canvas')).toHaveAttribute('data-instance','outside-preserved');expect(errors).toEqual([]);
   });
   await test.step('Restart backend and rejoin both peers',async()=>{
@@ -148,8 +146,8 @@ test('P5-13 limited movement timing and 39-passenger costs agree for EN/JA peers
   }
   expect(charges).toEqual([102,113,121,129,137]);
   const saved=await(await page.request.get('/api/saves/download')).json();
-  await peer.reload();await ready(peer,'ja');await expect.poll(()=>observed[1].count('join')).toBe(2);
-  await assertExact((await observed[1].ready()).mixed,liveMixed(saved.mixed),"(await observed[1].ready()).mixed");
+  const rejoined=await observed[1].rejoin(()=>peer.reload());await ready(peer,'ja');
+  await assertExact(rejoined.mixed,liveMixed(saved.mixed),"rejoined.mixed");
   await expect(page.locator('canvas')).toHaveAttribute('data-instance','timing-preserved');expect(errors).toEqual([]);
  }finally{await context.close();}
 });
@@ -278,8 +276,8 @@ test('production fleet transport moves one coherent consist for two browser peer
   await expect(canvas).toHaveAttribute('data-presentation','ready');
   await canvas.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/moving-fleet-curve.png`});
   expect(observed.map(session=>session.observation.generation)).toEqual([1,1]);
-  await peer.reload();await expect.poll(()=>observed[1].count('join')).toBe(2);
-  await assertExact((await observed[1].ready()).mixed,curve.mixed,"(await observed[1].ready()).mixed");
+  const rejoined=await observed[1].rejoin(()=>peer.reload());
+  await assertExact(rejoined.mixed,curve.mixed,"rejoined.mixed");
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });
