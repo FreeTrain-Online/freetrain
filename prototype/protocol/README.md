@@ -10,6 +10,15 @@ and a trade on a closed quote is `operationUnavailable`. Protocol 16 clients rec
 HTTP 426; Save 13 files are refused as `incompatibleSave` and kept under
 `historical/save-v13`. See [stock panels](../../doc/web-parity-economy-stock-panels.md).
 
+P8-21 adds, within protocol 17, the read-only `POST /api/economy/balance-sheet`. It
+takes the sales report's `AccountReportQuery`, uses the same fence, and returns a
+`BalanceSheet`: `cash`, the asset lines `deposits`, `securities`, `subsidiaries`,
+`land` and `trains`, and `loans`, each a `BalanceSheetLine` (`amount`, `count`), plus
+`assets`, `liabilities`, `net`, the journal cursor and the observed revision and
+minute. Line amounts and totals are `WideMoney`: Int128 canonical decimal strings,
+so the report never throws. Snapshot, delta, command and save shapes are unchanged.
+See [computed balance sheet](../../doc/web-parity-economy-balance-sheet.md).
+
 P8-17 adds, within protocol 17 and Save 14, the provider `input` value `city-stadium` (the
 soccer stadium's special listener: always `special`, `landValue` 0, sizes 1,
 `StadiumPopulation` equal to the stadium's `base`/`entering`) and admits the stadium

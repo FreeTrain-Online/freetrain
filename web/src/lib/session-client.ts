@@ -34,6 +34,7 @@ export interface SessionClient {
   accountReport?(query:import('../generated/contracts.ts').AccountReportQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').AccountReport>;
   accountHistory?(query:import('../generated/contracts.ts').AccountReportQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').AccountHistoryReport>;
   subsidiaryMarket?(query:import('../generated/contracts.ts').AccountReportQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').SubsidiaryMarketReport>;
+  balanceSheet?(query:import('../generated/contracts.ts').AccountReportQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').BalanceSheet>;
   platformProperties?(query:import('../generated/contracts.ts').PlatformPropertiesQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').PlatformProperties>;
   previewWidePlatform?(query:import('../generated/contracts.ts').WidePlatformQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').WidePlatformPreview>;
   previewRailway?(query:import('../generated/contracts.ts').RailwayQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').RailwayPreview>;

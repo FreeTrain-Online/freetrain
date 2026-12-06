@@ -4,7 +4,7 @@ import { createDepartureEvents } from './departure-events.ts';
 import { loadEnabledContent, type EnabledContent } from './optional-content.ts';
 import type { Accepted, Command, Join, Rejected, SoundEvent, DepartureBell } from '../generated/contracts.ts';
 import { MoneyLimitError, type ConnectionStatus, type ReadState, type SessionClient } from './session-client.ts';
-import { applyDelta, immutable, parseMessage, parseSpatialPreview, parseCornerPreview, parseRailwayPreview, parseSlopePreview, parseRemovalPreview, parseCityPreview, parseEconomyPreview, parseFixedCityPreview, parseLandPreview, parseStationBuildingPreview, parseThinPlatformPreview, parsePassagePreview, parseWidePlatformPreview, parsePlatformProperties, parseStationInformation, parseAccountReport, parseAccountHistory, parseSubsidiaryMarket, parseFleetTradePreview, parseFleetDeploymentPreview } from './protocol.ts';
+import { applyDelta, immutable, parseMessage, parseSpatialPreview, parseCornerPreview, parseRailwayPreview, parseSlopePreview, parseRemovalPreview, parseCityPreview, parseEconomyPreview, parseFixedCityPreview, parseLandPreview, parseStationBuildingPreview, parseThinPlatformPreview, parsePassagePreview, parseWidePlatformPreview, parsePlatformProperties, parseStationInformation, parseAccountReport, parseAccountHistory, parseSubsidiaryMarket, parseBalanceSheet, parseFleetTradePreview, parseFleetDeploymentPreview } from './protocol.ts';
 import { removalQueryKey } from './object-removal.ts';
 import { isRailwayPromotion, railwayQueryKey, slopeQueryKey, RailwayPreviewRequestError } from './railway-edit.ts';
 import {snapshotRead} from './live-mixed-state.ts';
@@ -335,6 +335,15 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
       const market=parseSubsidiaryMarket(await response.json());
       if(disposed||join!==identity||status!=='ready'||JSON.stringify(market.query)!==JSON.stringify(query))throw new Error('Stale subsidiary market');
       return market;
+    },
+    async balanceSheet(query,signal) {
+      const identity=join;
+      if(disposed||status!=='ready'||!identity)throw new Error('Unavailable');
+      const response=await fetch(`/api/economy/balance-sheet?${selectedCompatibility}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(query),credentials:'same-origin',signal:AbortSignal.any([signal,controller.signal,AbortSignal.timeout(10000)])});
+      if(!response.ok)throw new Error('Balance sheet unavailable');
+      const sheet=parseBalanceSheet(await response.json());
+      if(disposed||join!==identity||status!=='ready'||JSON.stringify(sheet.query)!==JSON.stringify(query))throw new Error('Stale balance sheet');
+      return sheet;
     },
     async platformProperties(query,signal) {
       const identity=join;

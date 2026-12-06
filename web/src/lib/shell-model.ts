@@ -234,6 +234,13 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
       if(disposed||signal.aborted||current!==generation||client!==active||state.connection!=='ready'||state.read?.worldEpoch!==query.expectedWorldEpoch)throw new Error('Stale subsidiary market');
       return result;
     },
+    async balanceSheet(query:import('../generated/contracts.ts').AccountReportQuery,signal:AbortSignal) {
+      const current=generation,active=client;
+      if(disposed||state.connection!=='ready'||!active?.balanceSheet)throw new Error('Unavailable');
+      const result=await active.balanceSheet(query,signal);
+      if(disposed||signal.aborted||current!==generation||client!==active||state.connection!=='ready'||state.read?.worldEpoch!==query.expectedWorldEpoch)throw new Error('Stale balance sheet');
+      return result;
+    },
     async previewEconomy(query:import('../generated/contracts.ts').EconomyQuery,signal:AbortSignal) {
       const current=generation,active=client;
       if(disposed||state.connection!=='ready'||!active?.previewEconomy)throw new Error('Unavailable');

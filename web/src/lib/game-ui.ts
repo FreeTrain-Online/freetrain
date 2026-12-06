@@ -2,7 +2,7 @@ import type { messages } from './localization.ts';
 export type Tool = 'land' | 'city' | 'stadium' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road';
 export const panels = {
   newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'view',
-  stations: 'stationList', settings: 'settings', development: 'developmentSettings', accounts: 'accountSummary', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'help',
+  stations: 'stationList', settings: 'settings', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'help',
 } as const satisfies Record<string, keyof typeof messages.en>;
 export type Panel = keyof typeof panels;
 
@@ -58,6 +58,8 @@ export const registry = {
   settings: { kind: 'panel', panel: 'settings', labelKey: 'settings', icon: 'window', availability: 'live' },
   development: { kind: 'panel', panel: 'development', labelKey: 'developmentSettings', icon: 'window', availability: 'live' },
   accounts: { kind: 'panel', panel: 'accounts', labelKey: 'accountSummary', icon: 'window', availability: 'live' },
+  // P8-21: ExAV's バランスシート menu item, computed (ECON-D007/D041/D042).
+  balance: { kind: 'panel', panel: 'balance', labelKey: 'balanceSheet', icon: 'window', availability: 'live' },
   market: { kind: 'panel', panel: 'market', labelKey: 'subsidiaryMarket', icon: 'window', availability: 'live' },
   'market-mode': field('marketShow', 'market', 'local'),
   'market-go': action('marketGo', 'market', 'local'),

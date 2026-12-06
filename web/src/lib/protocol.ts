@@ -404,6 +404,19 @@ export function parseSubsidiaryMarket(value:unknown):import('../generated/contra
    !newest())throw new Error('Inconsistent subsidiary market');
  return p;
 }
+const validateBalanceSheet=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/BalanceSheet'});
+// P8-21: the sheet adds up exactly (BigInt, as the Int128 totals need): assets are
+// cash plus the five asset lines, liabilities are the loans, net their difference.
+export function parseBalanceSheet(value:unknown):import('../generated/contracts.ts').BalanceSheet {
+ if(!validateBalanceSheet(value))throw new Error('Invalid balance sheet');
+ const p=value as import('../generated/contracts.ts').BalanceSheet;
+ if(BigInt(p.observedRevision)<BigInt(p.query.expectedRevision)||BigInt(p.observedMinute)<BigInt(p.query.expectedMinute)||
+   !p.query.latest&&(p.observedRevision!==p.query.expectedRevision||p.observedMinute!==p.query.expectedMinute))throw new Error('Stale balance sheet');
+ const assets=[p.deposits,p.securities,p.subsidiaries,p.land,p.trains].reduce((sum,l)=>sum+BigInt(l.amount),BigInt(p.cash));
+ if(assets!==BigInt(p.assets)||BigInt(p.liabilities)!==BigInt(p.loans.amount)||BigInt(p.net)!==assets-BigInt(p.liabilities))
+  throw new Error('Inconsistent balance sheet');
+ return p;
+}
 const validateProperties=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/PlatformProperties'});
 export function parsePlatformProperties(value:unknown):import('../generated/contracts.ts').PlatformProperties {
  if(!validateProperties(value))throw new Error('Invalid platform properties');

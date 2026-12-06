@@ -367,6 +367,22 @@ pinned review JSON is unchanged; the decisions live here, in the code comments a
 
 See the [stadium properties](web-parity-economy-stadium-properties.md).
 
+## Addendum: P8-21 balance-sheet owner decisions (6 December 2026)
+
+Before approving ECON-D007, the owner asked for it to be compared with ExAV's own
+valuation logic. The comparison found two differences, and the owner settled both.
+ECON-D007 otherwise stands as the approved definition. The pinned review JSON is
+unchanged; the decisions live here and in code comments in `BalanceSheet.cs`.
+
+| Decision | Status | ECON-D007 / ExAV | Adapted behavior |
+| --- | --- | --- | --- |
+| ECON-D041 (amends ECON-D007) | Owner decision | ECON-D007 valued deposits and loans at each instrument's `amountToday`. ExAV's own aggregates are `BankModule.totalDeposit`/`totalDebt`: running totals rebuilt from `amountDue` at each recalculation. | The sheet uses `BankState.TotalDeposit`/`TotalDebt`, the same totals as the sales report's Borrowings (ECON-D005) and the bank counter. A total that drifts from the instrument list (ECON-D011/D035) is shown as it is, even when negative. |
+| ECON-D042 (amends ECON-D007) | Owner decision | ECON-D007 excluded trains as having "no source valuation". ExAV `Train.sell` reimburses `type.price(length) / (useYears + 2)`. | A Trains asset line at `RollingStock.ResaleValue`, 0 without a purchase time. Rail, stations and the stadium remain excluded because they have no sale value. |
+
+The sheet's totals are Int128, so a report never throws (ECON-D033). ECON-T004 holds:
+the sample values and the redesign request are not shown. See the
+[computed balance sheet](web-parity-economy-balance-sheet.md).
+
 ## Verification and reproduction
 
 ```sh

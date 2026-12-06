@@ -226,6 +226,7 @@ public sealed partial class NetworkSession
     public AccountReportRead AccountReport(AccountReportQuery query) { lock(gate) return host.AccountReport(query); }
     public AccountHistoryReportRead AccountHistoryReport(AccountReportQuery query) { lock(gate) return host.AccountHistoryReport(query); }
     public SubsidiaryMarketReportRead SubsidiaryMarketReport(AccountReportQuery query) { lock(gate) return host.SubsidiaryMarketReport(query); }
+    public BalanceSheetRead BalanceSheetReport(AccountReportQuery query) { lock(gate) return host.BalanceSheetReport(query); }
     public StationBuildingPreviewRead PreviewStationBuilding(StationBuildingQuery query) { lock (gate) return host.PreviewStationBuilding(query); }
     public RailwayPreviewRead PreviewRailway(RailwayQuery query) { lock (gate) return host.PreviewRailway(query); }
     public FleetDeploymentPreviewRead PreviewFleetDeployment(FleetDeploymentQuery query) { lock (gate) return host.PreviewFleetDeployment(query); }

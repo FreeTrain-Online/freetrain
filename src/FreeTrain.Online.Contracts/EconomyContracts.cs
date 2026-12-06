@@ -137,3 +137,14 @@ public sealed record AccountHistoryReportRead(AccountReportQuery Query, AccountG
 // listed companies, newest listing first (ECON-D009). Fenced like the sales report.
 public sealed record SubsidiaryMarketReportRead(AccountReportQuery Query, SubsidiaryQuoteRead[] Sell, SubsidiaryQuoteRead[] Buy,
     long ObservedRevision, long ObservedMinute);
+
+// P8-21 computed balance sheet (BalanceSheetForm, a port adaptation of its literal
+// sample page): every line a named ExAV quantity under ECON-D007 as amended by
+// ECON-D041 (bank totals) and ECON-D042 (trains). Amounts are Int128 so the report
+// never throws; count is the number of items the line values (instruments, held
+// companies, owned subsidiaries, land parcels, trains). Fenced like the sales report.
+public sealed record BalanceSheetLineRead(Int128 Amount, int Count);
+public sealed record BalanceSheetRead(AccountReportQuery Query, long Cash, BalanceSheetLineRead Deposits,
+    BalanceSheetLineRead Securities, BalanceSheetLineRead Subsidiaries, BalanceSheetLineRead Land, BalanceSheetLineRead Trains,
+    Int128 Assets, BalanceSheetLineRead Loans, Int128 Liabilities, Int128 Net, long JournalCursor,
+    long ObservedRevision, long ObservedMinute);

@@ -8,6 +8,7 @@
   import DevelopmentSettings,{type DevelopmentDraft} from './DevelopmentSettings.svelte';
   import AccountSummary from './AccountSummary.svelte';
   import SubsidiaryMarket from './SubsidiaryMarket.svelte';
+  import BalanceSheet from './BalanceSheet.svelte';
   import BankCounter from './BankCounter.svelte';
   import Bankbook from './Bankbook.svelte';
   import {createLoanWarningTracker,formatBankDate} from './lib/bank-counter.ts';
@@ -504,6 +505,8 @@
           <DevelopmentSettings {model} {view} bind:draft={developmentDraft}/>
         {:else if panel === 'accounts'}
           {#key read?.worldEpoch}<AccountSummary bind:this={accountSummary} {model} {view}/>{/key}
+        {:else if panel === 'balance'}
+          {#key read?.worldEpoch}<BalanceSheet {model} {view}/>{/key}
         {:else if panel === 'market'}
           {#key read?.worldEpoch}<SubsidiaryMarket bind:this={subsidiaryMarket} {model} {view} ongo={moveCity} oninspect={inspectCity}/>{/key}
         {:else if panel === 'bank'}

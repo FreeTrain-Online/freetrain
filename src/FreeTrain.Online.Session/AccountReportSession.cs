@@ -61,6 +61,22 @@ public sealed partial class SessionHost
         }
     }
 
+    // P8-21 computed balance sheet: read-only for every role, under the same fence.
+    // Lines are BalanceSheet.Compute at the observed minute (train resale ages with
+    // time); nothing is booked, drawn, stored or quoted.
+    public BalanceSheetRead BalanceSheetReport(AccountReportQuery query)
+    {
+        lock (gate)
+        {
+            var (state, now) = ObserveMinute(query);
+            var sheet = BalanceSheet.Compute(state.Construction, now);
+            static BalanceSheetLineRead Line(BalanceSheetLine l) => new(l.Amount, l.Count);
+            return new(query, state.Construction.Accounts.Cash, Line(sheet.Deposits), Line(sheet.Securities),
+                Line(sheet.Subsidiaries), Line(sheet.Land), Line(sheet.Trains), sheet.Assets, Line(sheet.Loans),
+                sheet.Liabilities, sheet.Net, state.Construction.Accounts.LastSequence, state.Revision, now.AbsoluteMinute);
+        }
+    }
+
     // Fenced like station information: exact unless latest, never ahead of the session.
     private (MixedSessionState State, GameTime Now, AccountHistory History) ObserveAccounts(AccountReportQuery query)
     {

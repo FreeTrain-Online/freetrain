@@ -1,0 +1,93 @@
+{
+  "slice": "P8-21",
+  "status": "independent-balance-sheet-prediction",
+  "decisions": [
+    "ECON-D007",
+    "ECON-D041",
+    "ECON-D042"
+  ],
+  "description": "Computed balance sheet (BalanceSheetForm adaptation) of the BalanceSheetTests mixed economy at Monday Y1-04-03 12:59 (open) and one Step later (13:00 stock update), predicted from each save alone.",
+  "lines": {
+    "cash": "AccountManager.liquidAssets",
+    "deposits": "BankModule.totalDeposit (ECON-D041)",
+    "securities": "StockCompanyModule.calcTotalAssessedAmount",
+    "subsidiaries": "SubsidiaryCompany.price over owned companies (ECON-D008 halves)",
+    "land": "World.landValue at each owned land parcel",
+    "trains": "Train.sell reimbursement price(length)/(useYears+2) (ECON-D042)",
+    "loans": "BankModule.totalDebt (ECON-D041, ECON-D005)"
+  },
+  "paths": {
+    "open": "web/tests/fixtures/balance-sheet-v14.json",
+    "stepped": "web/tests/fixtures/balance-sheet-v14.json.stepped.json"
+  },
+  "catalogSha256": "0d444d7e85fc1f941e8595aa29dc4eb6a86cc88c71017057ab07a249aa65f86f",
+  "saves": {
+    "open": "29eb729cf8e8005d8c109cb5f3c927723caec8823840694ad111f1d77c537d44",
+    "stepped": "f2d2dda11f0769734ba5c09cb69c8bf94c9d6c32ac65a616f49d2044121aa3a9"
+  },
+  "sheets": {
+    "open": {
+      "minute": 133259,
+      "cash": "14258756105",
+      "deposits": {
+        "amount": "1000000000",
+        "count": 1
+      },
+      "securities": {
+        "amount": "722630",
+        "count": 2
+      },
+      "subsidiaries": {
+        "amount": "225379900",
+        "count": 2
+      },
+      "land": {
+        "amount": "1610",
+        "count": 4
+      },
+      "trains": {
+        "amount": "90000000",
+        "count": 2
+      },
+      "assets": "15574860245",
+      "loans": {
+        "amount": "500000000",
+        "count": 1
+      },
+      "liabilities": "500000000",
+      "net": "15074860245"
+    },
+    "stepped": {
+      "minute": 133260,
+      "cash": "14258756105",
+      "deposits": {
+        "amount": "1000000000",
+        "count": 1
+      },
+      "securities": {
+        "amount": "724380",
+        "count": 2
+      },
+      "subsidiaries": {
+        "amount": "225379900",
+        "count": 2
+      },
+      "land": {
+        "amount": "1610",
+        "count": 4
+      },
+      "trains": {
+        "amount": "90000000",
+        "count": 2
+      },
+      "assets": "15574861995",
+      "loans": {
+        "amount": "500000000",
+        "count": 1
+      },
+      "liabilities": "500000000",
+      "net": "15074861995"
+    }
+  },
+  "sha256": "9848c4541fa6f02737a9318e4203c2318e4e9975b50244f8e4d1a3bfdf644910"
+}

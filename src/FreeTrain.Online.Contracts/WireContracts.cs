@@ -38,6 +38,7 @@ public static class WireJson
             RespectNullableAnnotations = true
         };
         options.Converters.Add(new DecimalInt64Converter());
+        options.Converters.Add(new DecimalInt128Converter());
         return options;
     }
 }
@@ -55,6 +56,22 @@ public sealed class DecimalInt64Converter : JsonConverter<long>
         return value;
     }
     public override void Write(Utf8JsonWriter writer, long value, JsonSerializerOptions options)
+        => writer.WriteStringValue(value.ToString(CultureInfo.InvariantCulture));
+}
+// P8-21 balance-sheet totals: Int128 canonical decimal strings, so a report that sums
+// Int64 money never throws (ECON-D033). Only read-only reports carry them.
+public sealed class DecimalInt128Converter : JsonConverter<Int128>
+{
+    public override Int128 Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
+    {
+        if (reader.TokenType != JsonTokenType.String) throw new JsonException("Expected decimal string.");
+        var text = reader.GetString();
+        if (!Int128.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value)
+            || text != value.ToString(CultureInfo.InvariantCulture))
+            throw new JsonException("Expected canonical Int128 decimal string.");
+        return value;
+    }
+    public override void Write(Utf8JsonWriter writer, Int128 value, JsonSerializerOptions options)
         => writer.WriteStringValue(value.ToString(CultureInfo.InvariantCulture));
 }
 

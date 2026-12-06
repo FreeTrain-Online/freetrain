@@ -36,7 +36,8 @@ export type GameDocument =
   | AccountReportQuery
   | AccountReport
   | AccountHistoryReport
-  | SubsidiaryMarketReport;
+  | SubsidiaryMarketReport
+  | BalanceSheet;
 export type WireMessage =
   | Join
   | Command
@@ -370,6 +371,10 @@ export type LiveEconomyPatch =
   | {
       changes: LiveEconomyChanges;
     };
+/**
+ * P8-21 Int128 money total as a canonical decimal string (a report never throws, ECON-D033).
+ */
+export type WideMoney = string;
 
 export interface Join {
   type: "join";
@@ -3685,4 +3690,30 @@ export interface SubsidiaryMarketReport {
   buy: SubsidiaryQuote[];
   observedRevision: Counter;
   observedMinute: Counter;
+}
+/**
+ * P8-21 computed balance sheet (a port adaptation of BalanceSheetForm's sample page): cash, bank deposits (totalDeposit), securities (assessed), owned subsidiaries (market price), owned land (land value), trains (resale); loans (totalDebt); assets, liabilities and net = assets - liabilities. Read-only; ECON-D007/D041/D042.
+ */
+export interface BalanceSheet {
+  query: AccountReportQuery;
+  cash: Money;
+  deposits: BalanceSheetLine;
+  securities: BalanceSheetLine;
+  subsidiaries: BalanceSheetLine;
+  land: BalanceSheetLine;
+  trains: BalanceSheetLine;
+  assets: WideMoney;
+  loans: BalanceSheetLine;
+  liabilities: WideMoney;
+  net: WideMoney;
+  journalCursor: Counter;
+  observedRevision: Counter;
+  observedMinute: Counter;
+}
+/**
+ * One balance-sheet line: its amount and the number of items it values.
+ */
+export interface BalanceSheetLine {
+  amount: WideMoney;
+  count: number;
 }

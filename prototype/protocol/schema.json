@@ -110,6 +110,9 @@
     },
     {
       "$ref": "#/$defs/SubsidiaryMarketReport"
+    },
+    {
+      "$ref": "#/$defs/BalanceSheet"
     }
   ],
   "$defs": {
@@ -10802,6 +10805,95 @@
         "observedMinute"
       ],
       "description": "P8-10 subsidiary market window lists as observed at the current minute: sell is every owned company in structure order, buy the listed companies newest listing first. Read-only; a trade reviews one company through EconomyPreview."
+    },
+    "WideMoney": {
+      "type": "string",
+      "pattern": "^(0|-?[1-9][0-9]{0,38})$",
+      "description": "P8-21 Int128 money total as a canonical decimal string (a report never throws, ECON-D033)."
+    },
+    "BalanceSheetLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "$ref": "#/$defs/WideMoney"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "amount",
+        "count"
+      ],
+      "description": "One balance-sheet line: its amount and the number of items it values."
+    },
+    "BalanceSheet": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "$ref": "#/$defs/AccountReportQuery"
+        },
+        "cash": {
+          "$ref": "#/$defs/Money"
+        },
+        "deposits": {
+          "$ref": "#/$defs/BalanceSheetLine"
+        },
+        "securities": {
+          "$ref": "#/$defs/BalanceSheetLine"
+        },
+        "subsidiaries": {
+          "$ref": "#/$defs/BalanceSheetLine"
+        },
+        "land": {
+          "$ref": "#/$defs/BalanceSheetLine"
+        },
+        "trains": {
+          "$ref": "#/$defs/BalanceSheetLine"
+        },
+        "assets": {
+          "$ref": "#/$defs/WideMoney"
+        },
+        "loans": {
+          "$ref": "#/$defs/BalanceSheetLine"
+        },
+        "liabilities": {
+          "$ref": "#/$defs/WideMoney"
+        },
+        "net": {
+          "$ref": "#/$defs/WideMoney"
+        },
+        "journalCursor": {
+          "$ref": "#/$defs/Counter"
+        },
+        "observedRevision": {
+          "$ref": "#/$defs/Counter"
+        },
+        "observedMinute": {
+          "$ref": "#/$defs/Counter"
+        }
+      },
+      "required": [
+        "query",
+        "cash",
+        "deposits",
+        "securities",
+        "subsidiaries",
+        "land",
+        "trains",
+        "assets",
+        "loans",
+        "liabilities",
+        "net",
+        "journalCursor",
+        "observedRevision",
+        "observedMinute"
+      ],
+      "description": "P8-21 computed balance sheet (a port adaptation of BalanceSheetForm's sample page): cash, bank deposits (totalDeposit), securities (assessed), owned subsidiaries (market price), owned land (land value), trains (resale); loans (totalDebt); assets, liabilities and net = assets - liabilities. Read-only; ECON-D007/D041/D042."
     }
   }
 }
