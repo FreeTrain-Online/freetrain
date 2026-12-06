@@ -64,7 +64,7 @@ public class IntegratedEconomyScenarioTests
     ];
 
     static SessionHost Host(MixedSessionState s) => new(s, "owner", TerrainProfiles.Resolve, RailwayProfiles.Resolve);
-    static MixedSessionState Open(byte[] b) => SaveCodec.ReadWorld(b, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!;
+    internal static MixedSessionState Open(byte[] b) => SaveCodec.ReadWorld(b, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!;
     static EconomyQuery Quote(SnapshotMessage s, string subject, string id) => new(s.WorldEpoch, s.Revision, s.Tick, s.ContentVersion, subject, id);
     static async Task Ok(SessionHost h, CommandPayload p, string what)
     {
@@ -123,7 +123,7 @@ public class IntegratedEconomyScenarioTests
         }
     }
 
-    static async Task<MixedSessionState> Apply(MixedSessionState s, IEnumerable<Action> actions)
+    internal static async Task<MixedSessionState> Apply(MixedSessionState s, IEnumerable<Action> actions)
     {
         using var h = Host(s);
         foreach (var a in actions) await Execute(h, a);
@@ -271,7 +271,7 @@ public class IntegratedEconomyScenarioTests
     // (before the minute advances), observing every change and capturing the saves
     // at `capture` minutes (after that minute's actions).
     // A reopened save (resumed) was captured after its minute's actions.
-    static async Task<MixedSessionState> Run(MixedSessionState s, long until, Trace? trace, ISet<long> capture,
+    internal static async Task<MixedSessionState> Run(MixedSessionState s, long until, Trace? trace, ISet<long> capture,
         Func<MixedSessionState, long?>? milestone = null, bool resumed = false)
     {
         var from = s.Clock.Time.AbsoluteMinute;

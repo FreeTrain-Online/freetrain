@@ -40,6 +40,7 @@ export const browserSpecs = {
     'registered-contributions.spec.ts',
     'integrated-economy.spec.ts',
     'economy-multiplayer.spec.ts',
+    'economy-continuation.spec.ts',
     'bank.spec.ts',
     'stock-market.spec.ts',
     'stadium.spec.ts',

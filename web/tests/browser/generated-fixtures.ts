@@ -46,6 +46,12 @@ export const fixtureFamilies = {
     suffixes: ['', '.april.json', '.horizon.json'],
     consumers: ['integrated-economy.spec.ts'],
   },
+  economyContinuation: {
+    env: 'FREETRAIN_ECONOMY_CONTINUATION_OUTPUT',
+    producers: ['Event_scenes_are_uninterrupted_oracle_successors'],
+    suffixes: ['', '.site.json', '.expected.json', '.april.json', '.april.site.json', '.april.expected.json'],
+    consumers: ['economy-continuation.spec.ts'],
+  },
   cityContinuation: {
     env: 'FREETRAIN_CITY_CONTINUATION_OUTPUT',
     producers: ['City_continuation_browser_fixtures_are_uninterrupted_trace_successors'],

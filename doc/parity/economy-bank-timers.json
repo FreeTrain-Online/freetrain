@@ -1,0 +1,110 @@
+{
+ "schemaVersion": 1,
+ "slice": "P8-25",
+ "reviewedOn": "2026-12-06",
+ "status": "independent-bank-timer-prediction",
+ "policy": "ECON-POLICY-001",
+ "decisions": [
+  "ECON-D011",
+  "ECON-D012",
+  "ECON-D016",
+  "ECON-D035",
+  "ECON-D036"
+ ],
+ "dependencies": {
+  "doc/parity/economy-fixtures.json": "01e467266730316c0a51e55796f5dba0b6dfe41550a09247a5c534278ad44653",
+  "doc/parity/economy-bank-decisions.json": "978aa2e126bc6af384de0843dd61b7318de7063b48988392d2f8435c0e34113d"
+ },
+ "model": "scripts/economy-bank-timers.py: LoanWarning (no booking), LoanDue (bankLoanDue spends amountDue minus the fixed interest, closes the loan and recalculates both running totals, ECON-D011) and DepositDue (renewal by compounding, no booking and no recalculation); interest is trunc(corpus * rate * whole years of the term); no production imports",
+ "rows": "events [at, kind, bookings [operation, revenue, expenditure], bank state after the minute]",
+ "inputs": {
+  "built": "Y1-04-07 06:30",
+  "builtMinute": 138630,
+  "until": "Y2-04-10 06:30",
+  "untilMinute": 668550,
+  "loan": {
+   "id": 1,
+   "principal": 1000000,
+   "termMinutes": 43220
+  },
+  "deposit": {
+   "id": 2,
+   "principal": 500000,
+   "termMinutes": 527040
+  }
+ },
+ "events": [
+  {
+   "at": "Y1-04-07 06:50",
+   "kind": "LoanWarning",
+   "bookings": [],
+   "bank": {
+    "loans": [
+     [
+      1,
+      1000000,
+      "Y1-04-07 06:30",
+      "Y1-05-07 06:50",
+      0
+     ]
+    ],
+    "deposits": [
+     [
+      2,
+      500000,
+      "Y1-04-07 06:30",
+      "Y2-04-08 06:30",
+      true
+     ]
+    ],
+    "totalDebt": 1000000,
+    "totalDeposit": 500000
+   }
+  },
+  {
+   "at": "Y1-05-07 06:50",
+   "kind": "LoanDue",
+   "bookings": [
+    [
+     "bankLoanDue",
+     0,
+     1000000
+    ]
+   ],
+   "bank": {
+    "loans": [],
+    "deposits": [
+     [
+      2,
+      500000,
+      "Y1-04-07 06:30",
+      "Y2-04-08 06:30",
+      true
+     ]
+    ],
+    "totalDebt": 0,
+    "totalDeposit": 501250
+   }
+  },
+  {
+   "at": "Y2-04-08 06:30",
+   "kind": "DepositDue",
+   "bookings": [],
+   "bank": {
+    "loans": [],
+    "deposits": [
+     [
+      2,
+      501250,
+      "Y2-04-08 06:30",
+      "Y3-04-09 06:30",
+      true
+     ]
+    ],
+    "totalDebt": 0,
+    "totalDeposit": 501250
+   }
+  }
+ ],
+ "sha256": "dafab2fb5c7a74842f5fa90116bbbb7363997d2d618bf58192c928b4d9ccc450"
+}
