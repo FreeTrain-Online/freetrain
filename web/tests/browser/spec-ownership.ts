@@ -40,6 +40,7 @@ export const browserSpecs = {
     'stock-market.spec.ts',
     'stadium.spec.ts',
     'stadium-properties.spec.ts',
+    'stadium-service.spec.ts',
     'mixed-city.spec.ts',
     'city-multiplayer.spec.ts',
     'city-continuation.spec.ts',

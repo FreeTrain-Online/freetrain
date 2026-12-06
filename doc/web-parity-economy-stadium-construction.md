@@ -169,3 +169,4 @@ returns to 0. Save reopen and a checkpoint restart reproduce the world exactly.
   *Delivered 6 December:* [stadium properties](web-parity-economy-stadium-properties.md).
 - **P8-20.** The special listener supplies `Base` to its stations (uncapped,
   divided by stations). Serve it with real trains and predict demand and receipts.
+  *Delivered 6 December:* [stadium passenger service](web-parity-economy-stadium-service.md).

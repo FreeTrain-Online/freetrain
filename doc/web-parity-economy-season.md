@@ -173,3 +173,4 @@ replays, the jump equivalence and the P8-02 December lists.
   at every phase. On game day the entering audience/3 is `Entering`, which the special
   listener does not supply. The outgoing audience/3 is `Base` between +1 h and +3 h.
   Predict trains against those windows.
+  *Delivered 6 December:* [stadium passenger service](web-parity-economy-stadium-service.md).

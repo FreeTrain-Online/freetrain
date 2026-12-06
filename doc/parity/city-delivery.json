@@ -214,7 +214,12 @@
       "web/src/lib/stadium-properties.ts",
       "tests/FreeTrain.Online.Tests/StadiumPropertiesTests.cs",
       "web/tests/browser/stadium-properties.spec.ts",
-      "doc/web-parity-economy-stadium-properties.md"
+      "doc/web-parity-economy-stadium-properties.md",
+      "tests/FreeTrain.Online.Tests/StadiumServiceTests.cs",
+      "web/tests/browser/stadium-service.spec.ts",
+      "doc/web-parity-economy-stadium-service.md",
+      "doc/parity/economy-stadium-service.json",
+      "scripts/economy-stadium-service.py"
     ]
   },
   "integration": [
@@ -1177,7 +1182,7 @@
         "stadium"
       ],
       "controls": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20"
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope"
     }
   ],
   "contributions": [
@@ -2445,7 +2450,7 @@
       "sourceSha256": "de6108fd34b1c19ca810ebea5eb883815a62cb9678fccc421781e8683eceeaa1",
       "historicalDisposition": "P8-playable-stadium-P7-provider-contract",
       "delivery": "browser-adaptation",
-      "note": "Stadium special structure picker → StadiumControls.svelte (P8-17); seasons P8-18; properties → StadiumProperties.svelte (P8-19); service P8-20."
+      "note": "Stadium special structure picker → StadiumControls.svelte (P8-17); seasons P8-18; properties → StadiumProperties.svelte (P8-19); passenger service through station information and the sales report (P8-20)."
     },
     {
       "id": "{0EB17496-838E-43c8-941F-896EAF9396AF}",
@@ -6723,7 +6728,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -6734,7 +6739,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -6745,7 +6750,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8394,7 +8399,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8405,7 +8410,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8416,7 +8421,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8427,7 +8432,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8438,7 +8443,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8449,7 +8454,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8460,7 +8465,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8471,7 +8476,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8482,7 +8487,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8493,7 +8498,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8504,7 +8509,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8515,7 +8520,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8526,7 +8531,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8537,7 +8542,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8548,7 +8553,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8559,7 +8564,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8570,7 +8575,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8581,7 +8586,7 @@
       "operation": "stadium-boundary",
       "owner": "P7-03/P7-13/P8",
       "controlContract": "P8 stadium placement/properties; name/team/capacity, reinforce/PR, game schedule/history and results.",
-      "delivered": "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+      "delivered": "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
       "surfaces": [
         "web/src/StadiumControls.svelte",
         "web/src/StadiumProperties.svelte"
@@ -8822,7 +8827,7 @@
       ],
       "owner": "P7-03/P7-13/P8/P7-13/P7-14/P7-03/P7-07/P7-25/P8",
       "delivered": [
-        "P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20",
+        "P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope",
         "P7-13/P7-14 bundled browser/portable",
         "P7-03/P7-07/P7-25 minimum valuation; P8 market/finance"
       ]

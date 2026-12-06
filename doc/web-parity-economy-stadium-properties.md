@@ -162,6 +162,7 @@ covers EN desktop Owner, JA narrow touch Operator and EN Observer:
   divided by its stations, with the post-match `Base` window between +1 h and +3 h.
   Names do not affect service. The properties panel shows the attendance that drives
   `Entering` and `Base`.
+  *Delivered 6 December:* [stadium passenger service](web-parity-economy-stadium-service.md).
 - **POST-BRANDS-01.** The 18 opponent names parody J. League clubs in Japanese
   (湘北ベルマーレ, ヴィッセル榊戸 and 鹿鳥アントラーズ keep the clubs' exact katakana).
   The ECON-T010 English names avoid the club names. Classify the Japanese with the other

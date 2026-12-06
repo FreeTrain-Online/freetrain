@@ -90,7 +90,10 @@ BINDINGS = {
                          # P8-18 seasons; P8-19 property dialog (names, reinforce/PR, record, results, fixtures).
                          CS + 'StadiumSeasonTests.cs', DOC + 'economy-season.md',
                          UI + 'StadiumProperties.svelte', UI + 'lib/stadium-properties.ts', CS + 'StadiumPropertiesTests.cs',
-                         BR + 'stadium-properties.spec.ts', DOC + 'economy-stadium-properties.md'],
+                         BR + 'stadium-properties.spec.ts', DOC + 'economy-stadium-properties.md',
+                         # P8-20 passenger service from a real station and train, with the independent prediction.
+                         CS + 'StadiumServiceTests.cs', BR + 'stadium-service.spec.ts', DOC + 'economy-stadium-service.md',
+                         'doc/parity/economy-stadium-service.json', 'scripts/economy-stadium-service.py'],
 }
 # Integrated witnesses shared by every operation (P7-29..32).
 INTEGRATION = [CS + 'MixedCityScenarioTests.cs', CS + 'MixedCityRegressionTests.cs', CS + 'MixedCityContinuationTests.cs',
@@ -108,7 +111,7 @@ DELIVERY = {
     'road-extensions': 'P7-24 empty bundled extension menus; moving dummy cars/P9 closure not parity requirements',
     'providers-feedback': 'P7-13/P7-14 bundled browser/portable', 'development': 'P7-25..27 portable; P7-29 one pinned browser city',
     'settings': 'P7-28 bundled browser/portable', 'valuation': 'P7-03/P7-07/P7-25 minimum valuation; P8 market/finance',
-    'stadium-boundary': 'P8-17 stadium producer, construction, rendering and removal and P8-19 property dialog at bundled browser/portable scope; P8-18 seasons at domain/session scope; passenger service P8-20',
+    'stadium-boundary': 'P8-17 stadium producer, construction, rendering and removal, P8-19 property dialog and P8-20 passenger service at bundled browser/portable scope; P8-18 seasons at domain/session scope',
 }
 
 
@@ -269,7 +272,7 @@ SPECIAL = {
     'null-contrib': ('catalog', 'reviewed-empty', 'Zero-volume null sentinel; not registered or playable.'),
     'null-contrib-0:0': ('catalog', 'reviewed-empty', 'Generated null sentinel child; not registered or playable.'),
     # P8-17: the {0EB17496} structure is runtime-bound (city profile kind stadium).
-    '{458C17B4-9426-4060-97B5-9A7090664175}': ('stadium-boundary', 'browser-adaptation', 'Stadium special structure picker → StadiumControls.svelte (P8-17); seasons P8-18; properties → StadiumProperties.svelte (P8-19); service P8-20.'),
+    '{458C17B4-9426-4060-97B5-9A7090664175}': ('stadium-boundary', 'browser-adaptation', 'Stadium special structure picker → StadiumControls.svelte (P8-17); seasons P8-18; properties → StadiumProperties.svelte (P8-19); passenger service through station information and the sales report (P8-20).'),
 }
 
 

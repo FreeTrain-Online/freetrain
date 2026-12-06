@@ -156,6 +156,14 @@ the team (stadium and team names, reinforcement and PR), the season record, resu
 and fixtures, with independently expected values in `StadiumPropertiesTests` and the
 browser spec. See the [stadium properties](web-parity-economy-stadium-properties.md).
 
+**P8-20 update (6 December).** A real station and train now serve the stadium. The
+special listener supplies `Base` to the one station in reach. The post-match crowd
+boards packed, pays its fare at the next station and shows in the transport logs,
+which development reads at midnight. An independent model
+([`economy-stadium-service.json`](parity/economy-stadium-service.json)) predicts every
+hour and train call across two games, and `StadiumServiceTests` and the browser spec
+match it. See the [stadium passenger service](web-parity-economy-stadium-service.md).
+
 Independent witnesses: `StationDemandTests` (special range and uncapped share,
 creation-order traces) and `StationPassengerExchangeTests`.
 

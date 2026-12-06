@@ -1041,7 +1041,7 @@
   "stationDiagnosisReady": "The current departure call allows boarding before movement.",
   "stationDiagnosisZeroSupply": "Demand is zero now. Check completed city buildings and their station catchment. A train can still stop and depart with no boarding.",
   "stationDiagnosisHelp": "This checks the confirmed world and shown game minute, not a future timetable prediction. Stop indices depend on direction and formation length. Shared TAT rules use the station location and the train’s current group/controller assignment.",
-  "stationSupplyHelp": "Waiting is max(0, current demand minus passengers already taken). Daily averages use decaying passenger counters. Completed city buildings supply outgoing population; controlled scenario providers remain separate.",
+  "stationSupplyHelp": "Waiting is max(0, current demand minus passengers already taken). Daily averages use decaying passenger counters. Completed city buildings supply outgoing population. A soccer stadium supplies stations within 20 cells: 10 at rest, and a third of the audience from one to three hours after each game, shared between its stations without a cap. Controlled scenario providers remain separate.",
   "stationInformationLoading": "Reading current station information…",
   "stationInformationUnavailable": "Station information could not be read. Retry against the current world.",
   "stationPlatformLength": "Platform length (cells)",
