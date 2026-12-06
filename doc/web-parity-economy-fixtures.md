@@ -181,3 +181,13 @@ schedule cases now run the production consumer. Beyond these source fixtures,
 year traces across April, re-derived by the independent
 `scripts/economy-stock-traces.py` (it imports this oracle's arithmetic and data only).
 See the [stock simulation](web-parity-economy-stock-simulation.md).
+
+**P8-18 consumption (6 December).** The two stadium season cases keep their production
+witness in `EconomySchedulerTests`. For `season-built-december`, production's fixtures
+after each game now equal the corrected ECON-D034 list. That list is recorded beside
+the source `futureGames` list in
+[economy-stadium-traces.json](parity/economy-stadium-traces.json) (`p802December`).
+The same record holds three seeded multi-season traces, re-derived by the independent
+`scripts/economy-stadium-traces.py`. That script imports this oracle's `first_fixtures`,
+`play`, opponent table and calendar. The traces are replayed on a real stadium in the
+live session. See the [stadium seasons](web-parity-economy-season.md).

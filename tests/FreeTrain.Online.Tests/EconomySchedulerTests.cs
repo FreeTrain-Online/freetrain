@@ -301,6 +301,11 @@ public class EconomySchedulerTests
         Assert.Equal(("built",Text(builtAt)),(events[0].GetProperty("event").GetString()!,events[0].GetProperty("at").GetString()!));
         Assert.Equal([Receipt(events[0].GetProperty("receipts")[0])],new[]{Receipt(built)});
         var (end,actual)=RunStadium(c,draws.Select(Raw).ToArray(),ref pos,At(input.GetProperty("until").GetString()!));
+        // P8-18 (ECON-D034): the P8-02 December trace keeps the source futureGames
+        // list beside the corrected one in economy-stadium-traces.json; production's
+        // fixtures after each game are the corrected list.
+        using var traces=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Spatial/economy-stadium-traces.json")));
+        var lists=id=="season-built-december" ? new Queue<JsonElement>(traces.RootElement.GetProperty("p802December").EnumerateArray()) : null;
         Assert.Equal(draws.Length,pos);
         Assert.Equal(events.Skip(1).Select(e=>(e.GetProperty("at").GetString()!,e.GetProperty("event").GetString()!)),actual.Select(a=>(Text(a.At),a.Event)));
         foreach(var (e,(at,kind,before,after)) in events.Skip(1).Zip(actual))
@@ -312,6 +317,12 @@ public class EconomySchedulerTests
             if(kind!="game"){Assert.Equal(before.Construction.Accounts.Transactions.Length,after.Construction.Accounts.Transactions.Length);continue;}
             var played=s.Games.Single(g=>g.DateMinute==at && g.Result!=null && old.Games.Single(o=>o.Id==g.Id).Result==null);
             var r=played.Result!;var follow=s.Games.Single(g=>g.Id==s.NextGameId-1);
+            if(lists!=null)
+            {
+                var list=lists.Dequeue();
+                Assert.Equal((list.GetProperty("at").GetString()!,list.GetProperty("game").GetInt64()),(Text(at),played.Id));
+                Assert.Equal(list.GetProperty("fixtures").EnumerateArray().Select(v=>v.GetInt64()),s.Future.Select(g=>g.Id));
+            }
             Assert.Equal((e.GetProperty("opponent").GetInt32(),e.GetProperty("audience").GetInt32(),e.GetProperty("score").GetString()!,e.GetProperty("popularity").GetInt32(),e.GetProperty("next").GetString()!),
                 (played.Opponent,r.Audience,$"{r.Score.Home}-{r.Score.Away}",s.Popularity,Text(follow.DateMinute)));
             var record=e.GetProperty("record");
@@ -320,6 +331,7 @@ public class EconomySchedulerTests
             Assert.All(journal,t=>Assert.Equal((EconomyOperations.StadiumGame,at),(t.Operation,t.AbsoluteMinute)));
             Assert.Equal(e.GetProperty("receipts").EnumerateArray().Select(Receipt),journal.Select(Receipt));
         }
+        if(lists!=null) Assert.Empty(lists);
         // Timeouts and audience phases ran too and drew nothing; every game
         // left is a fixture, a recent record or awaiting its own callback.
         var final=end.Construction.World.Economy!.State.Stadiums.Single();

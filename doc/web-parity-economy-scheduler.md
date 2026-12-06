@@ -161,6 +161,13 @@ ECON-F006; `upkeep-remove` corrected). Game-day phases that change `Base`/`Enter
 rewrite the stadium's special listener in the same successor. See the
 [stadium construction](web-parity-economy-stadium-construction.md).
 
+**P8-18 update (6 December).** The stadium consumers above are proven on a real
+stadium in the live session. Three seeded multi-season traces from the independent
+`scripts/economy-stadium-traces.py` match at every callback minute, with exact
+save/reopen continuation. The P8-02 December trace's fixtures are checked against the
+corrected ECON-D034 list. No consumer changed. See the
+[stadium seasons](web-parity-economy-season.md).
+
 **P8-05 update (4 December).** The session and codec refusal is lifted. Live sessions
 run these consumers through `TickEconomy` with a trusted `EconomyDispatcher` for later
 slices; a missing consumer halts the host with `economyConsumerUnavailable`. Notices are

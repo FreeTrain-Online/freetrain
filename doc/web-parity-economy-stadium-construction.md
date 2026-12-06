@@ -162,6 +162,7 @@ returns to 0. Save reopen and a checkpoint restart reproduce the world exactly.
   follows `Base`/`Entering` (`StadiumListeners.Sync`). Prove the seeded multi-season
   traces against P8-02 with the real stadium and exact continuation; ECON-D034 still
   applies.
+  *Delivered 6 December:* [stadium seasons](web-parity-economy-season.md).
 - **P8-19.** `investStadium` and the stadium quote exist (P8-05). Add renaming and the
   property panel; `StadiumState.StadiumName` and `TeamName` are already saved. The
   inspector already shows the localized name for an unnamed stadium.

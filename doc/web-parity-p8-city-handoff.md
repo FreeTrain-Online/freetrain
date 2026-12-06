@@ -145,6 +145,12 @@ phases already drive `Base`/`Entering` on the listener; item 3's trace proof and
 4's properties remain P8-18 and P8-19. See the
 [stadium construction](web-parity-economy-stadium-construction.md).
 
+**P8-18 update (6 December).** Item 3 is delivered. Seeded multi-season traces drive
+`Entering`/`Base` from the game calendar on the `stadium` stream in source order. They
+are checked against an independent model, with the listener population, demand and
+owner revision checked at every phase. Item 4's properties remain P8-19. See the
+[stadium seasons](web-parity-economy-season.md).
+
 Independent witnesses: `StationDemandTests` (special range and uncapped share,
 creation-order traces) and `StationPassengerExchangeTests`.
 
