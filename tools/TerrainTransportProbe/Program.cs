@@ -12,6 +12,8 @@ var json = new JsonSerializerOptions(WireJson.CreateOptions()) { WriteIndented =
 if(args is ["--city-catalog"]){CityCapacity.Catalog();return;}
 if(args is ["--city-capacity",var cityMode,var cityDirectory]){CityCapacity.Run(cityMode,cityDirectory);return;}
 if(args is ["--city-construction-cost",var costMode,var costDirectory,..var costRest]){CityCapacity.Run(costMode,costDirectory,costRest is [var h]?int.Parse(h):2);return;}
+if(args is ["--economy-capacity",var economyMode,var economyDirectory,..var economyRest]){await EconomyCapacity.Run(economyMode,economyDirectory,economyRest.Length>0&&long.TryParse(economyRest[0],out var economyDays)?economyDays*GameTime.Day+12*GameTime.Hour:EconomyCapacity.DefaultHorizon,economyRest.Length>1&&economyRest[1]!="-"?economyRest[1]:null,!economyRest.Contains("--no-scale"),economyRest.Contains("--loan-due"));return;}
+if(args is ["--economy-burst",var burstDirectory,..var burstCounts]){EconomyCapacity.Burst(burstDirectory,burstCounts.Select(int.Parse).ToArray());return;}
 if(args is ["--station-capacity",var stationMode,var stationDirectory]){StationCapacity.Run(stationMode,stationDirectory);return;}
 if(args is ["--fleet-capacity",var fleetMode,var fleetDirectory]){FleetCapacity.Run(fleetMode,fleetDirectory);return;}
 if(args is ["--railway-verify",var railVerificationDirectory]){RailwayCapacity.Verify(railVerificationDirectory);return;}

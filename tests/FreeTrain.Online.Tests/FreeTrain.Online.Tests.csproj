@@ -3,6 +3,7 @@
   <ItemGroup>
     <Compile Include="../../tools/TerrainTransportProbe/StationCapacity.cs" Link="Capacity/StationCapacity.cs" />
     <Compile Include="../../tools/TerrainTransportProbe/CityCapacity.cs" Link="Capacity/CityCapacity.cs" />
+    <Compile Include="../../tools/TerrainTransportProbe/EconomyCapacity.cs" Link="Capacity/EconomyCapacity.cs" />
     <Compile Include="../../tools/TerrainTransportProbe/FleetCapacity.cs" Link="Capacity/FleetCapacity.cs" />
     <Compile Include="../../tools/TerrainTransportProbe/RailwayCapacity.cs" Link="Capacity/RailwayCapacity.cs" />
     <None Include="../../src/FreeTrain.Online.Content/bundled-v2.json" Link="src/FreeTrain.Online.Content/bundled-v2.json" CopyToOutputDirectory="PreserveNewest" />

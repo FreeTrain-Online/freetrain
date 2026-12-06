@@ -1,0 +1,710 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-06",
+  "scope": "P8-26 economy capacity on the EXAV-CITY-M city, PARTIAL (wrapped up early by owner request): 15 loaded days of the medium run, the medium timer-burst scaling, and the instrument scale/command measurements on the EXAV-CITY-S city. P11 owns performance acceptance.",
+  "environment": {
+    "hardware": "MacBookPro18,2 Apple M1 Max 64 GiB",
+    "dotnet": "10.0.402",
+    "os": "macOS-26.7.1-arm64-arm-64bit-Mach-O"
+  },
+  "limits": {
+    "bankAssets": 8192,
+    "mixedBytes": 16777216,
+    "pendingCallbacks": 65536,
+    "stadiums": 256,
+    "slowestClockMsPerMinute": 400
+  },
+  "medium": {
+    "horizonReached": "Y1-01-23 23:59",
+    "horizonPlanned": "Y1-04-10 12:00",
+    "load": {
+      "stadiums": 8,
+      "stadiumReach": [
+        1,
+        2,
+        1,
+        1,
+        2,
+        2,
+        1,
+        3
+      ],
+      "loans": 288,
+      "deposits": 288,
+      "held": 71,
+      "subsidiariesBought": 0,
+      "note": "first listing on day 15, 16 listed by day 22; the day-36 purchases were not reached"
+    },
+    "baselineBeforeFill": {
+      "fillSaveBytes": 7309843,
+      "pending": 3956,
+      "note": "fill census at Y1-01-09 10:30"
+    },
+    "days": [
+      {
+        "day": 8,
+        "saveBytes": 7214541,
+        "stadiums": 0,
+        "scheduledGames": 0,
+        "listed": 0,
+        "pending": 3700,
+        "minuteP50": 92.2539,
+        "minuteP95": 112.504,
+        "minuteMax": 280.8866,
+        "over400": 0,
+        "classes": {
+          "bankWarning": {
+            "p50": 174.5126,
+            "max": 280.8866,
+            "count": 4
+          },
+          "cityHour": {
+            "p50": 228.7307,
+            "max": 256.92,
+            "count": 9
+          },
+          "construction": {
+            "p50": 20.3803,
+            "max": 140.4532,
+            "count": 758
+          },
+          "plain": {
+            "p50": 12.661,
+            "max": 117.1056,
+            "count": 34
+          },
+          "stockWithCity": {
+            "p50": 231.9285,
+            "max": 243.8757,
+            "count": 4
+          }
+        }
+      },
+      {
+        "day": 9,
+        "saveBytes": 6843787,
+        "stadiums": 4,
+        "scheduledGames": 16,
+        "listed": 0,
+        "pending": 2783,
+        "minuteP50": 25.9999,
+        "minuteP95": 107.0411,
+        "minuteMax": 358.9165,
+        "over400": 0,
+        "classes": {
+          "cityHour": {
+            "p50": 224.92,
+            "max": 321.4528,
+            "count": 15
+          },
+          "construction": {
+            "p50": 13.731,
+            "max": 124.3077,
+            "count": 1129
+          },
+          "midnight": {
+            "p50": 358.9165,
+            "max": 358.9165,
+            "count": 1
+          },
+          "plain": {
+            "p50": 89.4415,
+            "max": 120.4971,
+            "count": 287
+          },
+          "stockWithCity": {
+            "p50": 225.7209,
+            "max": 234.945,
+            "count": 8
+          }
+        }
+      },
+      {
+        "day": 10,
+        "saveBytes": 6807652,
+        "stadiums": 8,
+        "scheduledGames": 32,
+        "listed": 0,
+        "pending": 2788,
+        "minuteP50": 24.3555,
+        "minuteP95": 116.5147,
+        "minuteMax": 371.1271,
+        "over400": 0,
+        "classes": {
+          "cityHour": {
+            "p50": 236.2497,
+            "max": 354.6447,
+            "count": 15
+          },
+          "construction": {
+            "p50": 97.4102,
+            "max": 133.5033,
+            "count": 125
+          },
+          "midnight": {
+            "p50": 371.1271,
+            "max": 371.1271,
+            "count": 1
+          },
+          "plain": {
+            "p50": 9.3979,
+            "max": 131.2474,
+            "count": 1291
+          },
+          "stockWithCity": {
+            "p50": 238.1493,
+            "max": 251.729,
+            "count": 8
+          }
+        }
+      },
+      {
+        "day": 11,
+        "saveBytes": 6807646,
+        "stadiums": 8,
+        "scheduledGames": 32,
+        "listed": 0,
+        "pending": 2788,
+        "minuteP50": 16.05,
+        "minuteP95": 112.854,
+        "minuteMax": 359.5506,
+        "over400": 0,
+        "classes": {
+          "cityHour": {
+            "p50": 234.7512,
+            "max": 352.9164,
+            "count": 15
+          },
+          "midnight": {
+            "p50": 359.5506,
+            "max": 359.5506,
+            "count": 1
+          },
+          "plain": {
+            "p50": 11.2853,
+            "max": 204.0871,
+            "count": 1416
+          },
+          "stockWithCity": {
+            "p50": 235.0333,
+            "max": 273.6503,
+            "count": 8
+          }
+        }
+      },
+      {
+        "day": 12,
+        "saveBytes": 6804164,
+        "stadiums": 8,
+        "scheduledGames": 32,
+        "listed": 0,
+        "pending": 2788,
+        "minuteP50": 18.1792,
+        "minuteP95": 117.5333,
+        "minuteMax": 360.9941,
+        "over400": 0,
+        "classes": {
+          "cityHour": {
+            "p50": 240.2172,
+            "max": 346.8767,
+            "count": 15
+          },
+          "midnight": {
+            "p50": 360.9941,
+            "max": 360.9941,
+            "count": 1
+          },
+          "plain": {
+            "p50": 10.8166,
+            "max": 159.4107,
+            "count": 1416
+          },
+          "stockWithCity": {
+            "p50": 236.2419,
+            "max": 333.6568,
+            "count": 8
+          }
+        }
+      },
+      {
+        "day": 13,
+        "saveBytes": 6806016,
+        "stadiums": 8,
+        "scheduledGames": 32,
+        "listed": 0,
+        "pending": 2788,
+        "minuteP50": 24.0449,
+        "minuteP95": 117.6589,
+        "minuteMax": 426.6346,
+        "over400": 2,
+        "classes": {
+          "cityHour": {
+            "p50": 235.291,
+            "max": 403.85,
+            "count": 15
+          },
+          "midnight": {
+            "p50": 426.6346,
+            "max": 426.6346,
+            "count": 1
+          },
+          "plain": {
+            "p50": 13.53,
+            "max": 184.0637,
+            "count": 1416
+          },
+          "stockWithCity": {
+            "p50": 238.1581,
+            "max": 251.562,
+            "count": 8
+          }
+        }
+      },
+      {
+        "day": 14,
+        "saveBytes": 6807623,
+        "stadiums": 8,
+        "scheduledGames": 32,
+        "listed": 0,
+        "pending": 2788,
+        "minuteP50": 19.6668,
+        "minuteP95": 114.9941,
+        "minuteMax": 373.274,
+        "over400": 0,
+        "classes": {
+          "cityHour": {
+            "p50": 231.9356,
+            "max": 333.4714,
+            "count": 15
+          },
+          "midnight": {
+            "p50": 373.274,
+            "max": 373.274,
+            "count": 1
+          },
+          "plain": {
+            "p50": 10.4716,
+            "max": 249.5759,
+            "count": 1416
+          },
+          "stockWithCity": {
+            "p50": 238.6943,
+            "max": 256.4477,
+            "count": 8
+          }
+        }
+      },
+      {
+        "day": 15,
+        "saveBytes": 6808114,
+        "stadiums": 8,
+        "scheduledGames": 32,
+        "listed": 1,
+        "pending": 2788,
+        "minuteP50": 25.6455,
+        "minuteP95": 113.2565,
+        "minuteMax": 369.5597,
+        "over400": 0,
+        "classes": {
+          "cityHour": {
+            "p50": 237.1595,
+            "max": 352.6858,
+            "count": 15
+          },
+          "midnight": {
+            "p50": 369.5597,
+            "max": 369.5597,
+            "count": 1
+          },
+          "plain": {
+            "p50": 13.5268,
+            "max": 171.2752,
+            "count": 1416
+          },
+          "stockWithCity": {
+            "p50": 233.3602,
+            "max": 243.9096,
+            "count": 8
+          }
+        }
+      },
+      {
+        "day": 16,
+        "saveBytes": 6808610,
+        "stadiums": 8,
+        "scheduledGames": 32,
+        "listed": 2,
+        "pending": 2788,
+        "minuteP50": 24.6887,
+        "minuteP95": 120.9645,
+        "minuteMax": 373.593,
+        "over400": 0,
+        "classes": {
+          "cityHour": {
+            "p50": 235.8092,
+            "max": 355.2335,
+            "count": 15
+          },
+          "midnight": {
+            "p50": 373.593,
+            "max": 373.593,
+            "count": 1
+          },
+          "plain": {
+            "p50": 14.496,
+            "max": 194.5623,
+            "count": 1416
+          },
+          "stockWithCity": {
+            "p50": 243.8233,
+            "max": 289.5978,
+            "count": 8
+          }
+        }
+      },
+      {
+        "day": 17,
+        "saveBytes": 6807062,
+        "stadiums": 8,
+        "scheduledGames": 32,
+        "listed": 3,
+        "pending": 2788,
+        "minuteP50": 32.2016,
+        "minuteP95": 119.1978,
+        "minuteMax": 911.4641,
+        "over400": 1,
+        "classes": {
+          "bankDue": {
+            "p50": 911.4641,
+            "max": 911.4641,
+            "count": 1
+          },
+          "cityHour": {
+            "p50": 240.1677,
+            "max": 350.7461,
+            "count": 15
+          },
+          "midnight": {
+            "p50": 384.3225,
+            "max": 384.3225,
+            "count": 1
+          },
+          "plain": {
+            "p50": 15.7622,
+            "max": 163.7927,
+            "count": 1415
+          },
+          "stockWithCity": {
+            "p50": 235.8524,
+            "max": 287.3096,
+            "count": 8
+          }
+        }
+      },
+      {
+        "day": 18,
+        "saveBytes": 6812253,
+        "stadiums": 8,
+        "scheduledGames": 32,
+        "listed": 8,
+        "pending": 2788,
+        "minuteP50": 19.8082,
+        "minuteP95": 109.8297,
+        "minuteMax": 369.1838,
+        "over400": 0,
+        "classes": {
+          "cityHour": {
+            "p50": 229.3758,
+            "max": 340.0465,
+            "count": 15
+          },
+          "midnight": {
+            "p50": 369.1838,
+            "max": 369.1838,
+            "count": 1
+          },
+          "plain": {
+            "p50": 14.7813,
+            "max": 128.5782,
+            "count": 1416
+          },
+          "stockWithCity": {
+            "p50": 230.6632,
+            "max": 246.2037,
+            "count": 8
+          }
+        }
+      },
+      {
+        "day": 19,
+        "saveBytes": 6818978,
+        "stadiums": 8,
+        "scheduledGames": 32,
+        "listed": 10,
+        "pending": 2788,
+        "minuteP50": 25.264,
+        "minuteP95": 120.9101,
+        "minuteMax": 359.2053,
+        "over400": 0,
+        "classes": {
+          "cityHour": {
+            "p50": 235.4182,
+            "max": 356.1405,
+            "count": 15
+          },
+          "midnight": {
+            "p50": 359.2053,
+            "max": 359.2053,
+            "count": 1
+          },
+          "plain": {
+            "p50": 14.8389,
+            "max": 137.3362,
+            "count": 1416
+          },
+          "stockWithCity": {
+            "p50": 239.1265,
+            "max": 250.7906,
+            "count": 8
+          }
+        }
+      },
+      {
+        "day": 20,
+        "saveBytes": 6819596,
+        "stadiums": 8,
+        "scheduledGames": 32,
+        "listed": 11,
+        "pending": 2788,
+        "minuteP50": 21.5875,
+        "minuteP95": 107.2957,
+        "minuteMax": 439.1885,
+        "over400": 1,
+        "classes": {
+          "cityHour": {
+            "p50": 225.9907,
+            "max": 346.2755,
+            "count": 15
+          },
+          "midnight": {
+            "p50": 439.1885,
+            "max": 439.1885,
+            "count": 1
+          },
+          "plain": {
+            "p50": 14.7796,
+            "max": 159.1215,
+            "count": 1416
+          },
+          "stockWithCity": {
+            "p50": 228.7,
+            "max": 243.4777,
+            "count": 8
+          }
+        }
+      },
+      {
+        "day": 21,
+        "saveBytes": 6820294,
+        "stadiums": 8,
+        "scheduledGames": 32,
+        "listed": 14,
+        "pending": 2788,
+        "minuteP50": 32.7515,
+        "minuteP95": 117.9877,
+        "minuteMax": 360.3869,
+        "over400": 0,
+        "classes": {
+          "cityHour": {
+            "p50": 233.5538,
+            "max": 360.3869,
+            "count": 15
+          },
+          "midnight": {
+            "p50": 349.8524,
+            "max": 349.8524,
+            "count": 1
+          },
+          "plain": {
+            "p50": 18.1409,
+            "max": 162.2977,
+            "count": 1416
+          },
+          "stockWithCity": {
+            "p50": 238.6264,
+            "max": 261.3967,
+            "count": 8
+          }
+        }
+      },
+      {
+        "day": 22,
+        "saveBytes": 6820940,
+        "stadiums": 8,
+        "scheduledGames": 32,
+        "listed": 16,
+        "pending": 2788,
+        "minuteP50": 28.7746,
+        "minuteP95": 119.9527,
+        "minuteMax": 371.7245,
+        "over400": 0,
+        "classes": {
+          "cityHour": {
+            "p50": 237.5613,
+            "max": 367.1174,
+            "count": 15
+          },
+          "midnight": {
+            "p50": 371.7245,
+            "max": 371.7245,
+            "count": 1
+          },
+          "plain": {
+            "p50": 17.1694,
+            "max": 158.8665,
+            "count": 1416
+          },
+          "stockWithCity": {
+            "p50": 229.597,
+            "max": 274.3367,
+            "count": 8
+          }
+        }
+      }
+    ],
+    "twinChecks": "none completed before the stop",
+    "burstScaling": {
+      "source": "tmp/p8-26-medium-burst.log",
+      "n512": {
+        "instruments": 512,
+        "warningMinuteMs": 1038,
+        "dueMinuteMs": 956
+      },
+      "n2048": {
+        "instruments": 2048,
+        "warningMinuteMs": 3611,
+        "dueMinuteMs": 3541
+      }
+    }
+  },
+  "small": {
+    "scale": [
+      {
+        "instruments": 128,
+        "saveBytes": 2502423,
+        "reopenMs": 37.8863,
+        "packetBytes": 2463783,
+        "plainMinuteP50": 0.5646,
+        "repayMsP50": 11.824,
+        "openMsPerInstrument": 0.076071875
+      },
+      {
+        "instruments": 512,
+        "saveBytes": 2845262,
+        "reopenMs": 45.951,
+        "packetBytes": 2738593,
+        "plainMinuteP50": 2.2724,
+        "repayMsP50": 14.276,
+        "openMsPerInstrument": 0.03869765625
+      },
+      {
+        "instruments": 2048,
+        "saveBytes": 4069182,
+        "reopenMs": 80.627,
+        "packetBytes": 3688472,
+        "plainMinuteP50": 8.4515,
+        "repayMsP50": 30.1333,
+        "openMsPerInstrument": 0.06660859375
+      },
+      {
+        "instruments": 8192,
+        "saveBytes": 8342025,
+        "reopenMs": 177.031,
+        "packetBytes": 6861539,
+        "plainMinuteP50": 40.6278,
+        "repayMsP50": 105.3777,
+        "openMsPerInstrument": 0.1844921875
+      }
+    ],
+    "overflow": "admitted",
+    "bursts": [
+      [
+        {
+          "minute": "12180",
+          "at": "Y1-01-09 11:00",
+          "ms": 18369.03,
+          "cls": "bankWarning"
+        },
+        {
+          "minute": "12240",
+          "at": "Y1-01-09 12:00",
+          "ms": 14792.3807,
+          "cls": "bankDue"
+        }
+      ]
+    ],
+    "loanDue": {
+      "loans": 4096,
+      "minutes": {
+        "count": 43260,
+        "p50": 17.0649,
+        "p95": 34.7898,
+        "p99": 47.581,
+        "max": 11127.3331,
+        "mean": 19.36201424410541,
+        "sum": 837600.7362
+      },
+      "slowest": [
+        {
+          "minute": "12180",
+          "at": "Y1-01-09 11:00",
+          "ms": 11127.3331,
+          "cls": "bankWarning"
+        },
+        {
+          "minute": "55380",
+          "at": "Y1-02-08 11:00",
+          "ms": 5629.4237,
+          "cls": "bankDue"
+        }
+      ]
+    },
+    "commands": {
+      "stockBuy": 14.9977,
+      "stockSell": 12.4309,
+      "bankDeposit": 12.0754,
+      "bankBorrow": 12.6656,
+      "bankRepay": 12.3275,
+      "bankCancel": 12.0041,
+      "stadiumReinforce": 12.171,
+      "stadiumPublicize": 11.0442
+    }
+  },
+  "misses": [
+    {
+      "id": "ECON-CAP-001",
+      "owner": "P11",
+      "finding": "Per-minute cost grows linearly with open bank instruments (pending timers). Small city plain minute: 0.56 ms (128 instruments) to 40.6 ms (8,192); medium loaded plain p50 17.2 ms but the minutes around instruments sit near 100 ms with 576 instruments."
+    },
+    {
+      "id": "ECON-CAP-002",
+      "owner": "P11",
+      "finding": "Timer bursts are linear and slow: all warnings or deposit maturities in one minute cost about 2 ms per instrument on medium (512: ~1.0 s; 2,048: ~3.6 s) and 4.5 ms on small (4,096+4,096: 18.4 s warning, 14.8 s deposit-due, loan-due 5.6 s). Against 400 ms the budget fails above about 150 instruments sharing a due minute."
+    },
+    {
+      "id": "ECON-CAP-003",
+      "owner": "P11",
+      "finding": "Medium loaded run (8 stadiums, 576 instruments, 71 holdings): midnight 372 ms, hourly city+stock minutes 230-240 ms p50 and up to 439 ms; 911 ms one-off max on day 17; 4 minutes over 400 ms in 15 days. The unloaded medium midnight was already 435 ms (P7-32)."
+    },
+    {
+      "id": "ECON-CAP-004",
+      "owner": "P11",
+      "finding": "Loaded save 6.8 MiB (7.3 MiB at fill) and flat over 15 days (about +1 KiB/day); 8,192 instruments cost +5.7 MiB save / +4.4 MiB packet on small. Inside the 16 MiB budget; a year projection and the 8,192-instrument medium case were not measured."
+    },
+    {
+      "id": "ECON-CAP-NOTRUN",
+      "owner": "P11",
+      "finding": "Not measured: 90-day run to the April rollover, subsidiary purchases and owned counts (16 listed by day 22, purchases planned for day 36), game-day crowd cost on medium (no game had been played by day 23), reopened-twin continuation on medium, medium 8,192-instrument scale and loan-due, and the Chromium capacity spec."
+    }
+  ]
+}

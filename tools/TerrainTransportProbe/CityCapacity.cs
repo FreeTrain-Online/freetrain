@@ -52,7 +52,7 @@ static class CityCapacity
     // one wave at BuildMinute, runs that many construction hours, writes
     // cost.json (placement ms against structure count, construction-callback
     // ms against spatial entity count) and stops before acceptance.
-    public static void Run(string mode, string directory, int? costHours = null)
+    public static void Run(string mode, string directory, int? costHours = null, bool acceptOnly = false)
     {
         var budget = For(mode);
         var total = Stopwatch.StartNew();
@@ -265,6 +265,8 @@ static class CityCapacity
         Validate(s, budget);
         var bytes = SaveCodec.Write(s); File.WriteAllBytes(Path.Combine(directory, "world.json"), bytes);
         checkpoints.Add($"accepted {s.Clock.Time.AbsoluteMinute} {Hash(bytes)}");
+        // P8-26: the economy capacity probe starts from this accepted fixture only.
+        if (acceptOnly) { Console.WriteLine($"{mode}: accepted fixture {Hash(bytes)} written; {total.Elapsed.TotalSeconds:F1}s"); return; }
         var build = new
         {
             structures, instantiatedDefinitions = instantiated.Count, placeableDefinitions = placeable.Length,
