@@ -741,3 +741,16 @@ historical P0-03 evidence. The only gameplay exceptions are the owner-removed Ma
 the deferred BGM and the excluded debug window and A4/user-file music. The remaining
 options and effect sounds go to P9, the game manual to P9-HELP as a stand-alone
 website, and historical imports to P10.
+
+## P9-01 workflow contract
+
+7 December 2026: the [P9-01 contract](web-parity-workflows.md) joins every
+action above, and those the railway, train and terrain reviews bind by source file,
+to a runtime binding, a P9 step or a recorded disposition. The
+[generated review](parity/workflow-review.json) fixes the denominators for
+P9-03–P9-14 and P9-HELP: 178 residue actions, 149 closures of earlier runtime and
+9 layout/docking adaptations. `review-workflows.py --check` fails on any
+unassigned in-scope action, any rule that matches nothing, and any "delivered"
+claim whose source file is absent from the named review. The `options-boundary`
+row above splits into P9-05 (appearance, 9), P9-08 (message style/time, 7), P9-06
+(bounding boxes/trees, 2), P9-13 (surface allocation, 1) and P9-14 (15).
