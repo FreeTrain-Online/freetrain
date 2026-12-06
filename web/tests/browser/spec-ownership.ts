@@ -38,6 +38,7 @@ export const browserSpecs = {
     'subsidiary-market.spec.ts',
     'balance-sheet.spec.ts',
     'registered-contributions.spec.ts',
+    'integrated-economy.spec.ts',
     'bank.spec.ts',
     'stock-market.spec.ts',
     'stadium.spec.ts',
