@@ -68,6 +68,11 @@ public sealed record EconomyPreviewRead(EconomyQuery Query, string? Reason, long
 // StadiumStructure.reinforce / doPR: spend the upkeep cost under the SoccerTeam
 // genre. Action is reinforce or publicize; the expected cost is the quote.
 public sealed record InvestStadiumCommand(EconomyQuery Query, string Action, long ExpectedCost) : CommandPayload;
+// P8-19 StadiumPropertyDialog.onOK: both names at once, free. The draft is fenced on
+// the names it was edited from (null = unnamed), not on the owner's revision, which
+// every game phase advances; a peer's rename since then is staleRevision.
+public sealed record RenameStadiumCommand(long OwnerId, string? ExpectedStadiumName, string? ExpectedTeamName,
+    string StadiumName, string TeamName) : CommandPayload;
 // P8-09 SubsidiaryCompany.buy / sell (MarketWindow 購入/売却): spend or earn the
 // current market price under the Subsidiaries genre. Action is buy or sell; the
 // expected price is the reviewed quote, revalidated with listing and ownership.

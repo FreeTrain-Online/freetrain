@@ -19,6 +19,8 @@
   import {createRescueTracker,loadBankruptcyMessage,rescueNoticeText} from './lib/bankruptcy.ts';
   import type {AccountRescue} from './generated/contracts.ts';
   import CityOwnerInformation from './CityOwnerInformation.svelte';
+  import StadiumProperties from './StadiumProperties.svelte';
+  import {isStadium} from './lib/stadium-edit.ts';
   import {fixedCityInspection,completedFixedCityOwner,type FixedCityInspection} from './lib/fixed-city-edit.ts';
   import { formatGameTime } from './lib/game-time.ts';
   import type { HaltReason } from './generated/contracts.ts';
@@ -110,6 +112,8 @@
   let platformProperties=$state<PlatformProperties>(),platformDirty=$state(false),platformCanApply=$state(false),platformDraft=$state('');
   const platformSelection=$derived(mapSelection?.kind==='railway'&&mapSelection.component==='platform'?mapSelection.platformId:undefined);
   let fleetDirty=$state(false),fleetCanApply=$state(false),fleetDraft=$state('');
+  // P8-19: the stadium's name draft joins the inspector's unsaved-draft guard.
+  let stadiumProperties=$state<StadiumProperties>(),stadiumDirty=$state(false),stadiumCanApply=$state(false),stadiumDraft=$state('');
   let gameLauncher = $state<HTMLButtonElement>();
   let menuLeft = $state(0);
   let menuTop = $state(0);
@@ -140,6 +144,8 @@
   const stationBuilding = $derived(mapSelection?.kind === 'station' ? read?.mixed?.stationGraph?.buildings.find(b=>b.id===mapSelection?.id) : undefined);
   const station = $derived(mapSelection?.kind === 'station' ? read?.stations.find(item => item.id === mapSelection?.id) : undefined);
   const cityBuilding = $derived(mapSelection?.kind === 'building' ? read?.mixed?.city?.structures.find(b=>b.id===mapSelection?.id) : undefined);
+  // StadiumStructure.onClick opens its property dialog: a completed stadium with its season.
+  const cityStadium = $derived(cityBuilding&&isStadium(cityBuilding.definition)&&!cityBuilding.construction.length?read?.mixed?.economy?.stadiums.find(s=>s.ownerId===cityBuilding.id):undefined);
   const selectedFence=$derived.by(()=>{
     const selection=mapSelection;
     if(selection?.kind!=='fence')return;
@@ -221,7 +227,7 @@
   function request(action: () => void) {
     if (saveBusy) return;
     map?.resetInteraction(); menu = false;
-    if (view.draftDirty||fleetDirty||platformDirty) navigation = action;
+    if (view.draftDirty||fleetDirty||platformDirty||stadiumDirty) navigation = action;
     else action();
   }
   function closeMenu() { menu = false; gameLauncher?.focus({ preventScroll: true }); }
@@ -273,7 +279,7 @@
         if (category === 'station') void map?.selectStationBuilding();
       }
     };
-    if (view.draftDirty||platformDirty) request(choose); else choose();
+    if (view.draftDirty||platformDirty||stadiumDirty) request(choose); else choose();
   }
   function requestTool(next: Tool) { request(() => {
     closeNow(); map?.activateTool(next);
@@ -284,10 +290,11 @@
     const action = navigation, epoch = read?.worldEpoch;
     if (apply) {
       if(platformDirty){if(!platformCanApply||!await platformProperties?.applyDraft())return;}
+      else if(stadiumDirty){if(!stadiumCanApply||!await stadiumProperties?.applyDraft())return;}
       else if(fleetDirty){if(!fleetCanApply||!await fleetControls?.applyDraft())return;}
       else if (!canApply || !await model.rename() || view.draftDirty) return;
       if(!live||read?.worldEpoch!==epoch||navigation!==action)return;
-    } else {model.resetDraft();fleetControls?.discardDraft();platformProperties?.discardDraft();}
+    } else {model.resetDraft();fleetControls?.discardDraft();platformProperties?.discardDraft();stadiumProperties?.discardDraft();}
     navigation = undefined; await tick(); action?.();
   }
   function leaveNow() { if (saveBusy) return; audio.disable(); soundEnabled = false; map?.resetInteraction(); void model.leave(leaveGame); }
@@ -311,6 +318,7 @@
     event.preventDefault();
     if(panel==='fleet'&&fleetControls?.cancelDeployment())return;
     if(panel==='inspector'&&inspectorFleetControls?.cancelDraft())return;
+    if(panel==='inspector'&&stadiumProperties?.escape())return;
     if(panel==='accounts'&&accountSummary?.escape())return;
     if(panel==='market'&&subsidiaryMarket?.escape())return;
     if(panel==='bank'&&bankCounter?.escape())return;
@@ -397,7 +405,7 @@
       {#snippet platformActions()}
         <button class="primary" type="submit" form="platform-properties-form" disabled={!platformCanApply}>{text.platformApply}</button><button type="button" disabled={view.pending} onclick={()=>platformProperties?.resetDraft()}>{text.resetDraft}</button>
       {/snippet}
-      <PanelFrame locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || panel === 'shares' || (panel === 'inspector' && (mapSelection?.kind === 'station'||!!platformSelection))} footer={panel === 'inspector' ? platformSelection ? platformActions : mapSelection?.kind === 'station' ? stationActions : undefined : undefined}>
+      <PanelFrame locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || panel === 'shares' || (panel === 'inspector' && (mapSelection?.kind === 'station'||!!platformSelection||!!cityStadium))} footer={panel === 'inspector' ? platformSelection ? platformActions : mapSelection?.kind === 'station' ? stationActions : undefined : undefined}>
         {#if panel === 'fleet'}
           <FleetControls picked={deploymentPicked} onmap={v=>{deploymentPicking=v;if(v){deploymentPicked=undefined;map?.focusMap();}}} onpreview={p=>{deploymentPreview=p;}} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||menu||!!navigation||creditsOpen||!!optionalCredits||licenseOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
         {:else if panel === 'stations'}
@@ -431,7 +439,8 @@
               <p class="hint" id="draft-hint">{draftConflict ? text.draftConflict : text.draft}</p>
             </form>
           {:else if cityBuilding}
-            <CityOwnerInformation building={cityBuilding} company={companyStatus(read,cityBuilding.id)} locale={view.locale}/>
+            <CityOwnerInformation building={cityBuilding} company={companyStatus(read,cityBuilding.id)} locale={view.locale} name={cityStadium?.stadiumName??undefined}/>
+            {#if cityStadium}{#key `${read!.worldEpoch}/${cityStadium.ownerId}`}<StadiumProperties bind:this={stadiumProperties} {model} {view} id={cityStadium.ownerId} disabled={clockDisabled||synchronizing} ondraft={(dirty,canApply,draft)=>{stadiumDirty=dirty;stadiumCanApply=canApply;stadiumDraft=draft;}}/>{/key}{/if}
             <CityPopulation {model} {view} id={cityBuilding.id}/>
             <dl class="details"><div><dt>{text.height}</dt><dd>{cityBuilding.height}</dd></div></dl>
             <p data-testid="city-progress">{cityBuilding.construction.length ? `${text.cityProgress}: ${cityBuilding.construction.reduce((sum,v)=>sum+v.cell.state,0)}/${4*cityBuilding.construction.length}` : text.cityComplete}</p>
@@ -519,11 +528,11 @@
     {/if}
   </main>
   {#if live && navigation}
-    <DecisionModal leftAligned={fleetDirty} title={text[platformDirty?'platformDirtyTitle':fleetDirty?'stockDirtyTitle':'dirtyTitle']} oncancel={() => { navigation = undefined; }}>
-      <p>{text[platformDirty?'platformDirtyHint':fleetDirty?'stockDirtyHint':'dirtyHint']}</p><p>{platformDirty?platformDraft:fleetDirty?fleetDraft:view.draft}</p>
+    <DecisionModal leftAligned={fleetDirty} title={text[platformDirty?'platformDirtyTitle':stadiumDirty?'stadiumDirtyTitle':fleetDirty?'stockDirtyTitle':'dirtyTitle']} oncancel={() => { navigation = undefined; }}>
+      <p>{text[platformDirty?'platformDirtyHint':stadiumDirty?'stadiumDirtyHint':fleetDirty?'stockDirtyHint':'dirtyHint']}</p><p>{platformDirty?platformDraft:stadiumDirty?stadiumDraft:fleetDirty?fleetDraft:view.draft}</p>
       {#if draftConflict}<p role="alert">{text.draftConflict}</p>{/if}
       {#snippet actions()}
-        <button class="primary" disabled={platformDirty?!platformCanApply:fleetDirty?!fleetCanApply:!canApply} onclick={() => resolveDraft(true)}>{text[platformDirty?'platformApply':'rename']}</button>
+        <button class="primary" disabled={platformDirty?!platformCanApply:stadiumDirty?!stadiumCanApply:fleetDirty?!fleetCanApply:!canApply} onclick={() => resolveDraft(true)}>{text[platformDirty?'platformApply':stadiumDirty?'stadiumOk':'rename']}</button>
         <button disabled={view.pending} onclick={() => resolveDraft(false)}>{text.discard}</button>
         <button onclick={() => { navigation = undefined; }}>{text.keepEditing}</button>
       {/snippet}

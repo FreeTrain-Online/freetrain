@@ -501,6 +501,7 @@ public sealed partial class SessionHost : IDisposable
                             case RepayBankCommand repay when repay.Query != null && repay.Loans != null: code = RepayBank(repay); break;
                             case CancelDepositCommand cancel when cancel.Query != null && cancel.Deposits != null && cancel.Mode != null: code = CancelDeposit(cancel); break;
                             case TradeStockCommand stock when stock.Query != null && stock.Action != null: code = TradeStock(stock); break;
+                            case RenameStadiumCommand rename when rename.StadiumName != null && rename.TeamName != null: code = RenameStadium(rename); break;
                             case ConfigureBankruptcyCommand bankruptcy: code = ConfigureBankruptcy(queued.Participant, bankruptcy); break;
                             case EditStationBuildingCommand edit when edit.Query != null: code = CommitStationBuilding(edit); break;
                             case EditPassageCommand edit when edit.Query != null: code = CommitPassage(edit); break;

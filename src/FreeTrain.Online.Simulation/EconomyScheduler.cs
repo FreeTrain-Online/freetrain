@@ -42,6 +42,7 @@ public static class EconomyOperations
     public const string StadiumCompletion = "stadiumCompletion", StadiumReinforce = "stadiumReinforce", StadiumPublicity = "stadiumPublicity";
     public const string StadiumGame = "stadiumGame", StadiumDecay = "stadiumDecay", StadiumNewYear = "stadiumNewYear";
     public const string StadiumRecordTimeout = "stadiumRecordTimeout", StadiumAudienceReturn = "stadiumAudienceReturn";
+    public const string StadiumRename = "stadiumRename";
 }
 
 // Source spend/earn calls in call order and genre (P8-01 booking table). Each
@@ -558,6 +559,21 @@ public static class StadiumSeason
         (s with { Strength = Math.Min(StadiumState.MaximumLevel, s.Strength + 10) }, EconomyReceipts.StadiumUpkeep());
     public static (StadiumState State, ImmutableArray<AccountCall> Receipts) Publicize(StadiumState s) =>
         (s with { Popularity = Math.Min(StadiumState.MaximumLevel, s.Popularity + 10) }, EconomyReceipts.StadiumUpkeep());
+
+    // StadiumPropertyDialog.onOK assigns both text boxes at once, with no cost,
+    // booking or draw. P8-19 (ECON-D029 "existing name limits apply"): each name is
+    // trimmed as station and train names are; an empty name is stored as null, the
+    // unnamed state the localized contribution name stands in for; more than
+    // MaximumName characters or a control character is refused, never cut.
+    public static string? StadiumName(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var trimmed = name.Trim();
+        if (trimmed.Length > StadiumState.MaximumName || trimmed.Any(char.IsControl)) throw new ArgumentException("invalidInput");
+        return trimmed.Length == 0 ? null : trimmed;
+    }
+    public static StadiumState Rename(StadiumState s, string stadiumName, string teamName) =>
+        s with { StadiumName = StadiumName(stadiumName), TeamName = StadiumName(teamName) };
 }
 
 // ---- Subsidiary market selection (SubsidiaryCompany.clockHandler) ----

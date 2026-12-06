@@ -152,4 +152,32 @@ public sealed partial class SessionHost
         catch (InvalidOperationException ex) when (ex.Message is "staleEpoch" or "staleRevision" or "operationUnavailable") { return ex.Message; }
         catch (Exception ex) when (ex is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException) { return Rejections.Code(ex, "invalidInput"); }
     }
+
+    // P8-19 StadiumPropertyDialog.onOK (ECON-D029, D031). Free and drawless: no quote.
+    // The command carries the names its draft was edited from, so a draft survives game
+    // phases (which advance the owner's revision) and is stale only after a peer's
+    // rename. A gone stadium is staleRevision; unchanged names change nothing.
+    private string? RenameStadium(RenameStadiumCommand command)
+    {
+        try
+        {
+            var before = mixedState;
+            if (before == null) return "operationUnavailable";
+            var economy = before.World.Economy?.State;
+            var index = economy == null ? -1 : economy.Stadiums.Select((s, i) => (s, i)).FirstOrDefault(p => p.s.OwnerId == command.OwnerId, (null!, -1)).Item2;
+            if (index < 0) return "staleRevision";
+            var current = economy!.Stadiums[index];
+            var renamed = StadiumSeason.Rename(current, command.StadiumName, command.TeamName);
+            if (current.StadiumName != command.ExpectedStadiumName || current.TeamName != command.ExpectedTeamName) return "staleRevision";
+            if (renamed == current) return null;
+            var next = before.Construction.ReplaceEconomy(before.World.Revision,
+                new EconomyGraph(economy with { Stadiums = economy.Stadiums.SetItem(index, renamed) }), [], before.Clock.Time,
+                EconomyOperations.StadiumRename);
+            var after = before.Successor(before.Revision, next, before.ConstructionMode);
+            MixedWire.ValidateTransition(before, after);
+            mixedState = after;
+            return null;
+        }
+        catch (Exception ex) when (ex is ArgumentException or OverflowException or InvalidDataException or InvalidOperationException) { return Rejections.Code(ex, "invalidInput"); }
+    }
 }

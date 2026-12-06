@@ -168,6 +168,7 @@ replays, the jump equivalence and the P8-02 December lists.
   phase advances the stadium owner's revision, so do not fence drafts on it. In the
   unattended traces strength reaches 0. Reinforce/PR is the only way back, as in
   the source.
+  *Delivered 6 December:* [stadium properties](web-parity-economy-stadium-properties.md).
 - **P8-20.** Demand at a station equals the stadium's `Base` divided by its stations
   at every phase. On game day the entering audience/3 is `Entering`, which the special
   listener does not supply. The outgoing audience/3 is `Base` between +1 h and +3 h.

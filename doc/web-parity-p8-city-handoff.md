@@ -151,6 +151,11 @@ are checked against an independent model, with the listener population, demand a
 owner revision checked at every phase. Item 4's properties remain P8-19. See the
 [stadium seasons](web-parity-economy-season.md).
 
+**P8-19 update (6 December).** Item 4 is delivered. The property dialog shows and edits
+the team (stadium and team names, reinforcement and PR), the season record, results
+and fixtures, with independently expected values in `StadiumPropertiesTests` and the
+browser spec. See the [stadium properties](web-parity-economy-stadium-properties.md).
+
 Independent witnesses: `StationDemandTests` (special range and uncapped share,
 creation-order traces) and `StationPassengerExchangeTests`.
 

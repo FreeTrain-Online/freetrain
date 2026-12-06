@@ -894,6 +894,9 @@ public static class NetworkEndpoints
             cancel.Deposits is {Length: > 0 and <= ProtocolIdentity.MaximumRailwayVoxels},
         // P8-15: the session revalidates subject, action, price, quantity and cash.
         TradeStockCommand stock => Economy(stock.Query) && stock.Action != null && stock.Amount > 0 && stock.ExpectedPrice >= 0,
+        // P8-19: the session trims, bounds and fences the names.
+        RenameStadiumCommand rename => rename.OwnerId > 0 && rename.StadiumName is {Length: <= 1024} && rename.TeamName is {Length: <= 1024} &&
+            rename.ExpectedStadiumName is null or {Length: <= 1024} && rename.ExpectedTeamName is null or {Length: <= 1024},
         // P8-08: positive amounts; the session admits only the three offers.
         ConfigureBankruptcyCommand bankruptcy => bankruptcy.ExpectedIncrement > 0 && bankruptcy.Increment > 0,
         RenameFleetCommand rename => rename.TrainId > 0 && rename.ExpectedRevision >= 0 && rename.Name is {Length: <= 256},

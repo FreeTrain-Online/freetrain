@@ -1,0 +1,13 @@
+{
+  "type": "command",
+  "requestId": "stadium-rename-1",
+  "expectedWorldEpoch": "1",
+  "payload": {
+    "kind": "renameStadium",
+    "ownerId": "5",
+    "expectedStadiumName": null,
+    "expectedTeamName": null,
+    "stadiumName": "Riverside Park",
+    "teamName": "Riverside FC"
+  }
+}

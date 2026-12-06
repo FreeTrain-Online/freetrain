@@ -333,7 +333,8 @@ export type CommandPayload =
   | DepositBank
   | RepayBank
   | CancelDeposit
-  | TradeStock;
+  | TradeStock
+  | RenameStadium;
 export type LiveFleetPatch =
   | {
       replace: LiveFleetPatchReplacement;
@@ -2323,6 +2324,17 @@ export interface TradeStock {
   action: "buy" | "sell";
   amount: number;
   expectedPrice: Money;
+}
+/**
+ * P8-19 stadium properties OK (StadiumPropertyDialog.onOK): set the stadium and team names at once, free, with no booking or draw. Names are trimmed; empty is unnamed (null, shown as the localized contribution name, ECON-D029); more than 256 characters or a control character is invalidInput. The expected names are the confirmed names the draft was edited from (null when unnamed): a peer's rename since then is staleRevision, while game phases, which advance the owner's revision, do not stale a draft. A removed stadium is staleRevision.
+ */
+export interface RenameStadium {
+  kind: "renameStadium";
+  ownerId: EntityId;
+  expectedStadiumName: string | null;
+  expectedTeamName: string | null;
+  stadiumName: string;
+  teamName: string;
 }
 export interface Accepted {
   type: "accepted";

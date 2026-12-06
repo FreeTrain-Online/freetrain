@@ -79,6 +79,21 @@ Deno.test('stock trades carry a company quote, buy or sell, positive units and a
   const extra=structuredClone(fixture);extra.payload.status='open';assert.equal(validate(extra),false);
   const missing=structuredClone(fixture);delete missing.payload.amount;assert.equal(validate(missing),false);
 });
+Deno.test('stadium renames carry the owner, both drafted names and the confirmed names they replace', async () => {
+  const fixture=JSON.parse(await readFile(new URL('fixtures/command-stadium-rename.json',root),'utf8'));
+  assert.ok(validate(fixture),JSON.stringify(validate.errors));
+  for(const [field,value] of [['ownerId','0'],['ownerId',5],['ownerId','05'],['stadiumName',null],['teamName',7],
+    ['stadiumName','x'.repeat(1025)],['expectedStadiumName','x'.repeat(257)],['expectedTeamName',0]]) {
+    const invalid=structuredClone(fixture);invalid.payload[field]=value;
+    assert.equal(validate(invalid),false,field);
+  }
+  const named=structuredClone(fixture);named.payload.expectedStadiumName='Old';named.payload.expectedTeamName='';named.payload.teamName='';
+  assert.ok(validate(named));
+  for(const field of ['expectedStadiumName','expectedTeamName','stadiumName','teamName']){
+    const missing=structuredClone(fixture);delete missing.payload[field];assert.equal(validate(missing),false,field);
+  }
+  const extra=structuredClone(fixture);extra.payload.expectedRevision='1';assert.equal(validate(extra),false);
+});
 Deno.test('bankruptcy settings carry canonical positive increments only', async () => {
   const fixture=JSON.parse(await readFile(new URL('fixtures/command-bankruptcy.json',root),'utf8'));
   assert.ok(validate(fixture),JSON.stringify(validate.errors));

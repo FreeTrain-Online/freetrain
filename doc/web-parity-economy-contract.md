@@ -352,6 +352,21 @@ ECON-D026's other clauses stand: completion-time booking of the price, protectio
 (owned, not silently reclaimable) and the PThreeDimStructure legality. See the
 [stadium construction](web-parity-economy-stadium-construction.md).
 
+## Addendum: P8-19 stadium properties (6 December 2026)
+
+P8-19 applies ECON-D029/D031 to the property dialog and adds one meaning decision. The
+pinned review JSON is unchanged; the decisions live here, in the code comments and in
+[`stadium-en.json`](../content/localization/exav-stable-bundled/stadium-en.json).
+
+| Decision | Status | ExAV behavior | Port |
+| --- | --- | --- | --- |
+| Rename fence (ECON-D029/D031 application) | Plan adaptation | `StadiumPropertyDialog.onOK` assigns both text boxes in a modal dialog while the game waits. | `renameStadium` sends both names, fenced on the confirmed names the draft was edited from (not the owner revision, which game phases advance). A peer's rename or a removal is `staleRevision`. Free, drawless, no journal entry. |
+| Name limits (ECON-D029 "existing name limits apply") | Plan adaptation | Any string; `null` until first set. | `StadiumSeason.StadiumName`: trimmed; empty is `null` (shown as the localized contribution name); over 256 characters or a control character is `invalidInput`, never cut. |
+| Reinforce/PR presentation | Plan adaptation | The buttons spend at once, even at 100. | Review of the `stadium` quote, then Confirm; the review says the cost is charged at 100. Booking unchanged (P8-05). |
+| ECON-T010 (owner decision, refines ECON-T005) | Translation | Opponent names are Japanese parodies of real clubs; the historical English release (original FreeTrain `1f755ca`) had 11 English parodies. | Japanese shows the source names. English shows parodies that use the real city or region consistently: nine consolidated from the historical release (matched by parodied club), nine new owner-chosen names; each entry records its `englishOrigin`. Japanese listed for POST-BRANDS-01. |
+
+See the [stadium properties](web-parity-economy-stadium-properties.md).
+
 ## Verification and reproduction
 
 ```sh

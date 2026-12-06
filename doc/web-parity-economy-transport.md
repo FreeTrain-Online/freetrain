@@ -108,6 +108,9 @@ inconsistent result is refused and needs resynchronization.
   spend of 10,000,000 under `stadiumReinforce`/`stadiumPublicity` in the command's
   world revision; strength or popularity rises by 10, capped at 100 (spent regardless).
   P8-19 owns the browser workflow and naming.
+  *P8-19 (6 December):* the panel reviews this quote and sends `investStadium` only on
+  Confirm; naming is the new `renameStadium` command, fenced on the confirmed names
+  ([stadium properties](web-parity-economy-stadium-properties.md)).
 - The shared bankruptcy increment (ECON-D006) is **not** a P8-05 command
   (delivered by [P8-08](web-parity-economy-bankruptcy.md) with protocol 16). The ledger
   replays every retained journal entry with one increment, so changing it needs the

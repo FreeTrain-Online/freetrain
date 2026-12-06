@@ -198,6 +198,7 @@ public sealed record SpatialPreviewRead(long WorldEpoch, long Revision, string R
 [JsonDerivedType(typeof(RepayBankCommand), "repayBank")]
 [JsonDerivedType(typeof(CancelDepositCommand), "cancelDeposit")]
 [JsonDerivedType(typeof(TradeStockCommand), "tradeStock")]
+[JsonDerivedType(typeof(RenameStadiumCommand), "renameStadium")]
 public abstract record CommandPayload;
 public sealed record FleetDeploymentQuery(long ExpectedWorldEpoch, long ExpectedRevision, long ExpectedMinute,
     string ExpectedContentVersion, long TrainId, string Action, PositionRead? Tail, bool Reverse);

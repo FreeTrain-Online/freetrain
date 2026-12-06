@@ -18,6 +18,14 @@ places it (cost 0; the price is booked at completion) and removes a completed on
 30,000,000). Worlds carrying either name the new catalog `0d444d7e…`. See
 [stadium construction](../../doc/web-parity-economy-stadium-construction.md).
 
+P8-19 adds, within protocol 17, the `renameStadium` command (`ownerId`, the drafted
+`stadiumName` and `teamName`, and `expectedStadiumName`/`expectedTeamName`, the confirmed
+names the draft was edited from, `null` when unnamed). It is free and draws nothing.
+Names are trimmed; an empty name is stored as `null` (unnamed); more than 256 characters
+or a control character is `invalidInput`. A peer's rename since the draft, or a removed
+stadium, is `staleRevision`; game phases do not stale it. Snapshot, delta and save
+shapes are unchanged. See [stadium properties](../../doc/web-parity-economy-stadium-properties.md).
+
 ## Protocol 16 (P8-08–P8-15)
 
 P8-08 changes the live projection, so **Protocol 16 is current** (Save 13 is

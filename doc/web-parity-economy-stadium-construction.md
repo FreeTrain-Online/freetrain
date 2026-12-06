@@ -166,5 +166,6 @@ returns to 0. Save reopen and a checkpoint restart reproduce the world exactly.
 - **P8-19.** `investStadium` and the stadium quote exist (P8-05). Add renaming and the
   property panel; `StadiumState.StadiumName` and `TeamName` are already saved. The
   inspector already shows the localized name for an unnamed stadium.
+  *Delivered 6 December:* [stadium properties](web-parity-economy-stadium-properties.md).
 - **P8-20.** The special listener supplies `Base` to its stations (uncapped,
   divided by stations). Serve it with real trains and predict demand and receipts.
