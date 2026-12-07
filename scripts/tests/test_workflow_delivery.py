@@ -1,4 +1,4 @@
-"""P9-03/P9-04/P9-05/P9-06 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
+"""P9-03/P9-04/P9-05/P9-06/P9-07 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
 import copy
 import importlib.util
 from pathlib import Path
@@ -266,6 +266,47 @@ class WorkflowDeliveryTests(unittest.TestCase):
         destinations['hide-trees'] = (destinations['hide-trees'][0], ['web/src/Missing.svelte'])
         with self.assertRaisesRegex(ValueError, 'Missing witness for hide-trees'):
             self.build(MAP_VIEW_DESTINATIONS=destinations)
+
+    # ---- P9-07 ----
+    def test_tracking_record_is_current(self):
+        slice_ = self.build()['slices']['P9-07']
+        self.assertEqual((slice_['counts']['residue'], slice_['counts']['closure']), (7, 27))
+        self.assertEqual(len({a['id'] for a in slice_['actions']}), 34)
+        self.assertEqual(slice_['minimap']['storage'], {'key': 'freetrain-online.minimap.v1', 'fallback': {'visible': True}})
+        self.assertEqual({r['id']: r['status'] for r in slice_['rows']},
+                         {'MAN-A13': 'partial', 'MAN-E03': 'partial', 'MAN-M02': 'closed', 'MAN-O03': 'closed', 'MAN-W10': 'partial'})
+        self.assertEqual([a['id'] for a in slice_['adaptations']], [f'P9-07-A0{i}' for i in range(1, 9)])
+
+    def test_unbound_tracking_action_is_rejected(self):
+        rules = [r for r in delivery.TRACKING_RULES if r[1] != 'tracking-toggle']
+        with self.assertRaisesRegex(ValueError, 'Unbound P9-07 action.*TrainTrackingOn'):
+            self.build(TRACKING_RULES=rules)
+
+    def test_tracking_rule_matching_nothing_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Rule matches nothing'):
+            self.build(TRACKING_RULES=delivery.TRACKING_RULES + [(r'^nothing$', 'open-map')])
+
+    def test_tracking_denominator_change_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-07']['closureActions'] = 26
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-07 denominators changed'):
+            self.build()
+
+    def test_tracking_row_drift_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-07']['rows'].append('MAN-W11')
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-07 rows differ'):
+            self.build()
+
+    def test_missing_minimap_witness_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Missing witness for minimap'):
+            self.build(OVERVIEW=delivery.OVERVIEW + ['web/src/Missing.svelte'])
+
+    def test_minimap_switch_default_off_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'not local, default on'):
+            self.build(OVERVIEW_STORAGE=('defaultOverviewPreference: OverviewPreference = { visible: false }',))
 
 
 if __name__ == '__main__':

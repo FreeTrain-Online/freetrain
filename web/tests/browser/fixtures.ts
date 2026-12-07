@@ -60,13 +60,25 @@ async function stop(child: ChildProcess) {
   try { await exited; } finally { clearTimeout(force); }
 }
 
-export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnostics | undefined; processEvidence: void; sessions: SessionFixture }, { worldServer: WorldServer }>({
+// P9-07: the minimap overlays the map's lower right corner, where earlier specs click map points.
+// Every context starts with the local Show minimap switch off unless a spec opts in with
+// test.use({ minimap: true }); a value the page stores itself (or a test writes) is kept.
+const hideMinimap = `(() => { try { if (localStorage.getItem('freetrain-online.minimap.v1') === null) localStorage.setItem('freetrain-online.minimap.v1', '{"visible":false}'); } catch { /* opaque origin */ } })()`;
+
+export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnostics | undefined; processEvidence: void; sessions: SessionFixture; minimap: boolean; minimapDefault: void }, { worldServer: WorldServer }>({
   sessions: async ({}, use, testInfo) => { await use(new SessionFixture(testInfo)); },
   diagnostics: [async ({ browser }, use, testInfo) => {
     clearCompletedTraceScratch(browser, testInfo);
     const diagnostics = new BrowserDiagnostics(testInfo);
     diagnostics.install(browser);
     try { await use(diagnostics); } finally { await diagnostics.finish(); }
+  }, { auto: true }],
+  minimap: [false, { option: true }],
+  minimapDefault: [async ({ browser, minimap, diagnostics: _diagnostics }, use) => {
+    if (minimap) { await use(); return; }
+    const original = browser.newContext;
+    browser.newContext = async options => { const context = await original.call(browser, options); await context.addInitScript(hideMinimap); return context; };
+    try { await use(); } finally { browser.newContext = original; }
   }, { auto: true }],
   processEvidence: [async ({}, use, testInfo) => {
     const directory = processEvidenceDirectory(testInfo.workerIndex);

@@ -144,7 +144,7 @@ export const registry = {
   'speed-limits-visible': { kind: 'switch', labelKey: 'showSpeedLimits', icon: 'switch', destination: 'view', availability: 'live' },
   'poles-visible': { kind: 'switch', labelKey: 'showPoles', icon: 'switch', destination: 'view', availability: 'live' },
   // P9-06: local per-browser GlobalOptions.hideTrees / drawBoundingBox for every role (P9-D009).
-  'hide-trees': { kind: 'switch', labelKey: 'hideTrees', icon: 'switch', destination: 'view', availability: 'local' },
+  'hide-trees': { kind: 'switch', labelKey: 'showTrees', icon: 'switch', destination: 'view', availability: 'local' },
   'bounding-boxes': { kind: 'switch', labelKey: 'boundingBoxes', icon: 'switch', destination: 'view', availability: 'local' },
   // P9-05: local per-browser appearance choices for every role (P9-D003).
   'day-night': field('dayNight', 'view', 'local'),
@@ -157,6 +157,10 @@ export const registry = {
   'train-selection': field('trainSelect', 'view', 'local'),
   'train-move': action('trainMove', 'view', 'local'),
   'train-follow': action('trainFollow', 'view', 'local'),
+  // P9-07 minimap (P9-D002): local switch, collapse and click/keyboard centring.
+  minimap: { kind: 'switch', labelKey: 'showMinimap', icon: 'switch', destination: 'view', availability: 'local' },
+  'minimap-toggle': action('minimap', 'map', 'live'),
+  'minimap-centre': action('minimap', 'map', 'live'),
   'train-labels': {kind:'switch',labelKey:'trainNamesVisible',icon:'switch',destination:'view',availability:'local'},
   'train-label-font': field('trainNameFont','view','local'),
   'train-label-size': field('trainNameSize','view','local'),
@@ -233,7 +237,7 @@ export type ToolEntry =
 export type FleetTab = 'purchase' | 'owned' | 'controllers';
 export type MenuTarget =
   | { kind: 'tool'; tool: Tool; entry?: ToolEntry }
-  | { kind: 'panel'; panel: Panel; tab?: FleetTab }
+  | { kind: 'panel'; panel: Panel; tab?: FleetTab; section?: 'tracking' }
   | { kind: 'map' } | { kind: 'leave' } | { kind: 'credits' } | { kind: 'optional-credits' } | { kind: 'license' };
 export type MenuShortcut = 'Control+Q' | 'Control+M';
 export interface MenuItem {
@@ -249,9 +253,9 @@ export interface MenuItem {
 export type MenuGroupId = 'file' | 'view' | 'rail' | 'road' | 'construction' | 'settings' | 'help';
 const tool = (source: string, labelKey: keyof typeof messages.en, id: Tool, entry?: ToolEntry, separator?: boolean): MenuItem =>
   ({ sources: [source], labelKey, target: { kind: 'tool', tool: id, ...(entry ? { entry } : {}) }, ...(separator ? { separator } : {}) });
-const panel = (source: string | readonly string[], labelKey: keyof typeof messages.en, id: Panel, extra: Partial<MenuItem> & { tab?: FleetTab } = {}): MenuItem => {
-  const { tab, ...rest } = extra;
-  return { sources: typeof source === 'string' ? [source] : source, labelKey, target: { kind: 'panel', panel: id, ...(tab ? { tab } : {}) }, ...rest };
+const panel = (source: string | readonly string[], labelKey: keyof typeof messages.en, id: Panel, extra: Partial<MenuItem> & { tab?: FleetTab; section?: 'tracking' } = {}): MenuItem => {
+  const { tab, section, ...rest } = extra;
+  return { sources: typeof source === 'string' ? [source] : source, labelKey, target: { kind: 'panel', panel: id, ...(tab ? { tab } : {}), ...(section ? { section } : {}) }, ...rest };
 };
 // ExAV's menu bar (MainWindow merge orders 0–6) with its plugin contributions merged.
 // Where the source plugin order is unspecified (P9-F011), the port fixes one
@@ -284,7 +288,8 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     panel('plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs', 'bankCounter', 'bank', { icon: 'bank' }),
     // P9-D007: the height-cut window becomes the View panel's slider.
     panel(['menuItem_heightCut', 'menuItem_heightCutWnd'], 'heightCut', 'view', { separator: true }),
-    panel('menuItem_trainTracking', 'menuTrainTracking', 'view'),
+    // P9-07: MapView 列車追跡 opens the View panel at its train selector (TrainTrackingWindow).
+    panel('menuItem_trainTracking', 'menuTrainTracking', 'view', { section: 'tracking' }),
   ] },
   { id: 'rail', labelKey: 'menuRail', items: [
     tool('menuItem_RailRoadConstruction', 'trackTask', 'build'),

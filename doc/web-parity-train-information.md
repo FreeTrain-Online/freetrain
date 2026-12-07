@@ -25,6 +25,8 @@ Normal, seated and packed capacities come from the actual car definitions, inclu
 reverse wrappers. This slice reads saved passenger counts; P6 retains boarding,
 platforms, fares and station gameplay.
 
+*P9-07 (7 December) changed one rule below: a disconnect now pauses following and a reconnection to the same world resumes it (P9-07-A05, [tracking](web-parity-workflow-tracking.md)).*
+
 **Move to train** is one-time framing and ends any current follow. **Follow train**
 is local continuous camera tracking of the current head of one TrainId. Movement,
 explicit reversal and Outside return preserve the followed identity. External

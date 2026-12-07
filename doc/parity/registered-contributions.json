@@ -1462,7 +1462,7 @@
     "web/tests/map-view-options.test.ts",
     "web/tests/browser/map-view-options.spec.ts"
    ],
-   "note": "P9-06: View panel \"Skip drawing trees\" (source 樹木の描画を省略), local per browser (P9-D009); mountain tree sprites are neither drawn nor picked, ground stays."
+   "note": "P9-06: View panel \"Show trees\" (source 樹木の描画を省略, inverted, on by default), local per browser (P9-D009); unchecked, mountain tree sprites are neither drawn nor picked, ground stays."
   },
   {
    "id": "surface-allocation",

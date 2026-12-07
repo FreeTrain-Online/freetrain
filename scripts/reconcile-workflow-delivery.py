@@ -5,7 +5,9 @@ Delivered slices: P9-03 (menus, toolbar, shortcuts), P9-04 (clock speeds and fas
 its Fastest gate is re-derived from doc/parity/clock-rate-results.json, the recorded
 TerrainTransportProbe --clock-rates measurements), P9-05 (appearance modes, joined to
 the P9-02 appearanceState/appearanceSwitch fixtures) and P9-06 (map view options, joined to the
-P9-02 heightCut, pan and options fixtures).
+P9-02 heightCut, pan and options fixtures) and P9-07 (train tracking, View → Map and the embedded
+minimap; P9-02 has no fixture family for it, so the record binds actions, rows and the local minimap
+switch read from its production module).
 
 The P9-01 workflow review and the P9-02 fixtures are source specifications. This script
 overlays runtime destinations on them, one P9 step at a time: every action the review
@@ -39,6 +41,7 @@ CLOCK_DOC = 'doc/web-parity-workflow-clock.md'
 CLOCK_RESULTS = 'doc/parity/clock-rate-results.json'
 APPEARANCE_DOC = 'doc/web-parity-workflow-appearance.md'
 MAP_VIEW_DOC = 'doc/web-parity-workflow-map-view.md'
+TRACKING_DOC = 'doc/web-parity-workflow-tracking.md'
 DELIVERED_STEPS = ('P9-03', 'P9-04')
 
 
@@ -568,8 +571,8 @@ MAP_VIEW_DESTINATIONS = {
                   'from the keyboard; the plain wheel and keys keep zoom and pan (P9-D008, P9-06-A02)', MAP_VIEW_CORE + [UI + 'lib/map-input.ts']),
     'drag-pan': ('OnMouseDown/Move/Up/OnClick → drag pan for every button and tool beyond 5 px, Ctrl and Shift ×2 sampled at the press, '
                  'a release within 5 px still clicking; P9-F008 corrected (P9-06-A03–A05)', MAP_VIEW_CORE),
-    'hide-trees': ('ConfigDialog hideTrees → the View panel "Skip drawing trees" switch (registry hide-trees, local): MountainVoxel tree sprites '
-                   'are not drawn or picked; ground stays (P9-D009, P9-06-A06/A08)',
+    'hide-trees': ('ConfigDialog hideTrees → the View panel "Show trees" switch, inverted and on by default (registry hide-trees, local): unchecked, '
+                   'MountainVoxel tree sprites are not drawn or picked; ground stays (P9-D009, P9-06-A06/A08)',
                    MAP_VIEW_CORE + [UI + 'lib/terrain-renderer.ts', UI + 'lib/map-renderer.ts', UI + 'lib/game-ui.ts']),
     'bounding-boxes': ('ConfigDialog showBoundingBox → the View panel "Show drawing range (debug)" switch (registry bounding-boxes, local): '
                        'each retained-buffer render and local repaint is outlined (P9-D009, P9-06-A06/A07, P9-06-F001)',
@@ -706,6 +709,155 @@ def build_map_view(review, fixtures):
         'rows': [{'id': k, 'status': v[0], 'remaining': v[1], 'evidence': v[2]} for k, v in MAP_VIEW_ROWS.items()],
         'texts': [{'path': t['path'], 'count': t['count'], 'disposition': MAP_VIEW_TEXTS, 'step': t['step']} for t in texts],
         'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in MAP_VIEW_DESTINATIONS.items()},
+        'actions': actions,
+    }
+
+
+# ---- P9-07: train tracking and map navigation -----------------------------------------------
+TRACKING_CORE = [UI + 'TrainInformation.svelte', UI + 'MapView.svelte', UI + 'lib/train-information.ts', UT + 'train-information.test.ts',
+                 BR + 'train-information.spec.ts', BR + 'map-overview.spec.ts', TRACKING_DOC]
+OVERVIEW = [UI + 'MapOverview.svelte', UI + 'lib/map-overview.ts', UI + 'MapView.svelte', UT + 'map-overview.test.ts', BR + 'map-overview.spec.ts', TRACKING_DOC]
+TRACKING_DESTINATIONS = {
+    'open-map': ('MenuItem_OpenMap (Ctrl+M, addView(new MapView())) → View → Map and Ctrl+M give the single map view keyboard focus '
+                 '(P9-D007, P9-07-A06; runtime from P9-03)', [UI + 'App.svelte', UI + 'lib/game-ui.ts', UT + 'menu-registry.test.ts', BR + 'menus.spec.ts', TRACKING_DOC]),
+    'tracking-menu': ('MapView 列車追跡(&T) (creates or brings TrainTrackingWindow to front) → View → Train tracking opens the View panel with '
+                      'focus on its train selector (P9-07-A07)', [UI + 'lib/game-ui.ts', UI + 'App.svelte', UI + 'MapView.svelte', BR + 'map-overview.spec.ts', TRACKING_DOC]),
+    'info-select': ('TrainInformationWindow buttonSelect/populateMenu/MenuHandler → the View panel train selector in nested group order; '
+                    'groups are headings (P5-25)', TRACKING_CORE),
+    'info-move': ('TrainInformationWindow 移動 (onMove, updateTrackButton) → Move frames the current head once in the map view, enabled only '
+                  'for a placed train, and ends following (P5-25)', TRACKING_CORE),
+    'info-state': ('TrainInformationWindow onStateChanged (nonPersistentStateListeners) → name, state, cars, capacity and passengers '
+                   'with the integer percentage, read live from the fleet (P5-25)', TRACKING_CORE),
+    'tracking-select': ('TrainTrackingWindow buttonSelect/populateMenu/MenuHandler → the same View panel selector; following keeps its '
+                        'train when another is selected (P9-07-A01)', TRACKING_CORE),
+    'tracking-move': ('TrainTrackingWindow 移動(&M) (onMove, updateTrackButton) → Move, enabled for a placed train (P9-07-A01)', TRACKING_CORE),
+    'tracking-toggle': ('TrainTrackingWindow 追跡(&T) (TrainTrackingOn, trackingtoTrain on every paint) → Follow train (aria-pressed): the map '
+                        'stays on the head car through moves, reversal and Outside return; pan or minimap centring releases it; zoom keeps '
+                        'it; unplaced, withdrawn, sold or replaced trains stop it; a reconnection to the same world resumes it '
+                        '(P9-07-A02–A05)', TRACKING_CORE + [UI + 'MapOverview.svelte']),
+    'tracking-state': ('TrainTrackingWindow onStateChanged → the same live information; Follow and Move disable for an unplaced train '
+                       '(P9-07-A04)', TRACKING_CORE),
+}
+_INFO = r'core/controllers/rail/TrainInformationWindow\.cs'
+_TRACK = r'core/views/map/TrainTrackingWindow\.cs'
+_SELECT = r'(\d+:this\.buttonSelect:Click|\d+:mi:Click|control:this\.buttonSelect =|control:mi =|delegate:new System\.EventHandler\(this\.buttonSelect_Click\)|delegate:new EventHandler\(new MenuHandler)'
+_MOVE = r'(control:this\.buttonTrack =|delegate:new CommandHandler\(updateTrackButton\))'
+TRACKING_RULES = [
+    (r'^(ui|surface):core/framework/MainWindow\.cs:.*MenuItem_OpenMap', 'open-map'),
+    (r'^(ui|surface):core/views/map/MapView\.cs:.*menuItem_trainTracking', 'tracking-menu'),
+    (rf'^(ui|surface):{_INFO}:{_SELECT}', 'info-select'),
+    (rf'^(command:{_INFO}:buttonTrack$|surface:{_INFO}:{_MOVE})', 'info-move'),
+    (rf'^surface:{_INFO}:delegate:new TrainHandler\(onStateChanged\)', 'info-state'),
+    (rf'^(ui|surface):{_TRACK}:{_SELECT}', 'tracking-select'),
+    (rf'^(command:{_TRACK}:buttonTrack$|surface:{_TRACK}:{_MOVE})', 'tracking-move'),
+    (rf'^(ui|surface):{_TRACK}:(\d+:this\.TrainTrackingOn:CheckedChanged|control:this\.TrainTrackingOn =|delegate:new System\.EventHandler\(this\.TrainTrackingOn_CheckedChanged\))', 'tracking-toggle'),
+    (rf'^surface:{_TRACK}:delegate:new TrainHandler\(onStateChanged\)', 'tracking-state'),
+]
+TRACKING_ADAPTATIONS = [
+    {'id': 'P9-07-A01', 'topic': 'TrainTrackingWindow becomes the View panel train section (P9-D007)',
+     'source': 'A tool window per map view with its own train popup (nested groups), name/state/passengers/capacity/length labels, 移動 and a 追跡 toggle button; '
+               'TrainInformationWindow is a second window with the same selection and 移動, moving the primary map view.',
+     'port': 'One map view, so one train section in the View panel: the nested selector, the same live information, Move and Follow train (aria-pressed). '
+             'Selecting another train never changes the followed one (stable TrainId).'},
+    {'id': 'P9-07-A02', 'topic': 'Re-framing cadence and point',
+     'source': 'trackingtoTrain runs in MapView.OnPaint and calls moveTo(head location) whenever the head voxel differs from the last one, '
+               'centring the voxel\'s projected origin.',
+     'port': 'Every animation frame re-centres on the head car\'s drawn centre (smooth motion included), at the unobscured centre beside an open panel.'},
+    {'id': 'P9-07-A03', 'topic': 'Release on user pan (MAN-W10)',
+     'source': 'Tracking stays on: a user scroll holds only until the train moves to another voxel.',
+     'port': 'A drag or wheel pan, or centring from the minimap, ends following; zoom keeps it (P5-25 rule, extended to the minimap).'},
+    {'id': 'P9-07-A04', 'topic': 'Unplaced and removed trains',
+     'source': 'selectTrain and trackingtoTrain uncheck and disable 追跡 when the train is unplaced; updateTrackButton disables 移動.',
+     'port': 'Move and Follow disable for an unplaced train; withdrawal, sale or world replacement stop following and replacement clears the selection.'},
+    {'id': 'P9-07-A05', 'topic': 'Reconnection (no source counterpart)',
+     'source': 'A local game has no connection to lose.',
+     'port': 'A dropped connection pauses following without clearing it; reconnecting to the same world resumes it while the train is placed, '
+             'with the camera and map focus kept. This replaces the P5-25 rule that a disconnect stopped following.'},
+    {'id': 'P9-07-A06', 'topic': 'View → Map (P9-D007)',
+     'source': 'MenuItem_OpenMap (Ctrl+M) adds another MapView window, each with its own scroll, height cut and tracking window.',
+     'port': 'One map view per page; View → Map and Ctrl+M focus it. The minimap and Follow train cover looking at another place or train.'},
+    {'id': 'P9-07-A07', 'topic': 'Map-view 列車追跡 menu item',
+     'source': 'The map window\'s View menu item creates the tracking window or brings it to front.',
+     'port': 'View → Train tracking opens the View panel and focuses its train selector.'},
+    {'id': 'P9-07-A08', 'topic': 'Embedded minimap (port addition, P9-D002)',
+     'source': 'No overview map: PreviewMapWindow is an unconsumed full-scale preview-world view (P9-D014).',
+     'port': 'A flat-colour plan (water and land by height, roads, rails, buildings, stations) with the viewport frame, above the map navigation. '
+             'Click, tap, drag or the arrow keys/Home centre the map; it follows pans, zooms and tracking. A navigation button collapses it; it starts '
+             'open on wide screens and collapsed on narrow ones. The View switch Show minimap (owner direction 7 December) is local per browser, '
+             'default on. No protocol or save change.'},
+]
+TRACKING_FINDINGS = [
+    {'id': 'P9-07-F001', 'finding': 'TrainTrackingWindow.selectTrain calls onStateChanged(train) before its train==null branch, so a null selection would '
+                                    'throw on train.stateDisplayText. populateMenu only offers trains, so it is unreachable; no port effect.'},
+]
+TRACKING_ROWS = {
+    'MAN-A13': ('partial', ['P9-12'], 'Train framing (Move) versus continuous tracking (Follow) with a stable TrainId selection, through moves, reversal, '
+                                      'Outside return, removal and reconnection; station data and lists remain with P9-12.'),
+    'MAN-E03': ('partial', ['P9-12'], 'Train tracking is the View panel section and View → Train tracking; multiple map windows are one view with the minimap '
+                                      'and Follow (P9-D007, P9-D002); the station list and inspectors remain with P9-12.'),
+    'MAN-M02': ('closed', [], 'Map focuses the map (Ctrl+M); train information and tracking are the View panel section; height cut was P9-06; '
+                              'the debug window stays excluded.'),
+    'MAN-O03': ('closed', [], 'Balance sheet, the View reports, train information and tracking are reachable; video recorder and debug stay excluded.'),
+    'MAN-W10': ('partial', ['P9-12'], 'Train information selects a train and shows name, state and passengers/occupancy; Move frames it in the map view. '
+                                      'The land-value status-bar report remains with P9-12.'),
+}
+TRACKING_TEXTS = 'No P9-07 consumer texts: the tracking and minimap strings are new EN/JA locale keys reviewed in this slice.'
+OVERVIEW_STORAGE = ("overviewPreferenceKey = 'freetrain-online.minimap.v1'", 'defaultOverviewPreference: OverviewPreference = { visible: true }')
+
+
+def build_tracking(review):
+    compiled = [(re.compile(p), d) for p, d in TRACKING_RULES]
+    used, actions = set(), []
+    for action in review['actions']:
+        if action.get('step') != 'P9-07' or action['disposition'] not in ('p9-residue', 'p9-closure'):
+            continue
+        local = action['id'][len(M):]
+        match = next(((i, d) for i, (p, d) in enumerate(compiled) if p.search(local)), None)
+        if match is None:
+            raise ValueError('Unbound P9-07 action: ' + action['id'])
+        used.add(match[0])
+        actions.append({'id': action['id'], 'disposition': action['disposition'], 'binding': match[1],
+                        'destination': TRACKING_DESTINATIONS[match[1]][0]})
+    unused = [TRACKING_RULES[i][0] for i in range(len(TRACKING_RULES)) if i not in used]
+    if unused:
+        raise ValueError('Rule matches nothing: ' + unused[0])
+    step = review['steps']['P9-07']
+    counts = {'residue': sum(a['disposition'] == 'p9-residue' for a in actions), 'closure': sum(a['disposition'] == 'p9-closure' for a in actions)}
+    if counts != {'residue': step['residueActions'], 'closure': step['closureActions']}:
+        raise ValueError(f'P9-07 denominators changed: {counts}')
+    if sorted(TRACKING_ROWS) != sorted(step['rows']):
+        raise ValueError('P9-07 rows differ from the review')
+    if sorted(step['decisions']) != ['P9-D002', 'P9-D007']:
+        raise ValueError('P9-07 decisions changed')
+    texts = [t for t in review['texts'] if t.get('consumer') == 'P9-07']
+    if sum(t['count'] for t in texts) != step.get('consumerTexts', 0):
+        raise ValueError('P9-07 consumer texts changed')
+    for binding, (_, witnesses) in (TRACKING_DESTINATIONS | {'minimap': ('', OVERVIEW)}).items():
+        for path in witnesses:
+            if not (ROOT / path).exists():
+                raise ValueError(f'Missing witness for {binding}: {path}')
+    module = (ROOT / UI / 'lib/map-overview.ts').read_text(encoding='utf-8')
+    if any(text not in module for text in OVERVIEW_STORAGE):
+        raise ValueError('The minimap switch is not local, default on')
+    return {
+        'title': step['title'],
+        'status': 'delivered',
+        'deliveredOn': '2026-12-07',
+        'scope': 'bundled browser/portable',
+        'runtimeStatus': 'View panel train section with Move and Follow, View → Train tracking and View → Map/Ctrl+M focus, following across a '
+                         'reconnection, and the embedded minimap with its local Show minimap switch; no simulation, protocol, save or content change.',
+        'counts': {**counts, 'rows': len(TRACKING_ROWS), 'consumerTexts': step.get('consumerTexts', 0), 'fixtureCases': 0},
+        'decisions': step['decisions'],
+        'minimap': {'decision': 'P9-D002', 'adaptation': 'P9-07-A08', 'storage': {'key': 'freetrain-online.minimap.v1', 'fallback': {'visible': True}},
+                    'registry': ['minimap', 'minimap-toggle', 'minimap-centre'],
+                    'content': ['water', 'land by height', 'roads', 'rails', 'buildings', 'stations', 'viewport'],
+                    'keys': {'arrows': 'a sixteenth of the world', 'shiftArrows': 'a quarter', 'home': 'the middle'},
+                    'witnesses': OVERVIEW},
+        'adaptations': TRACKING_ADAPTATIONS,
+        'findings': TRACKING_FINDINGS,
+        'rows': [{'id': k, 'status': v[0], 'remaining': v[1], 'evidence': v[2]} for k, v in TRACKING_ROWS.items()],
+        'texts': [{'path': t['path'], 'count': t['count'], 'disposition': TRACKING_TEXTS, 'step': t['step']} for t in texts],
+        'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in TRACKING_DESTINATIONS.items()},
         'actions': actions,
     }
 
@@ -867,7 +1019,7 @@ def build():
             'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in DESTINATIONS.items()},
             'actions': actions,
         }, 'P9-04': build_clock(review, fixtures), 'P9-05': build_appearance(review, fixtures),
-            'P9-06': build_map_view(review, fixtures)},
+            'P9-06': build_map_view(review, fixtures), 'P9-07': build_tracking(review)},
         'inputs': [{'path': p, 'sha256': sha(p)} for p in (REVIEW, FIXTURES, CLOCK_RESULTS)],
     }
 
@@ -898,6 +1050,9 @@ def main(argv=None):
     v = record['slices']['P9-06']
     print(f"P9-06: {v['counts']['residue']} residue + {v['counts']['closure']} closure actions, {v['counts']['fixtureCases']} fixture cases, "
           f"{len(v['rows'])} rows")
+    t = record['slices']['P9-07']
+    print(f"P9-07: {t['counts']['residue']} residue + {t['counts']['closure']} closure actions, {len(t['rows'])} rows, "
+          f"{len(t['adaptations'])} adaptations")
 
 
 if __name__ == '__main__':

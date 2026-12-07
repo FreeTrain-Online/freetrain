@@ -356,6 +356,7 @@
       request(() => {
         launcher = visibleLauncher(); panel = target.panel; catalogOpen = false;
         if (tab) void tick().then(() => { if (panel === 'fleet') fleetControls?.enter(tab); });
+        if (target.section === 'tracking') void tick().then(() => { if (panel === 'view') void map?.focusTracking(); });
       });
     }
     else if (target.kind === 'map') { closeMenu(); focusMapView(); }

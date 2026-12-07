@@ -2704,7 +2704,7 @@
           ]
         },
         "hide-trees": {
-          "destination": "ConfigDialog hideTrees → the View panel \"Skip drawing trees\" switch (registry hide-trees, local): MountainVoxel tree sprites are not drawn or picked; ground stays (P9-D009, P9-06-A06/A08)",
+          "destination": "ConfigDialog hideTrees → the View panel \"Show trees\" switch, inverted and on by default (registry hide-trees, local): unchecked, MountainVoxel tree sprites are not drawn or picked; ground stays (P9-D009, P9-06-A06/A08)",
           "files": [
             "web/src/lib/map-view-options.ts",
             "web/src/MapView.svelte",
@@ -2753,7 +2753,7 @@
           "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.hideTrees = new System.Windows.Forms.CheckBox(:1",
           "disposition": "p9-closure",
           "binding": "hide-trees",
-          "destination": "ConfigDialog hideTrees → the View panel \"Skip drawing trees\" switch (registry hide-trees, local): MountainVoxel tree sprites are not drawn or picked; ground stays (P9-D009, P9-06-A06/A08)"
+          "destination": "ConfigDialog hideTrees → the View panel \"Show trees\" switch, inverted and on by default (registry hide-trees, local): unchecked, MountainVoxel tree sprites are not drawn or picked; ground stays (P9-D009, P9-06-A06/A08)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/views/map/HeightCutWindow.cs:control:this.trackBar = new freetrain.controls.TrackBarEx(:1",
@@ -2838,6 +2838,469 @@
           "disposition": "p9-residue",
           "binding": "cut-slider",
           "destination": "HeightCutWindow TrackBar → the View panel \"Height cut\" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
+        }
+      ]
+    },
+    "P9-07": {
+      "title": "Train tracking and map navigation",
+      "status": "delivered",
+      "deliveredOn": "2026-12-07",
+      "scope": "bundled browser/portable",
+      "runtimeStatus": "View panel train section with Move and Follow, View → Train tracking and View → Map/Ctrl+M focus, following across a reconnection, and the embedded minimap with its local Show minimap switch; no simulation, protocol, save or content change.",
+      "counts": {
+        "residue": 7,
+        "closure": 27,
+        "rows": 5,
+        "consumerTexts": 0,
+        "fixtureCases": 0
+      },
+      "decisions": [
+        "P9-D002",
+        "P9-D007"
+      ],
+      "minimap": {
+        "decision": "P9-D002",
+        "adaptation": "P9-07-A08",
+        "storage": {
+          "key": "freetrain-online.minimap.v1",
+          "fallback": {
+            "visible": true
+          }
+        },
+        "registry": [
+          "minimap",
+          "minimap-toggle",
+          "minimap-centre"
+        ],
+        "content": [
+          "water",
+          "land by height",
+          "roads",
+          "rails",
+          "buildings",
+          "stations",
+          "viewport"
+        ],
+        "keys": {
+          "arrows": "a sixteenth of the world",
+          "shiftArrows": "a quarter",
+          "home": "the middle"
+        },
+        "witnesses": [
+          "web/src/MapOverview.svelte",
+          "web/src/lib/map-overview.ts",
+          "web/src/MapView.svelte",
+          "web/tests/map-overview.test.ts",
+          "web/tests/browser/map-overview.spec.ts",
+          "doc/web-parity-workflow-tracking.md"
+        ]
+      },
+      "adaptations": [
+        {
+          "id": "P9-07-A01",
+          "topic": "TrainTrackingWindow becomes the View panel train section (P9-D007)",
+          "source": "A tool window per map view with its own train popup (nested groups), name/state/passengers/capacity/length labels, 移動 and a 追跡 toggle button; TrainInformationWindow is a second window with the same selection and 移動, moving the primary map view.",
+          "port": "One map view, so one train section in the View panel: the nested selector, the same live information, Move and Follow train (aria-pressed). Selecting another train never changes the followed one (stable TrainId)."
+        },
+        {
+          "id": "P9-07-A02",
+          "topic": "Re-framing cadence and point",
+          "source": "trackingtoTrain runs in MapView.OnPaint and calls moveTo(head location) whenever the head voxel differs from the last one, centring the voxel's projected origin.",
+          "port": "Every animation frame re-centres on the head car's drawn centre (smooth motion included), at the unobscured centre beside an open panel."
+        },
+        {
+          "id": "P9-07-A03",
+          "topic": "Release on user pan (MAN-W10)",
+          "source": "Tracking stays on: a user scroll holds only until the train moves to another voxel.",
+          "port": "A drag or wheel pan, or centring from the minimap, ends following; zoom keeps it (P5-25 rule, extended to the minimap)."
+        },
+        {
+          "id": "P9-07-A04",
+          "topic": "Unplaced and removed trains",
+          "source": "selectTrain and trackingtoTrain uncheck and disable 追跡 when the train is unplaced; updateTrackButton disables 移動.",
+          "port": "Move and Follow disable for an unplaced train; withdrawal, sale or world replacement stop following and replacement clears the selection."
+        },
+        {
+          "id": "P9-07-A05",
+          "topic": "Reconnection (no source counterpart)",
+          "source": "A local game has no connection to lose.",
+          "port": "A dropped connection pauses following without clearing it; reconnecting to the same world resumes it while the train is placed, with the camera and map focus kept. This replaces the P5-25 rule that a disconnect stopped following."
+        },
+        {
+          "id": "P9-07-A06",
+          "topic": "View → Map (P9-D007)",
+          "source": "MenuItem_OpenMap (Ctrl+M) adds another MapView window, each with its own scroll, height cut and tracking window.",
+          "port": "One map view per page; View → Map and Ctrl+M focus it. The minimap and Follow train cover looking at another place or train."
+        },
+        {
+          "id": "P9-07-A07",
+          "topic": "Map-view 列車追跡 menu item",
+          "source": "The map window's View menu item creates the tracking window or brings it to front.",
+          "port": "View → Train tracking opens the View panel and focuses its train selector."
+        },
+        {
+          "id": "P9-07-A08",
+          "topic": "Embedded minimap (port addition, P9-D002)",
+          "source": "No overview map: PreviewMapWindow is an unconsumed full-scale preview-world view (P9-D014).",
+          "port": "A flat-colour plan (water and land by height, roads, rails, buildings, stations) with the viewport frame, above the map navigation. Click, tap, drag or the arrow keys/Home centre the map; it follows pans, zooms and tracking. A navigation button collapses it; it starts open on wide screens and collapsed on narrow ones. The View switch Show minimap (owner direction 7 December) is local per browser, default on. No protocol or save change."
+        }
+      ],
+      "findings": [
+        {
+          "id": "P9-07-F001",
+          "finding": "TrainTrackingWindow.selectTrain calls onStateChanged(train) before its train==null branch, so a null selection would throw on train.stateDisplayText. populateMenu only offers trains, so it is unreachable; no port effect."
+        }
+      ],
+      "rows": [
+        {
+          "id": "MAN-A13",
+          "status": "partial",
+          "remaining": [
+            "P9-12"
+          ],
+          "evidence": "Train framing (Move) versus continuous tracking (Follow) with a stable TrainId selection, through moves, reversal, Outside return, removal and reconnection; station data and lists remain with P9-12."
+        },
+        {
+          "id": "MAN-E03",
+          "status": "partial",
+          "remaining": [
+            "P9-12"
+          ],
+          "evidence": "Train tracking is the View panel section and View → Train tracking; multiple map windows are one view with the minimap and Follow (P9-D007, P9-D002); the station list and inspectors remain with P9-12."
+        },
+        {
+          "id": "MAN-M02",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Map focuses the map (Ctrl+M); train information and tracking are the View panel section; height cut was P9-06; the debug window stays excluded."
+        },
+        {
+          "id": "MAN-O03",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Balance sheet, the View reports, train information and tracking are reachable; video recorder and debug stay excluded."
+        },
+        {
+          "id": "MAN-W10",
+          "status": "partial",
+          "remaining": [
+            "P9-12"
+          ],
+          "evidence": "Train information selects a train and shows name, state and passengers/occupancy; Move frames it in the map view. The land-value status-bar report remains with P9-12."
+        }
+      ],
+      "texts": [],
+      "witnesses": {
+        "open-map": {
+          "destination": "MenuItem_OpenMap (Ctrl+M, addView(new MapView())) → View → Map and Ctrl+M give the single map view keyboard focus (P9-D007, P9-07-A06; runtime from P9-03)",
+          "files": [
+            "web/src/App.svelte",
+            "web/src/lib/game-ui.ts",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-tracking.md"
+          ]
+        },
+        "tracking-menu": {
+          "destination": "MapView 列車追跡(&T) (creates or brings TrainTrackingWindow to front) → View → Train tracking opens the View panel with focus on its train selector (P9-07-A07)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/MapView.svelte",
+            "web/tests/browser/map-overview.spec.ts",
+            "doc/web-parity-workflow-tracking.md"
+          ]
+        },
+        "info-select": {
+          "destination": "TrainInformationWindow buttonSelect/populateMenu/MenuHandler → the View panel train selector in nested group order; groups are headings (P5-25)",
+          "files": [
+            "web/src/TrainInformation.svelte",
+            "web/src/MapView.svelte",
+            "web/src/lib/train-information.ts",
+            "web/tests/train-information.test.ts",
+            "web/tests/browser/train-information.spec.ts",
+            "web/tests/browser/map-overview.spec.ts",
+            "doc/web-parity-workflow-tracking.md"
+          ]
+        },
+        "info-move": {
+          "destination": "TrainInformationWindow 移動 (onMove, updateTrackButton) → Move frames the current head once in the map view, enabled only for a placed train, and ends following (P5-25)",
+          "files": [
+            "web/src/TrainInformation.svelte",
+            "web/src/MapView.svelte",
+            "web/src/lib/train-information.ts",
+            "web/tests/train-information.test.ts",
+            "web/tests/browser/train-information.spec.ts",
+            "web/tests/browser/map-overview.spec.ts",
+            "doc/web-parity-workflow-tracking.md"
+          ]
+        },
+        "info-state": {
+          "destination": "TrainInformationWindow onStateChanged (nonPersistentStateListeners) → name, state, cars, capacity and passengers with the integer percentage, read live from the fleet (P5-25)",
+          "files": [
+            "web/src/TrainInformation.svelte",
+            "web/src/MapView.svelte",
+            "web/src/lib/train-information.ts",
+            "web/tests/train-information.test.ts",
+            "web/tests/browser/train-information.spec.ts",
+            "web/tests/browser/map-overview.spec.ts",
+            "doc/web-parity-workflow-tracking.md"
+          ]
+        },
+        "tracking-select": {
+          "destination": "TrainTrackingWindow buttonSelect/populateMenu/MenuHandler → the same View panel selector; following keeps its train when another is selected (P9-07-A01)",
+          "files": [
+            "web/src/TrainInformation.svelte",
+            "web/src/MapView.svelte",
+            "web/src/lib/train-information.ts",
+            "web/tests/train-information.test.ts",
+            "web/tests/browser/train-information.spec.ts",
+            "web/tests/browser/map-overview.spec.ts",
+            "doc/web-parity-workflow-tracking.md"
+          ]
+        },
+        "tracking-move": {
+          "destination": "TrainTrackingWindow 移動(&M) (onMove, updateTrackButton) → Move, enabled for a placed train (P9-07-A01)",
+          "files": [
+            "web/src/TrainInformation.svelte",
+            "web/src/MapView.svelte",
+            "web/src/lib/train-information.ts",
+            "web/tests/train-information.test.ts",
+            "web/tests/browser/train-information.spec.ts",
+            "web/tests/browser/map-overview.spec.ts",
+            "doc/web-parity-workflow-tracking.md"
+          ]
+        },
+        "tracking-toggle": {
+          "destination": "TrainTrackingWindow 追跡(&T) (TrainTrackingOn, trackingtoTrain on every paint) → Follow train (aria-pressed): the map stays on the head car through moves, reversal and Outside return; pan or minimap centring releases it; zoom keeps it; unplaced, withdrawn, sold or replaced trains stop it; a reconnection to the same world resumes it (P9-07-A02–A05)",
+          "files": [
+            "web/src/TrainInformation.svelte",
+            "web/src/MapView.svelte",
+            "web/src/lib/train-information.ts",
+            "web/tests/train-information.test.ts",
+            "web/tests/browser/train-information.spec.ts",
+            "web/tests/browser/map-overview.spec.ts",
+            "doc/web-parity-workflow-tracking.md",
+            "web/src/MapOverview.svelte"
+          ]
+        },
+        "tracking-state": {
+          "destination": "TrainTrackingWindow onStateChanged → the same live information; Follow and Move disable for an unplaced train (P9-07-A04)",
+          "files": [
+            "web/src/TrainInformation.svelte",
+            "web/src/MapView.svelte",
+            "web/src/lib/train-information.ts",
+            "web/tests/train-information.test.ts",
+            "web/tests/browser/train-information.spec.ts",
+            "web/tests/browser/map-overview.spec.ts",
+            "doc/web-parity-workflow-tracking.md"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "id": "exav-883cf7d-trunk:ui:core/controllers/rail/TrainInformationWindow.cs:6664:this.buttonSelect:Click:buttonSelect_Click",
+          "disposition": "p9-closure",
+          "binding": "info-select",
+          "destination": "TrainInformationWindow buttonSelect/populateMenu/MenuHandler → the View panel train selector in nested group order; groups are headings (P5-25)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/controllers/rail/TrainInformationWindow.cs:10726:mi:Click:new",
+          "disposition": "p9-closure",
+          "binding": "info-select",
+          "destination": "TrainInformationWindow buttonSelect/populateMenu/MenuHandler → the View panel train selector in nested group order; groups are headings (P5-25)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/controllers/rail/TrainInformationWindow.cs:buttonTrack",
+          "disposition": "p9-closure",
+          "binding": "info-move",
+          "destination": "TrainInformationWindow 移動 (onMove, updateTrackButton) → Move frames the current head once in the map view, enabled only for a placed train, and ends following (P5-25)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/MainWindow.cs:24399:this.MenuItem_OpenMap:Click:MenuItem_OpenMap_Click",
+          "disposition": "p9-residue",
+          "binding": "open-map",
+          "destination": "MenuItem_OpenMap (Ctrl+M, addView(new MapView())) → View → Map and Ctrl+M give the single map view keyboard focus (P9-D007, P9-07-A06; runtime from P9-03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/views/map/MapView.cs:4787:this.menuItem_trainTracking:Click:menuItem_trainTracking_Click",
+          "disposition": "p9-residue",
+          "binding": "tracking-menu",
+          "destination": "MapView 列車追跡(&T) (creates or brings TrainTrackingWindow to front) → View → Train tracking opens the View panel with focus on its train selector (P9-07-A07)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/views/map/TrainTrackingWindow.cs:7061:this.buttonSelect:Click:buttonSelect_Click",
+          "disposition": "p9-closure",
+          "binding": "tracking-select",
+          "destination": "TrainTrackingWindow buttonSelect/populateMenu/MenuHandler → the same View panel selector; following keeps its train when another is selected (P9-07-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/views/map/TrainTrackingWindow.cs:7760:this.TrainTrackingOn:CheckedChanged:TrainTrackingOn_CheckedChanged",
+          "disposition": "p9-closure",
+          "binding": "tracking-toggle",
+          "destination": "TrainTrackingWindow 追跡(&T) (TrainTrackingOn, trackingtoTrain on every paint) → Follow train (aria-pressed): the map stays on the head car through moves, reversal and Outside return; pan or minimap centring releases it; zoom keeps it; unplaced, withdrawn, sold or replaced trains stop it; a reconnection to the same world resumes it (P9-07-A02–A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/views/map/TrainTrackingWindow.cs:12279:mi:Click:new",
+          "disposition": "p9-closure",
+          "binding": "tracking-select",
+          "destination": "TrainTrackingWindow buttonSelect/populateMenu/MenuHandler → the same View panel selector; following keeps its train when another is selected (P9-07-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/views/map/TrainTrackingWindow.cs:buttonTrack",
+          "disposition": "p9-closure",
+          "binding": "tracking-move",
+          "destination": "TrainTrackingWindow 移動(&M) (onMove, updateTrackButton) → Move, enabled for a placed train (P9-07-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/controllers/rail/TrainInformationWindow.cs:control:this.buttonTrack = new System.Windows.Forms.Button(:1",
+          "disposition": "p9-closure",
+          "binding": "info-move",
+          "destination": "TrainInformationWindow 移動 (onMove, updateTrackButton) → Move frames the current head once in the map view, enabled only for a placed train, and ends following (P5-25)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/controllers/rail/TrainInformationWindow.cs:control:this.buttonSelect = new System.Windows.Forms.Button(:1",
+          "disposition": "p9-closure",
+          "binding": "info-select",
+          "destination": "TrainInformationWindow buttonSelect/populateMenu/MenuHandler → the View panel train selector in nested group order; groups are headings (P5-25)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/controllers/rail/TrainInformationWindow.cs:control:mi = new MenuItem(:1",
+          "disposition": "p9-closure",
+          "binding": "info-select",
+          "destination": "TrainInformationWindow buttonSelect/populateMenu/MenuHandler → the View panel train selector in nested group order; groups are headings (P5-25)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/controllers/rail/TrainInformationWindow.cs:delegate:new CommandHandler(updateTrackButton):1",
+          "disposition": "p9-closure",
+          "binding": "info-move",
+          "destination": "TrainInformationWindow 移動 (onMove, updateTrackButton) → Move frames the current head once in the map view, enabled only for a placed train, and ends following (P5-25)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/controllers/rail/TrainInformationWindow.cs:delegate:new System.EventHandler(this.buttonSelect_Click):1",
+          "disposition": "p9-closure",
+          "binding": "info-select",
+          "destination": "TrainInformationWindow buttonSelect/populateMenu/MenuHandler → the View panel train selector in nested group order; groups are headings (P5-25)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/controllers/rail/TrainInformationWindow.cs:delegate:new TrainHandler(onStateChanged):1",
+          "disposition": "p9-closure",
+          "binding": "info-state",
+          "destination": "TrainInformationWindow onStateChanged (nonPersistentStateListeners) → name, state, cars, capacity and passengers with the integer percentage, read live from the fleet (P5-25)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/controllers/rail/TrainInformationWindow.cs:delegate:new EventHandler(new MenuHandler(this,(Train)item).handler):1",
+          "disposition": "p9-closure",
+          "binding": "info-select",
+          "destination": "TrainInformationWindow buttonSelect/populateMenu/MenuHandler → the View panel train selector in nested group order; groups are headings (P5-25)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/controllers/rail/TrainInformationWindow.cs:delegate:new TrainHandler(onStateChanged):2",
+          "disposition": "p9-closure",
+          "binding": "info-state",
+          "destination": "TrainInformationWindow onStateChanged (nonPersistentStateListeners) → name, state, cars, capacity and passengers with the integer percentage, read live from the fleet (P5-25)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/controllers/rail/TrainInformationWindow.cs:delegate:new TrainHandler(onStateChanged):3",
+          "disposition": "p9-closure",
+          "binding": "info-state",
+          "destination": "TrainInformationWindow onStateChanged (nonPersistentStateListeners) → name, state, cars, capacity and passengers with the integer percentage, read live from the fleet (P5-25)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.MenuItem_OpenMap = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "open-map",
+          "destination": "MenuItem_OpenMap (Ctrl+M, addView(new MapView())) → View → Map and Ctrl+M give the single map view keyboard focus (P9-D007, P9-07-A06; runtime from P9-03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new System.EventHandler(this.MenuItem_OpenMap_Click):1",
+          "disposition": "p9-residue",
+          "binding": "open-map",
+          "destination": "MenuItem_OpenMap (Ctrl+M, addView(new MapView())) → View → Map and Ctrl+M give the single map view keyboard focus (P9-D007, P9-07-A06; runtime from P9-03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:shortcut:this.MenuItem_OpenMap.Shortcut = System.Windows.Forms.Shortcut.CtrlM:1",
+          "disposition": "p9-residue",
+          "binding": "open-map",
+          "destination": "MenuItem_OpenMap (Ctrl+M, addView(new MapView())) → View → Map and Ctrl+M give the single map view keyboard focus (P9-D007, P9-07-A06; runtime from P9-03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:control:this.menuItem_trainTracking = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "tracking-menu",
+          "destination": "MapView 列車追跡(&T) (creates or brings TrainTrackingWindow to front) → View → Train tracking opens the View panel with focus on its train selector (P9-07-A07)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:delegate:new System.EventHandler(this.menuItem_trainTracking_Click):1",
+          "disposition": "p9-residue",
+          "binding": "tracking-menu",
+          "destination": "MapView 列車追跡(&T) (creates or brings TrainTrackingWindow to front) → View → Train tracking opens the View panel with focus on its train selector (P9-07-A07)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/TrainTrackingWindow.cs:control:this.buttonTrack = new System.Windows.Forms.Button(:1",
+          "disposition": "p9-closure",
+          "binding": "tracking-move",
+          "destination": "TrainTrackingWindow 移動(&M) (onMove, updateTrackButton) → Move, enabled for a placed train (P9-07-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/TrainTrackingWindow.cs:control:this.buttonSelect = new System.Windows.Forms.Button(:1",
+          "disposition": "p9-closure",
+          "binding": "tracking-select",
+          "destination": "TrainTrackingWindow buttonSelect/populateMenu/MenuHandler → the same View panel selector; following keeps its train when another is selected (P9-07-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/TrainTrackingWindow.cs:control:this.TrainTrackingOn = new System.Windows.Forms.CheckBox(:1",
+          "disposition": "p9-closure",
+          "binding": "tracking-toggle",
+          "destination": "TrainTrackingWindow 追跡(&T) (TrainTrackingOn, trackingtoTrain on every paint) → Follow train (aria-pressed): the map stays on the head car through moves, reversal and Outside return; pan or minimap centring releases it; zoom keeps it; unplaced, withdrawn, sold or replaced trains stop it; a reconnection to the same world resumes it (P9-07-A02–A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/TrainTrackingWindow.cs:control:mi = new MenuItem(:1",
+          "disposition": "p9-closure",
+          "binding": "tracking-select",
+          "destination": "TrainTrackingWindow buttonSelect/populateMenu/MenuHandler → the same View panel selector; following keeps its train when another is selected (P9-07-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/TrainTrackingWindow.cs:delegate:new CommandHandler(updateTrackButton):1",
+          "disposition": "p9-closure",
+          "binding": "tracking-move",
+          "destination": "TrainTrackingWindow 移動(&M) (onMove, updateTrackButton) → Move, enabled for a placed train (P9-07-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/TrainTrackingWindow.cs:delegate:new System.EventHandler(this.buttonSelect_Click):1",
+          "disposition": "p9-closure",
+          "binding": "tracking-select",
+          "destination": "TrainTrackingWindow buttonSelect/populateMenu/MenuHandler → the same View panel selector; following keeps its train when another is selected (P9-07-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/TrainTrackingWindow.cs:delegate:new System.EventHandler(this.TrainTrackingOn_CheckedChanged):1",
+          "disposition": "p9-closure",
+          "binding": "tracking-toggle",
+          "destination": "TrainTrackingWindow 追跡(&T) (TrainTrackingOn, trackingtoTrain on every paint) → Follow train (aria-pressed): the map stays on the head car through moves, reversal and Outside return; pan or minimap centring releases it; zoom keeps it; unplaced, withdrawn, sold or replaced trains stop it; a reconnection to the same world resumes it (P9-07-A02–A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/TrainTrackingWindow.cs:delegate:new TrainHandler(onStateChanged):1",
+          "disposition": "p9-closure",
+          "binding": "tracking-state",
+          "destination": "TrainTrackingWindow onStateChanged → the same live information; Follow and Move disable for an unplaced train (P9-07-A04)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/TrainTrackingWindow.cs:delegate:new EventHandler(new MenuHandler(this,(Train)item).handler):1",
+          "disposition": "p9-closure",
+          "binding": "tracking-select",
+          "destination": "TrainTrackingWindow buttonSelect/populateMenu/MenuHandler → the same View panel selector; following keeps its train when another is selected (P9-07-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/TrainTrackingWindow.cs:delegate:new TrainHandler(onStateChanged):2",
+          "disposition": "p9-closure",
+          "binding": "tracking-state",
+          "destination": "TrainTrackingWindow onStateChanged → the same live information; Follow and Move disable for an unplaced train (P9-07-A04)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/TrainTrackingWindow.cs:delegate:new TrainHandler(onStateChanged):3",
+          "disposition": "p9-closure",
+          "binding": "tracking-state",
+          "destination": "TrainTrackingWindow onStateChanged → the same live information; Follow and Move disable for an unplaced train (P9-07-A04)"
         }
       ]
     }

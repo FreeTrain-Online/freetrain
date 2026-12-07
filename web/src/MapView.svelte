@@ -40,6 +40,8 @@
   import TrainToolIcon from './TrainToolIcon.svelte';
   import StationToolIcon from './StationToolIcon.svelte';
   import PanelFrame from './PanelFrame.svelte';
+  import MapOverview from './MapOverview.svelte';
+  import { centreOn, loadOverviewPreference, saveOverviewPreference, type OverviewPlan } from './lib/map-overview.ts';
   let { followingTrainId=$bindable(),informationTrainId,oninformationselect, model, view, live, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,deploymentPreview,ondeploymentpick, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet }:
     {followingTrainId?:string;informationTrainId?:string;oninformationselect:(id:string)=>void; model: ShellModel; view: ShellState; live: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;deploymentPreview?:import('./generated/contracts.ts').FleetDeploymentPreview;ondeploymentpick:(p:Position)=>void; ontool: (tool: Tool) => void; onselect: (selection: Selection | undefined) => void; onclose: () => void; oncatalog: () => void; onpassage: () => void; onfleet: (source: HTMLButtonElement) => void; onclock: (kind: 'run' | 'pause' | 'step') => void } = $props();
   const text = $derived(messages[view.locale]);
@@ -61,8 +63,24 @@
   let drawPoles=$state(true);
   let drawSpeedLimits=$state(true);
   // P9-06 (P9-D009): local per-browser drawBoundingBox/hideTrees, default off; never world state.
+  // ExAV's "樹木の描画を省略" (hide trees) is presented inverted, as a "Show trees" switch checked by default
+  // (owner request); the stored and rendered flag stays hideTrees.
   let mapViewOptions=$state(loadMapViewOptions());
   $effect(()=>{saveMapViewOptions({...mapViewOptions});});
+  // P9-07 minimap (P9-D002): the View switch is local per browser, default on. The minimap itself
+  // collapses from the map navigation; it starts open on wide screens and behind its button on narrow ones.
+  let overviewPreference=$state(loadOverviewPreference());
+  $effect(()=>{saveOverviewPreference({...overviewPreference});});
+  let overviewOpen=$state<boolean>();
+  let overview=$state<MapOverview>();
+  $effect(()=>{void overview;dirty=true;});
+  // Centring from the minimap is a user pan: it ends any train following, as a drag does.
+  function centreOverview(point:{u:number;v:number},plan:OverviewPlan){
+    if(!live||inputSuspended)return;
+    cancelGesture();followingTrainId=undefined;
+    camera=centreOn(plan,point,camera,width,height,visibleCenter());dirty=true;
+  }
+  function visibleWorldCentre(){const c=visibleCenter();return {x:camera.x+(c.x-width/2)/camera.zoom,y:camera.y+(c.y-height/2)/camera.zoom};}
   const cutLevels=$derived(view.read?.map.levels??demoScene.map.levels);
   // HeightCutMenuItem labels: なし (no cut) at the top level, 地表 at the water level, else relative to it.
   const heightCutText=(z:number)=>formatHeightCut(heightCutLabel(z,cutLevels,view.read?.terrain?.waterLevel??0),text);
@@ -115,6 +133,7 @@
   let targetRevision = $state<string>();
   let uncertain = $state(false);
   let narrow = $state(false);
+  const overviewExpanded=$derived(overviewOpen??!narrow);
   let epoch: string | undefined;
   // moved: a pan has happened during this press; panned: the pointer is now beyond the pan threshold.
   let drag: { x: number; y: number; camera: Camera; moved: boolean; panned: boolean; accel: number; panOnly: boolean; paint: boolean; pointerId: number } | undefined;
@@ -163,6 +182,12 @@
   export function suspendInput() { cancelGesture(); }
   export function resetInteraction() { cancelGesture(); cancelDraft(); }
   export function focusMap() { if (live) canvas.focus({ preventScroll: true }); }
+  // P9-07: View → Train tracking (MapView 列車追跡) opens the View panel at its train selector.
+  export async function focusTracking() {
+    await tick();
+    const select=document.querySelector<HTMLSelectElement>('.map-options .train-information select');
+    select?.scrollIntoView({block:'nearest'});select?.focus();
+  }
   export function escape() {
     if(tool==='land'&&landControls?.cancelDraft()) {}
     else if(tool==='city'&&cityControls?.cancelDraft()) {}
@@ -423,7 +448,10 @@
       if (epoch !== read.worldEpoch) { epoch = read.worldEpoch; followingTrainId=undefined; renderState='loading'; heightCut=read.map.levels-1;railLevel=Math.min(railLevel,read.map.levels-1);removeLevel=Math.min(removeLevel,read.map.levels-1);resetInteraction(); tool = 'inspect'; frameWorld(); }
       renderer?.setRead(read); dirty = true;
     } else {
-      followingTrainId=undefined;renderer?.setRead(demoScene); resetInteraction(); tool = 'inspect';
+      // P9-07: a dropped connection pauses following; reconnecting to the same world resumes it while
+      // the train is still placed. Leaving, signing out or a new world (epoch above) stops it.
+      if(!view.read||view.leaving||view.signedOut)followingTrainId=undefined;
+      renderer?.setRead(demoScene); resetInteraction(); tool = 'inspect';
       renderState = renderState === 'failed' ? 'failed' : 'loading'; dirty = true;
     }
   });
@@ -490,6 +518,7 @@
             : { heightCut: demoScene.map.levels-1, level: 1, night: false, recolor: false, shape: 'buffer', remove: false, demoTime });
           canvas.dataset.scene = liveScene ? 'live' : 'demo';
           canvas.dataset.followingTrain=followingTrainId??'';canvas.dataset.cameraState=JSON.stringify(camera);
+          if(liveScene)overview?.sync(camera,width,height);
           canvas.dataset.renderedTool=tool;canvas.dataset.renderedToolActivation=String(toolActivation);
           // Terrain revisions keep the completed scene visible while preparing
           // its replacement. Initial reveal still waits for a complete image.
@@ -555,7 +584,14 @@
     <button aria-label={text.zoomOut} onclick={() => zoomStep(-.25)}>−</button><span class="zoom-level" aria-label={text.zoomLevel}>{zoomPercent}%</span><button aria-label={text.zoomIn} onclick={() => zoomStep(.25)}>＋</button><button onclick={home}>{text.homeMap}</button>
     {#if view.read && heightCut < cutLevels-1}<span class="height-cut-status" data-testid="height-cut-status">{text.heightCut}: {heightCutText(heightCut)}</span>{/if}
     <span class="sr-only" aria-live="polite" data-testid="height-cut-announcement">{view.read ? `${text.heightCut}: ${heightCutText(heightCut)}` : ''}</span>
+    {#if overviewPreference.visible && view.read && liveScene}<button class="minimap-toggle" aria-label={text.minimap} title={text.minimap} aria-expanded={overviewExpanded} aria-controls="map-overview" onclick={()=>{overviewOpen=!overviewExpanded;}}>▣</button>{/if}
   </div>
+  {#if overviewPreference.visible && view.read && liveScene && overviewExpanded}
+    <!-- The STRETCH-TRAIN-STRIP would sit beside the minimap in this group. -->
+    <div id="map-overview" class="map-overview" class:beside-panel={!!panel} role="group" aria-label={text.minimap}>
+      <MapOverview bind:this={overview} read={view.read} {text} {narrow} worldCentre={visibleWorldCentre} oncentre={centreOverview}/>
+    </div>
+  {/if}
   {#if panel === 'view'}
     <PanelFrame locale={view.locale} title={text.view} closeLabel={text.close} {onclose}>
       <div class="map-options">
@@ -563,7 +599,8 @@
         <p class="hint" id="height-cut-hint">{text.heightCutHint}</p>
         <label><input type="checkbox" bind:checked={drawPoles}/>{text.showPoles}</label>
         <label><input type="checkbox" bind:checked={drawSpeedLimits}/>{text.showSpeedLimits}</label>
-        <label><input type="checkbox" bind:checked={mapViewOptions.hideTrees}/>{text.hideTrees}</label>
+        <label><input type="checkbox" checked={!mapViewOptions.hideTrees} onchange={e=>{mapViewOptions.hideTrees=!e.currentTarget.checked;}}/>{text.showTrees}</label>
+        <label><input type="checkbox" bind:checked={overviewPreference.visible}/>{text.showMinimap}</label>
         <label><input type="checkbox" bind:checked={mapViewOptions.boundingBoxes}/>{text.boundingBoxes}</label>
         <label class="field">{text.dayNight}<select aria-label={text.dayNight} bind:value={appearanceChoice.dayNight}>{#each dayNightChoices as choice (choice)}<option value={choice}>{text[dayNightLabelKeys[choice]]}</option>{/each}</select></label>
         <label class="field">{text.season}<select aria-label={text.season} bind:value={appearanceChoice.season}>{#each seasonChoices as choice (choice)}<option value={choice}>{text[seasonLabelKeys[choice]]}</option>{/each}</select></label>

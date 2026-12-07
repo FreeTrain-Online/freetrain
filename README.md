@@ -1,25 +1,30 @@
 # FreeTrain Online
 
-A web-based multiplayer version of FreeTrain, a train simulation game originally developed by [Kohsuke Kawaguchi](https://www.kohsuke.org/freetrain/). This project aims to bring the classic FreeTrain experience to modern web browsers, allowing players to enjoy the game together online.
+A web-based multiplayer version of FreeTrain, a train simulation game originally developed by [Kohsuke Kawaguchi](https://www.kohsuke.org/freetrain/). This project aims to bring the classic FreeTrain experience to modern web browsers, allowing players to enjoy the game together online or in single-player mode.
 
 We are forked from [FreeTrain English version](https://sourceforge.net/projects/freetrain/) while borrowing elements from [FreeTrain EX Av](https://w.atwiki.jp/freetrain-exav/pages/13.html), but the codebase is largely rewritten in modern C# and TypeScript. The server is built with .NET 10, while the client uses Svelte and Vite.
 
-FreeTrain Online is in early development with limited features and a placeholder UI.
+FreeTrain Online is under heavy development with a placeholder UI, but mostly
+at par with FreeTrain EX Av in terms of features.
 
 ## Features
 
 - Explore a live map together with other players, with elevation, water and forests.
 - Create flat or generated worlds, or import a heightmap image.
-- Raise and lower terrain height, and place trees, farmland, etc.
-- Lay, attach, branch and remove railway tracks and roads.
-- Build and remove bridges, tunnels, and other structures.
+- Save and restore worlds, including automatic checkpoints.
+- Modify terrain, place trees, farmland, creeks, etc.
+- Railway tracks and roads, bridges, tunnels, and other transportation structures.
 - Purchase, manage, and place trains.
 - Create and manage time tables for trains.
 - Stations, platforms, and passengers.
-- Build and manage city buildings.
-- Save and restore worlds, including automatic checkpoints.
+- Residential, commercial, and industrial buildings.
+- Soccer stadiums and a dynamic soccer league.
+- Bank loans and stock market.
+- Day/night cycle and seasonal changes.
 - English and Japanese localizations.
 - Smoothly animated trains (new in FreeTrain Online).
+- Minimap overview of the world (new in FreeTrain Online).
+- Numerous bug fixes and quality-of-life improvements over FreeTrain EX Av.
 
 ## Run locally
 

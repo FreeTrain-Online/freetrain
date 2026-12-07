@@ -5,7 +5,7 @@ options are now complete in the browser:
 - the height-cut window and menu are a labelled **Height cut** slider in the View panel;
 - Shift+wheel and Alt/Option with `-` / `+` / `=` step the cut from the map;
 - drag panning works with every button in every tool, with the source Ctrl/Shift factors;
-- **Skip drawing trees** (`hideTrees`) and **Show drawing range (debug)** (`drawBoundingBox`) are
+- **Show trees** (ExAV `hideTrees`, inverted) and **Show drawing range (debug)** (`drawBoundingBox`) are
   local View switches.
 
 No simulation rule, booking, random draw, economic result, protocol or save changes (protocol 18,
@@ -50,8 +50,9 @@ deno test -A --no-check web/tests/map-view-options.test.ts   # fixtures and gall
   - the map's context menu is suppressed. A right click without a pan does nothing, because the
     controllers' right-click actions were delivered by their own slices as explicit controls;
   - terrain painting keeps its left-button drag, while right and middle drags still pan.
-- **Skip drawing trees** (`hide-trees`, source `樹木の描画を省略`). Mountain trees, including
-  planted forests, are not drawn. Their ground stays. ExAV's `ForestVoxel` is source-only. Picking
+- **Show trees** (`hide-trees`, source `樹木の描画を省略`, presented inverted and checked by default; the
+  stored flag stays `hideTrees`). Unchecked, mountain trees, including planted forests, are not
+  drawn. Their ground stays. ExAV's `ForestVoxel` is source-only. Picking
   follows the visible pixels: with trees hidden, every pick equals that of the same world without
   trees.
 - **Show drawing range (debug)** (`bounding-boxes`, source `描画範囲を表示(デバッグ)`). Each region the
@@ -125,7 +126,7 @@ draws the default black pen's outline only. A code comment in `terrain-viewport.
   for diagnostics. `map-renderer.ts` passes both options and exposes `data-hide-trees`,
   `data-draw-ranges` and `data-draw-range`.
 - `web/src/lib/game-ui.ts`: registry switches `hide-trees` and `bounding-boxes` (local).
-- EN/JA locale keys `heightCutNone`, `heightCutSurface`, `heightCutHint`, `hideTrees` and
+- EN/JA locale keys `heightCutNone`, `heightCutSurface`, `heightCutHint`, `showTrees` and
   `boundingBoxes`; the map help describes the new gestures.
 
 ## Verification (7 December)

@@ -48,7 +48,7 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   for(const [z,label] of [['3',en.heightCutSurface],['4','1'],['1','-2'],['0','-3']]){
    await slider.fill(z);await expect(page.getByTestId('height-cut-label')).toHaveText(label);await cut(page,Number(z));
   }
-  await expect(page.getByLabel(en.hideTrees,{exact:true})).not.toBeChecked();
+  await expect(page.getByLabel(en.showTrees,{exact:true})).toBeChecked();
   await expect(page.getByLabel(en.boundingBoxes,{exact:true})).not.toBeChecked();
   await slider.fill('5');await cut(page,5);
   await page.screenshot({path:testInfo.outputPath('map-view-en-view-panel.png')});
@@ -120,7 +120,7 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   await expect(selection).toContainText(`${en.inspectTool} · ${en.terrain} ·`);
   expect(Math.round((beforeBack.x-(await renderedCamera(page)).x)*beforeBack.zoom)).toBe(30);
 
-  // 6. Hide trees (樹木の描画を省略). The forested mountain (1,0,2) lies under the sea at full view, so
+  // 6. Show trees, unchecked (source 樹木の描画を省略, inverted). The forested mountain (1,0,2) lies under the sea at full view, so
   // cut at level 2, where the source still draws its trees. Exactly its two tree sprites disappear and
   // return; the choice is stored locally and never shared.
   await openPanel(page,'view');await page.getByLabel(en.heightCut,{exact:true}).fill('2');await closePanel(page);await cut(page,2);
@@ -128,7 +128,7 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   const whole=await map.boundingBox().then(b=>({x:b!.x,y:b!.y,w:b!.width,h:b!.height}));
   const drawn=async()=>Number(await map.getAttribute('data-drawn'));
   const shownCount=await drawn(),shown=await pixels(page,whole);
-  await openPanel(page,'view');await page.getByLabel(en.hideTrees,{exact:true}).check();await closePanel(page);
+  await openPanel(page,'view');await page.getByLabel(en.showTrees,{exact:true}).uncheck();await closePanel(page);
   await expect(map).toHaveAttribute('data-hide-trees','true');await settled(page);
   await expect.poll(drawn).toBe(shownCount-2);
   const hidden=await pixels(page,whole);let changed=0;
@@ -136,7 +136,7 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   expect(changed).toBeGreaterThan(20);
   expect(JSON.parse((await stored(page))!)).toEqual({boundingBoxes:false,hideTrees:true});
   await page.screenshot({path:testInfo.outputPath('map-view-en-hidden-trees.png')});
-  await openPanel(page,'view');await page.getByLabel(en.hideTrees,{exact:true}).uncheck();await page.getByLabel(en.heightCut,{exact:true}).fill('5');await closePanel(page);
+  await openPanel(page,'view');await page.getByLabel(en.showTrees,{exact:true}).check();await page.getByLabel(en.heightCut,{exact:true}).fill('5');await closePanel(page);
   await expect(map).toHaveAttribute('data-hide-trees','false');await cut(page,5);await settled(page);
 
   // 7. Drawing ranges (描画範囲を表示(デバッグ)): the full buffer render, then a terrain edit's local
@@ -176,7 +176,7 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   // 8. Reload keeps the choices; an invalid field falls back to off on its own.
   await page.reload();await ready(page);await settled(page);
   await openPanel(page,'view');
-  await expect(page.getByLabel(en.boundingBoxes,{exact:true})).toBeChecked();await expect(page.getByLabel(en.hideTrees,{exact:true})).not.toBeChecked();
+  await expect(page.getByLabel(en.boundingBoxes,{exact:true})).toBeChecked();await expect(page.getByLabel(en.showTrees,{exact:true})).toBeChecked();
   await closePanel(page);
   await page.evaluate(()=>localStorage.setItem('freetrain-online.map-view.v1',JSON.stringify({boundingBoxes:'on',hideTrees:true})));
   await page.reload();await ready(page);await settled(page);
@@ -193,13 +193,14 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   await expect(peerSlider).toHaveAttribute('aria-valuetext','なし');
   // The empty world's water level is 1.
   await peerSlider.fill('1');await expect(peer.getByTestId('height-cut-label')).toHaveText('地表');await cut(peer,1);
-  for(const label of [ja.hideTrees,ja.boundingBoxes]){
+  for(const label of [ja.showTrees,ja.boundingBoxes]){
    const control=peer.getByLabel(label,{exact:true});await control.scrollIntoViewIfNeeded();
    const b=(await control.boundingBox())!;expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.width).toBeLessThanOrEqual(390);
   }
-  expect([ja.hideTrees,ja.boundingBoxes]).toEqual(['樹木の描画を省略','描画範囲を表示(デバッグ)']);
-  await peer.getByLabel(ja.hideTrees,{exact:true}).tap();
-  await expect(peer.getByLabel(ja.hideTrees,{exact:true})).toBeChecked();
+  expect([ja.showTrees,ja.boundingBoxes]).toEqual(['樹木を表示','描画範囲を表示(デバッグ)']);
+  await expect(peer.getByLabel(ja.showTrees,{exact:true})).toBeChecked();
+  await peer.getByLabel(ja.showTrees,{exact:true}).tap();
+  await expect(peer.getByLabel(ja.showTrees,{exact:true})).not.toBeChecked();
   await peer.screenshot({path:testInfo.outputPath('map-view-ja-narrow-observer.png')});
   await closePanel(peer);
   await expect(canvas(peer)).toHaveAttribute('data-hide-trees','true');
