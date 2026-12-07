@@ -87,7 +87,7 @@
   },
   {
    "path": "doc/parity/workflow-rules.json",
-   "sha256": "81fa1f2a541cdcb1cf992f1a0729ceca96494e2d371d269580dedb5f856e4808"
+   "sha256": "2e1f8c83674ff0bee47181b95869cbdcb0ef8824d9f5a3936f5b8ba37b734113"
   },
   {
    "path": "doc/web-parity-manual.md",
@@ -138,7 +138,7 @@
    "slice-reviewed": 2408,
    "source-only-reference": 101
   },
-  "decisions": 16,
+  "decisions": 18,
   "ownerQuestions": 7,
   "openOwnerQuestions": 0,
   "observations": 8,
@@ -156,7 +156,8 @@
     "P9-D005",
     "P9-D008",
     "P9-D010",
-    "P9-D016"
+    "P9-D016",
+    "P9-D017"
    ]
   },
   "P9-03": {
@@ -180,7 +181,8 @@
    ],
    "decisions": [
     "P9-D007",
-    "P9-D012"
+    "P9-D012",
+    "P9-D018"
    ]
   },
   "P9-04": {
@@ -257,7 +259,8 @@
     "MAN-W12"
    ],
    "decisions": [
-    "P9-D005"
+    "P9-D005",
+    "P9-D017"
    ]
   },
   "P9-09": {
@@ -606,6 +609,33 @@
    "steps": [
     "P9-02",
     "P9-05"
+   ]
+  },
+  {
+   "id": "P9-D017",
+   "topic": "Status-bar error cue",
+   "status": "owner-directed",
+   "authority": "OWNER-ERROR-CUE-2026-12-07",
+   "observations": [
+    "P9-OBS-004"
+   ],
+   "sourceBehavior": "MainWindow.showError calls MessageBeep(0x10) (MB_ICONHAND, the Windows Critical Stop system sound) on every status-bar error without consulting enableSoundEffect; message-box mode relies on the box Stop sound. No game wave file exists (P9-02 finding P9-F013, owner question P9-Q008).",
+   "disposition": "Silent: no audible error cue in either presentation. The error icon and a screen-reader announcement carry the cue; the sound-effect switch is unaffected.",
+   "steps": [
+    "P9-02",
+    "P9-08"
+   ]
+  },
+  {
+   "id": "P9-D018",
+   "topic": "Bank and securities menu icons",
+   "status": "owner-directed",
+   "authority": "OWNER-MENU-ICONS-2026-12-07",
+   "observations": [],
+   "sourceBehavior": "bank_icon.bmp and SEC_icon.bmp are embedded in the bank and stock market assemblies but no source code loads them; ExAV menus show no bank or securities icon (P9-02 finding P9-F012).",
+   "disposition": "P9-03 experiments with showing the two source bitmaps beside the Bank and Securities entries in the web UI as a port addition, and keeps them only if the owner likes the result; otherwise it records why not.",
+   "steps": [
+    "P9-03"
    ]
   }
  ],

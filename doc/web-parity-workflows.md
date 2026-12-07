@@ -124,6 +124,8 @@ Of the 145 MAN/DEV rows:
 | P9-D014 | Preview-world view | Retain source | Source-only; no consumer. |
 | P9-D015 | Music | Owner (OWNER-AUDIO-2026-10-27) | BGM deferred; A4/user files excluded. |
 | P9-D016 | Season art switch time | Retain source | Art reloads at the 06:00/18:00 repaint; P9-02 pins it. |
+| P9-D017 | Status-bar error cue | Owner (OWNER-ERROR-CUE-2026-12-07, P9-Q008) | Silent in both presentations; the error icon and a screen-reader announcement carry the cue. ExAV's `MessageBeep(MB_ICONHAND)` is an OS sound that ignores the effect switch. Added 7 December from P9-02. |
+| P9-D018 | Bank and securities menu icons | Owner (OWNER-MENU-ICONS-2026-12-07) | P9-03 tries the unused source bitmaps `bank_icon.bmp` / `SEC_icon.bmp` beside Bank and Securities as a port addition; kept if they look right, otherwise recorded why not. Added 7 December from P9-02 (P9-F012). |
 
 ### ExAV comparisons behind the owner decisions
 
@@ -168,6 +170,11 @@ Of the 145 MAN/DEV rows:
 P9-Q001–Q007 were answered on 6–7 December; the review records the answers. None
 is open. P9-Q007 chose Alt/Option with `-` / `+` / `=` for the height-cut step
 keys, rather than Ctrl, which is the browser page zoom on Windows and Linux.
+
+P9-02 raised P9-Q008 (the status-bar error beep) in its [fixtures](web-parity-workflow-fixtures.md);
+the owner answered it on 7 December as P9-D017 (silent). The same day the owner
+directed the bank/securities icon experiment as P9-D018. Both were added to the
+rules and the review was regenerated; the action, row and text joins are unchanged.
 
 ## Planning observations pinned
 
