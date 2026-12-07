@@ -1,10 +1,11 @@
 import { assertExact } from './assertions.ts';
 import { test, expect } from './fixtures.ts';
+import { openMenu } from './browser-helpers.ts';
 
 test('server-selected source directories prepare at startup and expose separate localized credits',async({page})=>{
   await page.goto('/');
   await expect(page.getByTestId('connection')).toHaveText('Connected to game',{timeout:30000});
-  await page.getByRole('button',{name:'Game ▾',exact:true}).click();
+  await openMenu(page,'help');
   const one=page.getByRole('button',{name:'fixture-one credits',exact:true});
   await expect(one).toBeVisible();
   await expect(page.getByRole('button',{name:'fixture-two credits',exact:true})).toBeVisible();
@@ -13,7 +14,8 @@ test('server-selected source directories prepare at startup and expose separate 
   await expect(dialog).toBeVisible();await expect(dialog).toContainText('Second paragraph.');
   await expect(dialog.getByRole('link',{name:'notice.txt'})).toHaveAttribute('href',/\/api\/content\/fixture-one\/[a-f0-9]{64}\/notices\/notice.txt/);
   await page.keyboard.press('Escape');await expect(dialog).toBeHidden();
-  await expect(page.getByRole('button',{name:'Game ▾',exact:true})).toBeFocused();
+  // 600 px (optional config): the narrow Menu launcher takes focus back.
+  await expect(page.getByRole('button',{name:'Menu ▾',exact:true})).toBeFocused();
   const content=await (await page.request.get('/api/content')).json();
   expect(content.packs.map((p:{id:string})=>p.id)).toEqual(['fixture-one','fixture-two']);
   for(const pack of content.packs) expect((await page.request.get(pack.catalogUrl)).status()).toBe(200);
@@ -23,7 +25,7 @@ test('Japanese credits and narrow long-text dialog remain reachable with keyboar
   await page.addInitScript(()=>localStorage.setItem('freetrain-online.locale','ja'));
   await page.goto('/');
   await expect(page.getByTestId('connection')).toHaveText('ゲームに接続済み',{timeout:30000});
-  await page.getByRole('button',{name:'ゲーム ▾',exact:true}).click();
+  await openMenu(page,'help');
   await page.getByRole('button',{name:'fixture-two 謝辞',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'謝辞',exact:true});
   await expect(dialog).toContainText('検証用の画像。');
@@ -36,7 +38,7 @@ test('changed authoritative catalog blocks join and never reveals a ready world'
   await page.goto('/');
   await expect(page.getByRole('heading',{name:'Update required',exact:true})).toBeVisible();
   expect(sockets).toBe(0);
-  await expect(page.getByRole('button',{name:'Game ▾',exact:true})).toBeHidden();
+  await expect(page.locator('.command-bar')).toBeHidden();
   await expect(page.locator('.session-dialog')).toBeVisible({timeout:15000});
 });
 
@@ -44,7 +46,7 @@ test('reviewed fixed map uses exact prepared source bytes and metadata and reope
  await page.goto('/');await expect(page.getByTestId('connection')).toHaveText('Connected to game',{timeout:30000});
  const original=await(await page.request.get('/api/saves/download')).body();
  try{
-  await page.getByRole('button',{name:'Game ▾',exact:true}).click();await page.getByRole('button',{name:'New world',exact:true}).click();
+  await openMenu(page,'file');await page.getByRole('button',{name:'New world',exact:true}).click();
   await page.getByLabel('World source',{exact:true}).selectOption('heightmap');await page.getByLabel('Prepared map',{exact:true}).selectOption('fixture-map');
   await expect(page.getByLabel('World name',{exact:true})).toHaveValue('Prepared terrain');await expect(page.getByLabel('Stored width (H)',{exact:true})).toHaveValue('3');await expect(page.getByLabel('Stored width (H)',{exact:true})).toBeDisabled();
   await expect(page.getByRole('dialog',{name:'New world',exact:true})).toContainText('Fixture author');

@@ -1,4 +1,4 @@
-import { at,clickTile,ready } from './browser-helpers.ts';
+import { at,clickTile,openMenu,ready } from './browser-helpers.ts';
 import { expect,test } from './fixtures.ts';
 
 test('owner and observer inspect drags survive running world updates', async ({ page, browser }) => {
@@ -69,8 +69,8 @@ test('trackpad pans, wheel and keyboard zoom, and tool shortcuts select without 
   }
   await canvas.dispatchEvent('keydown', { key: 't', ctrlKey: true });
   await expect(page.getByRole('button', { name: 'Inspect', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Game ▾', exact: true }).click();
-  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await openMenu(page, 'help');
+  await page.locator('#game-menu').getByRole('button', { name: 'Help', exact: true }).click();
   const help = page.locator('.primary-panel');
   await expect(help).toContainText('two-finger');
   await expect(help).toContainText('I — Inspect');

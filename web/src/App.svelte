@@ -63,8 +63,10 @@
   import type { CatalogCategory, SignalDirection } from './lib/building-catalog.ts';
   import SessionGate from './SessionGate.svelte';
   import type { Selection } from './lib/map-renderer.ts';
-  import { panels, type Panel, type Tool } from './lib/game-ui.ts';
+  import { panels, menuBar, menuGroups, menuShortcut, type MenuBarId, type MenuItem, type Panel, type Tool, type ToolEntry } from './lib/game-ui.ts';
   const icon = '/assets/FTOicon.png';
+  // P9-D018: ExAV embeds these plugin bitmaps but never shows them (P9-F012).
+  const bankIcon = '/assets/menu-bank.png', securitiesIcon = '/assets/menu-securities.png';
   const audio = createBrowserAudio(undefined, undefined, event => !!map?.departureVisible(event.location));
   let soundEnabled = $state(false), soundFailed = $state(false), saveBusy = $state(false);
   let enabledContentHash = $state('');
@@ -100,7 +102,10 @@
   let informationStationId=$state<string>();
   let informationTrainId=$state<string>(),followingTrainId=$state<string>();
   function chooseInformationTrain(id:string){informationTrainId=id;}
-  let panel = $state<Panel>(), menu = $state(false), tool = $state<Tool>('inspect');
+  // P9-03: the open menu. Wide layouts show ExAV's seven menus as command-bar launchers;
+  // narrow layouts keep one Menu launcher whose first level ('list') lists them.
+  let panel = $state<Panel>(), menu = $state<MenuBarId | 'list'>(), tool = $state<Tool>('inspect');
+  let menuLauncher = $state<HTMLButtonElement>();
   let catalogOpen = $state(false), catalogCategory = $state<CatalogCategory>('signal');
   let catalogLauncher: HTMLElement | undefined;
   let creditsOpen = $state(false);
@@ -175,10 +180,10 @@
   $effect(() => persistLocale(view.locale));
   $effect(() => applyScheme(scheme));
   $effect(() => { if (view.connection !== 'ready') audio.cancel(); });
-  $effect(() => { if (!live) { catalogOpen = false; panel = undefined; menu = false; mapSelection = undefined; navigation = undefined; creditsOpen = false; optionalCredits = undefined; licenseOpen = false; } });
+  $effect(() => { if (!live) { catalogOpen = false; panel = undefined; menu = undefined; mapSelection = undefined; navigation = undefined; creditsOpen = false; optionalCredits = undefined; licenseOpen = false; } });
   $effect(() => {
     if (read) {
-      if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); if (panel === 'inspector') panel = undefined; menu = false; mapSelection = undefined; informationStationId=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; bankruptcyDraft=undefined; bankruptcyNotices=[]; loanNotices=[]; newsNotices=[]; sharesSelection=undefined; navigation = undefined; }
+      if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); if (panel === 'inspector') panel = undefined; menu = undefined; mapSelection = undefined; informationStationId=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; bankruptcyDraft=undefined; bankruptcyNotices=[]; loanNotices=[]; newsNotices=[]; sharesSelection=undefined; navigation = undefined; }
       previousEpoch = read.worldEpoch;
     }
   });
@@ -219,26 +224,64 @@
   function syncMenuPosition() {
     const stage = document.querySelector<HTMLElement>('.map-stage');
     const stageRect = stage?.getBoundingClientRect();
-    const buttonRect = gameLauncher?.getBoundingClientRect();
+    const buttonRect = menuLauncher?.getBoundingClientRect();
     if (!stageRect || !buttonRect) return;
-    menuLeft = buttonRect.left - stageRect.left;
+    // Keep a right-hand menu (Help) inside the stage.
+    menuLeft = Math.max(0, buttonRect.left - stageRect.left);
+    // Keep a wide or right-hand menu inside the stage once it has rendered.
+    void tick().then(() => {
+      const nav = document.querySelector<HTMLElement>('#game-menu');
+      if (nav) menuLeft = Math.max(0, Math.min(menuLeft, stageRect.width - nav.offsetWidth - 4));
+    });
     menuTop = 0;
   }
-  function returnFocus() { (launcher?.isConnected ? launcher : gameLauncher)?.focus({ preventScroll: true }); }
+  // A visible launcher: the one that opened the last menu, else Game (narrow) or File (wide).
+  function visibleLauncher() {
+    const shown = (b?: HTMLElement | null) => !!b?.isConnected && b.getClientRects().length > 0;
+    return [menuLauncher, gameLauncher, document.querySelector<HTMLButtonElement>('.menu-bar button')].find(shown) as HTMLButtonElement | undefined;
+  }
+  function returnFocus() { (launcher?.isConnected && launcher.getClientRects().length ? launcher : visibleLauncher())?.focus({ preventScroll: true }); }
+  function focusFirstMenuItem() {
+    void tick().then(() => [...document.querySelectorAll<HTMLButtonElement>('#game-menu button')].find(button => !button.disabled && button.getClientRects().length)?.focus({ preventScroll: true }));
+  }
+  function toggleMenu(next: MenuBarId | 'list', source: HTMLButtonElement) {
+    map.resetInteraction();
+    if (menu && menuLauncher === source) { menu = undefined; return; }
+    menuLauncher = source; syncMenuPosition(); menu = next; focusFirstMenuItem();
+  }
+  // Narrow: a menu chosen from the Game list; Back (or Escape) returns to the list.
+  function openSubmenu(next: MenuBarId) { menu = next; focusFirstMenuItem(); }
+  function backToGame(group: MenuBarId) {
+    menu = 'list';
+    void tick().then(() => document.querySelector<HTMLButtonElement>(`#game-menu [data-menu-open="${group}"]`)?.focus({ preventScroll: true }));
+  }
+  function menuArrows(node: HTMLElement) {
+    node.addEventListener('keydown', menuKey);
+    return { destroy() { node.removeEventListener('keydown', menuKey); } };
+  }
+  // Wide: Left/Right move to the neighbouring ExAV menu, as in a menu bar.
+  function menuKey(event: KeyboardEvent) {
+    if (menu === 'list' || !menu || menuLauncher === gameLauncher || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault(); event.stopPropagation();
+    const index = menuBar.findIndex(g => g.id === menu), next = menuBar[(index + (event.key === 'ArrowRight' ? 1 : menuBar.length - 1)) % menuBar.length];
+    const button = document.querySelector<HTMLButtonElement>(`.menu-bar [data-menu-launcher="${next.id}"]`);
+    if (button) { menuLauncher = button; syncMenuPosition(); menu = next.id; focusFirstMenuItem(); }
+  }
   function request(action: () => void) {
     if (saveBusy) return;
-    map?.resetInteraction(); menu = false;
+    map?.resetInteraction(); menu = undefined;
     if (view.draftDirty||fleetDirty||platformDirty||stadiumDirty) navigation = action;
     else action();
   }
-  function closeMenu() { menu = false; gameLauncher?.focus({ preventScroll: true }); }
-  function closeNow() { panel = undefined; menu = false; returnFocus(); }
+  function closeMenu() { menu = undefined; visibleLauncher()?.focus({ preventScroll: true }); }
+  function closeNow() { panel = undefined; menu = undefined; returnFocus(); }
   function closePanel() { request(() => { closeNow(); if (tool !== 'inspect') map?.focusMap(); }); }
   function openPanel(next: Panel, source?: HTMLElement) {
     if (next === 'catalog' && reference) {
       const nextOpen = !catalogOpen || !!panel;
       request(() => {
-        if (source) catalogLauncher = gameLauncher;
+        if (source) catalogLauncher = visibleLauncher();
         panel = undefined; catalogOpen = nextOpen;
         if (catalogOpen) void tick().then(() => document.querySelector<HTMLElement>('#building-catalog h2')?.focus({ preventScroll: true }));
       });
@@ -251,7 +294,7 @@
     if (selection?.kind === mapSelection?.kind && selection?.id === mapSelection?.id &&
       (selection?.kind!=='station'&&selection?.kind!=='building'||selection.position.x===mapSelection!.position.x&&selection.position.y===mapSelection!.position.y&&selection.position.z===mapSelection!.position.z) &&
       (selection?.kind!=='train'||!('carId' in selection)||mapSelection?.kind==='train'&&'carId' in mapSelection&&selection.carId===mapSelection.carId) &&
-      (selection?.kind!=='railway'||mapSelection?.kind==='railway'&&selection.component===mapSelection.component&&selection.position.x===mapSelection.position.x&&selection.position.y===mapSelection.position.y&&selection.position.z===mapSelection.position.z)) { if (selection) { panel = 'inspector'; menu = false; } return; }
+      (selection?.kind!=='railway'||mapSelection?.kind==='railway'&&selection.component===mapSelection.component&&selection.position.x===mapSelection.position.x&&selection.position.y===mapSelection.position.y&&selection.position.z===mapSelection.position.z)) { if (selection) { panel = 'inspector'; menu = undefined; } return; }
     request(() => {
       mapSelection = selection;
       if(selection?.kind==='train')informationTrainId=selection.id;
@@ -282,10 +325,42 @@
     };
     if (view.draftDirty||platformDirty||stadiumDirty) request(choose); else choose();
   }
-  function requestTool(next: Tool) { request(() => {
-    closeNow(); map?.activateTool(next);
-    if (tool === 'city' || tool === 'signal' || tool === 'stationary' || tool === 'station') { catalogCategory = tool; catalogOpen = true; }
+  function requestTool(next: Tool, entry?: ToolEntry, toggle = true) { request(() => {
+    closeNow(); map?.activateTool(next, entry, toggle);
+    if ((tool === 'city' || tool === 'signal' || tool === 'stationary' || tool === 'station') && entry?.tool !== 'station') { catalogCategory = tool; catalogOpen = true; }
   }); }
+  // P9-03: Game menu items in ExAV menu-bar order (game-ui.ts menuGroups). A tool
+  // item opens the same task as its tool strip button (never toggling it off) and
+  // may choose the source dialog's mode; a panel item opens the same panel.
+  function menuDisabled(item: MenuItem) {
+    const target = item.target;
+    if (target.kind === 'tool') return map?.availability(target.tool) !== 'enabled';
+    return target.kind === 'leave' && saveBusy;
+  }
+  function menuVisible(item: MenuItem) {
+    return item.target.kind !== 'tool' || map?.availability(item.target.tool) !== 'hidden';
+  }
+  // The item named after its panel toggles it, like the old launcher; other items
+  // reaching the same panel (Train tracking → View) always open it.
+  const primaryMenuItem = (item: MenuItem) => item.target.kind === 'panel' && item.labelKey === panels[item.target.panel];
+  function chooseMenu(item: MenuItem, source: HTMLElement) {
+    const target = item.target;
+    if (target.kind === 'tool') requestTool(target.tool, target.entry, false);
+    else if (target.kind === 'panel') {
+      if (primaryMenuItem(item)) { openPanel(target.panel, source); return; }
+      const tab = target.tab;
+      request(() => {
+        launcher = visibleLauncher(); panel = target.panel; catalogOpen = false;
+        if (tab) void tick().then(() => { if (panel === 'fleet') fleetControls?.enter(tab); });
+      });
+    }
+    else if (target.kind === 'map') { closeMenu(); focusMapView(); }
+    else if (target.kind === 'leave') { menu = undefined; leave(); }
+    else if (target.kind === 'credits') { map.resetInteraction(); closeMenu(); creditsOpen = true; }
+    else if (target.kind === 'license') { map.resetInteraction(); closeMenu(); licenseOpen = true; }
+  }
+  // P9-D007: one map view per page; View → Map and Ctrl+M give it keyboard focus.
+  function focusMapView() { followingTrainId = undefined; map?.focusMap(); }
 
   async function resolveDraft(apply: boolean) {
     const action = navigation, epoch = read?.worldEpoch;
@@ -304,6 +379,16 @@
     if (!clockDisabled && (kind !== 'step' || read?.paused)) void model.send({ kind });
   }
   function key(event: KeyboardEvent) {
+    // P9-03: ExAV's only shortcuts, Ctrl+Q (終了 → Leave game) and Ctrl+M (マップ).
+    const shortcut = menuShortcut(event);
+    if (shortcut) {
+      if (!live || synchronizing || navigation || creditsOpen || optionalCredits || licenseOpen) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      menu = undefined;
+      if (shortcut === 'Control+Q') leave(); else focusMapView();
+      return;
+    }
     // Map picking keeps canvas focus; a disabled preview button can leave body
     // focused. Both should still activate the visible panel's default action.
     if (event.key === 'Enter' && live && !synchronizing && !menu && !navigation && !creditsOpen && !optionalCredits && !licenseOpen
@@ -313,7 +398,7 @@
       return;
     }
     if (event.key !== 'Escape' || !live || event.isComposing || event.keyCode === 229) return;
-    if (menu) { event.preventDefault(); closeMenu(); return; }
+    if (menu) { event.preventDefault(); if (menu !== 'list' && menuLauncher === gameLauncher) backToGame(menu); else closeMenu(); return; }
     if (catalogOpen && event.target instanceof HTMLElement && event.target.closest('#building-catalog')) { event.preventDefault(); closeCatalog(); return; }
     if (event.target instanceof HTMLElement && event.target.matches('input,select,textarea,[contenteditable="true"]')) return;
     event.preventDefault();
@@ -352,7 +437,12 @@
   {#if live}
     <div class="command-bar" role="toolbar" aria-label={text.game} aria-describedby="mutation-help" use:toolbar>
       <img class="app-icon" src={icon} width="32" height="32" alt={appName}/>
-      <button bind:this={gameLauncher} aria-expanded={menu} aria-controls="game-menu" onclick={event => { map.resetInteraction(); syncMenuPosition(); menu = !menu; if (menu) void tick().then(() => [...document.querySelectorAll<HTMLButtonElement>('#game-menu button')].find(button => !button.disabled && button.getClientRects().length)?.focus({ preventScroll: true })); }}>{text.game} ▾</button>
+      <button class="game-launcher" bind:this={gameLauncher} aria-expanded={!!menu && menuLauncher === gameLauncher} aria-controls="game-menu" onclick={event => toggleMenu('list', event.currentTarget)}>{text.menu} ▾</button>
+      <div class="menu-bar" role="group" aria-label={text.game}>
+        {#each menuBar as group (group.id)}
+          <button data-menu-launcher={group.id} aria-expanded={menu === group.id && menuLauncher?.dataset.menuLauncher === group.id} aria-controls="game-menu" onclick={event => toggleMenu(group.id, event.currentTarget)}>{text[group.labelKey]} ▾</button>
+        {/each}
+      </div>
       <div class="transport">
         <button disabled={clockDisabled} onclick={() => model.send({ kind: read!.paused ? 'run' : 'pause' })}>{read?.paused ? '▶' : 'Ⅱ'} {text[read?.paused ? 'run' : 'pause']}</button>
         <button class="step" disabled={clockDisabled || !read?.paused} onclick={() => model.send({ kind: 'step' })}>▶| {text.step}</button>
@@ -381,19 +471,42 @@
     </div>
   {/if}
   <main class="map-stage" class:fleet-open={panel==='fleet'} class:fleet-picking={panel==='fleet'&&deploymentPicking} class:with-catalog={live && catalogOpen && !panel}>
-    <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} informationTrainId={informationTrainId} oninformationselect={chooseInformationTrain} inputSuspended={synchronizing || menu || !!navigation || creditsOpen || !!optionalCredits || licenseOpen} selection={mapSelection} ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{catalogOpen=false;}} oncatalog={showCatalog} onfleet={source => openPanel('fleet', source)}/>
+    <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} informationTrainId={informationTrainId} oninformationselect={chooseInformationTrain} inputSuspended={synchronizing || !!menu || !!navigation || creditsOpen || !!optionalCredits || licenseOpen} selection={mapSelection} ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{catalogOpen=false;}} oncatalog={showCatalog} onfleet={source => openPanel('fleet', source)}/>
     {#if live && menu}
       <button class="menu-dismiss" tabindex="-1" aria-label={text.closeMenu} onpointerdown={event => { event.preventDefault(); map.resetInteraction(); }} onclick={closeMenu}></button>
-      <nav id="game-menu" class="game-menu" aria-label={text.game} use:toolbar={'vertical'} style:left={`${menuLeft}px`} style:top={`${menuTop}px`}>
-        {#if terrain||mixed}<button disabled={clockDisabled} onclick={()=>requestTool('terrain')}>{text.terrainTool}</button>{/if}
-        <button class="overflow-step" disabled={clockDisabled || !read?.paused} onclick={() => model.send({ kind: 'step' })}>{text.step}</button>
-        {#each Object.entries(panels).filter(([id]) => id !== 'inspector' && id !== 'fleet') as [id, label]}<button aria-expanded={id === 'catalog' && reference ? catalogOpen && !panel : panel === id} aria-controls={id === 'catalog' && reference ? 'building-catalog' : 'primary-panel'} onclick={event => openPanel(id as Panel, event.currentTarget)}>{text[label]}</button>{/each}
-        <button aria-haspopup="dialog" onclick={() => { map.resetInteraction(); closeMenu(); creditsOpen = true; }}>{text.credits}</button>
-        {#each enabledPacks as pack (pack.id)}
-          <button aria-haspopup="dialog" onclick={() => { map.resetInteraction(); closeMenu(); optionalCredits = pack; }}>{creditFor(pack,view.locale).button}</button>
-        {/each}
-        <button aria-haspopup="dialog" onclick={() => { map.resetInteraction(); closeMenu(); licenseOpen = true; }}>{text.license}</button>
+      <nav id="game-menu" class="game-menu" aria-label={menu === 'list' ? text.menu : text[menuBar.find(g => g.id === menu)!.labelKey]} use:toolbar={'vertical'} use:menuArrows style:left={`${menuLeft}px`} style:top={`${menuTop}px`}>
+        {#if menu === 'list'}
+          <button class="overflow-step" disabled={clockDisabled || !read?.paused} onclick={() => model.send({ kind: 'step' })}>{text.step}</button>
+          {#each menuBar as group (group.id)}
+            <button data-menu-open={group.id} aria-haspopup="true" onclick={() => openSubmenu(group.id)}><span class="menu-label">{text[group.labelKey]}</span><span aria-hidden="true">▸</span></button>
+          {/each}
         {#if reference}<p data-testid="menu-game-time">{formatGameTime(read!.tick,view.locale)}</p><p>{worldHint}</p>{:else}<p>{text.tick} {new Intl.NumberFormat(view.locale).format(BigInt(read!.tick))} · {text.cash} {new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}</p>{/if}
+        {:else}
+          {@const entry = menuBar.find(g => g.id === menu)!}
+          {#if menuLauncher === gameLauncher}<button class="menu-back" onclick={() => backToGame(entry.id)}><span aria-hidden="true">◂</span> {text.menu}</button>{/if}
+          {#each entry.groups.map(id => menuGroups.find(g => g.id === id)!) as group (group.id)}
+          <div class="menu-group" role="group" aria-labelledby={`menu-group-${group.id}`} data-menu-group={group.id}>
+          {#if entry.groups.length > 1 || menuLauncher === gameLauncher}<h3 id={`menu-group-${group.id}`}>{text[group.labelKey]}</h3>{:else}<span id={`menu-group-${group.id}`} hidden>{text[group.labelKey]}</span>{/if}
+          {#each group.items.filter(menuVisible) as item (item.sources[0])}
+            {#if item.separator}<hr/>{/if}
+            {#if item.target.kind === 'optional-credits'}
+              {#each enabledPacks as pack (pack.id)}
+                <button aria-haspopup="dialog" data-menu-source={item.sources.join(' ')} onclick={() => { map.resetInteraction(); closeMenu(); optionalCredits = pack; }}>{creditFor(pack,view.locale).button}</button>
+              {/each}
+            {:else}
+              {@const target = item.target}
+              <button data-menu-source={item.sources.join(' ')} disabled={menuDisabled(item)} aria-keyshortcuts={item.shortcut}
+                aria-haspopup={target.kind === 'credits' || target.kind === 'license' ? 'dialog' : undefined}
+                aria-expanded={primaryMenuItem(item) && target.kind === 'panel' ? (target.panel === 'catalog' && reference ? catalogOpen && !panel : panel === target.panel) : undefined}
+                aria-controls={target.kind === 'panel' ? (target.panel === 'catalog' && reference ? 'building-catalog' : 'primary-panel') : undefined}
+                onclick={event => chooseMenu(item, event.currentTarget)}>
+                <span class="menu-label">{text[item.labelKey]}</span>{#if item.icon}<img class="menu-icon" class:menu-banner={item.icon === 'securities'} src={item.icon === 'bank' ? bankIcon : securitiesIcon} alt="" width={item.icon === 'bank' ? 24 : 64} height={item.icon === 'bank' ? 24 : 16}/>{/if}{#if item.shortcut}<kbd aria-hidden="true">{item.shortcut === 'Control+Q' ? 'Ctrl+Q' : 'Ctrl+M'}</kbd>{/if}
+              </button>
+            {/if}
+          {/each}
+          </div>
+          {/each}
+        {/if}
       </nav>
     {/if}
     {#if live && catalogOpen && !panel}
@@ -408,7 +521,7 @@
       {/snippet}
       <PanelFrame locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || panel === 'shares' || (panel === 'inspector' && (mapSelection?.kind === 'station'||!!platformSelection||!!cityStadium))} footer={panel === 'inspector' ? platformSelection ? platformActions : mapSelection?.kind === 'station' ? stationActions : undefined : undefined}>
         {#if panel === 'fleet'}
-          <FleetControls picked={deploymentPicked} onmap={v=>{deploymentPicking=v;if(v){deploymentPicked=undefined;map?.focusMap();}}} onpreview={p=>{deploymentPreview=p;}} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||menu||!!navigation||creditsOpen||!!optionalCredits||licenseOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
+          <FleetControls picked={deploymentPicked} onmap={v=>{deploymentPicking=v;if(v){deploymentPicked=undefined;map?.focusMap();}}} onpreview={p=>{deploymentPreview=p;}} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||!!menu||!!navigation||creditsOpen||!!optionalCredits||licenseOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
         {:else if panel === 'stations'}
           <StationList {model} {view} selected={informationStationId} onselect={id=>request(()=>{informationStationId=id;})} onmove={moveStation} oninspect={inspectStation}/>
         {:else if panel === 'inspector'}

@@ -15,6 +15,8 @@
  export function usesAutomaticPick(){return tab==='building'?building?.usesAutomaticPick():tab==='passage'?passage?.usesAutomaticPick():platform?.usesAutomaticPick();}
  export function pickPolicy(){return tab==='passage'?passage?.pickPolicy()??{kind:'thinPlatformOrGround' as const}:tab==='platform'?platform?.pickPolicy()??{kind:'railOrGround' as const}:{kind:'ground' as const};}
  export function selectBuilding(){if(tab!=='building')select('building');}
+ // P9-03: Rail → 跨線橋 opens the station task on its footbridge page.
+ export function enter(value:'passage'){if(tab!==value)select(value);}
  function select(value:'building'|'platform'|'passage'){cancelDraft();onpick();tab=value;if(value==='passage')onpassage();}
 </script>
 <section class="tool-card track-task station-task" aria-label={text.stationTask}>

@@ -1,0 +1,1633 @@
+{
+  "schemaVersion": 1,
+  "slices": {
+    "P9-03": {
+      "title": "Menu, toolbar and shortcut equivalence",
+      "status": "delivered",
+      "deliveredOn": "2026-12-07",
+      "scope": "bundled browser/portable",
+      "runtimeStatus": "Four menu launchers, tool strip and Ctrl+Q/Ctrl+M bound; no simulation, protocol, save or content change.",
+      "counts": {
+        "residue": 87,
+        "adaptation": 9,
+        "menuSources": 58,
+        "toolbarButtons": 14,
+        "rows": 12,
+        "consumerTexts": 19
+      },
+      "decisions": [
+        "P9-D007",
+        "P9-D012",
+        "P9-D018"
+      ],
+      "adaptations": [
+        {
+          "id": "P9-03-A01",
+          "topic": "Quit and Ctrl+Q",
+          "source": "menuQuit calls Form.Close(); OnClosing asks \"ゲームを保存しないで終了しますか？\" (Yes/No, default No) once the clock passes three days.",
+          "port": "File → Leave game and Ctrl+Q run the existing Leave game, with its unsaved-draft decision. The shared world keeps running on the server, so leaving loses no game state and the save prompt has nothing to protect (MAN-M01: Exit → participant Leave)."
+        },
+        {
+          "id": "P9-03-A02",
+          "topic": "Open and Save",
+          "source": "Two items opening the open-file and save-file dialogs.",
+          "port": "One \"Save and restore\" item; the panel serves slots, checkpoint, download and upload for both."
+        },
+        {
+          "id": "P9-03-A03",
+          "topic": "Bulldoze menu item",
+          "source": "tbBulldoze has no menu item (P9-02 equivalence).",
+          "port": "Construction → Remove opens the same task, so every toolbar task has a menu equivalent (MAN-A01)."
+        },
+        {
+          "id": "P9-03-A04",
+          "topic": "Height-cut window",
+          "source": "View → ハイトカット(&H) submenu and ハイトカットウィンドウ.",
+          "port": "One \"Height cut\" item opens the View panel slider (P9-D007). The cut steps stay with P9-06."
+        },
+        {
+          "id": "P9-03-A05",
+          "topic": "Menu items open, toolbar buttons toggle",
+          "source": "A controller menu item and its toolbar button run the same Command; ExAV does not toggle a tool off.",
+          "port": "A menu item always opens its task; the tool strip button and letter shortcut keep the port toggle back to Inspect. A source mode (footbridge, ground cover, land trading, terrain scope, speed section, fleet page) is selected on entry."
+        },
+        {
+          "id": "P9-03-A06",
+          "topic": "Plugin menu order",
+          "source": "Set.getOne over an identity Hashtable gives two admissible Rail orders and unordered View/Construction plugin groups (P9-F011).",
+          "port": "Rail: 速度制限 before the separator, 機関庫 before 鉄橋/ガード高架/トンネル (fixture rail-orders admissible[2]). View and Construction plugin groups: the P9-02 fixture listing."
+        },
+        {
+          "id": "P9-03-A07",
+          "topic": "Mnemonics",
+          "source": "&-mnemonics with four collisions and 新規作成&(N) (P9-F015).",
+          "port": "No access-key mnemonics: the Game menu has roving arrow/Home/End focus, and browsers reserve Alt+letter. Item labels drop (&X) and the trailing \"...\"."
+        },
+        {
+          "id": "P9-03-A09",
+          "topic": "Four launchers over the seven menus (owner direction 7 December)",
+          "source": "Seven top-level menus: ファイル, 表示, 鉄道, 道路, 工事, 設定, ヘルプ (merge orders 0–6).",
+          "port": "From 1100 px: command-bar launchers Game (File, Settings and Help sections), View, Railway and Construction (Road and Construction sections). Below 1100 px: one Menu launcher listing the four, each opening with Back. Every source menu keeps its heading, item order and items; one long menu was too long, and seven launchers needed 1200 px."
+        },
+        {
+          "id": "P9-03-A10",
+          "topic": "Settings section (owner direction 7 December)",
+          "source": "View → 発展パラメータ調整 sits in the View menu; the View panel is a port addition.",
+          "port": "Game → Settings holds Settings, View and Development settings; View keeps the source order of its remaining items."
+        },
+        {
+          "id": "P9-03-A08",
+          "topic": "Bank and securities icons (P9-D018)",
+          "source": "bank_icon.bmp (32×32) and SEC_icon.bmp (64×16) are embedded but never loaded (P9-F012).",
+          "port": "Shown after the labels of View → Bank counter (24×24 CSS from 32×32) and View → Stock market (64×16, native) as decorative images (alt=\"\"), so every label keeps one start edge. Kept as an experiment; the owner confirms the look (P9-D018)."
+        }
+      ],
+      "menu": [
+        {
+          "group": "file",
+          "sources": [
+            {
+              "source": "menuItem_File_New",
+              "fixtureText": "新規作成&(N)..."
+            },
+            {
+              "source": "MenuItem_File_Open",
+              "fixtureText": "開く(&O)..."
+            },
+            {
+              "source": "MenuItem_File_Save",
+              "fixtureText": "保存(&S)..."
+            },
+            {
+              "source": "port:session",
+              "fixtureText": null
+            },
+            {
+              "source": "menuQuit",
+              "fixtureText": "終了(&Q)"
+            }
+          ]
+        },
+        {
+          "group": "view",
+          "sources": [
+            {
+              "source": "MenuItem_OpenMap",
+              "fixtureText": "マップ(&M)"
+            },
+            {
+              "source": "menuItem_balanceSheet",
+              "fixtureText": "バランスシート(&B)"
+            },
+            {
+              "source": "{12DB2C30-14B2-426D-B324-639BE17268C5}",
+              "fixtureText": "売上情報(&S)"
+            },
+            {
+              "source": "{7A5AE360-0974-4e6a-A7BB-70A3906C406E}",
+              "fixtureText": "子会社売買(&U)"
+            },
+            {
+              "source": "{533F5EF1-2E97-46aa-A231-49BB0D2A724D}",
+              "fixtureText": "列車情報(&I)"
+            },
+            {
+              "source": "{25FBD928-C82D-4EB3-C477-D08AC8A5504F}",
+              "fixtureText": "保有株式一覧"
+            },
+            {
+              "source": "{8254AA45-A93B-4989-C477-3D3BD31F7A8D}",
+              "fixtureText": "借入金・預金一覧"
+            },
+            {
+              "source": "{C7E08038-DADA-46FD-C477-AEB5A4112B1C}",
+              "fixtureText": "建物類別一覧"
+            },
+            {
+              "source": "{6DC3BD54-6282-4522-A157-C4E15FFF21CE}",
+              "fixtureText": "駅一覧"
+            },
+            {
+              "source": "core/world/development/LandValueInspectorPlugin.cs",
+              "fixtureText": "地価の検査"
+            },
+            {
+              "source": "plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide",
+              "fixtureText": "架線柱を非表示"
+            },
+            {
+              "source": "plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs",
+              "fixtureText": "証券会社"
+            },
+            {
+              "source": "plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs",
+              "fixtureText": "試験列車の色設定"
+            },
+            {
+              "source": "plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs",
+              "fixtureText": "銀行"
+            },
+            {
+              "source": "menuItem_heightCut",
+              "fixtureText": "ハイトカット(&H)"
+            },
+            {
+              "source": "menuItem_heightCutWnd",
+              "fixtureText": "ハイトカットウィンドウ"
+            },
+            {
+              "source": "menuItem_trainTracking",
+              "fixtureText": "列車追跡(&T)"
+            }
+          ]
+        },
+        {
+          "group": "rail",
+          "sources": [
+            {
+              "source": "menuItem_RailRoadConstruction",
+              "fixtureText": "線路工事(&R)..."
+            },
+            {
+              "source": "menuItem_SlopeRailRoad",
+              "fixtureText": "勾配工事(&S)..."
+            },
+            {
+              "source": "menuItem_Platform",
+              "fixtureText": "駅工事(&A)..."
+            },
+            {
+              "source": "menuItem_stationPassageway",
+              "fixtureText": "跨線橋(&P)..."
+            },
+            {
+              "source": "menuItem_railStationary",
+              "fixtureText": "アクセサリ(&C)..."
+            },
+            {
+              "source": "plugins/org.kohsuke.freetrain.rail.signal/src/MenuContributionImpl.cs",
+              "fixtureText": "信号(&G)..."
+            },
+            {
+              "source": "plugins/SpeedLimit/MenuContributionImpl.cs#0",
+              "fixtureText": "速度制限区間"
+            },
+            {
+              "source": "plugins/SpeedLimit/MenuContributionImpl.cs#1",
+              "fixtureText": "速度制限区間（勾配）"
+            },
+            {
+              "source": "plugins/SpeedLimit/MenuContributionImpl.cs#2",
+              "fixtureText": "鉄道上以外の速度制限削除"
+            },
+            {
+              "source": "menuItem_TrainPlacement",
+              "fixtureText": "車両配置(&T)..."
+            },
+            {
+              "source": "menuItem_TrainTrading",
+              "fixtureText": "車両購入(&B)..."
+            },
+            {
+              "source": "{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}",
+              "fixtureText": "ダイヤ設定(&I)"
+            },
+            {
+              "source": "plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs",
+              "fixtureText": "架線柱..."
+            },
+            {
+              "source": "plugins/org.kohsuke.freetrain.rail.garage/src/TrainGarage.cs",
+              "fixtureText": "機関庫"
+            },
+            {
+              "source": "core/world/rail/BridgeRail.cs",
+              "fixtureText": "鉄橋"
+            },
+            {
+              "source": "core/world/rail/StealSupportedRailContributionImpl.cs",
+              "fixtureText": "ガード高架"
+            },
+            {
+              "source": "core/world/rail/TunnelRail.cs",
+              "fixtureText": "トンネル"
+            }
+          ]
+        },
+        {
+          "group": "road",
+          "sources": [
+            {
+              "source": "core/framework/MainWindow.cs#road",
+              "fixtureText": "道路工事"
+            },
+            {
+              "source": "plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs",
+              "fixtureText": "アクセサリ(&A)..."
+            },
+            {
+              "source": "plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs",
+              "fixtureText": "自動車(&A)..."
+            }
+          ]
+        },
+        {
+          "group": "construction",
+          "sources": [
+            {
+              "source": "plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs",
+              "fixtureText": "建物総合(&S)..."
+            },
+            {
+              "source": "menuItem_terrain",
+              "fixtureText": "整地(仮)(&M)..."
+            },
+            {
+              "source": "menuItem_land",
+              "fixtureText": "地表(&S)..."
+            },
+            {
+              "source": "menuItem_landProperty",
+              "fixtureText": "土地売買(&L)..."
+            },
+            {
+              "source": "plugins/jp.co.tripod.chiname.lib.halfvoxel/MenuContributionImpl.cs",
+              "fixtureText": "半ボクセル建築(&H)..."
+            },
+            {
+              "source": "plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs",
+              "fixtureText": "サッカースタジアム"
+            },
+            {
+              "source": "plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs",
+              "fixtureText": "地形操作（範囲指定）"
+            },
+            {
+              "source": "plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs",
+              "fixtureText": "雛壇と切り通し"
+            },
+            {
+              "source": "port:bulldoze",
+              "fixtureText": null
+            }
+          ]
+        },
+        {
+          "group": "settings",
+          "sources": [
+            {
+              "source": "menuItem_option",
+              "fixtureText": "オプション(&O)..."
+            },
+            {
+              "source": "port:view",
+              "fixtureText": null
+            },
+            {
+              "source": "core/world/development/DevelopConfigurePlugin.cs",
+              "fixtureText": "発展パラメータ調整"
+            }
+          ]
+        },
+        {
+          "group": "help",
+          "sources": [
+            {
+              "source": "menuItem_onlineHelp",
+              "fixtureText": "オンラインヘルプ(&O)"
+            },
+            {
+              "source": "port:credits",
+              "fixtureText": null
+            },
+            {
+              "source": "port:optional-credits",
+              "fixtureText": null
+            },
+            {
+              "source": "port:license",
+              "fixtureText": null
+            }
+          ]
+        }
+      ],
+      "menuOrderChoice": {
+        "railAdmissibleIndex": 2,
+        "finding": "P9-F011",
+        "adaptation": "P9-03-A06"
+      },
+      "notShown": [
+        {
+          "source": "menuItem_listPlugins",
+          "owner": "P9-13 installed plugins"
+        },
+        {
+          "source": "mruMenuItem",
+          "owner": "P10 recent files"
+        },
+        {
+          "source": "menuItem_music",
+          "owner": "BGM deferred (OWNER-AUDIO-2026-10-27)"
+        },
+        {
+          "source": "menuItem_soundEffect",
+          "owner": "P9-09 effect switch (Settings panel today)"
+        },
+        {
+          "source": "menuItem_About",
+          "owner": "P9-13 About"
+        }
+      ],
+      "relocated": [
+        {
+          "source": "core/world/development/DevelopConfigurePlugin.cs",
+          "sourceMenu": "view",
+          "portMenu": "settings",
+          "adaptation": "P9-03-A10"
+        }
+      ],
+      "toolbar": [
+        {
+          "toolbar": "tbTimer",
+          "port": "command bar Run/Pause and Game speed",
+          "menu": null,
+          "fixtureMenu": null,
+          "adaptation": null
+        },
+        {
+          "toolbar": "tbRailRoad",
+          "port": "build",
+          "menu": "menuItem_RailRoadConstruction",
+          "fixtureMenu": [
+            "鉄道(&R)",
+            "線路工事(&R)..."
+          ],
+          "adaptation": null
+        },
+        {
+          "toolbar": "tbSlope",
+          "port": "slope",
+          "menu": "menuItem_SlopeRailRoad",
+          "fixtureMenu": [
+            "鉄道(&R)",
+            "勾配工事(&S)..."
+          ],
+          "adaptation": null
+        },
+        {
+          "toolbar": "tbStation",
+          "port": "station",
+          "menu": "menuItem_Platform",
+          "fixtureMenu": [
+            "鉄道(&R)",
+            "駅工事(&A)..."
+          ],
+          "adaptation": null
+        },
+        {
+          "toolbar": "tbRRAcc",
+          "port": "stationary",
+          "menu": "menuItem_railStationary",
+          "fixtureMenu": [
+            "鉄道(&R)",
+            "アクセサリ(&C)..."
+          ],
+          "adaptation": null
+        },
+        {
+          "toolbar": "tbTrainPlacement",
+          "port": "fleet",
+          "menu": "menuItem_TrainPlacement",
+          "fixtureMenu": [
+            "鉄道(&R)",
+            "車両配置(&T)..."
+          ],
+          "adaptation": null
+        },
+        {
+          "toolbar": "tbTrainTrading",
+          "port": "fleet",
+          "menu": "menuItem_TrainTrading",
+          "fixtureMenu": [
+            "鉄道(&R)",
+            "車両購入(&B)..."
+          ],
+          "adaptation": null
+        },
+        {
+          "toolbar": "tbTrainDiagram",
+          "port": "fleet",
+          "menu": "{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}",
+          "fixtureMenu": [
+            "鉄道(&R)",
+            "ダイヤ設定(&I)"
+          ],
+          "adaptation": null
+        },
+        {
+          "toolbar": "tbTerrain",
+          "port": "terrain",
+          "menu": "menuItem_terrain",
+          "fixtureMenu": [
+            "工事(&C)",
+            "整地(仮)(&M)..."
+          ],
+          "adaptation": null
+        },
+        {
+          "toolbar": "tbStruct",
+          "port": "city",
+          "menu": "plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs",
+          "fixtureMenu": [
+            "工事(&C)",
+            "建物総合(&S)..."
+          ],
+          "adaptation": null
+        },
+        {
+          "toolbar": "tbBulldoze",
+          "port": "remove",
+          "menu": "port:bulldoze",
+          "fixtureMenu": null,
+          "adaptation": "P9-03-A03"
+        },
+        {
+          "toolbar": "viewDayAndNight",
+          "port": "View panel appearance (P9-05)",
+          "menu": null,
+          "fixtureMenu": null,
+          "adaptation": null
+        },
+        {
+          "toolbar": "viewAlwaysDay",
+          "port": "View panel appearance (P9-05)",
+          "menu": null,
+          "fixtureMenu": null,
+          "adaptation": null
+        },
+        {
+          "toolbar": "viewAlwaysNight",
+          "port": "View panel appearance (P9-05)",
+          "menu": null,
+          "fixtureMenu": null,
+          "adaptation": null
+        }
+      ],
+      "shortcuts": [
+        {
+          "keys": "Control+Q",
+          "source": "menuQuit",
+          "destination": "Leave game",
+          "adaptation": "P9-03-A01"
+        },
+        {
+          "keys": "Control+M",
+          "source": "MenuItem_OpenMap",
+          "destination": "focus the map view",
+          "decision": "P9-D007"
+        }
+      ],
+      "icons": [
+        {
+          "file": "web/public/assets/menu-bank.png",
+          "source": "content/bundled-v2/source/trunk/plugins/jp.co.tripod.chiname.financial.bank/bank_icon.bmp",
+          "menu": "plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs",
+          "kept": true,
+          "ownerReview": "requested"
+        },
+        {
+          "file": "web/public/assets/menu-securities.png",
+          "source": "content/bundled-v2/source/trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.bmp",
+          "menu": "plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs",
+          "kept": true,
+          "ownerReview": "requested"
+        }
+      ],
+      "rows": [
+        {
+          "id": "MAN-A01",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Every in-scope toolbar task opens the same task and options from the Game menu; EN/JA desktop, narrow, touch and Observer."
+        },
+        {
+          "id": "MAN-E01",
+          "status": "partial",
+          "remaining": [
+            "P9-04",
+            "P9-05"
+          ],
+          "evidence": "Task groups reachable from tool strip and menu; clock speeds (P9-04) and appearance modes (P9-05) remain."
+        },
+        {
+          "id": "MAN-M01",
+          "status": "partial",
+          "remaining": [
+            "P9-13"
+          ],
+          "evidence": "New, Open/Save and Exit → Leave game; installed-plugin list remains with P9-13, MRU with P10."
+        },
+        {
+          "id": "MAN-M02",
+          "status": "partial",
+          "remaining": [
+            "P9-06",
+            "P9-07"
+          ],
+          "evidence": "Every View capability has a menu item; Map focuses the map (Ctrl+M). Height-cut steps (P9-06) and tracking/minimap (P9-07) remain."
+        },
+        {
+          "id": "MAN-M03",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Every Railway item, including footbridge, speed-limit sections, placement, purchase and timetables."
+        },
+        {
+          "id": "MAN-M04",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Road group: road construction with its styles; accessory/car items open the same task (P7-24 disposition)."
+        },
+        {
+          "id": "MAN-M05",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Construction group: buildings, terrain scopes, ground cover, land trading, half-voxel, stadium."
+        },
+        {
+          "id": "MAN-O01",
+          "status": "partial",
+          "remaining": [
+            "P9-04"
+          ],
+          "evidence": "Task shortcut roles kept; the pause/speed split is P9-04."
+        },
+        {
+          "id": "MAN-O02",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "File → New world reaches both creation routes in the New world panel."
+        },
+        {
+          "id": "MAN-O03",
+          "status": "partial",
+          "remaining": [
+            "P9-07"
+          ],
+          "evidence": "Balance sheet and the View reports reachable; tracking remains with P9-07. Video/debug stay excluded."
+        },
+        {
+          "id": "MAN-T01",
+          "status": "partial",
+          "remaining": [
+            "P9-04"
+          ],
+          "evidence": "Time stays in the command bar; source speed choices are P9-04."
+        },
+        {
+          "id": "DEV-P08",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Every in-scope code menu contribution (mergeMenu) traced to a registry destination in menuGroups."
+        }
+      ],
+      "texts": [
+        {
+          "path": "core/contributions/dock/DockingContribution.cs",
+          "count": 10,
+          "disposition": "Designer and plugin-loader literals (XML element names, executor registration, docking menu captions) with no player-visible wording. The browser registry labels replace them; P9-15 classifies the candidates.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/util/command/CommandManager.cs",
+          "count": 5,
+          "disposition": "Designer and plugin-loader literals (XML element names, executor registration, docking menu captions) with no player-visible wording. The browser registry labels replace them; P9-15 classifies the candidates.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/util/controls/ToolBarCustomizerUI.cs",
+          "count": 4,
+          "disposition": "Designer and plugin-loader literals (XML element names, executor registration, docking menu captions) with no player-visible wording. The browser registry labels replace them; P9-15 classifies the candidates.",
+          "step": "P9-15"
+        }
+      ],
+      "witnesses": {
+        "menu-bar": {
+          "destination": "Menu launchers: seven source menus under Game, View, Railway and Construction (game-ui.ts menuGroups, menuBar; P9-03-A09)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "menu-file": {
+          "destination": "Game ▾ → File section: New world, Save and restore, Session, Leave game",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "menu-view": {
+          "destination": "View ▾: reports, lists, banking, shares, view options",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "menu-rail": {
+          "destination": "Railway ▾, one admissible plugin order (P9-F011)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "menu-construction": {
+          "destination": "Construction ▾: Road and Construction sections",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "menu-popup": {
+          "destination": "A launcher opens its menu (aria-expanded, roving focus, Left/Right between menus, Escape)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "quit": {
+          "destination": "menuQuit → Leave game, Ctrl+Q (P9-03-A01)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "new-world": {
+          "destination": "menuItem_File_New → New world panel",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "saves": {
+          "destination": "File Open/Save → Save and restore panel (P9-03-A02)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "balance-sheet": {
+          "destination": "menuItem_balanceSheet → Balance sheet panel",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "options": {
+          "destination": "menuItem_option → Settings panel",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "track": {
+          "destination": "Track task: tool strip Build track ↔ Railway → Track",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "slope": {
+          "destination": "Slope task: tool strip ↔ Railway → Slope",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "station": {
+          "destination": "Station task: tool strip ↔ Railway → Stations",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "passage": {
+          "destination": "Station task, footbridge page: Railway → Footbridge",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md",
+            "web/src/StationControls.svelte",
+            "web/src/LandControls.svelte",
+            "web/src/CornerTerrainControls.svelte",
+            "web/src/TrackControls.svelte",
+            "web/src/FleetControls.svelte"
+          ]
+        },
+        "stationary": {
+          "destination": "Railway accessories task: tool strip ↔ Railway → Railway accessories",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "fleet-place": {
+          "destination": "Trains panel, owned trains page: Railway → Place trains",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md",
+            "web/src/StationControls.svelte",
+            "web/src/LandControls.svelte",
+            "web/src/CornerTerrainControls.svelte",
+            "web/src/TrackControls.svelte",
+            "web/src/FleetControls.svelte"
+          ]
+        },
+        "fleet-buy": {
+          "destination": "Trains panel, purchase page: tool strip Trains ↔ Railway → Buy trains",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md",
+            "web/src/StationControls.svelte",
+            "web/src/LandControls.svelte",
+            "web/src/CornerTerrainControls.svelte",
+            "web/src/TrackControls.svelte",
+            "web/src/FleetControls.svelte"
+          ]
+        },
+        "fleet-diagram": {
+          "destination": "Trains panel, controller page: Railway → Controller manager",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md",
+            "web/src/StationControls.svelte",
+            "web/src/LandControls.svelte",
+            "web/src/CornerTerrainControls.svelte",
+            "web/src/TrackControls.svelte",
+            "web/src/FleetControls.svelte"
+          ]
+        },
+        "terrain": {
+          "destination": "Terrain task, paint scope: tool strip ↔ Construction → Modify terrain",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md",
+            "web/src/StationControls.svelte",
+            "web/src/LandControls.svelte",
+            "web/src/CornerTerrainControls.svelte",
+            "web/src/TrackControls.svelte",
+            "web/src/FleetControls.svelte"
+          ]
+        },
+        "bulldoze": {
+          "destination": "Remove task: tool strip ↔ Construction → Remove (P9-03-A03)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "ground": {
+          "destination": "Land task, ground cover: Construction → Ground cover",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md",
+            "web/src/StationControls.svelte",
+            "web/src/LandControls.svelte",
+            "web/src/CornerTerrainControls.svelte",
+            "web/src/TrackControls.svelte",
+            "web/src/FleetControls.svelte"
+          ]
+        },
+        "land-trading": {
+          "destination": "Land task, trading: tool strip ↔ Construction → Land trading",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md",
+            "web/src/StationControls.svelte",
+            "web/src/LandControls.svelte",
+            "web/src/CornerTerrainControls.svelte",
+            "web/src/TrackControls.svelte",
+            "web/src/FleetControls.svelte"
+          ]
+        },
+        "city": {
+          "destination": "City buildings task: tool strip ↔ Construction → City buildings (runtime-bound toolbar index 10)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "special-items": {
+          "destination": "Special rail, special structure and road items: tools in Railway/Construction/Road groups",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "item-status": {
+          "destination": "Hidden status-bar descriptions (P9-F010): no visible effect, nothing ported",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "commands": {
+          "destination": "Registry command execution: chooseMenu/requestTool/openPanel and the tool strip",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "command-state": {
+          "destination": "Command update state: derived disabled/pressed/expanded attributes",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "shortcut-quit": {
+          "destination": "Ctrl+Q → Leave game (menuShortcut)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "map-menu": {
+          "destination": "Map-window View items merged into the View group (P9-D007)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "docking": {
+          "destination": "Docking contents become registry panels with View menu items (P9-D012)",
+          "files": [
+            "web/src/App.svelte",
+            "web/src/MapView.svelte",
+            "web/src/PanelFrame.svelte",
+            "web/src/style.css",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        },
+        "toolbar-layout": {
+          "destination": "Toolbar docking/customizing replaced by the fixed command bar and tool strip (P9-D012)",
+          "files": [
+            "web/src/App.svelte",
+            "web/src/MapView.svelte",
+            "web/src/PanelFrame.svelte",
+            "web/src/style.css",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-menus.md"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/MainWindow.cs:50659:mi:Click:handle",
+          "disposition": "p9-residue",
+          "binding": "special-items",
+          "destination": "Special rail, special structure and road items: tools in Railway/Construction/Road groups"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/MainWindow.cs:51405:mi:Click:handle",
+          "disposition": "p9-residue",
+          "binding": "special-items",
+          "destination": "Special rail, special structure and road items: tools in Railway/Construction/Road groups"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/MainWindow.cs:52162:mi:Click:handle",
+          "disposition": "p9-residue",
+          "binding": "special-items",
+          "destination": "Special rail, special structure and road items: tools in Railway/Construction/Road groups"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuQuit",
+          "disposition": "p9-residue",
+          "binding": "quit",
+          "destination": "menuQuit → Leave game, Ctrl+Q (P9-03-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:MenuItem_File_Save",
+          "disposition": "p9-residue",
+          "binding": "saves",
+          "destination": "File Open/Save → Save and restore panel (P9-03-A02)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:MenuItem_File_Open",
+          "disposition": "p9-residue",
+          "binding": "saves",
+          "destination": "File Open/Save → Save and restore panel (P9-03-A02)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_File_New",
+          "disposition": "p9-residue",
+          "binding": "new-world",
+          "destination": "menuItem_File_New → New world panel"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_balanceSheet",
+          "disposition": "p9-residue",
+          "binding": "balance-sheet",
+          "destination": "menuItem_balanceSheet → Balance sheet panel"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_RailRoadConstruction",
+          "disposition": "p9-residue",
+          "binding": "track",
+          "destination": "Track task: tool strip Build track ↔ Railway → Track"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:tbRailRoad",
+          "disposition": "p9-residue",
+          "binding": "track",
+          "destination": "Track task: tool strip Build track ↔ Railway → Track"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_SlopeRailRoad",
+          "disposition": "p9-residue",
+          "binding": "slope",
+          "destination": "Slope task: tool strip ↔ Railway → Slope"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:tbSlope",
+          "disposition": "p9-residue",
+          "binding": "slope",
+          "destination": "Slope task: tool strip ↔ Railway → Slope"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_Platform",
+          "disposition": "p9-residue",
+          "binding": "station",
+          "destination": "Station task: tool strip ↔ Railway → Stations"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:tbStation",
+          "disposition": "p9-residue",
+          "binding": "station",
+          "destination": "Station task: tool strip ↔ Railway → Stations"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_stationPassageway",
+          "disposition": "p9-residue",
+          "binding": "passage",
+          "destination": "Station task, footbridge page: Railway → Footbridge"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_railStationary",
+          "disposition": "p9-residue",
+          "binding": "stationary",
+          "destination": "Railway accessories task: tool strip ↔ Railway → Railway accessories"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:tbRRAcc",
+          "disposition": "p9-residue",
+          "binding": "stationary",
+          "destination": "Railway accessories task: tool strip ↔ Railway → Railway accessories"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_TrainPlacement",
+          "disposition": "p9-residue",
+          "binding": "fleet-place",
+          "destination": "Trains panel, owned trains page: Railway → Place trains"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:tbTrainPlacement",
+          "disposition": "p9-residue",
+          "binding": "fleet-place",
+          "destination": "Trains panel, owned trains page: Railway → Place trains"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:tbTrainDiagram",
+          "disposition": "p9-residue",
+          "binding": "fleet-diagram",
+          "destination": "Trains panel, controller page: Railway → Controller manager"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_TrainTrading",
+          "disposition": "p9-residue",
+          "binding": "fleet-buy",
+          "destination": "Trains panel, purchase page: tool strip Trains ↔ Railway → Buy trains"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:tbTrainTrading",
+          "disposition": "p9-residue",
+          "binding": "fleet-buy",
+          "destination": "Trains panel, purchase page: tool strip Trains ↔ Railway → Buy trains"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_terrain",
+          "disposition": "p9-residue",
+          "binding": "terrain",
+          "destination": "Terrain task, paint scope: tool strip ↔ Construction → Modify terrain"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:tbTerrain",
+          "disposition": "p9-residue",
+          "binding": "terrain",
+          "destination": "Terrain task, paint scope: tool strip ↔ Construction → Modify terrain"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:tbBulldoze",
+          "disposition": "p9-residue",
+          "binding": "bulldoze",
+          "destination": "Remove task: tool strip ↔ Construction → Remove (P9-03-A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_land",
+          "disposition": "p9-residue",
+          "binding": "ground",
+          "destination": "Land task, ground cover: Construction → Ground cover"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_landProperty",
+          "disposition": "p9-residue",
+          "binding": "land-trading",
+          "destination": "Land task, trading: tool strip ↔ Construction → Land trading"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_option",
+          "disposition": "p9-residue",
+          "binding": "options",
+          "destination": "menuItem_option → Settings panel"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:bar.Buttons[index]",
+          "disposition": "p9-residue",
+          "binding": "city",
+          "destination": "City buildings task: tool strip ↔ Construction → City buildings (runtime-bound toolbar index 10)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/util/command/CommandExecutor.cs:808:mi:Click:menuItem_Click",
+          "disposition": "p9-residue",
+          "binding": "commands",
+          "destination": "Registry command execution: chooseMenu/requestTool/openPanel and the tool strip"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/util/command/CommandExecutor.cs:1780:Parent:ButtonClick:handler",
+          "disposition": "p9-residue",
+          "binding": "commands",
+          "destination": "Registry command execution: chooseMenu/requestTool/openPanel and the tool strip"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/contributions/dock/DockingContribution.cs:control:menuItem = new MenuItem(:1",
+          "disposition": "adaptation",
+          "binding": "docking",
+          "destination": "Docking contents become registry panels with View menu items (P9-D012)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/contributions/dock/DockingContribution.cs:delegate:new CommandHandler(onUpdate):1",
+          "disposition": "adaptation",
+          "binding": "docking",
+          "destination": "Docking contents become registry panels with View menu items (P9-D012)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_file = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-file",
+          "destination": "Game ▾ → File section: New world, Save and restore, Session, Leave game"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_File_New = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-file",
+          "destination": "Game ▾ → File section: New world, Save and restore, Session, Leave game"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.MenuItem_File_Open = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-file",
+          "destination": "Game ▾ → File section: New world, Save and restore, Session, Leave game"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.MenuItem_File_Save = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-file",
+          "destination": "Game ▾ → File section: New world, Save and restore, Session, Leave game"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem2 = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-file",
+          "destination": "Game ▾ → File section: New world, Save and restore, Session, Leave game"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem3 = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-file",
+          "destination": "Game ▾ → File section: New world, Save and restore, Session, Leave game"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem1 = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-file",
+          "destination": "Game ▾ → File section: New world, Save and restore, Session, Leave game"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuQuit = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-file",
+          "destination": "Game ▾ → File section: New world, Save and restore, Session, Leave game"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_view = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-view",
+          "destination": "View ▾: reports, lists, banking, shares, view options"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_rail = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-rail",
+          "destination": "Railway ▾, one admissible plugin order (P9-F011)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_RailRoadConstruction = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-rail",
+          "destination": "Railway ▾, one admissible plugin order (P9-F011)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_SlopeRailRoad = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-rail",
+          "destination": "Railway ▾, one admissible plugin order (P9-F011)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_Platform = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-rail",
+          "destination": "Railway ▾, one admissible plugin order (P9-F011)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_stationPassageway = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-rail",
+          "destination": "Railway ▾, one admissible plugin order (P9-F011)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_railStationary = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-rail",
+          "destination": "Railway ▾, one admissible plugin order (P9-F011)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem5 = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-rail",
+          "destination": "Railway ▾, one admissible plugin order (P9-F011)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_TrainPlacement = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-rail",
+          "destination": "Railway ▾, one admissible plugin order (P9-F011)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_TrainTrading = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-rail",
+          "destination": "Railway ▾, one admissible plugin order (P9-F011)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem4 = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-rail",
+          "destination": "Railway ▾, one admissible plugin order (P9-F011)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_road = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-construction",
+          "destination": "Construction ▾: Road and Construction sections"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_construction = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-construction",
+          "destination": "Construction ▾: Road and Construction sections"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_terrain = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-construction",
+          "destination": "Construction ▾: Road and Construction sections"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_config = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "menu-bar",
+          "destination": "Menu launchers: seven source menus under Game, View, Railway and Construction (game-ui.ts menuGroups, menuBar; P9-03-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.tbRailRoad = new System.Windows.Forms.ToolBarButton(:1",
+          "disposition": "p9-residue",
+          "binding": "track",
+          "destination": "Track task: tool strip Build track ↔ Railway → Track"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.tbSlope = new System.Windows.Forms.ToolBarButton(:1",
+          "disposition": "p9-residue",
+          "binding": "slope",
+          "destination": "Slope task: tool strip ↔ Railway → Slope"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.tbStation = new System.Windows.Forms.ToolBarButton(:1",
+          "disposition": "p9-residue",
+          "binding": "station",
+          "destination": "Station task: tool strip ↔ Railway → Stations"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.tbRRAcc = new System.Windows.Forms.ToolBarButton(:1",
+          "disposition": "p9-residue",
+          "binding": "stationary",
+          "destination": "Railway accessories task: tool strip ↔ Railway → Railway accessories"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.tbTrainPlacement = new System.Windows.Forms.ToolBarButton(:1",
+          "disposition": "p9-residue",
+          "binding": "fleet-place",
+          "destination": "Trains panel, owned trains page: Railway → Place trains"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.tbTrainTrading = new System.Windows.Forms.ToolBarButton(:1",
+          "disposition": "p9-residue",
+          "binding": "fleet-buy",
+          "destination": "Trains panel, purchase page: tool strip Trains ↔ Railway → Buy trains"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.tbTrainDiagram = new System.Windows.Forms.ToolBarButton(:1",
+          "disposition": "p9-residue",
+          "binding": "fleet-diagram",
+          "destination": "Trains panel, controller page: Railway → Controller manager"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.tbSeparator = new System.Windows.Forms.ToolBarButton(:1",
+          "disposition": "p9-residue",
+          "binding": "toolbar-layout",
+          "destination": "Toolbar docking/customizing replaced by the fixed command bar and tool strip (P9-D012)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.tbTerrain = new System.Windows.Forms.ToolBarButton(:1",
+          "disposition": "p9-residue",
+          "binding": "terrain",
+          "destination": "Terrain task, paint scope: tool strip ↔ Construction → Modify terrain"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.tbStruct = new System.Windows.Forms.ToolBarButton(:1",
+          "disposition": "p9-residue",
+          "binding": "city",
+          "destination": "City buildings task: tool strip ↔ Construction → City buildings (runtime-bound toolbar index 10)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.separator = new System.Windows.Forms.ToolBarButton(:1",
+          "disposition": "p9-residue",
+          "binding": "toolbar-layout",
+          "destination": "Toolbar docking/customizing replaced by the fixed command bar and tool strip (P9-D012)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:mi = new MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "special-items",
+          "destination": "Special rail, special structure and road items: tools in Railway/Construction/Road groups"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:mi = new MenuItem(:2",
+          "disposition": "p9-residue",
+          "binding": "special-items",
+          "destination": "Special rail, special structure and road items: tools in Railway/Construction/Road groups"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:mi = new MenuItem(:3",
+          "disposition": "p9-residue",
+          "binding": "special-items",
+          "destination": "Special rail, special structure and road items: tools in Railway/Construction/Road groups"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new System.EventHandler(this.onMenuPopup):1",
+          "disposition": "p9-residue",
+          "binding": "menu-popup",
+          "destination": "A launcher opens its menu (aria-expanded, roving focus, Left/Right between menus, Escape)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new SpecialRailPlacementHandler(contrib):1",
+          "disposition": "p9-residue",
+          "binding": "special-items",
+          "destination": "Special rail, special structure and road items: tools in Railway/Construction/Road groups"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new SpecialStructureHandler(contrib):1",
+          "disposition": "p9-residue",
+          "binding": "special-items",
+          "destination": "Special rail, special structure and road items: tools in Railway/Construction/Road groups"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new EventHandler(handle):1",
+          "disposition": "p9-residue",
+          "binding": "special-items",
+          "destination": "Special rail, special structure and road items: tools in Railway/Construction/Road groups"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new EventHandler(select):1",
+          "disposition": "p9-residue",
+          "binding": "item-status",
+          "destination": "Hidden status-bar descriptions (P9-F010): no visible effect, nothing ported"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new EventHandler(handle):2",
+          "disposition": "p9-residue",
+          "binding": "special-items",
+          "destination": "Special rail, special structure and road items: tools in Railway/Construction/Road groups"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new EventHandler(select):2",
+          "disposition": "p9-residue",
+          "binding": "item-status",
+          "destination": "Hidden status-bar descriptions (P9-F010): no visible effect, nothing ported"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new EventHandler(handle):3",
+          "disposition": "p9-residue",
+          "binding": "special-items",
+          "destination": "Special rail, special structure and road items: tools in Railway/Construction/Road groups"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new EventHandler(select):3",
+          "disposition": "p9-residue",
+          "binding": "item-status",
+          "destination": "Hidden status-bar descriptions (P9-F010): no visible effect, nothing ported"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:shortcut:this.menuQuit.Shortcut = System.Windows.Forms.Shortcut.CtrlQ:1",
+          "disposition": "p9-residue",
+          "binding": "shortcut-quit",
+          "destination": "Ctrl+Q → Leave game (menuShortcut)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/util/command/Command.cs:delegate:new CommandHandler(new NoArgAdaptor(h).handle):1",
+          "disposition": "p9-residue",
+          "binding": "commands",
+          "destination": "Registry command execution: chooseMenu/requestTool/openPanel and the tool strip"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/util/command/Command.cs:delegate:new CommandHandler(new DialogExecutor(dialogClass,owner).handle):1",
+          "disposition": "p9-residue",
+          "binding": "commands",
+          "destination": "Registry command execution: chooseMenu/requestTool/openPanel and the tool strip"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/util/command/CommandExecutor.cs:delegate:new System.EventHandler(menuItem_Click):1",
+          "disposition": "p9-residue",
+          "binding": "commands",
+          "destination": "Registry command execution: chooseMenu/requestTool/openPanel and the tool strip"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/util/command/CommandExecutor.cs:delegate:new ToolBarButtonClickEventHandler(toolbar_ButtonClick):1",
+          "disposition": "p9-residue",
+          "binding": "commands",
+          "destination": "Registry command execution: chooseMenu/requestTool/openPanel and the tool strip"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/util/command/CommandExecutor.cs:delegate:new EventHandler(onClick):1",
+          "disposition": "p9-residue",
+          "binding": "commands",
+          "destination": "Registry command execution: chooseMenu/requestTool/openPanel and the tool strip"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/util/command/CommandExecutor.cs:input-hook:private void onClick( object sender, EventArgs args ):1",
+          "disposition": "p9-residue",
+          "binding": "commands",
+          "destination": "Registry command execution: chooseMenu/requestTool/openPanel and the tool strip"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/util/command/CommandManager.cs:delegate:new EventHandler(this.OnIdle):1",
+          "disposition": "p9-residue",
+          "binding": "command-state",
+          "destination": "Command update state: derived disabled/pressed/expanded attributes"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/util/controls/ToolBarCustomizerUI.cs:delegate:new MouseEventHandler(onMouseUp):1",
+          "disposition": "adaptation",
+          "binding": "toolbar-layout",
+          "destination": "Toolbar docking/customizing replaced by the fixed command bar and tool strip (P9-D012)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/util/controls/ToolBarCustomizerUI.cs:delegate:new EventHandler(dockLeft):1",
+          "disposition": "adaptation",
+          "binding": "toolbar-layout",
+          "destination": "Toolbar docking/customizing replaced by the fixed command bar and tool strip (P9-D012)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/util/controls/ToolBarCustomizerUI.cs:delegate:new EventHandler(dockRight):1",
+          "disposition": "adaptation",
+          "binding": "toolbar-layout",
+          "destination": "Toolbar docking/customizing replaced by the fixed command bar and tool strip (P9-D012)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/util/controls/ToolBarCustomizerUI.cs:delegate:new EventHandler(dockTop):1",
+          "disposition": "adaptation",
+          "binding": "toolbar-layout",
+          "destination": "Toolbar docking/customizing replaced by the fixed command bar and tool strip (P9-D012)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/util/controls/ToolBarCustomizerUI.cs:delegate:new EventHandler(dockBottom):1",
+          "disposition": "adaptation",
+          "binding": "toolbar-layout",
+          "destination": "Toolbar docking/customizing replaced by the fixed command bar and tool strip (P9-D012)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/util/docking/DockingManagerEx.cs:delegate:new ContentHandler(OnContentShownHandler):1",
+          "disposition": "adaptation",
+          "binding": "toolbar-layout",
+          "destination": "Toolbar docking/customizing replaced by the fixed command bar and tool strip (P9-D012)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/util/docking/DockingManagerEx.cs:delegate:new ContentHandler(OnContentHiddenHandler):1",
+          "disposition": "adaptation",
+          "binding": "toolbar-layout",
+          "destination": "Toolbar docking/customizing replaced by the fixed command bar and tool strip (P9-D012)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:control:this.menuItem1 = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "map-menu",
+          "destination": "Map-window View items merged into the View group (P9-D007)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:control:this.menuItem4 = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "map-menu",
+          "destination": "Map-window View items merged into the View group (P9-D007)"
+        }
+      ]
+    }
+  },
+  "inputs": [
+    {
+      "path": "doc/parity/workflow-review.json",
+      "sha256": "52f4c6cf483390ff5a4c3536b3548507f9748b18b4f196144b3109b44012ae56"
+    },
+    {
+      "path": "doc/parity/workflow-fixtures.json",
+      "sha256": "6261fc45f8293f3633fc172977a074a1d6ad102c985305634cbc0a54f95fdad0"
+    }
+  ]
+}

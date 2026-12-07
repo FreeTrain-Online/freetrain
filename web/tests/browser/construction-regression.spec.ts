@@ -1,7 +1,7 @@
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
-import { closePanel,openPanel,ready,canonicalState as state } from './browser-helpers.ts';
+import { closePanel,openMenu,openPanel,ready,canonicalState as state } from './browser-helpers.ts';
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
 test.use({actionTimeout:10_000});
@@ -117,7 +117,7 @@ test('running shared time survives every construction task, held-input reset and
    const camera=await canvas.getAttribute('data-camera');await p.mouse.move(b.x+b.width*.6+70,b.y+b.height*.3+30);await p.mouse.up({button:'middle'});await expect(canvas).toHaveAttribute('data-camera',camera!);
   }
   await button(p,en.trackTask).click();await target(p,30);await expect(button(p,en.confirmTrack)).toBeEnabled();
-  await p.locator('.command-bar').getByRole('button',{name:en.game+' ▾',exact:true}).click();await p.locator('#game-menu').getByRole('button',{name:en.credits,exact:true}).click();
+  await openMenu(p,'help');await p.locator('#game-menu').getByRole('button',{name:en.credits,exact:true}).click();
   const dialog=p.getByRole('dialog');await expect(dialog).toBeVisible();const camera=await canvas.getAttribute('data-camera');
   await canvas.evaluate(el=>(el as HTMLElement).focus());expect(await dialog.evaluate(el=>el.contains(document.activeElement))).toBe(true);
   await p.keyboard.press('b');await p.keyboard.press('Shift+Enter');await expect(dialog).toBeVisible();await p.mouse.wheel(0,-300);await expect(canvas).toHaveAttribute('data-camera',camera!);

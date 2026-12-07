@@ -42,7 +42,7 @@ for(const west of [false,true])test(`P6-21 ${west?'JA narrow touch westbound':'E
  async function step(){return sessions.minute(observed[0],async()=>{
   await expect(page.locator('.transport .step')).toBeEnabled();
   if(west){
-   const menu=page.locator('.command-bar').getByRole('button',{name:'ゲーム ▾',exact:true});
+   const menu=page.locator('.command-bar').getByRole('button',{name:'メニュー ▾',exact:true});
    await menu.tap();await page.locator('#game-menu .overflow-step').tap();await menu.tap();
   }else await page.locator('.transport .step').click();
  },'passenger service single minute');}

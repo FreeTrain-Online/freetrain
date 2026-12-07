@@ -1,4 +1,5 @@
 import {snapshotRead} from '../../src/lib/live-mixed-state.ts';
+import { menuBarOf, menuGroups, panels, type MenuGroupId } from '../../src/lib/game-ui.ts';
 import type {City, LiveCity, LiveMixed, Mixed} from '../../src/generated/contracts.ts';
 import { compatibilityURL } from './transport-helpers.ts';
 import { mkdir } from 'node:fs/promises';
@@ -143,8 +144,36 @@ export async function openPanel(page: Page, id: string, language = 'en') {
     await page.locator('.tool-strip').getByRole('button', { name: labels[id][language === 'ja' ? 1 : 0], exact: true }).click();
     return;
   }
-  await page.locator('.command-bar').getByRole('button', { name: language === 'ja' ? 'ゲーム ▾' : 'Game ▾', exact: true }).click();
+  await openMenu(page, panelMenu(id));
   await page.locator('#game-menu').getByRole('button', { name: labels[id][language === 'ja' ? 1 : 0], exact: true }).click();
+}
+// Escape closes one menu level (a narrow submenu returns to the Game list first).
+export async function closeMenus(page: Page) {
+  for (let i = 0; i < 2 && await page.locator('#game-menu').isVisible(); i++) await page.keyboard.press('Escape');
+  await expect(page.locator('#game-menu')).toHaveCount(0);
+}
+// P9-03: the ExAV menu holding a panel's own launcher item.
+export function panelMenu(id: string): MenuGroupId {
+  const group = menuGroups.find(g => g.items.some(i => i.target.kind === 'panel' && i.target.panel === id && i.labelKey === panels[id as keyof typeof panels]));
+  if (!group) throw new Error(`No menu launches panel ${id}`);
+  return group.id;
+}
+// Opens the launcher holding one of ExAV's seven source menus: a command-bar launcher
+// on wide layouts, or Game ▾ and then that launcher's entry on narrow ones. Clicks,
+// or taps on touch pages.
+export async function openMenu(page: Page, group: MenuGroupId, tap = false) {
+  const press = (l: import('@playwright/test').Locator) => tap ? l.tap() : l.click();
+  const menu = page.locator('#game-menu');
+  if (await menu.locator(`[data-menu-group="${group}"]`).isVisible()) return;
+  const bar = menuBarOf(group).id;
+  const launcher = page.locator(`.menu-bar [data-menu-launcher="${bar}"]`);
+  if (await launcher.isVisible()) await press(launcher);
+  else {
+    if (!await menu.isVisible()) await press(page.locator('.command-bar .game-launcher'));
+    else if (await menu.locator('.menu-back').isVisible()) await press(menu.locator('.menu-back'));
+    await press(menu.locator(`[data-menu-open="${bar}"]`));
+  }
+  await expect(menu.locator(`[data-menu-group="${group}"]`)).toBeVisible();
 }
 export async function at(page: Page, p: { x: number; y: number; z: number }, offset = { x: 0, y: 0 }) {
   return page.locator('canvas').evaluate((el, args) => {

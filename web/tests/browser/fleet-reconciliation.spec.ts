@@ -1,6 +1,6 @@
 import { assertExact } from './assertions.ts';
 import {test,expect} from './fixtures.ts';
-import {canonicalState,openPanel,ready} from './browser-helpers.ts';
+import {canonicalState,openMenu,openPanel,ready} from './browser-helpers.ts';
 import {readFileSync} from 'node:fs';
 const messages=Object.fromEntries(['en','ja'].map(l=>[l,JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8'))]));
 
@@ -40,7 +40,7 @@ for(const narrow of [false,true])test.describe(narrow?'coarse 390×844 200%':'de
   // Settings is the supported locale-change route. Navigation must resolve the
   // draft before it can unmount the train form, including on a coarse layout.
   const settings=async()=>{
-   await page.locator('.command-bar').getByRole('button',{name:locale==='ja'?'ゲーム ▾':'Game ▾',exact:true}).click();
+   await openMenu(page,'settings');
    await page.locator('#game-menu').getByRole('button',{name:locale==='ja'?'設定':'Settings',exact:true}).click();
   };
   await settings();

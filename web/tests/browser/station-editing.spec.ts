@@ -1,5 +1,5 @@
 import { expect,test } from './fixtures.ts';
-import { bootstrap,clickSprite,closePanel,ready,selectStation } from './browser-helpers.ts';
+import { bootstrap,clickSprite,closePanel,openMenu,ready,selectStation } from './browser-helpers.ts';
 
 test('dirty close traps focus, consumes Escape once, and supports Keep, Discard and Apply', async ({ page }) => {
   await page.goto('/'); await ready(page);
@@ -20,7 +20,7 @@ test('dirty close traps focus, consumes Escape once, and supports Keep, Discard 
   await expect(input).toHaveValue('UX2 編集中'); await expect(page.locator('.primary-panel')).toBeVisible();
   await page.getByRole('button', { name: 'Close panel', exact: true }).click();
   await dialog.getByRole('button', { name: 'Keep editing', exact: true }).click(); await expect(input).toHaveValue('UX2 編集中');
-  await page.getByRole('button', { name: 'Game ▾', exact: true }).click();
+  await openMenu(page, 'settings');
   await page.locator('#game-menu').getByRole('button', { name: 'Settings', exact: true }).click();
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Keep editing', exact: true }).click();

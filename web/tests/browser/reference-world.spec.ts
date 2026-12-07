@@ -130,7 +130,7 @@ test('canonical Japanese presentation fits narrow DPR 2 and retains canvas throu
   try{
     const page=await context.newPage();await page.goto('/');await ready(page,'ja');await expect(page.getByTestId('reference-world')).toHaveText('空間参照ワールド');
     await openPanel(page,'session','ja');await expect(page.locator('.primary-panel')).toContainText('8方向の環状線');await closePanel(page);
-    await page.getByRole('button',{name:'ゲーム ▾',exact:true}).click();
+    await page.getByRole('button',{name:'メニュー ▾',exact:true}).click();
     await expect(page.getByTestId('menu-game-time')).toContainText('年4月1日(土)');
     await page.keyboard.press('Escape');
     await page.getByRole('button',{name:'位置を確認',exact:true}).click();await page.getByLabel('線路の高さ',{exact:true}).selectOption('0');

@@ -1,6 +1,6 @@
 import { appName } from '../../src/lib/app-identity.ts';
 import { expect,test,type Locator } from './fixtures.ts';
-import { openPanel,ready,selectStation } from './browser-helpers.ts';
+import { openMenu,openPanel,ready,selectStation } from './browser-helpers.ts';
 
 async function soleHighlight(scope: Locator, label: string) {
   const primary = scope.locator('button.primary');
@@ -19,7 +19,7 @@ async function soleHighlight(scope: Locator, label: string) {
 test('informational dialogs and panels have one highlighted default and Return closes them', async ({ page }) => {
   await page.goto('/'); await ready(page);
   for (const label of ['Credits', 'License']) {
-    await page.getByRole('button', { name: 'Game ▾', exact: true }).click();
+    await openMenu(page, 'help');
     await page.locator('#game-menu').getByRole('button', { name: label, exact: true }).click();
     const dialog = page.getByRole('dialog', { name: label, exact: true });
     await soleHighlight(dialog, 'Close');

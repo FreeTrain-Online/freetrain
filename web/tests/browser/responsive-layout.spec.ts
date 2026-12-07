@@ -86,10 +86,10 @@ test('responsive Japanese panels, scrolling, expansion and narrow Step stay usab
     await closePanel(page);
   }
   await page.setViewportSize({width:360,height:800});
-  await page.getByRole('button', {name:'ゲーム ▾',exact:true}).click();
+  await page.getByRole('button', {name:'メニュー ▾',exact:true}).click();
   if (await page.getByTestId('clock-state').textContent() === '運転中') {
     await page.keyboard.press('Escape'); await page.getByRole('button',{name:'Ⅱ 一時停止',exact:true}).click();
-    await page.getByRole('button', {name:'ゲーム ▾',exact:true}).click();
+    await page.getByRole('button', {name:'メニュー ▾',exact:true}).click();
   }
   const before = await bootstrap(page);
   await page.getByRole('button',{name:'1ステップ',exact:true}).click();

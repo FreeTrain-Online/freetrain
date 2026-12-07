@@ -56,6 +56,11 @@
   function reset(){clearTimeout(hoverTimer);hoverKey='';requestRejected=false;version++;request?.abort();fence=undefined;result=undefined;status='idle';onpreview();}
   function points(){if(pointTool){onpoints(hasA?[{position:{x:ax,y:ay,z:level},label:'A'}]:[]);return;}onpoints([...(hasA?[{position:{x:ax,y:ay,z:level},label:'A'}]:[]),...via.map((p,i)=>({position:{...p,z:level},label:String.fromCharCode(66+i)})),...((hasB||hovering)&&!(hasA&&bx===ax&&by===ay)?[{position:{x:bx,y:by,z:level},label:String.fromCharCode(66+via.length)}]:[])]);}
   function edit(){reset();points();}
+  // P9-03: the three Rail → 速度制限 items open the speed task on their section.
+  export function enter(section:'flat'|'slope'|'remove'){
+    if(infrastructure!=='speed'||view.pending)return;
+    speedSlope=section==='slope';changeAction(section==='remove'?'remove':'lay');cancelDraft();
+  }
   function changeAction(value:string){
     action=value==='remove'?'remove':'lay';
     if(removingTrack){

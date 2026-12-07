@@ -1,0 +1,438 @@
+#!/usr/bin/env python3
+"""Reconcile P9 workflow delivery over the immutable P9-01 review and P9-02 fixtures.
+
+The P9-01 workflow review and the P9-02 fixtures are source specifications. This script
+overlays runtime destinations on them, one P9 step at a time: every action the review
+assigns to a delivered step is bound by exactly one rule to a production destination and
+to executable witnesses, and the step's menu, toolbar and shortcut records are joined to
+the literal fixture texts they implement. It imports no production code and runs
+nothing; it only reads files, so a binding names a witness and never claims that it ran.
+The Deno test web/tests/menu-registry.test.ts compares the production menu registry with
+this record.
+
+  python3 scripts/reconcile-workflow-delivery.py --write
+  python3 scripts/reconcile-workflow-delivery.py --check
+"""
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / 'doc/parity/workflow-delivery.json'
+REVIEW = 'doc/parity/workflow-review.json'
+FIXTURES = 'doc/parity/workflow-fixtures.json'
+UI = 'web/src/'
+UT = 'web/tests/'
+BR = 'web/tests/browser/'
+DOC = 'doc/web-parity-workflow-menus.md'
+DELIVERED_STEPS = ('P9-03',)
+
+
+def read(path):
+    return json.loads((ROOT / path).read_bytes())
+
+
+def sha(path):
+    return hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+
+
+# Witnesses per destination. Existence closes the binding.
+MENU = [UI + 'lib/game-ui.ts', UI + 'App.svelte', UI + 'style.css', UT + 'menu-registry.test.ts', BR + 'menus.spec.ts', DOC]
+TOOLS = [UI + 'lib/game-ui.ts', UI + 'MapView.svelte', UI + 'App.svelte', UT + 'menu-registry.test.ts', BR + 'menus.spec.ts', DOC]
+MODES = TOOLS + [UI + 'StationControls.svelte', UI + 'LandControls.svelte', UI + 'CornerTerrainControls.svelte',
+                 UI + 'TrackControls.svelte', UI + 'FleetControls.svelte']
+LAYOUT = [UI + 'App.svelte', UI + 'MapView.svelte', UI + 'PanelFrame.svelte', UI + 'style.css', BR + 'menus.spec.ts', DOC]
+DESTINATIONS = {
+    'menu-bar': ('Menu launchers: seven source menus under Game, View, Railway and Construction (game-ui.ts menuGroups, menuBar; P9-03-A09)', MENU),
+    'menu-file': ('Game ▾ → File section: New world, Save and restore, Session, Leave game', MENU),
+    'menu-view': ('View ▾: reports, lists, banking, shares, view options', MENU),
+    'menu-rail': ('Railway ▾, one admissible plugin order (P9-F011)', MENU),
+    'menu-construction': ('Construction ▾: Road and Construction sections', MENU),
+    'menu-popup': ('A launcher opens its menu (aria-expanded, roving focus, Left/Right between menus, Escape)', MENU),
+    'quit': ('menuQuit → Leave game, Ctrl+Q (P9-03-A01)', MENU),
+    'new-world': ('menuItem_File_New → New world panel', MENU),
+    'saves': ('File Open/Save → Save and restore panel (P9-03-A02)', MENU),
+    'balance-sheet': ('menuItem_balanceSheet → Balance sheet panel', MENU),
+    'options': ('menuItem_option → Settings panel', MENU),
+    'track': ('Track task: tool strip Build track ↔ Railway → Track', TOOLS),
+    'slope': ('Slope task: tool strip ↔ Railway → Slope', TOOLS),
+    'station': ('Station task: tool strip ↔ Railway → Stations', TOOLS),
+    'passage': ('Station task, footbridge page: Railway → Footbridge', MODES),
+    'stationary': ('Railway accessories task: tool strip ↔ Railway → Railway accessories', TOOLS),
+    'fleet-place': ('Trains panel, owned trains page: Railway → Place trains', MODES),
+    'fleet-buy': ('Trains panel, purchase page: tool strip Trains ↔ Railway → Buy trains', MODES),
+    'fleet-diagram': ('Trains panel, controller page: Railway → Controller manager', MODES),
+    'terrain': ('Terrain task, paint scope: tool strip ↔ Construction → Modify terrain', MODES),
+    'bulldoze': ('Remove task: tool strip ↔ Construction → Remove (P9-03-A03)', TOOLS),
+    'ground': ('Land task, ground cover: Construction → Ground cover', MODES),
+    'land-trading': ('Land task, trading: tool strip ↔ Construction → Land trading', MODES),
+    'city': ('City buildings task: tool strip ↔ Construction → City buildings (runtime-bound toolbar index 10)', TOOLS),
+    'special-items': ('Special rail, special structure and road items: tools in Railway/Construction/Road groups', TOOLS),
+    'item-status': ('Hidden status-bar descriptions (P9-F010): no visible effect, nothing ported', MENU),
+    'commands': ('Registry command execution: chooseMenu/requestTool/openPanel and the tool strip', MENU),
+    'command-state': ('Command update state: derived disabled/pressed/expanded attributes', MENU),
+    'shortcut-quit': ('Ctrl+Q → Leave game (menuShortcut)', MENU),
+    'map-menu': ('Map-window View items merged into the View group (P9-D007)', MENU),
+    'docking': ('Docking contents become registry panels with View menu items (P9-D012)', LAYOUT),
+    'toolbar-layout': ('Toolbar docking/customizing replaced by the fixed command bar and tool strip (P9-D012)', LAYOUT),
+}
+
+M = 'exav-883cf7d-trunk:'
+# (pattern over the action id after the source prefix, destination). First match wins;
+# a rule that matches nothing fails the check.
+RULES = [
+    (r'^ui:core/framework/MainWindow\.cs:\d+:mi:Click:handle$', 'special-items'),
+    (r'^command:core/framework/MainWindow\.cs:menuQuit$', 'quit'),
+    (r'^command:core/framework/MainWindow\.cs:MenuItem_File_(Save|Open)$', 'saves'),
+    (r'^command:core/framework/MainWindow\.cs:menuItem_File_New$', 'new-world'),
+    (r'^command:core/framework/MainWindow\.cs:menuItem_balanceSheet$', 'balance-sheet'),
+    (r'^command:core/framework/MainWindow\.cs:(menuItem_RailRoadConstruction|tbRailRoad)$', 'track'),
+    (r'^command:core/framework/MainWindow\.cs:(menuItem_SlopeRailRoad|tbSlope)$', 'slope'),
+    (r'^command:core/framework/MainWindow\.cs:(menuItem_Platform|tbStation)$', 'station'),
+    (r'^command:core/framework/MainWindow\.cs:menuItem_stationPassageway$', 'passage'),
+    (r'^command:core/framework/MainWindow\.cs:(menuItem_railStationary|tbRRAcc)$', 'stationary'),
+    (r'^command:core/framework/MainWindow\.cs:(menuItem_TrainPlacement|tbTrainPlacement)$', 'fleet-place'),
+    (r'^command:core/framework/MainWindow\.cs:tbTrainDiagram$', 'fleet-diagram'),
+    (r'^command:core/framework/MainWindow\.cs:(menuItem_TrainTrading|tbTrainTrading)$', 'fleet-buy'),
+    (r'^command:core/framework/MainWindow\.cs:(menuItem_terrain|tbTerrain)$', 'terrain'),
+    (r'^command:core/framework/MainWindow\.cs:tbBulldoze$', 'bulldoze'),
+    (r'^command:core/framework/MainWindow\.cs:menuItem_land$', 'ground'),
+    (r'^command:core/framework/MainWindow\.cs:menuItem_landProperty$', 'land-trading'),
+    (r'^command:core/framework/MainWindow\.cs:menuItem_option$', 'options'),
+    (r'^command:core/framework/MainWindow\.cs:bar\.Buttons\[index\]$', 'city'),
+    (r'^(ui|surface):core/util/command/(CommandExecutor|Command)\.cs:', 'commands'),
+    (r'^surface:core/util/command/CommandManager\.cs:', 'command-state'),
+    (r'^surface:core/contributions/dock/DockingContribution\.cs:', 'docking'),
+    (r'^surface:core/util/(controls/ToolBarCustomizerUI|docking/DockingManagerEx)\.cs:', 'toolbar-layout'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.(menuItem_file|menuItem_File_New|MenuItem_File_Open|MenuItem_File_Save|menuItem[123]|menuQuit) =', 'menu-file'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.menuItem_view =', 'menu-view'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.(menuItem_rail|menuItem_RailRoadConstruction|menuItem_SlopeRailRoad|menuItem_Platform|menuItem_stationPassageway|menuItem_railStationary|menuItem[45]|menuItem_TrainPlacement|menuItem_TrainTrading) =', 'menu-rail'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.(menuItem_road|menuItem_construction|menuItem_terrain) =', 'menu-construction'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.menuItem_config =', 'menu-bar'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.tbRailRoad =', 'track'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.tbSlope =', 'slope'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.tbStation =', 'station'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.tbRRAcc =', 'stationary'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.tbTrainPlacement =', 'fleet-place'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.tbTrainTrading =', 'fleet-buy'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.tbTrainDiagram =', 'fleet-diagram'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.(tbSeparator|separator) =', 'toolbar-layout'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.tbTerrain =', 'terrain'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.tbStruct =', 'city'),
+    (r'^surface:core/framework/MainWindow\.cs:control:mi = new MenuItem\(:\d$', 'special-items'),
+    (r'^surface:core/framework/MainWindow\.cs:delegate:new System\.EventHandler\(this\.onMenuPopup\)', 'menu-popup'),
+    (r'^surface:core/framework/MainWindow\.cs:delegate:new (SpecialRailPlacementHandler|SpecialStructureHandler)\(contrib\)', 'special-items'),
+    (r'^surface:core/framework/MainWindow\.cs:delegate:new EventHandler\(handle\):\d$', 'special-items'),
+    (r'^surface:core/framework/MainWindow\.cs:delegate:new EventHandler\(select\):\d$', 'item-status'),
+    (r'^surface:core/framework/MainWindow\.cs:shortcut:this\.menuQuit\.Shortcut', 'shortcut-quit'),
+    (r'^surface:core/views/map/MapView\.cs:control:this\.menuItem[14] =', 'map-menu'),
+]
+
+# Slice-local adaptations (the source result sits beside each; ECON-POLICY-001).
+ADAPTATIONS = [
+    {'id': 'P9-03-A01', 'topic': 'Quit and Ctrl+Q',
+     'source': 'menuQuit calls Form.Close(); OnClosing asks "ゲームを保存しないで終了しますか？" (Yes/No, default No) once the clock passes three days.',
+     'port': 'File → Leave game and Ctrl+Q run the existing Leave game, with its unsaved-draft decision. The shared world keeps running on the server, so leaving loses no game state and the save prompt has nothing to protect (MAN-M01: Exit → participant Leave).'},
+    {'id': 'P9-03-A02', 'topic': 'Open and Save',
+     'source': 'Two items opening the open-file and save-file dialogs.',
+     'port': 'One "Save and restore" item; the panel serves slots, checkpoint, download and upload for both.'},
+    {'id': 'P9-03-A03', 'topic': 'Bulldoze menu item',
+     'source': 'tbBulldoze has no menu item (P9-02 equivalence).',
+     'port': 'Construction → Remove opens the same task, so every toolbar task has a menu equivalent (MAN-A01).'},
+    {'id': 'P9-03-A04', 'topic': 'Height-cut window',
+     'source': 'View → ハイトカット(&H) submenu and ハイトカットウィンドウ.',
+     'port': 'One "Height cut" item opens the View panel slider (P9-D007). The cut steps stay with P9-06.'},
+    {'id': 'P9-03-A05', 'topic': 'Menu items open, toolbar buttons toggle',
+     'source': 'A controller menu item and its toolbar button run the same Command; ExAV does not toggle a tool off.',
+     'port': 'A menu item always opens its task; the tool strip button and letter shortcut keep the port toggle back to Inspect. A source mode (footbridge, ground cover, land trading, terrain scope, speed section, fleet page) is selected on entry.'},
+    {'id': 'P9-03-A06', 'topic': 'Plugin menu order',
+     'source': 'Set.getOne over an identity Hashtable gives two admissible Rail orders and unordered View/Construction plugin groups (P9-F011).',
+     'port': 'Rail: 速度制限 before the separator, 機関庫 before 鉄橋/ガード高架/トンネル (fixture rail-orders admissible[2]). View and Construction plugin groups: the P9-02 fixture listing.'},
+    {'id': 'P9-03-A07', 'topic': 'Mnemonics',
+     'source': '&-mnemonics with four collisions and 新規作成&(N) (P9-F015).',
+     'port': 'No access-key mnemonics: the Game menu has roving arrow/Home/End focus, and browsers reserve Alt+letter. Item labels drop (&X) and the trailing "...".'},
+    {'id': 'P9-03-A09', 'topic': 'Four launchers over the seven menus (owner direction 7 December)',
+     'source': 'Seven top-level menus: ファイル, 表示, 鉄道, 道路, 工事, 設定, ヘルプ (merge orders 0–6).',
+     'port': 'From 1100 px: command-bar launchers Game (File, Settings and Help sections), View, Railway and Construction (Road and Construction sections). '
+             'Below 1100 px: one Menu launcher listing the four, each opening with Back. Every source menu keeps its heading, item order and items; '
+             'one long menu was too long, and seven launchers needed 1200 px.'},
+    {'id': 'P9-03-A10', 'topic': 'Settings section (owner direction 7 December)',
+     'source': 'View → 発展パラメータ調整 sits in the View menu; the View panel is a port addition.',
+     'port': 'Game → Settings holds Settings, View and Development settings; View keeps the source order of its remaining items.'},
+    {'id': 'P9-03-A08', 'topic': 'Bank and securities icons (P9-D018)',
+     'source': 'bank_icon.bmp (32×32) and SEC_icon.bmp (64×16) are embedded but never loaded (P9-F012).',
+     'port': 'Shown after the labels of View → Bank counter (24×24 CSS from 32×32) and View → Stock market (64×16, native) as decorative images (alt=""), so every label keeps one start edge. Kept as an experiment; the owner confirms the look (P9-D018).'},
+]
+
+# Rows the step closes or narrows. Remaining work stays with its named step.
+ROWS = {
+    'MAN-A01': ('closed', [], 'Every in-scope toolbar task opens the same task and options from the Game menu; EN/JA desktop, narrow, touch and Observer.'),
+    'MAN-E01': ('partial', ['P9-04', 'P9-05'], 'Task groups reachable from tool strip and menu; clock speeds (P9-04) and appearance modes (P9-05) remain.'),
+    'MAN-M01': ('partial', ['P9-13'], 'New, Open/Save and Exit → Leave game; installed-plugin list remains with P9-13, MRU with P10.'),
+    'MAN-M02': ('partial', ['P9-06', 'P9-07'], 'Every View capability has a menu item; Map focuses the map (Ctrl+M). Height-cut steps (P9-06) and tracking/minimap (P9-07) remain.'),
+    'MAN-M03': ('closed', [], 'Every Railway item, including footbridge, speed-limit sections, placement, purchase and timetables.'),
+    'MAN-M04': ('closed', [], 'Road group: road construction with its styles; accessory/car items open the same task (P7-24 disposition).'),
+    'MAN-M05': ('closed', [], 'Construction group: buildings, terrain scopes, ground cover, land trading, half-voxel, stadium.'),
+    'MAN-O01': ('partial', ['P9-04'], 'Task shortcut roles kept; the pause/speed split is P9-04.'),
+    'MAN-O02': ('closed', [], 'File → New world reaches both creation routes in the New world panel.'),
+    'MAN-O03': ('partial', ['P9-07'], 'Balance sheet and the View reports reachable; tracking remains with P9-07. Video/debug stay excluded.'),
+    'MAN-T01': ('partial', ['P9-04'], 'Time stays in the command bar; source speed choices are P9-04.'),
+    'DEV-P08': ('closed', [], 'Every in-scope code menu contribution (mergeMenu) traced to a registry destination in menuGroups.'),
+}
+
+# The P9-02 fixture source names behind each production menu source id.
+STATIC = {'menuItem_File_New', 'MenuItem_File_Open', 'MenuItem_File_Save', 'menuQuit', 'MenuItem_OpenMap',
+          'menuItem_balanceSheet', 'menuItem_RailRoadConstruction', 'menuItem_SlopeRailRoad', 'menuItem_Platform',
+          'menuItem_stationPassageway', 'menuItem_railStationary', 'menuItem_TrainPlacement', 'menuItem_TrainTrading',
+          'menuItem_terrain', 'menuItem_land', 'menuItem_landProperty', 'menuItem_option', 'menuItem_onlineHelp'}
+MAP_WINDOW = {'menuItem_heightCut', 'menuItem_heightCutWnd', 'menuItem_trainTracking'}
+SPEED = 'plugins/SpeedLimit/MenuContributionImpl.cs'
+POLE = 'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs'
+ROAD = 'core/framework/MainWindow.cs#road'
+
+# Menu sources in production order per group (mirrors web/src/lib/game-ui.ts; the Deno
+# test fails if they differ). port:* entries have no source menu item.
+MENU_ORDER = {
+    'file': ['menuItem_File_New', 'MenuItem_File_Open', 'MenuItem_File_Save', 'port:session', 'menuQuit'],
+    'view': ['MenuItem_OpenMap', 'menuItem_balanceSheet', '{12DB2C30-14B2-426D-B324-639BE17268C5}',
+             '{7A5AE360-0974-4e6a-A7BB-70A3906C406E}', '{533F5EF1-2E97-46aa-A231-49BB0D2A724D}',
+             '{25FBD928-C82D-4EB3-C477-D08AC8A5504F}', '{8254AA45-A93B-4989-C477-3D3BD31F7A8D}',
+             '{C7E08038-DADA-46FD-C477-AEB5A4112B1C}', '{6DC3BD54-6282-4522-A157-C4E15FFF21CE}',
+             'core/world/development/LandValueInspectorPlugin.cs',
+             POLE + '#hide', 'plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs',
+             'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs',
+             'plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs', 'menuItem_heightCut', 'menuItem_heightCutWnd',
+             'menuItem_trainTracking'],
+    'rail': ['menuItem_RailRoadConstruction', 'menuItem_SlopeRailRoad', 'menuItem_Platform', 'menuItem_stationPassageway',
+             'menuItem_railStationary', 'plugins/org.kohsuke.freetrain.rail.signal/src/MenuContributionImpl.cs',
+             SPEED + '#0', SPEED + '#1', SPEED + '#2', 'menuItem_TrainPlacement', 'menuItem_TrainTrading',
+             '{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}', POLE, 'plugins/org.kohsuke.freetrain.rail.garage/src/TrainGarage.cs',
+             'core/world/rail/BridgeRail.cs', 'core/world/rail/StealSupportedRailContributionImpl.cs', 'core/world/rail/TunnelRail.cs'],
+    'road': [ROAD, 'plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs',
+             'plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs'],
+    'construction': ['plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs', 'menuItem_terrain', 'menuItem_land',
+                     'menuItem_landProperty', 'plugins/jp.co.tripod.chiname.lib.halfvoxel/MenuContributionImpl.cs',
+                     'plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs',
+                     'plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs',
+                     'plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs', 'port:bulldoze'],
+    'settings': ['menuItem_option', 'port:view', 'core/world/development/DevelopConfigurePlugin.cs'],
+    'help': ['menuItem_onlineHelp', 'port:credits', 'port:optional-credits', 'port:license'],
+}
+# Source items the owner moved to another source menu: source → (source menu, port menu).
+RELOCATED = {'core/world/development/DevelopConfigurePlugin.cs': ('view', 'settings')}
+# Source menu items with no item in the port menu, and where they go.
+NOT_SHOWN = {
+    'menuItem_listPlugins': 'P9-13 installed plugins',
+    'mruMenuItem': 'P10 recent files',
+    'menuItem_music': 'BGM deferred (OWNER-AUDIO-2026-10-27)',
+    'menuItem_soundEffect': 'P9-09 effect switch (Settings panel today)',
+    'menuItem_About': 'P9-13 About',
+}
+# Source toolbar buttons → port tool strip button (MAN-A01 equivalence).
+TOOLBAR = {
+    'tbTimer': ('command bar Run/Pause and Game speed', None),
+    'tbRailRoad': ('build', 'menuItem_RailRoadConstruction'),
+    'tbSlope': ('slope', 'menuItem_SlopeRailRoad'),
+    'tbStation': ('station', 'menuItem_Platform'),
+    'tbRRAcc': ('stationary', 'menuItem_railStationary'),
+    'tbTrainPlacement': ('fleet', 'menuItem_TrainPlacement'),
+    'tbTrainTrading': ('fleet', 'menuItem_TrainTrading'),
+    'tbTrainDiagram': ('fleet', '{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}'),
+    'tbTerrain': ('terrain', 'menuItem_terrain'),
+    'tbStruct': ('city', 'plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs'),
+    'tbBulldoze': ('remove', 'port:bulldoze'),
+    'viewDayAndNight': ('View panel appearance (P9-05)', None),
+    'viewAlwaysDay': ('View panel appearance (P9-05)', None),
+    'viewAlwaysNight': ('View panel appearance (P9-05)', None),
+}
+TEXTS = ('Designer and plugin-loader literals (XML element names, executor registration, docking menu '
+         'captions) with no player-visible wording. The browser registry labels replace them; '
+         'P9-15 classifies the candidates.')
+
+
+def fixture_texts(fixtures):
+    """Map every menu source id used by the port to its literal P9-02 fixture text."""
+    cases = {c['id']: c for c in fixtures['groups']['menus']['cases']}
+    texts = {}
+
+    def walk(items):
+        for item in items:
+            texts[item['name']] = item['text']
+            walk(item.get('items', []))
+    for menu in cases['menu-static']['expected']['source']['menus']:
+        walk(menu['items'])
+    walk(cases['map-window-menu']['expected']['source']['items'])
+    for item in cases['contributions']['expected']['source']['items']:
+        if item['id'] == SPEED:
+            texts[SPEED] = item['text']
+            for i, text in enumerate(item['items']):
+                texts[f'{SPEED}#{i}'] = text
+        elif item['id'] == POLE:
+            texts[POLE + ('#hide' if item['menu'] == 'view' else '')] = item['text']
+        elif item['kind'] == 'road':
+            texts[ROAD] = item['text']
+        else:
+            texts[item['id']] = item['text']
+    return texts, cases
+
+
+def check_orders(texts, cases):
+    def seq(group):
+        # The three speed-limit items are one 速度制限 submenu in the source order.
+        out = []
+        for s in MENU_ORDER[group]:
+            text = texts[SPEED] if s.startswith(SPEED + '#') else None if s.startswith('port:') else texts[s]
+            if text is not None and not (out and out[-1] == text == texts[SPEED]):
+                out.append(text)
+        return out
+    rail = [t for t in cases['rail-orders']['expected']['source']['admissible']]
+    chosen = [t for t in rail[2] if t != '-']
+    if seq('rail') != chosen:
+        raise ValueError('Rail order is not the recorded admissible order')
+    moved = {texts[s] for s, (src, _) in RELOCATED.items() if src == 'view'}
+    view = [t for g in cases['view-order']['expected']['source']['groups'] for t in g['items'] if t != '-' and t not in moved]
+    if seq('view') != view:
+        raise ValueError('View order differs from the fixture groups')
+    construction = [t for g in cases['construction-order']['expected']['source']['groups'] for t in g['items']]
+    produced = seq('construction')
+    if produced[:5] != construction[:5] or sorted(produced[5:]) != sorted(construction[5:]):
+        raise ValueError('Construction order differs from the fixture groups')
+    if seq('road') != [t for g in cases['road-order']['expected']['source']['groups'] for t in g['items']]:
+        raise ValueError('Road order differs from the fixture')
+    static = {m['name']: [i['name'] for i in m['items'] if i['text'] != '-'] for m in cases['menu-static']['expected']['source']['menus']}
+    file_items = [s for s in MENU_ORDER['file'] if not s.startswith('port:')]
+    if file_items != [s for s in static['menuItem_file'] if s not in NOT_SHOWN]:
+        raise ValueError('File order differs from the fixture')
+    return {'rail': 2}
+
+
+def build():
+    review, fixtures = read(REVIEW), read(FIXTURES)
+    texts, cases = fixture_texts(fixtures)
+    for group, sources in MENU_ORDER.items():
+        for source in sources:
+            if not source.startswith('port:') and source not in texts:
+                raise ValueError('Menu source not in the P9-02 fixtures: ' + source)
+    shown = {s for sources in MENU_ORDER.values() for s in sources}
+    static_names = set()
+    for menu in cases['menu-static']['expected']['source']['menus']:
+        for item in menu['items']:
+            if item['text'] != '-':
+                static_names.add(item['name'])
+    missing = sorted(n for n in static_names | MAP_WINDOW if n not in shown and n not in NOT_SHOWN)
+    if missing:
+        raise ValueError('Source menu items neither shown nor dispositioned: ' + ', '.join(missing))
+    contributed = {i['id'] for i in cases['contributions']['expected']['source']['items']} - {'core/framework/MainWindow.cs'}
+    for item in contributed:
+        if not any(s == item or s.startswith(item + '#') for s in shown):
+            raise ValueError('Contributed menu item not shown: ' + item)
+    for source, (_, port) in RELOCATED.items():
+        if [g for g, sources in MENU_ORDER.items() if source in sources] != [port]:
+            raise ValueError('Relocated item not exactly once in its port menu: ' + source)
+    choice = check_orders(texts, cases)
+    pairs = {p['toolbar']: p for p in cases['equivalence']['expected']['source']['pairs']}
+    if set(pairs) != set(TOOLBAR):
+        raise ValueError('Toolbar equivalence does not cover the fixture buttons')
+    toolbar = []
+    for name, (port, menu) in TOOLBAR.items():
+        fixture_menu = pairs[name]['menu']
+        if fixture_menu is not None and (menu is None or texts.get(menu) != fixture_menu[-1]):
+            raise ValueError('Toolbar menu equivalent differs from the fixture: ' + name)
+        toolbar.append({'toolbar': name, 'port': port, 'menu': menu,
+                        'fixtureMenu': fixture_menu, 'adaptation': 'P9-03-A03' if name == 'tbBulldoze' else None})
+    shortcuts = cases['shortcuts']['expected']['source']['shortcuts']
+    if [(s['keys'], s['item']) for s in shortcuts] != [('CtrlQ', 'menuQuit'), ('CtrlM', 'MenuItem_OpenMap')]:
+        raise ValueError('Fixture shortcuts changed')
+
+    compiled = [(re.compile(p), d) for p, d in RULES]
+    used = set()
+    actions = []
+    for action in review['actions']:
+        if action['disposition'] not in ('p9-residue', 'adaptation'):
+            continue
+        if 'P9-03' not in json.dumps(action):
+            continue
+        local = action['id'][len(M):]
+        match = next(((i, d) for i, (p, d) in enumerate(compiled) if p.search(local)), None)
+        if match is None:
+            raise ValueError('Unbound P9-03 action: ' + action['id'])
+        used.add(match[0])
+        destination, witnesses = DESTINATIONS[match[1]]
+        actions.append({'id': action['id'], 'disposition': action['disposition'], 'binding': match[1],
+                        'destination': destination})
+    unused = [RULES[i][0] for i in range(len(RULES)) if i not in used]
+    if unused:
+        raise ValueError('Rule matches nothing: ' + unused[0])
+    step = review['steps']['P9-03']
+    counts = {'residue': sum(a['disposition'] == 'p9-residue' for a in actions),
+              'adaptation': sum(a['disposition'] == 'adaptation' for a in actions)}
+    if counts != {'residue': step['residueActions'], 'adaptation': step['adaptationActions']}:
+        raise ValueError(f'P9-03 denominators changed: {counts}')
+    if sorted(ROWS) != sorted(step['rows']):
+        raise ValueError('P9-03 rows differ from the review')
+    texts_step = [t for t in review['texts'] if t.get('consumer') == 'P9-03']
+    if sum(t['count'] for t in texts_step) != step['consumerTexts']:
+        raise ValueError('P9-03 consumer texts changed')
+    for binding, (_, witnesses) in DESTINATIONS.items():
+        for path in witnesses:
+            if not (ROOT / path).exists():
+                raise ValueError(f'Missing witness for {binding}: {path}')
+
+    return {
+        'schemaVersion': 1,
+        'slices': {'P9-03': {
+            'title': step['title'],
+            'status': 'delivered',
+            'deliveredOn': '2026-12-07',
+            'scope': 'bundled browser/portable',
+            'runtimeStatus': 'Four menu launchers, tool strip and Ctrl+Q/Ctrl+M bound; no simulation, protocol, save or content change.',
+            'counts': {**counts, 'menuSources': sum(len(v) for v in MENU_ORDER.values()), 'toolbarButtons': len(TOOLBAR),
+                       'rows': len(ROWS), 'consumerTexts': step['consumerTexts']},
+            'decisions': step['decisions'],
+            'adaptations': ADAPTATIONS,
+            'menu': [{'group': group, 'sources': [{'source': s, 'fixtureText': texts.get(s)} for s in sources]}
+                     for group, sources in MENU_ORDER.items()],
+            'menuOrderChoice': {'railAdmissibleIndex': choice['rail'], 'finding': 'P9-F011', 'adaptation': 'P9-03-A06'},
+            'notShown': [{'source': k, 'owner': v} for k, v in NOT_SHOWN.items()],
+            'relocated': [{'source': k, 'sourceMenu': v[0], 'portMenu': v[1], 'adaptation': 'P9-03-A10'} for k, v in RELOCATED.items()],
+            'toolbar': toolbar,
+            'shortcuts': [{'keys': 'Control+Q', 'source': 'menuQuit', 'destination': 'Leave game', 'adaptation': 'P9-03-A01'},
+                          {'keys': 'Control+M', 'source': 'MenuItem_OpenMap', 'destination': 'focus the map view', 'decision': 'P9-D007'}],
+            'icons': [{'file': 'web/public/assets/menu-bank.png', 'source': 'content/bundled-v2/source/trunk/' + 'plugins/jp.co.tripod.chiname.financial.bank/bank_icon.bmp',
+                       'menu': 'plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs', 'kept': True, 'ownerReview': 'requested'},
+                      {'file': 'web/public/assets/menu-securities.png', 'source': 'content/bundled-v2/source/trunk/' + 'plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.bmp',
+                       'menu': 'plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs', 'kept': True, 'ownerReview': 'requested'}],
+            'rows': [{'id': k, 'status': v[0], 'remaining': v[1], 'evidence': v[2]} for k, v in ROWS.items()],
+            'texts': [{'path': t['path'], 'count': t['count'], 'disposition': TEXTS, 'step': t['step']} for t in texts_step],
+            'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in DESTINATIONS.items()},
+            'actions': actions,
+        }},
+        'inputs': [{'path': p, 'sha256': sha(p)} for p in (REVIEW, FIXTURES)],
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--write', action='store_true')
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args(argv)
+    record = build()
+    icons = subprocess.run([sys.executable, '-I', str(ROOT / 'scripts/menu-icons.py'), '--check'], capture_output=True, text=True)
+    if icons.returncode:
+        raise SystemExit(icons.stderr.strip() or icons.stdout.strip())
+    data = json.dumps(record, ensure_ascii=False, indent=2) + '\n'
+    if args.write:
+        OUTPUT.write_text(data, encoding='utf-8')
+    elif args.check and (not OUTPUT.exists() or OUTPUT.read_text(encoding='utf-8') != data):
+        raise SystemExit('workflow-delivery.json is stale; run --write')
+    s = record['slices']['P9-03']
+    print(f"P9-03: {s['counts']['residue']} residue + {s['counts']['adaptation']} adaptation actions, "
+          f"{s['counts']['menuSources']} menu sources, {s['counts']['toolbarButtons']} toolbar buttons, {len(s['rows'])} rows")
+
+
+if __name__ == '__main__':
+    main()

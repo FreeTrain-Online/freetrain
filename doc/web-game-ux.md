@@ -110,7 +110,7 @@ obsolete or invalid preferences use Evergreen. The preference is applied before
 mounting the app and survives demo/live, refresh and Leave. Language is stored
 under `freetrain-online.locale`. No credentials, leases or world drafts are persisted.
 Run/Pause uses one stable button derived from confirmed clock state; keyboard
-focus stays on that button when its action changes. Narrow Game overflow retains Step.
+focus stays on that button when its action changes. The narrow Menu list (Game before P9-03) retains Step.
 
 UX3 adds explicit Expand/Reduce controls to narrow portrait sheets. Initial sheets
 are capped at 52% of the stage; short windows use side sheets. Primary controls
@@ -160,7 +160,7 @@ policy, including list/download, even if service permissions are broader.
 
 | Stable ID / current source | Destination and behavior | Availability / preserved detail |
 | --- | --- | --- |
-| `game`, `saves`, `settings`, `help` / App, SaveControls | Game menu → one primary panel | Always reachable in live chrome; diagnostics retain prototype limitations |
+| `game`, `saves`, `settings`, `help` / App, SaveControls | Game menu → one primary panel. Since P9-03, ExAV's seven menus (`menuGroups` in game-ui.ts) sit under four command-bar launchers, Game, View, Railway and Construction (`menuBar`), from 1,100 px; narrower layouts have one Menu launcher listing them: tool items open the same task as the tool strip (never toggling it off) and may pick the source mode; [P9-03 menus](web-parity-workflow-menus.md) | Always reachable in live chrome; tool items share the strip's availability (`toolAvailability`); diagnostics retain prototype limitations |
 | `run`, `pause`, `step` / App → model.send | Top clock group; one Run/Pause presentation derived from confirmed paused state, separate Step | Mutation; Step only paused; do not optimistically flip the clock |
 | confirmed tick, cash / App | Top summary; compact overflow on constrained widths | Read-only; `Intl.NumberFormat(locale).format(BigInt(value))`, no floating-point conversion; tick is not a wall clock |
 | `inspect` / MapView | Exclusive default tool, selection → inspector | All live roles; primary click picks; primary drag >3 CSS px pans without selecting on release |
@@ -186,7 +186,7 @@ policy, including list/download, even if service permissions are broader.
 | `session`, `reconnect`, `leave` / App → model | Session panel shows confirmed connection/role and unresolved result; reconnect and Leave | Reconnect unavailable during leave; leave blocked during save; mute audio/clear secret; Retry leave after failure |
 | `connect`, `retry`, `retry-leave`, `reload` / App, remote client | Mandatory session gate; access-key form / recovery actions | Automatic discovery/join remains; empty key allowed only when anonymousAccess is true; incompatible requires update/reload |
 
-`game` is a menu, the other launchers open one panel. On narrow layouts Game
+`game` is a menu (since P9-03, one of four menu launchers), the other launchers open one panel. On narrow layouts the Menu list
 also contains View and Session and clock Step/cash/tick overflow. No current
 operation is removed until its replacement destination works, including saves,
 reconnect and Leave. Keep disabled mutation explanations keyboard accessible;
@@ -238,7 +238,9 @@ input on blur, hidden tab, overlay focus, tool/parameter change, disconnect,
 epoch/target/controller change and lease loss; preserve reset delivery/server
 expiry. No stored key state resumes on focus. Toolbar keyboard navigation uses
 roving focus (arrows within group, Home/End); Tab enters/exits groups. Native
-select/input arrow keys win. Assign no new global letter shortcuts in UX1.
+select/input arrow keys win. Assign no new global letter shortcuts in UX1. P9-03 adds
+ExAV's only chords, Ctrl+Q (Leave game) and Ctrl+M (focus the map), on the physical key
+and never with Cmd, Alt or Shift.
 
 ## Session gate state machine
 

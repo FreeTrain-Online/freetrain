@@ -26,7 +26,7 @@
   import type { Position, Track, SpatialPreview } from './generated/contracts.ts';
   import { demoScene, demoCamera } from './lib/demo-scene.ts';
   import { demoLoopPeriod } from './lib/demo-railway-path.ts';
-  import { tools, type Tool, type Panel } from './lib/game-ui.ts';
+  import { tools, toolAvailability, type Tool, type Panel, type ToolEntry } from './lib/game-ui.ts';
   import StationControls from './StationControls.svelte';
   import SlopeControls from './SlopeControls.svelte';
   import type { SlopePreview } from './generated/contracts.ts';
@@ -60,7 +60,7 @@
   let drawSpeedLimits=$state(true);
   let night = $state(false), winter = $state(false), recolor = $state(false);
   let preview = $state<Position>(), selectedPosition = $state<Position>();
-  let railControls=$state<{cancelDraft:()=>boolean;usesAutomaticPick:()=>boolean;isRemoving?:()=>boolean;usesSlopePick?:()=>boolean;pickPosition?:(p:Position,append?:boolean)=>void;hoverPosition?:(p?:Position)=>void}>();
+  let railControls=$state<{cancelDraft:()=>boolean;usesAutomaticPick:()=>boolean;enter?:(section:'flat'|'slope'|'remove')=>void;isRemoving?:()=>boolean;usesSlopePick?:()=>boolean;pickPosition?:(p:Position,append?:boolean)=>void;hoverPosition?:(p?:Position)=>void}>();
   let landControls=$state<LandControls>(),landPicked=$state<{position:Position;side?:number}>(),landPreview=$state<import('./generated/contracts.ts').LandPreview>();
   let cityControls=$state<FixedCityControls>(),cityPicked=$state<Position>(),cityPreview=$state<import('./generated/contracts.ts').FixedCityPreview>();
   let stadiumControls=$state<StadiumControls>(),stadiumPicked=$state<Position>();
@@ -72,7 +72,7 @@
   let removeLevel=$state(1),removalPath=$state<Position[]>([]);
   let railPicked=$state<Position>(),railPreview=$state<RailwayPreview>(),slopePreview=$state<SlopePreview>();
   let railPoints=$state<{position:Position;label:string}[]>([]),railLevel=$state(1);
-  let cornerControls=$state<{cancelDraft:()=>boolean;cancelHold:()=>void}>();
+  let cornerControls=$state<{cancelDraft:()=>boolean;cancelHold:()=>void;enter:(scope:'paint'|'rectangle'|'terrace')=>void}>();
   let rectangleMode=false;
   let cornerSelection=$state<Position>();
   let terrainStrategy=$state<string>();
@@ -173,16 +173,26 @@
     const shortcut = tools.find(item=>item.shortcut.toLowerCase()===event.key.toLowerCase())?.id;
     if (shortcut) {
       event.preventDefault();
-      if (down && !event.repeat && shortcut !== tool && (shortcut === 'inspect' || !blocked) && !(shortcut === 'remove' && reference && !railway) && !((shortcut === 'road'||shortcut === 'land'||shortcut === 'city'||shortcut === 'stadium'||shortcut === 'station'||shortcut === 'slope'||shortcut === 'bridge'||shortcut === 'girder'||shortcut === 'tunnel'||shortcut === 'speed'||shortcut === 'stationary'||shortcut === 'pole'||shortcut === 'signal'||shortcut === 'garage') && !railway) && !(shortcut === 'terrain' && !terrain)) ontool(shortcut);
+      if (down && !event.repeat && shortcut !== tool && availability(shortcut) === 'enabled') ontool(shortcut);
       return;
     }
   }
-  export function activateTool(next: Tool) {
-    if (!live || (next !== 'inspect' && blocked)) return;
+  export function availability(id: Tool) { return toolAvailability(id, { railway, terrain, reference }, blocked); }
+  // A menu item always opens its task (no toggle back to Inspect) and may pick a
+  // source mode; the toolbar button and letter shortcut toggle as before.
+  export function activateTool(next: Tool, entry?: ToolEntry, toggle = true) {
+    if (!live || availability(next) !== 'enabled') return;
     canvas.dataset.toolActivation = String(++toolActivation);
     if(narrowRailOffset){camera={...camera,y:camera.y-narrowRailOffset};narrowRailOffset=0;dirty=true;}
-    resetInteraction(); tool = next === tool && next !== 'inspect' ? 'inspect' : next;
+    resetInteraction(); tool = toggle && next === tool && next !== 'inspect' ? 'inspect' : next;
     focusMap();
+    if (entry && entry.tool === tool) void tick().then(() => {
+      if (!live || tool !== entry.tool) return;
+      if (entry.tool === 'station') stationControls?.enter(entry.tab);
+      else if (entry.tool === 'land') landControls?.enter(entry.action);
+      else if (entry.tool === 'terrain') cornerControls?.enter(entry.scope);
+      else railControls?.enter?.(entry.section);
+    });
     // A small world must remain reachable above the narrow tool sheet. Shift
     // only when opening the task; previews/confirmations preserve the camera.
     if(narrow&&railway&&(tool==='land'||tool==='city'||tool==='stadium'||tool==='station'||tool==='road'||tool==='build'||tool==='remove'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='signal'||tool==='garage')){
@@ -488,9 +498,9 @@
 </div>
 {#if live}
   <div class="tool-strip" role="toolbar" aria-orientation={narrow ? 'horizontal' : 'vertical'} aria-label={text.mapTools} aria-describedby="mutation-help" use:toolbar={narrow ? 'horizontal' : 'vertical'}>
-    {#each tools.filter(item=>!['land','city','stadium','station','road','slope','bridge','girder','tunnel','garage','signal','pole','stationary','speed'].includes(item.id)||railway) as item}
+    {#each tools.filter(item=>availability(item.id)!=='hidden') as item}
       {@const label=reference && item.id==='inspect' ? text.referenceInspect : railway && item.id==='build' ? text.trackTask : reference && item.id==='build' ? text.spatialTarget : text[item.label]}
-      <button aria-label={label} title={`${label} (${item.shortcut})${item.id==='terrain'&&!terrain?` · ${text.terrainUnavailable}`:''}`} aria-keyshortcuts={item.shortcut} aria-describedby={item.id==='terrain'&&!terrain?'terrain-unavailable':undefined} aria-pressed={tool === item.id} disabled={item.id === 'terrain' && !terrain || item.id === 'remove' && reference && !railway || item.id !== 'inspect' && blocked} onclick={() => ontool(item.id)}>{#if item.icon==='station'}<StationToolIcon />{:else if item.icon==='rail'}<RailToolIcon />{:else if item.icon==='pole'}<RailToolIcon pole />{:else if item.icon==='garage'}<RailToolIcon garage />{:else if item.icon==='tunnel'}<RailToolIcon tunnel />{:else if item.icon==='girder'}<RailToolIcon girder />{:else if item.icon==='bridge'}<RailToolIcon bridge />{:else if item.icon==='slope'}<RailToolIcon slope />{:else}{item.icon}{/if}</button>
+      <button aria-label={label} title={`${label} (${item.shortcut})${item.id==='terrain'&&!terrain?` · ${text.terrainUnavailable}`:''}`} aria-keyshortcuts={item.shortcut} aria-describedby={item.id==='terrain'&&!terrain?'terrain-unavailable':undefined} aria-pressed={tool === item.id} disabled={availability(item.id) === 'disabled'} onclick={() => ontool(item.id)}>{#if item.icon==='station'}<StationToolIcon />{:else if item.icon==='rail'}<RailToolIcon />{:else if item.icon==='pole'}<RailToolIcon pole />{:else if item.icon==='garage'}<RailToolIcon garage />{:else if item.icon==='tunnel'}<RailToolIcon tunnel />{:else if item.icon==='girder'}<RailToolIcon girder />{:else if item.icon==='bridge'}<RailToolIcon bridge />{:else if item.icon==='slope'}<RailToolIcon slope />{:else}{item.icon}{/if}</button>
       {#if item.id === 'inspect'}
         <button aria-label={text.fleet} title={text.fleet} aria-expanded={panel === 'fleet'} aria-controls="primary-panel" onclick={event => onfleet(event.currentTarget)}><TrainToolIcon /></button>
       {/if}

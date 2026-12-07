@@ -1,0 +1,13 @@
+FreeTrain Online menu icons (P9-03, owner direction P9-D018)
+
+menu-bank.png: plugins/jp.co.tripod.chiname.financial.bank/bank_icon.bmp
+menu-securities.png: plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.bmp
+
+Plugin author 477; FreeTrain Ex AV stable 2.1.1.12/V2, Git 883cf7d81cf4, trunk/.
+FreeTrain copyright 2002 Kohsuke Kawaguchi et al., LGPL 2.1 or later; see COPYING.txt
+in this directory and the original source notices. ExAV embeds both bitmaps but never
+displays them; the port shows them beside the Bank counter and Stock market menu items.
+
+Converted to opaque RGBA PNG with the original pixels, from the bundled source copies
+under content/bundled-v2/source/trunk/ (byte-identical to the pinned blobs).
+Reproduce: python3 scripts/menu-icons.py   Check: python3 scripts/menu-icons.py --check

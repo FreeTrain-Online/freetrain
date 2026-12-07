@@ -22,6 +22,7 @@ python3 scripts/review-economy.py --check
 python3 scripts/reconcile-economy-delivery.py --check
 python3 scripts/review-workflows.py --check
 python3 scripts/workflow-fixtures.py --check
+python3 scripts/reconcile-workflow-delivery.py --check
 python3 scripts/prepare-bundled-content.py --check
 python3 -m unittest discover -s scripts/tests
 python3 scripts/relief-fixtures.py --check

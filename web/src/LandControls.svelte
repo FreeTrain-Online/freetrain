@@ -38,6 +38,8 @@
  const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||view.feedback==='unresolved');
  function reset(){version++;request?.abort();result=undefined;status='idle';fence=undefined;onpreview();}
  export function cancelDraft(){const had=status!=='idle'||!!first;reset();first=undefined;return had;}
+ // P9-03: Construction → 地表 / 土地売買 open this task on ground cover or trading.
+ export function enter(value:'buy'|'cover'){action=value;}
  export function pickPolicy():RailwayPickPolicy{
   return first||!autoLevel?{kind:'sameLevel',level}:fenceLine?{kind:'railOrGround'}:{kind:'ground'};
  }

@@ -209,3 +209,158 @@ export const tools = [
   { id: 'terrain', shortcut: 'G', label: registry.terrain.labelKey, icon: '⛰' },
   { id: 'remove', shortcut: 'R', label: registry.demolish.labelKey, icon: '×' },
 ] as const satisfies readonly { id: Tool; label: keyof typeof messages.en; icon: string; shortcut: string }[];
+
+// Tasks that exist only in a world carrying the railway/city layers.
+const railwayTools: readonly Tool[] = ['land','city','stadium','station','road','slope','bridge','girder','tunnel','garage','signal','pole','stationary','speed'];
+// One availability rule for the tool strip, its letter shortcuts and the Game menu.
+export function toolAvailability(id: Tool, world: { railway: boolean; terrain: boolean; reference: boolean }, blocked: boolean): 'hidden' | 'disabled' | 'enabled' {
+  if (railwayTools.includes(id) && !world.railway) return 'hidden';
+  if (id === 'terrain' && !world.terrain || id === 'remove' && world.reference && !world.railway || id !== 'inspect' && blocked) return 'disabled';
+  return 'enabled';
+}
+
+// P9-03: a menu item may open its task in a source mode (ExAV opens a distinct
+// dialog or dialog page for these items).
+export type ToolEntry =
+  | { tool: 'station'; tab: 'passage' }
+  | { tool: 'land'; action: 'buy' | 'cover' }
+  | { tool: 'terrain'; scope: 'paint' | 'rectangle' | 'terrace' }
+  | { tool: 'speed'; section: 'flat' | 'slope' | 'remove' };
+export type FleetTab = 'purchase' | 'owned' | 'controllers';
+export type MenuTarget =
+  | { kind: 'tool'; tool: Tool; entry?: ToolEntry }
+  | { kind: 'panel'; panel: Panel; tab?: FleetTab }
+  | { kind: 'map' } | { kind: 'leave' } | { kind: 'credits' } | { kind: 'optional-credits' } | { kind: 'license' };
+export type MenuShortcut = 'Control+Q' | 'Control+M';
+export interface MenuItem {
+  // Source menu items (designer field, contribution file or docking id), or port:<id>
+  // for a port destination with no ExAV menu item. Bound in doc/parity/workflow-delivery.json.
+  sources: readonly string[];
+  labelKey: keyof typeof messages.en;
+  target: MenuTarget;
+  shortcut?: MenuShortcut;
+  icon?: 'bank' | 'securities';
+  separator?: boolean;
+}
+export type MenuGroupId = 'file' | 'view' | 'rail' | 'road' | 'construction' | 'settings' | 'help';
+const tool = (source: string, labelKey: keyof typeof messages.en, id: Tool, entry?: ToolEntry, separator?: boolean): MenuItem =>
+  ({ sources: [source], labelKey, target: { kind: 'tool', tool: id, ...(entry ? { entry } : {}) }, ...(separator ? { separator } : {}) });
+const panel = (source: string | readonly string[], labelKey: keyof typeof messages.en, id: Panel, extra: Partial<MenuItem> & { tab?: FleetTab } = {}): MenuItem => {
+  const { tab, ...rest } = extra;
+  return { sources: typeof source === 'string' ? [source] : source, labelKey, target: { kind: 'panel', panel: id, ...(tab ? { tab } : {}) }, ...rest };
+};
+// ExAV's menu bar (MainWindow merge orders 0–6) with its plugin contributions merged.
+// Where the source plugin order is unspecified (P9-F011), the port fixes one
+// admissible order: Rail keeps 速度制限 before the separator and the garage before
+// the three rail-plugin special rails; View and Construction plugin groups follow
+// the P9-02 fixture listing. Items with no browser destination yet (plugin list,
+// About, MRU, music, sound submenu) stay with P9-13/P10/P9-09 and are not shown.
+export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof messages.en; items: readonly MenuItem[] }[] = [
+  { id: 'file', labelKey: 'menuFile', items: [
+    panel('menuItem_File_New', 'newWorld', 'newWorld'),
+    // One Saves panel serves both ExAV dialogs (open and save).
+    panel(['MenuItem_File_Open', 'MenuItem_File_Save'], 'saves', 'saves'),
+    panel('port:session', 'session', 'session', { separator: true }),
+    { sources: ['menuQuit'], labelKey: 'leaveGame', target: { kind: 'leave' }, shortcut: 'Control+Q', separator: true },
+  ] },
+  { id: 'view', labelKey: 'view', items: [
+    { sources: ['MenuItem_OpenMap'], labelKey: 'menuMap', target: { kind: 'map' }, shortcut: 'Control+M' },
+    panel('menuItem_balanceSheet', 'balanceSheet', 'balance'),
+    panel('{12DB2C30-14B2-426D-B324-639BE17268C5}', 'accountSummary', 'accounts'),
+    panel('{7A5AE360-0974-4e6a-A7BB-70A3906C406E}', 'subsidiaryMarket', 'market'),
+    panel('{533F5EF1-2E97-46aa-A231-49BB0D2A724D}', 'menuTrainInformation', 'view'),
+    panel('{25FBD928-C82D-4EB3-C477-D08AC8A5504F}', 'sharesHoldings', 'holdings'),
+    panel('{8254AA45-A93B-4989-C477-3D3BD31F7A8D}', 'bankbook', 'bankbook'),
+    panel('{C7E08038-DADA-46FD-C477-AEB5A4112B1C}', 'buildings', 'catalog'),
+    panel('{6DC3BD54-6282-4522-A157-C4E15FFF21CE}', 'stationList', 'stations'),
+    tool('core/world/development/LandValueInspectorPlugin.cs', 'menuLandValue', 'inspect'),
+    panel('plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide', 'showPoles', 'view'),
+    panel('plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs', 'sharesMarket', 'shares', { icon: 'securities' }),
+    panel('plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs', 'menuTrainColors', 'settings'),
+    panel('plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs', 'bankCounter', 'bank', { icon: 'bank' }),
+    // P9-D007: the height-cut window becomes the View panel's slider.
+    panel(['menuItem_heightCut', 'menuItem_heightCutWnd'], 'heightCut', 'view', { separator: true }),
+    panel('menuItem_trainTracking', 'menuTrainTracking', 'view'),
+  ] },
+  { id: 'rail', labelKey: 'menuRail', items: [
+    tool('menuItem_RailRoadConstruction', 'trackTask', 'build'),
+    tool('menuItem_SlopeRailRoad', 'slopeTask', 'slope'),
+    tool('menuItem_Platform', 'stationTask', 'station'),
+    tool('menuItem_stationPassageway', 'menuPassage', 'station', { tool: 'station', tab: 'passage' }),
+    tool('menuItem_railStationary', 'stationaryTask', 'stationary'),
+    tool('plugins/org.kohsuke.freetrain.rail.signal/src/MenuContributionImpl.cs', 'signalTask', 'signal'),
+    tool('plugins/SpeedLimit/MenuContributionImpl.cs#0', 'menuSpeedFlat', 'speed', { tool: 'speed', section: 'flat' }),
+    tool('plugins/SpeedLimit/MenuContributionImpl.cs#1', 'menuSpeedSlope', 'speed', { tool: 'speed', section: 'slope' }),
+    tool('plugins/SpeedLimit/MenuContributionImpl.cs#2', 'menuSpeedRemove', 'speed', { tool: 'speed', section: 'remove' }),
+    panel('menuItem_TrainPlacement', 'menuTrainPlacement', 'fleet', { tab: 'owned', separator: true }),
+    panel('menuItem_TrainTrading', 'menuTrainTrading', 'fleet', { tab: 'purchase' }),
+    panel('{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}', 'controllerManager', 'fleet', { tab: 'controllers' }),
+    tool('plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs', 'poleTask', 'pole', undefined, true),
+    tool('plugins/org.kohsuke.freetrain.rail.garage/src/TrainGarage.cs', 'garageTask', 'garage'),
+    tool('core/world/rail/BridgeRail.cs', 'bridgeTask', 'bridge'),
+    tool('core/world/rail/StealSupportedRailContributionImpl.cs', 'girderTask', 'girder'),
+    tool('core/world/rail/TunnelRail.cs', 'tunnelTask', 'tunnel'),
+  ] },
+  { id: 'road', labelKey: 'menuRoad', items: [
+    tool('core/framework/MainWindow.cs#road', 'roadTask', 'road'),
+    tool('plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs', 'menuRoadAccessory', 'road'),
+    tool('plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs', 'menuRoadCars', 'road'),
+  ] },
+  { id: 'construction', labelKey: 'menuConstruction', items: [
+    tool('plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs', 'cityTask', 'city'),
+    tool('menuItem_terrain', 'terrainTool', 'terrain', { tool: 'terrain', scope: 'paint' }),
+    tool('menuItem_land', 'menuGround', 'land', { tool: 'land', action: 'cover' }),
+    tool('menuItem_landProperty', 'menuLandTrading', 'land', { tool: 'land', action: 'buy' }),
+    tool('plugins/jp.co.tripod.chiname.lib.halfvoxel/MenuContributionImpl.cs', 'menuHalfVoxel', 'city'),
+    tool('plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs', 'stadiumTask', 'stadium'),
+    tool('plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs', 'rectangleTool', 'terrain', { tool: 'terrain', scope: 'rectangle' }),
+    tool('plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs', 'terraceTool', 'terrain', { tool: 'terrain', scope: 'terrace' }),
+    // ExAV's Bulldoze button has no menu item; the port adds one so every toolbar task has a menu equivalent.
+    tool('port:bulldoze', 'removeTool', 'remove', undefined, true),
+  ] },
+  { id: 'settings', labelKey: 'settings', items: [
+    panel('menuItem_option', 'settings', 'settings'),
+    // Owner direction 7 December (P9-03-A10): the View panel and ExAV's View →
+    // 発展パラメータ調整 are settings, so they sit here.
+    panel('port:view', 'view', 'view'),
+    panel('core/world/development/DevelopConfigurePlugin.cs', 'developmentSettings', 'development'),
+  ] },
+  { id: 'help', labelKey: 'help', items: [
+    panel('menuItem_onlineHelp', 'help', 'help'),
+    { sources: ['port:credits'], labelKey: 'credits', target: { kind: 'credits' }, separator: true },
+    { sources: ['port:optional-credits'], labelKey: 'credits', target: { kind: 'optional-credits' } },
+    { sources: ['port:license'], labelKey: 'license', target: { kind: 'license' } },
+  ] },
+];
+// P9-03 (owner direction 7 December): the seven source menus under four launchers.
+// Game holds File, Settings and Help; Railway keeps its own; Construction holds Road
+// and Construction. Each source menu keeps its heading, order and items.
+export type MenuBarId = 'game' | 'view' | 'rail' | 'construction';
+export const menuBar: readonly { id: MenuBarId; labelKey: keyof typeof messages.en; groups: readonly MenuGroupId[] }[] = [
+  { id: 'game', labelKey: 'game', groups: ['file', 'settings', 'help'] },
+  { id: 'view', labelKey: 'view', groups: ['view'] },
+  { id: 'rail', labelKey: 'menuRail', groups: ['rail'] },
+  { id: 'construction', labelKey: 'menuConstruction', groups: ['road', 'construction'] },
+];
+export const menuBarOf = (group: MenuGroupId) => menuBar.find(entry => entry.groups.includes(group))!;
+// Source toolbar buttons and their menu equivalents (MAN-A01). The port's tool
+// strip carries the same tasks; Time and day/night stay in the command bar and
+// View panel (P9-04/P9-05), as ExAV gives them no menu item.
+export const toolbarMenu = {
+  build: 'menuItem_RailRoadConstruction', slope: 'menuItem_SlopeRailRoad', station: 'menuItem_Platform',
+  stationary: 'menuItem_railStationary', terrain: 'menuItem_terrain', city: 'plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs',
+  remove: 'port:bulldoze', road: 'core/framework/MainWindow.cs#road', bridge: 'core/world/rail/BridgeRail.cs',
+  girder: 'core/world/rail/StealSupportedRailContributionImpl.cs', tunnel: 'core/world/rail/TunnelRail.cs',
+  garage: 'plugins/org.kohsuke.freetrain.rail.garage/src/TrainGarage.cs', signal: 'plugins/org.kohsuke.freetrain.rail.signal/src/MenuContributionImpl.cs',
+  pole: 'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs', speed: 'plugins/SpeedLimit/MenuContributionImpl.cs#0',
+  land: 'menuItem_landProperty', stadium: 'plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs',
+  fleet: 'menuItem_TrainTrading',
+} as const satisfies Partial<Record<Tool | 'fleet', string>>;
+// The only ExAV shortcuts (P9-02 `shortcuts`). Ctrl, not Cmd: Cmd+Q/Cmd+M belong to macOS.
+export function menuShortcut(event: KeyboardEvent): MenuShortcut | undefined {
+  if (!event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+  return event.code === 'KeyQ' ? 'Control+Q' : event.code === 'KeyM' ? 'Control+M' : undefined;
+}
+export function menuItem(source: string) {
+  for (const group of menuGroups) for (const item of group.items) if (item.sources.includes(source)) return item;
+}

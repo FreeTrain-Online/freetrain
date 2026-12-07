@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { wideMovingFleetSave } from '../helpers/moving-fleet-save.ts';
 import { test, expect } from './fixtures.ts';
-import { canonicalState, openPanel, ready } from './browser-helpers.ts';
+import { canonicalState, closeMenus, openMenu, openPanel, ready } from './browser-helpers.ts';
 import { fit } from './layout-helpers.ts';
 
 test('Trains opens from the map toolbar in English and Japanese and returns focus on close', { tag: '@smoke' }, async ({ page }, testInfo) => {
@@ -24,9 +24,10 @@ test('Trains opens from the map toolbar in English and Japanese and returns focu
       await expect(trains).toBeFocused();
       await expect(trains).toHaveAttribute('aria-expanded', 'false');
     }
-    await page.locator('.command-bar').getByRole('button', { name: locale === 'ja' ? 'ゲーム ▾' : 'Game ▾', exact: true }).click();
+    // Railway's train items are named for their source pages, never "Trains".
+    await openMenu(page, 'rail');
     await expect(page.locator('#game-menu').getByRole('button', { name: label, exact: true })).toHaveCount(0);
-    await page.keyboard.press('Escape');
+    await closeMenus(page);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.screenshot({ path: testInfo.outputPath('trains-toolbar.png') });

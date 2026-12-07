@@ -33,6 +33,9 @@
   let requestFence=$state<string>();
   let version=0,request:AbortController|undefined;
   const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||uncertain);
+  function changeScope(){terraceBatch=false;clear();onreset();onmode(scope!=='paint',scope==='terrace'?terraceAction:scope==='paint'?(action==='raise'?'paintRaise':'paintLower'):undefined);}
+  // P9-03: Construction → 整地 / 地形操作（範囲指定）/ 雛壇と切り通し open this task on their scope.
+  export function enter(value:'paint'|'rectangle'|'terrace'){if(scope===value||view.pending||modeReview)return;scope=value;changeScope();}
   export function cancelDraft(){if(paintState.active){onpaintstop();return true;}if(modeReview){modeReview=false;modeFence=undefined;onreset();return true;}if(scope==='rectangle'||scope==='authoring'||scope==='terrace'&&terraceBatch)return rectangleControls?.cancelDraft()??false;if(selected||status!=='idle'){clear();onreset();return true;}return false;}
   function clear(){selected=false;reset();}
   function reset(){requestFence=undefined;version++;request?.abort();result=undefined;query=undefined;status='idle';uncertain=false;onpreview(undefined);}
@@ -110,7 +113,7 @@
     {/if}
   {/if}
 </section>
-<div class="terrain-scope"><label>{text.terrainScope}<select aria-label={text.terrainScope} bind:value={scope} disabled={view.pending||modeReview} onchange={()=>{terraceBatch=false;clear();onreset();onmode(scope!=='paint',scope==='terrace'?terraceAction:scope==='paint'?(action==='raise'?'paintRaise':'paintLower'):undefined);}}><option value="paint">{text.terrainPaint}</option><option value="rectangle">{text.rectangleTool}</option><option value="terrace">{text.terraceTool}</option><option value="authoring" disabled={!activeMode}>{text.authoringDecorations}</option></select></label></div>
+<div class="terrain-scope"><label>{text.terrainScope}<select aria-label={text.terrainScope} bind:value={scope} disabled={view.pending||modeReview} onchange={changeScope}><option value="paint">{text.terrainPaint}</option><option value="rectangle">{text.rectangleTool}</option><option value="terrace">{text.terraceTool}</option><option value="authoring" disabled={!activeMode}>{text.authoringDecorations}</option></select></label></div>
 {#if !modeReview}
 {#if scope==='terrace'&&terraceAction==='placeTerrace'}
   <label><input type="checkbox" bind:checked={terraceBatch} disabled={view.pending} onchange={()=>{clear();rectangleControls?.cancelDraft();onreset();onmode(true,'placeTerrace');}}/>{text.terraceBatch}</label>

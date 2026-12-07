@@ -1,0 +1,111 @@
+// P9-03: the Game menu, tool strip and shortcuts against the source menu bar (MAN-A01).
+import { menuBar, menuGroups, menuItem, menuShortcut, panels, toolAvailability, toolbarMenu, tools, registry } from '../src/lib/game-ui.ts';
+import { messages } from '../src/lib/localization.ts';
+import delivery from '../../doc/parity/workflow-delivery.json' with { type: 'json' };
+import fixtures from '../../doc/parity/workflow-fixtures.json' with { type: 'json' };
+
+const record = delivery.slices['P9-03'];
+const fail = (message: string): never => { throw new Error(message); };
+const same = (a: unknown, b: unknown, message: string) => { if (JSON.stringify(a) !== JSON.stringify(b)) fail(`${message}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`); };
+
+Deno.test('menu groups follow the ExAV menu bar and the recorded source order', () => {
+  same(menuGroups.map(g => g.id), ['file', 'view', 'rail', 'road', 'construction', 'settings', 'help'], 'merge orders 0–6');
+  same(menuGroups.map(g => ({ group: g.id, sources: g.items.flatMap(i => i.sources) })),
+    record.menu.map(g => ({ group: g.group, sources: g.sources.map(s => s.source) })), 'production menu equals workflow-delivery.json');
+  const all = menuGroups.flatMap(g => g.items.flatMap(i => i.sources));
+  if (new Set(all).size !== all.length) fail('A source item appears twice');
+});
+
+Deno.test('four launchers hold the seven source menus once each, in source order (owner direction)', () => {
+  same(menuBar.map(b => b.id), ['game', 'view', 'rail', 'construction'], 'launchers');
+  const order = menuGroups.map(g => g.id);
+  same(menuBar.flatMap(b => b.groups).sort(), [...order].sort(), 'every source menu once');
+  for (const b of menuBar) same(b.groups, [...b.groups].sort((x, y) => order.indexOf(x) - order.indexOf(y)), `${b.id} keeps merge order`);
+  same(menuBar.map(b => b.groups), [['file', 'settings', 'help'], ['view'], ['rail'], ['road', 'construction']], 'grouping');
+  for (const b of menuBar) if (!messages.en[b.labelKey]?.trim() || !messages.ja[b.labelKey]?.trim()) fail(`Missing launcher label ${b.labelKey}`);
+});
+
+Deno.test('every menu label exists in English and Japanese and every target is a delivered destination', () => {
+  for (const group of menuGroups) {
+    for (const key of [group.labelKey, ...group.items.map(i => i.labelKey)]) {
+      if (!messages.en[key]?.trim() || !messages.ja[key]?.trim()) fail(`Missing label ${key}`);
+    }
+    for (const item of group.items) {
+      const target = item.target;
+      if (target.kind === 'tool' && !tools.some(t => t.id === target.tool)) fail(`Unknown tool ${target.tool}`);
+      if (target.kind === 'panel' && !(target.panel in panels)) fail(`Unknown panel ${target.panel}`);
+      if (target.kind === 'tool' && target.entry && target.entry.tool !== target.tool) fail(`Entry for another task: ${item.sources[0]}`);
+      if (target.kind === 'panel' && target.tab && target.panel !== 'fleet') fail('Only the Trains panel has pages');
+    }
+  }
+  // Every panel the old flat menu offered is still reachable from the menu.
+  for (const id of Object.keys(panels)) {
+    if (id === 'inspector') continue;
+    if (!menuGroups.some(g => g.items.some(i => i.target.kind === 'panel' && i.target.panel === id))) fail(`Panel ${id} lost its menu item`);
+  }
+  // Items named after their panel keep the panel's label (the toggle launcher).
+  for (const [id, label] of Object.entries(panels)) {
+    if (id === 'inspector' || id === 'fleet') continue;
+    if (!menuGroups.some(g => g.items.some(i => i.target.kind === 'panel' && i.target.panel === id && i.labelKey === label))) fail(`Panel ${id} has no launcher item`);
+  }
+});
+
+Deno.test('every tool strip task has a menu item opening the same task (MAN-A01)', () => {
+  for (const tool of tools) {
+    if (tool.id === 'inspect') continue; // The default state; Escape and the strip return to it.
+    const source = (toolbarMenu as Record<string, string>)[tool.id] ?? fail(`No menu equivalent for ${tool.id}`);
+    const item = menuItem(source) ?? fail(`Missing menu item ${source}`);
+    if (item.target.kind !== 'tool' || item.target.tool !== tool.id) fail(`${source} opens another task than ${tool.id}`);
+    if (!registry[tool.id === 'build' ? 'rail' : tool.id === 'remove' ? 'demolish' : tool.id]) fail(`Unregistered ${tool.id}`);
+  }
+  const trains = menuItem(toolbarMenu.fleet)!;
+  if (trains.target.kind !== 'panel' || trains.target.panel !== 'fleet') fail('Trains button lacks its menu equivalent');
+  // The recorded source toolbar equivalence names the same production items.
+  for (const pair of record.toolbar) {
+    if (!pair.menu) continue;
+    const item = menuItem(pair.menu) ?? fail(`Recorded menu ${pair.menu} missing`);
+    const port = pair.port;
+    if (port === 'fleet') { if (item.target.kind !== 'panel' || item.target.panel !== 'fleet') fail(pair.toolbar); }
+    else if (item.target.kind !== 'tool' || item.target.tool !== port) fail(`${pair.toolbar} → ${port}`);
+  }
+});
+
+Deno.test('menu modes match the source dialogs they replace', () => {
+  const entry = (source: string) => { const t = menuItem(source)?.target; return t?.kind === 'tool' ? t.entry : t?.kind === 'panel' ? t.tab : undefined; };
+  same(entry('menuItem_stationPassageway'), { tool: 'station', tab: 'passage' }, '跨線橋');
+  same(entry('menuItem_land'), { tool: 'land', action: 'cover' }, '地表');
+  same(entry('menuItem_landProperty'), { tool: 'land', action: 'buy' }, '土地売買');
+  same(entry('plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs'), { tool: 'terrain', scope: 'rectangle' }, '地形操作（範囲指定）');
+  same(entry('plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs'), { tool: 'terrain', scope: 'terrace' }, '雛壇と切り通し');
+  same(['#0', '#1', '#2'].map(i => entry('plugins/SpeedLimit/MenuContributionImpl.cs' + i)),
+    [{ tool: 'speed', section: 'flat' }, { tool: 'speed', section: 'slope' }, { tool: 'speed', section: 'remove' }], '速度制限');
+  same(['menuItem_TrainPlacement', 'menuItem_TrainTrading', '{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}'].map(entry), ['owned', 'purchase', 'controllers'], '車両');
+  same(menuItem('plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs')?.icon, 'bank', 'bank icon (P9-D018)');
+  same(menuItem('plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs')?.icon, 'securities', 'securities icon (P9-D018)');
+});
+
+Deno.test('Ctrl+Q and Ctrl+M are the only shortcuts, as in ExAV', () => {
+  const source = fixtures.groups.menus.cases.find(c => c.id === 'shortcuts')!.expected.source as { shortcuts: { keys: string; item: string }[] };
+  same(source.shortcuts.map(s => [s.keys.replace('Ctrl', 'Control+'), menuItem(s.item)?.shortcut]),
+    [['Control+Q', 'Control+Q'], ['Control+M', 'Control+M']], 'fixture shortcuts bind their items');
+  same(menuGroups.flatMap(g => g.items.filter(i => i.shortcut).map(i => i.sources[0])), ['menuQuit', 'MenuItem_OpenMap'], 'no other shortcut');
+  const key = (code: string, mods: Partial<Record<'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'isComposing', boolean>> = {}) =>
+    menuShortcut({ code, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, isComposing: false, keyCode: 0, ...mods } as KeyboardEvent);
+  same([key('KeyQ', { ctrlKey: true }), key('KeyM', { ctrlKey: true })], ['Control+Q', 'Control+M'], 'Ctrl chords');
+  // Physical key: a non-Latin layout still reaches the same chord.
+  same([key('KeyQ'), key('KeyQ', { metaKey: true }), key('KeyQ', { ctrlKey: true, shiftKey: true }), key('KeyQ', { ctrlKey: true, altKey: true }),
+    key('KeyQ', { ctrlKey: true, metaKey: true }), key('KeyQ', { ctrlKey: true, isComposing: true }), key('KeyW', { ctrlKey: true })],
+    [undefined, undefined, undefined, undefined, undefined, undefined, undefined], 'browser and IME chords stay native');
+});
+
+Deno.test('tool availability is shared by the strip, its shortcuts and the menu', () => {
+  const mixed = { railway: true, terrain: true, reference: true }, reference = { railway: false, terrain: false, reference: true };
+  const terrainOnly = { railway: true, terrain: true, reference: true };
+  same(toolAvailability('station', reference, false), 'hidden', 'railway task in a reference world');
+  same(toolAvailability('terrain', reference, false), 'disabled', 'terrain without terrain');
+  same(toolAvailability('remove', reference, false), 'disabled', 'reference removal');
+  same(toolAvailability('build', reference, false), 'enabled', 'spatial target in a reference world');
+  same(toolAvailability('station', mixed, true), 'disabled', 'blocked (Observer or pending)');
+  same(toolAvailability('inspect', mixed, true), 'enabled', 'Inspect stays available');
+  same(tools.map(t => toolAvailability(t.id, terrainOnly, false)).every(a => a === 'enabled'), true, 'mixed world');
+});

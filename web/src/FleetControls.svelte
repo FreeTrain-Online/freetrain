@@ -15,6 +15,11 @@
     picked?:import('./generated/contracts.ts').Position;onmap:(active:boolean)=>void;onpreview:(p:import('./generated/contracts.ts').FleetDeploymentPreview|undefined)=>void;
     ondraft:(dirty:boolean,canApply:boolean,draft:string)=>void;requestNavigation:(action:()=>void)=>void}=$props();
   const text=$derived(messages[view.locale]), read=$derived(view.read!);
+  // P9-03: Rail → 車両配置 / 車両購入 / ダイヤ設定 open this panel on their page.
+  export function enter(next:'purchase'|'owned'|'controllers'){
+    if(tab===next||loading||submitting)return;
+    requestNavigation(()=>{cancel();if(next==='owned'){trainId=trains[0]?.id??'';dirty=false;failed=false;}tab=next;});
+  }
   let tab=$state<'purchase'|'owned'|'controllers'>('purchase'),company=$state(''),type=$state(''),search=$state(''),stockId=$state(stocks[0].id);
   let length=$state(1),quantity=$state(1),trainId=$state(''),draft=$state(''),draftRevision=$state(''),dirty=$state(false),composing=$state(false);
   let quote=$state<FleetTradePreview>(),loading=$state(false),failed=$state(false),moneyLimit=$state(false),submitting=$state(false);
