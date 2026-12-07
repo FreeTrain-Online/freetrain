@@ -51,6 +51,7 @@
   import { resolvedPlatformStation } from './lib/platform-properties.ts';
   import { applyScheme, initialScheme, type Scheme } from './lib/ui-preferences.ts';
   import EmptyWorldControls from './EmptyWorldControls.svelte';
+  import DevScenarioControls from './DevScenarioControls.svelte';
   import SaveControls from './SaveControls.svelte';
   import FleetControllerManager from './FleetControllerManager.svelte';
   import FleetControllerAssignment from './FleetControllerAssignment.svelte';
@@ -619,6 +620,7 @@
           {/if}
         {:else if panel === 'newWorld'}
           <EmptyWorldControls contentIdentity={JSON.stringify([view.participantId,enabledContentHash])} locale={view.locale} epoch={read?.worldEpoch} revision={read?.revision} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner' || !reference} onbusy={value => { saveBusy = value; }} onmodal={() => map.resetInteraction()}/>
+          <DevScenarioControls locale={view.locale} epoch={read?.worldEpoch} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner'} onmodal={() => map.resetInteraction()}/>
         {:else if panel === 'saves'}
           <SaveControls bind:slot={savedSlot} onmodal={() => map.resetInteraction()} locale={view.locale} epoch={read?.worldEpoch} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner'} onbusy={value => { saveBusy = value; }}/>
         {:else if panel === 'settings'}

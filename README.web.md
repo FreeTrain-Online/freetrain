@@ -665,6 +665,10 @@ The newest 8 entries are kept.
   curl -b cookies -X POST 'http://127.0.0.1:5080/api/dev/scenarios/cancel'
   ```
 
+  In the browser, **Game ▸ New world** then shows a **Developer test city**
+  section with the size, seed and "Finish construction before loading", a
+  progress bar and Cancel. Without the setting, the section isn't shown.
+
   The build runs in the background. When it finishes, the city loads like an
   uploaded save, and every connected player receives it. The endpoints don't
   exist unless the setting is on, and it is off by default.
