@@ -7,8 +7,11 @@ import, optional packs, native/device and human fidelity gates remain separate.
 
 ## Instantiated legality and supported limits
 
-`tools/TerrainTransportProbe/RailwayCapacity.cs` constructs every rail, ramp,
-support and special rail through the delivered P4 preview/apply handlers. It
+`CapacityRailwayScene` in
+[`src/FreeTrain.Online.Scenarios`](../src/FreeTrain.Online.Scenarios/CapacityRailwayScene.cs)
+constructs every rail, ramp, support and special rail through the delivered P4
+preview/apply handlers. `tools/TerrainTransportProbe/RailwayCapacity.cs` writes
+the fixture and its measurements. It
 never fabricates railway payloads or inserts future trains/platforms/buildings.
 The exact bundled definitions are recorded in each fixture's `bindings`; the
 catalog SHA-256 is `316dc169c56d3096bb9e49031ab10d47a2d9015c960b730ecb394f8371dc8b6e`.

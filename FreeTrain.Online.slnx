@@ -3,6 +3,7 @@
   <Project Path="src/FreeTrain.Online.Contracts/FreeTrain.Online.Contracts.csproj" />
   <Project Path="src/FreeTrain.Online.Persistence/FreeTrain.Online.Persistence.csproj" />
   <Project Path="src/FreeTrain.Online.Plugins.ManualController/FreeTrain.Online.Plugins.ManualController.csproj" />
+  <Project Path="src/FreeTrain.Online.Scenarios/FreeTrain.Online.Scenarios.csproj" />
   <Project Path="src/FreeTrain.Online.Server/FreeTrain.Online.Server.csproj" />
   <Project Path="src/FreeTrain.Online.Session/FreeTrain.Online.Session.csproj" />
   <Project Path="src/FreeTrain.Online.Simulation/FreeTrain.Online.Simulation.csproj" />

@@ -4,33 +4,22 @@ using System.Text.Json;
 using FreeTrain.Online.Content;
 using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Persistence;
+using FreeTrain.Online.Scenarios;
 using FreeTrain.Online.Server;
 using FreeTrain.Online.Simulation;
 
-// P7-32: legal mixed-city capacity. Every item is built through the production
-// preview/commit operations on P4's reciprocally checked rings: stations,
-// platforms, purchased/deployed stock, roads, land/fence/farm/forest and
-// catalog structures, which complete through the production construction
-// lifecycle into real providers. Development runs under the accepted P7-29
-// setting. Budgets come from EXAV-CITY-S/M/L; any shortfall is reported with
-// its exact cause, never silently dropped.
+// P7-32: legal mixed-city capacity fixtures. CapacityCityScene (in
+// FreeTrain.Online.Scenarios) builds every item through the production
+// preview/commit operations and construction lifecycle; this probe writes the
+// railway and city fixtures and measures the accepted world. Budgets come from
+// EXAV-CITY-S/M/L; any shortfall is reported with its exact cause, never
+// silently dropped.
 static class CityCapacity
 {
-    public sealed record Budget(int Rings, int Length, int Structures, int RoadCells, int Parcels, bool Companion);
-    public static Budget For(string mode) => mode switch
-    {
-        "small" => new(4, 4, 200, 128, 4, true),
-        "medium" => new(16, 8, 2000, 512, 16, true),
-        "large" => new(64, 8, 10000, 1024, 32, false),
-        "extent" => new(64, 8, 10000, 1024, 32, false),
-        _ => throw new ArgumentException("Unknown city capacity scene.")
-    };
-    // Monday 09:00; construction works weekdays 09-17. The accepted fixture is
-    // Friday 23:00, one hour before the Saturday station-score rotation.
-    public const long BuildMinute = 1440 + 540, AcceptedMinute = 5 * 1440 + 1380;
-    public const int Seed = 3, Hours = 24, CompanionDays = 7;
-    public const double LandPriceScale = 2.5;
-    static readonly StockTrain Stock = RollingStockCatalog.Bundled.Trains.Single(t => t.Binding.ContributionId == "{3983B298-ADB1-4905-94E5-03B7AAE5A221}");
+    public const long BuildMinute = CapacityCityScene.BuildMinute, AcceptedMinute = CapacityCityScene.AcceptedMinute;
+    public const int Seed = CapacityCityScene.Seed, Hours = 24, CompanionDays = 7;
+    public const double LandPriceScale = CapacityCityScene.LandPriceScale;
+    static StockTrain Stock => CapacityCityScene.Stock;
 
     static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
     static MixedSessionState Open(byte[] bytes) => SaveCodec.ReadWorld(bytes, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!;
@@ -54,255 +43,63 @@ static class CityCapacity
     // ms against spatial entity count) and stops before acceptance.
     public static void Run(string mode, string directory, int? costHours = null, bool acceptOnly = false)
     {
-        var budget = For(mode);
+        var budget = CapacityCityScene.For(mode);
         var total = Stopwatch.StartNew();
         Directory.CreateDirectory(directory);
-        RailwayCapacity.Run(mode == "extent" ? "empty" : mode, Path.Combine(directory, "railway"));
+        RailwayCapacity.Run(CapacityCityScene.RailwayMode(mode), Path.Combine(directory, "railway"));
         var railBytes = File.ReadAllBytes(Path.Combine(directory, "railway/world.json"));
-        var baseline = Open(railBytes);
-        var world = baseline.World.EnableFleet(RollingStockCatalog.Bundled.FleetProfile);
-        var s = new MixedSessionState(new(world, baseline.Construction.Accounts), baseline.Provenance,
-            clock: new(BuildMinute, 0, []), random: new RandomStreams(Seed).Capture(), revision: world.Revision);
-        var space = s.World.Terrain.Space;
-        int columns = mode == "extent" ? 8 : space.HorizontalSize / 16;
-        var rejected = new List<object>();
-        var timings = new Dictionary<string, List<double>>();
-        void Time(string key, double ms) { if (!timings.TryGetValue(key, out var l)) timings[key] = l = []; l.Add(ms); }
 
-        // ---- Stations, platforms and the EXAV-CITY fleet --------------------------
-        var definition = RailwayProfiles.Bundled.Stations!.Definitions.First(d => d.SizeX == 1 && d.SizeY == 1 && d.Height == 1);
-        var stationCells = new List<Location>();
-        for (int n = 0; n < budget.Rings; n++)
+        // Per-minute construction cost and the canonical save hashes at every
+        // wave minute (after the day's construction, then after placement): the
+        // construction-performance guard.
+        var buildTicks = new List<object>(); var checkpoints = new List<string>();
+        var tick = new Stopwatch(); long minute = 0; int construction = 0, due = 0, sitesBefore = 0;
+        static int Sites(MixedSessionState s) => s.World.City!.State.Structures.Count(x => !x.Construction.IsEmpty);
+        var hooks = new CityBuildHooks
         {
-            var o = space.ToLocation(new(16 * (n % columns), 16 + 32 * (n / columns), 2));
-            Location P(int x, int y) => new(o.X + x, o.Y + y, 2);
-            foreach (var p in new[] { P(4, 0), P(11, 15) })
+            Log = line => Console.WriteLine($"{line}; {total.Elapsed.TotalSeconds:F1}s"),
+            Checkpoint = (name, s) => checkpoints.Add($"{name} {s.Clock.Time.AbsoluteMinute} {Hash(SaveCodec.Write(s))}"),
+            BeforeMinute = s =>
             {
-                var watch = Stopwatch.StartNew();
-                var plan = StationBuildingConstruction.Preview(s.World, p, definition.Reference);
-                if (!plan.Legal) throw new Exception("Station: " + plan.Reason);
-                s = StationBuildingConstruction.Commit(s, plan); Time("station", watch.Elapsed.TotalMilliseconds);
-                stationCells.Add(p);
-            }
-            foreach (var p in new[] { P(5, 2), P(5, 13) })
+                var pending = s.Clock.Capture().Pending; minute = s.Clock.Time.AbsoluteMinute + 1;
+                construction = pending.Count(a => a.DueMinute == minute && CityHandlers.IsConstruction(a.HandlerId));
+                due = pending.Count(a => a.DueMinute == minute);
+                sitesBefore = Sites(s);
+                tick.Restart();
+            },
+            AfterMinute = s =>
             {
-                var plan = ThinPlatformConstruction.Preview(s.World, p, Heading.East, 4, n % 2 == 0);
-                if (!plan.Legal) throw new Exception("Platform: " + plan.Reason);
-                s = ThinPlatformConstruction.Commit(s, plan);
-            }
-        }
-        for (int bought = 0; bought < budget.Rings * 2;)
-        {
-            int quantity = Math.Min(StockAdmission.MaximumQuantity, budget.Rings * 2 - bought);
-            s = FleetTrading.Commit(s, FleetTrading.QuotePurchase(s, Stock.Binding, budget.Length, quantity)); bought += quantity;
-        }
-        for (int n = 0; n < budget.Rings; n++)
-        {
-            var o = space.ToLocation(new(16 * (n % columns), 16 + 32 * (n / columns), 2));
-            foreach (var (x, y, index) in new[] { (4, 2, 2 * n), (11, 13, 2 * n + 1) })
-                s = FleetDeployment.Commit(s, FleetDeployment.PreviewPlacement(s, s.Fleet!.Trains[index].Id, new(o.X + x, o.Y + y, 2), reverse: index % 2 == 1));
-        }
-
-        // ---- City activation and the accepted development setting -----------------
-        s = CityHeat.Enable(s);
-        var defaults = CitySettingsCandidate.From(new());
-        s = CitySettings.Apply(s, defaults, defaults with { LandPriceScale = LandPriceScale });
-        var city = s.World.City!.Profile;
-
-        // Keep a free development parcel band around every station (EXAV-CITY-GROW).
-        var reserved = new HashSet<(int, int)>();
-        foreach (var c in stationCells) for (int dx = -3; dx <= 3; dx++) for (int dy = -3; dy <= 3; dy++) reserved.Add((c.X + dx, c.Y + dy));
-        // Storage-order scan of horizontal cells at the flat ground level.
-        var cells = new List<Location>();
-        for (int v = 0; v < space.VerticalSize; v++) for (int h = 0; h < space.HorizontalSize; h++) cells.Add(space.ToLocation(new(h, v, 2)));
-        bool Vacant(Location p) => space.ContainsHorizontal(p) && !reserved.Contains((p.X, p.Y)) &&
-            s.World.Spatial.At(p).Status == VoxelStatus.Vacant && s.World.Terrain.At(p).Relation == GroundRelation.Ground;
-        bool Block(Location p, int sx, int sy, int pad = 0)
-        {
-            for (int x = -pad; x < sx + pad; x++) for (int y = -pad; y < sy + pad; y++)
-                if (!Vacant(new(p.X + x, p.Y + y, p.Z))) return false;
-            return true;
-        }
-
-        // ---- Roads: straight vacant runs along X, every eighth Y ------------------
-        var road = city.Roads[0].Reference;
-        int roadCells = 0, roads = 0;
-        var minY = cells.Min(c => c.Y); var maxY = cells.Max(c => c.Y);
-        var minX = cells.Min(c => c.X); var maxX = cells.Max(c => c.X);
-        for (int y = minY + 4; y <= maxY && roadCells < budget.RoadCells; y += 8)
-        {
-            int run = 0;
-            for (int x = minX; x <= maxX + 1 && roadCells < budget.RoadCells; x++)
-            {
-                if (x <= maxX && Block(new(x, y, 2), 1, 1, 1)) { run++; if (run < 32) continue; }
-                if (run >= 8)
-                {
-                    int length = Math.Min(run, budget.RoadCells - roadCells);
-                    var from = new Location(x - run, y, 2); var to = new Location(x - run + length - 1, y, 2);
-                    var watch = Stopwatch.StartNew();
-                    var plan = RoadConstruction.Preview(s.Construction, from, to, road, false, s.Clock.Time);
-                    Time("roadPreview", watch.Elapsed.TotalMilliseconds);
-                    if (plan.Legal) { s = s.Successor(s.Revision, RoadConstruction.Apply(s.Construction, plan), s.ConstructionMode); roadCells += plan.Cells.Length; roads++; }
-                    else rejected.Add(new { family = "road", from, to, reason = plan.Reason });
-                }
-                run = 0;
-            }
-        }
-
-        // ---- Land: owned fenced parcels, static farmland and forest ---------------
-        var farm = city.Ground.First(d => d.Handler == "land-0d" && !d.ComputerCannotBuild).Reference;
-        var forest = city.Ground.First(d => d.Handler == "forest").Reference;
-        var fence = city.Ground.First(d => d.Handler == "fence" && d.Reference.ContributionId.EndsWith('4')).Reference;
-        int parcels = 0, farms = 0, forests = 0;
-        foreach (var p in cells)
-        {
-            if (parcels >= budget.Parcels && farms >= budget.Parcels && forests >= budget.Parcels) break;
-            if (p.X % 2 != 0 || p.Y % 2 != 0 || !Block(p, 3, 3, 1)) continue;
-            var end = new Location(p.X + 2, p.Y + 2, 2);
-            LandTradePlan plan;
-            if (parcels < budget.Parcels)
-            {
-                plan = LandTrading.Preview(Candidate(s), p, end, "buy");
-                s = LandTrading.Commit(s, plan);
-                plan = FenceConstruction.Preview(Candidate(s), p, p with { X = p.X + 2 }, fence, 0);
-                s = LandTrading.Commit(s, plan); parcels++;
-            }
-            else if (farms < budget.Parcels) { s = LandTrading.Commit(s, StaticGroundConstruction.Preview(Candidate(s), p, end, "cover", farm)); farms++; }
-            else { s = LandTrading.Commit(s, ForestConstruction.Preview(Candidate(s), p, end, forest)); forests++; }
-        }
-
-        // ---- Catalog structures in daily construction waves -----------------------
-        // Every placeable definition once (Monday, with the tall/large ones), then
-        // a 1x1 fill split over Monday-Thursday 09:00 (medium: Monday-Wednesday)
-        // so each wave works through its own working day. Sites complete through
-        // the production lifecycle.
-        // The building catalog's definitions; the P8-17 stadium has its own tool.
-        var placeable = city.Structures.Where(d => d.Kind != CityStructureKind.Stadium &&
-            !city.Bindings.Single(b => b.Reference == d.Reference).PlayerCannotBuild).ToArray();
-        var small = placeable.Where(d => d.SizeX == 1 && d.SizeY == 1).ToArray();
-        var structures = 0; var instantiated = new HashSet<DefinitionReference>();
-        var placementMs = new List<double>(); var waves = new List<object>();
-        int cursor = 0, fill = 0;
-        var fillTotal = Math.Max(0, budget.Structures - placeable.Length);
-        var buildTicks = new List<object>();
-        // Canonical save hashes at every wave minute (after the day's
-        // construction, then after placement): the construction-performance guard.
-        var checkpoints = new List<string>();
-        void Checkpoint(string name) => checkpoints.Add($"{name} {s.Clock.Time.AbsoluteMinute} {Hash(SaveCodec.Write(s))}");
-        void Advance(long until)
-        {
-            while (s.Clock.Time.AbsoluteMinute < until)
-            {
-                var pending = s.Clock.Capture().Pending; long minute = s.Clock.Time.AbsoluteMinute + 1;
-                int construction = pending.Count(a => a.DueMinute == minute && CityHandlers.IsConstruction(a.HandlerId));
-                int sitesBefore = s.World.City!.State.Structures.Count(x => !x.Construction.IsEmpty);
-                var watch = Stopwatch.StartNew(); s.AdvanceOneMinute(); var ms = watch.Elapsed.TotalMilliseconds;
-                int sitesAfter = s.World.City!.State.Structures.Count(x => !x.Construction.IsEmpty);
+                var ms = tick.Elapsed.TotalMilliseconds; int sitesAfter = Sites(s);
                 buildTicks.Add(new { minute, ms, construction, completed = sitesBefore - sitesAfter, sites = sitesAfter,
-                    entities = s.World.Spatial.Entities.Length, due = pending.Count(a => a.DueMinute == minute) });
-                if (minute % 60 == 0) Console.WriteLine($"  {minute}: sites {sitesAfter}, {total.Elapsed.TotalSeconds:F1}s");
+                    entities = s.World.Spatial.Entities.Length, due });
             }
-        }
-        // Medium places its fill Monday-Wednesday so the last wave has three
-        // working days. Source construction has no deadline (ExAV
-        // ConstructionSite), and a Thursday wave left sites open at the
-        // accepted minute (owner decision, 1 December 2026).
-        int waveCount = costHours != null ? 1 : mode == "medium" ? 3 : 4;
-        for (int wave = 0; wave < waveCount; wave++)
+        };
+        var city = CapacityCityScene.Build(mode, costHours: costHours, hooks: hooks);
+        if (costHours != null)
         {
-            Advance(BuildMinute + wave * 1440L);
-            Checkpoint($"wave{wave}-start");
-            var target = Math.Min(budget.Structures, placeable.Length + (int)((long)fillTotal * (wave + 1) / waveCount));
-            var order = wave == 0 ? placeable.Concat(Enumerable.Range(0, int.MaxValue).Select(i => small[i % small.Length]))
-                : Enumerable.Range(0, int.MaxValue).Select(i => small[(structures + i) % small.Length]);
-            int first = structures;
-            foreach (var d in order)
-            {
-                if (structures >= target) break;
-                int found = -1;
-                for (int i = cursor; i < cells.Count; i++)
-                    if (Block(cells[i], d.SizeX, d.SizeY)) { found = i; break; }
-                if (found < 0)
-                {
-                    if (instantiated.Count < placeable.Length && !instantiated.Contains(d.Reference)) { rejected.Add(new { family = "structure", definition = d.Reference, reason = "noVacantFootprint" }); continue; }
-                    break;
-                }
-                var at = cells[found];
-                if (d.SizeX == 1 && d.SizeY == 1 && instantiated.Count >= placeable.Length) cursor = found;
-                var watch = Stopwatch.StartNew();
-                FixedCityPlan plan;
-                if (d.Kind == CityStructureKind.Half)
-                {
-                    var variant = d.HalfVariants[fill++ % d.HalfVariants.Length];
-                    plan = HalfCityConstruction.Preview(Candidate(s), at, new(d.Reference, variant.Side == 0 ? HalfSide.Back : HalfSide.Fore, variant.Direction, variant.Color));
-                }
-                else plan = FixedCityConstruction.Preview(Candidate(s), at, d.Reference);
-                s = FixedCityConstruction.Commit(s, plan);
-                placementMs.Add(watch.Elapsed.TotalMilliseconds);
-                structures++; instantiated.Add(d.Reference);
-                if (structures % 250 == 0) Console.WriteLine($"  placed {structures}: last {placementMs[^1]:F1}ms, {total.Elapsed.TotalSeconds:F1}s");
-            }
-            waves.Add(new { minute = s.Clock.Time.AbsoluteMinute, placed = structures - first });
-            Checkpoint($"wave{wave}-placed");
-            Console.WriteLine($"{mode}: wave {wave} placed {structures - first} (total {structures}); {total.Elapsed.TotalSeconds:F1}s");
-            MixedWire.ValidateAdmission(s);
-        }
-        Console.WriteLine($"{mode}: {structures} structures, {roadCells} road cells, {parcels}/{farms}/{forests} land; {total.Elapsed.TotalSeconds:F1}s");
-        if (structures < budget.Structures) rejected.Add(new { family = "structure", reason = "noVacantFootprint", placed = structures, budget = budget.Structures });
-
-        if (costHours is {} hours)
-        {
-            Advance(BuildMinute + hours * 60L);
-            Cost(mode, directory, structures, placementMs, buildTicks, total.Elapsed.TotalSeconds);
+            Cost(mode, directory, city.Structures, city.PlacementMs, buildTicks, total.Elapsed.TotalSeconds);
             return;
         }
 
-        // ---- Production construction lifecycle to the accepted minute -------------
-        Advance(AcceptedMinute);
-        var openSites = s.World.City!.State.Structures.Count(x => !x.Construction.IsEmpty);
-        Console.WriteLine($"{mode}: accepted at {s.Clock.Time.AbsoluteMinute}, open sites {openSites}, producers {s.World.City.State.Producers.Length}, listeners {s.World.Stations!.Listeners.Length}, {total.Elapsed.TotalSeconds:F1}s");
-        if (openSites != 0) throw new Exception($"{openSites} catalog sites did not complete by the accepted minute.");
-        Validate(s, budget);
-        var bytes = SaveCodec.Write(s); File.WriteAllBytes(Path.Combine(directory, "world.json"), bytes);
-        checkpoints.Add($"accepted {s.Clock.Time.AbsoluteMinute} {Hash(bytes)}");
+        var bytes = SaveCodec.Write(city.Session); File.WriteAllBytes(Path.Combine(directory, "world.json"), bytes);
+        checkpoints.Add($"accepted {city.Session.Clock.Time.AbsoluteMinute} {Hash(bytes)}");
         // P8-26: the economy capacity probe starts from this accepted fixture only.
         if (acceptOnly) { Console.WriteLine($"{mode}: accepted fixture {Hash(bytes)} written; {total.Elapsed.TotalSeconds:F1}s"); return; }
+        var rejected = city.Rejected.Select(r => r switch
+        {
+            { Family: "road" } => (object)new { family = r.Family, from = r.From, to = r.To, reason = r.Reason },
+            { Definition: {} definition } => new { family = r.Family, definition, reason = r.Reason },
+            _ => new { family = r.Family, reason = r.Reason, placed = r.Placed, budget = r.Budget }
+        }).ToArray();
         var build = new
         {
-            structures, instantiatedDefinitions = instantiated.Count, placeableDefinitions = placeable.Length,
-            roadCells, roads, parcels, farms, forests, rejected, waves, placementMs, stationMs = timings["station"],
-            roadPreviewMs = timings.GetValueOrDefault("roadPreview") ?? [], buildTicks, checkpoints,
+            structures = city.Structures, instantiatedDefinitions = city.InstantiatedDefinitions, placeableDefinitions = city.PlaceableDefinitions,
+            roadCells = city.RoadCells, roads = city.Roads, parcels = city.Parcels, farms = city.Farms, forests = city.Forests, rejected,
+            waves = city.Waves.Select(w => new { minute = w.Minute, placed = w.Placed }).ToArray(),
+            placementMs = city.PlacementMs, stationMs = city.StationMs, roadPreviewMs = city.RoadPreviewMs, buildTicks, checkpoints,
             buildSeconds = total.Elapsed.TotalSeconds
         };
         Measure(mode, directory, budget, bytes, railBytes, build);
-    }
-
-    // Production legality: admission, hosted platforms, exact car occupancy, one
-    // callback per train, every structure complete or a known site, every
-    // population owner a producer, every producer listener attached exactly once.
-    static void Validate(MixedSessionState s, Budget budget)
-    {
-        MixedWire.ValidateAdmission(s);
-        var w = s.World; var city = w.City!.State; var pending = s.Clock.Capture().Pending;
-        if (w.Stations!.Buildings.Length != budget.Rings * 2 || w.Stations.Platforms.Length != budget.Rings * 2 ||
-            w.Stations.Platforms.Any(p => p.HostId == null)) throw new Exception("Station/platform legality differs.");
-        var fleet = s.Fleet!;
-        if (fleet.Trains.Length != budget.Rings * 2 || fleet.Trains.Any(t => t.Cars.Length != budget.Length || t.State == TrainOperationalState.Unplaced))
-            throw new Exception("Fleet differs.");
-        if (w.Voxels.Count(v => v.Traffic?.Car != null) != budget.Rings * 2 * budget.Length) throw new Exception("Lost car occupancy.");
-        foreach (var t in fleet.Trains)
-            if (pending.Count(p => p.HandlerId == MixedSessionState.TrainHandler(t.Id)) != 1) throw new Exception("Train timer differs.");
-        var handlers = pending.Select(p => p.HandlerId).ToHashSet(StringComparer.Ordinal);
-        foreach (var x in city.Structures)
-        {
-            foreach (var c in x.Construction) if (c.Callback is {} a && !pending.Contains(a)) throw new Exception("Lost construction callback.");
-            if (x.Subsidiary?.Callback is {} r && !handlers.Contains(r.HandlerId)) throw new Exception("Lost repricing callback.");
-        }
-        var listeners = w.Stations.Listeners.Select(l => l.ProviderId).ToArray();
-        if (listeners.Distinct().Count() != listeners.Length) throw new Exception("Duplicate listener.");
-        var producers = city.Producers.Select(p => p.OwnerId).ToHashSet();
-        if (listeners.Any(id => !producers.Contains(id))) throw new Exception("Listener without a city producer.");
-        if (city.HeatCallback is not {} heat || !pending.Contains(heat)) throw new Exception("Heat timer differs.");
     }
 
     static object Census(MixedSessionState s)
@@ -327,7 +124,7 @@ static class CityCapacity
         };
     }
 
-    static void Measure(string mode, string directory, Budget budget, byte[] bytes, byte[] railBytes, object build)
+    static void Measure(string mode, string directory, CityBudget budget, byte[] bytes, byte[] railBytes, object build)
     {
         var watch = Stopwatch.StartNew(); var s = Open(bytes); var reopenMs = watch.Elapsed.TotalMilliseconds;
         if (!bytes.SequenceEqual(SaveCodec.Write(s))) throw new Exception("Initial reopen differs.");
@@ -379,7 +176,7 @@ static class CityCapacity
             twin.AdvanceOneMinute();
             if (minute % 60 == 0)
             {
-                Validate(s, budget);
+                CapacityCityScene.Validate(s, budget);
                 // Reopen the twin from its own bytes at midnight and noon.
                 if (minute % 720 == 0) twin = Open(SaveCodec.Write(twin));
                 if (!SaveCodec.Write(s).SequenceEqual(SaveCodec.Write(twin))) throw new Exception("Continuation differs at " + minute);
@@ -415,7 +212,7 @@ static class CityCapacity
         Console.WriteLine($"City {mode}: exact {(end - AcceptedMinute) / 60}-hour continuation.");
     }
 
-    static void Cost(string mode, string directory, int structures, List<double> placementMs, List<object> buildTicks, double seconds)
+    static void Cost(string mode, string directory, int structures, IReadOnlyList<double> placementMs, List<object> buildTicks, double seconds)
     {
         var placement = placementMs.Chunk(250).Select((c, i) => new
         {

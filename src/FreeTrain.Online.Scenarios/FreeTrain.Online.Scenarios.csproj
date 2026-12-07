@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../FreeTrain.Online.Content/FreeTrain.Online.Content.csproj" />
+    <ProjectReference Include="../FreeTrain.Online.Persistence/FreeTrain.Online.Persistence.csproj" />
+  </ItemGroup>
+</Project>

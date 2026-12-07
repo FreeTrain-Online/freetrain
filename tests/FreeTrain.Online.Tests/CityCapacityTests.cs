@@ -3,9 +3,11 @@ using Xunit;
 namespace FreeTrain.Online.Tests;
 // P7-32: the small EXAV-CITY scene is built only through production preview/
 // commit operations and the construction lifecycle, then runs the seven-day
-// service/development companion with an exactly reopened twin. The medium,
-// large and full-extent scenes use the same code through the probe CLI
-// (`--city-capacity`); see doc/web-parity-city-capacity.md.
+// service/development companion with an exactly reopened twin. The scene comes
+// from CapacityCityScene (FreeTrain.Online.Scenarios), which the probe CLI
+// (`--city-capacity`) uses for the medium, large and full-extent scenes; see
+// doc/web-parity-city-capacity.md. The pinned hashes below therefore also pin
+// what CapacityCityScene.Build returns without the probe.
 // P8-03 re-pinned the hashes for the Save12 format only (verified identical with
 // saveVersion 11 and the all-zero fifth genre history removed).
 // P8-05 re-pinned them for Save13 only (every previous hash was reproduced
@@ -76,5 +78,12 @@ public class CityCapacityTests(Xunit.Abstractions.ITestOutputHelper output)
             Assert.Equal(CityCapacity.CompanionDays,r.GetProperty("days").GetArrayLength());
         }
         finally { if(parent==null&&Directory.Exists(directory))Directory.Delete(directory,true); }
+    }
+
+    [Fact]
+    public void Capacity_city_scene_build_stops_when_cancelled()
+    {
+        using var cancel=new CancellationTokenSource();cancel.Cancel();
+        Assert.ThrowsAny<OperationCanceledException>(()=>FreeTrain.Online.Scenarios.CapacityCityScene.Build("small",cancel:cancel.Token));
     }
 }

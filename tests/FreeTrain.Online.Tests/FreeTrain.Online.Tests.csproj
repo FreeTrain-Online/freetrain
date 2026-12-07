@@ -13,6 +13,7 @@
     <ProjectReference Include="../../src/FreeTrain.Online.Contracts/FreeTrain.Online.Contracts.csproj" />
     <ProjectReference Include="../../src/FreeTrain.Online.Persistence/FreeTrain.Online.Persistence.csproj" />
     <ProjectReference Include="../../src/FreeTrain.Online.Content/FreeTrain.Online.Content.csproj" />
+    <ProjectReference Include="../../src/FreeTrain.Online.Scenarios/FreeTrain.Online.Scenarios.csproj" />
     <ProjectReference Include="../../src/FreeTrain.Online.Session/FreeTrain.Online.Session.csproj" />
     <ProjectReference Include="../../src/FreeTrain.Online.Server/FreeTrain.Online.Server.csproj" />
     <ProjectReference Include="../../src/FreeTrain.Online.Plugins.ManualController/FreeTrain.Online.Plugins.ManualController.csproj" />
