@@ -318,6 +318,19 @@ agreement and rejection of corrupted geometry, occupancy, accounts and callbacks
 These focused checks do not close the wider rendering/performance gates above.
 
 
+### P9-04 reconciliation — 7 December 2026
+
+[P9-04](web-parity-workflow-clock.md) puts these rates under ExAV's Time control. The
+drop-down lists 一時停止, the two viewing presets (0.125×, 0.25×), ゆっくり (0.5×), 普通 (1×),
+高速 (2×) and 最高速, which is now the fixed 8× Fastest preset of P9-D004. Choosing a speed
+also resumes a paused clock, as ExAV's speed items start the timer. Fastest catches up at
+most 16 minutes in a pump. After the first minute, a pump stops once it has spent 30 ms, so
+a heavy world runs below 8× rather than delaying commands and publication. Train, calendar
+and economy relationships are unchanged: equal minutes give byte-identical saves at every
+rate, including 8×. Animation is unchanged: trains animate at 1× and below, and Fast and
+Fastest draw committed poses. Stage D's Ultra question is settled by P9-D004 and the
+P9-04 measurements; the play-session pacing review stays open.
+
 ## Initial live flat-track animation — 4 November 2026
 
 Gameplay trains now animate at **0.125×, 0.25×, Slow (0.5×) and Normal (1×)**.

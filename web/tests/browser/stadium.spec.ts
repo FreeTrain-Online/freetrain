@@ -12,7 +12,7 @@ const world=readFileSync('tests/fixtures/stadium-v14.json');
 const site=readFileSync('tests/fixtures/stadium-v14.json.site.json');
 const oracle=JSON.parse(readFileSync('tests/fixtures/stadium-v14.json.snapshot.json','utf8'));
 const stadiumId='{0EB17496-838E-43c8-941F-896EAF9396AF}';
-const compatibility='protocolVersion=17&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compatibility='protocolVersion=18&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const snapshot=(p:Page)=>bootstrapSnapshot(p,'/api/bootstrap?'+compatibility);
 // deno-lint-ignore no-explicit-any
 const stadiums=(s:any)=>s.mixed.city.structures.filter((b:any)=>b.definition.contributionId===stadiumId);

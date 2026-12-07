@@ -175,6 +175,21 @@ export async function openMenu(page: Page, group: MenuGroupId, tap = false) {
   }
   await expect(menu.locator(`[data-menu-group="${group}"]`)).toBeVisible();
 }
+// P9-04: the Time drop-down (ExAV tbTimer). A speed item sets the shared rate and, as
+// the source's timer.Start(), resumes a paused clock; 一時停止 pauses.
+const clockSources: Record<number, string> = { 0.125: 'port:viewing-slowest', 0.25: 'port:viewing-slower', 0.5: 'menuItem_ClockGo1', 1: 'menuItem_ClockGo2', 2: 'menuItem_ClockGo3', 8: 'menuItem_ClockGo4' };
+export async function chooseClock(page: Page, source: string, tap = false) {
+  const launcher = page.locator('.command-bar .game-speed');
+  if (!await page.locator('#game-menu.clock-menu').isVisible()) await (tap ? launcher.tap() : launcher.click());
+  const item = page.locator(`#game-menu [data-clock-source="${source}"]`);
+  await (tap ? item.tap() : item.click());
+  await expect(page.locator('#game-menu')).toBeHidden();
+}
+export async function setGameSpeed(page: Page, rate: number, tap = false) {
+  await chooseClock(page, clockSources[rate], tap);
+  await expect(page.locator('.command-bar .game-speed')).toHaveAttribute('data-rate', String(rate));
+  await expect(page.locator('.command-bar .clock-toggle')).toHaveText(/Ⅱ/);
+}
 export async function at(page: Page, p: { x: number; y: number; z: number }, offset = { x: 0, y: 0 }) {
   return page.locator('canvas').evaluate((el, args) => {
     const canvas = el as HTMLCanvasElement, [cx, cy] = canvas.dataset.camera!.split(',').map(Number), zoom = Number(canvas.dataset.zoom), r = canvas.getBoundingClientRect();

@@ -87,7 +87,10 @@ export type PopulationTable = [
   number,
   number
 ];
-export type PlaybackRate = 0.125 | 0.25 | 0.5 | 1 | 2;
+/**
+ * Shared clock rate; 1 is 50 ms per game minute. 0.5/1/2 are ExAV Slow/Normal/Fast, 8 is Fastest (P9-04, P9-D004) and 0.125/0.25 are viewing presets.
+ */
+export type PlaybackRate = 0.125 | 0.25 | 0.5 | 1 | 2 | 8;
 /**
  * Why the host paused the clock by itself. Reads carry it until a successful run or minute, or a world replacement; absent means no halt.
  */
@@ -378,7 +381,7 @@ export type WideMoney = string;
 
 export interface Join {
   type: "join";
-  protocolVersion: 17;
+  protocolVersion: 18;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;
@@ -3040,7 +3043,7 @@ export interface StateChunk {
 }
 export interface SessionOffer {
   type: "sessionOffer";
-  protocolVersion: 17;
+  protocolVersion: 18;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;

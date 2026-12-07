@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Reconcile P9 workflow delivery over the immutable P9-01 review and P9-02 fixtures.
 
+Delivered slices: P9-03 (menus, toolbar, shortcuts) and P9-04 (clock speeds and fast mode;
+its Fastest gate is re-derived from doc/parity/clock-rate-results.json, the recorded
+TerrainTransportProbe --clock-rates measurements).
+
 The P9-01 workflow review and the P9-02 fixtures are source specifications. This script
 overlays runtime destinations on them, one P9 step at a time: every action the review
 assigns to a delivered step is bound by exactly one rule to a production destination and
@@ -29,7 +33,9 @@ UI = 'web/src/'
 UT = 'web/tests/'
 BR = 'web/tests/browser/'
 DOC = 'doc/web-parity-workflow-menus.md'
-DELIVERED_STEPS = ('P9-03',)
+CLOCK_DOC = 'doc/web-parity-workflow-clock.md'
+CLOCK_RESULTS = 'doc/parity/clock-rate-results.json'
+DELIVERED_STEPS = ('P9-03', 'P9-04')
 
 
 def read(path):
@@ -234,7 +240,7 @@ NOT_SHOWN = {
 }
 # Source toolbar buttons → port tool strip button (MAN-A01 equivalence).
 TOOLBAR = {
-    'tbTimer': ('command bar Run/Pause and Game speed', None),
+    'tbTimer': ('command bar Time toggle and speed drop-down (P9-04)', None),
     'tbRailRoad': ('build', 'menuItem_RailRoadConstruction'),
     'tbSlope': ('slope', 'menuItem_SlopeRailRoad'),
     'tbStation': ('station', 'menuItem_Platform'),
@@ -252,6 +258,176 @@ TOOLBAR = {
 TEXTS = ('Designer and plugin-loader literals (XML element names, executor registration, docking menu '
          'captions) with no player-visible wording. The browser registry labels replace them; '
          'P9-15 classifies the candidates.')
+
+
+# ---- P9-04: clock speeds and fast mode -------------------------------------------------
+SV = 'src/FreeTrain.Online.Session/SessionHost.cs'
+CLOCK_UI = [UI + 'lib/clock.ts', UI + 'lib/game-time.ts', UI + 'App.svelte', UI + 'style.css', UT + 'clock.test.ts', BR + 'clock.spec.ts', CLOCK_DOC]
+CLOCK_SHARED = CLOCK_UI + [SV, 'tests/FreeTrain.Online.Tests/PlaybackRateTests.cs', 'prototype/protocol/schema.json']
+CLOCK_PUMP = [SV, 'src/FreeTrain.Online.Server/NetworkSession.cs', 'tests/FreeTrain.Online.Tests/PlaybackRateTests.cs',
+              'tools/TerrainTransportProbe/ClockRates.cs', CLOCK_RESULTS, BR + 'game-toolbar.spec.ts', CLOCK_DOC]
+CLOCK_DESTINATIONS = {
+    'clock-toggle': ('Time button (tbTimer, toggleClock): the command-bar Pause/Run toggle sends the confirmed pause or run', CLOCK_SHARED),
+    'clock-toggle-state': ('updateClock (tbTimer.Pushed while stopped): the toggle shows ▶ Run while paused, Ⅱ Pause while running', CLOCK_UI),
+    'clock-menu': ('Clock drop-down: the speed launcher opens 一時停止, the viewing presets, ゆっくり, 普通, 高速 and 最高速', CLOCK_UI),
+    'clock-stop': ('一時停止 → confirmed pause; the rate is kept (P9-F006 corrected)', CLOCK_SHARED),
+    'clock-speed': ('ゆっくり/普通/高速/最高速 → Owner-only setPlaybackRate 0.5/1/2/8, then run if paused (timer.Start())', CLOCK_SHARED),
+    'clock-checked': ('clockMenuUpdater: exactly one item pressed, 一時停止 while paused, else the confirmed rate', CLOCK_UI),
+    'shared-pump': ('timerHandler: SessionHost.PumpRealtime on the 50 ms server pump; Fastest within FastestPumpBudget (P9-04-A01)', CLOCK_PUMP),
+    'status-clock': ('statusBar_Time / updateDisplayedCurrentTime: the command-bar game time, JA Time.displayString', CLOCK_UI),
+}
+CLOCK_RULES = [
+    (r'^ui:core/framework/MainWindow\.cs:\d+:this\.menuItem_ClockStop:Click:', 'clock-stop'),
+    (r'^ui:core/framework/MainWindow\.cs:\d+:this\.menuItem_ClockGo[1-4]:Click:', 'clock-speed'),
+    (r'^command:core/framework/MainWindow\.cs:tbTimer$', 'clock-toggle'),
+    (r'^command:core/framework/MainWindow\.cs:statusBar_Time$', 'status-clock'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.tbTimer =', 'clock-toggle'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.menuItem_Clock(Stop|Go[1-4]) =', 'clock-menu'),
+    (r'^surface:core/framework/MainWindow\.cs:delegate:new EventHandler\(timerHandler\):[12]$', 'shared-pump'),
+    (r'^surface:core/framework/MainWindow\.cs:delegate:new EventHandler\(clockMenuUpdater\):1$', 'clock-checked'),
+    (r'^surface:core/framework/MainWindow\.cs:delegate:new CommandHandler\(toggleClock\):1$', 'clock-toggle'),
+    (r'^surface:core/framework/MainWindow\.cs:delegate:new CommandHandler\(updateClock\):1$', 'clock-toggle-state'),
+    (r'^surface:core/framework/MainWindow\.cs:delegate:new CommandHandler\(updateDisplayedCurrentTime\):1$', 'status-clock'),
+    (r'^surface:core/framework/MainWindow\.cs:delegate:new System\.EventHandler\(this\.menuItem_ClockStop_Click\):1$', 'clock-stop'),
+    (r'^surface:core/framework/MainWindow\.cs:delegate:new System\.EventHandler\(this\.menuItem_ClockGo[1-4]_Click\):1$', 'clock-speed'),
+]
+# Production clock drop-down (mirrors web/src/lib/clock.ts; the Deno test compares them).
+# Source items carry their P9-02 port rate; port:* items are the STRETCH-SMOOTH-TRAINS presets.
+CLOCK_MENU = [
+    ('menuItem_ClockStop', None, 'pause'),
+    ('port:viewing-slowest', 0.125, 'gameSpeedSlowest'),
+    ('port:viewing-slower', 0.25, 'gameSpeedSlower'),
+    ('menuItem_ClockGo1', 0.5, 'gameSpeedSlow'),
+    ('menuItem_ClockGo2', 1, 'gameSpeedNormal'),
+    ('menuItem_ClockGo3', 2, 'gameSpeedFast'),
+    ('menuItem_ClockGo4', 8, 'gameSpeedFastest'),
+]
+FASTEST = 8
+CLOCK_ADAPTATIONS = [
+    {'id': 'P9-04-A01', 'topic': 'Fastest (P9-D004)',
+     'source': 'menuItem_ClockGo4 sets a 1 ms interval; timerHandler loops two minutes per iteration while the window can focus, bound only by the CPU (single player).',
+     'port': 'A fixed, Owner-only 8× preset on the shared clock. A pump catches up at most 16 minutes (100 ms of nominal time) and, after its first minute, '
+             'stops once it has spent FastestPumpBudget (30 ms), dropping the rest of the allowance. Commands, leases and publication keep their 50 ms service; '
+             'a world whose minutes cost more runs below 8×. Slower rates keep their pacing. The empirical gate is recorded in clock-rate-results.json.'},
+    {'id': 'P9-04-A02', 'topic': 'No local pause (P9-F003)',
+     'source': 'The timer only ticks while the window can focus (modal dialogs) and Clock.tick returns while a construction controller is active.',
+     'port': 'Shared time never pauses for focus, dialogs, panels or tools; only a confirmed pause stops it (fixtures fast-focus-lost, fast-controller-active, timer-modal).'},
+    {'id': 'P9-04-A03', 'topic': 'Roles',
+     'source': 'Single player: anyone at the keyboard chooses any speed.',
+     'port': 'Rates are Owner-only (P9-D004). An Operator may pause, and resume at the confirmed rate (一時停止 and the checked speed); an Observer changes nothing.'},
+    {'id': 'P9-04-A04', 'topic': 'Viewing presets',
+     'source': 'Four speeds and 一時停止.',
+     'port': 'The STRETCH-SMOOTH-TRAINS presets 0.125× and 0.25× sit between 一時停止 and ゆっくり, by rate. Trains animate at 1× and below; Fast and Fastest draw committed poses.'},
+    {'id': 'P9-04-A05', 'topic': 'Resume after 一時停止 (P9-F006)',
+     'source': 'menuItem_ClockStop sets the 9,999 ms sentinel, so the toolbar Time button resumes at about 0.01× with no item checked.',
+     'port': 'The confirmed rate is kept across pause and resume; the toggle resumes at it and its item is checked again.'},
+    {'id': 'P9-04-A06', 'topic': 'Status refresh (P9-F002)',
+     'source': 'In fast mode the status clock refreshes when (i%60*24)==0, every 60 iterations; otherwise on the 500 ms status timer.',
+     'port': 'The status clock shows the confirmed minute of every publication (5 Hz in mixed worlds, 10 Hz otherwise) at every rate.'},
+    {'id': 'P9-04-A07', 'topic': 'Rate is session state',
+     'source': 'The timer is window state: OnLoad starts it at the 100 ms default (Normal); File → Open keeps the running interval.',
+     'port': 'The rate is never saved. A world replacement, creation or server restart starts at Normal, so every participant sees the same reset; reconnects keep the rate.'},
+    {'id': 'P9-04-A08', 'topic': 'Step',
+     'source': 'No single-minute step.',
+     'port': 'The port Step button stays beside the Time controls (MAN-T01: "existing Step remains available").'},
+]
+CLOCK_ROWS = {
+    'MAN-E01': ('partial', ['P9-05'], 'Clock speeds: the Time toggle and drop-down with the source speeds; appearance modes remain with P9-05.'),
+    'MAN-E16': ('partial', ['P9-HELP'], 'Clock speeds change only the shared rate (0.5×/1×/2×/8× of the 50 ms minute); train speeds, calendar and economy are unchanged. '
+                                       'Prototype 3 time scales stay excluded. The help wording remains with P9-HELP.'),
+    'MAN-O01': ('closed', [], 'The pause/speed split: the Time button toggles and its ▾ chooses the speed, as in the newer wiki toolbar.'),
+    'MAN-T01': ('closed', [], 'Click to pause or resume; the adjacent ▾ chooses 一時停止/ゆっくり/普通/高速/最高速; Step remains.'),
+}
+# Fastest gate (P9-D004) over the recorded measurements. Committed and integrated worlds must
+# hold 8× within pacing slack with commands serviced every pump; heavier capacity worlds are
+# recorded, and the budget must keep their service interval no worse than the unbudgeted run.
+GATE = {'achievedShare': 0.95, 'servicePumpP95Ms': 60, 'pumpP95Ms': 30}
+CAPACITY_WORLDS = {'world.json'}
+
+
+def clock_gate(results):
+    runs = results['results']
+    if results.get('fastestBudgetMs') != 30:
+        raise ValueError('Recorded measurements use another Fastest budget')
+    verdicts = []
+    for world in dict.fromkeys(r['world'] for r in runs):
+        mine = [r for r in runs if r['world'] == world]
+        fast = next((r for r in mine if r['rate'] == FASTEST and r['budget']), None)
+        if fast is None or not any(r['rate'] == 1 for r in mine):
+            raise ValueError('Missing Fastest or Normal measurement for ' + world)
+        held = (fast['achievedShare'] >= GATE['achievedShare'] and fast['serviceIntervalMs']['p95'] <= GATE['servicePumpP95Ms']
+                and fast['pumpMs']['p95'] <= GATE['pumpP95Ms'])
+        if world in CAPACITY_WORLDS:
+            free = next((r for r in mine if r['rate'] == FASTEST and not r['budget']), None)
+            if free is None or fast['serviceIntervalMs']['p95'] > free['serviceIntervalMs']['p95']:
+                raise ValueError('The Fastest budget does not bound service on ' + world)
+            verdict = 'capacity (P11): below 8×, service bounded by the budget'
+        elif not held:
+            raise ValueError(f'Fastest gate fails on {world}: {fast["achievedShare"]}')
+        else:
+            verdict = '8× held'
+        verdicts.append({'world': world, 'saveSha256': fast['saveSha256'], 'achievedRate': fast['achievedRate'],
+                         'achievedShare': fast['achievedShare'], 'pumpP95Ms': fast['pumpMs']['p95'],
+                         'serviceP95Ms': fast['serviceIntervalMs']['p95'], 'deltaBytesPerSecond': fast['deltaBytes']['perSecond'],
+                         'verdict': verdict})
+    return verdicts
+
+
+def build_clock(review, fixtures):
+    cases = {c['id']: c for c in fixtures['groups']['clockMenu']['cases']}
+    for source, rate, _ in CLOCK_MENU:
+        if not source.startswith('menuItem_ClockGo'):
+            continue
+        case = next(c for c in cases.values() if c['input']['actions'][-1] == source)
+        expected = (case['expected'].get('adapted') or {}).get('rate') or case['expected']['source']['portRateEquivalent']
+        n, _, d = str(expected).partition('/')
+        if float(n) / float(d or 1) != rate:
+            raise ValueError(f'{source} rate differs from the P9-02 fixture: {rate}')
+    rates = [r for _, r, _ in CLOCK_MENU if r is not None]
+    if rates != sorted(rates) or rates[-1] != FASTEST:
+        raise ValueError('Clock drop-down rates out of order')
+    compiled = [(re.compile(p), d) for p, d in CLOCK_RULES]
+    used, actions = set(), []
+    for action in review['actions']:
+        if action['disposition'] != 'p9-residue' or action.get('step') != 'P9-04':
+            continue
+        local = action['id'][len(M):]
+        match = next(((i, d) for i, (p, d) in enumerate(compiled) if p.search(local)), None)
+        if match is None:
+            raise ValueError('Unbound P9-04 action: ' + action['id'])
+        used.add(match[0])
+        actions.append({'id': action['id'], 'disposition': action['disposition'], 'binding': match[1],
+                        'destination': CLOCK_DESTINATIONS[match[1]][0]})
+    unused = [CLOCK_RULES[i][0] for i in range(len(CLOCK_RULES)) if i not in used]
+    if unused:
+        raise ValueError('Rule matches nothing: ' + unused[0])
+    step = review['steps']['P9-04']
+    if len(actions) != step['residueActions']:
+        raise ValueError(f'P9-04 denominators changed: {len(actions)}')
+    if sorted(CLOCK_ROWS) != sorted(step['rows']):
+        raise ValueError('P9-04 rows differ from the review')
+    for binding, (_, witnesses) in CLOCK_DESTINATIONS.items():
+        for path in witnesses:
+            if not (ROOT / path).exists():
+                raise ValueError(f'Missing witness for {binding}: {path}')
+    results = read(CLOCK_RESULTS)
+    return {
+        'title': step['title'],
+        'status': 'delivered',
+        'deliveredOn': '2026-12-07',
+        'scope': 'bundled browser/portable',
+        'runtimeStatus': 'Time toggle and drop-down bound to the shared clock; Fastest 8× (P9-D004) with a 30 ms pump budget; protocol 18 (rate 8), Save 14 unchanged.',
+        'counts': {'residue': len(actions), 'rows': len(CLOCK_ROWS), 'clockItems': len(CLOCK_MENU)},
+        'decisions': step['decisions'],
+        'protocol': {'version': 18, 'change': 'PlaybackRate admits 8 (Fastest); protocol 17 clients receive HTTP 426. Save 14 unchanged: the rate is session state.'},
+        'adaptations': CLOCK_ADAPTATIONS,
+        'clockMenu': [{'source': s, 'rate': r, 'labelKey': k,
+                       'fixtureCases': sorted(c for c, v in cases.items() if v['input']['actions'][-1] == s)} for s, r, k in CLOCK_MENU],
+        'fastestGate': {'criteria': GATE, 'measurements': CLOCK_RESULTS, 'worlds': clock_gate(results)},
+        'rows': [{'id': k, 'status': v[0], 'remaining': v[1], 'evidence': v[2]} for k, v in CLOCK_ROWS.items()],
+        'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in CLOCK_DESTINATIONS.items()},
+        'actions': actions,
+    }
 
 
 def fixture_texts(fixtures):
@@ -410,8 +586,8 @@ def build():
             'texts': [{'path': t['path'], 'count': t['count'], 'disposition': TEXTS, 'step': t['step']} for t in texts_step],
             'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in DESTINATIONS.items()},
             'actions': actions,
-        }},
-        'inputs': [{'path': p, 'sha256': sha(p)} for p in (REVIEW, FIXTURES)],
+        }, 'P9-04': build_clock(review, fixtures)},
+        'inputs': [{'path': p, 'sha256': sha(p)} for p in (REVIEW, FIXTURES, CLOCK_RESULTS)],
     }
 
 
@@ -432,6 +608,9 @@ def main(argv=None):
     s = record['slices']['P9-03']
     print(f"P9-03: {s['counts']['residue']} residue + {s['counts']['adaptation']} adaptation actions, "
           f"{s['counts']['menuSources']} menu sources, {s['counts']['toolbarButtons']} toolbar buttons, {len(s['rows'])} rows")
+    c = record['slices']['P9-04']
+    print(f"P9-04: {c['counts']['residue']} residue actions, {c['counts']['clockItems']} clock items, {len(c['rows'])} rows, "
+          f"Fastest gate over {len(c['fastestGate']['worlds'])} worlds")
 
 
 if __name__ == '__main__':

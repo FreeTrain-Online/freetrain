@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {test,expect} from './fixtures.ts';
-import {ready,openPanel,closePanel} from './browser-helpers.ts';
+import {ready,openPanel,closePanel,setGameSpeed} from './browser-helpers.ts';
 const hash=(b:Buffer)=>createHash('sha256').update(b).digest('hex');
 const stats=(v:number[])=>{const a=[...v].sort((a,b)=>a-b);return {count:a.length,p50:a[Math.max(0,Math.ceil(a.length*.5)-1)],p95:a[Math.max(0,Math.ceil(a.length*.95)-1)],max:a.at(-1)};};
 // P7-32 city scenes keep the station checks; shared development may replace or
@@ -39,7 +39,7 @@ for(const mode of modes)test(`${phase} ${mode} legal resources, feedback, sustai
   let last=0;function frame(now:number){if(w.cap.record&&last){w.cap.frames.push(now-last);}last=now;requestAnimationFrame(frame);}requestAnimationFrame(frame);
  });
  await page.goto('/');await ready(page);
- const metadata=async()=>(await(await page.request.get('/api/bootstrap?protocolVersion=17&contentVersion=terrain-content-1&contentVersion=reference-spatial-content-2&contentVersion=mixed-railway-content-1&metadataOnly=true')).json());
+ const metadata=async()=>(await(await page.request.get('/api/bootstrap?protocolVersion=18&contentVersion=terrain-content-1&contentVersion=reference-spatial-content-2&contentVersion=mixed-railway-content-1&metadataOnly=true')).json());
  const saved=async()=>(await page.request.get('/api/saves/download',{timeout:60000})).body();
  const began=Date.now();expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+(await metadata()).worldEpoch,{data:bytes,timeout:60000})).ok()).toBe(true);
  const uploadMs=Date.now()-began;
@@ -47,7 +47,7 @@ for(const mode of modes)test(`${phase} ${mode} legal resources, feedback, sustai
  if(station){
   const initial=JSON.parse(bytes.toString()),b=initial.mixed.stationGraph.buildings[0],epoch=(await metadata()).worldEpoch;
   for(let n=0;n<30;n++){
-   const began=Date.now(),response=await page.request.post('/api/station/building/preview?protocolVersion=17&contentVersion=mixed-railway-content-1',{data:{
+   const began=Date.now(),response=await page.request.post('/api/station/building/preview?protocolVersion=18&contentVersion=mixed-railway-content-1',{data:{
     expectedWorldEpoch:epoch,expectedGeometryRevision:initial.mixed.geometryRevision,expectedMinute:initial.clock.absoluteMinute,
     expectedContentVersion:'mixed-railway-content-1',action:'remove',position:b.location,definition:null,stationId:b.id,expectedStationRevision:b.revision}});
    expect(response.ok()).toBe(true);expect((await response.json()).legal).toBe(true);stationPreviewMs.push(Date.now()-began);
@@ -112,7 +112,7 @@ for(const mode of modes)test(`${phase} ${mode} legal resources, feedback, sustai
   // headroom identical; no count/resource limit is raised for the experiment.
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+(await metadata()).worldEpoch,{data:bytes,timeout:60000})).ok()).toBe(true);await expect(canvas).toHaveAttribute('data-world-epoch',(await metadata()).worldEpoch);await settled();await centerFleet();
   await page.evaluate(()=>{(window as any).cap.frames=[];(window as any).cap.paint=[];(window as any).cap.wire=[];(window as any).cap.record=true;});
-  if(running){await page.getByLabel(text.gameSpeed,{exact:true}).selectOption('0.125');await button('run').click();}
+  if(running)await setGameSpeed(page,0.125);
   console.log(mode,running?'running window':'paused window');const start=Date.now();for(let n=0;n<12;n++){await page.waitForTimeout(5000);await memory();}
   if(running)await button('pause').click();
   const trace=await page.evaluate(()=>{const c=(window as any).cap;c.record=false;return {frames:c.frames,paint:c.paint,wire:c.wire};});

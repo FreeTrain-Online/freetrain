@@ -111,6 +111,9 @@ mounting the app and survives demo/live, refresh and Leave. Language is stored
 under `freetrain-online.locale`. No credentials, leases or world drafts are persisted.
 Run/Pause uses one stable button derived from confirmed clock state; keyboard
 focus stays on that button when its action changes. The narrow Menu list (Game before P9-03) retains Step.
+Since P9-04 the clock group is ExAV's Time control: that toggle, a speed drop-down launcher
+naming the confirmed rate (一時停止, the two viewing presets, ゆっくり, 普通, 高速, 最高速, one item
+checked; a speed also resumes a paused clock) and Step. See [P9-04 clock](web-parity-workflow-clock.md).
 
 UX3 adds explicit Expand/Reduce controls to narrow portrait sheets. Initial sheets
 are capped at 52% of the stage; short windows use side sheets. Primary controls
@@ -161,7 +164,7 @@ policy, including list/download, even if service permissions are broader.
 | Stable ID / current source | Destination and behavior | Availability / preserved detail |
 | --- | --- | --- |
 | `game`, `saves`, `settings`, `help` / App, SaveControls | Game menu → one primary panel. Since P9-03, ExAV's seven menus (`menuGroups` in game-ui.ts) sit under four command-bar launchers, Game, View, Railway and Construction (`menuBar`), from 1,100 px; narrower layouts have one Menu launcher listing them: tool items open the same task as the tool strip (never toggling it off) and may pick the source mode; [P9-03 menus](web-parity-workflow-menus.md) | Always reachable in live chrome; tool items share the strip's availability (`toolAvailability`); diagnostics retain prototype limitations |
-| `run`, `pause`, `step` / App → model.send | Top clock group; one Run/Pause presentation derived from confirmed paused state, separate Step | Mutation; Step only paused; do not optimistically flip the clock |
+| `run`, `pause`, `step`, `setPlaybackRate` / App → model.send | Top clock group; one Run/Pause presentation derived from confirmed paused state, the P9-04 speed drop-down (`clockMenu` in clock.ts; the launcher names the confirmed rate) and separate Step | Mutation; Step only paused; do not optimistically flip the clock; rates Owner-only, Operators pause and resume at the confirmed rate (P9-D004) |
 | confirmed tick, cash / App | Top summary; compact overflow on constrained widths | Read-only; `Intl.NumberFormat(locale).format(BigInt(value))`, no floating-point conversion; tick is not a wall clock |
 | `inspect` / MapView | Exclusive default tool, selection → inspector | All live roles; primary click picks; primary drag >3 CSS px pans without selecting on release |
 | `rail`, `demolish` / MapView → model.send | Exclusive tools; compact card with target, Confirm, Cancel | Mutation; choose target then confirm; no pause on tool entry |

@@ -1,5 +1,7 @@
 # FreeTrain Online deployment and recovery
 
+**7 December 2026 — P9-04:** [Clock speeds](web-parity-workflow-clock.md) advance the wire to **protocol 18** (Save 14 unchanged). Deploy the matching server and web build together; protocol 17 browsers are asked to reload.
+
 **6 December 2026 — P8-27:** [Economy distribution checks](web-parity-economy-delivery.md) verify clean default amd64/arm64 packaging with the economy content, ephemeral bundled/source/prepared registration and byte-identical static files. **Save 14/protocol 17 are current**; deploy the matching server and web build together. Synthetic pack checks do not establish real optional-suite acceptance.
 
 **1 December 2026 — P7-33:** [City distribution checks](web-parity-city-delivery.md) verify clean default amd64/arm64 packaging with the city content, ephemeral bundled/source/prepared registration and byte-identical static files. **Save11/protocol13 are current**; deploy the matching server and web build together. Synthetic pack checks do not establish real optional-suite acceptance. The P6-27 note below is historical.

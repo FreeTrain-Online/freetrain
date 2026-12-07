@@ -10,7 +10,7 @@ const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.jso
 // stopped one minute before the third, unnamed; and the snapshot after that minute.
 const world=readFileSync('tests/fixtures/stadium-properties-v14.json');
 const oracle=JSON.parse(readFileSync('tests/fixtures/stadium-properties-v14.json.snapshot.json','utf8'));
-const compatibility='protocolVersion=17&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compatibility='protocolVersion=18&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const snapshot=(p:Page)=>bootstrapSnapshot(p,'/api/bootstrap?'+compatibility);
 // deno-lint-ignore no-explicit-any
 const stadium=async(p:Page)=>(await snapshot(p)).mixed.economy.stadiums.find((s:any)=>s.ownerId==='3');

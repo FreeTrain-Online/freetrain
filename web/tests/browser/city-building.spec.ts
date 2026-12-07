@@ -2,7 +2,7 @@ import { assertExact } from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint} from './browser-helpers.ts';
+import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const house='{27D6D0C0-2B1A-4494-9257-14C208168075}';
 const stations=JSON.parse(readFileSync('src/generated/station-profile.json','utf8'));
@@ -49,7 +49,7 @@ for(const ja of [false,true])test(`P7-09 playable populated building ${ja?'JA na
   await expect.poll(async()=>(await state(peer)).mixed.city?.structures.length).toBe(1);
   expect((await state(page)).mixed.city.producers).toHaveLength(0);
   // Clock advancement and unrelated construction retain the reviewed quote.
-  await quote(page,t,16);await page.getByLabel(t.gameSpeed,{exact:true}).selectOption('2');await page.getByRole('button',{name:t.run,exact:false}).click();
+  await quote(page,t,16);await setGameSpeed(page,2);
   await expect.poll(async()=>(await state(page)).mixed.city.producers.length,{timeout:100000}).toBe(1);
   await page.getByRole('button',{name:t.pause,exact:false}).click();
   await expect(confirm).toBeEnabled();
@@ -129,7 +129,7 @@ for(const ja of [false,true])test(`P7-10 variable height ${ja?'JA narrow touch':
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-variable-${locale}-preview.png`});await confirm.click();
   await expect.poll(async()=>(await state(peer)).mixed.city?.structures[0]?.height).toBe(5);await assertExact((await state(page)).mixed.city.producers,[],"(await state(page)).mixed.city.producers");
   const siteSave=await bytes(page),before=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:siteSave})).ok()).toBe(true);await ready(page,locale);await assertExact(await bytes(page),siteSave,"await bytes(page)");
-  await page.getByLabel(t.gameSpeed,{exact:true}).selectOption('2');await page.getByRole('button',{name:t.run,exact:false}).click();
+  await setGameSpeed(page,2);
   await expect.poll(async()=>(await state(page)).mixed.city.producers.length,{timeout:120000}).toBe(1);await page.getByRole('button',{name:t.pause,exact:false}).click();
   const completed=await state(page),building=completed.mixed.city.structures[0],provider=completed.mixed.stationGraph.listeners[0].provider;
   expect(building.height).toBe(5);expect(building.construction).toEqual([]);expect(provider.input).toBe('city-variable');expect(provider.population.kind).toBe('MultiplierPopulation');expect(provider.population.factor).toBe(5);expect(provider.population.children[0].base).toBe(120);expect([provider.xySize,provider.zSize]).toEqual([1,5]);expect(provider.landValue).toBe(0);
@@ -301,7 +301,7 @@ for(const ja of [false,true])test(`P7-13 live city population ${ja?'JA narrow to
   const before=await state(page),listener=before.mixed.stationGraph.listeners[0],stationId=before.mixed.stationGraph.buildings[0].id;
   expect(listener.provider.input).toBe('city-variable');expect(listener.stations).toEqual([stationId]);expect(listener.provider.landValue).toBe(0);
   await openPanel(page,'stations',locale);await page.getByLabel(t.stationSelect,{exact:true}).selectOption(stationId);await expect(page.getByTestId('station-demand')).toHaveText('10');await closePanel(page);
-  const baseline=await bytes(page),tick=BigInt(before.tick);if(ja)await page.locator('.command-bar [aria-controls="game-menu"]').click();await page.getByRole('button',{name:t.step,exact:false}).filter({visible:true}).click();if(ja)await page.keyboard.press('Escape');
+  const baseline=await bytes(page),tick=BigInt(before.tick);if(ja)await page.locator('.command-bar .game-launcher').click();await page.getByRole('button',{name:t.step,exact:false}).filter({visible:true}).click();if(ja)await page.keyboard.press('Escape');
   await expect.poll(async()=>BigInt((await state(peer)).tick)).toBe(tick+1n);
   const after=await state(page);expect(after.mixed.stationGraph.listeners[0].provider.landValue).toBe(30);await assertExact(after.mixed.stationGraph.listeners[0].stations,listener.stations,"after.mixed.stationGraph.listeners[0].stations");
   await assertExact(after.mixed.stationGraph.listenerMemberships,before.mixed.stationGraph.listenerMemberships,"after.mixed.stationGraph.listenerMemberships");

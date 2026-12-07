@@ -54,6 +54,11 @@ under `historical/save-v12`; no conversion is installed.
 (ECON-D039). Save13 files move under `historical/save-v13` and are refused as
 `incompatibleSave`; no conversion is installed.
 
+[P9-04 clock speeds](web-parity-workflow-clock.md) advances the wire to **protocol18**:
+`PlaybackRate` admits 8, the Fastest preset. Protocol 17 clients receive HTTP 426.
+**Save14 is unchanged**: the shared rate is session state, never saved, and a loaded,
+created or restarted world starts at Normal.
+
 [P8-17 stadium construction](web-parity-economy-stadium-construction.md) extends
 Save14/protocol17 additively: the provider input `city-stadium` and the stadium city
 structure. Every world that carries them names the new catalog (`0d444d7e…`), which

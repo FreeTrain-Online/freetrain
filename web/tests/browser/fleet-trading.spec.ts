@@ -1,4 +1,4 @@
-import {liveMixed,savedMixed} from './browser-helpers.ts';
+import {liveMixed,savedMixed,setGameSpeed} from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
@@ -38,8 +38,7 @@ test('train quotes and confirmation work while city simulation is running',async
   const initial=await state(page),seed=readFileSync('tests/fixtures/fixed-city-v14.json');
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:seed})).ok()).toBe(true);
   await expect.poll(async()=>(await state(page)).worldEpoch).not.toBe(initial.worldEpoch);
-  await page.getByLabel('Game speed',{exact:true}).selectOption('0.125');
-  await page.getByRole('button',{name:'Run',exact:false}).first().click();
+  await setGameSpeed(page,0.125);
   await openPanel(page,'fleet');
   const started=(await state(page)).tick;
   await page.getByRole('button',{name:'Get purchase quote',exact:true}).click();

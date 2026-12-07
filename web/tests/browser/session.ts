@@ -6,7 +6,7 @@ import { assertCanonicalState } from './assertions.ts';
 import type { Receipt, StateTarget } from './session-observation.ts';
 import { canonicalJSON, createObservation, parseMessageValue, reached } from './session-runtime.ts';
 
-const compatibility = 'protocolVersion=17&contentVersion=prototype-content-1&contentVersion=reference-spatial-content-2&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compatibility = 'protocolVersion=18&contentVersion=prototype-content-1&contentVersion=reference-spatial-content-2&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 export type MixedSnapshot<K extends keyof Mixed = never> = Snapshot & { mixed: Mixed & Required<Pick<Mixed, K>> };
 /** Mixed worlds legitimately omit unrelated domain sections. Require only the
  * sections a caller will dereference; exact comparisons still visit all fields. */

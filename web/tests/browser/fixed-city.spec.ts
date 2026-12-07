@@ -7,7 +7,7 @@ import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {ready,openPanel} from './browser-helpers.ts';
 const texts=['en','ja'].map(locale=>JSON.parse(readFileSync(`src/locales/${locale}/app.json`,'utf8')));
-const compatibility='protocolVersion=17&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compatibility='protocolVersion=18&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const snapshot=(p:Page)=>bootstrapSnapshot(p,'/api/bootstrap?'+compatibility);
 test('P7-07 EN/JA peers observe natural fixed producer completion, literal station demand and exact checkpoint restart',async({page,browser,baseURL,worldServer,sessions})=>{
  test.setTimeout(120000);

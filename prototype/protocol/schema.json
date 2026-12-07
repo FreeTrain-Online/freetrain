@@ -1692,7 +1692,7 @@
           "const": "join"
         },
         "protocolVersion": {
-          "const": 17
+          "const": 18
         },
         "contentVersion": {
           "type": "string",
@@ -2514,7 +2514,7 @@
           "const": "sessionOffer"
         },
         "protocolVersion": {
-          "const": 17
+          "const": 18
         },
         "contentVersion": {
           "type": "string",
@@ -4954,12 +4954,14 @@
     },
     "PlaybackRate": {
       "type": "number",
+      "description": "Shared clock rate; 1 is 50 ms per game minute. 0.5/1/2 are ExAV Slow/Normal/Fast, 8 is Fastest (P9-04, P9-D004) and 0.125/0.25 are viewing presets.",
       "enum": [
         0.125,
         0.25,
         0.5,
         1,
-        2
+        2,
+        8
       ]
     },
     "TrainMotionSlope": {

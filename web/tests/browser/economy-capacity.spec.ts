@@ -21,7 +21,7 @@ for(const mode of modes)test(`P8-26 ${mode} economy panels open on the loaded ec
  const economy=JSON.parse(bytes.toString()).mixed.economy,errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  const held=economy.stocks.companies.filter((c:any)=>c.owned>0).length;
  await page.goto('/');await ready(page);
- const metadata=async()=>(await(await page.request.get('/api/bootstrap?protocolVersion=17&contentVersion=terrain-content-1&contentVersion=reference-spatial-content-2&contentVersion=mixed-railway-content-1')).json());
+ const metadata=async()=>(await(await page.request.get('/api/bootstrap?protocolVersion=18&contentVersion=terrain-content-1&contentVersion=reference-spatial-content-2&contentVersion=mixed-railway-content-1')).json());
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+(await metadata()).worldEpoch,{data:bytes,timeout:120000})).ok()).toBe(true);
  await page.reload();await ready(page);await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-assets','ready');
  const panels:Record<string,{ms:number[]}>={};

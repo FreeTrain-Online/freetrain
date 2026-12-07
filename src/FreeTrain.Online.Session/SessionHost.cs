@@ -118,7 +118,20 @@ public sealed partial class SessionHost : IDisposable
     public double PlaybackRate { get; private set; } = 1;
     private DateTimeOffset? lastRealtimePump;
     private double minuteAllowance;
-    public static bool IsPlaybackRate(double rate) => rate is 0.125 or 0.25 or 0.5 or 1 or 2;
+    // P9-04: ExAV's clock menu (MainWindow.menuItem_ClockGo1..4) runs Slow/Normal/Fast/
+    // Fastest as 200/100/50/1 ms timer intervals of two minutes each, i.e. 0.5×/1×/2× of
+    // the port's 50 ms minute, and Fastest as a loop bound only by the CPU. A shared
+    // server cannot be CPU-bound, so Fastest is the fixed 8× preset of P9-D004, paced by
+    // FastestPumpBudget below. 0.125×/0.25× are the STRETCH-SMOOTH-TRAINS viewing presets.
+    public const double FastestPlaybackRate = 8;
+    public static readonly ImmutableArray<double> PlaybackRates = [0.125, 0.25, 0.5, 1, 2, FastestPlaybackRate];
+    public static bool IsPlaybackRate(double rate) => rate is 0.125 or 0.25 or 0.5 or 1 or 2 or FastestPlaybackRate;
+    // One pump catches up at most 100 ms of nominal time: four minutes up to Fast, 16 at Fastest.
+    public static int CatchUpMinutes(double rate) => Math.Max(4, (int)(rate * 2));
+    // Fastest steps one minute at a time and stops once the pump has spent this much wall
+    // time, dropping the rest of its allowance, so a slow world runs below 8× instead of
+    // delaying commands, leases and publication. Slower rates keep their earlier pacing.
+    public static readonly TimeSpan FastestPumpBudget = TimeSpan.FromMilliseconds(30);
     private void ResetPlayback() { PlaybackRate = 1; minuteAllowance = 0; lastRealtimePump = null; }
     private bool IsPaused => SavingAvailable ? CanonicalPaused : world.Paused;
     private string? SetPlaybackRate(ParticipantContext participant, double rate)
@@ -136,11 +149,13 @@ public sealed partial class SessionHost : IDisposable
 
     // Commands and leases are serviced on every 50ms network pump, even at 0.125×.
     // Preserve fractional minutes between pumps, but discard stall time and never
-    // catch up more than four minutes in one pump (100ms at the fastest preset).
-    public PumpResult PumpRealtime(DateTimeOffset now)
+    // catch up more than 100 ms of nominal time in one pump (CatchUpMinutes).
+    // `spent` reads the wall time used by this pump so far; tests substitute it.
+    public PumpResult PumpRealtime(DateTimeOffset now, Func<TimeSpan>? spent = null)
     {
         lock (gate)
         {
+            var watch = spent == null ? System.Diagnostics.Stopwatch.StartNew() : null;
             var paused = IsPaused;
             var rate = PlaybackRate;
             var epoch = WorldEpoch;
@@ -154,12 +169,26 @@ public sealed partial class SessionHost : IDisposable
             }
             if (elapsed > 100) elapsed = 50;
             minuteAllowance += Math.Max(0, elapsed) * PlaybackRate / 50;
-            var minutes = Math.Min(4, (int)minuteAllowance);
+            var minutes = Math.Min(CatchUpMinutes(rate), (int)minuteAllowance);
             minuteAllowance -= minutes;
             if (minutes == 0) return service;
-            var simulation = Pump(minutes, now);
-            return new(service.AdvancedTicks + simulation.AdvancedTicks,
-                service.AppliedCommands + simulation.AppliedCommands, service.Events.AddRange(simulation.Events));
+            if (rate <= 2)
+            {
+                var simulation = Pump(minutes, now);
+                return new(service.AdvancedTicks + simulation.AdvancedTicks,
+                    service.AppliedCommands + simulation.AppliedCommands, service.Events.AddRange(simulation.Events));
+            }
+            // Fastest: the first minute always runs; later ones only within the budget.
+            var events = service.Events.ToBuilder();
+            int advanced = service.AdvancedTicks, applied = service.AppliedCommands;
+            for (var i = 0; i < minutes; i++)
+            {
+                if (i > 0 && (spent?.Invoke() ?? watch!.Elapsed) >= FastestPumpBudget) { minuteAllowance = 0; break; }
+                var step = Pump(1, now);
+                advanced += step.AdvancedTicks; applied += step.AppliedCommands; events.AddRange(step.Events);
+                if (step.AdvancedTicks == 0 || IsPaused || epoch != WorldEpoch) { minuteAllowance = 0; break; }
+            }
+            return new(advanced, applied, events.ToImmutable());
         }
     }
 

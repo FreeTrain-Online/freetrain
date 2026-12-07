@@ -1,6 +1,16 @@
-# Wire protocol 17
+# Wire protocol 18
 
-P8-27 reconciles the [economy operations and delivery evidence](../../doc/web-parity-economy-delivery.md) without a wire/save revision. Protocol 17 and Save 14 are current.
+P9-04 makes **Protocol 18 current**; Save 14 is unchanged. `PlaybackRate` admits `8`,
+ExAV's 最高速 (Fastest) as the fixed 8× preset of P9-D004, beside 0.125/0.25 (viewing
+presets) and 0.5/1/2 (ゆっくり/普通/高速). `setPlaybackRate` stays Owner-only and
+revises the session without advancing the clock; the rate is never saved, and a world
+replacement or restart starts at 1. Snapshots and deltas carry the confirmed rate, which a
+protocol 17 client cannot validate, so protocol 17 clients receive HTTP 426. No command,
+read or save shape changes otherwise. See [clock speeds](../../doc/web-parity-workflow-clock.md).
+
+## Protocol 17 (P8-16–P9-03)
+
+P8-27 reconciles the [economy operations and delivery evidence](../../doc/web-parity-economy-delivery.md) without a wire/save revision. Protocol 17 and Save 14 were current.
 
 P8-16 makes **Protocol 17 and Save 14 current**. The economy's `stocks` gains the
 required `news`: the newest 16 fired economic events, oldest first, each a `StockNews`

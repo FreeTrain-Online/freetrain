@@ -389,7 +389,7 @@
       "toolbar": [
         {
           "toolbar": "tbTimer",
-          "port": "command bar Run/Pause and Game speed",
+          "port": "command bar Time toggle and speed drop-down (P9-04)",
           "menu": null,
           "fixtureMenu": null,
           "adaptation": null
@@ -1618,6 +1618,492 @@
           "destination": "Map-window View items merged into the View group (P9-D007)"
         }
       ]
+    },
+    "P9-04": {
+      "title": "Clock speeds and fast mode",
+      "status": "delivered",
+      "deliveredOn": "2026-12-07",
+      "scope": "bundled browser/portable",
+      "runtimeStatus": "Time toggle and drop-down bound to the shared clock; Fastest 8× (P9-D004) with a 30 ms pump budget; protocol 18 (rate 8), Save 14 unchanged.",
+      "counts": {
+        "residue": 24,
+        "rows": 4,
+        "clockItems": 7
+      },
+      "decisions": [
+        "P9-D004"
+      ],
+      "protocol": {
+        "version": 18,
+        "change": "PlaybackRate admits 8 (Fastest); protocol 17 clients receive HTTP 426. Save 14 unchanged: the rate is session state."
+      },
+      "adaptations": [
+        {
+          "id": "P9-04-A01",
+          "topic": "Fastest (P9-D004)",
+          "source": "menuItem_ClockGo4 sets a 1 ms interval; timerHandler loops two minutes per iteration while the window can focus, bound only by the CPU (single player).",
+          "port": "A fixed, Owner-only 8× preset on the shared clock. A pump catches up at most 16 minutes (100 ms of nominal time) and, after its first minute, stops once it has spent FastestPumpBudget (30 ms), dropping the rest of the allowance. Commands, leases and publication keep their 50 ms service; a world whose minutes cost more runs below 8×. Slower rates keep their pacing. The empirical gate is recorded in clock-rate-results.json."
+        },
+        {
+          "id": "P9-04-A02",
+          "topic": "No local pause (P9-F003)",
+          "source": "The timer only ticks while the window can focus (modal dialogs) and Clock.tick returns while a construction controller is active.",
+          "port": "Shared time never pauses for focus, dialogs, panels or tools; only a confirmed pause stops it (fixtures fast-focus-lost, fast-controller-active, timer-modal)."
+        },
+        {
+          "id": "P9-04-A03",
+          "topic": "Roles",
+          "source": "Single player: anyone at the keyboard chooses any speed.",
+          "port": "Rates are Owner-only (P9-D004). An Operator may pause, and resume at the confirmed rate (一時停止 and the checked speed); an Observer changes nothing."
+        },
+        {
+          "id": "P9-04-A04",
+          "topic": "Viewing presets",
+          "source": "Four speeds and 一時停止.",
+          "port": "The STRETCH-SMOOTH-TRAINS presets 0.125× and 0.25× sit between 一時停止 and ゆっくり, by rate. Trains animate at 1× and below; Fast and Fastest draw committed poses."
+        },
+        {
+          "id": "P9-04-A05",
+          "topic": "Resume after 一時停止 (P9-F006)",
+          "source": "menuItem_ClockStop sets the 9,999 ms sentinel, so the toolbar Time button resumes at about 0.01× with no item checked.",
+          "port": "The confirmed rate is kept across pause and resume; the toggle resumes at it and its item is checked again."
+        },
+        {
+          "id": "P9-04-A06",
+          "topic": "Status refresh (P9-F002)",
+          "source": "In fast mode the status clock refreshes when (i%60*24)==0, every 60 iterations; otherwise on the 500 ms status timer.",
+          "port": "The status clock shows the confirmed minute of every publication (5 Hz in mixed worlds, 10 Hz otherwise) at every rate."
+        },
+        {
+          "id": "P9-04-A07",
+          "topic": "Rate is session state",
+          "source": "The timer is window state: OnLoad starts it at the 100 ms default (Normal); File → Open keeps the running interval.",
+          "port": "The rate is never saved. A world replacement, creation or server restart starts at Normal, so every participant sees the same reset; reconnects keep the rate."
+        },
+        {
+          "id": "P9-04-A08",
+          "topic": "Step",
+          "source": "No single-minute step.",
+          "port": "The port Step button stays beside the Time controls (MAN-T01: \"existing Step remains available\")."
+        }
+      ],
+      "clockMenu": [
+        {
+          "source": "menuItem_ClockStop",
+          "rate": null,
+          "labelKey": "pause",
+          "fixtureCases": [
+            "clock-stop"
+          ]
+        },
+        {
+          "source": "port:viewing-slowest",
+          "rate": 0.125,
+          "labelKey": "gameSpeedSlowest",
+          "fixtureCases": []
+        },
+        {
+          "source": "port:viewing-slower",
+          "rate": 0.25,
+          "labelKey": "gameSpeedSlower",
+          "fixtureCases": []
+        },
+        {
+          "source": "menuItem_ClockGo1",
+          "rate": 0.5,
+          "labelKey": "gameSpeedSlow",
+          "fixtureCases": [
+            "clock-slow"
+          ]
+        },
+        {
+          "source": "menuItem_ClockGo2",
+          "rate": 1,
+          "labelKey": "gameSpeedNormal",
+          "fixtureCases": [
+            "clock-normal"
+          ]
+        },
+        {
+          "source": "menuItem_ClockGo3",
+          "rate": 2,
+          "labelKey": "gameSpeedFast",
+          "fixtureCases": [
+            "clock-fast"
+          ]
+        },
+        {
+          "source": "menuItem_ClockGo4",
+          "rate": 8,
+          "labelKey": "gameSpeedFastest",
+          "fixtureCases": [
+            "clock-fastest"
+          ]
+        }
+      ],
+      "fastestGate": {
+        "criteria": {
+          "achievedShare": 0.95,
+          "servicePumpP95Ms": 60,
+          "pumpP95Ms": 30
+        },
+        "measurements": "doc/parity/clock-rate-results.json",
+        "worlds": [
+          {
+            "world": "reference-v14.json",
+            "saveSha256": "fe403cb3adf0b90211ff976bc473a57bf85a8701cbfb3968c44023626c8bbbae",
+            "achievedRate": 7.973,
+            "achievedShare": 0.997,
+            "pumpP95Ms": 0.01,
+            "serviceP95Ms": 51.07,
+            "deltaBytesPerSecond": 5113,
+            "verdict": "8× held"
+          },
+          {
+            "world": "mixed-v14.json",
+            "saveSha256": "f76297a90bf690e70ed4608b955173ecab978c3593ded01a52b04b0b56c419c8",
+            "achievedRate": 7.963,
+            "achievedShare": 0.995,
+            "pumpP95Ms": 3.32,
+            "serviceP95Ms": 51.19,
+            "deltaBytesPerSecond": 208597,
+            "verdict": "8× held"
+          },
+          {
+            "world": "moving-fleet-v14.json",
+            "saveSha256": "3954375fb936dc182de3568f7a647c79f288d74c1caf3770ba38ea22f3f7dee7",
+            "achievedRate": 7.968,
+            "achievedShare": 0.996,
+            "pumpP95Ms": 4.31,
+            "serviceP95Ms": 51.23,
+            "deltaBytesPerSecond": 309312,
+            "verdict": "8× held"
+          },
+          {
+            "world": "stadium-service-v14.json",
+            "saveSha256": "44243f4c8cd958796c839cbea11e698467d2f3661fec3433e021156203f532a8",
+            "achievedRate": 7.967,
+            "achievedShare": 0.996,
+            "pumpP95Ms": 6.07,
+            "serviceP95Ms": 51.26,
+            "deltaBytesPerSecond": 287451,
+            "verdict": "8× held"
+          },
+          {
+            "world": "registered-bookings-v14.json",
+            "saveSha256": "346d9eee25eb9e6f8d0b38ec0f0a1dfd259229cb6be6b688cd23cb851bb39d8e",
+            "achievedRate": 7.971,
+            "achievedShare": 0.996,
+            "pumpP95Ms": 9.22,
+            "serviceP95Ms": 51.14,
+            "deltaBytesPerSecond": 283381,
+            "verdict": "8× held"
+          },
+          {
+            "world": "integrated-economy-april.json",
+            "saveSha256": "90d63b8a9e9f947b74e0de2e25fca5dc396824277e3c3b1e45016bbdf5ef1544",
+            "achievedRate": 7.968,
+            "achievedShare": 0.996,
+            "pumpP95Ms": 14.35,
+            "serviceP95Ms": 51.06,
+            "deltaBytesPerSecond": 293387,
+            "verdict": "8× held"
+          },
+          {
+            "world": "world.json",
+            "saveSha256": "eab6e20da810d973c33259a965ae5376a0114d0484ad687b6d837b9a8a2b92d7",
+            "achievedRate": 0.749,
+            "achievedShare": 0.094,
+            "pumpP95Ms": 121.46,
+            "serviceP95Ms": 150.3,
+            "deltaBytesPerSecond": 2228119,
+            "verdict": "capacity (P11): below 8×, service bounded by the budget"
+          }
+        ]
+      },
+      "rows": [
+        {
+          "id": "MAN-E01",
+          "status": "partial",
+          "remaining": [
+            "P9-05"
+          ],
+          "evidence": "Clock speeds: the Time toggle and drop-down with the source speeds; appearance modes remain with P9-05."
+        },
+        {
+          "id": "MAN-E16",
+          "status": "partial",
+          "remaining": [
+            "P9-HELP"
+          ],
+          "evidence": "Clock speeds change only the shared rate (0.5×/1×/2×/8× of the 50 ms minute); train speeds, calendar and economy are unchanged. Prototype 3 time scales stay excluded. The help wording remains with P9-HELP."
+        },
+        {
+          "id": "MAN-O01",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "The pause/speed split: the Time button toggles and its ▾ chooses the speed, as in the newer wiki toolbar."
+        },
+        {
+          "id": "MAN-T01",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Click to pause or resume; the adjacent ▾ chooses 一時停止/ゆっくり/普通/高速/最高速; Step remains."
+        }
+      ],
+      "witnesses": {
+        "clock-toggle": {
+          "destination": "Time button (tbTimer, toggleClock): the command-bar Pause/Run toggle sends the confirmed pause or run",
+          "files": [
+            "web/src/lib/clock.ts",
+            "web/src/lib/game-time.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/clock.test.ts",
+            "web/tests/browser/clock.spec.ts",
+            "doc/web-parity-workflow-clock.md",
+            "src/FreeTrain.Online.Session/SessionHost.cs",
+            "tests/FreeTrain.Online.Tests/PlaybackRateTests.cs",
+            "prototype/protocol/schema.json"
+          ]
+        },
+        "clock-toggle-state": {
+          "destination": "updateClock (tbTimer.Pushed while stopped): the toggle shows ▶ Run while paused, Ⅱ Pause while running",
+          "files": [
+            "web/src/lib/clock.ts",
+            "web/src/lib/game-time.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/clock.test.ts",
+            "web/tests/browser/clock.spec.ts",
+            "doc/web-parity-workflow-clock.md"
+          ]
+        },
+        "clock-menu": {
+          "destination": "Clock drop-down: the speed launcher opens 一時停止, the viewing presets, ゆっくり, 普通, 高速 and 最高速",
+          "files": [
+            "web/src/lib/clock.ts",
+            "web/src/lib/game-time.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/clock.test.ts",
+            "web/tests/browser/clock.spec.ts",
+            "doc/web-parity-workflow-clock.md"
+          ]
+        },
+        "clock-stop": {
+          "destination": "一時停止 → confirmed pause; the rate is kept (P9-F006 corrected)",
+          "files": [
+            "web/src/lib/clock.ts",
+            "web/src/lib/game-time.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/clock.test.ts",
+            "web/tests/browser/clock.spec.ts",
+            "doc/web-parity-workflow-clock.md",
+            "src/FreeTrain.Online.Session/SessionHost.cs",
+            "tests/FreeTrain.Online.Tests/PlaybackRateTests.cs",
+            "prototype/protocol/schema.json"
+          ]
+        },
+        "clock-speed": {
+          "destination": "ゆっくり/普通/高速/最高速 → Owner-only setPlaybackRate 0.5/1/2/8, then run if paused (timer.Start())",
+          "files": [
+            "web/src/lib/clock.ts",
+            "web/src/lib/game-time.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/clock.test.ts",
+            "web/tests/browser/clock.spec.ts",
+            "doc/web-parity-workflow-clock.md",
+            "src/FreeTrain.Online.Session/SessionHost.cs",
+            "tests/FreeTrain.Online.Tests/PlaybackRateTests.cs",
+            "prototype/protocol/schema.json"
+          ]
+        },
+        "clock-checked": {
+          "destination": "clockMenuUpdater: exactly one item pressed, 一時停止 while paused, else the confirmed rate",
+          "files": [
+            "web/src/lib/clock.ts",
+            "web/src/lib/game-time.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/clock.test.ts",
+            "web/tests/browser/clock.spec.ts",
+            "doc/web-parity-workflow-clock.md"
+          ]
+        },
+        "shared-pump": {
+          "destination": "timerHandler: SessionHost.PumpRealtime on the 50 ms server pump; Fastest within FastestPumpBudget (P9-04-A01)",
+          "files": [
+            "src/FreeTrain.Online.Session/SessionHost.cs",
+            "src/FreeTrain.Online.Server/NetworkSession.cs",
+            "tests/FreeTrain.Online.Tests/PlaybackRateTests.cs",
+            "tools/TerrainTransportProbe/ClockRates.cs",
+            "doc/parity/clock-rate-results.json",
+            "web/tests/browser/game-toolbar.spec.ts",
+            "doc/web-parity-workflow-clock.md"
+          ]
+        },
+        "status-clock": {
+          "destination": "statusBar_Time / updateDisplayedCurrentTime: the command-bar game time, JA Time.displayString",
+          "files": [
+            "web/src/lib/clock.ts",
+            "web/src/lib/game-time.ts",
+            "web/src/App.svelte",
+            "web/src/style.css",
+            "web/tests/clock.test.ts",
+            "web/tests/browser/clock.spec.ts",
+            "doc/web-parity-workflow-clock.md"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/MainWindow.cs:31524:this.menuItem_ClockStop:Click:menuItem_ClockStop_Click",
+          "disposition": "p9-residue",
+          "binding": "clock-stop",
+          "destination": "一時停止 → confirmed pause; the rate is kept (P9-F006 corrected)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/MainWindow.cs:31767:this.menuItem_ClockGo1:Click:menuItem_ClockGo1_Click",
+          "disposition": "p9-residue",
+          "binding": "clock-speed",
+          "destination": "ゆっくり/普通/高速/最高速 → Owner-only setPlaybackRate 0.5/1/2/8, then run if paused (timer.Start())"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/MainWindow.cs:32006:this.menuItem_ClockGo2:Click:menuItem_ClockGo2_Click",
+          "disposition": "p9-residue",
+          "binding": "clock-speed",
+          "destination": "ゆっくり/普通/高速/最高速 → Owner-only setPlaybackRate 0.5/1/2/8, then run if paused (timer.Start())"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/MainWindow.cs:32245:this.menuItem_ClockGo3:Click:menuItem_ClockGo3_Click",
+          "disposition": "p9-residue",
+          "binding": "clock-speed",
+          "destination": "ゆっくり/普通/高速/最高速 → Owner-only setPlaybackRate 0.5/1/2/8, then run if paused (timer.Start())"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/MainWindow.cs:32485:this.menuItem_ClockGo4:Click:menuItem_ClockGo4_Click",
+          "disposition": "p9-residue",
+          "binding": "clock-speed",
+          "destination": "ゆっくり/普通/高速/最高速 → Owner-only setPlaybackRate 0.5/1/2/8, then run if paused (timer.Start())"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:tbTimer",
+          "disposition": "p9-residue",
+          "binding": "clock-toggle",
+          "destination": "Time button (tbTimer, toggleClock): the command-bar Pause/Run toggle sends the confirmed pause or run"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:statusBar_Time",
+          "disposition": "p9-residue",
+          "binding": "status-clock",
+          "destination": "statusBar_Time / updateDisplayedCurrentTime: the command-bar game time, JA Time.displayString"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.tbTimer = new System.Windows.Forms.ToolBarButton(:1",
+          "disposition": "p9-residue",
+          "binding": "clock-toggle",
+          "destination": "Time button (tbTimer, toggleClock): the command-bar Pause/Run toggle sends the confirmed pause or run"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_ClockStop = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "clock-menu",
+          "destination": "Clock drop-down: the speed launcher opens 一時停止, the viewing presets, ゆっくり, 普通, 高速 and 最高速"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_ClockGo1 = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "clock-menu",
+          "destination": "Clock drop-down: the speed launcher opens 一時停止, the viewing presets, ゆっくり, 普通, 高速 and 最高速"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_ClockGo2 = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "clock-menu",
+          "destination": "Clock drop-down: the speed launcher opens 一時停止, the viewing presets, ゆっくり, 普通, 高速 and 最高速"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_ClockGo3 = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "clock-menu",
+          "destination": "Clock drop-down: the speed launcher opens 一時停止, the viewing presets, ゆっくり, 普通, 高速 and 最高速"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_ClockGo4 = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "clock-menu",
+          "destination": "Clock drop-down: the speed launcher opens 一時停止, the viewing presets, ゆっくり, 普通, 高速 and 最高速"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new EventHandler(timerHandler):1",
+          "disposition": "p9-residue",
+          "binding": "shared-pump",
+          "destination": "timerHandler: SessionHost.PumpRealtime on the 50 ms server pump; Fastest within FastestPumpBudget (P9-04-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new EventHandler(clockMenuUpdater):1",
+          "disposition": "p9-residue",
+          "binding": "clock-checked",
+          "destination": "clockMenuUpdater: exactly one item pressed, 一時停止 while paused, else the confirmed rate"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(toggleClock):1",
+          "disposition": "p9-residue",
+          "binding": "clock-toggle",
+          "destination": "Time button (tbTimer, toggleClock): the command-bar Pause/Run toggle sends the confirmed pause or run"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(updateClock):1",
+          "disposition": "p9-residue",
+          "binding": "clock-toggle-state",
+          "destination": "updateClock (tbTimer.Pushed while stopped): the toggle shows ▶ Run while paused, Ⅱ Pause while running"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(updateDisplayedCurrentTime):1",
+          "disposition": "p9-residue",
+          "binding": "status-clock",
+          "destination": "statusBar_Time / updateDisplayedCurrentTime: the command-bar game time, JA Time.displayString"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new EventHandler(timerHandler):2",
+          "disposition": "p9-residue",
+          "binding": "shared-pump",
+          "destination": "timerHandler: SessionHost.PumpRealtime on the 50 ms server pump; Fastest within FastestPumpBudget (P9-04-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new System.EventHandler(this.menuItem_ClockStop_Click):1",
+          "disposition": "p9-residue",
+          "binding": "clock-stop",
+          "destination": "一時停止 → confirmed pause; the rate is kept (P9-F006 corrected)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new System.EventHandler(this.menuItem_ClockGo1_Click):1",
+          "disposition": "p9-residue",
+          "binding": "clock-speed",
+          "destination": "ゆっくり/普通/高速/最高速 → Owner-only setPlaybackRate 0.5/1/2/8, then run if paused (timer.Start())"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new System.EventHandler(this.menuItem_ClockGo2_Click):1",
+          "disposition": "p9-residue",
+          "binding": "clock-speed",
+          "destination": "ゆっくり/普通/高速/最高速 → Owner-only setPlaybackRate 0.5/1/2/8, then run if paused (timer.Start())"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new System.EventHandler(this.menuItem_ClockGo3_Click):1",
+          "disposition": "p9-residue",
+          "binding": "clock-speed",
+          "destination": "ゆっくり/普通/高速/最高速 → Owner-only setPlaybackRate 0.5/1/2/8, then run if paused (timer.Start())"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new System.EventHandler(this.menuItem_ClockGo4_Click):1",
+          "disposition": "p9-residue",
+          "binding": "clock-speed",
+          "destination": "ゆっくり/普通/高速/最高速 → Owner-only setPlaybackRate 0.5/1/2/8, then run if paused (timer.Start())"
+        }
+      ]
     }
   },
   "inputs": [
@@ -1628,6 +2114,10 @@
     {
       "path": "doc/parity/workflow-fixtures.json",
       "sha256": "6261fc45f8293f3633fc172977a074a1d6ad102c985305634cbc0a54f95fdad0"
+    },
+    {
+      "path": "doc/parity/clock-rate-results.json",
+      "sha256": "a4f8ccc9460442c2bc194d38a3d454777af7479a3f7e6192f82992428fe187ad"
     }
   ]
 }

@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,closePanel,exposeMapPoint,liveMixed,openPanel,ready,savedMixed} from './browser-helpers.ts';
+import {canonicalState as state,closePanel,exposeMapPoint,liveMixed,openPanel,ready,savedMixed,setGameSpeed} from './browser-helpers.ts';
 import {assertExact} from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {panMapBy,projectMapPoint,renderedCamera,renderedTool} from './map-picking.ts';
@@ -78,9 +78,9 @@ test('P7-29 EN owner and JA narrow touch observer watch seeded development build
   await closePanel(page);await closePanel(peer);
 
   // Run at double speed, pause short of completion, then step to the exact minute.
-  await page.locator('.game-speed').selectOption('2');
+  // P9-04: a speed choice also resumes the paused clock (ExAV timer.Start()).
+  await setGameSpeed(page,2);
   await expect.poll(async()=>(await state(page)).playbackRate).toBe(2);
-  await page.locator('.transport button').first().click();
   await expect.poll(async()=>BigInt((await state(page)).tick)>=BigInt(m.completedMinute)-120n,{timeout:60000}).toBe(true);
   await page.locator('.transport button').first().click();
   await expect.poll(async()=>(await state(page)).paused).toBe(true);

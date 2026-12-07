@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { wideMovingFleetSave } from '../helpers/moving-fleet-save.ts';
 import { test, expect } from './fixtures.ts';
-import { canonicalState, closeMenus, openMenu, openPanel, ready } from './browser-helpers.ts';
+import { canonicalState, chooseClock, closeMenus, openMenu, openPanel, ready, setGameSpeed } from './browser-helpers.ts';
 import { fit } from './layout-helpers.ts';
 
 test('Trains opens from the map toolbar in English and Japanese and returns focus on close', { tag: '@smoke' }, async ({ page }, testInfo) => {
@@ -41,25 +41,29 @@ test('shared speed confirms across peers, survives reconnect, and keeps pause an
   const peer = await context.newPage();
   try {
     await page.goto('/'); await ready(page); await peer.goto('/'); await ready(peer);
-    const speed = page.getByRole('combobox', { name: 'Game speed', exact: true });
+    const speed = page.locator('.command-bar .game-speed');
     await expect(page.getByTestId('current-funds')).toHaveText('¥7,000,000,000');
-    await expect(speed).toHaveValue('1');
+    await expect(speed).toHaveAttribute('data-rate', '1');
     const paused = await canonicalState(page);
-    await speed.selectOption('0.125');
+    expect(paused.paused).toBe(true);
+    // P9-04: a speed item sets the shared rate and, like ExAV's timer.Start(), runs the clock.
+    await setGameSpeed(page, 0.125);
     await expect(speed).toBeEnabled();
-    await expect(peer.getByLabel('Game speed', { exact: true })).toHaveValue('0.125');
-    expect((await canonicalState(page)).tick).toBe(paused.tick);
-    await page.reload(); await ready(page); await expect(speed).toHaveValue('0.125');
-    await page.getByRole('button', { name: 'Run', exact: false }).click();
+    await expect(peer.locator('.command-bar .game-speed')).toHaveAttribute('data-rate', '0.125');
+    await expect(peer.getByTestId('clock-state')).toHaveText('Running');
     await expect.poll(async () => BigInt((await canonicalState(page)).tick) > BigInt(paused.tick)).toBe(true);
-    await page.getByRole('button', { name: 'Pause', exact: false }).click();
+    await page.reload(); await ready(page); await expect(speed).toHaveAttribute('data-rate', '0.125');
+    await chooseClock(page, 'menuItem_ClockStop');
     await expect(peer.getByTestId('clock-state')).toHaveText('Paused');
     const stopped = await canonicalState(page);
     await page.getByRole('button', { name: 'Single step', exact: false }).first().click();
     await expect.poll(async () => (await canonicalState(page)).tick).toBe(String(BigInt(stopped.tick) + 1n));
     await expect(page.getByTestId('clock-state')).toHaveText('Paused');
-    await speed.selectOption('2');
-    await expect(peer.getByLabel('Game speed', { exact: true })).toHaveValue('2');
+    await setGameSpeed(page, 2);
+    await expect(peer.locator('.command-bar .game-speed')).toHaveAttribute('data-rate', '2');
+    await page.locator('.command-bar .clock-toggle').click();
+    await expect(peer.getByTestId('clock-state')).toHaveText('Paused');
+    await expect(peer.locator('.command-bar .game-speed')).toHaveAttribute('data-rate', '2');
   } finally { await context.close(); }
 });
 
@@ -73,7 +77,8 @@ test('speed and funds stay reachable in English and Japanese at narrow widths, w
       await openPanel(page, 'settings');
       await page.getByLabel('Language', { exact: true }).selectOption('ja');
     }
-    const speed = page.getByLabel(locale === 'ja' ? 'ゲーム速度' : 'Game speed', { exact: true });
+    const speed = page.locator('.command-bar .game-speed');
+    await expect(speed).toHaveAccessibleName(locale === 'ja' ? 'ゲーム速度: 普通' : 'Game speed: Normal');
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       await expect(speed).toBeVisible(); await expect(page.getByTestId('current-funds')).toBeVisible();
@@ -91,7 +96,16 @@ test('speed and funds stay reachable in English and Japanese at narrow widths, w
   await page.getByRole('button', { name: 'ゲームから退出', exact: true }).click();
   await page.getByLabel('アクセスキーを入力してゲームに参加', { exact: true }).fill('operator-test');
   await page.getByRole('button', { name: '接続', exact: true }).click(); await ready(page, 'ja');
-  await expect(page.getByLabel('ゲーム速度', { exact: true })).toBeDisabled();
+  // Operators pause and resume at the confirmed rate; only the Owner chooses another rate.
+  await page.locator('.command-bar .game-speed').click();
+  const items = page.locator('#game-menu [data-clock-source]');
+  await expect(items).toHaveCount(7);
+  for (const source of ['menuItem_ClockStop', 'menuItem_ClockGo2']) await expect(page.locator(`#game-menu [data-clock-source="${source}"]`)).toBeEnabled();
+  for (const source of ['port:viewing-slowest', 'port:viewing-slower', 'menuItem_ClockGo1', 'menuItem_ClockGo3', 'menuItem_ClockGo4'])
+    await expect(page.locator(`#game-menu [data-clock-source="${source}"]`)).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#game-menu')).toBeHidden();
+  await expect(page.locator('.command-bar .game-speed')).toBeFocused();
 });
 
 // Generated by FleetMovementTests' gameplay-built ring, including its junction.
@@ -103,12 +117,13 @@ test('Normal and Fast keep moving trains responsive without resync or disabled-b
   const before=await canonicalState(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:checkpoint})).ok()).toBe(true);
   const messages:Record<string,number>={},sent:Record<string,number>={};
-  let lastMoves=0;
+  let lastMoves=0,received=0,largest=0;
  // transport-test: Count outgoing commands across shortcut and disabled-control actions.
   await page.routeWebSocket('**/api/session?*',route=>{
     const server=route.connectToServer();
     server.onMessage(message=>{
       const raw=JSON.parse(String(message));messages[raw.type]=(messages[raw.type]??0)+1;
+      const size=String(message).length;received+=size;if(raw.type==='delta')largest=Math.max(largest,size);
       if(raw.type==='delta'){
         const changed=raw.mixedPatch?.fleet?.changes?.trains?.upsert?.find((train:{id:string})=>train.id===firstTrain);
         if(changed)lastMoves=changed.moveCount;
@@ -118,15 +133,16 @@ test('Normal and Fast keep moving trains responsive without resync or disabled-b
     route.onMessage(message=>{const raw=JSON.parse(String(message));sent[raw.type]=(sent[raw.type]??0)+1;server.send(message);});
   });
   await page.goto('/');await ready(page);
-  const speed=page.getByLabel('Game speed',{exact:true});
-  const pause=page.getByRole('button',{name:'Pause',exact:false}).first();
+  const speed=page.locator('.command-bar .game-speed');
+  const pause=page.locator('.command-bar .clock-toggle');
   await page.getByRole('button',{name:'Run',exact:false}).first().click();
-  await expect(pause).toBeEnabled();await expect(speed).toBeEnabled();
+  await expect(pause).toHaveText(/Pause/);await expect(speed).toBeEnabled();
   const initialTransfers=(messages.stateChunk??0)+(messages.snapshot??0);
   const samples=[];
-  for(const rate of ['1','2']) {
-    if(rate==='2'){await speed.selectOption(rate);await expect(speed).toBeEnabled();await expect(speed).toHaveValue(rate);}
-    const moves=lastMoves,publications=messages.delta??0;
+  // P9-04 adds Fastest (8×, P9-D004): the same responsiveness gate applies.
+  for(const rate of ['1','2','8']) {
+    if(rate!=='1'){await setGameSpeed(page,Number(rate));await expect(speed).toBeEnabled();await expect(speed).toHaveAttribute('data-rate',rate);}
+    const moves=lastMoves,publications=messages.delta??0,bytes=received,tick=BigInt((await canonicalState(page)).tick),started=Date.now();largest=0;
     await page.evaluate(()=>{
       const w=window as any;w.clockDelays=[];w.clockDisabled=0;let last=performance.now();
       w.clockTimer=setInterval(()=>{const now=performance.now();w.clockDelays.push(now-last);last=now;},50);
@@ -141,9 +157,12 @@ test('Normal and Fast keep moving trains responsive without resync or disabled-b
       const a=w.clockDelays.sort((a:number,b:number)=>a-b);
       return {p95:a[Math.floor(a.length*.95)],max:a.at(-1),disabled:w.clockDisabled,samples:a.length};
     });
-    samples.push({rate,...sample});
+    const elapsed=(Date.now()-started)/1000,minutes=Number(BigInt((await canonicalState(page)).tick)-tick);
+    samples.push({rate,...sample,minutesPerSecond:minutes/elapsed,achievedRate:minutes/elapsed/20,receivedBytesPerSecond:Math.round((received-bytes)/elapsed),largestDelta:largest});
     expect(sample.disabled).toBe(0);expect(sample.samples).toBeGreaterThan(15);
     expect(sample.p95).toBeLessThan(200);
+    // Simulated time follows the shared rate (20 minutes per second at 1×), within pacing slack.
+    expect(minutes/elapsed/20).toBeGreaterThan(Number(rate)*.8);
     expect(lastMoves).toBeGreaterThan(moves);expect((messages.delta??0)-publications).toBeGreaterThan(10);
     expect(sent.resync??0).toBe(0);
     expect((messages.stateChunk??0)+(messages.snapshot??0)).toBe(initialTransfers);
@@ -159,12 +178,11 @@ test('running trains allow zoom refinement to finish and keep the 50 percent vie
  const uploaded=await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:JSON.stringify(save)});
  expect(uploaded.ok(),await uploaded.text()).toBe(true);
  await page.goto('/');await ready(page);
- const canvas=page.locator('.world-canvas'),speed=page.getByLabel('Game speed',{exact:true});
+ const canvas=page.locator('.world-canvas'),speed=page.locator('.command-bar .game-speed');
  await expect(canvas).toHaveAttribute('data-refinement','ready',{timeout:15_000});
  const report=[];
  for(const rate of ['1','2']) {
-  await speed.selectOption(rate);await expect(speed).toBeEnabled();
-  await page.getByRole('button',{name:'Run',exact:false}).first().click();
+  await setGameSpeed(page,Number(rate));await expect(speed).toBeEnabled();
   await expect(canvas).toHaveAttribute('data-train-motion',rate==='1'?'smooth':'discrete');
   for(const zoom of [2,.5,1.5]) {
    await canvas.focus();
@@ -201,10 +219,9 @@ test('two running trains retain bounded memory and frame times through a minute 
  const uploaded=await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:JSON.stringify(save)});
  expect(uploaded.ok(),await uploaded.text()).toBe(true);
  await page.goto('/');await ready(page);
- const canvas=page.locator('.world-canvas'),speed=page.getByLabel('Game speed',{exact:true});
+ const canvas=page.locator('.world-canvas'),speed=page.locator('.command-bar .game-speed');
  await expect(canvas).toHaveAttribute('data-refinement','ready',{timeout:15_000});
- await speed.selectOption('1');await expect(speed).toBeEnabled();
- await page.getByRole('button',{name:'Run',exact:false}).first().click();
+ await setGameSpeed(page,1);await expect(speed).toBeEnabled();
  const zoomTo=async(zoom:number)=>{
   await canvas.focus();const current=Number(await canvas.getAttribute('data-zoom'));
   for(let n=0;n<Math.round(Math.abs(zoom-current)/.25);n++)await page.keyboard.press(zoom>current?'+':'-');
@@ -265,7 +282,7 @@ test('confirmed trains animate through Normal across peers, use discrete Fast an
  });
  try {
   await page.goto('/');await ready(page);await peer.goto('/');await ready(peer);
-  const canvas=page.locator('.world-canvas'),peerCanvas=peer.locator('.world-canvas'),speed=page.getByLabel('Game speed',{exact:true});
+  const canvas=page.locator('.world-canvas'),peerCanvas=peer.locator('.world-canvas'),speed=page.locator('.command-bar .game-speed');
   // Put the actual ring on screen; fractional metadata alone cannot prove
   // visible gameplay animation when the initial camera faces empty terrain.
   const scene=await canonicalState(page),centerX=Math.trunc((scene.map.height-1)/2);
@@ -284,8 +301,7 @@ test('confirmed trains animate through Normal across peers, use discrete Fast an
 
   const report=[];
   for(const rate of ['0.125','0.25','0.5','1']) {
-   await speed.selectOption(rate);await expect(speed).toBeEnabled();
-   await page.getByRole('button',{name:'Run',exact:false}).first().click();
+   await setGameSpeed(page,Number(rate));await expect(speed).toBeEnabled();
    await expect(canvas).toHaveAttribute('data-train-motion','smooth');await expect(peerCanvas).toHaveAttribute('data-train-motion','smooth');
    await expect(canvas).toHaveAttribute('data-train-motion-phase','playing');await expect(peerCanvas).toHaveAttribute('data-train-motion-phase','playing');
    const sample=await canvas.evaluate((el,centerX)=>new Promise<{frames:number;poses:number;fractional:number;visible:number;maxOperations:number;maxHold:number;missing:number}>(resolve=>{
@@ -319,14 +335,17 @@ test('confirmed trains animate through Normal across peers, use discrete Fast an
   }
   await page.getByRole('button',{name:'Run',exact:false}).first().click();
   await expect(canvas).toHaveAttribute('data-train-motion','smooth');
-  await speed.selectOption('2');await expect(speed).toBeEnabled();
+  await setGameSpeed(page,2);await expect(speed).toBeEnabled();
   await expect(canvas).toHaveAttribute('data-train-motion','discrete');await expect(peerCanvas).toHaveAttribute('data-train-motion','discrete');
   await expect(canvas).toHaveAttribute('data-moving-cars','0');
-  await speed.selectOption('1');await expect(speed).toBeEnabled();
+  // P9-04: Fastest (8×) also draws committed poses only, like Fast.
+  await setGameSpeed(page,8);
+  await expect(canvas).toHaveAttribute('data-train-motion','discrete');await expect(peerCanvas).toHaveAttribute('data-train-motion','discrete');
+  await expect(canvas).toHaveAttribute('data-moving-cars','0');
+  await setGameSpeed(page,1);await expect(speed).toBeEnabled();
   await expect(canvas).toHaveAttribute('data-train-motion','smooth');await expect(peerCanvas).toHaveAttribute('data-train-motion','smooth');
   await page.getByRole('button',{name:'Pause',exact:false}).first().click();
-  await speed.selectOption('0.125');await expect(speed).toBeEnabled();
-  await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:'Run',exact:false}).first().click();
+  await page.emulateMedia({reducedMotion:'reduce'});await setGameSpeed(page,0.125);await expect(speed).toBeEnabled();
   await page.evaluate(()=>new Promise(r=>setTimeout(r,1000)));await expect(canvas).toHaveAttribute('data-train-motion','discrete');
   await page.emulateMedia({reducedMotion:'no-preference'});await expect(canvas).toHaveAttribute('data-train-motion','smooth');
   await page.reload();await ready(page);await frameTrain(page);await expect(canvas).toHaveAttribute('data-train-motion','smooth');

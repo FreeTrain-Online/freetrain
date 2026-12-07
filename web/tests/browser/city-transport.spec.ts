@@ -6,7 +6,7 @@ import type { ObservedSession } from './session.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {ready} from './browser-helpers.ts';
-const compatibility='protocolVersion=17&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compatibility='protocolVersion=18&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const snapshot=(p:Page)=>bootstrapSnapshot(p,'/api/bootstrap?'+compatibility);
 test('P7-05 EN/JA clients preserve city continuations, enforce cancellation authority, reject invalid saves and restore checkpoints',async({page,browser,baseURL,worldServer,sessions})=>{
  test.setTimeout(120000);
@@ -32,7 +32,7 @@ test('P7-05 EN/JA clients preserve city continuations, enforce cancellation auth
   const before=await snapshot(page),q=query(before);
   const quote=await peer.request.post('/api/city/preview?'+compatibility,{data:q});expect(quote.ok()).toBe(true);expect((await quote.json()).canCancel).toBe(true);
   await assertExact(await snapshot(page),before,"await snapshot(page)");
-  expect((await peer.request.post('/api/city/preview?'+compatibility.replace('protocolVersion=17','protocolVersion=9'),{data:q})).status()).toBe(426);
+  expect((await peer.request.post('/api/city/preview?'+compatibility.replace('protocolVersion=18','protocolVersion=9'),{data:q})).status()).toBe(426);
   expect((await send({kind:'cancelCityConstruction',query:q},1)).code).toBe('notAuthorized');
   expect((await send({kind:'cancelCityConstruction',query:{...q,expectedRevision:String(BigInt(q.expectedRevision)+1n)}})).code).toBe('staleRevision');
   const bad=structuredClone(seed);bad.mixed.stationGraph.listeners[0].provider.input='controlled';

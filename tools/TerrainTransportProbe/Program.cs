@@ -9,6 +9,9 @@ using FreeTrain.Online.Server;
 using FreeTrain.Online.Simulation;
 
 var json = new JsonSerializerOptions(WireJson.CreateOptions()) { WriteIndented = true };
+if(args is ["--clock-rates",var clockOutput,var clockSeconds,..var clockSaves]&&clockSaves.Length>0)
+{await ClockRates.Run(clockOutput,double.Parse(clockSeconds,System.Globalization.CultureInfo.InvariantCulture),clockSaves.Where(s=>s!="--unbudgeted").ToArray(),clockSaves.Contains("--unbudgeted"));return;}
+if(args is ["--city-accepted",var acceptedMode,var acceptedDirectory]){CityCapacity.Run(acceptedMode,acceptedDirectory,acceptOnly:true);return;}
 if(args is ["--city-catalog"]){CityCapacity.Catalog();return;}
 if(args is ["--city-capacity",var cityMode,var cityDirectory]){CityCapacity.Run(cityMode,cityDirectory);return;}
 if(args is ["--city-construction-cost",var costMode,var costDirectory,..var costRest]){CityCapacity.Run(costMode,costDirectory,costRest is [var h]?int.Parse(h):2);return;}

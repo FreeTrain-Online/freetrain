@@ -166,11 +166,19 @@ Rows:
   - a missing witness.
 - `deno task build`: generated, content, locale and browser-policy checks, svelte-check
   (0 errors) and the production build.
-- Browser, selected Chromium specs only:
-  - `menus.spec.ts` (new);
-  - the smoke configuration (18 cases);
-  - the directly affected specs listed in the checklist entry.
-
-  `menus.spec.ts` runs the EN desktop Owner and the JA 390 px touch Observer on the
-  committed bank world. It saves two inspected captures of the menu
-  (`menu-en-desktop.png`, `menu-ja-narrow-observer.png`).
+- Browser: selected Chromium specs only, never the full suite. All runs were on 7 December.
+  - **14 card and menu specs (75/75):** the specs for the cards whose mode entry changed
+    (passage, land trading, speed limit, terrace, rectangle and paint terrain, fleet
+    trading and controller manager) and the menu users (keyboard controls, primary
+    action, station editing, fleet reconciliation, construction regression, responsive
+    layout). This run was on the single-menu build; the cards are unchanged since.
+  - **On the four-launcher build:**
+    - smoke configuration: 18/18;
+    - every spec edited for the launchers, from construction regression to passenger
+      service: 55/55;
+    - `menus.spec.ts`, development settings, train information, map, station
+      information, multiplayer and primary action: 29/29, after the Settings move;
+    - `optional-content.spec.ts` (optional config, 600 px): 4/4.
+  - `menus.spec.ts` runs the EN desktop Owner and the JA 390 px touch Observer on the
+    committed bank world. Inspected captures: `menu-en-desktop.png` (View menu),
+    `menu-ja-narrow-list.png` and `menu-ja-narrow-observer.png` (Construction).

@@ -1,4 +1,4 @@
-"""P9-03 workflow delivery must reject unbound actions, order drift and fixture drift."""
+"""P9-03/P9-04 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
 import copy
 import importlib.util
 from pathlib import Path
@@ -108,6 +108,60 @@ class WorkflowDeliveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Missing witness for quit'):
             self.build(DESTINATIONS=destinations)
 
+
+    # ---- P9-04 -------------------------------------------------------------------------
+    def results(self, mutate):
+        results = cached(delivery.CLOCK_RESULTS)
+        mutate(results)
+        self.overrides[delivery.CLOCK_RESULTS] = results
+
+    def test_clock_record_is_current(self):
+        clock = self.build()['slices']['P9-04']
+        self.assertEqual(clock['counts']['residue'], 24)
+        self.assertEqual(len({a['id'] for a in clock['actions']}), 24)
+        self.assertEqual([r['id'] for r in clock['rows'] if r['status'] == 'closed'], ['MAN-O01', 'MAN-T01'])
+        self.assertTrue(all(w['verdict'] for w in clock['fastestGate']['worlds']))
+
+    def test_unbound_clock_action_is_rejected(self):
+        rules = [r for r in delivery.CLOCK_RULES if r[1] != 'status-clock']
+        with self.assertRaisesRegex(ValueError, 'Unbound P9-04 action.*statusBar_Time'):
+            self.build(CLOCK_RULES=rules)
+
+    def test_clock_rule_matching_nothing_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Rule matches nothing'):
+            self.build(CLOCK_RULES=delivery.CLOCK_RULES + [(r'^nothing$', 'clock-menu')])
+
+    def test_clock_rate_differing_from_the_fixture_is_rejected(self):
+        menu = [(s, 4 if s == 'menuItem_ClockGo3' else r, k) for s, r, k in delivery.CLOCK_MENU]
+        with self.assertRaisesRegex(ValueError, 'menuItem_ClockGo3 rate differs'):
+            self.build(CLOCK_MENU=menu)
+
+    def test_fastest_gate_failure_is_rejected(self):
+        def slow(results):
+            run = next(r for r in results['results'] if r['world'] == 'mixed-v14.json' and r['rate'] == 8 and r['budget'])
+            run['achievedShare'] = 0.5
+        self.results(slow)
+        with self.assertRaisesRegex(ValueError, 'Fastest gate fails on mixed-v14.json'):
+            self.build()
+
+    def test_unbounded_capacity_service_is_rejected(self):
+        def worse(results):
+            run = next(r for r in results['results'] if r['world'] == 'world.json' and r['rate'] == 8 and r['budget'])
+            run['serviceIntervalMs']['p95'] = 10_000
+        self.results(worse)
+        with self.assertRaisesRegex(ValueError, 'budget does not bound service'):
+            self.build()
+
+    def test_measurements_with_another_budget_are_rejected(self):
+        self.results(lambda results: results.update(fastestBudgetMs=50))
+        with self.assertRaisesRegex(ValueError, 'another Fastest budget'):
+            self.build()
+
+    def test_missing_clock_witness_is_rejected(self):
+        destinations = dict(delivery.CLOCK_DESTINATIONS)
+        destinations['shared-pump'] = (destinations['shared-pump'][0], ['web/tests/browser/missing.spec.ts'])
+        with self.assertRaisesRegex(ValueError, 'Missing witness for shared-pump'):
+            self.build(CLOCK_DESTINATIONS=destinations)
 
 if __name__ == '__main__':
     unittest.main()

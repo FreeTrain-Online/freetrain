@@ -16,3 +16,11 @@ export function formatGameTime(absoluteMinute:string,locale:Locale,exactMinute=f
   const time=`${pad(date.hour)}:${exactMinute?pad(date.minute):`${Math.floor(date.minute/10)}0`}`;
   return interpolate(format.gameTime,{...date,weekday:format.weekdays[date.weekday],time});
 }
+// P9-04 status clock (ExAV statusBar_Time). Time.displayString:
+// "{0}年{1}月{2}日({3}) {4,2:d}時{5,1:d}0分" — the hour right-aligned
+// in two characters and the minutes truncated to ten. English keeps its P1 wording.
+export function formatStatusClock(absoluteMinute: string, locale: Locale): string {
+  if (locale !== 'ja') return formatGameTime(absoluteMinute, locale);
+  const d = gameDate(absoluteMinute);
+  return `${d.year}年${d.month}月${d.day}日(${locales.ja.formats.weekdays[d.weekday]}) ${String(d.hour).padStart(2, ' ')}時${Math.floor(d.minute / 10)}0分`;
+}

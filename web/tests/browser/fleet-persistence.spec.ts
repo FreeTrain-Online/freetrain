@@ -9,7 +9,7 @@ import {browserFixture} from './generated-fixtures.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {ready,closePanel,withoutStocks,withoutStockOpening} from './browser-helpers.ts';
-const boot='/api/bootstrap?protocolVersion=17&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const boot='/api/bootstrap?protocolVersion=18&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const snapshot=(page:Page)=>bootstrapSnapshot(page,boot);
 
 test('P5-14 Outside exit exchange and return agree for EN/JA peers through HTTP reopen and restart',async({page,browser,baseURL,worldServer,sessions})=>{

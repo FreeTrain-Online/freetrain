@@ -23,7 +23,8 @@
   import StadiumProperties from './StadiumProperties.svelte';
   import {isStadium} from './lib/stadium-edit.ts';
   import {fixedCityInspection,completedFixedCityOwner,type FixedCityInspection} from './lib/fixed-city-edit.ts';
-  import { formatGameTime } from './lib/game-time.ts';
+  import { clockChecked, clockCommands, clockItemEnabled, clockMenu, clockRateLabel, clockRateText, type ClockItem } from './lib/clock.ts';
+  import { formatStatusClock } from './lib/game-time.ts';
   import type { HaltReason } from './generated/contracts.ts';
   import TrainColorControls from './TrainColorControls.svelte';
   import TrainInformation from './TrainInformation.svelte';
@@ -104,7 +105,7 @@
   function chooseInformationTrain(id:string){informationTrainId=id;}
   // P9-03: the open menu. Wide layouts show ExAV's seven menus as command-bar launchers;
   // narrow layouts keep one Menu launcher whose first level ('list') lists them.
-  let panel = $state<Panel>(), menu = $state<MenuBarId | 'list'>(), tool = $state<Tool>('inspect');
+  let panel = $state<Panel>(), menu = $state<MenuBarId | 'list' | 'clock'>(), tool = $state<Tool>('inspect');
   let menuLauncher = $state<HTMLButtonElement>();
   let catalogOpen = $state(false), catalogCategory = $state<CatalogCategory>('signal');
   let catalogLauncher: HTMLElement | undefined;
@@ -244,8 +245,10 @@
   function focusFirstMenuItem() {
     void tick().then(() => [...document.querySelectorAll<HTMLButtonElement>('#game-menu button')].find(button => !button.disabled && button.getClientRects().length)?.focus({ preventScroll: true }));
   }
-  function toggleMenu(next: MenuBarId | 'list', source: HTMLButtonElement) {
-    map.resetInteraction();
+  function toggleMenu(next: MenuBarId | 'list' | 'clock', source: HTMLButtonElement) {
+    // Changing speed keeps a reviewed draft or quote, as the speed select did (P9-04);
+    // only an in-progress pointer gesture stops. Other menus reset the map interaction.
+    if (next === 'clock') map.suspendInput(); else map.resetInteraction();
     if (menu && menuLauncher === source) { menu = undefined; return; }
     menuLauncher = source; syncMenuPosition(); menu = next; focusFirstMenuItem();
   }
@@ -261,7 +264,7 @@
   }
   // Wide: Left/Right move to the neighbouring ExAV menu, as in a menu bar.
   function menuKey(event: KeyboardEvent) {
-    if (menu === 'list' || !menu || menuLauncher === gameLauncher || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (menu === 'list' || menu === 'clock' || !menu || menuLauncher === gameLauncher || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault(); event.stopPropagation();
     const index = menuBar.findIndex(g => g.id === menu), next = menuBar[(index + (event.key === 'ArrowRight' ? 1 : menuBar.length - 1)) % menuBar.length];
@@ -378,6 +381,13 @@
   function clock(kind: 'run' | 'pause' | 'step') {
     if (!clockDisabled && (kind !== 'step' || read?.paused)) void model.send({ kind });
   }
+  // P9-04: the Time drop-down. A speed sets the shared rate and resumes a paused clock,
+  // as ExAV's speed items start the timer; each command is confirmed before the next.
+  async function chooseClock(item: ClockItem) {
+    const commands = read ? clockCommands(item, read, view.role) : [];
+    closeMenu();
+    for (const command of commands) if (await model.send(command) !== true) break;
+  }
   function key(event: KeyboardEvent) {
     // P9-03: ExAV's only shortcuts, Ctrl+Q (終了 → Leave game) and Ctrl+M (マップ).
     const shortcut = menuShortcut(event);
@@ -398,7 +408,7 @@
       return;
     }
     if (event.key !== 'Escape' || !live || event.isComposing || event.keyCode === 229) return;
-    if (menu) { event.preventDefault(); if (menu !== 'list' && menuLauncher === gameLauncher) backToGame(menu); else closeMenu(); return; }
+    if (menu) { event.preventDefault(); if (menu !== 'list' && menu !== 'clock' && menuLauncher === gameLauncher) backToGame(menu); else closeMenu(); return; }
     if (catalogOpen && event.target instanceof HTMLElement && event.target.closest('#building-catalog')) { event.preventDefault(); closeCatalog(); return; }
     if (event.target instanceof HTMLElement && event.target.matches('input,select,textarea,[contenteditable="true"]')) return;
     event.preventDefault();
@@ -443,23 +453,18 @@
           <button data-menu-launcher={group.id} aria-expanded={menu === group.id && menuLauncher?.dataset.menuLauncher === group.id} aria-controls="game-menu" onclick={event => toggleMenu(group.id, event.currentTarget)}>{text[group.labelKey]} ▾</button>
         {/each}
       </div>
-      <div class="transport">
-        <button disabled={clockDisabled} onclick={() => model.send({ kind: read!.paused ? 'run' : 'pause' })}>{read?.paused ? '▶' : 'Ⅱ'} {text[read?.paused ? 'run' : 'pause']}</button>
+      <!-- P9-04: ExAV's Time button (tbTimer) toggles the clock; its drop-down chooses the speed. -->
+      <div class="transport" role="group" aria-label={text.time}>
+        <button class="clock-toggle" disabled={clockDisabled} onclick={() => model.send({ kind: read!.paused ? 'run' : 'pause' })}>{read?.paused ? '▶' : 'Ⅱ'} {text[read?.paused ? 'run' : 'pause']}</button>
+        <button class="game-speed" data-menu-launcher="clock" data-rate={read?.playbackRate ?? 1} aria-haspopup="true" aria-expanded={menu === 'clock'} aria-controls="game-menu"
+          aria-label={text.gameSpeedMenu.replace('{speed}', text[clockRateLabel(read?.playbackRate)])} title={text.gameSpeedHint}
+          disabled={clockDisabled} onclick={event => toggleMenu('clock', event.currentTarget)}>{text[clockRateLabel(read?.playbackRate)]} ▾</button>
         <button class="step" disabled={clockDisabled || !read?.paused} onclick={() => model.send({ kind: 'step' })}>▶| {text.step}</button>
       </div>
-      <select class="game-speed" aria-label={text.gameSpeed} title={text.gameSpeedHint}
-        disabled={clockDisabled || view.role !== 'owner'} value={read?.playbackRate ?? 1}
-        onchange={event => { const rate = Number(event.currentTarget.value) as 0.125 | 0.25 | 0.5 | 1 | 2; event.currentTarget.value = String(read?.playbackRate ?? 1); void model.send({ kind: 'setPlaybackRate', rate }); }}>
-        <option value={0.125}>{text.gameSpeedSlowest}</option>
-        <option value={0.25}>{text.gameSpeedSlower}</option>
-        <option value={0.5}>{text.gameSpeedSlow}</option>
-        <option value={1}>{text.gameSpeedNormal}</option>
-        <option value={2}>{text.gameSpeedFast}</option>
-      </select>
       {#if reference}<span class="sr-only" data-testid="reference-world">{mixed ? text.mixedWorld : terrain ? text.terrainWorld : text.referenceWorld}</span>{/if}
       <span data-testid="clock-state">{text[read?.paused === false ? 'running' : 'paused']}</span>
       {#if read?.paused && read.haltReason}<span class="halt-reason" role="alert" data-testid="halt-reason" data-reason={read.haltReason} title={text.haltHint}>{text[haltMessages[read.haltReason]] ?? text.haltMinuteRejected}</span>{/if}
-      {#if reference}<span class="clock-summary" data-testid="game-time">{formatGameTime(read!.tick,view.locale)}</span>{:else}
+      {#if reference}<span class="clock-summary" data-testid="game-time">{formatStatusClock(read!.tick,view.locale)}</span>{:else}
       <span class="clock-summary">{text.tick} <span data-testid="tick">{new Intl.NumberFormat(view.locale).format(BigInt(read!.tick))}</span></span>
       {/if}
       <strong class="cash-summary" data-testid="current-funds" aria-label={`${text.cash}: ¥${new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}`} title={`${text.cash}: ¥${new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}`}>¥{new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}</strong>
@@ -473,14 +478,23 @@
   <main class="map-stage" class:fleet-open={panel==='fleet'} class:fleet-picking={panel==='fleet'&&deploymentPicking} class:with-catalog={live && catalogOpen && !panel}>
     <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} informationTrainId={informationTrainId} oninformationselect={chooseInformationTrain} inputSuspended={synchronizing || !!menu || !!navigation || creditsOpen || !!optionalCredits || licenseOpen} selection={mapSelection} ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{catalogOpen=false;}} oncatalog={showCatalog} onfleet={source => openPanel('fleet', source)}/>
     {#if live && menu}
-      <button class="menu-dismiss" tabindex="-1" aria-label={text.closeMenu} onpointerdown={event => { event.preventDefault(); map.resetInteraction(); }} onclick={closeMenu}></button>
-      <nav id="game-menu" class="game-menu" aria-label={menu === 'list' ? text.menu : text[menuBar.find(g => g.id === menu)!.labelKey]} use:toolbar={'vertical'} use:menuArrows style:left={`${menuLeft}px`} style:top={`${menuTop}px`}>
-        {#if menu === 'list'}
+      <button class="menu-dismiss" tabindex="-1" aria-label={text.closeMenu} onpointerdown={event => { event.preventDefault(); if (menu === 'clock') map.suspendInput(); else map.resetInteraction(); }} onclick={closeMenu}></button>
+      <nav id="game-menu" class="game-menu" class:clock-menu={menu === 'clock'} aria-label={menu === 'list' ? text.menu : menu === 'clock' ? text.gameSpeed : text[menuBar.find(g => g.id === menu)!.labelKey]} use:toolbar={'vertical'} use:menuArrows style:left={`${menuLeft}px`} style:top={`${menuTop}px`}>
+        {#if menu === 'clock'}
+          <!-- clockMenuUpdater: one item is checked, 一時停止 while paused. -->
+          {#each clockMenu as item (item.source)}
+            {@const checked = !!read && clockChecked(read) === item.source}
+            <button data-clock-source={item.source} aria-pressed={checked} disabled={!read || clockDisabled || !clockItemEnabled(item, read, view.role)} onclick={() => chooseClock(item)}>
+              <span class="menu-check" aria-hidden="true">{checked ? '✓' : ''}</span><span class="menu-label">{text[item.labelKey]}</span>{#if item.kind === 'rate'}<span class="menu-rate" aria-hidden="true">{clockRateText(item.rate)}</span>{/if}
+            </button>
+          {/each}
+          <p>{text.gameSpeedHint}</p>
+        {:else if menu === 'list'}
           <button class="overflow-step" disabled={clockDisabled || !read?.paused} onclick={() => model.send({ kind: 'step' })}>{text.step}</button>
           {#each menuBar as group (group.id)}
             <button data-menu-open={group.id} aria-haspopup="true" onclick={() => openSubmenu(group.id)}><span class="menu-label">{text[group.labelKey]}</span><span aria-hidden="true">▸</span></button>
           {/each}
-        {#if reference}<p data-testid="menu-game-time">{formatGameTime(read!.tick,view.locale)}</p><p>{worldHint}</p>{:else}<p>{text.tick} {new Intl.NumberFormat(view.locale).format(BigInt(read!.tick))} · {text.cash} {new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}</p>{/if}
+        {#if reference}<p data-testid="menu-game-time">{formatStatusClock(read!.tick,view.locale)}</p><p>{worldHint}</p>{:else}<p>{text.tick} {new Intl.NumberFormat(view.locale).format(BigInt(read!.tick))} · {text.cash} {new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}</p>{/if}
         {:else}
           {@const entry = menuBar.find(g => g.id === menu)!}
           {#if menuLauncher === gameLauncher}<button class="menu-back" onclick={() => backToGame(entry.id)}><span aria-hidden="true">◂</span> {text.menu}</button>{/if}
