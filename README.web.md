@@ -632,15 +632,27 @@ For hands-on testing, the server can build the small or medium
 [capacity city](doc/web-parity-city-capacity.md): rail rings with stations and
 running trains, roads, land and every placeable building, completed through the
 real construction lifecycle. The city is built by
-[`DevScenarios`](src/FreeTrain.Online.Scenarios/DevScenarios.cs) each time, so it
-always matches the current save format. With the default seed (3), the small
-city is the world `CityCapacityTests` pins. Building takes about 30 seconds for
-small and about 5½ minutes for medium.
+[`DevScenarios`](src/FreeTrain.Online.Scenarios/DevScenarios.cs), so it always
+matches the current save format. With the default seed (3), the small city is
+the world `CityCapacityTests` pins.
+
+| Build | small | medium |
+| --- | --- | --- |
+| Complete (construction finished, Friday 23:00) | about 30 s | about 5½ min |
+| Unfinished (`complete=false`: buildings still under construction, Monday 09:00) | about 4 s | about 40 s |
+| From the cache | under 1 s | under 1 s |
+
+Built saves are cached in `FreeTrainOnline__DevScenarios__CacheDirectory`
+(default `freetrain-dev-scenarios` in the system temporary directory; `none`
+turns the cache off). A cache entry is used only while the save format, the
+bundled catalog and the compiled simulation, content, persistence and scenario
+code are unchanged, so a change to the rules always triggers a fresh build.
+The newest 8 entries are kept.
 
 - **At startup:** set `FreeTrainOnline__StartupWorld__Scenario=small` (or
   `medium`). As with the other startup settings, it only applies when there is no
   usable checkpoint, so start with an empty saves directory. `Seed` then seeds
-  the city.
+  the city, and `ScenarioComplete=false` starts it unfinished.
 - **While running:** start the server with
   `FreeTrainOnline__DevScenarios__Enabled=true`. An Owner can then replace the
   current world. `expectedWorldEpoch` is the `worldEpoch` that `/api/bootstrap`
@@ -648,8 +660,8 @@ small and about 5½ minutes for medium.
 
   ```sh
   curl -c cookies -H 'Content-Type: application/json' -d '{"secret":""}' http://127.0.0.1:5080/api/access
-  curl -b cookies -X POST 'http://127.0.0.1:5080/api/dev/scenarios/build?size=medium&expectedWorldEpoch=1'
-  curl -b cookies 'http://127.0.0.1:5080/api/dev/scenarios'       # sizes and job: state, progress 0–1
+  curl -b cookies -X POST 'http://127.0.0.1:5080/api/dev/scenarios/build?size=medium&complete=false&expectedWorldEpoch=1'
+  curl -b cookies 'http://127.0.0.1:5080/api/dev/scenarios'       # sizes and job: state, progress 0–1, cached
   curl -b cookies -X POST 'http://127.0.0.1:5080/api/dev/scenarios/cancel'
   ```
 

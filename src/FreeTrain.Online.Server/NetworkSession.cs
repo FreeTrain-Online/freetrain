@@ -31,13 +31,13 @@ public sealed partial class NetworkSession
     private readonly SaveStorage? storage;
     private readonly ILogger<NetworkSession>? logger;
     public NetworkSession(NetworkOptions options, SaveStorage? storage = null, ILogger<NetworkSession>? logger = null,
-        Func<long, TimeSpan, SessionHost>? hostFactory = null, StartupWorldOptions? startupWorld = null)
+        Func<long, TimeSpan, SessionHost>? hostFactory = null, StartupWorldOptions? startupWorld = null, DevScenarioCache? scenarioCache = null)
     {
         options.Validate();
         this.options = options; this.storage = storage; this.logger = logger;
         startupWorld ??= new();
         startupWorld.Validate();
-        var scenarioHosts = startupWorld.Scenario != null ? SessionComposition.CreateScenarioHosts(startupWorld) : null;
+        var scenarioHosts = startupWorld.Scenario != null ? SessionComposition.CreateScenarioHosts(startupWorld, scenarioCache) : null;
         this.hostFactory = hostFactory ?? (scenarioHosts != null ? (epoch, _) => scenarioHosts(epoch)
             : (epoch, _) => SessionComposition.CreateGeneratedHost(startupWorld, epoch));
         // Restore before generating: a saved world must not pay generation cost,
@@ -53,7 +53,7 @@ public sealed partial class NetworkSession
             }
         }
         if (hostFactory == null && startupWorld.Scenario != null)
-            logger?.LogInformation("Building startup developer scenario {Scenario}; this can take minutes.", startupWorld.Scenario);
+            logger?.LogInformation("Preparing startup developer scenario {Scenario}; a build that is not cached can take minutes.", startupWorld.Scenario);
         host = this.hostFactory(1, options.InputExpiry);
         if (hostFactory != null && storage?.Exists("checkpoint") == true)
         {

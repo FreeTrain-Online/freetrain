@@ -1,31 +1,32 @@
 using System.Diagnostics;
-using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Scenarios;
 using FreeTrain.Online.Session;
 
 namespace FreeTrain.Online.Server;
 
-// State: idle, building, loading, completed, failed or cancelled. Error is set
-// only when failed: staleEpoch (the world changed during the build), saveFailed
-// (another save transfer was running) or scenarioFailed.
-public sealed record DevScenarioStatus(string State, string? Size, int? Seed, double Progress, string? Error, double ElapsedSeconds);
+// State: idle, building, loading, completed, failed or cancelled. Complete is
+// false for a city returned with its buildings still under construction; Cached
+// is true once a cached save was found. Error is set only when failed:
+// staleEpoch (the world changed during the build), saveFailed (another save
+// transfer was running) or scenarioFailed.
+public sealed record DevScenarioStatus(string State, string? Size, int? Seed, bool? Complete, bool Cached, double Progress, string? Error, double ElapsedSeconds);
 
 // Developer scenarios (FreeTrainOnline:DevScenarios:Enabled; off by default).
 // One Owner-started build at a time. The finished world is written as a save and
 // loaded exactly like an uploaded one, so epoch checks, roles and the
 // broadcast to connected players are the save path's own.
-public sealed class DevScenarioJobs(NetworkSession session, ILogger? logger = null)
+public sealed class DevScenarioJobs(NetworkSession session, DevScenarioCache cache, ILogger? logger = null)
 {
     private readonly object gate = new();
     private readonly Stopwatch elapsed = new();
-    private DevScenarioStatus status = new("idle", null, null, 0, null, 0);
+    private DevScenarioStatus status = new("idle", null, null, null, false, 0, null, 0);
     private CancellationTokenSource? cancellation;
     public Task Running { get; private set; } = Task.CompletedTask;
 
     public DevScenarioStatus Status
     { get { lock (gate) return status with { ElapsedSeconds = elapsed.Elapsed.TotalSeconds }; } }
 
-    public DevScenarioStatus Start(string size, int seed, long epoch, ParticipantContext participant)
+    public DevScenarioStatus Start(string size, int seed, bool complete, long epoch, ParticipantContext participant)
     {
         if (!DevScenarios.Offers(size)) throw new ArgumentException("Unknown developer scenario.", nameof(size));
         if (participant.Role != ParticipantRole.Owner) throw new UnauthorizedAccessException();
@@ -35,9 +36,9 @@ public sealed class DevScenarioJobs(NetworkSession session, ILogger? logger = nu
             if (session.WorldEpoch != epoch) throw new InvalidOperationException("staleEpoch");
             cancellation?.Dispose();
             var cancel = cancellation = new CancellationTokenSource();
-            status = new("building", size, seed, 0, null, 0);
+            status = new("building", size, seed, complete, false, 0, null, 0);
             elapsed.Restart();
-            Running = Task.Run(() => Run(size, seed, epoch, participant, cancel.Token));
+            Running = Task.Run(() => Run(size, seed, complete, epoch, participant, cancel.Token));
             return status;
         }
     }
@@ -52,17 +53,16 @@ public sealed class DevScenarioJobs(NetworkSession session, ILogger? logger = nu
 
     public void Stop() { lock (gate) cancellation?.Cancel(); }
 
-    private async Task Run(string size, int seed, long epoch, ParticipantContext participant, CancellationToken cancel)
+    private async Task Run(string size, int seed, bool complete, long epoch, ParticipantContext participant, CancellationToken cancel)
     {
         try
         {
-            logger?.LogInformation("Building developer scenario {Size} (seed {Seed}).", size, seed);
-            var world = DevScenarios.Build(size, seed, new Reporter(this), cancel);
-            var bytes = SaveCodec.Write(world);
+            logger?.LogInformation("Building developer scenario {Size} (seed {Seed}, complete {Complete}).", size, seed, complete);
+            var (bytes, cached) = cache.Get(size, seed, complete, new Reporter(this), cancel);
             lock (gate)
             {
                 cancel.ThrowIfCancellationRequested();
-                status = status with { State = "loading", Progress = 1 };
+                status = status with { State = "loading", Progress = 1, Cached = cached };
             }
             await session.LoadSave(bytes, epoch, participant);
             Finish("completed", null);
@@ -93,7 +93,9 @@ public static class DevScenarioEndpoints
 
     public static void MapDevScenarios(this WebApplication app, NetworkSession session, Func<HttpContext, ParticipantContext?> identity)
     {
-        var jobs = new DevScenarioJobs(session, app.Services.GetService<ILogger<DevScenarioJobs>>());
+        var cache = app.Services.GetService<DevScenarioCache>() ?? DevScenarioCache.Create(
+            app.Configuration.GetSection("FreeTrainOnline:DevScenarios").Get<DevScenarioOptions>() ?? new());
+        var jobs = new DevScenarioJobs(session, cache, app.Services.GetService<ILogger<DevScenarioJobs>>());
         app.Lifetime.ApplicationStopping.Register(jobs.Stop);
         IResult Owner(HttpContext context, Func<ParticipantContext, IResult> action)
         {
@@ -112,9 +114,10 @@ public static class DevScenarioEndpoints
         {
             var query = context.Request.Query;
             if (!long.TryParse(query["expectedWorldEpoch"], out var epoch) || epoch < 0) throw new ArgumentException("epoch");
-            int seed = DevScenarios.DefaultSeed;
+            int seed = DevScenarios.DefaultSeed; bool complete = true;
             if (query.ContainsKey("seed") && !int.TryParse(query["seed"], out seed)) throw new ArgumentException("seed");
-            return Results.Json(jobs.Start(query["size"].ToString(), seed, epoch, participant), NetworkSession.Json, statusCode: 202);
+            if (query.ContainsKey("complete") && !bool.TryParse(query["complete"], out complete)) throw new ArgumentException("complete");
+            return Results.Json(jobs.Start(query["size"].ToString(), seed, complete, epoch, participant), NetworkSession.Json, statusCode: 202);
         }));
         app.MapPost("/api/dev/scenarios/cancel", (HttpContext context) => Owner(context,
             participant => Results.Json(jobs.Cancel(participant), NetworkSession.Json)));

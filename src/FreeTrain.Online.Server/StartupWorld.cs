@@ -23,6 +23,8 @@ public sealed class StartupWorldOptions
     // Seed then seeds the city (default DevScenarios.DefaultSeed); the terrain
     // settings above are ignored.
     public string? Scenario { get; init; }
+    // False: the scenario's buildings are left under construction (see DevScenarios.Build).
+    public bool ScenarioComplete { get; init; } = true;
 
     public void Validate()
     {

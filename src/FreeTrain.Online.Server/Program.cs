@@ -35,6 +35,7 @@ var networkOptions = builder.Configuration.GetSection("FreeTrainOnline:Network")
 networkOptions.Validate();
 var startupWorld = builder.Configuration.GetSection("FreeTrainOnline:StartupWorld").Get<StartupWorldOptions>() ?? new();
 startupWorld.Validate();
+var devScenarios = builder.Configuration.GetSection("FreeTrainOnline:DevScenarios").Get<DevScenarioOptions>() ?? new();
 var checkpointOptions = builder.Configuration.GetSection("FreeTrainOnline:Saves").Get<CheckpointOptions>() ?? new();
 if (checkpointOptions.Interval < TimeSpan.FromSeconds(1) || checkpointOptions.Interval > TimeSpan.FromMinutes(5))
     throw new InvalidOperationException("Checkpoint interval must be between one second and five minutes.");
@@ -43,9 +44,11 @@ builder.Services.AddSingleton(_ => new SaveStorage(checkpointOptions.Directory))
 builder.Services.AddSingleton(networkOptions);
 if (prototypeRegression && builder.Configuration["urls"]!.Split(';').Any(url => !Uri.TryCreate(url, UriKind.Absolute, out var uri) || !uri.IsLoopback))
     throw new InvalidOperationException("The prototype regression harness requires loopback binding.");
+builder.Services.AddSingleton(services => DevScenarioCache.Create(devScenarios, services.GetRequiredService<ILogger<DevScenarioCache>>()));
 builder.Services.AddSingleton<NetworkSession>(services => new(networkOptions, services.GetRequiredService<SaveStorage>(),
     services.GetRequiredService<ILogger<NetworkSession>>(),
-    prototypeRegression ? (epoch,expiry) => SessionComposition.CreatePrototypeHost(epoch,expiry) : null, startupWorld));
+    prototypeRegression ? (epoch,expiry) => SessionComposition.CreatePrototypeHost(epoch,expiry) : null, startupWorld,
+    services.GetRequiredService<DevScenarioCache>()));
 builder.Services.AddSingleton<SessionDriver>();
 builder.Services.AddHostedService(services => services.GetRequiredService<SessionDriver>());
 var app = builder.Build();

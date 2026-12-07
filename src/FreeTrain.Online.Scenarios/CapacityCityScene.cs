@@ -274,6 +274,13 @@ public static class CapacityCityScene
         return Result(true);
     }
 
+    // Every structure placed in a single wave at BuildMinute (Monday 09:00) and
+    // returned at once, with the sites still under construction: the cost
+    // harness with no construction hours. Playing on completes them through the
+    // same lifecycle (construction works weekdays 09-17).
+    public static CityScene BuildUnfinished(string mode, int seed = Seed, CityBuildHooks? hooks = null, CancellationToken cancel = default)
+        => Build(mode, seed, costHours: 0, hooks: hooks, cancel: cancel);
+
     // Production legality: admission, hosted platforms, exact car occupancy, one
     // callback per train, every structure complete or a known site, every
     // population owner a producer, every producer listener attached exactly once.

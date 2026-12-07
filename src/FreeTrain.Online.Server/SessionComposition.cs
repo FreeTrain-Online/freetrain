@@ -13,10 +13,12 @@ public static class SessionComposition
         => new(options.Create(), "operator-1", TerrainProfiles.Resolve, railwayResolver: RailwayProfiles.Resolve, worldEpoch: epoch);
 
     // A startup developer scenario (StartupWorldOptions.Scenario). The save is
-    // built once, on first use, and every host starts from it as a loaded one would.
-    public static Func<long, SessionHost> CreateScenarioHosts(StartupWorldOptions options)
+    // taken from the cache or built once, on first use, and every host starts
+    // from it as a loaded one would.
+    public static Func<long, SessionHost> CreateScenarioHosts(StartupWorldOptions options, DevScenarioCache? cache = null)
     {
-        var save = new Lazy<byte[]>(() => SaveCodec.Write(DevScenarios.Build(options.Scenario!, options.Seed ?? DevScenarios.DefaultSeed)));
+        cache ??= new(null);
+        var save = new Lazy<byte[]>(() => cache.Get(options.Scenario!, options.Seed ?? DevScenarios.DefaultSeed, options.ScenarioComplete).Save);
         return epoch => new(SaveCodec.ReadWorld(save.Value, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!,
             "operator-1", TerrainProfiles.Resolve, RailwayProfiles.Resolve, worldEpoch: epoch);
     }

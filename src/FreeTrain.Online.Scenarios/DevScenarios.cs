@@ -13,11 +13,22 @@ public static class DevScenarios
     public const int DefaultSeed = CapacityCityScene.Seed;
     public static bool Offers(string? size) => size != null && Sizes.Contains(size);
 
+    // complete: false returns the city at Monday 09:00 with every building
+    // placed and still under construction (CapacityCityScene.BuildUnfinished),
+    // which skips the simulated construction week.
     // Progress is the share of the simulated construction week completed (0-1),
     // reported each simulated hour; placement before the first minute reports 0.
-    public static MixedSessionState Build(string size, int seed = DefaultSeed, IProgress<double>? progress = null, CancellationToken cancel = default)
+    public static MixedSessionState Build(string size, int seed = DefaultSeed, bool complete = true, IProgress<double>? progress = null, CancellationToken cancel = default)
     {
         if (!Offers(size)) throw new ArgumentException("Unknown developer scenario.", nameof(size));
+        if (!complete)
+        {
+            progress?.Report(0);
+            var unfinished = CapacityCityScene.BuildUnfinished(size, seed, cancel: cancel);
+            CapacityCityScene.Validate(unfinished.Session, unfinished.Budget);
+            progress?.Report(1);
+            return unfinished.Session;
+        }
         const double span = CapacityCityScene.AcceptedMinute - CapacityCityScene.BuildMinute;
         progress?.Report(0);
         var hooks = progress == null ? null : new CityBuildHooks

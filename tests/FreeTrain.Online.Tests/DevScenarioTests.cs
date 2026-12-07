@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using FreeTrain.Online.Content;
 using FreeTrain.Online.Persistence;
+using FreeTrain.Online.Scenarios;
 using FreeTrain.Online.Server;
 using FreeTrain.Online.Simulation;
 using Xunit;
@@ -13,15 +14,19 @@ namespace FreeTrain.Online.Tests;
 
 // Developer scenarios: the P7-32 capacity cities offered for hands-on testing,
 // served only when FreeTrainOnline:DevScenarios:Enabled is set, started only by
-// an Owner and loaded through the save path.
-public class DevScenarioTests
+// an Owner, cached by build identity and loaded through the save path.
+public sealed class DevScenarioTests : IDisposable
 {
-    static Dictionary<string, string?> Settings(bool enabled) => new()
+    readonly string cacheDirectory = Path.Combine(Path.GetTempPath(), "dev-scenario-cache-" + Guid.NewGuid().ToString("N"));
+    public void Dispose() { if (Directory.Exists(cacheDirectory)) Directory.Delete(cacheDirectory, true); }
+
+    Dictionary<string, string?> Settings(bool enabled) => new()
     {
         [DevScenarioEndpoints.EnabledKey] = enabled ? "true" : null,
+        ["FreeTrainOnline:DevScenarios:CacheDirectory"] = cacheDirectory,
         ["FreeTrainOnline:Participants:0:Id"] = "viewer", ["FreeTrainOnline:Participants:0:Role"] = "observer", ["FreeTrainOnline:Participants:0:Secret"] = "viewer-key"
     };
-    static async Task<Harness> Owner(bool enabled)
+    async Task<Harness> Owner(bool enabled)
     {
         var server = await Harness.Start("owner-key", participants: Settings(enabled), canonical: true);
         Assert.Equal(HttpStatusCode.NoContent, (await server.Http.PostAsJsonAsync("/api/access", new { secret = "owner-key" })).StatusCode);
@@ -40,6 +45,9 @@ public class DevScenarioTests
         }
         throw new TimeoutException("Developer scenario did not finish.");
     }
+    static async Task<JsonElement> Finished(HttpClient http) => await Until(http, "completed", "failed", "cancelled");
+    static async Task<MixedSessionState> Downloaded(Harness server) =>
+        SaveCodec.ReadWorld(await server.Http.GetByteArrayAsync("/api/saves/download"), TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!;
     // Census of the parts the small scene budgets (doc/web-parity-city-capacity.md).
     static (int Stations, int Trains, int Structures, int Sites) Census(MixedSessionState s) =>
         (s.World.Stations!.Buildings.Length, s.Fleet!.Trains.Length, s.World.City!.State.Structures.Length,
@@ -68,7 +76,8 @@ public class DevScenarioTests
         Assert.Equal("idle", offer.GetProperty("job").GetProperty("state").GetString());
         Assert.Equal(HttpStatusCode.Forbidden, (await viewer.PostAsync($"/api/dev/scenarios/build?size=small&expectedWorldEpoch={epoch}", null)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await viewer.PostAsync("/api/dev/scenarios/cancel", null)).StatusCode);
-        foreach (var query in new[] { $"size=large&expectedWorldEpoch={epoch}", "size=small", $"size=small&seed=x&expectedWorldEpoch={epoch}" })
+        foreach (var query in new[] { $"size=large&expectedWorldEpoch={epoch}", "size=small", $"size=small&seed=x&expectedWorldEpoch={epoch}",
+                     $"size=small&complete=maybe&expectedWorldEpoch={epoch}" })
             Assert.Equal(HttpStatusCode.BadRequest, (await server.Http.PostAsync("/api/dev/scenarios/build?" + query, null)).StatusCode);
         var stale = await server.Http.PostAsync($"/api/dev/scenarios/build?size=small&expectedWorldEpoch={epoch + 1}", null);
         Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
@@ -78,31 +87,85 @@ public class DevScenarioTests
     }
 
     [Fact]
-    public async Task Owner_cancels_a_build_then_builds_and_loads_the_small_city()
+    public async Task Owner_cancels_a_build_then_builds_loads_and_reuses_the_small_city()
     {
         await using var server = await Owner(enabled: true);
         var epoch = (await server.Bootstrap()).WorldEpoch;
 
         Assert.Equal(HttpStatusCode.Accepted, (await server.Http.PostAsync($"/api/dev/scenarios/build?size=medium&expectedWorldEpoch={epoch}", null)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await server.Http.PostAsync("/api/dev/scenarios/cancel", null)).StatusCode);
-        Assert.Equal("cancelled", (await Until(server.Http, "cancelled", "completed", "failed")).GetProperty("state").GetString());
+        Assert.Equal("cancelled", (await Finished(server.Http)).GetProperty("state").GetString());
         Assert.Equal(epoch, (await server.Bootstrap()).WorldEpoch);
 
         var started = await server.Http.PostAsync($"/api/dev/scenarios/build?size=small&expectedWorldEpoch={epoch}", null);
         Assert.Equal(HttpStatusCode.Accepted, started.StatusCode);
         var job = await started.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal(("building", "small", 3), (job.GetProperty("state").GetString(), job.GetProperty("size").GetString(), job.GetProperty("seed").GetInt32()));
+        Assert.Equal(("building", "small", 3, true), (job.GetProperty("state").GetString(), job.GetProperty("size").GetString(),
+            job.GetProperty("seed").GetInt32(), job.GetProperty("complete").GetBoolean()));
         var busy = await server.Http.PostAsync($"/api/dev/scenarios/build?size=small&expectedWorldEpoch={epoch}", null);
         Assert.Equal(HttpStatusCode.Conflict, busy.StatusCode);
         Assert.Contains("creationBusy", await busy.Content.ReadAsStringAsync());
-        job = await Until(server.Http, "completed", "failed", "cancelled");
-        Assert.Equal("completed", job.GetProperty("state").GetString());
-        Assert.Equal(1.0, job.GetProperty("progress").GetDouble());
+        job = await Finished(server.Http);
+        Assert.Equal(("completed", false, 1.0), (job.GetProperty("state").GetString(), job.GetProperty("cached").GetBoolean(), job.GetProperty("progress").GetDouble()));
+        var loaded = (await server.Bootstrap()).WorldEpoch;
+        Assert.True(loaded > epoch);
+        Assert.Equal((8, 8, 200, 0), Census(await Downloaded(server)));
+        Assert.Single(Directory.GetFiles(cacheDirectory, "small-3-complete-*.json"));
 
-        Assert.True((await server.Bootstrap()).WorldEpoch > epoch);
-        var save = await server.Http.GetByteArrayAsync("/api/saves/download");
-        var world = SaveCodec.ReadWorld(save, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!;
-        Assert.Equal((8, 8, 200, 0), Census(world));
+        // The same request again is served from the cache.
+        Assert.Equal(HttpStatusCode.Accepted, (await server.Http.PostAsync($"/api/dev/scenarios/build?size=small&expectedWorldEpoch={loaded}", null)).StatusCode);
+        job = await Finished(server.Http);
+        Assert.Equal(("completed", true), (job.GetProperty("state").GetString(), job.GetProperty("cached").GetBoolean()));
+        Assert.True((await server.Bootstrap()).WorldEpoch > loaded);
+        Assert.Equal((8, 8, 200, 0), Census(await Downloaded(server)));
+    }
+
+    [Fact]
+    public async Task Unfinished_city_loads_at_monday_morning_with_its_buildings_under_construction()
+    {
+        await using var server = await Owner(enabled: true);
+        var epoch = (await server.Bootstrap()).WorldEpoch;
+        Assert.Equal(HttpStatusCode.Accepted, (await server.Http.PostAsync($"/api/dev/scenarios/build?size=small&complete=false&expectedWorldEpoch={epoch}", null)).StatusCode);
+        var job = await Finished(server.Http);
+        Assert.Equal(("completed", false), (job.GetProperty("state").GetString(), job.GetProperty("complete").GetBoolean()));
+        var world = await Downloaded(server);
+        var (stations, trains, structures, sites) = Census(world);
+        Assert.Equal((8, 8, 200), (stations, trains, structures));
+        Assert.True(sites > 0);
+        Assert.Equal(CapacityCityScene.BuildMinute, world.Clock.Time.AbsoluteMinute);
+        Assert.Single(Directory.GetFiles(cacheDirectory, "small-3-unfinished-*.json"));
+    }
+
+    [Fact]
+    public void Cache_keys_requests_discards_unreadable_saves_and_keeps_the_newest_entries()
+    {
+        Assert.Null(DevScenarioCache.Create(new() { CacheDirectory = "none" }).Directory);
+        Assert.EndsWith("freetrain-dev-scenarios", DevScenarioCache.Create(new()).Directory);
+        var names = new[] { ("small", 3, true), ("small", 4, true), ("small", 3, false), ("medium", 3, true) }
+            .Select(r => DevScenarioCache.FileName(r.Item1, r.Item2, r.Item3)).ToArray();
+        Assert.Equal(names.Length, names.Distinct().Count());
+        Assert.Equal(DevScenarioCache.FileName("small", 3, false), names[2]);
+        Assert.StartsWith("small-3-unfinished-", names[2]);
+
+        Directory.CreateDirectory(cacheDirectory);
+        for (int n = 0; n < DevScenarioCache.MaximumEntries + 2; n++)
+        {
+            var old = Path.Combine(cacheDirectory, $"old-{n}.json"); File.WriteAllText(old, "{}");
+            File.SetLastWriteTimeUtc(old, DateTime.UtcNow.AddDays(-1 - n));
+        }
+        var target = Path.Combine(cacheDirectory, names[2]);
+        File.WriteAllText(target, "{broken");
+        var cache = new DevScenarioCache(cacheDirectory);
+        var (save, cached) = cache.Get("small", 3, complete: false);
+        Assert.False(cached);
+        Assert.Equal(save, File.ReadAllBytes(target));
+        var files = Directory.GetFiles(cacheDirectory);
+        Assert.Equal(DevScenarioCache.MaximumEntries, files.Length);
+        Assert.Contains(target, files);
+        Assert.DoesNotContain(Path.Combine(cacheDirectory, $"old-{DevScenarioCache.MaximumEntries + 1}.json"), files);
+        var again = cache.Get("small", 3, complete: false);
+        Assert.True(again.Cached);
+        Assert.Equal(save, again.Save);
     }
 
     [Fact]
@@ -115,5 +178,21 @@ public class DevScenarioTests
         Assert.Equal((8, 8, 200, 0), Census(SaveCodec.ReadWorld(bytes, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!));
         // The same world CityCapacityTests pins at the accepted minute.
         Assert.Equal("805e4d03673704fdc8ceb558edbd5b9edec2a8f0b247aa4894c6df94056e39cc", Convert.ToHexStringLower(SHA256.HashData(bytes)));
+    }
+
+    [Fact]
+    public async Task Unfinished_startup_scenario_comes_from_the_cache()
+    {
+        var cache = new DevScenarioCache(cacheDirectory);
+        Assert.False(cache.Get("small", 3, complete: false).Cached);
+        // A cache hit refreshes the entry's time (the pruning order).
+        var entry = Path.Combine(cacheDirectory, DevScenarioCache.FileName("small", 3, false));
+        File.SetLastWriteTimeUtc(entry, DateTime.UtcNow.AddDays(-1));
+        var session = new NetworkSession(new(), startupWorld: new() { Scenario = "small", ScenarioComplete = false }, scenarioCache: cache);
+        Assert.True(File.GetLastWriteTimeUtc(entry) > DateTime.UtcNow.AddHours(-1));
+        var capture = session.CaptureSave(); session.Tick(DateTimeOffset.UtcNow);
+        var world = SaveCodec.ReadWorld(await capture, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!;
+        Assert.Equal(CapacityCityScene.BuildMinute, world.Clock.Time.AbsoluteMinute);
+        Assert.True(Census(world).Sites > 0);
     }
 }
