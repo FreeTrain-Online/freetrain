@@ -40,6 +40,7 @@ export const browserSpecs = {
     'menus.spec.ts',
     'clock.spec.ts',
     'appearance.spec.ts',
+    'map-view-options.spec.ts',
     'registered-contributions.spec.ts',
     'integrated-economy.spec.ts',
     'economy-multiplayer.spec.ts',

@@ -2436,6 +2436,410 @@
           "destination": "viewOptionDayNightUpdate (tbb.Pushed) → the select shows the stored choice; one choice at a time"
         }
       ]
+    },
+    "P9-06": {
+      "title": "Map view options",
+      "status": "delivered",
+      "deliveredOn": "2026-12-07",
+      "scope": "bundled browser/portable",
+      "runtimeStatus": "Labelled View height-cut slider, Shift+wheel and Alt/Option step keys, drag pan for every button and tool with Ctrl/Shift factors, local hide-trees and drawing-range options; no simulation, protocol, save or content change.",
+      "counts": {
+        "residue": 12,
+        "closure": 6,
+        "rows": 4,
+        "consumerTexts": 22,
+        "fixtureCases": 33
+      },
+      "decisions": [
+        "P9-D007",
+        "P9-D008",
+        "P9-D009"
+      ],
+      "storage": {
+        "key": "freetrain-online.map-view.v1",
+        "fallback": {
+          "boundingBoxes": false,
+          "hideTrees": false
+        }
+      },
+      "options": [
+        {
+          "fixture": "opt-draw-bounding-box",
+          "source": "drawBoundingBox",
+          "preference": "boundingBoxes",
+          "registry": "bounding-boxes"
+        },
+        {
+          "fixture": "opt-hide-trees",
+          "source": "hideTrees",
+          "preference": "hideTrees",
+          "registry": "hide-trees"
+        }
+      ],
+      "gestures": {
+        "panThreshold": 5,
+        "panFactors": {
+          "ctrl": 2,
+          "shift": 2,
+          "both": 4
+        },
+        "cutWheel": "Shift+wheel, one level per event",
+        "cutKeys": "Alt/Option with - / + / =",
+        "zoom": "plain wheel, pinch and - / + / =",
+        "browserZoom": "Ctrl/Cmd"
+      },
+      "fixtures": {
+        "heightCut": [
+          "initial-cut",
+          "labels-default-world",
+          "labels-water-at-top",
+          "labels-max-levels",
+          "draw-no-cut",
+          "draw-cut-below-ground",
+          "draw-cut-at-ground",
+          "draw-cut-zero",
+          "wheel-down-at-top",
+          "wheel-up-plain",
+          "wheel-up-shift",
+          "wheel-magnitude",
+          "wheel-floor",
+          "wheel-ceiling",
+          "wheel-zero",
+          "keys-step",
+          "keys-bounds",
+          "keys-floor",
+          "slider",
+          "pick-order"
+        ],
+        "pan": [
+          "pan-below-threshold",
+          "pan-at-five",
+          "pan-six",
+          "pan-diagonal",
+          "pan-shift",
+          "pan-ctrl",
+          "pan-ctrl-shift",
+          "pan-right-threshold",
+          "pan-return-to-start",
+          "pan-clamp-low",
+          "pan-clamp-high"
+        ],
+        "options": [
+          "opt-draw-bounding-box",
+          "opt-hide-trees"
+        ]
+      },
+      "adaptations": [
+        {
+          "id": "P9-06-A01",
+          "topic": "Height-cut window and menu become the View slider (P9-D007)",
+          "source": "A vertical TrackBar in a floating tool window (0..size.z-1) and a View submenu with one checked item per level, labelled なし/地表/h-waterLevel.",
+          "port": "A horizontal range in the View panel with the same range and labels (visible text and aria-valuetext), usable by keyboard and touch at 390 px. A map indicator shows an active cut and a polite live region announces every change."
+        },
+        {
+          "id": "P9-06-A02",
+          "topic": "Shift+wheel and Alt/Option step keys (P9-D008, P9-Q007)",
+          "source": "Every plain wheel event steps the cut by one level whatever its delta; modifiers are ignored (P9-F004). There is no keyboard step and no zoom.",
+          "port": "Shift+wheel steps one level per event (deltaX where the browser turns Shift+wheel horizontal); Alt/Option with - lowers and with + or = raises, by typed character or physical key. The plain wheel and plain - / + / = keep zoom and pan; Ctrl/Cmd stays browser page zoom."
+        },
+        {
+          "id": "P9-06-A03",
+          "topic": "Drag pan in every tool and for every button (MAN-W11)",
+          "source": "OnMouseDown starts a drag for every button in every controller; the release clicks only when the drag did not pan; right clicks go to onRightClick.",
+          "port": "The same rule, replacing the earlier Inspect-only 3 px pan. The context menu is suppressed on the map; a right click without a pan has no action, because the controllers' right-click actions were delivered by their slices as explicit controls. Terrain painting keeps the left drag; one-finger touch pans as the left button."
+        },
+        {
+          "id": "P9-06-A04",
+          "topic": "P9-F008 margin shift corrected",
+          "source": "Every successful drag also moves 16 px left and 8 px up (AutoScrollPosition read, scrollPos setter written).",
+          "port": "The view moves by the pointer distance times the Ctrl/Shift factor only."
+        },
+        {
+          "id": "P9-06-A05",
+          "topic": "No scroll clamp",
+          "source": "AutoScroll keeps the scroll position inside 0..AutoScrollMinSize.",
+          "port": "The camera stays free (P3-05; Reset camera returns), so pan-clamp-high ends at [4000, 805] where the source and the plan clamp to [4000, 800]. pan-clamp-low needs no clamp and matches."
+        },
+        {
+          "id": "P9-06-A06",
+          "topic": "Local options (P9-D009)",
+          "source": "GlobalOptions.drawBoundingBox and hideTrees are application options saved by the Options dialog, default false.",
+          "port": "View panel switches for every role, stored per browser in localStorage (freetrain-online.map-view.v1), default off, each field falling back to off on its own; never world state, protocol or save."
+        },
+        {
+          "id": "P9-06-A07",
+          "topic": "Drawing range outline",
+          "source": "QuarterViewDrawer.draw outlines each redrawn region (Inflate(-1,-1), drawBox) in the offscreen buffer; drawBox also fills it white (P9-06-F001).",
+          "port": "A 1 px black outline only, in the retained terrain buffer around each full render and each local repaint (the whole canvas where no buffer is used). Moving cars composited every frame are not part of that buffer. Switching the option repaints the buffer."
+        },
+        {
+          "id": "P9-06-A08",
+          "topic": "Picking with hidden trees",
+          "source": "Clicks pick by location, top-down from the cut, so hiding trees changes no pick.",
+          "port": "Picks follow the visible pixels: with trees hidden no tree is drawn or picked, and every pick equals the same world without trees."
+        }
+      ],
+      "findings": [
+        {
+          "id": "P9-06-F001",
+          "finding": "DirectDraw.cpp drawBox calls GDI Rectangle on a fresh surface DC, whose default brush is WHITE_BRUSH, so with drawBoundingBox on every redrawn region is filled white over the map it just drew. The intent (描画範囲を表示) is an outline; the port draws the black outline only (obvious defect, ECON-POLICY-001)."
+        }
+      ],
+      "rows": [
+        {
+          "id": "MAN-A14",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Cut slider and Shift+wheel/Alt keys, the inclusive 0..cut boundary and underground chip (P9-02 draw cases in production), top-down picking, tall-building cut silhouettes and picks (P7 city galleries re-run) and the documented pan modifiers with their recorded portable dispositions (P9-06-A02–A05)."
+        },
+        {
+          "id": "MAN-E03",
+          "status": "partial",
+          "remaining": [
+            "P9-07",
+            "P9-12"
+          ],
+          "evidence": "Pole and height-cut View items are accounted for; train tracking and multiple map windows remain with P9-07, the station list and inspectors with P9-12."
+        },
+        {
+          "id": "MAN-M02",
+          "status": "partial",
+          "remaining": [
+            "P9-07"
+          ],
+          "evidence": "Height cut and height-cut window are the View slider with source labels; train information/tracking stays with P9-07."
+        },
+        {
+          "id": "MAN-W11",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Left or right drag scrolls beyond 5 px, Shift or Ctrl doubles and both quadruple it; Shift+wheel and the slider change the cut, which limits the displayed height inclusively."
+        }
+      ],
+      "texts": [
+        {
+          "path": "core/views/map/HeightCutWindow.cs",
+          "count": 2,
+          "disposition": "Height-cut labels なし/地表 are now the locale keys heightCutNone/heightCutSurface; the menu captions, designer form names, Debug.WriteLine strings and the source-only PreviewForm/PreviewMapWindow names carry no new player-visible wording. P9-15 classifies them.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/views/map/HeightCutWindow.resx",
+          "count": 1,
+          "disposition": "Height-cut labels なし/地表 are now the locale keys heightCutNone/heightCutSurface; the menu captions, designer form names, Debug.WriteLine strings and the source-only PreviewForm/PreviewMapWindow names carry no new player-visible wording. P9-15 classifies them.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/views/map/MapView.cs",
+          "count": 13,
+          "disposition": "Height-cut labels なし/地表 are now the locale keys heightCutNone/heightCutSurface; the menu captions, designer form names, Debug.WriteLine strings and the source-only PreviewForm/PreviewMapWindow names carry no new player-visible wording. P9-15 classifies them.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/views/map/PreviewForm.cs",
+          "count": 3,
+          "disposition": "Height-cut labels なし/地表 are now the locale keys heightCutNone/heightCutSurface; the menu captions, designer form names, Debug.WriteLine strings and the source-only PreviewForm/PreviewMapWindow names carry no new player-visible wording. P9-15 classifies them.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/views/map/PreviewForm.resx",
+          "count": 1,
+          "disposition": "Height-cut labels なし/地表 are now the locale keys heightCutNone/heightCutSurface; the menu captions, designer form names, Debug.WriteLine strings and the source-only PreviewForm/PreviewMapWindow names carry no new player-visible wording. P9-15 classifies them.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/views/map/PreviewMapWindow.cs",
+          "count": 1,
+          "disposition": "Height-cut labels なし/地表 are now the locale keys heightCutNone/heightCutSurface; the menu captions, designer form names, Debug.WriteLine strings and the source-only PreviewForm/PreviewMapWindow names carry no new player-visible wording. P9-15 classifies them.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/views/map/PreviewMapWindow.resx",
+          "count": 1,
+          "disposition": "Height-cut labels なし/地表 are now the locale keys heightCutNone/heightCutSurface; the menu captions, designer form names, Debug.WriteLine strings and the source-only PreviewForm/PreviewMapWindow names carry no new player-visible wording. P9-15 classifies them.",
+          "step": "P9-15"
+        }
+      ],
+      "witnesses": {
+        "cut-slider": {
+          "destination": "HeightCutWindow TrackBar → the View panel \"Height cut\" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)",
+          "files": [
+            "web/src/lib/map-view-options.ts",
+            "web/src/MapView.svelte",
+            "web/tests/map-view-options.test.ts",
+            "web/tests/browser/map-view-options.spec.ts",
+            "doc/web-parity-workflow-map-view.md"
+          ]
+        },
+        "cut-menu": {
+          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the View panel slider with the source labels; the menu item opens it (P9-03) and a map indicator shows any active cut (P9-06-A01)",
+          "files": [
+            "web/src/lib/map-view-options.ts",
+            "web/src/MapView.svelte",
+            "web/tests/map-view-options.test.ts",
+            "web/tests/browser/map-view-options.spec.ts",
+            "doc/web-parity-workflow-map-view.md",
+            "web/src/lib/game-ui.ts"
+          ]
+        },
+        "cut-wheel": {
+          "destination": "OnMouseWheel → Shift+wheel steps the cut one level per event (DOM deltaY>0 raises), Alt/Option with - / + / = steps it from the keyboard; the plain wheel and keys keep zoom and pan (P9-D008, P9-06-A02)",
+          "files": [
+            "web/src/lib/map-view-options.ts",
+            "web/src/MapView.svelte",
+            "web/tests/map-view-options.test.ts",
+            "web/tests/browser/map-view-options.spec.ts",
+            "doc/web-parity-workflow-map-view.md",
+            "web/src/lib/map-input.ts"
+          ]
+        },
+        "drag-pan": {
+          "destination": "OnMouseDown/Move/Up/OnClick → drag pan for every button and tool beyond 5 px, Ctrl and Shift ×2 sampled at the press, a release within 5 px still clicking; P9-F008 corrected (P9-06-A03–A05)",
+          "files": [
+            "web/src/lib/map-view-options.ts",
+            "web/src/MapView.svelte",
+            "web/tests/map-view-options.test.ts",
+            "web/tests/browser/map-view-options.spec.ts",
+            "doc/web-parity-workflow-map-view.md"
+          ]
+        },
+        "hide-trees": {
+          "destination": "ConfigDialog hideTrees → the View panel \"Skip drawing trees\" switch (registry hide-trees, local): MountainVoxel tree sprites are not drawn or picked; ground stays (P9-D009, P9-06-A06/A08)",
+          "files": [
+            "web/src/lib/map-view-options.ts",
+            "web/src/MapView.svelte",
+            "web/tests/map-view-options.test.ts",
+            "web/tests/browser/map-view-options.spec.ts",
+            "doc/web-parity-workflow-map-view.md",
+            "web/src/lib/terrain-renderer.ts",
+            "web/src/lib/map-renderer.ts",
+            "web/src/lib/game-ui.ts"
+          ]
+        },
+        "bounding-boxes": {
+          "destination": "ConfigDialog showBoundingBox → the View panel \"Show drawing range (debug)\" switch (registry bounding-boxes, local): each retained-buffer render and local repaint is outlined (P9-D009, P9-06-A06/A07, P9-06-F001)",
+          "files": [
+            "web/src/lib/map-view-options.ts",
+            "web/src/MapView.svelte",
+            "web/tests/map-view-options.test.ts",
+            "web/tests/browser/map-view-options.spec.ts",
+            "doc/web-parity-workflow-map-view.md",
+            "web/src/lib/terrain-viewport.ts",
+            "web/src/lib/map-renderer.ts",
+            "web/src/lib/game-ui.ts"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "id": "exav-883cf7d-trunk:ui:core/views/map/HeightCutWindow.cs:1668:this.trackBar:ValueChanged:trackBar_Scroll",
+          "disposition": "p9-residue",
+          "binding": "cut-slider",
+          "destination": "HeightCutWindow TrackBar → the View panel \"Height cut\" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/views/map/MapView.cs:4354:this.menuItem_heightCutWnd:Click:menuItem_heightCutWnd_Click",
+          "disposition": "p9-residue",
+          "binding": "cut-menu",
+          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the View panel slider with the source labels; the menu item opens it (P9-03) and a map indicator shows any active cut (P9-06-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.showBoundingBox = new System.Windows.Forms.CheckBox(:1",
+          "disposition": "p9-closure",
+          "binding": "bounding-boxes",
+          "destination": "ConfigDialog showBoundingBox → the View panel \"Show drawing range (debug)\" switch (registry bounding-boxes, local): each retained-buffer render and local repaint is outlined (P9-D009, P9-06-A06/A07, P9-06-F001)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.hideTrees = new System.Windows.Forms.CheckBox(:1",
+          "disposition": "p9-closure",
+          "binding": "hide-trees",
+          "destination": "ConfigDialog hideTrees → the View panel \"Skip drawing trees\" switch (registry hide-trees, local): MountainVoxel tree sprites are not drawn or picked; ground stays (P9-D009, P9-06-A06/A08)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/HeightCutWindow.cs:control:this.trackBar = new freetrain.controls.TrackBarEx(:1",
+          "disposition": "p9-residue",
+          "binding": "cut-slider",
+          "destination": "HeightCutWindow TrackBar → the View panel \"Height cut\" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/HeightCutWindow.cs:delegate:new EventHandler(onHeightCutChange):1",
+          "disposition": "p9-residue",
+          "binding": "cut-slider",
+          "destination": "HeightCutWindow TrackBar → the View panel \"Height cut\" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/HeightCutWindow.cs:delegate:new System.EventHandler(this.trackBar_Scroll):1",
+          "disposition": "p9-residue",
+          "binding": "cut-slider",
+          "destination": "HeightCutWindow TrackBar → the View panel \"Height cut\" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/HeightCutWindow.cs:delegate:new EventHandler(onHeightCutChange):2",
+          "disposition": "p9-residue",
+          "binding": "cut-slider",
+          "destination": "HeightCutWindow TrackBar → the View panel \"Height cut\" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:control:this.menuItem_heightCut = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "cut-menu",
+          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the View panel slider with the source labels; the menu item opens it (P9-03) and a map indicator shows any active cut (P9-06-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:control:this.menuItem_heightCutWnd = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "cut-menu",
+          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the View panel slider with the source labels; the menu item opens it (P9-03) and a map indicator shows any active cut (P9-06-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:delegate:new System.EventHandler(this.menuItem_heightCut_Popup):1",
+          "disposition": "p9-residue",
+          "binding": "cut-menu",
+          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the View panel slider with the source labels; the menu item opens it (P9-03) and a map indicator shows any active cut (P9-06-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:delegate:new System.EventHandler(this.menuItem_heightCutWnd_Click):1",
+          "disposition": "p9-residue",
+          "binding": "cut-menu",
+          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the View panel slider with the source labels; the menu item opens it (P9-03) and a map indicator shows any active cut (P9-06-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:input-hook:protected override void OnMouseWheel( MouseEventArgs arg ):1",
+          "disposition": "p9-residue",
+          "binding": "cut-wheel",
+          "destination": "OnMouseWheel → Shift+wheel steps the cut one level per event (DOM deltaY>0 raises), Alt/Option with - / + / = steps it from the keyboard; the plain wheel and keys keep zoom and pan (P9-D008, P9-06-A02)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:input-hook:protected override void OnMouseDown( MouseEventArgs arg ):1",
+          "disposition": "p9-closure",
+          "binding": "drag-pan",
+          "destination": "OnMouseDown/Move/Up/OnClick → drag pan for every button and tool beyond 5 px, Ctrl and Shift ×2 sampled at the press, a release within 5 px still clicking; P9-F008 corrected (P9-06-A03–A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:input-hook:protected override void OnMouseMove( MouseEventArgs arg ):1",
+          "disposition": "p9-closure",
+          "binding": "drag-pan",
+          "destination": "OnMouseDown/Move/Up/OnClick → drag pan for every button and tool beyond 5 px, Ctrl and Shift ×2 sampled at the press, a release within 5 px still clicking; P9-F008 corrected (P9-06-A03–A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:input-hook:protected override void OnMouseUp( MouseEventArgs arg ):1",
+          "disposition": "p9-closure",
+          "binding": "drag-pan",
+          "destination": "OnMouseDown/Move/Up/OnClick → drag pan for every button and tool beyond 5 px, Ctrl and Shift ×2 sampled at the press, a release within 5 px still clicking; P9-F008 corrected (P9-06-A03–A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:input-hook:protected override void OnClick(EventArgs e):1",
+          "disposition": "p9-closure",
+          "binding": "drag-pan",
+          "destination": "OnMouseDown/Move/Up/OnClick → drag pan for every button and tool beyond 5 px, Ctrl and Shift ×2 sampled at the press, a release within 5 px still clicking; P9-F008 corrected (P9-06-A03–A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:lib/Controls/src/TrackBarEx.cs:input-hook:protected override void OnMouseWheel(MouseEventArgs e):1",
+          "disposition": "p9-residue",
+          "binding": "cut-slider",
+          "destination": "HeightCutWindow TrackBar → the View panel \"Height cut\" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
+        }
+      ]
     }
   },
   "inputs": [

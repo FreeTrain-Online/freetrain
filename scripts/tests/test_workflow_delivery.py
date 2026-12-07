@@ -1,4 +1,4 @@
-"""P9-03/P9-04/P9-05 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
+"""P9-03/P9-04/P9-05/P9-06 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
 import copy
 import importlib.util
 from pathlib import Path
@@ -215,6 +215,57 @@ class WorkflowDeliveryTests(unittest.TestCase):
         destinations['preview-redraw'] = (destinations['preview-redraw'][0], ['web/src/Missing.svelte'])
         with self.assertRaisesRegex(ValueError, 'Missing witness for preview-redraw'):
             self.build(APPEARANCE_DESTINATIONS=destinations)
+
+
+    # ---- P9-06 ----
+    def test_map_view_record_is_current(self):
+        slice_ = self.build()['slices']['P9-06']
+        self.assertEqual((slice_['counts']['residue'], slice_['counts']['closure']), (12, 6))
+        self.assertEqual(len({a['id'] for a in slice_['actions']}), 18)
+        self.assertEqual(slice_['storage']['fallback'], {'boundingBoxes': False, 'hideTrees': False})
+        self.assertEqual({r['id']: r['status'] for r in slice_['rows']}, {'MAN-A14': 'closed', 'MAN-E03': 'partial', 'MAN-M02': 'partial', 'MAN-W11': 'closed'})
+
+    def test_unbound_map_view_action_is_rejected(self):
+        rules = [r for r in delivery.MAP_VIEW_RULES if r[1] != 'drag-pan']
+        with self.assertRaisesRegex(ValueError, 'Unbound P9-06 action.*OnMouse'):
+            self.build(MAP_VIEW_RULES=rules)
+
+    def test_map_view_rule_matching_nothing_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Rule matches nothing'):
+            self.build(MAP_VIEW_RULES=delivery.MAP_VIEW_RULES + [(r'^nothing$', 'drag-pan')])
+
+    def test_height_cut_plan_without_its_decision_is_rejected(self):
+        self.appearance(lambda g: next(c for c in g['heightCut']['cases'] if c['id'] == 'keys-step').update(decisions=[]))
+        with self.assertRaisesRegex(ValueError, 'not P9-D008'):
+            self.build()
+
+    def test_pan_correction_without_its_finding_is_rejected(self):
+        self.appearance(lambda g: next(c for c in g['pan']['cases'] if c['id'] == 'pan-six').update(findings=[]))
+        with self.assertRaisesRegex(ValueError, 'not P9-F008'):
+            self.build()
+
+    def test_shared_option_is_rejected(self):
+        self.appearance(lambda g: next(c for c in g['options']['cases'] if c['id'] == 'opt-hide-trees')['expected']['adapted'].update(scope='world'))
+        with self.assertRaisesRegex(ValueError, 'not local, default off'):
+            self.build()
+
+    def test_dropped_height_cut_fixture_is_rejected(self):
+        self.appearance(lambda g: g['heightCut']['cases'].pop())
+        with self.assertRaisesRegex(ValueError, 'P9-06 heightCut fixtures changed'):
+            self.build()
+
+    def test_map_view_denominator_change_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-06']['residueActions'] = 11
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-06 denominators changed'):
+            self.build()
+
+    def test_missing_map_view_witness_is_rejected(self):
+        destinations = dict(delivery.MAP_VIEW_DESTINATIONS)
+        destinations['hide-trees'] = (destinations['hide-trees'][0], ['web/src/Missing.svelte'])
+        with self.assertRaisesRegex(ValueError, 'Missing witness for hide-trees'):
+            self.build(MAP_VIEW_DESTINATIONS=destinations)
 
 
 if __name__ == '__main__':

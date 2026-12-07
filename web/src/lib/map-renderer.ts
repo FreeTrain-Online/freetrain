@@ -18,7 +18,7 @@ import { normalPorts } from './world-identity.ts';
 import { ports } from './prototype/rail-geometry.ts';
 import { mapSpace } from './map-space.ts';
 import { TerrainScene, type SceneTarget } from './terrain-renderer.ts';
-import { TerrainViewport } from './terrain-viewport.ts';
+import { TerrainViewport, outlineDrawRange } from './terrain-viewport.ts';
 import { loadRenderCatalog, RecipeImageCache, instantiate, traversal, type RenderCatalog, type Variant } from './content-recipes.ts';
 import { isTerrainWorld, isMixedWorld } from './world-identity.ts';
 import { DemoRailway } from './demo-railway.ts';
@@ -30,7 +30,7 @@ import {fencePreviewLayers} from './fence-edit.ts';
 import {roadPreviewLayers} from './road-art.ts';
 export type SpriteKey = keyof typeof content.sprites;
 export type Selection = SceneTarget | { kind: 'train' | 'station' | 'building' | 'track'; id: string; position: Position };
-export interface MapOptions { landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; fleetPreview?:import('../generated/contracts.ts').FleetDeploymentCar[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; recolor: boolean; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
+export interface MapOptions { landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; fleetPreview?:import('../generated/contracts.ts').FleetDeploymentCar[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; boundingBoxes?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; recolor: boolean; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
 interface Item { position: Position; kind: 'train'|'station'|'building'|'track'|'sample'; id: string; sprite?: SpriteKey; heading?: number; shape?: Track['shape']; cut?: boolean; }
 export async function loadImages() {
   const images = new Map<string, HTMLImageElement>();
@@ -128,7 +128,7 @@ export class MapRenderer {
     this.hits=[]; let drawn=0, culled=0;
     if (!this.read || !this.space) return false;
     if(isTerrainWorld(this.read)||isMixedWorld(this.read)) {
-      const read=this.read,variant={season:options.season??'spring',night:options.night,drawPoles:options.drawPoles!==false,drawSpeedLimits:options.drawSpeedLimits!==false};
+      const read=this.read,variant={season:options.season??'spring',night:options.night,drawPoles:options.drawPoles!==false,drawSpeedLimits:options.drawSpeedLimits!==false,hideTrees:options.hideTrees===true};
       const worldKey=JSON.stringify([read.worldEpoch,read.requiredPacks,read.map,decorative]);
       const presentationKey=JSON.stringify([worldKey,variant,options.heightCut,read.mixed?.fleet?.colorTest]);
       const key=JSON.stringify([presentationKey,this.visualKey]);
@@ -156,6 +156,9 @@ export class MapRenderer {
       this.canvas.dataset.assets=this.terrainScene?'ready':'loading';
       if(!this.terrainScene)return false;
       this.terrainView={x:width/2-camera.x*camera.zoom,y:height/2-camera.y*camera.zoom,zoom:camera.zoom};
+      // P9-06 drawBoundingBox: outline each region the retained buffer repaints (decorative scene excluded).
+      const ranges=options.boundingBoxes===true&&!decorative;
+      this.terrainViewport?.setDrawRanges(ranges);
       const progressive=this.terrainViewport?.draw(ctx,this.terrainView,width,height,dpr);
       this.needsFrame=progressive?.pending??false;
       // The previous scene stays usable while replacement assets/raster work
@@ -170,6 +173,11 @@ export class MapRenderer {
         ?this.demoRailway.draw(ctx,this.terrainScene,this.terrainView,width,height,dpr,options.demoTime!)
         :this.terrainScene.draw(ctx,this.terrainView,width,height));
       if(this.demoRailway){this.canvas.dataset.demoLoop=String(demoLoop.length);this.canvas.dataset.demoTrain=JSON.stringify(demoCar(options.demoTime!,0));}
+      // Without a retained buffer every frame redraws the whole canvas: that is the drawn range.
+      const wholeRange=ranges&&!progressive&&outlineDrawRange(ctx,{left:0,top:0,right:this.canvas.width,bottom:this.canvas.height});
+      this.canvas.dataset.drawRanges=String(progressive?progressive.drawRanges:wholeRange?1:0);
+      const range=progressive?progressive.drawRange:wholeRange?{left:0,top:0,right:width,bottom:height,scale:1/dpr}:undefined;
+      this.canvas.dataset.drawRange=range?JSON.stringify(range):'';
       this.motion.setEnabled(options.smoothTrains!==false);
       const moving=this.motion.sample(options.motionTime??performance.now());
       this.needsFrame ||= moving.length>0;
@@ -376,6 +384,7 @@ export class MapRenderer {
       this.canvas.dataset.coordinateSystem=read.map.coordinateSystem;this.canvas.dataset.ruleset=read.ruleset;this.canvas.dataset.worldEpoch=read.worldEpoch;
       this.canvas.dataset.headings='';
       this.canvas.dataset.terrainVariant=`${variant.season}/${variant.night?'night':'day'}`;
+      this.canvas.dataset.hideTrees=String(variant.hideTrees);
       this.canvas.dataset.terrainCut=String(options.heightCut);
       return true;
     }
@@ -451,6 +460,8 @@ export class MapRenderer {
       const position=selected.kind==='train'?this.read.trains.find(train=>train.id===selected.id)?.position:selected.position;
       if(position&&position.z<=options.heightCut)diamond(screen(position),'#ffffff22','#ffeaa0');
     }
+    const wholeRange=options.boundingBoxes===true&&outlineDrawRange(ctx,{left:0,top:0,right:this.canvas.width,bottom:this.canvas.height});
+    this.canvas.dataset.drawRanges=wholeRange?'1':'0';this.canvas.dataset.drawRange=wholeRange?JSON.stringify({left:0,top:0,right:width,bottom:height,scale:1/dpr}):'';
     this.canvas.dataset.drawn=String(drawn);this.canvas.dataset.culled=String(culled);
     this.canvas.dataset.paintMs=(performance.now()-start).toFixed(2);
     this.canvas.dataset.zoom=camera.zoom.toFixed(3);this.canvas.dataset.camera=`${camera.x.toFixed(1)},${camera.y.toFixed(1)}`;

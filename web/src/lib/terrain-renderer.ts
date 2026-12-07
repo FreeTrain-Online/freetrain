@@ -277,7 +277,9 @@ export class TerrainScene {
           const id=mountain.forest.definition.recipeId;
           if(!clipped&&flat&&recipes.get(id)?.frames.some(f=>f.key==='ground'))addSprite(id,'ground',base,target(base,'forest',mountain.entityId));
           // Source still draws trees at its cut face. Preserve saved array order.
-          for(const tree of mountain.forest.trees)addSprite(id,`tree/${tree.sprite}`,base,target(base,'forest',mountain.entityId),treeOffset(mountain,tree));
+          // GlobalOptions.hideTrees (P9-06, P9-D009): MountainVoxel.draw skips drawTrees and keeps the
+          // ground. No tree operation exists, so picking follows the visible pixels.
+          if(!variant.hideTrees)for(const tree of mountain.forest.trees)addSprite(id,`tree/${tree.sprite}`,base,target(base,'forest',mountain.entityId),treeOffset(mountain,tree));
         }
       } else if(surface?.kind==='creek') {
         const layer=creekLayers.get(surface.entityId);

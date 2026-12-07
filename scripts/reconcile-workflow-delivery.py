@@ -3,8 +3,9 @@
 
 Delivered slices: P9-03 (menus, toolbar, shortcuts), P9-04 (clock speeds and fast mode;
 its Fastest gate is re-derived from doc/parity/clock-rate-results.json, the recorded
-TerrainTransportProbe --clock-rates measurements) and P9-05 (appearance modes, joined to
-the P9-02 appearanceState/appearanceSwitch fixtures).
+TerrainTransportProbe --clock-rates measurements), P9-05 (appearance modes, joined to
+the P9-02 appearanceState/appearanceSwitch fixtures) and P9-06 (map view options, joined to the
+P9-02 heightCut, pan and options fixtures).
 
 The P9-01 workflow review and the P9-02 fixtures are source specifications. This script
 overlays runtime destinations on them, one P9 step at a time: every action the review
@@ -37,6 +38,7 @@ DOC = 'doc/web-parity-workflow-menus.md'
 CLOCK_DOC = 'doc/web-parity-workflow-clock.md'
 CLOCK_RESULTS = 'doc/parity/clock-rate-results.json'
 APPEARANCE_DOC = 'doc/web-parity-workflow-appearance.md'
+MAP_VIEW_DOC = 'doc/web-parity-workflow-map-view.md'
 DELIVERED_STEPS = ('P9-03', 'P9-04')
 
 
@@ -555,6 +557,159 @@ def build_appearance(review, fixtures):
     }
 
 
+# ---- P9-06: map view options ----------------------------------------------------------
+MAP_VIEW_CORE = [UI + 'lib/map-view-options.ts', UI + 'MapView.svelte', UT + 'map-view-options.test.ts', BR + 'map-view-options.spec.ts', MAP_VIEW_DOC]
+MAP_VIEW_DESTINATIONS = {
+    'cut-slider': ('HeightCutWindow TrackBar → the View panel "Height cut" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and '
+                   'kept in step with every other cut change (P9-D007, P9-06-A01)', MAP_VIEW_CORE),
+    'cut-menu': ('View → 高さカット / 高さカットウィンドウ and the checked level submenu → the View panel slider with the source labels; '
+                 'the menu item opens it (P9-03) and a map indicator shows any active cut (P9-06-A01)', MAP_VIEW_CORE + [UI + 'lib/game-ui.ts']),
+    'cut-wheel': ('OnMouseWheel → Shift+wheel steps the cut one level per event (DOM deltaY>0 raises), Alt/Option with - / + / = steps it '
+                  'from the keyboard; the plain wheel and keys keep zoom and pan (P9-D008, P9-06-A02)', MAP_VIEW_CORE + [UI + 'lib/map-input.ts']),
+    'drag-pan': ('OnMouseDown/Move/Up/OnClick → drag pan for every button and tool beyond 5 px, Ctrl and Shift ×2 sampled at the press, '
+                 'a release within 5 px still clicking; P9-F008 corrected (P9-06-A03–A05)', MAP_VIEW_CORE),
+    'hide-trees': ('ConfigDialog hideTrees → the View panel "Skip drawing trees" switch (registry hide-trees, local): MountainVoxel tree sprites '
+                   'are not drawn or picked; ground stays (P9-D009, P9-06-A06/A08)',
+                   MAP_VIEW_CORE + [UI + 'lib/terrain-renderer.ts', UI + 'lib/map-renderer.ts', UI + 'lib/game-ui.ts']),
+    'bounding-boxes': ('ConfigDialog showBoundingBox → the View panel "Show drawing range (debug)" switch (registry bounding-boxes, local): '
+                       'each retained-buffer render and local repaint is outlined (P9-D009, P9-06-A06/A07, P9-06-F001)',
+                       MAP_VIEW_CORE + [UI + 'lib/terrain-viewport.ts', UI + 'lib/map-renderer.ts', UI + 'lib/game-ui.ts']),
+}
+MAP_VIEW_RULES = [
+    (r'^(ui|surface):core/views/map/HeightCutWindow\.cs:', 'cut-slider'),
+    (r'^surface:lib/Controls/src/TrackBarEx\.cs:input-hook:protected override void OnMouseWheel', 'cut-slider'),
+    (r'^(ui|surface):core/views/map/MapView\.cs:.*menuItem_heightCut', 'cut-menu'),
+    (r'^surface:core/views/map/MapView\.cs:input-hook:protected override void OnMouseWheel', 'cut-wheel'),
+    (r'^surface:core/views/map/MapView\.cs:input-hook:protected override void On(MouseDown|MouseMove|MouseUp|Click)\(', 'drag-pan'),
+    (r'^surface:core/framework/ConfigDialog\.cs:control:this\.hideTrees =', 'hide-trees'),
+    (r'^surface:core/framework/ConfigDialog\.cs:control:this\.showBoundingBox =', 'bounding-boxes'),
+]
+# Every P9-02 case the slice replays in production (web/tests/map-view-options.test.ts), by group.
+MAP_VIEW_FIXTURES = {'heightCut': 20, 'pan': 11}
+MAP_VIEW_OPTIONS = {'opt-draw-bounding-box': ('drawBoundingBox', 'boundingBoxes', 'bounding-boxes'), 'opt-hide-trees': ('hideTrees', 'hideTrees', 'hide-trees')}
+MAP_VIEW_ADAPTATIONS = [
+    {'id': 'P9-06-A01', 'topic': 'Height-cut window and menu become the View slider (P9-D007)',
+     'source': 'A vertical TrackBar in a floating tool window (0..size.z-1) and a View submenu with one checked item per level, labelled なし/地表/h-waterLevel.',
+     'port': 'A horizontal range in the View panel with the same range and labels (visible text and aria-valuetext), usable by keyboard and touch at 390 px. '
+             'A map indicator shows an active cut and a polite live region announces every change.'},
+    {'id': 'P9-06-A02', 'topic': 'Shift+wheel and Alt/Option step keys (P9-D008, P9-Q007)',
+     'source': 'Every plain wheel event steps the cut by one level whatever its delta; modifiers are ignored (P9-F004). There is no keyboard step and no zoom.',
+     'port': 'Shift+wheel steps one level per event (deltaX where the browser turns Shift+wheel horizontal); Alt/Option with - lowers and with + or = raises, '
+             'by typed character or physical key. The plain wheel and plain - / + / = keep zoom and pan; Ctrl/Cmd stays browser page zoom.'},
+    {'id': 'P9-06-A03', 'topic': 'Drag pan in every tool and for every button (MAN-W11)',
+     'source': 'OnMouseDown starts a drag for every button in every controller; the release clicks only when the drag did not pan; right clicks go to onRightClick.',
+     'port': 'The same rule, replacing the earlier Inspect-only 3 px pan. The context menu is suppressed on the map; a right click without a pan has no action, '
+             'because the controllers\' right-click actions were delivered by their slices as explicit controls. Terrain painting keeps the left drag; '
+             'one-finger touch pans as the left button.'},
+    {'id': 'P9-06-A04', 'topic': 'P9-F008 margin shift corrected',
+     'source': 'Every successful drag also moves 16 px left and 8 px up (AutoScrollPosition read, scrollPos setter written).',
+     'port': 'The view moves by the pointer distance times the Ctrl/Shift factor only.'},
+    {'id': 'P9-06-A05', 'topic': 'No scroll clamp',
+     'source': 'AutoScroll keeps the scroll position inside 0..AutoScrollMinSize.',
+     'port': 'The camera stays free (P3-05; Reset camera returns), so pan-clamp-high ends at [4000, 805] where the source and the plan clamp to [4000, 800]. '
+             'pan-clamp-low needs no clamp and matches.'},
+    {'id': 'P9-06-A06', 'topic': 'Local options (P9-D009)',
+     'source': 'GlobalOptions.drawBoundingBox and hideTrees are application options saved by the Options dialog, default false.',
+     'port': 'View panel switches for every role, stored per browser in localStorage (freetrain-online.map-view.v1), default off, each field falling back to off on its own; '
+             'never world state, protocol or save.'},
+    {'id': 'P9-06-A07', 'topic': 'Drawing range outline',
+     'source': 'QuarterViewDrawer.draw outlines each redrawn region (Inflate(-1,-1), drawBox) in the offscreen buffer; drawBox also fills it white (P9-06-F001).',
+     'port': 'A 1 px black outline only, in the retained terrain buffer around each full render and each local repaint (the whole canvas where no buffer is used). '
+             'Moving cars composited every frame are not part of that buffer. Switching the option repaints the buffer.'},
+    {'id': 'P9-06-A08', 'topic': 'Picking with hidden trees',
+     'source': 'Clicks pick by location, top-down from the cut, so hiding trees changes no pick.',
+     'port': 'Picks follow the visible pixels: with trees hidden no tree is drawn or picked, and every pick equals the same world without trees.'},
+]
+MAP_VIEW_FINDINGS = [
+    {'id': 'P9-06-F001', 'finding': 'DirectDraw.cpp drawBox calls GDI Rectangle on a fresh surface DC, whose default brush is WHITE_BRUSH, so with drawBoundingBox on '
+                                    'every redrawn region is filled white over the map it just drew. The intent (描画範囲を表示) is an outline; the port draws the '
+                                    'black outline only (obvious defect, ECON-POLICY-001).'},
+]
+MAP_VIEW_ROWS = {
+    'MAN-A14': ('closed', [], 'Cut slider and Shift+wheel/Alt keys, the inclusive 0..cut boundary and underground chip (P9-02 draw cases in production), top-down '
+                              'picking, tall-building cut silhouettes and picks (P7 city galleries re-run) and the documented pan modifiers with their '
+                              'recorded portable dispositions (P9-06-A02–A05).'),
+    'MAN-E03': ('partial', ['P9-07', 'P9-12'], 'Pole and height-cut View items are accounted for; train tracking and multiple map windows remain with P9-07, '
+                                               'the station list and inspectors with P9-12.'),
+    'MAN-M02': ('partial', ['P9-07'], 'Height cut and height-cut window are the View slider with source labels; train information/tracking stays with P9-07.'),
+    'MAN-W11': ('closed', [], 'Left or right drag scrolls beyond 5 px, Shift or Ctrl doubles and both quadruple it; Shift+wheel and the slider change the cut, '
+                              'which limits the displayed height inclusively.'),
+}
+MAP_VIEW_TEXTS = ('Height-cut labels なし/地表 are now the locale keys heightCutNone/heightCutSurface; the menu captions, designer form names, '
+                  'Debug.WriteLine strings and the source-only PreviewForm/PreviewMapWindow names carry no new player-visible wording. P9-15 classifies them.')
+
+
+def build_map_view(review, fixtures):
+    groups = fixtures['groups']
+    for name, count in MAP_VIEW_FIXTURES.items():
+        if len(groups[name]['cases']) != count or 'P9-06' not in groups[name]['consumerSteps']:
+            raise ValueError(f'P9-06 {name} fixtures changed')
+    plans = [c for c in groups['heightCut']['cases'] if c['classification'] == 'plan-adaptation']
+    if any('P9-D008' not in c.get('decisions', []) for c in plans):
+        raise ValueError('A height-cut plan adaptation is not P9-D008')
+    corrections = [c for c in groups['pan']['cases'] if c['classification'] == 'source-and-correction']
+    if any('P9-F008' not in c.get('findings', []) for c in corrections):
+        raise ValueError('A pan correction is not P9-F008')
+    options = {c['id']: c for c in groups['options']['cases'] if c.get('owner') == 'P9-06'}
+    if sorted(options) != sorted(MAP_VIEW_OPTIONS):
+        raise ValueError('P9-06 option fixtures differ: ' + ', '.join(sorted(options)))
+    for cid, (field, preference, _) in MAP_VIEW_OPTIONS.items():
+        c = options[cid]
+        if c['input']['field'] != field or c['expected']['adapted'] != {'scope': 'local', 'preference': preference, 'default': False} \
+                or 'P9-D009' not in c.get('decisions', []):
+            raise ValueError(f'P9-06 option {cid} is not local, default off and P9-D009')
+    compiled = [(re.compile(p), d) for p, d in MAP_VIEW_RULES]
+    used, actions = set(), []
+    for action in review['actions']:
+        if action.get('step') != 'P9-06' or action['disposition'] not in ('p9-residue', 'p9-closure'):
+            continue
+        local = action['id'][len(M):]
+        match = next(((i, d) for i, (p, d) in enumerate(compiled) if p.search(local)), None)
+        if match is None:
+            raise ValueError('Unbound P9-06 action: ' + action['id'])
+        used.add(match[0])
+        actions.append({'id': action['id'], 'disposition': action['disposition'], 'binding': match[1],
+                        'destination': MAP_VIEW_DESTINATIONS[match[1]][0]})
+    unused = [MAP_VIEW_RULES[i][0] for i in range(len(MAP_VIEW_RULES)) if i not in used]
+    if unused:
+        raise ValueError('Rule matches nothing: ' + unused[0])
+    step = review['steps']['P9-06']
+    counts = {'residue': sum(a['disposition'] == 'p9-residue' for a in actions), 'closure': sum(a['disposition'] == 'p9-closure' for a in actions)}
+    if counts != {'residue': step['residueActions'], 'closure': step['closureActions']}:
+        raise ValueError(f'P9-06 denominators changed: {counts}')
+    if sorted(MAP_VIEW_ROWS) != sorted(step['rows']):
+        raise ValueError('P9-06 rows differ from the review')
+    texts = [t for t in review['texts'] if t.get('consumer') == 'P9-06']
+    if sum(t['count'] for t in texts) != step['consumerTexts']:
+        raise ValueError('P9-06 consumer texts changed')
+    for binding, (_, witnesses) in MAP_VIEW_DESTINATIONS.items():
+        for path in witnesses:
+            if not (ROOT / path).exists():
+                raise ValueError(f'Missing witness for {binding}: {path}')
+    return {
+        'title': step['title'],
+        'status': 'delivered',
+        'deliveredOn': '2026-12-07',
+        'scope': 'bundled browser/portable',
+        'runtimeStatus': 'Labelled View height-cut slider, Shift+wheel and Alt/Option step keys, drag pan for every button and tool with Ctrl/Shift factors, '
+                         'local hide-trees and drawing-range options; no simulation, protocol, save or content change.',
+        'counts': {**counts, 'rows': len(MAP_VIEW_ROWS), 'consumerTexts': step['consumerTexts'],
+                   'fixtureCases': sum(MAP_VIEW_FIXTURES.values()) + len(MAP_VIEW_OPTIONS)},
+        'decisions': step['decisions'],
+        'storage': {'key': 'freetrain-online.map-view.v1', 'fallback': {'boundingBoxes': False, 'hideTrees': False}},
+        'options': [{'fixture': k, 'source': v[0], 'preference': v[1], 'registry': v[2]} for k, v in MAP_VIEW_OPTIONS.items()],
+        'gestures': {'panThreshold': 5, 'panFactors': {'ctrl': 2, 'shift': 2, 'both': 4}, 'cutWheel': 'Shift+wheel, one level per event',
+                     'cutKeys': 'Alt/Option with - / + / =', 'zoom': 'plain wheel, pinch and - / + / =', 'browserZoom': 'Ctrl/Cmd'},
+        'fixtures': {name: [c['id'] for c in groups[name]['cases']] for name in MAP_VIEW_FIXTURES} | {'options': sorted(MAP_VIEW_OPTIONS)},
+        'adaptations': MAP_VIEW_ADAPTATIONS,
+        'findings': MAP_VIEW_FINDINGS,
+        'rows': [{'id': k, 'status': v[0], 'remaining': v[1], 'evidence': v[2]} for k, v in MAP_VIEW_ROWS.items()],
+        'texts': [{'path': t['path'], 'count': t['count'], 'disposition': MAP_VIEW_TEXTS, 'step': t['step']} for t in texts],
+        'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in MAP_VIEW_DESTINATIONS.items()},
+        'actions': actions,
+    }
+
+
 def fixture_texts(fixtures):
     """Map every menu source id used by the port to its literal P9-02 fixture text."""
     cases = {c['id']: c for c in fixtures['groups']['menus']['cases']}
@@ -711,7 +866,8 @@ def build():
             'texts': [{'path': t['path'], 'count': t['count'], 'disposition': TEXTS, 'step': t['step']} for t in texts_step],
             'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in DESTINATIONS.items()},
             'actions': actions,
-        }, 'P9-04': build_clock(review, fixtures), 'P9-05': build_appearance(review, fixtures)},
+        }, 'P9-04': build_clock(review, fixtures), 'P9-05': build_appearance(review, fixtures),
+            'P9-06': build_map_view(review, fixtures)},
         'inputs': [{'path': p, 'sha256': sha(p)} for p in (REVIEW, FIXTURES, CLOCK_RESULTS)],
     }
 
@@ -739,6 +895,9 @@ def main(argv=None):
     a = record['slices']['P9-05']
     print(f"P9-05: {a['counts']['residue']} residue + {a['counts']['closure']} closure actions, {a['counts']['fixtureCases']} fixture cases, "
           f"{len(a['rows'])} rows")
+    v = record['slices']['P9-06']
+    print(f"P9-06: {v['counts']['residue']} residue + {v['counts']['closure']} closure actions, {v['counts']['fixtureCases']} fixture cases, "
+          f"{len(v['rows'])} rows")
 
 
 if __name__ == '__main__':

@@ -21,6 +21,7 @@
   import { MapRenderer, loadImages, type Selection } from './lib/map-renderer.ts';
   import { same, tileAt, zoomAt, type Camera } from './lib/map-display.ts';
   import { createWheelClassifier } from './lib/map-input.ts';
+  import { formatHeightCut, heightCutLabel, mapStepKey, heightCutWheelStep, loadMapViewOptions, panAccel, panStep, saveMapViewOptions, stepHeightCut } from './lib/map-view-options.ts';
   import { snap } from './lib/map-geometry.ts';
   import { homeLocation, mapSpace } from './lib/map-space.ts';
   import { localSpatialPreview, matchesSpatialPreview } from './lib/spatial-preview.ts';
@@ -59,6 +60,13 @@
   $effect(()=>persistTrainLabels(trainLabels));
   let drawPoles=$state(true);
   let drawSpeedLimits=$state(true);
+  // P9-06 (P9-D009): local per-browser drawBoundingBox/hideTrees, default off; never world state.
+  let mapViewOptions=$state(loadMapViewOptions());
+  $effect(()=>{saveMapViewOptions({...mapViewOptions});});
+  const cutLevels=$derived(view.read?.map.levels??demoScene.map.levels);
+  // HeightCutMenuItem labels: なし (no cut) at the top level, 地表 at the water level, else relative to it.
+  const heightCutText=(z:number)=>formatHeightCut(heightCutLabel(z,cutLevels,view.read?.terrain?.waterLevel??0),text);
+  function changeHeightCut(step:number){const next=stepHeightCut(heightCut,step,cutLevels);if(next!==heightCut)heightCut=next;}
   let recolor = $state(false);
   // P9-05 appearance (P9-D003): local per-browser choices over the shared clock.
   let appearanceChoice = $state(loadAppearanceChoice());
@@ -108,7 +116,8 @@
   let uncertain = $state(false);
   let narrow = $state(false);
   let epoch: string | undefined;
-  let drag: { x: number; y: number; camera: Camera; moved: boolean; pan: boolean; panOnly: boolean; paint: boolean; pointerId: number } | undefined;
+  // moved: a pan has happened during this press; panned: the pointer is now beyond the pan threshold.
+  let drag: { x: number; y: number; camera: Camera; moved: boolean; panned: boolean; accel: number; panOnly: boolean; paint: boolean; pointerId: number } | undefined;
   const terrain = $derived(!!view.read && (isTerrainWorld(view.read) || isMixedWorld(view.read)));
   const railway = $derived(terrain || !!view.read && isMixedWorld(view.read));
   const reference = $derived(isReferenceWorld(view.read) || terrain || !!view.read && isMixedWorld(view.read));
@@ -168,7 +177,11 @@
     cancelGesture();
   }
   function key(event: KeyboardEvent, down: boolean) {
-    if (!live || inputSuspended || (down && (event.altKey || event.ctrlKey || event.metaKey)) || event.isComposing || event.keyCode === 229 || event.target !== canvas) return;
+    if (!live || inputSuspended || event.isComposing || event.keyCode === 229 || event.target !== canvas) return;
+    // P9-06 (P9-D008): Alt/Option with - / + / = steps the height cut; plain - / + / = zooms.
+    const step = mapStepKey(event);
+    if (step === 'cutDown' || step === 'cutUp') { event.preventDefault(); if (down) changeHeightCut(step === 'cutUp' ? 1 : -1); return; }
+    if (down && (event.altKey || event.ctrlKey || event.metaKey)) return;
     if (event.code === 'Space') {
       event.preventDefault();
       if (down && !event.repeat) onclock(view.read?.paused ? 'run' : 'pause');
@@ -179,9 +192,9 @@
       if (down && !event.repeat) onclock('step');
       return;
     }
-    if (['+', '=', '-', '−'].includes(event.key)) {
+    if (step) {
       event.preventDefault();
-      if (down && !event.repeat) zoomStep(event.key === '+' || event.key === '=' ? .25 : -.25);
+      if (down && !event.repeat) zoomStep(step === 'zoomIn' ? .25 : -.25);
       return;
     }
     const shortcut = tools.find(item=>item.shortcut.toLowerCase()===event.key.toLowerCase())?.id;
@@ -240,11 +253,9 @@
     }
     if(tool==='terrain'&&paintingMode()&&!drag&&!panel){dirty=true;}
     if (drag) {
-      if (Math.hypot(p.x - drag.x, p.y - drag.y) > 3) drag.moved = true;
-      if (drag.moved) {
-        if (drag.pan) {followingTrainId=undefined;camera = { ...drag.camera, x: drag.camera.x - (p.x - drag.x) / camera.zoom, y: drag.camera.y - (p.y - drag.y) / camera.zoom };}
-        preview = undefined; dirty = true; return;
-      }
+      // MapViewWindow.scrollByDrag: every button and tool pans beyond 5 px (P9-06).
+      if (panDrag(drag, p)) { preview = undefined; return; }
+      if (drag.moved) { dirty = true; return; }
     }
     if(railway&&(tool==='build'||tool==='road')&&!drag&&!panel&&!blocked)railControls?.hoverPosition?.(tileAt(p,railLevel,camera,width,height,space));
     if (!railway && tool !== 'inspect' && tool !== 'terrain' && !panel && !view.pending && !uncertain) {
@@ -272,19 +283,34 @@
     const next={position,offsetX:intersection?null:Math.max(0,Math.min(31,Math.floor(world.x-projected.x))),offsetY:intersection?null:Math.max(-32,Math.min(32,Math.floor(world.y-projected.y))),reverse:event.ctrlKey,soft:event.shiftKey,append};
     cornerPicked=next;
   }
+  // Pans while the truncated distance from the press exceeds 5 px, by the factor sampled at the press;
+  // back within 5 px the view stays where the last pan left it (source scrollByDrag).
+  function panDrag(state: NonNullable<typeof drag>, p: { x: number; y: number }) {
+    const step = panStep(state, p, state.accel);
+    state.panned = step.panned;
+    if (!step.panned) return false;
+    state.moved = true; followingTrainId = undefined;
+    // P9-F008 corrected: ExAV also shifts 16 px left and 8 px up on every drag; the port follows the pointer only.
+    camera = { ...state.camera, x: state.camera.x - step.dx / state.camera.zoom, y: state.camera.y - step.dy / state.camera.zoom };
+    dirty = true; return true;
+  }
   function down(event: PointerEvent) {
-    if (!live || inputSuspended || (event.button !== 0 && event.button !== 1)) return;
+    if (!live || inputSuspended || event.button > 2) return;
     event.preventDefault(); focusMap();
-    drag = { ...point(event), camera: { ...camera }, moved: false, pan: tool === 'inspect' || event.button === 1, panOnly: event.button === 1, paint: false, pointerId: event.pointerId };
+    // OnMouseDown starts a drag for every button; Ctrl and Shift each double it (P9-06, MAN-W11).
+    drag = { ...point(event), camera: { ...camera }, moved: false, panned: false, accel: panAccel(event), panOnly: event.button !== 0, paint: false, pointerId: event.pointerId };
     canvas.setPointerCapture(event.pointerId);
-    if(tool==='terrain'&&paintingMode()&&!drag.pan&&!blocked&&!panel){
+    if(event.button===0&&tool==='terrain'&&paintingMode()&&!blocked&&!panel){
       drag.paint=true;const target=paintTarget(event);if(target){cornerSelection=target.position;dirty=true;paintDelay=setTimeout(()=>{paintDelay=undefined;selectPaintTarget(target);painter.start(target,terrainStrategy==='paintLower'?'lower':'raise');},200);}return;
     }
   }
   function up(event: PointerEvent) {
-    const was = drag,selectIntersection=was?.paint&&!was.moved&&paintDelay!==undefined; cancelGesture();
+    const was = drag,selectIntersection=was?.paint&&!was.moved&&paintDelay!==undefined;
+    // OnMouseUp: a release that still pans moves the view and suppresses the click.
+    const panned = !!was && !was.paint && live && !inputSuspended && was.pointerId === event.pointerId && panDrag(was, point(event));
+    cancelGesture();
     if(selectIntersection&&!blocked&&!panel){pickCorner(event,false);return;}
-    if (!live || inputSuspended || !was || was.pointerId !== event.pointerId || was.paint || was.moved || was.panOnly || event.button !== 0) return;
+    if (!live || inputSuspended || !was || was.pointerId !== event.pointerId || was.paint || panned || was.panOnly || event.button !== 0) return;
     const p = point(event);
     if(deploymentPicking&&!blocked){const location=renderer?.pickLocation(p,{kind:'railOrGround'});if(location)ondeploymentpick(location);}
     else if (tool === 'inspect') { onselect(renderer?.pick(p, camera.zoom)); }
@@ -412,7 +438,7 @@
   // Read each label property: bindings mutate the reactive objects in place.
   // Reading only their references misses visibility, font, size and color edits.
   $effect(() => { void {...stationLabels};void {...trainLabels};dirty = true; });
-  $effect(() => { void followingTrainId;void panel;void deploymentPreview; void heightCut; void drawPoles; void drawSpeedLimits; void night; void season; void recolor; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void anchor; void tool; dirty = true; });
+  $effect(() => { void followingTrainId;void panel;void deploymentPreview; void heightCut; void drawPoles; void drawSpeedLimits; void mapViewOptions.hideTrees; void mapViewOptions.boundingBoxes; void night; void season; void recolor; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void anchor; void tool; dirty = true; });
   onMount(() => {
     canvas.dataset.toolActivation = String(toolActivation);
     let active = true, frame = 0, readyDraw = false;
@@ -460,7 +486,7 @@
       if (dirty && renderer && width && height && !document.hidden) {
         try {
           const ready=renderer.draw(liveScene ? camera : demoCamera(width,height), width, height, devicePixelRatio, liveScene
-            ? { landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&new URLSearchParams(location.search).get('smoothTrains')!=='0',motionTime:now,fleetPreview:deploymentPreview?.legal?deploymentPreview.cars:undefined,heightCut, level, drawPoles, drawSpeedLimits, night, season, recolor, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
+            ? { landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&new URLSearchParams(location.search).get('smoothTrains')!=='0',motionTime:now,fleetPreview:deploymentPreview?.legal?deploymentPreview.cars:undefined,heightCut, level, drawPoles, drawSpeedLimits, hideTrees:mapViewOptions.hideTrees, boundingBoxes:mapViewOptions.boundingBoxes, night, season, recolor, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
             : { heightCut: demoScene.map.levels-1, level: 1, night: false, recolor: false, shape: 'buffer', remove: false, demoTime });
           canvas.dataset.scene = liveScene ? 'live' : 'demo';
           canvas.dataset.followingTrain=followingTrainId??'';canvas.dataset.cameraState=JSON.stringify(camera);
@@ -487,7 +513,11 @@
     };
     const classifyWheel = createWheelClassifier();
     const wheel = (event: WheelEvent) => {
-      if (!live || inputSuspended || (!event.deltaX && !event.deltaY)) return;
+      if (!live || inputSuspended) return;
+      // P9-06 (P9-D008): Shift+wheel steps the height cut one level per event; plain wheel zooms or pans.
+      const cutStep = heightCutWheelStep(event);
+      if (cutStep !== undefined) { event.preventDefault(); cancelGesture(); if (cutStep) changeHeightCut(cutStep); return; }
+      if (!event.deltaX && !event.deltaY) return;
       event.preventDefault(); cancelGesture();
       if (classifyWheel(event, performance.now()) === 'pan') {
         followingTrainId=undefined;
@@ -508,7 +538,7 @@
 </script>
 
 <div class="map-viewport" class:demo={!live} inert={!live} aria-hidden={!live}>
-  <canvas bind:this={canvas} class="world-canvas" style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={cancelGesture} onlostpointercapture={cancelGesture} onpointerleave={() => { railControls?.hoverPosition?.(); if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
+  <canvas bind:this={canvas} class="world-canvas" style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} oncontextmenu={event => { if (live) event.preventDefault(); }} onpointercancel={cancelGesture} onlostpointercapture={cancelGesture} onpointerleave={() => { railControls?.hoverPosition?.(); if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
 </div>
 {#if live}
   <div class="tool-strip" role="toolbar" aria-orientation={narrow ? 'horizontal' : 'vertical'} aria-label={text.mapTools} aria-describedby="mutation-help" use:toolbar={narrow ? 'horizontal' : 'vertical'}>
@@ -523,13 +553,18 @@
   {#if !terrain}<span id="terrain-unavailable" class="sr-only">{text.terrainUnavailable}</span>{/if}
   <div class="map-navigation" class:beside-panel={!!panel}>
     <button aria-label={text.zoomOut} onclick={() => zoomStep(-.25)}>−</button><span class="zoom-level" aria-label={text.zoomLevel}>{zoomPercent}%</span><button aria-label={text.zoomIn} onclick={() => zoomStep(.25)}>＋</button><button onclick={home}>{text.homeMap}</button>
+    {#if view.read && heightCut < cutLevels-1}<span class="height-cut-status" data-testid="height-cut-status">{text.heightCut}: {heightCutText(heightCut)}</span>{/if}
+    <span class="sr-only" aria-live="polite" data-testid="height-cut-announcement">{view.read ? `${text.heightCut}: ${heightCutText(heightCut)}` : ''}</span>
   </div>
   {#if panel === 'view'}
     <PanelFrame locale={view.locale} title={text.view} closeLabel={text.close} {onclose}>
       <div class="map-options">
-        <label>{text.heightCut}<input aria-label={text.heightCut} type="range" min="0" max={view.read!.map.levels-1} bind:value={heightCut}/><span>{heightCut}</span></label>
+        <label>{text.heightCut}<input aria-label={text.heightCut} aria-valuetext={heightCutText(heightCut)} aria-describedby="height-cut-hint" type="range" min="0" max={view.read!.map.levels-1} bind:value={heightCut}/><span data-testid="height-cut-label">{heightCutText(heightCut)}</span></label>
+        <p class="hint" id="height-cut-hint">{text.heightCutHint}</p>
         <label><input type="checkbox" bind:checked={drawPoles}/>{text.showPoles}</label>
         <label><input type="checkbox" bind:checked={drawSpeedLimits}/>{text.showSpeedLimits}</label>
+        <label><input type="checkbox" bind:checked={mapViewOptions.hideTrees}/>{text.hideTrees}</label>
+        <label><input type="checkbox" bind:checked={mapViewOptions.boundingBoxes}/>{text.boundingBoxes}</label>
         <label class="field">{text.dayNight}<select aria-label={text.dayNight} bind:value={appearanceChoice.dayNight}>{#each dayNightChoices as choice (choice)}<option value={choice}>{text[dayNightLabelKeys[choice]]}</option>{/each}</select></label>
         <label class="field">{text.season}<select aria-label={text.season} bind:value={appearanceChoice.season}>{#each seasonChoices as choice (choice)}<option value={choice}>{text[seasonLabelKeys[choice]]}</option>{/each}</select></label>
         <label><input type="checkbox" bind:checked={recolor}/>{text.recolor}</label>

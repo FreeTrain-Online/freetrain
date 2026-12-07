@@ -1001,7 +1001,9 @@
     "station-labels",
     "train-labels",
     "poles-visible",
-    "day-night"
+    "day-night",
+    "hide-trees",
+    "bounding-boxes"
    ],
    "production": [
     "web/src/BankruptcySettings.svelte",
@@ -1421,18 +1423,46 @@
    "source": [
     "showBoundingBox"
    ],
-   "closure": "assigned",
-   "owner": "P9",
-   "note": "Local diagnostic overlay; not the excluded debug window."
+   "closure": "runtime",
+   "slices": [
+    "P9-06"
+   ],
+   "destinations": [
+    "bounding-boxes"
+   ],
+   "production": [
+    "web/src/lib/map-view-options.ts",
+    "web/src/MapView.svelte",
+    "web/src/lib/terrain-viewport.ts"
+   ],
+   "witnesses": [
+    "web/tests/map-view-options.test.ts",
+    "web/tests/browser/map-view-options.spec.ts"
+   ],
+   "note": "P9-06: View panel \"Show drawing range (debug)\" (source 描画範囲を表示(デバッグ)), local per browser (P9-D009); outlines each retained-buffer render and local repaint, outline only (P9-06-F001 white fill corrected)."
   },
   {
    "id": "hide-trees",
    "source": [
     "hideTrees"
    ],
-   "closure": "assigned",
-   "owner": "P9",
-   "note": "Local view option."
+   "closure": "runtime",
+   "slices": [
+    "P9-06"
+   ],
+   "destinations": [
+    "hide-trees"
+   ],
+   "production": [
+    "web/src/lib/map-view-options.ts",
+    "web/src/MapView.svelte",
+    "web/src/lib/terrain-renderer.ts"
+   ],
+   "witnesses": [
+    "web/tests/map-view-options.test.ts",
+    "web/tests/browser/map-view-options.spec.ts"
+   ],
+   "note": "P9-06: View panel \"Skip drawing trees\" (source 樹木の描画を省略), local per browser (P9-D009); mountain tree sprites are neither drawn nor picked, ground stays."
   },
   {
    "id": "surface-allocation",
