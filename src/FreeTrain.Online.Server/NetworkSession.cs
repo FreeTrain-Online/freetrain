@@ -36,7 +36,10 @@ public sealed partial class NetworkSession
         options.Validate();
         this.options = options; this.storage = storage; this.logger = logger;
         startupWorld ??= new();
-        this.hostFactory = hostFactory ?? ((epoch, _) => SessionComposition.CreateGeneratedHost(startupWorld, epoch));
+        startupWorld.Validate();
+        var scenarioHosts = startupWorld.Scenario != null ? SessionComposition.CreateScenarioHosts(startupWorld) : null;
+        this.hostFactory = hostFactory ?? (scenarioHosts != null ? (epoch, _) => scenarioHosts(epoch)
+            : (epoch, _) => SessionComposition.CreateGeneratedHost(startupWorld, epoch));
         // Restore before generating: a saved world must not pay generation cost,
         // consume a fresh seed, or depend on new-world parameter validity.
         if (hostFactory == null && storage?.Exists("checkpoint") == true)
@@ -49,6 +52,8 @@ public sealed partial class NetworkSession
                 logger?.LogWarning("Discarded checkpoint ({Reason}); generating a new world.", StartupSaveError);
             }
         }
+        if (hostFactory == null && startupWorld.Scenario != null)
+            logger?.LogInformation("Building startup developer scenario {Scenario}; this can take minutes.", startupWorld.Scenario);
         host = this.hostFactory(1, options.InputExpiry);
         if (hostFactory != null && storage?.Exists("checkpoint") == true)
         {
@@ -66,6 +71,7 @@ public sealed partial class NetworkSession
     }
     private readonly Func<long, TimeSpan, SessionHost> hostFactory;
     public bool SavingAvailable => host.SavingAvailable;
+    public long WorldEpoch { get { lock (gate) return host.WorldEpoch; } }
     public bool AutomaticCheckpointAvailable => SavingAvailable;
     public string? StartupSaveError { get; }
     private bool disconnectCheckpoint;

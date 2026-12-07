@@ -24,6 +24,13 @@
           "FreeTrain.Online.Simulation": "[1.0.0, )"
         }
       },
+      "freetrain.online.scenarios": {
+        "type": "Project",
+        "dependencies": {
+          "FreeTrain.Online.Content": "[1.0.0, )",
+          "FreeTrain.Online.Persistence": "[1.0.0, )"
+        }
+      },
       "freetrain.online.session": {
         "type": "Project",
         "dependencies": {

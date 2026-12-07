@@ -626,6 +626,37 @@ only apply when there is no usable checkpoint. The chosen seed and generation
 parameters are retained in Save 10 along with the actual map. The old rail-loop
 map remains an explicit regression fixture; it is no longer a startup world.
 
+### Developer scenarios
+
+For hands-on testing, the server can build the small or medium
+[capacity city](doc/web-parity-city-capacity.md): rail rings with stations and
+running trains, roads, land and every placeable building, completed through the
+real construction lifecycle. The city is built by
+[`DevScenarios`](src/FreeTrain.Online.Scenarios/DevScenarios.cs) each time, so it
+always matches the current save format. With the default seed (3), the small
+city is the world `CityCapacityTests` pins. Building takes about 30 seconds for
+small and about 5½ minutes for medium.
+
+- **At startup:** set `FreeTrainOnline__StartupWorld__Scenario=small` (or
+  `medium`). As with the other startup settings, it only applies when there is no
+  usable checkpoint, so start with an empty saves directory. `Seed` then seeds
+  the city.
+- **While running:** start the server with
+  `FreeTrainOnline__DevScenarios__Enabled=true`. An Owner can then replace the
+  current world. `expectedWorldEpoch` is the `worldEpoch` that `/api/bootstrap`
+  reports:
+
+  ```sh
+  curl -c cookies -H 'Content-Type: application/json' -d '{"secret":""}' http://127.0.0.1:5080/api/access
+  curl -b cookies -X POST 'http://127.0.0.1:5080/api/dev/scenarios/build?size=medium&expectedWorldEpoch=1'
+  curl -b cookies 'http://127.0.0.1:5080/api/dev/scenarios'       # sizes and job: state, progress 0–1
+  curl -b cookies -X POST 'http://127.0.0.1:5080/api/dev/scenarios/cancel'
+  ```
+
+  The build runs in the background. When it finishes, the city loads like an
+  uploaded save, and every connected player receives it. The endpoints don't
+  exist unless the setting is on, and it is off by default.
+
 For a remote binding, configure `FreeTrainOnline__OperatorSecret` on the server. The
 browser exchanges the access key for an HttpOnly, SameSite cookie. Keep the static
 client and service behind one HTTPS origin. The release container serves both;

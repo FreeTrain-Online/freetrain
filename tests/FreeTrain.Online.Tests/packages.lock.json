@@ -122,6 +122,7 @@
           "FreeTrain.Online.Content": "[1.0.0, )",
           "FreeTrain.Online.Contracts": "[1.0.0, )",
           "FreeTrain.Online.Plugins.ManualController": "[1.0.0, )",
+          "FreeTrain.Online.Scenarios": "[1.0.0, )",
           "FreeTrain.Online.Session": "[1.0.0, )"
         }
       },

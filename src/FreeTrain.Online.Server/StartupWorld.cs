@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text;
 using FreeTrain.Online.Content;
+using FreeTrain.Online.Scenarios;
 using FreeTrain.Online.Simulation;
 
 namespace FreeTrain.Online.Server;
@@ -18,6 +19,16 @@ public sealed class StartupWorldOptions
     public int Hills { get; init; } = 35;
     public int TreesPercent { get; init; } = 15;
     public StartupWater Water { get; init; } = StartupWater.Random;
+    // A developer scenario (DevScenarios.Sizes) instead of generated terrain.
+    // Seed then seeds the city (default DevScenarios.DefaultSeed); the terrain
+    // settings above are ignored.
+    public string? Scenario { get; init; }
+
+    public void Validate()
+    {
+        if (Scenario != null && !DevScenarios.Offers(Scenario))
+            throw new InvalidOperationException("Invalid FreeTrainOnline:StartupWorld:Scenario; expected " + string.Join(" or ", DevScenarios.Sizes) + ".");
+    }
 
     public GeneratedWorldRequest Request(int seed)
     {

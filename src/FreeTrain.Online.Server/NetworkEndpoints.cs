@@ -707,6 +707,8 @@ public static class NetworkEndpoints
             await session.Checkpoint(id, epoch, participant);
         }));
         app.MapPost("/api/saves/{id}/load", (HttpContext context, string id) => SaveOperation(context, (epoch, participant) => session.LoadSlot(id, epoch, participant)));
+        // Developer scenarios are mapped only when explicitly enabled (off by default).
+        if (app.Configuration.GetValue<bool>(DevScenarioEndpoints.EnabledKey)) app.MapDevScenarios(session, Identity);
         app.MapGet("/api/session", async (HttpContext context) =>
         {
             if (!Authorized(context)) { context.Response.StatusCode = 401; return; }

@@ -1,6 +1,7 @@
 using FreeTrain.Online.Content;
 using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Plugins.ManualController;
+using FreeTrain.Online.Scenarios;
 using FreeTrain.Online.Session;
 using FreeTrain.Online.Simulation.Prototype;
 
@@ -10,6 +11,15 @@ public static class SessionComposition
 {
     public static SessionHost CreateGeneratedHost(StartupWorldOptions options, long epoch = 1)
         => new(options.Create(), "operator-1", TerrainProfiles.Resolve, railwayResolver: RailwayProfiles.Resolve, worldEpoch: epoch);
+
+    // A startup developer scenario (StartupWorldOptions.Scenario). The save is
+    // built once, on first use, and every host starts from it as a loaded one would.
+    public static Func<long, SessionHost> CreateScenarioHosts(StartupWorldOptions options)
+    {
+        var save = new Lazy<byte[]>(() => SaveCodec.Write(DevScenarios.Build(options.Scenario!, options.Seed ?? DevScenarios.DefaultSeed)));
+        return epoch => new(SaveCodec.ReadWorld(save.Value, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!,
+            "operator-1", TerrainProfiles.Resolve, RailwayProfiles.Resolve, worldEpoch: epoch);
+    }
 
     public static SessionHost CreateSavedHost(ReadOnlySpan<byte> bytes, long epoch = 1)
     {
