@@ -37,9 +37,9 @@ test('mixed railway art matches prepared pixels, picks rail/pier IDs, cuts exact
   await openPanel(page,'view');await page.getByLabel('Height cut',{exact:true}).fill('5');await expect(canvas).toHaveAttribute('data-terrain-cut','5');
   // Retained-buffer readiness precedes completion of the requested cut.
   await expect(canvas).toHaveAttribute('data-presentation','ready');const hash=await canvas.evaluate(el=>el.toDataURL());
-  await page.getByLabel('Night',{exact:true}).check();await expect(canvas).toHaveAttribute('data-terrain-variant','spring/night');
-  await page.getByLabel('Winter ground',{exact:true}).check();await expect(canvas).toHaveAttribute('data-terrain-variant','winter/night');
-  await page.getByLabel('Night',{exact:true}).uncheck();await page.getByLabel('Winter ground',{exact:true}).uncheck();await expect(canvas).toHaveAttribute('data-terrain-variant','spring/day');await expect(canvas).toHaveAttribute('data-presentation','ready');
+  await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Always night'});await expect(canvas).toHaveAttribute('data-terrain-variant','spring/night');
+  await page.getByLabel('Season',{exact:true}).selectOption({label:'Always winter'});await expect(canvas).toHaveAttribute('data-terrain-variant','winter/night');
+  await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Follow clock'});await page.getByLabel('Season',{exact:true}).selectOption({label:'Follow calendar'});await expect(canvas).toHaveAttribute('data-terrain-variant','spring/day');await expect(canvas).toHaveAttribute('data-presentation','ready');
   await expect.poll(()=>canvas.evaluate(el=>el.toDataURL())).toBe(hash);const decoded=sheets;
   await openPanel(page,'session');await openPanel(page,'help');expect(sheets).toBe(decoded);await expect(canvas).toHaveAttribute('data-instance','railway-preserved');
   await assertExact(await canonicalState(page),before,"await canonicalState(page)");await assertExact((await(await page.request.get('/api/saves/download')).body()),captured,"(await(await page.request.get('/api/saves/download')).body())");

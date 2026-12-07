@@ -1001,7 +1001,7 @@
     "station-labels",
     "train-labels",
     "poles-visible",
-    "night"
+    "day-night"
    ],
    "production": [
     "web/src/BankruptcySettings.svelte",
@@ -1387,9 +1387,23 @@
     "viewAlwaysDay",
     "viewAlwaysNight"
    ],
-   "closure": "assigned",
-   "owner": "P9",
-   "note": "A local Night switch exists; the source-clock-following three-way appearance is P9 view work."
+   "closure": "runtime",
+   "slices": [
+    "P9-05"
+   ],
+   "destinations": [
+    "day-night",
+    "season"
+   ],
+   "production": [
+    "web/src/lib/appearance.ts",
+    "web/src/MapView.svelte"
+   ],
+   "witnesses": [
+    "web/tests/appearance.test.ts",
+    "web/tests/browser/appearance.spec.ts"
+   ],
+   "note": "P9-05: View panel Follow clock / Always day / Always night (source tooltips 昼と夜/常に昼/常に夜) and a Follow calendar / Always season override, local per browser (P9-D003); the Night switch is replaced."
   },
   {
    "id": "message-style",

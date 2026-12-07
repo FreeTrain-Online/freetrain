@@ -1,15 +1,19 @@
 <script lang="ts">
   import { catalogPreview } from './lib/catalog-preview.ts';
+  import { shownAppearance } from './lib/shown-appearance.svelte.ts';
   import type { SignalDirection } from './lib/building-catalog.ts';
   import type {CityCatalogChoice} from './lib/fixed-city-edit.ts';
   let { id, direction, choice, roadPattern, unavailable }: { id: string; direction?: SignalDirection; choice?:CityCatalogChoice; roadPattern?:number; unavailable: string } = $props();
-  let src = $state(''), failed = $state(false);
+  let src = $state(''), failed = $state(false), variant = $state(''), subject = '';
   $effect(() => {
-    const current = id, heading = direction, selected=choice, pattern=roadPattern; let active = true; src = ''; failed = false;
-    void catalogPreview(current, heading,selected,pattern).then(value => { if (active) src = value; }).catch(() => { if (active) failed = true; });
+    // An appearance change redraws the same subject in place (P9-05, ExAV updatePreview).
+    const current = id, heading = direction, selected=choice, pattern=roadPattern, light = { season: shownAppearance.season, night: shownAppearance.night };
+    const key = JSON.stringify([current, heading, selected, pattern]); let active = true; failed = false;
+    if (key !== subject) { subject = key; src = ''; }
+    void catalogPreview(current, heading,selected,pattern,light).then(value => { if (active) { src = value; variant = `${light.season}/${light.night ? 'night' : 'day'}`; } }).catch(() => { if (active) failed = true; });
     return () => { active = false; };
   });
 </script>
-<span class="catalog-preview" data-preview-id={id} data-direction={choice?.direction??direction} data-height={choice?.height} data-side={choice?.side} data-color={choice?.color} data-road-pattern={roadPattern} aria-hidden="true">
+<span class="catalog-preview" data-preview-id={id} data-direction={choice?.direction??direction} data-height={choice?.height} data-side={choice?.side} data-color={choice?.color} data-road-pattern={roadPattern} data-variant={src ? variant : undefined} aria-hidden="true">
   {#if src}<img {src} alt="" width="96" height="80"/>{:else}<span title={failed ? unavailable : undefined}>{failed ? '—' : '…'}</span>{/if}
 </span>

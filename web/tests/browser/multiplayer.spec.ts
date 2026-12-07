@@ -102,7 +102,7 @@ test('independent UI state and observer explanations retain shared clock and aut
     await a.getByRole('button',{name:'Inspect',exact:true}).focus();
     await expect(a.locator('#mutation-help')).toContainText('Observers can inspect');
     await openPanel(a,'saves'); await expect(a.locator('#saves-help')).toContainText('Owner'); await expect(a.getByRole('button',{name:'Save slot',exact:true})).toBeDisabled();
-    await openPanel(a,'view'); await a.getByLabel('Night',{exact:true}).check();
+    await openPanel(a,'view'); await a.getByLabel('Day and night',{exact:true}).selectOption({label:'Always night'});
     await expect(b.getByTestId('clock-state')).toHaveText('Running');
     await b.getByRole('button',{name:'Pause',exact:false}).click();
   } finally {await aContext.close();await bContext.close();}

@@ -1,5 +1,5 @@
 import {staticGroundArt} from './static-ground-art.ts';
-import { RecipeImageCache, instantiate, traversal, type RenderCatalog } from './content-recipes.ts';
+import { RecipeImageCache, instantiate, traversal, type RenderCatalog, type Variant } from './content-recipes.ts';
 import {cityCatalogChoice,fixedCityDefinitions,type CityCatalogChoice} from './fixed-city-edit.ts';
 import { bundledCatalog } from './bundled-catalog.ts';
 import type { SignalDirection } from './building-catalog.ts';
@@ -9,8 +9,12 @@ import {roadCatalogLayers} from './road-art.ts';
 const cache = new RecipeImageCache();
 const previews = new Map<string, Promise<string>>();
 
+// Previews draw with the map's shown appearance (P9-05; ExAV updatePreview shares the map pictures).
+type PreviewLight = Pick<Variant,'season'|'night'>;
+const spring: PreviewLight = { season: 'spring', night: false };
+
 /** Draw a coupled consist rather than isolated catalog tiles. */
-export async function formationPreview(ids: readonly string[]): Promise<{src:string;width:number;height:number}> {
+export async function formationPreview(ids: readonly string[], light: PreviewLight = spring): Promise<{src:string;width:number;height:number}> {
   const content = await bundledCatalog();
   const layers = traversal(ids.flatMap((id, index) => {
     const recipe = content.renderRecipes.find(recipe => recipe.id === id);
@@ -26,7 +30,7 @@ export async function formationPreview(ids: readonly string[]): Promise<{src:str
   }));
   const left=Math.min(...bounds.map(b=>b.x)), top=Math.min(...bounds.map(b=>b.y));
   const width=2*(Math.max(...bounds.map(b=>b.x+b.w))-left), height=2*(Math.max(...bounds.map(b=>b.y+b.h))-top);
-  const ready=await cache.ready(content,layers,{season:'spring',night:false});
+  const ready=await cache.ready(content,layers,{season:light.season,night:light.night});
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
   const ctx=canvas.getContext('2d')!;ctx.imageSmoothingEnabled=false;
   ready.draw(ctx,{x:-left*2,y:-top*2,zoom:2});
@@ -67,8 +71,8 @@ export function catalogPreviewLayers(content:RenderCatalog,id:string,direction?:
   if(!layers.length||layers.some(layer=>layer.frame.status!=='ready'))throw new Error('Catalog preview unavailable');
   return layers;
 }
-export function catalogPreview(id: string, direction?: SignalDirection, choice?:CityCatalogChoice, roadPattern?:number): Promise<string> {
-  const key = JSON.stringify([id, direction ?? 0,choice,roadPattern]);
+export function catalogPreview(id: string, direction?: SignalDirection, choice?:CityCatalogChoice, roadPattern?:number, light: PreviewLight = spring): Promise<string> {
+  const key = JSON.stringify([id, direction ?? 0,choice,roadPattern,light.season,light.night]);
   let pending = previews.get(key);
   if (!pending) {
     pending = (async () => {
@@ -82,7 +86,7 @@ export function catalogPreview(id: string, direction?: SignalDirection, choice?:
       const width = Math.max(...bounds.map(b => b.x + b.w)) - left;
       const height = Math.max(...bounds.map(b => b.y + b.h)) - top;
       const zoom = Math.min(2, 88 / width, 72 / height);
-      const ready = await cache.ready(content, layers, { season: 'spring', night: false });
+      const ready = await cache.ready(content, layers, { season: light.season, night: light.night });
       const canvas = document.createElement('canvas'); canvas.width = 96; canvas.height = 80;
       const ctx = canvas.getContext('2d')!; ctx.imageSmoothingEnabled = false;
       ready.draw(ctx, { x: (96 - width * zoom) / 2 - left * zoom, y: (80 - height * zoom) / 2 - top * zoom, zoom });

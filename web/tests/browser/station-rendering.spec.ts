@@ -87,7 +87,7 @@ test('real station art cut picks names and EN/JA presentation preserve canvas ca
     expect(gray).toEqual([128,128,128,255]);
     await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/station-en-cut.png`});
     await openPanel(page,'view');await page.getByLabel('Height cut',{exact:true}).fill('7');await expect(canvas).toHaveAttribute('data-terrain-cut','7');await expect(canvas).toHaveAttribute('data-presentation','ready');
-    await page.getByLabel('Night',{exact:true}).check();await page.getByLabel('Winter ground',{exact:true}).check();await expect(canvas).toHaveAttribute('data-terrain-variant','winter/night');await expect(canvas).toHaveAttribute('data-presentation','ready');
+    await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Always night'});await page.getByLabel('Season',{exact:true}).selectOption({label:'Always winter'});await expect(canvas).toHaveAttribute('data-terrain-variant','winter/night');await expect(canvas).toHaveAttribute('data-presentation','ready');
     await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/station-en-night.png`});
     await openPanel(peer,'view','ja');await peer.getByLabel('駅名を表示',{exact:true}).uncheck();await peer.getByLabel('駅名を表示',{exact:true}).check();await closePanel(peer);
     const jp=await point(peer,pixel.x,pixel.y);await peer.mouse.click(jp.x,jp.y);await expect(peer.getByTestId('selected-object')).toContainText('駅 · '+b.id);

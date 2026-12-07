@@ -143,8 +143,9 @@ export const registry = {
   'height-cut': field('heightCut', 'view', 'live'),
   'speed-limits-visible': { kind: 'switch', labelKey: 'showSpeedLimits', icon: 'switch', destination: 'view', availability: 'live' },
   'poles-visible': { kind: 'switch', labelKey: 'showPoles', icon: 'switch', destination: 'view', availability: 'live' },
-  night: { kind: 'switch', labelKey: 'night', icon: 'switch', destination: 'view', availability: 'live' },
-  winter: { kind: 'switch', labelKey: 'winter', icon: 'switch', destination: 'view', availability: 'live' },
+  // P9-05: local per-browser appearance choices for every role (P9-D003).
+  'day-night': field('dayNight', 'view', 'local'),
+  season: field('season', 'view', 'local'),
   recolor: { kind: 'switch', labelKey: 'recolor', icon: 'switch', destination: 'view', availability: 'live' },
   'zoom-in': action('zoomIn', 'map', 'live'),
   'zoom-out': action('zoomOut', 'map', 'live'),

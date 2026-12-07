@@ -162,8 +162,8 @@ test('large terrain edits redraw locally and match a full render with overlappin
    await expect(canvas).toHaveAttribute('data-terrain-update','local');const local=await hash();
    // A variant change invalidates the entire raster, providing an independent
    // full-render pixel oracle at the same camera, cut, and terrain revision.
-   await openPanel(page,'view');await page.getByLabel('Night',{exact:true}).check();await expect(canvas).toHaveAttribute('data-terrain-variant',/night$/);await expect(canvas).toHaveAttribute('data-presentation','ready');
-   await page.getByLabel('Night',{exact:true}).uncheck();await closePanel(page);await expect(canvas).toHaveAttribute('data-terrain-variant',/day$/);await expect(canvas).toHaveAttribute('data-presentation','ready');
+   await openPanel(page,'view');await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Always night'});await expect(canvas).toHaveAttribute('data-terrain-variant',/night$/);await expect(canvas).toHaveAttribute('data-presentation','ready');
+   await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Follow clock'});await closePanel(page);await expect(canvas).toHaveAttribute('data-terrain-variant',/day$/);await expect(canvas).toHaveAttribute('data-presentation','ready');
    await expect(canvas).toHaveAttribute('data-terrain-update','full');expect(await hash()).toBe(local);
   }
   const after=JSON.parse((await(await page.request.get('/api/saves/download')).body()).toString());expect(after.packedTerrain.occupantCount).toBe(1);

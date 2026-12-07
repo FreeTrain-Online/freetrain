@@ -72,15 +72,15 @@ test('source sprites pick real buildings and station; camera, cut and display ef
   await expect(canvas).toHaveAttribute('data-zoom','1.500');
   await expect(canvas).toHaveAttribute('data-camera',pannedCamera!);
   await openPanel(page, 'view');
-  await page.getByLabel('Night',{exact:true}).check();
+  await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Always night'});
 
-  await page.getByLabel('Night',{exact:true}).uncheck();await page.getByLabel('Recolor',{exact:true}).check();await page.getByLabel('Winter ground',{exact:true}).check();
+  await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Always day'});await page.getByLabel('Recolor',{exact:true}).check();await page.getByLabel('Season',{exact:true}).selectOption({label:'Always winter'});
 
   await page.getByLabel('Height cut',{exact:true}).focus();await page.keyboard.press('Home');await expect(page.getByLabel('Height cut',{exact:true})).toHaveValue('0');
   await closePanel(page);await clickTile(page,{x:34,y:22,z:0});await expect(page.getByTestId('selected-object')).toContainText('building-2');
 
   await openPanel(page, 'view');
-  await page.getByLabel('Height cut',{exact:true}).focus();await page.keyboard.press('End');await page.getByLabel('Winter ground',{exact:true}).uncheck();await page.getByLabel('Recolor',{exact:true}).uncheck();
+  await page.getByLabel('Height cut',{exact:true}).focus();await page.keyboard.press('End');await page.getByLabel('Season',{exact:true}).selectOption({label:'Follow calendar'});await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Follow clock'});await page.getByLabel('Recolor',{exact:true}).uncheck();
 
   const after=await bootstrap(page);expect(after.cash).toBe(before.cash);await assertExact(after.tracks,before.tracks,"after.tracks");expect(after.tick).toBe(before.tick);
   expect(Number(await canvas.getAttribute('data-culled'))).toBeGreaterThan(0);expect(errors).toEqual([]);

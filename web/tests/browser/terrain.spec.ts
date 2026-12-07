@@ -28,9 +28,9 @@ test('real terrain save replacement renders sea/cut/forest, picks independently,
   await expect.poll(()=>sheets).toBeGreaterThan(0);
   await expect(canvas).toHaveAttribute('data-presentation','ready');
   const terrainHash=await canvas.evaluate(el=>el.toDataURL());
-  await page.getByLabel('Night',{exact:true}).check();await expect(canvas).toHaveAttribute('data-terrain-variant','spring/night');await expect.poll(async()=>canvas.evaluate(el=>el.toDataURL())).not.toBe(terrainHash);
-  await page.getByLabel('Winter ground',{exact:true}).check();await expect(canvas).toHaveAttribute('data-terrain-variant','winter/night');
-  await page.getByLabel('Night',{exact:true}).uncheck();await page.getByLabel('Winter ground',{exact:true}).uncheck();
+  await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Always night'});await expect(canvas).toHaveAttribute('data-terrain-variant','spring/night');await expect.poll(async()=>canvas.evaluate(el=>el.toDataURL())).not.toBe(terrainHash);
+  await page.getByLabel('Season',{exact:true}).selectOption({label:'Always winter'});await expect(canvas).toHaveAttribute('data-terrain-variant','winter/night');
+  await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Follow clock'});await page.getByLabel('Season',{exact:true}).selectOption({label:'Follow calendar'});
   await expect.poll(async()=>canvas.evaluate(el=>el.toDataURL())).toBe(terrainHash);
   const decoded=sheets;
   for(let i=0;i<3;i++){await openPanel(page,'help');await openPanel(page,'view');}
@@ -68,8 +68,8 @@ test('late night-sheet decoding cannot replace a newer day view or its hit targe
   await page.route('**/content/bundled-v2/**/*.png',async route=>{const response=await route.fetch();waiting++;await held;await route.fulfill({response});});
   // Sprite changes retain the completed scene and its hit targets while the
   // replacement sheets decode; initial world reveal still waits for readiness.
-  await page.getByLabel('Night',{exact:true}).check();await expect.poll(()=>waiting).toBeGreaterThan(0);await expect(canvas).toHaveAttribute('data-assets','ready');await expect(canvas).toHaveAttribute('data-presentation','pending');
-  await page.getByLabel('Night',{exact:true}).uncheck();await expect(canvas).toHaveAttribute('data-presentation','ready');await expect.poll(()=>canvas.evaluate(el=>el.toDataURL())).toBe(before);
+  await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Always night'});await expect.poll(()=>waiting).toBeGreaterThan(0);await expect(canvas).toHaveAttribute('data-assets','ready');await expect(canvas).toHaveAttribute('data-presentation','pending');
+  await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Follow clock'});await expect(canvas).toHaveAttribute('data-presentation','ready');await expect.poll(()=>canvas.evaluate(el=>el.toDataURL())).toBe(before);
   const received=page.waitForResponse(r=>r.url().includes('/content/bundled-v2/')&&r.url().endsWith('.png'));release();await received;
   await waitForMapDraw(page);
   await expect(canvas).toHaveAttribute('data-terrain-variant','spring/day');expect(await canvas.evaluate(el=>el.toDataURL())).toBe(before);
@@ -450,7 +450,7 @@ test('forest controls reserve connected level land, show realized cover and conf
   expect(actual.occupants.filter((o:any)=>o.forest).every((o:any)=>o.forest.definition.contributionId==='{FBD0CD06-016A-4037-AB15-02040218CBAA}-g')).toBe(true);
   const saved=await(await page.request.get('/api/saves/download')).body();expect(saved.length).toBe(final.saveBytes);
   await closePanel(page);await ready(page);
-  const pixels=await page.locator('canvas').evaluate(c=>c.toDataURL());await openPanel(page,'view');await page.getByLabel('Winter ground',{exact:true}).check();await expect(page.locator('canvas')).toHaveAttribute('data-terrain-variant','winter/day');await closePanel(page);
+  const pixels=await page.locator('canvas').evaluate(c=>c.toDataURL());await openPanel(page,'view');await page.getByLabel('Season',{exact:true}).selectOption({label:'Always winter'});await expect(page.locator('canvas')).toHaveAttribute('data-terrain-variant','winter/day');await closePanel(page);
   await expect.poll(()=>page.locator('canvas').evaluate(c=>c.toDataURL())).not.toBe(pixels);await assertExact(await(await page.request.get('/api/saves/download')).body(),saved,"await(await page.request.get('/api/saves/download')).body()");
   await page.reload();await ready(page);await assertExact(await(await page.request.get('/api/saves/download')).body(),saved,"await(await page.request.get('/api/saves/download')).body()");
   await replace(page,original);await replace(page,saved);await assertExact(await(await page.request.get('/api/saves/download')).body(),saved,"await(await page.request.get('/api/saves/download')).body()");

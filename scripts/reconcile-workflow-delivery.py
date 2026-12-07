@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Reconcile P9 workflow delivery over the immutable P9-01 review and P9-02 fixtures.
 
-Delivered slices: P9-03 (menus, toolbar, shortcuts) and P9-04 (clock speeds and fast mode;
+Delivered slices: P9-03 (menus, toolbar, shortcuts), P9-04 (clock speeds and fast mode;
 its Fastest gate is re-derived from doc/parity/clock-rate-results.json, the recorded
-TerrainTransportProbe --clock-rates measurements).
+TerrainTransportProbe --clock-rates measurements) and P9-05 (appearance modes, joined to
+the P9-02 appearanceState/appearanceSwitch fixtures).
 
 The P9-01 workflow review and the P9-02 fixtures are source specifications. This script
 overlays runtime destinations on them, one P9 step at a time: every action the review
@@ -35,6 +36,7 @@ BR = 'web/tests/browser/'
 DOC = 'doc/web-parity-workflow-menus.md'
 CLOCK_DOC = 'doc/web-parity-workflow-clock.md'
 CLOCK_RESULTS = 'doc/parity/clock-rate-results.json'
+APPEARANCE_DOC = 'doc/web-parity-workflow-appearance.md'
 DELIVERED_STEPS = ('P9-03', 'P9-04')
 
 
@@ -430,6 +432,129 @@ def build_clock(review, fixtures):
     }
 
 
+# ---- P9-05: appearance modes ----------------------------------------------------------
+APPEARANCE_UI = [UI + 'lib/appearance.ts', UI + 'MapView.svelte', UI + 'lib/map-renderer.ts', UI + 'lib/game-ui.ts',
+                 UT + 'appearance.test.ts', BR + 'appearance.spec.ts', APPEARANCE_DOC]
+APPEARANCE_PREVIEW = [UI + 'lib/shown-appearance.svelte.ts', UI + 'CatalogPreview.svelte', UI + 'FormationPreview.svelte',
+                      UI + 'lib/catalog-preview.ts', BR + 'appearance.spec.ts', APPEARANCE_DOC]
+APPEARANCE_DESTINATIONS = {
+    'day-night-choice': ('viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel "Day and night" choice: Follow clock / Always day / Always night '
+                         '(registry day-night, local, all roles; P9-05-A03)', APPEARANCE_UI),
+    'day-night-changed': ('viewOptionDayNightChanged → the choice is stored per browser and the map redraws at once (P9-05-A01)', APPEARANCE_UI),
+    'day-night-update': ('viewOptionDayNightUpdate (tbb.Pushed) → the select shows the stored choice; one choice at a time', APPEARANCE_UI),
+    'preview-redraw': ('OnViewOptionChanged → updatePreview: catalog and formation previews redraw with the shown appearance', APPEARANCE_PREVIEW),
+}
+APPEARANCE_RULES = [
+    (r'^command:core/framework/MainWindow\.cs:view(DayAndNight|AlwaysDay|AlwaysNight)$', 'day-night-choice'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.view(DayAndNight|AlwaysDay|AlwaysNight) =', 'day-night-choice'),
+    (r'^surface:core/framework/MainWindow\.cs:delegate:new CommandHandler\(viewOptionDayNightChanged\):[123]$', 'day-night-changed'),
+    (r'^surface:core/framework/MainWindow\.cs:delegate:new CommandHandler\(viewOptionDayNightUpdate\):[123]$', 'day-night-update'),
+    (r'^surface:core/controllers/(AbstractControllerForm|ControllerHostForm)\.cs:delegate:new OptionChangedHandler\(updatePreview\):[12]$', 'preview-redraw'),
+]
+# Production choices (mirror web/src/lib/appearance.ts; web/tests/appearance.test.ts compares them),
+# with the source NightSpriteMode each day/night choice ports (fixture appearanceState modes).
+DAY_NIGHT = [('followClock', 'AlignClock', 'dayNightFollowClock'), ('alwaysDay', 'AlwaysDay', 'dayNightAlwaysDay'),
+             ('alwaysNight', 'AlwaysNight', 'dayNightAlwaysNight')]
+SEASONS = [('followCalendar', None, 'seasonFollowCalendar'), ('spring', 'Spring', 'seasonSpring'), ('summer', 'Summer', 'seasonSummer'),
+           ('autumn', 'Autumn', 'seasonAutumn'), ('winter', 'Winter', 'seasonWinter')]
+APPEARANCE_ADAPTATIONS = [
+    {'id': 'P9-05-A01', 'topic': 'Local, not saved (P9-D003, OWNER-APPEARANCE-2026-12-06)',
+     'source': 'GlobalViewOptions.nightSpriteMode is a [Serializable] field of World, saved with the game and shared by everyone viewing it.',
+     'port': 'Each browser keeps its own choice in localStorage (freetrain-online.appearance.v1). Every role may change it; it never reaches the server, '
+             'a save or another player. A missing, invalid or unreadable value falls back to Follow, field by field. Save 14 and protocol 18 are unchanged.'},
+    {'id': 'P9-05-A02', 'topic': 'Season override (port addition, P9-D003)',
+     'source': 'No in-game season choice: the season is always Time.season.',
+     'port': 'A Season choice beside Day and night: Follow calendar (default) or Always spring/summer/autumn/winter. It replaces the old Winter switch.'},
+    {'id': 'P9-05-A03', 'topic': 'Toolbar buttons become View panel choices',
+     'source': 'Three toolbar toggle buttons (昼と夜, 常に昼, 常に夜) with one pushed (viewOptionDayNightUpdate); no menu item.',
+     'port': 'Two labelled selects in the View panel (P9-03 maps the buttons there), keyboard and touch operable at narrow widths. JA option labels are the source tooltips.'},
+    {'id': 'P9-05-A04', 'topic': 'Whole-map repaint (P9-D016, P9-F016)',
+     'source': 'Pictures load lazily, so a picture first drawn between midnight and 06:00 of a new season loads the new art at once while loaded pictures keep the old art until 06:00.',
+     'port': 'The whole map switches together at the repaint: Follow calendar keeps the previous season until 06:00 of the first day. Joining, a reload, a new or '
+             'replaced world and any appearance choice repaint at once with the calendar season (World.onNewWorld, nightSpriteMode setter).'},
+    {'id': 'P9-05-A05', 'topic': 'Repaint at any rate',
+     'source': 'Clock.tick repaints on the exact 06:00/18:00 minute; every minute is ticked.',
+     'port': 'Publications may skip minutes at Fast and Fastest, so a repaint is any change of the 12-hour window that starts at 06:00 or 18:00. The season is read '
+             'at that window\'s own 06:00/18:00 minute, so a skipped minute never changes the result. Day/night is the clock hour of the shown minute.'},
+    {'id': 'P9-05-A06', 'topic': 'Previews outside a live world',
+     'source': 'Controller previews exist only in a running world.',
+     'port': 'Before joining, and in the demo scene, the map and previews use spring day. The train colour test keeps its explicit day and night pair (P5-25).'},
+]
+APPEARANCE_ROWS = {
+    'MAN-E01': ('closed', [], 'Task groups (P9-03), clock speeds (P9-04) and the automatic/day/night appearance modes: Follow clock switches at exactly 06:00/18:00 '
+                              'and is a separate control from clock and train speed.'),
+    'MAN-O12': ('partial', ['P9-15'], 'Automatic day/night versus Always day/Always night are explicit local choices that follow the source clock; '
+                                      'the glossary wording remains with P9-15 and the manual with P9-HELP.'),
+    'MAN-A20': ('partial', ['P9-12'], 'Appearance modes are accounted for through their source consumers (MainWindow toolbar commands, GlobalViewOptions, '
+                                      'updatePreview) with P9-05-A01–A06; the remaining MAN-A20 items stay with P9-12.'),
+    'DEV-A04': ('closed', [], 'Month and 06:00/18:00 boundaries and forced appearance run in production against every P9-02 appearance case; the eight-appearance '
+                              'pixel and pick galleries of the P2–P7 rendering slices (city, station, railway) re-run with the new controls.'),
+}
+APPEARANCE_TEXTS = 'Designer form names (this.Name = "AbstractControllerImpl"/"AbstractControllerForm") with no player-visible wording; P9-15 classifies them.'
+
+
+def build_appearance(review, fixtures):
+    state, switch = fixtures['groups']['appearanceState'], fixtures['groups']['appearanceSwitch']
+    modes = {c['input']['mode'] for c in state['cases'] + switch['cases'] if 'mode' in c['input']}
+    modes |= {ch['mode'] for c in switch['cases'] for ch in c['input'].get('changes', [])}
+    if modes != {source for _, source, _ in DAY_NIGHT}:
+        raise ValueError('Day/night choices do not cover the fixture NightSpriteMode values: ' + ', '.join(sorted(modes)))
+    seasons = next(c for c in state['cases'] if c['id'] == 'season-months')['expected']['source']['seasons']
+    if sorted(set(seasons)) != sorted(source for _, source, _ in SEASONS if source):
+        raise ValueError('Season choices do not cover the fixture seasons')
+    planned = [c for c in state['cases'] + switch['cases'] if c['classification'] == 'plan-adaptation']
+    if any('P9-D003' not in c.get('decisions', []) for c in planned):
+        raise ValueError('An appearance plan adaptation is not P9-D003')
+    compiled = [(re.compile(p), d) for p, d in APPEARANCE_RULES]
+    used, actions = set(), []
+    for action in review['actions']:
+        if action.get('step') != 'P9-05' or action['disposition'] not in ('p9-residue', 'p9-closure'):
+            continue
+        local = action['id'][len(M):]
+        match = next(((i, d) for i, (p, d) in enumerate(compiled) if p.search(local)), None)
+        if match is None:
+            raise ValueError('Unbound P9-05 action: ' + action['id'])
+        used.add(match[0])
+        actions.append({'id': action['id'], 'disposition': action['disposition'], 'binding': match[1],
+                        'destination': APPEARANCE_DESTINATIONS[match[1]][0]})
+    unused = [APPEARANCE_RULES[i][0] for i in range(len(APPEARANCE_RULES)) if i not in used]
+    if unused:
+        raise ValueError('Rule matches nothing: ' + unused[0])
+    step = review['steps']['P9-05']
+    counts = {'residue': sum(a['disposition'] == 'p9-residue' for a in actions), 'closure': sum(a['disposition'] == 'p9-closure' for a in actions)}
+    if counts != {'residue': step['residueActions'], 'closure': step['closureActions']}:
+        raise ValueError(f'P9-05 denominators changed: {counts}')
+    if sorted(APPEARANCE_ROWS) != sorted(step['rows']):
+        raise ValueError('P9-05 rows differ from the review')
+    texts = [t for t in review['texts'] if t.get('consumer') == 'P9-05']
+    if sum(t['count'] for t in texts) != step['consumerTexts']:
+        raise ValueError('P9-05 consumer texts changed')
+    for binding, (_, witnesses) in APPEARANCE_DESTINATIONS.items():
+        for path in witnesses:
+            if not (ROOT / path).exists():
+                raise ValueError(f'Missing witness for {binding}: {path}')
+    return {
+        'title': step['title'],
+        'status': 'delivered',
+        'deliveredOn': '2026-12-07',
+        'scope': 'bundled browser/portable',
+        'runtimeStatus': 'View panel Day and night and Season choices, local per browser; Follow switches at the P9-02 repaint minutes; previews redraw; '
+                         'no simulation, protocol, save or content change.',
+        'counts': {**counts, 'rows': len(APPEARANCE_ROWS), 'consumerTexts': step['consumerTexts'],
+                   'fixtureCases': len(state['cases']) + len(switch['cases'])},
+        'decisions': step['decisions'],
+        'storage': {'key': 'freetrain-online.appearance.v1', 'fallback': {'dayNight': 'followClock', 'season': 'followCalendar'}},
+        'choices': {'dayNight': [c for c, _, _ in DAY_NIGHT], 'season': [c for c, _, _ in SEASONS]},
+        'choiceSources': [{'choice': c, 'source': src, 'labelKey': k} for c, src, k in DAY_NIGHT + SEASONS],
+        'fixtures': {'appearanceState': [c['id'] for c in state['cases']], 'appearanceSwitch': [c['id'] for c in switch['cases']]},
+        'adaptations': APPEARANCE_ADAPTATIONS,
+        'rows': [{'id': k, 'status': v[0], 'remaining': v[1], 'evidence': v[2]} for k, v in APPEARANCE_ROWS.items()],
+        'texts': [{'path': t['path'], 'count': t['count'], 'disposition': APPEARANCE_TEXTS, 'step': t['step']} for t in texts],
+        'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in APPEARANCE_DESTINATIONS.items()},
+        'actions': actions,
+    }
+
+
 def fixture_texts(fixtures):
     """Map every menu source id used by the port to its literal P9-02 fixture text."""
     cases = {c['id']: c for c in fixtures['groups']['menus']['cases']}
@@ -586,7 +711,7 @@ def build():
             'texts': [{'path': t['path'], 'count': t['count'], 'disposition': TEXTS, 'step': t['step']} for t in texts_step],
             'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in DESTINATIONS.items()},
             'actions': actions,
-        }, 'P9-04': build_clock(review, fixtures)},
+        }, 'P9-04': build_clock(review, fixtures), 'P9-05': build_appearance(review, fixtures)},
         'inputs': [{'path': p, 'sha256': sha(p)} for p in (REVIEW, FIXTURES, CLOCK_RESULTS)],
     }
 
@@ -611,6 +736,9 @@ def main(argv=None):
     c = record['slices']['P9-04']
     print(f"P9-04: {c['counts']['residue']} residue actions, {c['counts']['clockItems']} clock items, {len(c['rows'])} rows, "
           f"Fastest gate over {len(c['fastestGate']['worlds'])} worlds")
+    a = record['slices']['P9-05']
+    print(f"P9-05: {a['counts']['residue']} residue + {a['counts']['closure']} closure actions, {a['counts']['fixtureCases']} fixture cases, "
+          f"{len(a['rows'])} rows")
 
 
 if __name__ == '__main__':

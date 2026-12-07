@@ -1,4 +1,4 @@
-"""P9-03/P9-04 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
+"""P9-03/P9-04/P9-05 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
 import copy
 import importlib.util
 from pathlib import Path
@@ -162,6 +162,60 @@ class WorkflowDeliveryTests(unittest.TestCase):
         destinations['shared-pump'] = (destinations['shared-pump'][0], ['web/tests/browser/missing.spec.ts'])
         with self.assertRaisesRegex(ValueError, 'Missing witness for shared-pump'):
             self.build(CLOCK_DESTINATIONS=destinations)
+
+    # ---- P9-05 ----
+    def appearance(self, mutate):
+        fixtures = cached(delivery.FIXTURES)
+        mutate(fixtures['groups'])
+        self.overrides[delivery.FIXTURES] = fixtures
+
+    def test_appearance_record_is_current(self):
+        slice_ = self.build()['slices']['P9-05']
+        self.assertEqual((slice_['counts']['residue'], slice_['counts']['closure']), (7, 9))
+        self.assertEqual(len({a['id'] for a in slice_['actions']}), 16)
+        self.assertEqual(slice_['choices']['dayNight'], ['followClock', 'alwaysDay', 'alwaysNight'])
+        self.assertEqual(slice_['choices']['season'], ['followCalendar', 'spring', 'summer', 'autumn', 'winter'])
+
+    def test_unbound_appearance_action_is_rejected(self):
+        rules = [r for r in delivery.APPEARANCE_RULES if r[1] != 'preview-redraw']
+        with self.assertRaisesRegex(ValueError, 'Unbound P9-05 action.*updatePreview'):
+            self.build(APPEARANCE_RULES=rules)
+
+    def test_appearance_rule_matching_nothing_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Rule matches nothing'):
+            self.build(APPEARANCE_RULES=delivery.APPEARANCE_RULES + [(r'^nothing$', 'preview-redraw')])
+
+    def test_uncovered_night_sprite_mode_is_rejected(self):
+        self.appearance(lambda g: g['appearanceState']['cases'][0]['input'].update(mode='AlwaysDusk'))
+        with self.assertRaisesRegex(ValueError, 'do not cover the fixture NightSpriteMode'):
+            self.build()
+
+    def test_dropped_day_night_choice_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'do not cover the fixture NightSpriteMode'):
+            self.build(DAY_NIGHT=delivery.DAY_NIGHT[:2])
+
+    def test_dropped_season_choice_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Season choices do not cover'):
+            self.build(SEASONS=[s for s in delivery.SEASONS if s[1] != 'Autumn'])
+
+    def test_appearance_plan_without_its_decision_is_rejected(self):
+        self.appearance(lambda g: g['appearanceState']['cases'][-1].update(decisions=[]))
+        with self.assertRaisesRegex(ValueError, 'not P9-D003'):
+            self.build()
+
+    def test_appearance_denominator_change_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-05']['closureActions'] = 8
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-05 denominators changed'):
+            self.build()
+
+    def test_missing_appearance_witness_is_rejected(self):
+        destinations = dict(delivery.APPEARANCE_DESTINATIONS)
+        destinations['preview-redraw'] = (destinations['preview-redraw'][0], ['web/src/Missing.svelte'])
+        with self.assertRaisesRegex(ValueError, 'Missing witness for preview-redraw'):
+            self.build(APPEARANCE_DESTINATIONS=destinations)
+
 
 if __name__ == '__main__':
     unittest.main()

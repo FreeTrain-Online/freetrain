@@ -71,7 +71,7 @@ Deno.test('renderer picks visible opaque layers in paint order and height cut re
   fixture.buildings=[{id:'tall',definitionId:'condo',position:{x:1,y:1,z:0},height:3}];
   renderer.setRead(fixture);
   const camera={...project({x:1,y:1,z:0}),zoom:2};
-  const options={heightCut:15,level:0,night:false,winter:false,recolor:false,shape:'buffer' as const,remove:false};
+  const options={heightCut:15,level:0,night:false,recolor:false,shape:'buffer' as const,remove:false};
   renderer.draw(camera,800,600,1,options);
   const top=sprites.sprites['condo-top'];let picked=false;
   for(let y=0;y<top.height&&!picked;y++)for(let x=0;x<top.width&&!picked;x++){

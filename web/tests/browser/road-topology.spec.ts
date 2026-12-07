@@ -128,8 +128,8 @@ test(`P7-22 ${style.name} ${locale} reviews, draws source pixels, inspects, reop
   await exposeMapPoint(peer,(await projectMapPoint(peer,center)).point);
   expect(await roadPixel(peer)).toEqual(style.day);
   await openPanel(peer,'view');
-  await field(peer,en.night).check();
-  await field(peer,en.winter).check();
+  await field(peer,en.dayNight).selectOption({label:en.dayNightAlwaysNight});
+  await field(peer,en.season).selectOption({label:en.seasonWinter});
   await expect(canvas(peer)).toHaveAttribute('data-terrain-variant','winter/night');
   await expect(canvas(peer)).toHaveAttribute('data-presentation','ready');
   expect(await roadPixel(peer)).toEqual(style.night);

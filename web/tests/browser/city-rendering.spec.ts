@@ -65,7 +65,7 @@ test('real site completion renders canonical owners in EN and JA narrow DPR2 and
   for(const p of [page,peer]){await expect(p.locator('canvas')).toHaveAttribute('data-render-revision',after.revision);await expect(p.locator('canvas')).toHaveAttribute('data-presentation','ready');}
   const bytes=await(await page.request.get('/api/saves/download')).body();await pick(page,b);await pick(peer,b,'ja');
   const canvas=page.locator('canvas'),camera=await canvas.getAttribute('data-camera');
-  await openPanel(page,'view');await page.getByLabel('Height cut',{exact:true}).fill('2');await page.getByLabel('Night',{exact:true}).check();await page.getByLabel('Winter ground',{exact:true}).check();
+  await openPanel(page,'view');await page.getByLabel('Height cut',{exact:true}).fill('2');await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Always night'});await page.getByLabel('Season',{exact:true}).selectOption({label:'Always winter'});
   await expect(canvas).toHaveAttribute('data-terrain-cut','2');await expect(canvas).toHaveAttribute('data-terrain-variant','winter/night');await expect(canvas).toHaveAttribute('data-presentation','ready');await closePanel(page);
   const center=Math.trunc((before.map.height-1)/2),pixel={x:16*(b.location.x-center+b.location.y)+16,y:8*(b.location.y-b.location.x+center)-16*b.location.z+8};
   const point=await canvas.evaluate((el:any,p:any)=>{const r=el.getBoundingClientRect(),[cx,cy]=el.dataset.camera.split(',').map(Number),z=Number(el.dataset.zoom);return {x:r.x+r.width/2+(p.x-cx)*z,y:r.y+r.height/2+(p.y-cy)*z};},pixel);

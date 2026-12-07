@@ -62,7 +62,7 @@ Deno.test('renderer consumes server car headings and canonical H/V terrain witho
   const read={...structuredClone(fixture),ruleset:'spatial-source-fixture',map:{width:4,height:8,levels:3,coordinateSystem:'hv'},tracks:[],stations:[],buildings:[],trains:Array.from({length:8},(_,h)=>({id:`h${h}`,name:'fixture',revision:'0',position:{x:3,y:1,z:1},cars:1,controller:'automatic',heading:h,carHeadings:[h],carPositions:[{x:3,y:1,z:1}],state:'moving',controlLease:null}))} as Snapshot;
   const ctx=new Proxy({}, {get:()=>()=>{}}),canvas={width:800,height:600,dataset:{} as Record<string,string>,getContext:()=>ctx} as unknown as HTMLCanvasElement;
   const renderer=new MapRenderer(canvas,new Map()),space=mapSpace(read.map),camera={...space.center({x:3,y:1,z:1}),zoom:1};
-  renderer.setRead(read);renderer.draw(camera,800,600,1,{heightCut:2,level:1,night:false,winter:false,recolor:false,shape:'buffer',remove:false});
+  renderer.setRead(read);renderer.draw(camera,800,600,1,{heightCut:2,level:1,night:false,recolor:false,shape:'buffer',remove:false});
   equal(canvas.dataset.headings,'0,1,2,3,4,5,6,7');equal(canvas.dataset.coordinateSystem,'hv');
   assert(renderer.pick({x:400,y:300},1)?.kind==='train');
 });
@@ -77,7 +77,7 @@ Deno.test('shared canonical live fixture validates, renders and picks every sour
   const {MapRenderer}=await import('../src/lib/map-renderer.ts');
   const ctx=new Proxy({}, {get:()=>()=>{}}),canvas={width:1280,height:900,dataset:{},getContext:()=>ctx} as unknown as HTMLCanvasElement;
   const renderer=new MapRenderer(canvas,new Map()),space=mapSpace(read.map),camera={...space.center({x:31,y:32,z:0}),zoom:1};
-  renderer.setRead(read);renderer.draw(camera,1280,900,1,{heightCut:7,level:0,night:false,winter:false,recolor:false,shape:'buffer',remove:false});
+  renderer.setRead(read);renderer.draw(camera,1280,900,1,{heightCut:7,level:0,night:false,recolor:false,shape:'buffer',remove:false});
   const directions=new Set<number>();
   for(const track of read.tracks){
     const p=toScreen(track.position,camera,1280,900,space);

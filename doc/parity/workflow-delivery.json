@@ -2104,6 +2104,338 @@
           "destination": "ゆっくり/普通/高速/最高速 → Owner-only setPlaybackRate 0.5/1/2/8, then run if paused (timer.Start())"
         }
       ]
+    },
+    "P9-05": {
+      "title": "Appearance modes",
+      "status": "delivered",
+      "deliveredOn": "2026-12-07",
+      "scope": "bundled browser/portable",
+      "runtimeStatus": "View panel Day and night and Season choices, local per browser; Follow switches at the P9-02 repaint minutes; previews redraw; no simulation, protocol, save or content change.",
+      "counts": {
+        "residue": 7,
+        "closure": 9,
+        "rows": 4,
+        "consumerTexts": 2,
+        "fixtureCases": 16
+      },
+      "decisions": [
+        "P9-D003",
+        "P9-D016"
+      ],
+      "storage": {
+        "key": "freetrain-online.appearance.v1",
+        "fallback": {
+          "dayNight": "followClock",
+          "season": "followCalendar"
+        }
+      },
+      "choices": {
+        "dayNight": [
+          "followClock",
+          "alwaysDay",
+          "alwaysNight"
+        ],
+        "season": [
+          "followCalendar",
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ]
+      },
+      "choiceSources": [
+        {
+          "choice": "followClock",
+          "source": "AlignClock",
+          "labelKey": "dayNightFollowClock"
+        },
+        {
+          "choice": "alwaysDay",
+          "source": "AlwaysDay",
+          "labelKey": "dayNightAlwaysDay"
+        },
+        {
+          "choice": "alwaysNight",
+          "source": "AlwaysNight",
+          "labelKey": "dayNightAlwaysNight"
+        },
+        {
+          "choice": "followCalendar",
+          "source": null,
+          "labelKey": "seasonFollowCalendar"
+        },
+        {
+          "choice": "spring",
+          "source": "Spring",
+          "labelKey": "seasonSpring"
+        },
+        {
+          "choice": "summer",
+          "source": "Summer",
+          "labelKey": "seasonSummer"
+        },
+        {
+          "choice": "autumn",
+          "source": "Autumn",
+          "labelKey": "seasonAutumn"
+        },
+        {
+          "choice": "winter",
+          "source": "Winter",
+          "labelKey": "seasonWinter"
+        }
+      ],
+      "fixtures": {
+        "appearanceState": [
+          "align-0559",
+          "align-0600",
+          "align-1759",
+          "align-1800",
+          "align-midnight",
+          "always-day-night-hour",
+          "always-night-noon",
+          "season-months",
+          "plan-follow-both",
+          "plan-forced-both"
+        ],
+        "appearanceSwitch": [
+          "winter-to-spring-follow",
+          "autumn-to-winter-night",
+          "spring-to-summer-day",
+          "year-end-day",
+          "mode-change-midday",
+          "plan-season-override"
+        ]
+      },
+      "adaptations": [
+        {
+          "id": "P9-05-A01",
+          "topic": "Local, not saved (P9-D003, OWNER-APPEARANCE-2026-12-06)",
+          "source": "GlobalViewOptions.nightSpriteMode is a [Serializable] field of World, saved with the game and shared by everyone viewing it.",
+          "port": "Each browser keeps its own choice in localStorage (freetrain-online.appearance.v1). Every role may change it; it never reaches the server, a save or another player. A missing, invalid or unreadable value falls back to Follow, field by field. Save 14 and protocol 18 are unchanged."
+        },
+        {
+          "id": "P9-05-A02",
+          "topic": "Season override (port addition, P9-D003)",
+          "source": "No in-game season choice: the season is always Time.season.",
+          "port": "A Season choice beside Day and night: Follow calendar (default) or Always spring/summer/autumn/winter. It replaces the old Winter switch."
+        },
+        {
+          "id": "P9-05-A03",
+          "topic": "Toolbar buttons become View panel choices",
+          "source": "Three toolbar toggle buttons (昼と夜, 常に昼, 常に夜) with one pushed (viewOptionDayNightUpdate); no menu item.",
+          "port": "Two labelled selects in the View panel (P9-03 maps the buttons there), keyboard and touch operable at narrow widths. JA option labels are the source tooltips."
+        },
+        {
+          "id": "P9-05-A04",
+          "topic": "Whole-map repaint (P9-D016, P9-F016)",
+          "source": "Pictures load lazily, so a picture first drawn between midnight and 06:00 of a new season loads the new art at once while loaded pictures keep the old art until 06:00.",
+          "port": "The whole map switches together at the repaint: Follow calendar keeps the previous season until 06:00 of the first day. Joining, a reload, a new or replaced world and any appearance choice repaint at once with the calendar season (World.onNewWorld, nightSpriteMode setter)."
+        },
+        {
+          "id": "P9-05-A05",
+          "topic": "Repaint at any rate",
+          "source": "Clock.tick repaints on the exact 06:00/18:00 minute; every minute is ticked.",
+          "port": "Publications may skip minutes at Fast and Fastest, so a repaint is any change of the 12-hour window that starts at 06:00 or 18:00. The season is read at that window's own 06:00/18:00 minute, so a skipped minute never changes the result. Day/night is the clock hour of the shown minute."
+        },
+        {
+          "id": "P9-05-A06",
+          "topic": "Previews outside a live world",
+          "source": "Controller previews exist only in a running world.",
+          "port": "Before joining, and in the demo scene, the map and previews use spring day. The train colour test keeps its explicit day and night pair (P5-25)."
+        }
+      ],
+      "rows": [
+        {
+          "id": "MAN-E01",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Task groups (P9-03), clock speeds (P9-04) and the automatic/day/night appearance modes: Follow clock switches at exactly 06:00/18:00 and is a separate control from clock and train speed."
+        },
+        {
+          "id": "MAN-O12",
+          "status": "partial",
+          "remaining": [
+            "P9-15"
+          ],
+          "evidence": "Automatic day/night versus Always day/Always night are explicit local choices that follow the source clock; the glossary wording remains with P9-15 and the manual with P9-HELP."
+        },
+        {
+          "id": "MAN-A20",
+          "status": "partial",
+          "remaining": [
+            "P9-12"
+          ],
+          "evidence": "Appearance modes are accounted for through their source consumers (MainWindow toolbar commands, GlobalViewOptions, updatePreview) with P9-05-A01–A06; the remaining MAN-A20 items stay with P9-12."
+        },
+        {
+          "id": "DEV-A04",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Month and 06:00/18:00 boundaries and forced appearance run in production against every P9-02 appearance case; the eight-appearance pixel and pick galleries of the P2–P7 rendering slices (city, station, railway) re-run with the new controls."
+        }
+      ],
+      "texts": [
+        {
+          "path": "core/controllers/AbstractControllerForm.cs",
+          "count": 1,
+          "disposition": "Designer form names (this.Name = \"AbstractControllerImpl\"/\"AbstractControllerForm\") with no player-visible wording; P9-15 classifies them.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/controllers/ControllerHostForm.cs",
+          "count": 1,
+          "disposition": "Designer form names (this.Name = \"AbstractControllerImpl\"/\"AbstractControllerForm\") with no player-visible wording; P9-15 classifies them.",
+          "step": "P9-15"
+        }
+      ],
+      "witnesses": {
+        "day-night-choice": {
+          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03)",
+          "files": [
+            "web/src/lib/appearance.ts",
+            "web/src/MapView.svelte",
+            "web/src/lib/map-renderer.ts",
+            "web/src/lib/game-ui.ts",
+            "web/tests/appearance.test.ts",
+            "web/tests/browser/appearance.spec.ts",
+            "doc/web-parity-workflow-appearance.md"
+          ]
+        },
+        "day-night-changed": {
+          "destination": "viewOptionDayNightChanged → the choice is stored per browser and the map redraws at once (P9-05-A01)",
+          "files": [
+            "web/src/lib/appearance.ts",
+            "web/src/MapView.svelte",
+            "web/src/lib/map-renderer.ts",
+            "web/src/lib/game-ui.ts",
+            "web/tests/appearance.test.ts",
+            "web/tests/browser/appearance.spec.ts",
+            "doc/web-parity-workflow-appearance.md"
+          ]
+        },
+        "day-night-update": {
+          "destination": "viewOptionDayNightUpdate (tbb.Pushed) → the select shows the stored choice; one choice at a time",
+          "files": [
+            "web/src/lib/appearance.ts",
+            "web/src/MapView.svelte",
+            "web/src/lib/map-renderer.ts",
+            "web/src/lib/game-ui.ts",
+            "web/tests/appearance.test.ts",
+            "web/tests/browser/appearance.spec.ts",
+            "doc/web-parity-workflow-appearance.md"
+          ]
+        },
+        "preview-redraw": {
+          "destination": "OnViewOptionChanged → updatePreview: catalog and formation previews redraw with the shown appearance",
+          "files": [
+            "web/src/lib/shown-appearance.svelte.ts",
+            "web/src/CatalogPreview.svelte",
+            "web/src/FormationPreview.svelte",
+            "web/src/lib/catalog-preview.ts",
+            "web/tests/browser/appearance.spec.ts",
+            "doc/web-parity-workflow-appearance.md"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:viewDayAndNight",
+          "disposition": "p9-residue",
+          "binding": "day-night-choice",
+          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:viewAlwaysDay",
+          "disposition": "p9-residue",
+          "binding": "day-night-choice",
+          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:viewAlwaysNight",
+          "disposition": "p9-residue",
+          "binding": "day-night-choice",
+          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/controllers/AbstractControllerForm.cs:delegate:new OptionChangedHandler(updatePreview):1",
+          "disposition": "p9-residue",
+          "binding": "preview-redraw",
+          "destination": "OnViewOptionChanged → updatePreview: catalog and formation previews redraw with the shown appearance"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/controllers/AbstractControllerForm.cs:delegate:new OptionChangedHandler(updatePreview):2",
+          "disposition": "p9-residue",
+          "binding": "preview-redraw",
+          "destination": "OnViewOptionChanged → updatePreview: catalog and formation previews redraw with the shown appearance"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/controllers/ControllerHostForm.cs:delegate:new OptionChangedHandler(updatePreview):1",
+          "disposition": "p9-residue",
+          "binding": "preview-redraw",
+          "destination": "OnViewOptionChanged → updatePreview: catalog and formation previews redraw with the shown appearance"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/controllers/ControllerHostForm.cs:delegate:new OptionChangedHandler(updatePreview):2",
+          "disposition": "p9-residue",
+          "binding": "preview-redraw",
+          "destination": "OnViewOptionChanged → updatePreview: catalog and formation previews redraw with the shown appearance"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.viewDayAndNight = new System.Windows.Forms.ToolBarButton(:1",
+          "disposition": "p9-closure",
+          "binding": "day-night-choice",
+          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.viewAlwaysDay = new System.Windows.Forms.ToolBarButton(:1",
+          "disposition": "p9-closure",
+          "binding": "day-night-choice",
+          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.viewAlwaysNight = new System.Windows.Forms.ToolBarButton(:1",
+          "disposition": "p9-closure",
+          "binding": "day-night-choice",
+          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(viewOptionDayNightChanged):1",
+          "disposition": "p9-closure",
+          "binding": "day-night-changed",
+          "destination": "viewOptionDayNightChanged → the choice is stored per browser and the map redraws at once (P9-05-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(viewOptionDayNightUpdate):1",
+          "disposition": "p9-closure",
+          "binding": "day-night-update",
+          "destination": "viewOptionDayNightUpdate (tbb.Pushed) → the select shows the stored choice; one choice at a time"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(viewOptionDayNightChanged):2",
+          "disposition": "p9-closure",
+          "binding": "day-night-changed",
+          "destination": "viewOptionDayNightChanged → the choice is stored per browser and the map redraws at once (P9-05-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(viewOptionDayNightUpdate):2",
+          "disposition": "p9-closure",
+          "binding": "day-night-update",
+          "destination": "viewOptionDayNightUpdate (tbb.Pushed) → the select shows the stored choice; one choice at a time"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(viewOptionDayNightChanged):3",
+          "disposition": "p9-closure",
+          "binding": "day-night-changed",
+          "destination": "viewOptionDayNightChanged → the choice is stored per browser and the map redraws at once (P9-05-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(viewOptionDayNightUpdate):3",
+          "disposition": "p9-closure",
+          "binding": "day-night-update",
+          "destination": "viewOptionDayNightUpdate (tbb.Pushed) → the select shows the stored choice; one choice at a time"
+        }
+      ]
     }
   },
   "inputs": [

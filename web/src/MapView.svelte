@@ -10,7 +10,8 @@
   import { createTerrainPainter, type PaintState, type PaintTarget } from './lib/terrain-painter.ts';
   import { isReferenceWorld, isTerrainWorld, isMixedWorld } from './lib/world-identity.ts';
   import { pickTerrainStrategy, pickTerrainIntersection } from './lib/terrain-edit.ts';
-  import { gameDate } from './lib/game-time.ts';
+  import { dayNightChoices, dayNightLabelKeys, seasonChoices, seasonLabelKeys, latchSeason, loadAppearanceChoice, neutralAppearance, resolveAppearance, saveAppearanceChoice, type Appearance, type SeasonLatch } from './lib/appearance.ts';
+  import { showAppearance } from './lib/shown-appearance.svelte.ts';
   import { toolbar } from './lib/toolbar.ts';
   import { primaryAction } from './lib/primary-action.ts';
   import { onMount, untrack, tick } from 'svelte';
@@ -58,7 +59,20 @@
   $effect(()=>persistTrainLabels(trainLabels));
   let drawPoles=$state(true);
   let drawSpeedLimits=$state(true);
-  let night = $state(false), winter = $state(false), recolor = $state(false);
+  let recolor = $state(false);
+  // P9-05 appearance (P9-D003): local per-browser choices over the shared clock.
+  let appearanceChoice = $state(loadAppearanceChoice());
+  $effect(() => { saveAppearanceChoice({ ...appearanceChoice }); });
+  let seasonLatch: SeasonLatch | undefined;
+  const appearance = $derived.by((): Appearance => {
+    const read = view.read;
+    if (!liveScene || !read) return neutralAppearance;
+    const choice = { ...appearanceChoice };
+    seasonLatch = latchSeason(untrack(() => seasonLatch), read.worldEpoch, read.tick, choice);
+    return resolveAppearance(choice, read.tick, seasonLatch);
+  });
+  const night = $derived(appearance.night), season = $derived(appearance.season);
+  $effect(() => { showAppearance({ season, night }); });
   let preview = $state<Position>(), selectedPosition = $state<Position>();
   let railControls=$state<{cancelDraft:()=>boolean;usesAutomaticPick:()=>boolean;enter?:(section:'flat'|'slope'|'remove')=>void;isRemoving?:()=>boolean;usesSlopePick?:()=>boolean;pickPosition?:(p:Position,append?:boolean)=>void;hoverPosition?:(p?:Position)=>void}>();
   let landControls=$state<LandControls>(),landPicked=$state<{position:Position;side?:number}>(),landPreview=$state<import('./generated/contracts.ts').LandPreview>();
@@ -398,7 +412,7 @@
   // Read each label property: bindings mutate the reactive objects in place.
   // Reading only their references misses visibility, font, size and color edits.
   $effect(() => { void {...stationLabels};void {...trainLabels};dirty = true; });
-  $effect(() => { void followingTrainId;void panel;void deploymentPreview; void heightCut; void drawPoles; void drawSpeedLimits; void night; void winter; void recolor; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void anchor; void tool; dirty = true; });
+  $effect(() => { void followingTrainId;void panel;void deploymentPreview; void heightCut; void drawPoles; void drawSpeedLimits; void night; void season; void recolor; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void anchor; void tool; dirty = true; });
   onMount(() => {
     canvas.dataset.toolActivation = String(toolActivation);
     let active = true, frame = 0, readyDraw = false;
@@ -446,8 +460,8 @@
       if (dirty && renderer && width && height && !document.hidden) {
         try {
           const ready=renderer.draw(liveScene ? camera : demoCamera(width,height), width, height, devicePixelRatio, liveScene
-            ? { landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&new URLSearchParams(location.search).get('smoothTrains')!=='0',motionTime:now,fleetPreview:deploymentPreview?.legal?deploymentPreview.cars:undefined,heightCut, level, drawPoles, drawSpeedLimits, night, winter, recolor, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove', season: (['winter','spring','summer','autumn'] as const)[Math.floor((gameDate(view.read!.tick).month%12)/3)] }
-            : { heightCut: demoScene.map.levels-1, level: 1, night: false, winter: false, recolor: false, shape: 'buffer', remove: false, demoTime });
+            ? { landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&new URLSearchParams(location.search).get('smoothTrains')!=='0',motionTime:now,fleetPreview:deploymentPreview?.legal?deploymentPreview.cars:undefined,heightCut, level, drawPoles, drawSpeedLimits, night, season, recolor, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
+            : { heightCut: demoScene.map.levels-1, level: 1, night: false, recolor: false, shape: 'buffer', remove: false, demoTime });
           canvas.dataset.scene = liveScene ? 'live' : 'demo';
           canvas.dataset.followingTrain=followingTrainId??'';canvas.dataset.cameraState=JSON.stringify(camera);
           canvas.dataset.renderedTool=tool;canvas.dataset.renderedToolActivation=String(toolActivation);
@@ -516,7 +530,9 @@
         <label>{text.heightCut}<input aria-label={text.heightCut} type="range" min="0" max={view.read!.map.levels-1} bind:value={heightCut}/><span>{heightCut}</span></label>
         <label><input type="checkbox" bind:checked={drawPoles}/>{text.showPoles}</label>
         <label><input type="checkbox" bind:checked={drawSpeedLimits}/>{text.showSpeedLimits}</label>
-        <label><input type="checkbox" bind:checked={night}/>{text.night}</label><label><input type="checkbox" bind:checked={winter}/>{text.winter}</label><label><input type="checkbox" bind:checked={recolor}/>{text.recolor}</label>
+        <label class="field">{text.dayNight}<select aria-label={text.dayNight} bind:value={appearanceChoice.dayNight}>{#each dayNightChoices as choice (choice)}<option value={choice}>{text[dayNightLabelKeys[choice]]}</option>{/each}</select></label>
+        <label class="field">{text.season}<select aria-label={text.season} bind:value={appearanceChoice.season}>{#each seasonChoices as choice (choice)}<option value={choice}>{text[seasonLabelKeys[choice]]}</option>{/each}</select></label>
+        <label><input type="checkbox" bind:checked={recolor}/>{text.recolor}</label>
         <label><input type="checkbox" bind:checked={stationLabels.visible}/>{text.stationNamesVisible}</label>
         <label class="field">{text.stationNameFont}<select aria-label={text.stationNameFont} bind:value={stationLabels.font}><option value="sans-serif">{text.fontSans}</option><option value="serif">{text.fontSerif}</option><option value="monospace">{text.fontMono}</option></select></label>
         <label class="field">{text.stationNameSize}<input aria-label={text.stationNameSize} type="number" min="8" max="32" value={stationLabels.size} onchange={e=>{const n=Number(e.currentTarget.value);if(Number.isInteger(n)&&n>=8&&n<=32)stationLabels.size=n;else e.currentTarget.value=String(stationLabels.size);}}/></label>
