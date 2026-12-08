@@ -31,7 +31,7 @@ async function target(p:Page,from=[30,27],to=[34,27],z=2,ja=false){
  for(const [name,value] of [[ja?'始点 X':'Start X',from[0]],[ja?'始点 Y':'Start Y',from[1]],[ja?'終点 X':'End X',to[0]],[ja?'終点 Y':'End Y',to[1]],[ja?'線路の高さ':'Track level',z]] as const)await p.getByLabel(name,{exact:true}).fill(String(value));
  await p.getByRole('button',{name:ja?'経路をプレビュー':'Preview route',exact:true}).click();
 }
-async function confirm(p:Page,ja=false){await p.getByRole('button',{name:ja?'トンネルの変更を確定':'Confirm tunnel change',exact:true}).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);await expect(p.locator('.command-feedback')).toContainText(ja?'サーバーで確定':'Confirmed by server');}
+async function confirm(p:Page,ja=false){await p.getByRole('button',{name:ja?'トンネルの変更を確定':'Confirm tunnel change',exact:true}).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);await expect(p.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');}
 async function cut(p:Page,z:number){await openPanel(p,'view');await p.getByLabel('Height cut',{exact:true}).fill(String(z));await closePanel(p);await expect(p.locator('canvas')).toHaveAttribute('data-terrain-cut',String(z));}
 async function click(p:Page,x:number,y:number,z:number){
  const q=await p.locator('canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});await p.mouse.click(q.x,q.y);

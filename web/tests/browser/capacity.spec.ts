@@ -108,8 +108,8 @@ test(`${h}×${v}×${z} ${mode}: atomic transfer, viewport picking, reconnect, ex
       steps.push(await page.evaluate(()=>new Promise<number>((resolve,reject)=>{
         const feedback=document.querySelector('.command-feedback')!,start=performance.now();
         const timeout=setTimeout(()=>{observer.disconnect();reject(new Error('Command feedback deadline'));},5000);
-        const observer=new MutationObserver(()=>{if(feedback.textContent==='Confirmed by server'){clearTimeout(timeout);observer.disconnect();resolve(performance.now()-start);}});
-        observer.observe(feedback,{childList:true,characterData:true,subtree:true});
+        const observer=new MutationObserver(()=>{if((feedback as HTMLElement).dataset.feedback==='accepted'){clearTimeout(timeout);observer.disconnect();resolve(performance.now()-start);}});
+        observer.observe(feedback,{attributes:true,attributeFilter:['data-feedback']});
         (Array.from(document.querySelectorAll('button')).find(b=>b.textContent?.includes('Single step')) as HTMLButtonElement).click();
       })));
     }
@@ -331,8 +331,8 @@ for(const mode of ['empty','heavy'] as const)test(`P3-17 ${mode}: full-size edit
    samples.push(await page.evaluate(()=>new Promise<number>((resolve,reject)=>{
     const feedback=document.querySelector('.command-feedback')!,start=performance.now();
     const timeout=setTimeout(()=>{observer.disconnect();reject(new Error('Edited publication feedback deadline'));},5000);
-    const observer=new MutationObserver(()=>{if(feedback.textContent==='Confirmed by server'){clearTimeout(timeout);observer.disconnect();resolve(performance.now()-start);}});
-    observer.observe(feedback,{childList:true,characterData:true,subtree:true});
+    const observer=new MutationObserver(()=>{if((feedback as HTMLElement).dataset.feedback==='accepted'){clearTimeout(timeout);observer.disconnect();resolve(performance.now()-start);}});
+    observer.observe(feedback,{attributes:true,attributeFilter:['data-feedback']});
     (Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Confirm terrain change') as HTMLButtonElement).click();
    })));
    await expect(page.getByRole('button',{name:'Confirm terrain change',exact:true})).toBeDisabled();
@@ -375,7 +375,7 @@ test('P3-17 continuous paint at minimum parity extent: immediate held feedback, 
   await expect(page.getByTestId('paint-status')).toHaveAttribute('data-active','true');
   await expect(page.getByTestId('paint-status')).toContainText(/Changes: [2-9]/);
   await page.mouse.up();await expect(page.getByTestId('paint-status')).toHaveAttribute('data-active','false');
-  await expect(page.locator('.command-feedback')).toContainText('Confirmed');
+  await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
   const saved=await(await page.request.get('/api/saves/download')).body(),sha256=digest(saved);
  // Intentional bounded absence window: verify no delayed writes/repeats after the observed cancellation or stop.
   await page.waitForTimeout(400);expect(digest(await(await page.request.get('/api/saves/download')).body())).toBe(sha256);

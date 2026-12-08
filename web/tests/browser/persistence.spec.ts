@@ -1,5 +1,5 @@
 import { assertExact } from './assertions.ts';
-import { openPanel,ready } from './browser-helpers.ts';
+import { openPanel,ready,setSoundEffects } from './browser-helpers.ts';
 import { mkdtempSync,readFileSync,rmSync,truncateSync,writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -72,10 +72,8 @@ test('bundled WAV and a transport sound fixture play once; reconnect never repla
   });
   await page.goto('/'); await ready(page);
   expect(await page.evaluate(() => (window as unknown as { soundPlays: number }).soundPlays)).toBe(0);
-  await openPanel(page, 'settings');
-  // P9-09: the sound-effect switch (off in test contexts, fixtures.ts) is the gesture; it unlocks the WAV muted.
-  await page.getByRole('checkbox', { name: 'Play sound effects', exact: true }).check();
-  await expect(page.getByTestId('sound-feedback')).toHaveText('Sound effects on');
+  // P9-09: the Game menu's sound-effect switch (off in test contexts, fixtures.ts) is the gesture; it unlocks the WAV muted.
+  await setSoundEffects(page, true);
   await expect.poll(() => page.evaluate(() => (window as unknown as { wavDuration: number }).wavDuration)).toBeGreaterThan(0);
   const count = await page.evaluate(() => (window as unknown as { soundPlays: number }).soundPlays);
   await openPanel(page, 'session');
@@ -87,9 +85,7 @@ test('bundled WAV and a transport sound fixture play once; reconnect never repla
   await openPanel(page, 'session');
   await page.getByRole('button', { name: 'Reconnect', exact: true }).click(); await ready(page);
   expect(await page.evaluate(() => (window as unknown as { soundPlays: number }).soundPlays)).toBe(count + 1);
-  await openPanel(page, 'settings');
-  await page.getByRole('checkbox', { name: 'Play sound effects', exact: true }).uncheck();
-  await expect(page.getByTestId('sound-feedback')).toHaveText('Sound effects off');
+  await setSoundEffects(page, false);
 });
 
 test('replacement modal blocks the game, cancels without changes and preserves safe slot choice', async ({ page }) => {

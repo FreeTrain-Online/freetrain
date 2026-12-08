@@ -59,7 +59,7 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
    await expect(menu(page)).toHaveAttribute('aria-label',en[entry.labelKey]);
    await expect(launcher).toHaveAttribute('aria-expanded','true');
    await expect(menu(page).locator('[data-menu-group]')).toHaveCount(entry.groups.length);
-   await expect(menu(page).locator('h3')).toHaveText(entry.groups.length>1?entry.groups.map(g=>en[heading(g)]):[]);
+   await expect(menu(page).locator('h3')).toHaveText(entry.groups.length>1?entry.groups.filter(g=>g!=='file').map(g=>en[heading(g)]):[]);
    for(const group of entry.groups){
     const section=menu(page).locator(`[data-menu-group="${group}"]`);
     await expect(section).toHaveAccessibleName(en[heading(group)]);
@@ -182,7 +182,7 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
   for(const entry of menuBar){
    await menu(peer).locator(`[data-menu-open="${entry.id}"]`).tap();
    await expect(menu(peer)).toHaveAttribute('aria-label',ja[entry.labelKey]);
-   await expect(menu(peer).locator('h3')).toHaveText(entry.groups.map(g=>ja[heading(g)]));
+   await expect(menu(peer).locator('h3')).toHaveText(entry.groups.filter(g=>g!=='file').map(g=>ja[heading(g)]));
    const menuBox=(await menu(peer).boundingBox())!;
    expect(menuBox.x+menuBox.width).toBeLessThanOrEqual(viewport.width);
    for(const button of await menu(peer).locator('.menu-group button').all()){

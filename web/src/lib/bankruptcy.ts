@@ -1,7 +1,7 @@
 // P8-08 bankruptcy settings and notification (ExAV ConfigDialog 破産 tab and
 // AccountManager.transact). The increment is a shared world rule that only the
-// Owner changes (ECON-D006); the show-message flag is this browser's preference.
-// Each rescue receipt in the live projection becomes one notification naming its
+// Owner changes (ECON-D006). ExAV's show-message flag is not ported (owner direction
+// 8 December): every rescue is announced and enters the news ticker. Each rescue receipt in the live projection becomes one notification naming its
 // rescue count, where the source showed one modal message per loop iteration.
 import type {AccountRescue} from '../generated/contracts.ts';
 import type {ReadState} from './session-client.ts';
@@ -11,7 +11,7 @@ import type {Messages} from './localization.ts';
 
 export {offeredBankruptcyIncrements};
 export type BankruptcyIncrement=typeof offeredBankruptcyIncrements[number];
-// GlobalOptions defaults: 10,000,000,000 and the message flag on.
+// GlobalOptions default: 10,000,000,000.
 export const defaultBankruptcyIncrement:BankruptcyIncrement='10000000000';
 export const isOfferedIncrement=(value:string|undefined):value is BankruptcyIncrement=>
  offeredBankruptcyIncrements.includes(value as BankruptcyIncrement);
@@ -22,14 +22,6 @@ export const bankruptcyAvailable=(read:ReadState|undefined)=>!!read&&['terrain-s
 export function currentBankruptcyIncrement(read:ReadState|undefined):string {
  const m=read?.mixed;
  return m?.bankruptcyIncrement??m?.accounts?.bankruptcyIncrement??defaultBankruptcyIncrement;
-}
-
-export const bankruptcyMessageKey='freetrain-online.bankruptcy.message.v1';
-export function loadBankruptcyMessage(storage:Pick<Storage,'getItem'>|undefined=globalThis.localStorage):boolean {
- try{return storage?.getItem(bankruptcyMessageKey)!=='off';}catch{return true;}
-}
-export function saveBankruptcyMessage(show:boolean,storage:Pick<Storage,'setItem'>|undefined=globalThis.localStorage):boolean {
- try{storage?.setItem(bankruptcyMessageKey,show?'on':'off');return !!storage;}catch{return false;}
 }
 
 // Receipts already present when this browser first sees a world (join, reload or

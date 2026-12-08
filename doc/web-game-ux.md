@@ -124,9 +124,9 @@ supports Up/Down/Home/End. Native fields, composition and browser modifier
 shortcuts retain their own behavior. Meaningful tool/selection/driving state is
 announced to screen readers without a visible map label; command results remain
 separate, and ticks and pointer movement are silent.
-Compact feedback sits clear of navigation and stays empty while idle. Its successes and failures clear after
-the local display time (P9-08, ExAV's status bar: 3 s by default), or failures stay as message boxes; failures also
-stay beside station/tool edits and in the news ticker's history.
+Command results are the news ticker's latest line (P9-08, ExAV's status bar; there is no timed status line since
+OWNER-MESSAGE-TICKER-2026-12-08) and are announced once by a hidden live region, or failures also stay as message
+boxes; failures also stay beside station/tool edits and in the news ticker's history.
 Role, save and lease explanations are available as readable text, including for
 keyboard users whose disabled controls cannot receive focus.
 
@@ -185,8 +185,8 @@ policy, including list/download, even if service permissions are broader.
 | `minimap`, `minimap-toggle`, `minimap-centre` / MapView | View switch Show minimap; ▣ beside the zoom controls; the minimap above them (P9-07) | All live roles; per-browser `localStorage` (`freetrain-online.minimap.v1`), default on; starts collapsed under 640 px; click/tap/drag or arrows/Home centre the map at the unobscured centre and release train following |
 | `train-selection`, `train-move`, `train-follow` / MapView | View panel train section; View → Train tracking focuses its selector (P9-07) | Local; Move frames once and ends following; Follow survives reconnection to the same world, stops on pan, unplacement, removal or replacement |
 | `find-train` / MapView | Selected-train inspector and View → selected train | Frame selected stable ID, avoid panel occlusion; absent selection explains “Select a train”; no first-train fallback |
-| `message-style`, `message-display-time`, `news-ticker` / App → MessageSettings, NewsTicker | Settings → Error message display (status line or message box, 1–10 s) and Show news ticker; the ticker first in the map controls (P9-08) | All roles; per-browser `localStorage` (`freetrain-online.messages.v1`), status line, 3 s and ticker on by default, per-field fallback; silent; never world state |
-| `sound` / App → SoundSettings, sound-effects, browser-audio | Settings → Sound effects and Game → Settings → Sound effects with a green/grey on/off switch (P9-09): one switch for the three effects, departure bells and station sound, with status | All roles; per-browser `localStorage` (`freetrain-online.sound.v1`), on by default, per-field fallback; output starts at the first click or key press; construction/train only where visible, purchase/placement for own commands; disabled without Web Audio; nothing replayed on refresh/reconnect/load; never world state |
+| `message-style`, `news-ticker` / App → MessageSettings, NewsTicker | Settings → Game message display: Show news ticker, then news ticker or message box; the ticker first in the map controls (P9-08) | All roles; per-browser `localStorage` (`freetrain-online.messages.v1`), news ticker style and ticker on by default, per-field fallback (a stored `status` style reads as the ticker); silent; never world state |
+| `sound` / App, sound-effects, browser-audio | Game → Settings → Sound effects with a green/grey on/off switch (P9-09): one switch for the three effects, departure bells and station sound | All roles; per-browser `localStorage` (`freetrain-online.sound.v1`), on by default, per-field fallback; output starts at the first click or key press; construction/train only where visible, purchase/placement for own commands; disabled without Web Audio; nothing replayed on refresh/reconnect/load; never world state |
 | `language` / App → model.setLocale | Settings and every session gate | en/ja, preserve existing locale storage/migration; no credential persistence |
 | `color-scheme` / new UX scope | Settings dropdown and session gates, independent local preference | Curated presets only; no free color picker, arbitrary stylesheet URL, or shared-world command |
 | `save-slot`, `write-save`, `load-save` / SaveControls | Saves panel: slots 1–3 and checkpoint; Save/Load | Owner-only current frontend policy; checkpoint read-only; empty slots cannot load; busy feedback retained |

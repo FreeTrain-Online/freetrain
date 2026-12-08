@@ -12,7 +12,7 @@ test('real game runs, steps, renames Japanese station and recovers on refresh', 
   const initial = await page.getByTestId('tick').textContent();
   const initialPosition = await page.getByTestId('train-position').textContent();
   await step(page).click();
-  await expect(page.getByRole('status')).toHaveText('Confirmed by server');
+  await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
   await expect(page.getByTestId('tick')).not.toHaveText(initial!);
   await page.getByRole('button', { name: 'Run', exact: false }).click();
   await expect(page.getByTestId('clock-state')).toHaveText('Running');
@@ -75,7 +75,7 @@ test('delayed real result preserves drafts, composition, focus and catalog scrol
     const prevented = await draft.evaluate(el => !el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true })));
     expect(prevented).toBe(true);
     await expect(page.getByTestId('tick')).not.toHaveText(before!);
-    await expect(page.getByRole('status')).toHaveText('Confirmed by server');
+    await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
     await expect(draft).toBeFocused(); await expect(draft).toHaveValue('東京駅');
     expect(await draft.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd])).toEqual([1, 2]);
     await expect(page.getByRole('button', { name: 'Apply name', exact: true })).toBeDisabled();
@@ -106,7 +106,7 @@ test('lost acknowledgement retries same request once and a missing delta base re
   await page.goto('/'); await ready(page);
   const before = BigInt((await page.getByTestId('tick').textContent())!.replaceAll(',', ''));
   await step(page).click();
-  await expect(page.getByRole('status')).toHaveText('Confirmed by server', { timeout: 7000 });
+  await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted', { timeout: 7000 });
   expect(dropped && corrupted && resynced).toBe(true);
   expect(ids).toHaveLength(2); expect(ids[0]).toBe(ids[1]);
   await expect(page.getByTestId('tick')).toHaveText(new Intl.NumberFormat('en').format(before + 1n));
@@ -218,9 +218,9 @@ test('selected inspectors, clock and explicit rail confirm/cancel remain playabl
   await page.getByRole('button', { name: 'Cancel preview', exact: true }).click();
   await assertExact(await bootstrap(page),before,"await bootstrap(page)");
   await clickTile(page, { x: 37, y: 16, z: 1 });
-  await page.getByRole('button', { name: 'Confirm track change', exact: true }).dblclick(); await expect(page.getByRole('status')).toHaveText('Confirmed by server');
+  await page.getByRole('button', { name: 'Confirm track change', exact: true }).dblclick(); await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
   await expect(page.getByRole('button', { name: 'Confirm track change', exact: true })).toBeDisabled();
   expect(BigInt(before.cash) - BigInt((await bootstrap(page)).cash)).toBe(before.tracks.find((track:any)=>track.position.x===36&&track.position.y===16&&track.position.z===1)?.shape==='buffer'?200n:100n);
   await page.getByRole('button', { name: 'Remove', exact: true }).click(); await clickTile(page, { x: 37, y: 16, z: 1 });
-  await page.getByRole('button', { name: 'Confirm track change', exact: true }).click(); await expect(page.getByRole('status')).toHaveText('Confirmed by server');
+  await page.getByRole('button', { name: 'Confirm track change', exact: true }).click(); await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
 });

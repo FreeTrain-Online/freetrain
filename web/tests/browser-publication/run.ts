@@ -394,9 +394,7 @@ async function run(browser: Browser, item: typeof cases[number]) {
     const speed = throttled.page.getByLabel('Game speed', { exact: true });
     await speed.selectOption('2');
     await expect(speed).toHaveValue('2');
-    await expect(throttled.page.getByRole('status')).toHaveText(
-      'Confirmed by server',
-    );
+    await expect(throttled.page.locator('.command-feedback')).toHaveAttribute('data-feedback', 'accepted');
     await clockButton(throttled, 'Run');
     const fastStart = wall();
     await delay(3500);

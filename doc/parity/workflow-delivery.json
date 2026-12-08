@@ -3347,7 +3347,7 @@
       "status": "delivered",
       "deliveredOn": "2026-12-08",
       "scope": "bundled browser/portable",
-      "runtimeStatus": "One local message system: a timed status line or persistent messages for errors, always-persistent unexpected errors with a copyable error report, silent cues with live announcements, and the owner-directed news ticker; no simulation, protocol, save or content change.",
+      "runtimeStatus": "One local message system: the owner-directed news ticker, alone or with persistent messages for errors, always-persistent unexpected errors with a copyable error report, and silent cues with live announcements; the timed status line is retired (OWNER-MESSAGE-TICKER-2026-12-08); no simulation, protocol, save or content change.",
       "counts": {
         "residue": 7,
         "closure": 7,
@@ -3358,23 +3358,27 @@
       "decisions": [
         "P9-D005",
         "P9-D017",
-        "OWNER-NEWS-TICKER-2026-12-08"
+        "OWNER-NEWS-TICKER-2026-12-08",
+        "OWNER-MESSAGE-TICKER-2026-12-08"
       ],
       "storage": {
         "key": "freetrain-online.messages.v1",
         "fallback": {
-          "style": "status",
-          "displayTime": 3,
+          "style": "ticker",
           "ticker": true
         },
-        "displayTimeRange": [
-          1,
-          10
-        ]
+        "legacy": {
+          "style": {
+            "status": "ticker"
+          },
+          "ignored": [
+            "displayTime"
+          ]
+        }
       },
       "statusTiming": {
         "tickMs": 500,
-        "rule": "cleared on the first tick strictly after shown + displayTime s",
+        "rule": "source only: ExAV clears on the first tick strictly after shown + displayTime s; retired in the port (P9-08-A08)",
         "cases": [
           {
             "fixture": "msg-default-off-phase",
@@ -3413,30 +3417,30 @@
           "fixture": "opt-show-error-message-box",
           "source": "showErrorMessageBox",
           "preference": "style",
-          "default": "status"
+          "default": "ticker"
         },
         {
           "fixture": "opt-message-display-time",
           "source": "messageDisplayTime",
-          "preference": "displayTime",
+          "preference": "retired",
           "default": 3
         },
         {
           "fixture": "opt-display-time-zero",
           "source": "messageDisplayTime",
-          "preference": "displayTime",
+          "preference": "retired",
           "default": 3
         },
         {
           "fixture": "opt-display-time-eleven",
           "source": "messageDisplayTime",
-          "preference": "displayTime",
+          "preference": "retired",
           "default": 3
         },
         {
           "fixture": "opt-display-time-ten",
           "source": "messageDisplayTime",
-          "preference": "displayTime",
+          "preference": "retired",
           "default": 10
         }
       ],
@@ -3489,7 +3493,7 @@
           "id": "P9-08-A02",
           "topic": "Settings controls",
           "source": "ConfigDialog groupBox1 エラーメッセージの表示: two radio buttons and a TrackBar, applied on OK into the application options file.",
-          "port": "A select with the two source choices and a 1–10 s slider (disabled for the message box), applied at once and kept in localStorage (freetrain-online.messages.v1) with a per-field fallback. The shell keeps its controls square, so the radio pair is a select."
+          "port": "Settings → Game message display: Show news ticker first, then a select with the two source choices (Show a message box / Show in the news ticker), applied at once and kept in localStorage (freetrain-online.messages.v1) with a per-field fallback. The shell keeps its controls square, so the radio pair is a select. The display-time slider is retired (P9-08-A08)."
         },
         {
           "id": "P9-08-A03",
@@ -3501,13 +3505,13 @@
           "id": "P9-08-A04",
           "topic": "Command results and connection failures",
           "source": "Controllers call showError for rule failures; a local game has no server confirmation or connection.",
-          "port": "Every rejected command and connection failure (unavailable, unresolved, failed leave) is one error message, read synchronously from the shell model so none is lost. \"Confirmed by server\" is a status-line confirmation with the same display time (formerly a fixed 4 s) and stays out of the history. Rejections also stay beside the tool or panel edit that caused them."
+          "port": "Every rejected command and connection failure (unavailable, unresolved, failed leave) is one error message, read synchronously from the shell model so none is lost. An accepted command posts no message: by owner direction \"Confirmed by server\" was removed as debug-level noise. Rejections also stay beside the tool or panel edit that caused them."
         },
         {
           "id": "P9-08-A05",
           "topic": "News ticker (port addition, OWNER-NEWS-TICKER-2026-12-08)",
           "source": "ExAV keeps no message history: a status message is gone once it clears.",
-          "port": "An unlabelled box (at most 600 px, narrowing with the window) floating left of the map controls shows exactly one message, the latest, with its game time. Clicking it expands a read-only, scrollable text area of up to 200 messages, newest first: rejections, connection and unexpected errors, clock halts and the P8 rescue, loan and market notices. Settings → Show news ticker hides it, per browser, default on. It is not a live region, so each message is announced once by the status line or its own notice."
+          "port": "An unlabelled box (at most 600 px, narrowing with the window) floating left of the map controls shows exactly one message, the latest, with its game time. Clicking it expands a read-only, scrollable text area of up to 200 messages, newest first: rejections, connection and unexpected errors, clock halts and the P8 rescue (always, no longer behind a switch), loan and market notices. Settings → Show news ticker hides it, per browser, default on. It is not a live region, so each message is announced once by the hidden live region or its own notice."
         },
         {
           "id": "P9-08-A06",
@@ -3520,6 +3524,12 @@
           "topic": "Repeated client errors",
           "source": "Each unhandled exception opens its own modal box.",
           "port": "The same unexpected error again within 5 s is not posted twice, so a failure that repeats every frame cannot flood the messages."
+        },
+        {
+          "id": "P9-08-A08",
+          "topic": "Status line retired (OWNER-MESSAGE-TICKER-2026-12-08)",
+          "source": "statusText shows a message in the status bar for messageDisplayTime seconds (default 3, 1..10), cleared by the 500 ms timerStatusBarUpdate on the first tick strictly after the deadline.",
+          "port": "Owner direction: the status-bar style shows messages in the news ticker instead. There is no visible status line, no display time and no clearing tick; a message stays the ticker's latest line until a newer one arrives, with no fallback when the ticker is hidden. A visually hidden polite live region announces each such message once (the error icon's alternative text marks errors). A stored \"status\" style reads as the ticker and a stored display time is ignored. The P9-02 timing fixtures remain the source record."
         }
       ],
       "findings": [
@@ -3540,7 +3550,7 @@
             "P9-09",
             "P9-14"
           ],
-          "evidence": "The error-message presentation and display time are local Settings beside the shared bankruptcy controls; labels, fonts and poles were delivered earlier. Effects remain with P9-09 and the remaining options with P9-14."
+          "evidence": "The game-message presentation is a local Setting beside the shared bankruptcy controls (the display time retired with the status line); labels, fonts and poles were delivered earlier. Effects remain with P9-09 and the remaining options with P9-14."
         },
         {
           "id": "MAN-M06",
@@ -3566,7 +3576,7 @@
             "P9-13",
             "P9-HELP"
           ],
-          "evidence": "Operation failures are explained in the status line, persistent messages and the ticker history, and an error report gives what a bug report needs. Incompatible-save diagnosis stays with P9-13/P10; the help text with P9-HELP."
+          "evidence": "Operation failures are explained in the news ticker, persistent messages and the ticker history, and an error report gives what a bug report needs. Incompatible-save diagnosis stays with P9-13/P10; the help text with P9-HELP."
         }
       ],
       "texts": [
@@ -3585,7 +3595,7 @@
       ],
       "witnesses": {
         "style": {
-          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Error message display: Show a message box / Show in the status bar, local per browser, default the status bar (P9-D005, P9-08-A02)",
+          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Game message display: Show a message box / Show in the news ticker (the status-bar choice), local per browser, default the news ticker (P9-D005, P9-08-A02, OWNER-MESSAGE-TICKER-2026-12-08)",
           "files": [
             "web/src/lib/messages.ts",
             "web/src/App.svelte",
@@ -3596,7 +3606,7 @@
           ]
         },
         "display-time": {
-          "destination": "ConfigDialog msgStatusLength TrackBar (1..10, GlobalOptions.messageDisplayTime 3) → the Display time slider, enabled only for the status bar, local per browser; a stored value outside 1..10 falls back to 3 (P9-F014)",
+          "destination": "ConfigDialog msgStatusLength TrackBar (1..10, GlobalOptions.messageDisplayTime 3) → retired with the status line (OWNER-MESSAGE-TICKER-2026-12-08): a ticker message stays until a newer one replaces it; a stored display time is ignored (P9-08-A08)",
           "files": [
             "web/src/lib/messages.ts",
             "web/src/App.svelte",
@@ -3607,13 +3617,14 @@
           ]
         },
         "status-timer": {
-          "destination": "MainWindow.updateStatusBar on the 500 ms timerStatusBarUpdate → the status line clears on the first 500 ms tick strictly after the display time; a new message restarts it (statusText)",
+          "destination": "MainWindow.updateStatusBar on the 500 ms timerStatusBarUpdate → retired (OWNER-MESSAGE-TICKER-2026-12-08): the news ticker's latest line replaces the timed status line, and a hidden live region announces each message once (P9-08-A08)",
           "files": [
             "web/src/lib/messages.ts",
             "web/src/App.svelte",
             "web/tests/messages.test.ts",
             "web/tests/browser/messages.spec.ts",
-            "doc/web-parity-workflow-messages.md"
+            "doc/web-parity-workflow-messages.md",
+            "web/src/NewsTicker.svelte"
           ]
         },
         "error-ok": {
@@ -3653,13 +3664,13 @@
           "id": "exav-883cf7d-trunk:ui:core/framework/ConfigDialog.cs:9417:this.radioStatus:CheckedChanged:onRadioMsgStyle",
           "disposition": "p9-closure",
           "binding": "style",
-          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Error message display: Show a message box / Show in the status bar, local per browser, default the status bar (P9-D005, P9-08-A02)"
+          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Game message display: Show a message box / Show in the news ticker (the status-bar choice), local per browser, default the news ticker (P9-D005, P9-08-A02, OWNER-MESSAGE-TICKER-2026-12-08)"
         },
         {
           "id": "exav-883cf7d-trunk:ui:core/framework/ConfigDialog.cs:9927:this.radioMsgBox:CheckedChanged:onRadioMsgStyle",
           "disposition": "p9-closure",
           "binding": "style",
-          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Error message display: Show a message box / Show in the status bar, local per browser, default the status bar (P9-D005, P9-08-A02)"
+          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Game message display: Show a message box / Show in the news ticker (the status-bar choice), local per browser, default the news ticker (P9-D005, P9-08-A02, OWNER-MESSAGE-TICKER-2026-12-08)"
         },
         {
           "id": "exav-883cf7d-trunk:ui:core/framework/ErrorMessageBox.cs:2776:this.okButton:Click:okButton_Click",
@@ -3671,31 +3682,31 @@
           "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.msgStatusLength = new System.Windows.Forms.TrackBar(:1",
           "disposition": "p9-closure",
           "binding": "display-time",
-          "destination": "ConfigDialog msgStatusLength TrackBar (1..10, GlobalOptions.messageDisplayTime 3) → the Display time slider, enabled only for the status bar, local per browser; a stored value outside 1..10 falls back to 3 (P9-F014)"
+          "destination": "ConfigDialog msgStatusLength TrackBar (1..10, GlobalOptions.messageDisplayTime 3) → retired with the status line (OWNER-MESSAGE-TICKER-2026-12-08): a ticker message stays until a newer one replaces it; a stored display time is ignored (P9-08-A08)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.radioStatus = new System.Windows.Forms.RadioButton(:1",
           "disposition": "p9-closure",
           "binding": "style",
-          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Error message display: Show a message box / Show in the status bar, local per browser, default the status bar (P9-D005, P9-08-A02)"
+          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Game message display: Show a message box / Show in the news ticker (the status-bar choice), local per browser, default the news ticker (P9-D005, P9-08-A02, OWNER-MESSAGE-TICKER-2026-12-08)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.radioMsgBox = new System.Windows.Forms.RadioButton(:1",
           "disposition": "p9-closure",
           "binding": "style",
-          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Error message display: Show a message box / Show in the status bar, local per browser, default the status bar (P9-D005, P9-08-A02)"
+          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Game message display: Show a message box / Show in the news ticker (the status-bar choice), local per browser, default the news ticker (P9-D005, P9-08-A02, OWNER-MESSAGE-TICKER-2026-12-08)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:delegate:new System.EventHandler(this.onRadioMsgStyle):1",
           "disposition": "p9-closure",
           "binding": "style",
-          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Error message display: Show a message box / Show in the status bar, local per browser, default the status bar (P9-D005, P9-08-A02)"
+          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Game message display: Show a message box / Show in the news ticker (the status-bar choice), local per browser, default the news ticker (P9-D005, P9-08-A02, OWNER-MESSAGE-TICKER-2026-12-08)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:delegate:new System.EventHandler(this.onRadioMsgStyle):2",
           "disposition": "p9-closure",
           "binding": "style",
-          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Error message display: Show a message box / Show in the status bar, local per browser, default the status bar (P9-D005, P9-08-A02)"
+          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Game message display: Show a message box / Show in the news ticker (the status-bar choice), local per browser, default the news ticker (P9-D005, P9-08-A02, OWNER-MESSAGE-TICKER-2026-12-08)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/ErrorMessageBox.cs:control:this.detail = new System.Windows.Forms.TextBox(:1",
@@ -3731,7 +3742,7 @@
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new System.EventHandler(this.updateStatusBar):1",
           "disposition": "p9-residue",
           "binding": "status-timer",
-          "destination": "MainWindow.updateStatusBar on the 500 ms timerStatusBarUpdate → the status line clears on the first 500 ms tick strictly after the display time; a new message restarts it (statusText)"
+          "destination": "MainWindow.updateStatusBar on the 500 ms timerStatusBarUpdate → retired (OWNER-MESSAGE-TICKER-2026-12-08): the news ticker's latest line replaces the timed status line, and a hidden live region announces each message once (P9-08-A08)"
         }
       ]
     },
@@ -3936,13 +3947,13 @@
           "id": "P9-09-A01",
           "topic": "One switch (P9-D010, OWNER-SOUND-SWITCH-2026-12-08)",
           "source": "設定 → 効果音 → あり/なし sets GlobalOptions.enableSoundEffect (default true) and saves the options at once; the same flag gates every SoundEffectManager play, departure bells included.",
-          "port": "One local switch, default on, kept per browser in localStorage (freetrain-online.sound.v1, per-field fallback): Game → Settings → Sound effects, one item whose horizontal switch is green when on and grey when off (replacing the あり/なし pair; the menu stays open as it flips), and a Settings checkbox. It gates the three effects, the departure bells and the station sound, and replaces the earlier opt-in Enable sound button. Bell preview stays an explicit button."
+          "port": "One local switch, default on, kept per browser in localStorage (freetrain-online.sound.v1, per-field fallback): Game → Settings → Sound effects, one item whose horizontal switch is green when on and grey when off (replacing the あり/なし pair; the menu stays open as it flips). The Settings panel no longer repeats it (owner direction 8 December). It gates the three effects, the departure bells and the station sound, and replaces the earlier opt-in Enable sound button. Bell preview stays an explicit button."
         },
         {
           "id": "P9-09-A02",
           "topic": "Starting audio in a browser",
           "source": "DirectAudio plays from start-up; if it cannot initialise, a message box explains it and effects are off.",
-          "port": "Browsers refuse audio before a user activation, so output starts at the first trusted click or key press with the switch on (Web Audio resumed, the bell element unlocked by a muted play). Until then the switch reads \"start at your next click or key press\"; nothing heard is queued or replayed later. Hidden tabs are silent and stop playing effects."
+          "port": "Browsers refuse audio before a user activation, so output starts at the first trusted click or key press with the switch on (Web Audio resumed, the bell element unlocked by a muted play). Nothing heard before then is queued or replayed later. Hidden tabs are silent and stop playing effects."
         },
         {
           "id": "P9-09-A03",
@@ -3966,7 +3977,7 @@
           "id": "P9-09-A06",
           "topic": "Audio unavailable",
           "source": "If DirectAudio fails, both menu items are disabled and enableSoundEffect becomes false (not saved).",
-          "port": "Without Web Audio the Settings switch and both menu items are disabled, the status says the browser cannot play sound, and the stored choice is kept."
+          "port": "Without Web Audio the Sound effects menu item is disabled and the stored choice is kept."
         }
       ],
       "findings": [
@@ -3998,27 +4009,26 @@
           "remaining": [
             "P9-14"
           ],
-          "evidence": "Settings → Sound effects is delivered (P9-D010) beside the error-message presentation (P9-08); music stays deferred (OWNER-AUDIO-2026-10-27). The option sweep remains with P9-14."
+          "evidence": "Game → Settings → Sound effects is delivered (P9-D010) beside the game-message presentation (P9-08); music stays deferred (OWNER-AUDIO-2026-10-27). The option sweep remains with P9-14."
         }
       ],
       "texts": [
         {
           "path": "core/framework/sound/RepeatableSoundEffectImpl.cs",
           "count": 2,
-          "disposition": "Debug.Print queue counters in RepeatableSoundEffectImpl.play/onTurnEnd are developer output, never shown to a player; no locale text. The switch wording is the new EN/JA keys soundEffects (効果音) and playSoundEffects.",
+          "disposition": "Debug.Print queue counters in RepeatableSoundEffectImpl.play/onTurnEnd are developer output, never shown to a player; no locale text. The switch wording is the new EN/JA key soundEffects (効果音).",
           "step": "P9-15"
         }
       ],
       "witnesses": {
         "switch": {
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)",
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)",
           "files": [
             "web/src/lib/sound-effects.ts",
             "web/src/App.svelte",
             "web/tests/sound-effects.test.ts",
             "web/tests/browser/sound-effects.spec.ts",
             "doc/web-parity-workflow-sound.md",
-            "web/src/SoundSettings.svelte",
             "web/src/lib/game-ui.ts",
             "web/src/lib/browser-audio.ts",
             "web/tests/menu-registry.test.ts",
@@ -4050,13 +4060,13 @@
           "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_enableSoundEffect",
           "disposition": "p9-residue",
           "binding": "switch",
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_disableSoundEffect",
           "disposition": "p9-residue",
           "binding": "switch",
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_soundEffect = new System.Windows.Forms.MenuItem(:1",
@@ -4068,37 +4078,37 @@
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_enableSoundEffect = new System.Windows.Forms.MenuItem(:1",
           "disposition": "p9-residue",
           "binding": "switch",
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_disableSoundEffect = new System.Windows.Forms.MenuItem(:1",
           "disposition": "p9-residue",
           "binding": "switch",
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(enableSoundEffect):1",
           "disposition": "p9-residue",
           "binding": "switch",
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(updateEnableSoundEffect):1",
           "disposition": "p9-residue",
           "binding": "switch",
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(disableSoundEffect):1",
           "disposition": "p9-residue",
           "binding": "switch",
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(updateDisableSoundEffect):1",
           "disposition": "p9-residue",
           "binding": "switch",
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/sound/RepeatableSoundEffectImpl.cs:delegate:new EventHandler(onTurnEnd):1",

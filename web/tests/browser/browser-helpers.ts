@@ -169,7 +169,7 @@ export async function previewRemovalLine(page:Page,from:number[],to:number[],lev
 }
 export async function confirmRemoval(page:Page,ja=false){
  await page.getByRole('button',{name:ja?'撤去を確定':'Confirm removal',exact:true}).click();
- await expect(page.locator('.command-feedback')).toContainText(ja?'サーバーで確定':'Confirmed by server');
+ await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
  await expect(page.getByRole('button',{name:ja?'撤去を確定':'Confirm removal',exact:true})).toBeDisabled();
 }
 export async function openPanel(page: Page, id: string, language = 'en') {
@@ -255,6 +255,15 @@ export async function openMenu(page: Page, group: MenuGroupId, tap = false) {
     await press(menu.locator(`[data-menu-open="${bar}"]`));
   }
   await expect(menu.locator(`[data-menu-group="${group}"]`)).toBeVisible();
+}
+// P9-09: Game → Sound effects, the only sound switch (Settings no longer repeats it). Clicking it is a
+// real gesture, so switching on also starts audio output.
+export async function setSoundEffects(page: Page, on: boolean) {
+  await openMenu(page, 'settings');
+  const toggle = page.locator('#game-menu button[data-menu-source~="menuItem_soundEffect"]');
+  if (await toggle.getAttribute('aria-checked') !== String(on)) await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', String(on));
+  await closeMenus(page);
 }
 // P9-04: the Time drop-down (ExAV tbTimer). A speed item sets the shared rate and, as
 // the source's timer.Start(), resumes a paused clock; 一時停止 pauses.

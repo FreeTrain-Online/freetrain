@@ -171,9 +171,9 @@ export const registry = {
   'train-color-apply': action('trainColorApply','settings','mutation'),
   // P9-09 (P9-D010, OWNER-SOUND-SWITCH-2026-12-08): 設定 → 効果音 あり/なし, one local switch, default on.
   sound: { kind: 'switch', labelKey: 'soundEffects', icon: 'switch', destination: 'settings', availability: 'local' },
-  // P9-08 (P9-D005): ConfigDialog error-message style and display time, and the owner-directed news ticker switch; local per browser.
+  // P9-08 (P9-D005): ConfigDialog error-message style and the owner-directed news ticker switch; local per browser.
+  // The display time went with the status line (OWNER-MESSAGE-TICKER-2026-12-08).
   'message-style': field('messageStyle', 'settings', 'local'),
-  'message-display-time': field('messageDisplayTime', 'settings', 'local'),
   'news-ticker': { kind: 'switch', labelKey: 'showNewsTicker', icon: 'switch', destination: 'settings', availability: 'local' },
   language: field('language', 'settings', 'local'), // Same control also belongs in every session gate.
   'color-scheme': field('colorScheme', 'settings', 'local'), // Also available before joining.
@@ -308,13 +308,16 @@ const panel = (source: string | readonly string[], labelKey: keyof typeof messag
 // the P9-02 fixture listing. Items with no browser destination yet (plugin list,
 // About, MRU, music) stay with P9-13/P10 or the deferred BGM and are not shown.
 // The 効果音 submenu (P9-09) and its あり/なし pair are one item with an on/off switch.
-export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof messages.en; items: readonly MenuItem[] }[] = [
-  { id: 'file', labelKey: 'menuFile', items: [
+// Owner direction 8 December: the File menu shows no visible heading in the Game menu
+// (its name stays as the group's accessible name), and the Game menu drops the separators
+// after Save and restore, Session, Sound effects and Help.
+export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof messages.en; hideHeading?: true; items: readonly MenuItem[] }[] = [
+  { id: 'file', labelKey: 'menuFile', hideHeading: true, items: [
     panel('menuItem_File_New', 'newWorld', 'newWorld'),
     // One Saves panel serves both ExAV dialogs (open and save).
     panel(['MenuItem_File_Open', 'MenuItem_File_Save'], 'saves', 'saves'),
-    panel('port:session', 'session', 'session', { separator: true }),
-    { sources: ['menuQuit'], labelKey: 'leaveGame', target: { kind: 'leave' }, shortcut: 'Control+Q', separator: true },
+    panel('port:session', 'session', 'session'),
+    { sources: ['menuQuit'], labelKey: 'leaveGame', target: { kind: 'leave' }, shortcut: 'Control+Q' },
   ] },
   { id: 'view', labelKey: 'view', items: [
     { sources: ['MenuItem_OpenMap'], labelKey: 'menuMap', target: { kind: 'map' }, shortcut: 'Control+M' },
@@ -374,7 +377,7 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
   ] },
   { id: 'settings', labelKey: 'settings', items: [
     { sources: ['menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect'], labelKey: 'soundEffects', target: { kind: 'sound' } },
-    panel('menuItem_option', 'settings', 'settings', { separator: true }),
+    panel('menuItem_option', 'settings', 'settings'),
     // Owner direction 7 December (P9-03-A10): the View panel and ExAV's View →
     // 発展パラメータ調整 are settings, so they sit here.
     panel('port:view', 'view', 'view'),
@@ -382,7 +385,7 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
   ] },
   { id: 'help', labelKey: 'help', items: [
     panel('menuItem_onlineHelp', 'help', 'help'),
-    { sources: ['port:credits'], labelKey: 'credits', target: { kind: 'credits' }, separator: true },
+    { sources: ['port:credits'], labelKey: 'credits', target: { kind: 'credits' } },
     { sources: ['port:optional-credits'], labelKey: 'credits', target: { kind: 'optional-credits' } },
     { sources: ['port:license'], labelKey: 'license', target: { kind: 'license' } },
   ] },

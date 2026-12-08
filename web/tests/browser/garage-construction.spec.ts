@@ -18,7 +18,7 @@ async function target(p:Page,from=[30,27],to=[34,27],z=1,ja=false){
  for(const [name,value] of [[ja?'始点 X':'Start X',from[0]],[ja?'始点 Y':'Start Y',from[1]],[ja?'終点 X':'End X',to[0]],[ja?'終点 Y':'End Y',to[1]],[ja?'線路の高さ':'Track level',z]] as const)await p.getByLabel(name,{exact:true}).fill(String(value));
  await p.getByRole('button',{name:ja?'経路をプレビュー':'Preview route',exact:true}).click();
 }
-async function confirm(p:Page,ja=false,normal=false){await p.getByRole('button',{name:normal?'Confirm track change':ja?'機関庫の変更を確定':'Confirm garage change',exact:true}).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);await expect(p.locator('.command-feedback')).toContainText(ja?'サーバーで確定':'Confirmed by server');}
+async function confirm(p:Page,ja=false,normal=false){await p.getByRole('button',{name:normal?'Confirm track change':ja?'機関庫の変更を確定':'Confirm garage change',exact:true}).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);await expect(p.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');}
 const pixels=(p:Page,voxels:any[])=>sourcePixelCounts(p,catalog,voxels,'rail');
 
 for(const ja of [false,true])test(`garage axes, ground legality, cumulative removal, exact reopen and peer publication ${ja?'JA':'EN'}`,async({page,browser})=>{

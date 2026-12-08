@@ -5,7 +5,7 @@ options (the ConfigDialog 破産 tab) and the message that `AccountManager.trans
 shows when it tops up funds. The rescue loop itself was already delivered in the
 ledger (`ConstructionAccounts`, P4–P8-05). This slice adds three things:
 - the shared increment as an Owner-only world rule;
-- the show-message flag as a per-browser preference;
+- the show-message flag as a per-browser preference (removed 8 December, below);
 - one non-blocking notification per rescued booking.
 
 Inputs: the [P8-01 contract](web-parity-economy-contract.md) (operation `bankruptcy`;
@@ -132,21 +132,21 @@ lower map. They never pause shared time.
 
 ## Browser workflow
 
-**Settings ▸ Bankruptcy (破産)**, after the departure bells.
+**Settings ▸ Bankruptcy (破産)**, after the game-message settings.
 
-- **Show a message on bankruptcy** (破産時にメッセージを表示する). A per-browser
-  preference stored as `freetrain-online.bankruptcy.message.v1`, on by default as
-  in `GlobalOptions`. Every role can change it, Observers included, and it never
-  reaches the server. Turning it off clears the visible notices and suppresses
-  new ones. Receipts are still tracked, so turning it back on replays nothing.
 - **Funds added automatically on bankruptcy** (破産時に自動復活する資金額). Three
-  radios showing ¥10,000,000,000, ¥100,000,000,000 and ¥1,000,000,000,000, then
-  **Apply** (適用) and **Cancel** (キャンセル). The radios are disabled for
-  Operators and Observers, with an owner-only note.
-  - The Owner's choice is a draft kept by the shell: it survives closing
-    Settings and is cleared on a new world.
-  - If the shared value changes while a draft is open, the draft is marked stale
-    and Apply is disabled. Cancel shows the current value.
+  radios showing ¥10,000,000,000, ¥100,000,000,000 and ¥1,000,000,000,000. The
+  radios are disabled for Operators and Observers, with an owner-only note.
+  - The Owner's choice applies at once, against the amount shown. There is no
+    Apply or Cancel and no draft. While the command is pending the radios are
+    disabled; if it is refused (for example, stale because the rule changed
+    elsewhere), the current amount shows again and the reason is in the messages.
+
+**Owner revision, 8 December 2026.** The show-message check box
+(破産時にメッセージを表示する, `freetrain-online.bankruptcy.message.v1`) was removed:
+every rescue shows its notice and always enters the news ticker. Its help text and
+the increment's help text were removed, so the manual (P9-HELP) explains the rule
+instead. Apply/Cancel and the shell-kept draft were removed too, as above.
 
 ## Verification
 

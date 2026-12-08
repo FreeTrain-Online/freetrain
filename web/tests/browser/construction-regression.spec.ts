@@ -81,7 +81,7 @@ test('concurrent support edit invalidates a route; delayed receipt cannot clear 
   await expect.poll(()=>held.length).toBe(1);
   // Cancel while the receipt is delayed, then enter a different task.
   await p.locator('canvas').focus();await p.keyboard.press('Escape');
-  release();await expect(p.locator('.command-feedback')).toContainText(en.accepted);
+  release();await expect(p.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
   await openTask(p,'bridge');await target(p,32,3);await expect(button(p,en.confirmBridge)).toBeEnabled();
   expect(commands).toBe(1);expect((await state(p)).mixed.journalCursor).toBe('2');
   await expect(p.getByTestId('rail-route')).toContainText('30, 32, 3');

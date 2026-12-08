@@ -49,8 +49,9 @@ const stats=(values:number[])=>{const a=[...values].sort((a,b)=>a-b);return {p50
 async function timedButton(page:Page,label:string,selector:string,text:string){return page.evaluate(({label,selector,text})=>new Promise<number>((resolve,reject)=>{
  const element=document.querySelector(selector)!,start=performance.now();
  const timeout=setTimeout(()=>{observer.disconnect();reject(new Error('Feedback deadline '+label));},30000);
- const observer=new MutationObserver(()=>{if(element.textContent?.includes(text)){clearTimeout(timeout);observer.disconnect();resolve(performance.now()-start);}});
- observer.observe(element,{childList:true,subtree:true,characterData:true});
+ // Text, or the command result the hidden live region carries as data-feedback.
+ const observer=new MutationObserver(()=>{if(element.textContent?.includes(text)||(element as HTMLElement).dataset.feedback===text){clearTimeout(timeout);observer.disconnect();resolve(performance.now()-start);}});
+ observer.observe(element,{childList:true,subtree:true,characterData:true,attributes:true});
  [...document.querySelectorAll('button')].find(b=>b.textContent===label)!.click();
 }),{label,selector,text});}
 async function frame(page:Page){await waitForMapDraw(page,60000);}
@@ -115,7 +116,7 @@ for(const mode of ['small','medium','large','limit','route','empty','heavy'])for
     const began=Date.now();local.push(await timedButton(page,text.railCheck,'[data-testid="rail-status"]',text.checkingGeometry));
     await expect(page.getByRole('button',{name:text.confirmTrack,exact:true})).toBeEnabled();previews.push(Date.now()-began);
     await page.evaluate(n=>(window as any).railCapacityDelay=n>=15,n);
-    const committed=Date.now();feedback.push(await timedButton(page,text.confirmTrack,'.command-feedback',text.accepted));
+    const committed=Date.now();feedback.push(await timedButton(page,text.confirmTrack,'.command-feedback','accepted'));
     await frame(page);await expect(canvas).toHaveAttribute('data-presentation','ready');rendered.push(Date.now()-committed);
     await expect(page.getByRole('button',{name:text.confirmTrack,exact:true})).toBeDisabled();
    }
@@ -226,7 +227,7 @@ for(const kind of ['voxel-edge'])for(const locale of ['en','ja'])test(`P4 upper 
  await expect(page.getByRole('button',{name:text.confirmTrack,exact:true})).toBeEnabled();
  expect(digest(await snapshot())).toBe(digest(bytes));
  await page.getByRole('button',{name:text.confirmTrack,exact:true}).click();
- await expect(page.locator('.command-feedback')).toHaveText(text.accepted);
+ await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
  await expect(page.getByRole('button',{name:text.confirmTrack,exact:true})).toBeDisabled();
  const full=await snapshot(),saved=JSON.parse(full.toString());
  expect(saved.mixed.voxels.length).toBe(kind==='journal'?3:8192);
@@ -257,7 +258,7 @@ for(const kind of ['voxel-edge'])for(const locale of ['en','ja'])test(`P4 upper 
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+await epoch(page),{data:full,timeout:60000})).ok()).toBe(true);
  await page.reload();await ready(page);expect(digest(await snapshot())).toBe(digest(full));
  await page.getByRole('button',{name:text.step,exact:false}).click();
- await expect(page.locator('.command-feedback')).toHaveText(text.accepted);
+ await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
  const stepped=JSON.parse((await snapshot()).toString());
  expect(BigInt(stepped.clock.absoluteMinute)).toBeGreaterThan(BigInt(saved.clock.absoluteMinute));
  await assertExact(stepped.mixed,saved.mixed,"stepped.mixed");await assertExact(stepped.packedTerrain,saved.packedTerrain,"stepped.packedTerrain");
@@ -284,7 +285,7 @@ for(const locale of ['en','ja'])test(`journal window ${locale}: a full journal k
   const pending=page.waitForResponse(r=>r.url().includes('/api/railway/preview'));
   await page.getByRole('button',{name:text.railCheck,exact:true}).click();expect((await(await pending).json()).legal).toBe(true);
   await page.getByRole('button',{name:text.confirmTrack,exact:true}).click();
-  await expect(page.locator('.command-feedback')).toHaveText(text.accepted);
+  await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
  }
  const full=await snapshot(),saved=JSON.parse(full.toString()),accounts=saved.mixed.accounts;
  expect(accounts.transactions.length).toBe(8192);expect(accounts.baseline.last.sequence).toBe('1');
@@ -294,7 +295,7 @@ for(const locale of ['en','ja'])test(`journal window ${locale}: a full journal k
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+await epoch(page),{data:full,timeout:60000})).ok()).toBe(true);
  await page.reload();await ready(page);expect(digest(await snapshot())).toBe(digest(full));
  await page.getByRole('button',{name:text.step,exact:false}).click();
- await expect(page.locator('.command-feedback')).toHaveText(text.accepted);
+ await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
  const stepped=JSON.parse((await snapshot()).toString());
  expect(BigInt(stepped.clock.absoluteMinute)).toBeGreaterThan(BigInt(saved.clock.absoluteMinute));
  await assertExact(stepped.mixed.accounts,accounts,"stepped.mixed.accounts");

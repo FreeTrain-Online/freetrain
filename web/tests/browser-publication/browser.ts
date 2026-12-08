@@ -208,10 +208,7 @@ export async function clockButton(
       name === 'Run' ? 'Running' : 'Paused',
     );
   }
-  await expect(peer.page.getByRole('status')).toHaveText(
-    'Confirmed by server',
-    { timeout: 5000 },
-  );
+  await expect(peer.page.locator('.command-feedback')).toHaveAttribute('data-feedback', 'accepted', { timeout: 5000 });
 }
 
 export async function samples(peer: Client) {

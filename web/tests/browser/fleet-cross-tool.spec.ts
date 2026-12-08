@@ -2,7 +2,7 @@ import {savedMixed} from './browser-helpers.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
-import {canonicalState as state,openPanel,closePanel,ready,previewRemovalLine,confirmRemoval,chooseTrainLength,openTask,expectTaskAvailable} from './browser-helpers.ts';
+import {canonicalState as state,openPanel,closePanel,ready,previewRemovalLine,confirmRemoval,chooseTrainLength,openTask,expectTaskAvailable,setSoundEffects} from './browser-helpers.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
@@ -79,8 +79,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} real moving fleet survi
  }
  await catalog.getByRole('button',{name:text.closeCatalog,exact:true}).click();
  await p.locator('.transport button').first().click();
- await openPanel(p,'settings',locale);await p.getByRole('checkbox',{name:text.playSoundEffects,exact:true}).check();
- await expect(p.getByTestId('sound-feedback')).toHaveText(text.soundOn);
+ await setSoundEffects(p,true);await openPanel(p,'settings',locale);
  // P9-09: the effects keep their own running context; the bell preview's context closes after playing.
  const effectContexts=await p.evaluate(()=>(window as any).__bellContexts.length);
  await button(p,text.previewBell).click();

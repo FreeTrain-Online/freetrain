@@ -16,7 +16,7 @@ async function range(p:Page,ja=false,from=[30,27,1],to=[33,27]){
  const t=text(ja);for(const [name,n] of [[t.fromX,from[0]],[t.fromY,from[1]],[t.level,from[2]],[t.toX,to[0]],[t.toY,to[1]]] as const)if(await p.getByLabel(name,{exact:true}).count())await p.getByLabel(name,{exact:true}).fill(String(n));
  await p.getByRole('button',{name:t.check,exact:true}).click();
 }
-async function confirm(p:Page,ja=false){await p.getByRole('button',{name:text(ja).confirm,exact:true}).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);await expect(p.locator('.command-feedback')).toContainText(ja?'サーバーで確定':'Confirmed by server');await expect(p.locator('canvas')).toHaveAttribute('data-presentation','ready');}
+async function confirm(p:Page,ja=false){await p.getByRole('button',{name:text(ja).confirm,exact:true}).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);await expect(p.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');await expect(p.locator('canvas')).toHaveAttribute('data-presentation','ready');}
 async function track(p:Page){
  await p.getByRole('button',{name:'Track',exact:true}).click();await range(p);await p.getByRole('button',{name:'Confirm track change',exact:true}).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
 }

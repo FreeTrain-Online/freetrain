@@ -112,10 +112,10 @@ Friday 10:30 world.
 Y4-03-06 16:58, open; loans 2 and 4, deposits 1 and 3). The clock never advances, so
 there is no timing. An EN desktop Owner, a JA 430×860 touch Operator and an EN Observer:
 
-1. The Operator holds a borrow review; the Owner holds a bankruptcy-rule draft.
+1. The Operator holds a borrow review; the Owner has the bankruptcy rule open.
 2. The Operator's own borrow is accepted, withdraws its stale review with the
    source message, and a second command on the same quote is `staleRevision`. The
-   Owner's draft stays valid and applies once. The Operator's rule command is
+   Owner's choice is not stale and applies at once (no Apply since 8 December). The Operator's rule command is
    `notAuthorized`.
 3. The Owner borrows 3,000,000 for five years; the acknowledgement is lost after the
    server accepted it. The browser shows the unresolved outcome, reconnects and

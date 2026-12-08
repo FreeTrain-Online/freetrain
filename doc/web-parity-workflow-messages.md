@@ -2,7 +2,9 @@
 
 **Delivered at bundled browser/portable scope.** ExAV's two ways of showing an error, the status
 bar and the message box, are one local message system in the browser:
-- **status line** (default): each error shows for the display time, 1–10 s (default 3);
+- **news ticker** (default, ExAV's status bar): each message is the ticker's latest line until a
+  newer one replaces it (owner direction 8 December, OWNER-MESSAGE-TICKER-2026-12-08, which retired
+  the timed status line and its 1–10 s display time);
 - **message box**: each error stays until the player dismisses it;
 - **unexpected errors** always stay, and give details for a bug report;
 - every cue is **silent** (P9-D017). The error icon and a screen-reader announcement carry it.
@@ -20,10 +22,10 @@ The P9-08 section of the [delivery record](parity/workflow-delivery.json) is gen
 `scripts/reconcile-workflow-delivery.py`. It does four things:
 - binds all 14 P9-08 actions (7 residue, 7 closures of the P8-27 `options-boundary`) to production
   destinations and witnesses;
-- re-derives the five status-timing fixtures in closed form and checks the timed/persistent and
-  silent-cue fixtures;
-- reads the preference's storage key, defaults and the 1–10 s range from its module;
-- records the four rows, seven adaptations and two findings below.
+- re-derives the five status-timing fixtures in closed form as the source record (the port retired
+  the timer) and checks the timed/persistent and silent-cue fixtures;
+- reads the preference's storage key and defaults from its module;
+- records the four rows, eight adaptations and two findings below.
 
 ```sh
 python3 scripts/reconcile-workflow-delivery.py --check       # regenerate and compare
@@ -33,20 +35,23 @@ deno test -A --no-check web/tests/messages.test.ts           # timing, routing, 
 
 ## What the player gets
 
-- **Settings → Error message display** (`message-style`, `message-display-time`). Source:
-  ConfigDialog エラーメッセージの表示.
-  - **Presentation**: Show in the status bar (default) or Show a message box.
-  - **Display time**: a 1–10 s slider, 3 s by default. As in ExAV, it is enabled only for the
-    status bar.
+- **Settings → Game message display** (`message-style`, `news-ticker`). Source: ConfigDialog
+  エラーメッセージの表示 (ゲームメッセージの表示).
+  - **Show news ticker** comes first.
+  - **Error message presentation** (errors only; notices and progress always go to the ticker, and an unexpected client error always opens a box): Show in the news ticker (default; ExAV's status bar) or Show a message box.
+  - There is no display time (OWNER-MESSAGE-TICKER-2026-12-08). A stored `"status"` style reads as
+    the ticker, and a stored display time is ignored.
   - Changes apply at once and are kept in this browser only (`freetrain-online.messages.v1`).
     They are never world state, and peers keep their own choices.
-- **Status line** (lower left). It shows one message: a rejection or connection failure with the
-  error icon, or the "Confirmed by server" confirmation without it.
-  - It clears on the first 500 ms tick strictly after the display time, so a message stays for
-    between N and N + 0.5 s.
-  - A new message restarts the time, and a new command clears the line while it waits.
-  - The line is a polite live region. Errors have an "Error:" cue for screen readers through the
-    icon's CSS alternative text, so the visible text stays exactly the message.
+- **No status line.** The timed line at the lower left is gone. A rejection or connection failure
+  is the ticker's latest line instead. When the ticker is hidden there is no visible fallback.
+- **No confirmation or draft notes.** By owner direction, an accepted command posts no message
+  ("Confirmed by server" is gone), and a station draft discarded by a session change is not
+  reported. Both were debug-level noise. The hidden live region carries the command result as
+  `data-feedback` for tests only; nothing is announced.
+  - A visually hidden polite live region announces each such message once. A new command clears
+    it while it waits, so a repeated message is heard again. Errors have an "Error:" cue through
+    the icon's CSS alternative text, so the region's text stays exactly the message.
 - **Message boxes**. With Show a message box, each error is a card among the notices at the lower
   left. The card has the error icon, the message and **OK**, and is announced as an alert.
   - It never takes focus or pauses shared time.
@@ -73,7 +78,7 @@ deno test -A --no-check web/tests/messages.test.ts           # timing, routing, 
   an open panel.
   - It has no visible label, only the message; screen readers name the group "News".
   - It is at most 600 px wide and narrows with the window (`min(600px, 100vw − 560px)`, never under
-    160 px), leaving room for the status line. It shrinks first when the row is short. The zoom and camera
+    160 px). It shrinks first when the row is short. The zoom and camera
     controls keep their size.
   - **Collapsed**, it shows exactly one message: the latest, with its game time and an error icon
     for errors.
@@ -84,8 +89,8 @@ deno test -A --no-check web/tests/messages.test.ts           # timing, routing, 
     - rejections;
     - connection and unexpected errors;
     - clock halts;
-    - the P8 rescue (when its message is enabled), loan-warning and market notices. These keep
-      their own approved cards, and the halt keeps its chip.
+    - the P8 rescue (always; its show-message switch is gone), loan-warning and market notices.
+      These keep their own approved cards, and the halt keeps its chip.
   - It is not a live region, so nothing is announced twice. On screens under 640 px it takes the
     space left in the control row.
 
@@ -109,32 +114,35 @@ deno test -A --no-check web/tests/messages.test.ts           # timing, routing, 
 
 | Fixture | Source | Port |
 | --- | --- | --- |
-| `msg-on-phase` / `msg-default-off-phase` | 3 s, cleared at 3500 / 3250 ms | Same (`statusClearTick`, the 500 ms tick) |
-| `msg-minimum` / `msg-maximum` | 1 s from 100 ms → 1500; 10 s → 10499 | Same |
-| `msg-replaced` | Replaced at 2000 → cleared at 5250 | Same: a new message restarts the time |
-| `error-status-mode` | Status text, error icon, `MessageBeep` ungated | Timed, icon, announced, **silent** |
+| `msg-on-phase` / `msg-default-off-phase` | 3 s, cleared at 3500 / 3250 ms | Retired: the ticker keeps the message (P9-08-A08) |
+| `msg-minimum` / `msg-maximum` | 1 s from 100 ms → 1500; 10 s → 10499 | Retired |
+| `msg-replaced` | Replaced at 2000 → cleared at 5250 | A newer message replaces the ticker line |
+| `error-status-mode` | Status text, error icon, `MessageBeep` ungated | Ticker line, icon, announced, **silent** |
 | `error-box-mode` | Modal box, clock stopped by the modal loop | Persistent, announced, silent, time runs |
-| `opt-display-time-zero` / `-eleven` | Options dialog throws (P9-F014) | Falls back to 3 |
+| `opt-display-time-zero` / `-eleven` | Options dialog throws (P9-F014) | Retired: a stored display time is ignored |
 
 ## Adaptations
 
 - **P9-08-A01 — the message box.** It is a persistent, non-modal card with OK. Shared time never
   pauses for a panel or dialog (P9-F003), and the card does not take focus.
 - **P9-08-A02 — controls.** The radio pair is a select, because the shell keeps its controls
-  square. The choice applies at once and persists per browser, with a per-field fallback.
+  square, below Show news ticker. The choice applies at once and persists per browser, with a
+  per-field fallback.
 - **P9-08-A03 — ErrorMessageBox and bug reports.** The browser copies a text report instead of
   writing log and save files. The report adds what a bug report needs and never carries the world.
   No report site is linked.
 - **P9-08-A04 — command results.** Rejected commands and connection failures (unavailable,
   unresolved, failed leave) are errors. They are read synchronously from the shell model, so none is
   lost.
-  - "Confirmed by server" uses the same display time. This replaces the fixed 4 s and the
-    [UX contract](web-game-ux.md) rule that failures stay in the status line.
+  - An accepted command posts no message ("Confirmed by server" was removed by owner direction).
   - Failures still stay beside the tool or panel edit that caused them, and in the ticker.
 - **P9-08-A05 — the news ticker.** A port addition, described above.
 - **P9-08-A06 — start-up progress.** Content is bundled, so there is no per-plugin progress. The
   session gate's polite status reports loading, connecting and synchronizing.
 - **P9-08-A07 — repeated client errors.** The same unexpected error again within 5 s is posted once.
+- **P9-08-A08 — status line retired (OWNER-MESSAGE-TICKER-2026-12-08).** ExAV's status-bar style
+  shows messages in the news ticker. The port has no visible status line, no display time and no
+  500 ms clearing tick. The P9-02 timing fixtures stay as the source record.
 
 ## Findings
 
@@ -151,7 +159,7 @@ deno test -A --no-check web/tests/messages.test.ts           # timing, routing, 
 
 | Row | Status | Remaining |
 | --- | --- | --- |
-| MAN-A15 | partial | Error options delivered beside the shared bankruptcy controls. Effects (P9-09) and the option sweep (P9-14) remain. |
+| MAN-A15 | partial | Game-message options delivered beside the shared bankruptcy controls (the display time retired with the status line). Effects (P9-09) and the option sweep (P9-14) remain. |
 | MAN-M06 | partial | Options → error-message presentation delivered. Sound effects (P9-09) and the remaining options (P9-14) remain; BGM stays deferred. |
 | MAN-O11 | partial | Copyable error details with build/content identity. About and installed-content diagnostics remain with P9-13. |
 | MAN-W12 | partial | Failures are explained and reportable. Save-compatibility diagnosis (P9-13/P10) and the help text (P9-HELP) remain. |
@@ -189,3 +197,12 @@ The new strings have EN/JA locale keys.
 - Browser contexts start with the ticker off unless a spec opts in
   (`test.use({ newsTicker: true })`), because it sits in the map's lower right corner, as the
   minimap does.
+
+## Owner revision (8 December, later)
+
+OWNER-MESSAGE-TICKER-2026-12-08: Settings → Error message display became **Game message
+display**, with Show news ticker first. Its status-bar choice reads **Show in the news ticker**,
+and the timed status line, display-time slider and 500 ms clearing tick were removed. Such messages
+show only as the ticker's latest line, with a hidden live region for screen readers. The rescue
+notice always reaches the ticker, since the bankruptcy show-message switch is gone. The
+"Confirmed by server" and discarded-station-draft notes were removed altogether.

@@ -17,7 +17,7 @@ async function target(page:Page,from=[30,27],to=[34,27],level=1,ja=false){
  await page.getByRole('button',{name:ja?'経路をプレビュー':'Preview route',exact:true}).click();
  await expect(page.getByTestId('rail-status')).toContainText(ja?'施工可能':'route is legal');
 }
-async function confirm(page:Page,ja=false){await page.getByRole('button',{name:ja?'線路の変更を確定':'Confirm track change',exact:true}).click();await expect(page.getByTestId('rail-route')).toHaveCount(0);await expect(page.locator('.command-feedback')).toContainText(ja?'サーバーで確定':'Confirmed by server');await expect(page.getByRole('button',{name:ja?'線路の変更を確定':'Confirm track change',exact:true})).toBeDisabled();}
+async function confirm(page:Page,ja=false){await page.getByRole('button',{name:ja?'線路の変更を確定':'Confirm track change',exact:true}).click();await expect(page.getByTestId('rail-route')).toHaveCount(0);await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');await expect(page.getByRole('button',{name:ja?'線路の変更を確定':'Confirm track change',exact:true})).toBeDisabled();}
 async function click(page:Page,x:number,y:number,z=1,mode:'click'|'hover'|'shift'|'preview'='click'){
  const p=await page.locator('canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return {x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});
  if(mode==='preview'){await page.mouse.move(p.x,p.y);await page.getByRole('button',{name:'Preview route',exact:true}).click();await page.locator('canvas').focus();}
@@ -52,7 +52,7 @@ test('hover previews and Shift-click nodes build one continuous route without pr
   await assertExact(await save(page),bytes,"await save(page)");
   await click(page,38,27);
   await expect(page.getByTestId('rail-route')).toHaveCount(0);
-  await expect(page.locator('.command-feedback')).toContainText('Confirmed by server');
+  await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
   const built=await state(page);
   await assertExact(built.mixed.voxels.filter((v:any)=>v.traffic?.rail).map((v:any)=>[v.position.x,v.position.y]).sort(),[...expected].sort(),"built.mixed.voxels.filter((v:any)=>v.traffic?.rail).map((v:any)=>[v.position.x,v.position.y]).sort()");
   expect(built.mixed.journalCursor).toBe('1');
@@ -78,7 +78,7 @@ test('a plain endpoint click builds exactly once and never builds an illegal end
   await expect(page.getByTestId('rail-status')).toHaveText('Choose two different points.');
   expect(commands).toBe(0);await assertExact(await save(page),bytes,"await save(page)");
   await click(page,32,27);
-  await expect(page.locator('.command-feedback')).toContainText('Confirmed by server');
+  await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
   const built=await state(page);
   await assertExact(built.mixed.voxels.filter((v:any)=>v.traffic?.rail).map((v:any)=>v.position.x).sort(),[30,31,32],"built.mixed.voxels.filter((v:any)=>v.traffic?.rail).map((v:any)=>v.position.x).sort()");
   await page.keyboard.press('Enter');
@@ -103,7 +103,7 @@ test(`a final ${closeMode==='shift'?'Shift':'plain'} click on the initial node b
   expect(preview.cost).toBe('96000000');
   await assertExact(await save(page),bytes,"await save(page)");
   await click(page,30,27,1,closeMode);
-  await expect(page.locator('.command-feedback')).toContainText('Confirmed by server');
+  await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
   const built=await state(page),rails=built.mixed.voxels.filter((v:any)=>v.traffic?.rail);
   expect(rails.map((v:any)=>v.position).sort((a:any,b:any)=>a.x-b.x||a.y-b.y)).toEqual(preview.cells.map((c:any)=>c.position).sort((a:any,b:any)=>a.x-b.x||a.y-b.y));
   expect(built.mixed.journalCursor).toBe('1');
@@ -200,7 +200,7 @@ for (const focus of ['map', 'preview button', 'preview form']) {
    await assertExact(await save(page),before,"await save(page)");expect(commands).toBe(0);
    await page.keyboard.press('Enter');
    await expect(page.getByTestId('rail-route')).toHaveCount(0);
-   await expect(page.locator('.command-feedback')).toContainText('Confirmed by server');
+   await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
    await expect(primary).toBeDisabled();
    expect((await state(page)).mixed.voxels).toHaveLength(5);
    await canvas.focus();await page.keyboard.press('Enter');

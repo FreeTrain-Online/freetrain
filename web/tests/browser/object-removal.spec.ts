@@ -37,7 +37,7 @@ async function build(page:Page,tool:'Track'|'Bridge',from:number[],to:number[],l
  for(const [label,value] of [['Start X',from[0]],['Start Y',from[1]],['End X',to[0]],['End Y',to[1]],['Track level',level]] as const)await page.getByLabel(label,{exact:true}).fill(String(value));
  await page.getByRole('button',{name:'Preview route',exact:true}).click();
  await page.getByRole('button',{name:tool==='Track'?'Confirm track change':'Confirm bridge change',exact:true}).click();await expect(page.getByTestId('rail-route')).toHaveCount(0);
- await expect(page.locator('.command-feedback')).toContainText('Confirmed by server');
+ await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
 }
 
 test('Track defaults to Lay and one Remove line previews, cancels and removes tracks plus bridges across a gap in both peers',async({page,browser})=>{
@@ -81,7 +81,7 @@ test('Japanese narrow two-point removal accepts keyboard coordinates and confirm
   await previewRemovalLine(page,[1,0],[1,2],4,true);await expect(page.locator('canvas')).toHaveAttribute('data-removal-path-cells','3');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 
-  await page.locator('canvas').focus();await page.keyboard.press('Enter');await expect(page.locator('.command-feedback')).toContainText('サーバーで確定');
+  await page.locator('canvas').focus();await page.keyboard.press('Enter');await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
   await expect.poll(async()=>(await state(page)).mixed.voxels.length).toBe(1);
  }finally{const s=await state(page);await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:original});await context.close();}
 });
@@ -110,7 +110,7 @@ test('Remove clears a forest while preserving its terrain and rejects bare groun
  try{
   await replace(page,terrain);await revealForest(page);const before=await state(page);await remove(page).click();
   await click(page,0,-58);await expect(confirm(page)).toBeEnabled();await expect(page.getByTestId('remove-target')).toContainText('Forest');
-  await assertExact(await state(page),before,"await state(page)");await confirm(page).click();await expect(page.locator('.command-feedback')).toContainText('Confirmed by server');await expect(confirm(page)).toBeDisabled();
+  await assertExact(await state(page),before,"await state(page)");await confirm(page).click();await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');await expect(confirm(page)).toBeDisabled();
   const after=await state(page);expect(after.terrain.occupants.every((o:any)=>o.forest===null)).toBe(true);
   await assertExact(after.terrain.cells,before.terrain.cells,"after.terrain.cells");expect(after.mixed).toBeUndefined();expect(after.tick).toBe(before.tick);
   await click(page,16,-33);await expect(confirm(page)).toBeDisabled();await expect(page.getByTestId('remove-status')).toContainText('Modify terrain');
@@ -151,6 +151,6 @@ test('Japanese narrow Remove keeps selection reachable and confirms a forest wit
   await revealForest(page,true);await remove(page,true).click();expect(await page.evaluate(()=>scrollX)).toBe(0);await click(page,0,-58);await expect(confirm(page,true)).toBeEnabled();await expect(page.getByTestId('remove-target')).toContainText('森林');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 
-  await page.keyboard.press('Enter');await expect(page.locator('.command-feedback')).toContainText('サーバーで確定');await expect(confirm(page,true)).toBeDisabled();expect((await state(page)).terrain.occupants.every((o:any)=>o.forest===null)).toBe(true);
+  await page.keyboard.press('Enter');await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');await expect(confirm(page,true)).toBeDisabled();expect((await state(page)).terrain.occupants.every((o:any)=>o.forest===null)).toBe(true);
  }finally{const s=await state(page);await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:original});await context.close();}
 });

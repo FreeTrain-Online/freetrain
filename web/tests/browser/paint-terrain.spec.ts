@@ -37,7 +37,7 @@ test('held painting and Shift reversal keep terrain visible across every revisio
   const other=await pixel(page,24,20);await page.mouse.move(other.x,other.y);const before=await revision(page);await expect.poll(()=>revision(page)).toBeGreaterThan(before);
   await page.mouse.up();await expect(page.getByTestId('paint-status')).toHaveAttribute('data-active','false');
  // Intentional bounded absence window: verify no delayed writes/repeats after the observed cancellation or stop.
-  await expect(page.locator('.command-feedback')).toContainText('Confirmed');const stopped=await revision(page);await page.waitForTimeout(350);expect(await revision(page)).toBe(stopped);
+  await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');const stopped=await revision(page);await page.waitForTimeout(350);expect(await revision(page)).toBe(stopped);
   const raised=await state(page);expect(raised.terrain.occupants.some((o:any)=>o.ne>0)).toBe(true);expect(raised.paused).toBe(true);
   const sum=(s:any)=>s.terrain.cells.reduce((n:number,c:any)=>n+16*c.ground,0)+s.terrain.occupants.reduce((n:number,o:any)=>n+o.ne+o.se+o.sw+o.nw,0);
   await page.keyboard.down('Shift');await page.mouse.move(other.x,other.y);await page.mouse.down();

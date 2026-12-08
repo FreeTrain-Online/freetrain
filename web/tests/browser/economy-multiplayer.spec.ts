@@ -23,7 +23,7 @@ async function rows(p:Page,ids:string[]){
  await expect.poll(()=>p.getByTestId('bank-loan-table').locator('tbody tr').evaluateAll(e=>e.map(r=>r.getAttribute('data-id')))).toEqual(ids);
 }
 
-test('P8-24 EN Owner, JA Operator and Observer: a settings draft survives trading, concurrent borrowing, a lost receipt, role denials, cold rejoin and world replacement',
+test('P8-24 EN Owner, JA Operator and Observer: a rule choice stays valid across trading, concurrent borrowing, a lost receipt, role denials, cold rejoin and world replacement',
  async({page,browser,baseURL,sessions})=>{
  test.setTimeout(180000);const [en,ja]=texts;
  const errors:string[]=[];let socket:WebSocketRoute|undefined,lose=false,last:any,commands=0;const receipts:any[]=[];
@@ -50,13 +50,12 @@ test('P8-24 EN Owner, JA Operator and Observer: a settings draft survives tradin
   const start=await download(page);expect(loanIds(start)).toEqual(['2','4']);
   const canvas=page.locator('canvas.world-canvas');await canvas.evaluate(el=>el.dataset.instance='economy-multiplayer');
 
-  // The JA Operator holds a MAX borrow review; the EN Owner holds a bankruptcy-rule draft.
+  // The JA Operator holds a MAX borrow review; the EN Owner has the bankruptcy rule open.
   await openPanel(operator,'bank','ja');
   await operator.getByTestId('bank-loan-max').tap();await operator.getByTestId('bank-action-borrow').tap();
   await expect(operator.getByTestId('bank-review')).toBeVisible();
   await openPanel(page,'settings');
-  const rule=page.getByTestId('bankruptcy-settings'),apply=rule.getByRole('button',{name:en.bankruptcyApply,exact:true});
-  await page.getByTestId(`bankruptcy-increment-${E11}`).check();await expect(apply).toBeEnabled();
+  const rule=page.getByTestId('bankruptcy-settings');
 
   // The Operator's own trade (a raw borrow on a fresh quote) withdraws its stale review.
   const held=await quote(operator);
@@ -69,10 +68,8 @@ test('P8-24 EN Owner, JA Operator and Observer: a settings draft survives tradin
   const again=await operatorSession.command({type:'command',requestId:'p8-24-operator-again',expectedWorldEpoch:held.worldEpoch,
    payload:{kind:'borrowBank',query:held.query,years:1,amount:'1000000'}});
   expect(again.type==='rejected'&&again.code).toBe('staleRevision');
-  // The rule draft compares values only: unrelated trading keeps it, and the Owner applies it.
-  await expect(page.getByTestId('bankruptcy-stale')).toHaveCount(0);await expect(apply).toBeEnabled();
-  await expect(page.getByTestId(`bankruptcy-increment-${E11}`)).toBeChecked();
-  await apply.click();
+  // The rule compares values only: unrelated trading does not make the Owner's choice stale, and it applies at once.
+  await page.getByTestId(`bankruptcy-increment-${E11}`).check();
   await expect(rule.getByTestId('bankruptcy-status')).toHaveText(en.bankruptcyApplied);
   expect((await state(page)).mixed.bankruptcyIncrement).toBe(E11);
   // Operators cannot change the shared rule by any path.

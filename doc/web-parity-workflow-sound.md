@@ -38,13 +38,8 @@ deno test -A --no-check web/tests/sound-effects.test.ts      # limiter, triggers
   pair (`menuItem_soundEffect`, `menuItem_enableSoundEffect`, `menuItem_disableSoundEffect`) are
   one item with a horizontal on/off switch: green when on, grey when off. It is a `switch` with
   `aria-checked`; choosing it flips the switch in place and the menu stays open.
-- **Settings → Sound effects** (`sound`): a **Play sound effects** checkbox (効果音を鳴らす) and a
-  status line:
-  - *Sound effects on* / *Sound effects off*;
-  - *Sound effects start at your next click or key press*, while the browser has not yet allowed
-    sound;
-  - *This browser cannot play sound*, with the switch disabled, where Web Audio is missing;
-  - *Sound could not play. Click or press a key to try again.*
+- The Settings panel no longer repeats the switch or its status texts (owner direction
+  8 December). Where Web Audio is missing, the menu item is disabled.
 - The choice applies at once and is kept in this browser only (`freetrain-online.sound.v1`,
   default on, falling back to on for a missing or invalid value). It is never world state, and peers
   keep their own choices.
@@ -99,8 +94,7 @@ deno test -A --no-check web/tests/sound-effects.test.ts      # limiter, triggers
   when on and grey when off.
 - **P9-09-A02 — starting audio.** Browsers refuse audio before a user activation. The first
   trusted click or key press with the switch on resumes Web Audio and unlocks the bell element with
-  a muted play. Until then the status says sound starts at the next click or key press. Nothing heard
-  is queued for later.
+  a muted play. Nothing heard before then is queued for later.
 - **P9-09-A03 — a turn is one applied publication.** The browser sees the simulation through
   publications (5 Hz for railway worlds), so each applied publication is one turn. The triggers are
   read from the published state:
@@ -116,8 +110,8 @@ deno test -A --no-check web/tests/sound-effects.test.ts      # limiter, triggers
 - **P9-09-A05 — purchase and placement.** The sound plays once, asynchronously, when the server
   accepts this player's own purchase, placement or removal. A browser never blocks for a sound, and
   a rejected command must stay silent. A reverse is silent, as in the source.
-- **P9-09-A06 — audio unavailable.** Without Web Audio the switch and both menu items are disabled,
-  the status says so and the stored choice is kept. ExAV turns the option off without saving it.
+- **P9-09-A06 — audio unavailable.** Without Web Audio the Sound effects menu item is disabled
+  and the stored choice is kept. ExAV turns the option off without saving it.
 
 ## Finding
 
@@ -133,11 +127,11 @@ deno test -A --no-check web/tests/sound-effects.test.ts      # limiter, triggers
 | --- | --- | --- |
 | MAN-A15 | partial | Effects and bells behind one switch with browser gesture handling. The remaining ConfigDialog options are P9-14; BGM stays deferred. |
 | MAN-D05 | partial | Bells and the three bundled effects play; debug tools, external music and Windows setup stay excluded. Content and error diagnosis remain with P9-13. |
-| MAN-M06 | partial | Settings → Sound effects delivered beside the error-message presentation (P9-08). Music stays deferred; the option sweep is P9-14. |
+| MAN-M06 | partial | Game → Settings → Sound effects delivered beside the game-message presentation (P9-08). Music stays deferred; the option sweep is P9-14. |
 
 The two consumer texts in `RepeatableSoundEffectImpl.cs` are `Debug.Print` queue counters,
 developer output that players never see. The switch wording is new EN/JA locale keys
-(`soundEffects`, `playSoundEffects` and the status texts).
+(`soundEffects`).
 
 The P8-22 [registered-contribution record](parity/registered-contributions.json) closes the
 `effect-sounds` data file (`trunk/core/res/{train,construction,vehiclePurchase}.wav`) at runtime.

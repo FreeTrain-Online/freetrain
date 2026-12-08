@@ -1,9 +1,10 @@
 <script lang="ts">
   // P9-08 news ticker (OWNER-NEWS-TICKER-2026-12-08, a port addition; ExAV keeps no message history).
-  // Collapsed, it shows exactly one message: the latest. Activating it expands a read-only, scrollable
-  // log of earlier messages, newest first. It sits to the left of the map controls and is a local
-  // Settings switch (default on). It is not a live region: the status line and persistent messages
-  // already announce each message once.
+  // Collapsed, it shows exactly one message: the latest (OWNER-MESSAGE-TICKER-2026-12-08: it replaces the
+  // timed status line). Activating it expands a
+  // read-only, scrollable log of earlier messages, newest first. It sits to the left of the map controls
+  // and is a local Settings switch (default on). It is not a live region: the hidden announcement and
+  // persistent messages already announce each message once.
   import { tickerLog } from './lib/messages.ts';
   let { lines, latestKind, text }: {
     /** Newest first. */
@@ -12,8 +13,8 @@
     text: { newsTicker: string; newsTickerEmpty: string; newsTickerExpand: string; newsTickerCollapse: string; newsTickerLog: string; messageErrorPrefix: string };
   } = $props();
   let expanded = $state(false);
-  let toggle = $state<HTMLButtonElement>(), log = $state<HTMLTextAreaElement>();
   const latest = $derived(lines[0]);
+  let toggle = $state<HTMLButtonElement>(), log = $state<HTMLTextAreaElement>();
   // A new message scrolls the open log back to the newest line.
   $effect(() => { void lines.length; if (log) log.scrollTop = 0; });
   function collapse() { expanded = false; toggle?.focus({ preventScroll: true }); }

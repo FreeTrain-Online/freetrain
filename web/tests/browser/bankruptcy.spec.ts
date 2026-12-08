@@ -29,7 +29,7 @@ async function invest(p:Page,requestId:string){
  return {type:'command' as const,requestId,expectedWorldEpoch:s.worldEpoch,payload:{kind:'investStadium' as const,query,action:'reinforce',expectedCost:'10000000'}};
 }
 
-test('P8-08 bankruptcy: Owner-only shared increment, per-browser message, exact top-ups and notices for peers, stale drafts and restart',
+test('P8-08 bankruptcy: Owner-only shared increment applied on choice, exact top-ups and notices for peers, and restart',
  async({page,browser,baseURL,worldServer,sessions})=>{
  test.setTimeout(180000);const [en,ja]=texts;
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
@@ -46,20 +46,20 @@ test('P8-08 bankruptcy: Owner-only shared increment, per-browser message, exact 
   const operatorSession=await sessions.observe(operator,'operator');
   await peer.goto('/');await ready(peer,'ja');await operator.goto('/');await ready(operator);await operatorSession.ready();
 
-  // Source defaults: 10,000,000,000 and the message on. Only the Owner may apply.
+  // Source default: 10,000,000,000. Only the Owner may change it. Owner direction 8 December: the source's
+  // show-message switch is not ported (every rescue is announced), and a choice applies at once, with no
+  // Apply or Cancel.
   await openPanel(page,'settings');await openPanel(peer,'settings','ja');await openPanel(operator,'settings');
   await expect(settings(page).getByRole('heading')).toHaveText(en.bankruptcySettings);
   await expect(radio(page,E10)).toBeChecked();await expect(radio(page,E10)).toBeEnabled();
-  await expect(settings(page).getByTestId('bankruptcy-message')).toBeChecked();
+  await expect(settings(page).getByRole('checkbox')).toHaveCount(0);await expect(settings(page).getByRole('button')).toHaveCount(0);
   await expect(settings(page).getByRole('radio')).toHaveCount(3);
   await expect(settings(page).locator('label.choice')).toHaveText(['¥10,000,000,000','¥100,000,000,000','¥1,000,000,000,000']);
   for(const [p,t] of [[peer,ja],[operator,en]] as const){
    await expect(radio(p,E10)).toBeChecked();await expect(radio(p,E11)).toBeDisabled();
    await expect(settings(p).getByTestId('bankruptcy-owner-only')).toHaveText(t.bankruptcyOwnerOnly);
-   await expect(settings(p).getByRole('button',{name:t.bankruptcyApply,exact:true})).toBeDisabled();
   }
   await expect(settings(peer).getByText(ja.bankruptcyIncrement,{exact:true})).toBeVisible();
-  await expect(settings(peer).getByText(ja.bankruptcyShowMessage,{exact:true})).toBeVisible();
   // The server refuses non-Owners and unoffered values without changing anything.
   const denied=await operatorSession.command({type:'command',requestId:'p8-08-operator',expectedWorldEpoch:(await state(page)).worldEpoch,
    payload:{kind:'configureBankruptcy',expectedIncrement:E10,increment:E11}});
@@ -68,28 +68,21 @@ test('P8-08 bankruptcy: Owner-only shared increment, per-browser message, exact 
    payload:{kind:'configureBankruptcy',expectedIncrement:E10,increment:'50000000000'}});
   expect(unoffered.type==='rejected'&&unoffered.code).toBe('invalidInput');
 
-  // The Owner applies 100,000,000,000 through the panel; both peers follow.
-  await radio(page,E11).check();
-  await owner.acceptedAction(()=>settings(page).getByRole('button',{name:en.bankruptcyApply,exact:true}).click());
+  // The Owner chooses 100,000,000,000 in the panel, which applies it; both peers follow.
+  await owner.acceptedAction(()=>radio(page,E11).check());
   await expect(settings(page).getByTestId('bankruptcy-status')).toHaveText(en.bankruptcyApplied);
   for(const p of [page,peer,operator])await expect(radio(p,E11)).toBeChecked();
   expect((await state(page)).mixed.bankruptcyIncrement).toBe(E11);
 
-  // A stale draft: the Owner picks 10^12, the rule changes elsewhere (a raw Owner
-  // command), and the panel refuses to apply until Cancel shows the current value.
-  await radio(page,E12).check();
+  // A change made elsewhere (a raw Owner command) shows at once; the next choice applies against it,
+  // and the applied amount is what Settings shows after closing and reopening.
   const elsewhere=await owner.command({type:'command',requestId:'p8-08-elsewhere',expectedWorldEpoch:(await state(page)).worldEpoch,
    payload:{kind:'configureBankruptcy',expectedIncrement:E11,increment:E10}});
   expect(elsewhere.type).toBe('accepted');
-  await expect(settings(page).getByTestId('bankruptcy-stale')).toHaveText(en.bankruptcyStale);
-  await expect(settings(page).getByRole('button',{name:en.bankruptcyApply,exact:true})).toBeDisabled();
-  await expect(radio(page,E12)).toBeChecked();await expect(radio(peer,E10)).toBeChecked();
-  await settings(page).getByRole('button',{name:en.bankruptcyCancel,exact:true}).click();
-  await expect(radio(page,E10)).toBeChecked();await expect(settings(page).getByTestId('bankruptcy-stale')).toHaveCount(0);
-  // The draft survives closing and reopening Settings.
-  await radio(page,E11).check();await openPanel(page,'help');await openPanel(page,'settings');
-  await expect(radio(page,E11)).toBeChecked();
-  await owner.acceptedAction(()=>settings(page).getByRole('button',{name:en.bankruptcyApply,exact:true}).click());
+  for(const p of [page,peer])await expect(radio(p,E10)).toBeChecked();
+  await owner.acceptedAction(()=>radio(page,E11).check());
+  await openPanel(page,'help');await openPanel(page,'settings');
+  await expect(radio(page,E11)).toBeChecked();await expect(radio(peer,E11)).toBeChecked();
   for(const p of [page,peer])await settings(p).scrollIntoViewIfNeeded();
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/bankruptcy-settings-en.png`});
   await peer.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/bankruptcy-settings-ja-observer.png`});
@@ -123,27 +116,22 @@ test('P8-08 bankruptcy: Owner-only shared increment, per-browser message, exact 
   expect((await operatorSession.command(await invest(operator,'p8-08-again'))).type).toBe('accepted');
   await expect(notice(peer)).toHaveCount(1);await expect(notice(page)).toHaveCount(0);
 
-  // The Observer turns its message off (this browser only). After a world
-  // replacement at 10^12, the Owner is notified and the Observer is not.
-  await settings(peer).getByTestId('bankruptcy-message').uncheck();
-  await expect(notice(peer)).toHaveCount(0);
+  // After a world replacement at 10^12, every peer is notified again.
   await sessions.replaceSave(owner,lowFunds(),'second deficit world');
   await ready(page);await ready(peer,'ja');await ready(operator);
   await openPanel(page,'settings');await expect(radio(page,E10)).toBeChecked();
-  await radio(page,E12).check();
-  await owner.acceptedAction(()=>settings(page).getByRole('button',{name:en.bankruptcyApply,exact:true}).click());
+  await owner.acceptedAction(()=>radio(page,E12).check());
   expect((await operatorSession.command(await invest(operator,'p8-08-reinforce-e12'))).type).toBe('accepted');
   await expect(notice(page)).toHaveCount(1);await expect(notice(page)).toContainText('1 × ¥1,000,000,000,000');
   await expect(notice(operator)).toHaveCount(1);
-  await openPanel(peer,'settings','ja');await expect(settings(peer).getByTestId('bankruptcy-message')).not.toBeChecked();
-  await expect(radio(peer,E12)).toBeChecked();await expect(notice(peer)).toHaveCount(0);
+  await openPanel(peer,'settings','ja');await expect(radio(peer,E12)).toBeChecked();await expect(notice(peer)).toHaveCount(1);
   const saved=await (await page.request.get('/api/saves/download')).json();
   expect(saved.mixed.accounts.bankruptcyIncrement).toBe(E12);
   const rescued=saved.mixed.accounts.transactions.at(-1);
   expect([rescued.topUps,rescued.cashAfter,rescued.expenditure]).toStrictEqual(['1','999995000000','10000000']);
 
   // Restart: the shared increment and journal reopen exactly; history is not
-  // re-announced; each browser keeps its message preference.
+  // re-announced.
   await restartWorldServer(worldServer);
   for(const [p,secret] of [[page,''],[peer,'observer-test'],[operator,'operator-test']] as const)
    expect((await p.request.post('/api/access',{data:{secret}})).ok()).toBe(true);
@@ -151,8 +139,6 @@ test('P8-08 bankruptcy: Owner-only shared increment, per-browser message, exact 
   await assertExact((await (await page.request.get('/api/saves/download')).json()).mixed.accounts,saved.mixed.accounts,'accounts reopen exactly');
   await openPanel(page,'settings');await openPanel(peer,'settings','ja');
   await expect(radio(page,E12)).toBeChecked();await expect(radio(peer,E12)).toBeChecked();
-  await expect(settings(peer).getByTestId('bankruptcy-message')).not.toBeChecked();
-  await expect(settings(page).getByTestId('bankruptcy-message')).toBeChecked();
   await expect(notice(page)).toHaveCount(0);await expect(notice(peer)).toHaveCount(0);
   await assertExact((await state(page)).mixed.rescues,liveRescues(saved.mixed.accounts),'receipts reopen with their increment');
   expect(errors).toEqual([]);

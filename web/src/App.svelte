@@ -16,8 +16,8 @@
   import StockHoldings from './StockHoldings.svelte';
   import {createNewsTracker,newsLines,type StockNews} from './lib/stock-market.ts';
   import {companyStatus} from './lib/subsidiary-market.ts';
-  import BankruptcySettings,{type BankruptcyDraft} from './BankruptcySettings.svelte';
-  import {createRescueTracker,loadBankruptcyMessage,rescueNoticeText} from './lib/bankruptcy.ts';
+  import BankruptcySettings from './BankruptcySettings.svelte';
+  import {createRescueTracker,rescueNoticeText} from './lib/bankruptcy.ts';
   import type {AccountRescue} from './generated/contracts.ts';
   import CityOwnerInformation from './CityOwnerInformation.svelte';
   import StadiumProperties from './StadiumProperties.svelte';
@@ -60,9 +60,8 @@
   import NewsTicker from './NewsTicker.svelte';
   import ErrorDetails from './ErrorDetails.svelte';
   import MessageSettings from './MessageSettings.svelte';
-  import SoundSettings from './SoundSettings.svelte';
   import { createEffectTriggers, createWebAudioOutput, loadSoundPreferences, saveSoundPreferences } from './lib/sound-effects.ts';
-  import { dismissMessage, emptyMessages, errorDetails, errorReport, isRejection, loadMessagePreferences, postMessage, repeatsLatest, saveMessagePreferences, statusTickMs, tickMessages, tickerLine, visibleBoxes, type Message, type MessageInput, type MessageState } from './lib/messages.ts';
+  import { dismissMessage, emptyMessages, errorDetails, errorReport, isRejection, loadMessagePreferences, clearAnnouncement, postMessage, repeatsLatest, saveMessagePreferences, tickerLine, visibleBoxes, type Message, type MessageInput, type MessageState } from './lib/messages.ts';
   import { buildIdentity } from './lib/app-identity.ts';
   import type { Locale, Messages } from './lib/localization.ts';
   import PanelFrame from './PanelFrame.svelte';
@@ -87,25 +86,25 @@
   const effects = createEffectTriggers(effectOutput, position => !!map?.departureVisible(position));
   const soundAvailable = effectOutput.available;
   let soundPreferences = $state(loadSoundPreferences());
-  let soundStarted = $state(false), soundFailed = $state(false), saveBusy = $state(false);
+  let soundStarted = $state(false), saveBusy = $state(false);
   $effect(() => { saveSoundPreferences($state.snapshot(soundPreferences)); });
   // Only from a trusted click or key press: browsers refuse audio started anywhere else.
   function startSound() {
     if (!soundAvailable || !soundPreferences.effects) return;
-    soundStarted = true; soundFailed = false;
-    if (!effectOutput.enable()) soundFailed = true;
-    void audio.enable().then(ok => { if (!ok && soundPreferences.effects) { soundStarted = false; soundFailed = true; } });
+    soundStarted = true;
+    effectOutput.enable();
+    void audio.enable().then(ok => { if (!ok && soundPreferences.effects) soundStarted = false; });
   }
-  // 効果音 あり/なし (menu) and the Settings switch: saved at once, like GlobalOptions.save().
+  // 効果音 あり/なし: the Game menu switch, saved at once like GlobalOptions.save().
   function setSoundEffects(on: boolean) {
     if (!soundAvailable) return;
     soundPreferences = { effects: on };
     if (on) startSound();
-    else { soundStarted = false; soundFailed = false; audio.disable(); effectOutput.disable(); effects.reset(); }
+    else { soundStarted = false; audio.disable(); effectOutput.disable(); effects.reset(); }
   }
   let enabledContentHash = $state('');
   let enabledPacks = $state<PluginPack[]>([]), optionalCredits = $state<PluginPack>();
-  const model = createShellModel(() => createRemoteSessionClient((event, epoch) => { void audio.event(event, epoch).then(() => { if (soundStarted && !audio.enabled) { soundStarted = false; soundFailed = true; } }); }, content => { enabledPacks = content.packs; enabledContentHash = content.setHash; }), initialLocale());
+  const model = createShellModel(() => createRemoteSessionClient((event, epoch) => { void audio.event(event, epoch).then(() => { if (soundStarted && !audio.enabled) soundStarted = false; }); }, content => { enabledPacks = content.packs; enabledContentHash = content.setHash; }), initialLocale());
   const dispose = () => { model.dispose(); audio.dispose(); effects.reset(); effectOutput.dispose(); };
   // The model publishes replacement states containing validated immutable reads.
   // Preserve their identity for validation and incremental rendering caches.
@@ -126,15 +125,15 @@
   let sharesSelection=$state<string>();
   const marketNews=createNewsTracker();
   let newsNotices=$state<{id:string;entry:StockNews}[]>([]);
-  // P8-08: shared increment draft (kept by the shell), this browser's message
-  // preference, and one non-blocking notice per rescue receipt (ECON-D006).
-  let bankruptcyDraft=$state<BankruptcyDraft>();
-  let showBankruptcyMessage=$state(loadBankruptcyMessage());
+  // P8-08: one non-blocking notice per rescue receipt (ECON-D006). Owner direction 8 December:
+  // ExAV's 破産時にメッセージを表示 switch is gone; every rescue is always announced and always
+  // enters the news ticker.
   let bankruptcyNotices=$state<{id:string;rescue:AccountRescue}[]>([]);
   const rescueTracker=createRescueTracker();
-  // P9-08 (P9-D005, P9-D017): one local message system. Errors go to the timed status line or to
-  // persistent messages by preference; unexpected client errors are always persistent with details
-  // (ErrorMessageBox). Every message also enters the news ticker's history (OWNER-NEWS-TICKER-2026-12-08).
+  // P9-08 (P9-D005, P9-D017): one local message system. Every message is the news ticker's latest line
+  // and enters its history (OWNER-NEWS-TICKER-2026-12-08). Errors
+  // also become persistent messages when the preference asks; unexpected client errors always do, with
+  // details (ErrorMessageBox). There is no timed status line (OWNER-MESSAGE-TICKER-2026-12-08).
   type MessageText = (text: Messages, locale: Locale) => string;
   let messagePreferences = $state(loadMessagePreferences());
   let messageState = $state.raw<MessageState<MessageText>>(emptyMessages());
@@ -236,7 +235,7 @@
       recent: text.reportRecent, steps: text.reportSteps, none: text.reportNone },
     { message: errorReportOpen.message, details: errorReportOpen.details, recent: messageState.history.slice(0, 20).map(messageLine), reportedAt: new Date() }) : '');
   const tickerLines = $derived(messageState.history.map(messageLine));
-  const statusMessage = $derived(messageState.status?.message);
+  const announcement = $derived(messageState.announcement);
   $effect(() => persistLocale(view.locale));
   $effect(() => applyScheme(scheme));
   $effect(() => { if (view.connection !== 'ready') { audio.cancel(); effects.reset(); } });
@@ -245,18 +244,17 @@
   $effect(() => { if (!live) { catalogOpen = false; panel = undefined; menu = undefined; mapSelection = undefined; navigation = undefined; creditsOpen = false; optionalCredits = undefined; licenseOpen = false; } });
   $effect(() => {
     if (read) {
-      if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); effects.reset(); if (panel === 'inspector') panel = undefined; menu = undefined; mapSelection = undefined; informationStationId=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; bankruptcyDraft=undefined; bankruptcyNotices=[]; loanNotices=[]; newsNotices=[]; sharesSelection=undefined; navigation = undefined; }
+      if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); effects.reset(); if (panel === 'inspector') panel = undefined; menu = undefined; mapSelection = undefined; informationStationId=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; bankruptcyNotices=[]; loanNotices=[]; newsNotices=[]; sharesSelection=undefined; navigation = undefined; }
       previousEpoch = read.worldEpoch;
     }
   });
   $effect(() => {
     const current=read,fresh=rescueTracker.observe(current);
-    if(!fresh.length||!showBankruptcyMessage)return;
+    if(!fresh.length)return;
     // Newest last; a burst keeps the latest four so the map stays usable.
     untrack(()=>{bankruptcyNotices=[...bankruptcyNotices,...fresh.map(r=>({id:`${current!.worldEpoch}:${r.sequence}`,rescue:r}))].slice(-4);
       for(const r of fresh)post({kind:'notice',source:'economy',historyOnly:true,gameMinute:gameMinute(),text:(t,locale)=>rescueNoticeText(r,t,locale)});});
   });
-  $effect(() => { if(!showBankruptcyMessage) bankruptcyNotices=[]; });
   // The special-rail card follows the active garage/bridge/girder/tunnel task (P9-10).
   $effect(() => { const id = specialRailId(tool); if (id) untrack(() => { if (view.catalogSelections.specialRail !== id) model.selectCatalogItem('specialRail', id); }); });
   $effect(() => {
@@ -520,14 +518,13 @@
     const unsubscribe = model.subscribe(next => {
       const previous = view.feedback; view = next;
       if (next.feedback === previous) return;
-      if (next.feedback === 'accepted') { post({ kind: 'info', source: 'command', transient: true, text: t => t.accepted }); if (next.acceptedCommand) effects.command(next.acceptedCommand); }
+      // Owner direction 8 December: acceptance posts no message ("Confirmed by server" was debug-level noise).
+      if (next.feedback === 'accepted') { if (next.acceptedCommand) effects.command(next.acceptedCommand); }
       else if (isRejection(next.feedback)) {
         const code = next.feedback;
         post({ kind: 'error', source: code === 'unavailable' || code === 'unresolved' || code === 'leaveFailed' ? 'connection' : 'command', gameMinute: gameMinute(), text: t => t[code] });
-      } else if (next.feedback === 'waiting') messageState = { ...messageState, status: undefined }; // A new command supersedes the status line; history keeps the old message.
+      } else if (next.feedback === 'waiting') messageState = clearAnnouncement(messageState); // A new command supersedes the announcement; the ticker keeps the old message.
     });
-    // MainWindow.timerStatusBarUpdate: a 500 ms tick clears an expired status message.
-    const statusTimer = setInterval(() => { messageState = tickMessages(messageState, Date.now()); }, statusTickMs);
     // Driver.threadExceptionHandler → ErrorMessageBox. Cancellations and opaque cross-origin errors carry nothing to report.
     const pageError = (event: ErrorEvent) => { if (event.error !== undefined || event.message !== 'Script error.') reportClientError(event.error ?? event.message); };
     const rejection = (event: PromiseRejectionEvent) => { if (!(event.reason instanceof DOMException && event.reason.name === 'AbortError')) reportClientError(event.reason); };
@@ -546,7 +543,7 @@
     };
     viewport(); window.addEventListener('resize', viewport); window.visualViewport?.addEventListener('resize', viewport); window.visualViewport?.addEventListener('scroll', viewport);
     window.addEventListener('pagehide', pagehide); document.addEventListener('focusin', uiFocus);
-    return () => { clearInterval(statusTimer); window.removeEventListener('error', pageError); window.removeEventListener('unhandledrejection', rejection); stopObservation(); document.removeEventListener('visibilitychange', audioVisibility); window.removeEventListener('pointerdown', soundGesture, true); window.removeEventListener('keydown', soundGesture, true); window.removeEventListener('resize', viewport); window.visualViewport?.removeEventListener('scroll', viewport); window.visualViewport?.removeEventListener('resize', viewport); window.removeEventListener('pagehide', pagehide); document.removeEventListener('focusin', uiFocus); unsubscribe(); dispose(); };
+    return () => { window.removeEventListener('error', pageError); window.removeEventListener('unhandledrejection', rejection); stopObservation(); document.removeEventListener('visibilitychange', audioVisibility); window.removeEventListener('pointerdown', soundGesture, true); window.removeEventListener('keydown', soundGesture, true); window.removeEventListener('resize', viewport); window.visualViewport?.removeEventListener('scroll', viewport); window.visualViewport?.removeEventListener('resize', viewport); window.removeEventListener('pagehide', pagehide); document.removeEventListener('focusin', uiFocus); unsubscribe(); dispose(); };
   });
 </script>
 
@@ -580,7 +577,6 @@
       {/if}
       <strong class="cash-summary" data-testid="current-funds" aria-label={`${text.cash}: ¥${new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}`} title={`${text.cash}: ¥${new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}`}>¥{new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}</strong>
       <div class="bar-end">
-        <button aria-controls="primary-panel" aria-expanded={panel === 'view'} onclick={event => openPanel('view', event.currentTarget)}>{text.view}</button>
         <button aria-controls="primary-panel" aria-expanded={panel === 'session'} onclick={event => openPanel('session', event.currentTarget)}>{text.session} · <span data-testid="participant-role">{text[view.role!]}</span></button>
         <span class="sr-only" data-testid="connection">{text[view.connection]}</span>
       </div>
@@ -618,7 +614,7 @@
           {#if menuLauncher === gameLauncher}<button class="menu-back" onclick={() => backToGame(entry.id)}><span aria-hidden="true">◂</span> {text.menu}</button>{/if}
           {#each entry.groups.map(id => menuGroups.find(g => g.id === id)!) as group (group.id)}
           <div class="menu-group" role="group" aria-labelledby={`menu-group-${group.id}`} data-menu-group={group.id}>
-          {#if entry.groups.length > 1 || menuLauncher === gameLauncher}<h3 id={`menu-group-${group.id}`}>{text[group.labelKey]}</h3>{:else}<span id={`menu-group-${group.id}`} hidden>{text[group.labelKey]}</span>{/if}
+          {#if !group.hideHeading && (entry.groups.length > 1 || menuLauncher === gameLauncher)}<h3 id={`menu-group-${group.id}`}>{text[group.labelKey]}</h3>{:else}<span id={`menu-group-${group.id}`} hidden>{text[group.labelKey]}</span>{/if}
           {#each group.items.filter(menuVisible) as item (item.sources[0])}
             {#if item.separator}<hr/>{/if}
             {#if item.target.kind === 'optional-credits'}
@@ -745,11 +741,11 @@
         {:else if panel === 'settings'}
           <SchemeSelect locale={view.locale} {scheme} onchange={value => { scheme = value; }}/>
           <LanguageSelect locale={view.locale} onchange={model.setLocale}/>
-          <TrainColorControls {model} {view} bind:draft={colorDraft}/>
-          <SoundSettings on={soundPreferences.effects} available={soundAvailable} started={soundStarted} failed={soundFailed} {text} onchange={setSoundEffects}/>
           <BellControls locale={view.locale}/>
           <MessageSettings bind:preferences={messagePreferences} {text}/>
-          <BankruptcySettings {model} {view} bind:draft={bankruptcyDraft} bind:showMessage={showBankruptcyMessage}/>
+          <BankruptcySettings {model} {view}/>
+          <!-- Owner direction 8 December: the color-test train settings come last. -->
+          <TrainColorControls {model} {view} bind:draft={colorDraft}/>
         {:else if panel === 'development'}
           <DevelopmentSettings {model} {view} bind:draft={developmentDraft}/>
         {:else if panel === 'accounts'}
@@ -801,7 +797,7 @@
   {#if errorReportOpen}<ErrorDetails report={errorReportText} {text} onclose={() => { errorReportOpen = undefined; const origin = errorReportOrigin; errorReportOrigin = undefined; if (origin?.isConnected) void tick().then(() => origin.focus({ preventScroll: true })); }}/>{/if}
   {#if live && creditsOpen}<CreditsDialog locale={view.locale} onclose={() => { creditsOpen = false; }}/>{/if}
   {#if live && licenseOpen}<LicenseDialog locale={view.locale} onclose={() => { licenseOpen = false; }}/>{/if}
-  {#if live}<p id="mutation-help" class="sr-only">{reference ? worldHint : text.observerHint}</p><p class="command-feedback" class:error={statusMessage?.kind === 'error'} data-error-cue={text.messageErrorPrefix} role="status" aria-live="polite" aria-atomic="true">{view.draftInterrupted ? text.draftInterrupted + ' ' : ''}{statusMessage ? statusMessage.text(text, view.locale) : view.feedback === 'waiting' ? text.waiting : ''}</p>
+  {#if live}<p id="mutation-help" class="sr-only">{reference ? worldHint : text.observerHint}</p><p class="command-feedback sr-only" data-feedback={view.feedback} class:error={announcement?.kind === 'error'} data-error-cue={text.messageErrorPrefix} role="status" aria-live="polite" aria-atomic="true">{announcement ? announcement.text(text, view.locale) : view.feedback === 'waiting' ? text.waiting : ''}</p>
     <section class="bankruptcy-notices" aria-label={text.economyNotices} aria-live="polite" data-testid="bankruptcy-notices">
       {#each visibleBoxes(messageState) as box (box.id)}<p class="bankruptcy-notice message-box" role="alert" data-testid="message-box" data-source={box.source}><span class="message-icon" aria-hidden="true"></span><span><span class="sr-only">{text.messageErrorPrefix}</span>{box.text(text, view.locale)}</span>{#if box.details !== undefined}<button type="button" onclick={event => openErrorReport(event.currentTarget, { message: box.text(text, view.locale), details: box.details })}>{text.messageDetails}</button>{/if}<button type="button" aria-label={text.messageDismiss} onclick={() => { messageState = dismissMessage(messageState, box.id); }}>{text.messageOk}</button></p>{/each}
       {#each bankruptcyNotices as notice (notice.id)}<p class="bankruptcy-notice" data-sequence={notice.rescue.sequence}><span>{rescueNoticeText(notice.rescue,text,view.locale)}</span><button type="button" aria-label={text.bankruptcyDismiss} onclick={() => { bankruptcyNotices = bankruptcyNotices.filter(n => n.id !== notice.id); }}>×</button></p>{/each}

@@ -43,7 +43,7 @@ for(const [locale,coarse] of [['en',false],['ja',false],['en',true],['ja',true]]
  mkdirSync(evidence+'/controller-manager',{recursive:true});await page.screenshot({path:evidence+`/controller-manager/${locale}-${coarse?'coarse':'desktop'}-configure.png`});
  await dialog.getByLabel(text.controllerMinutes,{exact:true}).fill('17');await dialog.getByRole('button',{name:text.controllerApply,exact:true}).click();await expect(dialog).toHaveCount(0);
  await controls.getByRole('combobox',{name:text.sharedController,exact:true}).selectOption(source.id);
- await expect(page.locator('.command-feedback')).toHaveText(text.accepted);
+ await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
  const details=await owned(page,text);await page.locator('.fleet-owned .catalog-item-main').first().click();
  const delegation=f.controllers.find((c:any)=>c.kind==='delegation');
  await details.getByRole('combobox',{name:text.sharedController,exact:true}).selectOption(delegation.id);

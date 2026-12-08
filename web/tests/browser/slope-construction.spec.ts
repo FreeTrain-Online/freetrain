@@ -16,7 +16,7 @@ async function target(p:Page,x=30,y=27,z=1,d=2,ja=false){
  await p.getByLabel(ja?'上り方向':'Uphill direction',{exact:true}).selectOption(String(d));
  await p.getByRole('button',{name:ja?'勾配をプレビュー':'Preview slope',exact:true}).click();
 }
-async function confirm(p:Page,ja=false){await p.getByRole('button',{name:ja?'勾配の変更を確定':'Confirm slope change',exact:true}).click();await expect(p.getByTestId('slope-base')).toHaveCount(0);await expect(p.locator('.command-feedback')).toContainText(ja?'サーバーで確定':'Confirmed by server');}
+async function confirm(p:Page,ja=false){await p.getByRole('button',{name:ja?'勾配の変更を確定':'Confirm slope change',exact:true}).click();await expect(p.getByTestId('slope-base')).toHaveCount(0);await expect(p.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');}
 async function click(p:Page,x:number,y:number,z:number){
  const q=await p.locator('canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});
  await p.mouse.click(q.x,q.y);

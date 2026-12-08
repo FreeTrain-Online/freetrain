@@ -147,7 +147,7 @@ Deno.test('the switch is local, default on, saved at once and falls back per fie
   assert.equal(output.enable(), false); assert.equal(output.play('train', 0), null);
   // Registry, menu labels and EN/JA wording.
   assert.equal(registry.sound.labelKey, 'soundEffects');
-  for (const key of ['soundEffects', 'playSoundEffects', 'soundOn', 'soundOff', 'soundWaiting', 'soundUnavailable', 'soundFailed', 'soundEffectsHint'] as const)
+  for (const key of ['soundEffects', 'soundFailed'] as const)
     assert.ok((en as Record<string, string>)[key]?.trim() && (ja as Record<string, string>)[key]?.trim(), key);
   assert.equal((ja as Record<string, string>).soundEffects, '効果音');
   // 効果音 and its あり/なし pair are one menu item with an on/off switch.

@@ -1,24 +1,20 @@
 import assert from 'node:assert/strict';
 import {parseMessageValue,immutable,applyDelta} from '../src/lib/protocol.ts';
 import {snapshotRead} from '../src/lib/live-mixed-state.ts';
-import {bankruptcyAvailable,bankruptcyMessageKey,createRescueTracker,currentBankruptcyIncrement,defaultBankruptcyIncrement,
- isOfferedIncrement,loadBankruptcyMessage,offeredBankruptcyIncrements,rescueNoticeText,saveBankruptcyMessage} from '../src/lib/bankruptcy.ts';
+import {bankruptcyAvailable,createRescueTracker,currentBankruptcyIncrement,defaultBankruptcyIncrement,
+ isOfferedIncrement,offeredBankruptcyIncrements,rescueNoticeText} from '../src/lib/bankruptcy.ts';
 import {messages} from '../src/lib/localization.ts';
 import fixtures from '../../doc/parity/economy-fixtures.json' with {type:'json'};
 import type {AccountRescue,Delta,Snapshot} from '../src/generated/contracts.ts';
 import type {ReadState} from '../src/lib/session-client.ts';
 
-// P8-08: the live projection's increment and rescue receipts, the per-browser
-// message preference and one notification per rescuing booking (ECON-D006).
+// P8-08: the live projection's increment and rescue receipts and one notification
+// per rescuing booking (ECON-D006). The source's message flag (default on) is not
+// ported: every rescue is announced (owner direction 8 December).
 const read=async(name:string)=>JSON.parse(await Deno.readTextFile(new URL('./fixtures/economy-v14.json'+name,import.meta.url)));
 const live=(value:unknown)=>immutable(snapshotRead(parseMessageValue(value) as Snapshot) as Snapshot) as ReadState;
 const rescue=(sequence:string,over:Partial<AccountRescue>={}):AccountRescue=>({sequence,absoluteMinute:'0',operation:'stadiumReinforce',
  genre:'{2669F15B-66F2-4c77-8A48-1A20783EB9F5}',topUps:'1',increment:'10000000000',cashAfter:'9995000000',...over});
-function memory(initial:Record<string,string>={},fail=false):Storage {
- const values=new Map(Object.entries(initial));
- return {getItem:k=>{if(fail)throw new Error('blocked');return values.get(k)??null;},setItem:(k,v)=>{if(fail)throw new Error('blocked');values.set(k,v);},
-  removeItem:k=>{values.delete(k);},clear:()=>values.clear(),key:()=>null,get length(){return values.size;}} as Storage;
-}
 
 Deno.test('P8-02 bankruptcy settings: defaults and exactly the three offered increments',()=>{
  const cases=fixtures.groups.bankruptcySettings.cases;
@@ -30,15 +26,6 @@ Deno.test('P8-02 bankruptcy settings: defaults and exactly the three offered inc
   assert.equal(isOfferedIncrement(String(c.input.stored)),c.expected.portAdmitted,c.id);
  }
  assert.deepEqual([...offeredBankruptcyIncrements],['10000000000','100000000000','1000000000000']);
-});
-
-Deno.test('the message flag is a per-browser preference, on by default and robust to storage failure',()=>{
- assert.equal(loadBankruptcyMessage(memory()),true);
- assert.equal(loadBankruptcyMessage(memory({[bankruptcyMessageKey]:'off'})),false);
- assert.equal(loadBankruptcyMessage(memory({[bankruptcyMessageKey]:'garbage'})),true);
- assert.equal(loadBankruptcyMessage(memory({},true)),true);
- const store=memory();assert.equal(saveBankruptcyMessage(false,store),true);assert.equal(loadBankruptcyMessage(store),false);
- assert.equal(saveBankruptcyMessage(true,memory({},true)),false);
 });
 
 Deno.test('live projection carries the increment and validated rescue receipts',async()=>{

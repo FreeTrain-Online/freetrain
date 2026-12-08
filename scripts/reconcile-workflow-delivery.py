@@ -898,13 +898,16 @@ def build_tracking(review):
 # ---- P9-08: messages and error presentation --------------------------------------------------
 MESSAGE_CORE = [UI + 'lib/messages.ts', UI + 'App.svelte', UT + 'messages.test.ts', BR + 'messages.spec.ts', MESSAGES_DOC]
 MESSAGE_DESTINATIONS = {
-    'style': ('ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Error message display: '
-              'Show a message box / Show in the status bar, local per browser, default the status bar (P9-D005, P9-08-A02)',
+    'style': ('ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Game message display: '
+              'Show a message box / Show in the news ticker (the status-bar choice), local per browser, default the news ticker (P9-D005, '
+              'P9-08-A02, OWNER-MESSAGE-TICKER-2026-12-08)',
               MESSAGE_CORE + [UI + 'MessageSettings.svelte']),
-    'display-time': ('ConfigDialog msgStatusLength TrackBar (1..10, GlobalOptions.messageDisplayTime 3) → the Display time slider, enabled only for '
-                     'the status bar, local per browser; a stored value outside 1..10 falls back to 3 (P9-F014)', MESSAGE_CORE + [UI + 'MessageSettings.svelte']),
-    'status-timer': ('MainWindow.updateStatusBar on the 500 ms timerStatusBarUpdate → the status line clears on the first 500 ms tick strictly after '
-                     'the display time; a new message restarts it (statusText)', MESSAGE_CORE),
+    'display-time': ('ConfigDialog msgStatusLength TrackBar (1..10, GlobalOptions.messageDisplayTime 3) → retired with the status line '
+                     '(OWNER-MESSAGE-TICKER-2026-12-08): a ticker message stays until a newer one replaces it; a stored display time is ignored '
+                     '(P9-08-A08)', MESSAGE_CORE + [UI + 'MessageSettings.svelte']),
+    'status-timer': ('MainWindow.updateStatusBar on the 500 ms timerStatusBarUpdate → retired (OWNER-MESSAGE-TICKER-2026-12-08): the news ticker\'s '
+                     'latest line replaces the timed status line, and a hidden live region announces each message once (P9-08-A08)',
+                     MESSAGE_CORE + [UI + 'NewsTicker.svelte']),
     'error-ok': ('ErrorMessageBox OK (okButton, DialogResult.OK) → OK in the Error dialog and on each persistent message; Escape also closes the '
                  'dialog and focus returns to its opener (P9-08-A01, P9-08-A03)', MESSAGE_CORE + [UI + 'ErrorDetails.svelte']),
     'error-detail': ('ErrorMessageBox detail (read-only, multiline, message and every inner exception\'s stack) → the read-only error details with '
@@ -923,12 +926,14 @@ MESSAGE_RULES = [
     (rf'^surface:{_BOX}:control:this\.detail =', 'error-detail'),
     (r'^surface:core/framework/MainWindow\.cs:delegate:new ProgressHandler\(s\.updateMessage\)', 'progress'),
 ]
+# The display-time rows keep the P9-02 fixture values as the source record; the port retired the preference
+# (OWNER-MESSAGE-TICKER-2026-12-08, P9-08-A08).
 MESSAGE_OPTIONS = {
-    'opt-show-error-message-box': ('showErrorMessageBox', 'style', 'status'),
-    'opt-message-display-time': ('messageDisplayTime', 'displayTime', 3),
-    'opt-display-time-zero': ('messageDisplayTime', 'displayTime', 3),
-    'opt-display-time-eleven': ('messageDisplayTime', 'displayTime', 3),
-    'opt-display-time-ten': ('messageDisplayTime', 'displayTime', 10),
+    'opt-show-error-message-box': ('showErrorMessageBox', 'style', 'ticker'),
+    'opt-message-display-time': ('messageDisplayTime', 'retired', 3),
+    'opt-display-time-zero': ('messageDisplayTime', 'retired', 3),
+    'opt-display-time-eleven': ('messageDisplayTime', 'retired', 3),
+    'opt-display-time-ten': ('messageDisplayTime', 'retired', 10),
 }
 MESSAGE_ADAPTATIONS = [
     {'id': 'P9-08-A01', 'topic': 'Message box style (P9-D005)',
@@ -937,8 +942,9 @@ MESSAGE_ADAPTATIONS = [
              'focus or pauses shared time; the newest four show and older ones surface as these are dismissed.'},
     {'id': 'P9-08-A02', 'topic': 'Settings controls',
      'source': 'ConfigDialog groupBox1 エラーメッセージの表示: two radio buttons and a TrackBar, applied on OK into the application options file.',
-     'port': 'A select with the two source choices and a 1–10 s slider (disabled for the message box), applied at once and kept in localStorage '
-             '(freetrain-online.messages.v1) with a per-field fallback. The shell keeps its controls square, so the radio pair is a select.'},
+     'port': 'Settings → Game message display: Show news ticker first, then a select with the two source choices (Show a message box / Show in '
+             'the news ticker), applied at once and kept in localStorage (freetrain-online.messages.v1) with a per-field fallback. The shell keeps '
+             'its controls square, so the radio pair is a select. The display-time slider is retired (P9-08-A08).'},
     {'id': 'P9-08-A03', 'topic': 'ErrorMessageBox and bug reports (MAN-O11/W12)',
      'source': 'Unhandled exceptions open ErrorMessageBox (エラーが発生しました, the message and stacks, OK) and write errorreport_*.log and '
                'errordata_*.ftgt beside the executable; a 「バグを報告する」 link to the retired wiki is hidden.',
@@ -949,21 +955,27 @@ MESSAGE_ADAPTATIONS = [
     {'id': 'P9-08-A04', 'topic': 'Command results and connection failures',
      'source': 'Controllers call showError for rule failures; a local game has no server confirmation or connection.',
      'port': 'Every rejected command and connection failure (unavailable, unresolved, failed leave) is one error message, read synchronously from '
-             'the shell model so none is lost. "Confirmed by server" is a status-line confirmation with the same display time (formerly a fixed '
-             '4 s) and stays out of the history. Rejections also stay beside the tool or panel edit that caused them.'},
+             'the shell model so none is lost. An accepted command posts no message: by owner direction "Confirmed by server" was removed as '
+             'debug-level noise. Rejections also stay beside the tool or panel edit that caused them.'},
     {'id': 'P9-08-A05', 'topic': 'News ticker (port addition, OWNER-NEWS-TICKER-2026-12-08)',
      'source': 'ExAV keeps no message history: a status message is gone once it clears.',
      'port': 'An unlabelled box (at most 600 px, narrowing with the window) floating left of the map controls shows exactly one message, the latest, with its '
              'game time. Clicking it expands a read-only, '
-             'scrollable text area of up to 200 messages, newest first: rejections, connection and unexpected errors, clock halts and the P8 '
-             'rescue, loan and market notices. Settings → Show news ticker hides it, per browser, default on. It is not a live region, so each '
-             'message is announced once by the status line or its own notice.'},
+             'scrollable text area of up to 200 messages, newest first: rejections, connection and unexpected errors, clock halts and the P8 rescue (always, no longer behind a switch), loan and market notices. Settings → Show news ticker hides it, '
+             'per browser, default on. It is not a live region, so each message is announced once by the hidden live region or its own notice.'},
     {'id': 'P9-08-A06', 'topic': 'Start-up progress',
      'source': 'Splash.updateMessage shows plugin-loading progress during Core.init.',
      'port': 'Content is bundled, so there is no per-plugin progress; the session gate\'s polite status reports loading, connecting and synchronizing.'},
     {'id': 'P9-08-A07', 'topic': 'Repeated client errors',
      'source': 'Each unhandled exception opens its own modal box.',
      'port': 'The same unexpected error again within 5 s is not posted twice, so a failure that repeats every frame cannot flood the messages.'},
+    {'id': 'P9-08-A08', 'topic': 'Status line retired (OWNER-MESSAGE-TICKER-2026-12-08)',
+     'source': 'statusText shows a message in the status bar for messageDisplayTime seconds (default 3, 1..10), cleared by the 500 ms '
+               'timerStatusBarUpdate on the first tick strictly after the deadline.',
+     'port': 'Owner direction: the status-bar style shows messages in the news ticker instead. There is no visible status line, no display time '
+             'and no clearing tick; a message stays the ticker\'s latest line until a newer one arrives, with no fallback when the ticker is '
+             'hidden. A visually hidden polite live region announces each such message once (the error icon\'s alternative text marks errors). '
+             'A stored "status" style reads as the ticker and a stored display time is ignored. The P9-02 timing fixtures remain the source record.'},
 ]
 MESSAGE_FINDINGS = [
     {'id': 'P9-08-F001', 'finding': 'ErrorMessageBox joins the message and stacks with "\\n", which a Windows multiline TextBox does not break on '
@@ -973,13 +985,14 @@ MESSAGE_FINDINGS = [
                                     'The port shows the icon for errors only; confirmations and notices have none.'},
 ]
 MESSAGE_ROWS = {
-    'MAN-A15': ('partial', ['P9-09', 'P9-14'], 'The error-message presentation and display time are local Settings beside the shared bankruptcy controls; '
-                                               'labels, fonts and poles were delivered earlier. Effects remain with P9-09 and the remaining options with P9-14.'),
+    'MAN-A15': ('partial', ['P9-09', 'P9-14'], 'The game-message presentation is a local Setting beside the shared bankruptcy controls (the display time '
+                                               'retired with the status line); labels, fonts and poles were delivered earlier. Effects remain with P9-09 '
+                                               'and the remaining options with P9-14.'),
     'MAN-M06': ('partial', ['P9-09', 'P9-14'], 'Options → error-message presentation is delivered (P9-D005); station-name visibility was delivered earlier. '
                                                'Sound effects remain with P9-09 and the option sweep with P9-14; BGM stays deferred.'),
     'MAN-O11': ('partial', ['P9-13'], 'Error details carry the build, protocol and content-set identity, the error and its causes, recent messages and a '
                                       'steps prompt, as selectable, copyable text. About and installed-content diagnostics remain with P9-13.'),
-    'MAN-W12': ('partial', ['P9-13', 'P9-HELP'], 'Operation failures are explained in the status line, persistent messages and the ticker history, and an '
+    'MAN-W12': ('partial', ['P9-13', 'P9-HELP'], 'Operation failures are explained in the news ticker, persistent messages and the ticker history, and an '
                                                  'error report gives what a bug report needs. Incompatible-save diagnosis stays with P9-13/P10; the help text with P9-HELP.'),
 }
 MESSAGE_TEXTS = {
@@ -990,8 +1003,7 @@ MESSAGE_TEXTS = {
                                                 'concatenations become errorDetails (message, stack, each cause).',
 }
 MESSAGE_STORAGE = ("messagePreferencesKey = 'freetrain-online.messages.v1'",
-                   "defaultMessagePreferences: MessagePreferences = { style: 'status', displayTime: 3, ticker: true }",
-                   'export const statusTickMs = 500;', 'export const minDisplayTime = 1;', 'export const maxDisplayTime = 10;')
+                   "defaultMessagePreferences: MessagePreferences = { style: 'ticker', ticker: true }")
 
 
 def status_clear(case):
@@ -1062,7 +1074,7 @@ def build_messages(review, fixtures):
         expected = case['expected'].get('adapted') or case['expected']['source']
         got = expected.get('value', expected.get('default'))
         if case_id == 'opt-show-error-message-box':
-            got = 'status' if got == 'timed' else got
+            got = 'ticker' if got == 'timed' else got
         if got != value:
             raise ValueError('Option default differs from the fixture: ' + case_id)
     return {
@@ -1070,14 +1082,15 @@ def build_messages(review, fixtures):
         'status': 'delivered',
         'deliveredOn': '2026-12-08',
         'scope': 'bundled browser/portable',
-        'runtimeStatus': 'One local message system: a timed status line or persistent messages for errors, always-persistent unexpected errors with '
-                         'a copyable error report, silent cues with live announcements, and the owner-directed news ticker; no simulation, protocol, '
-                         'save or content change.',
+        'runtimeStatus': 'One local message system: the owner-directed news ticker, alone or with persistent messages for errors, always-persistent '
+                         'unexpected errors with a copyable error report, and silent cues with live announcements; the timed status line is retired '
+                         '(OWNER-MESSAGE-TICKER-2026-12-08); no simulation, protocol, save or content change.',
         'counts': {**counts, 'rows': len(MESSAGE_ROWS), 'consumerTexts': step.get('consumerTexts', 0),
                    'fixtureCases': len(cases) + len(MESSAGE_OPTIONS)},
-        'decisions': step['decisions'] + ['OWNER-NEWS-TICKER-2026-12-08'],
-        'storage': {'key': 'freetrain-online.messages.v1', 'fallback': {'style': 'status', 'displayTime': 3, 'ticker': True}, 'displayTimeRange': [1, 10]},
-        'statusTiming': {'tickMs': 500, 'rule': 'cleared on the first tick strictly after shown + displayTime s', 'cases': timing},
+        'decisions': step['decisions'] + ['OWNER-NEWS-TICKER-2026-12-08', 'OWNER-MESSAGE-TICKER-2026-12-08'],
+        'storage': {'key': 'freetrain-online.messages.v1', 'fallback': {'style': 'ticker', 'ticker': True}, 'legacy': {'style': {'status': 'ticker'}, 'ignored': ['displayTime']}},
+        'statusTiming': {'tickMs': 500, 'rule': 'source only: ExAV clears on the first tick strictly after shown + displayTime s; retired in the port '
+                         '(P9-08-A08)', 'cases': timing},
         'options': [{'fixture': k, 'source': v[0], 'preference': v[1], 'default': v[2]} for k, v in MESSAGE_OPTIONS.items()],
         'ticker': {'owner': 'OWNER-NEWS-TICKER-2026-12-08', 'adaptation': 'P9-08-A05', 'placement': 'first in the map controls (left of zoom)',
                    'collapsed': 'the latest message', 'expanded': 'read-only scrollable text area, newest first', 'history': 200,
@@ -1096,9 +1109,9 @@ def build_messages(review, fixtures):
 SOUND_CORE = [UI + 'lib/sound-effects.ts', UI + 'App.svelte', UT + 'sound-effects.test.ts', BR + 'sound-effects.spec.ts', SOUND_DOC]
 SOUND_DESTINATIONS = {
     'switch': ('MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect '
-               'saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per '
+               'saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per '
                'browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)',
-               SOUND_CORE + [UI + 'SoundSettings.svelte', UI + 'lib/game-ui.ts', UI + 'lib/browser-audio.ts', UT + 'menu-registry.test.ts', BR + 'menus.spec.ts']),
+               SOUND_CORE + [UI + 'lib/game-ui.ts', UI + 'lib/browser-audio.ts', UT + 'menu-registry.test.ts', BR + 'menus.spec.ts']),
     'submenu': ('MainWindow menuItem_soundEffect (効果音 submenu) → the single Sound effects item, whose switch replaces the あり/なし pair '
                 '(P9-09-A01)', [UI + 'lib/game-ui.ts', UT + 'menu-registry.test.ts', BR + 'menus.spec.ts', SOUND_DOC]),
     'repeat': ('RepeatableSoundEffectImpl.onTurnEnd (the per-turn queue at lead times 0, interval, 2·interval…) → RepeatableEffect.endOfTurn once per '
@@ -1121,13 +1134,13 @@ SOUND_ADAPTATIONS = [
                'every SoundEffectManager play, departure bells included.',
      'port': 'One local switch, default on, kept per browser in localStorage (freetrain-online.sound.v1, per-field fallback): Game → Settings → '
              'Sound effects, one item whose horizontal switch is green when on and grey when off (replacing the あり/なし pair; the menu stays '
-             'open as it flips), and a Settings checkbox. It gates the three effects, the '
+             'open as it flips). The Settings panel no longer repeats it (owner direction 8 December). It gates the three effects, the '
              'departure bells and the station sound, and replaces the earlier opt-in Enable sound button. Bell preview stays an explicit button.'},
     {'id': 'P9-09-A02', 'topic': 'Starting audio in a browser',
      'source': 'DirectAudio plays from start-up; if it cannot initialise, a message box explains it and effects are off.',
      'port': 'Browsers refuse audio before a user activation, so output starts at the first trusted click or key press with the switch on '
-             '(Web Audio resumed, the bell element unlocked by a muted play). Until then the switch reads "start at your next click or key press"; '
-             'nothing heard is queued or replayed later. Hidden tabs are silent and stop playing effects.'},
+             '(Web Audio resumed, the bell element unlocked by a muted play). Nothing heard before then is queued or replayed later. Hidden tabs '
+             'are silent and stop playing effects.'},
     {'id': 'P9-09-A03', 'topic': 'A turn is one applied publication',
      'source': 'ConstructionSite and Train.move request the effect during the clock tick; the queue plays at the end of that turn.',
      'port': 'The browser sees the simulation through publications (5 Hz for railway worlds), so each applied publication is one turn. Steps are '
@@ -1146,8 +1159,7 @@ SOUND_ADAPTATIONS = [
              'is silent and a peer\'s purchase is not heard. A reverse is silent, as in the source. The browser never blocks for a sound.'},
     {'id': 'P9-09-A06', 'topic': 'Audio unavailable',
      'source': 'If DirectAudio fails, both menu items are disabled and enableSoundEffect becomes false (not saved).',
-     'port': 'Without Web Audio the Settings switch and both menu items are disabled, the status says the browser cannot play sound, and the '
-             'stored choice is kept.'},
+     'port': 'Without Web Audio the Sound effects menu item is disabled and the stored choice is kept.'},
 ]
 SOUND_FINDINGS = [
     {'id': 'P9-09-F001', 'finding': 'P9-F007 records that departure bells use the default RepeatableSoundEffectImpl limits (3 concurrent, 200 ms). '
@@ -1160,11 +1172,11 @@ SOUND_ROWS = {
                                       'by P9-08 and labels, fonts and poles earlier. The remaining ConfigDialog options are P9-14; BGM stays deferred.'),
     'MAN-D05': ('partial', ['P9-13'], 'Bells and the three bundled effects play; the debug tools, external/user-file music and Windows setup stay '
                                       'excluded and bundled MIDI deferred. Content and error diagnosis remain with P9-13.'),
-    'MAN-M06': ('partial', ['P9-14'], 'Settings → Sound effects is delivered (P9-D010) beside the error-message presentation (P9-08); music stays '
+    'MAN-M06': ('partial', ['P9-14'], 'Game → Settings → Sound effects is delivered (P9-D010) beside the game-message presentation (P9-08); music stays '
                                       'deferred (OWNER-AUDIO-2026-10-27). The option sweep remains with P9-14.'),
 }
 SOUND_TEXTS = ('Debug.Print queue counters in RepeatableSoundEffectImpl.play/onTurnEnd are developer output, never shown to a player; no locale '
-               'text. The switch wording is the new EN/JA keys soundEffects (効果音) and playSoundEffects.')
+               'text. The switch wording is the new EN/JA key soundEffects (効果音).')
 SOUND_STORAGE = ("soundPreferencesKey = 'freetrain-online.sound.v1'", 'defaultSoundPreferences: SoundPreferences = { effects: true }')
 
 

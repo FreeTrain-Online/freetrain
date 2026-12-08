@@ -313,13 +313,14 @@ class WorkflowDeliveryTests(unittest.TestCase):
         slice_ = self.build()['slices']['P9-08']
         self.assertEqual((slice_['counts']['residue'], slice_['counts']['closure'], slice_['counts']['fixtureCases']), (7, 7, 14))
         self.assertEqual(len({a['id'] for a in slice_['actions']}), 14)
-        self.assertEqual(slice_['storage']['fallback'], {'style': 'status', 'displayTime': 3, 'ticker': True})
+        self.assertEqual(slice_['storage']['fallback'], {'style': 'ticker', 'ticker': True})
         self.assertEqual({c['fixture']: c['clearedAtMs'] for c in slice_['statusTiming']['cases']},
                          {'msg-default-off-phase': 3250, 'msg-on-phase': 3500, 'msg-minimum': 1500, 'msg-maximum': 10499, 'msg-replaced': 5250})
         self.assertEqual({r['id']: r['status'] for r in slice_['rows']},
                          {'MAN-A15': 'partial', 'MAN-M06': 'partial', 'MAN-O11': 'partial', 'MAN-W12': 'partial'})
         self.assertIn('OWNER-NEWS-TICKER-2026-12-08', slice_['decisions'])
-        self.assertEqual([a['id'] for a in slice_['adaptations']], [f'P9-08-A0{i}' for i in range(1, 8)])
+        self.assertIn('OWNER-MESSAGE-TICKER-2026-12-08', slice_['decisions'])
+        self.assertEqual([a['id'] for a in slice_['adaptations']], [f'P9-08-A0{i}' for i in range(1, 9)])
 
     def test_unbound_message_action_is_rejected(self):
         rules = [r for r in delivery.MESSAGE_RULES if r[1] != 'error-ok']
@@ -355,7 +356,7 @@ class WorkflowDeliveryTests(unittest.TestCase):
 
     def test_display_time_correction_drift_is_rejected(self):
         options = dict(delivery.MESSAGE_OPTIONS)
-        options['opt-display-time-eleven'] = ('messageDisplayTime', 'displayTime', 10)
+        options['opt-display-time-eleven'] = ('messageDisplayTime', 'retired', 10)
         with self.assertRaisesRegex(ValueError, 'Option default differs.*eleven'):
             self.build(MESSAGE_OPTIONS=options)
 

@@ -2,11 +2,12 @@ import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {clickTile,openPanel,closePanel,ready} from './browser-helpers.ts';
 // P9-08 (P9-D005, P9-D017; MAN-A15/M06/O11/W12) and the news ticker (OWNER-NEWS-TICKER-2026-12-08) on the
-// prototype-regression world, whose blocked track tile gives a reliable rule rejection. Errors follow the local message style: the timed status line (ExAV's status
-// bar, 3 s by default, cleared on the first 500 ms tick strictly after it) or persistent messages that
-// need dismissal. Unexpected client errors are always persistent, with copyable details (ErrorMessageBox).
-// Every message is silent; the error icon and the live region carry the cue. The ticker floats left of
-// the map controls, shows the latest message and expands to a scrollable, read-only log.
+// prototype-regression world, whose blocked track tile gives a reliable rule rejection. Errors follow the local message style: the news
+// ticker (ExAV's status bar; OWNER-MESSAGE-TICKER-2026-12-08 retired the timed status line and its display
+// time) or persistent messages that need dismissal. Unexpected client errors are always persistent, with
+// copyable details (ErrorMessageBox). Every message is silent; the error icon and a hidden live region carry
+// the cue. The ticker floats left of the map controls, shows the latest message and expands to a scrollable,
+// read-only log.
 // The harness starts other specs with the ticker off (fixtures.ts); this spec sees the real default.
 test.use({newsTicker:true});
 const [en,ja]=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8'))) as Record<string,string>[];
@@ -24,7 +25,7 @@ async function reject(page:Page){
 // Driver.threadExceptionHandler: an uncaught error reaches the window's error event.
 const clientError=(p:Page,message:string)=>p.evaluate(m=>{const e=new Error(m);window.dispatchEvent(new ErrorEvent('error',{error:e,message:m}));},message);
 
-test('P9-08 EN desktop Owner: timed status line, ticker log, message boxes, error report and local preferences',async({page,context},testInfo)=>{
+test('P9-08 EN desktop Owner: ticker messages, ticker log, message boxes, error report and local preferences',async({page,context},testInfo)=>{
  test.setTimeout(90000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  await context.grantPermissions(['clipboard-read','clipboard-write']);
@@ -37,18 +38,17 @@ test('P9-08 EN desktop Owner: timed status line, ticker log, message boxes, erro
  // 600 px at most, and the full 600 px at 1280 px.
  expect(t.width).toBeGreaterThan(590);expect(t.width).toBeLessThanOrEqual(600);
  expect(t.x+t.width).toBeLessThanOrEqual(z.x+.5);expect(Math.abs((t.y+t.height)-(z.y+z.height))).toBeLessThanOrEqual(1);
- // A rejection: the status line with the error icon, announced politely, cleared after (3, 3.5] s.
+ // A rejection: the ticker's latest line with the error icon, announced politely by a hidden live region.
+ // There is no visible status line and nothing times out.
  await reject(page);
  await expect(page.getByRole('status')).toHaveText(en.invalidPlacement);
- await expect(status(page)).toHaveClass(/\berror\b/);await expect(status(page)).toHaveAttribute('aria-live','polite');
+ await expect(status(page)).toHaveClass(/\bsr-only\b/);await expect(status(page)).toHaveClass(/\berror\b/);await expect(status(page)).toHaveAttribute('aria-live','polite');
  await expect(status(page)).toHaveAttribute('data-error-cue',en.messageErrorPrefix);
- await expect(latest(page)).toContainText(en.invalidPlacement);await expect(ticker(page).getByText(en.newsTicker,{exact:true})).toHaveCount(0);
- await page.clock.fastForward(2900);await expect(status(page)).toHaveText(en.invalidPlacement);
- await page.clock.fastForward(700);await expect(status(page)).toHaveText('');
- // The ticker keeps the latest message after the status line clears.
- await expect(latest(page)).toContainText(en.invalidPlacement);
- // A second rejection and a success: confirmations stay out of the history.
- await reject(page);await expect(status(page)).toHaveText(en.invalidPlacement);
+ await expect(latest(page)).toContainText(en.invalidPlacement);await expect(latest(page).locator('.message-icon')).toBeVisible();
+ await expect(ticker(page).getByText(en.newsTicker,{exact:true})).toHaveCount(0);
+ await page.clock.fastForward(12000);await expect(latest(page)).toContainText(en.invalidPlacement);
+ // A second rejection: both are in the log.
+ await reject(page);await expect(status(page)).toContainText(en.invalidPlacement);
  await expect(latest(page)).toHaveAttribute('aria-expanded','false');
  await latest(page).click();await expect(latest(page)).toHaveAttribute('aria-expanded','true');
  await expect(log(page)).toBeVisible();await expect(log(page)).toHaveAttribute('readonly','');
@@ -62,13 +62,15 @@ test('P9-08 EN desktop Owner: timed status line, ticker log, message boxes, erro
  await latest(page).click();await expect(log(page)).toBeVisible();await expect(ticker(page).getByRole('button')).toHaveCount(1);
  await latest(page).click();await expect(log(page)).toHaveCount(0);
  await page.screenshot({path:testInfo.outputPath('messages-en-desktop-status.png')});
- // Settings → Error message display: message box style; display time only for the status bar.
+ // Settings → Game message display: Show news ticker first, then the style; no display time.
  await openPanel(page,'settings');const settings=page.getByTestId('message-settings');
- const style=settings.getByLabel(en.messageStyle,{exact:true}),time=settings.getByLabel(en.messageDisplayTime,{exact:true});
- await expect(style).toHaveValue('status');await expect(style.locator('option')).toHaveText([en.messageStyleBox,en.messageStyleStatus]);
- await expect(time).toBeEnabled();await expect(time).toHaveValue('3');
- await style.selectOption('box');await expect(time).toBeDisabled();
- expect(JSON.parse((await stored(page))!)).toEqual({style:'box',displayTime:3,ticker:true});
+ await expect(settings.locator('legend')).toHaveText(en.messageSettings);
+ await expect(settings.locator('label').first()).toHaveText(en.showNewsTicker);await expect(settings.getByRole('slider')).toHaveCount(0);
+ const style=settings.getByLabel(en.messageStyle,{exact:true});
+ await expect(style).toHaveValue('ticker');await expect(style.locator('option')).toHaveText([en.messageStyleBox,en.messageStyleTicker]);
+ await settings.scrollIntoViewIfNeeded();await page.screenshot({path:testInfo.outputPath('messages-en-settings.png')});
+ await style.selectOption('box');
+ expect(JSON.parse((await stored(page))!)).toEqual({style:'box',ticker:true});
  await closePanel(page);
  await reject(page);
  const box=page.getByTestId('message-box');await expect(box).toHaveCount(1);await expect(box).toHaveAttribute('role','alert');
@@ -77,12 +79,11 @@ test('P9-08 EN desktop Owner: timed status line, ticker log, message boxes, erro
  await page.screenshot({path:testInfo.outputPath('messages-en-desktop-box.png')});
  await box.getByRole('button',{name:en.messageDismiss,exact:true}).click();await expect(box).toHaveCount(0);
  await expect(latest(page)).toContainText(en.invalidPlacement);
- // Back to the status bar at 1 s: cleared within (1, 1.5] s.
- await openPanel(page,'settings');await style.selectOption('status');await time.fill('1');
- await expect(settings.getByTestId('message-display-time')).toHaveText('1 s');
- expect(JSON.parse((await stored(page))!)).toEqual({style:'status',displayTime:1,ticker:true});
- await closePanel(page);await reject(page);await expect(status(page)).toHaveText(en.invalidPlacement);
- await page.clock.fastForward(1600);await expect(status(page)).toHaveText('');
+ // Back to the news ticker: no box, the ticker and the live region carry it.
+ await openPanel(page,'settings');await style.selectOption('ticker');
+ expect(JSON.parse((await stored(page))!)).toEqual({style:'ticker',ticker:true});
+ await closePanel(page);await reject(page);await expect(status(page)).toContainText(en.invalidPlacement);
+ await expect(page.getByTestId('message-box')).toHaveCount(0);await expect(latest(page)).toContainText(en.invalidPlacement);
  // An unexpected error is persistent in either style, with its details; a loop of the same error is one message.
  await clientError(page,'probe failure');await clientError(page,'probe failure');
  const crash=page.getByTestId('message-box').filter({hasText:'probe failure'});await expect(crash).toHaveCount(1);
@@ -107,7 +108,10 @@ test('P9-08 EN desktop Owner: timed status line, ticker log, message boxes, erro
  await page.reload();await ready(page);await expect(ticker(page)).toHaveCount(0);
  await page.evaluate(()=>localStorage.setItem('freetrain-online.messages.v1','{"style":"box","displayTime":11,"ticker":"no"}'));
  await page.reload();await ready(page);await expect(ticker(page)).toBeVisible();
- await openPanel(page,'settings');await expect(settings.getByLabel(en.messageStyle,{exact:true})).toHaveValue('box');await expect(settings.getByLabel(en.messageDisplayTime,{exact:true})).toHaveValue('3');
+ await openPanel(page,'settings');await expect(settings.getByLabel(en.messageStyle,{exact:true})).toHaveValue('box');
+ // A preference stored with the retired status-bar style and display time reads as the news ticker.
+ await page.evaluate(()=>localStorage.setItem('freetrain-online.messages.v1','{"style":"status","displayTime":1,"ticker":true}'));
+ await page.reload();await ready(page);await openPanel(page,'settings');await expect(settings.getByLabel(en.messageStyle,{exact:true})).toHaveValue('ticker');
  expect(errors).toEqual([]);
 });
 
@@ -132,8 +136,8 @@ test('P9-08 JA 390 px touch: the ticker shares the control row, taps open the lo
   await latest(page).tap();await expect(log(page)).toHaveCount(0);
   await crash.getByRole('button',{name:ja.messageDismiss,exact:true}).tap();await expect(crash).toHaveCount(0);
   await openPanel(page,'settings','ja');const settings=page.getByTestId('message-settings');
-  await expect(settings).toContainText(ja.messageSettings);await expect(settings.getByLabel(ja.messageStyle,{exact:true})).toHaveValue('status');
-  await expect(settings.getByTestId('message-display-time')).toHaveText('3秒');
+  await expect(settings).toContainText(ja.messageSettings);await expect(settings.getByLabel(ja.messageStyle,{exact:true})).toHaveValue('ticker');
+  await expect(settings.getByLabel(ja.messageStyle,{exact:true}).locator('option')).toHaveText([ja.messageStyleBox,ja.messageStyleTicker]);
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });

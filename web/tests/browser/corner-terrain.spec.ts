@@ -156,7 +156,7 @@ test('large terrain edits redraw locally and match a full render with overlappin
      if(records.some(r=>r.oldValue==='pending')&&el.getAttribute('data-presentation')==='ready'){t.ready=performance.now();observer.disconnect();}
     });observer.observe(el,{attributes:true,attributeOldValue:true,attributeFilter:['data-presentation']});
    });
-   await page.getByRole('button',{name:'Confirm terrain change',exact:true}).click();await expect(page.locator('.command-feedback')).toContainText('Confirmed by server');
+   await page.getByRole('button',{name:'Confirm terrain change',exact:true}).click();await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
    await page.waitForFunction(()=>(window as any).__terrainEditTiming.ready>0);
    timings.push(await page.evaluate(()=>{const t=(window as any).__terrainEditTiming;return {visualMs:t.ready-t.start,refineMs:t.ready-t.pending};}));
    await expect(canvas).toHaveAttribute('data-terrain-update','local');const local=await hash();

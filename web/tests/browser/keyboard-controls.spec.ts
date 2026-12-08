@@ -52,20 +52,20 @@ test('keyboard toolbars, native editing, Escape layers and deliberate map focus'
   await page.keyboard.press('p'); await page.keyboard.press('Enter'); await expect(scheme).toHaveValue('plum');
 });
 
-// P9-08 (P9-D005): the status line is ExAV's timed status bar for successes and rejections alike, 3 s by
-// default; the rejection stays beside the tool edit (and in the news ticker's history).
-test('success and rejection expire after the display time, the tool keeps the rejection and Escape cancels before exit', async ({ page }) => {
+// P9-08 (P9-D005, OWNER-MESSAGE-TICKER-2026-12-08): a success posts no message; a rejection is announced by the
+// hidden live region and never expires, and stays beside the tool edit (and in the news ticker's history).
+test('success is silent, rejection is announced without expiry, the tool keeps the rejection and Escape cancels before exit', async ({ page }) => {
   await page.clock.install();
   await page.goto('/'); await ready(page);
   if(await page.getByTestId('clock-state').textContent()==='Running') await page.getByRole('button',{name:'Pause',exact:false}).click();
-  await page.getByRole('button',{name:'Single step',exact:false}).click(); await expect(page.getByRole('status')).toHaveText('Confirmed by server');
-  await page.clock.fastForward(4100);await expect(page.locator('.command-feedback')).toHaveText('');
+  await page.getByRole('button',{name:'Single step',exact:false}).click(); await expect(page.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');
+  await expect(page.getByRole('status')).toHaveText('');
   await page.getByRole('button',{name:'Build track',exact:true}).click();
   await clickTile(page,{x:23,y:16,z:1});
   await page.getByRole('button',{name:'Confirm track change',exact:true}).click(); await expect(page.getByRole('status')).toHaveText('Track cannot be placed here.');
   await page.clock.fastForward(2500); await expect(page.getByRole('status')).toHaveText('Track cannot be placed here.');
   await expect(page.locator('.command-feedback')).toHaveClass(/\berror\b/);
-  await page.clock.fastForward(1600); await expect(page.locator('.command-feedback')).toHaveText('');
+  await page.clock.fastForward(1600); await expect(page.getByRole('status')).toHaveText('Track cannot be placed here.');
   await expect(page.locator('.tool-card')).toContainText('Track cannot be placed here.');
   await page.locator('canvas').focus(); await page.keyboard.press('Escape'); await expect(page.getByRole('button',{name:'Build track',exact:true})).toHaveAttribute('aria-pressed','true');
   await page.keyboard.press('Escape'); await expect(page.getByRole('button',{name:'Inspect',exact:true})).toHaveAttribute('aria-pressed','true');

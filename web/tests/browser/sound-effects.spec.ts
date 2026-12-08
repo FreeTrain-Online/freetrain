@@ -3,7 +3,7 @@
 // This witnesses triggers, limits and gating only; it makes no audible-fidelity claim.
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,openPanel,closePanel,ready,chooseTrainLength} from './browser-helpers.ts';
+import {canonicalState as state,openPanel,closePanel,ready,chooseTrainLength,openMenu,closeMenus,setSoundEffects} from './browser-helpers.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
@@ -84,18 +84,18 @@ test('P9-09 construction, train and purchase sounds play at their triggers behin
  test.setTimeout(180000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  await witness(page);await page.goto('/');await ready(page);
- // Before any real gesture nothing is created or played; an untrusted click opens Settings without starting audio.
- await launcher(page).dispatchEvent('click');await menuItem(page,'menuItem_option').dispatchEvent('click');
- const sound=page.getByTestId('sound-settings');
- await expect(sound.getByRole('checkbox',{name:en.playSoundEffects,exact:true})).toBeChecked();
- await expect(page.getByTestId('sound-feedback')).toHaveText(en.soundWaiting);
+ // Before any real gesture nothing is created or played; an untrusted click opens the Game menu, whose
+ // Sound effects switch is on, without starting audio. Settings no longer repeats the switch.
+ await launcher(page).dispatchEvent('click');
+ await expect(menuItem(page,'menuItem_soundEffect')).toHaveAttribute('aria-checked','true');
+ expect(await contexts(page)).toBe(0);
+ await menuItem(page,'menuItem_option').dispatchEvent('click');
+ await expect(page.getByTestId('message-settings')).toBeVisible();await expect(page.getByTestId('sound-settings')).toHaveCount(0);
  expect(await contexts(page)).toBe(0);
  await closePanel(page);
  await world(page);
- // The first real click starts output; the panel shows it.
- await openPanel(page,'settings');await expect(page.getByTestId('sound-feedback')).toHaveText(en.soundOn);
- await sound.scrollIntoViewIfNeeded();await test.info().attach('sound-effects-en-settings.png',{body:await page.screenshot(),contentType:'image/png'});
- await closePanel(page);
+ // The first real click starts output.
+ await openMenu(page,'settings');await closeMenus(page);
  expect(await contexts(page)).toBe(1);
  await track(page);await accessory(page);
  // Own purchase and placement: vehiclePurchase.wav once each, immediately (TrainTradingDialog, TrainPlacementController).
@@ -108,7 +108,7 @@ test('P9-09 construction, train and purchase sounds play at their triggers behin
   await witness(peer);
   expect((await peer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);
   await peer.goto('/');await ready(peer,'ja');
-  await openPanel(peer,'settings','ja');await expect(peer.getByTestId('sound-feedback')).toHaveText(ja.soundOn);await closePanel(peer);
+  await openMenu(peer,'settings');await expect(menuItem(peer,'menuItem_soundEffect')).toHaveAttribute('aria-checked','true');await closeMenus(peer);
   await zoomOut(page);await zoomOut(peer,ja);
 
   // Run: train moves and construction steps are heard where visible, within the source limits.
@@ -142,9 +142,8 @@ test('P9-09 construction, train and purchase sounds play at their triggers behin
   const peerBefore=await count(peer,'train')+await count(peer,'construction');
   await expect.poll(async()=>await count(peer,'train')+await count(peer,'construction'),{timeout:30000}).toBeGreaterThan(peerBefore);
 
-  // Settings switch on again: the change is a gesture, so sound resumes at once.
-  await openPanel(page,'settings');await sound.getByRole('checkbox',{name:en.playSoundEffects,exact:true}).check();
-  await expect(page.getByTestId('sound-feedback')).toHaveText(en.soundOn);await closePanel(page);
+  // Switch on again: the change is a gesture, so sound resumes at once.
+  await setSoundEffects(page,true);
   const resumed=await count(page,'train');await expect.poll(()=>count(page,'train'),{timeout:30000}).toBeGreaterThan(resumed);
 
   // Out of view: pan far away and no construction or train sound is requested.
@@ -164,7 +163,7 @@ test('P9-09 construction, train and purchase sounds play at their triggers behin
   await test.info().attach('sound-effects-plays.json',{body:JSON.stringify({owner:await tally(page),observer:await tally(peer)},null,1),contentType:'application/json'});
   // Reload keeps the stored choice; corrupt storage falls back to on.
   await page.evaluate(()=>localStorage.setItem('freetrain-online.sound.v1','{"effects":"yes"}'));await page.reload();await ready(page);
-  await openPanel(page,'settings');await expect(sound.getByRole('checkbox',{name:en.playSoundEffects,exact:true})).toBeChecked();await closePanel(page);
+  await openMenu(page,'settings');await expect(menuItem(page,'menuItem_soundEffect')).toHaveAttribute('aria-checked','true');await closeMenus(page);
  }finally{await context.close();}
  expect(errors).toEqual([]);
 });

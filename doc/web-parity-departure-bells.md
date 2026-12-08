@@ -39,7 +39,7 @@ ordinals, and consumes suppressed events too. Reconnect clears the subscription
 and obtains a new baseline. No receipt, snapshot or save reconstructs effects.
 
 The local sound-effect switch also gates real departures. Since P9-09 it is
-ExAV's 効果音 あり/なし: Settings → Sound effects, on by default, and it replaced
+ExAV's 効果音 あり/なし: Game → Settings → Sound effects, on by default, and it replaced
 the Enable sound/Disable sound button ([sound effects](web-parity-workflow-sound.md)). Each
 peer independently needs a successful user gesture, a visible document and the
 source location inside its current viewport/height cut. The selected contribution
