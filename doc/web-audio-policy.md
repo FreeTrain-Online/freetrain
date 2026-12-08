@@ -19,6 +19,12 @@ continue to describe historical behavior; this owner decision supersedes their
 BGM implementation requirements. A4 integration and external user-file music
 retain their existing exclusion.
 
+**P9-09 — 8 December 2026:** the three bundled ExAV effects (`construction.wav`,
+`train.wav`, `vehiclePurchase.wav`) now play at their source triggers through Web Audio.
+One local Sound effects switch, on by default, gates them, the departure bells and the
+station sound; output starts at the first click or key press, hidden tabs are silent, and
+nothing is replayed ([sound effects](web-parity-workflow-sound.md)). BGM stays deferred.
+
 ## Future improvement project
 
 There is no requirement to use MIDI files or runtime MIDI synthesis for music.

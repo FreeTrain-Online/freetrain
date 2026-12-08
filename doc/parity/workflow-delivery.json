@@ -10,7 +10,7 @@
       "counts": {
         "residue": 87,
         "adaptation": 9,
-        "menuSources": 58,
+        "menuSources": 61,
         "toolbarButtons": 14,
         "rows": 12,
         "consumerTexts": 19
@@ -316,6 +316,18 @@
           "group": "settings",
           "sources": [
             {
+              "source": "menuItem_soundEffect",
+              "fixtureText": "効果音(&S)"
+            },
+            {
+              "source": "menuItem_enableSoundEffect",
+              "fixtureText": "あり(&N)"
+            },
+            {
+              "source": "menuItem_disableSoundEffect",
+              "fixtureText": "なし(&F)"
+            },
+            {
               "source": "menuItem_option",
               "fixtureText": "オプション(&O)..."
             },
@@ -368,10 +380,6 @@
         {
           "source": "menuItem_music",
           "owner": "BGM deferred (OWNER-AUDIO-2026-10-27)"
-        },
-        {
-          "source": "menuItem_soundEffect",
-          "owner": "P9-09 effect switch (Settings panel today)"
         },
         {
           "source": "menuItem_About",
@@ -3694,6 +3702,379 @@
           "disposition": "p9-residue",
           "binding": "status-timer",
           "destination": "MainWindow.updateStatusBar on the 500 ms timerStatusBarUpdate → the status line clears on the first 500 ms tick strictly after the display time; a new message restarts it (statusText)"
+        }
+      ]
+    },
+    "P9-09": {
+      "title": "Sound effects",
+      "status": "delivered",
+      "deliveredOn": "2026-12-08",
+      "scope": "bundled browser/portable",
+      "runtimeStatus": "construction.wav, train.wav and vehiclePurchase.wav play at their source triggers with the source repeat limits behind one local, default-on sound-effect switch that also gates the departure bells; audio starts at the first click or key press. No simulation, protocol, save or content change.",
+      "counts": {
+        "residue": 10,
+        "closure": 0,
+        "rows": 3,
+        "consumerTexts": 2,
+        "fixtureCases": 32
+      },
+      "decisions": [
+        "P9-D010",
+        "OWNER-SOUND-SWITCH-2026-12-08"
+      ],
+      "storage": {
+        "key": "freetrain-online.sound.v1",
+        "fallback": {
+          "effects": true
+        }
+      },
+      "limits": [
+        {
+          "effect": "construction",
+          "concurrent": 5,
+          "intervalMs": 200,
+          "runtime": true
+        },
+        {
+          "effect": "train",
+          "concurrent": 1,
+          "intervalMs": 300,
+          "runtime": true
+        },
+        {
+          "effect": "departureBell",
+          "concurrent": 3,
+          "intervalMs": 200,
+          "runtime": false
+        }
+      ],
+      "files": [
+        {
+          "effect": "construction",
+          "served": "web/public/assets/effects/construction.wav",
+          "source": "content/bundled-v2/source/trunk/core/res/construction.wav"
+        },
+        {
+          "effect": "train",
+          "served": "web/public/assets/effects/train.wav",
+          "source": "content/bundled-v2/source/trunk/core/res/train.wav"
+        },
+        {
+          "effect": "vehiclePurchase",
+          "served": "web/public/assets/effects/vehiclePurchase.wav",
+          "source": "content/bundled-v2/source/trunk/core/res/vehiclePurchase.wav"
+        }
+      ],
+      "fixtures": {
+        "repeatableEffects": [
+          "bell-default-limits",
+          "construction-burst",
+          "construction-effects-off",
+          "construction-invisible",
+          "construction-overlap",
+          "construction-prefix-prune",
+          "train-single"
+        ],
+        "effectTriggers": [
+          {
+            "fixture": "construction-progress",
+            "trigger": "construction cell state rise between publications",
+            "sound": "construction.wav"
+          },
+          {
+            "fixture": "construction-decoration",
+            "trigger": "construction cell state rise between publications",
+            "sound": null
+          },
+          {
+            "fixture": "construction-decoration-machine",
+            "trigger": "construction cell state rise between publications",
+            "sound": null
+          },
+          {
+            "fixture": "construction-complete",
+            "trigger": "construction cell state rise between publications",
+            "sound": "construction.wav"
+          },
+          {
+            "fixture": "construction-weekend",
+            "trigger": "construction cell state rise between publications",
+            "sound": null
+          },
+          {
+            "fixture": "construction-before-hours",
+            "trigger": "construction cell state rise between publications",
+            "sound": null
+          },
+          {
+            "fixture": "construction-last-hour",
+            "trigger": "construction cell state rise between publications",
+            "sound": "construction.wav"
+          },
+          {
+            "fixture": "construction-after-hours",
+            "trigger": "construction cell state rise between publications",
+            "sound": null
+          },
+          {
+            "fixture": "train-move-inside",
+            "trigger": "train move count rise with the head inside",
+            "sound": "train.wav"
+          },
+          {
+            "fixture": "train-move-outside",
+            "trigger": "train move count rise with the head inside",
+            "sound": null
+          },
+          {
+            "fixture": "placement-place",
+            "trigger": "own accepted deployFleet place",
+            "sound": "vehiclePurchase.wav"
+          },
+          {
+            "fixture": "placement-reverse",
+            "trigger": "own accepted deployFleet reverse",
+            "sound": null
+          },
+          {
+            "fixture": "placement-already-placed",
+            "trigger": "own accepted deployFleet (rejected)",
+            "sound": null
+          },
+          {
+            "fixture": "placement-no-rail",
+            "trigger": "own accepted deployFleet (rejected)",
+            "sound": null
+          },
+          {
+            "fixture": "placement-place-fails",
+            "trigger": "own accepted deployFleet (rejected)",
+            "sound": null
+          },
+          {
+            "fixture": "placement-nothing-selected",
+            "trigger": "own accepted deployFleet (rejected)",
+            "sound": null
+          },
+          {
+            "fixture": "placement-remove",
+            "trigger": "own accepted deployFleet withdraw",
+            "sound": "vehiclePurchase.wav"
+          },
+          {
+            "fixture": "placement-remove-no-rail",
+            "trigger": "own accepted deployFleet (rejected)",
+            "sound": null
+          },
+          {
+            "fixture": "placement-remove-no-car",
+            "trigger": "own accepted deployFleet (rejected)",
+            "sound": null
+          },
+          {
+            "fixture": "purchase-ok",
+            "trigger": "own accepted tradeFleet buy",
+            "sound": "vehiclePurchase.wav"
+          },
+          {
+            "fixture": "sound-menu-on",
+            "trigger": "local switch",
+            "sound": null
+          },
+          {
+            "fixture": "sound-menu-off",
+            "trigger": "local switch",
+            "sound": null
+          },
+          {
+            "fixture": "sound-unavailable",
+            "trigger": "local switch",
+            "sound": null
+          },
+          {
+            "fixture": "plan-own-and-peer-purchase",
+            "trigger": "own accepted tradeFleet buy",
+            "sound": "vehiclePurchase.wav"
+          }
+        ],
+        "options": [
+          "opt-enable-sound-effect"
+        ]
+      },
+      "adaptations": [
+        {
+          "id": "P9-09-A01",
+          "topic": "One switch (P9-D010, OWNER-SOUND-SWITCH-2026-12-08)",
+          "source": "設定 → 効果音 → あり/なし sets GlobalOptions.enableSoundEffect (default true) and saves the options at once; the same flag gates every SoundEffectManager play, departure bells included.",
+          "port": "One local switch, default on, kept per browser in localStorage (freetrain-online.sound.v1, per-field fallback): Game → Settings → Sound effects, one item whose horizontal switch is green when on and grey when off (replacing the あり/なし pair; the menu stays open as it flips), and a Settings checkbox. It gates the three effects, the departure bells and the station sound, and replaces the earlier opt-in Enable sound button. Bell preview stays an explicit button."
+        },
+        {
+          "id": "P9-09-A02",
+          "topic": "Starting audio in a browser",
+          "source": "DirectAudio plays from start-up; if it cannot initialise, a message box explains it and effects are off.",
+          "port": "Browsers refuse audio before a user activation, so output starts at the first trusted click or key press with the switch on (Web Audio resumed, the bell element unlocked by a muted play). Until then the switch reads \"start at your next click or key press\"; nothing heard is queued or replayed later. Hidden tabs are silent and stop playing effects."
+        },
+        {
+          "id": "P9-09-A03",
+          "topic": "A turn is one applied publication",
+          "source": "ConstructionSite and Train.move request the effect during the clock tick; the queue plays at the end of that turn.",
+          "port": "The browser sees the simulation through publications (5 Hz for railway worlds), so each applied publication is one turn. Steps are read from the published state: a construction cell whose state rose (one request per step; a completed site is replaced by its building in the same step) and a train whose move count rose, at its current head while that is inside the world. The limits apply per publication, also at Fastest where one publication spans several minutes. Snapshots, reconnects and world replacements start a new baseline, so nothing is replayed."
+        },
+        {
+          "id": "P9-09-A04",
+          "topic": "Visibility",
+          "source": "MapView.isVisibleInAny(loc): the location is inside any open map window.",
+          "port": "The single map view (P9-D007): the location is inside the viewport and not above the height cut, the test the departure bells already use. Peers' construction and trains are heard where they are visible on this map."
+        },
+        {
+          "id": "P9-09-A05",
+          "topic": "Purchase and placement sound",
+          "source": "TrainPlacementController plays vehiclePurchase.wav asynchronously after a successful placement or removal; TrainTradingDialog plays it synchronously after creating the trains and before the spend.",
+          "port": "Played once, asynchronously, when the server accepts this player's own purchase, placement or removal (P9-D010); a rejected command is silent and a peer's purchase is not heard. A reverse is silent, as in the source. The browser never blocks for a sound."
+        },
+        {
+          "id": "P9-09-A06",
+          "topic": "Audio unavailable",
+          "source": "If DirectAudio fails, both menu items are disabled and enableSoundEffect becomes false (not saved).",
+          "port": "Without Web Audio the Settings switch and both menu items are disabled, the status says the browser cannot play sound, and the stored choice is kept."
+        }
+      ],
+      "findings": [
+        {
+          "id": "P9-09-F001",
+          "finding": "P9-F007 records that departure bells use the default RepeatableSoundEffectImpl limits (3 concurrent, 200 ms). The P6-20 browser bell player instead plays one bell at a time on one media element, a newer bell restarting it. P9-09 leaves the bells unchanged as scoped; the bell-default-limits fixture is replayed only through the shared limiter model, with no runtime credit."
+        }
+      ],
+      "rows": [
+        {
+          "id": "MAN-A15",
+          "status": "partial",
+          "remaining": [
+            "P9-14"
+          ],
+          "evidence": "Effects and bells play behind one local switch with browser gesture handling; error presentation was delivered by P9-08 and labels, fonts and poles earlier. The remaining ConfigDialog options are P9-14; BGM stays deferred."
+        },
+        {
+          "id": "MAN-D05",
+          "status": "partial",
+          "remaining": [
+            "P9-13"
+          ],
+          "evidence": "Bells and the three bundled effects play; the debug tools, external/user-file music and Windows setup stay excluded and bundled MIDI deferred. Content and error diagnosis remain with P9-13."
+        },
+        {
+          "id": "MAN-M06",
+          "status": "partial",
+          "remaining": [
+            "P9-14"
+          ],
+          "evidence": "Settings → Sound effects is delivered (P9-D010) beside the error-message presentation (P9-08); music stays deferred (OWNER-AUDIO-2026-10-27). The option sweep remains with P9-14."
+        }
+      ],
+      "texts": [
+        {
+          "path": "core/framework/sound/RepeatableSoundEffectImpl.cs",
+          "count": 2,
+          "disposition": "Debug.Print queue counters in RepeatableSoundEffectImpl.play/onTurnEnd are developer output, never shown to a player; no locale text. The switch wording is the new EN/JA keys soundEffects (効果音) and playSoundEffects.",
+          "step": "P9-15"
+        }
+      ],
+      "witnesses": {
+        "switch": {
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)",
+          "files": [
+            "web/src/lib/sound-effects.ts",
+            "web/src/App.svelte",
+            "web/tests/sound-effects.test.ts",
+            "web/tests/browser/sound-effects.spec.ts",
+            "doc/web-parity-workflow-sound.md",
+            "web/src/SoundSettings.svelte",
+            "web/src/lib/game-ui.ts",
+            "web/src/lib/browser-audio.ts",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts"
+          ]
+        },
+        "submenu": {
+          "destination": "MainWindow menuItem_soundEffect (効果音 submenu) → the single Sound effects item, whose switch replaces the あり/なし pair (P9-09-A01)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/tests/menu-registry.test.ts",
+            "web/tests/browser/menus.spec.ts",
+            "doc/web-parity-workflow-sound.md"
+          ]
+        },
+        "repeat": {
+          "destination": "RepeatableSoundEffectImpl.onTurnEnd (the per-turn queue at lead times 0, interval, 2·interval…) → RepeatableEffect.endOfTurn once per applied publication, construction 5/200 ms and train 1/300 ms, visible locations only (P9-09-A03, P9-09-A04)",
+          "files": [
+            "web/src/lib/sound-effects.ts",
+            "web/src/App.svelte",
+            "web/tests/sound-effects.test.ts",
+            "web/tests/browser/sound-effects.spec.ts",
+            "doc/web-parity-workflow-sound.md"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_enableSoundEffect",
+          "disposition": "p9-residue",
+          "binding": "switch",
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_disableSoundEffect",
+          "disposition": "p9-residue",
+          "binding": "switch",
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_soundEffect = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "submenu",
+          "destination": "MainWindow menuItem_soundEffect (効果音 submenu) → the single Sound effects item, whose switch replaces the あり/なし pair (P9-09-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_enableSoundEffect = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "switch",
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_disableSoundEffect = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "switch",
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(enableSoundEffect):1",
+          "disposition": "p9-residue",
+          "binding": "switch",
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(updateEnableSoundEffect):1",
+          "disposition": "p9-residue",
+          "binding": "switch",
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(disableSoundEffect):1",
+          "disposition": "p9-residue",
+          "binding": "switch",
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(updateDisableSoundEffect):1",
+          "disposition": "p9-residue",
+          "binding": "switch",
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/sound/RepeatableSoundEffectImpl.cs:delegate:new EventHandler(onTurnEnd):1",
+          "disposition": "p9-residue",
+          "binding": "repeat",
+          "destination": "RepeatableSoundEffectImpl.onTurnEnd (the per-turn queue at lead times 0, interval, 2·interval…) → RepeatableEffect.endOfTurn once per applied publication, construction 5/200 ms and train 1/300 ms, visible locations only (P9-09-A03, P9-09-A04)"
         }
       ]
     }

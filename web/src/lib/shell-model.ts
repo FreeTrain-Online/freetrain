@@ -34,6 +34,8 @@ export interface ShellState {
   feedback: Rejected['code'] | 'idle' | 'waiting' | 'accepted' | 'unavailable' | 'unresolved' | 'leaveFailed';
   // Arguments of the last rejected command, e.g. a refused settings reason.
   feedbackArguments?: Record<string, string>;
+  // The payload of this participant's last accepted command (P9-09 purchase/placement sound).
+  acceptedCommand?: CommandPayload;
   behavior: FixtureBehavior;
   selectedBuilding: string;
   catalogSelections: Record<CatalogCategory, string>;
@@ -111,7 +113,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
     if (disposed || !client || !state.read || state.pending || state.connection !== 'ready') return false;
     const current = generation;
     const submittedDraft = state.draft;
-    update({ pending: true, feedback: 'waiting', feedbackArguments: undefined });
+    update({ pending: true, feedback: 'waiting', feedbackArguments: undefined, acceptedCommand: undefined });
     try {
       const result = await client.send({ type: 'command', requestId: crypto.randomUUID(), expectedWorldEpoch: state.read!.worldEpoch, payload });
       if (disposed || current !== generation) return;
@@ -122,7 +124,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
           draftRevision = station?.revision;
           update({ draft: station?.name ?? '' });
         }
-        update({ pending: false, feedback: 'accepted' });
+        update({ pending: false, feedback: 'accepted', acceptedCommand: payload });
         return true;
       } else {
         update({ pending: false, feedback: result.code, feedbackArguments: result.arguments });

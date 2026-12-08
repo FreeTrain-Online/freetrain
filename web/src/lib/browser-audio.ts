@@ -25,19 +25,20 @@ export function createBrowserAudio(create = () => new Audio('/assets/station.wav
   let audio: HTMLAudioElement | undefined;
   let enabled = false, disposed = false, generation = 0, enabling = 0;
   const seen = new Set<string>();
-  const play = async (url = '/assets/station.wav') => {
+  const play = async (url = '/assets/station.wav', muted = false) => {
     if (disposed) return false;
     const current = generation;
     try {
-      audio ??= create(); audio.src = url; audio.preload = 'auto'; audio.currentTime = 0;
-      await audio.play(); return true;
+      audio ??= create(); audio.muted = muted; audio.src = url; audio.preload = 'auto'; audio.currentTime = 0;
+      await audio.play(); if (muted) audio.pause(); return true;
     } catch { if (current === generation) enabled = false; return false; }
   };
   return {
-    // Called directly from the sound button's trusted user gesture; previews WAV.
+    // Called directly from a trusted click or key press with the sound-effect switch on (P9-09-A02).
+    // A muted play of the station WAV unlocks the element for later events; nothing is heard.
     async enable() {
       const attempt = ++enabling, current = generation;
-      enabled = true; const result = await play();
+      enabled = true; const result = await play(undefined, true);
       if (attempt === enabling && current === generation) enabled = result;
       return enabled;
     },

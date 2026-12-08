@@ -1,3 +1,5 @@
+**P9-09 sound effects — 8 December:** [Sound effects](doc/web-parity-workflow-sound.md). The game plays ExAV's three effect sounds: construction sites as they rise, trains as they move, and a purchase sound when you buy, place or withdraw a train. Construction and trains are heard where you can see them on your map, whoever built or runs them; the purchase sound is only for your own trains. **Settings → Sound effects** (also the on/off switch at Game → Settings → Sound effects) turns them and the departure bells on or off; it is on by default, kept per browser, and replaces the old *Enable sound* button. Browsers only allow sound after you click or press a key, so sound starts then. Protocol and saves are unchanged.
+
 **P9-08 messages and news ticker — 8 December:** [Messages and error presentation](doc/web-parity-workflow-messages.md). Settings has ExAV's **Error message display**: show errors in the status line for 1–10 seconds (3 by default), or as message boxes that stay until you press OK. Errors make no sound; an error icon and a screen-reader announcement mark them. A **news ticker** to the left of the zoom buttons shows the latest message with its game time; click it to scroll through earlier ones. It collects rejections, connection problems, clock halts and the bank, rescue and market notices, and **Show news ticker** in Settings hides it (on by default; kept per browser). If the game itself hits an unexpected error, a message with **Details…** opens a copyable error report for bug reports. Protocol and saves are unchanged.
 
 **P9-07 train tracking and minimap — 7 December:** [Train tracking and map navigation](doc/web-parity-workflow-tracking.md). A **minimap** above the zoom buttons shows the whole world, with a white frame around the area the map shows. Click, tap or drag on it to move the map there, or focus it and use the arrow keys (Shift for bigger steps) and Home. The ▣ button folds it away; on phones it starts folded. Turn it off entirely with **Show minimap** in the View panel; the choice is kept per browser and is on by default. View → Train tracking now opens the View panel at its train list. A followed train is followed again after a lost connection comes back, and moving the map with the minimap stops following, as dragging does. Protocol and saves are unchanged.
@@ -788,10 +790,11 @@ is never overwritten. `/api/saves/status` reports availability and startup error
 See [the save contract](prototype/protocol/save-v10.schema.json) and
 [current policy](doc/web-parity-runtime-policy.md).
 
-Click **Enable sound** to preview the six bundled departure bells and enable
-committed canonical train-departure playback. Local mute, browser gesture,
-visibility and viewport rules apply. Reconnects and refreshes do not replay events.
-**Disable sound** mutes it; refresh starts muted.
+**Settings → Sound effects** (on by default, kept per browser) plays committed canonical
+train departures and the construction, train and purchase effects; sound starts at your first
+click or key press. **Preview bell** plays the six bundled departure bells. Local switch,
+browser gesture, visibility and viewport rules apply. Reconnects and refreshes do not replay
+events.
 
 ## Release deployment and profiling
 

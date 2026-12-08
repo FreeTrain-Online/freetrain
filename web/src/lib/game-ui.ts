@@ -169,7 +169,8 @@ export const registry = {
   'train-color-copy': action('trainColorCopy','settings','local'),
   'train-color-export': action('trainColorExport','settings','local'),
   'train-color-apply': action('trainColorApply','settings','mutation'),
-  sound: { kind: 'switch', labelKey: 'enableSound', icon: 'switch', destination: 'settings', availability: 'local' },
+  // P9-09 (P9-D010, OWNER-SOUND-SWITCH-2026-12-08): 設定 → 効果音 あり/なし, one local switch, default on.
+  sound: { kind: 'switch', labelKey: 'soundEffects', icon: 'switch', destination: 'settings', availability: 'local' },
   // P9-08 (P9-D005): ConfigDialog error-message style and display time, and the owner-directed news ticker switch; local per browser.
   'message-style': field('messageStyle', 'settings', 'local'),
   'message-display-time': field('messageDisplayTime', 'settings', 'local'),
@@ -242,7 +243,9 @@ export type FleetTab = 'purchase' | 'owned' | 'controllers';
 export type MenuTarget =
   | { kind: 'tool'; tool: Tool; entry?: ToolEntry }
   | { kind: 'panel'; panel: Panel; tab?: FleetTab; section?: 'tracking' }
-  | { kind: 'map' } | { kind: 'leave' } | { kind: 'credits' } | { kind: 'optional-credits' } | { kind: 'license' };
+  | { kind: 'map' } | { kind: 'leave' } | { kind: 'credits' } | { kind: 'optional-credits' } | { kind: 'license' }
+  // P9-09: 効果音 → あり/なし as one item with an on/off switch; it toggles the local sound-effect switch at once.
+  | { kind: 'sound' };
 export type MenuShortcut = 'Control+Q' | 'Control+M';
 export interface MenuItem {
   // Source menu items (designer field, contribution file or docking id), or port:<id>
@@ -266,7 +269,8 @@ const panel = (source: string | readonly string[], labelKey: keyof typeof messag
 // admissible order: Rail keeps 速度制限 before the separator and the garage before
 // the three rail-plugin special rails; View and Construction plugin groups follow
 // the P9-02 fixture listing. Items with no browser destination yet (plugin list,
-// About, MRU, music, sound submenu) stay with P9-13/P10/P9-09 and are not shown.
+// About, MRU, music) stay with P9-13/P10 or the deferred BGM and are not shown.
+// The 効果音 submenu (P9-09) and its あり/なし pair are one item with an on/off switch.
 export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof messages.en; items: readonly MenuItem[] }[] = [
   { id: 'file', labelKey: 'menuFile', items: [
     panel('menuItem_File_New', 'newWorld', 'newWorld'),
@@ -332,7 +336,8 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     tool('port:bulldoze', 'removeTool', 'remove', undefined, true),
   ] },
   { id: 'settings', labelKey: 'settings', items: [
-    panel('menuItem_option', 'settings', 'settings'),
+    { sources: ['menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect'], labelKey: 'soundEffects', target: { kind: 'sound' } },
+    panel('menuItem_option', 'settings', 'settings', { separator: true }),
     // Owner direction 7 December (P9-03-A10): the View panel and ExAV's View →
     // 発展パラメータ調整 are settings, so they sit here.
     panel('port:view', 'view', 'view'),

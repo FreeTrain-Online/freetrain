@@ -1,0 +1,14 @@
+FreeTrain Online effect sounds (P9-09)
+
+construction.wav: core/res/construction.wav (ConstructionSite construction progress)
+  24634 bytes, SHA-256 b8abf914200b3806a933cca03805042db53d827bb99dd6b3c3bb376a54532563
+train.wav: core/res/train.wav (Train.move)
+  78812 bytes, SHA-256 f556e0b0ce18bbe2b9f8c86f3468a6767a6a4f96cab3386338d36da08d890efe
+vehiclePurchase.wav: core/res/vehiclePurchase.wav (train placement, removal and purchase)
+  17780 bytes, SHA-256 e5078f98c3c28dff9c2750008b0923c0f7cee1ad34000cbe5679ec5a5ea38110
+
+FreeTrain Ex AV stable 2.1.1.12/V2, Git 883cf7d81cf4, trunk/. Copied without modification
+from the bundled source copies under content/bundled-v2/source/trunk/ (byte-identical to the
+pinned blobs). FreeTrain copyright 2002 Kohsuke Kawaguchi et al., LGPL 2.1 or later; see
+../COPYING.txt and the original source notices.
+Reproduce: python3 scripts/effect-sounds.py   Check: python3 scripts/effect-sounds.py --check

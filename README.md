@@ -21,6 +21,7 @@ at par with FreeTrain EX Av in terms of features.
 - Soccer stadiums and a dynamic soccer league.
 - Bank loans and stock market.
 - Day/night cycle and seasonal changes.
+- Sound effects for construction, trains and train purchases.
 - English and Japanese localizations.
 - Smoothly animated trains (new in FreeTrain Online).
 - Minimap overview of the world (new in FreeTrain Online).

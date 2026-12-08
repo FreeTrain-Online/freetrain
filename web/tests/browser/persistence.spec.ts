@@ -73,8 +73,9 @@ test('bundled WAV and a transport sound fixture play once; reconnect never repla
   await page.goto('/'); await ready(page);
   expect(await page.evaluate(() => (window as unknown as { soundPlays: number }).soundPlays)).toBe(0);
   await openPanel(page, 'settings');
-  await page.getByRole('button', { name: 'Enable sound', exact: true }).click();
-  await expect(page.getByTestId('sound-feedback')).toHaveText('Station sound on');
+  // P9-09: the sound-effect switch (off in test contexts, fixtures.ts) is the gesture; it unlocks the WAV muted.
+  await page.getByRole('checkbox', { name: 'Play sound effects', exact: true }).check();
+  await expect(page.getByTestId('sound-feedback')).toHaveText('Sound effects on');
   await expect.poll(() => page.evaluate(() => (window as unknown as { wavDuration: number }).wavDuration)).toBeGreaterThan(0);
   const count = await page.evaluate(() => (window as unknown as { soundPlays: number }).soundPlays);
   await openPanel(page, 'session');
@@ -87,8 +88,8 @@ test('bundled WAV and a transport sound fixture play once; reconnect never repla
   await page.getByRole('button', { name: 'Reconnect', exact: true }).click(); await ready(page);
   expect(await page.evaluate(() => (window as unknown as { soundPlays: number }).soundPlays)).toBe(count + 1);
   await openPanel(page, 'settings');
-  await page.getByRole('button', { name: 'Disable sound', exact: true }).click();
-  await expect(page.getByTestId('sound-feedback')).toHaveText('Sound off');
+  await page.getByRole('checkbox', { name: 'Play sound effects', exact: true }).uncheck();
+  await expect(page.getByTestId('sound-feedback')).toHaveText('Sound effects off');
 });
 
 test('replacement modal blocks the game, cancels without changes and preserves safe slot choice', async ({ page }) => {

@@ -119,6 +119,13 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .game-menu.clock-menu { width: min(240px, calc(100% - 12px)); }
 .game-menu.clock-menu button { display: flex; align-items: center; gap: 6px; }
 .game-menu .menu-check { flex: none; width: 1em; text-align: center; }
+/* P9-09: Sound effects on/off as a horizontal switch: green when on, grey when off. */
+.game-menu .menu-switch { flex: none; position: relative; width: 34px; height: 18px; border-radius: 9px; background: #8a918d; border: 1px solid var(--border); box-sizing: border-box; transition: background-color .15s; }
+.game-menu .menu-switch::after { content: ''; position: absolute; inset-block-start: 1px; inset-inline-start: 1px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .35); transition: transform .15s; }
+.game-menu .menu-switch.on { background: #2e8540; }
+.game-menu .menu-switch.on::after { transform: translateX(16px); }
+.game-menu .menu-switch.on:dir(rtl)::after { transform: translateX(-16px); }
+@media (prefers-reduced-motion: reduce) { .game-menu .menu-switch, .game-menu .menu-switch::after { transition: none; } }
 .game-menu .menu-rate { font-size: .75rem; opacity: .75; font-variant-numeric: tabular-nums; }
 .game-menu.clock-menu p { margin: 2px 4px; font-size: .75rem; white-space: normal; }
 .game-menu kbd { font: inherit; font-size: .75rem; opacity: .75; }
@@ -269,7 +276,7 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .message-box { align-items: center; }
 .bankruptcy-notice .message-icon, .news-ticker .message-icon { flex: none; }
 .message-box button { flex: none; }
-.message-settings { min-width: 0; margin-block: 8px; padding: 6px; border: 1px solid var(--border); display: grid; gap: 4px; }
+.message-settings, .sound-settings { min-width: 0; margin-block: 8px; padding: 6px; border: 1px solid var(--border); display: grid; gap: 4px; }
 .message-settings .message-time { display: flex; gap: 6px; align-items: center; }
 .message-settings .message-time input { flex: 1; min-width: 0; }
 .message-settings output { min-width: 3em; font-variant-numeric: tabular-nums; }

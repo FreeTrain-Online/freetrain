@@ -1,4 +1,4 @@
-"""P9-03/P9-04/P9-05/P9-06/P9-07/P9-08 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
+"""P9-03/P9-04/P9-05/P9-06/P9-07/P9-08/P9-09 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
 import copy
 import importlib.util
 from pathlib import Path
@@ -376,6 +376,83 @@ class WorkflowDeliveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Missing witness for style'):
             self.build(MESSAGE_DESTINATIONS=destinations)
 
+
+    def test_sound_record_is_current(self):
+        slice_ = self.build()['slices']['P9-09']
+        self.assertEqual((slice_['counts']['residue'], slice_['counts']['closure'], slice_['counts']['fixtureCases']), (10, 0, 32))
+        self.assertEqual(len({a['id'] for a in slice_['actions']}), 10)
+        self.assertEqual(slice_['storage']['fallback'], {'effects': True})
+        self.assertEqual({l['effect']: (l['concurrent'], l['intervalMs'], l['runtime']) for l in slice_['limits']},
+                         {'construction': (5, 200, True), 'train': (1, 300, True), 'departureBell': (3, 200, False)})
+        self.assertEqual({r['id']: r['remaining'] for r in slice_['rows']}, {'MAN-A15': ['P9-14'], 'MAN-D05': ['P9-13'], 'MAN-M06': ['P9-14']})
+        self.assertIn('OWNER-SOUND-SWITCH-2026-12-08', slice_['decisions'])
+        self.assertEqual([a['id'] for a in slice_['adaptations']], [f'P9-09-A0{i}' for i in range(1, 7)])
+        sounds = {t['fixture']: t['sound'] for t in slice_['fixtures']['effectTriggers']}
+        self.assertEqual((sounds['construction-decoration'], sounds['construction-complete'], sounds['placement-reverse'], sounds['purchase-ok']),
+                         (None, 'construction.wav', None, 'vehiclePurchase.wav'))
+        menu = next(g for g in self.build()['slices']['P9-03']['menu'] if g['group'] == 'settings')
+        self.assertEqual([s['source'] for s in menu['sources']][:3], ['menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect'])
+
+    def test_unbound_sound_action_is_rejected(self):
+        rules = [r for r in delivery.SOUND_RULES if r[1] != 'repeat']
+        with self.assertRaisesRegex(ValueError, 'Unbound P9-09 action.*onTurnEnd'):
+            self.build(SOUND_RULES=rules)
+
+    def test_sound_rule_matching_nothing_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Rule matches nothing'):
+            self.build(SOUND_RULES=delivery.SOUND_RULES + [(r'^nothing$', 'switch')])
+
+    def test_sound_denominator_change_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-09']['residueActions'] = 9
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-09 denominators changed'):
+            self.build()
+
+    def test_repeat_queue_drift_is_rejected(self):
+        fixtures = cached(delivery.FIXTURES)
+        case = next(c for c in fixtures['groups']['repeatableEffects']['cases'] if c['id'] == 'construction-prefix-prune')
+        case['expected']['source']['turns'][1]['overlap'] = 1  # pruning past a playing state would count one
+        self.overrides[delivery.FIXTURES] = fixtures
+        with self.assertRaisesRegex(ValueError, 'Repeat queue differs.*prefix-prune'):
+            self.build()
+
+    def test_repeat_limit_drift_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Repeat limits differ from the source callers: construction'):
+            self.build(SOUND_LIMITS={**delivery.SOUND_LIMITS, 'construction': (3, 200)})
+
+    def test_decoration_sound_is_rejected(self):
+        fixtures = cached(delivery.FIXTURES)
+        case = next(c for c in fixtures['groups']['effectTriggers']['cases'] if c['id'] == 'construction-decoration')
+        case['expected']['source']['sound'] = 'construction.wav'
+        self.overrides[delivery.FIXTURES] = fixtures
+        with self.assertRaisesRegex(ValueError, 'Effect trigger differs.*construction-decoration'):
+            self.build()
+
+    def test_peer_purchase_sound_is_rejected(self):
+        fixtures = cached(delivery.FIXTURES)
+        case = next(c for c in fixtures['groups']['effectTriggers']['cases'] if c['id'] == 'plan-own-and-peer-purchase')
+        case['expected']['adapted']['peer'] = 'vehiclePurchase.wav'
+        self.overrides[delivery.FIXTURES] = fixtures
+        with self.assertRaisesRegex(ValueError, 'Own-purchase plan changed'):
+            self.build()
+
+    def test_default_off_sound_switch_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'not local, default on'):
+            self.build(SOUND_STORAGE=('defaultSoundPreferences: SoundPreferences = { effects: false }',))
+
+    def test_sound_text_drift_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        next(t for t in review['texts'] if t.get('consumer') == 'P9-09')['count'] += 1
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-09 consumer texts changed'):
+            self.build()
+
+    def test_missing_sound_witness_is_rejected(self):
+        destinations = dict(delivery.SOUND_DESTINATIONS)
+        destinations['switch'] = (destinations['switch'][0], destinations['switch'][1] + ['web/src/Missing.svelte'])
+        with self.assertRaisesRegex(ValueError, 'Missing witness for switch'):
+            self.build(SOUND_DESTINATIONS=destinations)
 
 if __name__ == '__main__':
     unittest.main()

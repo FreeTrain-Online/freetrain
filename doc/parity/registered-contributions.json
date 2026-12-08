@@ -1718,9 +1718,30 @@
    "id": "effect-sounds",
    "file": "trunk/core/res/{train,construction,vehiclePurchase}.wav",
    "registration": "Train.cs, ConstructionSite.cs, TrainTradingDialog.cs",
-   "closure": "assigned",
-   "owner": "P9",
-   "note": "P9 bundled-audio workflows; departure bells already play (P6-21)."
+   "closure": "runtime",
+   "slices": [
+    "P9-09"
+   ],
+   "destinations": [
+    "sound"
+   ],
+   "production": [
+    "web/src/lib/sound-effects.ts",
+    "web/src/SoundSettings.svelte",
+    "web/src/App.svelte",
+    "web/public/assets/effects/construction.wav",
+    "web/public/assets/effects/train.wav",
+    "web/public/assets/effects/vehiclePurchase.wav"
+   ],
+   "witnesses": [
+    "web/tests/sound-effects.test.ts",
+    "web/tests/browser/sound-effects.spec.ts",
+    "scripts/effect-sounds.py"
+   ],
+   "docs": [
+    "doc/web-parity-workflow-sound.md"
+   ],
+   "note": "P9-09: construction.wav (5 / 200 ms), train.wav (1 / 300 ms) and vehiclePurchase.wav (own purchase, placement and removal) at their source triggers, served as the pinned bytes, behind one local default-on Sound effects switch that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08)."
   },
   {
    "id": "window-state",

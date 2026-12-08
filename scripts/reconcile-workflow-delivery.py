@@ -7,9 +7,11 @@ TerrainTransportProbe --clock-rates measurements), P9-05 (appearance modes, join
 the P9-02 appearanceState/appearanceSwitch fixtures) and P9-06 (map view options, joined to the
 P9-02 heightCut, pan and options fixtures), P9-07 (train tracking, View → Map and the embedded
 minimap; P9-02 has no fixture family for it, so the record binds actions, rows and the local minimap
-switch read from its production module) and P9-08 (messages and error presentation, joined to the
+switch read from its production module), P9-08 (messages and error presentation, joined to the
 P9-02 messages fixtures and the message options, with the status-line timing re-derived in closed
-form, plus the owner-directed news ticker).
+form, plus the owner-directed news ticker) and P9-09 (sound effects, joined to the P9-02
+repeatableEffects and effectTriggers fixtures and the sound option, with the repeat queue re-derived
+in closed form and the served WAVs checked by scripts/effect-sounds.py --check).
 
 The P9-01 workflow review and the P9-02 fixtures are source specifications. This script
 overlays runtime destinations on them, one P9 step at a time: every action the review
@@ -45,6 +47,7 @@ APPEARANCE_DOC = 'doc/web-parity-workflow-appearance.md'
 MAP_VIEW_DOC = 'doc/web-parity-workflow-map-view.md'
 TRACKING_DOC = 'doc/web-parity-workflow-tracking.md'
 MESSAGES_DOC = 'doc/web-parity-workflow-messages.md'
+SOUND_DOC = 'doc/web-parity-workflow-sound.md'
 DELIVERED_STEPS = ('P9-03', 'P9-04')
 
 
@@ -235,7 +238,9 @@ MENU_ORDER = {
                      'plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs',
                      'plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs',
                      'plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs', 'port:bulldoze'],
-    'settings': ['menuItem_option', 'port:view', 'core/world/development/DevelopConfigurePlugin.cs'],
+    # P9-09: the 効果音 submenu and its あり/なし pair are one item with an on/off switch.
+    'settings': ['menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect', 'menuItem_option', 'port:view',
+                 'core/world/development/DevelopConfigurePlugin.cs'],
     'help': ['menuItem_onlineHelp', 'port:credits', 'port:optional-credits', 'port:license'],
 }
 # Source items the owner moved to another source menu: source → (source menu, port menu).
@@ -245,7 +250,6 @@ NOT_SHOWN = {
     'menuItem_listPlugins': 'P9-13 installed plugins',
     'mruMenuItem': 'P10 recent files',
     'menuItem_music': 'BGM deferred (OWNER-AUDIO-2026-10-27)',
-    'menuItem_soundEffect': 'P9-09 effect switch (Settings panel today)',
     'menuItem_About': 'P9-13 About',
 }
 # Source toolbar buttons → port tool strip button (MAN-A01 equivalence).
@@ -1062,6 +1066,203 @@ def build_messages(review, fixtures):
     }
 
 
+# ---- P9-09: sound effects --------------------------------------------------------------------
+SOUND_CORE = [UI + 'lib/sound-effects.ts', UI + 'App.svelte', UT + 'sound-effects.test.ts', BR + 'sound-effects.spec.ts', SOUND_DOC]
+SOUND_DESTINATIONS = {
+    'switch': ('MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect '
+               'saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch), and Settings → Sound effects; one local switch per '
+               'browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)',
+               SOUND_CORE + [UI + 'SoundSettings.svelte', UI + 'lib/game-ui.ts', UI + 'lib/browser-audio.ts', UT + 'menu-registry.test.ts', BR + 'menus.spec.ts']),
+    'submenu': ('MainWindow menuItem_soundEffect (効果音 submenu) → the single Sound effects item, whose switch replaces the あり/なし pair '
+                '(P9-09-A01)', [UI + 'lib/game-ui.ts', UT + 'menu-registry.test.ts', BR + 'menus.spec.ts', SOUND_DOC]),
+    'repeat': ('RepeatableSoundEffectImpl.onTurnEnd (the per-turn queue at lead times 0, interval, 2·interval…) → RepeatableEffect.endOfTurn once per '
+               'applied publication, construction 5/200 ms and train 1/300 ms, visible locations only (P9-09-A03, P9-09-A04)', SOUND_CORE),
+}
+_MAIN = r'core/framework/MainWindow\.cs'
+SOUND_RULES = [
+    (rf'^command:{_MAIN}:menuItem_(enable|disable)SoundEffect$', 'switch'),
+    (rf'^surface:{_MAIN}:control:this\.menuItem_(enable|disable)SoundEffect =', 'switch'),
+    (rf'^surface:{_MAIN}:delegate:new CommandHandler\((enable|disable|updateEnable|updateDisable)SoundEffect\)', 'switch'),
+    (rf'^surface:{_MAIN}:control:this\.menuItem_soundEffect =', 'submenu'),
+    (r'^surface:core/framework/sound/RepeatableSoundEffectImpl\.cs:delegate:new EventHandler\(onTurnEnd\)', 'repeat'),
+]
+# Production limits per source caller (RepeatableSoundEffectImpl constructor arguments).
+SOUND_LIMITS = {'construction': (5, 200), 'train': (1, 300), 'departureBell': (3, 200)}
+SOUND_FILES = {'construction': 'construction.wav', 'train': 'train.wav', 'vehiclePurchase': 'vehiclePurchase.wav'}
+SOUND_ADAPTATIONS = [
+    {'id': 'P9-09-A01', 'topic': 'One switch (P9-D010, OWNER-SOUND-SWITCH-2026-12-08)',
+     'source': '設定 → 効果音 → あり/なし sets GlobalOptions.enableSoundEffect (default true) and saves the options at once; the same flag gates '
+               'every SoundEffectManager play, departure bells included.',
+     'port': 'One local switch, default on, kept per browser in localStorage (freetrain-online.sound.v1, per-field fallback): Game → Settings → '
+             'Sound effects, one item whose horizontal switch is green when on and grey when off (replacing the あり/なし pair; the menu stays '
+             'open as it flips), and a Settings checkbox. It gates the three effects, the '
+             'departure bells and the station sound, and replaces the earlier opt-in Enable sound button. Bell preview stays an explicit button.'},
+    {'id': 'P9-09-A02', 'topic': 'Starting audio in a browser',
+     'source': 'DirectAudio plays from start-up; if it cannot initialise, a message box explains it and effects are off.',
+     'port': 'Browsers refuse audio before a user activation, so output starts at the first trusted click or key press with the switch on '
+             '(Web Audio resumed, the bell element unlocked by a muted play). Until then the switch reads "start at your next click or key press"; '
+             'nothing heard is queued or replayed later. Hidden tabs are silent and stop playing effects.'},
+    {'id': 'P9-09-A03', 'topic': 'A turn is one applied publication',
+     'source': 'ConstructionSite and Train.move request the effect during the clock tick; the queue plays at the end of that turn.',
+     'port': 'The browser sees the simulation through publications (5 Hz for railway worlds), so each applied publication is one turn. Steps are '
+             'read from the published state: a construction cell whose state rose (one request per step; a completed site is replaced by its '
+             'building in the same step) and a train whose move count rose, at its current head while that is inside the world. The limits '
+             'apply per publication, also at Fastest where one publication spans several minutes. Snapshots, reconnects and world '
+             'replacements start a new baseline, so nothing is replayed.'},
+    {'id': 'P9-09-A04', 'topic': 'Visibility',
+     'source': 'MapView.isVisibleInAny(loc): the location is inside any open map window.',
+     'port': 'The single map view (P9-D007): the location is inside the viewport and not above the height cut, the test the departure bells '
+             'already use. Peers\' construction and trains are heard where they are visible on this map.'},
+    {'id': 'P9-09-A05', 'topic': 'Purchase and placement sound',
+     'source': 'TrainPlacementController plays vehiclePurchase.wav asynchronously after a successful placement or removal; TrainTradingDialog '
+               'plays it synchronously after creating the trains and before the spend.',
+     'port': 'Played once, asynchronously, when the server accepts this player\'s own purchase, placement or removal (P9-D010); a rejected command '
+             'is silent and a peer\'s purchase is not heard. A reverse is silent, as in the source. The browser never blocks for a sound.'},
+    {'id': 'P9-09-A06', 'topic': 'Audio unavailable',
+     'source': 'If DirectAudio fails, both menu items are disabled and enableSoundEffect becomes false (not saved).',
+     'port': 'Without Web Audio the Settings switch and both menu items are disabled, the status says the browser cannot play sound, and the '
+             'stored choice is kept.'},
+]
+SOUND_FINDINGS = [
+    {'id': 'P9-09-F001', 'finding': 'P9-F007 records that departure bells use the default RepeatableSoundEffectImpl limits (3 concurrent, 200 ms). '
+                                    'The P6-20 browser bell player instead plays one bell at a time on one media element, a newer bell restarting it. '
+                                    'P9-09 leaves the bells unchanged as scoped; the bell-default-limits fixture is replayed only through the shared '
+                                    'limiter model, with no runtime credit.'},
+]
+SOUND_ROWS = {
+    'MAN-A15': ('partial', ['P9-14'], 'Effects and bells play behind one local switch with browser gesture handling; error presentation was delivered '
+                                      'by P9-08 and labels, fonts and poles earlier. The remaining ConfigDialog options are P9-14; BGM stays deferred.'),
+    'MAN-D05': ('partial', ['P9-13'], 'Bells and the three bundled effects play; the debug tools, external/user-file music and Windows setup stay '
+                                      'excluded and bundled MIDI deferred. Content and error diagnosis remain with P9-13.'),
+    'MAN-M06': ('partial', ['P9-14'], 'Settings → Sound effects is delivered (P9-D010) beside the error-message presentation (P9-08); music stays '
+                                      'deferred (OWNER-AUDIO-2026-10-27). The option sweep remains with P9-14.'),
+}
+SOUND_TEXTS = ('Debug.Print queue counters in RepeatableSoundEffectImpl.play/onTurnEnd are developer output, never shown to a player; no locale '
+               'text. The switch wording is the new EN/JA keys soundEffects (効果音) and playSoundEffects.')
+SOUND_STORAGE = ("soundPreferencesKey = 'freetrain-online.sound.v1'", 'defaultSoundPreferences: SoundPreferences = { effects: true }')
+
+
+def repeat_turns(case):
+    """Closed form of RepeatableSoundEffectImpl per turn: prune finished states from the front, then each visible
+    request queues while overlap + queue < limit; the end of turn plays the queue at k·interval when effects are on."""
+    limit, interval = SOUND_LIMITS[case['input']['effect']]
+    states, out = [], []
+    for turn in case['input']['turns']:
+        if len(states) != len(turn['playing']):
+            raise ValueError('Fixture playing flags do not match the kept states: ' + case['id'])
+        states = list(turn['playing'])
+        first = next((i for i, playing in enumerate(states) if playing), len(states))
+        states = states[first:]
+        visible = sum(turn['requests'])
+        queued = max(0, min(visible, limit - len(states)))
+        played = [k * interval for k in range(queued)] if case['input']['effectsEnabled'] else []
+        out.append({'overlap': len(states), 'queued': queued, 'dropped': visible - queued, 'invisible': len(turn['requests']) - visible,
+                    'playedMs': played, 'states': len(states) + len(played)})
+        states += [True] * len(played)
+    return {'limit': limit, 'intervalMs': interval, 'turns': out}
+
+
+def trigger_rule(case):
+    """The port trigger each effectTriggers case is bound to, and the sound it gives."""
+    i, source = case['input'], case['expected']['source']
+    op = i['operation']
+    if op == 'constructionStep':
+        return 'construction cell state rise between publications', 'construction.wav' if source['stateAfter'] != i['state'] else None
+    if op == 'trainMove':
+        return 'train move count rise with the head inside', 'train.wav' if i['head'] == 'inside' else None
+    if op == 'placementClick':
+        action = source['action']
+        return ('own accepted deployFleet ' + {'placed': 'place', 'removed': 'withdraw', 'reversed': 'reverse'}.get(action, '(rejected)'),
+                'vehiclePurchase.wav' if action in ('placed', 'removed') else None)
+    if op == 'purchaseOk':
+        return 'own accepted tradeFleet buy', 'vehiclePurchase.wav'
+    if op in ('soundMenu', 'soundInitFailure'):
+        return 'local switch', None
+    raise ValueError('Unknown effect trigger: ' + case['id'])
+
+
+def build_sound(review, fixtures):
+    compiled = [(re.compile(p), d) for p, d in SOUND_RULES]
+    used, actions = set(), []
+    for action in review['actions']:
+        if action.get('step') != 'P9-09' or action['disposition'] not in ('p9-residue', 'p9-closure'):
+            continue
+        local = action['id'][len(M):]
+        match = next(((i, d) for i, (p, d) in enumerate(compiled) if p.search(local)), None)
+        if match is None:
+            raise ValueError('Unbound P9-09 action: ' + action['id'])
+        used.add(match[0])
+        actions.append({'id': action['id'], 'disposition': action['disposition'], 'binding': match[1],
+                        'destination': SOUND_DESTINATIONS[match[1]][0]})
+    unused = [SOUND_RULES[i][0] for i in range(len(SOUND_RULES)) if i not in used]
+    if unused:
+        raise ValueError('Rule matches nothing: ' + unused[0])
+    step = review['steps']['P9-09']
+    counts = {'residue': sum(a['disposition'] == 'p9-residue' for a in actions), 'closure': sum(a['disposition'] == 'p9-closure' for a in actions)}
+    if counts != {'residue': step['residueActions'], 'closure': step.get('closureActions', 0)}:
+        raise ValueError(f'P9-09 denominators changed: {counts}')
+    if sorted(SOUND_ROWS) != sorted(step['rows']):
+        raise ValueError('P9-09 rows differ from the review')
+    if step['decisions'] != ['P9-D010']:
+        raise ValueError('P9-09 decisions changed')
+    texts = [t for t in review['texts'] if t.get('consumer') == 'P9-09']
+    if sum(t['count'] for t in texts) != step.get('consumerTexts', 0) or [t['path'] for t in texts] != ['core/framework/sound/RepeatableSoundEffectImpl.cs']:
+        raise ValueError('P9-09 consumer texts changed')
+    for binding, (_, witnesses) in SOUND_DESTINATIONS.items():
+        for path in witnesses:
+            if not (ROOT / path).exists():
+                raise ValueError(f'Missing witness for {binding}: {path}')
+    module = (ROOT / UI / 'lib/sound-effects.ts').read_text(encoding='utf-8')
+    if any(text not in module for text in SOUND_STORAGE):
+        raise ValueError('The sound-effect switch is not local, default on')
+    for effect, (limit, interval) in SOUND_LIMITS.items():
+        if f'{effect}: {{ limit: {limit}, intervalMs: {interval} }}' not in module:
+            raise ValueError('Repeat limits differ from the source callers: ' + effect)
+    groups = fixtures['groups']
+    repeat = {c['id']: c for c in groups['repeatableEffects']['cases']}
+    for case in repeat.values():
+        if repeat_turns(case) != case['expected']['source']:
+            raise ValueError('Repeat queue differs from the fixture: ' + case['id'])
+    trig = {c['id']: c for c in groups['effectTriggers']['cases']}
+    bound = []
+    for case in trig.values():
+        rule, sound = trigger_rule(case)
+        expected = case['expected'].get('adapted', {}).get('own') if case['classification'] == 'plan-adaptation' else case['expected']['source'].get('sound')
+        if sound != expected:
+            raise ValueError('Effect trigger differs from the fixture: ' + case['id'])
+        bound.append({'fixture': case['id'], 'trigger': rule, 'sound': sound})
+    plan = trig['plan-own-and-peer-purchase']
+    if plan.get('decisions') != ['P9-D010'] or plan['expected']['adapted'] != {'own': 'vehiclePurchase.wav', 'peer': None}:
+        raise ValueError('Own-purchase plan changed')
+    if [trig[f'sound-menu-{c}']['expected']['source']['savedImmediately'] for c in ('on', 'off')] != [True, True] or \
+            trig['sound-unavailable']['expected']['source']['menusEnabled'] is not False:
+        raise ValueError('Sound menu fixtures changed')
+    option = next(c for c in groups['options']['cases'] if c['id'] == 'opt-enable-sound-effect')
+    if option['expected']['source']['default'] is not True or option['expected']['adapted'] != {'scope': 'local', 'preference': 'soundEffects', 'default': True}:
+        raise ValueError('Sound option fixture changed')
+    return {
+        'title': step['title'],
+        'status': 'delivered',
+        'deliveredOn': '2026-12-08',
+        'scope': 'bundled browser/portable',
+        'runtimeStatus': 'construction.wav, train.wav and vehiclePurchase.wav play at their source triggers with the source repeat limits behind one '
+                         'local, default-on sound-effect switch that also gates the departure bells; audio starts at the first click or key press. No '
+                         'simulation, protocol, save or content change.',
+        'counts': {**counts, 'rows': len(SOUND_ROWS), 'consumerTexts': step.get('consumerTexts', 0), 'fixtureCases': len(repeat) + len(trig) + 1},
+        'decisions': step['decisions'] + ['OWNER-SOUND-SWITCH-2026-12-08'],
+        'storage': {'key': 'freetrain-online.sound.v1', 'fallback': {'effects': True}},
+        'limits': [{'effect': k, 'concurrent': v[0], 'intervalMs': v[1], 'runtime': k != 'departureBell'} for k, v in SOUND_LIMITS.items()],
+        'files': [{'effect': k, 'served': 'web/public/assets/effects/' + v, 'source': 'content/bundled-v2/source/trunk/core/res/' + v} for k, v in SOUND_FILES.items()],
+        'fixtures': {'repeatableEffects': sorted(repeat), 'effectTriggers': bound, 'options': ['opt-enable-sound-effect']},
+        'adaptations': SOUND_ADAPTATIONS,
+        'findings': SOUND_FINDINGS,
+        'rows': [{'id': k, 'status': v[0], 'remaining': v[1], 'evidence': v[2]} for k, v in SOUND_ROWS.items()],
+        'texts': [{'path': t['path'], 'count': t['count'], 'disposition': SOUND_TEXTS, 'step': t['step']} for t in texts],
+        'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in SOUND_DESTINATIONS.items()},
+        'actions': actions,
+    }
+
+
 def fixture_texts(fixtures):
     """Map every menu source id used by the port to its literal P9-02 fixture text."""
     cases = {c['id']: c for c in fixtures['groups']['menus']['cases']}
@@ -1219,7 +1420,8 @@ def build():
             'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in DESTINATIONS.items()},
             'actions': actions,
         }, 'P9-04': build_clock(review, fixtures), 'P9-05': build_appearance(review, fixtures),
-            'P9-06': build_map_view(review, fixtures), 'P9-07': build_tracking(review), 'P9-08': build_messages(review, fixtures)},
+            'P9-06': build_map_view(review, fixtures), 'P9-07': build_tracking(review), 'P9-08': build_messages(review, fixtures),
+            'P9-09': build_sound(review, fixtures)},
         'inputs': [{'path': p, 'sha256': sha(p)} for p in (REVIEW, FIXTURES, CLOCK_RESULTS)],
     }
 
@@ -1233,6 +1435,9 @@ def main(argv=None):
     icons = subprocess.run([sys.executable, '-I', str(ROOT / 'scripts/menu-icons.py'), '--check'], capture_output=True, text=True)
     if icons.returncode:
         raise SystemExit(icons.stderr.strip() or icons.stdout.strip())
+    sounds = subprocess.run([sys.executable, '-I', str(ROOT / 'scripts/effect-sounds.py'), '--check'], capture_output=True, text=True)
+    if sounds.returncode:
+        raise SystemExit(sounds.stderr.strip() or sounds.stdout.strip())
     data = json.dumps(record, ensure_ascii=False, indent=2) + '\n'
     if args.write:
         OUTPUT.write_text(data, encoding='utf-8')
@@ -1256,6 +1461,9 @@ def main(argv=None):
     m = record['slices']['P9-08']
     print(f"P9-08: {m['counts']['residue']} residue + {m['counts']['closure']} closure actions, {m['counts']['fixtureCases']} fixture cases, "
           f"{len(m['rows'])} rows, {len(m['adaptations'])} adaptations")
+    e = record['slices']['P9-09']
+    print(f"P9-09: {e['counts']['residue']} residue actions, {e['counts']['fixtureCases']} fixture cases, "
+          f"{len(e['rows'])} rows, {len(e['adaptations'])} adaptations")
 
 
 if __name__ == '__main__':

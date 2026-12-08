@@ -78,11 +78,13 @@ for(const locale of ['en','ja'] as const)test(`${locale} real moving fleet survi
  }
  await catalog.getByRole('button',{name:text.closeCatalog,exact:true}).click();
  await p.locator('.transport button').first().click();
- await openPanel(p,'settings',locale);await button(p,text.enableSound).click();
+ await openPanel(p,'settings',locale);await p.getByRole('checkbox',{name:text.playSoundEffects,exact:true}).check();
  await expect(p.getByTestId('sound-feedback')).toHaveText(text.soundOn);
+ // P9-09: the effects keep their own running context; the bell preview's context closes after playing.
+ const effectContexts=await p.evaluate(()=>(window as any).__bellContexts.length);
  await button(p,text.previewBell).click();
- await expect.poll(()=>p.evaluate(()=>(window as any).__bellContexts.length)).toBe(1);
- await expect.poll(()=>p.evaluate(()=>(window as any).__bellContexts[0].state)).toBe('closed');
+ await expect.poll(()=>p.evaluate(()=>(window as any).__bellContexts.length)).toBeGreaterThan(effectContexts);
+ await expect.poll(()=>p.evaluate(()=>(window as any).__bellContexts.some((c:AudioContext)=>c.state==='closed'))).toBe(true);
  await closePanel(p);await expect(p.getByTestId('clock-state')).toHaveText(text.running);
  const decodes=await p.evaluate(()=>(window as any).__decodes);
  const tick=(await state(p)).tick;

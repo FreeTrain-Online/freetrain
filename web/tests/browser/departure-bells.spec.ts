@@ -57,7 +57,7 @@ test('P6-20 selected forwarding bell plays once on gesture-enabled EN/JA peers; 
   for(const i of [0,1])await assertExact(requireMixedState(latest(i)).mixed,liveMixed(expected.mixed),"requireMixedState(latest(i)).mixed");
   return command;
  });}
- async function enable(i:number){return test.step("Enable audio with a real gesture",async()=>{const text=i===0?en:ja;await openPanel(pages[i],'settings',i===0?'en':'ja');await pages[i].getByRole('button',{name:text.enableSound,exact:true}).click();await expect(pages[i].getByTestId('sound-feedback')).toHaveText(text.soundOn);await closePanel(pages[i]);});}
+ async function enable(i:number){return test.step("Enable audio with a real gesture",async()=>{const text=i===0?en:ja;await openPanel(pages[i],'settings',i===0?'en':'ja');await pages[i].getByRole('checkbox',{name:text.playSoundEffects,exact:true}).check();await expect(pages[i].getByTestId('sound-feedback')).toHaveText(text.soundOn);await closePanel(pages[i]);});}
  try{
   await page.goto('/');await ready(page);
   expect((await peer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer,'ja');
@@ -84,11 +84,11 @@ test('P6-20 selected forwarding bell plays once on gesture-enabled EN/JA peers; 
   // Reconnect starts at the committed sequence; explicitly re-delivered old event stays silent.
   await openPanel(page,'session');await page.getByRole('button',{name:en.reconnect,exact:true}).click();await ready(page);observed[0].injectWire(old);
   await upload();for(const i of [0,1])observed[i].injectWire(old); // old epoch after replacement
-  await openPanel(peer,'settings','ja');await peer.getByRole('button',{name:ja.disableSound,exact:true}).click();await closePanel(peer);
+  await openPanel(peer,'settings','ja');await peer.getByRole('checkbox',{name:ja.playSoundEffects,exact:true}).uncheck();await closePanel(peer);
   // Keep EN viewport outside the departure location. Both peers suppress this live event.
   await page.locator('canvas.world-canvas').dispatchEvent('wheel',{deltaX:10000,deltaY:0,deltaMode:0});
   await depart();for(const p of pages)expect(await plays(p)).toEqual(['/assets/station.wav',selected]);
-  await center(page);await enable(1); // enabling adds only its explicit preview
+  await center(page);await enable(1); // switching on adds only its muted unlock (P9-09-A02)
   expect(await plays(peer)).toEqual(['/assets/station.wav',selected,'/assets/station.wav']);
   await restartWorldServer(worldServer);
   for(const [i,p] of pages.entries()){expect((await p.request.post('/api/access',{data:{secret:i===0?'':'observer-test'}})).ok()).toBe(true);await p.reload();await ready(p,i===0?'en':'ja');expect(await plays(p)).toEqual([]);}
@@ -102,7 +102,7 @@ test('P6-20 rejected real departure callback and ambiguous retry publish no even
  const seed=JSON.parse(readFileSync(output!+'.rejected.json','utf8'));
  const owner=await sessions.observe(page,'owner');
  await page.addInitScript(()=>{(window as any).__liveBellPlays=[];const original=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){(window as any).__liveBellPlays.push(new URL(this.src,location.href).pathname);return original.call(this);};});
- await page.goto('/');await ready(page);await openPanel(page,'settings');await page.getByRole('button',{name:en.enableSound,exact:true}).click();await expect(page.getByTestId('sound-feedback')).toHaveText(en.soundOn);await closePanel(page);
+ await page.goto('/');await ready(page);await openPanel(page,'settings');await page.getByRole('checkbox',{name:en.playSoundEffects,exact:true}).check();await expect(page.getByTestId('sound-feedback')).toHaveText(en.soundOn);await closePanel(page);
  const epoch=(await state(page)).worldEpoch;
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+epoch,{data:Buffer.from(JSON.stringify(seed))})).ok()).toBe(true);
  await expect.poll(async()=>(await state(page)).worldEpoch).toBe(String(BigInt(epoch)+1n));await ready(page);

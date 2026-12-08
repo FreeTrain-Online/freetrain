@@ -68,8 +68,11 @@ const hideMinimap = `(() => { try { if (localStorage.getItem('freetrain-online.m
 // with Show news ticker off unless a spec opts in with test.use({ newsTicker: true }). The other message
 // preferences keep their defaults.
 const hideNewsTicker = `(() => { try { if (localStorage.getItem('freetrain-online.messages.v1') === null) localStorage.setItem('freetrain-online.messages.v1', '{"ticker":false}'); } catch { /* opaque origin */ } })()`;
+// P9-09: sound effects default on and start at the first real click, so every context starts with the
+// switch off unless a spec opts in with test.use({ soundEffects: true }); audio specs may also switch it on.
+const muteEffects = `(() => { try { if (localStorage.getItem('freetrain-online.sound.v1') === null) localStorage.setItem('freetrain-online.sound.v1', '{"effects":false}'); } catch { /* opaque origin */ } })()`;
 
-export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnostics | undefined; processEvidence: void; sessions: SessionFixture; minimap: boolean; minimapDefault: void; newsTicker: boolean }, { worldServer: WorldServer }>({
+export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnostics | undefined; processEvidence: void; sessions: SessionFixture; minimap: boolean; minimapDefault: void; newsTicker: boolean; soundEffects: boolean }, { worldServer: WorldServer }>({
   sessions: async ({}, use, testInfo) => { await use(new SessionFixture(testInfo)); },
   diagnostics: [async ({ browser }, use, testInfo) => {
     clearCompletedTraceScratch(browser, testInfo);
@@ -79,10 +82,11 @@ export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnost
   }, { auto: true }],
   minimap: [false, { option: true }],
   newsTicker: [false, { option: true }],
-  minimapDefault: [async ({ browser, minimap, newsTicker, diagnostics: _diagnostics }, use) => {
-    if (minimap && newsTicker) { await use(); return; }
+  soundEffects: [false, { option: true }],
+  minimapDefault: [async ({ browser, minimap, newsTicker, soundEffects, diagnostics: _diagnostics }, use) => {
+    if (minimap && newsTicker && soundEffects) { await use(); return; }
     const original = browser.newContext;
-    browser.newContext = async options => { const context = await original.call(browser, options); if (!minimap) await context.addInitScript(hideMinimap); if (!newsTicker) await context.addInitScript(hideNewsTicker); return context; };
+    browser.newContext = async options => { const context = await original.call(browser, options); if (!minimap) await context.addInitScript(hideMinimap); if (!newsTicker) await context.addInitScript(hideNewsTicker); if (!soundEffects) await context.addInitScript(muteEffects); return context; };
     try { await use(); } finally { browser.newContext = original; }
   }, { auto: true }],
   processEvidence: [async ({}, use, testInfo) => {

@@ -60,6 +60,8 @@
   import NewsTicker from './NewsTicker.svelte';
   import ErrorDetails from './ErrorDetails.svelte';
   import MessageSettings from './MessageSettings.svelte';
+  import SoundSettings from './SoundSettings.svelte';
+  import { createEffectTriggers, createWebAudioOutput, loadSoundPreferences, saveSoundPreferences } from './lib/sound-effects.ts';
   import { dismissMessage, emptyMessages, errorDetails, errorReport, isRejection, loadMessagePreferences, postMessage, repeatsLatest, saveMessagePreferences, statusTickMs, tickMessages, tickerLine, visibleBoxes, type Message, type MessageInput, type MessageState } from './lib/messages.ts';
   import { buildIdentity } from './lib/app-identity.ts';
   import type { Locale, Messages } from './lib/localization.ts';
@@ -76,11 +78,33 @@
   // P9-D018: ExAV embeds these plugin bitmaps but never shows them (P9-F012).
   const bankIcon = '/assets/menu-bank.png', securitiesIcon = '/assets/menu-securities.png';
   const audio = createBrowserAudio(undefined, undefined, event => !!map?.departureVisible(event.location));
-  let soundEnabled = $state(false), soundFailed = $state(false), saveBusy = $state(false);
+  // P9-09 (P9-D010, OWNER-SOUND-SWITCH-2026-12-08): one local sound-effect switch, default on, for the three
+  // ExAV effects and the departure bells. Output starts at the first click or key press with the switch on
+  // (P9-09-A02); construction and trains are heard where visible on this map, purchase/placement for own commands.
+  const effectOutput = createWebAudioOutput();
+  const effects = createEffectTriggers(effectOutput, position => !!map?.departureVisible(position));
+  const soundAvailable = effectOutput.available;
+  let soundPreferences = $state(loadSoundPreferences());
+  let soundStarted = $state(false), soundFailed = $state(false), saveBusy = $state(false);
+  $effect(() => { saveSoundPreferences($state.snapshot(soundPreferences)); });
+  // Only from a trusted click or key press: browsers refuse audio started anywhere else.
+  function startSound() {
+    if (!soundAvailable || !soundPreferences.effects) return;
+    soundStarted = true; soundFailed = false;
+    if (!effectOutput.enable()) soundFailed = true;
+    void audio.enable().then(ok => { if (!ok && soundPreferences.effects) { soundStarted = false; soundFailed = true; } });
+  }
+  // 効果音 あり/なし (menu) and the Settings switch: saved at once, like GlobalOptions.save().
+  function setSoundEffects(on: boolean) {
+    if (!soundAvailable) return;
+    soundPreferences = { effects: on };
+    if (on) startSound();
+    else { soundStarted = false; soundFailed = false; audio.disable(); effectOutput.disable(); effects.reset(); }
+  }
   let enabledContentHash = $state('');
   let enabledPacks = $state<PluginPack[]>([]), optionalCredits = $state<PluginPack>();
-  const model = createShellModel(() => createRemoteSessionClient((event, epoch) => { void audio.event(event, epoch).then(() => { soundEnabled = audio.enabled; }); }, content => { enabledPacks = content.packs; enabledContentHash = content.setHash; }), initialLocale());
-  const dispose = () => { model.dispose(); audio.dispose(); };
+  const model = createShellModel(() => createRemoteSessionClient((event, epoch) => { void audio.event(event, epoch).then(() => { if (soundStarted && !audio.enabled) { soundStarted = false; soundFailed = true; } }); }, content => { enabledPacks = content.packs; enabledContentHash = content.setHash; }), initialLocale());
+  const dispose = () => { model.dispose(); audio.dispose(); effects.reset(); effectOutput.dispose(); };
   // The model publishes replacement states containing validated immutable reads.
   // Preserve their identity for validation and incremental rendering caches.
   let view = $state.raw(model.state);
@@ -211,11 +235,13 @@
   const statusMessage = $derived(messageState.status?.message);
   $effect(() => persistLocale(view.locale));
   $effect(() => applyScheme(scheme));
-  $effect(() => { if (view.connection !== 'ready') audio.cancel(); });
+  $effect(() => { if (view.connection !== 'ready') { audio.cancel(); effects.reset(); } });
+  // P9-09: one applied publication is one source turn for the repeatable effects (P9-09-A03).
+  $effect(() => { const current = read; if (view.connection === 'ready') untrack(() => effects.observe(current)); });
   $effect(() => { if (!live) { catalogOpen = false; panel = undefined; menu = undefined; mapSelection = undefined; navigation = undefined; creditsOpen = false; optionalCredits = undefined; licenseOpen = false; } });
   $effect(() => {
     if (read) {
-      if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); if (panel === 'inspector') panel = undefined; menu = undefined; mapSelection = undefined; informationStationId=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; bankruptcyDraft=undefined; bankruptcyNotices=[]; loanNotices=[]; newsNotices=[]; sharesSelection=undefined; navigation = undefined; }
+      if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); effects.reset(); if (panel === 'inspector') panel = undefined; menu = undefined; mapSelection = undefined; informationStationId=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; bankruptcyDraft=undefined; bankruptcyNotices=[]; loanNotices=[]; newsNotices=[]; sharesSelection=undefined; navigation = undefined; }
       previousEpoch = read.worldEpoch;
     }
   });
@@ -379,6 +405,7 @@
   function menuDisabled(item: MenuItem) {
     const target = item.target;
     if (target.kind === 'tool') return map?.availability(target.tool) !== 'enabled';
+    if (target.kind === 'sound') return !soundAvailable; // MainWindow: c.Enabled = soundEffectManager.IsAvailable
     return target.kind === 'leave' && saveBusy;
   }
   function menuVisible(item: MenuItem) {
@@ -403,6 +430,8 @@
     else if (target.kind === 'leave') { menu = undefined; leave(); }
     else if (target.kind === 'credits') { map.resetInteraction(); closeMenu(); creditsOpen = true; }
     else if (target.kind === 'license') { map.resetInteraction(); closeMenu(); licenseOpen = true; }
+    // The switch flips in place; the menu stays open so the new state is visible.
+    else if (target.kind === 'sound') setSoundEffects(!soundPreferences.effects);
   }
   // P9-D007: one map view per page; View → Map and Ctrl+M give it keyboard focus.
   function focusMapView() { followingTrainId = undefined; map?.focusMap(); }
@@ -418,7 +447,7 @@
     } else {model.resetDraft();fleetControls?.discardDraft();platformProperties?.discardDraft();stadiumProperties?.discardDraft();}
     navigation = undefined; await tick(); action?.();
   }
-  function leaveNow() { if (saveBusy) return; audio.disable(); soundEnabled = false; map?.resetInteraction(); void model.leave(leaveGame); }
+  function leaveNow() { if (saveBusy) return; audio.disable(); effectOutput.disable(); effects.reset(); soundStarted = false; map?.resetInteraction(); void model.leave(leaveGame); }
   function leave() { if (!saveBusy) request(leaveNow); }
   function clock(kind: 'run' | 'pause' | 'step') {
     if (!clockDisabled && (kind !== 'step' || read?.paused)) void model.send({ kind });
@@ -471,7 +500,7 @@
     const unsubscribe = model.subscribe(next => {
       const previous = view.feedback; view = next;
       if (next.feedback === previous) return;
-      if (next.feedback === 'accepted') post({ kind: 'info', source: 'command', transient: true, text: t => t.accepted });
+      if (next.feedback === 'accepted') { post({ kind: 'info', source: 'command', transient: true, text: t => t.accepted }); if (next.acceptedCommand) effects.command(next.acceptedCommand); }
       else if (isRejection(next.feedback)) {
         const code = next.feedback;
         post({ kind: 'error', source: code === 'unavailable' || code === 'unresolved' || code === 'leaveFailed' ? 'connection' : 'command', gameMinute: gameMinute(), text: t => t[code] });
@@ -483,8 +512,11 @@
     const pageError = (event: ErrorEvent) => { if (event.error !== undefined || event.message !== 'Script error.') reportClientError(event.error ?? event.message); };
     const rejection = (event: PromiseRejectionEvent) => { if (!(event.reason instanceof DOMException && event.reason.name === 'AbortError')) reportClientError(event.reason); };
     window.addEventListener('error', pageError); window.addEventListener('unhandledrejection', rejection);
-    const audioVisibility = () => { if (document.hidden) audio.cancel(); };
+    const audioVisibility = () => { if (document.hidden) { audio.cancel(); effectOutput.stop(); } };
     document.addEventListener('visibilitychange', audioVisibility);
+    // P9-09-A02: the first trusted click or key press with the switch on starts sound output.
+    const soundGesture = (event: Event) => { if (event.isTrusted && !soundStarted) startSound(); };
+    window.addEventListener('pointerdown', soundGesture, true); window.addEventListener('keydown', soundGesture, true);
     const pagehide = (event: PageTransitionEvent) => { if (!event.persisted) dispose(); };
     const viewport = () => {
       const visible = window.visualViewport;
@@ -494,7 +526,7 @@
     };
     viewport(); window.addEventListener('resize', viewport); window.visualViewport?.addEventListener('resize', viewport); window.visualViewport?.addEventListener('scroll', viewport);
     window.addEventListener('pagehide', pagehide); document.addEventListener('focusin', uiFocus);
-    return () => { clearInterval(statusTimer); window.removeEventListener('error', pageError); window.removeEventListener('unhandledrejection', rejection); stopObservation(); document.removeEventListener('visibilitychange', audioVisibility); window.removeEventListener('resize', viewport); window.visualViewport?.removeEventListener('scroll', viewport); window.visualViewport?.removeEventListener('resize', viewport); window.removeEventListener('pagehide', pagehide); document.removeEventListener('focusin', uiFocus); unsubscribe(); dispose(); };
+    return () => { clearInterval(statusTimer); window.removeEventListener('error', pageError); window.removeEventListener('unhandledrejection', rejection); stopObservation(); document.removeEventListener('visibilitychange', audioVisibility); window.removeEventListener('pointerdown', soundGesture, true); window.removeEventListener('keydown', soundGesture, true); window.removeEventListener('resize', viewport); window.visualViewport?.removeEventListener('scroll', viewport); window.visualViewport?.removeEventListener('resize', viewport); window.removeEventListener('pagehide', pagehide); document.removeEventListener('focusin', uiFocus); unsubscribe(); dispose(); };
   });
 </script>
 
@@ -572,8 +604,10 @@
                 aria-haspopup={target.kind === 'credits' || target.kind === 'license' ? 'dialog' : undefined}
                 aria-expanded={primaryMenuItem(item) && target.kind === 'panel' ? (target.panel === 'catalog' && reference ? catalogOpen && !panel : panel === target.panel) : undefined}
                 aria-controls={target.kind === 'panel' ? (target.panel === 'catalog' && reference ? 'building-catalog' : 'primary-panel') : undefined}
+                role={target.kind === 'sound' ? 'switch' : undefined}
+                aria-checked={target.kind === 'sound' ? soundAvailable && soundPreferences.effects : undefined}
                 onclick={event => chooseMenu(item, event.currentTarget)}>
-                <span class="menu-label">{text[item.labelKey]}</span>{#if item.icon}<img class="menu-icon" class:menu-banner={item.icon === 'securities'} src={item.icon === 'bank' ? bankIcon : securitiesIcon} alt="" width={item.icon === 'bank' ? 24 : 64} height={item.icon === 'bank' ? 24 : 16}/>{/if}{#if item.shortcut}<kbd aria-hidden="true">{item.shortcut === 'Control+Q' ? 'Ctrl+Q' : 'Ctrl+M'}</kbd>{/if}
+<span class="menu-label">{text[item.labelKey]}</span>{#if target.kind === 'sound'}<span class="menu-switch" class:on={soundAvailable && soundPreferences.effects} aria-hidden="true"></span>{/if}{#if item.icon}<img class="menu-icon" class:menu-banner={item.icon === 'securities'} src={item.icon === 'bank' ? bankIcon : securitiesIcon} alt="" width={item.icon === 'bank' ? 24 : 64} height={item.icon === 'bank' ? 24 : 16}/>{/if}{#if item.shortcut}<kbd aria-hidden="true">{item.shortcut === 'Control+Q' ? 'Ctrl+Q' : 'Ctrl+M'}</kbd>{/if}
               </button>
             {/if}
           {/each}
@@ -685,10 +719,10 @@
           <SchemeSelect locale={view.locale} {scheme} onchange={value => { scheme = value; }}/>
           <LanguageSelect locale={view.locale} onchange={model.setLocale}/>
           <TrainColorControls {model} {view} bind:draft={colorDraft}/>
+          <SoundSettings on={soundPreferences.effects} available={soundAvailable} started={soundStarted} failed={soundFailed} {text} onchange={setSoundEffects}/>
           <BellControls locale={view.locale}/>
           <MessageSettings bind:preferences={messagePreferences} {text}/>
           <BankruptcySettings {model} {view} bind:draft={bankruptcyDraft} bind:showMessage={showBankruptcyMessage}/>
-          <button onclick={async () => { if (soundEnabled) { audio.disable(); soundEnabled = false; } else { soundEnabled = await audio.enable(); soundFailed = !soundEnabled; } }}>{soundEnabled ? text.disableSound : text.enableSound}</button><p data-testid="sound-feedback">{soundFailed ? text.soundFailed : soundEnabled ? text.soundOn : text.soundOff}</p>
         {:else if panel === 'development'}
           <DevelopmentSettings {model} {view} bind:draft={developmentDraft}/>
         {:else if panel === 'accounts'}
