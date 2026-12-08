@@ -1666,5 +1666,13 @@
   "reportError": "Error",
   "reportRecent": "Recent messages (newest first)",
   "reportSteps": "Steps to reproduce (please describe)",
-  "reportNone": "none"
+  "reportNone": "none",
+  "groundVinyl": "Greenhouse",
+  "catalogSpecialRails": "Special rails",
+  "catalogSpecialStructures": "Special structures",
+  "catalogMountainDescription": "Raise or excavate a selected area at once",
+  "catalogTerraceDescription": "Build up or cut away flat ground on a hillside",
+  "catalogRandomDesign": "Random design",
+  "catalogRandomDesignHelp": "After each placement, and when a card is chosen again, pick one of its numbered designs at random.",
+  "catalogDirection": "Direction"
 }

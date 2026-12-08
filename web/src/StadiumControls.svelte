@@ -13,7 +13,7 @@
  import {railwayReasons} from './lib/railway-edit.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {Position,FixedCityPreview} from './generated/contracts.ts';
- let {model,view,picked,onpreview,onpick,level=$bindable(1),heightCut,onreveal}:{model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:FixedCityPreview)=>void;onpick:()=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
+ let {model,view,picked,onpreview,onpick,oncatalog,level=$bindable(1),heightCut,onreveal}:{oncatalog:(category:'structure')=>void;model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:FixedCityPreview)=>void;onpick:()=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
  const text=$derived(messages[view.locale]);
  const d=stadiumDefinition;
  let x=$state(0),y=$state(0),autoLevel=$state(true),action=$state<'place'|'remove'>('place');
@@ -55,6 +55,7 @@
 <section class="tool-card track-task stadium-task" use:primaryAction aria-label={text.stadiumTask}>
  <h2>{text.stadiumTask}</h2>
  <p>{text.stadiumDescription}</p>
+ <button type="button" onclick={()=>oncatalog('structure')}>{text.chooseFromCatalog}</button>
  <form onsubmit={e=>{e.preventDefault();void check();}}>
  <fieldset disabled={view.pending}>
  <div class="mode" role="radiogroup" aria-label={text.stadiumMode}>

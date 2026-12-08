@@ -11,7 +11,10 @@ switch read from its production module), P9-08 (messages and error presentation,
 P9-02 messages fixtures and the message options, with the status-line timing re-derived in closed
 form, plus the owner-directed news ticker) and P9-09 (sound effects, joined to the P9-02
 repeatableEffects and effectTriggers fixtures and the sound option, with the repeat queue re-derived
-in closed form and the served WAVs checked by scripts/effect-sounds.py --check).
+in closed form and the served WAVs checked by scripts/effect-sounds.py --check) and P9-10 (catalog
+completion; P9-02 has no fixture family for it, so the record binds the generic-selector closure
+actions, the eleven selector families and the rows, each family checked against its production
+category, task component and retired dropdown).
 
 The P9-01 workflow review and the P9-02 fixtures are source specifications. This script
 overlays runtime destinations on them, one P9 step at a time: every action the review
@@ -48,6 +51,7 @@ MAP_VIEW_DOC = 'doc/web-parity-workflow-map-view.md'
 TRACKING_DOC = 'doc/web-parity-workflow-tracking.md'
 MESSAGES_DOC = 'doc/web-parity-workflow-messages.md'
 SOUND_DOC = 'doc/web-parity-workflow-sound.md'
+CATALOG_DOC = 'doc/web-parity-workflow-catalog.md'
 DELIVERED_STEPS = ('P9-03', 'P9-04')
 
 
@@ -1263,6 +1267,194 @@ def build_sound(review, fixtures):
     }
 
 
+# ---- P9-10: catalog completion -------------------------------------------------------------------
+CATALOG_CORE = [UI + 'BuildingCatalog.svelte', UI + 'lib/building-catalog.ts', UI + 'lib/shell-model.ts', UI + 'App.svelte',
+                UT + 'catalog-families.test.ts', BR + 'catalog-families.spec.ts', CATALOG_DOC]
+CITY_CORE = CATALOG_CORE + [UI + 'FixedCityControls.svelte', UI + 'lib/fixed-city-edit.ts', UT + 'fixed-city-edit.test.ts', BR + 'city-building.spec.ts']
+CATALOG_DESTINATIONS = {
+    'menu': ('generic MenuContributionImpl 建物 item and toolbar button (MultiSelectorController.create) → Construction → City buildings and the '
+             'City buildings tool, which open the City buildings task and its catalog category (P7-12)', CITY_CORE + [UI + 'lib/game-ui.ts']),
+    'cards': ('MultiSelectorController typeBox/typeList (one entry per structure name) → the catalog card list with search, source group/subgroup '
+              'filters and author/plugin attribution (P9-10-A09)', CITY_CORE + [UI + 'ObjectProvenance.svelte']),
+    'design': ('selectorDesign (designs of one structure name) → the numbered variant buttons of a card, each an exact authored definition',
+               CITY_CORE),
+    'direction': ('selectorDir → baked orientations as numbered variants and the half-voxel Front direction buttons of the card (P9-10-A09)',
+                  CITY_CORE + [UT + 'half-city.test.ts']),
+    'height': ('numHeight → the City buildings task height (four-floor steps) shared with the card price and art', CITY_CORE),
+    'random': ('cbRandDesign (ランダム) with previewBox_Click and randomize() after each placement → the catalog Random design switch: '
+               'choosing a card, and each accepted placement, picks one of its numbered designs at random (P9-10-A09)', CITY_CORE),
+    'colour': ('selectorColor/selectorCol2 and their ランダム switches → no bundled definition offers a second colour (P7-12), so the card '
+               'shows no colour control and the task names a colour only when one exists (P9-10-A09)', CITY_CORE),
+    'detail': ('btnDetail (show categories and maximum population) → the card always shows the source group/subgroup line; population is '
+               'the city inspector\'s (P7-13) (P9-10-A09)', CITY_CORE + [UI + 'CityPopulation.svelte']),
+    'preview': ('OptionChangedHandler(redrawPreview) → catalog art redraws with the shown appearance (P9-05)',
+                CATALOG_CORE + [UI + 'CatalogPreview.svelte', UI + 'lib/catalog-preview.ts']),
+    'placement': ('onMouseMove/onClick, CompletionHandler and the construction-site handler → the City buildings task\'s map pick, '
+                  'authoritative preview and confirmation (P7-09–P7-12)', CITY_CORE),
+}
+_GENERIC = r'plugins/jp\.co\.tripod\.chiname\.lib\.generic/'
+_MSC = _GENERIC + r'MultiSelectorController\.cs'
+CATALOG_RULES = [
+    (rf'^(ui|surface):{_GENERIC}MenuContributionImpl\.cs:', 'menu'),
+    (rf'^ui:{_MSC}:\d+:this\.(typeBox|typeList):', 'cards'),
+    (rf'^surface:{_MSC}:(control:this\.(typeBox|typeList) =|delegate:new System\.EventHandler\(this\.(typeBox|typeList)_SelectedIndexChanged\))', 'cards'),
+    (rf'^surface:{_MSC}:(control:this\.selectorDesign =|delegate:new System\.EventHandler\(this\.selectorDesign_indexChanged\))', 'design'),
+    (rf'^surface:{_MSC}:(control:this\.selectorDir =|delegate:new System\.EventHandler\(this\.selectorDir_indexChanged\))', 'direction'),
+    (rf'^(ui:{_MSC}:\d+:this\.numHeight:|surface:{_MSC}:(control:this\.numHeight =|delegate:new System\.EventHandler\(this\.numHeight_ValueChanged\)))', 'height'),
+    (rf'^(ui:{_MSC}:\d+:this\.previewBox:|surface:{_MSC}:(control:this\.cbRandDesign =|delegate:new System\.EventHandler\(this\.previewBox_Click\)))', 'random'),
+    (rf'^surface:{_MSC}:(control:this\.(selectorColor|selectorCol2|cbRandColor|cbRandCol2) =|delegate:new System\.EventHandler\(this\.(selectorColor|selectorCol2)_indexChanged\))', 'colour'),
+    (rf'^(ui:{_MSC}:\d+:this\.btnDetail:|surface:{_MSC}:(control:this\.btnDetail =|delegate:new System\.EventHandler\(this\.btnDetail_Click\)))', 'detail'),
+    (rf'^surface:{_MSC}:delegate:new OptionChangedHandler\(this\.redrawPreview\)', 'preview'),
+    (rf'^surface:{_MSC}:(input-hook:public override void on(MouseMove|Click)\(|delegate:new (CompletionHandler|EventHandler\(handler\.handle\)))', 'placement'),
+]
+# Each P9-01 selector family: its catalog category, exact choices, the task that consumes it, the code that
+# must be present in that component and the <select> it retires.
+CATALOG_FAMILIES = {
+    'electric-poles': ('pole', 4, 'pole', 'TrackControls.svelte', "oncatalog('pole')", '<select aria-label={text.poleType}'),
+    'special-rails': ('specialRail', 4, 'garage, bridge, girder, tunnel', 'TrackControls.svelte', "oncatalog('specialRail')", None),
+    'speed-limits': ('speed', 3, 'speed', 'TrackControls.svelte', "oncatalog('speed')", '<select aria-label={text.speedValue}'),
+    'platforms': ('platform', 3, 'station, Platforms page', 'PlatformControls.svelte', "oncatalog('platform')", '<select aria-label={text.platformStyle}'),
+    'passages-stairs': ('passage', 3, 'station, Passages page', 'PassageControls.svelte', "oncatalog('passage')", '<select aria-label={part===\'stairs\'?text.stairMaterial:text.passageMaterial}'),
+    'roads': ('road', 3, 'road', 'TrackControls.svelte', "oncatalog('road')", '<select aria-label={text.roadStyle}'),
+    'ground-cover': ('ground', 48, 'land, ground cover', 'LandControls.svelte', "oncatalog('ground')", '<select aria-label={text.groundType}'),
+    'fences': ('fence', 17, 'land, fences', 'LandControls.svelte', "oncatalog('fence')", '<select aria-label={text.fenceType}'),
+    'half-voxel': ('city', 8, 'city', 'FixedCityControls.svelte', 'city-half-choice', '<select aria-label={text.cityHalfSide}'),
+    'special-structures': ('structure', 3, 'stadium, terrain rectangle and terrace scopes', 'StadiumControls.svelte', "oncatalog('structure')", None),
+    'train-purchase': ('trains panel', 6, 'Trains panel, purchase page', 'FleetControls.svelte', 'model.selectTrain(', None),
+}
+CATALOG_ADAPTATIONS = [
+    {'id': 'P9-10-A01', 'topic': 'One shared catalog',
+     'source': 'Each family has its own dialog: combo boxes, list boxes, index selectors, radio buttons and picture boxes.',
+     'port': 'Every family is a category of the one Building catalog, in source menu order (Railway, Road, Construction). A task names its '
+             'current choice and opens its own category with Choose from catalog; Game → Building catalog browses any category. Station '
+             'buildings, city buildings, signals and railway accessories keep opening their category with their task; the other families '
+             'open on demand so the map stays clear for placement. Choosing a card opens its task and page and never changes the task\'s command.'},
+    {'id': 'P9-10-A02', 'topic': 'Special rails',
+     'source': 'MainWindow adds one Rail menu item per SpecialRailContribution (bridge, girder, tunnel, garage), each opening a SpecialPurposeRailController.',
+     'port': 'The four tasks stay (tool strip and Railway menu). One Special rails category lists the four contributions with their art; a card '
+             'opens its task, and the active task marks its card.'},
+    {'id': 'P9-10-A03', 'topic': 'Special structures',
+     'source': 'MainWindow adds one Construction menu item per SpecialStructureContribution (soccer stadium, Mountain2, terrace).',
+     'port': 'One Special structures category lists the three with their source names and one-line descriptions. Stadium opens the stadium '
+             'task; Mountain2 and the terrace open the terrain task in its rectangle and terrace scopes. Mountain2 has no picture, so its card '
+             'is text only (no decorative art).'},
+    {'id': 'P9-10-A04', 'topic': 'Platforms',
+     'source': 'PlatformController platform page: slim unroofed / slim roofed / wide radio buttons, direction picture boxes and a length box.',
+     'port': 'Three cards with inline North/East/South/West buttons; the art is the system:thin/fat platform in the chosen direction. Length '
+             'and the wide platform\'s second lane stay in the task. Core platform art has no owning plugin, so these cards name no author.'},
+    {'id': 'P9-10-A05', 'topic': 'Passages and stairs',
+     'source': 'StationPassagewayController: typeCombo material, 通路/階段 part and 設置/撤去 radio buttons.',
+     'port': 'Three material cards with the system passage art; the part and place/remove stay in the task, which names the material.'},
+    {'id': 'P9-10-A06', 'topic': 'Ground cover and fences',
+     'source': 'LandController: groupBox of source groups and an indexSelector within the group; the fence selector lists every style and the remover.',
+     'port': 'Ground cover is one card per source group (8 cards, 48 numbered choices) with price and art; fences are 17 cards including the '
+             'remover. A card opens the land task on ground cover or fences; trading and bulldozing stay in the task.'},
+    {'id': 'P9-10-A07', 'topic': 'Roads',
+     'source': 'RoadController lists the road styles and draws RoadContribution.previewPattern samples.',
+     'port': 'Three road cards with their lane group and description; the three preview patterns are inline buttons that change only the art.'},
+    {'id': 'P9-10-A08', 'topic': 'Train purchase',
+     'source': 'TrainTradingDialog: company/type tree, train list, length combo box and quantity.',
+     'port': 'The Trains panel purchase page keeps its cards with company/type filters and search, and the details add the plugin line of the '
+             'shared attribution beside the train\'s own author. Formation length stays a list of only the permitted lengths (up to 71, too '
+             'many for inline buttons). The browsed train, its length, search and filters are kept in local shell state, so closing the panel '
+             'or switching pages keeps them. Quantity and the quote stay on the page.'},
+    {'id': 'P9-10-A09', 'topic': 'Generic structure selector',
+     'source': 'MultiSelectorController (GenericStructureContribution): type combo/list, design, direction, colour and second-colour index '
+               'selectors with ランダム switches, a height box, a detail button (categories and maximum population) and preview click to randomize.',
+     'port': 'Bundled content registers only the hidden null child as a generic structure, so P7-12 maps the selector to the ordinary City '
+             'buildings category: cards for names, numbered variants for designs and baked orientations, the half-voxel side and front '
+             'buttons on the card, the task height, and a Random design switch that picks a random design of the chosen card on a card click and '
+             'after each accepted placement. No bundled definition has a second colour, so no colour control is shown. Details are always on '
+             'the card; population is the city inspector\'s.'},
+    {'id': 'P9-10-A10', 'topic': 'Local choices',
+     'source': 'Each dialog keeps its selection while it stays open.',
+     'port': 'Choices, per-category search, the platform direction, road preview pattern, Random design and the train-purchase choices are '
+             'local shell state for the page: kept across tool switches, peer updates and closing the catalog, never saved or shared.'},
+]
+CATALOG_FINDINGS = [
+    {'id': 'P9-10-F001', 'finding': 'The halfvoxel ControllerForm side/direction/colour selectors were task dropdowns after P7-12 although the '
+                                    'catalog card already offered the front direction; P9-10 moves the side choice onto the card too and leaves '
+                                    'the task with a summary, so a choice is made in one place.'},
+]
+CATALOG_ROWS = {
+    'MAN-E05': ('closed', [], 'Railway keeps its tools; speed limits, poles, the four special rails, platforms and passages, roads, ground '
+                              'cover, fences and the special structures all choose from the shared catalog; the empty road accessory and car '
+                              'extensions keep their P7-24 disclosure.'),
+    'MAN-T10': ('closed', [], 'Building construction: every family\'s choices browse, search and select in the catalog with art and attribution, '
+                              'and placement stays in each task.'),
+    'DEV-A07': ('partial', ['P9-11', 'P9-12'], 'Catalog families complete in EN/JA; the category tree (P9-11) and the colour-test and '
+                                               'inspector residue (P9-12) remain.'),
+}
+
+
+def build_catalog(review):
+    compiled = [(re.compile(p), d) for p, d in CATALOG_RULES]
+    used, actions = set(), []
+    for action in review['actions']:
+        if action.get('step') != 'P9-10' or action['disposition'] not in ('p9-residue', 'p9-closure'):
+            continue
+        local = action['id'][len(M):]
+        match = next(((i, d) for i, (p, d) in enumerate(compiled) if p.search(local)), None)
+        if match is None:
+            raise ValueError('Unbound P9-10 action: ' + action['id'])
+        used.add(match[0])
+        actions.append({'id': action['id'], 'disposition': action['disposition'], 'binding': match[1],
+                        'destination': CATALOG_DESTINATIONS[match[1]][0]})
+    unused = [CATALOG_RULES[i][0] for i in range(len(CATALOG_RULES)) if i not in used]
+    if unused:
+        raise ValueError('Rule matches nothing: ' + unused[0])
+    step = review['steps']['P9-10']
+    counts = {'residue': sum(a['disposition'] == 'p9-residue' for a in actions), 'closure': sum(a['disposition'] == 'p9-closure' for a in actions)}
+    if counts != {'residue': step.get('residueActions', 0), 'closure': step['closureActions']}:
+        raise ValueError(f'P9-10 denominators changed: {counts}')
+    if sorted(CATALOG_ROWS) != sorted(step['rows']):
+        raise ValueError('P9-10 rows differ from the review')
+    if [t for t in review['texts'] if t.get('consumer') == 'P9-10']:
+        raise ValueError('P9-10 consumer texts changed')
+    families = {f['id']: f for f in review['selectorFamilies']}
+    if sorted(CATALOG_FAMILIES) != sorted(step['selectorFamilies']) or sorted(families) != sorted(CATALOG_FAMILIES):
+        raise ValueError('P9-10 selector families differ from the review')
+    for binding, (_, witnesses) in CATALOG_DESTINATIONS.items():
+        for path in witnesses:
+            if not (ROOT / path).exists():
+                raise ValueError(f'Missing witness for {binding}: {path}')
+    model = (ROOT / UI / 'lib/building-catalog.ts').read_text(encoding='utf-8')
+    rows = []
+    for family, (category, choices, task, component, present, retired) in CATALOG_FAMILIES.items():
+        if families[family]['component'] != 'web/src/' + component:
+            raise ValueError('Selector family moved: ' + family)
+        if category not in ('city', 'trains panel') and f"id: '{category}'" not in model:
+            raise ValueError('Catalog category missing: ' + category)
+        source = (ROOT / UI / component).read_text(encoding='utf-8')
+        if retired and retired in source:
+            raise ValueError(f'{family} still has its dropdown: {retired}')
+        if present not in source:
+            raise ValueError(f'{family} is not on the catalog: {present}')
+        rows.append({'family': family, 'source': families[family]['source'], 'control': families[family]['control'],
+                     'category': category, 'choices': choices, 'task': task, 'component': 'web/src/' + component})
+    storage = (ROOT / UI / 'lib/shell-model.ts').read_text(encoding='utf-8')
+    if 'localStorage' in storage or 'trainCatalog' not in storage or 'cityRandomDesign: false' not in storage:
+        raise ValueError('Catalog choices are not local shell state, Random design off by default')
+    return {
+        'title': step['title'],
+        'status': 'delivered',
+        'deliveredOn': '2026-12-08',
+        'scope': 'bundled browser/portable',
+        'runtimeStatus': 'All eleven remaining selector families choose from the shared catalog (nine new categories, the half-voxel side and '
+                         'front on the City buildings card, train purchase on the Trains panel) with search, art, attribution and local '
+                         'retained choices; the generic selector\'s Random design is a catalog switch. No simulation, protocol, save or content change.',
+        'counts': {**counts, 'rows': len(CATALOG_ROWS), 'selectorFamilies': len(CATALOG_FAMILIES), 'categories': len(re.findall(r"\{ id: '\w+', label: '\w+' \}", model.split('export const catalogCategories = [')[1].split('] as const;')[0]))},
+        'decisions': [],
+        'families': rows,
+        'adaptations': CATALOG_ADAPTATIONS,
+        'findings': CATALOG_FINDINGS,
+        'rows': [{'id': k, 'status': v[0], 'remaining': v[1], 'evidence': v[2]} for k, v in CATALOG_ROWS.items()],
+        'texts': [],
+        'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in CATALOG_DESTINATIONS.items()},
+        'actions': actions,
+    }
+
+
 def fixture_texts(fixtures):
     """Map every menu source id used by the port to its literal P9-02 fixture text."""
     cases = {c['id']: c for c in fixtures['groups']['menus']['cases']}
@@ -1421,7 +1613,7 @@ def build():
             'actions': actions,
         }, 'P9-04': build_clock(review, fixtures), 'P9-05': build_appearance(review, fixtures),
             'P9-06': build_map_view(review, fixtures), 'P9-07': build_tracking(review), 'P9-08': build_messages(review, fixtures),
-            'P9-09': build_sound(review, fixtures)},
+            'P9-09': build_sound(review, fixtures), 'P9-10': build_catalog(review)},
         'inputs': [{'path': p, 'sha256': sha(p)} for p in (REVIEW, FIXTURES, CLOCK_RESULTS)],
     }
 
@@ -1464,6 +1656,9 @@ def main(argv=None):
     e = record['slices']['P9-09']
     print(f"P9-09: {e['counts']['residue']} residue actions, {e['counts']['fixtureCases']} fixture cases, "
           f"{len(e['rows'])} rows, {len(e['adaptations'])} adaptations")
+    g = record['slices']['P9-10']
+    print(f"P9-10: {g['counts']['closure']} closure actions, {g['counts']['selectorFamilies']} selector families, "
+          f"{len(g['rows'])} rows, {len(g['adaptations'])} adaptations")
 
 
 if __name__ == '__main__':

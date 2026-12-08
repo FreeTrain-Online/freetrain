@@ -10,7 +10,7 @@
  import ObjectProvenance from './ObjectProvenance.svelte';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {Position,StationBuildingPreview} from './generated/contracts.ts';
- let {model,view,picked,onpreview,onpick,level=$bindable(1),heightCut,onreveal,oncatalog}:{model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:StationBuildingPreview)=>void;onpick:()=>void;level?:number;heightCut:number;onreveal:()=>void;oncatalog:()=>void}=$props();
+ let {model,view,picked,onpreview,onpick,level=$bindable(1),heightCut,onreveal,oncatalog}:{model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:StationBuildingPreview)=>void;onpick:()=>void;level?:number;heightCut:number;onreveal:()=>void;oncatalog:(category:import('./lib/building-catalog.ts').CatalogCategory)=>void}=$props();
  const text=$derived(messages[view.locale]);
  let catalog=$state<Awaited<ReturnType<typeof bundledCatalog>>>();
  $effect(()=>{let active=true;void bundledCatalog().then(c=>{if(active)catalog=c;});return()=>{active=false;};});
@@ -58,7 +58,7 @@
  <form onsubmit={e=>{e.preventDefault();void check();}}>
  <fieldset disabled={view.pending}>
  <p data-testid="catalog-selection">{text.stationBuildingType}: {selected?.title}{#if selected?.orientation} · {selected.orientation}{/if}</p>
- <button type="button" onclick={oncatalog}>{text.chooseFromCatalog}</button>
+ <button type="button" onclick={()=>oncatalog('station')}>{text.chooseFromCatalog}</button>
  {#if selected}<p>{selected.description}</p><p>{text.stationaryDimensions}: {selected.sizeX} × {selected.sizeY} × {selected.height} · {text.price}: ¥{BigInt(selected.price).toLocaleString(view.locale)} · {text.stationUpkeep}: ¥{BigInt(selected.upkeep).toLocaleString(view.locale)}</p><ObjectProvenance id={definitionId} locale={view.locale}/>{/if}
  <div class="form-actions"><label>X<input aria-label={text.stationX} type="number" step="1" bind:value={x} oninput={()=>{detectCoordinates=true;edit();}}/></label><label>Y<input aria-label={text.stationY} type="number" step="1" bind:value={y} oninput={()=>{detectCoordinates=true;edit();}}/></label><label>{text.stationLevel}<input aria-label={text.stationLevel} type="number" step="1" bind:value={level} oninput={()=>{autoLevel=false;edit();}}/></label></div>
  <label><input type="checkbox" bind:checked={autoLevel} onchange={()=>{detectCoordinates=true;edit();}}/>{text.railAutoLevel}</label>

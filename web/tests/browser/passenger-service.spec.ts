@@ -6,7 +6,7 @@ import { assertExact } from './assertions.ts';
 import type { ObservedSession } from './session.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import { canonicalState as state, ready, closePanel, openPanel } from './browser-helpers.ts';
+import { canonicalState as state, ready, closePanel, openPanel, chooseCatalog, chooseTrainLength } from './browser-helpers.ts';
 import {fit} from './layout-helpers.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
@@ -87,9 +87,9 @@ for(const west of [false,true])test(`P6-21 ${west?'JA narrow touch westbound':'E
    await expect.poll(async()=>(await state(page)).mixed.stationGraph.buildings.length).toBe(i+1);await consistent();
   }
   await page.getByRole('tab',{name:text.platformTab,exact:true}).click();
+  await chooseCatalog(page,'thin-roofed',{direction:2});
   for(const [i,x] of [25,37].entries()){
    for(const [label,value] of [[text.platformX,x],[text.platformY,15],[text.platformLevel,2]] as const)await page.getByLabel(label,{exact:true}).fill(String(value));
-   await page.getByLabel(text.platformDirection,{exact:true}).selectOption('2');
    await page.locator('.platform-task form').getByRole('button',{name:text.stationCheck,exact:true}).click();
    await page.getByRole('button',{name:text.platformConfirm,exact:true}).click();
    await expect.poll(async()=>(await state(page)).mixed.stationGraph.platforms.length).toBe(i+1);await consistent();
@@ -101,7 +101,7 @@ for(const west of [false,true])test(`P6-21 ${west?'JA narrow touch westbound':'E
   expect(g.listenerMemberships.find((m:any)=>m.stationId===destination)?.providers??[]).toEqual([]);
   await host(platform,'');await expect(page.getByTestId('platform-disconnected')).toBeVisible();
   await openPanel(page,'fleet',locale);await page.locator('.fleet-search input').fill(metadata.stockId);
-  await page.locator('.fleet-catalog .catalog-item-main').click();await page.getByLabel(text.stockLength,{exact:true}).selectOption('3');
+  await page.locator('.fleet-catalog .catalog-item-main').click();await chooseTrainLength(page,3);
   await page.getByRole('button',{name:text.stockQuote,exact:true}).click();await page.getByRole('button',{name:text.stockConfirmBuy,exact:true}).click();
   await page.getByRole('button',{name:new RegExp('^'+text.ownedStock)}).click();await page.locator('.fleet-owned .catalog-item-main').first().click();
   await deploy();s=await until(s=>s.mixed.fleet.trains[0].moveCount>0);

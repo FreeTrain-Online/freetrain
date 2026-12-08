@@ -102,6 +102,41 @@ export async function closePanel(page: Page) {
   const close = page.locator('.primary-panel .panel-title button:last-child');
   if (await close.count()) await close.click();
 }
+// P9-10: a task's selector is a shared catalog card. Open the catalog from the
+// task, choose the card (and optionally its inline direction), then close it so
+// the map stays clear for targeting.
+export async function chooseCatalog(page: Page, id: string, options: { direction?: 0 | 2 | 4 | 6; keepOpen?: boolean; tap?: boolean; art?: boolean; count?: number } = {}) {
+  const catalog = page.locator('#building-catalog');
+  // A catalog left open on another category (e.g. station buildings on the Platforms page)
+  // switches to the task's own category through the task's launcher.
+  if (!await catalog.isVisible() || !await catalog.locator(`[data-catalog-variant="${id}"]`).count()) {
+    const launch = page.locator('.map-stage .tool-card').getByRole('button', { name: /^(Choose from catalog|一覧から選択)$/ }).first();
+    if (options.tap) await launch.tap(); else await launch.click();
+    await expect(catalog).toBeVisible();
+  }
+  const card = catalog.locator(`[data-catalog-variant="${id}"]`);
+  if (!await card.isVisible()) {
+    const search = catalog.locator('input[type="search"]');
+    if (await search.inputValue()) await search.fill('');
+  }
+  // Every choice of the family, each with its exact identity.
+  if (options.count !== undefined) await expect(catalog.locator('[data-catalog-variant]')).toHaveCount(options.count);
+  if (options.tap) await card.tap(); else await card.click();
+  const item = catalog.locator(`li[data-variant="${id}"]`);
+  await expect(item).toHaveClass(/catalog-active/);
+  if (options.direction !== undefined) {
+    const direction = item.locator('.catalog-options').last().getByRole('button').nth(options.direction / 2);
+    if (options.tap) await direction.tap(); else await direction.click();
+    await expect(direction).toHaveAttribute('aria-pressed', 'true');
+  }
+  if (options.art) await expect(item.locator('.catalog-preview img')).toBeVisible();
+  if (!options.keepOpen) { await catalog.getByRole('button', { name: /^(Close building catalog|建物一覧を閉じる)$/ }).click(); await expect(catalog).toBeHidden(); }
+}
+// P9-10: TrainTradingDialog's length is the browsed train's retained choice.
+export async function chooseTrainLength(page: Page, cars: number) {
+  const length = page.getByLabel(/^(Formation length \(cars\)|編成両数（両）)$/);
+  await length.selectOption(String(cars)); await expect(length).toHaveValue(String(cars));
+}
 // Touch coordinates must reach the canvas even when localized task text changes
 // the narrow sheet's height. Pan using ordinary map input before the real tap.
 export async function exposeMapPoint(page:Page,point:{x:number;y:number}) {

@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Page } from './fixtures.ts';
 import { sourcePixelCounts } from './pixel-helpers.ts';
-import { closePanel,openPanel,ready,canonicalState as state } from './browser-helpers.ts';
+import { chooseCatalog,closePanel,openPanel,ready,canonicalState as state } from './browser-helpers.ts';
 
 async function save(p:Page){return(await p.request.get('/api/saves/download')).body();}
 async function replace(p:Page,bytes:Buffer){const s=await state(p);expect((await p.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:bytes})).ok()).toBe(true);await ready(p,(await p.locator("html").getAttribute("lang"))??"en");}
@@ -37,7 +37,7 @@ for(const ja of [false,true])test(`pole types, inferred axes, replacement, remov
    await ready(page,ja?'ja':'en');await page.getByRole('button',{name:ja?'架線柱':'Electric poles',exact:true}).click();
    const confirm=page.getByRole('button',{name:ja?'架線柱の変更を確定':'Confirm pole change',exact:true});
    for(const type of ja&&!extended()?types.slice(0,1):types){
-    await page.getByLabel(ja?'架線柱の種類':'Pole type',{exact:true}).selectOption(type);
+    await chooseCatalog(page,type);
     const before=await save(page);await target(page,ja);await expect(confirm).toBeEnabled();await assertExact(await save(page),before,"await save(page)");
     if(ja&&!extended()){await expect(confirm).toBeInViewport();await confirm.focus();await page.keyboard.press('Enter');}else await confirm.click();
     await expect(page.getByTestId('rail-route')).toHaveCount(0);

@@ -4,7 +4,7 @@ import { assertExact } from './assertions.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {browserFixture} from './generated-fixtures.ts';
-import {canonicalState as state,ready,closePanel,exposeMapPoint} from './browser-helpers.ts';
+import {canonicalState as state,ready,closePanel,exposeMapPoint,chooseCatalog} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const bytes=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
 async function point(p:Page,x:number,y:number){return p.locator('canvas.world-canvas').evaluate((el,w)=>{const r=el.getBoundingClientRect(),[x,y]=el.dataset.camera!.split(',').map(Number),z=Number(el.dataset.zoom);return {x:r.x+r.width/2+(w.x-x)*z,y:r.y+r.height/2+(w.y-y)*z};},{x:16*(x-15+y)+16,y:8*(y-(x-15))-32+8});}
@@ -21,9 +21,9 @@ for(const ja of [false,true])test(`P7-17 forest ${ja?'JA phone touch':'EN keyboa
   await page.goto('/');await ready(page,locale);const initial=await state(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('forest'))})).ok()).toBe(true);await ready(page,locale);
   await peer.goto('/');await ready(peer);await page.getByRole('button',{name:t.landTask,exact:true}).click();
-  await page.getByLabel(t.landAction,{exact:true}).selectOption('cover');const catalog=page.getByLabel(t.groundType,{exact:true});expect(await catalog.locator('option').count()).toBe(48);
+  await page.getByLabel(t.landAction,{exact:true}).selectOption('cover');
   // Forest thumbnails use authored art without shared random draws.
-  await catalog.selectOption('{FBD0CD06-016A-4037-AB15-02040218CBAA}-m');await expect(page.locator('.land-task .catalog-preview img')).toBeVisible();
+  await chooseCatalog(page,'{FBD0CD06-016A-4037-AB15-02040218CBAA}-m',{count:48,art:true});
   const original=await bytes(page);await quote(page,t);const confirm=page.getByRole('button',{name:t.groundConfirm,exact:true});await expect(confirm).toBeEnabled();
   await expect(page.getByTestId('land-counts')).toContainText(`${t.landSelected}: 4`);await expect(page.getByTestId('land-amount')).toContainText('400');await assertExact(await bytes(page),original,"await bytes(page)");
   await page.getByRole('button',{name:t.cancelPreview,exact:true}).click();await expect(confirm).toBeDisabled();await assertExact(await bytes(page),original,"await bytes(page)");
@@ -36,7 +36,7 @@ for(const ja of [false,true])test(`P7-17 forest ${ja?'JA phone touch':'EN keyboa
   expect(after.mixed.stationGraph.listenerMemberships.flatMap((m:any)=>m.providers)).toHaveLength(0);expect((await savedMixed(page)).accounts.transactions.at(-1).expenditure).toBe('400');
   const ids=after.terrain.occupants.map((o:any)=>o.entityId);
   expect(after.terrain.occupants.every((o:any)=>o.forest?.definition.recipeId==='{FBD0CD06-016A-4037-AB15-02040218CBAA}-m')).toBe(true);
-  await catalog.selectOption('{FBD0CD06-016A-4037-AB15-02040218CBAA}-g');await expect(page.locator('.land-task .catalog-preview img')).toBeVisible();await quote(page,t);await expect(confirm).toBeEnabled();await confirm.click();
+  await chooseCatalog(page,'{FBD0CD06-016A-4037-AB15-02040218CBAA}-g',{art:true});await quote(page,t);await expect(confirm).toBeEnabled();await confirm.click();
   await expect.poll(async()=>(await state(peer)).terrain.occupants.filter((o:any)=>o.forest?.definition.recipeId==='{FBD0CD06-016A-4037-AB15-02040218CBAA}-g').length).toBeGreaterThan(0);
   after=await state(page);await assertExact(after.terrain.occupants.map((o:any)=>o.entityId),ids,'forest replant retains Mountain identities');
   const saved=await bytes(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+after.worldEpoch,{data:saved})).ok()).toBe(true);await ready(page,locale);await assertExact(await bytes(page),saved,"await bytes(page)");

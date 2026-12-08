@@ -1,4 +1,4 @@
-"""P9-03/P9-04/P9-05/P9-06/P9-07/P9-08/P9-09 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
+"""P9-03/P9-04/P9-05/P9-06/P9-07/P9-08/P9-09/P9-10 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
 import copy
 import importlib.util
 from pathlib import Path
@@ -453,6 +453,58 @@ class WorkflowDeliveryTests(unittest.TestCase):
         destinations['switch'] = (destinations['switch'][0], destinations['switch'][1] + ['web/src/Missing.svelte'])
         with self.assertRaisesRegex(ValueError, 'Missing witness for switch'):
             self.build(SOUND_DESTINATIONS=destinations)
+
+    def test_catalog_record_is_current(self):
+        slice_ = self.build()['slices']['P9-10']
+        self.assertEqual((slice_['counts']['residue'], slice_['counts']['closure'], slice_['counts']['categories']), (0, 37, 13))
+        self.assertEqual(len({a['id'] for a in slice_['actions']}), 37)
+        self.assertEqual(len(slice_['families']), 11)
+        self.assertEqual({r['id']: (r['status'], r['remaining']) for r in slice_['rows']},
+                         {'MAN-E05': ('closed', []), 'MAN-T10': ('closed', []), 'DEV-A07': ('partial', ['P9-11', 'P9-12'])})
+        self.assertEqual([a['id'] for a in slice_['adaptations']], [f'P9-10-A{i:02d}' for i in range(1, 11)])
+        bindings = {a['binding'] for a in slice_['actions']}
+        self.assertEqual(bindings, set(delivery.CATALOG_DESTINATIONS))
+
+    def test_unbound_catalog_action_is_rejected(self):
+        rules = [r for r in delivery.CATALOG_RULES if r[1] != 'random']
+        with self.assertRaisesRegex(ValueError, 'Unbound P9-10 action.*(previewBox|cbRandDesign)'):
+            self.build(CATALOG_RULES=rules)
+
+    def test_catalog_rule_matching_nothing_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Rule matches nothing'):
+            self.build(CATALOG_RULES=delivery.CATALOG_RULES + [(r'^nothing$', 'cards')])
+
+    def test_catalog_denominator_change_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-10']['closureActions'] = 36
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-10 denominators changed'):
+            self.build()
+
+    def test_catalog_family_drift_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-10']['selectorFamilies'].append('new-family')
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'selector families differ'):
+            self.build()
+
+    def test_retained_dropdown_is_rejected(self):
+        families = dict(delivery.CATALOG_FAMILIES)
+        families['roads'] = families['roads'][:5] + ("oncatalog('road')",)  # the launcher stands for a retired dropdown
+        with self.assertRaisesRegex(ValueError, 'roads still has its dropdown'):
+            self.build(CATALOG_FAMILIES=families)
+
+    def test_missing_catalog_category_is_rejected(self):
+        families = dict(delivery.CATALOG_FAMILIES)
+        families['fences'] = ('fenceStyles',) + families['fences'][1:]
+        with self.assertRaisesRegex(ValueError, 'Catalog category missing: fenceStyles'):
+            self.build(CATALOG_FAMILIES=families)
+
+    def test_missing_catalog_witness_is_rejected(self):
+        destinations = dict(delivery.CATALOG_DESTINATIONS)
+        destinations['random'] = (destinations['random'][0], destinations['random'][1] + ['web/src/Missing.svelte'])
+        with self.assertRaisesRegex(ValueError, 'Missing witness for random'):
+            self.build(CATALOG_DESTINATIONS=destinations)
 
 if __name__ == '__main__':
     unittest.main()

@@ -2,7 +2,7 @@ import { restartWorldServer } from './session.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync} from 'node:fs';
 import { test, expect, type Page } from './fixtures.ts';
-import {canonicalState as state,ready,closePanel} from './browser-helpers.ts';
+import {canonicalState as state,ready,closePanel,chooseCatalog} from './browser-helpers.ts';
 const profile=JSON.parse(readFileSync('src/generated/station-profile.json','utf8'));
 const definition=profile.definitions.find((d:any)=>d.sizeX===1&&d.sizeY===1&&d.height===1).reference;
 const compat='protocolVersion=18&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
@@ -28,7 +28,7 @@ for(const ja of [false,true])test(`P6-11 actual automatic hosts ${ja?'JA narrow 
  async function platform(x:number,y:number,z:number,wide=false){return test.step("Prepare a platform through the server",async()=>{
   await closePanel(page);const stations=page.getByRole('button',{name:ja?'駅':'Stations',exact:true});if(await stations.getAttribute('aria-pressed')!=='true')await stations.click();
   await page.getByRole('tab',{name:ja?'ホーム':'Platforms',exact:true}).click();
-  await page.getByRole('checkbox',{name:ja?'広いホーム':'Wide platform',exact:true}).setChecked(wide);
+  await chooseCatalog(page,wide?'wide':'thin-roofed');
   for(const [name,value] of [[ja?'ホーム X':'Platform X',x],[ja?'ホーム Y':'Platform Y',y],[ja?'ホームの高さ':'Platform level',z]] as const)await page.getByLabel(name,{exact:true}).fill(String(value));
   const before=await save(page);await page.locator('.platform-task form').getByRole('button',{name:ja?'配置を確認':'Check placement',exact:true}).click();
   const confirm=page.getByRole('button',{name:wide?(ja?'広いホームの建設を確定':'Confirm wide platform'):(ja?'狭いホームの建設を確定':'Confirm slim platform'),exact:true});

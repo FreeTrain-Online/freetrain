@@ -9,6 +9,7 @@
   import type {FleetTradePreview,FleetTradeQuery} from './generated/contracts.ts';
   import {stocks,stockText,stockAvailable,formationCars,formationPreviewCars,tradeQuery,currentQuote,permittedLengths} from './lib/stock-catalog.ts';
   import CatalogPreview from './CatalogPreview.svelte';
+  import ObjectProvenance from './ObjectProvenance.svelte';
   import FormationPreview from './FormationPreview.svelte';
   import DecisionModal from './DecisionModal.svelte';
   let {model,view,busy,ondraft,requestNavigation,picked,onmap,onpreview}:{model:ShellModel;view:ShellState;busy:boolean;
@@ -20,8 +21,11 @@
     if(tab===next||loading||submitting)return;
     requestNavigation(()=>{cancel();if(next==='owned'){trainId=trains[0]?.id??'';dirty=false;failed=false;}tab=next;});
   }
-  let tab=$state<'purchase'|'owned'|'controllers'>('purchase'),company=$state(''),type=$state(''),search=$state(''),stockId=$state(stocks[0].id);
-  let length=$state(1),quantity=$state(1),trainId=$state(''),draft=$state(''),draftRevision=$state(''),dirty=$state(false),composing=$state(false);
+  let tab=$state<'purchase'|'owned'|'controllers'>('purchase');
+  // P9-10: the browsed train, its length, search and filters are retained shell
+  // catalog choices (TrainTradingDialog), so closing the panel keeps them.
+  const company=$derived(view.trainCatalog.company),type=$derived(view.trainCatalog.type),search=$derived(view.trainCatalog.query),stockId=$derived(view.trainCatalog.stock);
+  let quantity=$state(1),trainId=$state(''),draft=$state(''),draftRevision=$state(''),dirty=$state(false),composing=$state(false);
   let quote=$state<FleetTradePreview>(),loading=$state(false),failed=$state(false),moneyLimit=$state(false),submitting=$state(false);
   let deploymentControls=$state<FleetDeploymentControls>();
   export function cancelDeployment(){return deploymentControls?.cancelDraft()??false;}
@@ -29,6 +33,7 @@
   let quoteLauncher:HTMLElement|undefined;
   const disabled=$derived(busy||view.pending||submitting||view.connection!=='ready'||view.role==='observer');
   const stock=$derived(stocks.find(s=>s.id===stockId)??stocks[0]);
+  const length=$derived(view.trainCatalog.lengths[stock.id]??stock.lengths[0]);
   const available=$derived(stockAvailable(stock,read));
   const companies=$derived([...new Set(stocks.map(s=>s.company))]);
   const types=$derived([...new Set(stocks.filter(s=>!company||s.company===company).map(s=>s.type))]);
@@ -53,7 +58,8 @@
   onDestroy(()=>{controller?.abort();ondraft(false,false,'');});
   export function discardDraft(){dirty=false;}
   export async function applyDraft(){return rename();}
-  function selectStock(id:string){cancel();stockId=id;length=stocks.find(s=>s.id===id)!.lengths[0];failed=false;}
+  function selectStock(id:string){cancel();model.selectTrain(id);failed=false;}
+  function selectLength(n:number){cancel();model.setTrainLength(stock.id,n);}
   async function preview(query:FleetTradeQuery){
     if(disabled||loading)return;
     quoteLauncher=document.activeElement instanceof HTMLElement?document.activeElement:undefined;
@@ -91,9 +97,9 @@
     <div class="fleet-layout">
       <div class="fleet-sidebar">
         <div class="fleet-filters">
-          <label class="field">{text.stockCompany}<select aria-label={text.stockCompany} bind:value={company} onchange={()=>{type='';}}><option value="">{text.stockAll}</option>{#each companies as c}<option value={c}>{stockText(stocks.find(s=>s.company===c)!,'company',view.locale)}</option>{/each}</select></label>
-          <label class="field">{text.stockType}<select aria-label={text.stockType} bind:value={type}><option value="">{text.stockAll}</option>{#each types as t}<option value={t}>{stockText(stocks.find(s=>s.type===t)!,'type',view.locale)}</option>{/each}</select></label>
-          <label class="field fleet-search">{text.catalogSearch}<input type="search" bind:value={search}/></label>
+          <label class="field">{text.stockCompany}<select aria-label={text.stockCompany} value={company} onchange={event=>model.setTrainSearch({company:event.currentTarget.value})}><option value="">{text.stockAll}</option>{#each companies as c}<option value={c}>{stockText(stocks.find(s=>s.company===c)!,'company',view.locale)}</option>{/each}</select></label>
+          <label class="field">{text.stockType}<select aria-label={text.stockType} value={type} onchange={event=>model.setTrainSearch({type:event.currentTarget.value})}><option value="">{text.stockAll}</option>{#each types as t}<option value={t}>{stockText(stocks.find(s=>s.type===t)!,'type',view.locale)}</option>{/each}</select></label>
+          <label class="field fleet-search">{text.catalogSearch}<input type="search" value={search} oninput={event=>model.setTrainSearch({query:event.currentTarget.value})}/></label>
         </div>
         <ul class="catalog fleet-catalog" aria-label={text.stockPurchase}>
           {#each visible as item (item.id)}
@@ -109,13 +115,13 @@
       </div>
       <div class="fleet-details">
         <h3>{stockText(stock,'name',view.locale)}</h3>
-        <p>{stockText(stock,'description',view.locale)}</p><p>{text.objectAuthor}: {stockText(stock,'author',view.locale)}</p>
+        <p>{stockText(stock,'description',view.locale)}</p><p>{text.objectAuthor}: {stockText(stock,'author',view.locale)}</p><p><ObjectProvenance id={stock.id} locale={view.locale} fields={['plugin']}/></p>
         <dl class="details"><div><dt>{text.stockSpeed}</dt><dd>{fmt(stock.minutes)}</dd></div><div><dt>{text.stockFare}</dt><dd>{fmt(stock.fare)}</dd></div><div><dt>{text.stockAmenity}</dt><dd>{fmt(stock.amenity)}</dd></div></dl>
         <p class="hint">{text.stockFareHelp}</p>
         <p class="hint">{text.stockPermitted}: {permittedLengths(stock.lengths)}</p>
         <form onsubmit={event=>{event.preventDefault();void preview(tradeQuery(read,stock,length,quantity));}}>
           <div class="fleet-filters">
-            <label class="field">{text.stockLength}<select aria-label={text.stockLength} bind:value={length} disabled={loading||submitting}>{#each stock.lengths as n}<option value={n}>{fmt(n)}</option>{/each}</select></label>
+            <label class="field">{text.stockLength}<select aria-label={text.stockLength} value={length} disabled={loading||submitting} onchange={event=>selectLength(Number(event.currentTarget.value))}>{#each stock.lengths as n}<option value={n}>{fmt(n)}</option>{/each}</select></label>
             <label class="field">{text.stockQuantity}<input type="number" min="1" max="100" step="1" required bind:value={quantity} disabled={loading||submitting}/></label>
           </div>
           <FormationPreview {cars} label={`${text.cars}: ${length}`} unavailable={text.catalogPreviewUnavailable}/>

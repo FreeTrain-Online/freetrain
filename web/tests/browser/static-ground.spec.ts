@@ -4,7 +4,7 @@ import { assertExact } from './assertions.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {browserFixture} from './generated-fixtures.ts';
-import {canonicalState as state,ready,closePanel,exposeMapPoint} from './browser-helpers.ts';
+import {canonicalState as state,ready,closePanel,exposeMapPoint,chooseCatalog} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const bytes=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
 async function point(p:Page,x:number,y:number){return p.locator('canvas.world-canvas').evaluate((el,w)=>{const r=el.getBoundingClientRect(),[x,y]=el.dataset.camera!.split(',').map(Number),z=Number(el.dataset.zoom);return {x:r.x+r.width/2+(w.x-x)*z,y:r.y+r.height/2+(w.y-y)*z};},{x:16*(x-15+y)+16,y:8*(y-(x-15))-32+8});}
@@ -21,9 +21,9 @@ for(const ja of [false,true])test(`P7-16 static farmland ${ja?'JA phone touch':'
   await page.goto('/');await ready(page,locale);const initial=await state(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('staticGround'))})).ok()).toBe(true);await ready(page,locale);
   await peer.goto('/');await ready(peer);await page.getByRole('button',{name:t.landTask,exact:true}).click();
-  await page.getByLabel(t.landAction,{exact:true}).selectOption('cover');const catalog=page.getByLabel(t.groundType,{exact:true});expect(await catalog.locator('option').count()).toBe(48);
+  await page.getByLabel(t.landAction,{exact:true}).selectOption('cover');
   // The final-row portable crop must be usable on the map and in the catalog.
-  await catalog.selectOption('{168C94A9-1D5B-4160-BBD8-21C830DCB752}-3,4');await expect(page.locator('.land-task .catalog-preview img')).toBeVisible();
+  await chooseCatalog(page,'{168C94A9-1D5B-4160-BBD8-21C830DCB752}-3,4',{count:48,art:true});
   const original=await bytes(page);await quote(page,t);const confirm=page.getByRole('button',{name:t.groundConfirm,exact:true});await expect(confirm).toBeEnabled();
   await expect(page.getByTestId('land-counts')).toContainText(`${t.landSelected}: 4`);await expect(page.getByTestId('land-amount')).toContainText(ja?'1,200,000':'1,200,000');await assertExact(await bytes(page),original,"await bytes(page)");
   await page.getByRole('button',{name:t.cancelPreview,exact:true}).click();await expect(confirm).toBeDisabled();await assertExact(await bytes(page),original,"await bytes(page)");
@@ -44,7 +44,7 @@ for(const ja of [false,true])test(`P7-16 static farmland ${ja?'JA phone touch':'
   await expect.poll(async()=>(await state(page)).mixed.city.ground.length).toBe(0);after=await state(page);expect(after.mixed.city.producers).toHaveLength(0);expect(after.mixed.stationGraph.listeners).toHaveLength(0);expect(after.mixed.stationGraph.listenerMemberships[0].providers).toHaveLength(0);
   expect((await savedMixed(page)).accounts.transactions.at(-1).expenditure).toBe('1200000');const removed=await bytes(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+after.worldEpoch,{data:removed})).ok()).toBe(true);await ready(page,locale);await assertExact(await bytes(page),removed,"await bytes(page)");
-  await page.getByRole('button',{name:t.landTask,exact:true}).click();await page.getByLabel(t.landAction,{exact:true}).selectOption('cover');await page.getByLabel(t.groundType,{exact:true}).selectOption('{A70C51A0-B495-4F78-AA50-E4A2D2F7A7DA}');await expect(page.locator('.land-task .catalog-preview img')).toBeVisible();
+  await page.getByRole('button',{name:t.landTask,exact:true}).click();await page.getByLabel(t.landAction,{exact:true}).selectOption('cover');await chooseCatalog(page,'{A70C51A0-B495-4F78-AA50-E4A2D2F7A7DA}',{art:true});
   const beforeMix=await bytes(page),randomBefore=JSON.parse(beforeMix.toString('utf8')).random;await quote(page,t);await expect(page.getByRole('button',{name:t.groundConfirm,exact:true})).toBeEnabled();await assertExact(await bytes(page),beforeMix,"await bytes(page)");
   await page.getByRole('button',{name:t.groundConfirm,exact:true}).click();await expect.poll(async()=>(await state(peer)).mixed.city.ground.length).toBe(4);
   const mixed=await state(page);expect(JSON.parse((await bytes(page)).toString('utf8')).random.streams.find((r:any)=>r.id==='land-selection').state.index).toBe((randomBefore.streams.find((r:any)=>r.id==='land-selection').state.index+4)%55);

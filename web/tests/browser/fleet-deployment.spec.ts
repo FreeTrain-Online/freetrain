@@ -5,7 +5,7 @@ import { assertExact, waitForExact } from './assertions.ts';
 import type { ObservedSession } from './session.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
-import {canonicalState as state,closePanel,openPanel,ready,withoutStocks} from './browser-helpers.ts';
+import {canonicalState as state,closePanel,openPanel,ready,withoutStocks,chooseTrainLength} from './browser-helpers.ts';
 import {settled} from './layout-helpers.ts';
 import {mkdirSync,readFileSync} from 'node:fs';
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
@@ -133,7 +133,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} playable purchase deplo
  const context=await browser.newContext({baseURL}),peer=await context.newPage();
  try{
   await peer.goto('/');await ready(peer);await openPanel(page,'fleet',locale);
-  await page.getByLabel(text.stockLength,{exact:true}).selectOption('2');await page.getByRole('button',{name:text.stockQuote,exact:true}).click();
+  await chooseTrainLength(page,2);await page.getByRole('button',{name:text.stockQuote,exact:true}).click();
   await page.getByRole('button',{name:text.stockConfirmBuy,exact:true}).click();await page.getByRole('button',{name:new RegExp(`^${text.ownedStock}`)}).click();await page.locator('.catalog-item-main').first().click();
   const canvas=page.locator('canvas');await canvas.evaluate(el=>el.dataset.instance='deployment-preserved');const camera=await canvas.getAttribute('data-camera');const bought=await save(page);
   await coords(page,text,31,27,1);await expect(page.getByText(text.deploymentMissingRail,{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:text.deploymentConfirm,exact:true})).toBeDisabled();await assertExact(await save(page),bought,"await save(page)");

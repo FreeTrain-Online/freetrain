@@ -10,6 +10,16 @@ const station=stations.definitions.find((d:any)=>d.sizeX===1&&d.sizeY===1&&d.hei
 const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
 const bytes=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
 async function point(p:Page,w:{x:number;y:number}){return p.locator('canvas.world-canvas').evaluate((el,w)=>{const r=el.getBoundingClientRect(),[x,y]=el.dataset.camera!.split(',').map(Number),z=Number(el.dataset.zoom);return {x:r.x+r.width/2+(w.x-x)*z,y:r.y+r.height/2+(w.y-y)*z};},w);}
+// P9-10: halfvoxel side and front direction are inline choices of the active catalog card.
+const directionKeys=['signalNorth','signalEast','signalSouth','signalWest'];
+async function half(p:Page,t:any,side?:'back'|'fore',direction?:number){
+ const cat=p.locator('#building-catalog');
+ if(!await cat.isVisible())await p.locator('.city-task').getByRole('button',{name:t.chooseFromCatalog,exact:true}).click();
+ const card=cat.locator('.catalog-active');
+ if(side){const b=card.getByRole('group',{name:new RegExp(`${t.cityHalfSide}$`)}).getByRole('button',{name:t[side==='fore'?'cityHalfFore':'cityHalfBack'],exact:true});await b.click();await expect(b).toHaveAttribute('aria-pressed','true');}
+ if(direction!==undefined){const b=card.getByRole('group',{name:new RegExp(`${t.cityHalfDirection}$`)}).getByRole('button',{name:t[directionKeys[direction/2]],exact:true});await b.click();await expect(b).toHaveAttribute('aria-pressed','true');}
+ await cat.getByRole('button',{name:t.closeCatalog,exact:true}).click();
+}
 async function quote(p:Page,t:any,x=14){
  await p.getByLabel(t.cityX,{exact:true}).fill(String(x));await p.getByLabel(t.cityY,{exact:true}).fill('12');
  await p.locator('.city-task form').getByRole('button',{name:t.stationCheck,exact:true}).click();
@@ -160,25 +170,25 @@ for(const ja of [false,true])test(`P7-11 half-building ${ja?'JA narrow touch':'E
   await page.getByRole('button',{name:t.cityTask,exact:true}).click();
   for(const [i,d] of halves.entries()){
    if(i)await page.getByRole('button',{name:t.chooseFromCatalog,exact:true}).click();await page.locator(`[data-catalog-variant="${d.id}"]`).click();await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();
-   await page.getByLabel(t.cityHalfAction,{exact:true}).selectOption('place');await page.getByLabel(t.cityHalfSide,{exact:true}).selectOption('back');await page.getByLabel(t.cityHalfDirection,{exact:true}).selectOption(String(i%2?2:0));
+   await page.getByLabel(t.cityHalfAction,{exact:true}).selectOption('place');await half(page,t,'back',i%2?2:0);
    const baseline=await bytes(page);await quote(page,t);await expect(page.getByTestId('city-cost')).toContainText(ja?'2,500,000':'2,500,000');await assertExact(await bytes(page),baseline,"await bytes(page)");
    const confirm=page.getByRole('button',{name:t.cityConfirm,exact:true});if(ja)await confirm.tap();else{await page.locator('canvas').focus();await page.keyboard.press('Enter');}
    await expect.poll(async()=>(await state(peer)).mixed.city?.structures.length).toBe(1);const first=await state(page),owner=first.mixed.city.structures[0],listener=first.mixed.stationGraph.listeners[0];
    expect(owner.construction).toEqual([]);expect(listener.provider.input).toBe('city-half');
    await page.locator('.city-task form').getByRole('button',{name:t.stationCheck,exact:true}).click();await expect(confirm).toBeDisabled();
-   await page.getByLabel(t.cityHalfSide,{exact:true}).selectOption('fore');await page.getByLabel(t.cityHalfDirection,{exact:true}).selectOption(String(i%2?0:2));
+   await half(page,t,'fore',i%2?0:2);
    await page.locator('.city-task form').getByRole('button',{name:t.stationCheck,exact:true}).click();await expect(confirm).toBeDisabled();
-   await page.getByLabel(t.cityHalfDirection,{exact:true}).selectOption(String(i%2?6:4));await quote(page,t);await expect(page.getByTestId('city-cost')).toContainText('¥0');await confirm.click();
+   await half(page,t,undefined,i%2?6:4);await quote(page,t);await expect(page.getByTestId('city-cost')).toContainText('¥0');await confirm.click();
    await expect.poll(async()=>(await state(peer)).mixed.city.structures[0].halves.length).toBe(2);await assertExact((await state(page)).mixed.stationGraph.listeners[0],listener,"(await state(page)).mixed.stationGraph.listeners[0]");
-   await page.getByLabel(t.cityHalfAction,{exact:true}).selectOption('remove');await page.getByLabel(t.cityHalfSide,{exact:true}).selectOption('back');await quote(page,t);await expect(page.getByTestId('city-cost')).toContainText('¥0');await confirm.click();
+   await page.getByLabel(t.cityHalfAction,{exact:true}).selectOption('remove');await half(page,t,'back');await quote(page,t);await expect(page.getByTestId('city-cost')).toContainText('¥0');await confirm.click();
    await expect.poll(async()=>(await state(peer)).mixed.city.structures[0].halves.length).toBe(1);await assertExact((await state(page)).mixed.city.producers[0].initialDefinition,owner.definition,"(await state(page)).mixed.city.producers[0].initialDefinition");await assertExact((await state(page)).mixed.stationGraph.listeners[0],listener,"(await state(page)).mixed.stationGraph.listeners[0]");
    if(i===0){const saved=await bytes(page),s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:saved})).ok()).toBe(true);await ready(page,locale);await assertExact(await bytes(page),saved,"await bytes(page)");await page.getByRole('button',{name:t.cityTask,exact:true}).click();await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();}
-   await page.getByLabel(t.cityHalfAction,{exact:true}).selectOption('remove');await page.getByLabel(t.cityHalfSide,{exact:true}).selectOption('fore');await quote(page,t);await expect(page.getByTestId('city-cost')).toContainText('300,000');
+   await page.getByLabel(t.cityHalfAction,{exact:true}).selectOption('remove');await half(page,t,'fore');await quote(page,t);await expect(page.getByTestId('city-cost')).toContainText('300,000');
    if(i===7)await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/half-city-${locale}-removal.png`});await confirm.click();
    await expect.poll(async()=>(await state(peer)).mixed.city.structures.length).toBe(0);await assertExact((await state(page)).mixed.stationGraph.listeners,[],"(await state(page)).mixed.stationGraph.listeners");
   }
   // Real cut picking and whole-owner demolition use the same shared identity.
-  await page.getByLabel(t.cityHalfAction,{exact:true}).selectOption('place');await page.getByLabel(t.cityHalfSide,{exact:true}).selectOption('back');await quote(page,t);await page.getByRole('button',{name:t.cityConfirm,exact:true}).click();
+  await page.getByLabel(t.cityHalfAction,{exact:true}).selectOption('place');await half(page,t,'back');await quote(page,t);await page.getByRole('button',{name:t.cityConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(peer)).mixed.city.structures.length).toBe(1);
   await page.locator('canvas').focus();await page.keyboard.press('Escape');
   await openPanel(page,'view',locale);await page.getByLabel(t.heightCut,{exact:true}).fill('2');await closePanel(page);
@@ -215,13 +225,13 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
   expect(await image.evaluate(el=>{const c=document.createElement('canvas');c.width=96;c.height=80;const ctx=c.getContext('2d')!;ctx.drawImage(el as HTMLImageElement,0,0);return ctx.getImageData(0,0,96,80).data.some((v,i)=>i%4===3&&v>0);})).toBe(true);
   if(d.kind==='variable')await page.getByLabel(t.cityHeight,{exact:true}).fill(String((i%2?d.maximumHeight:d.minimumHeight)*4));
   if(d.kind==='half'){
-   await page.getByLabel(t.cityHalfSide,{exact:true}).selectOption(i%2?'fore':'back');
+   const side=cat.locator('.catalog-active').getByRole('group',{name:new RegExp(`${t.cityHalfSide}$`)}).getByRole('button',{name:t[i%2?'cityHalfFore':'cityHalfBack'],exact:true});await side.click();await expect(side).toHaveAttribute('aria-pressed','true');
    const directions=cat.locator('.catalog-active .catalog-options').last().getByRole('button');
    await expect(directions).toHaveCount(4);
    for(let n=0;n<4;n++){
     await directions.nth(n).click();await expect(directions.nth(n)).toHaveAttribute('aria-pressed','true');
     await expect(preview).toHaveAttribute('data-direction',String(n*2));
-    await expect(page.getByLabel(t.cityHalfDirection,{exact:true})).toHaveValue(String(n*2));
+    await expect(page.getByTestId('city-half-choice')).toContainText(t[directionKeys[n]]);
     await preview.locator('img').evaluate(el=>(el as HTMLImageElement).decode());
    }
    await directions.nth(i%4).click();

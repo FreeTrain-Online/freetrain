@@ -5,6 +5,7 @@ import { bundledCatalog } from './bundled-catalog.ts';
 import type { SignalDirection } from './building-catalog.ts';
 import {fenceLayer} from './fence-edit.ts';
 import {roadCatalogLayers} from './road-art.ts';
+import {speedIcons,speedLimitCatalog,speedLimitFrame} from './speed-limit-display.ts';
 
 const cache = new RecipeImageCache();
 const previews = new Map<string, Promise<string>>();
@@ -39,6 +40,9 @@ export async function formationPreview(ids: readonly string[], light: PreviewLig
 
 /** Use the same executable crop corrections and selected stack/half as the map. */
 export function catalogPreviewLayers(content:RenderCatalog,id:string,direction?:SignalDirection,choice?:CityCatalogChoice,roadPattern?:number) {
+  // SpeedLimit icons are plugin pictures, not recipes; draw the map's own frame (P9-10).
+  const speed=(Object.keys(speedIcons) as (keyof typeof speedIcons)[]).find(s=>speedIcons[s].id===id);
+  if(speed)return [{entityId:id,recipeId:id,position:[0,0,0] as [number,number,number],frame:speedLimitFrame(speed)}];
   content=staticGroundArt(content);
   const recipe=content.renderRecipes.find(recipe=>recipe.id===id);
   if(!recipe)throw new Error('Catalog preview unavailable');
@@ -76,8 +80,9 @@ export function catalogPreview(id: string, direction?: SignalDirection, choice?:
   let pending = previews.get(key);
   if (!pending) {
     pending = (async () => {
-      const content = staticGroundArt(await bundledCatalog());
-      const layers = catalogPreviewLayers(content,id,direction,choice,roadPattern);
+      const base = staticGroundArt(await bundledCatalog());
+      const layers = catalogPreviewLayers(base,id,direction,choice,roadPattern);
+      const content = speedLimitCatalog(base);
       const bounds = layers.map(({ position: [x, y, z], frame }) => ({
         x: 16 * (x + y) - frame.anchor![0], y: 8 * (y - x) - 16 * z - frame.anchor![1],
         w: frame.rectangle![2], h: frame.rectangle![3],

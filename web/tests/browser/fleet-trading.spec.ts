@@ -2,7 +2,7 @@ import {liveMixed,savedMixed,setGameSpeed} from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
-import {canonicalState,closePanel,openPanel,ready} from './browser-helpers.ts';
+import {canonicalState,closePanel,openPanel,ready,chooseTrainLength} from './browser-helpers.ts';
 
 const state=canonicalState;
 const evidence=process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE!;
@@ -117,7 +117,7 @@ test('purchase, stale/cancelled quotes, duplicate confirmation, rename and resal
     await page.getByRole('button',{name:/JR East.*485 series.*Raicho/}).click();
     await page.getByLabel('Search catalog',{exact:true}).fill('no-such-stock');await expect(page.getByText('No rolling stock matches these filters.')).toBeVisible();
     await page.getByLabel('Search catalog',{exact:true}).fill('Raicho');await expect(page.locator('.fleet-catalog li')).toHaveCount(1);
-    await page.getByLabel('Formation length (cars)',{exact:true}).selectOption('3');await page.getByLabel('Quantity (trains)',{exact:true}).fill('2');
+    await chooseTrainLength(page,3);await page.getByLabel('Quantity (trains)',{exact:true}).fill('2');
     await expect(page.locator('.formation-preview')).toHaveAttribute('data-car-count','3');
     await expect(page.locator('.formation-preview img')).toHaveCount(1);
     await page.screenshot({path:`${evidence}/fleet-purchase-en.png`});

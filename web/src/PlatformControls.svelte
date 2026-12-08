@@ -10,9 +10,13 @@
  import {railwayReasons} from './lib/railway-edit.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {Position,Heading} from './generated/contracts.ts';
- let {model,view,picked,removeTarget,onpreview,onpick,onframe,level=$bindable(1),heightCut,onreveal}:{model:ShellModel;view:ShellState;picked?:Position;removeTarget?:Position;onpreview:(p?:PlatformPreview)=>void;onpick:()=>void;onframe:(positions:Position[])=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
+ import {platformStyles,signalDirections,type CatalogCategory} from './lib/building-catalog.ts';
+ let {model,view,picked,removeTarget,onpreview,onpick,onframe,oncatalog,level=$bindable(1),heightCut,onreveal}:{oncatalog:(category:CatalogCategory)=>void;model:ShellModel;view:ShellState;picked?:Position;removeTarget?:Position;onpreview:(p?:PlatformPreview)=>void;onpick:()=>void;onframe:(positions:Position[])=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
  const text=$derived(messages[view.locale]);
- let action=$state<'place'|'remove'>('place'),direction=$state<Heading>(2),length=$state(4),roof=$state(true),wide=$state(false),secondLane=$state(false);
+ let action=$state<'place'|'remove'>('place'),length=$state(4),secondLane=$state(false);
+ // P9-10: the platform style and direction are the catalog's choices (PlatformController radios and direction pictures).
+ const style=$derived(platformStyles.find(s=>s.id===view.catalogSelections.platform)??platformStyles[0]);
+ const roof=$derived(style.roof),wide=$derived(style.wide),direction=$derived(view.platformDirection as Heading);
  let x=$state(0),y=$state(0),autoLevel=$state(true);
  let detectCoordinates=true;
  let result=$state<PlatformPreview>(),status=$state<'idle'|'checking'|'ready'|'failed'|'stale'|'missing'|'invalid'>('idle');
@@ -49,7 +53,7 @@
   if(id!==version)return;reset();if(!accepted)status='stale';
  }
  // Derived text stays stable across snapshots; direct view reads would reset every tick.
- $effect(()=>{void text;untrack(reset);});
+ $effect(()=>{void text;void style;void direction;untrack(reset);});
  $effect(()=>{const p=removeTarget??picked;if(p)untrack(()=>{reset();if(removeTarget)action='remove';x=p.x;y=p.y;detectCoordinates=false;if(autoLevel||removeTarget)level=p.z;void check();});});
  $effect(()=>{const current=stationBuildingFence(view.read);if(fence&&(fence!==current||result&&!currentQuote(view.read,result.query))&&!submitting){reset();status='stale';}if(view.connection!=='ready'||view.role==='observer')untrack(reset);});
  $effect(()=>()=>{version++;request?.abort();onpreview();});
@@ -61,10 +65,9 @@
  <fieldset disabled={view.pending}>
  <label>{text.platformAction}<select aria-label={text.platformAction} bind:value={action} onchange={edit}><option value="place">{text.stationaryPlace}</option><option value="remove">{text.railRemove}</option></select></label>
  {#if action==='place'}
- <label class="automatic"><input type="checkbox" bind:checked={wide} onchange={edit}/>{text.platformWide}</label>
- {#if wide}<label class="automatic"><input type="checkbox" bind:checked={secondLane} onchange={edit}/>{text.platformSecondLane}</label>{:else}
- <label>{text.platformStyle}<select aria-label={text.platformStyle} bind:value={roof} onchange={edit}><option value={true}>{text.platformRoofed}</option><option value={false}>{text.platformUnroofed}</option></select></label>{/if}
- <label>{text.platformDirection}<select aria-label={text.platformDirection} bind:value={direction} onchange={edit}><option value={0}>{text.headingNorth}</option><option value={2}>{text.headingEast}</option><option value={4}>{text.headingSouth}</option><option value={6}>{text.headingWest}</option></select></label>
+ <p data-testid="catalog-selection">{text.platformStyle}: {text[style.label]} · {text.platformDirection}: {text[signalDirections.find(d=>d.value===direction)!.label]}</p>
+ <button type="button" onclick={()=>oncatalog('platform')}>{text.chooseFromCatalog}</button>
+ {#if wide}<label class="automatic"><input type="checkbox" bind:checked={secondLane} onchange={edit}/>{text.platformSecondLane}</label>{/if}
  <label>{text.platformLength}<input aria-label={text.platformLength} type="number" min="1" max="100" step="1" bind:value={length} oninput={edit}/></label>
  <p>{text.stationUpkeep}: ¥{(180000n*BigInt(Number.isSafeInteger(length)?length:0)).toLocaleString(view.locale)}</p>
  {/if}

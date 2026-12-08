@@ -69,7 +69,7 @@
   import BuildingCatalog from './BuildingCatalog.svelte';
   import { speedLimitAt } from './lib/speed-limit-display.ts';
   import ObjectProvenance from './ObjectProvenance.svelte';
-  import {signalTypes} from './lib/building-catalog.ts';
+  import {signalTypes,catalogTool,toolCategory,specialRailId} from './lib/building-catalog.ts';
   import type { CatalogCategory, SignalDirection } from './lib/building-catalog.ts';
   import SessionGate from './SessionGate.svelte';
   import type { Selection } from './lib/map-renderer.ts';
@@ -253,6 +253,8 @@
       for(const r of fresh)post({kind:'notice',source:'economy',historyOnly:true,gameMinute:gameMinute(),text:(t,locale)=>rescueNoticeText(r,t,locale)});});
   });
   $effect(() => { if(!showBankruptcyMessage) bankruptcyNotices=[]; });
+  // The special-rail card follows the active garage/bridge/girder/tunnel task (P9-10).
+  $effect(() => { const id = specialRailId(tool); if (id) untrack(() => { if (view.catalogSelections.specialRail !== id) model.selectCatalogItem('specialRail', id); }); });
   $effect(() => {
     const current=read,fresh=loanWarnings.observe(current);
     if(!fresh.length)return;
@@ -373,9 +375,10 @@
       if (selection) { panel = 'inspector'; void tick().then(() => document.querySelector<HTMLElement>('.primary-panel h2')?.focus({ preventScroll: true })); }
     });
   }
-  function showCatalog() {
-    if (tool === 'city' || tool === 'signal' || tool === 'stationary' || tool === 'station') catalogCategory = tool;
-    catalogLauncher = document.querySelector<HTMLElement>('.tool-card button') ?? undefined;
+  // A task's Choose from catalog names its own category (P9-10).
+  function showCatalog(category: CatalogCategory) {
+    catalogCategory = category;
+    catalogLauncher = document.activeElement instanceof HTMLElement && document.activeElement.closest('.tool-card') ? document.activeElement : document.querySelector<HTMLElement>('.tool-card button') ?? undefined;
     catalogOpen = true;
   }
   function closeCatalog() {
@@ -389,7 +392,10 @@
       model.selectCatalogItem(category, id, direction);
       if (!clockDisabled && (terrain || mixed)) {
         panel = undefined;
-        if (tool !== category) map?.activateTool(category);
+        // The card opens its task and page; the tool's command is unchanged.
+        const target = catalogTool(category, id);
+        if (tool !== target.tool) map?.activateTool(target.tool, target.entry, false);
+        else if (target.entry) map?.enterEntry(target.entry);
         if (category === 'station') void map?.selectStationBuilding();
       }
     };
@@ -398,6 +404,9 @@
   function requestTool(next: Tool, entry?: ToolEntry, toggle = true) { request(() => {
     closeNow(); map?.activateTool(next, entry, toggle);
     if ((tool === 'city' || tool === 'signal' || tool === 'stationary' || tool === 'station') && entry?.tool !== 'station') { catalogCategory = tool; catalogOpen = true; }
+    // The passage/platform pages do not use the station-building catalog (P9-03).
+    else if (entry?.tool === 'station' && entry.tab !== 'building') { catalogCategory = entry.tab; catalogOpen = false; }
+    else { const category = toolCategory(tool); if (category) catalogCategory = category; }
   }); }
   // P9-03: Game menu items in ExAV menu-bar order (game-ui.ts menuGroups). A tool
   // item opens the same task as its tool strip button (never toggling it off) and
@@ -565,7 +574,7 @@
     </div>
   {/if}
   <main class="map-stage" class:fleet-open={panel==='fleet'} class:fleet-picking={panel==='fleet'&&deploymentPicking} class:with-catalog={live && catalogOpen && !panel}>
-    <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} informationTrainId={informationTrainId} oninformationselect={chooseInformationTrain} inputSuspended={synchronizing || !!menu || !!navigation || creditsOpen || !!optionalCredits || licenseOpen} selection={mapSelection} ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{catalogOpen=false;}} oncatalog={showCatalog} onfleet={source => openPanel('fleet', source)}>
+    <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} informationTrainId={informationTrainId} oninformationselect={chooseInformationTrain} inputSuspended={synchronizing || !!menu || !!navigation || creditsOpen || !!optionalCredits || licenseOpen} selection={mapSelection} ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog} onfleet={source => openPanel('fleet', source)}>
       {#snippet ticker()}{#if messagePreferences.ticker}<NewsTicker lines={tickerLines} latestKind={messageState.history[0]?.kind} {text}/>{/if}{/snippet}
     </MapView>
     {#if live && menu}
@@ -617,7 +626,7 @@
       </nav>
     {/if}
     {#if live && catalogOpen && !panel}
-      <BuildingCatalog locale={view.locale} category={catalogCategory} selections={view.catalogSelections} signalDirection={view.signalDirection} cityChoices={view.cityChoices} queries={view.catalogQueries} cityFilter={view.cityCatalogFilter} onquery={(category,query)=>model.setCatalogQuery(category,query)} onfilter={(group,subgroup)=>model.setCityCatalogFilter(group,subgroup)} pending={view.pending || saveBusy || synchronizing} oncategory={value => { catalogCategory = value; }} onselect={chooseCatalogItem} onclose={closeCatalog}/>
+      <BuildingCatalog locale={view.locale} category={catalogCategory} selections={view.catalogSelections} signalDirection={view.signalDirection} platformDirection={view.platformDirection} roadPattern={view.roadPattern} randomDesign={view.cityRandomDesign} oncitychoice={(id,patch)=>model.setCityChoice(id,patch)} onroadpattern={pattern=>model.setRoadPattern(pattern)} onrandomdesign={enabled=>model.setCityRandomDesign(enabled)} onrandomize={designs=>chooseCatalogItem('city',designs[Math.floor(Math.random()*designs.length)])} cityChoices={view.cityChoices} queries={view.catalogQueries} cityFilter={view.cityCatalogFilter} onquery={(category,query)=>model.setCatalogQuery(category,query)} onfilter={(group,subgroup)=>model.setCityCatalogFilter(group,subgroup)} pending={view.pending || saveBusy || synchronizing} oncategory={value => { catalogCategory = value; }} onselect={chooseCatalogItem} onclose={closeCatalog}/>
     {/if}
     {#if live && panel && panel !== 'view'}
       {#snippet stationActions()}

@@ -2,7 +2,7 @@ import { waitForMapDraw } from './map-picking.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Page } from './fixtures.ts';
-import { closePanel,openPanel,ready,canonicalState as state } from './browser-helpers.ts';
+import { chooseCatalog,closePanel,openPanel,ready,canonicalState as state } from './browser-helpers.ts';
 const icons=JSON.parse(readFileSync('src/generated/speed-limit-icons.json','utf8'));
 
 const text=(ja=false)=>({task:ja?'速度制限':'Speed limits',confirm:ja?'速度制限の変更を確定':'Confirm speed-limit change',fromX:ja?'始点 X':'Start X',fromY:ja?'始点 Y':'Start Y',toX:ja?'終点 X':'End X',toY:ja?'終点 Y':'End Y',level:ja?'線路の高さ':'Track level',check:ja?'経路をプレビュー':'Preview route',action:ja?'線路の操作':'Track action',speed:ja?'速度':'Speed',shape:ja?'区間の形状':'Section shape',direction:ja?'上り方向':'Uphill direction'});
@@ -49,7 +49,7 @@ for(const ja of [false,true])test(`speed-limit level sections, three speeds, ove
   const t=text(ja),canvas=page.locator('canvas');await canvas.evaluate(el=>el.dataset.instance='speed-canvas');const camera=await canvas.getAttribute('data-camera'),bare=await state(page);
   await page.getByRole('button',{name:t.task,exact:true}).click();
   for(const speed of ['low','medium','fast'] as const){
-   await page.getByLabel(t.speed,{exact:true}).selectOption(speed);const before=await save(page);await range(page,ja);await expect(page.getByRole('button',{name:t.confirm,exact:true})).toBeEnabled();await assertExact(await save(page),before,"await save(page)");
+   await chooseCatalog(page,icons[speed].id,{art:true});const before=await save(page);await range(page,ja);await expect(page.getByRole('button',{name:t.confirm,exact:true})).toBeEnabled();await assertExact(await save(page),before,"await save(page)");
    if(ja&&!extended()){const primary=page.getByRole('button',{name:t.confirm,exact:true});await expect(primary).toBeInViewport();await primary.focus();await page.keyboard.press('Enter');await expect(page.getByTestId('rail-route')).toHaveCount(0);}else await confirm(page,ja);
    const built=await state(page);expect(built.mixed.speedLimits[speed]).toHaveLength(4);await assertExact(built.mixed.voxels,bare.mixed.voxels,"built.mixed.voxels");await assertExact(built.mixed.journalCursor,bare.mixed.journalCursor,"built.mixed.journalCursor");expect(built.tick).toBe(bare.tick);
    if(ja&&!extended()){await expect(canvas).toHaveAttribute('data-presentation','ready');expect(await sourcePixels(page,speed,{x:30,y:27,z:1})).toBeGreaterThan(8);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);return;}
@@ -101,7 +101,7 @@ test('Japanese slope controls, source-icon inspection and narrow confirmation',a
   await empty(page);await page.getByRole('button',{name:'Slope',exact:true}).click();
   for(const [name,n] of [['Slope X',30],['Slope Y',27],['Base / selected level',1]] as const)await page.getByLabel(name,{exact:true}).fill(String(n));
   await page.getByLabel('Uphill direction',{exact:true}).selectOption('2');await page.getByRole('button',{name:'Preview slope',exact:true}).click();await page.getByRole('button',{name:'Confirm slope change',exact:true}).click();await expect(page.getByTestId('slope-base')).toHaveCount(0);
-  await locale(page,true);await page.getByRole('button',{name:'速度制限',exact:true}).click();await page.getByLabel('区間の形状',{exact:true}).selectOption({label:'速度制限区間（勾配）'});await page.getByLabel('上り方向',{exact:true}).selectOption('2');await page.getByLabel('速度',{exact:true}).selectOption('fast');
+  await locale(page,true);await page.getByRole('button',{name:'速度制限',exact:true}).click();await page.getByLabel('区間の形状',{exact:true}).selectOption({label:'速度制限区間（勾配）'});await page.getByLabel('上り方向',{exact:true}).selectOption('2');await chooseCatalog(page,icons.fast.id);
   await page.setViewportSize({width:430,height:850});await range(page,true);await expect(page.getByRole('button',{name:'速度制限の変更を確定',exact:true})).toBeEnabled();await confirm(page,true);
   await page.setViewportSize({width:1280,height:900});await page.locator('canvas').focus();await page.keyboard.press('i');await canvasHash(page);
   const q=await page.locator('canvas').evaluate(el=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(30+27-20)+16.5-cx)*zoom,y:r.y+r.height/2+(8*(-30+27+20)-16+5.5-cy)*zoom};});

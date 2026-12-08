@@ -2,7 +2,7 @@
   import { bundledCatalog } from './lib/bundled-catalog.ts';
   import { bundledPackId, objectOrigin, type ObjectOrigin } from './lib/object-provenance.ts';
   import { messages, type Locale } from './lib/localization.ts';
-  let { id, packId = bundledPackId, locale }: { id: string; packId?: string; locale: Locale } = $props();
+  let { id, packId = bundledPackId, locale, fields = ['author', 'plugin'] }: { id: string; packId?: string; locale: Locale; fields?: ('author' | 'plugin')[] } = $props();
   const text = $derived(messages[locale]);
   let origin = $state<ObjectOrigin>(), failed = $state(false);
   $effect(() => {
@@ -18,8 +18,8 @@
 </script>
 {#if origin}
   <span class="object-provenance">
-    <span data-testid="object-author">{text.objectAuthor}: {origin.author ?? text.metadataNotSpecified}</span>
-    <span data-testid="object-plugin">{text.objectPlugin}: {origin.plugin ?? text.metadataNotSpecified}</span>
+    {#if fields.includes('author')}<span data-testid="object-author">{text.objectAuthor}: {origin.author ?? text.metadataNotSpecified}</span>{/if}
+    {#if fields.includes('plugin')}<span data-testid="object-plugin">{text.objectPlugin}: {origin.plugin ?? text.metadataNotSpecified}</span>{/if}
   </span>
 {:else if failed}
   <span class="object-provenance">{text.objectMetadataUnavailable}</span>

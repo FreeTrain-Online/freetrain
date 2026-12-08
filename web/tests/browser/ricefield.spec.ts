@@ -4,7 +4,7 @@ import {assertSaveBytes,assertCanonicalState} from './assertions.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {browserFixture} from './generated-fixtures.ts';
-import {ready,closePanel,exposeMapPoint} from './browser-helpers.ts';
+import {ready,closePanel,exposeMapPoint,chooseCatalog} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const bytes=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
 async function point(p:Page,x:number,y:number){return p.locator('canvas.world-canvas').evaluate((el,w)=>{const r=el.getBoundingClientRect(),[x,y]=el.dataset.camera!.split(',').map(Number),z=Number(el.dataset.zoom);return {x:r.x+r.width/2+(w.x-x)*z,y:r.y+r.height/2+(w.y-y)*z};},{x:16*(x-15+y)+16,y:8*(y-(x-15))-32+8});}
@@ -23,9 +23,9 @@ for(const ja of [false,true])test(`P7-18 ricefield ${ja?'JA phone touch':'EN key
   await page.goto('/');await ready(page,locale);await owner.ready();
   await sessions.replaceSave(owner,readFileSync(browserFixture('ricefield')),'seed ricefield');await ready(page,locale);
   const viewer=await sessions.observe(peer,'peer');await peer.goto('/');await ready(peer);await viewer.ready();await sessions.checkpoint(owner,'initial peers');await page.getByRole('button',{name:t.landTask,exact:true}).click();
-  await page.getByLabel(t.landAction,{exact:true}).selectOption('cover');const catalog=page.getByLabel(t.groundType,{exact:true});expect(await catalog.locator('option').count()).toBe(48);
+  await page.getByLabel(t.landAction,{exact:true}).selectOption('cover');
   // Both source styles share the actual 3x3 catalog mosaic and rectangle workflow.
-  await catalog.selectOption(ja?'{5787D011-657E-4CFA-8EDE-E0DDDE21C3F2}':'{8EBBA0C5-30E1-41DE-9968-019EB816BC34}');await expect(page.locator('.land-task .catalog-preview img')).toBeVisible();
+  await chooseCatalog(page,ja?'{5787D011-657E-4CFA-8EDE-E0DDDE21C3F2}':'{8EBBA0C5-30E1-41DE-9968-019EB816BC34}',{count:48,art:true});
   const original=await bytes(page);await quote(page,t);const confirm=page.getByRole('button',{name:t.groundConfirm,exact:true});await expect(confirm).toBeEnabled();
   await expect(page.getByTestId('land-counts')).toContainText(`${t.landSelected}: 4`);await expect(page.getByTestId('land-amount')).toContainText(ja?'12,000,000':'12,000,000');await exact(original,'preview or cancellation preserves save');
   await page.getByRole('button',{name:t.cancelPreview,exact:true}).click();await expect(confirm).toBeDisabled();await exact(original,'preview or cancellation preserves save');

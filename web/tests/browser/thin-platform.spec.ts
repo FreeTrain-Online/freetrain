@@ -3,7 +3,7 @@ import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import {readFileSync} from 'node:fs';
 import { test, expect, type Page } from './fixtures.ts';
-import {ready,canonicalState as state,closePanel,exposeMapPoint} from './browser-helpers.ts';
+import {ready,canonicalState as state,closePanel,exposeMapPoint,chooseCatalog} from './browser-helpers.ts';
 test.use({hasTouch:true});
 const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
 const save=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
@@ -14,8 +14,7 @@ async function empty(p:Page){
 async function task(p:Page,ja=false){await closePanel(p);const button=p.getByRole('button',{name:ja?'駅':'Stations',exact:true});if(await button.getAttribute('aria-pressed')!=='true')await button.click();await p.getByRole('tab',{name:ja?'ホーム':'Platforms',exact:true}).click();await expect(p.locator('.platform-task')).toBeVisible();}
 async function quote(p:Page,ja=false,x=25,y=25,z=2,direction=2,roof=true){
  await p.getByLabel(ja?'ホームの操作':'Platform action',{exact:true}).selectOption('place');
- await p.getByLabel(ja?'狭いホームの種類':'Slim platform style',{exact:true}).selectOption({label:ja?roof?'狭いホーム（屋根付き）':'狭いホーム（屋根なし）':roof?'Slim, roofed':'Slim, unroofed'});
- await p.getByLabel(ja?'ホームの向き':'Platform direction',{exact:true}).selectOption(String(direction));
+ await chooseCatalog(p,roof?'thin-roofed':'thin',{direction:direction as 0|2|4|6});
  for(const [name,value] of [[ja?'ホーム X':'Platform X',x],[ja?'ホーム Y':'Platform Y',y],[ja?'ホームの高さ':'Platform level',z]] as const)await p.getByLabel(name,{exact:true}).fill(String(value));
  const response=p.waitForResponse(r=>r.url().includes('/api/station/platform/preview?'));
  await p.locator('.platform-task form').getByRole('button',{name:ja?'配置を確認':'Check placement',exact:true}).click();return (await response).json();

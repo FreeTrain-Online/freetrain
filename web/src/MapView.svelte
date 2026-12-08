@@ -43,7 +43,7 @@
   import MapOverview from './MapOverview.svelte';
   import { centreOn, loadOverviewPreference, saveOverviewPreference, type OverviewPlan } from './lib/map-overview.ts';
   let { followingTrainId=$bindable(),informationTrainId,oninformationselect, model, view, live, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,deploymentPreview,ondeploymentpick, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, ticker }:
-    {followingTrainId?:string;informationTrainId?:string;oninformationselect:(id:string)=>void; model: ShellModel; view: ShellState; live: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;deploymentPreview?:import('./generated/contracts.ts').FleetDeploymentPreview;ondeploymentpick:(p:Position)=>void; ontool: (tool: Tool) => void; onselect: (selection: Selection | undefined) => void; onclose: () => void; oncatalog: () => void; onpassage: () => void; onfleet: (source: HTMLButtonElement) => void; onclock: (kind: 'run' | 'pause' | 'step') => void;
+    {followingTrainId?:string;informationTrainId?:string;oninformationselect:(id:string)=>void; model: ShellModel; view: ShellState; live: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;deploymentPreview?:import('./generated/contracts.ts').FleetDeploymentPreview;ondeploymentpick:(p:Position)=>void; ontool: (tool: Tool) => void; onselect: (selection: Selection | undefined) => void; onclose: () => void; oncatalog: (category: import('./lib/building-catalog.ts').CatalogCategory) => void; onpassage: () => void; onfleet: (source: HTMLButtonElement) => void; onclock: (kind: 'run' | 'pause' | 'step') => void;
     /** P9-08 news ticker (OWNER-NEWS-TICKER-2026-12-08), drawn first in the map controls so it floats to their left. */
     ticker?: import('svelte').Snippet } = $props();
   const text = $derived(messages[view.locale]);
@@ -234,19 +234,21 @@
   export function availability(id: Tool) { return toolAvailability(id, { railway, terrain, reference }, blocked); }
   // A menu item always opens its task (no toggle back to Inspect) and may pick a
   // source mode; the toolbar button and letter shortcut toggle as before.
+  // Open a source mode of the current task (a menu item or a catalog card, P9-03/P9-10).
+  export function enterEntry(entry: ToolEntry) {
+    if (!live || tool !== entry.tool) return;
+    if (entry.tool === 'station') stationControls?.enter(entry.tab);
+    else if (entry.tool === 'land') landControls?.enter(entry.action);
+    else if (entry.tool === 'terrain') cornerControls?.enter(entry.scope);
+    else railControls?.enter?.(entry.section);
+  }
   export function activateTool(next: Tool, entry?: ToolEntry, toggle = true) {
     if (!live || availability(next) !== 'enabled') return;
     canvas.dataset.toolActivation = String(++toolActivation);
     if(narrowRailOffset){camera={...camera,y:camera.y-narrowRailOffset};narrowRailOffset=0;dirty=true;}
     resetInteraction(); tool = toggle && next === tool && next !== 'inspect' ? 'inspect' : next;
     focusMap();
-    if (entry && entry.tool === tool) void tick().then(() => {
-      if (!live || tool !== entry.tool) return;
-      if (entry.tool === 'station') stationControls?.enter(entry.tab);
-      else if (entry.tool === 'land') landControls?.enter(entry.action);
-      else if (entry.tool === 'terrain') cornerControls?.enter(entry.scope);
-      else railControls?.enter?.(entry.section);
-    });
+    if (entry && entry.tool === tool) void tick().then(() => enterEntry(entry));
     // A small world must remain reachable above the narrow tool sheet. Shift
     // only when opening the task; previews/confirmations preserve the camera.
     if(narrow&&railway&&(tool==='land'||tool==='city'||tool==='stadium'||tool==='station'||tool==='road'||tool==='build'||tool==='remove'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='signal'||tool==='garage')){
@@ -631,10 +633,10 @@
     {#key cornerGeneration}<RemoveControls oncitypreview={p=>{cityPreview=p;dirty=true;}} onstationpreview={p=>{stationPreview=p;dirty=true;}} bind:this={removeControls} {model} {view} picked={removePicked} bind:level={removeLevel} {heightCut} onpreview={p=>{terrainSites=[...(p?.positions??[]).map(position=>({position,skipped:false})),...(p?.skipped??[]).map(s=>({position:s.position,skipped:true}))];removalPath=p?.path??[];dirty=true;}} onpoints={p=>{railPoints=p;dirty=true;}} onreset={()=>{removePicked=undefined;}} onreveal={()=>{heightCut=removeLevel;}}/>{/key}
   {/if}
   {#if railway && tool==='land' && !panel}
-    {#key cornerGeneration}<LandControls bind:this={landControls} {model} {view} picked={landPicked} bind:level={railLevel} {heightCut} onpreview={p=>{landPreview=p?.legal&&(p.query.action==='fence'||p.cells.some(c=>c.creekConnections!==undefined))?p:undefined;terrainSites=p?.cells.length?p.cells.map(c=>({position:c.position,skipped:!['buyable','sellable','placeable','removable'].includes(c.status)})):p?.positions.map(position=>({position,skipped:false}));dirty=true;}} onpick={()=>{landPicked=undefined;focusMap();}} onreveal={()=>{heightCut=railLevel;}}/>{/key}
+    {#key cornerGeneration}<LandControls {oncatalog} bind:this={landControls} {model} {view} picked={landPicked} bind:level={railLevel} {heightCut} onpreview={p=>{landPreview=p?.legal&&(p.query.action==='fence'||p.cells.some(c=>c.creekConnections!==undefined))?p:undefined;terrainSites=p?.cells.length?p.cells.map(c=>({position:c.position,skipped:!['buyable','sellable','placeable','removable'].includes(c.status)})):p?.positions.map(position=>({position,skipped:false}));dirty=true;}} onpick={()=>{landPicked=undefined;focusMap();}} onreveal={()=>{heightCut=railLevel;}}/>{/key}
   {/if}
   {#if railway && tool==='stadium' && !panel}
-    {#key cornerGeneration}<StadiumControls bind:this={stadiumControls} {model} {view} picked={stadiumPicked} bind:level={railLevel} {heightCut} onpreview={p=>{cityPreview=p;dirty=true;}} onpick={()=>{stadiumPicked=undefined;focusMap();}} onreveal={()=>{heightCut=view.read!.map.levels-1;}}/>{/key}
+    {#key cornerGeneration}<StadiumControls {oncatalog} bind:this={stadiumControls} {model} {view} picked={stadiumPicked} bind:level={railLevel} {heightCut} onpreview={p=>{cityPreview=p;dirty=true;}} onpick={()=>{stadiumPicked=undefined;focusMap();}} onreveal={()=>{heightCut=view.read!.map.levels-1;}}/>{/key}
   {/if}
   {#if railway && tool==='city' && !panel}
     {#key cornerGeneration}<FixedCityControls bind:this={cityControls} {model} {view} picked={cityPicked} bind:level={railLevel} {heightCut} onpreview={p=>{cityPreview=p;dirty=true;}} onpick={()=>{cityPicked=undefined;focusMap();}} onreveal={()=>{heightCut=view.read!.map.levels-1;}} {oncatalog}/>{/key}

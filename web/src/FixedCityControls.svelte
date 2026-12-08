@@ -8,15 +8,17 @@
  import {cityCatalogChoice,fixedCityDefinitions,fixedCityCatalog,fixedCityQuery,fixedCityFence} from './lib/fixed-city-edit.ts';
  import {railwayReasons} from './lib/railway-edit.ts';
  import ObjectProvenance from './ObjectProvenance.svelte';
+ import {catalogItems} from './lib/building-catalog.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {Position,FixedCityPreview} from './generated/contracts.ts';
- let {model,view,picked,onpreview,onpick,level=$bindable(1),heightCut,onreveal,oncatalog}:{model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:FixedCityPreview)=>void;onpick:()=>void;level?:number;heightCut:number;onreveal:()=>void;oncatalog:()=>void}=$props();
+ let {model,view,picked,onpreview,onpick,level=$bindable(1),heightCut,onreveal,oncatalog}:{model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:FixedCityPreview)=>void;onpick:()=>void;level?:number;heightCut:number;onreveal:()=>void;oncatalog:(category:import('./lib/building-catalog.ts').CatalogCategory)=>void}=$props();
  const text=$derived(messages[view.locale]);
  let catalog=$state<Awaited<ReturnType<typeof bundledCatalog>>>();
  $effect(()=>{let active=true;void bundledCatalog().then(c=>{if(active)catalog=c;});return()=>{active=false;};});
  const items=$derived(catalog?fixedCityCatalog(catalog,view.locale):[]);
  const definitionId=$derived(view.catalogSelections.city);
  const selected=$derived(items.find(d=>d.reference.recipeId===definitionId));
+ const designs=$derived(catalogItems('city',view.locale,catalog,{cityChoices:view.cityChoices}).find(i=>i.variants.some(v=>v.id===definitionId))?.variants.map(v=>v.id)??[]);
  let x=$state(0),y=$state(0),autoLevel=$state(true),action=$state('place');
  const choice=$derived(cityCatalogChoice(definitionId,view.cityChoices));
  const floors=$derived(choice.height*4),side=$derived(choice.side),direction=$derived(choice.direction),color=$derived(choice.color);
@@ -48,6 +50,8 @@
   if(blocked||!result?.legal||status!=='ready'||fence!==fixedCityFence(view.read))return;
   const id=version;submitting=true;
   const accepted=await model.send({kind:'editFixedCity',query:result.query,expectedCost:result.cost});submitting=false;
+  // MultiSelectorController.onClick ends with randomize(): the next design of the same card.
+  if(accepted&&action==='place')model.randomizeCityDesign(designs);
   if(id!==version)return;reset();if(!accepted)status='stale';
  }
  // Derived text stays stable across snapshots; direct view reads would reset every tick.
@@ -62,13 +66,12 @@
  <form onsubmit={e=>{e.preventDefault();void check();}}>
  <fieldset disabled={view.pending}>
  <p data-testid="catalog-selection">{text.cityType}: {selected?.title}{#if selected?.orientation} · {selected.orientation}{/if}</p>
- <button type="button" onclick={oncatalog}>{text.chooseFromCatalog}</button>
+ <button type="button" onclick={()=>oncatalog('city')}>{text.chooseFromCatalog}</button>
  {#if selected}<p>{selected.description}</p><p>{text.stationaryDimensions}: {selected.sizeX} × {selected.sizeY} × {selected.kind==='variable'?floors/4:selected.minimumHeight} · {text.price}: ¥{validHeight?(BigInt(selected.unitPrice)*BigInt(selected.kind==='variable'?floors/4:1)).toLocaleString(view.locale):'—'}</p><ObjectProvenance id={definitionId} locale={view.locale}/><p>{[selected.group,selected.subgroup].filter(Boolean).join(' · ')} · {text[selected.computerCannotBuild?'cityManualOnly':'cityAutomaticEligible']}</p>{/if}
  {#if selected?.kind==='half'}
  <label>{text.cityHalfAction}<select aria-label={text.cityHalfAction} bind:value={action} onchange={edit}><option value="place">{text.cityHalfPlace}</option><option value="remove">{text.cityHalfRemove}</option></select></label>
- <label>{text.cityHalfSide}<select aria-label={text.cityHalfSide} value={side} onchange={event=>model.setCityChoice(definitionId,{side:event.currentTarget.value as 'back'|'fore'})}><option value="back">{text.cityHalfBack}</option><option value="fore">{text.cityHalfFore}</option></select></label>
- <label>{text.cityHalfDirection}<select aria-label={text.cityHalfDirection} value={direction} onchange={event=>model.setCityChoice(definitionId,{direction:Number(event.currentTarget.value) as 0|2|4|6})}>{#each [0,2,4,6].filter(n=>selected.halfVariants.some(v=>v.direction===n&&v.side===(side==='fore'?1:0)&&v.color===color)) as n}<option value={n}>{text[(['signalNorth','signalEast','signalSouth','signalWest'] as const)[n/2]]}</option>{/each}</select></label>
- {#if new Set(selected.halfVariants.map(v=>v.color)).size>1}<label>{text.cityHalfColor}<select aria-label={text.cityHalfColor} value={color} onchange={event=>model.setCityChoice(definitionId,{color:Number(event.currentTarget.value)})}>{#each [...new Set(selected.halfVariants.filter(v=>v.direction===direction&&v.side===(side==='fore'?1:0)).map(v=>v.color))] as value}<option {value}>{value}</option>{/each}</select></label>{/if}
+ <!-- P9-10: halfvoxel ControllerForm side/direction/colour selectors live in the catalog card. -->
+ <p data-testid="city-half-choice">{text.cityHalfSide}: {text[side==='fore'?'cityHalfFore':'cityHalfBack']} · {text.cityHalfDirection}: {text[(['signalNorth','signalEast','signalSouth','signalWest'] as const)[direction/2]]}{#if new Set(selected.halfVariants.map(v=>v.color)).size>1} · {text.cityHalfColor}: {color}{/if}</p>
  <p class="hint">{text.cityHalfHelp}</p>
  {/if}
  {#if selected?.kind==='variable'}<label>{text.cityHeight}<input aria-label={text.cityHeight} type="number" min={selected.minimumHeight*4} max={selected.maximumHeight*4} step="4" value={floors} oninput={event=>model.setCityChoice(definitionId,{height:event.currentTarget.valueAsNumber/4})}/></label>{/if}

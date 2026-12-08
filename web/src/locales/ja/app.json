@@ -1666,5 +1666,13 @@
   "reportError": "エラー",
   "reportRecent": "最近のメッセージ（新しい順）",
   "reportSteps": "再現手順（記入してください）",
-  "reportNone": "なし"
+  "reportNone": "なし",
+  "groundVinyl": "ビニールハウス",
+  "catalogSpecialRails": "特殊線路",
+  "catalogSpecialStructures": "特殊構造物",
+  "catalogMountainDescription": "指定範囲を一括して隆起または掘削します",
+  "catalogTerraceDescription": "山腹に平地を盛り上げたり削ったりして平地を切り開きます",
+  "catalogRandomDesign": "ランダム",
+  "catalogRandomDesignHelp": "設置するたび、またはカードを選び直すたびに、番号付きのデザインから無作為に選びます。",
+  "catalogDirection": "向き"
 }

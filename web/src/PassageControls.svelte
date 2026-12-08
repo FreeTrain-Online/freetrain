@@ -7,9 +7,13 @@
  import {passageQuery} from './lib/passage-edit.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {Position,PassagePreview,PassageQuery} from './generated/contracts.ts';
- let {model,view,picked,onpreview,onpick,onframe,level=$bindable(2),heightCut,onreveal}:{model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:PassagePreview)=>void;onpick:()=>void;onframe:(p:Position[])=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
+ import {passageMaterials,type CatalogCategory} from './lib/building-catalog.ts';
+ let {model,view,picked,onpreview,onpick,onframe,oncatalog,level=$bindable(2),heightCut,onreveal}:{oncatalog:(category:CatalogCategory)=>void;model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:PassagePreview)=>void;onpick:()=>void;onframe:(p:Position[])=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
  const text=$derived(messages[view.locale]);
- let action=$state<'place'|'remove'>('place'),material=$state<PassageQuery['material']>('concrete');
+ let action=$state<'place'|'remove'>('place');
+ // P9-10: StationPassagewayController typeCombo is the catalog's choice.
+ const materialEntry=$derived(passageMaterials.find(m=>m.id===view.catalogSelections.passage)??passageMaterials[0]);
+ const material=$derived(materialEntry.id as PassageQuery['material']);
  let part=$state<'passage'|'stairs'>('passage');
  let x=$state(0),y=$state(0),endX=$state(1),endY=$state(0),anchor=$state<Position>();
  let result=$state<PassagePreview>(),checking=$state(false),failed=$state(false),stale=$state(false);
@@ -40,7 +44,7 @@
   void check();
  });});
  // Derived text stays stable across snapshots; direct view reads would reset every tick.
- $effect(()=>{void text;untrack(()=>{anchor=undefined;reset();});});
+ $effect(()=>{void text;void material;untrack(()=>{anchor=undefined;reset();});});
  $effect(()=>{if(fence&&(fence!==stationBuildingFence(view.read)||result&&!currentQuote(view.read,result.query))){reset();anchor=undefined;stale=true;}if(view.connection!=='ready'||view.role==='observer')untrack(()=>{anchor=undefined;reset();});});
  $effect(()=>()=>{version++;request?.abort();onpreview();});
 </script>
@@ -50,7 +54,8 @@
  <fieldset disabled={blocked}>
  <label>{text.passagePart}<select aria-label={text.passagePart} bind:value={part} onchange={edit}><option value="passage">{text.passageType}</option><option value="stairs">{text.stairType}</option></select></label>
  <label>{part==='stairs'?text.stairAction:text.passageAction}<select aria-label={part==='stairs'?text.stairAction:text.passageAction} bind:value={action} onchange={edit}><option value="place">{text.stationaryPlace}</option><option value="remove">{text.railRemove}</option></select></label>
- <label>{part==='stairs'?text.stairMaterial:text.passageMaterial}<select aria-label={part==='stairs'?text.stairMaterial:text.passageMaterial} bind:value={material} onchange={edit}><option value="concrete">{text.passageConcrete}</option><option value="brown">{text.passageBrown}</option><option value="green">{text.passageGreen}</option></select></label>
+ <p data-testid="catalog-selection">{part==='stairs'?text.stairMaterial:text.passageMaterial}: {text[materialEntry.label]}</p>
+ <button type="button" onclick={()=>oncatalog('passage')}>{text.chooseFromCatalog}</button>
  <div class="form-actions">
  <label>{part==='stairs'?text.stairX:text.passageStartX}<input type="number" step="1" bind:value={x} oninput={edit}/></label>
  <label>{part==='stairs'?text.stairY:text.passageStartY}<input type="number" step="1" bind:value={y} oninput={edit}/></label>

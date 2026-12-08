@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {assertCanonicalState,assertSaveBytes} from './assertions.ts';
-import {closePanel,exposeMapPoint,ready} from './browser-helpers.ts';
+import {closePanel,exposeMapPoint,ready,chooseCatalog} from './browser-helpers.ts';
 import {test,expect,type Page} from './fixtures.ts';
 import {browserFixture} from './generated-fixtures.ts';
 
@@ -42,8 +42,7 @@ for(const locale of ['en','ja'])test(`P7-19 decorative creek ${locale} generated
 
   await button(t.landTask).click();
   await select(t.landAction).selectOption('cover');
-  await select(t.groundType).selectOption(creekId);
-  await expect(page.locator('.land-task .catalog-preview img')).toBeVisible();
+  await chooseCatalog(page,creekId,{art:true});
   const check=async(x:number,y:number,ex:number,ey:number)=>{
     await coordinates(page,[[t.landAnchorX,x],[t.landAnchorY,y],[t.landEndX,ex],[t.landEndY,ey]]);
     await page.locator('.land-task form').getByRole('button',{name:t.groundCheck,exact:true}).click();

@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {assertCanonicalState,assertSaveBytes} from './assertions.ts';
-import {closePanel,exposeMapPoint,openPanel,ready,savedMixed} from './browser-helpers.ts';
+import {closePanel,exposeMapPoint,openPanel,ready,savedMixed,chooseCatalog} from './browser-helpers.ts';
 import {test,expect,type Page} from './fixtures.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {projectMapPoint,renderedTool,waitForMapDraw} from './map-picking.ts';
@@ -18,7 +18,7 @@ type Labels=Record<string,string>;
 async function enterFence(page:Page,t:Labels,style:string,layout:'line'|'rectangle'){
  if(await button(page,t.landTask).getAttribute('aria-pressed')!=='true')await button(page,t.landTask).click();
  await field(page,t.landAction).selectOption('fence');
- await field(page,t.fenceType).selectOption(style);
+ await chooseCatalog(page,style);
  await field(page,t.fenceShape).selectOption(layout);
 }
 
@@ -59,8 +59,7 @@ for(const locale of ['en','ja'])test(`P7-20 fences ${locale} perimeter, shared e
    return owner.actionReceipt(()=>page.keyboard.press('Enter'));
   };
   await enterFence(page,t,hedge,'rectangle');
-  await expect(field(page,t.fenceType).locator('option')).toHaveCount(17);
-  await expect(page.locator('.land-task .catalog-preview img')).toBeVisible();
+  await chooseCatalog(page,hedge,{count:17,art:true});
   await coordinates(page,t,16,14,14,12);
   await expect(canvas(page)).toHaveAttribute('data-fence-ghost-edges','12');
   await expect(page.getByTestId('land-amount')).toContainText('¥9');

@@ -4,8 +4,11 @@ The catalog categories are **City buildings** (129 definitions in 50 cards),
 **Signals** (two contributions), **Railway accessories** (54 stationary
 contributions), and **Stations** (35 authored building variants). City buildings
 include 66 fixed, 55 variable-height and eight half-voxel definitions.
-Further categories can be added as
-their workflows are delivered; this does not close the remaining P9 catalog gate.
+P9-10 (8 December 2026) completes the catalog with nine more categories (platforms,
+passages, speed limits, electric poles, special rails, roads, ground cover, fences and
+special structures), the half-voxel side on the City buildings card and the Random design
+switch. Train purchase keeps its cards on the Trains panel. See
+[catalog completion](web-parity-workflow-catalog.md).
 
 The UX takes cues from `freetrain-modern`'s `MainWindow.Catalog.cs`,
 `MainWindow.CatalogTypes.cs` and `MainWindow.Layout.cs`: searchable source-art

@@ -1,6 +1,6 @@
 import { assertExact } from './assertions.ts';
 import {test,expect} from './fixtures.ts';
-import {canonicalState,openMenu,openPanel,ready} from './browser-helpers.ts';
+import {canonicalState,openMenu,openPanel,ready,chooseTrainLength} from './browser-helpers.ts';
 import {readFileSync} from 'node:fs';
 const messages=Object.fromEntries(['en','ja'].map(l=>[l,JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8'))]));
 
@@ -30,7 +30,7 @@ for(const narrow of [false,true])test.describe(narrow?'coarse 390×844 200%':'de
   await expect(page.getByTestId('rail-route')).toHaveCount(0);
   await openPanel(page,'fleet',locale);
   const initial=await canonicalState(page);
-  await page.getByLabel(text.stockLength,{exact:true}).selectOption('3');
+  await chooseTrainLength(page,3);
   await page.getByRole('button',{name:text.stockQuote,exact:true}).click();
   await page.getByRole('button',{name:text.stockConfirmBuy,exact:true}).click();
   await page.getByRole('button',{name:new RegExp('^'+text.ownedStock)}).click();

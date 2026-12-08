@@ -1,9 +1,9 @@
 <script lang="ts">
- import CatalogPreview from './CatalogPreview.svelte';
  import ObjectProvenance from './ObjectProvenance.svelte';
  import {untrack} from 'svelte';
  import {messages} from './lib/localization.ts';
- import {landQuery,staticGroundDefinitions,groundCatalogDefinitions,mixedGroundDefinitions,forestGroundLabels,riceGroundDefinitions,vinylGroundDefinitions} from './lib/land-edit.ts';
+ import {landQuery,groundCatalogDefinitions} from './lib/land-edit.ts';
+ import {groundLabel,type CatalogCategory} from './lib/building-catalog.ts';
  import {fenceDefinitions,fenceName,fenceSides} from './lib/fence-edit.ts';
  import type {RailwayPickPolicy} from './lib/railway-renderer.ts';
  import {currentQuote,constructionFence} from './lib/quote-validity.ts';
@@ -11,10 +11,12 @@
  import {primaryAction} from './lib/primary-action.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {LandPreview,LandQuery,Position} from './generated/contracts.ts';
- let {model,view,picked,onpreview,onpick,level=$bindable(1),heightCut,onreveal}:{model:ShellModel;view:ShellState;picked?:{position:Position;side?:number};onpreview:(p?:LandPreview)=>void;onpick:()=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
+ let {model,view,picked,onpreview,onpick,oncatalog,level=$bindable(1),heightCut,onreveal}:{oncatalog:(category:CatalogCategory)=>void;model:ShellModel;view:ShellState;picked?:{position:Position;side?:number};onpreview:(p?:LandPreview)=>void;onpick:()=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
  const text=$derived(messages[view.locale]);
- let ax=$state(0),ay=$state(0),ex=$state(0),ey=$state(0),action=$state<Exclude<LandQuery['action'],'inspect'>>('buy'),definitionId=$state(staticGroundDefinitions[0].reference.recipeId),autoLevel=$state(true),first=$state<Position>();
- let fenceId=$state(fenceDefinitions.find(d=>!d.remover)!.reference.recipeId),fenceMode=$state<'line'|'rectangle'>('line'),side=$state(0);
+ let ax=$state(0),ay=$state(0),ex=$state(0),ey=$state(0),action=$state<Exclude<LandQuery['action'],'inspect'>>('buy'),autoLevel=$state(true),first=$state<Position>();
+ let fenceMode=$state<'line'|'rectangle'>('line'),side=$state(0);
+ // P9-10: LandController / BorderSelectorController choices are the catalog's.
+ const definitionId=$derived(view.catalogSelections.ground),fenceId=$derived(view.catalogSelections.fence);
  let result=$state<LandPreview>(),status=$state<'idle'|'checking'|'ready'|'failed'|'stale'>('idle');
  let fence:string|undefined,version=0,request:AbortController|undefined,submitting=false;
  const selectedGround=$derived(action==='cover'?groundCatalogDefinitions.find(d=>d.reference.recipeId===definitionId):undefined);
@@ -22,16 +24,6 @@
  const fenceLine=$derived(editingFence&&fenceMode==='line');
  const definition=$derived(editingFence?fenceDefinitions.find(d=>d.reference.recipeId===fenceId)?.reference:selectedGround?.reference);
  const pickLabel=$derived(fenceLine?text.fencePick:selectedGround?.handler==='creek'?text.creekPick:text.landPick);
- function groundLabel(d:typeof groundCatalogDefinitions[number]){
-  switch(d.handler){
-   case 'creek':return text.groundCreek;
-   case 'vinyl':return text[vinylGroundDefinitions.indexOf(d)===0?'groundVinylX':'groundVinylY'];
-   case 'forest':{const labels=forestGroundLabels(d.reference.recipeId);return `${text[labels.species]} / ${text[labels.ground]}`;}
-   case 'rice':return `${text.groundRicefield} ${riceGroundDefinitions.indexOf(d)+1}`;
-   case 'random-land':return `${text.groundMixed} ${mixedGroundDefinitions.indexOf(d)+1}`;
-   default:{const i=staticGroundDefinitions.indexOf(d);return `${text.groundFarmland} ${i%4+1} / ${Math.floor(i/4)+1}`;}
-  }
- }
  const groundAction=$derived(action==='cover'||action==='removeCover'||action==='bulldoze'||editingFence);
  const help=$derived(editingFence?(fenceLine?text.fenceLineHelp:text.fenceRectangleHelp):action==='bulldoze'?text.groundBulldozeHelp:selectedGround?.handler==='creek'?text.creekLandHelp:selectedGround?.handler==='vinyl'?text.vinylLandHelp:
   selectedGround?.handler==='rice'?text.ricefieldHelp:action==='cover'||action==='removeCover'?`${text.groundHelp} ${text.forestPlantHelp}`:text.landHelp);
@@ -39,7 +31,8 @@
  function reset(){version++;request?.abort();result=undefined;status='idle';fence=undefined;onpreview();}
  export function cancelDraft(){const had=status!=='idle'||!!first;reset();first=undefined;return had;}
  // P9-03: Construction → 地表 / 土地売買 open this task on ground cover or trading.
- export function enter(value:'buy'|'cover'){action=value;}
+ export function enter(value:'buy'|'cover'|'fence'){action=value;}
+ export function editing(){return action;}
  export function pickPolicy():RailwayPickPolicy{
   return first||!autoLevel?{kind:'sameLevel',level}:fenceLine?{kind:'railOrGround'}:{kind:'ground'};
  }
@@ -86,10 +79,9 @@
  <form onsubmit={e=>{e.preventDefault();first=undefined;void check();}}>
  <fieldset disabled={view.pending}>
  <label>{text.landAction}<select aria-label={text.landAction} bind:value={action}><option value="buy">{text.landBuy}</option><option value="sell">{text.landSell}</option><option value="cover">{text.groundPlace}</option><option value="removeCover">{text.groundRemove}</option><option value="bulldoze">{text.groundBulldoze}</option><option value="fence">{text.fence}</option></select></label>
- {#if action==='cover'}<label>{text.groundType}<select aria-label={text.groundType} bind:value={definitionId}>{#each groundCatalogDefinitions as d}<option value={d.reference.recipeId}>{groundLabel(d)} · ¥{BigInt(d.price).toLocaleString(view.locale)}</option>{/each}</select></label><CatalogPreview id={definitionId} unavailable={text.geometryFailed}/><ObjectProvenance id={definitionId} locale={view.locale}/>{/if}
+ {#if action==='cover'&&selectedGround}<p data-testid="catalog-selection">{text.groundType}: {groundLabel(selectedGround,text)} · ¥{BigInt(selectedGround.price).toLocaleString(view.locale)}</p><button type="button" onclick={()=>oncatalog('ground')}>{text.chooseFromCatalog}</button><ObjectProvenance id={definitionId} locale={view.locale}/>{/if}
  {#if editingFence}
-  <label class="fence-type">{text.fenceType}<select aria-label={text.fenceType} bind:value={fenceId}>{#each fenceDefinitions as d}<option value={d.reference.recipeId}>{text[fenceName(d.reference.recipeId)]}</option>{/each}</select></label>
-  <CatalogPreview id={fenceId} unavailable={text.geometryFailed}/><ObjectProvenance id={fenceId} locale={view.locale}/>
+  <p class="fence-type" data-testid="catalog-selection">{text.fenceType}: {text[fenceName(fenceId)]}</p><button type="button" onclick={()=>oncatalog('fence')}>{text.chooseFromCatalog}</button><ObjectProvenance id={fenceId} locale={view.locale}/>
   <div class="form-actions">
    <label>{text.fenceShape}<select aria-label={text.fenceShape} bind:value={fenceMode}><option value="line">{text.fenceLine}</option><option value="rectangle">{text.fenceRectangle}</option></select></label>
    {#if fenceLine}<label>{text.fenceSide}<select aria-label={text.fenceSide} bind:value={side} onchange={cancelDraft}>{#each fenceSides as label,i}<option value={i}>{text[label]}</option>{/each}</select></label>{/if}

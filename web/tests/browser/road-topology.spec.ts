@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {assertCanonicalState,assertSaveBytes} from './assertions.ts';
-import {closePanel,exposeMapPoint,openPanel,ready,savedMixed} from './browser-helpers.ts';
+import {closePanel,exposeMapPoint,openPanel,ready,savedMixed,chooseCatalog} from './browser-helpers.ts';
 import {test,expect,type Page} from './fixtures.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {projectMapPoint,renderedTool,waitForMapDraw} from './map-picking.ts';
@@ -64,15 +64,16 @@ test(`P7-22 ${style.name} ${locale} reviews, draws source pixels, inspects, reop
    else await button(page,t.roadTask).click();
    await expect(page.getByRole('region',{name:t.roadTask})).toBeVisible();
   };
-  const picker=field(page,t.roadStyle);
   const confirm=button(page,t.confirmRoad);
   await selectRoad();
-  await expect(picker.locator('option')).toHaveText(styles.map(style=>t[style.name]));
-  await picker.selectOption(style.id);
-  const thumbnail=page.locator('.track-task .catalog-preview');
+  // P9-10: the style is a catalog card; its preview pattern is an inline choice.
+  await chooseCatalog(page,style.id,{keepOpen:true});
+  const roadCatalog=page.locator('#building-catalog');
+  await expect(roadCatalog.locator('.catalog-item-main strong')).toHaveText(styles.map(style=>t[style.name]));
+  const thumbnail=roadCatalog.locator('.catalog-active .catalog-preview');
   await expect(thumbnail).toHaveAttribute('data-preview-id',style.id);
   await expect(page.getByTestId('road-style-metadata')).toHaveText(t.roadStreetShoulder.replace('{count}',String(style.lanes)));
-  const sample=button(page,t.roadNextPattern);
+  const sample=roadCatalog.locator('.catalog-active').getByRole('button',{name:t.roadPreviewPattern.replace('{current}','2').replace('{total}','3'),exact:true});
   await expect(thumbnail.locator('img')).toBeVisible();
   const first=await thumbnail.locator('img').getAttribute('src');
   await sample.focus();
@@ -80,10 +81,12 @@ test(`P7-22 ${style.name} ${locale} reviews, draws source pixels, inspects, reop
   await expect(thumbnail).toHaveAttribute('data-road-pattern','1');
   await expect(thumbnail.locator('img')).toBeVisible();
   await expect(thumbnail.locator('img')).not.toHaveAttribute('src',first!);
-  await sample.click();
+  const third=roadCatalog.locator('.catalog-active').getByRole('button',{name:t.roadPreviewPattern.replace('{current}','3').replace('{total}','3'),exact:true});
+  await third.click();
   await expect(thumbnail).toHaveAttribute('data-road-pattern','2');
-  await sample.click();
+  await roadCatalog.locator('.catalog-active').getByRole('button',{name:t.roadPreviewPattern.replace('{current}','1').replace('{total}','3'),exact:true}).click();
   await expect(thumbnail.locator('img')).toHaveAttribute('src',first!);
+  await roadCatalog.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   if(keyboard)await coordinateQuote(page,t,14,12,16,14);
   else {
    await mapPick(page,worldPoint(14,12));
@@ -94,15 +97,15 @@ test(`P7-22 ${style.name} ${locale} reviews, draws source pixels, inspects, reop
   await expect(page.getByTestId('rail-cost')).toContainText('900,000');
   await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','3');
   if(style.id===dh||style.id===syosei){
-   await thumbnail.scrollIntoViewIfNeeded();
+   await page.getByTestId('catalog-selection').scrollIntoViewIfNeeded();
    await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/road-${locale}-review.png`});
   }
   await assertSaveBytes(await bytes(page),initial,{phase:'road review',peer:'owner'});
-  await picker.selectOption(style.id===dh?a3:dh);
+  await chooseCatalog(page,style.id===dh?a3:dh);
   await expect(confirm).toBeDisabled();
   await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','0');
   await expect(field(page,t.railToX)).toHaveValue('16');
-  await picker.selectOption(style.id);
+  await chooseCatalog(page,style.id);
   await button(page,t.railCheck).click();
   await expect(confirm).toBeEnabled();
   await canvas(page).focus();
@@ -190,7 +193,7 @@ test('a peer branch retains the existing road style and redraws partial removal 
   await expect(page.getByTestId('road-connections')).toHaveText(`${t.signalEast} · ${t.signalWest}`);
 
   await button(peer,t.roadTask).click();
-  await field(peer,t.roadStyle).selectOption(syosei);
+  await chooseCatalog(peer,syosei);
   await coordinateQuote(peer,t,15,12,15,14);
   await expect(canvas(peer)).toHaveAttribute('data-road-ghost-cells','3');
   await expect(peer.getByTestId('rail-cost')).toContainText('600,000');
@@ -206,7 +209,7 @@ test('a peer branch retains the existing road style and redraws partial removal 
   await closePanel(page);
   await button(peer,t.landTask).click();
   await field(peer,t.landAction).selectOption('fence');
-  await field(peer,t.fenceType).selectOption('{3C004934-9F91-46C1-C477-CA3AD090FC3A}-4');
+  await chooseCatalog(peer,'{3C004934-9F91-46C1-C477-CA3AD090FC3A}-4');
   for(const [label,value] of [[t.landAnchorX,14],[t.landAnchorY,12],[t.landEndX,14],[t.landEndY,12]] as const)
    await field(peer,label).fill(String(value));
   await button(peer,t.fenceReview).click();
@@ -262,7 +265,7 @@ test(`P7-24 ${locale} road accessory and car pickers show empty catalogs without
  await expect(extensions.locator('button,select,input,a,[tabindex]')).toHaveCount(0);
  // Road construction remains the card's only command; nothing advertises placement of an extension.
  await expect(card.getByRole('button',{name:new RegExp(`${t.roadAccessories}|${t.roadCars}`)})).toHaveCount(0);
- await expect(field(page,t.roadStyle).locator('option')).toHaveText(styles.map(style=>t[style.name]));
+ await expect(card.getByTestId('catalog-selection')).toHaveText(`${t.roadStyle}: ${t.roadDh}`);
  await extensions.scrollIntoViewIfNeeded();
  await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/road-extensions-${locale}.png`});
  await assertSaveBytes(await bytes(page),initial,{phase:'road extension disclosure',peer:'owner'});

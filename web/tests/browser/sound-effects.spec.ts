@@ -3,7 +3,7 @@
 // This witnesses triggers, limits and gating only; it makes no audible-fidelity claim.
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,openPanel,closePanel,ready} from './browser-helpers.ts';
+import {canonicalState as state,openPanel,closePanel,ready,chooseTrainLength} from './browser-helpers.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
@@ -63,7 +63,7 @@ async function accessory(p:Page){
  await button(p,en.inspectTool).click();
 }
 async function buyAndPlace(p:Page){
- await openPanel(p,'fleet');await p.getByLabel(en.stockLength,{exact:true}).selectOption('3');
+ await openPanel(p,'fleet');await chooseTrainLength(p,3);
  await button(p,en.stockQuote).click();await button(p,en.stockConfirmBuy).click();
  await expect.poll(()=>count(p,'vehiclePurchase')).toBe(1);
  await p.getByRole('button',{name:new RegExp('^'+en.ownedStock)}).click();await p.locator('.catalog-item-main').first().click();

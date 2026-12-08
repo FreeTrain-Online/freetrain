@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Position, RailwayPreview, Snapshot } from '../../src/generated/contracts.ts';
 import { assertSaveBytes } from './assertions.ts';
-import { closePanel, exposeMapPoint, openPanel, ready, savedMixed } from './browser-helpers.ts';
+import { closePanel, exposeMapPoint, openPanel, ready, savedMixed, chooseTrainLength } from './browser-helpers.ts';
 import { test, expect, type Page } from './fixtures.ts';
 import { projectMapPoint, renderedTool, waitForMapDraw } from './map-picking.ts';
 import { renderingHarness } from './rendering-harnesses.ts';
@@ -116,7 +116,7 @@ for (const locale of ['en', 'ja'] as const) test(`P7-23 ${locale} constructs and
     await closePanel(page);
 
     await openPanel(page, 'fleet', locale);
-    await field(page, t.stockLength).selectOption('3');
+    await chooseTrainLength(page, 3);
     await button(page, t.stockQuote).click();
     await owner.acceptedAction(() => button(page, t.stockConfirmBuy).click());
     await page.getByRole('button', { name: new RegExp('^' + t.ownedStock) }).click();

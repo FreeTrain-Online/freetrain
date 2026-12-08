@@ -4077,6 +4077,602 @@
           "destination": "RepeatableSoundEffectImpl.onTurnEnd (the per-turn queue at lead times 0, interval, 2·interval…) → RepeatableEffect.endOfTurn once per applied publication, construction 5/200 ms and train 1/300 ms, visible locations only (P9-09-A03, P9-09-A04)"
         }
       ]
+    },
+    "P9-10": {
+      "title": "Catalog completion",
+      "status": "delivered",
+      "deliveredOn": "2026-12-08",
+      "scope": "bundled browser/portable",
+      "runtimeStatus": "All eleven remaining selector families choose from the shared catalog (nine new categories, the half-voxel side and front on the City buildings card, train purchase on the Trains panel) with search, art, attribution and local retained choices; the generic selector's Random design is a catalog switch. No simulation, protocol, save or content change.",
+      "counts": {
+        "residue": 0,
+        "closure": 37,
+        "rows": 3,
+        "selectorFamilies": 11,
+        "categories": 13
+      },
+      "decisions": [],
+      "families": [
+        {
+          "family": "electric-poles",
+          "source": "plugins/org.kohsuke.freetrain.rail.electricPole/src/ControllerForm.cs",
+          "control": "poleType",
+          "category": "pole",
+          "choices": 4,
+          "task": "pole",
+          "component": "web/src/TrackControls.svelte"
+        },
+        {
+          "family": "special-rails",
+          "source": "core/framework/MainWindow.cs SpecialRailPlacementHandler",
+          "control": "bridge/girder/tunnel/garage task choice",
+          "category": "specialRail",
+          "choices": 4,
+          "task": "garage, bridge, girder, tunnel",
+          "component": "web/src/TrackControls.svelte"
+        },
+        {
+          "family": "speed-limits",
+          "source": "plugins/SpeedLimit/SpeedLimitRailRoadController.cs",
+          "control": "speedValue/speedSection",
+          "category": "speed",
+          "choices": 3,
+          "task": "speed",
+          "component": "web/src/TrackControls.svelte"
+        },
+        {
+          "family": "platforms",
+          "source": "core/controllers/rail/PlatformController.cs",
+          "control": "platformStyle",
+          "category": "platform",
+          "choices": 3,
+          "task": "station, Platforms page",
+          "component": "web/src/PlatformControls.svelte"
+        },
+        {
+          "family": "passages-stairs",
+          "source": "core/controllers/rail/StationPassagewayController.cs",
+          "control": "passageMaterial/stairMaterial",
+          "category": "passage",
+          "choices": 3,
+          "task": "station, Passages page",
+          "component": "web/src/PassageControls.svelte"
+        },
+        {
+          "family": "roads",
+          "source": "core/framework/MainWindow.cs RoadHandler",
+          "control": "roadStyle",
+          "category": "road",
+          "choices": 3,
+          "task": "road",
+          "component": "web/src/TrackControls.svelte"
+        },
+        {
+          "family": "ground-cover",
+          "source": "core/controllers/land/LandController.cs",
+          "control": "groundType",
+          "category": "ground",
+          "choices": 48,
+          "task": "land, ground cover",
+          "component": "web/src/LandControls.svelte"
+        },
+        {
+          "family": "fences",
+          "source": "plugins/jp.co.tripod.chiname.lib.fence/BorderSelectorController.cs",
+          "control": "fenceType",
+          "category": "fence",
+          "choices": 17,
+          "task": "land, fences",
+          "component": "web/src/LandControls.svelte"
+        },
+        {
+          "family": "half-voxel",
+          "source": "plugins/jp.co.tripod.chiname.lib.halfvoxel/ControllerForm.cs",
+          "control": "cityHalfSide/Direction/Color",
+          "category": "city",
+          "choices": 8,
+          "task": "city",
+          "component": "web/src/FixedCityControls.svelte"
+        },
+        {
+          "family": "special-structures",
+          "source": "core/framework/MainWindow.cs SpecialStructureHandler",
+          "control": "stadium task",
+          "category": "structure",
+          "choices": 3,
+          "task": "stadium, terrain rectangle and terrace scopes",
+          "component": "web/src/StadiumControls.svelte"
+        },
+        {
+          "family": "train-purchase",
+          "source": "core/controllers/rail/TrainTradingDialog.cs",
+          "control": "stockCompany/stockType/stockLength",
+          "category": "trains panel",
+          "choices": 6,
+          "task": "Trains panel, purchase page",
+          "component": "web/src/FleetControls.svelte"
+        }
+      ],
+      "adaptations": [
+        {
+          "id": "P9-10-A01",
+          "topic": "One shared catalog",
+          "source": "Each family has its own dialog: combo boxes, list boxes, index selectors, radio buttons and picture boxes.",
+          "port": "Every family is a category of the one Building catalog, in source menu order (Railway, Road, Construction). A task names its current choice and opens its own category with Choose from catalog; Game → Building catalog browses any category. Station buildings, city buildings, signals and railway accessories keep opening their category with their task; the other families open on demand so the map stays clear for placement. Choosing a card opens its task and page and never changes the task's command."
+        },
+        {
+          "id": "P9-10-A02",
+          "topic": "Special rails",
+          "source": "MainWindow adds one Rail menu item per SpecialRailContribution (bridge, girder, tunnel, garage), each opening a SpecialPurposeRailController.",
+          "port": "The four tasks stay (tool strip and Railway menu). One Special rails category lists the four contributions with their art; a card opens its task, and the active task marks its card."
+        },
+        {
+          "id": "P9-10-A03",
+          "topic": "Special structures",
+          "source": "MainWindow adds one Construction menu item per SpecialStructureContribution (soccer stadium, Mountain2, terrace).",
+          "port": "One Special structures category lists the three with their source names and one-line descriptions. Stadium opens the stadium task; Mountain2 and the terrace open the terrain task in its rectangle and terrace scopes. Mountain2 has no picture, so its card is text only (no decorative art)."
+        },
+        {
+          "id": "P9-10-A04",
+          "topic": "Platforms",
+          "source": "PlatformController platform page: slim unroofed / slim roofed / wide radio buttons, direction picture boxes and a length box.",
+          "port": "Three cards with inline North/East/South/West buttons; the art is the system:thin/fat platform in the chosen direction. Length and the wide platform's second lane stay in the task. Core platform art has no owning plugin, so these cards name no author."
+        },
+        {
+          "id": "P9-10-A05",
+          "topic": "Passages and stairs",
+          "source": "StationPassagewayController: typeCombo material, 通路/階段 part and 設置/撤去 radio buttons.",
+          "port": "Three material cards with the system passage art; the part and place/remove stay in the task, which names the material."
+        },
+        {
+          "id": "P9-10-A06",
+          "topic": "Ground cover and fences",
+          "source": "LandController: groupBox of source groups and an indexSelector within the group; the fence selector lists every style and the remover.",
+          "port": "Ground cover is one card per source group (8 cards, 48 numbered choices) with price and art; fences are 17 cards including the remover. A card opens the land task on ground cover or fences; trading and bulldozing stay in the task."
+        },
+        {
+          "id": "P9-10-A07",
+          "topic": "Roads",
+          "source": "RoadController lists the road styles and draws RoadContribution.previewPattern samples.",
+          "port": "Three road cards with their lane group and description; the three preview patterns are inline buttons that change only the art."
+        },
+        {
+          "id": "P9-10-A08",
+          "topic": "Train purchase",
+          "source": "TrainTradingDialog: company/type tree, train list, length combo box and quantity.",
+          "port": "The Trains panel purchase page keeps its cards with company/type filters and search, and the details add the plugin line of the shared attribution beside the train's own author. Formation length stays a list of only the permitted lengths (up to 71, too many for inline buttons). The browsed train, its length, search and filters are kept in local shell state, so closing the panel or switching pages keeps them. Quantity and the quote stay on the page."
+        },
+        {
+          "id": "P9-10-A09",
+          "topic": "Generic structure selector",
+          "source": "MultiSelectorController (GenericStructureContribution): type combo/list, design, direction, colour and second-colour index selectors with ランダム switches, a height box, a detail button (categories and maximum population) and preview click to randomize.",
+          "port": "Bundled content registers only the hidden null child as a generic structure, so P7-12 maps the selector to the ordinary City buildings category: cards for names, numbered variants for designs and baked orientations, the half-voxel side and front buttons on the card, the task height, and a Random design switch that picks a random design of the chosen card on a card click and after each accepted placement. No bundled definition has a second colour, so no colour control is shown. Details are always on the card; population is the city inspector's."
+        },
+        {
+          "id": "P9-10-A10",
+          "topic": "Local choices",
+          "source": "Each dialog keeps its selection while it stays open.",
+          "port": "Choices, per-category search, the platform direction, road preview pattern, Random design and the train-purchase choices are local shell state for the page: kept across tool switches, peer updates and closing the catalog, never saved or shared."
+        }
+      ],
+      "findings": [
+        {
+          "id": "P9-10-F001",
+          "finding": "The halfvoxel ControllerForm side/direction/colour selectors were task dropdowns after P7-12 although the catalog card already offered the front direction; P9-10 moves the side choice onto the card too and leaves the task with a summary, so a choice is made in one place."
+        }
+      ],
+      "rows": [
+        {
+          "id": "MAN-E05",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Railway keeps its tools; speed limits, poles, the four special rails, platforms and passages, roads, ground cover, fences and the special structures all choose from the shared catalog; the empty road accessory and car extensions keep their P7-24 disclosure."
+        },
+        {
+          "id": "MAN-T10",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Building construction: every family's choices browse, search and select in the catalog with art and attribution, and placement stays in each task."
+        },
+        {
+          "id": "DEV-A07",
+          "status": "partial",
+          "remaining": [
+            "P9-11",
+            "P9-12"
+          ],
+          "evidence": "Catalog families complete in EN/JA; the category tree (P9-11) and the colour-test and inspector residue (P9-12) remain."
+        }
+      ],
+      "texts": [],
+      "witnesses": {
+        "menu": {
+          "destination": "generic MenuContributionImpl 建物 item and toolbar button (MultiSelectorController.create) → Construction → City buildings and the City buildings tool, which open the City buildings task and its catalog category (P7-12)",
+          "files": [
+            "web/src/BuildingCatalog.svelte",
+            "web/src/lib/building-catalog.ts",
+            "web/src/lib/shell-model.ts",
+            "web/src/App.svelte",
+            "web/tests/catalog-families.test.ts",
+            "web/tests/browser/catalog-families.spec.ts",
+            "doc/web-parity-workflow-catalog.md",
+            "web/src/FixedCityControls.svelte",
+            "web/src/lib/fixed-city-edit.ts",
+            "web/tests/fixed-city-edit.test.ts",
+            "web/tests/browser/city-building.spec.ts",
+            "web/src/lib/game-ui.ts"
+          ]
+        },
+        "cards": {
+          "destination": "MultiSelectorController typeBox/typeList (one entry per structure name) → the catalog card list with search, source group/subgroup filters and author/plugin attribution (P9-10-A09)",
+          "files": [
+            "web/src/BuildingCatalog.svelte",
+            "web/src/lib/building-catalog.ts",
+            "web/src/lib/shell-model.ts",
+            "web/src/App.svelte",
+            "web/tests/catalog-families.test.ts",
+            "web/tests/browser/catalog-families.spec.ts",
+            "doc/web-parity-workflow-catalog.md",
+            "web/src/FixedCityControls.svelte",
+            "web/src/lib/fixed-city-edit.ts",
+            "web/tests/fixed-city-edit.test.ts",
+            "web/tests/browser/city-building.spec.ts",
+            "web/src/ObjectProvenance.svelte"
+          ]
+        },
+        "design": {
+          "destination": "selectorDesign (designs of one structure name) → the numbered variant buttons of a card, each an exact authored definition",
+          "files": [
+            "web/src/BuildingCatalog.svelte",
+            "web/src/lib/building-catalog.ts",
+            "web/src/lib/shell-model.ts",
+            "web/src/App.svelte",
+            "web/tests/catalog-families.test.ts",
+            "web/tests/browser/catalog-families.spec.ts",
+            "doc/web-parity-workflow-catalog.md",
+            "web/src/FixedCityControls.svelte",
+            "web/src/lib/fixed-city-edit.ts",
+            "web/tests/fixed-city-edit.test.ts",
+            "web/tests/browser/city-building.spec.ts"
+          ]
+        },
+        "direction": {
+          "destination": "selectorDir → baked orientations as numbered variants and the half-voxel Front direction buttons of the card (P9-10-A09)",
+          "files": [
+            "web/src/BuildingCatalog.svelte",
+            "web/src/lib/building-catalog.ts",
+            "web/src/lib/shell-model.ts",
+            "web/src/App.svelte",
+            "web/tests/catalog-families.test.ts",
+            "web/tests/browser/catalog-families.spec.ts",
+            "doc/web-parity-workflow-catalog.md",
+            "web/src/FixedCityControls.svelte",
+            "web/src/lib/fixed-city-edit.ts",
+            "web/tests/fixed-city-edit.test.ts",
+            "web/tests/browser/city-building.spec.ts",
+            "web/tests/half-city.test.ts"
+          ]
+        },
+        "height": {
+          "destination": "numHeight → the City buildings task height (four-floor steps) shared with the card price and art",
+          "files": [
+            "web/src/BuildingCatalog.svelte",
+            "web/src/lib/building-catalog.ts",
+            "web/src/lib/shell-model.ts",
+            "web/src/App.svelte",
+            "web/tests/catalog-families.test.ts",
+            "web/tests/browser/catalog-families.spec.ts",
+            "doc/web-parity-workflow-catalog.md",
+            "web/src/FixedCityControls.svelte",
+            "web/src/lib/fixed-city-edit.ts",
+            "web/tests/fixed-city-edit.test.ts",
+            "web/tests/browser/city-building.spec.ts"
+          ]
+        },
+        "random": {
+          "destination": "cbRandDesign (ランダム) with previewBox_Click and randomize() after each placement → the catalog Random design switch: choosing a card, and each accepted placement, picks one of its numbered designs at random (P9-10-A09)",
+          "files": [
+            "web/src/BuildingCatalog.svelte",
+            "web/src/lib/building-catalog.ts",
+            "web/src/lib/shell-model.ts",
+            "web/src/App.svelte",
+            "web/tests/catalog-families.test.ts",
+            "web/tests/browser/catalog-families.spec.ts",
+            "doc/web-parity-workflow-catalog.md",
+            "web/src/FixedCityControls.svelte",
+            "web/src/lib/fixed-city-edit.ts",
+            "web/tests/fixed-city-edit.test.ts",
+            "web/tests/browser/city-building.spec.ts"
+          ]
+        },
+        "colour": {
+          "destination": "selectorColor/selectorCol2 and their ランダム switches → no bundled definition offers a second colour (P7-12), so the card shows no colour control and the task names a colour only when one exists (P9-10-A09)",
+          "files": [
+            "web/src/BuildingCatalog.svelte",
+            "web/src/lib/building-catalog.ts",
+            "web/src/lib/shell-model.ts",
+            "web/src/App.svelte",
+            "web/tests/catalog-families.test.ts",
+            "web/tests/browser/catalog-families.spec.ts",
+            "doc/web-parity-workflow-catalog.md",
+            "web/src/FixedCityControls.svelte",
+            "web/src/lib/fixed-city-edit.ts",
+            "web/tests/fixed-city-edit.test.ts",
+            "web/tests/browser/city-building.spec.ts"
+          ]
+        },
+        "detail": {
+          "destination": "btnDetail (show categories and maximum population) → the card always shows the source group/subgroup line; population is the city inspector's (P7-13) (P9-10-A09)",
+          "files": [
+            "web/src/BuildingCatalog.svelte",
+            "web/src/lib/building-catalog.ts",
+            "web/src/lib/shell-model.ts",
+            "web/src/App.svelte",
+            "web/tests/catalog-families.test.ts",
+            "web/tests/browser/catalog-families.spec.ts",
+            "doc/web-parity-workflow-catalog.md",
+            "web/src/FixedCityControls.svelte",
+            "web/src/lib/fixed-city-edit.ts",
+            "web/tests/fixed-city-edit.test.ts",
+            "web/tests/browser/city-building.spec.ts",
+            "web/src/CityPopulation.svelte"
+          ]
+        },
+        "preview": {
+          "destination": "OptionChangedHandler(redrawPreview) → catalog art redraws with the shown appearance (P9-05)",
+          "files": [
+            "web/src/BuildingCatalog.svelte",
+            "web/src/lib/building-catalog.ts",
+            "web/src/lib/shell-model.ts",
+            "web/src/App.svelte",
+            "web/tests/catalog-families.test.ts",
+            "web/tests/browser/catalog-families.spec.ts",
+            "doc/web-parity-workflow-catalog.md",
+            "web/src/CatalogPreview.svelte",
+            "web/src/lib/catalog-preview.ts"
+          ]
+        },
+        "placement": {
+          "destination": "onMouseMove/onClick, CompletionHandler and the construction-site handler → the City buildings task's map pick, authoritative preview and confirmation (P7-09–P7-12)",
+          "files": [
+            "web/src/BuildingCatalog.svelte",
+            "web/src/lib/building-catalog.ts",
+            "web/src/lib/shell-model.ts",
+            "web/src/App.svelte",
+            "web/tests/catalog-families.test.ts",
+            "web/tests/browser/catalog-families.spec.ts",
+            "doc/web-parity-workflow-catalog.md",
+            "web/src/FixedCityControls.svelte",
+            "web/src/lib/fixed-city-edit.ts",
+            "web/tests/fixed-city-edit.test.ts",
+            "web/tests/browser/city-building.spec.ts"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "id": "exav-883cf7d-trunk:ui:plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs:453:item:Click:onClick",
+          "disposition": "p9-closure",
+          "binding": "menu",
+          "destination": "generic MenuContributionImpl 建物 item and toolbar button (MultiSelectorController.create) → Construction → City buildings and the City buildings tool, which open the City buildings task and its catalog category (P7-12)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:11602:this.previewBox:Click:previewBox_Click",
+          "disposition": "p9-closure",
+          "binding": "random",
+          "destination": "cbRandDesign (ランダム) with previewBox_Click and randomize() after each placement → the catalog Random design switch: choosing a card, and each accepted placement, picks one of its numbered designs at random (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:14355:this.typeBox:SelectedIndexChanged:typeBox_SelectedIndexChanged",
+          "disposition": "p9-closure",
+          "binding": "cards",
+          "destination": "MultiSelectorController typeBox/typeList (one entry per structure name) → the catalog card list with search, source group/subgroup filters and author/plugin attribution (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:14894:this.numHeight:ValueChanged:numHeight_ValueChanged",
+          "disposition": "p9-closure",
+          "binding": "height",
+          "destination": "numHeight → the City buildings task height (four-floor steps) shared with the card price and art"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:16022:this.btnDetail:Click:btnDetail_Click",
+          "disposition": "p9-closure",
+          "binding": "detail",
+          "destination": "btnDetail (show categories and maximum population) → the card always shows the source group/subgroup line; population is the city inspector's (P7-13) (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:21673:this.typeList:SelectedIndexChanged:typeList_SelectedIndexChanged",
+          "disposition": "p9-closure",
+          "binding": "cards",
+          "destination": "MultiSelectorController typeBox/typeList (one entry per structure name) → the catalog card list with search, source group/subgroup filters and author/plugin attribution (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs:control:item = new MenuItem(:1",
+          "disposition": "p9-closure",
+          "binding": "menu",
+          "destination": "generic MenuContributionImpl 建物 item and toolbar button (MultiSelectorController.create) → Construction → City buildings and the City buildings tool, which open the City buildings task and its catalog category (P7-12)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs:delegate:new System.EventHandler(onClick):1",
+          "disposition": "p9-closure",
+          "binding": "menu",
+          "destination": "generic MenuContributionImpl 建物 item and toolbar button (MultiSelectorController.create) → Construction → City buildings and the City buildings tool, which open the City buildings task and its catalog category (P7-12)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs:input-hook:private void onClick( object sender, EventArgs args ):1",
+          "disposition": "p9-closure",
+          "binding": "menu",
+          "destination": "generic MenuContributionImpl 建物 item and toolbar button (MultiSelectorController.create) → Construction → City buildings and the City buildings tool, which open the City buildings task and its catalog category (P7-12)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:control:this.selectorDesign = new freetrain.controls.IndexSelector(:1",
+          "disposition": "p9-closure",
+          "binding": "design",
+          "destination": "selectorDesign (designs of one structure name) → the numbered variant buttons of a card, each an exact authored definition"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:control:this.selectorDir = new freetrain.controls.IndexSelector(:1",
+          "disposition": "p9-closure",
+          "binding": "direction",
+          "destination": "selectorDir → baked orientations as numbered variants and the half-voxel Front direction buttons of the card (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:control:this.selectorColor = new freetrain.controls.IndexSelector(:1",
+          "disposition": "p9-closure",
+          "binding": "colour",
+          "destination": "selectorColor/selectorCol2 and their ランダム switches → no bundled definition offers a second colour (P7-12), so the card shows no colour control and the task names a colour only when one exists (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:control:this.typeBox = new System.Windows.Forms.ComboBox(:1",
+          "disposition": "p9-closure",
+          "binding": "cards",
+          "destination": "MultiSelectorController typeBox/typeList (one entry per structure name) → the catalog card list with search, source group/subgroup filters and author/plugin attribution (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:control:this.numHeight = new System.Windows.Forms.NumericUpDown(:1",
+          "disposition": "p9-closure",
+          "binding": "height",
+          "destination": "numHeight → the City buildings task height (four-floor steps) shared with the card price and art"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:control:this.btnDetail = new System.Windows.Forms.Button(:1",
+          "disposition": "p9-closure",
+          "binding": "detail",
+          "destination": "btnDetail (show categories and maximum population) → the card always shows the source group/subgroup line; population is the city inspector's (P7-13) (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:control:this.cbRandColor = new System.Windows.Forms.CheckBox(:1",
+          "disposition": "p9-closure",
+          "binding": "colour",
+          "destination": "selectorColor/selectorCol2 and their ランダム switches → no bundled definition offers a second colour (P7-12), so the card shows no colour control and the task names a colour only when one exists (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:control:this.cbRandDesign = new System.Windows.Forms.CheckBox(:1",
+          "disposition": "p9-closure",
+          "binding": "random",
+          "destination": "cbRandDesign (ランダム) with previewBox_Click and randomize() after each placement → the catalog Random design switch: choosing a card, and each accepted placement, picks one of its numbered designs at random (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:control:this.selectorCol2 = new freetrain.controls.IndexSelector(:1",
+          "disposition": "p9-closure",
+          "binding": "colour",
+          "destination": "selectorColor/selectorCol2 and their ランダム switches → no bundled definition offers a second colour (P7-12), so the card shows no colour control and the task names a colour only when one exists (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:control:this.cbRandCol2 = new System.Windows.Forms.CheckBox(:1",
+          "disposition": "p9-closure",
+          "binding": "colour",
+          "destination": "selectorColor/selectorCol2 and their ランダム switches → no bundled definition offers a second colour (P7-12), so the card shows no colour control and the task names a colour only when one exists (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:control:this.typeList = new System.Windows.Forms.ListBox(:1",
+          "disposition": "p9-closure",
+          "binding": "cards",
+          "destination": "MultiSelectorController typeBox/typeList (one entry per structure name) → the catalog card list with search, source group/subgroup filters and author/plugin attribution (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:delegate:new OptionChangedHandler(this.redrawPreview):1",
+          "disposition": "p9-closure",
+          "binding": "preview",
+          "destination": "OptionChangedHandler(redrawPreview) → catalog art redraws with the shown appearance (P9-05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:delegate:new CompletionHandler(vhContrib,loc,(int)numHeight.Value,true):1",
+          "disposition": "p9-closure",
+          "binding": "placement",
+          "destination": "onMouseMove/onClick, CompletionHandler and the construction-site handler → the City buildings task's map pick, authoritative preview and confirmation (P7-09–P7-12)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:delegate:new EventHandler(handler.handle):1",
+          "disposition": "p9-closure",
+          "binding": "placement",
+          "destination": "onMouseMove/onClick, CompletionHandler and the construction-site handler → the City buildings task's map pick, authoritative preview and confirmation (P7-09–P7-12)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:delegate:new CompletionHandler(csContrib,loc, current.maxHeight ,true):1",
+          "disposition": "p9-closure",
+          "binding": "placement",
+          "destination": "onMouseMove/onClick, CompletionHandler and the construction-site handler → the City buildings task's map pick, authoritative preview and confirmation (P7-09–P7-12)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:delegate:new EventHandler(handler.handle):2",
+          "disposition": "p9-closure",
+          "binding": "placement",
+          "destination": "onMouseMove/onClick, CompletionHandler and the construction-site handler → the City buildings task's map pick, authoritative preview and confirmation (P7-09–P7-12)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:delegate:new OptionChangedHandler(this.redrawPreview):2",
+          "disposition": "p9-closure",
+          "binding": "preview",
+          "destination": "OptionChangedHandler(redrawPreview) → catalog art redraws with the shown appearance (P9-05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:delegate:new System.EventHandler(this.previewBox_Click):1",
+          "disposition": "p9-closure",
+          "binding": "random",
+          "destination": "cbRandDesign (ランダム) with previewBox_Click and randomize() after each placement → the catalog Random design switch: choosing a card, and each accepted placement, picks one of its numbered designs at random (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:delegate:new System.EventHandler(this.selectorDesign_indexChanged):1",
+          "disposition": "p9-closure",
+          "binding": "design",
+          "destination": "selectorDesign (designs of one structure name) → the numbered variant buttons of a card, each an exact authored definition"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:delegate:new System.EventHandler(this.selectorDir_indexChanged):1",
+          "disposition": "p9-closure",
+          "binding": "direction",
+          "destination": "selectorDir → baked orientations as numbered variants and the half-voxel Front direction buttons of the card (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:delegate:new System.EventHandler(this.selectorColor_indexChanged):1",
+          "disposition": "p9-closure",
+          "binding": "colour",
+          "destination": "selectorColor/selectorCol2 and their ランダム switches → no bundled definition offers a second colour (P7-12), so the card shows no colour control and the task names a colour only when one exists (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:delegate:new System.EventHandler(this.typeBox_SelectedIndexChanged):1",
+          "disposition": "p9-closure",
+          "binding": "cards",
+          "destination": "MultiSelectorController typeBox/typeList (one entry per structure name) → the catalog card list with search, source group/subgroup filters and author/plugin attribution (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:delegate:new System.EventHandler(this.numHeight_ValueChanged):1",
+          "disposition": "p9-closure",
+          "binding": "height",
+          "destination": "numHeight → the City buildings task height (four-floor steps) shared with the card price and art"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:delegate:new System.EventHandler(this.btnDetail_Click):1",
+          "disposition": "p9-closure",
+          "binding": "detail",
+          "destination": "btnDetail (show categories and maximum population) → the card always shows the source group/subgroup line; population is the city inspector's (P7-13) (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:delegate:new System.EventHandler(this.selectorCol2_indexChanged):1",
+          "disposition": "p9-closure",
+          "binding": "colour",
+          "destination": "selectorColor/selectorCol2 and their ランダム switches → no bundled definition offers a second colour (P7-12), so the card shows no colour control and the task names a colour only when one exists (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:delegate:new System.EventHandler(this.typeList_SelectedIndexChanged):1",
+          "disposition": "p9-closure",
+          "binding": "cards",
+          "destination": "MultiSelectorController typeBox/typeList (one entry per structure name) → the catalog card list with search, source group/subgroup filters and author/plugin attribution (P9-10-A09)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:input-hook:public override void onMouseMove(MapViewWindow view, Location loc, Point ab ):1",
+          "disposition": "p9-closure",
+          "binding": "placement",
+          "destination": "onMouseMove/onClick, CompletionHandler and the construction-site handler → the City buildings task's map pick, authoritative preview and confirmation (P7-09–P7-12)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.cs:input-hook:public override void onClick(MapViewWindow view, Location loc, Point ab ):1",
+          "disposition": "p9-closure",
+          "binding": "placement",
+          "destination": "onMouseMove/onClick, CompletionHandler and the construction-site handler → the City buildings task's map pick, authoritative preview and confirmation (P7-09–P7-12)"
+        }
+      ]
     }
   },
   "inputs": [

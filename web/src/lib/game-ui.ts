@@ -235,8 +235,8 @@ export function toolAvailability(id: Tool, world: { railway: boolean; terrain: b
 // P9-03: a menu item may open its task in a source mode (ExAV opens a distinct
 // dialog or dialog page for these items).
 export type ToolEntry =
-  | { tool: 'station'; tab: 'passage' }
-  | { tool: 'land'; action: 'buy' | 'cover' }
+  | { tool: 'station'; tab: 'building' | 'platform' | 'passage' }
+  | { tool: 'land'; action: 'buy' | 'cover' | 'fence' }
   | { tool: 'terrain'; scope: 'paint' | 'rectangle' | 'terrace' }
   | { tool: 'speed'; section: 'flat' | 'slope' | 'remove' };
 export type FleetTab = 'purchase' | 'owned' | 'controllers';

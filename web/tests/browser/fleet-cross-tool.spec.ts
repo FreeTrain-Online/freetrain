@@ -2,7 +2,7 @@ import {savedMixed} from './browser-helpers.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
-import {canonicalState as state,openPanel,closePanel,ready,previewRemovalLine,confirmRemoval} from './browser-helpers.ts';
+import {canonicalState as state,openPanel,closePanel,ready,previewRemovalLine,confirmRemoval,chooseTrainLength} from './browser-helpers.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
@@ -33,7 +33,7 @@ async function setup(p:Page,locale='en',quantity=1){
  expect(r.ok(),await r.text()).toBe(true);const c=await r.json();
  expect((await p.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);
  await ready(p);await track(p);await button(p,en.confirmTrack).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
- await openPanel(p,'fleet');await p.getByLabel(en.stockLength,{exact:true}).selectOption('3');
+ await openPanel(p,'fleet');await chooseTrainLength(p,3);
  await p.getByLabel(en.stockQuantity,{exact:true}).fill(String(quantity));
  await button(p,en.stockQuote).click();await button(p,en.stockConfirmBuy).click();
  await owned(p);await placement(p);await expect(p.getByTestId('deployment-car')).toHaveCount(3);
@@ -86,9 +86,14 @@ for(const locale of ['en','ja'] as const)test(`${locale} real moving fleet survi
  await expect.poll(()=>p.evaluate(()=>(window as any).__bellContexts.length)).toBeGreaterThan(effectContexts);
  await expect.poll(()=>p.evaluate(()=>(window as any).__bellContexts.some((c:AudioContext)=>c.state==='closed'))).toBe(true);
  await closePanel(p);await expect(p.getByTestId('clock-state')).toHaveText(text.running);
+ // P9-10: an open catalog follows the task to its own category, loading that category's card art once.
+ // Warm every task twice (the catalog opens part-way through the first pass); switching again must then decode nothing.
+ for(const pass of [0,1])for(const task of tasks){void pass;await p.locator('.tool-strip').getByRole('button',{name:text[task],exact:true}).click();await expect(p.getByTestId('clock-state')).toHaveText(text.running);}
+ let lastDecodes=-1;await expect.poll(async()=>{const n=await p.evaluate(()=>(window as any).__decodes),settled=n===lastDecodes;lastDecodes=n;return settled;},{intervals:[500]}).toBe(true);
+ await button(p,text.referenceInspect).click();
  const decodes=await p.evaluate(()=>(window as any).__decodes);
  const tick=(await state(p)).tick;
- for(const task of tasks){await button(p,text[task]).click();await expect(p.getByTestId('clock-state')).toHaveText(text.running);}
+ for(const task of tasks){await p.locator('.tool-strip').getByRole('button',{name:text[task],exact:true}).click();await expect(p.getByTestId('clock-state')).toHaveText(text.running);}
  await expect.poll(async()=>(await state(p)).tick).not.toBe(tick);
  await expect.poll(async()=>(await state(p)).mixed.fleet.trains[0].moveCount).toBeGreaterThan(0);
  await button(p,text.referenceInspect).click();

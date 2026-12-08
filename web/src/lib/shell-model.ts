@@ -5,7 +5,8 @@ import { railwayRevision } from './railway-edit.ts';
 import type { CommandPayload, Rejected, SpatialQuery } from '../generated/contracts.ts';
 import type { ConnectionStatus, FixtureBehavior, ReadState, SessionClient } from './session-client.ts';
 import type { Locale } from './localization.ts';
-import { initialCatalogSelection, isCatalogItem, signalDirections, type SignalDirection, type CatalogCategory } from './building-catalog.ts';
+import { initialCatalogSelection, isCatalogItem, signalDirections, emptyCatalogQueries, roadPreviewPatterns, type SignalDirection, type CatalogCategory } from './building-catalog.ts';
+import { stocks } from './stock-catalog.ts';
 
 // Imported reference families: a fixed pier and the condo's four supported heights.
 export const catalog = Array.from({ length: 5 }, (_, index) => ({
@@ -43,10 +44,18 @@ export interface ShellState {
   cityChoices: Record<string,CityCatalogChoice>;
   catalogQueries: Record<CatalogCategory,string>;
   cityCatalogFilter: {group:string;subgroup:string};
+  // P9-10: local catalog choices beyond the contribution itself.
+  platformDirection: SignalDirection;
+  roadPattern: number;
+  // MultiSelectorController cbRandDesign: pick a numbered design at random after each placement.
+  cityRandomDesign: boolean;
+  // TrainTradingDialog: the browsed train, its formation length, search and filters.
+  trainCatalog: TrainCatalogState;
 }
+export interface TrainCatalogState { stock: string; lengths: Record<string, number>; query: string; company: string; type: string }
 const stations = (read?:ReadState) => read?.mixed?.stationGraph?.buildings ?? read?.stations ?? [];
 export function createShellModel(connect: () => SessionClient, locale: Locale, reconnectDelay = 200) {
-  let state: ShellState = { locale, leaving: false, signedOut: false, anonymousAccess: false, draftDirty: false, draft: '', composing: false, pending: false, connection: 'loading', feedback: 'idle', behavior: 'normal', selectedBuilding: catalog[0].id, catalogSelections: { ...initialCatalogSelection }, signalDirection: 0, cityChoices:{},catalogQueries:{city:'',station:'',stationary:'',signal:''},cityCatalogFilter:{group:'*',subgroup:'*'} };
+  let state: ShellState = { locale, leaving: false, signedOut: false, anonymousAccess: false, draftDirty: false, draft: '', composing: false, pending: false, connection: 'loading', feedback: 'idle', behavior: 'normal', selectedBuilding: catalog[0].id, catalogSelections: { ...initialCatalogSelection }, signalDirection: 0, cityChoices:{},catalogQueries:emptyCatalogQueries(),cityCatalogFilter:{group:'*',subgroup:'*'}, platformDirection: 2, roadPattern: 0, cityRandomDesign: false, trainCatalog: { stock: stocks[0].id, lengths: {}, query: '', company: '', type: '' } };
   let client: SessionClient | undefined;
   let unsubscribe: (() => void) | undefined;
   let unsubscribeStatus: (() => void) | undefined;
@@ -300,11 +309,33 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
     selectCatalogItem(category: CatalogCategory, id: string, direction?: SignalDirection) {
       if (state.pending || !isCatalogItem(category, id)) return;
       const choice = category === 'city' ? cityCatalogChoice(id, state.cityChoices) : undefined;
-      if (direction !== undefined && !(category === 'signal' && signalDirections.some(d => d.value === direction) ||
+      if (direction !== undefined && !((category === 'signal' || category === 'platform') && signalDirections.some(d => d.value === direction) ||
         choice && fixedCityDefinitions.some(d => d.reference.recipeId === id && d.kind === 'half' && d.halfVariants.some(v => v.direction === direction && v.side === (choice.side === 'fore' ? 1 : 0) && v.color === choice.color)))) return;
       update({ catalogSelections: { ...state.catalogSelections, [category]: id },
         ...(direction !== undefined && category === 'signal' ? { signalDirection: direction } : {}),
+        ...(direction !== undefined && category === 'platform' ? { platformDirection: direction } : {}),
         ...(direction !== undefined && choice ? { cityChoices: { ...state.cityChoices, [id]: { ...choice, direction } } } : {}) });
+    },
+    // RoadContribution.previewPattern: a preview-only choice of sample layout.
+    setRoadPattern(pattern: number) { if (Number.isInteger(pattern) && pattern >= 0 && pattern < roadPreviewPatterns) update({ roadPattern: pattern }); },
+    setCityRandomDesign(cityRandomDesign: boolean) { update({ cityRandomDesign }); },
+    // MultiSelectorController.randomize / previewBox_Click: a random design of the same card.
+    randomizeCityDesign(designs: readonly string[], random = Math.random) {
+      const valid = designs.filter(id => isCatalogItem('city', id));
+      if (state.pending || !state.cityRandomDesign || valid.length < 2) return;
+      update({ catalogSelections: { ...state.catalogSelections, city: valid[Math.floor(random() * valid.length) % valid.length] } });
+    },
+    selectTrain(stock: string) {
+      if (state.pending || !stocks.some(s => s.id === stock)) return;
+      update({ trainCatalog: { ...state.trainCatalog, stock } });
+    },
+    setTrainLength(stock: string, length: number) {
+      const s = stocks.find(s => s.id === stock);
+      if (state.pending || !s?.lengths.includes(length)) return;
+      update({ trainCatalog: { ...state.trainCatalog, lengths: { ...state.trainCatalog.lengths, [stock]: length } } });
+    },
+    setTrainSearch(patch: Partial<Pick<TrainCatalogState, 'query' | 'company' | 'type'>>) {
+      update({ trainCatalog: { ...state.trainCatalog, ...patch, ...(patch.company !== undefined && patch.type === undefined ? { type: '' } : {}) } });
     },
     selectStation(id: string) { stationId = id; dirty = false; const station = stations(state.read).find(item => item.id === id); draftRevision = station?.revision; update({ draft: station?.name ?? '', composing: false, draftInterrupted: false }); },
     resetDraft() { dirty = false; const station = stations(state.read).find(item => item.id === stationId) ?? (!stationId ? stations(state.read)[0] : undefined); draftRevision = station?.revision; update({ draft: station?.name ?? '' }); },

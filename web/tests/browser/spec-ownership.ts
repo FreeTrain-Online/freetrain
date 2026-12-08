@@ -87,6 +87,7 @@ export const browserSpecs = {
     'construction-regression.spec.ts',
     'cross-tool.spec.ts',
     'building-catalog.spec.ts',
+    'catalog-families.spec.ts',
     'object-removal.spec.ts',
     'railway-construction.spec.ts',
     'bridge-construction.spec.ts',
