@@ -42,8 +42,12 @@
   import PanelFrame from './PanelFrame.svelte';
   import MapOverview from './MapOverview.svelte';
   import { centreOn, loadOverviewPreference, saveOverviewPreference, type OverviewPlan } from './lib/map-overview.ts';
-  let { followingTrainId=$bindable(),informationTrainId,oninformationselect, model, view, live, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,deploymentPreview,ondeploymentpick, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, fleetTab, appearanceChoice = $bindable(loadAppearanceChoice()), ticker }:
-    {followingTrainId?:string;informationTrainId?:string;oninformationselect:(id:string)=>void; model: ShellModel; view: ShellState; live: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;deploymentPreview?:import('./generated/contracts.ts').FleetDeploymentPreview;ondeploymentpick:(p:Position)=>void; ontool: (tool: Tool) => void; onselect: (selection: Selection | undefined) => void; onclose: () => void; oncatalog: (category: import('./lib/building-catalog.ts').CatalogCategory) => void; onpassage: () => void; onfleet: (tab: FleetTab, source: HTMLButtonElement) => void; fleetTab?: FleetTab; appearanceChoice?: AppearanceChoice; onclock: (kind: 'run' | 'pause' | 'step') => void;
+  let { followingTrainId=$bindable(),informationTrainId,oninformationselect, model, view, live, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,deploymentPreview,ondeploymentpick,landProbe=false,onlandprobe,onsecondary, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, fleetTab, appearanceChoice = $bindable(loadAppearanceChoice()), ticker }:
+    {followingTrainId?:string;informationTrainId?:string;oninformationselect:(id:string)=>void; model: ShellModel; view: ShellState; live: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;deploymentPreview?:import('./generated/contracts.ts').FleetDeploymentPreview;ondeploymentpick:(p:Position)=>void;
+    /** P9-12: the Land value inspection panel (LandValueInspector) is open; hover, click or tap reports the pointed ground. */
+    landProbe?:boolean;onlandprobe?:(p:Position)=>void;
+    /** P9-12: a right click in Inspect (MapView → Voxel.onRightClick). */
+    onsecondary?:(selection:Selection|undefined)=>void; ontool: (tool: Tool) => void; onselect: (selection: Selection | undefined) => void; onclose: () => void; oncatalog: (category: import('./lib/building-catalog.ts').CatalogCategory) => void; onpassage: () => void; onfleet: (tab: FleetTab, source: HTMLButtonElement) => void; fleetTab?: FleetTab; appearanceChoice?: AppearanceChoice; onclock: (kind: 'run' | 'pause' | 'step') => void;
     /** P9-08 news ticker (OWNER-NEWS-TICKER-2026-12-08), drawn first in the map controls so it floats to their left. */
     ticker?: import('svelte').Snippet } = $props();
   const text = $derived(messages[view.locale]);
@@ -106,7 +110,7 @@
   const night = $derived(appearance.night), season = $derived(appearance.season);
   $effect(() => { showAppearance({ season, night }); });
   let preview = $state<Position>(), selectedPosition = $state<Position>();
-  let railControls=$state<{cancelDraft:()=>boolean;usesAutomaticPick:()=>boolean;enter?:(section:'flat'|'slope'|'remove')=>void;isRemoving?:()=>boolean;usesSlopePick?:()=>boolean;pickPosition?:(p:Position,append?:boolean)=>void;hoverPosition?:(p?:Position)=>void}>();
+  let railControls=$state<{cancelDraft:()=>boolean;usesAutomaticPick:()=>boolean;enter?:(section:'flat'|'slope'|'remove'|'extensions')=>void;isRemoving?:()=>boolean;usesSlopePick?:()=>boolean;pickPosition?:(p:Position,append?:boolean)=>void;hoverPosition?:(p?:Position)=>void}>();
   let landControls=$state<LandControls>(),landPicked=$state<{position:Position;side?:number}>(),landPreview=$state<import('./generated/contracts.ts').LandPreview>();
   let cityControls=$state<FixedCityControls>(),cityPicked=$state<Position>(),cityPreview=$state<import('./generated/contracts.ts').FixedCityPreview>();
   let stadiumControls=$state<StadiumControls>(),stadiumPicked=$state<Position>();
@@ -293,6 +297,8 @@
       if (panDrag(drag, p)) { preview = undefined; return; }
       if (drag.moved) { dirty = true; return; }
     }
+    // LandValueInspector.onMouseMove reports the ground under the pointer (GroundDisambiguator).
+    if(landProbe&&!drag){const at=renderer?.pickLocation(p,{kind:'ground'});if(at)onlandprobe?.(at);}
     if(railway&&(tool==='build'||tool==='road')&&!drag&&!panel&&!blocked)railControls?.hoverPosition?.(tileAt(p,railLevel,camera,width,height,space));
     if (!railway && tool !== 'inspect' && tool !== 'terrain' && !panel && !view.pending && !uncertain) {
       const raw=tileAt(p,level,camera,width,height,space);
@@ -346,8 +352,14 @@
     const panned = !!was && !was.paint && live && !inputSuspended && was.pointerId === event.pointerId && panDrag(was, point(event));
     cancelGesture();
     if(selectIntersection&&!blocked&&!panel){pickCorner(event,false);return;}
+    // P9-12: with no controller (Inspect), MapView sends a right click to the voxel's onRightClick; only
+    // Station answers it (StationInformationWindow). The Land value inspection controller ignores it.
+    if (live && !inputSuspended && was && was.pointerId === event.pointerId && !was.paint && !panned && event.button === 2
+      && tool === 'inspect' && !landProbe && !deploymentPicking) { onsecondary?.(renderer?.pick(point(event), camera.zoom)); return; }
     if (!live || inputSuspended || !was || was.pointerId !== event.pointerId || was.paint || panned || was.panOnly || event.button !== 0) return;
     const p = point(event);
+    // A click or tap reports the pointed ground too, so touch screens can inspect it (P9-12-A03).
+    if (landProbe) { const at = renderer?.pickLocation(p, { kind: 'ground' }); if (at) onlandprobe?.(at); return; }
     if(deploymentPicking&&!blocked){const location=renderer?.pickLocation(p,{kind:'railOrGround'});if(location)ondeploymentpick(location);}
     else if (tool === 'inspect') { onselect(renderer?.pick(p, camera.zoom)); }
     else if(tool==='terrain'&&!blocked&&!panel)pickCorner(event,false);

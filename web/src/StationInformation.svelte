@@ -38,7 +38,7 @@
  const reasons={disconnected:'stationDiagnosisDisconnected',noPlatform:'stationDiagnosisNoPlatform',noTrain:'stationDiagnosisNoTrain',unplaced:'stationDiagnosisUnplaced',direction:'stationDiagnosisDirection',length:'stationDiagnosisLength',away:'stationDiagnosisAway',position:'stationDiagnosisPosition',pass:'stationDiagnosisPass',forwarding:'stationDiagnosisForwarding',wait:'stationDiagnosisWait',ready:'stationDiagnosisReady'} as const;
 </script>
 <section class="station-information" aria-label={text.stationInformation}>
- <h3>{text.stationInformation}</h3>
+ <h3 tabindex="-1">{text.stationInformation}</h3>
  {#if info}<p class="hint" data-testid="station-observed-minute">{text.stationObservedAt}: {formatGameTime(info.observedMinute,view.locale,true)}</p>{/if}
  {#if station}
   <h4 data-testid="station-information-name">{station.name} · #{station.id}</h4>

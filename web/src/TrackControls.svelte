@@ -58,8 +58,11 @@
   function reset(){clearTimeout(hoverTimer);hoverKey='';requestRejected=false;version++;request?.abort();fence=undefined;result=undefined;status='idle';onpreview();}
   function points(){if(pointTool){onpoints(hasA?[{position:{x:ax,y:ay,z:level},label:'A'}]:[]);return;}onpoints([...(hasA?[{position:{x:ax,y:ay,z:level},label:'A'}]:[]),...via.map((p,i)=>({position:{...p,z:level},label:String.fromCharCode(66+i)})),...((hasB||hovering)&&!(hasA&&bx===ax&&by===ay)?[{position:{x:bx,y:by,z:level},label:String.fromCharCode(66+via.length)}]:[])]);}
   function edit(){reset();points();}
+  let roadExtensions=$state<ReturnType<typeof RoadExtensions>>();
   // P9-03: the three Rail → 速度制限 items open the speed task on their section.
-  export function enter(section:'flat'|'slope'|'remove'){
+  // P9-12: Road → アクセサリ/自動車 (empty RoadAccessory/DummyCar pickers) reveal the extensions disclosure.
+  export function enter(section:'flat'|'slope'|'remove'|'extensions'){
+    if(section==='extensions'){if(infrastructure==='road')roadExtensions?.reveal();return;}
     if(infrastructure!=='speed'||view.pending)return;
     speedSlope=section==='slope';changeAction(section==='remove'?'remove':'lay');cancelDraft();
   }
@@ -232,7 +235,7 @@
     {#if result.losses.length}<details open><summary>{text.railLossDetails}</summary><ul class="rail-losses">{#each result.losses as loss}<li>{text[railwayLossLabels[loss.kind]]}: {loss.position.x}, {loss.position.y}, {loss.position.z} · {text.owner}: {loss.ownerId}{#if loss.supportedOwnerId} · {text.railwaySupportedOwner}: {loss.supportedOwnerId}{/if}</li>{/each}</ul></details>{/if}
   {/if}
   {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}
-  {#if infrastructure==='road'}<RoadExtensions locale={view.locale}/>{/if}
+  {#if infrastructure==='road'}<RoadExtensions bind:this={roadExtensions} locale={view.locale}/>{/if}
   <details><summary>{text.railRoutingHelp}</summary>{#if !removingTrack}<p class="hint">{text[wording.rules]}</p>{/if}<p class="hint">{text[infrastructure==='road'?'roadCutHelp':'railCutHelp']}</p></details>
   {#if !['idle','waiting','accepted'].includes(view.feedback)}<p role="status">{text[view.feedback]}</p>{/if}
   <div class="track-confirm">

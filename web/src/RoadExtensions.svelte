@@ -4,10 +4,18 @@
 
   let { locale }: { locale: Locale } = $props();
   const text = $derived(messages[locale]);
+  let details = $state<HTMLDetailsElement>();
+  // P9-12: the Road menu's アクセサリ/自動車 items open this disclosure (their source forms list nothing).
+  export function reveal() {
+    if (!details) return;
+    details.open = true;
+    details.querySelector('summary')?.focus({ preventScroll: true });
+    details.scrollIntoView({ block: 'nearest' });
+  }
 </script>
 
 <!-- Informational only: no bundled item exists to select, place or remove. -->
-<details data-testid="road-extensions">
+<details bind:this={details} data-testid="road-extensions">
   <summary>{text.roadExtensions}</summary>
   <dl class="details">
     {#each roadExtensions as extension (extension.sourceType)}

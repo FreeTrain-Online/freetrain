@@ -550,5 +550,51 @@ class WorkflowDeliveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Missing witness for select'):
             self.build(TREE_DESTINATIONS=destinations)
 
+    def test_inspector_record_is_current(self):
+        slice_ = self.build()['slices']['P9-12']
+        self.assertEqual((slice_['counts']['residue'], slice_['counts']['closure'], slice_['counts']['consumerTexts']), (0, 42, 16))
+        self.assertEqual({a['binding'] for a in slice_['actions']}, set(delivery.INSPECTOR_DESTINATIONS))
+        self.assertEqual({r['id']: (r['status'], r['remaining']) for r in slice_['rows']},
+                         {k: ('closed', []) for k in ('MAN-A13', 'MAN-A20', 'MAN-E03', 'MAN-W10', 'DEV-A07')})
+        self.assertEqual([a['id'] for a in slice_['adaptations']], [f'P9-12-A{i:02d}' for i in range(1, 7)])
+        self.assertEqual([f['id'] for f in slice_['findings']], ['P9-12-F001', 'P9-12-F002'])
+        self.assertEqual(slice_['roadExtensions'], {'roadAccessory': 0, 'DummyCar': 0})
+        self.assertEqual(sum(t['count'] for t in slice_['texts']), 16)
+
+    def test_unbound_inspector_action_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Unbound P9-12 action.*onRightClick'):
+            self.build(INSPECTOR_RULES=[r for r in delivery.INSPECTOR_RULES if r[1] != 'station-right-click'])
+
+    def test_inspector_rule_matching_nothing_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Rule matches nothing'):
+            self.build(INSPECTOR_RULES=delivery.INSPECTOR_RULES + [(r'^nothing$', 'station-list')])
+
+    def test_inspector_denominator_change_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-12']['closureActions'] = 41
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-12 denominators changed'):
+            self.build()
+
+    def test_inspector_row_drift_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-12']['rows'] = ['MAN-A13']
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-12 rows differ'):
+            self.build()
+
+    def test_inspector_text_drift_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-12']['consumerTexts'] = 15
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-12 consumer texts changed'):
+            self.build()
+
+    def test_missing_inspector_witness_is_rejected(self):
+        destinations = dict(delivery.INSPECTOR_DESTINATIONS)
+        destinations['station-list'] = (destinations['station-list'][0], destinations['station-list'][1] + ['web/src/Missing.svelte'])
+        with self.assertRaisesRegex(ValueError, 'Missing witness for station-list'):
+            self.build(INSPECTOR_DESTINATIONS=destinations)
+
 if __name__ == '__main__':
     unittest.main()

@@ -65,7 +65,9 @@ The Road construction card shows a collapsed **Road accessories and cars** /
 **項目なし**. Its help text explains that the bundled content supplies no items,
 that optional items are not supported yet, and that roads have no moving cars
 or buses. The disclosure has no button, field or link. The command registry and
-toolbar add no tool.
+toolbar add no tool. Since P9-12, the Road menu's **Accessories** and **Cars**
+items open Road construction with this disclosure expanded and focused
+([P9-12-A06](web-parity-workflow-inspectors.md#adaptations)).
 
 Pressing Return on a focused disclosure summary in a tool card used to run the
 card's primary action. The summary now handles Return itself, and this also

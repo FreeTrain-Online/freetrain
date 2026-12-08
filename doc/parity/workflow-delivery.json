@@ -4901,6 +4901,469 @@
           "destination": "checkBox1 全表示 (checked by default) and checkBox1_CheckedChanged (BuildCategories / EraseBlankNodes) → the tree's Show all switch, on by default; off hides every node without cards matching the search and keeps the selected path (P9-11-A04)"
         }
       ]
+    },
+    "P9-12": {
+      "title": "Remaining inspectors and management residue",
+      "status": "delivered",
+      "deliveredOn": "2026-12-08",
+      "scope": "bundled browser/portable",
+      "runtimeStatus": "Station and platform click inspectors, the station right click (Station information), View → Station list, View → Land value inspection with its pointed-location readout, and the Road accessory/car menu items on their empty disclosure; the EN inspector label wrap fixed. No simulation, protocol, save or content change.",
+      "counts": {
+        "residue": 0,
+        "closure": 42,
+        "rows": 5,
+        "consumerTexts": 16
+      },
+      "roadExtensions": {
+        "roadAccessory": 0,
+        "DummyCar": 0
+      },
+      "adaptations": [
+        {
+          "id": "P9-12-A01",
+          "topic": "Right click on the map",
+          "source": "With no controller, MapView passes a right click to each voxel down the clicked column (heightCutHeight to 0) until one returns true. Only Station.onRightClick does: it opens a StationInformationWindow. Platform.onRightClick is empty and the platform voxels, Traffic, roads, structures, half voxels and the stadium all return false.",
+          "port": "In Inspect, a right click (secondary button without a drag pan, P9-06-A03) on a station opens its inspector scrolled to Station information, which takes focus; on any other object it does nothing. The port picks the object drawn under the pointer (the left-click pick), so an object drawn over a station keeps the click instead of passing it down the column. The context menu stays suppressed. A tap or click opens the same inspector, information included, and the Station list's Station properties is the keyboard route."
+        },
+        {
+          "id": "P9-12-A02",
+          "topic": "Land value readout",
+          "source": "View → 地価の検査 activates LandValueInspector, a controller window reading カーソルを移動して地価を表示. Each mouse move writes 地価：<World.landValue[loc]> to the status bar for the ground under the cursor (GroundDisambiguator).",
+          "port": "View → Land value inspection opens a Land value inspection panel with the same hint. Moving the pointer over the map shows the pointed ground location and its current land value (with its ownership, as the inspector shows it) in the panel, because the port retired its status line for the news ticker (OWNER-MESSAGE-TICKER-2026-12-08), which keeps a history. The value is the authoritative land query the inspector already uses (P7-06/P7-15); a reply for an earlier location is never shown beside a newer one. Available to every role; in worlds without land values the panel says so."
+        },
+        {
+          "id": "P9-12-A03",
+          "topic": "Land value by click or tap",
+          "source": "LandValueInspector reports only on mouse move; AbstractControllerImpl ignores clicks.",
+          "port": "While the panel is open, a click or tap on the map also reports the pointed ground, so touch screens can inspect land values; it never selects an object or runs a task. Closing the panel (Close, Escape or the menu item) ends the inspection. The pointed location is page state, cleared with the world."
+        },
+        {
+          "id": "P9-12-A04",
+          "topic": "Property dialogs become inspector panels",
+          "source": "Station.onClick and Platform.onClick open the modal StationPropertyDialog / PlatformPropertyDialog (ShowDialog); clicks reach voxels only when no controller is active.",
+          "port": "The non-modal inspector panel with Apply/Cancel drafts and the unsaved-draft guard (P6-08, P6 platform properties); a click in Inspect, the port's no-controller state, opens it. Panels never pause shared time. The inspector also shows the station information that StationPropertyDialog's Information button opened."
+        },
+        {
+          "id": "P9-12-A05",
+          "topic": "Station list",
+          "source": "A docked ListBox of names (Sorted), matched to stations through a parallel sorted list of name + GetHashCode() strings; double-click moves every active map view to the station.",
+          "port": "View → Station list (P6-23): names with stable ids, sorted by localized name then id, keyboard selection, Move to station on double-click or by button, Station properties and the selected station's information. One map view per page (P9-D007). Findings P9-12-F001 and P9-12-F002."
+        },
+        {
+          "id": "P9-12-A06",
+          "topic": "Road accessory and car menu items",
+          "source": "Road → アクセサリ(&A)... and 自動車(&A)... open ControllerForms over the bundled catalogs, which are empty: the type list is empty, the car form disables everything but 撤去, and 撤去 in the accessory form throws on its null builder (P7-24).",
+          "port": "Construction ▾ → Road → Accessories / Cars open Road construction with its Road accessories and cars disclosure expanded and focused. It reports None installed for both and has no control, so the source crash cannot be reached. Optional definitions stay EXTRA-06."
+        }
+      ],
+      "findings": [
+        {
+          "id": "P9-12-F001",
+          "finding": "StationList.StationListBox_DoubleClick indexes stationHashList with SelectedIndex without a check. A double-click on an empty list, or below the items with nothing selected, reads index −1 and throws ArgumentOutOfRangeException. The port disables Move without a selection."
+        },
+        {
+          "id": "P9-12-F002",
+          "finding": "StationList.onNewWorld calls registHandlers again, which adds onStationConstruction to the static StationCollection.OnStationConstruction event once more on each new world without removing the old subscription; Dispose removes one. Each later station construction refreshes the list once per world loaded. Harmless repeated redraws; the port derives the list from the current read."
+        }
+      ],
+      "fixes": [
+        {
+          "id": "P9-12-X01",
+          "topic": "EN inspector \"Owner\" wrap (P7 acceptance, P8 hand-off)",
+          "fix": ".panel-body sets overflow-wrap: anywhere, so a details label could shrink to a split word (\"Owne r\"). Details labels now break only between words (.details dt { overflow-wrap: normal; }).",
+          "files": [
+            "web/src/style.css",
+            "web/tests/browser/inspectors.spec.ts"
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "id": "MAN-A13",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Station data and lists: Inspect click and right click open the station inspector and its information, the platform inspector reaches the host station's information, and View → Station list lists, moves to and inspects stations with stable ids (P6-23); train framing and tracking closed by P9-07; report periods, histories, genre settings and rollover by P8-06/P8-07; land-value inspection by the Land value panel."
+        },
+        {
+          "id": "MAN-A20",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Bank, stocks, subsidiaries, land trading and development tuning are delivered through their source consumers (P7-15/P7-28/P8); appearance modes by P9-05; the empty road accessory and car shells are reached from their Road menu items and disposed (P7-24, P9-12-A06). The balance sheet stays the P8-21 computed view."
+        },
+        {
+          "id": "MAN-E03",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "View lists the station list (駅一覧 → Station list) beside the reports, holdings, bankbook, catalog, tuning, bank, pole and tracking items; station information is the inspector and its right click; multiple map windows are one view (P9-D007)."
+        },
+        {
+          "id": "MAN-W10",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "The land-value report is View → Land value inspection: the pointed ground's current land value, by hover, click or tap (P9-12-A02/A03); sales report tabs and train information were closed by P8-06 and P9-07."
+        },
+        {
+          "id": "DEV-A07",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Category data reconciled in the P9-11 tree; computerCannotBuild stays Manual placement only and the generic null child hidden; the colour test is reachable from View → 色試験列車 (Color-test train settings, P5-25 runtime, P9-03 menu); city inspectors show each definition's author and plugin. DEV-D06 proposals keep no gameplay credit."
+        }
+      ],
+      "texts": [
+        {
+          "path": "plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/src/AssemblyInfo.cs",
+          "count": 10,
+          "disposition": "Assembly metadata attributes (title, company, version, GUID): technical, never shown; P9-15 classifies them.",
+          "step": "P9-15"
+        },
+        {
+          "path": "plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/src/StationList.cs",
+          "count": 5,
+          "disposition": "this.Text = \"駅一覧\" is the Station list panel title (stationList: Station list / 駅一覧); the designer Name values and the name + GetHashCode() lookup strings are internal and never shown.",
+          "step": "P9-15"
+        },
+        {
+          "path": "plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/src/StationListPlugIn.cs",
+          "count": 1,
+          "disposition": "The spare, unregistered StationListPlugIn menu caption (P0-03 source-only); the dockingContent manifest name is the route.",
+          "step": "P9-15"
+        }
+      ],
+      "witnesses": {
+        "station-click": {
+          "destination": "Station.onClick (StationPropertyDialog: name OK/Cancel, Remove, Information) → in Inspect, a click on a station opens its inspector: confirmed name, name draft Apply/Cancel, Remove, the station information and controllers (P6-08/P6-23, P9-12-A04)",
+          "files": [
+            "web/src/App.svelte",
+            "web/src/MapView.svelte",
+            "web/tests/inspectors.test.ts",
+            "web/tests/browser/inspectors.spec.ts",
+            "doc/web-parity-workflow-inspectors.md",
+            "web/src/StationInformation.svelte",
+            "web/tests/browser/station-information.spec.ts"
+          ]
+        },
+        "station-right-click": {
+          "destination": "Station.onRightClick (StationInformationWindow) → in Inspect, a right click on a station opens its inspector scrolled to Station information, which takes focus (P9-12-A01)",
+          "files": [
+            "web/src/App.svelte",
+            "web/src/MapView.svelte",
+            "web/tests/inspectors.test.ts",
+            "web/tests/browser/inspectors.spec.ts",
+            "doc/web-parity-workflow-inspectors.md",
+            "web/src/StationInformation.svelte"
+          ]
+        },
+        "platform-click": {
+          "destination": "Platform.onClick via the FatPlatform/ThinPlatform voxels (PlatformPropertyDialog) → in Inspect, a click on a platform opens its properties: name, host station, bell, left/right, Apply/Cancel and Remove (P6, P9-12-A04)",
+          "files": [
+            "web/src/App.svelte",
+            "web/src/MapView.svelte",
+            "web/tests/inspectors.test.ts",
+            "web/tests/browser/inspectors.spec.ts",
+            "doc/web-parity-workflow-inspectors.md",
+            "web/src/PlatformProperties.svelte",
+            "web/src/lib/platform-properties.ts",
+            "web/tests/browser/platform-properties.spec.ts"
+          ]
+        },
+        "platform-right-click": {
+          "destination": "Platform.onRightClick (empty) and the FatPlatform/ThinPlatform voxels' onRightClick (false) → a right click on a platform does nothing (P9-12-A01)",
+          "files": [
+            "web/src/App.svelte",
+            "web/src/MapView.svelte",
+            "web/tests/inspectors.test.ts",
+            "web/tests/browser/inspectors.spec.ts",
+            "doc/web-parity-workflow-inspectors.md"
+          ]
+        },
+        "station-list": {
+          "destination": "StationList (駅一覧 docking content: sorted ListBox, refreshed on onNewWorld, OnStationConstruction and station changes; double-click moves the active map) → View → Station list: the sorted list with stable ids, live renames/additions/removals, cleared on world replacement, Move to station on double-click or button, Station properties and the selected station's information (P6-23, P9-12-A05)",
+          "files": [
+            "web/src/StationList.svelte",
+            "web/src/lib/station-information.ts",
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/tests/browser/station-information.spec.ts",
+            "doc/web-parity-workflow-inspectors.md"
+          ]
+        },
+        "road-extension-menu": {
+          "destination": "RoadAccessory/DummyCars MenuContributionImpl (Road → アクセサリ(&A)... / 自動車(&A)...) → Construction ▾ → Road → Accessories / Cars open Road construction with its Road accessories and cars disclosure expanded and focused (P9-12-A06)",
+          "files": [
+            "web/src/App.svelte",
+            "web/src/MapView.svelte",
+            "web/tests/inspectors.test.ts",
+            "web/tests/browser/inspectors.spec.ts",
+            "doc/web-parity-workflow-inspectors.md",
+            "web/src/lib/game-ui.ts",
+            "web/src/TrackControls.svelte",
+            "web/src/RoadExtensions.svelte"
+          ]
+        },
+        "road-extension-form": {
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)",
+          "files": [
+            "web/src/RoadExtensions.svelte",
+            "web/src/lib/road-extensions.ts",
+            "web/tests/browser/road-topology.spec.ts",
+            "doc/web-parity-road-extensions.md"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "id": "exav-883cf7d-trunk:ui:plugins/jp.co.tripod.chiname.lib/src/DummyCars/ControllerForm.cs:2442:this.typeBox:SelectedIndexChanged:onTypeChanged",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:plugins/jp.co.tripod.chiname.lib/src/DummyCars/ControllerForm.cs:3724:this.buttonRemove:CheckedChanged:onColorChanged",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:plugins/jp.co.tripod.chiname.lib/src/DummyCars/ControllerForm.cs:4288:this.buttonPlace:CheckedChanged:onColorChanged",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs:420:item:Click:onClick",
+          "disposition": "p9-closure",
+          "binding": "road-extension-menu",
+          "destination": "RoadAccessory/DummyCars MenuContributionImpl (Road → アクセサリ(&A)... / 自動車(&A)...) → Construction ▾ → Road → Accessories / Cars open Road construction with its Road accessories and cars disclosure expanded and focused (P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/ControllerForm.cs:2118:this.typeBox:SelectedIndexChanged:onTypeChanged",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/ControllerForm.cs:3179:this.buttonRemove:CheckedChanged:onTypeChanged",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/ControllerForm.cs:3742:this.buttonPlace:CheckedChanged:onTypeChanged",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs:423:item:Click:onClick",
+          "disposition": "p9-closure",
+          "binding": "road-extension-menu",
+          "destination": "RoadAccessory/DummyCars MenuContributionImpl (Road → アクセサリ(&A)... / 自動車(&A)...) → Construction ▾ → Road → Accessories / Cars open Road construction with its Road accessories and cars disclosure expanded and focused (P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/world/rail/FatPlatform.cs:input-hook:public override bool onClick():1",
+          "disposition": "p9-closure",
+          "binding": "platform-click",
+          "destination": "Platform.onClick via the FatPlatform/ThinPlatform voxels (PlatformPropertyDialog) → in Inspect, a click on a platform opens its properties: name, host station, bell, left/right, Apply/Cancel and Remove (P6, P9-12-A04)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/world/rail/FatPlatform.cs:input-hook:public override bool onRightClick():1",
+          "disposition": "p9-closure",
+          "binding": "platform-right-click",
+          "destination": "Platform.onRightClick (empty) and the FatPlatform/ThinPlatform voxels' onRightClick (false) → a right click on a platform does nothing (P9-12-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/world/rail/Platform.cs:input-hook:public void onClick():1",
+          "disposition": "p9-closure",
+          "binding": "platform-click",
+          "destination": "Platform.onClick via the FatPlatform/ThinPlatform voxels (PlatformPropertyDialog) → in Inspect, a click on a platform opens its properties: name, host station, bell, left/right, Apply/Cancel and Remove (P6, P9-12-A04)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/world/rail/Platform.cs:input-hook:public void onRightClick():1",
+          "disposition": "p9-closure",
+          "binding": "platform-right-click",
+          "destination": "Platform.onRightClick (empty) and the FatPlatform/ThinPlatform voxels' onRightClick (false) → a right click on a platform does nothing (P9-12-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/world/rail/Station.cs:input-hook:public override bool onClick():1",
+          "disposition": "p9-closure",
+          "binding": "station-click",
+          "destination": "Station.onClick (StationPropertyDialog: name OK/Cancel, Remove, Information) → in Inspect, a click on a station opens its inspector: confirmed name, name draft Apply/Cancel, Remove, the station information and controllers (P6-08/P6-23, P9-12-A04)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/world/rail/Station.cs:input-hook:public override bool onRightClick():1",
+          "disposition": "p9-closure",
+          "binding": "station-right-click",
+          "destination": "Station.onRightClick (StationInformationWindow) → in Inspect, a right click on a station opens its inspector scrolled to Station information, which takes focus (P9-12-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/world/rail/ThinPlatform.cs:input-hook:public override bool onClick():1",
+          "disposition": "p9-closure",
+          "binding": "platform-click",
+          "destination": "Platform.onClick via the FatPlatform/ThinPlatform voxels (PlatformPropertyDialog) → in Inspect, a click on a platform opens its properties: name, host station, bell, left/right, Apply/Cancel and Remove (P6, P9-12-A04)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/world/rail/ThinPlatform.cs:input-hook:public override bool onRightClick():1",
+          "disposition": "p9-closure",
+          "binding": "platform-right-click",
+          "destination": "Platform.onRightClick (empty) and the FatPlatform/ThinPlatform voxels' onRightClick (false) → a right click on a platform does nothing (P9-12-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/DummyCars/ControllerForm.cs:control:this.typeBox = new System.Windows.Forms.ComboBox(:1",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/DummyCars/ControllerForm.cs:control:this.buttonRemove = new System.Windows.Forms.RadioButton(:1",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/DummyCars/ControllerForm.cs:control:this.buttonPlace = new System.Windows.Forms.RadioButton(:1",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/DummyCars/ControllerForm.cs:control:this.colSelector = new freetrain.controls.IndexSelector(:1",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/DummyCars/ControllerForm.cs:delegate:new System.EventHandler(this.onTypeChanged):1",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/DummyCars/ControllerForm.cs:delegate:new System.EventHandler(this.onColorChanged):1",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/DummyCars/ControllerForm.cs:delegate:new System.EventHandler(this.onColorChanged):2",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/DummyCars/ControllerForm.cs:delegate:new System.EventHandler(this.onColorChanged):3",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs:control:item = new MenuItem(:1",
+          "disposition": "p9-closure",
+          "binding": "road-extension-menu",
+          "destination": "RoadAccessory/DummyCars MenuContributionImpl (Road → アクセサリ(&A)... / 自動車(&A)...) → Construction ▾ → Road → Accessories / Cars open Road construction with its Road accessories and cars disclosure expanded and focused (P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs:delegate:new System.EventHandler(onClick):1",
+          "disposition": "p9-closure",
+          "binding": "road-extension-menu",
+          "destination": "RoadAccessory/DummyCars MenuContributionImpl (Road → アクセサリ(&A)... / 自動車(&A)...) → Construction ▾ → Road → Accessories / Cars open Road construction with its Road accessories and cars disclosure expanded and focused (P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs:input-hook:private void onClick( object sender, EventArgs e ):1",
+          "disposition": "p9-closure",
+          "binding": "road-extension-menu",
+          "destination": "RoadAccessory/DummyCars MenuContributionImpl (Road → アクセサリ(&A)... / 自動車(&A)...) → Construction ▾ → Road → Accessories / Cars open Road construction with its Road accessories and cars disclosure expanded and focused (P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/ControllerForm.cs:control:this.typeBox = new System.Windows.Forms.ComboBox(:1",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/ControllerForm.cs:control:this.buttonRemove = new System.Windows.Forms.RadioButton(:1",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/ControllerForm.cs:control:this.buttonPlace = new System.Windows.Forms.RadioButton(:1",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/ControllerForm.cs:delegate:new System.EventHandler(this.onTypeChanged):1",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/ControllerForm.cs:delegate:new System.EventHandler(this.onTypeChanged):2",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/ControllerForm.cs:delegate:new System.EventHandler(this.onTypeChanged):3",
+          "disposition": "p9-closure",
+          "binding": "road-extension-form",
+          "destination": "RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, EXAV-ACTION-010, P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs:control:item = new MenuItem(:1",
+          "disposition": "p9-closure",
+          "binding": "road-extension-menu",
+          "destination": "RoadAccessory/DummyCars MenuContributionImpl (Road → アクセサリ(&A)... / 自動車(&A)...) → Construction ▾ → Road → Accessories / Cars open Road construction with its Road accessories and cars disclosure expanded and focused (P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs:delegate:new System.EventHandler(onClick):1",
+          "disposition": "p9-closure",
+          "binding": "road-extension-menu",
+          "destination": "RoadAccessory/DummyCars MenuContributionImpl (Road → アクセサリ(&A)... / 自動車(&A)...) → Construction ▾ → Road → Accessories / Cars open Road construction with its Road accessories and cars disclosure expanded and focused (P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs:input-hook:private void onClick( object sender, EventArgs e ):1",
+          "disposition": "p9-closure",
+          "binding": "road-extension-menu",
+          "destination": "RoadAccessory/DummyCars MenuContributionImpl (Road → アクセサリ(&A)... / 自動車(&A)...) → Construction ▾ → Road → Accessories / Cars open Road construction with its Road accessories and cars disclosure expanded and focused (P9-12-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/src/StationList.cs:control:this.StationListBox = new System.Windows.Forms.ListBox(:1",
+          "disposition": "p9-closure",
+          "binding": "station-list",
+          "destination": "StationList (駅一覧 docking content: sorted ListBox, refreshed on onNewWorld, OnStationConstruction and station changes; double-click moves the active map) → View → Station list: the sorted list with stable ids, live renames/additions/removals, cleared on world replacement, Move to station on double-click or button, Station properties and the selected station's information (P6-23, P9-12-A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/src/StationList.cs:delegate:new EventHandler(onNewWorld):1",
+          "disposition": "p9-closure",
+          "binding": "station-list",
+          "destination": "StationList (駅一覧 docking content: sorted ListBox, refreshed on onNewWorld, OnStationConstruction and station changes; double-click moves the active map) → View → Station list: the sorted list with stable ids, live renames/additions/removals, cleared on world replacement, Move to station on double-click or button, Station properties and the selected station's information (P6-23, P9-12-A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/src/StationList.cs:delegate:new EventHandler(onStationConstruction):1",
+          "disposition": "p9-closure",
+          "binding": "station-list",
+          "destination": "StationList (駅一覧 docking content: sorted ListBox, refreshed on onNewWorld, OnStationConstruction and station changes; double-click moves the active map) → View → Station list: the sorted list with stable ids, live renames/additions/removals, cleared on world replacement, Move to station on double-click or button, Station properties and the selected station's information (P6-23, P9-12-A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/src/StationList.cs:delegate:new EventHandler(onStationConstruction):2",
+          "disposition": "p9-closure",
+          "binding": "station-list",
+          "destination": "StationList (駅一覧 docking content: sorted ListBox, refreshed on onNewWorld, OnStationConstruction and station changes; double-click moves the active map) → View → Station list: the sorted list with stable ids, live renames/additions/removals, cleared on world replacement, Move to station on double-click or button, Station properties and the selected station's information (P6-23, P9-12-A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/src/StationList.cs:delegate:new EventHandler(onNewWorld):2",
+          "disposition": "p9-closure",
+          "binding": "station-list",
+          "destination": "StationList (駅一覧 docking content: sorted ListBox, refreshed on onNewWorld, OnStationConstruction and station changes; double-click moves the active map) → View → Station list: the sorted list with stable ids, live renames/additions/removals, cleared on world replacement, Move to station on double-click or button, Station properties and the selected station's information (P6-23, P9-12-A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/src/StationList.cs:delegate:new System.EventHandler(this.StationListBox_DoubleClick):1",
+          "disposition": "p9-closure",
+          "binding": "station-list",
+          "destination": "StationList (駅一覧 docking content: sorted ListBox, refreshed on onNewWorld, OnStationConstruction and station changes; double-click moves the active map) → View → Station list: the sorted list with stable ids, live renames/additions/removals, cleared on world replacement, Move to station on double-click or button, Station properties and the selected station's information (P6-23, P9-12-A05)"
+        }
+      ]
     }
   },
   "inputs": [

@@ -67,6 +67,8 @@ p { margin: 8px 0; }
 .details { display: grid; gap: 4px; margin: 8px 0; }
 .details div { display: flex; justify-content: space-between; gap: 8px; }
 dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted); }
+/* P9-12: .panel-body breaks anywhere, which let a narrow label column split a word (EN inspector "Owne r", P7). Labels break only between words. */
+.details dt { overflow-wrap: normal; }
 .catalog { display: grid; gap: 4px; list-style: none; padding: 2px; margin: 0; }
 .catalog button { width: 100%; text-align: start; display: flex; align-items: center; gap: 8px; }
 .catalog strong, .catalog small { display: block; }

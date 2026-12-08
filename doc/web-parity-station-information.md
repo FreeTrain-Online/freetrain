@@ -6,6 +6,10 @@ information/list slice; full histories and development reports remain P8.
 Save10, protocol9 socket state, content identity and station simulation semantics
 are unchanged. The new HTTP read is additive.
 
+**P9-12 update (8 December 2026).** The list is View → Station list (P9-03 moved it from
+Game). In Inspect, a right click on a station opens its inspector at Station information
+(`Station.onRightClick`); see [remaining inspectors](web-parity-workflow-inspectors.md).
+
 ## Source and presentation
 
 Authority remains stable ExAV `883cf7d81cf49db25ff38cd3a25d0f140afe31a0`:

@@ -1665,6 +1665,202 @@ def build_categories(review):
     }
 
 
+INSPECTOR_DOC = 'doc/web-parity-workflow-inspectors.md'
+INSPECTOR_SPEC = BR + 'inspectors.spec.ts'
+INSPECTOR_CORE = [UI + 'App.svelte', UI + 'MapView.svelte', UT + 'inspectors.test.ts', INSPECTOR_SPEC, INSPECTOR_DOC]
+INSPECTOR_DESTINATIONS = {
+    'station-click': ('Station.onClick (StationPropertyDialog: name OK/Cancel, Remove, Information) → in Inspect, a click on a station opens '
+                      'its inspector: confirmed name, name draft Apply/Cancel, Remove, the station information and controllers (P6-08/P6-23, '
+                      'P9-12-A04)', INSPECTOR_CORE + [UI + 'StationInformation.svelte', BR + 'station-information.spec.ts']),
+    'station-right-click': ('Station.onRightClick (StationInformationWindow) → in Inspect, a right click on a station opens its inspector '
+                            'scrolled to Station information, which takes focus (P9-12-A01)',
+                            INSPECTOR_CORE + [UI + 'StationInformation.svelte']),
+    'platform-click': ('Platform.onClick via the FatPlatform/ThinPlatform voxels (PlatformPropertyDialog) → in Inspect, a click on a '
+                       'platform opens its properties: name, host station, bell, left/right, Apply/Cancel and Remove (P6, P9-12-A04)',
+                       INSPECTOR_CORE + [UI + 'PlatformProperties.svelte', UI + 'lib/platform-properties.ts', BR + 'platform-properties.spec.ts']),
+    'platform-right-click': ('Platform.onRightClick (empty) and the FatPlatform/ThinPlatform voxels\' onRightClick (false) → a right click on '
+                             'a platform does nothing (P9-12-A01)', INSPECTOR_CORE),
+    'station-list': ('StationList (駅一覧 docking content: sorted ListBox, refreshed on onNewWorld, OnStationConstruction and station '
+                     'changes; double-click moves the active map) → View → Station list: the sorted list with stable ids, live '
+                     'renames/additions/removals, cleared on world replacement, Move to station on double-click or button, Station '
+                     'properties and the selected station\'s information (P6-23, P9-12-A05)',
+                     [UI + 'StationList.svelte', UI + 'lib/station-information.ts', UI + 'lib/game-ui.ts', UI + 'App.svelte',
+                      BR + 'station-information.spec.ts', INSPECTOR_DOC]),
+    'road-extension-menu': ('RoadAccessory/DummyCars MenuContributionImpl (Road → アクセサリ(&A)... / 自動車(&A)...) → Construction ▾ → Road → '
+                            'Accessories / Cars open Road construction with its Road accessories and cars disclosure expanded and focused '
+                            '(P9-12-A06)', INSPECTOR_CORE + [UI + 'lib/game-ui.ts', UI + 'TrackControls.svelte', UI + 'RoadExtensions.svelte']),
+    'road-extension-form': ('RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → '
+                            'recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, '
+                            'EXAV-ACTION-010, P9-12-A06)', [UI + 'RoadExtensions.svelte', UI + 'lib/road-extensions.ts',
+                                                           BR + 'road-topology.spec.ts', 'doc/web-parity-road-extensions.md']),
+}
+_RAIL = r'core/world/rail/'
+_CLICK = r':input-hook:public (override bool|void) onClick\(\):'
+_RIGHT = r':input-hook:public (override bool|void) onRightClick\(\):'
+_ROADX = r'plugins/jp\.co\.tripod\.chiname\.lib/src/(RoadAccessory|DummyCars)/'
+INSPECTOR_RULES = [
+    (rf'^surface:{_RAIL}Station\.cs{_CLICK}', 'station-click'),
+    (rf'^surface:{_RAIL}Station\.cs{_RIGHT}', 'station-right-click'),
+    (rf'^surface:{_RAIL}(Fat|Thin)?Platform\.cs{_CLICK}', 'platform-click'),
+    (rf'^surface:{_RAIL}(Fat|Thin)?Platform\.cs{_RIGHT}', 'platform-right-click'),
+    (r'^surface:plugins/jp\.sourceforge\.freetrain-exav\.plugin\.tools\.stationlist/src/StationList\.cs:', 'station-list'),
+    (rf'^(ui|surface):{_ROADX}MenuContributionImpl\.cs:', 'road-extension-menu'),
+    (rf'^(ui|surface):{_ROADX}ControllerForm\.cs:', 'road-extension-form'),
+]
+INSPECTOR_ADAPTATIONS = [
+    {'id': 'P9-12-A01', 'topic': 'Right click on the map',
+     'source': 'With no controller, MapView passes a right click to each voxel down the clicked column (heightCutHeight to 0) until one '
+               'returns true. Only Station.onRightClick does: it opens a StationInformationWindow. Platform.onRightClick is empty and the '
+               'platform voxels, Traffic, roads, structures, half voxels and the stadium all return false.',
+     'port': 'In Inspect, a right click (secondary button without a drag pan, P9-06-A03) on a station opens its inspector scrolled to '
+             'Station information, which takes focus; on any other object it does nothing. The port picks the object drawn under the '
+             'pointer (the left-click pick), so an object drawn over a station keeps the click instead of passing it down the column. '
+             'The context menu stays suppressed. A tap or click opens the same inspector, information included, and the Station list\'s '
+             'Station properties is the keyboard route.'},
+    {'id': 'P9-12-A02', 'topic': 'Land value readout',
+     'source': 'View → 地価の検査 activates LandValueInspector, a controller window reading カーソルを移動して地価を表示. Each mouse move writes '
+               '地価：<World.landValue[loc]> to the status bar for the ground under the cursor (GroundDisambiguator).',
+     'port': 'View → Land value inspection opens a Land value inspection panel with the same hint. Moving the pointer over the map shows '
+             'the pointed ground location and its current land value (with its ownership, as the inspector shows it) in the panel, '
+             'because the port retired its status line for the news ticker (OWNER-MESSAGE-TICKER-2026-12-08), which keeps a history. '
+             'The value is the authoritative land query the inspector already uses (P7-06/P7-15); a reply for an earlier location '
+             'is never shown beside a newer one. Available to every role; in worlds without land values the panel says so.'},
+    {'id': 'P9-12-A03', 'topic': 'Land value by click or tap',
+     'source': 'LandValueInspector reports only on mouse move; AbstractControllerImpl ignores clicks.',
+     'port': 'While the panel is open, a click or tap on the map also reports the pointed ground, so touch screens can inspect land '
+             'values; it never selects an object or runs a task. Closing the panel (Close, Escape or the menu item) ends the '
+             'inspection. The pointed location is page state, cleared with the world.'},
+    {'id': 'P9-12-A04', 'topic': 'Property dialogs become inspector panels',
+     'source': 'Station.onClick and Platform.onClick open the modal StationPropertyDialog / PlatformPropertyDialog (ShowDialog); clicks '
+               'reach voxels only when no controller is active.',
+     'port': 'The non-modal inspector panel with Apply/Cancel drafts and the unsaved-draft guard (P6-08, P6 platform properties); a '
+             'click in Inspect, the port\'s no-controller state, opens it. Panels never pause shared time. The inspector also shows '
+             'the station information that StationPropertyDialog\'s Information button opened.'},
+    {'id': 'P9-12-A05', 'topic': 'Station list',
+     'source': 'A docked ListBox of names (Sorted), matched to stations through a parallel sorted list of name + GetHashCode() strings; '
+               'double-click moves every active map view to the station.',
+     'port': 'View → Station list (P6-23): names with stable ids, sorted by localized name then id, keyboard selection, Move to station '
+             'on double-click or by button, Station properties and the selected station\'s information. One map view per page '
+             '(P9-D007). Findings P9-12-F001 and P9-12-F002.'},
+    {'id': 'P9-12-A06', 'topic': 'Road accessory and car menu items',
+     'source': 'Road → アクセサリ(&A)... and 自動車(&A)... open ControllerForms over the bundled catalogs, which are empty: the type list is '
+               'empty, the car form disables everything but 撤去, and 撤去 in the accessory form throws on its null builder (P7-24).',
+     'port': 'Construction ▾ → Road → Accessories / Cars open Road construction with its Road accessories and cars disclosure expanded and '
+             'focused. It reports None installed for both and has no control, so the source crash cannot be reached. Optional '
+             'definitions stay EXTRA-06.'},
+]
+INSPECTOR_FINDINGS = [
+    {'id': 'P9-12-F001', 'finding': 'StationList.StationListBox_DoubleClick indexes stationHashList with SelectedIndex without a check. A '
+                                    'double-click on an empty list, or below the items with nothing selected, reads index −1 and throws '
+                                    'ArgumentOutOfRangeException. The port disables Move without a selection.'},
+    {'id': 'P9-12-F002', 'finding': 'StationList.onNewWorld calls registHandlers again, which adds onStationConstruction to the static '
+                                    'StationCollection.OnStationConstruction event once more on each new world without removing the '
+                                    'old subscription; Dispose removes one. Each later station construction refreshes the list once per '
+                                    'world loaded. Harmless repeated redraws; the port derives the list from the current read.'},
+]
+INSPECTOR_FIXES = [
+    {'id': 'P9-12-X01', 'topic': 'EN inspector "Owner" wrap (P7 acceptance, P8 hand-off)',
+     'fix': '.panel-body sets overflow-wrap: anywhere, so a details label could shrink to a split word ("Owne r"). Details labels now '
+            'break only between words (.details dt { overflow-wrap: normal; }).', 'files': [UI + 'style.css', INSPECTOR_SPEC]},
+]
+INSPECTOR_ROWS = {
+    'MAN-A13': ('closed', [], 'Station data and lists: Inspect click and right click open the station inspector and its information, the '
+                              'platform inspector reaches the host station\'s information, and View → Station list lists, moves to and '
+                              'inspects stations with stable ids (P6-23); train framing and tracking closed by P9-07; report periods, '
+                              'histories, genre settings and rollover by P8-06/P8-07; land-value inspection by the Land value panel.'),
+    'MAN-A20': ('closed', [], 'Bank, stocks, subsidiaries, land trading and development tuning are delivered through their source consumers '
+                              '(P7-15/P7-28/P8); appearance modes by P9-05; the empty road accessory and car shells are reached from '
+                              'their Road menu items and disposed (P7-24, P9-12-A06). The balance sheet stays the P8-21 computed view.'),
+    'MAN-E03': ('closed', [], 'View lists the station list (駅一覧 → Station list) beside the reports, holdings, bankbook, catalog, tuning, '
+                              'bank, pole and tracking items; station information is the inspector and its right click; multiple map '
+                              'windows are one view (P9-D007).'),
+    'MAN-W10': ('closed', [], 'The land-value report is View → Land value inspection: the pointed ground\'s current land value, by hover, '
+                              'click or tap (P9-12-A02/A03); sales report tabs and train information were closed by P8-06 and P9-07.'),
+    'DEV-A07': ('closed', [], 'Category data reconciled in the P9-11 tree; computerCannotBuild stays Manual placement only and the generic '
+                              'null child hidden; the colour test is reachable from View → 色試験列車 (Color-test train settings, P5-25 '
+                              'runtime, P9-03 menu); city inspectors show each definition\'s author and plugin. DEV-D06 proposals keep '
+                              'no gameplay credit.'),
+}
+INSPECTOR_TEXTS = {
+    'AssemblyInfo.cs': 'Assembly metadata attributes (title, company, version, GUID): technical, never shown; P9-15 classifies them.',
+    'StationList.cs': 'this.Text = "駅一覧" is the Station list panel title (stationList: Station list / 駅一覧); the designer Name values and '
+                      'the name + GetHashCode() lookup strings are internal and never shown.',
+    'StationListPlugIn.cs': 'The spare, unregistered StationListPlugIn menu caption (P0-03 source-only); the dockingContent manifest name is '
+                            'the route.',
+}
+
+
+def build_inspectors(review):
+    compiled = [(re.compile(p), d) for p, d in INSPECTOR_RULES]
+    used, actions = set(), []
+    for action in review['actions']:
+        if action.get('step') != 'P9-12' or action['disposition'] not in ('p9-residue', 'p9-closure'):
+            continue
+        local = action['id'][len(M):]
+        match = next(((i, d) for i, (p, d) in enumerate(compiled) if p.search(local)), None)
+        if match is None:
+            raise ValueError('Unbound P9-12 action: ' + action['id'])
+        used.add(match[0])
+        actions.append({'id': action['id'], 'disposition': action['disposition'], 'binding': match[1],
+                        'destination': INSPECTOR_DESTINATIONS[match[1]][0]})
+    unused = [INSPECTOR_RULES[i][0] for i in range(len(INSPECTOR_RULES)) if i not in used]
+    if unused:
+        raise ValueError('Rule matches nothing: ' + unused[0])
+    step = review['steps']['P9-12']
+    counts = {'residue': sum(a['disposition'] == 'p9-residue' for a in actions), 'closure': sum(a['disposition'] == 'p9-closure' for a in actions)}
+    if counts != {'residue': step.get('residueActions', 0), 'closure': step['closureActions']}:
+        raise ValueError(f'P9-12 denominators changed: {counts}')
+    if sorted(INSPECTOR_ROWS) != sorted(step['rows']):
+        raise ValueError('P9-12 rows differ from the review')
+    texts = [t for t in review['texts'] if t.get('consumer') == 'P9-12']
+    if sum(t['count'] for t in texts) != step['consumerTexts'] or sorted({t['path'].rsplit('/', 1)[1] for t in texts}) != sorted(INSPECTOR_TEXTS):
+        raise ValueError('P9-12 consumer texts changed')
+    for binding, (_, witnesses) in INSPECTOR_DESTINATIONS.items():
+        for path in witnesses:
+            if not (ROOT / path).exists():
+                raise ValueError(f'Missing witness for {binding}: {path}')
+    source = {name: (ROOT / UI / name).read_text(encoding='utf-8')
+              for name in ('lib/game-ui.ts', 'MapView.svelte', 'App.svelte', 'style.css', 'LandValueInspection.svelte', 'TrackControls.svelte')}
+    if "panel('core/world/development/LandValueInspectorPlugin.cs', 'menuLandValue', 'landValue')" not in source['lib/game-ui.ts']:
+        raise ValueError('View → Land value inspection no longer opens its panel')
+    for menu in ('RoadAccessory', 'DummyCars'):
+        if f"{menu}/MenuContributionImpl.cs', " not in source['lib/game-ui.ts'] or "{ tool: 'road', section: 'extensions' }" not in source['lib/game-ui.ts']:
+            raise ValueError(f'The {menu} menu item no longer opens the road extensions disclosure')
+    if "if(section==='extensions'){if(infrastructure==='road')roadExtensions?.reveal();return;}" not in source['TrackControls.svelte']:
+        raise ValueError('Road construction no longer reveals the extensions disclosure')
+    if 'event.button === 2' not in source['MapView.svelte'] or "tool === 'inspect' && !landProbe" not in source['MapView.svelte']:
+        raise ValueError('Inspect no longer dispatches the right click')
+    if "if (selection?.kind === 'station') select(selection, true);" not in source['App.svelte']:
+        raise ValueError('A right click no longer opens only a station\'s information')
+    if '.details dt { overflow-wrap: normal; }' not in source['style.css']:
+        raise ValueError('Details labels may split words again (EN "Owner" wrap)')
+    if 'localStorage' in source['LandValueInspection.svelte'] or "pickLocation(p, { kind: 'ground' })" not in source['MapView.svelte']:
+        raise ValueError('The land value probe must pick ground and stay page state')
+    profile = json.loads((ROOT / UI / 'generated/city-profile.json').read_bytes())
+    extensions = {e['sourceType']: len(e['definitions']) for e in profile['roadExtensions']}
+    if extensions != {'roadAccessory': 0, 'DummyCar': 0}:
+        raise ValueError(f'Road extension catalogs are no longer empty: {extensions}')
+    return {
+        'title': step['title'],
+        'status': 'delivered',
+        'deliveredOn': '2026-12-08',
+        'scope': 'bundled browser/portable',
+        'runtimeStatus': 'Station and platform click inspectors, the station right click (Station information), View → Station list, '
+                         'View → Land value inspection with its pointed-location readout, and the Road accessory/car menu items on their '
+                         'empty disclosure; the EN inspector label wrap fixed. No simulation, protocol, save or content change.',
+        'counts': {**counts, 'rows': len(INSPECTOR_ROWS), 'consumerTexts': step['consumerTexts']},
+        'roadExtensions': extensions,
+        'adaptations': INSPECTOR_ADAPTATIONS,
+        'findings': INSPECTOR_FINDINGS,
+        'fixes': INSPECTOR_FIXES,
+        'rows': [{'id': k, 'status': v[0], 'remaining': v[1], 'evidence': v[2]} for k, v in INSPECTOR_ROWS.items()],
+        'texts': [{'path': t['path'], 'count': t['count'], 'disposition': INSPECTOR_TEXTS[t['path'].rsplit('/', 1)[1]], 'step': t['step']}
+                  for t in texts],
+        'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in INSPECTOR_DESTINATIONS.items()},
+        'actions': actions,
+    }
+
+
 def fixture_texts(fixtures):
     """Map every menu source id used by the port to its literal P9-02 fixture text."""
     cases = {c['id']: c for c in fixtures['groups']['menus']['cases']}
@@ -1824,7 +2020,7 @@ def build():
         }, 'P9-04': build_clock(review, fixtures), 'P9-05': build_appearance(review, fixtures),
             'P9-06': build_map_view(review, fixtures), 'P9-07': build_tracking(review), 'P9-08': build_messages(review, fixtures),
             'P9-09': build_sound(review, fixtures), 'P9-10': build_catalog(review),
-            'P9-11': build_categories(review)},
+            'P9-11': build_categories(review), 'P9-12': build_inspectors(review)},
         'inputs': [{'path': p, 'sha256': sha(p)} for p in (REVIEW, FIXTURES, CLOCK_RESULTS)],
     }
 
@@ -1873,6 +2069,9 @@ def main(argv=None):
     k = record['slices']['P9-11']
     print(f"P9-11: {k['counts']['closure']} closure actions, {k['counts']['taxonomyCategories']} source categories, "
           f"{len(k['rows'])} rows, {len(k['adaptations'])} adaptations")
+    n = record['slices']['P9-12']
+    print(f"P9-12: {n['counts']['closure']} closure actions, {len(n['rows'])} rows, {len(n['adaptations'])} adaptations, "
+          f"{len(n['findings'])} findings")
 
 
 if __name__ == '__main__':

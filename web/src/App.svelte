@@ -1,5 +1,6 @@
 <script lang="ts">
   import LandValue from './LandValue.svelte';
+  import LandValueInspection from './LandValueInspection.svelte';
   import {fenceName,fenceSides} from './lib/fence-edit.ts';
   import RoadStyleDetails from './RoadStyleDetails.svelte';
   import {roadDirections,roadMask} from './lib/road-art.ts';
@@ -153,6 +154,8 @@
   function openErrorReport(source: HTMLElement | undefined, error: { message?: string; details?: string }) { errorReportOrigin = source; errorReportOpen = error; }
   let colorDraft=$state<{configuration:import('./generated/contracts.ts').FleetColorTest;expectedRevision:string;epoch:string}>();
   let informationStationId=$state<string>();
+  // P9-12: the ground last reported to the Land value inspection panel (local, cleared with the world).
+  let landProbe=$state<import('./generated/contracts.ts').Position>();
   let informationTrainId=$state<string>(),followingTrainId=$state<string>();
   function chooseInformationTrain(id:string){informationTrainId=id;}
   // P9-03: the open menu. Wide layouts show ExAV's seven menus as command-bar launchers;
@@ -247,7 +250,7 @@
   $effect(() => { if (!live) { catalogOpen = false; panel = undefined; menu = undefined; mapSelection = undefined; navigation = undefined; creditsOpen = false; optionalCredits = undefined; licenseOpen = false; } });
   $effect(() => {
     if (read) {
-      if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); effects.reset(); if (panel === 'inspector') panel = undefined; menu = undefined; mapSelection = undefined; informationStationId=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; bankruptcyNotices=[]; loanNotices=[]; newsNotices=[]; sharesSelection=undefined; navigation = undefined; }
+      if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); effects.reset(); if (panel === 'inspector') panel = undefined; menu = undefined; mapSelection = undefined; informationStationId=undefined; landProbe=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; bankruptcyNotices=[]; loanNotices=[]; newsNotices=[]; sharesSelection=undefined; navigation = undefined; }
       previousEpoch = read.worldEpoch;
     }
   });
@@ -376,17 +379,32 @@
     if (panel === 'fleet') { launcher = source; fleetControls?.enter(tab); return; }
     request(() => { launcher = source; panel = 'fleet'; void tick().then(() => { if (panel === 'fleet') fleetControls?.enter(tab); }); });
   }
-  function select(selection: Selection | undefined) {
+  // P9-12: Station.onRightClick opens StationInformationWindow; every other voxel's onRightClick
+  // returns false, so a right click elsewhere does nothing (P9-12-A01).
+  function inspectInformation(selection: Selection | undefined) {
+    if (selection?.kind === 'station') select(selection, true);
+  }
+  function focusInspector(information: boolean) {
+    void tick().then(() => {
+      document.querySelector<HTMLElement>('.primary-panel h2')?.focus({ preventScroll: true });
+      // A newly opened PanelFrame focuses its heading after this tick; Station information follows it.
+      if (information) requestAnimationFrame(() => {
+        const target = document.querySelector<HTMLElement>('.primary-panel .station-information h3');
+        if (target) { target.focus({ preventScroll: true }); target.scrollIntoView({ block: 'start' }); }
+      });
+    });
+  }
+  function select(selection: Selection | undefined, information = false) {
     if (selection?.kind === mapSelection?.kind && selection?.id === mapSelection?.id &&
       (selection?.kind!=='station'&&selection?.kind!=='building'||selection.position.x===mapSelection!.position.x&&selection.position.y===mapSelection!.position.y&&selection.position.z===mapSelection!.position.z) &&
       (selection?.kind!=='train'||!('carId' in selection)||mapSelection?.kind==='train'&&'carId' in mapSelection&&selection.carId===mapSelection.carId) &&
-      (selection?.kind!=='railway'||mapSelection?.kind==='railway'&&selection.component===mapSelection.component&&selection.position.x===mapSelection.position.x&&selection.position.y===mapSelection.position.y&&selection.position.z===mapSelection.position.z)) { if (selection) { panel = 'inspector'; menu = undefined; } return; }
+      (selection?.kind!=='railway'||mapSelection?.kind==='railway'&&selection.component===mapSelection.component&&selection.position.x===mapSelection.position.x&&selection.position.y===mapSelection.position.y&&selection.position.z===mapSelection.position.z)) { if (selection) { panel = 'inspector'; menu = undefined; if (information) focusInspector(true); } return; }
     request(() => {
       mapSelection = selection;
       if(selection?.kind==='train')informationTrainId=selection.id;
       if (selection?.kind === 'station') {informationStationId=selection.id;model.selectStation(selection.id);}
       launcher = document.querySelector('canvas') ?? undefined;
-      if (selection) { panel = 'inspector'; void tick().then(() => document.querySelector<HTMLElement>('.primary-panel h2')?.focus({ preventScroll: true })); }
+      if (selection) { panel = 'inspector'; focusInspector(information); }
     });
   }
   // A task's Choose from catalog names its own category (P9-10).
@@ -588,7 +606,7 @@
     </div>
   {/if}
   <main class="map-stage" class:fleet-open={panel==='fleet'} class:fleet-picking={panel==='fleet'&&deploymentPicking} class:with-catalog={live && catalogOpen && !panel}>
-    <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} informationTrainId={informationTrainId} oninformationselect={chooseInformationTrain} inputSuspended={synchronizing || !!menu || !!navigation || creditsOpen || !!optionalCredits || licenseOpen} selection={mapSelection} onfleet={openFleet} fleetTab={panel === 'fleet' ? fleetTab : undefined} bind:appearanceChoice ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog}>
+    <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} landProbe={panel==='landValue'} onlandprobe={p=>{if(landProbe?.x!==p.x||landProbe?.y!==p.y||landProbe?.z!==p.z)landProbe={...p};}} onsecondary={inspectInformation} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} informationTrainId={informationTrainId} oninformationselect={chooseInformationTrain} inputSuspended={synchronizing || !!menu || !!navigation || creditsOpen || !!optionalCredits || licenseOpen} selection={mapSelection} onfleet={openFleet} fleetTab={panel === 'fleet' ? fleetTab : undefined} bind:appearanceChoice ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog}>
       {#snippet ticker()}{#if messagePreferences.ticker}<NewsTicker lines={tickerLines} latestKind={messageState.history[0]?.kind} {text}/>{/if}{/snippet}
     </MapView>
     {#if live && menu}
@@ -657,6 +675,8 @@
       <PanelFrame locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || panel === 'shares' || (panel === 'inspector' && (mapSelection?.kind === 'station'||!!platformSelection||!!cityStadium))} footer={panel === 'inspector' ? platformSelection ? platformActions : mapSelection?.kind === 'station' ? stationActions : undefined : undefined}>
         {#if panel === 'fleet'}
           <FleetControls ontab={next => { fleetTab = next; }} picked={deploymentPicked} onmap={v=>{deploymentPicking=v;if(v){deploymentPicked=undefined;map?.focusMap();}}} onpreview={p=>{deploymentPreview=p;}} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||!!menu||!!navigation||creditsOpen||!!optionalCredits||licenseOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
+        {:else if panel === 'landValue'}
+          <LandValueInspection {model} {view} position={landProbe} available={!!mixed}/>
         {:else if panel === 'stations'}
           <StationList {model} {view} selected={informationStationId} onselect={id=>request(()=>{informationStationId=id;})} onmove={moveStation} oninspect={inspectStation}/>
         {:else if panel === 'inspector'}

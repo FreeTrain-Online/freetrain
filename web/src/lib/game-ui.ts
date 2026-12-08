@@ -2,7 +2,7 @@ import type { messages } from './localization.ts';
 export type Tool = 'land' | 'city' | 'stadium' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road';
 export const panels = {
   newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'view',
-  stations: 'stationList', settings: 'settings', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'help',
+  stations: 'stationList', landValue: 'menuLandValue', settings: 'settings', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'help',
 } as const satisfies Record<string, keyof typeof messages.en>;
 export type Panel = keyof typeof panels;
 
@@ -44,6 +44,8 @@ export const registry = {
   inspector: { kind: 'panel', panel: 'inspector', labelKey: 'inspector', icon: 'window', availability: 'live' },
   catalog: { kind: 'panel', panel: 'catalog', labelKey: 'buildings', icon: 'window', availability: 'live' },
   stations: {kind:'panel',panel:'stations',labelKey:'stationList',icon:'window',availability:'live'},
+  // P9-12: ExAV's 地価の検査 controller window (LandValueInspector) with its pointed-location readout.
+  landValue: {kind:'panel',panel:'landValue',labelKey:'menuLandValue',icon:'window',availability:'live'},
   'station-selection': field('stationSelect','stations','local'),
   'station-move': action('stationMove','stations','local'),
   'station-information': action('stationInformation','inspector','local'),
@@ -275,7 +277,9 @@ export type ToolEntry =
   | { tool: 'station'; tab: 'building' | 'platform' | 'passage' }
   | { tool: 'land'; action: 'buy' | 'cover' | 'fence' }
   | { tool: 'terrain'; scope: 'paint' | 'rectangle' | 'terrace' }
-  | { tool: 'speed'; section: 'flat' | 'slope' | 'remove' };
+  | { tool: 'speed'; section: 'flat' | 'slope' | 'remove' }
+  // P9-12: Road → アクセサリ/自動車 open Road construction on its accessories and cars disclosure.
+  | { tool: 'road'; section: 'extensions' };
 export type FleetTab = 'purchase' | 'owned' | 'controllers';
 export type MenuTarget =
   | { kind: 'tool'; tool: Tool; entry?: ToolEntry }
@@ -329,7 +333,7 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     panel('{8254AA45-A93B-4989-C477-3D3BD31F7A8D}', 'bankbook', 'bankbook'),
     panel('{C7E08038-DADA-46FD-C477-AEB5A4112B1C}', 'buildings', 'catalog'),
     panel('{6DC3BD54-6282-4522-A157-C4E15FFF21CE}', 'stationList', 'stations'),
-    tool('core/world/development/LandValueInspectorPlugin.cs', 'menuLandValue', 'inspect'),
+    panel('core/world/development/LandValueInspectorPlugin.cs', 'menuLandValue', 'landValue'),
     panel('plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide', 'showPoles', 'view'),
     panel('plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs', 'sharesMarket', 'shares', { icon: 'securities' }),
     panel('plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs', 'menuTrainColors', 'settings'),
@@ -360,8 +364,8 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
   ] },
   { id: 'road', labelKey: 'menuRoad', items: [
     tool('core/framework/MainWindow.cs#road', 'roadTask', 'road'),
-    tool('plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs', 'menuRoadAccessory', 'road'),
-    tool('plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs', 'menuRoadCars', 'road'),
+    tool('plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs', 'menuRoadAccessory', 'road', { tool: 'road', section: 'extensions' }),
+    tool('plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs', 'menuRoadCars', 'road', { tool: 'road', section: 'extensions' }),
   ] },
   { id: 'construction', labelKey: 'menuConstruction', items: [
     tool('plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs', 'cityTask', 'city'),

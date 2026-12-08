@@ -89,6 +89,7 @@ export const browserSpecs = {
     'building-catalog.spec.ts',
     'catalog-families.spec.ts',
     'category-tree.spec.ts',
+    'inspectors.spec.ts',
     'object-removal.spec.ts',
     'railway-construction.spec.ts',
     'bridge-construction.spec.ts',
