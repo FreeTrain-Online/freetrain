@@ -30,7 +30,12 @@ import {fencePreviewLayers} from './fence-edit.ts';
 import {roadPreviewLayers} from './road-art.ts';
 export type SpriteKey = keyof typeof content.sprites;
 export type Selection = SceneTarget | { kind: 'train' | 'station' | 'building' | 'track'; id: string; position: Position };
-export interface MapOptions { landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; fleetPreview?:import('../generated/contracts.ts').FleetDeploymentCar[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; boundingBoxes?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; recolor: boolean; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
+export interface MapOptions {
+  /** Land value inspection heatmap: terrain only, ground faces colored by band (P9-12 extension). */
+  landValues?:import('./land-value-map.ts').LandValueOverlay;
+  /** The ground cell the land value inspection last reported. */
+  landProbeAt?:Position;
+  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; fleetPreview?:import('../generated/contracts.ts').FleetDeploymentCar[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; boundingBoxes?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; recolor: boolean; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
 interface Item { position: Position; kind: 'train'|'station'|'building'|'track'|'sample'; id: string; sprite?: SpriteKey; heading?: number; shape?: Track['shape']; cut?: boolean; }
 export async function loadImages() {
   const images = new Map<string, HTMLImageElement>();
@@ -130,7 +135,8 @@ export class MapRenderer {
     if(isTerrainWorld(this.read)||isMixedWorld(this.read)) {
       const read=this.read,variant={season:options.season??'spring',night:options.night,drawPoles:options.drawPoles!==false,drawSpeedLimits:options.drawSpeedLimits!==false,hideTrees:options.hideTrees===true};
       const worldKey=JSON.stringify([read.worldEpoch,read.requiredPacks,read.map,decorative]);
-      const presentationKey=JSON.stringify([worldKey,variant,options.heightCut,read.mixed?.fleet?.colorTest]);
+      const presentationKey=JSON.stringify([worldKey,variant,options.heightCut,read.mixed?.fleet?.colorTest,options.landValues?.key]);
+      const landValues=options.landValues;
       const key=JSON.stringify([presentationKey,this.visualKey]);
       if(this.terrainKey!==key) {
         this.canvas.dataset.presentation='pending';
@@ -141,7 +147,7 @@ export class MapRenderer {
         const hash=read.requiredPacks[0].catalogHash;
         if(this.catalogHash!==hash){this.catalogHash=hash;this.catalog=undefined;this.terrainCache=new RecipeImageCache();this.colorCatalog=new TrainColorCatalog(this.terrainCache);}
         this.catalog??=loadRenderCatalog(hash);
-        this.catalog.then(c=>this.colorCatalog.prepare(c,read.mixed?.fleet?.colorTest)).then(c=>Promise.all([TerrainScene.prepare(read,c,this.terrainCache,variant,options.heightCut,this.terrainScene),decorative?DemoRailway.prepare(c,this.terrainCache):undefined,Promise.resolve(c)])).then(([scene,railway,c])=>{
+        this.catalog.then(c=>this.colorCatalog.prepare(c,read.mixed?.fleet?.colorTest)).then(c=>Promise.all([TerrainScene.prepare(read,c,this.terrainCache,variant,options.heightCut,this.terrainScene,landValues),decorative?DemoRailway.prepare(c,this.terrainCache):undefined,Promise.resolve(c)])).then(([scene,railway,c])=>{
           if(this.terrainKey===key){
             this.renderCatalog=c;this.terrainScene=scene;this.terrainPreparedKey=key;
             if(!decorative&&scene.supportsViewport&&typeof OffscreenCanvas!=='undefined') {
@@ -179,7 +185,8 @@ export class MapRenderer {
       const range=progressive?progressive.drawRange:wholeRange?{left:0,top:0,right:width,bottom:height,scale:1/dpr}:undefined;
       this.canvas.dataset.drawRange=range?JSON.stringify(range):'';
       this.motion.setEnabled(options.smoothTrains!==false);
-      const moving=this.motion.sample(options.motionTime??performance.now());
+      // The heatmap hides trains with every other structure.
+      const moving=landValues?[]:this.motion.sample(options.motionTime??performance.now());
       this.needsFrame ||= moving.length>0;
       const completed=this.terrainViewport?.presentation??{scene:this.terrainScene,operations:this.terrainScene.operations};
       this.motionPainted=false;
@@ -194,8 +201,16 @@ export class MapRenderer {
       const selected=options.selection;
       const selectedPosition=selected?.kind==='train'&&'carId' in selected
         ?(this.motionPainted?this.compositor.position(selected.carId):undefined)??read.mixed?.fleet?.trains.find(t=>t.id===selected.id)?.cars.find(c=>c.id===selected.carId)?.state.location??undefined:selected?.position;
+      this.canvas.dataset.landValueMap=landValues&&this.terrainPreparedKey===key?landValues.key:'';
+      const probe=options.landProbeAt;
+      if(landValues&&probe&&probe.z<=options.heightCut) {
+        const p=toScreen(probe,camera,width,height,this.space),rx=16*camera.zoom,ry=8*camera.zoom;
+        ctx.beginPath();ctx.moveTo(p.x-rx,p.y);ctx.lineTo(p.x,p.y-ry);ctx.lineTo(p.x+rx,p.y);ctx.lineTo(p.x,p.y+ry);ctx.closePath();
+        ctx.strokeStyle='#202020';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;ctx.stroke();
+      }
       for(const [position,color] of [[options.preview,'#126e79'],[selectedPosition,'#ffeaa0']] as const) {
-        if(!position||position.z>options.heightCut)continue;
+        // The heatmap hides what a selection marks; only its own probe outline shows.
+        if(!position||landValues||position.z>options.heightCut)continue;
         const q={x:16*(position.x-Math.trunc((read.map.height-1)/2)+position.y)+16,y:8*(position.y-position.x+Math.trunc((read.map.height-1)/2))-16*position.z+8};
         const p={x:(q.x-camera.x)*camera.zoom+width/2,y:(q.y-camera.y)*camera.zoom+height/2},z=camera.zoom;
         ctx.beginPath();ctx.moveTo(p.x,p.y-8*z);ctx.lineTo(p.x+16*z,p.y);ctx.lineTo(p.x,p.y+8*z);ctx.lineTo(p.x-16*z,p.y);ctx.closePath();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
@@ -368,7 +383,7 @@ export class MapRenderer {
         }ctx.restore();
       }
       const labels=options.trainLabels;
-      if(labels?.visible){
+      if(labels?.visible&&!landValues){
         ctx.save();ctx.font=`${labels.size}px ${labels.font}`;ctx.textAlign='center';ctx.textBaseline='bottom';
         for(const train of read.mixed?.fleet?.trains??[]){
           const head=train.cars[0];if(head.state.kind!=='inside'||head.state.location!.z>options.heightCut)continue;

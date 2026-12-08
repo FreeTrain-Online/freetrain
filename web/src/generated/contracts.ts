@@ -32,6 +32,8 @@ export type GameDocument =
   | CityPreview
   | FixedCityPreview
   | LandPreview
+  | LandValueMapQuery
+  | LandValueMap
   | EconomyPreview
   | AccountReportQuery
   | AccountReport
@@ -3499,6 +3501,23 @@ export interface LandReclamation {
   position: Position;
   value: Money;
   removalCost: Money;
+}
+export interface LandValueMapQuery {
+  expectedWorldEpoch: Counter;
+}
+/**
+ * World.landValue for every storage (h,v) column, row-major: values[v*horizontalSize+h].
+ */
+export interface LandValueMap {
+  query: LandValueMapQuery;
+  observedRevision: Counter;
+  observedMinute: Counter;
+  horizontalSize: number;
+  verticalSize: number;
+  /**
+   * @maxItems 1708196
+   */
+  values: number[];
 }
 /**
  * Exactly one inspected subject accompanies the quote amount.

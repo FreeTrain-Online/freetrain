@@ -1,0 +1,10 @@
+{
+  "query": {
+    "expectedWorldEpoch": "2"
+  },
+  "observedRevision": "9007199254740993",
+  "observedMinute": "517",
+  "horizontalSize": 3,
+  "verticalSize": 2,
+  "values": [0, 10, 60, 150, 360, 470]
+}

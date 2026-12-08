@@ -27,6 +27,7 @@ at par with FreeTrain EX Av in terms of features.
 - English and Japanese localizations.
 - Smoothly animated trains (new in FreeTrain Online).
 - Minimap overview of the world (new in FreeTrain Online).
+- Land value overlay (new in FreeTrain Online).
 - News ticker with a scrollable message history (new in FreeTrain Online).
 - Numerous bug fixes and quality-of-life improvements over FreeTrain EX Av.
 

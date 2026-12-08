@@ -220,6 +220,14 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
       if(disposed||signal.aborted||generation!==current||client!==active||state.connection!=='ready'||state.read?.worldEpoch!==query.expectedWorldEpoch||state.read?.tick!==query.expectedMinute||state.read?.revision!==query.expectedRevision)throw new Error('Stale city information');
       return result;
     },
+    async landValueMap(query:import('../generated/contracts.ts').LandValueMapQuery,signal:AbortSignal) {
+      const current=generation,active=client;
+      if(disposed||state.connection!=='ready'||!active?.landValueMap)throw new Error('Unavailable');
+      const result=await active.landValueMap(query,signal);
+      if(disposed||signal.aborted||current!==generation||client!==active||state.connection!=='ready'||state.read?.worldEpoch!==query.expectedWorldEpoch||
+        state.read.map.width!==result.horizontalSize||state.read.map.height!==result.verticalSize)throw new Error('Stale land value map');
+      return result;
+    },
     async stationInformation(query:import('../generated/contracts.ts').StationInformationQuery,signal:AbortSignal) {
       const current=generation,active=client;
       if(disposed||state.connection!=='ready'||!active?.stationInformation)throw new Error('Unavailable');

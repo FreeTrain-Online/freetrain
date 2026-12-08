@@ -29,7 +29,7 @@ Deno.test('Road → Accessories and Cars open the road task on its empty extensi
 });
 
 Deno.test('the land value panel and the inspector use reviewed English and Japanese wording', () => {
-  for (const key of ['landValueProbeHint', 'landValueProbeUnavailable', 'landValuePointed', 'landValueProbeNone', 'stationInformation', 'landValue'] as const) {
+  for (const key of ['landValueProbeHint', 'landValueProbeUnavailable', 'landValuePointed', 'landUnowned', 'stationInformation', 'landValue'] as const) {
     if (!messages.en[key]?.trim() || !messages.ja[key]?.trim() || messages.en[key] === messages.ja[key]) fail('Missing or untranslated ' + key);
   }
   // ExAV's own label text: カーソルを移動して地価を表示.

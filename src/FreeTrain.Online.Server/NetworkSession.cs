@@ -226,6 +226,7 @@ public sealed partial class NetworkSession
     public PlatformPropertiesRead PlatformProperties(PlatformPropertiesQuery query) { lock (gate) return host.PlatformProperties(query); }
     public WidePlatformPreviewRead PreviewWidePlatform(WidePlatformQuery query) { lock (gate) return host.PreviewWidePlatform(query); }
     public LandPreviewRead PreviewLand(LandQuery query) { lock(gate) return host.PreviewLand(query); }
+    public LandValueMapRead LandValueMap(LandValueMapQuery query) { lock(gate) return host.LandValueMap(query); }
     public FixedCityPreviewRead PreviewFixedCity(FixedCityQuery query) { lock(gate) return host.PreviewFixedCity(query); }
     public CityPreviewRead PreviewCity(CityQuery query) { lock(gate) return host.PreviewCity(query); }
     public EconomyPreviewRead PreviewEconomy(EconomyQuery query) { lock(gate) return host.PreviewEconomy(query); }

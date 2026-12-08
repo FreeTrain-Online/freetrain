@@ -174,6 +174,27 @@ public class LandTradingTests
         p=h.PreviewLand(Query(h,"sell"));Assert.Equal(20,p.Amount);Assert.IsType<AcceptedMessage>(await Send(h,new TradeLandCommand(p.Query,p.Amount)));
     }
     [Fact]
+    public async Task Land_value_map_matches_inspection_for_every_column_without_changing_the_save()
+    {
+        var s=Empty();var heat=s.World.City!.State.Heat;var hv=s.World.Terrain.Space.ToStorage(P);
+        // CITY-D001: the value at (h,v) reads q[h+1,v+1]; 159455 is a major hub's steady state (→360).
+        s=With(s,s.World.City.State with {Heat=heat with {Q=heat.Q.SetItem(heat.Index(hv.H+1,hv.V+1),159455f)}});
+        using var h=new SessionHost(s,"owner",TerrainProfiles.Resolve,RailwayProfiles.Resolve);
+        var original=await Save(h);var map=h.LandValueMap(new(h.WorldEpoch));
+        Assert.Equal((40,32),(map.HorizontalSize,map.VerticalSize));Assert.Equal(40*32,map.Values.Length);
+        Assert.Equal(360,map.Values[hv.V*40+hv.H]);Assert.Equal(30,map.Values[0]);
+        Assert.Equal(map.Values[hv.V*40+hv.H],h.PreviewLand(Query(h,"inspect")).Cells[0].Value);
+        var other=new Location(20,5,2);var ov=s.World.Terrain.Space.ToStorage(other);
+        Assert.Equal(map.Values[ov.V*40+ov.H],h.PreviewLand(Query(h,"inspect",other)).Cells[0].Value);
+        Assert.Equal(original,await Save(h));
+        Assert.Equal("staleEpoch",Assert.Throws<InvalidOperationException>(()=>h.LandValueMap(new(h.WorldEpoch+1))).Message);
+        Assert.Throws<ArgumentException>(()=>h.LandValueMap(new(0)));
+        // An unactivated city reads zeros, as inspection does, without activating it.
+        using var railway=new SessionHost(StationBuildingConstructionTests.Empty(),"owner",TerrainProfiles.Resolve,RailwayProfiles.Resolve);
+        var saved=await Save(railway);Assert.All(railway.LandValueMap(new(railway.WorldEpoch)).Values,v=>Assert.Equal(0,v));
+        Assert.Equal(saved,await Save(railway));Assert.Null(railway.Snapshot().Mixed!.City);
+    }
+    [Fact]
     public void Late_overflow_rejects_entire_rectangle_and_preserves_random_queue_cash_and_owner_graph()
     {
         var s=Empty();s=With(s,s.World.City!.State with {Heat=s.World.City.State.Heat with {Q=s.World.City.State.Heat.Q.Select(_=>float.MaxValue).ToImmutableArray()}});

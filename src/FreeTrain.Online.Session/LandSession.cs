@@ -35,6 +35,23 @@ public sealed partial class SessionHost
         return q.Action is "removeCover" or "bulldoze" ? StaticGroundConstruction.Preview(before, anchor, end, q.Action, null) :
             LandTrading.Preview(before, anchor, end, q.Action);
     }
+    // Land value inspection heatmap (beyond ExAV, whose LandValueInspector left its MapOverlay
+    // commented out). Like inspect, an unactivated heat field reads through a private
+    // CityHeat.Enable candidate: ExAV's LandValue always exists and starts at q=0.
+    public LandValueMapRead LandValueMap(LandValueMapQuery q)
+    {
+        lock(gate)
+        {
+            if(q.ExpectedWorldEpoch<1) throw new ArgumentException("invalidInput");
+            if(q.ExpectedWorldEpoch!=WorldEpoch) throw new InvalidOperationException("staleEpoch");
+            var state=mixedState ?? throw new InvalidOperationException("operationUnavailable");
+            var heat=CityHeat.Enable(state).World.City!.State;
+            var width=heat.Heat.HorizontalSize;var height=heat.Heat.VerticalSize;
+            var values=new int[checked(width*height)];
+            for(var v=0;v<height;v++) for(var h=0;h<width;h++) values[v*width+h]=CityHeat.Value(heat.Heat,heat.Settings,h,v);
+            return new(q,state.Revision,state.Clock.Time.AbsoluteMinute,width,height,values);
+        }
+    }
     public LandPreviewRead PreviewLand(LandQuery q)
     {
         lock(gate)

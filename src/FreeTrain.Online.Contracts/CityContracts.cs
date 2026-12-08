@@ -46,3 +46,8 @@ public sealed record LandReclamationRead(long OwnerId, PositionRead Position, lo
 public sealed record LandPreviewRead(LandQuery Query, bool Legal, string? Reason, long Amount,
     LandCellRead[] Cells, LandReclamationRead[] Reclaimed, PositionRead[] Positions);
 public sealed record TradeLandCommand(LandQuery Query, long ExpectedAmount) : CommandPayload;
+// Land value inspection heatmap: World.landValue for every storage (h,v) column, row-major
+// (Values[v*HorizontalSize+h]). Read-only; the latest state at ObservedRevision/ObservedMinute.
+public sealed record LandValueMapQuery(long ExpectedWorldEpoch);
+public sealed record LandValueMapRead(LandValueMapQuery Query, long ObservedRevision, long ObservedMinute,
+    int HorizontalSize, int VerticalSize, int[] Values);

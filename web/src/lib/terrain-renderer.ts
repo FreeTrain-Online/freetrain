@@ -15,6 +15,7 @@ import paletteData from './terrain-palettes.json' with { type: 'json' };
 import type { ReadState } from './session-client.ts';
 import type { TrainTarget } from './train-renderer.ts';
 import {StationRenderPlan,type StationTarget} from './station-renderer.ts';
+import {landValueShade,type LandValueOverlay} from './land-value-map.ts';
 type Occupant=NonNullable<ReadState['terrain']>['occupants'][number];
 export interface TerrainTarget { kind:'terrain'; id:string; position:Position; surface:'ground'|'mountain'|'water'|'underground'|'terrace'|'forest'|'creek'|'cliff' }
 export type SceneTarget=TerrainTarget|RailwayTarget|TrainTarget|StationTarget|CityTarget|FenceTarget;
@@ -70,6 +71,7 @@ export class TerrainScene {
   private stations?:StationRenderPlan;
   private city?:CityRenderPlan;
   private columnBuilder?:(index:number)=>Operation[];
+  private heat?:LandValueOverlay;
   private locationPicker?:(p:Point,view:View,policy:RailwayPickPolicy)=>Position|undefined;
   private constructor(public operations:readonly Operation[],private ready:ReadyScene,
     private region?:{build:(h0:number,h1:number,v0:number,v1:number)=>Operation[];width:number;height:number;levels:number;marginX:number;marginY:number},
@@ -105,7 +107,10 @@ export class TerrainScene {
     const key=[h0,h1,v0,v1].join(',');
     if(key!==this.viewKey){this.operations=r.build(h0,h1,v0,v1);this.viewKey=key;}
   }
-  static async prepare(read:ReadState,catalog:RenderCatalog,cache:RecipeImageCache,variant:Variant,heightCut:number,previous?:TerrainScene):Promise<TerrainScene> {
+  /** With heat, the scene is the land value inspection heatmap: terrain shape only (ground,
+   * slopes, cliffs, terraces, water), each ground face filled with its land value band.
+   * Rail, roads, stations, buildings, fences, trees, forest floor and creeks are omitted. */
+  static async prepare(read:ReadState,catalog:RenderCatalog,cache:RecipeImageCache,variant:Variant,heightCut:number,previous?:TerrainScene,heat?:LandValueOverlay):Promise<TerrainScene> {
     // Validation only reads its argument; retain the immutable transport view.
     if(!(isTerrainWorld(read)||isMixedWorld(read))||!validSnapshot(read as Snapshot))throw new Error('Unsupported terrain read');
     if(!Number.isInteger(heightCut)||heightCut<0)throw new Error('Invalid terrain height cut');
@@ -116,14 +121,16 @@ export class TerrainScene {
     // receive the same cached, provenance-checked catalog identity.
     catalog=landPropertyArt(catalog);
     const t=read.terrain!,space=new WorldSpace(read.map.width,read.map.height,read.map.levels);
+    if(heat&&(heat.width!==read.map.width||heat.height!==read.map.height||heat.bands.length!==read.map.width*read.map.height))throw new Error('Land value overlay mismatch');
+    const heatEdge='rgba(70,20,10,.22)';
     const railway=read.mixed?new RailwayRenderPlan(read,catalog,variant):undefined;
     const stations=new StationRenderPlan(read,catalog,variant),city=new CityRenderPlan(read,catalog,variant);
-    const cacheIdentity=JSON.stringify([read.worldEpoch,read.requiredPacks,read.map,variant,heightCut,read.mixed?.fleet?.colorTest]);
+    const cacheIdentity=JSON.stringify([read.worldEpoch,read.requiredPacks,read.map,variant,heightCut,read.mixed?.fleet?.colorTest,!!heat]);
     const reusable=railway&&previous?.cacheIdentity===cacheIdentity?previous.cellCache:undefined;
     const cellCache=new Map<number,{signature:string;operations:Operation[]}>();
     const finish=(scene:TerrainScene)=>{
       scene.gridKey=gridKey;scene.gridBuckets=new Map([...gridBuckets].map(([k,entries])=>[k,JSON.stringify(entries.map(e=>[e.mask.key,e.mask.left,e.mask.top,e.z,e.rail]))]));
-      scene.cellCache=cellCache;scene.cacheIdentity=cacheIdentity;scene.read=read as Snapshot;scene.space=space;scene.railway=railway;scene.stations=stations;scene.city=city;
+      scene.cellCache=cellCache;scene.cacheIdentity=cacheIdentity;scene.heat=heat;scene.read=read as Snapshot;scene.space=space;scene.railway=railway;scene.stations=stations;scene.city=city;
       if(previous?.cacheIdentity===cacheIdentity) {
         scene.bounds=previous.bounds;scene.polygonKeys=previous.polygonKeys;
         scene.polygons=previous.polygons;
@@ -166,13 +173,13 @@ export class TerrainScene {
         const key=`${bx},${by}`,bucket=gridBuckets.get(key)??[];bucket.push(entry);gridBuckets.set(key,bucket);
       }
     };
-    if(railway)for(const index of new Set([...stations.columnIndices,...city.columnIndices,...read.mixed!.voxels.map(v=>{const s=space.storage(v.position);return s.v*read.map.width+s.h;})])) {
+    if(railway&&!heat)for(const index of new Set([...stations.columnIndices,...city.columnIndices,...read.mixed!.voxels.map(v=>{const s=space.storage(v.position);return s.v*read.map.width+s.h;})])) {
       for(const op of [...railway.operations(index,cut,t.waterLevel,full,t.cells[index].ground),...stations.operations(index,cut,t.waterLevel,full),...city.operations(index,cut,t.waterLevel,full),...city.fenceOperations(index,cut,t.waterLevel,full)])if('layer' in op&&op.target.kind!=='train') {
         addGridMask(op.layer,op.target.position.z,op.target.kind==='railway'&&op.target.component==='rail');
       }
     }
     const terrainRecipes=lookup.recipes(),creekLayers=new Map<string,Layer>();
-    if([...terrainRecipes].some(id=>recipes.get(id)?.handler==='creek'))for(const occupant of t.occupants) {
+    if(!heat&&[...terrainRecipes].some(id=>recipes.get(id)?.handler==='creek'))for(const occupant of t.occupants) {
       if(occupant.kind!=='creek')continue;
       const entity=entities.get(occupant.entityId)!,p=entity.anchor;
       if(p.z>cut||full&&p.z<t.waterLevel)continue;
@@ -218,7 +225,7 @@ export class TerrainScene {
         signature=JSON.stringify([t.waterLevel,cell,...[base,move(base,0),move(base,2),move(base,4),move(base,6)].map(p=>{
           const s=space.storage(p),surface=at.get(key(p)),backing=at.get(key({...p,z:p.z-1}));
           return [space.containsHorizontal(p)?t.cells[s.v*read.map.width+s.h]:null,surface,backing,surface&&entities.get(surface.entityId)?.definition,backing&&entities.get(backing.entityId)?.definition];
-        }),railway.signature(index),stations.signature(index),city.signature(index),gridKey(index)]);
+        }),railway.signature(index),stations.signature(index),city.signature(index),gridKey(index),heat?.bands[index]]);
         const old=reusable?.get(index);
         if(old?.signature===signature){reused=true;ops.push(...old.operations);for(const op of old.operations)if('layer' in op)layers.push(op.layer);continue;}
       }
@@ -232,18 +239,26 @@ export class TerrainScene {
       if(cut<cell.ground) {
         // A nontransparent Terrace at the cut owns this voxel; the source
         // draws its sprite instead of an underground chip over it.
-        if(!stations.contains({...base,z:cut})&&!city.contains({...base,z:cut})&&!(terrace?.kind==='terrace'&&cut===base.z-1)&&(!railway||railway.drawGround({...base,z:cut},read.map.levels)))addSprite('system:ground/underground',undefined,{...base,z:cut},target({...base,z:cut},'underground'));
+        if(!(terrace?.kind==='terrace'&&cut===base.z-1)&&(heat||!stations.contains({...base,z:cut})&&!city.contains({...base,z:cut})&&(!railway||railway.drawGround({...base,z:cut},read.map.levels))))addSprite('system:ground/underground',undefined,{...base,z:cut},target({...base,z:cut},'underground'));
         continue;
       }
       if(full&&cell.ground<t.waterLevel) {
         // Seal adjacent sea diamonds at fractional zoom: Canvas antialiasing
         // otherwise leaves pale seams through an opaque, continuous water plane.
         const p={...base,z:t.waterLevel},color=terrainColor([0,114,188],variant.night);
-        if(!stations.contains(p)&&!city.contains(p))addPolygon(p,target(p,'water'),diamond,color,color);continue;
+        if(heat||!stations.contains(p)&&!city.contains(p))addPolygon(p,target(p,'water'),diamond,color,color);continue;
       }
       const mountain=surface?.kind==='mountain'?surface:undefined;
       const flat=!mountain||[mountain.ne,mountain.se,mountain.sw,mountain.nw].every(n=>n===0);
-      if(flat&&!stations.contains(base)&&!city.contains(base)&&(!railway||railway.drawGround(base,read.map.levels))) {
+      if(flat&&heat) {
+        const ground=target(base,'ground');
+        addPolygon(base,ground,diamond,landValueShade(heat.bands[index]),heatEdge);
+        for(const [i,d] of ([2,4,6,0] as const).entries()) {
+          const neighbor=move(base,d),s=space.storage(neighbor);
+          const nc=space.containsHorizontal(neighbor)?t.cells[s.v*read.map.width+s.h]:undefined;
+          if(nc&&Math.max(nc.ground,full?t.waterLevel:0)<base.z)addPolygon(base,ground,[diamond[i],diamond[(i+1)%4]],'transparent',rimEdge);
+        }
+      }else if(flat&&!stations.contains(base)&&!city.contains(base)&&(!railway||railway.drawGround(base,read.map.levels))) {
         const ground=target(base,'ground');
         addSprite('system:ground/'+(base.z<t.waterLevel?'water':variant.season==='winter'?'winter':'spring'),undefined,base,ground);
         // Same-level rails can extend into an otherwise empty neighbor's diamond.
@@ -267,13 +282,14 @@ export class TerrainScene {
         const mt=target(base,'mountain',mountain.entityId),clipped=!full&&cut===base.z;
         if(clipped)addPolygon(base,mt,diamond,mountainColor(mountain,variant,base.z<t.waterLevel,true));
         else if(!flat) {
-          addPolygon(base,mt,mountainPoints(mountain),mountainColor(mountain,variant,base.z<t.waterLevel),terrainColor(base.z<t.waterLevel?[0,0,128]:hsv(paletteData.palettes[variant.season][0]),variant.night));
+          if(heat)addPolygon(base,mt,mountainPoints(mountain),landValueShade(heat.bands[index],mountain),heatEdge);
+          else addPolygon(base,mt,mountainPoints(mountain),mountainColor(mountain,variant,base.z<t.waterLevel),terrainColor(base.z<t.waterLevel?[0,0,128]:hsv(paletteData.palettes[variant.season][0]),variant.night));
           for(const [side,d,l,r] of [[0,6,mountain.nw,mountain.sw],[1,4,mountain.sw,mountain.se]]) {
             const neighbor=move(base,d),s=space.storage(neighbor),inside=space.containsHorizontal(neighbor),nc=inside?t.cells[s.v*read.map.width+s.h]:undefined;
             if(l+r>0&&(!nc||nc.ground<=base.z)&&at.get(key(neighbor))?.kind!=='mountain')addSprite(`system:cliff/${side}/${l}/${r}`,undefined,base,target(base,'cliff',mountain.entityId),{x:side*16,y:0});
           }
         }
-        if(mountain.forest) {
+        if(mountain.forest&&!heat) {
           const id=mountain.forest.definition.recipeId;
           if(!clipped&&flat&&recipes.get(id)?.frames.some(f=>f.key==='ground'))addSprite(id,'ground',base,target(base,'forest',mountain.entityId));
           // Source still draws trees at its cut face. Preserve saved array order.
@@ -281,7 +297,7 @@ export class TerrainScene {
           // ground. No tree operation exists, so picking follows the visible pixels.
           if(!variant.hideTrees)for(const tree of mountain.forest.trees)addSprite(id,`tree/${tree.sprite}`,base,target(base,'forest',mountain.entityId),treeOffset(mountain,tree));
         }
-      } else if(surface?.kind==='creek') {
+      } else if(surface?.kind==='creek'&&!heat) {
         const layer=creekLayers.get(surface.entityId);
         if(!layer)throw new Error('Missing creek frame');
         layers.push(layer);ops.push({target:target(base,'creek',surface.entityId),layer});
@@ -293,9 +309,11 @@ export class TerrainScene {
           if(!reused) {
             const column=ops.splice(start);
             const groundCount=column.length;
-            column.push(...railway.operations(index,cut,t.waterLevel,full,t.cells[index].ground));
-            column.push(...stations.operations(index,cut,t.waterLevel,full),...city.operations(index,cut,t.waterLevel,full));
-            const fences=city.fenceOperations(index,cut,t.waterLevel,full);
+            if(!heat){
+              column.push(...railway.operations(index,cut,t.waterLevel,full,t.cells[index].ground));
+              column.push(...stations.operations(index,cut,t.waterLevel,full),...city.operations(index,cut,t.waterLevel,full));
+            }
+            const fences=heat?[]:city.fenceOperations(index,cut,t.waterLevel,full);
             // Plain terrain precedes the voxel. North and east are painted
             // behind its payload, south and west in front of it.
             if(fences.length){
@@ -321,7 +339,7 @@ export class TerrainScene {
     };
     if(read.map.width*read.map.height<=16384) {
       const all=build(0,read.map.width,0,read.map.height);
-      return finish(new TerrainScene(all,await cache.ready(catalog,[...layers,...carTemplates,...(railway?.layers??[]),...stations.layers,...city.layers],variant)));
+      return finish(new TerrainScene(all,await cache.ready(catalog,heat?layers:[...layers,...carTemplates,...(railway?.layers??[]),...stations.layers,...city.layers],variant)));
     }
     // Decode each required frame/surface once. Terrain instances and their
     // operations are materialized only for the current viewport, in source order.
@@ -333,8 +351,9 @@ export class TerrainScene {
         marginX=Math.max(marginX,Math.abs(ax)+w+32);marginY=Math.max(marginY,Math.abs(ay)+h+64);
       }
     }
-    templates.push(...carTemplates,...(railway?.layers??[]),...stations.layers,...city.layers);
-    for(const l of [...(railway?.layers??[]),...stations.layers,...city.layers]) {
+    const structures=heat?[]:[...(railway?.layers??[]),...stations.layers,...city.layers];
+    templates.push(...(heat?[]:carTemplates),...structures);
+    for(const l of structures) {
       const [ax,ay]=l.frame.anchor!,[,,w,h]=l.frame.rectangle!;marginX=Math.max(marginX,Math.abs(ax)+w+32);marginY=Math.max(marginY,Math.abs(ay)+h+64);
     }
     return finish(new TerrainScene([],await cache.ready(catalog,templates,variant),{build,width:read.map.width,height:read.map.height,levels:read.map.levels,marginX,marginY},read.worldEpoch==='local-demo-only'?'#0072bc':variant.night?'#17232b':'#d8e5d9'));
@@ -359,7 +378,9 @@ export class TerrainScene {
       for(let v=v0;v<=v1;v++)for(let x=h0;x<=h1;x++)candidates.add(v*w+x);
     }
     const changed=new Set([...terrain,...[...candidates].filter(i=>this.gridKey?.(i)!==previous.gridKey?.(i))]);
-    if(this.railway&&previous.railway){
+    // The heatmap omits structures; only terrain and changed land value bands repaint.
+    if(this.heat&&previous.heat){for(let i=0;i<this.heat.bands.length;i++)if(this.heat.bands[i]!==previous.heat.bands[i])changed.add(i);}
+    else if(this.railway&&previous.railway){
       for(const i of this.railway.changedColumns(previous.railway))changed.add(i);
       for(const i of this.stations!.changedColumns(previous.stations!))changed.add(i);
       for(const i of this.city!.changedColumns(previous.city!))changed.add(i);

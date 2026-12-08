@@ -353,6 +353,14 @@ export function parseThinPlatformPreview(value:unknown):import('../generated/con
   return p;
 }
 
+const validateLandValueMap=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/LandValueMap'});
+export function parseLandValueMap(value:unknown):import('../generated/contracts.ts').LandValueMap {
+ if(!validateLandValueMap(value))throw new Error('Invalid land value map');
+ const p=value as import('../generated/contracts.ts').LandValueMap;
+ // CityHeat.Value truncates before multiplying by ten.
+ if(p.values.length!==p.horizontalSize*p.verticalSize||p.values.some(v=>v%10!==0))throw new Error('Inconsistent land value map');
+ return p;
+}
 const validateStationInformation=ajv.compile({...schema,$id:undefined,$ref:'#/$defs/StationInformation'});
 export function parseStationInformation(value:unknown):import('../generated/contracts.ts').StationInformation {
  if(!validateStationInformation(value))throw new Error('Invalid station information');

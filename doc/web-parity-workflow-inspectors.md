@@ -69,6 +69,24 @@ the location, so touch screens work, and it never selects an object.
 - In worlds without land values, the panel says so.
 - The pointed location is not saved and is cleared when the world is replaced.
 
+**Land value map (beyond ExAV).** While the panel is open, the map becomes a land value heatmap, as in
+SimCity 2000's information maps. Rail, roads, stations, buildings, fences, trees, forest floor, creeks
+and trains are hidden. The terrain keeps its shape (slopes, cliffs, terraces, water) and each ground
+face is filled with its land value band; slopes are lit like mountain faces. The pointed cell is
+outlined, station names stay, and the panel shows the legend. Closing the panel restores the map.
+ExAV's `LandValueInspector` declares a `MapOverlay` with an empty `drawVoxel`, commented out, so the
+source has no colour scale to follow.
+
+- **Data.** `POST /api/land/values` returns `World.landValue` (`CityHeat.Value`) for every storage
+  column. It is read-only. Before the city heat field is activated it reads zeros, as inspection does.
+  The client fetches the values when the panel opens, again at each heat diffusion step (the
+  `city/heat` timer), and otherwise at most every 10 s while the world changes.
+- **Scale.** The scale is fixed, so colours keep their meaning as a city grows. The value is
+  `(int)q^0.3*10`. Steady states of the ported diffusion, for one station by passengers per 10-hour
+  update, are: 1,000 → 140 at the station; 5,000 → 230; 20,000 → 360; 50,000 → 470. A 96-day test
+  city peaked at 190. The bands start at 0 (no value), 10, 30, 60, 100, 150, 210, 280 and 360 (a
+  major hub's core), on a pale-to-deep-red ramp (`web/src/lib/land-value-map.ts`).
+
 **Road accessories and cars.** **Construction ▾ → Road → Accessories** and **Cars** open Road
 construction. Its **Road accessories and cars** disclosure is expanded and focused, and reports
 **None installed** for both (P7-24). The bundled content declares no road accessory and no car, so
@@ -103,7 +121,7 @@ there is nothing to choose, place or remove.
 | Id | Source | Port |
 | --- | --- | --- |
 | P9-12-A01 | A right click goes down the voxel column until a voxel accepts it; only Station does. | In Inspect, a right click on a station opens its inspector at Station information; on anything else it does nothing. The port picks the object drawn under the pointer, as for a left click, so an object drawn over a station keeps the click. A tap, or the Station list's Station properties, opens the same information. |
-| P9-12-A02 | The land value goes to the status bar on each mouse move. | The panel carries the readout, because the port has no status line (OWNER-MESSAGE-TICKER-2026-12-08) and hover values would flood the news ticker's history. It shows the pointed location, its value and its ownership. A reply for an earlier location is never shown beside a newer one. |
+| P9-12-A02 | The land value goes to the status bar on each mouse move. | The panel carries the readout, because the port has no status line (OWNER-MESSAGE-TICKER-2026-12-08) and hover values would flood the news ticker's history. It shows the pointed location, its value and its ownership. A reply for an earlier location is never shown beside a newer one: the panel keeps its last reply, with that reply's own location, until the next one arrives, so the readout never collapses while the pointer moves. |
 | P9-12-A03 | Clicks reach the inspector controller, which ignores them. | While the panel is open, a click or tap also reports the pointed ground, and never selects or runs a task. Close, Escape or the menu item ends the inspection. The location is page state. |
 | P9-12-A04 | Modal property dialogs, opened only with no controller. | The non-modal inspector with Apply/Cancel drafts and the unsaved-draft guard (P6), opened by a click in Inspect. Panels never pause shared time. |
 | P9-12-A05 | Names only, matched by hash code; double-click moves every active map. | P6-23's list: names with numbers, sorted by localized name then number, keyboard selection, Move by double-click or button, Station properties and information. One map view per page (P9-D007). |
@@ -145,7 +163,8 @@ The 16 consumer texts:
 - **The spare StationListPlugIn caption** belongs to a class that is never registered.
 
 P9-15 classifies all 16. The new EN/JA keys are `landValueProbeHint`, `landValueProbeUnavailable`,
-`landValuePointed` and `landValueProbeNone`.
+and `landValuePointed`. Before anything is pointed, the panel shows the readout's own labels
+(`landValue` with no value, then `landUnowned`).
 
 ## Verification (8 December)
 

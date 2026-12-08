@@ -19,6 +19,7 @@
   import type { ShellModel, ShellState } from './lib/shell-model.ts';
   import { messages } from './lib/localization.ts';
   import { MapRenderer, loadImages, type Selection } from './lib/map-renderer.ts';
+  import { landValueOverlay, type LandValueOverlay } from './lib/land-value-map.ts';
   import { same, tileAt, zoomAt, type Camera } from './lib/map-display.ts';
   import { createWheelClassifier } from './lib/map-input.ts';
   import { formatHeightCut, heightCutGlyph, heightCutLabel, mapStepKey, heightCutWheelStep, loadMapViewOptions, panAccel, panStep, saveMapViewOptions, stepHeightCut } from './lib/map-view-options.ts';
@@ -42,10 +43,12 @@
   import PanelFrame from './PanelFrame.svelte';
   import MapOverview from './MapOverview.svelte';
   import { centreOn, loadOverviewPreference, saveOverviewPreference, type OverviewPlan } from './lib/map-overview.ts';
-  let { followingTrainId=$bindable(),informationTrainId,oninformationselect, model, view, live, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,deploymentPreview,ondeploymentpick,landProbe=false,onlandprobe,onsecondary, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, fleetTab, appearanceChoice = $bindable(loadAppearanceChoice()), ticker }:
+  let { followingTrainId=$bindable(),informationTrainId,oninformationselect, model, view, live, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,deploymentPreview,ondeploymentpick,landProbe=false,landProbeAt,onlandprobe,onsecondary, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, fleetTab, appearanceChoice = $bindable(loadAppearanceChoice()), ticker }:
     {followingTrainId?:string;informationTrainId?:string;oninformationselect:(id:string)=>void; model: ShellModel; view: ShellState; live: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;deploymentPreview?:import('./generated/contracts.ts').FleetDeploymentPreview;ondeploymentpick:(p:Position)=>void;
     /** P9-12: the Land value inspection panel (LandValueInspector) is open; hover, click or tap reports the pointed ground. */
     landProbe?:boolean;onlandprobe?:(p:Position)=>void;
+    /** The ground last reported to the Land value inspection panel, outlined on its heatmap. */
+    landProbeAt?:Position;
     /** P9-12: a right click in Inspect (MapView → Voxel.onRightClick). */
     onsecondary?:(selection:Selection|undefined)=>void; ontool: (tool: Tool) => void; onselect: (selection: Selection | undefined) => void; onclose: () => void; oncatalog: (category: import('./lib/building-catalog.ts').CatalogCategory) => void; onpassage: () => void; onfleet: (tab: FleetTab, source: HTMLButtonElement) => void; fleetTab?: FleetTab; appearanceChoice?: AppearanceChoice; onclock: (kind: 'run' | 'pause' | 'step') => void;
     /** P9-08 news ticker (OWNER-NEWS-TICKER-2026-12-08), drawn first in the map controls so it floats to their left. */
@@ -110,6 +113,28 @@
   const night = $derived(appearance.night), season = $derived(appearance.season);
   $effect(() => { showAppearance({ season, night }); });
   let preview = $state<Position>(), selectedPosition = $state<Position>();
+  // Land value inspection heatmap. The value field changes at each heat diffusion step
+  // (CityHeat timer) and with station passenger deposits in between: refetch at once when
+  // the timer moves, otherwise at most every 10 s while the world changes.
+  let landValues=$state<LandValueOverlay>();
+  let landFetch:{epoch:string;heatDue:string|null;revision:string;at:number;controller?:AbortController}|undefined;
+  function stopLandValues(){landFetch?.controller?.abort();landFetch=undefined;if(landValues){landValues=undefined;dirty=true;}}
+  $effect(()=>{
+    const read=view.read;
+    if(!landProbe||!liveScene||!read?.mixed||view.connection!=='ready'){untrack(stopLandValues);return;}
+    const epoch=read.worldEpoch,heatDue=read.mixed.city?.heatCallback?.dueMinute??null,revision=read.revision;
+    untrack(()=>{
+      const now=performance.now(),last=landFetch;
+      if(last&&last.epoch!==epoch){stopLandValues();}
+      else if(last&&(last.controller||last.heatDue===heatDue&&(last.revision===revision||now-last.at<10000)))return;
+      const controller=new AbortController(),request:NonNullable<typeof landFetch>={epoch,heatDue,revision,at:now,controller};landFetch=request;
+      void model.landValueMap({expectedWorldEpoch:epoch},controller.signal).then(map=>{
+        if(landFetch!==request)return;
+        request.controller=undefined;
+        const next=landValueOverlay(map,landValues);if(next!==landValues){landValues=next;dirty=true;}
+      }).catch(()=>{if(landFetch===request)request.controller=undefined;});
+    });
+  });
   let railControls=$state<{cancelDraft:()=>boolean;usesAutomaticPick:()=>boolean;enter?:(section:'flat'|'slope'|'remove'|'extensions')=>void;isRemoving?:()=>boolean;usesSlopePick?:()=>boolean;pickPosition?:(p:Position,append?:boolean)=>void;hoverPosition?:(p?:Position)=>void}>();
   let landControls=$state<LandControls>(),landPicked=$state<{position:Position;side?:number}>(),landPreview=$state<import('./generated/contracts.ts').LandPreview>();
   let cityControls=$state<FixedCityControls>(),cityPicked=$state<Position>(),cityPreview=$state<import('./generated/contracts.ts').FixedCityPreview>();
@@ -489,7 +514,7 @@
   // Read each label property: bindings mutate the reactive objects in place.
   // Reading only their references misses visibility, font, size and color edits.
   $effect(() => { void {...stationLabels};void {...trainLabels};dirty = true; });
-  $effect(() => { void followingTrainId;void panel;void deploymentPreview; void heightCut; void drawPoles; void drawSpeedLimits; void mapViewOptions.hideTrees; void mapViewOptions.boundingBoxes; void night; void season; void recolor; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void anchor; void tool; dirty = true; });
+  $effect(() => { void followingTrainId;void panel;void deploymentPreview; void heightCut; void drawPoles; void drawSpeedLimits; void mapViewOptions.hideTrees; void mapViewOptions.boundingBoxes; void night; void season; void recolor; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void anchor; void tool; void landProbeAt; dirty = true; });
   onMount(() => {
     canvas.dataset.toolActivation = String(toolActivation);
     let active = true, frame = 0, readyDraw = false;
@@ -537,7 +562,7 @@
       if (dirty && renderer && width && height && !document.hidden) {
         try {
           const ready=renderer.draw(liveScene ? camera : demoCamera(width,height), width, height, devicePixelRatio, liveScene
-            ? { landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&new URLSearchParams(location.search).get('smoothTrains')!=='0',motionTime:now,fleetPreview:deploymentPreview?.legal?deploymentPreview.cars:undefined,heightCut, level, drawPoles, drawSpeedLimits, hideTrees:mapViewOptions.hideTrees, boundingBoxes:mapViewOptions.boundingBoxes, night, season, recolor, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
+            ? { landValues:landProbe?landValues:undefined,landProbeAt,landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&new URLSearchParams(location.search).get('smoothTrains')!=='0',motionTime:now,fleetPreview:deploymentPreview?.legal?deploymentPreview.cars:undefined,heightCut, level, drawPoles, drawSpeedLimits, hideTrees:mapViewOptions.hideTrees, boundingBoxes:mapViewOptions.boundingBoxes, night, season, recolor, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
             : { heightCut: demoScene.map.levels-1, level: 1, night: false, recolor: false, shape: 'buffer', remove: false, demoTime });
           canvas.dataset.scene = liveScene ? 'live' : 'demo';
           canvas.dataset.followingTrain=followingTrainId??'';canvas.dataset.cameraState=JSON.stringify(camera);

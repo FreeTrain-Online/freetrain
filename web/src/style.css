@@ -69,6 +69,10 @@ p { margin: 8px 0; }
 dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted); }
 /* P9-12: .panel-body breaks anywhere, which let a narrow label column split a word (EN inspector "Owne r", P7). Labels break only between words. */
 .details dt { overflow-wrap: normal; }
+/* Land value inspection heatmap legend: one swatch per fixed band (lib/land-value-map.ts). */
+.land-value-legend { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 4px 12px; font-variant-numeric: tabular-nums; }
+.land-value-legend li { display: flex; align-items: center; gap: 6px; }
+.land-value-legend .swatch { width: 16px; height: 12px; flex: none; border: 1px solid rgb(0 0 0 / .25); }
 .catalog { display: grid; gap: 4px; list-style: none; padding: 2px; margin: 0; }
 .catalog button { width: 100%; text-align: start; display: flex; align-items: center; gap: 8px; }
 .catalog strong, .catalog small { display: block; }

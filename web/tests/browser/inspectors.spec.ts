@@ -73,10 +73,22 @@ test('P9-12 EN station click and right click, city right click, Owner label, lan
   await page.setViewportSize(desktop);
 
   // View → Land value inspection: the hint, then the pointed ground and its value on hover.
+  const mapReply = page.waitForResponse(r => r.url().includes('/api/land/values') && r.request().method() === 'POST');
   await openPanel(page, 'landValue');
   await expect(panelTitle(page)).toHaveText(en.menuLandValue);
+  // The heatmap: one value per storage column, painted once the scene is prepared, with its fixed legend.
+  const heat = await (await mapReply).json();
+  expect([heat.horizontalSize, heat.verticalSize, heat.values.length]).toEqual([s.map.width, s.map.height, s.map.width * s.map.height]);
+  const canvas = page.locator('canvas.world-canvas');
+  await expect(canvas).toHaveAttribute('data-land-value-map', new RegExp(`^${s.worldEpoch}/`));
+  await expect(canvas).toHaveAttribute('data-presentation', 'ready');
+  await expect(page.getByTestId('land-value-legend').locator('li')).toHaveCount(9);
+  await expect(page.getByTestId('land-value-legend')).toContainText(en.landValueLegendNone);
+  await expect(page.getByTestId('land-value-legend')).toContainText('¥360+');
   await expect(page.getByTestId('land-value-inspection')).toContainText(en.landValueProbeHint);
-  await expect(page.getByTestId('land-value-inspection')).toContainText(en.landValueProbeNone);
+  // Nothing pointed yet: the readout's labels with no value.
+  await expect(page.getByTestId('land-inspector-fallback')).toContainText(`${en.landValue}—`);
+  await expect(page.getByTestId('land-value-inspection')).toContainText(en.landUnowned);
   for (const cell of [{ x: 20, y: 20, z: 2 }, { x: 24, y: 21, z: 2 }]) {
     const point = await ground(page, cell), reply = landReply(page);
     await page.mouse.move(point.x, point.y);
@@ -85,6 +97,8 @@ test('P9-12 EN station click and right click, city right click, Owner label, lan
     const a = body.query.anchor;
     await expect(page.getByTestId('land-probe-position')).toHaveText(`${en.landValuePointed}: ${a.x}, ${a.y}, ${a.z}`);
     await expect(page.getByTestId('land-current-value')).toHaveText(`¥${BigInt(body.cells[0].value).toLocaleString('en')}`);
+    // The heatmap reads the same World.landValue as the readout.
+    expect(heat.values).toContain(Number(body.cells[0].value));
   }
   await page.screenshot({ path: `${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/inspectors-en-land-value.png` });
   // A click reports too and never selects: the panel stays (P9-12-A03).
@@ -94,6 +108,9 @@ test('P9-12 EN station click and right click, city right click, Owner label, lan
   // Escape closes the panel, ending the inspection.
   await page.locator('canvas.world-canvas').focus(); await page.keyboard.press('Escape');
   await expect(page.locator('.primary-panel')).toHaveCount(0);
+  // Closing it restores the normal scene.
+  await expect(canvas).toHaveAttribute('data-land-value-map', '');
+  await expect(canvas).toHaveAttribute('data-presentation', 'ready');
 
   // Road → Accessories / Cars: Road construction on its expanded, focused accessories and cars disclosure.
   for (const source of [ACCESSORY, CARS]) {
@@ -135,6 +152,8 @@ test('P9-12 JA 430 px touch Observer land value by tap and a platform right clic
     await expect(peer.getByTestId('land-probe-position')).toHaveText(`${ja.landValuePointed}: ${a.x}, ${a.y}, ${a.z}`);
     await expect(peer.getByTestId('land-current-value')).toHaveText(`¥${BigInt(body.cells[0].value).toLocaleString('ja')}`);
     await expect(peer.getByTestId('land-inspector')).toBeInViewport();
+    await expect(peer.getByTestId('land-value-legend')).toContainText(ja.landValueLegendNone);
+    await expect(peer.locator('canvas.world-canvas')).toHaveAttribute('data-land-value-map', /\//);
     expect(await peer.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await peer.screenshot({ path: `${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/inspectors-ja-land-value.png` });
     // The menu item toggles the panel closed.
