@@ -1,0 +1,54 @@
+<script module lang="ts">
+  // Vector traces of ExAV's toolbar bitmaps (core/res/Toolbar.bmp, ten 16×15 icons, and
+  // core/res/DayNight.bmp, three 16×15 icons; LGPL, bundled byte-identical under
+  // content/bundled-v2/source/trunk/core/res/). Each keeps the source pixel grid as its
+  // viewBox; pixel staircases are drawn as diagonals and curves. Black pixels use
+  // currentColor; the source's mid-grey (#808080) is currentColor at half opacity over the
+  // button, or white at half opacity over black. Land, Road and Inspect have no ExAV art
+  // and are drawn in the same grid (owner direction 8 December).
+  export const toolIconNames = ['track', 'slope', 'station', 'accessory', 'trainPlacement', 'trainTrading', 'trainDiagram', 'terrain', 'buildings', 'bulldozer', 'land', 'road', 'inspect', 'followClock', 'alwaysDay', 'alwaysNight'] as const;
+  export type ToolIconName = typeof toolIconNames[number];
+  export const isToolIconName = (value: string): value is ToolIconName => (toolIconNames as readonly string[]).includes(value);
+</script>
+<script lang="ts">
+  let { name }: { name: ToolIconName } = $props();
+</script>
+<svg viewBox="0 0 16 15" fill="currentColor" aria-hidden="true" focusable="false" data-icon={name}>
+  {#if name === 'track'}<!-- Toolbar.bmp #0 -->
+    <path d="M4 0h2v15H4zM10 0h2v15h-2zM3 1h10v1H3zM3 4h10v1H3zM3 7h10v1H3zM3 10h10v1H3zM3 13h10v1H3z"/>
+  {:else if name === 'slope'}<!-- Toolbar.bmp #1 -->
+    <path d="M0 10 14 3h2v4L2 14H0z"/><path fill-rule="evenodd" d="M11 8.5 14 7v7h-3zM12 10h1v1h-1zM12 12h1v1h-1zM5 11.5l3-1.5v4H5zM6 12h1v1H6z"/>
+  {:else if name === 'station'}<!-- Toolbar.bmp #2 -->
+    <path d="M5.5.6 9 4H2z"/><path fill-rule="evenodd" d="M3 4h5v3H3zM4 5h1v2H4z"/><path d="M1 7h14v3H1zM0 11h16v1H0zM0 13h16v1H0zM2 12h1v1H2zM5 12h1v1H5zM8 12h1v1H8zM11 12h1v1h-1zM14 12h1v1h-1z"/>
+  {:else if name === 'accessory'}<!-- Toolbar.bmp #3 -->
+    <path fill-rule="evenodd" d="M2 2a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1zM3 3.5a.5.5 0 1 0 1 0 .5.5 0 1 0-1 0zM3 5.5a.5.5 0 1 0 1 0 .5.5 0 1 0-1 0z"/><path d="M3 8h1v6H3z"/><path fill-rule="evenodd" d="M7 11V7l2-2h4l2 2v4zM8 8v1h2V8zM12 8v1h2V8z"/><path d="M8 11h1v3H8zM13 11h1v3h-1z"/>
+  {:else if name === 'trainPlacement'}<!-- Toolbar.bmp #4 -->
+    <path d="M6 0h4v2.4H6z"/><path fill="none" stroke="currentColor" stroke-width="1.1" d="M2.34 10.5A6 6 0 1 1 13.66 10.5"/><g transform="translate(4 0)"><path fill-rule="evenodd" d="M0 7.6Q0 6 2 6h4q2 0 2 1.6V13q0 1-1 1H1q-1 0-1-1zM1 8h6v2H5v1H3v-1H1z"/><path fill="currentColor" fill-opacity=".5" d="M2 8h1v2H2zM5 8h1v2H5z"/><circle fill="#fff" fill-opacity=".55" cx="1.5" cy="12.5" r=".55"/><circle fill="#fff" fill-opacity=".55" cx="6.5" cy="12.5" r=".55"/><path d="M1 14h1v1H1zM6 14h1v1H6z"/></g>
+  {:else if name === 'trainTrading'}<!-- Toolbar.bmp #5 -->
+    <path fill="none" stroke="currentColor" d="M1 .3 3.5 4 6 .3M3.5 4v5.5M1 5.5h5M1 7.5h5"/><g transform="translate(8 0)"><path fill-rule="evenodd" d="M0 7.6Q0 6 2 6h4q2 0 2 1.6V13q0 1-1 1H1q-1 0-1-1zM1 8h6v2H5v1H3v-1H1z"/><path fill="currentColor" fill-opacity=".5" d="M2 8h1v2H2zM5 8h1v2H5z"/><circle fill="#fff" fill-opacity=".55" cx="1.5" cy="12.5" r=".55"/><circle fill="#fff" fill-opacity=".55" cx="6.5" cy="12.5" r=".55"/><path d="M1 14h1v1H1zM6 14h1v1H6z"/></g>
+  {:else if name === 'trainDiagram'}<!-- Toolbar.bmp #6 -->
+    <circle fill="none" stroke="currentColor" cx="4.5" cy="4.5" r="4"/><path fill="none" stroke="currentColor" d="M4.5 2v2.5H7"/><g transform="translate(8 0)"><path fill-rule="evenodd" d="M0 7.6Q0 6 2 6h4q2 0 2 1.6V13q0 1-1 1H1q-1 0-1-1zM1 8h6v2H5v1H3v-1H1z"/><path fill="currentColor" fill-opacity=".5" d="M2 8h1v2H2zM5 8h1v2H5z"/><circle fill="#fff" fill-opacity=".55" cx="1.5" cy="12.5" r=".55"/><circle fill="#fff" fill-opacity=".55" cx="6.5" cy="12.5" r=".55"/><path d="M1 14h1v1H1zM6 14h1v1H6z"/></g>
+  {:else if name === 'terrain'}<!-- Toolbar.bmp #7 -->
+    <path d="M4.5 0 7 3H2zM4 3h1v3H4zM12 9h1v3h-1zM10 12h5l-2.5 3z"/><path fill="none" stroke="currentColor" stroke-opacity=".5" d="M1 7.5 8 4.5l7 3-7 3z"/>
+  {:else if name === 'buildings'}<!-- Toolbar.bmp #8 -->
+    <path d="M12 0h1v1.5L10 4.5V6H8V4zM11 4h4v1h-4z"/><path fill="currentColor" fill-opacity=".5" d="M12 2h1v2h-1z"/><path fill-rule="evenodd" d="M3 6h10v9H3zM4 7h2v2H4zM7 7h2v2H7zM10 7h2v2h-2zM4 10h2v2H4zM7 10h2v2H7zM10 10h2v2h-2z"/><path fill="currentColor" fill-opacity=".5" d="M4 7h1v2H4zM7 7h1v2H7zM10 7h1v2h-1zM4 10h1v2H4zM7 10h1v2H7zM10 10h1v2h-1z"/><path fill="#fff" fill-opacity=".55" d="M9 13h2v2H9z"/>
+  {:else if name === 'bulldozer'}<!-- Toolbar.bmp #9 -->
+    <path d="M10 4h5l1 1v1H9V5zM10 6h1v2h-1zM13 6h2v2h-2zM3 8h13v2H3zM1 10h3v2H1zM4 7h1v1H4z"/><rect x="4" y="10" width="12" height="3" rx="1.5"/><path fill="#fff" fill-opacity=".55" d="M5 10h1v1H5zM7 10h1v1H7zM9 10h1v1H9zM11 10h1v1h-1zM13 10h1v1h-1zM6 11h1v1H6zM8 11h1v1H8zM10 11h1v1h-1zM12 11h1v1h-1z"/><path fill="none" stroke="currentColor" d="M.5 7l1 1.5v2.5l-1 2"/>
+  {:else if name === 'land'}<!-- Port-drawn: no ExAV art. -->
+    <path d="M8 0l3 4H9.5l3 4H11l3 4.5H9V15H7v-2.5H2L5 8H3.5l3-4H5z"/>
+  {:else if name === 'road'}<!-- Port-drawn: no ExAV art. -->
+    <path d="M3 0h1.5v15H3zM11.5 0h1.5v15h-1.5zM7.25 .5h1.5v2h-1.5zM7.25 4.5h1.5v2h-1.5zM7.25 8.5h1.5v2h-1.5zM7.25 12.5h1.5v2h-1.5z"/>
+  {:else if name === 'inspect'}<!-- Port-drawn: no ExAV art. -->
+    <path fill="#fff" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" transform="translate(2.3 .1) scale(.655)" d="M4.5 11.5V1.5Q4.5.5 5.5.5h1q1 0 1 1v4h2q1 0 1 1h2q1 0 1 1h2q1 0 1 1v7l-2 3v3h-9v-3l-5-6v-2q0-1 1-1h1l2 2zM7.5 5.5V10M10.5 6.5V10M13.5 7.5V10"/>
+  {:else if name === 'followClock'}<!-- DayNight.bmp #0 -->
+    <path d="M15 0h1v15H0z"/><circle fill="#fff" stroke="currentColor" stroke-opacity=".5" stroke-width=".6" cx="4.5" cy="4.5" r="2.3"/><path fill="none" stroke="currentColor" d="M4.5 0v1.6M4.5 7.4V9M0 4.5h1.6M7.4 4.5H9M1.2 1.2l1.4 1.4M6.4 6.4l1.4 1.4M7.8 1.2 6.4 2.6M2.6 6.4 1.2 7.8"/><path fill="#fff" d="M7.31 9.92A3.8 3.8 0 1 0 12.47 5.5A3.4 3.4 0 0 1 7.31 9.92Z"/>
+  {:else if name === 'alwaysDay'}<!-- DayNight.bmp #1 (rays drawn as lines, matching followClock's sun) -->
+    <path fill="none" stroke="currentColor" stroke-width="1.4" d="M8 .3v2.5M8 12.2v2.5M.8 7.5h2.5M12.7 7.5h2.5M2.91 2.41l1.77 1.77M11.32 10.82l1.77 1.77M13.09 2.41l-1.77 1.77M4.68 10.82l-1.77 1.77"/><circle fill="#fff" stroke="currentColor" stroke-opacity=".5" stroke-width=".9" cx="8" cy="7.5" r="3.7"/>
+  {:else if name === 'alwaysNight'}<!-- DayNight.bmp #2 -->
+    <path d="M0 0h16v15H0z"/><path fill="#fff" d="M3.5 1.2 4 3l1.8.5L4 4l-.5 1.8L3 4l-1.8-.5L3 3z"/><path fill="#fff" d="M4.63 10.23A5.3 5.3 0 1 0 11.7 3.53A4.9 4.9 0 0 1 4.63 10.23Z"/>
+  {/if}
+</svg>
+
+<style>
+  svg { display: block; width: var(--tool-icon-width, 24px); height: var(--tool-icon-height, 23px); margin: auto; flex: none; }
+</style>

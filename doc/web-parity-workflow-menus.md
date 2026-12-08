@@ -54,8 +54,17 @@ Each source menu keeps its heading, item order and items:
   active. The tool strip button and its letter shortcut keep the port's toggle back to
   Inspect.
 - **Tool strip (P9-03-A11, owner direction 8 December).** The strip follows ExAV's
-  toolbar with twelve buttons: Inspect, Trains, Track, Road, Slope, Special rails,
-  Station, Land, City buildings, Railway accessories, Terrain and Remove.
+  toolbar with fourteen buttons: Inspect, the three train buttons (P9-03-A12), Track,
+  Road, Slope, Special rails, Station, Land, City buildings, Railway accessories, Terrain
+  and Remove.
+  - The train buttons are ExAV's 車両設置, 車両売買 and ダイアグラム設定 (Train placement,
+    Train trading, Diagram settings), joined as one split button in toolbar order. Each
+    opens Trains on the page its Railway item opens (Owned stock, Purchase stock,
+    Controller manager) and is pressed while that page is open; the pressed one closes
+    the panel.
+  - The icons are vector traces of ExAV's `Toolbar.bmp` (P9-03-A13). Inspect (a pointing
+    hand), Road (two lanes and a dashed centre line) and Land (a spruce) have no source
+    icon and are drawn on the same 16×15 grid; Special rails keeps the port line icon.
   - Special rails is pressed for the bridge, girder viaduct, tunnel and train garage. It
     opens the special rail last chosen in the catalog (Bridge at first), as the four
     kinds share ExAV's `SpecialPurposeRailController`.
@@ -101,6 +110,8 @@ Each source result is recorded beside its port behaviour in the delivery record.
 | P9-03-A08 | Icons embedded, never loaded (P9-F012). | Shown after the two labels (P9-D018), owner review requested. |
 | P9-03-A10 | 発展パラメータ調整 is a View item; the View panel is a port addition. | Both sit in Game → Settings after Settings (owner direction 7 December). View keeps the source order of its other items. |
 | P9-03-A09 | Seven top-level menus. | Four launchers (Game, View, Railway, Construction) from 1,100 px, one Menu list below. Source headings, order and items unchanged (owner direction 7 December). |
+| P9-03-A12 | Three train buttons (車両設置, 車両売買, ダイアグラム設定) share the commands of their Rail items. | Three joined strip buttons after Inspect, named by the source tooltips; each opens its Trains page and is pressed while it is open (owner direction 8 December). |
+| P9-03-A13 | Ten 16×15 4-bit `Toolbar.bmp` icons keyed on #C0C0C0. | Inline vector traces (`ToolIcon.svelte`), currentColor with the source grey at half opacity; Inspect, Road and Land drawn on the same grid (owner direction 8 December). |
 | P9-03-A11 | The toolbar holds Track, Slope, Station, Railway accessories, three train buttons, Terrain, Buildings and Bulldoze. Special rails share one controller; signals, poles and speed limits are menu-only. | Twelve strip buttons (from 19). Special rails opens the catalog's choice; City buildings holds the stadium; signals, poles and speed limits keep their menu item, catalog and letter only (owner direction 8 December, option C). |
 
 Not shown, with their owners:
@@ -139,6 +150,7 @@ Rows:
   - `menuBar`, the four launchers;
   - `toolbarMenu`;
   - `toolStrip` and `stripTool` (P9-03-A11);
+  - `fleetStrip`, the three train buttons (P9-03-A12);
   - `menuShortcut`;
   - `toolAvailability`.
 - [App.svelte](../web/src/App.svelte):
@@ -146,6 +158,8 @@ Rows:
   - `chooseMenu`, and Left/Right between menus;
   - Ctrl+Q/Ctrl+M.
 - [MapView.svelte](../web/src/MapView.svelte): `availability` and `activateTool(tool, entry, toggle)`.
+- [ToolIcon.svelte](../web/src/ToolIcon.svelte): the traced `Toolbar.bmp` and `DayNight.bmp`
+  icons and the port-drawn Inspect, Road and Land icons (P9-03-A13).
 - Mode entry through `enter()` on [StationControls](../web/src/StationControls.svelte),
   [LandControls](../web/src/LandControls.svelte),
   [CornerTerrainControls](../web/src/CornerTerrainControls.svelte),

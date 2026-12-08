@@ -86,9 +86,9 @@ DESTINATIONS = {
     'station': ('Station task: tool strip ↔ Railway → Stations', TOOLS),
     'passage': ('Station task, footbridge page: Railway → Footbridge', MODES),
     'stationary': ('Railway accessories task: tool strip ↔ Railway → Railway accessories', TOOLS),
-    'fleet-place': ('Trains panel, owned trains page: Railway → Place trains', MODES),
-    'fleet-buy': ('Trains panel, purchase page: tool strip Trains ↔ Railway → Buy trains', MODES),
-    'fleet-diagram': ('Trains panel, controller page: Railway → Controller manager', MODES),
+    'fleet-place': ('Trains panel, owned trains page: tool strip Train placement ↔ Railway → Place trains (P9-03-A12)', MODES),
+    'fleet-buy': ('Trains panel, purchase page: tool strip Train trading ↔ Railway → Buy trains (P9-03-A12)', MODES),
+    'fleet-diagram': ('Trains panel, controller page: tool strip Diagram settings ↔ Railway → Controller manager (P9-03-A12)', MODES),
     'terrain': ('Terrain task, paint scope: tool strip ↔ Construction → Modify terrain', MODES),
     'bulldoze': ('Remove task: tool strip ↔ Construction → Remove (P9-03-A03)', TOOLS),
     'ground': ('Land task, ground cover: Construction → Ground cover', MODES),
@@ -192,6 +192,17 @@ ADAPTATIONS = [
      'port': 'Twelve strip buttons (from 19): Inspect, Trains, Track, Road, Slope, Special rails, Station, Land, City buildings, Railway accessories, Terrain and Remove. '
              'Special rails opens the special rail last chosen in the catalog and is pressed for all four; City buildings is pressed for the stadium. '
              'Signals, poles and speed limits have no button. Every task keeps its menu item, catalog cards and letter shortcut, which open that exact task.'},
+    {'id': 'P9-03-A12', 'topic': 'Three train buttons (owner direction 8 December)',
+     'source': 'The toolbar holds 車両設置, 車両売買 and ダイアグラム設定 (tbTrainPlacement, tbTrainTrading, tbTrainDiagram), sharing the commands of '
+               'Rail → 車両配置 and 車両購入 and the diagram contribution {CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}.',
+     'port': 'One Trains button becomes three joined buttons after Inspect, in toolbar order and named by the source tooltips (Train placement, Train trading, '
+             'Diagram settings). Each opens the Trains panel on the page its menu item opens (Owned stock, Purchase stock, Controller manager) and is pressed '
+             'while that page is open; the pressed one closes the panel. Fourteen strip buttons in all.'},
+    {'id': 'P9-03-A13', 'topic': 'Tool strip icons traced from the source bitmaps (owner direction 8 December)',
+     'source': 'Toolbar.bmp holds ten 16×15 4-bit icons keyed on #C0C0C0 (toolBarIcons.TransparentColor = GetPixel(0,0)).',
+     'port': 'Inline vector traces on the 16×15 grid (ToolIcon.svelte): black as currentColor, the source grey at half opacity, pixel staircases as diagonals and '
+             'curves. Inspect (pointing hand), Road (two lanes and a dashed centre line) and Land (a spruce) have no source icon and are drawn on the same grid. '
+             'Special rails keeps the port line icon.'},
     {'id': 'P9-03-A08', 'topic': 'Bank and securities icons (P9-D018)',
      'source': 'bank_icon.bmp (32×32) and SEC_icon.bmp (64×16) are embedded but never loaded (P9-F012).',
      'port': 'Shown after the labels of View → Bank counter (24×24 CSS from 32×32) and View → Stock market (64×16, native) as decorative images (alt=""), so every label keeps one start edge. Kept as an experiment; the owner confirms the look (P9-D018).'},
@@ -275,9 +286,9 @@ TOOLBAR = {
     'tbTerrain': ('terrain', 'menuItem_terrain'),
     'tbStruct': ('city', 'plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs'),
     'tbBulldoze': ('remove', 'port:bulldoze'),
-    'viewDayAndNight': ('View panel appearance (P9-05)', None),
-    'viewAlwaysDay': ('View panel appearance (P9-05)', None),
-    'viewAlwaysNight': ('View panel appearance (P9-05)', None),
+    'viewDayAndNight': ('game time day/night sub-panel and View panel appearance (P9-05-A07)', None),
+    'viewAlwaysDay': ('game time day/night sub-panel and View panel appearance (P9-05-A07)', None),
+    'viewAlwaysNight': ('game time day/night sub-panel and View panel appearance (P9-05-A07)', None),
 }
 TEXTS = ('Designer and plugin-loader literals (XML element names, executor registration, docking menu '
          'captions) with no player-visible wording. The browser registry labels replace them; '
@@ -455,15 +466,15 @@ def build_clock(review, fixtures):
 
 
 # ---- P9-05: appearance modes ----------------------------------------------------------
-APPEARANCE_UI = [UI + 'lib/appearance.ts', UI + 'MapView.svelte', UI + 'lib/map-renderer.ts', UI + 'lib/game-ui.ts',
+APPEARANCE_UI = [UI + 'lib/appearance.ts', UI + 'MapView.svelte', UI + 'App.svelte', UI + 'ToolIcon.svelte', UI + 'lib/map-renderer.ts', UI + 'lib/game-ui.ts',
                  UT + 'appearance.test.ts', BR + 'appearance.spec.ts', APPEARANCE_DOC]
 APPEARANCE_PREVIEW = [UI + 'lib/shown-appearance.svelte.ts', UI + 'CatalogPreview.svelte', UI + 'FormationPreview.svelte',
                       UI + 'lib/catalog-preview.ts', BR + 'appearance.spec.ts', APPEARANCE_DOC]
 APPEARANCE_DESTINATIONS = {
     'day-night-choice': ('viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel "Day and night" choice: Follow clock / Always day / Always night '
-                         '(registry day-night, local, all roles; P9-05-A03)', APPEARANCE_UI),
+                         '(registry day-night, local, all roles; P9-05-A03) and the game time\'s day/night sub-panel (P9-05-A07)', APPEARANCE_UI),
     'day-night-changed': ('viewOptionDayNightChanged → the choice is stored per browser and the map redraws at once (P9-05-A01)', APPEARANCE_UI),
-    'day-night-update': ('viewOptionDayNightUpdate (tbb.Pushed) → the select shows the stored choice; one choice at a time', APPEARANCE_UI),
+    'day-night-update': ('viewOptionDayNightUpdate (tbb.Pushed) → the select and the pressed sub-panel button show the stored choice; one choice at a time', APPEARANCE_UI),
     'preview-redraw': ('OnViewOptionChanged → updatePreview: catalog and formation previews redraw with the shown appearance', APPEARANCE_PREVIEW),
 }
 APPEARANCE_RULES = [
@@ -501,6 +512,11 @@ APPEARANCE_ADAPTATIONS = [
     {'id': 'P9-05-A06', 'topic': 'Previews outside a live world',
      'source': 'Controller previews exist only in a running world.',
      'port': 'Before joining, and in the demo scene, the map and previews use spring day. The train colour test keeps its explicit day and night pair (P5-25).'},
+    {'id': 'P9-05-A07', 'topic': 'Day/night buttons under the game time (owner direction 8 December)',
+     'source': 'toolBar2, a second toolbar row, holds the three toggle buttons with DayNight.bmp icons; one is pushed.',
+     'port': 'The game time in the command bar is a button showing the current choice\'s icon. It slides out a sub-panel with the three buttons (traced DayNight.bmp '
+             'icons, source tooltips as labels), one pressed; it stays open to show the choice and closes like the speed drop-down. It shares the stored choice '
+             'with the View panel select. Below 760 px, where the game time is hidden, the View panel select remains.'},
 ]
 APPEARANCE_ROWS = {
     'MAN-E01': ('closed', [], 'Task groups (P9-03), clock speeds (P9-04) and the automatic/day/night appearance modes: Follow clock switches at exactly 06:00/18:00 '
@@ -508,7 +524,7 @@ APPEARANCE_ROWS = {
     'MAN-O12': ('partial', ['P9-15'], 'Automatic day/night versus Always day/Always night are explicit local choices that follow the source clock; '
                                       'the glossary wording remains with P9-15 and the manual with P9-HELP.'),
     'MAN-A20': ('partial', ['P9-12'], 'Appearance modes are accounted for through their source consumers (MainWindow toolbar commands, GlobalViewOptions, '
-                                      'updatePreview) with P9-05-A01–A06; the remaining MAN-A20 items stay with P9-12.'),
+                                      'updatePreview) with P9-05-A01–A07; the remaining MAN-A20 items stay with P9-12.'),
     'DEV-A04': ('closed', [], 'Month and 06:00/18:00 boundaries and forced appearance run in production against every P9-02 appearance case; the eight-appearance '
                               'pixel and pick galleries of the P2–P7 rendering slices (city, station, railway) re-run with the new controls.'),
 }

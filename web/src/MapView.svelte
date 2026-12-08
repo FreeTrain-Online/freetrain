@@ -10,7 +10,7 @@
   import { createTerrainPainter, type PaintState, type PaintTarget } from './lib/terrain-painter.ts';
   import { isReferenceWorld, isTerrainWorld, isMixedWorld } from './lib/world-identity.ts';
   import { pickTerrainStrategy, pickTerrainIntersection } from './lib/terrain-edit.ts';
-  import { dayNightChoices, dayNightLabelKeys, seasonChoices, seasonLabelKeys, latchSeason, loadAppearanceChoice, neutralAppearance, resolveAppearance, saveAppearanceChoice, type Appearance, type SeasonLatch } from './lib/appearance.ts';
+  import { dayNightChoices, dayNightLabelKeys, seasonChoices, seasonLabelKeys, latchSeason, loadAppearanceChoice, neutralAppearance, resolveAppearance, saveAppearanceChoice, type Appearance, type AppearanceChoice, type SeasonLatch } from './lib/appearance.ts';
   import { showAppearance } from './lib/shown-appearance.svelte.ts';
   import { toolbar } from './lib/toolbar.ts';
   import { primaryAction } from './lib/primary-action.ts';
@@ -28,7 +28,7 @@
   import type { Position, Track, SpatialPreview } from './generated/contracts.ts';
   import { demoScene, demoCamera } from './lib/demo-scene.ts';
   import { demoLoopPeriod } from './lib/demo-railway-path.ts';
-  import { tools, toolStrip, stripTool, toolAvailability, type StripButton, type Tool, type Panel, type ToolEntry } from './lib/game-ui.ts';
+  import { tools, toolStrip, fleetStrip, stripTool, toolAvailability, type FleetTab, type StripButton, type Tool, type Panel, type ToolEntry } from './lib/game-ui.ts';
   import { specialRails } from './lib/building-catalog.ts';
   import StationControls from './StationControls.svelte';
   import SlopeControls from './SlopeControls.svelte';
@@ -38,13 +38,12 @@
   import type { RailwayPreview } from './generated/contracts.ts';
   import CornerTerrainControls from './CornerTerrainControls.svelte';
   import RailToolIcon from './RailToolIcon.svelte';
-  import TrainToolIcon from './TrainToolIcon.svelte';
-  import StationToolIcon from './StationToolIcon.svelte';
+  import ToolIcon, { isToolIconName } from './ToolIcon.svelte';
   import PanelFrame from './PanelFrame.svelte';
   import MapOverview from './MapOverview.svelte';
   import { centreOn, loadOverviewPreference, saveOverviewPreference, type OverviewPlan } from './lib/map-overview.ts';
-  let { followingTrainId=$bindable(),informationTrainId,oninformationselect, model, view, live, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,deploymentPreview,ondeploymentpick, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, ticker }:
-    {followingTrainId?:string;informationTrainId?:string;oninformationselect:(id:string)=>void; model: ShellModel; view: ShellState; live: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;deploymentPreview?:import('./generated/contracts.ts').FleetDeploymentPreview;ondeploymentpick:(p:Position)=>void; ontool: (tool: Tool) => void; onselect: (selection: Selection | undefined) => void; onclose: () => void; oncatalog: (category: import('./lib/building-catalog.ts').CatalogCategory) => void; onpassage: () => void; onfleet: (source: HTMLButtonElement) => void; onclock: (kind: 'run' | 'pause' | 'step') => void;
+  let { followingTrainId=$bindable(),informationTrainId,oninformationselect, model, view, live, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,deploymentPreview,ondeploymentpick, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, fleetTab, appearanceChoice = $bindable(loadAppearanceChoice()), ticker }:
+    {followingTrainId?:string;informationTrainId?:string;oninformationselect:(id:string)=>void; model: ShellModel; view: ShellState; live: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;deploymentPreview?:import('./generated/contracts.ts').FleetDeploymentPreview;ondeploymentpick:(p:Position)=>void; ontool: (tool: Tool) => void; onselect: (selection: Selection | undefined) => void; onclose: () => void; oncatalog: (category: import('./lib/building-catalog.ts').CatalogCategory) => void; onpassage: () => void; onfleet: (tab: FleetTab, source: HTMLButtonElement) => void; fleetTab?: FleetTab; appearanceChoice?: AppearanceChoice; onclock: (kind: 'run' | 'pause' | 'step') => void;
     /** P9-08 news ticker (OWNER-NEWS-TICKER-2026-12-08), drawn first in the map controls so it floats to their left. */
     ticker?: import('svelte').Snippet } = $props();
   const text = $derived(messages[view.locale]);
@@ -90,7 +89,6 @@
   function changeHeightCut(step:number){const next=stepHeightCut(heightCut,step,cutLevels);if(next!==heightCut)heightCut=next;}
   let recolor = $state(false);
   // P9-05 appearance (P9-D003): local per-browser choices over the shared clock.
-  let appearanceChoice = $state(loadAppearanceChoice());
   $effect(() => { saveAppearanceChoice({ ...appearanceChoice }); });
   let seasonLatch: SeasonLatch | undefined;
   const appearance = $derived.by((): Appearance => {
@@ -581,9 +579,14 @@
   <div class="tool-strip" role="toolbar" aria-orientation={narrow ? 'horizontal' : 'vertical'} aria-label={text.mapTools} aria-describedby="mutation-help" use:toolbar={narrow ? 'horizontal' : 'vertical'}>
     {#each toolStrip.filter(item=>availability(stripTarget(item))!=='hidden') as item (item.id)}
       {@const label=reference && item.id==='inspect' ? text.referenceInspect : railway && item.id==='build' ? text.trackTask : reference && item.id==='build' ? text.spatialTarget : text[item.label]}
-      <button data-tools={item.members.join(' ')} aria-label={label} title={`${label}${item.shortcut?` (${item.shortcut})`:''}${item.id==='terrain'&&!terrain?` · ${text.terrainUnavailable}`:''}`} aria-keyshortcuts={item.shortcut} aria-describedby={item.id==='terrain'&&!terrain?'terrain-unavailable':undefined} aria-pressed={item.members.includes(tool)} disabled={availability(stripTarget(item)) === 'disabled'} onclick={() => ontool(stripTarget(item))}>{#if item.icon==='station'}<StationToolIcon />{:else if item.icon==='rail'}<RailToolIcon />{:else if item.icon==='pole'}<RailToolIcon pole />{:else if item.icon==='garage'}<RailToolIcon garage />{:else if item.icon==='tunnel'}<RailToolIcon tunnel />{:else if item.icon==='girder'}<RailToolIcon girder />{:else if item.icon==='bridge'}<RailToolIcon bridge />{:else if item.icon==='slope'}<RailToolIcon slope />{:else}{item.icon}{/if}</button>
+      <button data-tools={item.members.join(' ')} aria-label={label} title={`${label}${item.shortcut?` (${item.shortcut})`:''}${item.id==='terrain'&&!terrain?` · ${text.terrainUnavailable}`:''}`} aria-keyshortcuts={item.shortcut} aria-describedby={item.id==='terrain'&&!terrain?'terrain-unavailable':undefined} aria-pressed={item.members.includes(tool)} disabled={availability(stripTarget(item)) === 'disabled'} onclick={() => ontool(stripTarget(item))}>{#if isToolIconName(item.icon)}<ToolIcon name={item.icon} />{:else if item.icon==='pole'}<RailToolIcon pole />{:else if item.icon==='garage'}<RailToolIcon garage />{:else if item.icon==='tunnel'}<RailToolIcon tunnel />{:else if item.icon==='girder'}<RailToolIcon girder />{:else if item.icon==='bridge'}<RailToolIcon bridge />{:else if item.icon==='slope'}<RailToolIcon slope />{:else}{item.icon}{/if}</button>
       {#if item.id === 'inspect'}
-        <button aria-label={text.fleet} title={text.fleet} aria-expanded={panel === 'fleet'} aria-controls="primary-panel" onclick={event => onfleet(event.currentTarget)}><TrainToolIcon /></button>
+        <!-- P9-03-A12: ExAV's three train buttons, each opening its Trains page; the pressed one closes the panel. -->
+        <div class="fleet-buttons" role="group" aria-label={text.fleet}>
+          {#each fleetStrip as entry (entry.tab)}
+            <button data-fleet-tab={entry.tab} aria-label={text[entry.label]} title={text[entry.label]} aria-pressed={panel === 'fleet' && fleetTab === entry.tab} aria-controls="primary-panel" onclick={event => onfleet(entry.tab, event.currentTarget)}><ToolIcon name={entry.icon} /></button>
+          {/each}
+        </div>
       {/if}
     {/each}
   </div>

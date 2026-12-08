@@ -12,7 +12,7 @@
   import ObjectProvenance from './ObjectProvenance.svelte';
   import FormationPreview from './FormationPreview.svelte';
   import DecisionModal from './DecisionModal.svelte';
-  let {model,view,busy,ondraft,requestNavigation,picked,onmap,onpreview}:{model:ShellModel;view:ShellState;busy:boolean;
+  let {model,view,busy,ondraft,requestNavigation,picked,onmap,onpreview,ontab}:{model:ShellModel;view:ShellState;busy:boolean;ontab?:(tab:'purchase'|'owned'|'controllers')=>void;
     picked?:import('./generated/contracts.ts').Position;onmap:(active:boolean)=>void;onpreview:(p:import('./generated/contracts.ts').FleetDeploymentPreview|undefined)=>void;
     ondraft:(dirty:boolean,canApply:boolean,draft:string)=>void;requestNavigation:(action:()=>void)=>void}=$props();
   const text=$derived(messages[view.locale]), read=$derived(view.read!);
@@ -22,6 +22,7 @@
     requestNavigation(()=>{cancel();if(next==='owned'){trainId=trains[0]?.id??'';dirty=false;failed=false;}tab=next;});
   }
   let tab=$state<'purchase'|'owned'|'controllers'>('purchase');
+  $effect(()=>{ontab?.(tab);}); // P9-03-A12: the strip's train buttons show the open page.
   // P9-10: the browsed train, its length, search and filters are retained shell
   // catalog choices (TrainTradingDialog), so closing the panel keeps them.
   const company=$derived(view.trainCatalog.company),type=$derived(view.trainCatalog.type),search=$derived(view.trainCatalog.query),stockId=$derived(view.trainCatalog.stock);

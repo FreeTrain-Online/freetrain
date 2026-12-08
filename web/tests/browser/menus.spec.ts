@@ -135,10 +135,12 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
    await expect(page.locator('#primary-panel h2')).toHaveText(en.fleet);
    await expect(page.locator('#primary-panel').getByRole('button',{name:new RegExp('^'+tab.replace(/[()]/g,'\\$&'))})).toHaveAttribute('aria-pressed','true');
   }
-  // The Trains tool strip button and Railway → Buy trains open the same panel page.
+  // P9-03-A12: each train tool strip button opens the page its Railway item opens.
   await page.locator('#primary-panel .panel-title button:last-child').click();
-  await page.locator('.tool-strip').getByRole('button',{name:en.fleet,exact:true}).click();
-  await expect(page.locator('#primary-panel').getByRole('button',{name:en.stockPurchase,exact:true})).toHaveAttribute('aria-pressed','true');
+  for(const [label,tab] of [[en.trainPlacementTool,en.ownedStock],[en.trainTradingTool,en.stockPurchase],[en.trainDiagramTool,en.controllerManager]] as const){
+   await page.locator('.tool-strip').getByRole('button',{name:label,exact:true}).click();
+   await expect(page.locator('#primary-panel').getByRole('button',{name:new RegExp('^'+tab)})).toHaveAttribute('aria-pressed','true');
+  }
   await page.locator('#primary-panel .panel-title button:last-child').click();
 
   // 4. Panel items: the panel named by the item toggles; other items open it.

@@ -100,3 +100,46 @@ test('P9-05 appearance: Follow switches at 18:00 and at 06:00 of a new season, l
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });
+
+// P9-05-A07 (owner direction 8 December): the game time opens ExAV's toolBar2 (昼と夜, 常に昼,
+// 常に夜) as a sub-panel with one pressed button. It shares the stored choice with the View
+// panel select, stays open to show it, and closes with Escape back to the game time.
+test('P9-05-A07 day/night sub-panel under the game time shares the View panel choice',async({page,sessions},testInfo)=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
+ const owner=await sessions.observe(page,'owner');
+ await page.setViewportSize({width:1280,height:900});
+ await page.goto('/');await ready(page);
+ await sessions.replaceSave(owner,world('Y1-05-31 18:00'),'P9-05-A07 May 31 18:00');
+ await shows(page,'spring/night');
+ const time=page.locator('.command-bar button.clock-summary'),panel=page.locator('#game-menu.day-night-menu');
+ const choice=(id:string)=>panel.locator(`button[data-day-night="${id}"]`);
+ await expect(time.getByTestId('game-time')).toHaveText(/^Year 1 · 5\/31 \(\w{3}\) 18:00$/);
+ await expect(time).toHaveAttribute('title',`${en.dayNight}: ${en.dayNightFollowClock}`);
+ await expect(time.locator('svg')).toHaveAttribute('data-icon','followClock');
+ await time.click();
+ await expect(time).toHaveAttribute('aria-expanded','true');await expect(panel).toHaveAttribute('aria-label',en.dayNight);
+ await expect(panel.locator('button')).toHaveText([en.dayNightFollowClock,en.dayNightAlwaysDay,en.dayNightAlwaysNight]);
+ await expect(panel.locator('button[aria-pressed="true"]')).toHaveAttribute('data-day-night','followClock');
+ await expect(choice('followClock')).toBeFocused();
+ await panel.evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished))); // the slide-out
+ await page.screenshot({path:testInfo.outputPath('appearance-day-night-subpanel.png')});
+ // Always day redraws at once, is stored, and leaves the sub-panel open with it pressed.
+ const before=await state(page);
+ await choice('alwaysDay').click();await shows(page,'spring/day');
+ await expect(panel.locator('button[aria-pressed="true"]')).toHaveAttribute('data-day-night','alwaysDay');
+ expect(JSON.parse((await stored(page))!)).toEqual({dayNight:'alwaysDay',season:'followCalendar'});
+ await expect(time.locator('svg')).toHaveAttribute('data-icon','alwaysDay');
+ // Arrow keys move between the three buttons; Escape closes back to the game time.
+ await page.keyboard.press('ArrowDown');await expect(choice('alwaysNight')).toBeFocused();
+ await page.keyboard.press('Enter');await shows(page,'spring/night');
+ await page.keyboard.press('Escape');await expect(panel).toHaveCount(0);await expect(time).toBeFocused();
+ await expect(time).toHaveAttribute('aria-expanded','false');
+ const after=await state(page);expect([after.revision,after.tick,after.paused]).toEqual([before.revision,before.tick,before.paused]);
+ // The View panel select shows the same choice, and a change there shows on the game time.
+ await openPanel(page,'view');await expect(dayNight(page)).toHaveValue('alwaysNight');
+ await dayNight(page).selectOption({label:en.dayNightFollowClock});await closePanel(page);
+ await expect(time.locator('svg')).toHaveAttribute('data-icon','followClock');
+ await time.click();await expect(panel.locator('button[aria-pressed="true"]')).toHaveAttribute('data-day-night','followClock');
+ await time.click();await expect(panel).toHaveCount(0);
+ expect(errors).toEqual([]);
+});

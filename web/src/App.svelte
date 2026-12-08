@@ -73,7 +73,9 @@
   import type { CatalogCategory, SignalDirection } from './lib/building-catalog.ts';
   import SessionGate from './SessionGate.svelte';
   import type { Selection } from './lib/map-renderer.ts';
-  import { panels, menuBar, menuGroups, menuShortcut, type MenuBarId, type MenuItem, type Panel, type Tool, type ToolEntry } from './lib/game-ui.ts';
+  import { panels, menuBar, menuGroups, menuShortcut, type FleetTab, type MenuBarId, type MenuItem, type Panel, type Tool, type ToolEntry } from './lib/game-ui.ts';
+  import { dayNightChoices, dayNightLabelKeys, loadAppearanceChoice } from './lib/appearance.ts';
+  import ToolIcon from './ToolIcon.svelte';
   const icon = '/assets/FTOicon.png';
   // P9-D018: ExAV embeds these plugin bitmaps but never shows them (P9-F012).
   const bankIcon = '/assets/menu-bank.png', securitiesIcon = '/assets/menu-securities.png';
@@ -156,7 +158,7 @@
   function chooseInformationTrain(id:string){informationTrainId=id;}
   // P9-03: the open menu. Wide layouts show ExAV's seven menus as command-bar launchers;
   // narrow layouts keep one Menu launcher whose first level ('list') lists them.
-  let panel = $state<Panel>(), menu = $state<MenuBarId | 'list' | 'clock'>(), tool = $state<Tool>('inspect');
+  let panel = $state<Panel>(), menu = $state<MenuBarId | 'list' | 'clock' | 'dayNight'>(), tool = $state<Tool>('inspect');
   let menuLauncher = $state<HTMLButtonElement>();
   let catalogOpen = $state(false), catalogCategory = $state<CatalogCategory>('signal');
   let catalogLauncher: HTMLElement | undefined;
@@ -165,7 +167,9 @@
   let renderState = $state<'loading' | 'ready' | 'failed'>('loading');
   let launcher: HTMLElement | undefined;
   let deploymentPicking=$state(false),deploymentPicked=$state<import('./generated/contracts.ts').Position>(),deploymentPreview=$state<import('./generated/contracts.ts').FleetDeploymentPreview>();
-  let fleetControls=$state<FleetControls>();
+  let fleetControls=$state<FleetControls>(), fleetTab=$state<FleetTab>('purchase');
+  // P9-05 appearance, shared by the View panel and the game time's day/night sub-panel (P9-05-A07).
+  let appearanceChoice = $state(loadAppearanceChoice());
   let inspectorFleetControls=$state<FleetDeploymentControls>();
   let platformProperties=$state<PlatformProperties>(),platformDirty=$state(false),platformCanApply=$state(false),platformDraft=$state('');
   const platformSelection=$derived(mapSelection?.kind==='railway'&&mapSelection.component==='platform'?mapSelection.platformId:undefined);
@@ -314,10 +318,11 @@
   function focusFirstMenuItem() {
     void tick().then(() => [...document.querySelectorAll<HTMLButtonElement>('#game-menu button')].find(button => !button.disabled && button.getClientRects().length)?.focus({ preventScroll: true }));
   }
-  function toggleMenu(next: MenuBarId | 'list' | 'clock', source: HTMLButtonElement) {
-    // Changing speed keeps a reviewed draft or quote, as the speed select did (P9-04);
-    // only an in-progress pointer gesture stops. Other menus reset the map interaction.
-    if (next === 'clock') map.suspendInput(); else map.resetInteraction();
+  function toggleMenu(next: MenuBarId | 'list' | 'clock' | 'dayNight', source: HTMLButtonElement) {
+    // Changing speed keeps a reviewed draft or quote, as the speed select did (P9-04),
+    // and so does a day/night choice; only an in-progress pointer gesture stops. Other
+    // menus reset the map interaction.
+    if (next === 'clock' || next === 'dayNight') map.suspendInput(); else map.resetInteraction();
     if (menu && menuLauncher === source) { menu = undefined; return; }
     menuLauncher = source; syncMenuPosition(); menu = next; focusFirstMenuItem();
   }
@@ -333,7 +338,7 @@
   }
   // Wide: Left/Right move to the neighbouring ExAV menu, as in a menu bar.
   function menuKey(event: KeyboardEvent) {
-    if (menu === 'list' || menu === 'clock' || !menu || menuLauncher === gameLauncher || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (menu === 'list' || menu === 'clock' || menu === 'dayNight' || !menu || menuLauncher === gameLauncher || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault(); event.stopPropagation();
     const index = menuBar.findIndex(g => g.id === menu), next = menuBar[(index + (event.key === 'ArrowRight' ? 1 : menuBar.length - 1)) % menuBar.length];
@@ -361,6 +366,12 @@
     }
     const nextPanel = panel === next ? undefined : next;
     request(() => { if (source) launcher = source; panel = nextPanel; if (!panel) returnFocus(); });
+  }
+  // P9-03-A12: a train strip button opens Trains on its page; on its own page it closes it.
+  function openFleet(tab: FleetTab, source: HTMLElement) {
+    if (panel === 'fleet' && fleetTab === tab) { openPanel('fleet', source); return; }
+    if (panel === 'fleet') { launcher = source; fleetControls?.enter(tab); return; }
+    request(() => { launcher = source; panel = 'fleet'; void tick().then(() => { if (panel === 'fleet') fleetControls?.enter(tab); }); });
   }
   function select(selection: Selection | undefined) {
     if (selection?.kind === mapSelection?.kind && selection?.id === mapSelection?.id &&
@@ -488,7 +499,7 @@
       return;
     }
     if (event.key !== 'Escape' || !live || event.isComposing || event.keyCode === 229) return;
-    if (menu) { event.preventDefault(); if (menu !== 'list' && menu !== 'clock' && menuLauncher === gameLauncher) backToGame(menu); else closeMenu(); return; }
+    if (menu) { event.preventDefault(); if (menu !== 'list' && menu !== 'clock' && menu !== 'dayNight' && menuLauncher === gameLauncher) backToGame(menu); else closeMenu(); return; }
     if (catalogOpen && event.target instanceof HTMLElement && event.target.closest('#building-catalog')) { event.preventDefault(); closeCatalog(); return; }
     if (event.target instanceof HTMLElement && event.target.matches('input,select,textarea,[contenteditable="true"]')) return;
     event.preventDefault();
@@ -562,7 +573,9 @@
       {#if reference}<span class="sr-only" data-testid="reference-world">{mixed ? text.mixedWorld : terrain ? text.terrainWorld : text.referenceWorld}</span>{/if}
       <span data-testid="clock-state">{text[read?.paused === false ? 'running' : 'paused']}</span>
       {#if read?.paused && read.haltReason}<span class="halt-reason" role="alert" data-testid="halt-reason" data-reason={read.haltReason} title={text.haltHint}>{text[haltMessages[read.haltReason]] ?? text.haltMinuteRejected}</span>{/if}
-      {#if reference}<span class="clock-summary" data-testid="game-time">{formatStatusClock(read!.tick,view.locale)}</span>{:else}
+      <!-- P9-05-A07: the game time opens ExAV's day/night toolbar (toolBar2: 昼と夜, 常に昼, 常に夜) as a sub-panel. -->
+      {#if reference}<button class="clock-summary" data-menu-launcher="dayNight" aria-haspopup="true" aria-expanded={menu === 'dayNight'} aria-controls="game-menu"
+        title={`${text.dayNight}: ${text[dayNightLabelKeys[appearanceChoice.dayNight]]}`} onclick={event => toggleMenu('dayNight', event.currentTarget)}><ToolIcon name={appearanceChoice.dayNight} /><span data-testid="game-time">{formatStatusClock(read!.tick,view.locale)}</span><span aria-hidden="true">▾</span></button>{:else}
       <span class="clock-summary">{text.tick} <span data-testid="tick">{new Intl.NumberFormat(view.locale).format(BigInt(read!.tick))}</span></span>
       {/if}
       <strong class="cash-summary" data-testid="current-funds" aria-label={`${text.cash}: ¥${new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}`} title={`${text.cash}: ¥${new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}`}>¥{new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}</strong>
@@ -574,13 +587,18 @@
     </div>
   {/if}
   <main class="map-stage" class:fleet-open={panel==='fleet'} class:fleet-picking={panel==='fleet'&&deploymentPicking} class:with-catalog={live && catalogOpen && !panel}>
-    <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} informationTrainId={informationTrainId} oninformationselect={chooseInformationTrain} inputSuspended={synchronizing || !!menu || !!navigation || creditsOpen || !!optionalCredits || licenseOpen} selection={mapSelection} ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog} onfleet={source => openPanel('fleet', source)}>
+    <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} informationTrainId={informationTrainId} oninformationselect={chooseInformationTrain} inputSuspended={synchronizing || !!menu || !!navigation || creditsOpen || !!optionalCredits || licenseOpen} selection={mapSelection} onfleet={openFleet} fleetTab={panel === 'fleet' ? fleetTab : undefined} bind:appearanceChoice ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog}>
       {#snippet ticker()}{#if messagePreferences.ticker}<NewsTicker lines={tickerLines} latestKind={messageState.history[0]?.kind} {text}/>{/if}{/snippet}
     </MapView>
     {#if live && menu}
-      <button class="menu-dismiss" tabindex="-1" aria-label={text.closeMenu} onpointerdown={event => { event.preventDefault(); if (menu === 'clock') map.suspendInput(); else map.resetInteraction(); }} onclick={closeMenu}></button>
-      <nav id="game-menu" class="game-menu" class:clock-menu={menu === 'clock'} aria-label={menu === 'list' ? text.menu : menu === 'clock' ? text.gameSpeed : text[menuBar.find(g => g.id === menu)!.labelKey]} use:toolbar={'vertical'} use:menuArrows style:left={`${menuLeft}px`} style:top={`${menuTop}px`}>
-        {#if menu === 'clock'}
+      <button class="menu-dismiss" tabindex="-1" aria-label={text.closeMenu} onpointerdown={event => { event.preventDefault(); if (menu === 'clock' || menu === 'dayNight') map.suspendInput(); else map.resetInteraction(); }} onclick={closeMenu}></button>
+      <nav id="game-menu" class="game-menu" class:clock-menu={menu === 'clock'} class:day-night-menu={menu === 'dayNight'} aria-label={menu === 'list' ? text.menu : menu === 'clock' ? text.gameSpeed : menu === 'dayNight' ? text.dayNight : text[menuBar.find(g => g.id === menu)!.labelKey]} use:toolbar={'vertical'} use:menuArrows style:left={`${menuLeft}px`} style:top={`${menuTop}px`}>
+        {#if menu === 'dayNight'}
+          <!-- toolBar2 toggle buttons: exactly one is pressed; the sub-panel stays open to show it. -->
+          {#each dayNightChoices as choice (choice)}
+            <button data-day-night={choice} aria-pressed={appearanceChoice.dayNight === choice} onclick={() => { appearanceChoice.dayNight = choice; }}><ToolIcon name={choice} /><span class="menu-label">{text[dayNightLabelKeys[choice]]}</span></button>
+          {/each}
+        {:else if menu === 'clock'}
           <!-- clockMenuUpdater: one item is checked, 一時停止 while paused. -->
           {#each clockMenu as item (item.source)}
             {@const checked = !!read && clockChecked(read) === item.source}
@@ -637,7 +655,7 @@
       {/snippet}
       <PanelFrame locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || panel === 'shares' || (panel === 'inspector' && (mapSelection?.kind === 'station'||!!platformSelection||!!cityStadium))} footer={panel === 'inspector' ? platformSelection ? platformActions : mapSelection?.kind === 'station' ? stationActions : undefined : undefined}>
         {#if panel === 'fleet'}
-          <FleetControls picked={deploymentPicked} onmap={v=>{deploymentPicking=v;if(v){deploymentPicked=undefined;map?.focusMap();}}} onpreview={p=>{deploymentPreview=p;}} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||!!menu||!!navigation||creditsOpen||!!optionalCredits||licenseOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
+          <FleetControls ontab={next => { fleetTab = next; }} picked={deploymentPicked} onmap={v=>{deploymentPicking=v;if(v){deploymentPicked=undefined;map?.focusMap();}}} onpreview={p=>{deploymentPreview=p;}} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||!!menu||!!navigation||creditsOpen||!!optionalCredits||licenseOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
         {:else if panel === 'stations'}
           <StationList {model} {view} selected={informationStationId} onselect={id=>request(()=>{informationStationId=id;})} onmove={moveStation} oninspect={inspectStation}/>
         {:else if panel === 'inspector'}

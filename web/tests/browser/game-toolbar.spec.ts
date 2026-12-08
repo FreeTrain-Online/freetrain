@@ -4,29 +4,47 @@ import { test, expect } from './fixtures.ts';
 import { canonicalState, chooseClock, closeMenus, expectTask, openMenu, openPanel, openTask, ready, setGameSpeed, stripButton } from './browser-helpers.ts';
 import { fit } from './layout-helpers.ts';
 
-test('Trains opens from the map toolbar in English and Japanese and returns focus on close', { tag: '@smoke' }, async ({ page }, testInfo) => {
+// P9-03-A12 (owner direction 8 December): ExAV's three train buttons (車両設置, 車両売買,
+// ダイアグラム設定) open Trains on the page of their Rail menu items; the pressed one closes it.
+test('the train buttons open their Trains pages in English and Japanese and return focus on close', { tag: '@smoke' }, async ({ page }, testInfo) => {
   await page.goto('/'); await ready(page);
+  const pages = { owned: ['Owned stock', '保有車両'], purchase: ['Purchase stock', '車両購入'], controllers: ['Controller manager', 'ダイヤグラム管理'] } as const;
   for (const locale of ['en', 'ja'] as const) {
     if (locale === 'ja') {
       await openPanel(page, 'settings');
       await page.getByLabel('Language', { exact: true }).selectOption('ja');
       await page.locator('.primary-panel .panel-title button:last-child').click();
     }
-    const label = locale === 'ja' ? '列車' : 'Trains';
-    const trains = page.locator('.tool-strip').getByRole('button', { name: label, exact: true });
+    const i = locale === 'ja' ? 1 : 0, title = locale === 'ja' ? '列車' : 'Trains';
+    const group = page.locator('.tool-strip').getByRole('group', { name: title, exact: true });
+    const names = locale === 'ja' ? ['車両設置', '車両売買', 'ダイアグラム設定'] : ['Train placement', 'Train trading', 'Diagram settings'];
+    await expect(group.getByRole('button')).toHaveCount(3);
+    expect(await group.getByRole('button').evaluateAll(b => b.map(e => e.getAttribute('aria-label')))).toEqual(names);
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
-      await expect(trains).toBeVisible();
-      await trains.click();
-      await expect(trains).toHaveAttribute('aria-expanded', 'true');
-      await expect(page.locator('.primary-panel h2')).toHaveText(label);
+      for (const [tab, name] of [['owned', names[0]], ['purchase', names[1]], ['controllers', names[2]]] as const) {
+        const button = group.getByRole('button', { name, exact: true });
+        await expect(button).toBeVisible(); await expect(button).toHaveAttribute('title', name);
+        await button.click();
+        await expect(page.locator('.primary-panel h2')).toHaveText(title);
+        await expect(page.locator('.fleet-tabs button[aria-pressed="true"]')).toContainText(pages[tab][i]);
+        await expect(group.locator('button[aria-pressed="true"]')).toHaveAttribute('data-fleet-tab', tab);
+      }
+      // Another button switches the page in place; the pressed one closes the panel.
+      const diagram = group.getByRole('button', { name: names[2], exact: true });
+      await diagram.click();
+      await expect(page.locator('.primary-panel')).toHaveCount(0);
+      await expect(diagram).toBeFocused(); await expect(diagram).toHaveAttribute('aria-pressed', 'false');
+      // A page chosen inside the panel presses its button.
+      await group.getByRole('button', { name: names[1], exact: true }).click();
+      await page.locator('.fleet-tabs button').nth(1).click();
+      await expect(group.locator('button[aria-pressed="true"]')).toHaveAttribute('data-fleet-tab', 'owned');
       await page.locator('.primary-panel .panel-title button:last-child').click();
-      await expect(trains).toBeFocused();
-      await expect(trains).toHaveAttribute('aria-expanded', 'false');
+      await expect(group.locator('button[aria-pressed="true"]')).toHaveCount(0);
     }
     // Railway's train items are named for their source pages, never "Trains".
     await openMenu(page, 'rail');
-    await expect(page.locator('#game-menu').getByRole('button', { name: label, exact: true })).toHaveCount(0);
+    await expect(page.locator('#game-menu').getByRole('button', { name: title, exact: true })).toHaveCount(0);
     await closeMenus(page);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -34,13 +52,13 @@ test('Trains opens from the map toolbar in English and Japanese and returns focu
 });
 
 // P9-03-A11 (owner direction 8 December, option C): ExAV's toolbar tasks plus Inspect,
-// Trains, Road and Land. Special rails opens the catalog's special rail; Buildings holds the
+// the train buttons (P9-03-A12), Road and Land. Special rails opens the catalog's special rail; Buildings holds the
 // stadium; signals, poles and speed limits keep their letters and menu items only.
 test('the tool strip groups special rails and the stadium, and letters still open the exact task', async ({ page }) => {
   await page.goto('/'); await ready(page);
   const strip = page.locator('.tool-strip button');
-  expect(await strip.evaluateAll(b => b.map(e => e.getAttribute('data-tools') ?? 'trains'))).toEqual(
-    ['inspect', 'trains', 'build', 'road', 'slope', 'garage bridge girder tunnel', 'station', 'land', 'city stadium', 'stationary', 'terrain', 'remove']);
+  expect(await strip.evaluateAll(b => b.map(e => e.getAttribute('data-tools') ?? 'trains:' + e.getAttribute('data-fleet-tab')))).toEqual(
+    ['inspect', 'trains:owned', 'trains:purchase', 'trains:controllers', 'build', 'road', 'slope', 'garage bridge girder tunnel', 'station', 'land', 'city stadium', 'stationary', 'terrain', 'remove']);
   const special = stripButton(page, 'bridge'), pressed = page.locator('.tool-strip button[aria-pressed="true"]');
   await expect(special).toHaveAccessibleName('Special rails');
   await expect(special).toHaveAttribute('title', 'Special rails');

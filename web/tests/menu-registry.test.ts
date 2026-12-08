@@ -1,5 +1,5 @@
 // P9-03: the Game menu, tool strip and shortcuts against the source menu bar (MAN-A01).
-import { menuBar, menuGroups, menuItem, menuShortcut, panels, stripTool, toolAvailability, toolbarMenu, tools, toolStrip, registry } from '../src/lib/game-ui.ts';
+import { fleetStrip, menuBar, menuGroups, menuItem, menuShortcut, panels, stripTool, toolAvailability, toolbarMenu, tools, toolStrip, registry } from '../src/lib/game-ui.ts';
 import { specialRails, toolCategory } from '../src/lib/building-catalog.ts';
 import { messages } from '../src/lib/localization.ts';
 import delivery from '../../doc/parity/workflow-delivery.json' with { type: 'json' };
@@ -74,7 +74,7 @@ Deno.test('every task has a menu item opening the same task (MAN-A01)', () => {
 // P9-03-A11 (owner direction 8 December, option C): the strip follows ExAV's toolbar.
 Deno.test('the tool strip groups special rails and the stadium; signals, poles and speed limits are menu-only', () => {
   same(toolStrip.map(b => b.id), ['inspect', 'build', 'road', 'slope', 'specialRail', 'station', 'land', 'city', 'stationary', 'terrain', 'remove'], 'strip buttons');
-  // With the Trains button, 12 buttons in all (from 19).
+  // With the three train buttons (P9-03-A12), 14 buttons in all.
   const held = toolStrip.flatMap(b => b.members);
   if (new Set(held).size !== held.length) fail('A task sits under two strip buttons');
   same(tools.map(t => t.id).filter(id => !held.includes(id)), ['speed', 'pole', 'signal'], 'menu-only tasks');
@@ -96,6 +96,18 @@ Deno.test('the tool strip groups special rails and the stadium; signals, poles a
   same(stripTool(special, undefined), 'garage', 'no catalog choice');
   same(stripTool(special, 'signal'), 'garage', 'foreign choice');
   same(stripTool(toolStrip.find(b => b.id === 'city')!, 'tunnel'), 'city', 'Buildings ignores the special-rail choice');
+});
+
+// P9-03-A12: ExAV's three train toolbar buttons, in toolbar order, each opening the
+// Trains page of the Rail menu item that shares its source command.
+Deno.test('the train buttons open the pages of their Rail menu items', () => {
+  same(fleetStrip.map(b => b.tab), ['owned', 'purchase', 'controllers'], 'train button order');
+  const page = (source: string) => { const t = menuItem(source)?.target; return t?.kind === 'panel' && t.panel === 'fleet' ? t.tab : undefined; };
+  same(page('menuItem_TrainPlacement'), fleetStrip[0].tab, '車両設置');
+  same(page('menuItem_TrainTrading'), fleetStrip[1].tab, '車両売買');
+  same(page('{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}'), fleetStrip[2].tab, 'ダイアグラム設定');
+  same(fleetStrip.map(b => messages.ja[b.label]), ['車両設置', '車両売買', 'ダイアグラム設定'], 'source tooltips');
+  for (const b of fleetStrip) if (!messages.en[b.label]) fail(`Unlabelled train button ${b.tab}`);
 });
 
 Deno.test('menu modes match the source dialogs they replace', () => {

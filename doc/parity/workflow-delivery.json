@@ -82,6 +82,18 @@
           "port": "Twelve strip buttons (from 19): Inspect, Trains, Track, Road, Slope, Special rails, Station, Land, City buildings, Railway accessories, Terrain and Remove. Special rails opens the special rail last chosen in the catalog and is pressed for all four; City buildings is pressed for the stadium. Signals, poles and speed limits have no button. Every task keeps its menu item, catalog cards and letter shortcut, which open that exact task."
         },
         {
+          "id": "P9-03-A12",
+          "topic": "Three train buttons (owner direction 8 December)",
+          "source": "The toolbar holds 車両設置, 車両売買 and ダイアグラム設定 (tbTrainPlacement, tbTrainTrading, tbTrainDiagram), sharing the commands of Rail → 車両配置 and 車両購入 and the diagram contribution {CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}.",
+          "port": "One Trains button becomes three joined buttons after Inspect, in toolbar order and named by the source tooltips (Train placement, Train trading, Diagram settings). Each opens the Trains panel on the page its menu item opens (Owned stock, Purchase stock, Controller manager) and is pressed while that page is open; the pressed one closes the panel. Fourteen strip buttons in all."
+        },
+        {
+          "id": "P9-03-A13",
+          "topic": "Tool strip icons traced from the source bitmaps (owner direction 8 December)",
+          "source": "Toolbar.bmp holds ten 16×15 4-bit icons keyed on #C0C0C0 (toolBarIcons.TransparentColor = GetPixel(0,0)).",
+          "port": "Inline vector traces on the 16×15 grid (ToolIcon.svelte): black as currentColor, the source grey at half opacity, pixel staircases as diagonals and curves. Inspect (pointing hand), Road (two lanes and a dashed centre line) and Land (a spruce) have no source icon and are drawn on the same grid. Special rails keeps the port line icon."
+        },
+        {
           "id": "P9-03-A08",
           "topic": "Bank and securities icons (P9-D018)",
           "source": "bank_icon.bmp (32×32) and SEC_icon.bmp (64×16) are embedded but never loaded (P9-F012).",
@@ -507,21 +519,21 @@
         },
         {
           "toolbar": "viewDayAndNight",
-          "port": "View panel appearance (P9-05)",
+          "port": "game time day/night sub-panel and View panel appearance (P9-05-A07)",
           "menu": null,
           "fixtureMenu": null,
           "adaptation": null
         },
         {
           "toolbar": "viewAlwaysDay",
-          "port": "View panel appearance (P9-05)",
+          "port": "game time day/night sub-panel and View panel appearance (P9-05-A07)",
           "menu": null,
           "fixtureMenu": null,
           "adaptation": null
         },
         {
           "toolbar": "viewAlwaysNight",
-          "port": "View panel appearance (P9-05)",
+          "port": "game time day/night sub-panel and View panel appearance (P9-05-A07)",
           "menu": null,
           "fixtureMenu": null,
           "adaptation": null
@@ -848,7 +860,7 @@
           ]
         },
         "fleet-place": {
-          "destination": "Trains panel, owned trains page: Railway → Place trains",
+          "destination": "Trains panel, owned trains page: tool strip Train placement ↔ Railway → Place trains (P9-03-A12)",
           "files": [
             "web/src/lib/game-ui.ts",
             "web/src/MapView.svelte",
@@ -864,7 +876,7 @@
           ]
         },
         "fleet-buy": {
-          "destination": "Trains panel, purchase page: tool strip Trains ↔ Railway → Buy trains",
+          "destination": "Trains panel, purchase page: tool strip Train trading ↔ Railway → Buy trains (P9-03-A12)",
           "files": [
             "web/src/lib/game-ui.ts",
             "web/src/MapView.svelte",
@@ -880,7 +892,7 @@
           ]
         },
         "fleet-diagram": {
-          "destination": "Trains panel, controller page: Railway → Controller manager",
+          "destination": "Trains panel, controller page: tool strip Diagram settings ↔ Railway → Controller manager (P9-03-A12)",
           "files": [
             "web/src/lib/game-ui.ts",
             "web/src/MapView.svelte",
@@ -1161,31 +1173,31 @@
           "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_TrainPlacement",
           "disposition": "p9-residue",
           "binding": "fleet-place",
-          "destination": "Trains panel, owned trains page: Railway → Place trains"
+          "destination": "Trains panel, owned trains page: tool strip Train placement ↔ Railway → Place trains (P9-03-A12)"
         },
         {
           "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:tbTrainPlacement",
           "disposition": "p9-residue",
           "binding": "fleet-place",
-          "destination": "Trains panel, owned trains page: Railway → Place trains"
+          "destination": "Trains panel, owned trains page: tool strip Train placement ↔ Railway → Place trains (P9-03-A12)"
         },
         {
           "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:tbTrainDiagram",
           "disposition": "p9-residue",
           "binding": "fleet-diagram",
-          "destination": "Trains panel, controller page: Railway → Controller manager"
+          "destination": "Trains panel, controller page: tool strip Diagram settings ↔ Railway → Controller manager (P9-03-A12)"
         },
         {
           "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_TrainTrading",
           "disposition": "p9-residue",
           "binding": "fleet-buy",
-          "destination": "Trains panel, purchase page: tool strip Trains ↔ Railway → Buy trains"
+          "destination": "Trains panel, purchase page: tool strip Train trading ↔ Railway → Buy trains (P9-03-A12)"
         },
         {
           "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:tbTrainTrading",
           "disposition": "p9-residue",
           "binding": "fleet-buy",
-          "destination": "Trains panel, purchase page: tool strip Trains ↔ Railway → Buy trains"
+          "destination": "Trains panel, purchase page: tool strip Train trading ↔ Railway → Buy trains (P9-03-A12)"
         },
         {
           "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_terrain",
@@ -1419,19 +1431,19 @@
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.tbTrainPlacement = new System.Windows.Forms.ToolBarButton(:1",
           "disposition": "p9-residue",
           "binding": "fleet-place",
-          "destination": "Trains panel, owned trains page: Railway → Place trains"
+          "destination": "Trains panel, owned trains page: tool strip Train placement ↔ Railway → Place trains (P9-03-A12)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.tbTrainTrading = new System.Windows.Forms.ToolBarButton(:1",
           "disposition": "p9-residue",
           "binding": "fleet-buy",
-          "destination": "Trains panel, purchase page: tool strip Trains ↔ Railway → Buy trains"
+          "destination": "Trains panel, purchase page: tool strip Train trading ↔ Railway → Buy trains (P9-03-A12)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.tbTrainDiagram = new System.Windows.Forms.ToolBarButton(:1",
           "disposition": "p9-residue",
           "binding": "fleet-diagram",
-          "destination": "Trains panel, controller page: Railway → Controller manager"
+          "destination": "Trains panel, controller page: tool strip Diagram settings ↔ Railway → Controller manager (P9-03-A12)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.tbSeparator = new System.Windows.Forms.ToolBarButton(:1",
@@ -2257,6 +2269,12 @@
           "topic": "Previews outside a live world",
           "source": "Controller previews exist only in a running world.",
           "port": "Before joining, and in the demo scene, the map and previews use spring day. The train colour test keeps its explicit day and night pair (P5-25)."
+        },
+        {
+          "id": "P9-05-A07",
+          "topic": "Day/night buttons under the game time (owner direction 8 December)",
+          "source": "toolBar2, a second toolbar row, holds the three toggle buttons with DayNight.bmp icons; one is pushed.",
+          "port": "The game time in the command bar is a button showing the current choice's icon. It slides out a sub-panel with the three buttons (traced DayNight.bmp icons, source tooltips as labels), one pressed; it stays open to show the choice and closes like the speed drop-down. It shares the stored choice with the View panel select. Below 760 px, where the game time is hidden, the View panel select remains."
         }
       ],
       "rows": [
@@ -2280,7 +2298,7 @@
           "remaining": [
             "P9-12"
           ],
-          "evidence": "Appearance modes are accounted for through their source consumers (MainWindow toolbar commands, GlobalViewOptions, updatePreview) with P9-05-A01–A06; the remaining MAN-A20 items stay with P9-12."
+          "evidence": "Appearance modes are accounted for through their source consumers (MainWindow toolbar commands, GlobalViewOptions, updatePreview) with P9-05-A01–A07; the remaining MAN-A20 items stay with P9-12."
         },
         {
           "id": "DEV-A04",
@@ -2305,10 +2323,12 @@
       ],
       "witnesses": {
         "day-night-choice": {
-          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03)",
+          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03) and the game time's day/night sub-panel (P9-05-A07)",
           "files": [
             "web/src/lib/appearance.ts",
             "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/src/ToolIcon.svelte",
             "web/src/lib/map-renderer.ts",
             "web/src/lib/game-ui.ts",
             "web/tests/appearance.test.ts",
@@ -2321,6 +2341,8 @@
           "files": [
             "web/src/lib/appearance.ts",
             "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/src/ToolIcon.svelte",
             "web/src/lib/map-renderer.ts",
             "web/src/lib/game-ui.ts",
             "web/tests/appearance.test.ts",
@@ -2329,10 +2351,12 @@
           ]
         },
         "day-night-update": {
-          "destination": "viewOptionDayNightUpdate (tbb.Pushed) → the select shows the stored choice; one choice at a time",
+          "destination": "viewOptionDayNightUpdate (tbb.Pushed) → the select and the pressed sub-panel button show the stored choice; one choice at a time",
           "files": [
             "web/src/lib/appearance.ts",
             "web/src/MapView.svelte",
+            "web/src/App.svelte",
+            "web/src/ToolIcon.svelte",
             "web/src/lib/map-renderer.ts",
             "web/src/lib/game-ui.ts",
             "web/tests/appearance.test.ts",
@@ -2357,19 +2381,19 @@
           "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:viewDayAndNight",
           "disposition": "p9-residue",
           "binding": "day-night-choice",
-          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03)"
+          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03) and the game time's day/night sub-panel (P9-05-A07)"
         },
         {
           "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:viewAlwaysDay",
           "disposition": "p9-residue",
           "binding": "day-night-choice",
-          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03)"
+          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03) and the game time's day/night sub-panel (P9-05-A07)"
         },
         {
           "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:viewAlwaysNight",
           "disposition": "p9-residue",
           "binding": "day-night-choice",
-          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03)"
+          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03) and the game time's day/night sub-panel (P9-05-A07)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/controllers/AbstractControllerForm.cs:delegate:new OptionChangedHandler(updatePreview):1",
@@ -2399,19 +2423,19 @@
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.viewDayAndNight = new System.Windows.Forms.ToolBarButton(:1",
           "disposition": "p9-closure",
           "binding": "day-night-choice",
-          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03)"
+          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03) and the game time's day/night sub-panel (P9-05-A07)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.viewAlwaysDay = new System.Windows.Forms.ToolBarButton(:1",
           "disposition": "p9-closure",
           "binding": "day-night-choice",
-          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03)"
+          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03) and the game time's day/night sub-panel (P9-05-A07)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.viewAlwaysNight = new System.Windows.Forms.ToolBarButton(:1",
           "disposition": "p9-closure",
           "binding": "day-night-choice",
-          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03)"
+          "destination": "viewDayAndNight/viewAlwaysDay/viewAlwaysNight → View panel \"Day and night\" choice: Follow clock / Always day / Always night (registry day-night, local, all roles; P9-05-A03) and the game time's day/night sub-panel (P9-05-A07)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(viewOptionDayNightChanged):1",
@@ -2423,7 +2447,7 @@
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(viewOptionDayNightUpdate):1",
           "disposition": "p9-closure",
           "binding": "day-night-update",
-          "destination": "viewOptionDayNightUpdate (tbb.Pushed) → the select shows the stored choice; one choice at a time"
+          "destination": "viewOptionDayNightUpdate (tbb.Pushed) → the select and the pressed sub-panel button show the stored choice; one choice at a time"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(viewOptionDayNightChanged):2",
@@ -2435,7 +2459,7 @@
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(viewOptionDayNightUpdate):2",
           "disposition": "p9-closure",
           "binding": "day-night-update",
-          "destination": "viewOptionDayNightUpdate (tbb.Pushed) → the select shows the stored choice; one choice at a time"
+          "destination": "viewOptionDayNightUpdate (tbb.Pushed) → the select and the pressed sub-panel button show the stored choice; one choice at a time"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(viewOptionDayNightChanged):3",
@@ -2447,7 +2471,7 @@
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(viewOptionDayNightUpdate):3",
           "disposition": "p9-closure",
           "binding": "day-night-update",
-          "destination": "viewOptionDayNightUpdate (tbb.Pushed) → the select shows the stored choice; one choice at a time"
+          "destination": "viewOptionDayNightUpdate (tbb.Pushed) → the select and the pressed sub-panel button show the stored choice; one choice at a time"
         }
       ]
     },

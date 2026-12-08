@@ -203,25 +203,27 @@ export type ActionId = keyof typeof registry;
 
 
 // Every task and its letter shortcut. The tool strip (toolStrip) groups some of them.
+// Icons: a ToolIcon name (vector traces of ExAV's Toolbar.bmp, plus port-drawn Inspect,
+// Road and Land), a RailToolIcon variant, or a text glyph for tasks without a strip button.
 export const tools = [
-  { id: 'inspect', shortcut: 'I', label: registry.inspect.labelKey, icon: '↖' },
-  { id: 'build', shortcut: 'T', label: registry.rail.labelKey, icon: 'rail' },
-  { id: 'road', shortcut: 'D', label: registry.road.labelKey, icon: '═' },
+  { id: 'inspect', shortcut: 'I', label: registry.inspect.labelKey, icon: 'inspect' },
+  { id: 'build', shortcut: 'T', label: registry.rail.labelKey, icon: 'track' },
+  { id: 'road', shortcut: 'D', label: registry.road.labelKey, icon: 'road' },
   { id: 'bridge', shortcut: 'B', label: registry.bridge.labelKey, icon: 'bridge' },
   { id: 'slope', shortcut: 'S', label: registry.slope.labelKey, icon: 'slope' },
   { id: 'girder', shortcut: 'V', label: registry.girder.labelKey, icon: 'girder' },
   { id: 'station', shortcut: 'J', label: registry.station.labelKey, icon: 'station' },
-  {id:'land',shortcut:'O',label:registry.land.labelKey,icon:'◇'},
-  {id:'city',shortcut:'C',label:registry.city.labelKey,icon:'▤'},
+  {id:'land',shortcut:'O',label:registry.land.labelKey,icon:'land'},
+  {id:'city',shortcut:'C',label:registry.city.labelKey,icon:'buildings'},
   {id:'stadium',shortcut:'K',label:registry.stadium.labelKey,icon:'⚽'},
-  { id: 'stationary', shortcut: 'A', label: registry.stationary.labelKey, icon: '▥' },
+  { id: 'stationary', shortcut: 'A', label: registry.stationary.labelKey, icon: 'accessory' },
   { id: 'speed', shortcut: 'L', label: registry.speed.labelKey, icon: '◴' },
   { id: 'pole', shortcut: 'E', label: registry.pole.labelKey, icon: 'pole' },
   { id: 'signal', shortcut: 'F', label: registry.signal.labelKey, icon: '🚦' },
   { id: 'garage', shortcut: 'H', label: registry.garage.labelKey, icon: 'garage' },
   { id: 'tunnel', shortcut: 'U', label: registry.tunnel.labelKey, icon: 'tunnel' },
-  { id: 'terrain', shortcut: 'G', label: registry.terrain.labelKey, icon: '⛰' },
-  { id: 'remove', shortcut: 'R', label: registry.demolish.labelKey, icon: '×' },
+  { id: 'terrain', shortcut: 'G', label: registry.terrain.labelKey, icon: 'terrain' },
+  { id: 'remove', shortcut: 'R', label: registry.demolish.labelKey, icon: 'bulldozer' },
 ] as const satisfies readonly { id: Tool; label: keyof typeof messages.en; icon: string; shortcut: string }[];
 export type ToolInfo = typeof tools[number];
 const task = (id: Tool): ToolInfo => tools.find(t => t.id === id)!;
@@ -234,6 +236,14 @@ const task = (id: Tool): ToolInfo => tools.find(t => t.id === id)!;
 // catalog. The stadium sits under Buildings. Signals, poles and speed limits
 // keep only their Railway menu items, catalog cards and letter shortcuts, as
 // ExAV's menu-only plugins. Every task's letter shortcut opens that exact task.
+// P9-03-A12 (owner direction 8 December): ExAV's three train buttons (車両設置, 車両売買,
+// ダイアグラム設定; toolbar order) sit after Inspect and open the Trains panel on the page
+// their Rail menu items open (Owned stock, Purchase stock, Controller manager).
+export const fleetStrip = [
+  { tab: 'owned', label: 'trainPlacementTool', icon: 'trainPlacement' },
+  { tab: 'purchase', label: 'trainTradingTool', icon: 'trainTrading' },
+  { tab: 'controllers', label: 'trainDiagramTool', icon: 'trainDiagram' },
+] as const satisfies readonly { tab: FleetTab; label: keyof typeof messages.en; icon: string }[];
 export type StripButton = { id: string; label: keyof typeof messages.en; icon: string; shortcut?: string; members: readonly Tool[] };
 const single = (id: Tool): StripButton => { const t = task(id); return { id, label: t.label, icon: t.icon, shortcut: t.shortcut, members: [id] }; };
 export const specialRailTools = ['garage', 'bridge', 'girder', 'tunnel'] as const satisfies readonly Tool[];

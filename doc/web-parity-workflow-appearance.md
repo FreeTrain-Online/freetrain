@@ -14,7 +14,7 @@ The P9-05 section of the [delivery record](parity/workflow-delivery.json) is gen
   production destinations and witnesses;
 - checks that the choices cover every `NightSpriteMode` and `Season` in the P9-02
   `appearanceState`/`appearanceSwitch` fixtures (16 cases);
-- records the four rows and six adaptations below.
+- records the four rows and seven adaptations below.
 
 ```sh
 python3 scripts/reconcile-workflow-delivery.py --check       # regenerate and compare
@@ -53,6 +53,12 @@ deno test -A --no-check web/tests/appearance.test.ts         # module = fixtures
   `updatePreview`. An open catalog redraws in place at the 06:00/18:00 repaint. Before joining,
   the map and previews use spring day. The train colour test keeps its day and night pair.
 - **Keyboard and touch.** Two labelled selects in the View panel, usable at 390 px.
+- **Under the game time (P9-05-A07, 8 December).** The game time in the command bar is a
+  button showing the current choice's icon. It slides out a sub-panel with ExAV's three
+  toolbar buttons (traced `DayNight.bmp` icons, the source tooltips as labels), one pressed.
+  The sub-panel stays open to show the choice and closes with Escape, a second click or a
+  click outside, like the speed drop-down. It shares the stored choice with the View panel
+  select. Below 760 px the game time is hidden and the View panel select remains.
 
 ## Adaptations
 
@@ -66,6 +72,7 @@ The record keeps the source result beside each (ECON-POLICY-001).
 | P9-05-A04 | Lazy pictures: one first drawn between midnight and 06:00 of a new season loads the new art at once (P9-F016). | The whole map switches together at the repaint (P9-D016). |
 | P9-05-A05 | Every minute is ticked; the repaint is the exact 06:00/18:00 tick. | A repaint is any change of the 12-hour window starting at 06:00/18:00, with the season read at that window's own minute, so Fast and Fastest give the same result. |
 | P9-05-A06 | Previews exist only in a running world. | Spring day before joining and in the demo scene. |
+| P9-05-A07 | `toolBar2` holds the three toggle buttons under the main toolbar. | The game time opens them as a sub-panel; it shares the choice with the View panel select (owner direction 8 December). |
 
 ## Closure
 
@@ -91,6 +98,8 @@ The record keeps the source result beside each (ECON-POLICY-001).
 - `web/src/lib/appearance.ts`: choices, storage with per-field fallback, the source formulas
   and the season latch (`latchSeason`, `resolveAppearance`).
 - `web/src/MapView.svelte`: the two View panel selects; the shown appearance for the renderer.
+- `web/src/App.svelte`: the stored choice it shares with MapView, and the game time's
+  day/night sub-panel (P9-05-A07), drawn with `ToolIcon.svelte`.
 - `web/src/lib/shown-appearance.svelte.ts`, `CatalogPreview.svelte`, `FormationPreview.svelte`,
   `lib/catalog-preview.ts`: previews keyed and redrawn by the shown appearance.
 - `web/src/lib/game-ui.ts`: registry entries `day-night` and `season` (local) replace `night`

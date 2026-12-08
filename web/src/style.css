@@ -30,6 +30,9 @@ input[type="range"] { padding: 0; }
 .game-speed { flex-shrink: 0; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
 /* P9-04: Time.displayString right-aligns the hour (" 8時00分"); keep its spaces. */
 .clock-summary { overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+/* P9-05-A07: the game time opens the day/night sub-panel; its icon shows the current choice. */
+:where(button).clock-summary { display: inline-flex; align-items: center; gap: 4px; --tool-icon-width: 16px; --tool-icon-height: 15px; }
+:where(button).clock-summary [data-testid="game-time"] { overflow: hidden; text-overflow: ellipsis; }
 [data-testid="menu-game-time"] { white-space: pre; }
 /* Shrinks before every other bar item; the title keeps the full text. */
 .halt-reason { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--danger); font-weight: 600; }
@@ -41,6 +44,9 @@ input[type="range"] { padding: 0; }
 .world-canvas:focus-visible { outline-offset: -4px; }
 .tool-strip { position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--strip); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 4px; padding: 3px; background: var(--ui-menu-bar); border-inline-end: 1px solid var(--border); z-index: 10; }
 .tool-strip button { flex-shrink: 0; font-size: 19px; width: 100%; }
+/* P9-03-A12: the three train buttons read as one split button. */
+.fleet-buttons { display: flex; flex-direction: column; flex-shrink: 0; }
+.fleet-buttons button + button { border-block-start-width: 0; }
 .primary-panel, .tool-card, .game-menu, .session-dialog { background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); }
 .primary-panel { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; width: min(var(--panel), calc(100% - var(--strip) - 16px)); max-height: calc(100% - 60px); display: flex; flex-direction: column; z-index: 30; }
 .panel-title { display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 4px; color: #fff; background: var(--ui-title-bar); flex-shrink: 0; }
@@ -117,6 +123,11 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .game-menu .menu-label { flex: 1; }
 /* P9-04: the Time drop-down, one checked item as in clockMenuUpdater. */
 .game-menu.clock-menu { width: min(240px, calc(100% - 12px)); }
+.game-menu.day-night-menu { width: min(200px, calc(100% - 12px)); animation: slide-out .14s ease-out; }
+.game-menu.day-night-menu button { display: flex; align-items: center; gap: 8px; }
+.game-menu.day-night-menu button svg { margin: 0; }
+@keyframes slide-out { from { clip-path: inset(0 0 100% 0); transform: translateY(-6px); } to { clip-path: inset(0); transform: none; } }
+@media (prefers-reduced-motion: reduce) { .game-menu.day-night-menu { animation: none; } }
 .game-menu.clock-menu button { display: flex; align-items: center; gap: 6px; }
 .game-menu .menu-check { flex: none; width: 1em; text-align: center; }
 /* P9-09: Sound effects on/off as a horizontal switch: green when on, grey when off. */
@@ -162,6 +173,8 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
   .overflow-step { display: block; }
   .tool-strip { inset: 0 0 auto; width: 100%; height: var(--strip); overflow-x: auto; overflow-y: hidden; flex-direction: row; border-inline-end: 0; border-bottom: 1px solid var(--border); }
   .tool-strip button { width: var(--target); }
+  .fleet-buttons { flex-direction: row; }
+  .fleet-buttons button + button { border-block-start-width: 1px; border-inline-start-width: 0; }
   .map-viewport { inset: var(--strip) 0 0; }
   .primary-panel { width: calc(100% - 16px); inset-block-start: auto; inset-block-end: 52px; max-height: calc(100% - var(--strip) - 60px); }
   .map-navigation.beside-panel, .map-overview.beside-panel { inset-inline-end: 8px; }
