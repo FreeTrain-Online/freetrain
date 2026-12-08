@@ -21,7 +21,7 @@
   import { MapRenderer, loadImages, type Selection } from './lib/map-renderer.ts';
   import { same, tileAt, zoomAt, type Camera } from './lib/map-display.ts';
   import { createWheelClassifier } from './lib/map-input.ts';
-  import { formatHeightCut, heightCutLabel, mapStepKey, heightCutWheelStep, loadMapViewOptions, panAccel, panStep, saveMapViewOptions, stepHeightCut } from './lib/map-view-options.ts';
+  import { formatHeightCut, heightCutGlyph, heightCutLabel, mapStepKey, heightCutWheelStep, loadMapViewOptions, panAccel, panStep, saveMapViewOptions, stepHeightCut } from './lib/map-view-options.ts';
   import { snap } from './lib/map-geometry.ts';
   import { homeLocation, mapSpace } from './lib/map-space.ts';
   import { localSpatialPreview, matchesSpatialPreview } from './lib/spatial-preview.ts';
@@ -87,6 +87,11 @@
   // HeightCutMenuItem labels: なし (no cut) at the top level, 地表 at the water level, else relative to it.
   const heightCutText=(z:number)=>formatHeightCut(heightCutLabel(z,cutLevels,view.read?.terrain?.waterLevel??0),text);
   function changeHeightCut(step:number){const next=stepHeightCut(heightCut,step,cutLevels);if(next!==heightCut)heightCut=next;}
+  // Port addition: the navigation's circled-digit button opens a vertical copy of the View panel's slider.
+  let heightCutOpen=$state(false);
+  let heightCutControl=$state<HTMLElement>();
+  $effect(()=>{if(!view.read||!live)heightCutOpen=false;});
+  function dismissHeightCut(event:PointerEvent){if(heightCutOpen&&!heightCutControl?.contains(event.target as Node))heightCutOpen=false;}
   let recolor = $state(false);
   // P9-05 appearance (P9-D003): local per-browser choices over the shared clock.
   $effect(() => { saveAppearanceChoice({ ...appearanceChoice }); });
@@ -572,6 +577,8 @@
   });
 </script>
 
+<svelte:window onpointerdown={dismissHeightCut}/>
+
 <div class="map-viewport" class:demo={!live} inert={!live} aria-hidden={!live}>
   <canvas bind:this={canvas} class="world-canvas" data-tool={live ? tool : undefined} style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} oncontextmenu={event => { if (live) event.preventDefault(); }} onpointercancel={cancelGesture} onlostpointercapture={cancelGesture} onpointerleave={() => { railControls?.hoverPosition?.(); if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
 </div>
@@ -594,7 +601,17 @@
   <div class="map-navigation" class:beside-panel={!!panel}>
     {@render ticker?.()}
     <button aria-label={text.zoomOut} onclick={() => zoomStep(-.25)}>−</button><span class="zoom-level" aria-label={text.zoomLevel}>{zoomPercent}%</span><button aria-label={text.zoomIn} onclick={() => zoomStep(.25)}>＋</button><button onclick={home}>{text.homeMap}</button>
-    {#if view.read && heightCut < cutLevels-1}<span class="height-cut-status" data-testid="height-cut-status">{text.heightCut}: {heightCutText(heightCut)}</span>{/if}
+    {#if view.read && live}
+      <div class="height-cut-control" bind:this={heightCutControl}>
+        <button class="height-cut-toggle" data-testid="height-cut-toggle" aria-label={`${text.heightCut}: ${heightCutText(heightCut)}`} title={`${text.heightCut}: ${heightCutText(heightCut)}`} aria-expanded={heightCutOpen} aria-controls="height-cut-popup" onclick={()=>{heightCutOpen=!heightCutOpen;}}>{heightCutGlyph(heightCut)}</button>
+        {#if heightCutOpen}
+          <div id="height-cut-popup" class="height-cut-popup" role="group" aria-label={text.heightCut}>
+            <span data-testid="height-cut-popup-label">{heightCutText(heightCut)}</span>
+            <input aria-label={text.heightCut} aria-valuetext={heightCutText(heightCut)} aria-orientation="vertical" type="range" min="0" max={view.read.map.levels-1} bind:value={heightCut} onkeydown={event=>{if(event.key==='Escape'){event.stopPropagation();heightCutOpen=false;heightCutControl?.querySelector('button')?.focus();}}} {@attach el=>{el.focus();}}/>
+          </div>
+        {/if}
+      </div>
+    {/if}
     <span class="sr-only" aria-live="polite" data-testid="height-cut-announcement">{view.read ? `${text.heightCut}: ${heightCutText(heightCut)}` : ''}</span>
     {#if overviewPreference.visible && view.read && liveScene}<button class="minimap-toggle" aria-label={text.minimap} title={text.minimap} aria-expanded={overviewExpanded} aria-controls="map-overview" onclick={()=>{overviewOpen=!overviewExpanded;}}>▣</button>{/if}
   </div>

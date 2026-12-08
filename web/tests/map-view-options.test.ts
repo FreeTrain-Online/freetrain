@@ -2,7 +2,7 @@
 // and the rendering/picking galleries for the cut boundary, hidden trees and drawing ranges.
 import assert from 'node:assert/strict';
 import {
-  defaultMapViewOptions, formatHeightCut, heightCutLabel, heightCutLabels, heightCutWheelStep, loadMapViewOptions, mapStepKey,
+  defaultMapViewOptions, formatHeightCut, heightCutGlyph, heightCutLabel, heightCutLabels, heightCutWheelStep, loadMapViewOptions, mapStepKey,
   mapViewOptionsKey, panAccel, panStep, resolveMapViewOptions, saveMapViewOptions, stepHeightCut,
 } from '../src/lib/map-view-options.ts';
 import { createWheelClassifier } from '../src/lib/map-input.ts';
@@ -37,6 +37,12 @@ Deno.test('height-cut labels, initial cut and step bounds match every P9-02 labe
   assert.equal(formatHeightCut(heightCutLabel(0, 12, 2), en), '-2');
   const slider = cases.find(c => c.id === 'slider')!;
   assert.deepEqual([stepHeightCut(0, -1, slider.input.z), stepHeightCut(slider.input.z - 1, 1, slider.input.z)], [slider.expected.source.minimum, slider.expected.source.maximum]);
+});
+
+Deno.test('the height-cut button glyph is the circled raw level, plain digits past twenty', () => {
+  assert.deepEqual(Array.from({ length: 16 }, (_, z) => heightCutGlyph(z)).join(''), '⓪①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮');
+  assert.equal(heightCutGlyph(20), '⑳');
+  assert.equal(heightCutGlyph(21), '21');
 });
 
 Deno.test('Shift+wheel and Alt/Option step keys replay the P9-D008 wheel and key cases', () => {

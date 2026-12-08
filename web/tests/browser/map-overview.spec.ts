@@ -73,6 +73,15 @@ test('P9-07 minimap and tracking: plan, viewport, click/drag/keys to centre, Vie
  await expect(mini(page)).toHaveAttribute('data-columns','63');await expect(mini(page)).toHaveAttribute('data-rows','48');
  await expect(mini(page)).toHaveAccessibleName(en.minimap);await expect(page.locator('#minimap-hint')).toHaveText(en.minimapHint);
  const box=(await mini(page).boundingBox())!;expect(box.width).toBe(240);near(box.height,Math.round(240*48*8/(63*16)),1);
+ // The height-cut popup from the map navigation opens over the minimap and takes hits where they overlap.
+ const cutToggle=page.getByTestId('height-cut-toggle');await cutToggle.click();
+ const popup=page.locator('#height-cut-popup');await expect(popup).toBeVisible();
+ const pb=(await popup.boundingBox())!,ob=(await page.locator('#map-overview').boundingBox())!;
+ const ox=Math.max(pb.x,ob.x),oy=Math.max(pb.y,ob.y);
+ expect(ox<Math.min(pb.x+pb.width,ob.x+ob.width)&&oy<Math.min(pb.y+pb.height,ob.y+ob.height),'popup overlaps the minimap').toBe(true);
+ expect(await page.evaluate(([x,y])=>!!document.elementFromPoint(x,y)?.closest('#height-cut-popup'),[ox+2,oy+2])).toBe(true);
+ await page.screenshot({path:testInfo.outputPath('minimap-height-cut-popup.png')});
+ await cutToggle.click();await expect(popup).toHaveCount(0);
  // Rails are drawn in their flat colour at their plan cells (read back from the minimap's pixels).
  const space=new WorldSpace(read.map.width,read.map.height,read.map.levels);
  const rails=read.mixed!.voxels.filter(v=>v.traffic?.rail).map(v=>space.storage(v.position)).map(s=>({fx:(2*s.h+(s.v&1))/plan.columns,fy:(s.v+.5)/plan.rows}));

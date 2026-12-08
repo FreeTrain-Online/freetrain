@@ -51,6 +51,14 @@ export function heightCutLabels(levels: number, waterLevel: number): { height: n
 export function formatHeightCut(label: HeightCutLabel, text: { heightCutNone: string; heightCutSurface: string }): string {
   return label.kind === 'none' ? text.heightCutNone : label.kind === 'surface' ? text.heightCutSurface : String(label.value);
 }
+/**
+ * Port addition (no ExAV counterpart): the map navigation's height-cut button shows the raw cut level as a
+ * circled digit, ⓪ (U+24EA) then ①..⑳ (U+2460..U+2473); levels past 20 fall back to plain digits.
+ */
+export function heightCutGlyph(height: number): string {
+  if (height === 0) return '⓪';
+  return Number.isInteger(height) && height >= 1 && height <= 20 ? String.fromCodePoint(0x245F + height) : String(height);
+}
 /** drawer.heightCutHeight after one step; the source never leaves 0..size.z-1. */
 export function stepHeightCut(cut: number, step: number, levels: number): number {
   return Math.min(levels - 1, Math.max(0, cut + Math.sign(step)));

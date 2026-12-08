@@ -53,18 +53,36 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   await slider.fill('5');await cut(page,5);
   await page.screenshot({path:testInfo.outputPath('map-view-en-view-panel.png')});
   await closePanel(page);
-  await expect(page.getByTestId('height-cut-status')).toHaveCount(0);
+  await expect(page.getByTestId('height-cut-toggle')).toHaveText('⑤');
+
+  // 1b. Port addition: the navigation button shows the raw cut as a circled digit and opens a vertical
+  // copy of the slider above it; outside presses and Escape close it.
+  const toggle=page.getByTestId('height-cut-toggle');
+  await expect(toggle).toHaveText('⑤');await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');
+  const popupSlider=page.locator('#height-cut-popup input[type="range"]');
+  await expect(popupSlider).toBeFocused();await expect(popupSlider).toHaveValue('5');
+  const sliderBox=(await popupSlider.boundingBox())!;expect(sliderBox.height).toBeGreaterThan(sliderBox.width);
+  await popupSlider.fill('3');await cut(page,3);
+  await page.screenshot({path:testInfo.outputPath('map-view-en-height-cut-popup.png')});
+  await expect(toggle).toHaveText('③');await expect(page.getByTestId('height-cut-popup-label')).toHaveText(en.heightCutSurface);
+  await popupSlider.press('ArrowUp');await cut(page,4);await expect(toggle).toHaveText('④');
+  await popupSlider.press('Escape');await expect(page.locator('#height-cut-popup')).toHaveCount(0);await expect(toggle).toBeFocused();
+  await toggle.click();await expect(page.locator('#height-cut-popup')).toBeVisible();
+  await page.mouse.click(40,300);await expect(page.locator('#height-cut-popup')).toHaveCount(0);
+  await toggle.click();await page.locator('#height-cut-popup input[type="range"]').fill('5');await cut(page,5);
+  await toggle.click();await expect(page.locator('#height-cut-popup')).toHaveCount(0);await expect(toggle).toHaveText('⑤');
 
   // 2. Shift+wheel steps one level per event whatever the magnitude; DOM deltaY<0 (Win32 Delta>0) lowers.
   // Chromium reports a Shift+wheel turn as deltaX. Plain wheel zooms and leaves the cut.
   const z0=await zoom(page);
   await map.dispatchEvent('wheel',{deltaY:-1,deltaMode:0,shiftKey:true});await cut(page,4);
-  await expect(page.getByTestId('height-cut-status')).toHaveText(`${en.heightCut}: 1`);
+  await expect(page.getByTestId('height-cut-toggle')).toHaveText('④');
   await map.dispatchEvent('wheel',{deltaX:-360,deltaMode:0,shiftKey:true});await cut(page,3);
-  await expect(page.getByTestId('height-cut-status')).toHaveText(`${en.heightCut}: ${en.heightCutSurface}`);
+  await expect(page.getByTestId('height-cut-toggle')).toHaveText('③');
   await expect(page.getByTestId('height-cut-announcement')).toHaveText(`${en.heightCut}: ${en.heightCutSurface}`);
   for(let i=0;i<3;i++)await map.dispatchEvent('wheel',{deltaY:120,deltaMode:0,shiftKey:true});
-  await cut(page,5);await expect(page.getByTestId('height-cut-status')).toHaveCount(0);
+  await cut(page,5);await expect(page.getByTestId('height-cut-toggle')).toHaveText('⑤');
   await map.dispatchEvent('wheel',{deltaY:0,deltaMode:0,shiftKey:true});await cut(page,5);
   expect(await zoom(page)).toBe(z0);
   const box=(await map.boundingBox())!,center={x:box.x+box.width/2,y:box.y+box.height/2};

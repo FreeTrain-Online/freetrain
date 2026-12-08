@@ -93,7 +93,8 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .map-options label { display: flex; gap: 4px; align-items: center; }
 .map-options input[type="range"] { width: 120px; }
 .tool-card { position: absolute; inset-block-end: 60px; inset-inline-start: calc(var(--strip) + 8px); width: min(320px, calc(100% - var(--strip) - 16px)); max-height: calc(100% - 76px); overflow: auto; overscroll-behavior: contain; padding: 8px; z-index: 20; }
-.map-navigation { position: absolute; inset-block-end: 8px; inset-inline-end: 8px; display: flex; gap: 4px; z-index: 10; }
+/* One above the minimap (10), so the height-cut popup opening from it covers the minimap. */
+.map-navigation { position: absolute; inset-block-end: 8px; inset-inline-end: 8px; display: flex; gap: 4px; z-index: 11; }
 .map-navigation.beside-panel { inset-inline-end: calc(var(--panel) + 16px); }
 /* P9-07 minimap (P9-D002): above the map navigation, moving beside an open panel with it. */
 .map-overview { position: absolute; inset-block-end: calc(var(--target) + 16px); inset-inline-end: 8px; display: flex; align-items: flex-end; gap: 4px; padding: 2px; background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); z-index: 10; }
@@ -216,7 +217,12 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .decision-dialog.wide { width: min(560px, calc(100% - 24px)); }
 .decision-dialog::backdrop { background: #17241e55; }
 .map-navigation .zoom-level { align-self: center; padding: 2px 4px; font-variant-numeric: tabular-nums; background: var(--ui-window-background); }
-.map-navigation .height-cut-status { align-self: center; padding: 2px 4px; white-space: nowrap; font-variant-numeric: tabular-nums; background: var(--ui-window-background); border: 1px solid currentColor; }
+.map-navigation .height-cut-control { position: relative; display: flex; }
+.map-navigation .height-cut-toggle { min-width: var(--target); justify-content: center; font-size: 1.25em; line-height: 1; }
+/* Port addition: a vertical copy of the View panel's height-cut slider, opening above its button. */
+.height-cut-popup { position: absolute; inset-block-end: calc(100% + 4px); inset-inline-start: 50%; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); z-index: 11; }
+.height-cut-popup span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.height-cut-popup input[type="range"] { writing-mode: vertical-lr; direction: rtl; width: auto; height: 160px; margin: 0; }
 .tool-card > .form-actions:last-child, .tool-card > section > .form-actions:last-child { position: sticky; bottom: -8px; padding-block: 4px; background: var(--ui-window-background); }
 
 .track-task fieldset { min-width: 0; margin-block: 8px; padding: 6px; border: 1px solid var(--border); }
