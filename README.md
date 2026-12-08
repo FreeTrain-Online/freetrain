@@ -1,5 +1,7 @@
 # FreeTrain Online
 
+<img width="1726" height="971" alt="Screenshot 2026-12-08 at 15 58 03" src="https://github.com/user-attachments/assets/15809865-275c-4b46-9847-ef11729e23ec" />
+
 A web-based multiplayer version of FreeTrain, a train simulation game originally developed by [Kohsuke Kawaguchi](https://www.kohsuke.org/freetrain/). This project aims to bring the classic FreeTrain experience to modern web browsers, allowing players to enjoy the game together online or in single-player mode.
 
 We are forked from [FreeTrain English version](https://sourceforge.net/projects/freetrain/) while borrowing elements from [FreeTrain EX Av](https://w.atwiki.jp/freetrain-exav/pages/13.html), but the codebase is largely rewritten in modern C# and TypeScript. The server is built with .NET 10, while the client uses Svelte and Vite.
