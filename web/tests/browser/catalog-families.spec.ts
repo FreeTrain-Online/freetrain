@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { assertExact } from './assertions.ts';
 import { expect, test, type Page } from './fixtures.ts';
-import { canonicalState, chooseCatalog, openPanel, ready, openTask, expectTask } from './browser-helpers.ts';
+import { canonicalState, chooseCatalog, chooseCatalogNode, openPanel, ready, openTask, expectTask } from './browser-helpers.ts';
 
 const texts = ['en', 'ja'].map(l => JSON.parse(readFileSync(`src/locales/${l}/app.json`, 'utf8')));
 const icons = JSON.parse(readFileSync('src/generated/speed-limit-icons.json', 'utf8'));
@@ -45,13 +45,13 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
   const tool = (name: string) => page.locator('.tool-strip').getByRole('button', { name, exact: true });
   try {
     await page.goto('/'); await ready(page, locale); await empty(page); await ready(page, locale);
-    const cat = page.locator('#building-catalog'), category = cat.getByLabel(t.catalogCategory, { exact: true });
+    const cat = page.locator('#building-catalog');
     const camera = await page.locator('canvas.world-canvas').getAttribute('data-camera'), initial = await save(page);
 
     // Browsing: every family lists its exact choices, localized titles, source art and plugin attribution.
     await openPanel(page, 'catalog', locale); await expect(cat).toBeVisible();
     for (const family of families) {
-      await category.selectOption(family.id);
+      await chooseCatalogNode(cat, family.id, ja);
       await expect(cat.locator('[data-catalog-variant]')).toHaveCount(family.choices);
       await expect(cat.locator('.catalog-item-main strong', { hasText: t[family.title] }).first()).toBeVisible();
       await expect(cat.locator('.catalog-preview img')).toHaveCount(family.art);
@@ -64,7 +64,7 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
 
     // Selecting opens the card's own task and page; the tool command stays the tool's own.
     const choose = async (family: string, id: string, direction?: number) => {
-      await category.selectOption(family); const card = cat.locator(`[data-catalog-variant="${id}"]`);
+      await chooseCatalogNode(cat, family, ja); const card = cat.locator(`[data-catalog-variant="${id}"]`);
       if (!ja) { await card.focus(); await page.keyboard.press('Enter'); } else await card.tap();
       const item = cat.locator(`li[data-variant="${id}"]`); await expect(item).toHaveClass(/catalog-active/);
       if (direction !== undefined) await press(item.locator('.catalog-options').last().getByRole('button').nth(direction / 2));
@@ -104,8 +104,8 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
     await expect(page.getByTestId('catalog-selection')).toHaveText(`${t.poleType}: ${t.poleSingle2}`);
     await chooseCatalog(page, ids.single2, { keepOpen: true, tap: ja }); await cat.getByLabel(t.catalogSearch, { exact: true }).fill('zz-none');
     await expect(cat.getByText(t.catalogNoResults)).toBeVisible();
-    await category.selectOption('fence'); await expect(cat.getByLabel(t.catalogSearch, { exact: true })).toHaveValue('');
-    await category.selectOption('pole'); await expect(cat.getByLabel(t.catalogSearch, { exact: true })).toHaveValue('zz-none');
+    await chooseCatalogNode(cat, 'fence', ja); await expect(cat.getByLabel(t.catalogSearch, { exact: true })).toHaveValue('');
+    await chooseCatalogNode(cat, 'pole', ja); await expect(cat.getByLabel(t.catalogSearch, { exact: true })).toHaveValue('zz-none');
     await cat.getByLabel(t.catalogSearch, { exact: true }).fill('');
     if (ja) expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: `${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/catalog-families-${locale}.png` });
@@ -114,7 +114,7 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
     expect((await peer.request.post('/api/access', { data: { secret: 'observer-test' } })).ok()).toBe(true);
     await peer.addInitScript(l => localStorage.setItem('freetrain-online.locale', l), locale); await peer.goto('/'); await ready(peer, locale);
     await openPanel(peer, 'catalog', locale); const viewer = peer.locator('#building-catalog');
-    await viewer.getByLabel(t.catalogCategory, { exact: true }).selectOption('specialRail');
+    await chooseCatalogNode(viewer, 'specialRail');
     await viewer.locator(`[data-catalog-variant="${ids.tunnel}"]`).click();
     await expect(viewer.locator(`li[data-variant="${ids.tunnel}"]`)).toHaveClass(/catalog-active/);
     await expect(peer.locator('.tool-strip button').first()).toHaveAttribute('aria-pressed', 'true');

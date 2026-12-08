@@ -1,6 +1,6 @@
 import { assertExact } from './assertions.ts';
 import { expect,extended,test,type Page } from './fixtures.ts';
-import { canonicalState,closePanel,openPanel,ready,expectTask } from './browser-helpers.ts';
+import { canonicalState,chooseCatalogNode,closePanel,expectCatalogNode,openPanel,ready,expectTask } from './browser-helpers.ts';
 
 test.use({ actionTimeout: 10_000 });
 const map = (page: Page) => page.locator('canvas.world-canvas');
@@ -47,7 +47,6 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
     if (ja) { await openPanel(page, 'settings'); await page.getByLabel('Language', { exact: true }).selectOption('ja'); await closePanel(page); }
     if(ja&&!extended())await page.setViewportSize({width:430,height:850});
     const lang = ja ? 'ja' : 'en', catalog = page.locator('#building-catalog');
-    const category = catalog.getByLabel(ja ? 'カテゴリ' : 'Category', { exact: true });
     const search = catalog.getByLabel(ja ? '一覧を検索' : 'Search catalog', { exact: true });
     const inspect = page.getByRole('button', { name: ja ? '確認' : 'Inspect', exact: true });
     const camera = await map(page).getAttribute('data-camera'), before = await save(page);
@@ -60,7 +59,7 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
     await expect(signalCard.getByTestId('object-author')).toHaveText(ja ? '作者: 川口耕介' : 'Author: Kohsuke Kawaguchi');
     await expect(signalCard.getByTestId('object-plugin')).toHaveText(ja ? 'プラグイン: 鉄道用信号機' : 'Plugin: Railway Signals');
     await expect(inspect).toHaveAttribute('aria-pressed', 'true');
-    await category.selectOption('stationary'); await expect(catalog.locator('.catalog-item')).toHaveCount(9);
+    await chooseCatalogNode(catalog, 'stationary'); await expect(catalog.locator('.catalog-item')).toHaveCount(9);
     await expect(catalog.locator('[data-catalog-variant]')).toHaveCount(54);
     await expect(catalog.locator('img')).toHaveCount(9);
     await expect(catalog.getByTestId('object-author')).toHaveCount(9);
@@ -74,11 +73,11 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
     }))).toBe(true);
 
     await search.fill('no such item'); await expect(catalog.locator('.catalog-item')).toHaveCount(0);
-    await category.selectOption('signal'); await expect(search).toHaveValue('');
-    await category.selectOption('stationary'); await expect(search).toHaveValue('no such item'); await search.fill('');
+    await chooseCatalogNode(catalog, 'signal'); await expect(search).toHaveValue('');
+    await chooseCatalogNode(catalog, 'stationary'); await expect(search).toHaveValue('no such item'); await search.fill('');
     await expect(inspect).toHaveAttribute('aria-pressed', 'true');
     expect(await map(page).getAttribute('data-camera')).toBe(camera); await assertExact(await save(page),before,"await save(page)");
-    await category.selectOption('signal');
+    await chooseCatalogNode(catalog, 'signal');
     await catalog.getByRole('button', { name: ja ? '入替信号' : 'Shunting signal', exact: true }).click();
     await expectTask(page,'signal');
     await expect(page.getByTestId('catalog-selection')).toContainText(ja ? '入替信号' : 'Shunting signal');
@@ -90,8 +89,8 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
       await expect(confirm).toBeInViewport();await confirm.focus();await page.keyboard.press('Enter');await expect(page.getByTestId('rail-route')).toHaveCount(0);
       const built=await canonicalState(page);expect(built.mixed.voxels[0].traffic.rail.direction).toBe(4);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);return;
     }
-    await category.selectOption('stationary'); await expect(confirm).toBeEnabled();
-    await category.selectOption('signal');
+    await chooseCatalogNode(catalog, 'stationary'); await expect(confirm).toBeEnabled();
+    await chooseCatalogNode(catalog, 'signal');
     await catalog.getByRole('button', { name: ja ? '三灯式' : 'Three-aspect signal', exact: true }).click();
     await expect(confirm).toBeDisabled(); await expect(page.getByTestId('signal-direction')).toContainText(ja ? '南 (4)' : 'South (4)');
     await expect(page.getByLabel(ja ? '始点 X' : 'Start X', { exact: true })).toHaveValue('30');
@@ -105,12 +104,12 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
     await catalog.getByRole('button', { name: ja ? '建物一覧を閉じる' : 'Close building catalog', exact: true }).click();
     await expect(catalog).toHaveCount(0); await expect(confirm).toBeEnabled();
     await page.getByRole('button', { name: ja ? '一覧から選択' : 'Choose from catalog', exact: true }).click();
-    await expect(category).toHaveValue('signal'); await expect(confirm).toBeEnabled();
+    await expectCatalogNode(catalog, 'signal'); await expect(confirm).toBeEnabled();
     await catalog.getByRole('button', { name: ja ? '三灯式' : 'Three-aspect signal', exact: true }).focus(); await page.keyboard.press('Escape');
     await expect(catalog).toHaveCount(0); await expect(confirm).toBeEnabled();
     await assertExact(await save(page),before,"await save(page)");
     await page.getByRole('button', { name: ja ? '鉄道アクセサリ' : 'Railway accessories', exact: true }).click();
-    await expect(category).toHaveValue('stationary'); await expect(catalog.locator('.catalog-item')).toHaveCount(9);
+    await expectCatalogNode(catalog, 'stationary'); await expect(catalog.locator('.catalog-item')).toHaveCount(9);
     const second = catalog.getByRole('button', { name: `${ja ? 'レンガ橋脚' : 'Brick pier'} · 2`, exact: true });
     await second.click(); await expect(second).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('catalog-selection')).toContainText(`${ja ? 'レンガ橋脚' : 'Brick pier'} · 2`);
@@ -148,7 +147,7 @@ test('catalog keyboard selection, narrow layout and observer browsing', async ({
     await expect(viewer.getByRole('button', { name: 'Inspect', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(viewer.locator('.track-task')).toHaveCount(0);
     const viewerCatalog = viewer.locator('#building-catalog');
-    await viewerCatalog.getByLabel('Category', { exact: true }).selectOption('stationary');
+    await chooseCatalogNode(viewerCatalog, 'stationary');
     const variants = viewerCatalog.locator('[data-catalog-variant]'); await expect(variants).toHaveCount(54);
     for (const button of await variants.all()) {
       const id = await button.getAttribute('data-catalog-variant'); await button.click();
@@ -161,7 +160,7 @@ test('catalog keyboard selection, narrow layout and observer browsing', async ({
         return ctx.getImageData(0, 0, 96, 80).data.some((value, index) => index % 4 === 3 && value > 0);
       })).toBe(true);
     }
-    await viewerCatalog.getByLabel('Category', { exact: true }).selectOption('station');
+    await chooseCatalogNode(viewerCatalog, 'station');
     await expect(variants).toHaveCount(35); await variants.last().click();
     await expect(viewer.locator('.station-task')).toHaveCount(0);
     await expect(viewer.getByRole('button', { name: 'Inspect', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -174,8 +173,7 @@ for (const ja of [false, true]) test(`station catalog variants, quotes and platf
   if (ja) { await openPanel(page, 'settings'); await page.getByLabel('Language', { exact: true }).selectOption('ja'); await closePanel(page); }
   const before = await save(page), catalog = page.locator('#building-catalog');
   await page.getByRole('button', { name: ja ? '駅' : 'Stations', exact: true }).click();
-  const category = catalog.getByLabel(ja ? 'カテゴリ' : 'Category', { exact: true });
-  await expect(category).toHaveValue('station');
+  await expectCatalogNode(catalog, 'station');
   const cards = catalog.locator('[data-catalog-variant]');
   await expect(cards).toHaveCount(35);
   await expect(catalog.locator('.catalog-item')).toHaveCount(7);
@@ -202,8 +200,8 @@ for (const ja of [false, true]) test(`station catalog variants, quotes and platf
   const confirm = page.getByRole('button', { name: ja ? '駅舎の建設を確定' : 'Confirm station building', exact: true });
   await check.click(); await expect(confirm).toBeEnabled();
   await page.screenshot({ path: `${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/station-catalog-${ja ? 'ja' : 'en'}.png` });
-  await category.selectOption('stationary'); await expect(confirm).toBeEnabled();
-  await category.selectOption('station'); await cards.nth(1).click(); await expect(confirm).toBeDisabled();
+  await chooseCatalogNode(catalog, 'stationary'); await expect(confirm).toBeEnabled();
+  await chooseCatalogNode(catalog, 'station'); await cards.nth(1).click(); await expect(confirm).toBeDisabled();
   await catalog.locator('.catalog-active .catalog-item-main').click();
   await expect(cards.nth(1)).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel(ja ? '駅舎 X' : 'Station X', { exact: true })).toHaveValue('30');
@@ -216,7 +214,7 @@ for (const ja of [false, true]) test(`station catalog variants, quotes and platf
   await cards.first().click(); await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
   const search = catalog.getByLabel(ja ? '一覧を検索' : 'Search catalog', { exact: true });
   await search.fill('no such station'); await expect(cards).toHaveCount(0);
-  await category.selectOption('signal'); await expect(search).toHaveValue('');
-  await category.selectOption('station'); await expect(search).toHaveValue('no such station');
+  await chooseCatalogNode(catalog, 'signal'); await expect(search).toHaveValue('');
+  await chooseCatalogNode(catalog, 'station'); await expect(search).toHaveValue('no such station');
   await assertExact(await save(page),before,"await save(page)");
 });

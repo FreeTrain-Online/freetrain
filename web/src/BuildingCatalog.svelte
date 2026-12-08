@@ -1,12 +1,14 @@
 <script lang="ts">
   import { messages, type Locale } from './lib/localization.ts';
-  import { catalogCategories, catalogItems, signalDirections, roadPreviewPatterns, type SignalDirection, type CatalogCategory } from './lib/building-catalog.ts';
+  import { catalogCategories, catalogItems, catalogTree, catalogNodeId, catalogVariantFilter, prunedCatalogTree, inCatalogFilter, visibleCatalogItems, signalDirections, roadPreviewPatterns, type SignalDirection, type CatalogCategory, type CatalogFilter, type CatalogItem } from './lib/building-catalog.ts';
   import { bundledCatalog } from './lib/bundled-catalog.ts';
   import {cityCatalogChoice,fixedCityDefinitions,type CityCatalogChoice} from './lib/fixed-city-edit.ts';
   import CatalogPreview from './CatalogPreview.svelte';
   import ObjectProvenance from './ObjectProvenance.svelte';
-  let { locale, category, selections, signalDirection, platformDirection = 2, roadPattern = 0, randomDesign = false, cityChoices, queries, cityFilter, pending, onquery, onfilter, oncategory, onselect, oncitychoice, onroadpattern, onrandomdesign, onrandomize, onclose }:
-    { locale: Locale; category: CatalogCategory; selections: Record<CatalogCategory, string>; signalDirection: SignalDirection; platformDirection?: SignalDirection; roadPattern?: number; randomDesign?: boolean; pending: boolean;cityChoices:Record<string,CityCatalogChoice>;queries:Record<CatalogCategory,string>;cityFilter:{group:string;subgroup:string};onquery:(category:CatalogCategory,query:string)=>void;onfilter:(group:string,subgroup?:string)=>void;
+  import CatalogTree from './CatalogTree.svelte';
+  import { untrack } from 'svelte';
+  let { locale, category, selections, signalDirection, platformDirection = 2, roadPattern = 0, randomDesign = false, cityChoices, queries, filters, showAll = true, treeOpen = $bindable(false), reveal = 0, pending, onquery, onfilter, onshowall, oncategory, onselect, oncitychoice, onroadpattern, onrandomdesign, onrandomize, onclose }:
+    { locale: Locale; category: CatalogCategory; selections: Record<CatalogCategory, string>; signalDirection: SignalDirection; platformDirection?: SignalDirection; roadPattern?: number; randomDesign?: boolean; pending: boolean;cityChoices:Record<string,CityCatalogChoice>;queries:Record<CatalogCategory,string>;filters:Record<CatalogCategory,CatalogFilter>;showAll?:boolean;treeOpen?:boolean;reveal?:number;onquery:(category:CatalogCategory,query:string)=>void;onfilter:(category:CatalogCategory,group:string,subgroup?:string)=>void;onshowall?:(showAll:boolean)=>void;
       oncategory: (category: CatalogCategory) => void; onselect: (category: CatalogCategory, id: string, direction?: SignalDirection) => void;
       oncitychoice?: (id: string, patch: Partial<CityCatalogChoice>) => void; onroadpattern?: (pattern: number) => void;
       onrandomdesign?: (enabled: boolean) => void; onrandomize?: (designs: string[]) => void; onclose: () => void } = $props();
@@ -14,28 +16,48 @@
   let expanded = $state(false);
   let content = $state<Awaited<ReturnType<typeof bundledCatalog>>>();
   $effect(() => { let active = true; void bundledCatalog().then(value => { if (active) content = value; }); return () => { active = false; }; });
-  const items = $derived(catalogItems(category, locale, content, { cityChoices, platformDirection }));
-  const groups=$derived([...new Map(items.flatMap(i=>i.variants).map(v=>[v.sourceGroup??'',v.group||text.cityUngrouped])).entries()]);
-  const subgroups=$derived([...new Map(items.flatMap(i=>i.variants).filter(v=>cityFilter.group==='*'||v.sourceGroup===cityFilter.group).map(v=>[v.sourceSubgroup??'',v.subgroup||text.cityUngrouped])).entries()]);
-  const visible = $derived(items.filter(item => (category!=='city'||item.variants.some(v=>(cityFilter.group==='*'||v.sourceGroup===cityFilter.group)&&(cityFilter.subgroup==='*'||v.sourceSubgroup===cityFilter.subgroup)))&&`${item.title} ${item.variants.map(v => `${v.title} ${v.detail} ${v.search??''}`).join(' ')}`.toLocaleLowerCase(locale).includes(queries[category].trim().toLocaleLowerCase(locale))));
+  const itemsByCategory = $derived(Object.fromEntries(catalogCategories.map(c => [c.id, catalogItems(c.id, locale, content, { cityChoices, platformDirection })])) as Record<CatalogCategory, CatalogItem[]>);
+  const items = $derived(itemsByCategory[category]);
+  const filter = $derived(filters[category]);
+  const visible = $derived(visibleCatalogItems(items, filter, queries[category], locale));
+  // P9-11: the category tree, its selected node (category and source group) and
+  // the node holding the current choice, which the tree marks and reveals.
+  const tree = $derived(catalogTree(locale, c => itemsByCategory[c], queries));
+  const selectedNode = $derived(catalogNodeId(category, filter));
+  const chosenVariant = $derived(items.flatMap(i => i.variants).find(v => v.id === selections[category]));
+  const currentNode = $derived(chosenVariant ? catalogNodeId(category, catalogVariantFilter(chosenVariant, tree, category)) : catalogNodeId(category));
+  const shownTree = $derived(prunedCatalogTree(tree, showAll, selectedNode));
+  let catalogTreeView = $state<ReturnType<typeof CatalogTree>>();
+  export function focusTree() { return catalogTreeView?.focusSelected(); }
+  // A task opening its category shows its current choice: a source group that
+  // hides it widens to the whole category.
+  // Only a new reveal request does this, never the user choosing a node; it waits
+  // for the content when the choice is a city building.
+  let revealed = 0;
+  $effect(() => {
+    const variant = chosenVariant;
+    if (!reveal || reveal === revealed || !variant) return;
+    revealed = reveal;
+    untrack(() => { if (!inCatalogFilter(variant, filter)) onfilter(category, '*', '*'); });
+  });
   // Directions offered inline by a card (signals, platforms and half-voxel fronts).
   const directionOf = (active: boolean) => category === 'platform' ? platformDirection : active ? signalDirection : 0;
   const halfSides = ['back', 'fore'] as const;
 </script>
-<aside id="building-catalog" class="building-catalog" class:catalog-expanded={expanded} aria-label={text.buildings}>
+<!-- P9-11: on a phone, an open category tree expands the sheet. -->
+<aside id="building-catalog" class="building-catalog" class:catalog-expanded={expanded || treeOpen} aria-label={text.buildings}>
   <div class="panel-title">
     <h2 tabindex="-1">{text.buildings}</h2>
     <div class="panel-actions">
-      <button class="sheet-toggle" aria-expanded={expanded} aria-controls="catalog-content" onclick={() => { expanded = !expanded; }}>{text[expanded ? 'collapsePanel' : 'expandPanel']}</button>
+      <button class="sheet-toggle" aria-expanded={expanded || treeOpen} aria-controls="catalog-content" onclick={() => { const next = !(expanded || treeOpen); expanded = next; if (!next) treeOpen = false; }}>{text[expanded || treeOpen ? 'collapsePanel' : 'expandPanel']}</button>
       <button aria-label={text.closeCatalog} onclick={onclose}>×</button>
     </div>
   </div>
   <div class="catalog-filters">
-    <label class="field">{text.catalogCategory}<select aria-label={text.catalogCategory} value={category} onchange={event => oncategory(event.currentTarget.value as CatalogCategory)}>{#each catalogCategories as item}<option value={item.id}>{text[item.label]}</option>{/each}</select></label>
+    <CatalogTree bind:this={catalogTreeView} bind:open={treeOpen} {locale} tree={shownTree} selected={selectedNode} current={currentNode} {showAll} {pending}
+      onshowall={value => onshowall?.(value)} onselect={node => { if (node.category) { oncategory(node.category); onfilter(node.category, node.filter!.group, node.filter!.subgroup); } }}/>
     <label class="field">{text.catalogSearch}<input type="search" value={queries[category]} oninput={event=>onquery(category,event.currentTarget.value)}/></label>
     {#if category==='city'}
-    <label class="field">{text.citySourceGroup}<select aria-label={text.citySourceGroup} value={cityFilter.group} onchange={event=>onfilter(event.currentTarget.value)}><option value="*">{text.cityAllGroups}</option>{#each groups as [value,label]}<option {value}>{label}</option>{/each}</select></label>
-    <label class="field">{text.citySourceSubgroup}<select aria-label={text.citySourceSubgroup} value={cityFilter.subgroup} onchange={event=>onfilter(cityFilter.group,event.currentTarget.value)}><option value="*">{text.cityAllGroups}</option>{#each subgroups as [value,label]}<option {value}>{label}</option>{/each}</select></label>
     <!-- MultiSelectorController cbRandDesign (ランダム). -->
     <label class="catalog-random" title={text.catalogRandomDesignHelp}><input type="checkbox" checked={randomDesign} disabled={pending} onchange={event=>onrandomdesign?.(event.currentTarget.checked)}/>{text.catalogRandomDesign}</label>
     {/if}

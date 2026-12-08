@@ -284,11 +284,11 @@ Deno.test('P7-12 catalog choices and bilingual browsing survive incoming state a
   model.selectCatalogItem('city',variable.reference.recipeId,2);
   assert(model.state.catalogSelections.city===half.reference.recipeId);
   model.selectCatalogItem('city',variable.reference.recipeId);
-  model.setCatalogQuery('city','古い民家');model.setCityCatalogFilter('半ボクセル建築','古い民家');
+  model.setCatalogQuery('city','古い民家');model.setCatalogFilter('city','半ボクセル建築','古い民家');
   const choices=model.state.cityChoices,queries=model.state.catalogQueries;
   model.setLocale('ja');service.publish(structuredClone(model.state.read) as Snapshot);
   assert(model.state.cityChoices===choices&&model.state.catalogQueries===queries);
-  assert(model.state.cityCatalogFilter.subgroup==='古い民家');assert(model.state.catalogSelections.city===variable.reference.recipeId);
+  assert(model.state.catalogFilters.city.subgroup==='古い民家');assert(model.state.catalogSelections.city===variable.reference.recipeId);
   service.setBehavior('delayed');const pending=model.send({kind:'step'});
   model.selectCatalogItem('city',half.reference.recipeId,2);model.setCityChoice(variable.reference.recipeId,{height:variable.minimumHeight});
   assert(model.state.cityChoices===choices&&model.state.catalogSelections.city===variable.reference.recipeId);await pending;

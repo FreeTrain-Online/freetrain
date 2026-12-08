@@ -4713,6 +4713,194 @@
           "destination": "onMouseMove/onClick, CompletionHandler and the construction-site handler → the City buildings task's map pick, authoritative preview and confirmation (P7-09–P7-12)"
         }
       ]
+    },
+    "P9-11": {
+      "title": "Category tree and generic navigation",
+      "status": "delivered",
+      "deliveredOn": "2026-12-08",
+      "scope": "bundled browser/portable",
+      "runtimeStatus": "The Building catalog's Category tree (CategoryTreeWnd) navigates the menu groups, the 13 categories and City buildings' / ground cover's source groups in EN/JA with keyboard, touch, search counts, Show all and the current choice; the 252-category taxonomy stays source-only for bundled content. No simulation, protocol, save or content change.",
+      "counts": {
+        "residue": 0,
+        "closure": 5,
+        "rows": 2,
+        "taxonomyCategories": 252
+      },
+      "decisions": [
+        {
+          "id": "OWNER-CATEGORY-TREE-2026-12-08",
+          "disposition": "Catalog tree: menu groups → catalog categories → source groups; the 252-category taxonomy source-only for bundled content",
+          "adaptation": "P9-11-A01"
+        }
+      ],
+      "taxonomy": {
+        "categories": 252,
+        "levels": [
+          20,
+          126,
+          106
+        ],
+        "idParentDiffersFromNesting": [
+          "別荘 (412090)",
+          "製油所 (2151)"
+        ],
+        "bundledGenericStructures": [
+          "null-contrib"
+        ],
+        "bundledMemberships": [
+          {
+            "byid": "ffffffff"
+          }
+        ]
+      },
+      "adaptations": [
+        {
+          "id": "P9-11-A01",
+          "topic": "The category tree navigates the catalog (OWNER-CATEGORY-TREE-2026-12-08)",
+          "source": "View → 建物類別一覧 toggles the docked CategoryTreeWnd: 全表示 and a TreeView of the 252 StructCategory nodes plus 未分類, whose selection fills the 建物総合 generic selector. MultiSelectorController.create calls ShowForm, which finds the menu item by its exact Japanese label.",
+          "port": "Owner direction 8 December: the tree replaces the catalog's flat Category list and P7-12's City group/subgroup lists. Its top level is ExAV's menu bar (Railway, Road, Construction); below it the 13 catalog categories in menu order; below City buildings the XML <group> values and the half-voxel <subgroup>, below Ground cover the LandController groups, each in source order (first appearance), an empty value being the localized Not specified node. Node identities are the category id and source strings, never labels (EXAV-ACTION-011); labels follow the locale. The Category disclosure shows the selected path; View → Building catalog (the 建物類別一覧 contribution) opens the catalog with the tree shown and its selected node focused."
+        },
+        {
+          "id": "P9-11-A02",
+          "topic": "The 建物類別 taxonomy stays source-only for bundled content",
+          "source": "CategoryTree.xml declares 252 categories (20/126/106 at three levels). The only GenericStructure in bundled content is the hidden null-contrib (category byid ffffffff → the −1 hidden category), so every tree node and 未分類 are empty.",
+          "port": "The taxonomy keeps its P7-12 disposition: retained in prepared source with its ids, names, icons and byid/byname/hide data, no membership invented for ordinary buildings, no empty nodes shown. It gains runtime only when optional generic structures load (optional V2 content, P10)."
+        },
+        {
+          "id": "P9-11-A03",
+          "topic": "Selection and keyboard",
+          "source": "A WinForms TreeView selects on arrow keys (AfterSelect); SetCategoryEntries lists a node's entries and its subcategories'.",
+          "port": "The WAI-ARIA tree pattern with a roving tab stop: Up/Down/Home/End move, Right expands or enters, Left collapses or leaves, Enter/Space choose. Selection follows focus on category, group and subgroup nodes; menu-group nodes only expand. A node shows the cards of its own choices and its children's. Choosing a node never changes a task's choice or command."
+        },
+        {
+          "id": "P9-11-A04",
+          "topic": "Show all (全表示)",
+          "source": "checkBox1 is checked by default; unchecking runs EraseBlankNodes, which removes every node without entries and without non-blank children, the selected one included; checking rebuilds the tree.",
+          "port": "Show all is on by default. Off, nodes with no cards matching the category's search are hidden, but the selected node and its ancestors stay (finding P9-11-F002). Every node shows its number of matching cards, a port addition."
+        },
+        {
+          "id": "P9-11-A05",
+          "topic": "Search and the current choice",
+          "source": "CategoryTreeWnd has no search and no notion of the selector's current choice.",
+          "port": "The per-category search (P7-12/P9-10) also updates the node counts. The node holding the current choice is marked and its ancestors expanded. When a task opens its category and the selected node hides the current choice, the node widens to the whole category; choosing a node yourself never does."
+        },
+        {
+          "id": "P9-11-A06",
+          "topic": "Narrow layout",
+          "source": "A docking window beside the map.",
+          "port": "A disclosure inside the catalog sheet. On a phone, opening the tree expands the sheet, and choosing a leaf by touch or mouse closes the tree so the node's cards show; the selected node scrolls into view when the tree opens."
+        },
+        {
+          "id": "P9-11-A07",
+          "topic": "Local state",
+          "source": "CategoryTreeWnd keeps its selection while the window exists.",
+          "port": "The node chosen below each category and Show all are local shell state for the page: kept across categories, tool switches, closing the catalog and locale changes; never saved or shared."
+        }
+      ],
+      "findings": [
+        {
+          "id": "P9-11-F001",
+          "finding": "StructCategory takes its parent from the id (idnum >> 8), not from the XML nesting: 製油所 (2151) is nested under 化学工場 (2150) but is a child of 工場 (21), and 別荘 (412090) is nested under 宿泊 (41) but is a child of 特殊宿泊施設 (4120). Recorded for the optional-content consumer of the taxonomy."
+        },
+        {
+          "id": "P9-11-F002",
+          "finding": "EraseBlankNodes also removes the selected node, leaving the selector on no category until another is chosen, and re-checking 全表示 rebuilds the tree without restoring the selection. The port keeps the selected path."
+        }
+      ],
+      "rows": [
+        {
+          "id": "DEV-P35",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "The building taxonomy's 252 categories keep their source ids, names and icons as retained metadata with no bundled membership (P9-11-A02); the article's behavioural descriptions stay proposals. The catalog tree navigates the delivered categories and source groups in EN/JA (OWNER-CATEGORY-TREE-2026-12-08)."
+        },
+        {
+          "id": "DEV-A07",
+          "status": "partial",
+          "remaining": [
+            "P9-12"
+          ],
+          "evidence": "Category data reconciled: the catalog tree carries City buildings' actual group/subgroup values, computerCannotBuild stays Manual placement only and the generic null child stays hidden; the colour-test and inspector residue (P9-12) remain."
+        }
+      ],
+      "texts": [],
+      "witnesses": {
+        "tree": {
+          "destination": "CategoryTreeWnd categoryTree (建物類別一覧 docking content) → the Building catalog's Category tree (role tree): ExAV's menu bar (Railway, Road, Construction), the 13 catalog categories in menu order, and City buildings' XML group/subgroup and ground cover's LandController groups below them in source order, each node naming its matching cards; View → 建物類別一覧 opens the catalog with the tree shown and its selected node focused (P9-11-A01, P9-11-A02)",
+          "files": [
+            "web/src/CatalogTree.svelte",
+            "web/src/BuildingCatalog.svelte",
+            "web/src/lib/building-catalog.ts",
+            "web/src/lib/shell-model.ts",
+            "web/src/App.svelte",
+            "web/tests/category-tree.test.ts",
+            "web/tests/browser/category-tree.spec.ts",
+            "doc/web-parity-workflow-categories.md",
+            "web/src/lib/game-ui.ts",
+            "web/tests/browser/city-building.spec.ts",
+            "web/tests/browser/building-catalog.spec.ts"
+          ]
+        },
+        "select": {
+          "destination": "categoryTree_AfterSelect → OnNodeSelected → MultiSelectorController.SetCategoryEntries (the node and its subcategories) → choosing a node shows the cards of that category, source group or subgroup; arrow keys select as a TreeView does, menu-group nodes only expand (P9-11-A03)",
+          "files": [
+            "web/src/CatalogTree.svelte",
+            "web/src/BuildingCatalog.svelte",
+            "web/src/lib/building-catalog.ts",
+            "web/src/lib/shell-model.ts",
+            "web/src/App.svelte",
+            "web/tests/category-tree.test.ts",
+            "web/tests/browser/category-tree.spec.ts",
+            "doc/web-parity-workflow-categories.md",
+            "web/tests/browser/catalog-families.spec.ts"
+          ]
+        },
+        "showAll": {
+          "destination": "checkBox1 全表示 (checked by default) and checkBox1_CheckedChanged (BuildCategories / EraseBlankNodes) → the tree's Show all switch, on by default; off hides every node without cards matching the search and keeps the selected path (P9-11-A04)",
+          "files": [
+            "web/src/CatalogTree.svelte",
+            "web/src/BuildingCatalog.svelte",
+            "web/src/lib/building-catalog.ts",
+            "web/src/lib/shell-model.ts",
+            "web/src/App.svelte",
+            "web/tests/category-tree.test.ts",
+            "web/tests/browser/category-tree.spec.ts",
+            "doc/web-parity-workflow-categories.md"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "id": "exav-883cf7d-trunk:ui:plugins/jp.co.tripod.chiname.lib.generic/CategoryTreeWnd.cs:4748:this.checkBox1:CheckedChanged:checkBox1_CheckedChanged",
+          "disposition": "p9-closure",
+          "binding": "showAll",
+          "destination": "checkBox1 全表示 (checked by default) and checkBox1_CheckedChanged (BuildCategories / EraseBlankNodes) → the tree's Show all switch, on by default; off hides every node without cards matching the search and keeps the selected path (P9-11-A04)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/CategoryTreeWnd.cs:control:this.categoryTree = new System.Windows.Forms.TreeView(:1",
+          "disposition": "p9-closure",
+          "binding": "tree",
+          "destination": "CategoryTreeWnd categoryTree (建物類別一覧 docking content) → the Building catalog's Category tree (role tree): ExAV's menu bar (Railway, Road, Construction), the 13 catalog categories in menu order, and City buildings' XML group/subgroup and ground cover's LandController groups below them in source order, each node naming its matching cards; View → 建物類別一覧 opens the catalog with the tree shown and its selected node focused (P9-11-A01, P9-11-A02)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/CategoryTreeWnd.cs:control:this.checkBox1 = new System.Windows.Forms.CheckBox(:1",
+          "disposition": "p9-closure",
+          "binding": "showAll",
+          "destination": "checkBox1 全表示 (checked by default) and checkBox1_CheckedChanged (BuildCategories / EraseBlankNodes) → the tree's Show all switch, on by default; off hides every node without cards matching the search and keeps the selected path (P9-11-A04)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/CategoryTreeWnd.cs:delegate:new System.Windows.Forms.TreeViewEventHandler(this.categoryTree_AfterSelect):1",
+          "disposition": "p9-closure",
+          "binding": "select",
+          "destination": "categoryTree_AfterSelect → OnNodeSelected → MultiSelectorController.SetCategoryEntries (the node and its subcategories) → choosing a node shows the cards of that category, source group or subgroup; arrow keys select as a TreeView does, menu-group nodes only expand (P9-11-A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:plugins/jp.co.tripod.chiname.lib.generic/CategoryTreeWnd.cs:delegate:new System.EventHandler(this.checkBox1_CheckedChanged):1",
+          "disposition": "p9-closure",
+          "binding": "showAll",
+          "destination": "checkBox1 全表示 (checked by default) and checkBox1_CheckedChanged (BuildCategories / EraseBlankNodes) → the tree's Show all switch, on by default; off hides every node without cards matching the search and keeps the selected path (P9-11-A04)"
+        }
+      ]
     }
   },
   "inputs": [

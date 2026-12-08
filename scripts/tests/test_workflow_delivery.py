@@ -1,4 +1,4 @@
-"""P9-03/P9-04/P9-05/P9-06/P9-07/P9-08/P9-09/P9-10 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
+"""P9-03/P9-04/P9-05/P9-06/P9-07/P9-08/P9-09/P9-10/P9-11 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
 import copy
 import importlib.util
 from pathlib import Path
@@ -506,6 +506,49 @@ class WorkflowDeliveryTests(unittest.TestCase):
         destinations['random'] = (destinations['random'][0], destinations['random'][1] + ['web/src/Missing.svelte'])
         with self.assertRaisesRegex(ValueError, 'Missing witness for random'):
             self.build(CATALOG_DESTINATIONS=destinations)
+
+    def test_category_tree_record_is_current(self):
+        slice_ = self.build()['slices']['P9-11']
+        self.assertEqual((slice_['counts']['residue'], slice_['counts']['closure'], slice_['counts']['taxonomyCategories']), (0, 5, 252))
+        self.assertEqual({a['binding'] for a in slice_['actions']}, set(delivery.TREE_DESTINATIONS))
+        self.assertEqual({r['id']: (r['status'], r['remaining']) for r in slice_['rows']},
+                         {'DEV-P35': ('closed', []), 'DEV-A07': ('partial', ['P9-12'])})
+        self.assertEqual([a['id'] for a in slice_['adaptations']], [f'P9-11-A{i:02d}' for i in range(1, 8)])
+        self.assertEqual(slice_['taxonomy']['bundledMemberships'], [{'byid': 'ffffffff'}])
+        self.assertEqual(slice_['decisions'][0]['id'], 'OWNER-CATEGORY-TREE-2026-12-08')
+
+    def test_unbound_category_tree_action_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Unbound P9-11 action.*checkBox1'):
+            self.build(TREE_RULES=[r for r in delivery.TREE_RULES if r[1] != 'showAll'])
+
+    def test_category_tree_rule_matching_nothing_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Rule matches nothing'):
+            self.build(TREE_RULES=delivery.TREE_RULES + [(r'^nothing$', 'tree')])
+
+    def test_category_tree_denominator_change_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-11']['closureActions'] = 4
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-11 denominators changed'):
+            self.build()
+
+    def test_category_tree_row_drift_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-11']['rows'] = ['DEV-A07']
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-11 rows differ'):
+            self.build()
+
+    def test_populated_taxonomy_is_rejected(self):
+        taxonomy = delivery.category_taxonomy()
+        with self.assertRaisesRegex(ValueError, 'no longer empty'):
+            self.build(category_taxonomy=lambda: {**taxonomy, 'bundledMemberships': [{'byid': '0101'}]})
+
+    def test_missing_category_tree_witness_is_rejected(self):
+        destinations = dict(delivery.TREE_DESTINATIONS)
+        destinations['select'] = (destinations['select'][0], destinations['select'][1] + ['web/src/Missing.svelte'])
+        with self.assertRaisesRegex(ValueError, 'Missing witness for select'):
+            self.build(TREE_DESTINATIONS=destinations)
 
 if __name__ == '__main__':
     unittest.main()

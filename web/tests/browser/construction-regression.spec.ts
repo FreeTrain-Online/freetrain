@@ -1,7 +1,7 @@
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
-import { closePanel,expectTask,expectTaskAvailable,openMenu,openPanel,openTask,ready,canonicalState as state } from './browser-helpers.ts';
+import { chooseCatalogNode,closePanel,expectTask,expectTaskAvailable,openMenu,openPanel,openTask,ready,canonicalState as state } from './browser-helpers.ts';
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
 test.use({actionTimeout:10_000});
@@ -32,7 +32,7 @@ for(const locale of ['en','ja'] as const)test(`all construction tasks: roles, to
   await button(p,text.referenceInspect).click();
   await openPanel(p,'catalog',locale);
   const warm=p.locator('#building-catalog');
-  for(const category of ['signal','stationary']){await warm.getByLabel(text.catalogCategory,{exact:true}).selectOption(category);await expect.poll(()=>warm.locator('img').evaluateAll(images=>images.length>0&&images.every(i=>(i as HTMLImageElement).complete))).toBe(true);}
+  for(const category of ['signal','stationary']){await chooseCatalogNode(warm,category);await expect.poll(()=>warm.locator('img').evaluateAll(images=>images.length>0&&images.every(i=>(i as HTMLImageElement).complete))).toBe(true);}
   await warm.getByRole('button',{name:text.closeCatalog,exact:true}).click();
   await p.addStyleTag({content:'button,select,input,p,h2,label {font-size:200% !important}'});
   const canvas=p.locator('canvas');await expect(canvas).toHaveAttribute('data-refinement','ready');

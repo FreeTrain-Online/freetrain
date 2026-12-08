@@ -30,6 +30,20 @@ export const catalogCategories = [
   { id: 'structure', label: 'catalogSpecialStructures' },
 ] as const;
 export type CatalogCategory = typeof catalogCategories[number]['id'];
+// P9-11 (OWNER-CATEGORY-TREE-2026-12-08): CategoryTreeWnd becomes the catalog's
+// category tree. Its top level is ExAV's menu bar (Rail, Road, Construction); the
+// categories follow in catalogCategories order.
+export const catalogMenuGroups = [
+  { id: 'rail', label: 'menuRail', categories: ['station', 'platform', 'passage', 'stationary', 'signal', 'speed', 'pole', 'specialRail'] },
+  { id: 'road', label: 'menuRoad', categories: ['road'] },
+  { id: 'construction', label: 'menuConstruction', categories: ['city', 'ground', 'fence', 'structure'] },
+] as const satisfies readonly { id: string; label: keyof typeof messages.en; categories: readonly CatalogCategory[] }[];
+// A tree node below a category: a source group and optionally its subgroup
+// ('*' is every value). Values are the source's own strings, never labels.
+export interface CatalogFilter { group: string; subgroup: string }
+export const allCatalogFilter: CatalogFilter = Object.freeze({ group: '*', subgroup: '*' });
+export const emptyCatalogFilters = (): Record<CatalogCategory, CatalogFilter> =>
+  Object.fromEntries(catalogCategories.map(c => [c.id, allCatalogFilter])) as Record<CatalogCategory, CatalogFilter>;
 export const signalTypes = [
   { id: '{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}', label: 'signalThreeAspect' },
   { id: '{6FA55842-E693-414f-A120-0A3D0C613B21}', label: 'signalShunting' },
@@ -192,7 +206,7 @@ export function catalogItems(category: CatalogCategory, locale: Locale, content?
       let group = groups.get(g.key);
       if (!group) { group = { id: `ground/${g.key}`, title: g.title, variants: [] }; groups.set(g.key, group); }
       group.variants.push({ id: d.reference.recipeId, title: `${g.title} · ${g.label}`, label: (group.variants.length + 1).toLocaleString(locale),
-        detail: g.label, price: Number(d.price) });
+        detail: g.label, price: Number(d.price), group: g.title, sourceGroup: g.key });
     }
     return [...groups.values()];
   }
@@ -241,3 +255,87 @@ export function toolCategory(tool: Tool): CatalogCategory | undefined {
   return (['city', 'signal', 'stationary', 'station', 'speed', 'pole', 'road'] as const).find(c => c === tool);
 }
 export const specialRailId = (tool: Tool) => specialRails.find(r => r.tool === tool)?.id;
+// P9-11: the cards a tree node shows. A card belongs to a node when one of its
+// choices does; the search matches any of the card's text, as before.
+export function inCatalogFilter(variant: CatalogVariant, filter: CatalogFilter): boolean {
+  return (filter.group === '*' || (variant.sourceGroup ?? '') === filter.group) &&
+    (filter.subgroup === '*' || (variant.sourceSubgroup ?? '') === filter.subgroup);
+}
+export function visibleCatalogItems(items: readonly CatalogItem[], filter: CatalogFilter, query: string, locale: Locale): CatalogItem[] {
+  const q = query.trim().toLocaleLowerCase(locale);
+  return items.filter(item => item.variants.some(v => inCatalogFilter(v, filter)) &&
+    `${item.title} ${item.variants.map(v => `${v.title} ${v.detail} ${v.search ?? ''}`).join(' ')}`.toLocaleLowerCase(locale).includes(q));
+}
+export interface CatalogTreeNode {
+  // Stable identity: the menu group, or the category and source values (never a label).
+  id: string;
+  kind: 'menu' | 'category' | 'group' | 'subgroup';
+  label: string;
+  // Cards under this node that match the category's search.
+  count: number;
+  category?: CatalogCategory;
+  filter?: CatalogFilter;
+  children: CatalogTreeNode[];
+}
+export const catalogNodeId = (category: CatalogCategory, filter: CatalogFilter = allCatalogFilter): string =>
+  filter.group === '*' ? category : JSON.stringify(filter.subgroup === '*' ? [category, filter.group] : [category, filter.group, filter.subgroup]);
+// The deepest node holding a choice: its category, source group and subgroup.
+export function catalogVariantFilter(variant: CatalogVariant, tree: readonly CatalogTreeNode[], category: CatalogCategory): CatalogFilter {
+  const node = catalogNodePath(tree, catalogNodeId(category, { group: variant.sourceGroup ?? '', subgroup: variant.sourceSubgroup ?? '' })).at(-1) ??
+    catalogNodePath(tree, catalogNodeId(category, { group: variant.sourceGroup ?? '', subgroup: '*' })).at(-1);
+  return node?.filter ?? allCatalogFilter;
+}
+// Every category in menu order. Categories whose choices carry a source group
+// (City buildings' XML <group>/<subgroup>, ground cover's LandController group)
+// get one child per group in source order; a group gets subgroups only when one
+// of its choices names a subgroup. An empty value is the "Not specified" node.
+export function catalogTree(locale: Locale, itemsOf: (category: CatalogCategory) => readonly CatalogItem[],
+  queries: Partial<Record<CatalogCategory, string>> = {}): CatalogTreeNode[] {
+  const text = messages[locale];
+  return catalogMenuGroups.map(menu => {
+    const children = menu.categories.map((category): CatalogTreeNode => {
+      const items = itemsOf(category), query = queries[category] ?? '';
+      const count = (filter: CatalogFilter) => visibleCatalogItems(items, filter, query, locale).length;
+      const variants = items.flatMap(i => i.variants).filter(v => v.sourceGroup !== undefined);
+      const groups = new Map<string, { label: string; subgroups: Map<string, string> }>();
+      for (const v of variants) {
+        const key = v.sourceGroup!;
+        if (!groups.has(key)) groups.set(key, { label: v.group || text.cityUngrouped, subgroups: new Map() });
+        const subgroups = groups.get(key)!.subgroups, sub = v.sourceSubgroup ?? '';
+        if (!subgroups.has(sub)) subgroups.set(sub, v.subgroup || text.cityUngrouped);
+      }
+      const groupNodes = [...groups].map(([group, g]): CatalogTreeNode => {
+        const filter = { group, subgroup: '*' };
+        const named = [...g.subgroups.keys()].some(s => s !== '');
+        return { id: catalogNodeId(category, filter), kind: 'group', label: g.label, count: count(filter), category, filter,
+          children: named ? [...g.subgroups].map(([subgroup, label]) => {
+            const f = { group, subgroup };
+            return { id: catalogNodeId(category, f), kind: 'subgroup', label, count: count(f), category, filter: f, children: [] };
+          }) : [] };
+      });
+      const label = text[catalogCategories.find(c => c.id === category)!.label];
+      return { id: catalogNodeId(category), kind: 'category', label, count: count(allCatalogFilter), category, filter: allCatalogFilter, children: groupNodes };
+    });
+    return { id: `menu:${menu.id}`, kind: 'menu', label: text[menu.label], count: children.reduce((n, c) => n + c.count, 0), children };
+  });
+}
+// The nodes from the top level down to the node with this id (empty when absent).
+export function catalogNodePath(tree: readonly CatalogTreeNode[], id: string): CatalogTreeNode[] {
+  for (const node of tree) {
+    if (node.id === id) return [node];
+    const path = catalogNodePath(node.children, id);
+    if (path.length) return [node, ...path];
+  }
+  return [];
+}
+// CategoryTreeWnd 全表示 (Show all), on by default. Off, EraseBlankNodes removes
+// every node with no entries; here "entries" are the cards matching the search.
+// The selected node and its ancestors stay, so the current choice is never lost
+// (ExAV would remove it and leave nothing selected).
+export function prunedCatalogTree(tree: readonly CatalogTreeNode[], showAll: boolean, keep: string): CatalogTreeNode[] {
+  if (showAll) return [...tree];
+  const kept = new Set(catalogNodePath(tree, keep).map(n => n.id));
+  const prune = (nodes: readonly CatalogTreeNode[]): CatalogTreeNode[] =>
+    nodes.filter(n => n.count > 0 || kept.has(n.id)).map(n => ({ ...n, children: prune(n.children) }));
+  return prune(tree);
+}

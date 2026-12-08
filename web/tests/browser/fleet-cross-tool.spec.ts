@@ -2,7 +2,7 @@ import {savedMixed} from './browser-helpers.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
-import {canonicalState as state,openPanel,closePanel,ready,previewRemovalLine,confirmRemoval,chooseTrainLength,openTask,expectTaskAvailable,setSoundEffects} from './browser-helpers.ts';
+import {canonicalState as state,chooseCatalogNode,openPanel,closePanel,ready,previewRemovalLine,confirmRemoval,chooseTrainLength,openTask,expectTaskAvailable,setSoundEffects} from './browser-helpers.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
@@ -74,7 +74,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} real moving fleet survi
  // Warm the source catalog cards before checking that task changes retain images.
  await openPanel(p,'catalog',locale);const catalog=p.locator('#building-catalog');
  for(const category of ['signal','stationary']){
-  await catalog.getByLabel(text.catalogCategory,{exact:true}).selectOption(category);
+  await chooseCatalogNode(catalog,category);
   await expect.poll(()=>catalog.locator('img').evaluateAll(images=>images.length>0&&images.every(i=>(i as HTMLImageElement).complete))).toBe(true);
  }
  await catalog.getByRole('button',{name:text.closeCatalog,exact:true}).click();

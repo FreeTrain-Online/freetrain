@@ -2,7 +2,7 @@ import { assertExact } from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed} from './browser-helpers.ts';
+import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed,chooseCatalogNode,expectCatalogNode,catalogNode} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const house='{27D6D0C0-2B1A-4494-9257-14C208168075}';
 const stations=JSON.parse(readFileSync('src/generated/station-profile.json','utf8'));
@@ -250,17 +250,21 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
    await check.click();await expect(confirm).toBeEnabled();
   }
  }
- const group=cat.getByLabel(t.citySourceGroup,{exact:true}),subgroup=cat.getByLabel(t.citySourceSubgroup,{exact:true});
- await group.selectOption('半ボクセル建築');await subgroup.selectOption('古い民家');await expect(cards).toHaveCount(8);await expect(confirm).toBeEnabled();
+ // P9-11: the source group and subgroup are nodes of the catalog's category tree.
+ const oldHouses=catalogNode('city','半ボクセル建築','古い民家');
+ await chooseCatalogNode(cat,oldHouses);await expect(cards).toHaveCount(8);await expect(confirm).toBeEnabled();
  await search.fill(ja?'切妻二階建て':'Two-story gabled');await expect(cards).toHaveCount(8);
  await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();await page.getByRole('button',{name:t.chooseFromCatalog,exact:true}).click();
- await expect(search).toHaveValue(ja?'切妻二階建て':'Two-story gabled');await expect(subgroup).toHaveValue('古い民家');await expect(confirm).toBeEnabled();
+ // P9-11-A05: the task's Choose from catalog reveals its current choice, which is not an old house: the node widens to City buildings.
+ await expect(search).toHaveValue(ja?'切妻二階建て':'Two-story gabled');await expectCatalogNode(cat,'city');await expect(confirm).toBeEnabled();
+ await chooseCatalogNode(cat,oldHouses);await expect(cards).toHaveCount(8);
  await search.fill('no-such-definition');await expect(cards).toHaveCount(0);await expect(cat.getByText(t.catalogNoResults,{exact:true})).toBeVisible();
- await group.selectOption('*');await search.fill('');
+ await chooseCatalogNode(cat,'city');await search.fill('');
  const manual=definitions.find((d:any)=>d.computerCannotBuild);await search.fill(manual.reference.recipeId);await expect(cards).toHaveCount(2); // family contains both exact baked orientations
  await cat.locator(`[data-catalog-variant="${manual.reference.recipeId}"]`).click();await expect(cat.locator('.catalog-active')).toContainText(t.cityManualOnly);
  await search.fill('');
- if(ja){await cat.getByRole('button',{name:t.expandPanel,exact:true}).click();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+ // P9-11-A06: an open category tree already expands the phone sheet; close it first.
+ if(ja){const tree=cat.locator('.catalog-tree-toggle');if(await tree.getAttribute('aria-expanded')==='true')await tree.click();await cat.getByRole('button',{name:t.expandPanel,exact:true}).click();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
  await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-catalog-${locale}.png`});
  await assertExact(await bytes(page),before,"await bytes(page)");expect(errors).toEqual([]);
 });
@@ -274,14 +278,14 @@ test('P7-12 observer catalog and peer edits preserve local choices while rejecti
  try{
   expect((await operator.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await operator.goto('/');await ready(operator);
   expect((await viewer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await viewer.goto('/');await ready(viewer);
-  await openPanel(viewer,'catalog');const viewerCatalog=viewer.locator('#building-catalog');await viewerCatalog.getByLabel(t.catalogCategory,{exact:true}).selectOption('city');
+  await openPanel(viewer,'catalog');const viewerCatalog=viewer.locator('#building-catalog');await chooseCatalogNode(viewerCatalog,'city');
   await expect(viewerCatalog.locator('[data-catalog-variant]')).toHaveCount(129);await viewerCatalog.locator(`[data-catalog-variant="${variable.reference.recipeId}"]`).click();
   await expect(viewer.getByRole('button',{name:'Inspect',exact:true})).toHaveAttribute('aria-pressed','true');await expect(viewer.locator('.city-task')).toHaveCount(0);
   await page.getByRole('button',{name:t.cityTask,exact:true}).click();const cat=page.locator('#building-catalog');await cat.locator(`[data-catalog-variant="${variable.reference.recipeId}"]`).click();
   await page.getByLabel(t.cityHeight,{exact:true}).fill('12');await quote(page,t);const confirm=page.getByRole('button',{name:t.cityConfirm,exact:true});
   const source=await cat.locator('.catalog-active img').getAttribute('src');await page.getByLabel(t.cityHeight,{exact:true}).fill('16');await expect(confirm).toBeDisabled();
   await expect.poll(()=>cat.locator('.catalog-active img').getAttribute('src')).not.toBe(source);await quote(page,t);
-  await cat.getByLabel(t.catalogCategory,{exact:true}).selectOption('signal');await expect(confirm).toBeEnabled();await cat.getByLabel(t.catalogCategory,{exact:true}).selectOption('city');
+  await chooseCatalogNode(cat,'signal');await expect(confirm).toBeEnabled();await chooseCatalogNode(cat,'city');
   await expect(page.getByLabel(t.cityHeight,{exact:true})).toHaveValue('16');await expect(confirm).toBeEnabled();
   await operator.getByRole('button',{name:t.cityTask,exact:true}).click();await operator.locator(`[data-catalog-variant="${half.reference.recipeId}"]`).click();await quote(operator,t);await operator.getByRole('button',{name:t.cityConfirm,exact:true}).click();
   await expect.poll(async()=>(await state(page)).mixed.city?.structures.length).toBe(1);await expect(page.getByLabel(t.cityHeight,{exact:true})).toHaveValue('16');

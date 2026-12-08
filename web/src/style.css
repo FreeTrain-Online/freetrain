@@ -310,3 +310,23 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .news-ticker-log { position: absolute; inset-block-end: calc(100% + 4px); inset-inline: 0; padding: 4px; background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); }
 .news-ticker-log textarea { display: block; box-sizing: border-box; width: 100%; min-height: 8em; max-height: 40vh; resize: vertical; font-size: 12px; line-height: 1.4; white-space: pre-wrap; }
 @media (max-width: 639px) { .news-ticker { width: 400px; min-width: 72px; } .map-navigation { max-width: calc(100% - 16px); } }
+/* P9-11: the catalog's category tree (CategoryTreeWnd). */
+.catalog-tree-toggle { width: 100%; margin-top: 8px; display: grid; justify-items: start; gap: 2px; text-align: start; }
+.catalog-tree-toggle span { font-size: 12px; color: var(--muted); }
+.catalog-tree-toggle strong { overflow-wrap: anywhere; }
+.catalog-tree-toggle::after { content: '▾'; justify-self: end; margin-top: -1.4em; }
+.catalog-tree-toggle[aria-expanded="true"]::after { content: '▴'; }
+.catalog-tree-region { border: 1px solid var(--border); border-top: 0; max-height: min(18rem, 40vh); overflow: auto; overscroll-behavior: contain; padding: 4px; }
+.catalog-show-all { display: flex; align-items: center; gap: 6px; font-size: 12px; margin: -4px -4px 4px; padding: 4px; position: sticky; top: -4px; z-index: 1; background: var(--ui-window-background); }
+.catalog-tree, .catalog-tree ul { list-style: none; margin: 0; padding: 0; }
+.catalog-tree ul { padding-inline-start: 14px; }
+.catalog-tree-item { outline: none; }
+.catalog-tree-row { display: flex; align-items: center; gap: 2px; min-height: 24px; cursor: pointer; padding-inline-end: 4px; }
+.catalog-tree-twisty { flex: 0 0 18px; text-align: center; font-size: 14px; }
+.catalog-tree-count { color: var(--muted); font-size: 12px; }
+.catalog-tree-current { color: var(--focus); }
+.catalog-tree-item[aria-selected="true"] > .catalog-tree-row { background: var(--ui-notice-background); font-weight: bold; }
+.catalog-tree-item:focus-visible > .catalog-tree-row { outline: 2px solid var(--focus); outline-offset: -2px; }
+@media (pointer: coarse) { .catalog-tree-row { min-height: var(--target); } .catalog-tree-twisty { flex-basis: var(--target); } }
+@media (max-width: 639px) { .catalog-tree-region { max-height: 45vh; } .catalog-tree-toggle { margin-top: 4px; font-size: 12px; } }
+.catalog-tree-field { grid-column: 1 / -1; min-width: 0; }

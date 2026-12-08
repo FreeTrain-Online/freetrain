@@ -160,6 +160,9 @@
   let panel = $state<Panel>(), menu = $state<MenuBarId | 'list' | 'clock' | 'dayNight'>(), tool = $state<Tool>('inspect');
   let menuLauncher = $state<HTMLButtonElement>();
   let catalogOpen = $state(false), catalogCategory = $state<CatalogCategory>('signal');
+  // P9-11: the category tree's disclosure, a request to show a task's current choice,
+  // and the catalog component (View → 建物類別一覧 focuses its tree).
+  let catalogTreeOpen = $state(false), catalogReveal = $state(0), buildingCatalog = $state<ReturnType<typeof BuildingCatalog>>();
   let catalogLauncher: HTMLElement | undefined;
   let creditsOpen = $state(false);
   let licenseOpen = $state(false);
@@ -358,7 +361,9 @@
       request(() => {
         if (source) catalogLauncher = visibleLauncher();
         panel = undefined; catalogOpen = nextOpen;
-        if (catalogOpen) void tick().then(() => document.querySelector<HTMLElement>('#building-catalog h2')?.focus({ preventScroll: true }));
+        // P9-11: CategoryTreeWnd is the View menu's docking content, so its item
+        // opens the catalog with the category tree shown and focused.
+        if (catalogOpen) void tick().then(() => buildingCatalog?.focusTree());
       });
       return;
     }
@@ -386,7 +391,7 @@
   }
   // A task's Choose from catalog names its own category (P9-10).
   function showCatalog(category: CatalogCategory) {
-    catalogCategory = category;
+    catalogCategory = category; catalogReveal++;
     catalogLauncher = document.activeElement instanceof HTMLElement && document.activeElement.closest('.tool-card') ? document.activeElement : document.querySelector<HTMLElement>('.tool-card button') ?? undefined;
     catalogOpen = true;
   }
@@ -412,7 +417,7 @@
   }
   function requestTool(next: Tool, entry?: ToolEntry, toggle = true) { request(() => {
     closeNow(); map?.activateTool(next, entry, toggle);
-    if ((tool === 'city' || tool === 'signal' || tool === 'stationary' || tool === 'station') && entry?.tool !== 'station') { catalogCategory = tool; catalogOpen = true; }
+    if ((tool === 'city' || tool === 'signal' || tool === 'stationary' || tool === 'station') && entry?.tool !== 'station') { catalogCategory = tool; catalogOpen = true; catalogReveal++; }
     // The passage/platform pages do not use the station-building catalog (P9-03).
     else if (entry?.tool === 'station' && entry.tab !== 'building') { catalogCategory = entry.tab; catalogOpen = false; }
     else { const category = toolCategory(tool); if (category) catalogCategory = category; }
@@ -640,7 +645,7 @@
       </nav>
     {/if}
     {#if live && catalogOpen && !panel}
-      <BuildingCatalog locale={view.locale} category={catalogCategory} selections={view.catalogSelections} signalDirection={view.signalDirection} platformDirection={view.platformDirection} roadPattern={view.roadPattern} randomDesign={view.cityRandomDesign} oncitychoice={(id,patch)=>model.setCityChoice(id,patch)} onroadpattern={pattern=>model.setRoadPattern(pattern)} onrandomdesign={enabled=>model.setCityRandomDesign(enabled)} onrandomize={designs=>chooseCatalogItem('city',designs[Math.floor(Math.random()*designs.length)])} cityChoices={view.cityChoices} queries={view.catalogQueries} cityFilter={view.cityCatalogFilter} onquery={(category,query)=>model.setCatalogQuery(category,query)} onfilter={(group,subgroup)=>model.setCityCatalogFilter(group,subgroup)} pending={view.pending || saveBusy || synchronizing} oncategory={value => { catalogCategory = value; }} onselect={chooseCatalogItem} onclose={closeCatalog}/>
+      <BuildingCatalog bind:this={buildingCatalog} bind:treeOpen={catalogTreeOpen} reveal={catalogReveal} filters={view.catalogFilters} showAll={view.catalogShowAll} onshowall={value => model.setCatalogShowAll(value)} locale={view.locale} category={catalogCategory} selections={view.catalogSelections} signalDirection={view.signalDirection} platformDirection={view.platformDirection} roadPattern={view.roadPattern} randomDesign={view.cityRandomDesign} oncitychoice={(id,patch)=>model.setCityChoice(id,patch)} onroadpattern={pattern=>model.setRoadPattern(pattern)} onrandomdesign={enabled=>model.setCityRandomDesign(enabled)} onrandomize={designs=>chooseCatalogItem('city',designs[Math.floor(Math.random()*designs.length)])} cityChoices={view.cityChoices} queries={view.catalogQueries} onquery={(category,query)=>model.setCatalogQuery(category,query)} onfilter={(category,group,subgroup)=>model.setCatalogFilter(category,group,subgroup)} pending={view.pending || saveBusy || synchronizing} oncategory={value => { catalogCategory = value; }} onselect={chooseCatalogItem} onclose={closeCatalog}/>
     {/if}
     {#if live && panel && panel !== 'view'}
       {#snippet stationActions()}

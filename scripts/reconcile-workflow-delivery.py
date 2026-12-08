@@ -14,7 +14,9 @@ repeatableEffects and effectTriggers fixtures and the sound option, with the rep
 in closed form and the served WAVs checked by scripts/effect-sounds.py --check) and P9-10 (catalog
 completion; P9-02 has no fixture family for it, so the record binds the generic-selector closure
 actions, the eleven selector families and the rows, each family checked against its production
-category, task component and retired dropdown).
+category, task component and retired dropdown) and P9-11 (the category tree; the record binds the
+CategoryTreeWnd closure actions and rows and re-derives the 252-category taxonomy's bundled emptiness
+and id-derived parents from the prepared source).
 
 The P9-01 workflow review and the P9-02 fixtures are source specifications. This script
 overlays runtime destinations on them, one P9 step at a time: every action the review
@@ -1489,6 +1491,180 @@ def build_catalog(review):
     }
 
 
+# ---- P9-11: category tree and generic navigation -----------------------------------------------------
+CATEGORY_DOC = 'doc/web-parity-workflow-categories.md'
+TREE_CORE = [UI + 'CatalogTree.svelte', UI + 'BuildingCatalog.svelte', UI + 'lib/building-catalog.ts', UI + 'lib/shell-model.ts',
+             UI + 'App.svelte', UT + 'category-tree.test.ts', BR + 'category-tree.spec.ts', CATEGORY_DOC]
+TREE_DESTINATIONS = {
+    'tree': ('CategoryTreeWnd categoryTree (建物類別一覧 docking content) → the Building catalog\'s Category tree (role tree): ExAV\'s menu '
+             'bar (Railway, Road, Construction), the 13 catalog categories in menu order, and City buildings\' XML group/subgroup and '
+             'ground cover\'s LandController groups below them in source order, each node naming its matching cards; View → 建物類別一覧 '
+             'opens the catalog with the tree shown and its selected node focused (P9-11-A01, P9-11-A02)',
+             TREE_CORE + [UI + 'lib/game-ui.ts', BR + 'city-building.spec.ts', BR + 'building-catalog.spec.ts']),
+    'select': ('categoryTree_AfterSelect → OnNodeSelected → MultiSelectorController.SetCategoryEntries (the node and its subcategories) → '
+               'choosing a node shows the cards of that category, source group or subgroup; arrow keys select as a TreeView does, '
+               'menu-group nodes only expand (P9-11-A03)', TREE_CORE + [BR + 'catalog-families.spec.ts']),
+    'showAll': ('checkBox1 全表示 (checked by default) and checkBox1_CheckedChanged (BuildCategories / EraseBlankNodes) → the tree\'s Show '
+                'all switch, on by default; off hides every node without cards matching the search and keeps the selected path (P9-11-A04)',
+                TREE_CORE),
+}
+_TREE = r'plugins/jp\.co\.tripod\.chiname\.lib\.generic/CategoryTreeWnd\.cs:'
+TREE_RULES = [
+    (rf'^surface:{_TREE}control:this\.categoryTree = ', 'tree'),
+    (rf'^surface:{_TREE}delegate:new System\.Windows\.Forms\.TreeViewEventHandler\(this\.categoryTree_AfterSelect\)', 'select'),
+    (rf'^(ui:{_TREE}\d+:this\.checkBox1:|surface:{_TREE}(control:this\.checkBox1 = |delegate:new System\.EventHandler\(this\.checkBox1_CheckedChanged\)))', 'showAll'),
+]
+TREE_ADAPTATIONS = [
+    {'id': 'P9-11-A01', 'topic': 'The category tree navigates the catalog (OWNER-CATEGORY-TREE-2026-12-08)',
+     'source': 'View → 建物類別一覧 toggles the docked CategoryTreeWnd: 全表示 and a TreeView of the 252 StructCategory nodes plus 未分類, '
+               'whose selection fills the 建物総合 generic selector. MultiSelectorController.create calls ShowForm, which finds the menu item by '
+               'its exact Japanese label.',
+     'port': 'Owner direction 8 December: the tree replaces the catalog\'s flat Category list and P7-12\'s City group/subgroup lists. Its top '
+             'level is ExAV\'s menu bar (Railway, Road, Construction); below it the 13 catalog categories in menu order; below City buildings '
+             'the XML <group> values and the half-voxel <subgroup>, below Ground cover the LandController groups, each in source order '
+             '(first appearance), an empty value being the localized Not specified node. Node identities are the category id and source '
+             'strings, never labels (EXAV-ACTION-011); labels follow the locale. The Category disclosure shows the selected path; View → '
+             'Building catalog (the 建物類別一覧 contribution) opens the catalog with the tree shown and its selected node focused.'},
+    {'id': 'P9-11-A02', 'topic': 'The 建物類別 taxonomy stays source-only for bundled content',
+     'source': 'CategoryTree.xml declares 252 categories (20/126/106 at three levels). The only GenericStructure in bundled content is the '
+               'hidden null-contrib (category byid ffffffff → the −1 hidden category), so every tree node and 未分類 are empty.',
+     'port': 'The taxonomy keeps its P7-12 disposition: retained in prepared source with its ids, names, icons and byid/byname/hide data, '
+             'no membership invented for ordinary buildings, no empty nodes shown. It gains runtime only when optional generic structures '
+             'load (optional V2 content, P10).'},
+    {'id': 'P9-11-A03', 'topic': 'Selection and keyboard',
+     'source': 'A WinForms TreeView selects on arrow keys (AfterSelect); SetCategoryEntries lists a node\'s entries and its subcategories\'.',
+     'port': 'The WAI-ARIA tree pattern with a roving tab stop: Up/Down/Home/End move, Right expands or enters, Left collapses or leaves, '
+             'Enter/Space choose. Selection follows focus on category, group and subgroup nodes; menu-group nodes only expand. A node shows '
+             'the cards of its own choices and its children\'s. Choosing a node never changes a task\'s choice or command.'},
+    {'id': 'P9-11-A04', 'topic': 'Show all (全表示)',
+     'source': 'checkBox1 is checked by default; unchecking runs EraseBlankNodes, which removes every node without entries and without '
+               'non-blank children, the selected one included; checking rebuilds the tree.',
+     'port': 'Show all is on by default. Off, nodes with no cards matching the category\'s search are hidden, but the selected node and its '
+             'ancestors stay (finding P9-11-F002). Every node shows its number of matching cards, a port addition.'},
+    {'id': 'P9-11-A05', 'topic': 'Search and the current choice',
+     'source': 'CategoryTreeWnd has no search and no notion of the selector\'s current choice.',
+     'port': 'The per-category search (P7-12/P9-10) also updates the node counts. The node holding the current choice is marked and its '
+             'ancestors expanded. When a task opens its category and the selected node hides the current choice, the node widens to the whole '
+             'category; choosing a node yourself never does.'},
+    {'id': 'P9-11-A06', 'topic': 'Narrow layout',
+     'source': 'A docking window beside the map.',
+     'port': 'A disclosure inside the catalog sheet. On a phone, opening the tree expands the sheet, and choosing a leaf by touch or mouse '
+             'closes the tree so the node\'s cards show; the selected node scrolls into view when the tree opens.'},
+    {'id': 'P9-11-A07', 'topic': 'Local state',
+     'source': 'CategoryTreeWnd keeps its selection while the window exists.',
+     'port': 'The node chosen below each category and Show all are local shell state for the page: kept across categories, tool switches, '
+             'closing the catalog and locale changes; never saved or shared.'},
+]
+TREE_FINDINGS = [
+    {'id': 'P9-11-F001', 'finding': 'StructCategory takes its parent from the id (idnum >> 8), not from the XML nesting: 製油所 (2151) is nested '
+                                    'under 化学工場 (2150) but is a child of 工場 (21), and 別荘 (412090) is nested under 宿泊 (41) but is a child '
+                                    'of 特殊宿泊施設 (4120). Recorded for the optional-content consumer of the taxonomy.'},
+    {'id': 'P9-11-F002', 'finding': 'EraseBlankNodes also removes the selected node, leaving the selector on no category until another is '
+                                    'chosen, and re-checking 全表示 rebuilds the tree without restoring the selection. The port keeps the '
+                                    'selected path.'},
+]
+TREE_ROWS = {
+    'DEV-P35': ('closed', [], 'The building taxonomy\'s 252 categories keep their source ids, names and icons as retained metadata with no '
+                              'bundled membership (P9-11-A02); the article\'s behavioural descriptions stay proposals. The catalog tree '
+                              'navigates the delivered categories and source groups in EN/JA (OWNER-CATEGORY-TREE-2026-12-08).'),
+    'DEV-A07': ('partial', ['P9-12'], 'Category data reconciled: the catalog tree carries City buildings\' actual group/subgroup values, '
+                                      'computerCannotBuild stays Manual placement only and the generic null child stays hidden; the colour-test '
+                                      'and inspector residue (P9-12) remain.'),
+}
+
+
+def category_taxonomy():
+    """Re-derive the P9-11-A02/F001 facts from the prepared source and catalog."""
+    import xml.etree.ElementTree as ET
+    raw = (ROOT / 'content/bundled-v2/source/trunk/plugins/jp.co.tripod.chiname.lib.generic/CategoryTree.xml').read_bytes()
+    tree = ET.fromstring(raw.decode('cp932').split('?>', 1)[1])
+    levels, nested = {}, {}
+
+    def walk(node, depth, parent):
+        for child in node.findall('category'):
+            levels[depth] = levels.get(depth, 0) + 1
+            nested[child.get('id')] = (parent, child.findtext('name'))
+            walk(child, depth + 1, child.get('id'))
+    walk(tree, 0, None)
+    by_id = {int(k, 16): k for k in nested}
+    moved = sorted(f'{name} ({k})' for k, (parent, name) in nested.items()
+                   if int(k, 16) >> 8 and by_id.get(int(k, 16) >> 8) != parent)
+    catalog = json.loads((ROOT / 'web/public/content/bundled-v2/catalog.json').read_bytes())
+    generic = [c for c in catalog['contributions'] if c['type'] == 'GenericStructure']
+    members = [cat.get('attributes', {}) for c in generic for s in c['declaration']['children'] if s['tag'] == 'structure'
+               for cat in s['children'] if cat['tag'] == 'category']
+    return {'categories': len(nested), 'levels': [levels[d] for d in sorted(levels)], 'idParentDiffersFromNesting': moved,
+            'bundledGenericStructures': [c['id'] for c in generic], 'bundledMemberships': members}
+
+
+def build_categories(review):
+    compiled = [(re.compile(p), d) for p, d in TREE_RULES]
+    used, actions = set(), []
+    for action in review['actions']:
+        if action.get('step') != 'P9-11' or action['disposition'] not in ('p9-residue', 'p9-closure'):
+            continue
+        local = action['id'][len(M):]
+        match = next(((i, d) for i, (p, d) in enumerate(compiled) if p.search(local)), None)
+        if match is None:
+            raise ValueError('Unbound P9-11 action: ' + action['id'])
+        used.add(match[0])
+        actions.append({'id': action['id'], 'disposition': action['disposition'], 'binding': match[1],
+                        'destination': TREE_DESTINATIONS[match[1]][0]})
+    unused = [TREE_RULES[i][0] for i in range(len(TREE_RULES)) if i not in used]
+    if unused:
+        raise ValueError('Rule matches nothing: ' + unused[0])
+    step = review['steps']['P9-11']
+    counts = {'residue': sum(a['disposition'] == 'p9-residue' for a in actions), 'closure': sum(a['disposition'] == 'p9-closure' for a in actions)}
+    if counts != {'residue': step.get('residueActions', 0), 'closure': step['closureActions']}:
+        raise ValueError(f'P9-11 denominators changed: {counts}')
+    if sorted(TREE_ROWS) != sorted(step['rows']):
+        raise ValueError('P9-11 rows differ from the review')
+    if [t for t in review['texts'] if t.get('consumer') == 'P9-11']:
+        raise ValueError('P9-11 consumer texts changed')
+    for binding, (_, witnesses) in TREE_DESTINATIONS.items():
+        for path in witnesses:
+            if not (ROOT / path).exists():
+                raise ValueError(f'Missing witness for {binding}: {path}')
+    taxonomy = category_taxonomy()
+    if (taxonomy['categories'], taxonomy['levels']) != (252, [20, 126, 106]):
+        raise ValueError(f'CategoryTree drift: {taxonomy["categories"]} {taxonomy["levels"]}')
+    if taxonomy['bundledGenericStructures'] != ['null-contrib'] or taxonomy['bundledMemberships'] != [{'byid': 'ffffffff'}]:
+        raise ValueError('A bundled generic structure now belongs to a category; the taxonomy is no longer empty')
+    if taxonomy['idParentDiffersFromNesting'] != ['別荘 (412090)', '製油所 (2151)']:
+        raise ValueError(f'P9-11-F001 drift: {taxonomy["idParentDiffersFromNesting"]}')
+    model = (ROOT / UI / 'lib/building-catalog.ts').read_text(encoding='utf-8')
+    catalog = (ROOT / UI / 'BuildingCatalog.svelte').read_text(encoding='utf-8')
+    tree = (ROOT / UI / 'CatalogTree.svelte').read_text(encoding='utf-8')
+    shell = (ROOT / UI / 'lib/shell-model.ts').read_text(encoding='utf-8')
+    if 'export const catalogMenuGroups' not in model or "categories: ['city', 'ground', 'fence', 'structure']" not in model:
+        raise ValueError('The tree no longer follows the menu bar')
+    if '<select aria-label={text.catalogCategory}' in catalog or 'citySourceGroup' in catalog:
+        raise ValueError('The catalog still has its Category or source-group dropdown')
+    if 'role="tree"' not in tree or 'role="treeitem"' not in tree or 'aria-selected' not in tree:
+        raise ValueError('The category tree is not an accessible tree')
+    if 'localStorage' in shell or 'catalogShowAll:true' not in shell.replace(' ', '') or 'catalogFilters:emptyCatalogFilters()' not in shell.replace(' ', ''):
+        raise ValueError('The tree node and Show all are not local shell state, Show all on by default')
+    return {
+        'title': step['title'],
+        'status': 'delivered',
+        'deliveredOn': '2026-12-08',
+        'scope': 'bundled browser/portable',
+        'runtimeStatus': 'The Building catalog\'s Category tree (CategoryTreeWnd) navigates the menu groups, the 13 categories and City '
+                         'buildings\' / ground cover\'s source groups in EN/JA with keyboard, touch, search counts, Show all and the current '
+                         'choice; the 252-category taxonomy stays source-only for bundled content. No simulation, protocol, save or content change.',
+        'counts': {**counts, 'rows': len(TREE_ROWS), 'taxonomyCategories': taxonomy['categories']},
+        'decisions': [{'id': 'OWNER-CATEGORY-TREE-2026-12-08', 'disposition': 'Catalog tree: menu groups → catalog categories → source groups; '
+                       'the 252-category taxonomy source-only for bundled content', 'adaptation': 'P9-11-A01'}],
+        'taxonomy': taxonomy,
+        'adaptations': TREE_ADAPTATIONS,
+        'findings': TREE_FINDINGS,
+        'rows': [{'id': k, 'status': v[0], 'remaining': v[1], 'evidence': v[2]} for k, v in TREE_ROWS.items()],
+        'texts': [],
+        'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in TREE_DESTINATIONS.items()},
+        'actions': actions,
+    }
+
+
 def fixture_texts(fixtures):
     """Map every menu source id used by the port to its literal P9-02 fixture text."""
     cases = {c['id']: c for c in fixtures['groups']['menus']['cases']}
@@ -1647,7 +1823,8 @@ def build():
             'actions': actions,
         }, 'P9-04': build_clock(review, fixtures), 'P9-05': build_appearance(review, fixtures),
             'P9-06': build_map_view(review, fixtures), 'P9-07': build_tracking(review), 'P9-08': build_messages(review, fixtures),
-            'P9-09': build_sound(review, fixtures), 'P9-10': build_catalog(review)},
+            'P9-09': build_sound(review, fixtures), 'P9-10': build_catalog(review),
+            'P9-11': build_categories(review)},
         'inputs': [{'path': p, 'sha256': sha(p)} for p in (REVIEW, FIXTURES, CLOCK_RESULTS)],
     }
 
@@ -1693,6 +1870,9 @@ def main(argv=None):
     g = record['slices']['P9-10']
     print(f"P9-10: {g['counts']['closure']} closure actions, {g['counts']['selectorFamilies']} selector families, "
           f"{len(g['rows'])} rows, {len(g['adaptations'])} adaptations")
+    k = record['slices']['P9-11']
+    print(f"P9-11: {k['counts']['closure']} closure actions, {k['counts']['taxonomyCategories']} source categories, "
+          f"{len(k['rows'])} rows, {len(k['adaptations'])} adaptations")
 
 
 if __name__ == '__main__':

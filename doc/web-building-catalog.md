@@ -25,7 +25,7 @@ translation metadata and authoritative preview/confirm boundary.
   in four-floor increments. These choices update the card artwork and task quote
   together, and changing a choice invalidates confirmation. Each definition retains
   its local choices across tool switches and peer updates.
-- City filters retain the original XML group/subgroup values and their reviewed
+- City filters (since P9-11, nodes of the catalog's [Category tree](web-parity-workflow-categories.md)) retain the original XML group/subgroup values and their reviewed
   translations. Search includes names, source groups, descriptions, exact IDs,
   plugin names and authors. Search and filters survive closing/reopening and
   category changes. Eight definitions marked `computerCannotBuild` remain manually

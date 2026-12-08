@@ -4,7 +4,7 @@ import type {City, LiveCity, LiveMixed, Mixed} from '../../src/generated/contrac
 import { compatibilityURL } from './transport-helpers.ts';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { expect, type Page, type WebSocketRoute } from '@playwright/test';
+import { expect, type Locator, type Page, type WebSocketRoute } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { panMapBy, projectMapPoint, renderedCamera } from './map-picking.ts';
 const sprites = JSON.parse(readFileSync('src/generated/sprites.json', 'utf8')).sprites as Record<string, { height: number; offset: number; mask: string[] }>;
@@ -132,6 +132,30 @@ export async function chooseCatalog(page: Page, id: string, options: { direction
   if (options.art) await expect(item.locator('.catalog-preview img')).toBeVisible();
   if (!options.keepOpen) { await catalog.getByRole('button', { name: /^(Close building catalog|建物一覧を閉じる)$/ }).click(); await expect(catalog).toBeHidden(); }
 }
+// P9-11: the catalog's category tree (CategoryTreeWnd). Shows the tree, expands the
+// node's ancestors and selects it: a category id, or catalogNodeId() of a source group.
+// Node ids follow building-catalog.ts catalogNodeId (pinned by category-tree.test.ts);
+// that module's JSON imports do not load in the Playwright runner.
+export const catalogNode = (category: string, group?: string, subgroup?: string) =>
+  group === undefined ? category : JSON.stringify(subgroup === undefined ? [category, group] : [category, group, subgroup]);
+export async function chooseCatalogNode(catalog: Locator, node: string, tap = false) {
+  const press = (target: Locator) => tap ? target.tap() : target.click();
+  const toggle = catalog.locator('.catalog-tree-toggle');
+  if (await toggle.getAttribute('aria-expanded') !== 'true') await press(toggle);
+  const parts: string[] = node.startsWith('[') ? JSON.parse(node) : [node];
+  const item = (id: string) => catalog.locator(`[role="treeitem"][data-catalog-node='${id}']`);
+  const expand = async (id: string) => {
+    if (await item(id).getAttribute('aria-expanded') === 'false') await press(item(id).locator(':scope > .catalog-tree-row .catalog-tree-twisty'));
+  };
+  // The category's menu group is the collapsed top-level node that holds it.
+  const menus = await catalog.locator('.catalog-tree > [role="treeitem"][aria-expanded="false"]').evaluateAll(n => n.map(e => e.getAttribute('data-catalog-node')!));
+  for (const menu of menus) { if (await item(parts[0]).count()) break; await expand(menu); }
+  for (const ancestor of [parts[0], ...(parts.length > 2 ? [JSON.stringify(parts.slice(0, 2))] : [])].filter(id => id !== node)) await expand(ancestor);
+  await press(item(node).locator(':scope > .catalog-tree-row .catalog-tree-label'));
+  // On a phone, choosing a leaf closes the tree; the toggle names the selected node.
+  await expectCatalogNode(catalog, node);
+}
+export const expectCatalogNode = (catalog: Locator, node: string) => expect(catalog.locator('.catalog-tree-toggle')).toHaveAttribute('data-catalog-selected', node);
 // P9-10: TrainTradingDialog's length is the browsed train's retained choice.
 export async function chooseTrainLength(page: Page, cars: number) {
   const length = page.getByLabel(/^(Formation length \(cars\)|編成両数（両）)$/);
