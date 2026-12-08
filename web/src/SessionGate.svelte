@@ -1,20 +1,19 @@
 <script lang="ts">
   import SchemeSelect from './SchemeSelect.svelte';
   import LanguageSelect from './LanguageSelect.svelte';
-  import CreditsDialog from './CreditsDialog.svelte';
-  import LicenseDialog from './LicenseDialog.svelte';
+  import AboutDialog from './AboutDialog.svelte';
+  import { buildIdentity, saveFormatVersion } from './lib/app-identity.ts';
   import type { Scheme } from './lib/ui-preferences.ts';
   import { onMount, tick } from 'svelte';
   import type { ShellModel, ShellState } from './lib/shell-model.ts';
   import { appName, messages } from './lib/localization.ts';
-  import { authorize } from './lib/remote-session-client.ts';
+  import { authorize, protocolVersion } from './lib/remote-session-client.ts';
   import { primaryAction } from './lib/primary-action.ts';
   let { model, view, renderFailed, onleave, scheme, onscheme }: { model: ShellModel; view: ShellState; renderFailed: boolean; onleave: () => void; scheme: Scheme; onscheme: (value: Scheme) => void } = $props();
   const text = $derived(messages[view.locale]);
   const signingIn = $derived(view.connection === 'accessRequired');
   let secret = $state(''), accessFailed = $state(false), authorizing = $state(false);
-  let creditsOpen = $state(false);
-  let licenseOpen = $state(false);
+  let aboutOpen = $state(false);
   let dialog: HTMLElement;
   let active = true;
   const title = $derived(view.leaving ? text.leavingGame : view.feedback === 'leaveFailed' ? text.leaveFailedTitle
@@ -88,11 +87,9 @@
       <LanguageSelect locale={view.locale} onchange={model.setLocale}/>
       <SchemeSelect locale={view.locale} {scheme} onchange={onscheme}/>
       <div class="form-actions">
-        <button aria-haspopup="dialog" onclick={() => { creditsOpen = true; }}>{text.credits}</button>
-        <button aria-haspopup="dialog" onclick={() => { licenseOpen = true; }}>{text.license}</button>
+        <button aria-haspopup="dialog" onclick={() => { aboutOpen = true; }}>{text.menuAbout}</button>
       </div>
     </div>
-    {#if creditsOpen}<CreditsDialog locale={view.locale} onclose={() => { creditsOpen = false; }}/>{/if}
-    {#if licenseOpen}<LicenseDialog locale={view.locale} onclose={() => { licenseOpen = false; }}/>{/if}
+    {#if aboutOpen}<AboutDialog locale={view.locale} onclose={() => { aboutOpen = false; }} identity={{ app: appName, build: buildIdentity, protocol: protocolVersion, saveFormat: saveFormatVersion }}/>{/if}
   </div>
 </div>

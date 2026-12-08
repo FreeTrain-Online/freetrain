@@ -12,7 +12,7 @@ type Descriptor = { labelKey: keyof typeof messages.en; icon: 'pointer' | 'rail'
   | { kind: 'tool'; tool: Tool }
   | { kind: 'panel'; panel: Panel }
   | { kind: 'menu'; menu: 'game' }
-  | { kind: 'action'; destination: 'clock' | 'map' | 'tool-card' | Panel | 'session-gate' | 'replace-modal' | 'credits-modal' | 'license-modal' }
+  | { kind: 'action'; destination: 'clock' | 'map' | 'tool-card' | Panel | 'session-gate' | 'replace-modal' | 'credits-modal' | 'license-modal' | 'about-modal' | 'plugins-modal' }
   | { kind: 'switch'; destination: 'view' | 'settings' }
   | { kind: 'field'; destination: 'tool-card' | Panel | 'session-gate' }
 );
@@ -101,8 +101,11 @@ export const registry = {
   'holdings-counter': action('sharesTradingCounter', 'shares', 'local'),
   session: { kind: 'panel', panel: 'session', labelKey: 'session', icon: 'window', availability: 'live' },
   help: { kind: 'panel', panel: 'help', labelKey: 'help', icon: 'window', availability: 'live' },
-  credits: action('credits', 'credits-modal', 'local'), // Also available in the session gate.
-  license: action('license', 'license-modal', 'local'), // Also available in the session gate.
+  credits: action('credits', 'credits-modal', 'local'), // Opened from About, in the game and the session gate.
+  license: action('license', 'license-modal', 'local'), // Opened from About, in the game and the session gate.
+  // P9-13: File → プラグイン一覧 (PluginListDialog) and Help → FreeTrain Ex Avについて (AboutDialog).
+  plugins: action('menuInstalledPlugins', 'plugins-modal', 'local'),
+  about: action('menuAbout', 'about-modal', 'local'),
   run: action('run', 'clock', 'mutation'),
   pause: action('pause', 'clock', 'mutation'),
   step: action('step', 'clock', 'mutation'),
@@ -284,7 +287,9 @@ export type FleetTab = 'purchase' | 'owned' | 'controllers';
 export type MenuTarget =
   | { kind: 'tool'; tool: Tool; entry?: ToolEntry }
   | { kind: 'panel'; panel: Panel; tab?: FleetTab; section?: 'tracking' }
-  | { kind: 'map' } | { kind: 'leave' } | { kind: 'credits' } | { kind: 'optional-credits' } | { kind: 'license' }
+  | { kind: 'map' } | { kind: 'leave' } | { kind: 'optional-credits' }
+  // P9-13: the installed content list and About, each a dialog.
+  | { kind: 'plugins' } | { kind: 'about' }
   // P9-09: 効果音 → あり/なし as one item with an on/off switch; it toggles the local sound-effect switch at once.
   | { kind: 'sound' };
 export type MenuShortcut = 'Control+Q' | 'Control+M';
@@ -309,8 +314,8 @@ const panel = (source: string | readonly string[], labelKey: keyof typeof messag
 // Where the source plugin order is unspecified (P9-F011), the port fixes one
 // admissible order: Rail keeps 速度制限 before the separator and the garage before
 // the three rail-plugin special rails; View and Construction plugin groups follow
-// the P9-02 fixture listing. Items with no browser destination yet (plugin list,
-// About, MRU, music) stay with P9-13/P10 or the deferred BGM and are not shown.
+// the P9-02 fixture listing. Items with no browser destination (MRU, music) stay with
+// P10 or the deferred BGM and are not shown; the plugin list and About are P9-13's.
 // The 効果音 submenu (P9-09) and its あり/なし pair are one item with an on/off switch.
 // Owner direction 8 December: the File menu shows no visible heading in the Game menu
 // (its name stays as the group's accessible name), and the Game menu drops the separators
@@ -320,6 +325,7 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     panel('menuItem_File_New', 'newWorld', 'newWorld'),
     // One Saves panel serves both ExAV dialogs (open and save).
     panel(['MenuItem_File_Open', 'MenuItem_File_Save'], 'saves', 'saves'),
+    { sources: ['menuItem_listPlugins'], labelKey: 'menuInstalledPlugins', target: { kind: 'plugins' } },
     panel('port:session', 'session', 'session'),
     { sources: ['menuQuit'], labelKey: 'leaveGame', target: { kind: 'leave' }, shortcut: 'Control+Q' },
   ] },
@@ -389,9 +395,9 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
   ] },
   { id: 'help', labelKey: 'help', items: [
     panel('menuItem_onlineHelp', 'help', 'help'),
-    { sources: ['port:credits'], labelKey: 'credits', target: { kind: 'credits' } },
+    // Credits and License open from About rather than from their own items.
+    { sources: ['menuItem_About'], labelKey: 'menuAbout', target: { kind: 'about' } },
     { sources: ['port:optional-credits'], labelKey: 'credits', target: { kind: 'optional-credits' } },
-    { sources: ['port:license'], labelKey: 'license', target: { kind: 'license' } },
   ] },
 ];
 // P9-03 (owner direction 7 December): the seven source menus under four launchers.

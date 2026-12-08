@@ -1,0 +1,302 @@
+{
+  "packId": "exav-stable-bundled",
+  "version": "2",
+  "sourceRevision": "883cf7d81cf49db25ff38cd3a25d0f140afe31a0",
+  "engineVersion": "2.1.1.12",
+  "plugins": [
+    {
+      "id": "SpeedLimit",
+      "homepage": "",
+      "version": ""
+    },
+    {
+      "id": "foobarbazer.Mountain2",
+      "homepage": "",
+      "version": ""
+    },
+    {
+      "id": "jp.co.tripod.chiname.financial.bank",
+      "homepage": "http://www.rocket.ne.jp/~nao/",
+      "version": ""
+    },
+    {
+      "id": "jp.co.tripod.chiname.financial.stockmarket",
+      "homepage": "http://www.rocket.ne.jp/~nao/",
+      "version": ""
+    },
+    {
+      "id": "jp.co.tripod.chiname.lib.fence",
+      "homepage": "http://www.rocket.ne.jp/~nao/",
+      "version": ""
+    },
+    {
+      "id": "jp.co.tripod.chiname.lib.generic",
+      "homepage": "http://www.rocket.ne.jp/~nao/",
+      "version": ""
+    },
+    {
+      "id": "jp.co.tripod.chiname.lib.halfvoxel",
+      "homepage": "http://www.rocket.ne.jp/~nao/",
+      "version": ""
+    },
+    {
+      "id": "jp.co.tripod.chiname.lib",
+      "homepage": "http://www.rocket.ne.jp/~nao/",
+      "version": ""
+    },
+    {
+      "id": "jp.co.tripod.chiname.structure.hv.oldhouse",
+      "homepage": "http://www.rocket.ne.jp/~nao/",
+      "version": ""
+    },
+    {
+      "id": "jp.sourceforge.freetrain-exav.plugin.tools.stationlist",
+      "homepage": "http://sourceforge.jp/projects/freetrain-exav",
+      "version": "1.0.0.0"
+    },
+    {
+      "id": "org.kohsuke.freetrain.land.477",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.land.bulldoze",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.land.creek.eikichiya",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.land.farmland",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.land.forest",
+      "homepage": "http://www.rocket.ne.jp/~nao/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.land.ricefield",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.music.a4mem",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.music.bell",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.music",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.rail.electricPole",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.rail.garage",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.rail.signal",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.rail",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.road.dh",
+      "homepage": "通信圏外",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.road.pc-9801fa",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.road.syosei",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.soccerStadium",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.station.qra",
+      "homepage": "",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.station.teha",
+      "homepage": "http://www.cwo.zaq.ne.jp/pant012/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.station",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.stationary.ayase",
+      "homepage": "",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.stationary.c915",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.stationary.hima",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.structure.ayase",
+      "homepage": "http://www14.big.or.jp/~ayase/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.structure.c477",
+      "homepage": "http://www.rocket.ne.jp/~nao/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.structure.c915",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.structure.cozy",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.structure.eshi",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.structure.hima",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.structure.ima",
+      "homepage": "mailto:ima@imaden.bizland.com",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.structure.miha",
+      "homepage": "http://www5.ocn.ne.jp/~mihata/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.structure.nokto",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.structure.osakaCastle",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.structure.others",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.structure.pcb",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.structure.ryokounotomo",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.structure.syousei",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.tc.manual",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.tc.tat",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.terrain.terrace",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.tools.dbgwnd",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.tools.lvinspect",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.tools.terrainloader",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.trains.colorTest",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "org.kohsuke.freetrain.trains",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    },
+    {
+      "id": "system",
+      "homepage": "http://www.kohsuke.org/freetrain/",
+      "version": ""
+    }
+  ],
+  "excluded": [
+    {
+      "id": "org.kohsuke.freetrain.music.a4mem",
+      "title": "Ａ４メモリアルパックＢＧＭ",
+      "author": "川口耕介",
+      "reason": "owner-exclusion"
+    },
+    {
+      "id": "org.kohsuke.freetrain.tools.dbgwnd",
+      "title": "デバッグ情報ウィンドウ",
+      "author": "川口耕介",
+      "reason": "owner-exclusion"
+    }
+  ]
+}

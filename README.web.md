@@ -1,3 +1,5 @@
+**P9-13 content diagnostics and About — 8 December:** [Content diagnostics, About and support](doc/web-parity-workflow-diagnostics.md). **Game → Installed plugins** (プラグイン一覧) lists the content the server runs: the bundled set and any optional sets, with their versions, catalog hashes and notices, then every plugin with its name, author, version, contact, content set and dependencies. Choose a column heading to sort, and again to reverse. **Game → Help → About FreeTrain Online** shows the build, protocol, save format and content identity, the FreeTrain, FreeTrainEx and FreeTrainEx-Av copyright lines and the LGPL notice. Its **Credits** and **License** buttons replace the separate Help menu items, and the connect dialog's About button replaces its Credits and License buttons. When the server rejects an uploaded save, **Save and restore** now says what the save needs: its format, its world rules and each required content pack, marked installed or not. Nothing is replaced.
+
 **P9-12 inspectors — 8 December:** [Remaining inspectors](doc/web-parity-workflow-inspectors.md). With **Inspect** chosen, right-click a station to open its information; right-clicking anything else does nothing, as in ExAV. **View → Land value inspection** (地価の検査) shows the land value of the ground under the pointer; on a phone, tap the map. **Construction → Road → Accessories** and **Cars** open Road construction on its (empty) accessories and cars list. The English inspector's "Owner" label no longer breaks inside the word.
 
 **P9-11 category tree — 8 December:** [Category tree](doc/web-parity-workflow-categories.md). The Building catalog's **Category** field is now a tree, like ExAV's 建物類別一覧 window. It holds Railway, Road and Construction, their categories, and below **City buildings** and **Ground cover** their source groups, such as *Half-voxel buildings › Old houses*. Each node shows how many cards it has. Use the arrow keys or tap to move through it. **Show all** (全表示) off hides nodes the search leaves empty. A ● marks where your current choice is. **View → Building catalog** opens the catalog with the tree ready. On a phone, choosing a node closes the tree so its cards show.
@@ -776,10 +778,10 @@ stays outside the paint loop. Build checks reject generated drift and stale file
 
 **Game → Settings** contains language and gesture-enabled sound.
 **Session** (also in Game on narrow screens) contains reconnect and Leave game.
-**Credits**, available in the Game menu and the connect dialog, acknowledges the
-original author and contributors, and the English version.
-**License**, beside Credits in both places, displays the full LGPL 2.1 text and
-links to the source code on GitHub.
+**About FreeTrain Online**, available in the Game menu and the connect dialog,
+shows the copyright lines and the LGPL notice. Its **Credits** button acknowledges the
+original author and contributors, and the English version; its **License** button
+displays the full LGPL 2.1 text and the third-party notices.
 
 **Only canonical Save 10 is supported.** Protocol 8 also carries actual terrain,
 realized vegetation, authoring mode and creation provenance under the exact bundled

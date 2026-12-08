@@ -36,7 +36,7 @@ Each source menu keeps its heading, item order and items:
 | --- | --- | --- |
 | Game | File | New world · Save and restore · Session · Leave game (Ctrl+Q) |
 | | Settings | Settings · View · Development settings (P9-03-A10) |
-| | Help | Help · Credits · optional-set credits · License |
+| | Help | Help · About FreeTrain Online · optional-set credits |
 | View | View | Map (Ctrl+M) · Balance sheet · Sales report · Subsidiary trading · Train information · Stock holdings · Loans and deposits · Building catalog · Station list · Land value inspection · Show electric poles · Stock market · Test train colors · Bank counter · Height cut · Train tracking |
 | Railway | Railway | Track · Slope · Stations · Footbridge · Railway accessories · Signals · three speed-limit sections · Place trains · Buy trains · Controller manager · Electric poles · Train garage · Bridge · Girder viaduct · Tunnel |
 | Construction | Road | Road construction · Road accessories · Cars |

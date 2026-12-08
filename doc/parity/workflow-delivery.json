@@ -117,6 +117,10 @@
               "fixtureText": "保存(&S)..."
             },
             {
+              "source": "menuItem_listPlugins",
+              "fixtureText": "プラグイン一覧(&P)..."
+            },
+            {
               "source": "port:session",
               "fixtureText": null
             },
@@ -367,15 +371,11 @@
               "fixtureText": "オンラインヘルプ(&O)"
             },
             {
-              "source": "port:credits",
-              "fixtureText": null
+              "source": "menuItem_About",
+              "fixtureText": "FreeTrain Ex Avについて(&A)..."
             },
             {
               "source": "port:optional-credits",
-              "fixtureText": null
-            },
-            {
-              "source": "port:license",
               "fixtureText": null
             }
           ]
@@ -388,20 +388,12 @@
       },
       "notShown": [
         {
-          "source": "menuItem_listPlugins",
-          "owner": "P9-13 installed plugins"
-        },
-        {
           "source": "mruMenuItem",
           "owner": "P10 recent files"
         },
         {
           "source": "menuItem_music",
           "owner": "BGM deferred (OWNER-AUDIO-2026-10-27)"
-        },
-        {
-          "source": "menuItem_About",
-          "owner": "P9-13 About"
         }
       ],
       "relocated": [
@@ -5362,6 +5354,578 @@
           "disposition": "p9-closure",
           "binding": "station-list",
           "destination": "StationList (駅一覧 docking content: sorted ListBox, refreshed on onNewWorld, OnStationConstruction and station changes; double-click moves the active map) → View → Station list: the sorted list with stable ids, live renames/additions/removals, cleared on world replacement, Move to station on double-click or button, Station properties and the selected station's information (P6-23, P9-12-A05)"
+        }
+      ]
+    },
+    "P9-13": {
+      "title": "Content diagnostics, About and support",
+      "status": "delivered",
+      "deliveredOn": "2026-12-08",
+      "scope": "bundled browser/portable",
+      "runtimeStatus": "Game → File → Installed plugins (content sets and every plugin, sortable), Game → Help → About FreeTrain Online (build, protocol, save format and content identity; no VRAM), and rejected-save guidance in the Saves panel. No simulation, protocol, save or content change.",
+      "counts": {
+        "residue": 21,
+        "closure": 1,
+        "rows": 13,
+        "consumerTexts": 133,
+        "bundledPlugins": 54,
+        "manifests": 56,
+        "excludedPlugins": 2
+      },
+      "decisions": [
+        "P9-D006"
+      ],
+      "saveFormat": 14,
+      "lineage": [
+        {
+          "product": "FreeTrain",
+          "holder": "Kohsuke Kawaguchi",
+          "since": 2002,
+          "url": "http://www.kohsuke.org/freetrain/"
+        },
+        {
+          "product": "FreeTrainEx",
+          "holder": "C477",
+          "since": 2005,
+          "url": "http://sourceforge.jp/projects/freetrain/"
+        },
+        {
+          "product": "FreeTrainEx-Av",
+          "holder": "FreeTrainEx Aver Project",
+          "since": 2008,
+          "url": "http://sourceforge.jp/projects/freetrain-exav/"
+        }
+      ],
+      "aboutSurfaces": [
+        {
+          "index": 0,
+          "expression": "onselect=\"event.returnValue=false;event.cancelBubble=true;return false;\""
+        },
+        {
+          "index": 1,
+          "expression": "href=\"mailto:kk@kohsuke.org\""
+        },
+        {
+          "index": 2,
+          "expression": "href=\"http://www.kohsuke.org/freetrain/\""
+        },
+        {
+          "index": 3,
+          "expression": "href=\"mailto:c477@users.sourceforge.jp\""
+        },
+        {
+          "index": 4,
+          "expression": "href=\"http://sourceforge.jp/projects/freetrain/\""
+        },
+        {
+          "index": 5,
+          "expression": "href=\"mailto:riorio@users.sourceforge.jp\""
+        },
+        {
+          "index": 6,
+          "expression": "href=\"http://sourceforge.jp/projects/freetrain-exav/\""
+        },
+        {
+          "index": 7,
+          "expression": "href=\"http://www.dotnetmagic.com/\""
+        }
+      ],
+      "adaptations": [
+        {
+          "id": "P9-13-A01",
+          "topic": "Installed plugins",
+          "source": "File → プラグイン一覧 opens PluginListDialog: a ListView of Core.plugins with 名前, 製作者, Ver., 連絡先, プラグイン名 and プラグインディレクトリ, sorted on column 0 at open; a column click sorts by it, the same column again reverses (String.Compare).",
+          "port": "Game → File → Installed plugins opens a dialog with one row per plugin: Name, Author, Ver., Contact, Plugin and Content set, plus Requires (the declared dependencies, system included). The directory becomes the content set: a browser never sees server paths. Column headings are sort buttons with aria-sort, with the source's same-column toggle; ties keep load order. Names and authors use the reviewed English overlay in English (P2); a missing <version> is empty, as in the source; the contact is text, as in the ListView. Every role can open it; it is page state and never pauses shared time."
+        },
+        {
+          "id": "P9-13-A02",
+          "topic": "Content sets",
+          "source": "One plugin directory; the list says nothing about which files or versions make up the installation.",
+          "port": "The dialog first lists the content sets the server selected: the bundled set (exav-stable-bundled 2, ExAV 2.1.1.12 at the pinned revision, its catalog hash and its four notices) and each enabled optional set (id, version, profile, source revision, catalog hash, notices). Base-only servers say so. The two owner-excluded ExAV plugins (the debug window and the A4 memorial BGM) are named below the list."
+        },
+        {
+          "id": "P9-13-A03",
+          "topic": "Optional plugins",
+          "source": "Additional plugin directories load at startup and appear in the same list.",
+          "port": "An optional set's plugins are listed from its catalog, fetched again and checked against the hash the server pinned. Their text is shown as declared (no overlay). Optional credits stay in Help (P2)."
+        },
+        {
+          "id": "P9-13-A04",
+          "topic": "About (P9-D006, MAN-M07)",
+          "source": "AboutDialog shows about.html, the file version, DirectDraw's free/total video memory with a bar and the display mode; OK closes.",
+          "port": "Game → Help → About FreeTrain Online shows the build, protocol, save format, the world's rules and required content, the bundled and enabled optional content and the enabled content set as selectable text, the LGPL notice, and Credits and License buttons; the connect dialog opens the same About with the build lines only. No video memory, surface or display-mode figure exists in a browser, and none is invented."
+        },
+        {
+          "id": "P9-13-A05",
+          "topic": "about.html",
+          "source": "Three copyright lines (FreeTrain, FreeTrainEx, FreeTrainEx-Av) with mailto links on the holders and homepage links, a free-software sentence naming the Magic UI Library, three product icons, and onselect cancelling text selection.",
+          "port": "The three lines keep their holders and years, and FreeTrain's homepage; the FreeTrainEx and FreeTrainEx-Av homepages on sourceforge.jp no longer resolve and are not shown. Each copyright line appears once, between the readme's LGPL preamble and notice; the notice's Free Software Foundation postal address is dropped. The holders' historical mail addresses are not linked. The Magic UI sentence is dropped because the port does not use that library; its own third-party notices are in License. The icons are not shown. The text is selectable."
+        },
+        {
+          "id": "P9-13-A06",
+          "topic": "Links",
+          "source": "UrlLinkLabel.OnLinkClicked and about.html's <base target=\"_blank\"> open links in the default browser.",
+          "port": "Credit, license, About and notice links open a new tab with rel=\"noopener noreferrer\"; the game keeps running."
+        },
+        {
+          "id": "P9-13-A07",
+          "topic": "Surface allocation",
+          "source": "ConfigDialog's comboSurfaceAlloc chooses DirectDraw offscreen surface placement (auto/video/system).",
+          "port": "Native-only (P9-D006): no browser control. The disposition is recorded beside About; P9-14 maps the remaining ConfigDialog."
+        },
+        {
+          "id": "P9-13-A08",
+          "topic": "Rejected saves (MAN-A21, MAN-O10)",
+          "source": "Opening a save whose plugins are missing or changed fails during deserialization; the wiki explains plugin dependencies.",
+          "port": "When the server rejects an uploaded save as incompatible, before anything is replaced, the Saves panel reads the file's head (save format, world rules, required packs) and lists each required pack as installed, missing, another version or another catalog, with what to do. Nothing is imported or converted (P10), and the current world is unchanged."
+        }
+      ],
+      "findings": [
+        {
+          "id": "P9-13-F001",
+          "finding": "Plugin.loadFailSafe reads <version> into a local but calls the four-argument constructor, which sets _version = \"\"; a plugin that failed to load always shows an empty Ver. (and the 不明 default is lost). The port has no partially loaded plugin: startup fails closed (P2-03)."
+        },
+        {
+          "id": "P9-13-F002",
+          "finding": "The source names the ExAV project four ways: about.html \"FreeTrainEx Aver Project\", readme_ftexav.txt \"FreeTrainEx-Aver Project\", the menu item \"FreeTrain Ex Av\" and the dialog title \"About FreeTrain EX Av\". The port keeps each where it appears: About follows about.html, License follows readme_ftexav.txt."
+        }
+      ],
+      "rows": [
+        {
+          "id": "MAN-A21",
+          "status": "partial",
+          "remaining": [
+            "P9-HELP",
+            "P10"
+          ],
+          "evidence": "A rejected upload is diagnosed before replacement: the save's format, rules and required packs against this server, with the current world and file unchanged (P9-13-A08). The help text is P9-HELP; importing other formats is P10."
+        },
+        {
+          "id": "MAN-D05",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Content and error diagnosis delivered: the installed content dialog, About's identity and the P9-08 error report. Debug tools, external music and Windows setup stay excluded; bundled MIDI deferred."
+        },
+        {
+          "id": "MAN-E13",
+          "status": "partial",
+          "remaining": [
+            "P9-HELP"
+          ],
+          "evidence": "Engine, rules, pack and save identities are shown in About and the installed content dialog, and a rejected save names the identity it needs. The compatibility explanation is P9-HELP."
+        },
+        {
+          "id": "MAN-E14",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Content, version and error diagnosis: installed content, About, rejected-save guidance and the error report. World replacement is atomic (P2/P10 persistence) and empty catalog controls are safe (P9-12)."
+        },
+        {
+          "id": "MAN-M01",
+          "status": "partial",
+          "remaining": [
+            "P10"
+          ],
+          "evidence": "File → Installed plugins is delivered beside New world, Save and restore and Leave game; the MRU list stays with P10."
+        },
+        {
+          "id": "MAN-M07",
+          "status": "partial",
+          "remaining": [
+            "P9-HELP"
+          ],
+          "evidence": "Help → About with the portable VRAM disposition (P9-D006); Credits and License retained. Extending the online help is P9-HELP."
+        },
+        {
+          "id": "MAN-O10",
+          "status": "partial",
+          "remaining": [
+            "P9-HELP"
+          ],
+          "evidence": "Required content identities and versions are listed, and a mismatched save is diagnosed before replacement with the input and world preserved. The troubleshooting text is P9-HELP."
+        },
+        {
+          "id": "MAN-O11",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Bug reports get the build and content identity from About's selectable text and the P9-08 error report; no submission site."
+        },
+        {
+          "id": "MAN-O14",
+          "status": "partial",
+          "remaining": [
+            "P9-HELP"
+          ],
+          "evidence": "Pack and dependency facts are visible in the installed content dialog (sets, plugins, dependencies, notices). The acquisition and authoring guidance is P9-HELP."
+        },
+        {
+          "id": "MAN-O15",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Attribution reconciled: About keeps about.html's holders, years and homepages; Credits names the original author and contributors; About carries the readme's LGPL preamble and notice; License carries COPYING.txt and third-party notices; each content set lists its notices. Checked by the record and content-diagnostics.test.ts."
+        },
+        {
+          "id": "MAN-W12",
+          "status": "partial",
+          "remaining": [
+            "P9-HELP"
+          ],
+          "evidence": "Incompatible saves are explained and operation failures reported (P9-08); the help text is P9-HELP."
+        },
+        {
+          "id": "DEV-P27",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Each plugin is listed by its directory id with its manifest metadata and declared dependencies (system implicit), inside the set that carries it, with per-set notices; no hot loading."
+        },
+        {
+          "id": "DEV-A08",
+          "status": "partial",
+          "remaining": [
+            "P9-HELP",
+            "P10",
+            "P11"
+          ],
+          "evidence": "Stable ids, dependencies, pack identities and per-set notices are shown to players; the operator and authoring documents are P9-HELP/P10/P11."
+        }
+      ],
+      "texts": [
+        {
+          "path": "core/framework/AboutDialog.cs",
+          "count": 24,
+          "disposition": "VRAM空き容量： and 画面モード： are not shown (P9-D006); Version： is About's Version (aboutBuild); &OK is OK; the title About FreeTrain EX Av becomes About FreeTrain Online (menuAbout); designer names and Navigate arguments are technical.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/framework/plugin/Contribution.cs",
+          "count": 9,
+          "disposition": "Contribution loader literals and its \"コントリビューション…\" diagnostic: technical; the port loads content in preparation.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/framework/plugin/DynamicContributionFactory.cs",
+          "count": 2,
+          "disposition": "XML selector literals of the contribution loader: technical.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/framework/plugin/FixedClassContributionFactory.cs",
+          "count": 1,
+          "disposition": "XML selector literal of the contribution loader: technical.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/framework/plugin/Plugin.cs",
+          "count": 42,
+          "disposition": "Manifest element names (title, homepage, author, version, depend), Debug.WriteLine traces and loader exceptions such as プラグイン{0}に必要なプラグイン{1}がみつかりません: technical or diagnostic; the port's startup fails closed naming the manifest (P2-03).",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/framework/plugin/PluginListDialog.cs",
+          "count": 17,
+          "disposition": "The title インストールされているプラグイン (installedPluginsTitle), the six column headers (pluginColumn*), &OK, the designer \"test\" placeholder row cleared on Load, and designer names.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/framework/plugin/PluginSerializationBinder.cs",
+          "count": 2,
+          "disposition": "Trace.WriteLine diagnostics of save deserialization: technical.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/framework/plugin/PluginUtil.cs",
+          "count": 12,
+          "disposition": "Manifest selector literals and FormatException messages of the loader: technical or diagnostic.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/framework/plugin/XmlUtil.cs",
+          "count": 5,
+          "disposition": "XmlException/FormatException messages of the manifest parser: diagnostic.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/res/about.html",
+          "count": 19,
+          "disposition": "The three copyright lines and homepages; the free-software sentence is carried by the LGPL notice (licenseFreeSoftware) and the Magic UI sentence is not shown (P9-13-A05).",
+          "step": "P9-15"
+        }
+      ],
+      "witnesses": {
+        "plugin-list-menu": {
+          "destination": "File → プラグイン一覧(&P)... (menuItem_listPlugins, addDialogExecuteHandler(PluginListDialog)) → Game ▾ → File → Installed plugins opens the installed content dialog (P9-13-A01)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/lib/content-diagnostics.ts",
+            "web/tests/content-diagnostics.test.ts",
+            "web/tests/browser/content-diagnostics.spec.ts",
+            "doc/web-parity-workflow-diagnostics.md",
+            "web/src/InstalledContent.svelte",
+            "web/tests/browser/menus.spec.ts"
+          ]
+        },
+        "plugin-list": {
+          "destination": "PluginListDialog (インストールされているプラグイン: a ListView of every loaded plugin, filled on Load, closed by OK) → the Installed plugins dialog: the content sets with their identity and notices, then one row per plugin with name, author, Ver., contact, plugin and content set, plus its dependencies; OK and Escape close it (P9-13-A01–A03)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/lib/content-diagnostics.ts",
+            "web/tests/content-diagnostics.test.ts",
+            "web/tests/browser/content-diagnostics.spec.ts",
+            "doc/web-parity-workflow-diagnostics.md",
+            "web/src/InstalledContent.svelte",
+            "web/src/DecisionModal.svelte",
+            "web/src/generated/plugin-manifests.json",
+            "web/scripts/generate-contracts.mjs",
+            "web/tests/browser/optional-content.spec.ts"
+          ]
+        },
+        "plugin-sort": {
+          "destination": "PluginListDialog.list_ColumnClick (ListViewItemComparer: the same column flips the order, another sorts ascending) → each column heading is a sort button with aria-sort (P9-13-A01)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/lib/content-diagnostics.ts",
+            "web/tests/content-diagnostics.test.ts",
+            "web/tests/browser/content-diagnostics.spec.ts",
+            "doc/web-parity-workflow-diagnostics.md",
+            "web/src/InstalledContent.svelte"
+          ]
+        },
+        "about-menu": {
+          "destination": "Help → FreeTrain Ex Avについて(&A)... (menuItem_About, AboutDialog.show) → Game ▾ → Help → About FreeTrain Online (P9-13-A04)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/lib/content-diagnostics.ts",
+            "web/tests/content-diagnostics.test.ts",
+            "web/tests/browser/content-diagnostics.spec.ts",
+            "doc/web-parity-workflow-diagnostics.md",
+            "web/src/AboutDialog.svelte",
+            "web/tests/browser/menus.spec.ts"
+          ]
+        },
+        "about-ok": {
+          "destination": "AboutDialog OK (okButton_Click → Close) → About's OK, Escape or the backdrop-free dialog close; focus returns to the menu launcher (P9-13-A04)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/lib/content-diagnostics.ts",
+            "web/tests/content-diagnostics.test.ts",
+            "web/tests/browser/content-diagnostics.spec.ts",
+            "doc/web-parity-workflow-diagnostics.md",
+            "web/src/AboutDialog.svelte",
+            "web/src/DecisionModal.svelte"
+          ]
+        },
+        "about-selection": {
+          "destination": "about.html <body onselect> cancels text selection → About's text is selectable, so the identity can be copied (P9-13-A05)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/lib/content-diagnostics.ts",
+            "web/tests/content-diagnostics.test.ts",
+            "web/tests/browser/content-diagnostics.spec.ts",
+            "doc/web-parity-workflow-diagnostics.md",
+            "web/src/AboutDialog.svelte"
+          ]
+        },
+        "about-holders": {
+          "destination": "about.html mailto: links on the three copyright holders → the holder names, without mail links (P9-13-A05)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/lib/content-diagnostics.ts",
+            "web/tests/content-diagnostics.test.ts",
+            "web/tests/browser/content-diagnostics.spec.ts",
+            "doc/web-parity-workflow-diagnostics.md",
+            "web/src/AboutDialog.svelte",
+            "content/bundled-v2/source/trunk/core/res/about.html"
+          ]
+        },
+        "about-links": {
+          "destination": "about.html homepage links (kohsuke.org, sourceforge.jp freetrain and freetrain-exav; <base target=\"_blank\">) → kohsuke.org as a link opening a new tab; the two dead sourceforge.jp homepages are not linked (P9-13-A05/A06)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/lib/content-diagnostics.ts",
+            "web/tests/content-diagnostics.test.ts",
+            "web/tests/browser/content-diagnostics.spec.ts",
+            "doc/web-parity-workflow-diagnostics.md",
+            "web/src/AboutDialog.svelte",
+            "content/bundled-v2/source/trunk/core/res/about.html"
+          ]
+        },
+        "about-library": {
+          "destination": "about.html Magic UI Library link (the native docking/menu library) → not shown: the port does not use it; its third-party notices are in License (P9-13-A05)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/lib/content-diagnostics.ts",
+            "web/tests/content-diagnostics.test.ts",
+            "web/tests/browser/content-diagnostics.spec.ts",
+            "doc/web-parity-workflow-diagnostics.md",
+            "web/src/AboutDialog.svelte",
+            "web/src/LicenseDialog.svelte"
+          ]
+        },
+        "links": {
+          "destination": "UrlLinkLabel.OnLinkClicked (Process.Start on the link URL) → credit, license, About and notice links open in a new tab with rel=\"noopener noreferrer\" (P9-13-A06)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/lib/content-diagnostics.ts",
+            "web/tests/content-diagnostics.test.ts",
+            "web/tests/browser/content-diagnostics.spec.ts",
+            "doc/web-parity-workflow-diagnostics.md",
+            "web/src/AboutDialog.svelte",
+            "web/src/CreditsDialog.svelte",
+            "web/src/LicenseDialog.svelte",
+            "web/src/InstalledContent.svelte"
+          ]
+        },
+        "surface-allocation": {
+          "destination": "ConfigDialog comboSurfaceAlloc (DirectDraw surface placement auto/video/system) → recorded native-only disposition beside About: no browser control and no VRAM figure (P9-D006, P9-13-A07)",
+          "files": [
+            "web/src/AboutDialog.svelte",
+            "doc/web-parity-workflow-diagnostics.md",
+            "doc/parity/economy-delivery.json"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/AboutDialog.cs:4851:this.okButton:Click:okButton_Click",
+          "disposition": "p9-residue",
+          "binding": "about-ok",
+          "destination": "AboutDialog OK (okButton_Click → Close) → About's OK, Escape or the backdrop-free dialog close; focus returns to the menu launcher (P9-13-A04)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_listPlugins",
+          "disposition": "p9-residue",
+          "binding": "plugin-list-menu",
+          "destination": "File → プラグイン一覧(&P)... (menuItem_listPlugins, addDialogExecuteHandler(PluginListDialog)) → Game ▾ → File → Installed plugins opens the installed content dialog (P9-13-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_About",
+          "disposition": "p9-residue",
+          "binding": "about-menu",
+          "destination": "Help → FreeTrain Ex Avについて(&A)... (menuItem_About, AboutDialog.show) → Game ▾ → Help → About FreeTrain Online (P9-13-A04)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/AboutDialog.cs:control:this.okButton = new System.Windows.Forms.Button(:1",
+          "disposition": "p9-residue",
+          "binding": "about-ok",
+          "destination": "AboutDialog OK (okButton_Click → Close) → About's OK, Escape or the backdrop-free dialog close; focus returns to the menu launcher (P9-13-A04)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/AboutDialog.cs:delegate:new System.EventHandler(this.okButton_Click):1",
+          "disposition": "p9-residue",
+          "binding": "about-ok",
+          "destination": "AboutDialog OK (okButton_Click → Close) → About's OK, Escape or the backdrop-free dialog close; focus returns to the menu launcher (P9-13-A04)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.comboSurfaceAlloc = new System.Windows.Forms.ComboBox(:1",
+          "disposition": "p9-closure",
+          "binding": "surface-allocation",
+          "destination": "ConfigDialog comboSurfaceAlloc (DirectDraw surface placement auto/video/system) → recorded native-only disposition beside About: no browser control and no VRAM figure (P9-D006, P9-13-A07)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_listPlugins = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "plugin-list-menu",
+          "destination": "File → プラグイン一覧(&P)... (menuItem_listPlugins, addDialogExecuteHandler(PluginListDialog)) → Game ▾ → File → Installed plugins opens the installed content dialog (P9-13-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_About = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-residue",
+          "binding": "about-menu",
+          "destination": "Help → FreeTrain Ex Avについて(&A)... (menuItem_About, AboutDialog.show) → Game ▾ → Help → About FreeTrain Online (P9-13-A04)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/plugin/PluginListDialog.cs:control:this.button1 = new System.Windows.Forms.Button(:1",
+          "disposition": "p9-residue",
+          "binding": "plugin-list",
+          "destination": "PluginListDialog (インストールされているプラグイン: a ListView of every loaded plugin, filled on Load, closed by OK) → the Installed plugins dialog: the content sets with their identity and notices, then one row per plugin with name, author, Ver., contact, plugin and content set, plus its dependencies; OK and Escape close it (P9-13-A01–A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/plugin/PluginListDialog.cs:control:this.list = new System.Windows.Forms.ListView(:1",
+          "disposition": "p9-residue",
+          "binding": "plugin-list",
+          "destination": "PluginListDialog (インストールされているプラグイン: a ListView of every loaded plugin, filled on Load, closed by OK) → the Installed plugins dialog: the content sets with their identity and notices, then one row per plugin with name, author, Ver., contact, plugin and content set, plus its dependencies; OK and Escape close it (P9-13-A01–A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/plugin/PluginListDialog.cs:delegate:new System.Windows.Forms.ColumnClickEventHandler(this.list_ColumnClick):1",
+          "disposition": "p9-residue",
+          "binding": "plugin-sort",
+          "destination": "PluginListDialog.list_ColumnClick (ListViewItemComparer: the same column flips the order, another sorts ascending) → each column heading is a sort button with aria-sort (P9-13-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/plugin/PluginListDialog.cs:delegate:new System.EventHandler(this.PluginListDialog_Load):1",
+          "disposition": "p9-residue",
+          "binding": "plugin-list",
+          "destination": "PluginListDialog (インストールされているプラグイン: a ListView of every loaded plugin, filled on Load, closed by OK) → the Installed plugins dialog: the content sets with their identity and notices, then one row per plugin with name, author, Ver., contact, plugin and content set, plus its dependencies; OK and Escape close it (P9-13-A01–A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/plugin/PluginListDialog.cs:dialog-result:this.button1.DialogResult = System.Windows.Forms.DialogResult.OK:1",
+          "disposition": "p9-residue",
+          "binding": "plugin-list",
+          "destination": "PluginListDialog (インストールされているプラグイン: a ListView of every loaded plugin, filled on Load, closed by OK) → the Installed plugins dialog: the content sets with their identity and notices, then one row per plugin with name, author, Ver., contact, plugin and content set, plus its dependencies; OK and Escape close it (P9-13-A01–A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/res/about.html:html:0",
+          "disposition": "p9-residue",
+          "binding": "about-selection",
+          "destination": "about.html <body onselect> cancels text selection → About's text is selectable, so the identity can be copied (P9-13-A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/res/about.html:html:1",
+          "disposition": "p9-residue",
+          "binding": "about-holders",
+          "destination": "about.html mailto: links on the three copyright holders → the holder names, without mail links (P9-13-A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/res/about.html:html:2",
+          "disposition": "p9-residue",
+          "binding": "about-links",
+          "destination": "about.html homepage links (kohsuke.org, sourceforge.jp freetrain and freetrain-exav; <base target=\"_blank\">) → kohsuke.org as a link opening a new tab; the two dead sourceforge.jp homepages are not linked (P9-13-A05/A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/res/about.html:html:3",
+          "disposition": "p9-residue",
+          "binding": "about-holders",
+          "destination": "about.html mailto: links on the three copyright holders → the holder names, without mail links (P9-13-A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/res/about.html:html:4",
+          "disposition": "p9-residue",
+          "binding": "about-links",
+          "destination": "about.html homepage links (kohsuke.org, sourceforge.jp freetrain and freetrain-exav; <base target=\"_blank\">) → kohsuke.org as a link opening a new tab; the two dead sourceforge.jp homepages are not linked (P9-13-A05/A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/res/about.html:html:5",
+          "disposition": "p9-residue",
+          "binding": "about-holders",
+          "destination": "about.html mailto: links on the three copyright holders → the holder names, without mail links (P9-13-A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/res/about.html:html:6",
+          "disposition": "p9-residue",
+          "binding": "about-links",
+          "destination": "about.html homepage links (kohsuke.org, sourceforge.jp freetrain and freetrain-exav; <base target=\"_blank\">) → kohsuke.org as a link opening a new tab; the two dead sourceforge.jp homepages are not linked (P9-13-A05/A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/res/about.html:html:7",
+          "disposition": "p9-residue",
+          "binding": "about-library",
+          "destination": "about.html Magic UI Library link (the native docking/menu library) → not shown: the port does not use it; its third-party notices are in License (P9-13-A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:lib/Controls/src/UrlLinkLabel.cs:input-hook:protected override void OnLinkClicked(LinkLabelLinkClickedEventArgs e):1",
+          "disposition": "p9-residue",
+          "binding": "links",
+          "destination": "UrlLinkLabel.OnLinkClicked (Process.Start on the link URL) → credit, license, About and notice links open in a new tab with rel=\"noopener noreferrer\" (P9-13-A06)"
         }
       ]
     }

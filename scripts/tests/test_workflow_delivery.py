@@ -1,5 +1,6 @@
-"""P9-03/P9-04/P9-05/P9-06/P9-07/P9-08/P9-09/P9-10/P9-11 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
+"""P9-03 to P9-13 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
 import copy
+import tempfile
 import importlib.util
 from pathlib import Path
 import unittest
@@ -78,8 +79,8 @@ class WorkflowDeliveryTests(unittest.TestCase):
 
     def test_undispositioned_source_item_is_rejected(self):
         not_shown = dict(delivery.NOT_SHOWN)
-        del not_shown['menuItem_About']
-        with self.assertRaisesRegex(ValueError, 'neither shown nor dispositioned: menuItem_About'):
+        del not_shown['mruMenuItem']
+        with self.assertRaisesRegex(ValueError, 'neither shown nor dispositioned: mruMenuItem'):
             self.build(NOT_SHOWN=not_shown)
 
     def test_unknown_menu_source_is_rejected(self):
@@ -595,6 +596,58 @@ class WorkflowDeliveryTests(unittest.TestCase):
         destinations['station-list'] = (destinations['station-list'][0], destinations['station-list'][1] + ['web/src/Missing.svelte'])
         with self.assertRaisesRegex(ValueError, 'Missing witness for station-list'):
             self.build(INSPECTOR_DESTINATIONS=destinations)
+
+    def test_diagnostics_record_is_current(self):
+        slice_ = self.build()['slices']['P9-13']
+        self.assertEqual((slice_['counts']['residue'], slice_['counts']['closure'], slice_['counts']['consumerTexts']), (21, 1, 133))
+        self.assertEqual({a['binding'] for a in slice_['actions']}, set(delivery.DIAGNOSTICS_DESTINATIONS))
+        self.assertEqual([a['id'] for a in slice_['adaptations']], [f'P9-13-A{i:02d}' for i in range(1, 9)])
+        self.assertEqual([f['id'] for f in slice_['findings']], ['P9-13-F001', 'P9-13-F002'])
+        self.assertEqual((slice_['counts']['bundledPlugins'], slice_['counts']['manifests'], slice_['counts']['excludedPlugins'], slice_['saveFormat']), (54, 56, 2, 14))
+        self.assertEqual([e['since'] for e in slice_['lineage']], [2002, 2005, 2008])
+        self.assertEqual(sum(t['count'] for t in slice_['texts']), 133)
+
+    def test_unbound_diagnostics_action_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Unbound P9-13 action.*about\\.html:html:7'):
+            self.build(DIAGNOSTICS_RULES=[r for r in delivery.DIAGNOSTICS_RULES if r[1] != 'about-library'])
+
+    def test_diagnostics_rule_matching_nothing_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Rule matches nothing'):
+            self.build(DIAGNOSTICS_RULES=delivery.DIAGNOSTICS_RULES + [(r'^nothing$', 'about-ok')])
+
+    def test_diagnostics_denominator_change_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-13']['closureActions'] = 2
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-13 denominators changed'):
+            self.build()
+
+    def test_diagnostics_row_and_text_drift_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-13']['rows'] = ['MAN-O15']
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-13 rows differ'):
+            self.build()
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-13']['consumerTexts'] = 132
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-13 consumer texts changed'):
+            self.build()
+
+    def test_about_lineage_must_follow_about_html(self):
+        # A changed copyright year in about.html no longer matches About's lineage.
+        html = (delivery.ROOT / delivery.ABOUT_HTML).read_text(encoding='utf-8').replace('2005-', '2006-')
+        with tempfile.TemporaryDirectory() as td:
+            changed = Path(td) / 'about.html'
+            changed.write_text(html, encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'About lineage differs from about.html'):
+                self.build(ABOUT_HTML=str(changed))
+
+    def test_missing_diagnostics_witness_is_rejected(self):
+        destinations = dict(delivery.DIAGNOSTICS_DESTINATIONS)
+        destinations['about-ok'] = (destinations['about-ok'][0], destinations['about-ok'][1] + ['web/src/Missing.svelte'])
+        with self.assertRaisesRegex(ValueError, 'Missing witness for about-ok'):
+            self.build(DIAGNOSTICS_DESTINATIONS=destinations)
 
 if __name__ == '__main__':
     unittest.main()

@@ -18,15 +18,22 @@ async function soleHighlight(scope: Locator, label: string) {
 
 test('informational dialogs and panels have one highlighted default and Return closes them', async ({ page }) => {
   await page.goto('/'); await ready(page);
+  await openMenu(page, 'help');
+  await page.locator('#game-menu').getByRole('button', { name: 'About FreeTrain Online', exact: true }).click();
+  const about = page.getByRole('dialog', { name: 'About FreeTrain Online', exact: true });
+  await soleHighlight(about, 'OK');
   for (const label of ['Credits', 'License']) {
-    await openMenu(page, 'help');
-    await page.locator('#game-menu').getByRole('button', { name: label, exact: true }).click();
+    await about.getByRole('button', { name: label, exact: true }).click();
     const dialog = page.getByRole('dialog', { name: label, exact: true });
     await soleHighlight(dialog, 'Close');
     await expect(dialog).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(dialog).toHaveCount(0);
+    await expect(about).toBeVisible();
   }
+  await about.focus();
+  await page.keyboard.press('Enter');
+  await expect(about).toHaveCount(0);
   for (const panel of ['help', 'catalog', 'view', 'settings', 'session']) {
     await openPanel(page, panel);
     const dialog = page.locator('.primary-panel');
@@ -104,11 +111,17 @@ test('sign-in Return validates the form and nested credits never trigger the und
   await page.keyboard.press('Enter');
   await expect(input).toBeFocused();
   expect(attempts).toBe(0);
-  await gate.getByRole('button', { name: 'Credits', exact: true }).click();
+  await gate.getByRole('button', { name: 'About FreeTrain Online', exact: true }).click();
+  const about = page.getByRole('dialog', { name: 'About FreeTrain Online', exact: true });
+  await expect(about).toBeFocused();
+  await about.getByRole('button', { name: 'Credits', exact: true }).click();
   const credits = page.getByRole('dialog', { name: 'Credits', exact: true });
   await expect(credits).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(credits).toHaveCount(0);
+  await about.focus();
+  await page.keyboard.press('Enter');
+  await expect(about).toHaveCount(0);
   expect(attempts).toBe(0);
   await input.fill('invalid-test-key');
   await gate.focus();

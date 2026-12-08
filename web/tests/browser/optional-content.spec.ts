@@ -32,6 +32,37 @@ test('Japanese credits and narrow long-text dialog remain reachable with keyboar
   await page.keyboard.press('Tab');await page.keyboard.press('Escape');await expect(dialog).toBeHidden();
 });
 
+// P9-13: with synthetic optional sets enabled, Installed plugins lists each set and its plugins from the verified
+// catalogs beside the bundled set, and About names them and the enabled content set.
+test('installed plugins and About name the enabled optional sets',async({page})=>{
+  await page.goto('/');
+  await expect(page.getByTestId('connection')).toHaveText('Connected to game',{timeout:30000});
+  const content=await (await page.request.get('/api/content')).json();
+  await openMenu(page,'file');
+  await page.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]').click();
+  const dialog=page.getByRole('dialog',{name:'Installed plugins',exact:true});
+  await expect(dialog.getByTestId('content-set-optional')).toHaveCount(2);
+  await expect(dialog.getByTestId('content-base-only')).toHaveCount(0);
+  for(const pack of content.packs){
+    const set=dialog.locator(`[data-testid="content-set-optional"][data-pack="${pack.id}"]`);
+    await expect(set).toContainText(`${pack.id} ${pack.version}`);await expect(set).toContainText(pack.catalogHash);await expect(set).toContainText('synthetic-v2');
+    await expect(set.getByRole('link',{name:'notice.txt'})).toHaveAttribute('href',new RegExp(`/api/content/${pack.id}/[a-f0-9]{64}/notices/notice.txt`));
+  }
+  await expect(dialog.locator('tbody tr')).toHaveCount(56);
+  const one=dialog.locator('tr[data-plugin="synthetic-one"]'),two=dialog.locator('tr[data-plugin="synthetic-two"]');
+  await expect(one.locator('[data-column="set"]')).toHaveText('fixture-one');await expect(one.locator('[data-column="author"]')).toHaveText('Fixture author');
+  await expect(two.locator('[data-column="set"]')).toHaveText('fixture-two');await expect(two.locator('[data-column="dependencies"]')).toHaveText('synthetic-one, system');
+  await dialog.locator('thead th[data-column="set"] button').click();
+  await expect(dialog.locator('tbody tr').last()).toHaveAttribute('data-set','fixture-two');
+  await page.keyboard.press('Escape');await expect(dialog).toBeHidden();
+  await openMenu(page,'help');
+  await page.locator('#game-menu button[data-menu-source~="menuItem_About"]').click();
+  const about=page.getByRole('dialog',{name:'About FreeTrain Online',exact:true});
+  await expect(about.getByTestId('about-identity')).toContainText(content.setHash);
+  for(const pack of content.packs)await expect(about.getByTestId('about-identity')).toContainText(`${pack.id} ${pack.version} (${pack.catalogHash})`);
+  await page.keyboard.press('Escape');await expect(about).toBeHidden();
+});
+
 test('changed authoritative catalog blocks join and never reveals a ready world',async({page})=>{
   let sockets=0;page.on('websocket',()=>sockets++);
   await page.route('**/api/content/fixture-one/**/catalog.json',async route=>{await route.fulfill({status:200,body:'{}',contentType:'application/json'});});

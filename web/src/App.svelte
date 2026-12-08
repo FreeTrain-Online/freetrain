@@ -42,9 +42,10 @@
   import { createBrowserAudio } from './lib/browser-audio.ts';
   import DecisionModal from './DecisionModal.svelte';
   import { activatePrimary } from './lib/primary-action.ts';
-  import CreditsDialog from './CreditsDialog.svelte';
   import { creditFor, type PluginPack } from './lib/optional-content.ts';
-  import LicenseDialog from './LicenseDialog.svelte';
+  import AboutDialog from './AboutDialog.svelte';
+  import InstalledContent from './InstalledContent.svelte';
+  import { installedPacks } from './lib/content-diagnostics.ts';
   import SchemeSelect from './SchemeSelect.svelte';
   import LanguageSelect from './LanguageSelect.svelte';
   import BellControls from './BellControls.svelte';
@@ -63,7 +64,7 @@
   import MessageSettings from './MessageSettings.svelte';
   import { createEffectTriggers, createWebAudioOutput, loadSoundPreferences, saveSoundPreferences } from './lib/sound-effects.ts';
   import { dismissMessage, emptyMessages, errorDetails, errorReport, isRejection, loadMessagePreferences, clearAnnouncement, postMessage, repeatsLatest, saveMessagePreferences, tickerLine, visibleBoxes, type Message, type MessageInput, type MessageState } from './lib/messages.ts';
-  import { buildIdentity } from './lib/app-identity.ts';
+  import { buildIdentity, saveFormatVersion } from './lib/app-identity.ts';
   import type { Locale, Messages } from './lib/localization.ts';
   import PanelFrame from './PanelFrame.svelte';
   import BuildingCatalog from './BuildingCatalog.svelte';
@@ -167,8 +168,9 @@
   // and the catalog component (View → 建物類別一覧 focuses its tree).
   let catalogTreeOpen = $state(false), catalogReveal = $state(0), buildingCatalog = $state<ReturnType<typeof BuildingCatalog>>();
   let catalogLauncher: HTMLElement | undefined;
-  let creditsOpen = $state(false);
-  let licenseOpen = $state(false);
+  // P9-13: Game → Installed plugins (PluginListDialog) or About (AboutDialog).
+  let infoDialog = $state<'plugins' | 'about'>();
+  const dialogOpen = $derived(!!optionalCredits || !!infoDialog);
   let renderState = $state<'loading' | 'ready' | 'failed'>('loading');
   let launcher: HTMLElement | undefined;
   let deploymentPicking=$state(false),deploymentPicked=$state<import('./generated/contracts.ts').Position>(),deploymentPreview=$state<import('./generated/contracts.ts').FleetDeploymentPreview>();
@@ -247,7 +249,7 @@
   $effect(() => { if (view.connection !== 'ready') { audio.cancel(); effects.reset(); } });
   // P9-09: one applied publication is one source turn for the repeatable effects (P9-09-A03).
   $effect(() => { const current = read; if (view.connection === 'ready') untrack(() => effects.observe(current)); });
-  $effect(() => { if (!live) { catalogOpen = false; panel = undefined; menu = undefined; mapSelection = undefined; navigation = undefined; creditsOpen = false; optionalCredits = undefined; licenseOpen = false; } });
+  $effect(() => { if (!live) { catalogOpen = false; panel = undefined; menu = undefined; mapSelection = undefined; navigation = undefined; optionalCredits = undefined; infoDialog = undefined; } });
   $effect(() => {
     if (read) {
       if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); effects.reset(); if (panel === 'inspector') panel = undefined; menu = undefined; mapSelection = undefined; informationStationId=undefined; landProbe=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; bankruptcyNotices=[]; loanNotices=[]; newsNotices=[]; sharesSelection=undefined; navigation = undefined; }
@@ -469,8 +471,7 @@
     }
     else if (target.kind === 'map') { closeMenu(); focusMapView(); }
     else if (target.kind === 'leave') { menu = undefined; leave(); }
-    else if (target.kind === 'credits') { map.resetInteraction(); closeMenu(); creditsOpen = true; }
-    else if (target.kind === 'license') { map.resetInteraction(); closeMenu(); licenseOpen = true; }
+    else if (target.kind === 'plugins' || target.kind === 'about') { map.resetInteraction(); closeMenu(); infoDialog = target.kind; }
     // The switch flips in place; the menu stays open so the new state is visible.
     else if (target.kind === 'sound') setSoundEffects(!soundPreferences.effects);
   }
@@ -504,7 +505,7 @@
     // P9-03: ExAV's only shortcuts, Ctrl+Q (終了 → Leave game) and Ctrl+M (マップ).
     const shortcut = menuShortcut(event);
     if (shortcut) {
-      if (!live || synchronizing || navigation || creditsOpen || optionalCredits || licenseOpen) return;
+      if (!live || synchronizing || navigation || dialogOpen) return;
       event.preventDefault();
       if (event.repeat) return;
       menu = undefined;
@@ -513,7 +514,7 @@
     }
     // Map picking keeps canvas focus; a disabled preview button can leave body
     // focused. Both should still activate the visible panel's default action.
-    if (event.key === 'Enter' && live && !synchronizing && !menu && !navigation && !creditsOpen && !optionalCredits && !licenseOpen
+    if (event.key === 'Enter' && live && !synchronizing && !menu && !navigation && !dialogOpen
       && event.target instanceof HTMLElement && event.target.matches('canvas, body, html')) {
       const scope = document.querySelector<HTMLElement>('.map-stage .deployment-controls') ?? document.querySelector<HTMLElement>('.map-stage .primary-panel, .map-stage .tool-card[data-primary-scope], .map-stage .tool-card [data-primary-scope]');
       if (scope) activatePrimary(event, scope);
@@ -606,7 +607,7 @@
     </div>
   {/if}
   <main class="map-stage" class:fleet-open={panel==='fleet'} class:fleet-picking={panel==='fleet'&&deploymentPicking} class:with-catalog={live && catalogOpen && !panel}>
-    <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} landProbe={panel==='landValue'} landProbeAt={panel==='landValue'?landProbe:undefined} onlandprobe={p=>{if(landProbe?.x!==p.x||landProbe?.y!==p.y||landProbe?.z!==p.z)landProbe={...p};}} onsecondary={inspectInformation} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} informationTrainId={informationTrainId} oninformationselect={chooseInformationTrain} inputSuspended={synchronizing || !!menu || !!navigation || creditsOpen || !!optionalCredits || licenseOpen} selection={mapSelection} onfleet={openFleet} fleetTab={panel === 'fleet' ? fleetTab : undefined} bind:appearanceChoice ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog}>
+    <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} landProbe={panel==='landValue'} landProbeAt={panel==='landValue'?landProbe:undefined} onlandprobe={p=>{if(landProbe?.x!==p.x||landProbe?.y!==p.y||landProbe?.z!==p.z)landProbe={...p};}} onsecondary={inspectInformation} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} informationTrainId={informationTrainId} oninformationselect={chooseInformationTrain} inputSuspended={synchronizing || !!menu || !!navigation || dialogOpen} selection={mapSelection} onfleet={openFleet} fleetTab={panel === 'fleet' ? fleetTab : undefined} bind:appearanceChoice ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog}>
       {#snippet ticker()}{#if messagePreferences.ticker}<NewsTicker lines={tickerLines} latestKind={messageState.history[0]?.kind} {text}/>{/if}{/snippet}
     </MapView>
     {#if live && menu}
@@ -647,7 +648,7 @@
             {:else}
               {@const target = item.target}
               <button data-menu-source={item.sources.join(' ')} disabled={menuDisabled(item)} aria-keyshortcuts={item.shortcut}
-                aria-haspopup={target.kind === 'credits' || target.kind === 'license' ? 'dialog' : undefined}
+                aria-haspopup={target.kind === 'plugins' || target.kind === 'about' ? 'dialog' : undefined}
                 aria-expanded={primaryMenuItem(item) && target.kind === 'panel' ? (target.panel === 'catalog' && reference ? catalogOpen && !panel : panel === target.panel) : undefined}
                 aria-controls={target.kind === 'panel' ? (target.panel === 'catalog' && reference ? 'building-catalog' : 'primary-panel') : undefined}
                 role={target.kind === 'sound' ? 'switch' : undefined}
@@ -674,7 +675,7 @@
       {/snippet}
       <PanelFrame locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || panel === 'shares' || (panel === 'inspector' && (mapSelection?.kind === 'station'||!!platformSelection||!!cityStadium))} footer={panel === 'inspector' ? platformSelection ? platformActions : mapSelection?.kind === 'station' ? stationActions : undefined : undefined}>
         {#if panel === 'fleet'}
-          <FleetControls ontab={next => { fleetTab = next; }} picked={deploymentPicked} onmap={v=>{deploymentPicking=v;if(v){deploymentPicked=undefined;map?.focusMap();}}} onpreview={p=>{deploymentPreview=p;}} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||!!menu||!!navigation||creditsOpen||!!optionalCredits||licenseOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
+          <FleetControls ontab={next => { fleetTab = next; }} picked={deploymentPicked} onmap={v=>{deploymentPicking=v;if(v){deploymentPicked=undefined;map?.focusMap();}}} onpreview={p=>{deploymentPreview=p;}} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||!!menu||!!navigation||dialogOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
         {:else if panel === 'landValue'}
           <LandValueInspection {model} {view} position={landProbe} available={!!mixed}/>
         {:else if panel === 'stations'}
@@ -762,7 +763,7 @@
           <EmptyWorldControls contentIdentity={JSON.stringify([view.participantId,enabledContentHash])} locale={view.locale} epoch={read?.worldEpoch} revision={read?.revision} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner' || !reference} onbusy={value => { saveBusy = value; }} onmodal={() => map.resetInteraction()}/>
           <DevScenarioControls locale={view.locale} epoch={read?.worldEpoch} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner'} onmodal={() => map.resetInteraction()}/>
         {:else if panel === 'saves'}
-          <SaveControls bind:slot={savedSlot} onmodal={() => map.resetInteraction()} locale={view.locale} epoch={read?.worldEpoch} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner'} onbusy={value => { saveBusy = value; }}/>
+          <SaveControls bind:slot={savedSlot} onmodal={() => map.resetInteraction()} locale={view.locale} epoch={read?.worldEpoch} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner'} onbusy={value => { saveBusy = value; }} installed={installedPacks(enabledPacks)}/>
         {:else if panel === 'settings'}
           <SchemeSelect locale={view.locale} {scheme} onchange={value => { scheme = value; }}/>
           <LanguageSelect locale={view.locale} onchange={model.setLocale}/>
@@ -820,8 +821,9 @@
     </DecisionModal>
   {/if}
   {#if errorReportOpen}<ErrorDetails report={errorReportText} {text} onclose={() => { errorReportOpen = undefined; const origin = errorReportOrigin; errorReportOrigin = undefined; if (origin?.isConnected) void tick().then(() => origin.focus({ preventScroll: true })); }}/>{/if}
-  {#if live && creditsOpen}<CreditsDialog locale={view.locale} onclose={() => { creditsOpen = false; }}/>{/if}
-  {#if live && licenseOpen}<LicenseDialog locale={view.locale} onclose={() => { licenseOpen = false; }}/>{/if}
+  {#if live && infoDialog === 'plugins'}<InstalledContent locale={view.locale} packs={enabledPacks} onclose={() => { infoDialog = undefined; }}/>{/if}
+  {#if live && infoDialog === 'about'}<AboutDialog locale={view.locale} onclose={() => { infoDialog = undefined; }} identity={{ app: appName, build: buildIdentity, protocol: protocolVersion, saveFormat: saveFormatVersion,
+    ruleset: read?.ruleset, contentVersion: read?.contentVersion, requiredPacks: read?.requiredPacks, contentSet: enabledContentHash || undefined, packs: enabledPacks }}/>{/if}
   {#if live}<p id="mutation-help" class="sr-only">{reference ? worldHint : text.observerHint}</p><p class="command-feedback sr-only" data-feedback={view.feedback} class:error={announcement?.kind === 'error'} data-error-cue={text.messageErrorPrefix} role="status" aria-live="polite" aria-atomic="true">{announcement ? announcement.text(text, view.locale) : view.feedback === 'waiting' ? text.waiting : ''}</p>
     <section class="bankruptcy-notices" aria-label={text.economyNotices} aria-live="polite" data-testid="bankruptcy-notices">
       {#each visibleBoxes(messageState) as box (box.id)}<p class="bankruptcy-notice message-box" role="alert" data-testid="message-box" data-source={box.source}><span class="message-icon" aria-hidden="true"></span><span><span class="sr-only">{text.messageErrorPrefix}</span>{box.text(text, view.locale)}</span>{#if box.details !== undefined}<button type="button" onclick={event => openErrorReport(event.currentTarget, { message: box.text(text, view.locale), details: box.details })}>{text.messageDetails}</button>{/if}<button type="button" aria-label={text.messageDismiss} onclick={() => { messageState = dismissMessage(messageState, box.id); }}>{text.messageOk}</button></p>{/each}

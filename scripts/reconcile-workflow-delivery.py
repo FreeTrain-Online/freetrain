@@ -16,7 +16,9 @@ completion; P9-02 has no fixture family for it, so the record binds the generic-
 actions, the eleven selector families and the rows, each family checked against its production
 category, task component and retired dropdown) and P9-11 (the category tree; the record binds the
 CategoryTreeWnd closure actions and rows and re-derives the 252-category taxonomy's bundled emptiness
-and id-derived parents from the prepared source).
+and id-derived parents from the prepared source), P9-12 (the remaining inspectors and management
+residue) and P9-13 (content diagnostics, About and support; the record checks each about.html surface,
+About's lineage, the License notice, the save format and the generated plugin manifests).
 
 The P9-01 workflow review and the P9-02 fixtures are source specifications. This script
 overlays runtime destinations on them, one P9 step at a time: every action the review
@@ -239,7 +241,7 @@ ROAD = 'core/framework/MainWindow.cs#road'
 # Menu sources in production order per group (mirrors web/src/lib/game-ui.ts; the Deno
 # test fails if they differ). port:* entries have no source menu item.
 MENU_ORDER = {
-    'file': ['menuItem_File_New', 'MenuItem_File_Open', 'MenuItem_File_Save', 'port:session', 'menuQuit'],
+    'file': ['menuItem_File_New', 'MenuItem_File_Open', 'MenuItem_File_Save', 'menuItem_listPlugins', 'port:session', 'menuQuit'],
     'view': ['MenuItem_OpenMap', 'menuItem_balanceSheet', '{12DB2C30-14B2-426D-B324-639BE17268C5}',
              '{7A5AE360-0974-4e6a-A7BB-70A3906C406E}', '{533F5EF1-2E97-46aa-A231-49BB0D2A724D}',
              '{25FBD928-C82D-4EB3-C477-D08AC8A5504F}', '{8254AA45-A93B-4989-C477-3D3BD31F7A8D}',
@@ -264,16 +266,15 @@ MENU_ORDER = {
     # P9-09: the 効果音 submenu and its あり/なし pair are one item with an on/off switch.
     'settings': ['menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect', 'menuItem_option', 'port:view',
                  'core/world/development/DevelopConfigurePlugin.cs'],
-    'help': ['menuItem_onlineHelp', 'port:credits', 'port:optional-credits', 'port:license'],
+    # Credits and License open from About (in the game and the connect dialog), not from their own items.
+    'help': ['menuItem_onlineHelp', 'menuItem_About', 'port:optional-credits'],
 }
 # Source items the owner moved to another source menu: source → (source menu, port menu).
 RELOCATED = {'core/world/development/DevelopConfigurePlugin.cs': ('view', 'settings')}
 # Source menu items with no item in the port menu, and where they go.
 NOT_SHOWN = {
-    'menuItem_listPlugins': 'P9-13 installed plugins',
     'mruMenuItem': 'P10 recent files',
     'menuItem_music': 'BGM deferred (OWNER-AUDIO-2026-10-27)',
-    'menuItem_About': 'P9-13 About',
 }
 # Source toolbar buttons → port tool strip button (MAN-A01 equivalence).
 TOOLBAR = {
@@ -1861,6 +1862,257 @@ def build_inspectors(review):
     }
 
 
+DIAGNOSTICS_DOC = 'doc/web-parity-workflow-diagnostics.md'
+DIAGNOSTICS_SPEC = BR + 'content-diagnostics.spec.ts'
+DIAG_LIB = UI + 'lib/content-diagnostics.ts'
+DIAG_CORE = [UI + 'lib/game-ui.ts', UI + 'App.svelte', DIAG_LIB, UT + 'content-diagnostics.test.ts', DIAGNOSTICS_SPEC, DIAGNOSTICS_DOC]
+ABOUT_HTML = 'content/bundled-v2/source/trunk/core/res/about.html'
+README_FTEXAV = 'content/bundled-v2/source/trunk/doc/readme_ftexav.txt'
+SAVE_CODEC = 'src/FreeTrain.Online.Persistence/SaveCodec.cs'
+DIAGNOSTICS_DESTINATIONS = {
+    'plugin-list-menu': ('File → プラグイン一覧(&P)... (menuItem_listPlugins, addDialogExecuteHandler(PluginListDialog)) → Game ▾ → File → Installed '
+                         'plugins opens the installed content dialog (P9-13-A01)', DIAG_CORE + [UI + 'InstalledContent.svelte', BR + 'menus.spec.ts']),
+    'plugin-list': ('PluginListDialog (インストールされているプラグイン: a ListView of every loaded plugin, filled on Load, closed by OK) → the '
+                    'Installed plugins dialog: the content sets with their identity and notices, then one row per plugin with name, author, '
+                    'Ver., contact, plugin and content set, plus its dependencies; OK and Escape close it (P9-13-A01–A03)',
+                    DIAG_CORE + [UI + 'InstalledContent.svelte', UI + 'DecisionModal.svelte', UI + 'generated/plugin-manifests.json',
+                                 'web/scripts/generate-contracts.mjs', BR + 'optional-content.spec.ts']),
+    'plugin-sort': ('PluginListDialog.list_ColumnClick (ListViewItemComparer: the same column flips the order, another sorts ascending) → '
+                    'each column heading is a sort button with aria-sort (P9-13-A01)', DIAG_CORE + [UI + 'InstalledContent.svelte']),
+    'about-menu': ('Help → FreeTrain Ex Avについて(&A)... (menuItem_About, AboutDialog.show) → Game ▾ → Help → About FreeTrain Online '
+                   '(P9-13-A04)', DIAG_CORE + [UI + 'AboutDialog.svelte', BR + 'menus.spec.ts']),
+    'about-ok': ('AboutDialog OK (okButton_Click → Close) → About\'s OK, Escape or the backdrop-free dialog close; focus returns to the '
+                 'menu launcher (P9-13-A04)', DIAG_CORE + [UI + 'AboutDialog.svelte', UI + 'DecisionModal.svelte']),
+    'about-selection': ('about.html <body onselect> cancels text selection → About\'s text is selectable, so the identity can be copied '
+                        '(P9-13-A05)', DIAG_CORE + [UI + 'AboutDialog.svelte']),
+    'about-holders': ('about.html mailto: links on the three copyright holders → the holder names, without mail links (P9-13-A05)',
+                      DIAG_CORE + [UI + 'AboutDialog.svelte', ABOUT_HTML]),
+    'about-links': ('about.html homepage links (kohsuke.org, sourceforge.jp freetrain and freetrain-exav; <base target="_blank">) → kohsuke.org '
+                    'as a link opening a new tab; the two dead sourceforge.jp homepages are not linked (P9-13-A05/A06)', DIAG_CORE + [UI + 'AboutDialog.svelte', ABOUT_HTML]),
+    'about-library': ('about.html Magic UI Library link (the native docking/menu library) → not shown: the port does not use it; its '
+                      'third-party notices are in License (P9-13-A05)', DIAG_CORE + [UI + 'AboutDialog.svelte', UI + 'LicenseDialog.svelte']),
+    'links': ('UrlLinkLabel.OnLinkClicked (Process.Start on the link URL) → credit, license, About and notice links open in a new tab '
+              'with rel="noopener noreferrer" (P9-13-A06)', DIAG_CORE + [UI + 'AboutDialog.svelte', UI + 'CreditsDialog.svelte',
+                                                                     UI + 'LicenseDialog.svelte', UI + 'InstalledContent.svelte']),
+    'surface-allocation': ('ConfigDialog comboSurfaceAlloc (DirectDraw surface placement auto/video/system) → recorded native-only '
+                           'disposition beside About: no browser control and no VRAM figure (P9-D006, P9-13-A07)',
+                           [UI + 'AboutDialog.svelte', DIAGNOSTICS_DOC, 'doc/parity/economy-delivery.json']),
+}
+_HTML = r'^surface:core/res/about\.html:html:'
+DIAGNOSTICS_RULES = [
+    (r'^(command:core/framework/MainWindow\.cs:menuItem_listPlugins|surface:core/framework/MainWindow\.cs:control:this\.menuItem_listPlugins =)',
+     'plugin-list-menu'),
+    (r'^(command:core/framework/MainWindow\.cs:menuItem_About|surface:core/framework/MainWindow\.cs:control:this\.menuItem_About =)', 'about-menu'),
+    (r'^surface:core/framework/plugin/PluginListDialog\.cs:delegate:new System\.Windows\.Forms\.ColumnClickEventHandler', 'plugin-sort'),
+    (r'^surface:core/framework/plugin/PluginListDialog\.cs:', 'plugin-list'),
+    (r'^(ui|surface):core/framework/AboutDialog\.cs:', 'about-ok'),
+    (_HTML + r'0$', 'about-selection'),
+    (_HTML + r'[135]$', 'about-holders'),
+    (_HTML + r'[246]$', 'about-links'),
+    (_HTML + r'7$', 'about-library'),
+    (r'^surface:lib/Controls/src/UrlLinkLabel\.cs:', 'links'),
+    (r'^surface:core/framework/ConfigDialog\.cs:control:this\.comboSurfaceAlloc =', 'surface-allocation'),
+]
+# about.html surfaces in discovery order (scripts/parity_actions.py): what each index must be.
+ABOUT_SURFACES = {0: 'onselect', 1: 'mailto:kk@kohsuke.org', 2: 'http://www.kohsuke.org/freetrain/', 3: 'mailto:c477@users.sourceforge.jp',
+                  4: 'http://sourceforge.jp/projects/freetrain/', 5: 'mailto:riorio@users.sourceforge.jp',
+                  6: 'http://sourceforge.jp/projects/freetrain-exav/', 7: 'http://www.dotnetmagic.com/'}
+DIAGNOSTICS_ADAPTATIONS = [
+    {'id': 'P9-13-A01', 'topic': 'Installed plugins',
+     'source': 'File → プラグイン一覧 opens PluginListDialog: a ListView of Core.plugins with 名前, 製作者, Ver., 連絡先, プラグイン名 and '
+               'プラグインディレクトリ, sorted on column 0 at open; a column click sorts by it, the same column again reverses (String.Compare).',
+     'port': 'Game → File → Installed plugins opens a dialog with one row per plugin: Name, Author, Ver., Contact, Plugin and Content set, '
+             'plus Requires (the declared dependencies, system included). The directory becomes the content set: a browser never sees '
+             'server paths. Column headings are sort buttons with aria-sort, with the source\'s same-column toggle; ties keep load order. '
+             'Names and authors use the reviewed English overlay in English (P2); a missing <version> is empty, as in the source; the '
+             'contact is text, as in the ListView. Every role can open it; it is page state and never pauses shared time.'},
+    {'id': 'P9-13-A02', 'topic': 'Content sets',
+     'source': 'One plugin directory; the list says nothing about which files or versions make up the installation.',
+     'port': 'The dialog first lists the content sets the server selected: the bundled set (exav-stable-bundled 2, ExAV 2.1.1.12 at the '
+             'pinned revision, its catalog hash and its four notices) and each enabled optional set (id, version, profile, source revision, '
+             'catalog hash, notices). Base-only servers say so. The two owner-excluded ExAV plugins (the debug window and the A4 memorial BGM) '
+             'are named below the list.'},
+    {'id': 'P9-13-A03', 'topic': 'Optional plugins',
+     'source': 'Additional plugin directories load at startup and appear in the same list.',
+     'port': 'An optional set\'s plugins are listed from its catalog, fetched again and checked against the hash the server pinned. Their '
+             'text is shown as declared (no overlay). Optional credits stay in Help (P2).'},
+    {'id': 'P9-13-A04', 'topic': 'About (P9-D006, MAN-M07)',
+     'source': 'AboutDialog shows about.html, the file version, DirectDraw\'s free/total video memory with a bar and the display mode; OK closes.',
+     'port': 'Game → Help → About FreeTrain Online shows the build, protocol, save format, the world\'s rules and required content, the '
+             'bundled and enabled optional content and the enabled content set as selectable text, the LGPL notice, and Credits and License '
+             'buttons; the connect dialog opens the same About with the build lines only. No video memory, surface or display-mode '
+             'figure exists in a browser, and none is invented.'},
+    {'id': 'P9-13-A05', 'topic': 'about.html',
+     'source': 'Three copyright lines (FreeTrain, FreeTrainEx, FreeTrainEx-Av) with mailto links on the holders and homepage links, a '
+               'free-software sentence naming the Magic UI Library, three product icons, and onselect cancelling text selection.',
+     'port': 'The three lines keep their holders and years, and FreeTrain\'s homepage; the FreeTrainEx and FreeTrainEx-Av homepages on '
+             'sourceforge.jp no longer resolve and are not shown. Each copyright line appears once, between the readme\'s LGPL preamble and '
+             'notice; the notice\'s Free Software Foundation postal address is dropped. The holders\' '
+             'historical mail addresses are not linked. The Magic UI sentence is dropped because the port does not use that library; its '
+             'own third-party notices are in License. The icons are not shown. The text is selectable.'},
+    {'id': 'P9-13-A06', 'topic': 'Links',
+     'source': 'UrlLinkLabel.OnLinkClicked and about.html\'s <base target="_blank"> open links in the default browser.',
+     'port': 'Credit, license, About and notice links open a new tab with rel="noopener noreferrer"; the game keeps running.'},
+    {'id': 'P9-13-A07', 'topic': 'Surface allocation',
+     'source': 'ConfigDialog\'s comboSurfaceAlloc chooses DirectDraw offscreen surface placement (auto/video/system).',
+     'port': 'Native-only (P9-D006): no browser control. The disposition is recorded beside About; P9-14 maps the remaining ConfigDialog.'},
+    {'id': 'P9-13-A08', 'topic': 'Rejected saves (MAN-A21, MAN-O10)',
+     'source': 'Opening a save whose plugins are missing or changed fails during deserialization; the wiki explains plugin dependencies.',
+     'port': 'When the server rejects an uploaded save as incompatible, before anything is replaced, the Saves panel reads the file\'s '
+             'head (save format, world rules, required packs) and lists each required pack as installed, missing, another version or '
+             'another catalog, with what to do. Nothing is imported or converted (P10), and the current world is unchanged.'},
+]
+DIAGNOSTICS_FINDINGS = [
+    {'id': 'P9-13-F001', 'finding': 'Plugin.loadFailSafe reads <version> into a local but calls the four-argument constructor, which sets '
+                                    '_version = ""; a plugin that failed to load always shows an empty Ver. (and the 不明 default is lost). '
+                                    'The port has no partially loaded plugin: startup fails closed (P2-03).'},
+    {'id': 'P9-13-F002', 'finding': 'The source names the ExAV project four ways: about.html "FreeTrainEx Aver Project", readme_ftexav.txt '
+                                    '"FreeTrainEx-Aver Project", the menu item "FreeTrain Ex Av" and the dialog title "About FreeTrain EX Av". '
+                                    'The port keeps each where it appears: About follows about.html, License follows readme_ftexav.txt.'},
+]
+DIAGNOSTICS_ROWS = {
+    'MAN-A21': ('partial', ['P9-HELP', 'P10'], 'A rejected upload is diagnosed before replacement: the save\'s format, rules and required packs '
+                                               'against this server, with the current world and file unchanged (P9-13-A08). The help text is '
+                                               'P9-HELP; importing other formats is P10.'),
+    'MAN-D05': ('closed', [], 'Content and error diagnosis delivered: the installed content dialog, About\'s identity and the P9-08 error '
+                              'report. Debug tools, external music and Windows setup stay excluded; bundled MIDI deferred.'),
+    'MAN-E13': ('partial', ['P9-HELP'], 'Engine, rules, pack and save identities are shown in About and the installed content dialog, and a '
+                                        'rejected save names the identity it needs. The compatibility explanation is P9-HELP.'),
+    'MAN-E14': ('closed', [], 'Content, version and error diagnosis: installed content, About, rejected-save guidance and the error report. '
+                              'World replacement is atomic (P2/P10 persistence) and empty catalog controls are safe (P9-12).'),
+    'MAN-M01': ('partial', ['P10'], 'File → Installed plugins is delivered beside New world, Save and restore and Leave game; the MRU list '
+                                    'stays with P10.'),
+    'MAN-M07': ('partial', ['P9-HELP'], 'Help → About with the portable VRAM disposition (P9-D006); Credits and License retained. Extending the '
+                                        'online help is P9-HELP.'),
+    'MAN-O10': ('partial', ['P9-HELP'], 'Required content identities and versions are listed, and a mismatched save is diagnosed before '
+                                        'replacement with the input and world preserved. The troubleshooting text is P9-HELP.'),
+    'MAN-O11': ('closed', [], 'Bug reports get the build and content identity from About\'s selectable text and the P9-08 error report; no '
+                              'submission site.'),
+    'MAN-O14': ('partial', ['P9-HELP'], 'Pack and dependency facts are visible in the installed content dialog (sets, plugins, dependencies, '
+                                        'notices). The acquisition and authoring guidance is P9-HELP.'),
+    'MAN-O15': ('closed', [], 'Attribution reconciled: About keeps about.html\'s holders, years and homepages; Credits names the original '
+                              'author and contributors; About carries the readme\'s LGPL preamble and notice; License carries COPYING.txt and third-party notices; '
+                              'each content set lists its notices. Checked by the record and content-diagnostics.test.ts.'),
+    'MAN-W12': ('partial', ['P9-HELP'], 'Incompatible saves are explained and operation failures reported (P9-08); the help text is P9-HELP.'),
+    'DEV-P27': ('closed', [], 'Each plugin is listed by its directory id with its manifest metadata and declared dependencies (system '
+                              'implicit), inside the set that carries it, with per-set notices; no hot loading.'),
+    'DEV-A08': ('partial', ['P9-HELP', 'P10', 'P11'], 'Stable ids, dependencies, pack identities and per-set notices are shown to players; the '
+                                                       'operator and authoring documents are P9-HELP/P10/P11.'),
+}
+DIAGNOSTICS_TEXTS = {
+    'AboutDialog.cs': 'VRAM空き容量： and 画面モード： are not shown (P9-D006); Version： is About\'s Version (aboutBuild); &OK is OK; the title '
+                      'About FreeTrain EX Av becomes About FreeTrain Online (menuAbout); designer names and Navigate arguments are technical.',
+    'Contribution.cs': 'Contribution loader literals and its "コントリビューション…" diagnostic: technical; the port loads content in preparation.',
+    'DynamicContributionFactory.cs': 'XML selector literals of the contribution loader: technical.',
+    'FixedClassContributionFactory.cs': 'XML selector literal of the contribution loader: technical.',
+    'Plugin.cs': 'Manifest element names (title, homepage, author, version, depend), Debug.WriteLine traces and loader exceptions such as '
+                 'プラグイン{0}に必要なプラグイン{1}がみつかりません: technical or diagnostic; the port\'s startup fails closed naming the manifest (P2-03).',
+    'PluginListDialog.cs': 'The title インストールされているプラグイン (installedPluginsTitle), the six column headers (pluginColumn*), &OK, the '
+                           'designer "test" placeholder row cleared on Load, and designer names.',
+    'PluginSerializationBinder.cs': 'Trace.WriteLine diagnostics of save deserialization: technical.',
+    'PluginUtil.cs': 'Manifest selector literals and FormatException messages of the loader: technical or diagnostic.',
+    'XmlUtil.cs': 'XmlException/FormatException messages of the manifest parser: diagnostic.',
+    'about.html': 'The three copyright lines and homepages; the free-software sentence is carried by the LGPL notice (licenseFreeSoftware) '
+                  'and the Magic UI sentence is not shown (P9-13-A05).',
+}
+
+
+def build_diagnostics(review):
+    compiled = [(re.compile(p), d) for p, d in DIAGNOSTICS_RULES]
+    used, actions = set(), []
+    for action in review['actions']:
+        if action.get('step') != 'P9-13' or action['disposition'] not in ('p9-residue', 'p9-closure'):
+            continue
+        local = action['id'][len(M):]
+        match = next(((i, d) for i, (p, d) in enumerate(compiled) if p.search(local)), None)
+        if match is None:
+            raise ValueError('Unbound P9-13 action: ' + action['id'])
+        used.add(match[0])
+        actions.append({'id': action['id'], 'disposition': action['disposition'], 'binding': match[1],
+                        'destination': DIAGNOSTICS_DESTINATIONS[match[1]][0]})
+    unused = [DIAGNOSTICS_RULES[i][0] for i in range(len(DIAGNOSTICS_RULES)) if i not in used]
+    if unused:
+        raise ValueError('Rule matches nothing: ' + unused[0])
+    step = review['steps']['P9-13']
+    counts = {'residue': sum(a['disposition'] == 'p9-residue' for a in actions), 'closure': sum(a['disposition'] == 'p9-closure' for a in actions)}
+    if counts != {'residue': step['residueActions'], 'closure': step['closureActions']}:
+        raise ValueError(f'P9-13 denominators changed: {counts}')
+    if sorted(DIAGNOSTICS_ROWS) != sorted(step['rows']):
+        raise ValueError('P9-13 rows differ from the review')
+    texts = [t for t in review['texts'] if t.get('consumer') == 'P9-13']
+    if sum(t['count'] for t in texts) != step['consumerTexts'] or sorted({t['path'].rsplit('/', 1)[1] for t in texts}) != sorted(DIAGNOSTICS_TEXTS):
+        raise ValueError('P9-13 consumer texts changed')
+    for binding, (_, witnesses) in DIAGNOSTICS_DESTINATIONS.items():
+        for path in witnesses:
+            if not (ROOT / path).exists():
+                raise ValueError(f'Missing witness for {binding}: {path}')
+    # about.html: each discovered surface is what its rule assumes, and About keeps every homepage.
+    html = (ROOT / ABOUT_HTML).read_text(encoding='utf-8')
+    surfaces = [m[0] for m in re.finditer(r'(?:href|onselect)="[^"]*"', html)]
+    if len(surfaces) != len(ABOUT_SURFACES) or any(not surfaces[i].split('=', 1)[1].strip('"').startswith(v) and not surfaces[i].startswith(v)
+                                                    for i, v in ABOUT_SURFACES.items()):
+        raise ValueError('about.html surfaces changed')
+    source = {name: (ROOT / UI / name).read_text(encoding='utf-8')
+              for name in ('lib/game-ui.ts', 'App.svelte', 'lib/content-diagnostics.ts', 'lib/app-identity.ts', 'AboutDialog.svelte',
+                           'InstalledContent.svelte', 'LicenseDialog.svelte', 'SaveControls.svelte')}
+    lineage = re.findall(r"\{ product: '([^']+)', holder: '([^']+)', since: (\d+), url: '([^']+)' \}", source['lib/content-diagnostics.ts'])
+    expected = [(p, h, y, u) for p, h, y, u in re.findall(r'FONT-SIZE: 10pt">\s*(\S+)\s*</div>\s*<div align="right">\s*&copy;Copyright by '
+                                                           r'<a href="mailto:[^"]+">([^<]+)</a> et al,\s*(\d+)-\s*</div>\s*<div align="right">\s*'
+                                                           r'<a href="([^"]+)">', html)]
+    if not lineage or lineage != expected:
+        raise ValueError(f'About lineage differs from about.html: {lineage} != {expected}')
+    # About shows each copyright line once (the lineage); readme_ftexav.txt's holders and years must be among them.
+    readme = (ROOT / README_FTEXAV).read_bytes().decode('cp932')
+    squash = lambda s: s.replace(' ', '').replace('-', '').lower()
+    for year, holder in (('2005', 'C477'), ('2008', 'FreeTrainEx-Aver Project')):
+        if f'Copyright (C) {year} - , {holder} et al.' not in readme or not any(y == year and squash(h) == squash(holder) for _, h, y, _ in lineage):
+            raise ValueError(f'About lineage differs from readme_ftexav.txt for {holder}')
+    saved = re.search(r'public const int Version = (\d+);', (ROOT / SAVE_CODEC).read_text(encoding='utf-8'))[1]
+    if f'export const saveFormatVersion = {saved};' not in source['lib/app-identity.ts']:
+        raise ValueError('About\'s save format differs from SaveCodec.Version')
+    for needle, what in (("{ sources: ['menuItem_listPlugins'], labelKey: 'menuInstalledPlugins', target: { kind: 'plugins' } }", 'File → Installed plugins'),
+                         ("{ sources: ['menuItem_About'], labelKey: 'menuAbout', target: { kind: 'about' } }", 'Help → About')):
+        if needle not in source['lib/game-ui.ts']:
+            raise ValueError(f'{what} no longer has its menu item')
+    if "infoDialog = target.kind;" not in source['App.svelte'] or 'installed={installedPacks(enabledPacks)}' not in source['App.svelte']:
+        raise ValueError('The menu items no longer open their dialogs, or the Saves panel lost the installed packs')
+    if 'nextPluginSort(sort, column)' not in source['InstalledContent.svelte'] or 'aria-sort=' not in source['InstalledContent.svelte']:
+        raise ValueError('Plugin columns no longer sort')
+    if any(w in source['AboutDialog.svelte'] for w in ('VRAM', 'deviceMemory', 'WEBGL_debug_renderer_info')):
+        raise ValueError('About must not report a video memory figure (P9-D006)')
+    if any('localStorage' in source[f] for f in ('AboutDialog.svelte', 'InstalledContent.svelte')):
+        raise ValueError('About and Installed plugins must stay page state')
+    if "if(feedback==='incompatibleSave')await explain(file);" not in source['SaveControls.svelte']:
+        raise ValueError('A rejected upload is no longer explained')
+    manifests = read(UI + 'generated/plugin-manifests.json')
+    catalog = json.loads((ROOT / 'src/FreeTrain.Online.Content/bundled-v2.json').read_bytes())
+    if (len(manifests['plugins']), len(manifests['excluded'])) != (catalog['counts']['manifests'], catalog['counts']['excluded']) or \
+            sorted(p['id'] for p in manifests['plugins'] if p['id'] not in {e['id'] for e in manifests['excluded']}) != sorted(catalog['pluginOrder']):
+        raise ValueError('Plugin manifests differ from the bundled catalog')
+    return {
+        'title': step['title'],
+        'status': 'delivered',
+        'deliveredOn': '2026-12-08',
+        'scope': 'bundled browser/portable',
+        'runtimeStatus': 'Game → File → Installed plugins (content sets and every plugin, sortable), Game → Help → About FreeTrain Online '
+                         '(build, protocol, save format and content identity; no VRAM), and rejected-save guidance in the Saves panel. '
+                         'No simulation, protocol, save or content change.',
+        'counts': {**counts, 'rows': len(DIAGNOSTICS_ROWS), 'consumerTexts': step['consumerTexts'], 'bundledPlugins': len(catalog['pluginOrder']),
+                   'manifests': len(manifests['plugins']), 'excludedPlugins': len(manifests['excluded'])},
+        'decisions': step['decisions'],
+        'saveFormat': int(saved),
+        'lineage': [{'product': p, 'holder': h, 'since': int(y), 'url': u} for p, h, y, u in lineage],
+        'aboutSurfaces': [{'index': i, 'expression': s} for i, s in enumerate(surfaces)],
+        'adaptations': DIAGNOSTICS_ADAPTATIONS,
+        'findings': DIAGNOSTICS_FINDINGS,
+        'rows': [{'id': k, 'status': v[0], 'remaining': v[1], 'evidence': v[2]} for k, v in DIAGNOSTICS_ROWS.items()],
+        'texts': [{'path': t['path'], 'count': t['count'], 'disposition': DIAGNOSTICS_TEXTS[t['path'].rsplit('/', 1)[1]], 'step': t['step']}
+                  for t in texts],
+        'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in DIAGNOSTICS_DESTINATIONS.items()},
+        'actions': actions,
+    }
+
+
 def fixture_texts(fixtures):
     """Map every menu source id used by the port to its literal P9-02 fixture text."""
     cases = {c['id']: c for c in fixtures['groups']['menus']['cases']}
@@ -2020,7 +2272,8 @@ def build():
         }, 'P9-04': build_clock(review, fixtures), 'P9-05': build_appearance(review, fixtures),
             'P9-06': build_map_view(review, fixtures), 'P9-07': build_tracking(review), 'P9-08': build_messages(review, fixtures),
             'P9-09': build_sound(review, fixtures), 'P9-10': build_catalog(review),
-            'P9-11': build_categories(review), 'P9-12': build_inspectors(review)},
+            'P9-11': build_categories(review), 'P9-12': build_inspectors(review),
+            'P9-13': build_diagnostics(review)},
         'inputs': [{'path': p, 'sha256': sha(p)} for p in (REVIEW, FIXTURES, CLOCK_RESULTS)],
     }
 
@@ -2069,6 +2322,9 @@ def main(argv=None):
     k = record['slices']['P9-11']
     print(f"P9-11: {k['counts']['closure']} closure actions, {k['counts']['taxonomyCategories']} source categories, "
           f"{len(k['rows'])} rows, {len(k['adaptations'])} adaptations")
+    d = record['slices']['P9-13']
+    print(f"P9-13: {d['counts']['residue']} residue + {d['counts']['closure']} closure actions, {d['counts']['bundledPlugins']} bundled plugins, "
+          f"{len(d['rows'])} rows, {len(d['adaptations'])} adaptations, {len(d['findings'])} findings")
     n = record['slices']['P9-12']
     print(f"P9-12: {n['counts']['closure']} closure actions, {len(n['rows'])} rows, {len(n['adaptations'])} adaptations, "
           f"{len(n['findings'])} findings")

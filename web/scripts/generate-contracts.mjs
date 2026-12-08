@@ -244,4 +244,33 @@ if(process.argv.includes('--check')){
  if(await readFile(crossingArtPath,'utf8')!==crossingArtText)throw new Error('Stale crossing art');
 }else await writeFile(crossingArtPath,crossingArtText);
 
+// P9-13: PluginListDialog shows each plugin's <homepage> and <version>, which the catalog does not carry.
+// Read them from the pinned manifests as Plugin.cs does (InnerText; a missing <version> is ""), each
+// manifest checked against the source index, plus the owner-excluded plugins' source titles.
+const bundledReview=JSON.parse(await readFile(new URL('../../content/bundled-v2/review.json',import.meta.url),'utf8'));
+const sourceIndex=JSON.parse(await readFile(new URL('../../content/bundled-v2/source-index.json',import.meta.url),'utf8'));
+const indexed=new Map(sourceIndex.files.map(f=>[f.path,f.sha256]));
+const xmlText=text=>text.replace(/<[^>]*>/g,'').replace(/&(lt|gt|amp|quot|apos|#\d+|#x[0-9a-f]+);/gi,(_,e)=>
+ ({lt:'<',gt:'>',amp:'&',quot:'"',apos:"'"})[e.toLowerCase()]??String.fromCodePoint(e[1].toLowerCase()==='x'?parseInt(e.slice(2),16):Number(e.slice(1))));
+const element=(xml,tag)=>{const m=xml.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`));return m?xmlText(m[1]):undefined;};
+const manifestRows=[];
+for(const p of bundledReview.plugins){
+ const bytes=await readFile(new URL('../../content/bundled-v2/source/'+p.path,import.meta.url));
+ if(createHash('sha256').update(bytes).digest('hex')!==indexed.get(p.path))throw new Error('Plugin manifest differs from the source index: '+p.path);
+ // root.SelectSingleNode: only the manifest's own children, never a contribution's <author> or <name>.
+ const xml=bytes.toString('utf8').replace(/<contribution\b[\s\S]*?<\/contribution>/g,''),title=element(xml,'title'),homepage=element(xml,'homepage');
+ if(title!==p.title||(element(xml,'author')??'')!==p.author||homepage===undefined)throw new Error('Plugin manifest metadata changed: '+p.path);
+ manifestRows.push({id:p.id,homepage,version:element(xml,'version')??''});
+}
+const excludedPlugins=[...new Set(catalog.excluded.map(e=>e.pluginId))].map(id=>{
+ const p=bundledReview.plugins.find(x=>x.id===id);
+ if(!p||p.scope!=='excluded'||catalog.plugins.some(x=>x.id===id))throw new Error('Unexpected excluded plugin '+id);
+ return {id,title:p.title,author:p.author,reason:catalog.excluded.find(e=>e.pluginId===id).reason};
+});
+if(catalog.plugins.some(p=>!manifestRows.some(r=>r.id===p.id)))throw new Error('A selected plugin has no manifest');
+const pluginManifests={packId,version:catalog.version,sourceRevision:catalog.source.revision,engineVersion:catalog.source.engineVersion,
+ plugins:manifestRows,excluded:excludedPlugins};
+const manifestsOutput=new URL('../src/generated/plugin-manifests.json',import.meta.url),manifestsJson=JSON.stringify(pluginManifests,null,2)+'\n';
+if(process.argv.includes('--check')){if(await readFile(manifestsOutput,'utf8')!==manifestsJson)throw new Error('Generated plugin manifests are stale.');}else await writeFile(manifestsOutput,manifestsJson);
+
 execFileSync('python3', [fileURLToPath(new URL('../../scripts/static-ground-art.py', import.meta.url)), ...(process.argv.includes('--check') ? ['--check'] : [])], {stdio:'inherit'});
