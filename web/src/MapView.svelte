@@ -42,8 +42,10 @@
   import PanelFrame from './PanelFrame.svelte';
   import MapOverview from './MapOverview.svelte';
   import { centreOn, loadOverviewPreference, saveOverviewPreference, type OverviewPlan } from './lib/map-overview.ts';
-  let { followingTrainId=$bindable(),informationTrainId,oninformationselect, model, view, live, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,deploymentPreview,ondeploymentpick, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet }:
-    {followingTrainId?:string;informationTrainId?:string;oninformationselect:(id:string)=>void; model: ShellModel; view: ShellState; live: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;deploymentPreview?:import('./generated/contracts.ts').FleetDeploymentPreview;ondeploymentpick:(p:Position)=>void; ontool: (tool: Tool) => void; onselect: (selection: Selection | undefined) => void; onclose: () => void; oncatalog: () => void; onpassage: () => void; onfleet: (source: HTMLButtonElement) => void; onclock: (kind: 'run' | 'pause' | 'step') => void } = $props();
+  let { followingTrainId=$bindable(),informationTrainId,oninformationselect, model, view, live, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,deploymentPreview,ondeploymentpick, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, ticker }:
+    {followingTrainId?:string;informationTrainId?:string;oninformationselect:(id:string)=>void; model: ShellModel; view: ShellState; live: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;deploymentPreview?:import('./generated/contracts.ts').FleetDeploymentPreview;ondeploymentpick:(p:Position)=>void; ontool: (tool: Tool) => void; onselect: (selection: Selection | undefined) => void; onclose: () => void; oncatalog: () => void; onpassage: () => void; onfleet: (source: HTMLButtonElement) => void; onclock: (kind: 'run' | 'pause' | 'step') => void;
+    /** P9-08 news ticker (OWNER-NEWS-TICKER-2026-12-08), drawn first in the map controls so it floats to their left. */
+    ticker?: import('svelte').Snippet } = $props();
   const text = $derived(messages[view.locale]);
   const liveScene = $derived((view.connection === 'ready' || view.connection === 'loading' && view.connectionStage === 'synchronizing') && !!view.read && !view.leaving && !view.signedOut);
   let canvas: HTMLCanvasElement;
@@ -581,6 +583,7 @@
   </div>
   {#if !terrain}<span id="terrain-unavailable" class="sr-only">{text.terrainUnavailable}</span>{/if}
   <div class="map-navigation" class:beside-panel={!!panel}>
+    {@render ticker?.()}
     <button aria-label={text.zoomOut} onclick={() => zoomStep(-.25)}>−</button><span class="zoom-level" aria-label={text.zoomLevel}>{zoomPercent}%</span><button aria-label={text.zoomIn} onclick={() => zoomStep(.25)}>＋</button><button onclick={home}>{text.homeMap}</button>
     {#if view.read && heightCut < cutLevels-1}<span class="height-cut-status" data-testid="height-cut-status">{text.heightCut}: {heightCutText(heightCut)}</span>{/if}
     <span class="sr-only" aria-live="polite" data-testid="height-cut-announcement">{view.read ? `${text.heightCut}: ${heightCutText(heightCut)}` : ''}</span>

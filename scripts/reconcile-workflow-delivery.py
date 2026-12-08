@@ -5,9 +5,11 @@ Delivered slices: P9-03 (menus, toolbar, shortcuts), P9-04 (clock speeds and fas
 its Fastest gate is re-derived from doc/parity/clock-rate-results.json, the recorded
 TerrainTransportProbe --clock-rates measurements), P9-05 (appearance modes, joined to
 the P9-02 appearanceState/appearanceSwitch fixtures) and P9-06 (map view options, joined to the
-P9-02 heightCut, pan and options fixtures) and P9-07 (train tracking, View → Map and the embedded
+P9-02 heightCut, pan and options fixtures), P9-07 (train tracking, View → Map and the embedded
 minimap; P9-02 has no fixture family for it, so the record binds actions, rows and the local minimap
-switch read from its production module).
+switch read from its production module) and P9-08 (messages and error presentation, joined to the
+P9-02 messages fixtures and the message options, with the status-line timing re-derived in closed
+form, plus the owner-directed news ticker).
 
 The P9-01 workflow review and the P9-02 fixtures are source specifications. This script
 overlays runtime destinations on them, one P9 step at a time: every action the review
@@ -42,6 +44,7 @@ CLOCK_RESULTS = 'doc/parity/clock-rate-results.json'
 APPEARANCE_DOC = 'doc/web-parity-workflow-appearance.md'
 MAP_VIEW_DOC = 'doc/web-parity-workflow-map-view.md'
 TRACKING_DOC = 'doc/web-parity-workflow-tracking.md'
+MESSAGES_DOC = 'doc/web-parity-workflow-messages.md'
 DELIVERED_STEPS = ('P9-03', 'P9-04')
 
 
@@ -862,6 +865,203 @@ def build_tracking(review):
     }
 
 
+# ---- P9-08: messages and error presentation --------------------------------------------------
+MESSAGE_CORE = [UI + 'lib/messages.ts', UI + 'App.svelte', UT + 'messages.test.ts', BR + 'messages.spec.ts', MESSAGES_DOC]
+MESSAGE_DESTINATIONS = {
+    'style': ('ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Error message display: '
+              'Show a message box / Show in the status bar, local per browser, default the status bar (P9-D005, P9-08-A02)',
+              MESSAGE_CORE + [UI + 'MessageSettings.svelte']),
+    'display-time': ('ConfigDialog msgStatusLength TrackBar (1..10, GlobalOptions.messageDisplayTime 3) → the Display time slider, enabled only for '
+                     'the status bar, local per browser; a stored value outside 1..10 falls back to 3 (P9-F014)', MESSAGE_CORE + [UI + 'MessageSettings.svelte']),
+    'status-timer': ('MainWindow.updateStatusBar on the 500 ms timerStatusBarUpdate → the status line clears on the first 500 ms tick strictly after '
+                     'the display time; a new message restarts it (statusText)', MESSAGE_CORE),
+    'error-ok': ('ErrorMessageBox OK (okButton, DialogResult.OK) → OK in the Error dialog and on each persistent message; Escape also closes the '
+                 'dialog and focus returns to its opener (P9-08-A01, P9-08-A03)', MESSAGE_CORE + [UI + 'ErrorDetails.svelte']),
+    'error-detail': ('ErrorMessageBox detail (read-only, multiline, message and every inner exception\'s stack) → the read-only error details with '
+                     'the build, protocol, content-set and world identity and the recent messages, with Copy details (MAN-O11, P9-08-A03)',
+                     MESSAGE_CORE + [UI + 'ErrorDetails.svelte', UI + 'lib/app-identity.ts']),
+    'progress': ('Splash.updateMessage (ProgressHandler during Core.init plugin loading) → the session gate\'s live loading, connecting and '
+                 'synchronizing status; bundled content needs no per-plugin progress (P9-08-A06)', [UI + 'SessionGate.svelte', BR + 'session-lifecycle.spec.ts', MESSAGES_DOC]),
+}
+_CONFIG = r'core/framework/ConfigDialog\.cs'
+_BOX = r'core/framework/ErrorMessageBox\.cs'
+MESSAGE_RULES = [
+    (rf'^(ui|surface):{_CONFIG}:(\d+:this\.radio(Status|MsgBox):CheckedChanged|control:this\.radio(Status|MsgBox) =|delegate:new System\.EventHandler\(this\.onRadioMsgStyle\))', 'style'),
+    (rf'^surface:{_CONFIG}:control:this\.msgStatusLength =', 'display-time'),
+    (r'^surface:core/framework/MainWindow\.cs:delegate:new System\.EventHandler\(this\.updateStatusBar\)', 'status-timer'),
+    (rf'^(ui|surface):{_BOX}:(\d+:this\.okButton:Click|control:this\.okButton =|delegate:new System\.EventHandler\(this\.okButton_Click\)|dialog-result:this\.okButton\.DialogResult)', 'error-ok'),
+    (rf'^surface:{_BOX}:control:this\.detail =', 'error-detail'),
+    (r'^surface:core/framework/MainWindow\.cs:delegate:new ProgressHandler\(s\.updateMessage\)', 'progress'),
+]
+MESSAGE_OPTIONS = {
+    'opt-show-error-message-box': ('showErrorMessageBox', 'style', 'status'),
+    'opt-message-display-time': ('messageDisplayTime', 'displayTime', 3),
+    'opt-display-time-zero': ('messageDisplayTime', 'displayTime', 3),
+    'opt-display-time-eleven': ('messageDisplayTime', 'displayTime', 3),
+    'opt-display-time-ten': ('messageDisplayTime', 'displayTime', 10),
+}
+MESSAGE_ADAPTATIONS = [
+    {'id': 'P9-08-A01', 'topic': 'Message box style (P9-D005)',
+     'source': 'showError opens a modal MessageBox (Stop icon, OK, ProductName caption); the modal loop also stops the clock timer.',
+     'port': 'A persistent, non-modal message with the error icon and OK, announced as an alert, among the notices at the lower left. It never takes '
+             'focus or pauses shared time; the newest four show and older ones surface as these are dismissed.'},
+    {'id': 'P9-08-A02', 'topic': 'Settings controls',
+     'source': 'ConfigDialog groupBox1 エラーメッセージの表示: two radio buttons and a TrackBar, applied on OK into the application options file.',
+     'port': 'A select with the two source choices and a 1–10 s slider (disabled for the message box), applied at once and kept in localStorage '
+             '(freetrain-online.messages.v1) with a per-field fallback. The shell keeps its controls square, so the radio pair is a select.'},
+    {'id': 'P9-08-A03', 'topic': 'ErrorMessageBox and bug reports (MAN-O11/W12)',
+     'source': 'Unhandled exceptions open ErrorMessageBox (エラーが発生しました, the message and stacks, OK) and write errorreport_*.log and '
+               'errordata_*.ftgt beside the executable; a 「バグを報告する」 link to the retired wiki is hidden.',
+     'port': 'An unexpected browser error (window error or unhandled rejection; cancellations excluded) is always a persistent message with Details. '
+             'The Error dialog shows a read-only, copyable report: build, protocol, content set and packs, world epoch/revision/ruleset, role, game '
+             'time, language, browser, the error and its causes, the 20 newest messages and a prompt for the steps. Only a real unexpected error '
+             'opens it. No files are written, the world itself is never included, and no report site is linked.'},
+    {'id': 'P9-08-A04', 'topic': 'Command results and connection failures',
+     'source': 'Controllers call showError for rule failures; a local game has no server confirmation or connection.',
+     'port': 'Every rejected command and connection failure (unavailable, unresolved, failed leave) is one error message, read synchronously from '
+             'the shell model so none is lost. "Confirmed by server" is a status-line confirmation with the same display time (formerly a fixed '
+             '4 s) and stays out of the history. Rejections also stay beside the tool or panel edit that caused them.'},
+    {'id': 'P9-08-A05', 'topic': 'News ticker (port addition, OWNER-NEWS-TICKER-2026-12-08)',
+     'source': 'ExAV keeps no message history: a status message is gone once it clears.',
+     'port': 'An unlabelled box (at most 600 px, narrowing with the window) floating left of the map controls shows exactly one message, the latest, with its '
+             'game time. Clicking it expands a read-only, '
+             'scrollable text area of up to 200 messages, newest first: rejections, connection and unexpected errors, clock halts and the P8 '
+             'rescue, loan and market notices. Settings → Show news ticker hides it, per browser, default on. It is not a live region, so each '
+             'message is announced once by the status line or its own notice.'},
+    {'id': 'P9-08-A06', 'topic': 'Start-up progress',
+     'source': 'Splash.updateMessage shows plugin-loading progress during Core.init.',
+     'port': 'Content is bundled, so there is no per-plugin progress; the session gate\'s polite status reports loading, connecting and synchronizing.'},
+    {'id': 'P9-08-A07', 'topic': 'Repeated client errors',
+     'source': 'Each unhandled exception opens its own modal box.',
+     'port': 'The same unexpected error again within 5 s is not posted twice, so a failure that repeats every frame cannot flood the messages.'},
+]
+MESSAGE_FINDINGS = [
+    {'id': 'P9-08-F001', 'finding': 'ErrorMessageBox joins the message and stacks with "\\n", which a Windows multiline TextBox does not break on '
+                                    '(it needs "\\r\\n"), so the details ran together. Presentation only; the port shows each part on its own line.'},
+    {'id': 'P9-08-F002', 'finding': 'MainWindow.statusText always sets the error icon, so the non-error writers are shown as errors too: '
+                                    'LandValueInspector (地価：…, the MAN-W10 land-value report left to P9-12) and Mountain2Controller (… - 修正しました). '
+                                    'The port shows the icon for errors only; confirmations and notices have none.'},
+]
+MESSAGE_ROWS = {
+    'MAN-A15': ('partial', ['P9-09', 'P9-14'], 'The error-message presentation and display time are local Settings beside the shared bankruptcy controls; '
+                                               'labels, fonts and poles were delivered earlier. Effects remain with P9-09 and the remaining options with P9-14.'),
+    'MAN-M06': ('partial', ['P9-09', 'P9-14'], 'Options → error-message presentation is delivered (P9-D005); station-name visibility was delivered earlier. '
+                                               'Sound effects remain with P9-09 and the option sweep with P9-14; BGM stays deferred.'),
+    'MAN-O11': ('partial', ['P9-13'], 'Error details carry the build, protocol and content-set identity, the error and its causes, recent messages and a '
+                                      'steps prompt, as selectable, copyable text. About and installed-content diagnostics remain with P9-13.'),
+    'MAN-W12': ('partial', ['P9-13', 'P9-HELP'], 'Operation failures are explained in the status line, persistent messages and the ticker history, and an '
+                                                 'error report gives what a bug report needs. Incompatible-save diagnosis stays with P9-13/P10; the help text with P9-HELP.'),
+}
+MESSAGE_TEXTS = {
+    'core/framework/ErrorMessageBox.cs': 'this.Text エラー → errorTitle; msg エラーが発生しました → errorOccurred; okButton &OK → messageOk; the detail '
+                                         'placeholder becomes the report; linkLabel1 バグを報告する and its wiki TargetUrl are hidden in the source and not '
+                                         'reproduced; Name literals are designer identifiers.',
+    'core/framework/ErrorMessageBoxPartial.cs': 'ErrorReportName/ErrorDataName file names are replaced by Copy details (P9-08-A03); the detail.Text '
+                                                'concatenations become errorDetails (message, stack, each cause).',
+}
+MESSAGE_STORAGE = ("messagePreferencesKey = 'freetrain-online.messages.v1'",
+                   "defaultMessagePreferences: MessagePreferences = { style: 'status', displayTime: 3, ticker: true }",
+                   'export const statusTickMs = 500;', 'export const minDisplayTime = 1;', 'export const maxDisplayTime = 10;')
+
+
+def status_clear(case):
+    """Closed form: the first tick phase + k·500 > shown + N·1000 (statusBarTime < Now), from the last replacement."""
+    i = case['input']
+    shown = ([i['shownAtMs']] + i['replacedAtMs'])[-1]
+    deadline = shown + i['seconds'] * 1000
+    cleared = i['tickPhaseMs'] + ((deadline - i['tickPhaseMs']) // 500 + 1) * 500
+    return {'deadlineMs': deadline, 'clearedAtMs': cleared, 'visibleMs': cleared - i['shownAtMs']}
+
+
+def build_messages(review, fixtures):
+    compiled = [(re.compile(p), d) for p, d in MESSAGE_RULES]
+    used, actions = set(), []
+    for action in review['actions']:
+        if action.get('step') != 'P9-08' or action['disposition'] not in ('p9-residue', 'p9-closure'):
+            continue
+        local = action['id'][len(M):]
+        match = next(((i, d) for i, (p, d) in enumerate(compiled) if p.search(local)), None)
+        if match is None:
+            raise ValueError('Unbound P9-08 action: ' + action['id'])
+        used.add(match[0])
+        actions.append({'id': action['id'], 'disposition': action['disposition'], 'binding': match[1],
+                        'destination': MESSAGE_DESTINATIONS[match[1]][0]})
+    unused = [MESSAGE_RULES[i][0] for i in range(len(MESSAGE_RULES)) if i not in used]
+    if unused:
+        raise ValueError('Rule matches nothing: ' + unused[0])
+    step = review['steps']['P9-08']
+    counts = {'residue': sum(a['disposition'] == 'p9-residue' for a in actions), 'closure': sum(a['disposition'] == 'p9-closure' for a in actions)}
+    if counts != {'residue': step['residueActions'], 'closure': step['closureActions']}:
+        raise ValueError(f'P9-08 denominators changed: {counts}')
+    if sorted(MESSAGE_ROWS) != sorted(step['rows']):
+        raise ValueError('P9-08 rows differ from the review')
+    if sorted(step['decisions']) != ['P9-D005', 'P9-D017']:
+        raise ValueError('P9-08 decisions changed')
+    texts = [t for t in review['texts'] if t.get('consumer') == 'P9-08']
+    if sum(t['count'] for t in texts) != step.get('consumerTexts', 0) or sorted(t['path'] for t in texts) != sorted(MESSAGE_TEXTS):
+        raise ValueError('P9-08 consumer texts changed')
+    for binding, (_, witnesses) in (MESSAGE_DESTINATIONS | {'ticker': ('', [UI + 'NewsTicker.svelte', UI + 'MapView.svelte'])}).items():
+        for path in witnesses:
+            if not (ROOT / path).exists():
+                raise ValueError(f'Missing witness for {binding}: {path}')
+    module = (ROOT / UI / 'lib/messages.ts').read_text(encoding='utf-8')
+    if any(text not in module for text in MESSAGE_STORAGE):
+        raise ValueError('The message preference is not local with the source defaults')
+    groups = fixtures['groups']
+    cases = {c['id']: c for c in groups['messages']['cases']}
+    timing = []
+    for case in cases.values():
+        if not case['id'].startswith('msg-'):
+            continue
+        derived = status_clear(case)
+        if derived != case['expected']['source']:
+            raise ValueError('Status timing differs from the fixture: ' + case['id'])
+        timing.append({'fixture': case['id'], **derived})
+    for case_id, presentation in (('error-status-mode', 'timed'), ('error-box-mode', 'persistent')):
+        adapted = cases[case_id]['expected']['adapted']
+        if (adapted['presentation'], adapted['audibleCue'], adapted['announcement'], adapted['pausesSharedClock']) != (presentation, None, True, False):
+            raise ValueError('Message presentation differs from the fixture: ' + case_id)
+    if cases['plan-timed-message']['expected']['adapted']['clearedWithinMs'] != [3000, 3500] or \
+            cases['plan-persistent-message']['expected']['adapted']['dismissal'] != 'explicit':
+        raise ValueError('Message plan modes changed')
+    options = {c['id']: c for c in groups['options']['cases']}
+    for case_id, (field, _, value) in MESSAGE_OPTIONS.items():
+        case = options[case_id]
+        if case['input']['field'] != field:
+            raise ValueError('Option fixture field changed: ' + case_id)
+        expected = case['expected'].get('adapted') or case['expected']['source']
+        got = expected.get('value', expected.get('default'))
+        if case_id == 'opt-show-error-message-box':
+            got = 'status' if got == 'timed' else got
+        if got != value:
+            raise ValueError('Option default differs from the fixture: ' + case_id)
+    return {
+        'title': step['title'],
+        'status': 'delivered',
+        'deliveredOn': '2026-12-08',
+        'scope': 'bundled browser/portable',
+        'runtimeStatus': 'One local message system: a timed status line or persistent messages for errors, always-persistent unexpected errors with '
+                         'a copyable error report, silent cues with live announcements, and the owner-directed news ticker; no simulation, protocol, '
+                         'save or content change.',
+        'counts': {**counts, 'rows': len(MESSAGE_ROWS), 'consumerTexts': step.get('consumerTexts', 0),
+                   'fixtureCases': len(cases) + len(MESSAGE_OPTIONS)},
+        'decisions': step['decisions'] + ['OWNER-NEWS-TICKER-2026-12-08'],
+        'storage': {'key': 'freetrain-online.messages.v1', 'fallback': {'style': 'status', 'displayTime': 3, 'ticker': True}, 'displayTimeRange': [1, 10]},
+        'statusTiming': {'tickMs': 500, 'rule': 'cleared on the first tick strictly after shown + displayTime s', 'cases': timing},
+        'options': [{'fixture': k, 'source': v[0], 'preference': v[1], 'default': v[2]} for k, v in MESSAGE_OPTIONS.items()],
+        'ticker': {'owner': 'OWNER-NEWS-TICKER-2026-12-08', 'adaptation': 'P9-08-A05', 'placement': 'first in the map controls (left of zoom)',
+                   'collapsed': 'the latest message', 'expanded': 'read-only scrollable text area, newest first', 'history': 200,
+                   'setting': 'Settings → Show news ticker, local, default on', 'witnesses': [UI + 'NewsTicker.svelte', UI + 'MapView.svelte'] + MESSAGE_CORE},
+        'fixtures': {'messages': sorted(cases), 'options': sorted(MESSAGE_OPTIONS)},
+        'adaptations': MESSAGE_ADAPTATIONS,
+        'findings': MESSAGE_FINDINGS,
+        'rows': [{'id': k, 'status': v[0], 'remaining': v[1], 'evidence': v[2]} for k, v in MESSAGE_ROWS.items()],
+        'texts': [{'path': t['path'], 'count': t['count'], 'disposition': MESSAGE_TEXTS[t['path']], 'step': t['step']} for t in texts],
+        'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in MESSAGE_DESTINATIONS.items()},
+        'actions': actions,
+    }
+
+
 def fixture_texts(fixtures):
     """Map every menu source id used by the port to its literal P9-02 fixture text."""
     cases = {c['id']: c for c in fixtures['groups']['menus']['cases']}
@@ -1019,7 +1219,7 @@ def build():
             'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in DESTINATIONS.items()},
             'actions': actions,
         }, 'P9-04': build_clock(review, fixtures), 'P9-05': build_appearance(review, fixtures),
-            'P9-06': build_map_view(review, fixtures), 'P9-07': build_tracking(review)},
+            'P9-06': build_map_view(review, fixtures), 'P9-07': build_tracking(review), 'P9-08': build_messages(review, fixtures)},
         'inputs': [{'path': p, 'sha256': sha(p)} for p in (REVIEW, FIXTURES, CLOCK_RESULTS)],
     }
 
@@ -1053,6 +1253,9 @@ def main(argv=None):
     t = record['slices']['P9-07']
     print(f"P9-07: {t['counts']['residue']} residue + {t['counts']['closure']} closure actions, {len(t['rows'])} rows, "
           f"{len(t['adaptations'])} adaptations")
+    m = record['slices']['P9-08']
+    print(f"P9-08: {m['counts']['residue']} residue + {m['counts']['closure']} closure actions, {m['counts']['fixtureCases']} fixture cases, "
+          f"{len(m['rows'])} rows, {len(m['adaptations'])} adaptations")
 
 
 if __name__ == '__main__':

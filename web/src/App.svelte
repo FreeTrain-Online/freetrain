@@ -36,7 +36,7 @@
   import { onMount, tick, untrack } from 'svelte';
   import { appName, messages, persistLocale, initialLocale } from './lib/localization.ts';
   import { createShellModel, catalog } from './lib/shell-model.ts';
-  import { createRemoteSessionClient, leaveGame } from './lib/remote-session-client.ts';
+  import { createRemoteSessionClient, leaveGame, protocolVersion } from './lib/remote-session-client.ts';
   import { installTestObservation } from './lib/test-observation.ts';
   import { createBrowserAudio } from './lib/browser-audio.ts';
   import DecisionModal from './DecisionModal.svelte';
@@ -57,6 +57,12 @@
   import FleetControllerAssignment from './FleetControllerAssignment.svelte';
   import FleetControls from './FleetControls.svelte';
   import MapView from './MapView.svelte';
+  import NewsTicker from './NewsTicker.svelte';
+  import ErrorDetails from './ErrorDetails.svelte';
+  import MessageSettings from './MessageSettings.svelte';
+  import { dismissMessage, emptyMessages, errorDetails, errorReport, isRejection, loadMessagePreferences, postMessage, repeatsLatest, saveMessagePreferences, statusTickMs, tickMessages, tickerLine, visibleBoxes, type Message, type MessageInput, type MessageState } from './lib/messages.ts';
+  import { buildIdentity } from './lib/app-identity.ts';
+  import type { Locale, Messages } from './lib/localization.ts';
   import PanelFrame from './PanelFrame.svelte';
   import BuildingCatalog from './BuildingCatalog.svelte';
   import { speedLimitAt } from './lib/speed-limit-display.ts';
@@ -100,6 +106,26 @@
   let showBankruptcyMessage=$state(loadBankruptcyMessage());
   let bankruptcyNotices=$state<{id:string;rescue:AccountRescue}[]>([]);
   const rescueTracker=createRescueTracker();
+  // P9-08 (P9-D005, P9-D017): one local message system. Errors go to the timed status line or to
+  // persistent messages by preference; unexpected client errors are always persistent with details
+  // (ErrorMessageBox). Every message also enters the news ticker's history (OWNER-NEWS-TICKER-2026-12-08).
+  type MessageText = (text: Messages, locale: Locale) => string;
+  let messagePreferences = $state(loadMessagePreferences());
+  let messageState = $state.raw<MessageState<MessageText>>(emptyMessages());
+  let errorReportOpen = $state<{ message?: string; details?: string }>();
+  let errorReportOrigin: HTMLElement | undefined;
+  $effect(() => { saveMessagePreferences($state.snapshot(messagePreferences)); });
+  function post(input: MessageInput<MessageText>) { messageState = postMessage(messageState, input, messagePreferences, Date.now()); }
+  function gameMinute() { const current = model.state.read; return current && (isReferenceWorld(current) || isTerrainWorld(current) || isMixedWorld(current)) ? current.tick : undefined; }
+  function messageLine(m: Message<MessageText>) { return tickerLine(m.text(text, view.locale), m.gameMinute ? formatStatusClock(m.gameMinute, view.locale) : undefined); }
+  function reportClientError(error: unknown) {
+    const message = error instanceof Error ? error.message : typeof error === 'string' ? error : String(error);
+    const details = errorDetails(error);
+    const render: MessageText = t => t.unexpectedError.replace('{message}', message);
+    if (repeatsLatest(messageState, { source: 'client', key: render(messages.en, 'en') }, m => m.text(messages.en, 'en'), Date.now())) return;
+    post({ kind: 'error', source: 'client', text: render, details, gameMinute: gameMinute() });
+  }
+  function openErrorReport(source: HTMLElement | undefined, error: { message?: string; details?: string }) { errorReportOrigin = source; errorReportOpen = error; }
   let colorDraft=$state<{configuration:import('./generated/contracts.ts').FleetColorTest;expectedRevision:string;epoch:string}>();
   let informationStationId=$state<string>();
   let informationTrainId=$state<string>(),followingTrainId=$state<string>();
@@ -126,12 +152,6 @@
   let menuLeft = $state(0);
   let menuTop = $state(0);
   let scheme = $state<Scheme>(initialScheme());
-  const feedbackCode = $derived(view.feedback);
-  let successExpired = $state(false);
-  $effect(() => {
-    successExpired = false;
-    if (feedbackCode === 'accepted') { const timer = setTimeout(() => { successExpired = true; }, 4000); return () => clearTimeout(timer); }
-  });
   let savedSlot = $state('slot1');
   let navigation = $state<(() => void) | undefined>();
   let previousEpoch: string | undefined;
@@ -179,6 +199,16 @@
   const draftConflict = $derived(view.draftDirty && (!draftStation || draftStation.revision !== view.draftRevision));
   const canApply = $derived(!(mixed ? clockDisabled : disabled) && !view.composing && !!view.draft.trim() && !draftConflict);
   const selected = $derived(catalog.find(item => item.id === view.selectedBuilding)!);
+  const errorReportText = $derived(errorReportOpen ? errorReport(
+    { app: appName, build: buildIdentity, protocol: protocolVersion, locale: view.locale, userAgent: navigator.userAgent, contentSet: enabledContentHash || undefined,
+      packs: enabledPacks.map(p => p.id), worldEpoch: read?.worldEpoch, revision: read?.revision, ruleset: read?.ruleset, role: view.role,
+      gameTime: gameMinute() ? formatStatusClock(gameMinute()!, view.locale) : undefined },
+    { title: text.reportTitle, build: text.reportBuild, protocol: text.reportProtocol, contentSet: text.reportContentSet, packs: text.reportPacks, world: text.reportWorld,
+      role: text.reportRole, gameTime: text.reportGameTime, locale: text.reportLocale, browser: text.reportBrowser, reported: text.reportReported, error: text.reportError,
+      recent: text.reportRecent, steps: text.reportSteps, none: text.reportNone },
+    { message: errorReportOpen.message, details: errorReportOpen.details, recent: messageState.history.slice(0, 20).map(messageLine), reportedAt: new Date() }) : '');
+  const tickerLines = $derived(messageState.history.map(messageLine));
+  const statusMessage = $derived(messageState.status?.message);
   $effect(() => persistLocale(view.locale));
   $effect(() => applyScheme(scheme));
   $effect(() => { if (view.connection !== 'ready') audio.cancel(); });
@@ -193,18 +223,28 @@
     const current=read,fresh=rescueTracker.observe(current);
     if(!fresh.length||!showBankruptcyMessage)return;
     // Newest last; a burst keeps the latest four so the map stays usable.
-    untrack(()=>{bankruptcyNotices=[...bankruptcyNotices,...fresh.map(r=>({id:`${current!.worldEpoch}:${r.sequence}`,rescue:r}))].slice(-4);});
+    untrack(()=>{bankruptcyNotices=[...bankruptcyNotices,...fresh.map(r=>({id:`${current!.worldEpoch}:${r.sequence}`,rescue:r}))].slice(-4);
+      for(const r of fresh)post({kind:'notice',source:'economy',historyOnly:true,gameMinute:gameMinute(),text:(t,locale)=>rescueNoticeText(r,t,locale)});});
   });
   $effect(() => { if(!showBankruptcyMessage) bankruptcyNotices=[]; });
   $effect(() => {
     const current=read,fresh=loanWarnings.observe(current);
     if(!fresh.length)return;
-    untrack(()=>{loanNotices=[...loanNotices,...fresh.map(l=>({id:`${current!.worldEpoch}:${l.id}:${l.dueMinute}`,due:l.dueMinute}))].slice(-4);});
+    untrack(()=>{loanNotices=[...loanNotices,...fresh.map(l=>({id:`${current!.worldEpoch}:${l.id}:${l.dueMinute}`,due:l.dueMinute}))].slice(-4);
+      for(const l of fresh)post({kind:'notice',source:'economy',historyOnly:true,gameMinute:gameMinute(),text:t=>t.bankLoanWarning.replace('{date}',formatBankDate(l.dueMinute))});});
   });
   $effect(() => {
     const current=read,fresh=marketNews.observe(current);
     if(!fresh.length)return;
-    untrack(()=>{newsNotices=[...newsNotices,...fresh.map(entry=>({id:`${current!.worldEpoch}:${entry.sequence}`,entry}))].slice(-4);});
+    untrack(()=>{newsNotices=[...newsNotices,...fresh.map(entry=>({id:`${current!.worldEpoch}:${entry.sequence}`,entry}))].slice(-4);
+      for(const entry of fresh)post({kind:'notice',source:'economy',historyOnly:true,gameMinute:gameMinute(),text:(t,locale)=>t.sharesNewsNotice.replace('{text}',newsLines(entry,locale as Locale).join(' / '))});});
+  });
+  // P9-08: a clock halt keeps its approved chip in the command bar and enters the ticker history once.
+  let priorHalt: string | undefined;
+  $effect(() => {
+    const reason = read?.paused ? read.haltReason ?? undefined : undefined;
+    if (reason && reason !== priorHalt) untrack(() => post({ kind: 'error', source: 'clock', historyOnly: true, gameMinute: gameMinute(), text: t => t[haltMessages[reason]] ?? t.haltMinuteRejected }));
+    priorHalt = reason;
   });
   let priorCityInspection:FixedCityInspection|undefined;
   $effect(()=>{
@@ -427,7 +467,22 @@
   $effect(() => { if (live) { void tick().then(() => map?.focusMap()); } });
   onMount(() => {
     const stopObservation = installTestObservation(() => ({ connection: model.state.connection, state: model.state.read }));
-    const unsubscribe = model.subscribe(next => { view = next; });
+    // Every command result and connection failure is one message, read synchronously so none is lost.
+    const unsubscribe = model.subscribe(next => {
+      const previous = view.feedback; view = next;
+      if (next.feedback === previous) return;
+      if (next.feedback === 'accepted') post({ kind: 'info', source: 'command', transient: true, text: t => t.accepted });
+      else if (isRejection(next.feedback)) {
+        const code = next.feedback;
+        post({ kind: 'error', source: code === 'unavailable' || code === 'unresolved' || code === 'leaveFailed' ? 'connection' : 'command', gameMinute: gameMinute(), text: t => t[code] });
+      } else if (next.feedback === 'waiting') messageState = { ...messageState, status: undefined }; // A new command supersedes the status line; history keeps the old message.
+    });
+    // MainWindow.timerStatusBarUpdate: a 500 ms tick clears an expired status message.
+    const statusTimer = setInterval(() => { messageState = tickMessages(messageState, Date.now()); }, statusTickMs);
+    // Driver.threadExceptionHandler → ErrorMessageBox. Cancellations and opaque cross-origin errors carry nothing to report.
+    const pageError = (event: ErrorEvent) => { if (event.error !== undefined || event.message !== 'Script error.') reportClientError(event.error ?? event.message); };
+    const rejection = (event: PromiseRejectionEvent) => { if (!(event.reason instanceof DOMException && event.reason.name === 'AbortError')) reportClientError(event.reason); };
+    window.addEventListener('error', pageError); window.addEventListener('unhandledrejection', rejection);
     const audioVisibility = () => { if (document.hidden) audio.cancel(); };
     document.addEventListener('visibilitychange', audioVisibility);
     const pagehide = (event: PageTransitionEvent) => { if (!event.persisted) dispose(); };
@@ -439,7 +494,7 @@
     };
     viewport(); window.addEventListener('resize', viewport); window.visualViewport?.addEventListener('resize', viewport); window.visualViewport?.addEventListener('scroll', viewport);
     window.addEventListener('pagehide', pagehide); document.addEventListener('focusin', uiFocus);
-    return () => { stopObservation(); document.removeEventListener('visibilitychange', audioVisibility); window.removeEventListener('resize', viewport); window.visualViewport?.removeEventListener('scroll', viewport); window.visualViewport?.removeEventListener('resize', viewport); window.removeEventListener('pagehide', pagehide); document.removeEventListener('focusin', uiFocus); unsubscribe(); dispose(); };
+    return () => { clearInterval(statusTimer); window.removeEventListener('error', pageError); window.removeEventListener('unhandledrejection', rejection); stopObservation(); document.removeEventListener('visibilitychange', audioVisibility); window.removeEventListener('resize', viewport); window.visualViewport?.removeEventListener('scroll', viewport); window.visualViewport?.removeEventListener('resize', viewport); window.removeEventListener('pagehide', pagehide); document.removeEventListener('focusin', uiFocus); unsubscribe(); dispose(); };
   });
 </script>
 
@@ -478,7 +533,9 @@
     </div>
   {/if}
   <main class="map-stage" class:fleet-open={panel==='fleet'} class:fleet-picking={panel==='fleet'&&deploymentPicking} class:with-catalog={live && catalogOpen && !panel}>
-    <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} informationTrainId={informationTrainId} oninformationselect={chooseInformationTrain} inputSuspended={synchronizing || !!menu || !!navigation || creditsOpen || !!optionalCredits || licenseOpen} selection={mapSelection} ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{catalogOpen=false;}} oncatalog={showCatalog} onfleet={source => openPanel('fleet', source)}/>
+    <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} informationTrainId={informationTrainId} oninformationselect={chooseInformationTrain} inputSuspended={synchronizing || !!menu || !!navigation || creditsOpen || !!optionalCredits || licenseOpen} selection={mapSelection} ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{catalogOpen=false;}} oncatalog={showCatalog} onfleet={source => openPanel('fleet', source)}>
+      {#snippet ticker()}{#if messagePreferences.ticker}<NewsTicker lines={tickerLines} latestKind={messageState.history[0]?.kind} {text}/>{/if}{/snippet}
+    </MapView>
     {#if live && menu}
       <button class="menu-dismiss" tabindex="-1" aria-label={text.closeMenu} onpointerdown={event => { event.preventDefault(); if (menu === 'clock') map.suspendInput(); else map.resetInteraction(); }} onclick={closeMenu}></button>
       <nav id="game-menu" class="game-menu" class:clock-menu={menu === 'clock'} aria-label={menu === 'list' ? text.menu : menu === 'clock' ? text.gameSpeed : text[menuBar.find(g => g.id === menu)!.labelKey]} use:toolbar={'vertical'} use:menuArrows style:left={`${menuLeft}px`} style:top={`${menuTop}px`}>
@@ -629,6 +686,7 @@
           <LanguageSelect locale={view.locale} onchange={model.setLocale}/>
           <TrainColorControls {model} {view} bind:draft={colorDraft}/>
           <BellControls locale={view.locale}/>
+          <MessageSettings bind:preferences={messagePreferences} {text}/>
           <BankruptcySettings {model} {view} bind:draft={bankruptcyDraft} bind:showMessage={showBankruptcyMessage}/>
           <button onclick={async () => { if (soundEnabled) { audio.disable(); soundEnabled = false; } else { soundEnabled = await audio.enable(); soundFailed = !soundEnabled; } }}>{soundEnabled ? text.disableSound : text.enableSound}</button><p data-testid="sound-feedback">{soundFailed ? text.soundFailed : soundEnabled ? text.soundOn : text.soundOff}</p>
         {:else if panel === 'development'}
@@ -679,10 +737,12 @@
       {#snippet actions()}<button class="primary" onclick={() => { optionalCredits = undefined; }}>{text.closeDialog}</button>{/snippet}
     </DecisionModal>
   {/if}
+  {#if errorReportOpen}<ErrorDetails report={errorReportText} {text} onclose={() => { errorReportOpen = undefined; const origin = errorReportOrigin; errorReportOrigin = undefined; if (origin?.isConnected) void tick().then(() => origin.focus({ preventScroll: true })); }}/>{/if}
   {#if live && creditsOpen}<CreditsDialog locale={view.locale} onclose={() => { creditsOpen = false; }}/>{/if}
   {#if live && licenseOpen}<LicenseDialog locale={view.locale} onclose={() => { licenseOpen = false; }}/>{/if}
-  {#if live}<p id="mutation-help" class="sr-only">{reference ? worldHint : text.observerHint}</p><p class="command-feedback" role="status" aria-live="polite" aria-atomic="true">{view.draftInterrupted ? text.draftInterrupted + ' ' : ''}{view.feedback === 'idle' || successExpired ? '' : text[view.feedback]}</p>
+  {#if live}<p id="mutation-help" class="sr-only">{reference ? worldHint : text.observerHint}</p><p class="command-feedback" class:error={statusMessage?.kind === 'error'} data-error-cue={text.messageErrorPrefix} role="status" aria-live="polite" aria-atomic="true">{view.draftInterrupted ? text.draftInterrupted + ' ' : ''}{statusMessage ? statusMessage.text(text, view.locale) : view.feedback === 'waiting' ? text.waiting : ''}</p>
     <section class="bankruptcy-notices" aria-label={text.economyNotices} aria-live="polite" data-testid="bankruptcy-notices">
+      {#each visibleBoxes(messageState) as box (box.id)}<p class="bankruptcy-notice message-box" role="alert" data-testid="message-box" data-source={box.source}><span class="message-icon" aria-hidden="true"></span><span><span class="sr-only">{text.messageErrorPrefix}</span>{box.text(text, view.locale)}</span>{#if box.details !== undefined}<button type="button" onclick={event => openErrorReport(event.currentTarget, { message: box.text(text, view.locale), details: box.details })}>{text.messageDetails}</button>{/if}<button type="button" aria-label={text.messageDismiss} onclick={() => { messageState = dismissMessage(messageState, box.id); }}>{text.messageOk}</button></p>{/each}
       {#each bankruptcyNotices as notice (notice.id)}<p class="bankruptcy-notice" data-sequence={notice.rescue.sequence}><span>{rescueNoticeText(notice.rescue,text,view.locale)}</span><button type="button" aria-label={text.bankruptcyDismiss} onclick={() => { bankruptcyNotices = bankruptcyNotices.filter(n => n.id !== notice.id); }}>×</button></p>{/each}
       {#each newsNotices as notice (notice.id)}<p class="bankruptcy-notice news-notice" data-testid="shares-news-notice" data-sequence={notice.entry.sequence} data-event={notice.entry.event}><span>{text.sharesNewsNotice.replace('{text}',newsLines(notice.entry,view.locale).join(' / '))}</span><button type="button" aria-label={text.bankruptcyDismiss} onclick={() => { newsNotices = newsNotices.filter(n => n.id !== notice.id); }}>×</button></p>{/each}
       {#each loanNotices as notice (notice.id)}<p class="bankruptcy-notice bank-notice" data-testid="bank-notice" data-due={notice.due}><span>{text.bankLoanWarning.replace('{date}',formatBankDate(notice.due))}</span><button type="button" aria-label={text.bankruptcyDismiss} onclick={() => { loanNotices = loanNotices.filter(n => n.id !== notice.id); }}>×</button></p>{/each}

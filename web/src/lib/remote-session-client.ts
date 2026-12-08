@@ -13,6 +13,8 @@ import { StateAssembler } from './state-transfer.ts';
 import {reconnectSchedule, sessionCloseReason} from './session-close.ts';
 
 const transferDeadlineMs = 32_000;
+/** The session protocol this client speaks (also named in `compatibility`); error reports quote it. */
+export const protocolVersion = 18;
 const compatibility = 'protocolVersion=18&contentVersion=reference-spatial-content-2&contentVersion=prototype-content-1&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 export async function authorize(secret: string): Promise<boolean> {
   const response = await fetch('/api/access', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ secret }), signal: AbortSignal.timeout(5000) });
@@ -138,7 +140,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
           } else if(assembly.pending)throw new Error('State interrupted');
           switch (message.type) {
             case 'join':
-              if (message.protocolVersion !== 18 || !sameIdentity(bootstrap,message) || message.worldEpoch !== message.snapshot.worldEpoch) throw new Error('Compatibility mismatch');
+              if (message.protocolVersion !== protocolVersion || !sameIdentity(bootstrap,message) || message.worldEpoch !== message.snapshot.worldEpoch) throw new Error('Compatibility mismatch');
               if(isMixedWorld(message.snapshot)&&!message.snapshot.liveMixed)throw new IncompatibleWorldError('Missing live projection');
               clearTimeout(connectionTimer); join = message; resyncing = false; readySince = performance.now(); authorizedBefore = true; authRequiredAgain = false;
               departures.reset(message.snapshot.effectsBaseline);

@@ -3303,6 +3303,399 @@
           "destination": "TrainTrackingWindow onStateChanged → the same live information; Follow and Move disable for an unplaced train (P9-07-A04)"
         }
       ]
+    },
+    "P9-08": {
+      "title": "Messages and error presentation",
+      "status": "delivered",
+      "deliveredOn": "2026-12-08",
+      "scope": "bundled browser/portable",
+      "runtimeStatus": "One local message system: a timed status line or persistent messages for errors, always-persistent unexpected errors with a copyable error report, silent cues with live announcements, and the owner-directed news ticker; no simulation, protocol, save or content change.",
+      "counts": {
+        "residue": 7,
+        "closure": 7,
+        "rows": 4,
+        "consumerTexts": 18,
+        "fixtureCases": 14
+      },
+      "decisions": [
+        "P9-D005",
+        "P9-D017",
+        "OWNER-NEWS-TICKER-2026-12-08"
+      ],
+      "storage": {
+        "key": "freetrain-online.messages.v1",
+        "fallback": {
+          "style": "status",
+          "displayTime": 3,
+          "ticker": true
+        },
+        "displayTimeRange": [
+          1,
+          10
+        ]
+      },
+      "statusTiming": {
+        "tickMs": 500,
+        "rule": "cleared on the first tick strictly after shown + displayTime s",
+        "cases": [
+          {
+            "fixture": "msg-default-off-phase",
+            "deadlineMs": 3000,
+            "clearedAtMs": 3250,
+            "visibleMs": 3250
+          },
+          {
+            "fixture": "msg-on-phase",
+            "deadlineMs": 3000,
+            "clearedAtMs": 3500,
+            "visibleMs": 3500
+          },
+          {
+            "fixture": "msg-minimum",
+            "deadlineMs": 1100,
+            "clearedAtMs": 1500,
+            "visibleMs": 1400
+          },
+          {
+            "fixture": "msg-maximum",
+            "deadlineMs": 10000,
+            "clearedAtMs": 10499,
+            "visibleMs": 10499
+          },
+          {
+            "fixture": "msg-replaced",
+            "deadlineMs": 5000,
+            "clearedAtMs": 5250,
+            "visibleMs": 5250
+          }
+        ]
+      },
+      "options": [
+        {
+          "fixture": "opt-show-error-message-box",
+          "source": "showErrorMessageBox",
+          "preference": "style",
+          "default": "status"
+        },
+        {
+          "fixture": "opt-message-display-time",
+          "source": "messageDisplayTime",
+          "preference": "displayTime",
+          "default": 3
+        },
+        {
+          "fixture": "opt-display-time-zero",
+          "source": "messageDisplayTime",
+          "preference": "displayTime",
+          "default": 3
+        },
+        {
+          "fixture": "opt-display-time-eleven",
+          "source": "messageDisplayTime",
+          "preference": "displayTime",
+          "default": 3
+        },
+        {
+          "fixture": "opt-display-time-ten",
+          "source": "messageDisplayTime",
+          "preference": "displayTime",
+          "default": 10
+        }
+      ],
+      "ticker": {
+        "owner": "OWNER-NEWS-TICKER-2026-12-08",
+        "adaptation": "P9-08-A05",
+        "placement": "first in the map controls (left of zoom)",
+        "collapsed": "the latest message",
+        "expanded": "read-only scrollable text area, newest first",
+        "history": 200,
+        "setting": "Settings → Show news ticker, local, default on",
+        "witnesses": [
+          "web/src/NewsTicker.svelte",
+          "web/src/MapView.svelte",
+          "web/src/lib/messages.ts",
+          "web/src/App.svelte",
+          "web/tests/messages.test.ts",
+          "web/tests/browser/messages.spec.ts",
+          "doc/web-parity-workflow-messages.md"
+        ]
+      },
+      "fixtures": {
+        "messages": [
+          "error-box-mode",
+          "error-status-mode",
+          "msg-default-off-phase",
+          "msg-maximum",
+          "msg-minimum",
+          "msg-on-phase",
+          "msg-replaced",
+          "plan-persistent-message",
+          "plan-timed-message"
+        ],
+        "options": [
+          "opt-display-time-eleven",
+          "opt-display-time-ten",
+          "opt-display-time-zero",
+          "opt-message-display-time",
+          "opt-show-error-message-box"
+        ]
+      },
+      "adaptations": [
+        {
+          "id": "P9-08-A01",
+          "topic": "Message box style (P9-D005)",
+          "source": "showError opens a modal MessageBox (Stop icon, OK, ProductName caption); the modal loop also stops the clock timer.",
+          "port": "A persistent, non-modal message with the error icon and OK, announced as an alert, among the notices at the lower left. It never takes focus or pauses shared time; the newest four show and older ones surface as these are dismissed."
+        },
+        {
+          "id": "P9-08-A02",
+          "topic": "Settings controls",
+          "source": "ConfigDialog groupBox1 エラーメッセージの表示: two radio buttons and a TrackBar, applied on OK into the application options file.",
+          "port": "A select with the two source choices and a 1–10 s slider (disabled for the message box), applied at once and kept in localStorage (freetrain-online.messages.v1) with a per-field fallback. The shell keeps its controls square, so the radio pair is a select."
+        },
+        {
+          "id": "P9-08-A03",
+          "topic": "ErrorMessageBox and bug reports (MAN-O11/W12)",
+          "source": "Unhandled exceptions open ErrorMessageBox (エラーが発生しました, the message and stacks, OK) and write errorreport_*.log and errordata_*.ftgt beside the executable; a 「バグを報告する」 link to the retired wiki is hidden.",
+          "port": "An unexpected browser error (window error or unhandled rejection; cancellations excluded) is always a persistent message with Details. The Error dialog shows a read-only, copyable report: build, protocol, content set and packs, world epoch/revision/ruleset, role, game time, language, browser, the error and its causes, the 20 newest messages and a prompt for the steps. Only a real unexpected error opens it. No files are written, the world itself is never included, and no report site is linked."
+        },
+        {
+          "id": "P9-08-A04",
+          "topic": "Command results and connection failures",
+          "source": "Controllers call showError for rule failures; a local game has no server confirmation or connection.",
+          "port": "Every rejected command and connection failure (unavailable, unresolved, failed leave) is one error message, read synchronously from the shell model so none is lost. \"Confirmed by server\" is a status-line confirmation with the same display time (formerly a fixed 4 s) and stays out of the history. Rejections also stay beside the tool or panel edit that caused them."
+        },
+        {
+          "id": "P9-08-A05",
+          "topic": "News ticker (port addition, OWNER-NEWS-TICKER-2026-12-08)",
+          "source": "ExAV keeps no message history: a status message is gone once it clears.",
+          "port": "An unlabelled box (at most 600 px, narrowing with the window) floating left of the map controls shows exactly one message, the latest, with its game time. Clicking it expands a read-only, scrollable text area of up to 200 messages, newest first: rejections, connection and unexpected errors, clock halts and the P8 rescue, loan and market notices. Settings → Show news ticker hides it, per browser, default on. It is not a live region, so each message is announced once by the status line or its own notice."
+        },
+        {
+          "id": "P9-08-A06",
+          "topic": "Start-up progress",
+          "source": "Splash.updateMessage shows plugin-loading progress during Core.init.",
+          "port": "Content is bundled, so there is no per-plugin progress; the session gate's polite status reports loading, connecting and synchronizing."
+        },
+        {
+          "id": "P9-08-A07",
+          "topic": "Repeated client errors",
+          "source": "Each unhandled exception opens its own modal box.",
+          "port": "The same unexpected error again within 5 s is not posted twice, so a failure that repeats every frame cannot flood the messages."
+        }
+      ],
+      "findings": [
+        {
+          "id": "P9-08-F001",
+          "finding": "ErrorMessageBox joins the message and stacks with \"\\n\", which a Windows multiline TextBox does not break on (it needs \"\\r\\n\"), so the details ran together. Presentation only; the port shows each part on its own line."
+        },
+        {
+          "id": "P9-08-F002",
+          "finding": "MainWindow.statusText always sets the error icon, so the non-error writers are shown as errors too: LandValueInspector (地価：…, the MAN-W10 land-value report left to P9-12) and Mountain2Controller (… - 修正しました). The port shows the icon for errors only; confirmations and notices have none."
+        }
+      ],
+      "rows": [
+        {
+          "id": "MAN-A15",
+          "status": "partial",
+          "remaining": [
+            "P9-09",
+            "P9-14"
+          ],
+          "evidence": "The error-message presentation and display time are local Settings beside the shared bankruptcy controls; labels, fonts and poles were delivered earlier. Effects remain with P9-09 and the remaining options with P9-14."
+        },
+        {
+          "id": "MAN-M06",
+          "status": "partial",
+          "remaining": [
+            "P9-09",
+            "P9-14"
+          ],
+          "evidence": "Options → error-message presentation is delivered (P9-D005); station-name visibility was delivered earlier. Sound effects remain with P9-09 and the option sweep with P9-14; BGM stays deferred."
+        },
+        {
+          "id": "MAN-O11",
+          "status": "partial",
+          "remaining": [
+            "P9-13"
+          ],
+          "evidence": "Error details carry the build, protocol and content-set identity, the error and its causes, recent messages and a steps prompt, as selectable, copyable text. About and installed-content diagnostics remain with P9-13."
+        },
+        {
+          "id": "MAN-W12",
+          "status": "partial",
+          "remaining": [
+            "P9-13",
+            "P9-HELP"
+          ],
+          "evidence": "Operation failures are explained in the status line, persistent messages and the ticker history, and an error report gives what a bug report needs. Incompatible-save diagnosis stays with P9-13/P10; the help text with P9-HELP."
+        }
+      ],
+      "texts": [
+        {
+          "path": "core/framework/ErrorMessageBox.cs",
+          "count": 13,
+          "disposition": "this.Text エラー → errorTitle; msg エラーが発生しました → errorOccurred; okButton &OK → messageOk; the detail placeholder becomes the report; linkLabel1 バグを報告する and its wiki TargetUrl are hidden in the source and not reproduced; Name literals are designer identifiers.",
+          "step": "P9-15"
+        },
+        {
+          "path": "core/framework/ErrorMessageBoxPartial.cs",
+          "count": 5,
+          "disposition": "ErrorReportName/ErrorDataName file names are replaced by Copy details (P9-08-A03); the detail.Text concatenations become errorDetails (message, stack, each cause).",
+          "step": "P9-15"
+        }
+      ],
+      "witnesses": {
+        "style": {
+          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Error message display: Show a message box / Show in the status bar, local per browser, default the status bar (P9-D005, P9-08-A02)",
+          "files": [
+            "web/src/lib/messages.ts",
+            "web/src/App.svelte",
+            "web/tests/messages.test.ts",
+            "web/tests/browser/messages.spec.ts",
+            "doc/web-parity-workflow-messages.md",
+            "web/src/MessageSettings.svelte"
+          ]
+        },
+        "display-time": {
+          "destination": "ConfigDialog msgStatusLength TrackBar (1..10, GlobalOptions.messageDisplayTime 3) → the Display time slider, enabled only for the status bar, local per browser; a stored value outside 1..10 falls back to 3 (P9-F014)",
+          "files": [
+            "web/src/lib/messages.ts",
+            "web/src/App.svelte",
+            "web/tests/messages.test.ts",
+            "web/tests/browser/messages.spec.ts",
+            "doc/web-parity-workflow-messages.md",
+            "web/src/MessageSettings.svelte"
+          ]
+        },
+        "status-timer": {
+          "destination": "MainWindow.updateStatusBar on the 500 ms timerStatusBarUpdate → the status line clears on the first 500 ms tick strictly after the display time; a new message restarts it (statusText)",
+          "files": [
+            "web/src/lib/messages.ts",
+            "web/src/App.svelte",
+            "web/tests/messages.test.ts",
+            "web/tests/browser/messages.spec.ts",
+            "doc/web-parity-workflow-messages.md"
+          ]
+        },
+        "error-ok": {
+          "destination": "ErrorMessageBox OK (okButton, DialogResult.OK) → OK in the Error dialog and on each persistent message; Escape also closes the dialog and focus returns to its opener (P9-08-A01, P9-08-A03)",
+          "files": [
+            "web/src/lib/messages.ts",
+            "web/src/App.svelte",
+            "web/tests/messages.test.ts",
+            "web/tests/browser/messages.spec.ts",
+            "doc/web-parity-workflow-messages.md",
+            "web/src/ErrorDetails.svelte"
+          ]
+        },
+        "error-detail": {
+          "destination": "ErrorMessageBox detail (read-only, multiline, message and every inner exception's stack) → the read-only error details with the build, protocol, content-set and world identity and the recent messages, with Copy details (MAN-O11, P9-08-A03)",
+          "files": [
+            "web/src/lib/messages.ts",
+            "web/src/App.svelte",
+            "web/tests/messages.test.ts",
+            "web/tests/browser/messages.spec.ts",
+            "doc/web-parity-workflow-messages.md",
+            "web/src/ErrorDetails.svelte",
+            "web/src/lib/app-identity.ts"
+          ]
+        },
+        "progress": {
+          "destination": "Splash.updateMessage (ProgressHandler during Core.init plugin loading) → the session gate's live loading, connecting and synchronizing status; bundled content needs no per-plugin progress (P9-08-A06)",
+          "files": [
+            "web/src/SessionGate.svelte",
+            "web/tests/browser/session-lifecycle.spec.ts",
+            "doc/web-parity-workflow-messages.md"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/ConfigDialog.cs:9417:this.radioStatus:CheckedChanged:onRadioMsgStyle",
+          "disposition": "p9-closure",
+          "binding": "style",
+          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Error message display: Show a message box / Show in the status bar, local per browser, default the status bar (P9-D005, P9-08-A02)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/ConfigDialog.cs:9927:this.radioMsgBox:CheckedChanged:onRadioMsgStyle",
+          "disposition": "p9-closure",
+          "binding": "style",
+          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Error message display: Show a message box / Show in the status bar, local per browser, default the status bar (P9-D005, P9-08-A02)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/ErrorMessageBox.cs:2776:this.okButton:Click:okButton_Click",
+          "disposition": "p9-residue",
+          "binding": "error-ok",
+          "destination": "ErrorMessageBox OK (okButton, DialogResult.OK) → OK in the Error dialog and on each persistent message; Escape also closes the dialog and focus returns to its opener (P9-08-A01, P9-08-A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.msgStatusLength = new System.Windows.Forms.TrackBar(:1",
+          "disposition": "p9-closure",
+          "binding": "display-time",
+          "destination": "ConfigDialog msgStatusLength TrackBar (1..10, GlobalOptions.messageDisplayTime 3) → the Display time slider, enabled only for the status bar, local per browser; a stored value outside 1..10 falls back to 3 (P9-F014)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.radioStatus = new System.Windows.Forms.RadioButton(:1",
+          "disposition": "p9-closure",
+          "binding": "style",
+          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Error message display: Show a message box / Show in the status bar, local per browser, default the status bar (P9-D005, P9-08-A02)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.radioMsgBox = new System.Windows.Forms.RadioButton(:1",
+          "disposition": "p9-closure",
+          "binding": "style",
+          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Error message display: Show a message box / Show in the status bar, local per browser, default the status bar (P9-D005, P9-08-A02)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:delegate:new System.EventHandler(this.onRadioMsgStyle):1",
+          "disposition": "p9-closure",
+          "binding": "style",
+          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Error message display: Show a message box / Show in the status bar, local per browser, default the status bar (P9-D005, P9-08-A02)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:delegate:new System.EventHandler(this.onRadioMsgStyle):2",
+          "disposition": "p9-closure",
+          "binding": "style",
+          "destination": "ConfigDialog radioMsgBox/radioStatus (onRadioMsgStyle, GlobalOptions.showErrorMessageBox) → Settings → Error message display: Show a message box / Show in the status bar, local per browser, default the status bar (P9-D005, P9-08-A02)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ErrorMessageBox.cs:control:this.detail = new System.Windows.Forms.TextBox(:1",
+          "disposition": "p9-residue",
+          "binding": "error-detail",
+          "destination": "ErrorMessageBox detail (read-only, multiline, message and every inner exception's stack) → the read-only error details with the build, protocol, content-set and world identity and the recent messages, with Copy details (MAN-O11, P9-08-A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ErrorMessageBox.cs:control:this.okButton = new System.Windows.Forms.Button(:1",
+          "disposition": "p9-residue",
+          "binding": "error-ok",
+          "destination": "ErrorMessageBox OK (okButton, DialogResult.OK) → OK in the Error dialog and on each persistent message; Escape also closes the dialog and focus returns to its opener (P9-08-A01, P9-08-A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ErrorMessageBox.cs:delegate:new System.EventHandler(this.okButton_Click):1",
+          "disposition": "p9-residue",
+          "binding": "error-ok",
+          "destination": "ErrorMessageBox OK (okButton, DialogResult.OK) → OK in the Error dialog and on each persistent message; Escape also closes the dialog and focus returns to its opener (P9-08-A01, P9-08-A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ErrorMessageBox.cs:dialog-result:this.okButton.DialogResult = System.Windows.Forms.DialogResult.OK:1",
+          "disposition": "p9-residue",
+          "binding": "error-ok",
+          "destination": "ErrorMessageBox OK (okButton, DialogResult.OK) → OK in the Error dialog and on each persistent message; Escape also closes the dialog and focus returns to its opener (P9-08-A01, P9-08-A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new ProgressHandler(s.updateMessage):1",
+          "disposition": "p9-residue",
+          "binding": "progress",
+          "destination": "Splash.updateMessage (ProgressHandler during Core.init plugin loading) → the session gate's live loading, connecting and synchronizing status; bundled content needs no per-plugin progress (P9-08-A06)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new System.EventHandler(this.updateStatusBar):1",
+          "disposition": "p9-residue",
+          "binding": "status-timer",
+          "destination": "MainWindow.updateStatusBar on the 500 ms timerStatusBarUpdate → the status line clears on the first 500 ms tick strictly after the display time; a new message restarts it (statusText)"
+        }
+      ]
     }
   },
   "inputs": [

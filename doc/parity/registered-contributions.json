@@ -1414,9 +1414,25 @@
     "radioMsgBox",
     "msgStatusLength"
    ],
-   "closure": "assigned",
-   "owner": "P9",
-   "note": "Local presentation of messages and their duration."
+   "closure": "runtime",
+   "slices": [
+    "P9-08"
+   ],
+   "destinations": [
+    "message-style",
+    "message-display-time",
+    "news-ticker"
+   ],
+   "production": [
+    "web/src/lib/messages.ts",
+    "web/src/MessageSettings.svelte",
+    "web/src/App.svelte"
+   ],
+   "witnesses": [
+    "web/tests/messages.test.ts",
+    "web/tests/browser/messages.spec.ts"
+   ],
+   "note": "P9-08: Settings \"Error message display\" (source エラーメッセージの表示): Show a message box / Show in the status bar and a 1–10 s display time, local per browser (P9-D005); silent (P9-D017). The news ticker switch beside it is an owner-directed addition (OWNER-NEWS-TICKER-2026-12-08)."
   },
   {
    "id": "bounding-box",

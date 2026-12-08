@@ -124,8 +124,9 @@ supports Up/Down/Home/End. Native fields, composition and browser modifier
 shortcuts retain their own behavior. Meaningful tool/selection/driving state is
 announced to screen readers without a visible map label; command results remain
 separate, and ticks and pointer movement are silent.
-Compact feedback sits clear of navigation and stays empty while idle. A success notification expires after
-four seconds; failures stay visible and also appear beside station/tool edits.
+Compact feedback sits clear of navigation and stays empty while idle. Its successes and failures clear after
+the local display time (P9-08, ExAV's status bar: 3 s by default), or failures stay as message boxes; failures also
+stay beside station/tool edits and in the news ticker's history.
 Role, save and lease explanations are available as readable text, including for
 keyboard users whose disabled controls cannot receive focus.
 
@@ -184,6 +185,7 @@ policy, including list/download, even if service permissions are broader.
 | `minimap`, `minimap-toggle`, `minimap-centre` / MapView | View switch Show minimap; ▣ beside the zoom controls; the minimap above them (P9-07) | All live roles; per-browser `localStorage` (`freetrain-online.minimap.v1`), default on; starts collapsed under 640 px; click/tap/drag or arrows/Home centre the map at the unobscured centre and release train following |
 | `train-selection`, `train-move`, `train-follow` / MapView | View panel train section; View → Train tracking focuses its selector (P9-07) | Local; Move frames once and ends following; Follow survives reconnection to the same world, stops on pan, unplacement, removal or replacement |
 | `find-train` / MapView | Selected-train inspector and View → selected train | Frame selected stable ID, avoid panel occlusion; absent selection explains “Select a train”; no first-train fallback |
+| `message-style`, `message-display-time`, `news-ticker` / App → MessageSettings, NewsTicker | Settings → Error message display (status line or message box, 1–10 s) and Show news ticker; the ticker first in the map controls (P9-08) | All roles; per-browser `localStorage` (`freetrain-online.messages.v1`), status line, 3 s and ticker on by default, per-field fallback; silent; never world state |
 | `sound` / App → browser-audio | Settings switch with status and Retry enable | Gesture-gated station preview; enable failure visible; events not replayed on refresh/reconnect/load |
 | `language` / App → model.setLocale | Settings and every session gate | en/ja, preserve existing locale storage/migration; no credential persistence |
 | `color-scheme` / new UX scope | Settings dropdown and session gates, independent local preference | Curated presets only; no free color picker, arbitrary stylesheet URL, or shared-world command |

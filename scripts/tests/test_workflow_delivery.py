@@ -1,4 +1,4 @@
-"""P9-03/P9-04/P9-05/P9-06/P9-07 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
+"""P9-03/P9-04/P9-05/P9-06/P9-07/P9-08 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
 import copy
 import importlib.util
 from pathlib import Path
@@ -307,6 +307,74 @@ class WorkflowDeliveryTests(unittest.TestCase):
     def test_minimap_switch_default_off_is_rejected(self):
         with self.assertRaisesRegex(ValueError, 'not local, default on'):
             self.build(OVERVIEW_STORAGE=('defaultOverviewPreference: OverviewPreference = { visible: false }',))
+
+    # ---- P9-08 ----
+    def test_messages_record_is_current(self):
+        slice_ = self.build()['slices']['P9-08']
+        self.assertEqual((slice_['counts']['residue'], slice_['counts']['closure'], slice_['counts']['fixtureCases']), (7, 7, 14))
+        self.assertEqual(len({a['id'] for a in slice_['actions']}), 14)
+        self.assertEqual(slice_['storage']['fallback'], {'style': 'status', 'displayTime': 3, 'ticker': True})
+        self.assertEqual({c['fixture']: c['clearedAtMs'] for c in slice_['statusTiming']['cases']},
+                         {'msg-default-off-phase': 3250, 'msg-on-phase': 3500, 'msg-minimum': 1500, 'msg-maximum': 10499, 'msg-replaced': 5250})
+        self.assertEqual({r['id']: r['status'] for r in slice_['rows']},
+                         {'MAN-A15': 'partial', 'MAN-M06': 'partial', 'MAN-O11': 'partial', 'MAN-W12': 'partial'})
+        self.assertIn('OWNER-NEWS-TICKER-2026-12-08', slice_['decisions'])
+        self.assertEqual([a['id'] for a in slice_['adaptations']], [f'P9-08-A0{i}' for i in range(1, 8)])
+
+    def test_unbound_message_action_is_rejected(self):
+        rules = [r for r in delivery.MESSAGE_RULES if r[1] != 'error-ok']
+        with self.assertRaisesRegex(ValueError, 'Unbound P9-08 action.*okButton'):
+            self.build(MESSAGE_RULES=rules)
+
+    def test_message_rule_matching_nothing_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Rule matches nothing'):
+            self.build(MESSAGE_RULES=delivery.MESSAGE_RULES + [(r'^nothing$', 'style')])
+
+    def test_message_denominator_change_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-08']['residueActions'] = 6
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-08 denominators changed'):
+            self.build()
+
+    def test_status_timing_drift_is_rejected(self):
+        fixtures = cached(delivery.FIXTURES)
+        case = next(c for c in fixtures['groups']['messages']['cases'] if c['id'] == 'msg-on-phase')
+        case['expected']['source']['clearedAtMs'] = 3000  # a tick at the deadline would clear: not strictly after
+        self.overrides[delivery.FIXTURES] = fixtures
+        with self.assertRaisesRegex(ValueError, 'Status timing differs.*msg-on-phase'):
+            self.build()
+
+    def test_audible_error_cue_is_rejected(self):
+        fixtures = cached(delivery.FIXTURES)
+        case = next(c for c in fixtures['groups']['messages']['cases'] if c['id'] == 'error-status-mode')
+        case['expected']['adapted']['audibleCue'] = 'MB_ICONHAND'
+        self.overrides[delivery.FIXTURES] = fixtures
+        with self.assertRaisesRegex(ValueError, 'Message presentation differs.*error-status-mode'):
+            self.build()
+
+    def test_display_time_correction_drift_is_rejected(self):
+        options = dict(delivery.MESSAGE_OPTIONS)
+        options['opt-display-time-eleven'] = ('messageDisplayTime', 'displayTime', 10)
+        with self.assertRaisesRegex(ValueError, 'Option default differs.*eleven'):
+            self.build(MESSAGE_OPTIONS=options)
+
+    def test_message_text_drift_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        next(t for t in review['texts'] if t.get('consumer') == 'P9-08')['count'] += 1
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-08 consumer texts changed'):
+            self.build()
+
+    def test_shared_or_default_off_message_preference_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'not local with the source defaults'):
+            self.build(MESSAGE_STORAGE=("defaultMessagePreferences: MessagePreferences = { style: 'box', displayTime: 3, ticker: true }",))
+
+    def test_missing_ticker_witness_is_rejected(self):
+        destinations = dict(delivery.MESSAGE_DESTINATIONS)
+        destinations['style'] = (destinations['style'][0], destinations['style'][1] + ['web/src/Missing.svelte'])
+        with self.assertRaisesRegex(ValueError, 'Missing witness for style'):
+            self.build(MESSAGE_DESTINATIONS=destinations)
 
 
 if __name__ == '__main__':

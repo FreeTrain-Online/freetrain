@@ -170,6 +170,10 @@ export const registry = {
   'train-color-export': action('trainColorExport','settings','local'),
   'train-color-apply': action('trainColorApply','settings','mutation'),
   sound: { kind: 'switch', labelKey: 'enableSound', icon: 'switch', destination: 'settings', availability: 'local' },
+  // P9-08 (P9-D005): ConfigDialog error-message style and display time, and the owner-directed news ticker switch; local per browser.
+  'message-style': field('messageStyle', 'settings', 'local'),
+  'message-display-time': field('messageDisplayTime', 'settings', 'local'),
+  'news-ticker': { kind: 'switch', labelKey: 'showNewsTicker', icon: 'switch', destination: 'settings', availability: 'local' },
   language: field('language', 'settings', 'local'), // Same control also belongs in every session gate.
   'color-scheme': field('colorScheme', 'settings', 'local'), // Also available before joining.
   'world-name': field('worldName', 'newWorld', 'owner-save'),

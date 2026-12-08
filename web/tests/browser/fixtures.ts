@@ -64,8 +64,12 @@ async function stop(child: ChildProcess) {
 // Every context starts with the local Show minimap switch off unless a spec opts in with
 // test.use({ minimap: true }); a value the page stores itself (or a test writes) is kept.
 const hideMinimap = `(() => { try { if (localStorage.getItem('freetrain-online.minimap.v1') === null) localStorage.setItem('freetrain-online.minimap.v1', '{"visible":false}'); } catch { /* opaque origin */ } })()`;
+// P9-08: the news ticker floats left of the map controls in the same corner, so contexts likewise start
+// with Show news ticker off unless a spec opts in with test.use({ newsTicker: true }). The other message
+// preferences keep their defaults.
+const hideNewsTicker = `(() => { try { if (localStorage.getItem('freetrain-online.messages.v1') === null) localStorage.setItem('freetrain-online.messages.v1', '{"ticker":false}'); } catch { /* opaque origin */ } })()`;
 
-export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnostics | undefined; processEvidence: void; sessions: SessionFixture; minimap: boolean; minimapDefault: void }, { worldServer: WorldServer }>({
+export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnostics | undefined; processEvidence: void; sessions: SessionFixture; minimap: boolean; minimapDefault: void; newsTicker: boolean }, { worldServer: WorldServer }>({
   sessions: async ({}, use, testInfo) => { await use(new SessionFixture(testInfo)); },
   diagnostics: [async ({ browser }, use, testInfo) => {
     clearCompletedTraceScratch(browser, testInfo);
@@ -74,10 +78,11 @@ export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnost
     try { await use(diagnostics); } finally { await diagnostics.finish(); }
   }, { auto: true }],
   minimap: [false, { option: true }],
-  minimapDefault: [async ({ browser, minimap, diagnostics: _diagnostics }, use) => {
-    if (minimap) { await use(); return; }
+  newsTicker: [false, { option: true }],
+  minimapDefault: [async ({ browser, minimap, newsTicker, diagnostics: _diagnostics }, use) => {
+    if (minimap && newsTicker) { await use(); return; }
     const original = browser.newContext;
-    browser.newContext = async options => { const context = await original.call(browser, options); await context.addInitScript(hideMinimap); return context; };
+    browser.newContext = async options => { const context = await original.call(browser, options); if (!minimap) await context.addInitScript(hideMinimap); if (!newsTicker) await context.addInitScript(hideNewsTicker); return context; };
     try { await use(); } finally { browser.newContext = original; }
   }, { auto: true }],
   processEvidence: [async ({}, use, testInfo) => {

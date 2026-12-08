@@ -260,3 +260,34 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
   .fleet-sidebar { border-inline-end: 1px solid var(--border); padding-inline-end: 12px; }
   .fleet-sidebar .catalog { max-height: none; overflow: visible; }
 }
+/* P9-08 messages (P9-D005, P9-D017): the error icon carries the cue (silent); its CSS alt text names it
+   for screen readers without changing the status line's text. */
+.message-icon { display: inline-block; flex: none; width: 14px; height: 14px; margin-inline-end: 4px; vertical-align: -2px; border-radius: 50%; background: #c42b1c; box-shadow: inset 0 0 0 1px #6e1009; position: relative; }
+.message-icon::before, .message-icon::after { content: ''; position: absolute; inset: 6px 3px; background: #fff; transform: rotate(45deg); }
+.message-icon::after { transform: rotate(-45deg); }
+.command-feedback.error:not(:empty)::before { content: '\2716' / attr(data-error-cue); display: inline-block; width: 14px; height: 14px; margin-inline-end: 4px; border-radius: 50%; color: #fff; background: #c42b1c; font-size: 9px; line-height: 14px; text-align: center; vertical-align: 0; }
+.message-box { align-items: center; }
+.bankruptcy-notice .message-icon, .news-ticker .message-icon { flex: none; }
+.message-box button { flex: none; }
+.message-settings { min-width: 0; margin-block: 8px; padding: 6px; border: 1px solid var(--border); display: grid; gap: 4px; }
+.message-settings .message-time { display: flex; gap: 6px; align-items: center; }
+.message-settings .message-time input { flex: 1; min-width: 0; }
+.message-settings output { min-width: 3em; font-variant-numeric: tabular-nums; }
+.error-details-heading { display: flex; align-items: center; font-weight: bold; }
+.error-details { box-sizing: border-box; width: 100%; min-height: 10em; resize: vertical; font: 12px/1.4 ui-monospace, monospace; white-space: pre; overflow: auto; }
+/* P9-08 news ticker (OWNER-NEWS-TICKER-2026-12-08): first in the map controls, so it floats to their left;
+   the log opens upward over the map. */
+.map-navigation { max-width: calc(100% - var(--strip) - 16px); align-items: flex-end; }
+/* Only the ticker gives way when the row is short; the zoom and camera controls keep their size. */
+.map-navigation > * { flex-shrink: 0; }
+.map-navigation > .news-ticker { flex-shrink: 1; }
+/* At most 600 px, narrowing with the viewport so the lower-left status line keeps room (about 560 px for it, the tool
+   strip and the map controls); the absolutely placed control row sizes to content, so the width is explicit, and the
+   ticker is still the item that shrinks when the row is short. */
+.news-ticker { position: relative; flex: 0 1 auto; width: max(160px, min(600px, 100vw - 560px)); min-width: 96px; display: flex; }
+.news-ticker-latest { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; padding-inline: 6px; text-align: start; font-size: 12px; background: var(--ui-notice-background); }
+.news-ticker-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.news-ticker-caret { flex: none; }
+.news-ticker-log { position: absolute; inset-block-end: calc(100% + 4px); inset-inline: 0; padding: 4px; background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.news-ticker-log textarea { display: block; box-sizing: border-box; width: 100%; min-height: 8em; max-height: 40vh; resize: vertical; font-size: 12px; line-height: 1.4; white-space: pre-wrap; }
+@media (max-width: 639px) { .news-ticker { width: 400px; min-width: 72px; } .map-navigation { max-width: calc(100% - 16px); } }

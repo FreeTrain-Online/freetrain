@@ -118,6 +118,7 @@ export const browserSpecs = {
     'keyboard-controls.spec.ts',
     'map-panning.spec.ts',
     'map.spec.ts',
+    'messages.spec.ts',
     'multiplayer.spec.ts',
     'persistence.spec.ts',
     'primary-action.spec.ts',
