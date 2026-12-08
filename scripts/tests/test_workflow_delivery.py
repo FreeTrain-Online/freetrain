@@ -1,4 +1,4 @@
-"""P9-03 to P9-13 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
+"""P9-03 to P9-14 workflow delivery must reject unbound actions, order, fixture and measurement drift."""
 import copy
 import tempfile
 import importlib.util
@@ -648,6 +648,81 @@ class WorkflowDeliveryTests(unittest.TestCase):
         destinations['about-ok'] = (destinations['about-ok'][0], destinations['about-ok'][1] + ['web/src/Missing.svelte'])
         with self.assertRaisesRegex(ValueError, 'Missing witness for about-ok'):
             self.build(DIAGNOSTICS_DESTINATIONS=destinations)
+
+    def test_settings_record_is_current(self):
+        slice_ = self.build()['slices']['P9-14']
+        self.assertEqual((slice_['counts']['closure'], slice_['counts']['options'], slice_['counts']['configDialogActions']), (15, 17, 31))
+        self.assertEqual({a['binding'] for a in slice_['actions']}, set(delivery.SETTINGS_DESTINATIONS))
+        self.assertEqual([a['id'] for a in slice_['adaptations']], [f'P9-14-A{i:02d}' for i in range(1, 7)])
+        self.assertEqual([f['id'] for f in slice_['findings']], ['P9-14-F001'])
+        self.assertEqual([r['status'] for r in slice_['rows']], ['closed', 'closed'])
+        names = {o['field']: o for o in slice_['options']}
+        self.assertEqual((names['fontstringStationNames']['portDefault'], names['fontstringTrainNames']['portDefault']), (['sans-serif', 10], ['sans-serif', 8]))
+        self.assertEqual((names['colorvalueStationNames']['sourceAlpha'], names['colorvalueStationNames']['portDefault']), (0, '#ffffff'))
+        self.assertEqual(names['surfaceAlloc']['scope'], 'native-only')
+
+    def test_unbound_settings_action_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Unbound P9-14 action.*optionTabControl'):
+            self.build(SETTINGS_RULES=[r for r in delivery.SETTINGS_RULES if r[1] != 'tabs'])
+
+    def test_settings_rule_matching_nothing_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Rule matches nothing'):
+            self.build(SETTINGS_RULES=delivery.SETTINGS_RULES + [(r'^nothing$', 'tabs')])
+
+    def test_settings_denominator_and_row_change_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-14']['closureActions'] = 16
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-14 denominators changed'):
+            self.build()
+        review = cached(delivery.REVIEW)
+        review['steps']['P9-14']['rows'] = ['MAN-A15']
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'P9-14 rows differ'):
+            self.build()
+
+    def test_unbound_config_dialog_action_is_rejected(self):
+        review = cached(delivery.REVIEW)
+        action = next(a for a in review['actions'] if 'ConfigDialog.cs:control:this.showMessageatBunkrupt =' in a['id'])
+        action['step'], action['disposition'] = 'P9-15', 'p9-residue'
+        self.overrides[delivery.REVIEW] = review
+        with self.assertRaisesRegex(ValueError, 'ConfigDialog action not bound'):
+            self.build()
+
+    def test_option_default_drift_is_rejected(self):
+        # A changed source default in the fixtures no longer matches the port default.
+        fixtures = cached(delivery.FIXTURES)
+        case = next(c for c in fixtures['groups']['options']['cases'] if c['id'] == 'opt-station-font')
+        case['expected']['source']['default'] = 'ＭＳ Ｐゴシック, 12pt'
+        self.overrides[delivery.FIXTURES] = fixtures
+        with self.assertRaisesRegex(ValueError, 'Port default for fontstringStationNames differs from the fixture'):
+            self.build()
+        # A port default that differs from the expected binding is rejected too.
+        options = dict(delivery.SETTINGS_OPTIONS)
+        options['drawElectlicPoles'] = options['drawElectlicPoles'][:6] + (False,)
+        self.overrides.clear()
+        with self.assertRaisesRegex(ValueError, 'Port default differs for drawElectlicPoles'):
+            self.build(SETTINGS_OPTIONS=options)
+
+    def test_unmapped_option_field_is_rejected(self):
+        options = {k: v for k, v in delivery.SETTINGS_OPTIONS.items() if k != 'hideTrees'}
+        with self.assertRaisesRegex(ValueError, 'Option fields differ from the P9-02 fixtures.*hideTrees'):
+            self.build(SETTINGS_OPTIONS=options)
+
+    def test_storage_inventory_drift_is_rejected(self):
+        storage = {k: v for k, v in delivery.SETTINGS_STORAGE.items() if k != 'freetrain-online.railway-display.v1'}
+        with self.assertRaisesRegex(ValueError, 'Client storage keys differ from the inventory.*railway-display'):
+            self.build(SETTINGS_STORAGE=storage)
+        storage = dict(delivery.SETTINGS_STORAGE)
+        storage['freetrain-online.minimap.v1'] = ('view', 'nothing', 'MapView.svelte', 'x')
+        with self.assertRaisesRegex(ValueError, 'does not report a refused write'):
+            self.build(SETTINGS_STORAGE=storage)
+
+    def test_missing_settings_witness_is_rejected(self):
+        destinations = dict(delivery.SETTINGS_DESTINATIONS)
+        destinations['poles'] = (destinations['poles'][0], destinations['poles'][1] + ['web/src/Missing.svelte'])
+        with self.assertRaisesRegex(ValueError, 'Missing witness for poles'):
+            self.build(SETTINGS_DESTINATIONS=destinations)
 
 if __name__ == '__main__':
     unittest.main()

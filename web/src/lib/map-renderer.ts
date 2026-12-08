@@ -25,6 +25,7 @@ import { DemoRailway } from './demo-railway.ts';
 import { demoCar, demoLoop } from './demo-railway-path.ts';
 import type { RailwayPickPolicy } from './railway-renderer.ts';
 import {stationNamePositions,type StationLabels} from './station-labels.ts';
+import {labelFont,labelPixels} from './name-labels.ts';
 import {creekPreviewLayers} from './land-edit.ts';
 import {fencePreviewLayers} from './fence-edit.ts';
 import {roadPreviewLayers} from './road-art.ts';
@@ -375,21 +376,21 @@ export class MapRenderer {
       }
       const stationLabels=options.stationLabels;
       if(stationLabels?.visible){
-        ctx.save();ctx.font=`${stationLabels.size}px ${stationLabels.font}`;ctx.textAlign='center';ctx.textBaseline='top';
+        ctx.save();ctx.font=labelFont(stationLabels);ctx.textAlign='center';ctx.textBaseline='top';
         for(const p of stationNamePositions(read)) {
           const x=(p.x-camera.x)*camera.zoom+width/2,y=(p.y-camera.y)*camera.zoom+height/2;
-          if(x< -256||x>width+256||y< -stationLabels.size||y>height)continue;
+          if(x< -256||x>width+256||y< -labelPixels(stationLabels.size)||y>height)continue;
           ctx.fillStyle='#000000';ctx.fillText(p.name,x+1,y+1);ctx.fillStyle=stationLabels.color;ctx.fillText(p.name,x,y);
         }ctx.restore();
       }
       const labels=options.trainLabels;
       if(labels?.visible&&!landValues){
-        ctx.save();ctx.font=`${labels.size}px ${labels.font}`;ctx.textAlign='center';ctx.textBaseline='bottom';
+        ctx.save();ctx.font=labelFont(labels);ctx.textAlign='center';ctx.textBaseline='bottom';
         for(const train of read.mixed?.fleet?.trains??[]){
           const head=train.cars[0];if(head.state.kind!=='inside'||head.state.location!.z>options.heightCut)continue;
           const center=this.trainCenter(train.id);if(!center)continue;
           const x=(center.x-camera.x)*camera.zoom+width/2,y=(center.y-camera.y)*camera.zoom+height/2-14*camera.zoom;
-          if(x< -256||x>width+256||y<0||y>height+labels.size)continue;
+          if(x< -256||x>width+256||y<0||y>height+labelPixels(labels.size))continue;
           ctx.lineWidth=3;ctx.strokeStyle='#202020';ctx.strokeText(train.name,x,y);ctx.fillStyle=labels.color;ctx.fillText(train.name,x,y);
         }ctx.restore();
       }

@@ -1,5 +1,6 @@
 import profile from '../generated/fleet-profile.json' with {type:'json'};
 import type {ReadState} from './session-client.ts';
+import {loadNameLabels,resolveNameLabels,saveNameLabels,type NameLabels} from './name-labels.ts';
 export type ReadFleet=NonNullable<NonNullable<ReadState['mixed']>['fleet']>;
 export type ReadTrain=ReadFleet['trains'][number];
 
@@ -27,13 +28,12 @@ export function trainLocation(read:ReadState|undefined,id:string|undefined){
  const train=read?.mixed?.fleet?.trains.find(t=>t.id===id);
  return train?train.cars[0].state.location??undefined:read?.trains?.find(t=>t.id===id)?.position;
 }
-export const trainLabelKey='freetrain-online.train-labels.v1';
-export interface TrainLabels {visible:boolean;font:'sans-serif'|'serif'|'monospace';size:number;color:string}
-export const defaultTrainLabels:TrainLabels={visible:false,font:'sans-serif',size:12,color:'#ffff00'};
-export function resolveTrainLabels(value:unknown):TrainLabels{
- const v=value as Partial<TrainLabels>|null;
- return {visible:typeof v?.visible==='boolean'?v.visible:false,font:['sans-serif','serif','monospace'].includes(v?.font??'')?v!.font!:'sans-serif',
-  size:Number.isInteger(v?.size)&&v!.size!>=8&&v!.size!<=32?v!.size!:12,color:v?.color?.length===7&&/^#[0-9a-f]{6}$/i.test(v.color)?v!.color!:'#ffff00'};
-}
-export function initialTrainLabels():TrainLabels{try{return resolveTrainLabels(JSON.parse(localStorage.getItem(trainLabelKey)??'null'));}catch{return {...defaultTrainLabels};}}
-export function persistTrainLabels(value:TrainLabels){try{localStorage.setItem(trainLabelKey,JSON.stringify(resolveTrainLabels(value)));}catch{/* Optional local presentation. */}}
+// P9-14: points, as fontstringTrainNames (v1 stored CSS pixels; see name-labels.ts).
+export const trainLabelKey='freetrain-online.train-labels.v2';
+export const legacyTrainLabelKey='freetrain-online.train-labels.v1';
+export type TrainLabels=NameLabels;
+/** GlobalOptions drawTrainNames false, "ＭＳ Ｐゴシック, 8pt", yellow (P9-14-F001: opaque). */
+export const defaultTrainLabels:TrainLabels={visible:false,font:'sans-serif',size:8,color:'#ffff00'};
+export const resolveTrainLabels=(value:unknown):TrainLabels=>resolveNameLabels(value,defaultTrainLabels);
+export const initialTrainLabels=(storage?:Pick<Storage,'getItem'>):TrainLabels=>loadNameLabels(trainLabelKey,legacyTrainLabelKey,defaultTrainLabels,storage);
+export const persistTrainLabels=(value:TrainLabels,storage?:Pick<Storage,'setItem'>):boolean=>saveNameLabels(trainLabelKey,value,defaultTrainLabels,storage);

@@ -24,7 +24,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} information, local labe
  await info.getByRole('button',{name:text.trainFollow,exact:true}).click();await expect(canvas).toHaveAttribute('data-following-train',train.id);
  const decodes=await page.evaluate(()=>(window as any).__decodes);
  await page.getByLabel(text.trainNamesVisible,{exact:true}).check();await page.getByLabel(text.trainNameFont,{exact:true}).selectOption('monospace');
- await page.getByLabel(text.trainNameSize,{exact:true}).fill('18');await page.getByLabel(text.trainNameSize,{exact:true}).press('Tab');await page.getByLabel(text.trainNameColor,{exact:true}).fill('#12abcd');
+ await page.getByLabel(text.trainNameSize,{exact:true}).fill('14');await page.getByLabel(text.trainNameSize,{exact:true}).press('Tab');await page.getByLabel(text.trainNameColor,{exact:true}).fill('#12abcd');
  expect(await page.evaluate(()=>(window as any).__decodes)).toBe(decodes);await assertExact(await(await page.request.get('/api/saves/download')).body(),bytes,"await(await page.request.get('/api/saves/download')).body()");
  mkdirSync(evidence+'/information',{recursive:true});await page.screenshot({path:evidence+`/information/${locale}.png`});
  await closePanel(page);await canvas.focus();const camera=await canvas.getAttribute('data-camera-state');

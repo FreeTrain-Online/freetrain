@@ -146,8 +146,9 @@ export const registry = {
   'reset-name': action('resetDraft', 'inspector', 'live'),
   'catalog-choice': field('selectedBuilding', 'catalog', 'live'),
   'height-cut': field('heightCut', 'view', 'live'),
-  'speed-limits-visible': { kind: 'switch', labelKey: 'showSpeedLimits', icon: 'switch', destination: 'view', availability: 'live' },
-  'poles-visible': { kind: 'switch', labelKey: 'showPoles', icon: 'switch', destination: 'view', availability: 'live' },
+  // P9-14: GlobalOptions.drawElectlicPoles and the port's speed-limit switch, local per browser (railway-display.ts).
+  'speed-limits-visible': { kind: 'switch', labelKey: 'showSpeedLimits', icon: 'switch', destination: 'view', availability: 'local' },
+  'poles-visible': { kind: 'switch', labelKey: 'showPoles', icon: 'switch', destination: 'view', availability: 'local' },
   // P9-06: local per-browser GlobalOptions.hideTrees / drawBoundingBox for every role (P9-D009).
   'hide-trees': { kind: 'switch', labelKey: 'showTrees', icon: 'switch', destination: 'view', availability: 'local' },
   'bounding-boxes': { kind: 'switch', labelKey: 'boundingBoxes', icon: 'switch', destination: 'view', availability: 'local' },

@@ -4,6 +4,9 @@
  import FixedCityControls from './FixedCityControls.svelte';
  import StadiumControls from './StadiumControls.svelte';
   import {initialStationLabels,persistStationLabels} from './lib/station-labels.ts';
+  import {labelFont,labelSizeRange,validLabelSize} from './lib/name-labels.ts';
+  import {loadRailwayDisplay,saveRailwayDisplay} from './lib/railway-display.ts';
+  import {preferenceWriteFailed,recordPreferenceWrite} from './lib/preference-storage.svelte.ts';
   import TrainInformation from './TrainInformation.svelte';
   import {trainLocation,initialTrainLabels,persistTrainLabels} from './lib/train-information.ts';
   import { pickRailwayLocation } from './lib/railway-renderer.ts';
@@ -65,21 +68,23 @@
   let width = 0, height = 0, dirty = true, lastDpr = 0;
   let level = $state(1), heightCut = $state(15);
   let shape = $state<Track['shape']>('buffer');
+  // P9-14: ConfigDialog's names, fonts and poles are local per browser with the source defaults (name-labels.ts,
+  // railway-display.ts); a refused write is reported in the View panel (preference-storage.svelte.ts).
   let stationLabels=$state(initialStationLabels());
-  $effect(()=>persistStationLabels(stationLabels));
+  $effect(()=>{recordPreferenceWrite('station-labels','view',persistStationLabels({...stationLabels}));});
   let trainLabels=$state(initialTrainLabels());
-  $effect(()=>persistTrainLabels(trainLabels));
-  let drawPoles=$state(true);
-  let drawSpeedLimits=$state(true);
+  $effect(()=>{recordPreferenceWrite('train-labels','view',persistTrainLabels({...trainLabels}));});
+  let railwayDisplay=$state(loadRailwayDisplay());
+  $effect(()=>{recordPreferenceWrite('railway-display','view',saveRailwayDisplay({...railwayDisplay}));});
   // P9-06 (P9-D009): local per-browser drawBoundingBox/hideTrees, default off; never world state.
   // ExAV's "樹木の描画を省略" (hide trees) is presented inverted, as a "Show trees" switch checked by default
   // (owner request); the stored and rendered flag stays hideTrees.
   let mapViewOptions=$state(loadMapViewOptions());
-  $effect(()=>{saveMapViewOptions({...mapViewOptions});});
+  $effect(()=>{recordPreferenceWrite('map-view','view',saveMapViewOptions({...mapViewOptions}));});
   // P9-07 minimap (P9-D002): the View switch is local per browser, default on. The minimap itself
   // collapses from the map navigation; it starts open on wide screens and behind its button on narrow ones.
   let overviewPreference=$state(loadOverviewPreference());
-  $effect(()=>{saveOverviewPreference({...overviewPreference});});
+  $effect(()=>{recordPreferenceWrite('minimap','view',saveOverviewPreference({...overviewPreference}));});
   let overviewOpen=$state<boolean>();
   let overview=$state<MapOverview>();
   $effect(()=>{void overview;dirty=true;});
@@ -101,7 +106,7 @@
   function dismissHeightCut(event:PointerEvent){if(heightCutOpen&&!heightCutControl?.contains(event.target as Node))heightCutOpen=false;}
   let recolor = $state(false);
   // P9-05 appearance (P9-D003): local per-browser choices over the shared clock.
-  $effect(() => { saveAppearanceChoice({ ...appearanceChoice }); });
+  $effect(() => { recordPreferenceWrite('appearance', 'view', saveAppearanceChoice({ ...appearanceChoice })); });
   let seasonLatch: SeasonLatch | undefined;
   const appearance = $derived.by((): Appearance => {
     const read = view.read;
@@ -514,7 +519,7 @@
   // Read each label property: bindings mutate the reactive objects in place.
   // Reading only their references misses visibility, font, size and color edits.
   $effect(() => { void {...stationLabels};void {...trainLabels};dirty = true; });
-  $effect(() => { void followingTrainId;void panel;void deploymentPreview; void heightCut; void drawPoles; void drawSpeedLimits; void mapViewOptions.hideTrees; void mapViewOptions.boundingBoxes; void night; void season; void recolor; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void anchor; void tool; void landProbeAt; dirty = true; });
+  $effect(() => { void followingTrainId;void panel;void deploymentPreview; void heightCut; void railwayDisplay.poles; void railwayDisplay.speedLimits; void mapViewOptions.hideTrees; void mapViewOptions.boundingBoxes; void night; void season; void recolor; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void anchor; void tool; void landProbeAt; dirty = true; });
   onMount(() => {
     canvas.dataset.toolActivation = String(toolActivation);
     let active = true, frame = 0, readyDraw = false;
@@ -562,7 +567,7 @@
       if (dirty && renderer && width && height && !document.hidden) {
         try {
           const ready=renderer.draw(liveScene ? camera : demoCamera(width,height), width, height, devicePixelRatio, liveScene
-            ? { landValues:landProbe?landValues:undefined,landProbeAt,landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&new URLSearchParams(location.search).get('smoothTrains')!=='0',motionTime:now,fleetPreview:deploymentPreview?.legal?deploymentPreview.cars:undefined,heightCut, level, drawPoles, drawSpeedLimits, hideTrees:mapViewOptions.hideTrees, boundingBoxes:mapViewOptions.boundingBoxes, night, season, recolor, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
+            ? { landValues:landProbe?landValues:undefined,landProbeAt,landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&new URLSearchParams(location.search).get('smoothTrains')!=='0',motionTime:now,fleetPreview:deploymentPreview?.legal?deploymentPreview.cars:undefined,heightCut, level, drawPoles:railwayDisplay.poles, drawSpeedLimits:railwayDisplay.speedLimits, hideTrees:mapViewOptions.hideTrees, boundingBoxes:mapViewOptions.boundingBoxes, night, season, recolor, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
             : { heightCut: demoScene.map.levels-1, level: 1, night: false, recolor: false, shape: 'buffer', remove: false, demoTime });
           canvas.dataset.scene = liveScene ? 'live' : 'demo';
           canvas.dataset.followingTrain=followingTrainId??'';canvas.dataset.cameraState=JSON.stringify(camera);
@@ -663,22 +668,30 @@
       <div class="map-options">
         <label>{text.heightCut}<input aria-label={text.heightCut} aria-valuetext={heightCutText(heightCut)} aria-describedby="height-cut-hint" type="range" min="0" max={view.read!.map.levels-1} bind:value={heightCut}/><span data-testid="height-cut-label">{heightCutText(heightCut)}</span></label>
         <p class="hint" id="height-cut-hint">{text.heightCutHint}</p>
-        <label><input type="checkbox" bind:checked={drawPoles}/>{text.showPoles}</label>
-        <label><input type="checkbox" bind:checked={drawSpeedLimits}/>{text.showSpeedLimits}</label>
+        {#if preferenceWriteFailed('view')}<p role="alert" data-testid="preferences-save-failed">{text.preferencesSaveFailed}</p>{/if}
+        <label><input type="checkbox" bind:checked={railwayDisplay.poles}/>{text.showPoles}</label>
+        <label><input type="checkbox" bind:checked={railwayDisplay.speedLimits}/>{text.showSpeedLimits}</label>
         <label><input type="checkbox" checked={!mapViewOptions.hideTrees} onchange={e=>{mapViewOptions.hideTrees=!e.currentTarget.checked;}}/>{text.showTrees}</label>
         <label><input type="checkbox" bind:checked={overviewPreference.visible}/>{text.showMinimap}</label>
         <label><input type="checkbox" bind:checked={mapViewOptions.boundingBoxes}/>{text.boundingBoxes}</label>
         <label class="field">{text.dayNight}<select aria-label={text.dayNight} bind:value={appearanceChoice.dayNight}>{#each dayNightChoices as choice (choice)}<option value={choice}>{text[dayNightLabelKeys[choice]]}</option>{/each}</select></label>
         <label class="field">{text.season}<select aria-label={text.season} bind:value={appearanceChoice.season}>{#each seasonChoices as choice (choice)}<option value={choice}>{text[seasonLabelKeys[choice]]}</option>{/each}</select></label>
         <label><input type="checkbox" bind:checked={recolor}/>{text.recolor}</label>
-        <label><input type="checkbox" bind:checked={stationLabels.visible}/>{text.stationNamesVisible}</label>
-        <label class="field">{text.stationNameFont}<select aria-label={text.stationNameFont} bind:value={stationLabels.font}><option value="sans-serif">{text.fontSans}</option><option value="serif">{text.fontSerif}</option><option value="monospace">{text.fontMono}</option></select></label>
-        <label class="field">{text.stationNameSize}<input aria-label={text.stationNameSize} type="number" min="8" max="32" value={stationLabels.size} onchange={e=>{const n=Number(e.currentTarget.value);if(Number.isInteger(n)&&n>=8&&n<=32)stationLabels.size=n;else e.currentTarget.value=String(stationLabels.size);}}/></label>
-        <label class="field">{text.stationNameColor}<input aria-label={text.stationNameColor} type="color" bind:value={stationLabels.color}/></label>
-        <label><input type="checkbox" bind:checked={trainLabels.visible}/>{text.trainNamesVisible}</label>
-        <label class="field">{text.trainNameFont}<select aria-label={text.trainNameFont} bind:value={trainLabels.font}><option value="sans-serif">{text.fontSans}</option><option value="serif">{text.fontSerif}</option><option value="monospace">{text.fontMono}</option></select></label>
-        <label class="field">{text.trainNameSize}<input aria-label={text.trainNameSize} type="number" min="8" max="32" value={trainLabels.size} onchange={e=>{const n=Number(e.currentTarget.value);if(Number.isInteger(n)&&n>=8&&n<=32)trainLabels.size=n;else e.currentTarget.value=String(trainLabels.size);}}/></label>
-        <label class="field">{text.trainNameColor}<input aria-label={text.trainNameColor} type="color" bind:value={trainLabels.color}/></label>
+        <!-- P9-14: ConfigDialog's name check boxes and フォント tab, one group per name kind with the source's black sample. -->
+        <fieldset class="name-labels" data-testid="station-name-options"><legend>{text.stationNames}</legend>
+          <label><input type="checkbox" bind:checked={stationLabels.visible}/>{text.stationNamesVisible}</label>
+          <label class="field">{text.stationNameFont}<select aria-label={text.stationNameFont} bind:value={stationLabels.font}><option value="sans-serif">{text.fontSans}</option><option value="serif">{text.fontSerif}</option><option value="monospace">{text.fontMono}</option></select></label>
+          <label class="field">{text.stationNameSize}<input aria-label={text.stationNameSize} type="number" min={labelSizeRange.min} max={labelSizeRange.max} value={stationLabels.size} onchange={e=>{const n=Number(e.currentTarget.value);if(validLabelSize(n))stationLabels.size=n;else e.currentTarget.value=String(stationLabels.size);}}/></label>
+          <label class="field">{text.stationNameColor}<input aria-label={text.stationNameColor} type="color" bind:value={stationLabels.color}/></label>
+          <p class="name-sample" data-testid="station-name-sample" style:font={labelFont(stationLabels)} style:color={stationLabels.color}>{text.stationNameSample}</p>
+        </fieldset>
+        <fieldset class="name-labels" data-testid="train-name-options"><legend>{text.trainNames}</legend>
+          <label><input type="checkbox" bind:checked={trainLabels.visible}/>{text.trainNamesVisible}</label>
+          <label class="field">{text.trainNameFont}<select aria-label={text.trainNameFont} bind:value={trainLabels.font}><option value="sans-serif">{text.fontSans}</option><option value="serif">{text.fontSerif}</option><option value="monospace">{text.fontMono}</option></select></label>
+          <label class="field">{text.trainNameSize}<input aria-label={text.trainNameSize} type="number" min={labelSizeRange.min} max={labelSizeRange.max} value={trainLabels.size} onchange={e=>{const n=Number(e.currentTarget.value);if(validLabelSize(n))trainLabels.size=n;else e.currentTarget.value=String(trainLabels.size);}}/></label>
+          <label class="field">{text.trainNameColor}<input aria-label={text.trainNameColor} type="color" bind:value={trainLabels.color}/></label>
+          <p class="name-sample" data-testid="train-name-sample" style:font={labelFont(trainLabels)} style:color={trainLabels.color}>{text.trainNameSample}</p>
+        </fieldset>
         <TrainInformation fleet={view.read?.mixed?.fleet} locale={view.locale} trainId={informationTrainId} onselect={oninformationselect} onmove={id=>{followingTrainId=undefined;focusTrain(id);}} following={followingTrainId} onfollow={id=>{followingTrainId=id;if(id)focusTrain(id);}}/>
         <button onclick={()=>{followingTrainId=undefined;home();}}>{text.homeMap}</button>
       </div>

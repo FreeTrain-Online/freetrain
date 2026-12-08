@@ -300,6 +300,9 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .bankruptcy-notice .message-icon, .news-ticker .message-icon { flex: none; }
 .message-box button { flex: none; }
 .message-settings { min-width: 0; margin-block: 8px; padding: 6px; border: 1px solid var(--border); display: grid; gap: 4px; }
+/* P9-14: View → station and train names, each with ConfigDialog's black font sample (trainFontSample/stationFontSample). */
+.name-labels { min-width: 0; margin-block: 8px; padding: 6px; border: 1px solid var(--border); display: grid; gap: 4px; }
+.name-sample { margin: 0; padding: 6px 8px; background: #000; text-align: center; overflow-wrap: anywhere; }
 .error-details-heading { display: flex; align-items: center; font-weight: bold; }
 .error-details { box-sizing: border-box; width: 100%; min-height: 10em; resize: vertical; font: 12px/1.4 ui-monospace, monospace; white-space: pre; overflow: auto; }
 /* P9-08 news ticker (OWNER-NEWS-TICKER-2026-12-08): first in the map controls, so it floats to their left;

@@ -52,6 +52,7 @@
   import PlatformProperties from './PlatformProperties.svelte';
   import { resolvedPlatformStation } from './lib/platform-properties.ts';
   import { applyScheme, initialScheme, type Scheme } from './lib/ui-preferences.ts';
+  import { preferenceWriteFailed, recordPreferenceWrite } from './lib/preference-storage.svelte.ts';
   import EmptyWorldControls from './EmptyWorldControls.svelte';
   import DevScenarioControls from './DevScenarioControls.svelte';
   import SaveControls from './SaveControls.svelte';
@@ -89,7 +90,7 @@
   const soundAvailable = effectOutput.available;
   let soundPreferences = $state(loadSoundPreferences());
   let soundStarted = $state(false), saveBusy = $state(false);
-  $effect(() => { saveSoundPreferences($state.snapshot(soundPreferences)); });
+  $effect(() => { recordPreferenceWrite('sound', 'settings', saveSoundPreferences($state.snapshot(soundPreferences))); });
   // Only from a trusted click or key press: browsers refuse audio started anywhere else.
   function startSound() {
     if (!soundAvailable || !soundPreferences.effects) return;
@@ -141,7 +142,7 @@
   let messageState = $state.raw<MessageState<MessageText>>(emptyMessages());
   let errorReportOpen = $state<{ message?: string; details?: string }>();
   let errorReportOrigin: HTMLElement | undefined;
-  $effect(() => { saveMessagePreferences($state.snapshot(messagePreferences)); });
+  $effect(() => { recordPreferenceWrite('messages', 'settings', saveMessagePreferences($state.snapshot(messagePreferences))); });
   function post(input: MessageInput<MessageText>) { messageState = postMessage(messageState, input, messagePreferences, Date.now()); }
   function gameMinute() { const current = model.state.read; return current && (isReferenceWorld(current) || isTerrainWorld(current) || isMixedWorld(current)) ? current.tick : undefined; }
   function messageLine(m: Message<MessageText>) { return tickerLine(m.text(text, view.locale), m.gameMinute ? formatStatusClock(m.gameMinute, view.locale) : undefined); }
@@ -244,8 +245,8 @@
     { message: errorReportOpen.message, details: errorReportOpen.details, recent: messageState.history.slice(0, 20).map(messageLine), reportedAt: new Date() }) : '');
   const tickerLines = $derived(messageState.history.map(messageLine));
   const announcement = $derived(messageState.announcement);
-  $effect(() => persistLocale(view.locale));
-  $effect(() => applyScheme(scheme));
+  $effect(() => { recordPreferenceWrite('locale', 'settings', persistLocale(view.locale)); });
+  $effect(() => { recordPreferenceWrite('scheme', 'settings', applyScheme(scheme)); });
   $effect(() => { if (view.connection !== 'ready') { audio.cancel(); effects.reset(); } });
   // P9-09: one applied publication is one source turn for the repeatable effects (P9-09-A03).
   $effect(() => { const current = read; if (view.connection === 'ready') untrack(() => effects.observe(current)); });
@@ -765,6 +766,7 @@
         {:else if panel === 'saves'}
           <SaveControls bind:slot={savedSlot} onmodal={() => map.resetInteraction()} locale={view.locale} epoch={read?.worldEpoch} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner'} onbusy={value => { saveBusy = value; }} installed={installedPacks(enabledPacks)}/>
         {:else if panel === 'settings'}
+          {#if preferenceWriteFailed('settings')}<p role="alert" data-testid="preferences-save-failed">{text.preferencesSaveFailed}</p>{/if}
           <SchemeSelect locale={view.locale} {scheme} onchange={value => { scheme = value; }}/>
           <LanguageSelect locale={view.locale} onchange={model.setLocale}/>
           <BellControls locale={view.locale}/>

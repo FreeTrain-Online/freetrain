@@ -27,6 +27,5 @@
    {#if train.cars[0].state.kind==='outside'}<div><dt>{text.trainLocationState}</dt><dd>{text.trainOutside}</dd></div>{/if}
   </dl>
   <div class="form-actions"><button disabled={!placed} onclick={()=>onmove(train.id)}>{text.trainMove}</button><button aria-pressed={following===train.id} disabled={!placed} onclick={()=>onfollow(following===train.id?undefined:train.id)}>{following===train.id?text.trainStopFollowing:text.trainFollow}</button></div>
- {:else}<p>{text.stockEmpty}</p>{/if}
- <p class="hint">{text.trainTrackingHelp}</p><p class="hint">{text.trainOccupancyHelp}</p>
+ {:else if !fleet?.trains.length}<p role="status">{text.stockEmpty}</p>{/if}
 </section>

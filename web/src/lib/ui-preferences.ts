@@ -10,8 +10,8 @@ export function initialScheme(): Scheme {
     return saved?.version === 1 ? resolveScheme(saved.scheme) : 'evergreen';
   } catch { return 'evergreen'; }
 }
-export function applyScheme(scheme: Scheme) {
+export function applyScheme(scheme: Scheme): boolean {
   const safe = resolveScheme(scheme);
   document.documentElement.dataset.uiScheme = safe;
-  try { localStorage.setItem(schemeKey, JSON.stringify({ version: 1, scheme: safe })); } catch { /* Optional preference. */ }
+  try { localStorage.setItem(schemeKey, JSON.stringify({ version: 1, scheme: safe })); return true; } catch { return false; /* Optional preference. */ }
 }

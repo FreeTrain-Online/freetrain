@@ -91,6 +91,7 @@ export const browserSpecs = {
     'category-tree.spec.ts',
     'inspectors.spec.ts',
     'content-diagnostics.spec.ts',
+    'settings-options.spec.ts',
     'object-removal.spec.ts',
     'railway-construction.spec.ts',
     'bridge-construction.spec.ts',

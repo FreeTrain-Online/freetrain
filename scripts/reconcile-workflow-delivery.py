@@ -17,8 +17,10 @@ actions, the eleven selector families and the rows, each family checked against 
 category, task component and retired dropdown) and P9-11 (the category tree; the record binds the
 CategoryTreeWnd closure actions and rows and re-derives the 252-category taxonomy's bundled emptiness
 and id-derived parents from the prepared source), P9-12 (the remaining inspectors and management
-residue) and P9-13 (content diagnostics, About and support; the record checks each about.html surface,
-About's lineage, the License notice, the save format and the generated plugin manifests).
+residue), P9-13 (content diagnostics, About and support; the record checks each about.html surface,
+About's lineage, the License notice, the save format and the generated plugin manifests) and P9-14
+(settings and options closure, joined to the P9-02 options fixtures: every ConfigDialog action bound, every
+option field scoped with its port default derived from the fixture, and every client storage key inventoried).
 
 The P9-01 workflow review and the P9-02 fixtures are source specifications. This script
 overlays runtime destinations on them, one P9 step at a time: every action the review
@@ -2113,6 +2115,313 @@ def build_diagnostics(review):
     }
 
 
+# ---- P9-14: settings and options closure ---------------------------------------------------------------
+SETTINGS_DOC = 'doc/web-parity-workflow-settings.md'
+SETTINGS_SPEC = BR + 'settings-options.spec.ts'
+SETTINGS_CORE = [UI + 'lib/game-ui.ts', UI + 'App.svelte', UI + 'MapView.svelte', UI + 'lib/preference-storage.svelte.ts',
+                 UT + 'settings-options.test.ts', SETTINGS_SPEC, SETTINGS_DOC]
+LABELS = [UI + 'lib/name-labels.ts', UI + 'lib/station-labels.ts', UI + 'lib/train-information.ts', UI + 'lib/map-renderer.ts']
+SETTINGS_DESTINATIONS = {
+    'station-names': ('ConfigDialog 全般 drawStationNames 駅の名前を画面に表示 (GlobalOptions.drawStationNames, default on) → View → Station '
+                      'names → Show station names, local per browser (P9-14-A01)', SETTINGS_CORE + LABELS),
+    'train-names': ('ConfigDialog 全般 drawTrainNames 列車名を画面に表示 (GlobalOptions.drawTrainNames, default off) → View → Train names → '
+                    'Show train names, local per browser (P9-14-A01)', SETTINGS_CORE + LABELS),
+    'poles': ('ConfigDialog 全般 drawElectlicPoles 架線柱を画面に表示 (GlobalOptions.drawElectlicPoles, default on; the electric-pole plugin\'s '
+              'View item toggles the same option) → View → Show electric poles, now kept per browser (P9-14-A01)',
+              SETTINGS_CORE + [UI + 'lib/railway-display.ts', UI + 'lib/railway-renderer.ts']),
+    'fonts': ('ConfigDialog フォント tab: 駅名フォント変更 / 列車名フォント変更 open a FontDialog (8–16 pt, colour, no vertical fonts) and the black '
+              'sample label shows the result → each View name group\'s font, size (pt, 8–16) and colour with the black sample '
+              '(P9-14-A02, P9-14-F001)', SETTINGS_CORE + LABELS),
+    'tabs': ('ConfigDialog optionTabControl: 全般 (messages, names, poles, drawing range, trees, surface allocation), 破産 (bankruptcy), '
+             'フォント (name fonts) → the Settings panel (game messages, bankruptcy) and the View panel (names, fonts, poles, trees, drawing '
+             'range), one section per source group (P9-14-A05)', SETTINGS_CORE + [UI + 'MessageSettings.svelte', UI + 'BankruptcySettings.svelte']),
+    'cancel': ('ConfigDialog ｷｬﾝｾﾙ(&C) (DialogResult.Cancel, the form\'s CancelButton) → no Cancel: every local choice applies and is kept at '
+               'once, the shared bankruptcy rule applies on choice, and Close/Escape leave the panel (P9-14-A03)',
+               SETTINGS_CORE + [UI + 'PanelFrame.svelte']),
+    'menu': ('ツール → オプション(&O)... (menuItem_option, addDialogExecuteHandler(ConfigDialog)) → Game ▾ → Settings → Settings opens the '
+             'Settings panel; View sits beside it (P9-03-A10)', SETTINGS_CORE + [BR + 'menus.spec.ts']),
+}
+_CFG = r'core/framework/ConfigDialog\.cs'
+SETTINGS_RULES = [
+    (rf'^surface:{_CFG}:control:this\.drawStationNames =', 'station-names'),
+    (rf'^surface:{_CFG}:control:this\.drawTrainNames =', 'train-names'),
+    (rf'^surface:{_CFG}:control:this\.drawElectlicPoles =', 'poles'),
+    (rf'^(ui|surface):{_CFG}:(\d+:this\.fontselect(Train|Station):Click|control:this\.(fontselect(Train|Station)|fontDialog(Station|Train)) =|'
+     rf'delegate:new System\.EventHandler\(this\.fontselect(Train|Station)_Click\))', 'fonts'),
+    (rf'^surface:{_CFG}:control:this\.optionTabControl =', 'tabs'),
+    (rf'^surface:{_CFG}:(control:this\.buttonCancel =|dialog-result:this\.buttonCancel\.DialogResult)', 'cancel'),
+    (r'^surface:core/framework/MainWindow\.cs:control:this\.menuItem_option =', 'menu'),
+]
+# Every GlobalOptions field and World.viewOptions.nightSpriteMode in the P9-02 options fixtures (keyed by field), with its
+# port binding: (owner step, panel, scope, storage key, port default module and object, port field, expected port default).
+# Scopes: local (this browser only), world-rule (shared, Owner applies, saved with the world), native-only, retired.
+SETTINGS_OPTIONS = {
+    'showErrorMessageBox': ('P9-08', 'settings', 'local', 'freetrain-online.messages.v1', ('lib/messages.ts', 'defaultMessagePreferences'), 'style', 'ticker'),
+    'messageDisplayTime': ('P9-08', None, 'retired', None, None, None, None),
+    'enableSoundEffect': ('P9-09', 'settings', 'local', 'freetrain-online.sound.v1', ('lib/sound-effects.ts', 'defaultSoundPreferences'), 'effects', True),
+    'drawBoundingBox': ('P9-06', 'view', 'local', 'freetrain-online.map-view.v1', ('lib/map-view-options.ts', 'defaultMapViewOptions'), 'boundingBoxes', False),
+    'hideTrees': ('P9-06', 'view', 'local', 'freetrain-online.map-view.v1', ('lib/map-view-options.ts', 'defaultMapViewOptions'), 'hideTrees', False),
+    'surfaceAlloc': ('P9-13', None, 'native-only', None, None, None, None),
+    'drawStationNames': ('P9-14', 'view', 'local', 'freetrain-online.station-labels.v2', ('lib/station-labels.ts', 'defaultStationLabels'), 'visible', True),
+    'fontstringStationNames': ('P9-14', 'view', 'local', 'freetrain-online.station-labels.v2', ('lib/station-labels.ts', 'defaultStationLabels'), 'font,size', ['sans-serif', 10]),
+    'colorvalueStationNames': ('P9-14', 'view', 'local', 'freetrain-online.station-labels.v2', ('lib/station-labels.ts', 'defaultStationLabels'), 'color', '#ffffff'),
+    'drawTrainNames': ('P9-14', 'view', 'local', 'freetrain-online.train-labels.v2', ('lib/train-information.ts', 'defaultTrainLabels'), 'visible', False),
+    'fontstringTrainNames': ('P9-14', 'view', 'local', 'freetrain-online.train-labels.v2', ('lib/train-information.ts', 'defaultTrainLabels'), 'font,size', ['sans-serif', 8]),
+    'colorvalueTrainNames': ('P9-14', 'view', 'local', 'freetrain-online.train-labels.v2', ('lib/train-information.ts', 'defaultTrainLabels'), 'color', '#ffff00'),
+    'drawElectlicPoles': ('P9-14', 'view', 'local', 'freetrain-online.railway-display.v1', ('lib/railway-display.ts', 'defaultRailwayDisplay'), 'poles', True),
+    'bunkruptMessageFlag': ('P8-08', None, 'retired', None, None, None, None),
+    'liquidPlusAtBunkrupt': ('P8-08', 'settings', 'world-rule', None, ('lib/bankruptcy.ts', 'defaultBankruptcyIncrement'), None, '10000000000'),
+    'devParams': ('P7-28', 'development', 'world-rule', 'freetrain.developmentPreset.v1', None, None, None),
+    'nightSpriteMode': ('P9-05', 'view', 'local', 'freetrain-online.appearance.v1', ('lib/appearance.ts', 'defaultAppearanceChoice'), 'dayNight', 'followClock'),
+}
+SETTINGS_OPTION_NOTES = {
+    'showErrorMessageBox': 'Settings → Game message display; the P9-02 adapted default "timed" is the news ticker (OWNER-MESSAGE-TICKER-2026-12-08).',
+    'messageDisplayTime': 'Retired with the status line (P9-08-A08); the P9-02 range cases remain the source record.',
+    'enableSoundEffect': 'Game → Settings → Sound effects switch (P9-D010); ExAV has no ConfigDialog control for it.',
+    'drawBoundingBox': 'View → Show drawing ranges (P9-D009).',
+    'hideTrees': 'View → Show trees, presented inverted (P9-D009).',
+    'surfaceAlloc': 'DirectDraw offscreen-surface placement has no browser counterpart (P9-D006); no control.',
+    'fontstringStationNames': 'MS P Gothic → sans serif; 10 pt kept in points (P9-14-A02).',
+    'colorvalueStationNames': 'RGB kept; the zero alpha byte is corrected to opaque (P9-14-F001).',
+    'fontstringTrainNames': 'MS P Gothic → sans serif; 8 pt kept in points (P9-14-A02).',
+    'colorvalueTrainNames': 'RGB kept; the zero alpha byte is corrected to opaque (P9-14-F001).',
+    'bunkruptMessageFlag': 'Owner direction 8 December (P8-08): every rescue always reaches the news ticker, so the check box is gone.',
+    'liquidPlusAtBunkrupt': 'Settings → Bankruptcy: a shared world rule, Owner applies, others read it (P8-08).',
+    'devParams': 'Game → Settings → Development settings keeps the eleven values per world (Owner applies); Save/Load settings use this '
+                 'browser\'s preset (P7-28).',
+    'nightSpriteMode': 'World-serialized in ExAV; local by owner direction (OWNER-APPEARANCE-2026-12-06, P9-D003).',
+}
+# FontDialog designer values (ConfigDialog.cs InitializeComponent, fontDialogStation/fontDialogTrain): not in the P9-02 excerpts.
+FONT_DIALOG = {'MinSize': 8, 'MaxSize': 16, 'ShowColor': True, 'AllowVerticalFonts': False, 'FontMustExist': True}
+FONT_FAMILIES = {'ＭＳ Ｐゴシック': 'sans-serif'}
+# Every storage key the client writes, by owner: the options panels report a refused write through recordPreferenceWrite;
+# the others report their own (genre editor, development preset) or are not options.
+SETTINGS_STORAGE = {
+    'freetrain-online.ui.v1': ('settings', 'scheme', 'App.svelte', 'Colour scheme (port)'),
+    'freetrain-online.locale': ('settings', 'locale', 'App.svelte', 'Language (port)'),
+    'freetrain-online.messages.v1': ('settings', 'messages', 'App.svelte', 'Game message display (P9-08)'),
+    'freetrain-online.sound.v1': ('settings', 'sound', 'App.svelte', 'Sound effects (P9-09)'),
+    'freetrain-online.station-labels.v2': ('view', 'station-labels', 'MapView.svelte', 'Station names (P9-14)'),
+    'freetrain-online.train-labels.v2': ('view', 'train-labels', 'MapView.svelte', 'Train names (P9-14)'),
+    'freetrain-online.railway-display.v1': ('view', 'railway-display', 'MapView.svelte', 'Electric poles and speed limits (P9-14)'),
+    'freetrain-online.map-view.v1': ('view', 'map-view', 'MapView.svelte', 'Trees and drawing ranges (P9-06)'),
+    'freetrain-online.minimap.v1': ('view', 'minimap', 'MapView.svelte', 'Minimap (P9-07)'),
+    'freetrain-online.appearance.v1': ('view', 'appearance', 'MapView.svelte', 'Day/night and season (P9-05)'),
+    'freetrain-online.station-labels.v1': ('legacy', None, 'lib/station-labels.ts', 'Read once for migration; never written'),
+    'freetrain-online.train-labels.v1': ('legacy', None, 'lib/train-information.ts', 'Read once for migration; never written'),
+    'freetrain-online.accounts.summary.v1': ('own', None, 'AccountSummary.svelte', 'Report genres (P8); accountGenresSaveFailed'),
+    'freetrain-online.accounts.days.v1': ('own', None, 'AccountSummary.svelte', 'Report genres (P8); accountGenresSaveFailed'),
+    'freetrain-online.accounts.months.v1': ('own', None, 'AccountSummary.svelte', 'Report genres (P8); accountGenresSaveFailed'),
+    'freetrain.developmentPreset.v1': ('own', None, 'DevelopmentSettings.svelte', 'Development preset (P7-28); developmentPresetFailed'),
+    'freetrain.world.rail.tattc.': ('data', None, 'lib/fleet-rule-nrbf.ts', 'Fleet rule file type name, not an option'),
+    'freetrain-online-save.json': ('data', None, 'SaveControls.svelte', 'Download file name, not storage'),
+}
+# The port's other Settings/View controls, with no ConfigDialog source: who owns them.
+SETTINGS_PORT = [
+    {'control': 'Colour scheme', 'panel': 'settings', 'scope': 'local', 'owner': 'P1 UX'},
+    {'control': 'Language', 'panel': 'settings', 'scope': 'local', 'owner': 'P1 UX (also in the session gate)'},
+    {'control': 'Departure bell preview', 'panel': 'settings', 'scope': 'page', 'owner': 'P5 departure bells'},
+    {'control': 'Show news ticker', 'panel': 'settings', 'scope': 'local', 'owner': 'P9-08 (OWNER-NEWS-TICKER-2026-12-08)'},
+    {'control': 'Color-test train settings', 'panel': 'settings', 'scope': 'world-rule (Apply) / page', 'owner': 'P5-25 (ColorConfigCommand)'},
+    {'control': 'Height cut', 'panel': 'view', 'scope': 'page', 'owner': 'P9-06'},
+    {'control': 'Show speed limits', 'panel': 'view', 'scope': 'local', 'owner': 'P9-14-A06 (port addition)'},
+    {'control': 'Show minimap', 'panel': 'view', 'scope': 'local', 'owner': 'P9-07'},
+    {'control': 'Day/night, Season', 'panel': 'view', 'scope': 'local', 'owner': 'P9-05'},
+    {'control': 'Recolor', 'panel': 'view', 'scope': 'page', 'owner': 'P5 train colours'},
+    {'control': 'Train information and tracking', 'panel': 'view', 'scope': 'page', 'owner': 'P9-07'},
+]
+SETTINGS_ADAPTATIONS = [
+    {'id': 'P9-14-A01', 'topic': 'Application options become per-browser preferences',
+     'source': 'GlobalOptions is one XML file per Windows user, written by ConfigDialog OK (opts.save()); every option is presentation '
+               'except the bankruptcy amount and devParams.',
+     'port': 'Each presentation option is a local preference in this browser (localStorage), read with a per-field fallback to the source '
+             'default and never sent to the server or saved with the world. Every role has them, Observers included. Electric poles were '
+             'session-only before P9-14 and are now kept as well.'},
+    {'id': 'P9-14-A02', 'topic': 'Name fonts (FontDialog)',
+     'source': '駅名フォント変更 / 列車名フォント変更 open a Windows FontDialog over installed fonts, 8–16 pt, with style, effects and colour; '
+               'defaults ＭＳ Ｐゴシック 10 pt (stations) and 8 pt (trains).',
+     'port': 'Each View name group has a family (Sans serif, Serif or Monospace: browsers have no portable list of installed fonts), a size '
+             'in points limited to 8–16 as the FontDialog, and a colour. Defaults: sans serif 10 pt and 8 pt (MS P Gothic is a sans serif). '
+             'No bold, italic, underline or strikeout. The earlier CSS-pixel record (8–32 px, default 12) is read once: visibility, family '
+             'and colour carry over and the size returns to the source default.'},
+    {'id': 'P9-14-A03', 'topic': 'No OK or Cancel',
+     'source': 'OK writes every control into GlobalOptions and saves the file; ｷｬﾝｾﾙ (and Escape, the CancelButton) discards the edits.',
+     'port': 'Settings and View are panels, not modal dialogs: each local choice applies to the map and is kept at once, as the P9-08 '
+             'message choice, so there is nothing to cancel. Close and Escape leave the panel. The bankruptcy amount is applied on choice '
+             'against the amount shown (P8-08).'},
+    {'id': 'P9-14-A04', 'topic': 'Storage failure',
+     'source': 'No failure path: PersistentOptions.save writes the file.',
+     'port': 'When the browser refuses a write (storage blocked or full), the choice still applies until the page is reloaded and the panel '
+             'holding it shows an alert, as the report genre editor does (accountGenresSaveFailed). A later successful write clears it.'},
+    {'id': 'P9-14-A05', 'topic': 'Tabs',
+     'source': 'optionTabControl with 全般, 破産 and フォント.',
+     'port': 'One scrolling panel per destination instead of tabs: Settings holds Game message display and Bankruptcy; View holds poles, '
+             'trees and drawing ranges, then Station names and Train names, each with its font controls and a black sample '
+             '(駅名サンプル / 列車名サンプル), as the フォント tab\'s sample labels.'},
+    {'id': 'P9-14-A06', 'topic': 'Speed-limit signs (port addition)',
+     'source': 'ExAV always draws speed-limit signs; there is no option.',
+     'port': 'The View switch the port added for them is kept per browser beside the poles, default on.'},
+]
+SETTINGS_FINDINGS = [
+    {'id': 'P9-14-F001', 'finding': 'GlobalOptions stores colorvalueStationNames 0x00ffffff and colorvalueTrainNames 0x00ffff00: the alpha byte is '
+                                    'zero, and FontOptions.load uses Color.FromArgb, which keeps it. ExAV\'s default name brushes are therefore '
+                                    'fully transparent and only the black shadow is drawn, until a colour is picked in the FontDialog (opaque). '
+                                    'FontOptions\' own field initializers are Color.White and Color.Yellow. The port draws opaque white and '
+                                    'yellow (an obvious defect; code comment in name-labels.ts).'},
+]
+SETTINGS_ROWS = {
+    'MAN-A15': ('closed', [], 'Every ConfigDialog option is bound: game messages (P9-08), names and fonts (P9-14), poles (P9-14), trees and '
+                              'drawing ranges (P9-06), bankruptcy (P8-08), surface allocation native-only (P9-D006); sound effects are the '
+                              'Settings switch (P9-09).'),
+    'MAN-M06': ('closed', [], 'Options → the Settings and View panels with every option bound, local per browser with a storage-failure '
+                              'alert; BGM stays deferred (OWNER-AUDIO-2026-10-27).'),
+}
+
+
+def ts_object(path, name):
+    """The literal default object (or string) assigned to `name` in a TypeScript module, as JSON."""
+    text = (ROOT / UI / path).read_text(encoding='utf-8')
+    m = re.search(rf'\b{re.escape(name)}\s*(?::[^=]+)?=\s*(\{{[^}}]*\}}|\'[^\']*\')', text)
+    if not m:
+        raise ValueError(f'No default {name} in {path}')
+    literal = re.sub(r'([{,]\s*)(\w+)\s*:', r'\1"\2":', m[1].replace("'", '"'))
+    return json.loads(literal)
+
+
+def option_port_default(field, source):
+    """The port default each fixture source default implies."""
+    if field.startswith('fontstring'):
+        family, size = source.rsplit(', ', 1)
+        return [FONT_FAMILIES[family], int(size.removesuffix('pt'))]
+    if field.startswith('colorvalue'):
+        return f'#{source & 0xffffff:06x}'
+    if field == 'liquidPlusAtBunkrupt':
+        return str(source)
+    return source
+
+
+def build_settings(review, fixtures):
+    compiled = [(re.compile(p), d) for p, d in SETTINGS_RULES]
+    used, actions = set(), []
+    for action in review['actions']:
+        if action.get('step') != 'P9-14' or action['disposition'] not in ('p9-residue', 'p9-closure'):
+            continue
+        local = action['id'][len(M):]
+        match = next(((i, d) for i, (p, d) in enumerate(compiled) if p.search(local)), None)
+        if match is None:
+            raise ValueError('Unbound P9-14 action: ' + action['id'])
+        used.add(match[0])
+        actions.append({'id': action['id'], 'disposition': action['disposition'], 'binding': match[1],
+                        'destination': SETTINGS_DESTINATIONS[match[1]][0]})
+    unused = [SETTINGS_RULES[i][0] for i in range(len(SETTINGS_RULES)) if i not in used]
+    if unused:
+        raise ValueError('Rule matches nothing: ' + unused[0])
+    step = review['steps']['P9-14']
+    counts = {'residue': sum(a['disposition'] == 'p9-residue' for a in actions), 'closure': sum(a['disposition'] == 'p9-closure' for a in actions)}
+    if counts != {'residue': step.get('residueActions', 0), 'closure': step['closureActions']}:
+        raise ValueError(f'P9-14 denominators changed: {counts}')
+    if sorted(SETTINGS_ROWS) != sorted(step['rows']):
+        raise ValueError('P9-14 rows differ from the review')
+    if sorted(step['decisions']) != ['P9-D005', 'P9-D006'] or [t for t in review['texts'] if t.get('consumer') == 'P9-14']:
+        raise ValueError('P9-14 decisions or consumer texts changed')
+    for binding, (_, witnesses) in SETTINGS_DESTINATIONS.items():
+        for path in witnesses:
+            if not (ROOT / path).exists():
+                raise ValueError(f'Missing witness for {binding}: {path}')
+    # The whole ConfigDialog: every core ConfigDialog action (and the menu item) is delivered or bound by a delivered P9 step.
+    delivered = {'P9-06', 'P9-08', 'P9-13', 'P9-14'}
+    dialog = []
+    for action in review['actions']:
+        local = action['id'][len(M):]
+        if not re.search(r'(ui|surface):core/framework/ConfigDialog\.cs:', local):
+            continue
+        owner = action.get('step') or action.get('owner')
+        if action['disposition'] != 'delivered' and action.get('step') not in delivered:
+            raise ValueError('ConfigDialog action not bound: ' + action['id'])
+        dialog.append({'id': action['id'], 'owner': owner})
+    # Every option fixture field maps; each port default equals what the fixture's source default implies.
+    cases = [c for c in fixtures['groups']['options']['cases']]
+    fields = {c['input']['field'] for c in cases}
+    if fields != set(SETTINGS_OPTIONS):
+        raise ValueError(f'Option fields differ from the P9-02 fixtures: {sorted(fields ^ set(SETTINGS_OPTIONS))}')
+    options = []
+    for field, (owner, panel, scope, key, module, port_field, expected) in SETTINGS_OPTIONS.items():
+        case = next(c for c in cases if c['input']['field'] == field and 'stored' not in c['input'])
+        source = case['expected']['source']
+        if case['owner'] != owner and not (case['owner'] == 'P9-14' and owner == 'P9-14'):
+            raise ValueError(f'Option owner differs from the fixture: {field}')
+        if module:
+            value = ts_object(*module)
+            got = value if port_field is None else [value[f] for f in port_field.split(',')] if ',' in port_field else value[port_field]
+            if got != expected:
+                raise ValueError(f'Port default differs for {field}: {got!r} != {expected!r}')
+            adapted = case['expected'].get('adapted')
+            implied = ('ticker' if adapted['default'] == 'timed' else adapted['default']) if field == 'showErrorMessageBox' else \
+                'followClock' if field == 'nightSpriteMode' else option_port_default(field, source['default'])
+            if implied != expected:
+                raise ValueError(f'Port default for {field} differs from the fixture: {expected!r} != {implied!r}')
+        if key is not None:
+            owner_file = (ROOT / UI / module[0]).read_text(encoding='utf-8') if module else (ROOT / UI / 'lib/city-settings.ts').read_text(encoding='utf-8')
+            if key not in owner_file:
+                raise ValueError(f'Storage key {key} is not the module\'s for {field}')
+        entry = {'field': field, 'fixture': case['id'], 'sourceDefault': source['default'], 'sourceControls': source['controls'],
+                 'owner': owner, 'panel': panel, 'scope': scope, 'key': key, 'portDefault': expected}
+        if field.startswith('colorvalue'):
+            entry['sourceAlpha'] = source['default'] >> 24
+            if entry['sourceAlpha'] != 0:
+                raise ValueError('P9-14-F001 no longer holds: ' + field)
+        entry['note'] = SETTINGS_OPTION_NOTES.get(field)
+        options.append(entry)
+    # The font range in the port is the FontDialog's.
+    names = (ROOT / UI / 'lib/name-labels.ts').read_text(encoding='utf-8')
+    if f"labelSizeRange = {{ min: {FONT_DIALOG['MinSize']}, max: {FONT_DIALOG['MaxSize']} }}" not in names or '`${labels.size}pt ' not in names:
+        raise ValueError('Name sizes are not FontDialog points')
+    # Every key the client writes is inventoried, and the option keys report a refused write in their panel.
+    sources = {p.relative_to(ROOT / UI).as_posix(): p.read_text(encoding='utf-8') for p in (ROOT / UI).rglob('*')
+               if p.suffix in ('.ts', '.svelte') and 'generated' not in p.parts}
+    keys = set()
+    for text in sources.values():
+        keys |= set(re.findall(r"'(freetrain[a-zA-Z.-]*\.[a-zA-Z0-9.-]+)'", text))
+    if keys != set(SETTINGS_STORAGE):
+        raise ValueError(f'Client storage keys differ from the inventory: {sorted(keys ^ set(SETTINGS_STORAGE))}')
+    for key, (panel, ident, where, _) in SETTINGS_STORAGE.items():
+        if key not in ''.join(sources.values()):
+            raise ValueError('Storage key not found: ' + key)
+        if panel in ('settings', 'view') and not re.search(rf"recordPreferenceWrite\(\s*'{re.escape(ident)}'\s*,\s*'{panel}'", sources[where]):
+            raise ValueError(f'{key} does not report a refused write in {panel}')
+    for panel, where in (('settings', 'App.svelte'), ('view', 'MapView.svelte')):
+        if f"preferenceWriteFailed('{panel}')" not in sources[where]:
+            raise ValueError(f'The {panel} panel does not show a refused write')
+    registry = sources['lib/game-ui.ts']
+    for entry in ("'poles-visible': { kind: 'switch', labelKey: 'showPoles', icon: 'switch', destination: 'view', availability: 'local' }",
+                  "'speed-limits-visible': { kind: 'switch', labelKey: 'showSpeedLimits', icon: 'switch', destination: 'view', availability: 'local' }",
+                  "panel('menuItem_option', 'settings', 'settings')"):
+        if entry not in registry:
+            raise ValueError('Registry entry changed: ' + entry)
+    return {
+        'title': step['title'],
+        'status': 'delivered',
+        'deliveredOn': '2026-12-08',
+        'scope': 'bundled browser/portable',
+        'runtimeStatus': 'Every ConfigDialog control and GlobalOptions field is bound to the Settings or View panel, a shared Owner rule, a '
+                         'retirement or a native-only disposition; local preferences keep the source defaults per browser and report a '
+                         'refused write. No simulation, protocol, save or content change.',
+        'counts': {**counts, 'rows': len(SETTINGS_ROWS), 'options': len(options), 'configDialogActions': len(dialog),
+                   'storageKeys': len(SETTINGS_STORAGE)},
+        'decisions': step['decisions'],
+        'fontDialog': FONT_DIALOG,
+        'options': options,
+        'configDialog': dialog,
+        'storage': [{'key': k, 'panel': v[0], 'id': v[1], 'file': UI + v[2], 'purpose': v[3]} for k, v in SETTINGS_STORAGE.items()],
+        'portControls': SETTINGS_PORT,
+        'adaptations': SETTINGS_ADAPTATIONS,
+        'findings': SETTINGS_FINDINGS,
+        'rows': [{'id': k, 'status': v[0], 'remaining': v[1], 'evidence': v[2]} for k, v in SETTINGS_ROWS.items()],
+        'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in SETTINGS_DESTINATIONS.items()},
+        'actions': actions,
+    }
+
+
 def fixture_texts(fixtures):
     """Map every menu source id used by the port to its literal P9-02 fixture text."""
     cases = {c['id']: c for c in fixtures['groups']['menus']['cases']}
@@ -2273,7 +2582,7 @@ def build():
             'P9-06': build_map_view(review, fixtures), 'P9-07': build_tracking(review), 'P9-08': build_messages(review, fixtures),
             'P9-09': build_sound(review, fixtures), 'P9-10': build_catalog(review),
             'P9-11': build_categories(review), 'P9-12': build_inspectors(review),
-            'P9-13': build_diagnostics(review)},
+            'P9-13': build_diagnostics(review), 'P9-14': build_settings(review, fixtures)},
         'inputs': [{'path': p, 'sha256': sha(p)} for p in (REVIEW, FIXTURES, CLOCK_RESULTS)],
     }
 
@@ -2325,6 +2634,9 @@ def main(argv=None):
     d = record['slices']['P9-13']
     print(f"P9-13: {d['counts']['residue']} residue + {d['counts']['closure']} closure actions, {d['counts']['bundledPlugins']} bundled plugins, "
           f"{len(d['rows'])} rows, {len(d['adaptations'])} adaptations, {len(d['findings'])} findings")
+    o = record['slices']['P9-14']
+    print(f"P9-14: {o['counts']['closure']} closure actions, {o['counts']['options']} options, {o['counts']['configDialogActions']} ConfigDialog actions, "
+          f"{o['counts']['storageKeys']} storage keys, {len(o['rows'])} rows, {len(o['adaptations'])} adaptations")
     n = record['slices']['P9-12']
     print(f"P9-12: {n['counts']['closure']} closure actions, {len(n['rows'])} rows, {len(n['adaptations'])} adaptations, "
           f"{len(n['findings'])} findings")

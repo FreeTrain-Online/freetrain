@@ -24,9 +24,10 @@ Deno.test('framing follows current head identity through reversal, Outside and r
  assert.equal(trainLocation({...read,mixed:{...read.mixed!,fleet:{...read.mixed!.fleet!,trains:[{...train,cars:[{...train.cars[0],state:{kind:'unplaced',location:null,heading:null,countdown:null}}]}]}}},'10'),undefined);
 });
 Deno.test('local label settings reject arbitrary fonts, sizes and canvas styles',()=>{
- assert.deepEqual(resolveTrainLabels({visible:true,font:'url(x)',size:100,color:'red'}),{visible:true,font:'sans-serif',size:12,color:'#ffff00'});
+ assert.deepEqual(resolveTrainLabels({visible:true,font:'url(x)',size:100,color:'red'}),{visible:true,font:'sans-serif',size:8,color:'#ffff00'});
  assert.equal(resolveTrainLabels({color:'#123456\n'}).color,'#ffff00');
- assert.deepEqual(resolveTrainLabels({visible:true,font:'serif',size:24,color:'#01abcd'}),{visible:true,font:'serif',size:24,color:'#01abcd'});
+ assert.deepEqual(resolveTrainLabels({visible:true,font:'serif',size:16,color:'#01abcd'}),{visible:true,font:'serif',size:16,color:'#01abcd'});
+ assert.equal(resolveTrainLabels({size:17}).size,8);
 });
 Deno.test('color mapping preserves source palette, 180/255 shades, backward night precedence and transparency',()=>{
  const colors=['#123456','#fedcba','#0080ff','#808080'];

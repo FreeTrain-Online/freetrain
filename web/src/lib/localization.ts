@@ -43,10 +43,10 @@ export function initialLocale(): Locale {
   } catch { /* A blocked storage setting must not prevent startup. */ }
   return negotiateLocale(navigator.languages?.length ? navigator.languages : [navigator.language]);
 }
-export function persistLocale(locale: Locale): void {
+export function persistLocale(locale: Locale): boolean {
   document.documentElement.lang = locale;
   document.documentElement.dir = locales[locale].direction;
-  try { localStorage.setItem('freetrain-online.locale', locale); } catch { /* Preference is optional. */ }
+  try { localStorage.setItem('freetrain-online.locale', locale); return true; } catch { return false; /* Preference is optional. */ }
 }
 /** Plain text only: placeholders cannot introduce HTML or be substituted twice. */
 export function interpolate(template: string, values: Record<string, string | number | bigint>): string {

@@ -44,7 +44,8 @@ pixels and picks publish together.
 projection, Y−16, after map overlays and before train names. Like the source,
 labels remain visible when a cut hides the building. White text with a black
 one-pixel shadow is enabled by default. View adds independent local visibility,
-font, size and color preferences in English/Japanese. Browser font families are
+font, size and color preferences in English/Japanese (since P9-14 the size is in
+points, 8–16, default 10; see [settings](web-parity-workflow-settings.md)). Browser font families are
 portable presentation choices, not proof of native font/pixel identity. Preferences
 do not mutate the world or rebuild/decode its art. A picked station displays its
 confirmed name and original author/plugin; selecting another member of the same

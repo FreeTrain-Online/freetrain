@@ -99,6 +99,6 @@ Deno.test('water and underground cut surfaces respect opaque station occupancy a
 Deno.test('station labels preserve stored bilingual names, literal base Y-16 projection and independent bounded local preferences',()=>{
   const s=stationScene(),b=addStation(s,stationDefinitions.at(-1)!);assert.deepEqual(stationNamePositions(s),[{id:b.id,name:b.name,x:192,y:64}]);
   assert.deepEqual(resolveStationLabels(null),defaultStationLabels);
-  assert.deepEqual(resolveStationLabels({visible:false,font:'serif',size:20,color:'#12abef'}),{visible:false,font:'serif',size:20,color:'#12abef'});
+  assert.deepEqual(resolveStationLabels({visible:false,font:'serif',size:16,color:'#12abef'}),{visible:false,font:'serif',size:16,color:'#12abef'});
   assert.deepEqual(resolveStationLabels({visible:9,font:'url(x)',size:200,color:'bad'}),defaultStationLabels);
 });

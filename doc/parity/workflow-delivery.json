@@ -5928,6 +5928,857 @@
           "destination": "UrlLinkLabel.OnLinkClicked (Process.Start on the link URL) → credit, license, About and notice links open in a new tab with rel=\"noopener noreferrer\" (P9-13-A06)"
         }
       ]
+    },
+    "P9-14": {
+      "title": "Settings and options closure",
+      "status": "delivered",
+      "deliveredOn": "2026-12-08",
+      "scope": "bundled browser/portable",
+      "runtimeStatus": "Every ConfigDialog control and GlobalOptions field is bound to the Settings or View panel, a shared Owner rule, a retirement or a native-only disposition; local preferences keep the source defaults per browser and report a refused write. No simulation, protocol, save or content change.",
+      "counts": {
+        "residue": 0,
+        "closure": 15,
+        "rows": 2,
+        "options": 17,
+        "configDialogActions": 31,
+        "storageKeys": 18
+      },
+      "decisions": [
+        "P9-D005",
+        "P9-D006"
+      ],
+      "fontDialog": {
+        "MinSize": 8,
+        "MaxSize": 16,
+        "ShowColor": true,
+        "AllowVerticalFonts": false,
+        "FontMustExist": true
+      },
+      "options": [
+        {
+          "field": "showErrorMessageBox",
+          "fixture": "opt-show-error-message-box",
+          "sourceDefault": false,
+          "sourceControls": [
+            "radioMsgBox",
+            "radioStatus"
+          ],
+          "owner": "P9-08",
+          "panel": "settings",
+          "scope": "local",
+          "key": "freetrain-online.messages.v1",
+          "portDefault": "ticker",
+          "note": "Settings → Game message display; the P9-02 adapted default \"timed\" is the news ticker (OWNER-MESSAGE-TICKER-2026-12-08)."
+        },
+        {
+          "field": "messageDisplayTime",
+          "fixture": "opt-message-display-time",
+          "sourceDefault": 3,
+          "sourceControls": [
+            "msgStatusLength"
+          ],
+          "owner": "P9-08",
+          "panel": null,
+          "scope": "retired",
+          "key": null,
+          "portDefault": null,
+          "note": "Retired with the status line (P9-08-A08); the P9-02 range cases remain the source record."
+        },
+        {
+          "field": "enableSoundEffect",
+          "fixture": "opt-enable-sound-effect",
+          "sourceDefault": true,
+          "sourceControls": [],
+          "owner": "P9-09",
+          "panel": "settings",
+          "scope": "local",
+          "key": "freetrain-online.sound.v1",
+          "portDefault": true,
+          "note": "Game → Settings → Sound effects switch (P9-D010); ExAV has no ConfigDialog control for it."
+        },
+        {
+          "field": "drawBoundingBox",
+          "fixture": "opt-draw-bounding-box",
+          "sourceDefault": false,
+          "sourceControls": [
+            "showBoundingBox"
+          ],
+          "owner": "P9-06",
+          "panel": "view",
+          "scope": "local",
+          "key": "freetrain-online.map-view.v1",
+          "portDefault": false,
+          "note": "View → Show drawing ranges (P9-D009)."
+        },
+        {
+          "field": "hideTrees",
+          "fixture": "opt-hide-trees",
+          "sourceDefault": false,
+          "sourceControls": [
+            "hideTrees"
+          ],
+          "owner": "P9-06",
+          "panel": "view",
+          "scope": "local",
+          "key": "freetrain-online.map-view.v1",
+          "portDefault": false,
+          "note": "View → Show trees, presented inverted (P9-D009)."
+        },
+        {
+          "field": "surfaceAlloc",
+          "fixture": "opt-surface-alloc",
+          "sourceDefault": "ForceSystemMem",
+          "sourceControls": [
+            "comboSurfaceAlloc"
+          ],
+          "owner": "P9-13",
+          "panel": null,
+          "scope": "native-only",
+          "key": null,
+          "portDefault": null,
+          "note": "DirectDraw offscreen-surface placement has no browser counterpart (P9-D006); no control."
+        },
+        {
+          "field": "drawStationNames",
+          "fixture": "opt-draw-station-names",
+          "sourceDefault": true,
+          "sourceControls": [
+            "drawStationNames"
+          ],
+          "owner": "P9-14",
+          "panel": "view",
+          "scope": "local",
+          "key": "freetrain-online.station-labels.v2",
+          "portDefault": true,
+          "note": null
+        },
+        {
+          "field": "fontstringStationNames",
+          "fixture": "opt-station-font",
+          "sourceDefault": "ＭＳ Ｐゴシック, 10pt",
+          "sourceControls": [],
+          "owner": "P9-14",
+          "panel": "view",
+          "scope": "local",
+          "key": "freetrain-online.station-labels.v2",
+          "portDefault": [
+            "sans-serif",
+            10
+          ],
+          "note": "MS P Gothic → sans serif; 10 pt kept in points (P9-14-A02)."
+        },
+        {
+          "field": "colorvalueStationNames",
+          "fixture": "opt-station-color",
+          "sourceDefault": 16777215,
+          "sourceControls": [],
+          "owner": "P9-14",
+          "panel": "view",
+          "scope": "local",
+          "key": "freetrain-online.station-labels.v2",
+          "portDefault": "#ffffff",
+          "sourceAlpha": 0,
+          "note": "RGB kept; the zero alpha byte is corrected to opaque (P9-14-F001)."
+        },
+        {
+          "field": "drawTrainNames",
+          "fixture": "opt-draw-train-names",
+          "sourceDefault": false,
+          "sourceControls": [
+            "drawTrainNames"
+          ],
+          "owner": "P9-14",
+          "panel": "view",
+          "scope": "local",
+          "key": "freetrain-online.train-labels.v2",
+          "portDefault": false,
+          "note": null
+        },
+        {
+          "field": "fontstringTrainNames",
+          "fixture": "opt-train-font",
+          "sourceDefault": "ＭＳ Ｐゴシック, 8pt",
+          "sourceControls": [],
+          "owner": "P9-14",
+          "panel": "view",
+          "scope": "local",
+          "key": "freetrain-online.train-labels.v2",
+          "portDefault": [
+            "sans-serif",
+            8
+          ],
+          "note": "MS P Gothic → sans serif; 8 pt kept in points (P9-14-A02)."
+        },
+        {
+          "field": "colorvalueTrainNames",
+          "fixture": "opt-train-color",
+          "sourceDefault": 16776960,
+          "sourceControls": [],
+          "owner": "P9-14",
+          "panel": "view",
+          "scope": "local",
+          "key": "freetrain-online.train-labels.v2",
+          "portDefault": "#ffff00",
+          "sourceAlpha": 0,
+          "note": "RGB kept; the zero alpha byte is corrected to opaque (P9-14-F001)."
+        },
+        {
+          "field": "drawElectlicPoles",
+          "fixture": "opt-draw-poles",
+          "sourceDefault": true,
+          "sourceControls": [
+            "drawElectlicPoles"
+          ],
+          "owner": "P9-14",
+          "panel": "view",
+          "scope": "local",
+          "key": "freetrain-online.railway-display.v1",
+          "portDefault": true,
+          "note": null
+        },
+        {
+          "field": "bunkruptMessageFlag",
+          "fixture": "opt-bankruptcy-message",
+          "sourceDefault": true,
+          "sourceControls": [
+            "showMessageatBunkrupt"
+          ],
+          "owner": "P8-08",
+          "panel": null,
+          "scope": "retired",
+          "key": null,
+          "portDefault": null,
+          "note": "Owner direction 8 December (P8-08): every rescue always reaches the news ticker, so the check box is gone."
+        },
+        {
+          "field": "liquidPlusAtBunkrupt",
+          "fixture": "opt-bankruptcy-increment",
+          "sourceDefault": 10000000000,
+          "sourceControls": [
+            "bunkruptplus1",
+            "bunkruptplus2",
+            "bunkruptplus3"
+          ],
+          "owner": "P8-08",
+          "panel": "settings",
+          "scope": "world-rule",
+          "key": null,
+          "portDefault": "10000000000",
+          "note": "Settings → Bankruptcy: a shared world rule, Owner applies, others read it (P8-08)."
+        },
+        {
+          "field": "devParams",
+          "fixture": "opt-dev-params",
+          "sourceDefault": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sourceControls": [],
+          "owner": "P7-28",
+          "panel": "development",
+          "scope": "world-rule",
+          "key": "freetrain.developmentPreset.v1",
+          "portDefault": null,
+          "note": "Game → Settings → Development settings keeps the eleven values per world (Owner applies); Save/Load settings use this browser's preset (P7-28)."
+        },
+        {
+          "field": "nightSpriteMode",
+          "fixture": "opt-night-sprite-mode",
+          "sourceDefault": "AlignClock",
+          "sourceControls": [],
+          "owner": "P9-05",
+          "panel": "view",
+          "scope": "local",
+          "key": "freetrain-online.appearance.v1",
+          "portDefault": "followClock",
+          "note": "World-serialized in ExAV; local by owner direction (OWNER-APPEARANCE-2026-12-06, P9-D003)."
+        }
+      ],
+      "configDialog": [
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/ConfigDialog.cs:7120:this.buttonOK:Click:buttonOK_Click",
+          "owner": "P8-08"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/ConfigDialog.cs:9417:this.radioStatus:CheckedChanged:onRadioMsgStyle",
+          "owner": "P9-08"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/ConfigDialog.cs:9927:this.radioMsgBox:CheckedChanged:onRadioMsgStyle",
+          "owner": "P9-08"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/ConfigDialog.cs:17366:this.fontselectTrain:Click:fontselectTrain_Click",
+          "owner": "P9-14"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/ConfigDialog.cs:17897:this.fontselectStation:Click:fontselectStation_Click",
+          "owner": "P9-14"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.buttonOK = new System.Windows.Forms.Button(:1",
+          "owner": "P8-08"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.buttonCancel = new System.Windows.Forms.Button(:1",
+          "owner": "P9-14"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.msgStatusLength = new System.Windows.Forms.TrackBar(:1",
+          "owner": "P9-08"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.radioStatus = new System.Windows.Forms.RadioButton(:1",
+          "owner": "P9-08"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.radioMsgBox = new System.Windows.Forms.RadioButton(:1",
+          "owner": "P9-08"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.drawStationNames = new System.Windows.Forms.CheckBox(:1",
+          "owner": "P9-14"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.showBoundingBox = new System.Windows.Forms.CheckBox(:1",
+          "owner": "P9-06"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.hideTrees = new System.Windows.Forms.CheckBox(:1",
+          "owner": "P9-06"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.comboSurfaceAlloc = new System.Windows.Forms.ComboBox(:1",
+          "owner": "P9-13"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.optionTabControl = new System.Windows.Forms.TabControl(:1",
+          "owner": "P9-14"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.drawTrainNames = new System.Windows.Forms.CheckBox(:1",
+          "owner": "P9-14"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.drawElectlicPoles = new System.Windows.Forms.CheckBox(:1",
+          "owner": "P9-14"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.fontselectTrain = new System.Windows.Forms.Button(:1",
+          "owner": "P9-14"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.fontselectStation = new System.Windows.Forms.Button(:1",
+          "owner": "P9-14"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.fontDialogStation = new System.Windows.Forms.FontDialog(:1",
+          "owner": "P9-14"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.fontDialogTrain = new System.Windows.Forms.FontDialog(:1",
+          "owner": "P9-14"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.showMessageatBunkrupt = new System.Windows.Forms.CheckBox(:1",
+          "owner": "P8-08"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.bunkruptplus1 = new System.Windows.Forms.RadioButton(:1",
+          "owner": "P8-08"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.bunkruptplus2 = new System.Windows.Forms.RadioButton(:1",
+          "owner": "P8-08"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.bunkruptplus3 = new System.Windows.Forms.RadioButton(:1",
+          "owner": "P8-08"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:delegate:new System.EventHandler(this.buttonOK_Click):1",
+          "owner": "P8-08"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:delegate:new System.EventHandler(this.onRadioMsgStyle):1",
+          "owner": "P9-08"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:delegate:new System.EventHandler(this.onRadioMsgStyle):2",
+          "owner": "P9-08"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:delegate:new System.EventHandler(this.fontselectTrain_Click):1",
+          "owner": "P9-14"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:delegate:new System.EventHandler(this.fontselectStation_Click):1",
+          "owner": "P9-14"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:dialog-result:this.buttonCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel:1",
+          "owner": "P9-14"
+        }
+      ],
+      "storage": [
+        {
+          "key": "freetrain-online.ui.v1",
+          "panel": "settings",
+          "id": "scheme",
+          "file": "web/src/App.svelte",
+          "purpose": "Colour scheme (port)"
+        },
+        {
+          "key": "freetrain-online.locale",
+          "panel": "settings",
+          "id": "locale",
+          "file": "web/src/App.svelte",
+          "purpose": "Language (port)"
+        },
+        {
+          "key": "freetrain-online.messages.v1",
+          "panel": "settings",
+          "id": "messages",
+          "file": "web/src/App.svelte",
+          "purpose": "Game message display (P9-08)"
+        },
+        {
+          "key": "freetrain-online.sound.v1",
+          "panel": "settings",
+          "id": "sound",
+          "file": "web/src/App.svelte",
+          "purpose": "Sound effects (P9-09)"
+        },
+        {
+          "key": "freetrain-online.station-labels.v2",
+          "panel": "view",
+          "id": "station-labels",
+          "file": "web/src/MapView.svelte",
+          "purpose": "Station names (P9-14)"
+        },
+        {
+          "key": "freetrain-online.train-labels.v2",
+          "panel": "view",
+          "id": "train-labels",
+          "file": "web/src/MapView.svelte",
+          "purpose": "Train names (P9-14)"
+        },
+        {
+          "key": "freetrain-online.railway-display.v1",
+          "panel": "view",
+          "id": "railway-display",
+          "file": "web/src/MapView.svelte",
+          "purpose": "Electric poles and speed limits (P9-14)"
+        },
+        {
+          "key": "freetrain-online.map-view.v1",
+          "panel": "view",
+          "id": "map-view",
+          "file": "web/src/MapView.svelte",
+          "purpose": "Trees and drawing ranges (P9-06)"
+        },
+        {
+          "key": "freetrain-online.minimap.v1",
+          "panel": "view",
+          "id": "minimap",
+          "file": "web/src/MapView.svelte",
+          "purpose": "Minimap (P9-07)"
+        },
+        {
+          "key": "freetrain-online.appearance.v1",
+          "panel": "view",
+          "id": "appearance",
+          "file": "web/src/MapView.svelte",
+          "purpose": "Day/night and season (P9-05)"
+        },
+        {
+          "key": "freetrain-online.station-labels.v1",
+          "panel": "legacy",
+          "id": null,
+          "file": "web/src/lib/station-labels.ts",
+          "purpose": "Read once for migration; never written"
+        },
+        {
+          "key": "freetrain-online.train-labels.v1",
+          "panel": "legacy",
+          "id": null,
+          "file": "web/src/lib/train-information.ts",
+          "purpose": "Read once for migration; never written"
+        },
+        {
+          "key": "freetrain-online.accounts.summary.v1",
+          "panel": "own",
+          "id": null,
+          "file": "web/src/AccountSummary.svelte",
+          "purpose": "Report genres (P8); accountGenresSaveFailed"
+        },
+        {
+          "key": "freetrain-online.accounts.days.v1",
+          "panel": "own",
+          "id": null,
+          "file": "web/src/AccountSummary.svelte",
+          "purpose": "Report genres (P8); accountGenresSaveFailed"
+        },
+        {
+          "key": "freetrain-online.accounts.months.v1",
+          "panel": "own",
+          "id": null,
+          "file": "web/src/AccountSummary.svelte",
+          "purpose": "Report genres (P8); accountGenresSaveFailed"
+        },
+        {
+          "key": "freetrain.developmentPreset.v1",
+          "panel": "own",
+          "id": null,
+          "file": "web/src/DevelopmentSettings.svelte",
+          "purpose": "Development preset (P7-28); developmentPresetFailed"
+        },
+        {
+          "key": "freetrain.world.rail.tattc.",
+          "panel": "data",
+          "id": null,
+          "file": "web/src/lib/fleet-rule-nrbf.ts",
+          "purpose": "Fleet rule file type name, not an option"
+        },
+        {
+          "key": "freetrain-online-save.json",
+          "panel": "data",
+          "id": null,
+          "file": "web/src/SaveControls.svelte",
+          "purpose": "Download file name, not storage"
+        }
+      ],
+      "portControls": [
+        {
+          "control": "Colour scheme",
+          "panel": "settings",
+          "scope": "local",
+          "owner": "P1 UX"
+        },
+        {
+          "control": "Language",
+          "panel": "settings",
+          "scope": "local",
+          "owner": "P1 UX (also in the session gate)"
+        },
+        {
+          "control": "Departure bell preview",
+          "panel": "settings",
+          "scope": "page",
+          "owner": "P5 departure bells"
+        },
+        {
+          "control": "Show news ticker",
+          "panel": "settings",
+          "scope": "local",
+          "owner": "P9-08 (OWNER-NEWS-TICKER-2026-12-08)"
+        },
+        {
+          "control": "Color-test train settings",
+          "panel": "settings",
+          "scope": "world-rule (Apply) / page",
+          "owner": "P5-25 (ColorConfigCommand)"
+        },
+        {
+          "control": "Height cut",
+          "panel": "view",
+          "scope": "page",
+          "owner": "P9-06"
+        },
+        {
+          "control": "Show speed limits",
+          "panel": "view",
+          "scope": "local",
+          "owner": "P9-14-A06 (port addition)"
+        },
+        {
+          "control": "Show minimap",
+          "panel": "view",
+          "scope": "local",
+          "owner": "P9-07"
+        },
+        {
+          "control": "Day/night, Season",
+          "panel": "view",
+          "scope": "local",
+          "owner": "P9-05"
+        },
+        {
+          "control": "Recolor",
+          "panel": "view",
+          "scope": "page",
+          "owner": "P5 train colours"
+        },
+        {
+          "control": "Train information and tracking",
+          "panel": "view",
+          "scope": "page",
+          "owner": "P9-07"
+        }
+      ],
+      "adaptations": [
+        {
+          "id": "P9-14-A01",
+          "topic": "Application options become per-browser preferences",
+          "source": "GlobalOptions is one XML file per Windows user, written by ConfigDialog OK (opts.save()); every option is presentation except the bankruptcy amount and devParams.",
+          "port": "Each presentation option is a local preference in this browser (localStorage), read with a per-field fallback to the source default and never sent to the server or saved with the world. Every role has them, Observers included. Electric poles were session-only before P9-14 and are now kept as well."
+        },
+        {
+          "id": "P9-14-A02",
+          "topic": "Name fonts (FontDialog)",
+          "source": "駅名フォント変更 / 列車名フォント変更 open a Windows FontDialog over installed fonts, 8–16 pt, with style, effects and colour; defaults ＭＳ Ｐゴシック 10 pt (stations) and 8 pt (trains).",
+          "port": "Each View name group has a family (Sans serif, Serif or Monospace: browsers have no portable list of installed fonts), a size in points limited to 8–16 as the FontDialog, and a colour. Defaults: sans serif 10 pt and 8 pt (MS P Gothic is a sans serif). No bold, italic, underline or strikeout. The earlier CSS-pixel record (8–32 px, default 12) is read once: visibility, family and colour carry over and the size returns to the source default."
+        },
+        {
+          "id": "P9-14-A03",
+          "topic": "No OK or Cancel",
+          "source": "OK writes every control into GlobalOptions and saves the file; ｷｬﾝｾﾙ (and Escape, the CancelButton) discards the edits.",
+          "port": "Settings and View are panels, not modal dialogs: each local choice applies to the map and is kept at once, as the P9-08 message choice, so there is nothing to cancel. Close and Escape leave the panel. The bankruptcy amount is applied on choice against the amount shown (P8-08)."
+        },
+        {
+          "id": "P9-14-A04",
+          "topic": "Storage failure",
+          "source": "No failure path: PersistentOptions.save writes the file.",
+          "port": "When the browser refuses a write (storage blocked or full), the choice still applies until the page is reloaded and the panel holding it shows an alert, as the report genre editor does (accountGenresSaveFailed). A later successful write clears it."
+        },
+        {
+          "id": "P9-14-A05",
+          "topic": "Tabs",
+          "source": "optionTabControl with 全般, 破産 and フォント.",
+          "port": "One scrolling panel per destination instead of tabs: Settings holds Game message display and Bankruptcy; View holds poles, trees and drawing ranges, then Station names and Train names, each with its font controls and a black sample (駅名サンプル / 列車名サンプル), as the フォント tab's sample labels."
+        },
+        {
+          "id": "P9-14-A06",
+          "topic": "Speed-limit signs (port addition)",
+          "source": "ExAV always draws speed-limit signs; there is no option.",
+          "port": "The View switch the port added for them is kept per browser beside the poles, default on."
+        }
+      ],
+      "findings": [
+        {
+          "id": "P9-14-F001",
+          "finding": "GlobalOptions stores colorvalueStationNames 0x00ffffff and colorvalueTrainNames 0x00ffff00: the alpha byte is zero, and FontOptions.load uses Color.FromArgb, which keeps it. ExAV's default name brushes are therefore fully transparent and only the black shadow is drawn, until a colour is picked in the FontDialog (opaque). FontOptions' own field initializers are Color.White and Color.Yellow. The port draws opaque white and yellow (an obvious defect; code comment in name-labels.ts)."
+        }
+      ],
+      "rows": [
+        {
+          "id": "MAN-A15",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Every ConfigDialog option is bound: game messages (P9-08), names and fonts (P9-14), poles (P9-14), trees and drawing ranges (P9-06), bankruptcy (P8-08), surface allocation native-only (P9-D006); sound effects are the Settings switch (P9-09)."
+        },
+        {
+          "id": "MAN-M06",
+          "status": "closed",
+          "remaining": [],
+          "evidence": "Options → the Settings and View panels with every option bound, local per browser with a storage-failure alert; BGM stays deferred (OWNER-AUDIO-2026-10-27)."
+        }
+      ],
+      "witnesses": {
+        "station-names": {
+          "destination": "ConfigDialog 全般 drawStationNames 駅の名前を画面に表示 (GlobalOptions.drawStationNames, default on) → View → Station names → Show station names, local per browser (P9-14-A01)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/MapView.svelte",
+            "web/src/lib/preference-storage.svelte.ts",
+            "web/tests/settings-options.test.ts",
+            "web/tests/browser/settings-options.spec.ts",
+            "doc/web-parity-workflow-settings.md",
+            "web/src/lib/name-labels.ts",
+            "web/src/lib/station-labels.ts",
+            "web/src/lib/train-information.ts",
+            "web/src/lib/map-renderer.ts"
+          ]
+        },
+        "train-names": {
+          "destination": "ConfigDialog 全般 drawTrainNames 列車名を画面に表示 (GlobalOptions.drawTrainNames, default off) → View → Train names → Show train names, local per browser (P9-14-A01)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/MapView.svelte",
+            "web/src/lib/preference-storage.svelte.ts",
+            "web/tests/settings-options.test.ts",
+            "web/tests/browser/settings-options.spec.ts",
+            "doc/web-parity-workflow-settings.md",
+            "web/src/lib/name-labels.ts",
+            "web/src/lib/station-labels.ts",
+            "web/src/lib/train-information.ts",
+            "web/src/lib/map-renderer.ts"
+          ]
+        },
+        "poles": {
+          "destination": "ConfigDialog 全般 drawElectlicPoles 架線柱を画面に表示 (GlobalOptions.drawElectlicPoles, default on; the electric-pole plugin's View item toggles the same option) → View → Show electric poles, now kept per browser (P9-14-A01)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/MapView.svelte",
+            "web/src/lib/preference-storage.svelte.ts",
+            "web/tests/settings-options.test.ts",
+            "web/tests/browser/settings-options.spec.ts",
+            "doc/web-parity-workflow-settings.md",
+            "web/src/lib/railway-display.ts",
+            "web/src/lib/railway-renderer.ts"
+          ]
+        },
+        "fonts": {
+          "destination": "ConfigDialog フォント tab: 駅名フォント変更 / 列車名フォント変更 open a FontDialog (8–16 pt, colour, no vertical fonts) and the black sample label shows the result → each View name group's font, size (pt, 8–16) and colour with the black sample (P9-14-A02, P9-14-F001)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/MapView.svelte",
+            "web/src/lib/preference-storage.svelte.ts",
+            "web/tests/settings-options.test.ts",
+            "web/tests/browser/settings-options.spec.ts",
+            "doc/web-parity-workflow-settings.md",
+            "web/src/lib/name-labels.ts",
+            "web/src/lib/station-labels.ts",
+            "web/src/lib/train-information.ts",
+            "web/src/lib/map-renderer.ts"
+          ]
+        },
+        "tabs": {
+          "destination": "ConfigDialog optionTabControl: 全般 (messages, names, poles, drawing range, trees, surface allocation), 破産 (bankruptcy), フォント (name fonts) → the Settings panel (game messages, bankruptcy) and the View panel (names, fonts, poles, trees, drawing range), one section per source group (P9-14-A05)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/MapView.svelte",
+            "web/src/lib/preference-storage.svelte.ts",
+            "web/tests/settings-options.test.ts",
+            "web/tests/browser/settings-options.spec.ts",
+            "doc/web-parity-workflow-settings.md",
+            "web/src/MessageSettings.svelte",
+            "web/src/BankruptcySettings.svelte"
+          ]
+        },
+        "cancel": {
+          "destination": "ConfigDialog ｷｬﾝｾﾙ(&C) (DialogResult.Cancel, the form's CancelButton) → no Cancel: every local choice applies and is kept at once, the shared bankruptcy rule applies on choice, and Close/Escape leave the panel (P9-14-A03)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/MapView.svelte",
+            "web/src/lib/preference-storage.svelte.ts",
+            "web/tests/settings-options.test.ts",
+            "web/tests/browser/settings-options.spec.ts",
+            "doc/web-parity-workflow-settings.md",
+            "web/src/PanelFrame.svelte"
+          ]
+        },
+        "menu": {
+          "destination": "ツール → オプション(&O)... (menuItem_option, addDialogExecuteHandler(ConfigDialog)) → Game ▾ → Settings → Settings opens the Settings panel; View sits beside it (P9-03-A10)",
+          "files": [
+            "web/src/lib/game-ui.ts",
+            "web/src/App.svelte",
+            "web/src/MapView.svelte",
+            "web/src/lib/preference-storage.svelte.ts",
+            "web/tests/settings-options.test.ts",
+            "web/tests/browser/settings-options.spec.ts",
+            "doc/web-parity-workflow-settings.md",
+            "web/tests/browser/menus.spec.ts"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/ConfigDialog.cs:17366:this.fontselectTrain:Click:fontselectTrain_Click",
+          "disposition": "p9-closure",
+          "binding": "fonts",
+          "destination": "ConfigDialog フォント tab: 駅名フォント変更 / 列車名フォント変更 open a FontDialog (8–16 pt, colour, no vertical fonts) and the black sample label shows the result → each View name group's font, size (pt, 8–16) and colour with the black sample (P9-14-A02, P9-14-F001)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:ui:core/framework/ConfigDialog.cs:17897:this.fontselectStation:Click:fontselectStation_Click",
+          "disposition": "p9-closure",
+          "binding": "fonts",
+          "destination": "ConfigDialog フォント tab: 駅名フォント変更 / 列車名フォント変更 open a FontDialog (8–16 pt, colour, no vertical fonts) and the black sample label shows the result → each View name group's font, size (pt, 8–16) and colour with the black sample (P9-14-A02, P9-14-F001)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.buttonCancel = new System.Windows.Forms.Button(:1",
+          "disposition": "p9-closure",
+          "binding": "cancel",
+          "destination": "ConfigDialog ｷｬﾝｾﾙ(&C) (DialogResult.Cancel, the form's CancelButton) → no Cancel: every local choice applies and is kept at once, the shared bankruptcy rule applies on choice, and Close/Escape leave the panel (P9-14-A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.drawStationNames = new System.Windows.Forms.CheckBox(:1",
+          "disposition": "p9-closure",
+          "binding": "station-names",
+          "destination": "ConfigDialog 全般 drawStationNames 駅の名前を画面に表示 (GlobalOptions.drawStationNames, default on) → View → Station names → Show station names, local per browser (P9-14-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.optionTabControl = new System.Windows.Forms.TabControl(:1",
+          "disposition": "p9-closure",
+          "binding": "tabs",
+          "destination": "ConfigDialog optionTabControl: 全般 (messages, names, poles, drawing range, trees, surface allocation), 破産 (bankruptcy), フォント (name fonts) → the Settings panel (game messages, bankruptcy) and the View panel (names, fonts, poles, trees, drawing range), one section per source group (P9-14-A05)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.drawTrainNames = new System.Windows.Forms.CheckBox(:1",
+          "disposition": "p9-closure",
+          "binding": "train-names",
+          "destination": "ConfigDialog 全般 drawTrainNames 列車名を画面に表示 (GlobalOptions.drawTrainNames, default off) → View → Train names → Show train names, local per browser (P9-14-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.drawElectlicPoles = new System.Windows.Forms.CheckBox(:1",
+          "disposition": "p9-closure",
+          "binding": "poles",
+          "destination": "ConfigDialog 全般 drawElectlicPoles 架線柱を画面に表示 (GlobalOptions.drawElectlicPoles, default on; the electric-pole plugin's View item toggles the same option) → View → Show electric poles, now kept per browser (P9-14-A01)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.fontselectTrain = new System.Windows.Forms.Button(:1",
+          "disposition": "p9-closure",
+          "binding": "fonts",
+          "destination": "ConfigDialog フォント tab: 駅名フォント変更 / 列車名フォント変更 open a FontDialog (8–16 pt, colour, no vertical fonts) and the black sample label shows the result → each View name group's font, size (pt, 8–16) and colour with the black sample (P9-14-A02, P9-14-F001)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.fontselectStation = new System.Windows.Forms.Button(:1",
+          "disposition": "p9-closure",
+          "binding": "fonts",
+          "destination": "ConfigDialog フォント tab: 駅名フォント変更 / 列車名フォント変更 open a FontDialog (8–16 pt, colour, no vertical fonts) and the black sample label shows the result → each View name group's font, size (pt, 8–16) and colour with the black sample (P9-14-A02, P9-14-F001)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.fontDialogStation = new System.Windows.Forms.FontDialog(:1",
+          "disposition": "p9-closure",
+          "binding": "fonts",
+          "destination": "ConfigDialog フォント tab: 駅名フォント変更 / 列車名フォント変更 open a FontDialog (8–16 pt, colour, no vertical fonts) and the black sample label shows the result → each View name group's font, size (pt, 8–16) and colour with the black sample (P9-14-A02, P9-14-F001)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.fontDialogTrain = new System.Windows.Forms.FontDialog(:1",
+          "disposition": "p9-closure",
+          "binding": "fonts",
+          "destination": "ConfigDialog フォント tab: 駅名フォント変更 / 列車名フォント変更 open a FontDialog (8–16 pt, colour, no vertical fonts) and the black sample label shows the result → each View name group's font, size (pt, 8–16) and colour with the black sample (P9-14-A02, P9-14-F001)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:delegate:new System.EventHandler(this.fontselectTrain_Click):1",
+          "disposition": "p9-closure",
+          "binding": "fonts",
+          "destination": "ConfigDialog フォント tab: 駅名フォント変更 / 列車名フォント変更 open a FontDialog (8–16 pt, colour, no vertical fonts) and the black sample label shows the result → each View name group's font, size (pt, 8–16) and colour with the black sample (P9-14-A02, P9-14-F001)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:delegate:new System.EventHandler(this.fontselectStation_Click):1",
+          "disposition": "p9-closure",
+          "binding": "fonts",
+          "destination": "ConfigDialog フォント tab: 駅名フォント変更 / 列車名フォント変更 open a FontDialog (8–16 pt, colour, no vertical fonts) and the black sample label shows the result → each View name group's font, size (pt, 8–16) and colour with the black sample (P9-14-A02, P9-14-F001)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:dialog-result:this.buttonCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel:1",
+          "disposition": "p9-closure",
+          "binding": "cancel",
+          "destination": "ConfigDialog ｷｬﾝｾﾙ(&C) (DialogResult.Cancel, the form's CancelButton) → no Cancel: every local choice applies and is kept at once, the shared bankruptcy rule applies on choice, and Close/Escape leave the panel (P9-14-A03)"
+        },
+        {
+          "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_option = new System.Windows.Forms.MenuItem(:1",
+          "disposition": "p9-closure",
+          "binding": "menu",
+          "destination": "ツール → オプション(&O)... (menuItem_option, addDialogExecuteHandler(ConfigDialog)) → Game ▾ → Settings → Settings opens the Settings panel; View sits beside it (P9-03-A10)"
+        }
+      ]
     }
   },
   "inputs": [
