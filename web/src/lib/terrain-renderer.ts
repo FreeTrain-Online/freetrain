@@ -337,9 +337,11 @@ export class TerrainScene {
     }
     return ops;
     };
+    // Both scene shapes share the backdrop; small maps used to keep the day color at night.
+    const background=read.worldEpoch==='local-demo-only'?'#0072bc':variant.night?'#17232b':'#d8e5d9';
     if(read.map.width*read.map.height<=16384) {
       const all=build(0,read.map.width,0,read.map.height);
-      return finish(new TerrainScene(all,await cache.ready(catalog,heat?layers:[...layers,...carTemplates,...(railway?.layers??[]),...stations.layers,...city.layers],variant)));
+      return finish(new TerrainScene(all,await cache.ready(catalog,heat?layers:[...layers,...carTemplates,...(railway?.layers??[]),...stations.layers,...city.layers],variant),undefined,background));
     }
     // Decode each required frame/surface once. Terrain instances and their
     // operations are materialized only for the current viewport, in source order.
@@ -356,7 +358,7 @@ export class TerrainScene {
     for(const l of structures) {
       const [ax,ay]=l.frame.anchor!,[,,w,h]=l.frame.rectangle!;marginX=Math.max(marginX,Math.abs(ax)+w+32);marginY=Math.max(marginY,Math.abs(ay)+h+64);
     }
-    return finish(new TerrainScene([],await cache.ready(catalog,templates,variant),{build,width:read.map.width,height:read.map.height,levels:read.map.levels,marginX,marginY},read.worldEpoch==='local-demo-only'?'#0072bc':variant.night?'#17232b':'#d8e5d9'));
+    return finish(new TerrainScene([],await cache.ready(catalog,templates,variant),{build,width:read.map.width,height:read.map.height,levels:read.map.levels,marginX,marginY},background));
   }
   changedColumns(previous:TerrainScene):readonly number[]|undefined {
     if(this.cacheIdentity!==previous.cacheIdentity||!this.read||!previous.read)return;

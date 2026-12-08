@@ -42,6 +42,20 @@ Deno.test('all twenty static definitions render authored seasonal night pixels a
  }
  const changed=structuredClone(source);changed.surfaceSets[source.renderRecipes.find(r=>r.handler==='land-0d'&&r.status==='source-diagnostic')!.frames[0].surfaceSet!]['spring/day'].image.sha256='0'.repeat(64);assert.throws(()=>staticGroundArt(changed));
 });
+Deno.test('transparent land voxels keep their ground chip beneath and keyed holes never expose a day backdrop at night',async()=>{
+ // QuarterViewDrawer draws emptyChip under every transparent voxel; LandVoxel is transparent.
+ assert(after.map.width*after.map.height<=16384);
+ for(const night of [false,true]){
+  const scene=await TerrainScene.prepare(after,catalog,cache,{season:'summer',night},15);
+  assert.equal(scene.backgroundColor,night?'#17232b':'#d8e5d9');
+  for(const g of after.mixed!.city!.ground){
+   const at=(o:typeof scene.operations[number])=>JSON.stringify(o.target.position)===JSON.stringify(g.location);
+   const land=scene.operations.findIndex(o=>o.target.id===g.id&&'layer' in o);
+   const chip=scene.operations.findIndex(o=>at(o)&&o.target.kind==='terrain'&&o.target.surface==='ground'&&'layer' in o&&o.layer.recipeId==='system:ground/spring');
+   assert(land>=0&&chip>=0&&chip<land,g.id);
+  }
+ }
+});
 Deno.test('ground previews preserve exact source area charges including blocked cells and reject malformed review amounts and definitions',()=>{
  const d=staticGroundDefinitions[0],query=landQuery(before,p,{x:15,y:12,z:2},'cover',d.reference)!;
  const good={query,legal:true,reason:null,amount:'600000',cells:[{position:p,status:'placeable',value:'0',ownerId:'2',definition:d.reference},{position:{x:15,y:12,z:2},status:'protected',value:'0',ownerId:'1'}],reclaimed:[],positions:[p,{x:15,y:12,z:2}]};

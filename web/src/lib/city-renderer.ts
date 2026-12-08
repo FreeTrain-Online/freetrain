@@ -79,7 +79,9 @@ export class CityRenderPlan {
       if(!d||!['land-0d','rice','vinyl'].includes(d.handler))continue;
       const p=ground.location,hv=space.storage(p),index=hv.v*space.horizontalSize+hv.h;
       const target:CityTarget={kind:'terrain',id:ground.id,position:p,surface:'ground'};
-      this.occupied.add(key(p));this.columnIndices.add(index);
+      // LandVoxel.transparent: QuarterViewDrawer draws the ground chip first, so
+      // the land sprite's keyed holes show ground, not the map backdrop.
+      this.columnIndices.add(index);
       const column=this.columns.get(index)??{operations:[],bases:[]};this.columns.set(index,column);
       const options:RecipeOptions=d.handler==='rice'?{selectors:{x:Math.floor(ground.variant/3),y:ground.variant%3}}:
         d.handler==='vinyl'?{selectors:{index:ground.variant}}:{};
@@ -88,7 +90,7 @@ export class CityRenderPlan {
     for(const property of read.mixed?.city?.properties??[]){
       const p=property.location,hv=space.storage(p),index=hv.v*space.horizontalSize+hv.h;
       const target:CityTarget={kind:'terrain',id:property.id,position:p,surface:'ground'};
-      this.occupied.add(key(p));this.columnIndices.add(index);
+      this.columnIndices.add(index); // LandPropertyVoxel is a transparent LandVoxel too.
       const column=this.columns.get(index)??{operations:[],bases:[]};this.columns.set(index,column);
       for(const layer of instantiate(checked(landPropertyRecipe),property.id,[p.x-space.centerX,p.y,p.z])){this.layers.push(layer);column.operations.push({target,layer});}
     }
@@ -112,6 +114,7 @@ export class CityRenderPlan {
   fenceOperations(index:number,cut:number,water:number,full:boolean):FenceOperation[]{
     return (this.fences.get(index)??[]).filter(({target:{position}})=>position.z<=cut&&(!full||position.z>=water));
   }
+  /** Opaque city voxels only; transparent land voxels keep their ground chip. */
   contains(p:Position):boolean{return this.occupied.has(key(p));}
   signature(index:number):string|undefined{return this.signatures.get(index);}
   changedColumns(previous:CityRenderPlan):number[]{return [...new Set([...this.columnIndices,...previous.columnIndices])].filter(i=>this.signature(i)!==previous.signature(i));}
