@@ -53,6 +53,16 @@ Each source menu keeps its heading, item order and items:
 - **Open, not toggle.** A menu item always opens its task, even when it is already
   active. The tool strip button and its letter shortcut keep the port's toggle back to
   Inspect.
+- **Tool strip (P9-03-A11, owner direction 8 December).** The strip follows ExAV's
+  toolbar with twelve buttons: Inspect, Trains, Track, Road, Slope, Special rails,
+  Station, Land, City buildings, Railway accessories, Terrain and Remove.
+  - Special rails is pressed for the bridge, girder viaduct, tunnel and train garage. It
+    opens the special rail last chosen in the catalog (Bridge at first), as the four
+    kinds share ExAV's `SpecialPurposeRailController`.
+  - City buildings is also pressed for the soccer stadium.
+  - Signals, electric poles and speed limits have no button, as ExAV's menu-only plugins.
+  - Every task keeps its menu item, catalog cards and letter shortcut (B, V, U, H, F, E,
+    L, K, …), which open that exact task.
 - **Panels.** The item named after a panel toggles it, like the old launcher. Other items
   that reach the same panel always open it (for example Train tracking → View).
 - **Availability.** The tool strip, its letter shortcuts and the menu share one rule
@@ -91,6 +101,7 @@ Each source result is recorded beside its port behaviour in the delivery record.
 | P9-03-A08 | Icons embedded, never loaded (P9-F012). | Shown after the two labels (P9-D018), owner review requested. |
 | P9-03-A10 | 発展パラメータ調整 is a View item; the View panel is a port addition. | Both sit in Game → Settings after Settings (owner direction 7 December). View keeps the source order of its other items. |
 | P9-03-A09 | Seven top-level menus. | Four launchers (Game, View, Railway, Construction) from 1,100 px, one Menu list below. Source headings, order and items unchanged (owner direction 7 December). |
+| P9-03-A11 | The toolbar holds Track, Slope, Station, Railway accessories, three train buttons, Terrain, Buildings and Bulldoze. Special rails share one controller; signals, poles and speed limits are menu-only. | Twelve strip buttons (from 19). Special rails opens the catalog's choice; City buildings holds the stadium; signals, poles and speed limits keep their menu item, catalog and letter only (owner direction 8 December, option C). |
 
 Not shown, with their owners:
 - プラグイン一覧 and About: P9-13;
@@ -127,6 +138,7 @@ Rows:
   - `menuGroups`, with source ids, targets and modes;
   - `menuBar`, the four launchers;
   - `toolbarMenu`;
+  - `toolStrip` and `stripTool` (P9-03-A11);
   - `menuShortcut`;
   - `toolAvailability`.
 - [App.svelte](../web/src/App.svelte):

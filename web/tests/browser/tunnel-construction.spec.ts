@@ -1,11 +1,12 @@
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
-import { closePanel,openPanel,ready,canonicalState as state } from './browser-helpers.ts';
+import { closePanel,openPanel,openTask,ready,canonicalState as state } from './browser-helpers.ts';
 const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
 const tunnel='{3E66FC7A-2B58-4182-8A8E-2D5A01BE78E5}';
 
-async function selectTunnel(p:Page,ja=false){const button=p.getByRole('button',{name:ja?'トンネル':'Tunnel',exact:true});if(await button.getAttribute('aria-pressed')!=='true')await button.click();}
+// P9-03-A11: Tunnel is opened by its Railway menu item (the Special rails button opens the catalog's kind).
+const selectTunnel=(p:Page,_ja=false)=>openTask(p,'tunnel');
 async function save(p:Page){return(await p.request.get('/api/saves/download')).body();}
 async function replace(p:Page,bytes:Buffer){const s=await state(p);const r=await p.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:bytes});expect(r.ok(),await r.text()).toBe(true);await ready(p,(await p.locator('html').getAttribute('lang'))??'en');}
 async function empty(p:Page){

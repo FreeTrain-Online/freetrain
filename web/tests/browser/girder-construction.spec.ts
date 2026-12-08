@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Browser,type Page } from './fixtures.ts';
 import { sourcePixelCounts } from './pixel-helpers.ts';
-import { closePanel,openPanel,ready,canonicalState as state } from './browser-helpers.ts';
+import { closePanel,openPanel,ready,canonicalState as state,expectTaskDisabled,openTask } from './browser-helpers.ts';
 const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
 const girder='{7FD493FF-D6A7-4a13-A471-FB737641D8A0}';
 const compat='protocolVersion=18&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
@@ -30,7 +30,7 @@ const pixels=(p:Page,voxels:any[])=>sourcePixelCounts(p,catalog,voxels,'rail');
 test('bare-ground map picks create an isolated elevated viaduct and changing its level refreshes confirmation',async({page})=>{
  await page.goto('/');await ready(page);const original=await save(page);
  try{
-  await empty(page);await page.getByRole('button',{name:'Girder viaduct',exact:true}).click();
+  await empty(page);await openTask(page,'girder');
   const before=await save(page);
   await click(page,30,27,1);await click(page,34,27,1);
   await expect(page.getByTestId('rail-status')).toContainText('route is legal');
@@ -59,7 +59,7 @@ test('all eight girder directions retain exact source art, default piers, actual
  await page.goto('/');await ready(page);const original=await save(page);
  try{
   for(const [x,y,variants] of [[30,23,[3,3,3,3,3]],[34,23,[1,1,1,1,1]],[34,27,[0,0,0,0,0]],[34,31,[2,2,2,2,2]],[30,31,[3,3,3,3,3]],[26,31,[1,1,1,1,1]],[26,27,[0,0,0,0,0]],[26,23,[2,2,2,2,2]]] as const){
-   await empty(page);await page.getByRole('button',{name:'Girder viaduct',exact:true}).click();const before=await save(page);
+   await empty(page);await openTask(page,'girder');const before=await save(page);
    await target(page,[30,27],[x,y]);await expect(page.getByTestId('rail-status')).toContainText('route is legal');await expect(page.getByTestId('rail-cost')).toContainText('90,000,000');
    await assertExact(await save(page),before,"await save(page)");
    await confirm(page);const s=await state(page),rails=s.mixed.voxels.filter((v:any)=>v.traffic?.rail),piers=s.mixed.voxels.filter((v:any)=>v.kind==='pier');
@@ -71,7 +71,7 @@ test('all eight girder directions retain exact source art, default piers, actual
     const captured=await save(page);await replace(page,captured);await assertExact(await save(page),captured,"await save(page)");
     await cut(page,2);
     expect((await pixels(page,(await state(page)).mixed.voxels.filter((v:any)=>v.kind==='pier'))).some(n=>n>10)).toBe(true);
-    await cut(page,5);await page.getByRole('button',{name:'Girder viaduct',exact:true}).click();await page.getByLabel('Track action',{exact:true}).selectOption('remove');await target(page,[30,27],[x,y]);
+    await cut(page,5);await openTask(page,'girder');await page.getByLabel('Track action',{exact:true}).selectOption('remove');await target(page,[30,27],[x,y]);
     await expect(page.getByTestId('rail-cost')).toContainText('30,000,000');await expect(page.locator('.rail-losses li')).toHaveCount(10);await confirm(page);
     expect((await state(page)).mixed.voxels).toHaveLength(0);expect((await state(page)).mixed.journalCursor).toBe('2');
    }
@@ -82,7 +82,7 @@ test('all eight girder directions retain exact source art, default piers, actual
 test('map picks, ground rejection, snapped diagonal, cancellation and two-peer promotion preserve the canvas',async({page,browser})=>{
  await page.goto('/');await ready(page);const original=await save(page),peer=await browser.newPage();
  try{
-  await empty(page);await peer.goto('/');await ready(peer);await page.getByRole('button',{name:'Girder viaduct',exact:true}).click();
+  await empty(page);await peer.goto('/');await ready(peer);await openTask(page,'girder');
   const canvas=page.locator('canvas'),before=await save(page);
   await page.getByLabel('Track level',{exact:true}).fill('1');
   await click(page,30,27,1);await click(page,31,27,1);await expect(page.getByTestId('rail-status')).toContainText('above its local ground');
@@ -94,7 +94,7 @@ test('map picks, ground rejection, snapped diagonal, cancellation and two-peer p
   await expect(peer.locator('canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');await assertExact(await state(peer),await state(page),"await state(peer)");expect(await canvas.evaluate(el=>(el as any).__girderIdentity)).toBe(true);
   const captured=await save(page);await target(page,[30,27],[34,29]);await expect(page.getByTestId('rail-cost')).toContainText('90,000,000');await confirm(page);
   expect((await state(page)).mixed.journalCursor).toBe('2');
-  await replace(page,captured);await page.getByRole('button',{name:'Girder viaduct',exact:true}).click();await target(page,[30,27],[31,27],2);
+  await replace(page,captured);await openTask(page,'girder');await target(page,[30,27],[31,27],2);
   await expect(page.getByTestId('rail-status')).not.toContainText('route is legal');await expect(page.getByRole('button',{name:'Confirm girder change',exact:true})).toBeDisabled();
 
  }finally{await peer.close();await replace(page,original);}
@@ -113,13 +113,13 @@ test('straight and compatible junction identities survive, curves and incompatib
    const fixture=JSON.parse(base.toString());const v=fixture.mixed.voxels.find((v:any)=>v.traffic?.rail);
    v.traffic.rail.pattern=pattern;v.traffic.rail.definition.contributionId=v.traffic.rail.definition.recipeId=`system:pattern/${pattern}`;
    const bytes=Buffer.from(JSON.stringify(fixture));await replace(page,bytes);const before=await save(page),old=(await state(page)).mixed.voxels.filter((v:any)=>v.traffic?.rail);
-   await page.getByRole('button',{name:'Girder viaduct',exact:true}).click();await target(page,[29,27],[34,27],2);
+   await openTask(page,'girder');await target(page,[29,27],[34,27],2);
    if(legal){
     await expect(page.getByTestId('rail-status')).toContainText('route is legal');await expect(page.getByTestId('rail-cost')).toContainText('72,000,000');await confirm(page);
     const awaitState=await state(page);expect(old.every((v:any)=>(awaitState.mixed.voxels as any[]).some((n:any)=>JSON.stringify(v)===JSON.stringify(n)))).toBe(true);
    }else{await expect(page.getByRole('button',{name:'Confirm girder change',exact:true})).toBeDisabled();await assertExact(await save(page),before,"await save(page)");}
   }
-  await replace(page,base);await page.getByRole('button',{name:'Girder viaduct',exact:true}).click();await target(page,[30,27],[32,27],4);
+  await replace(page,base);await openTask(page,'girder');await target(page,[30,27],[32,27],4);
   await expect(page.getByTestId('rail-cost')).toContainText('New piers: 0');await confirm(page);
   await page.getByLabel('Track action',{exact:true}).selectOption('remove');await target(page,[30,27],[32,27],2);
   await expect(page.getByTestId('rail-cost')).toContainText('12,000,000');await confirm(page);
@@ -160,7 +160,7 @@ async function wire(browser:Browser,q:any,secret?:string,duplicate=false){
     if(m.type==='rejected'||m.type==='accepted')finish(m);
    });
   });await p.goto('/');await ready(p);
-  if(secret)await expect(p.getByRole('button',{name:'Girder viaduct',exact:true})).toBeDisabled();
+  if(secret)await expectTaskDisabled(p,'girder');
   return await receipt;
  }finally{await p.close();}
 }
@@ -168,7 +168,7 @@ async function wire(browser:Browser,q:any,secret?:string,duplicate=false){
 test('late girder previews cannot replace edited drafts, Observer commits reject and duplicate receipts book once',async({page,browser})=>{
  await page.goto('/');await ready(page);const original=await save(page);let release=()=>{};
  try{
-  await empty(page);await page.getByRole('button',{name:'Girder viaduct',exact:true}).click();
+  await empty(page);await openTask(page,'girder');
   let delayed=false;const held=new Promise<void>(resolve=>release=resolve);
   await page.route('**/api/railway/preview?*',async route=>{const response=await route.fetch();if(!delayed){delayed=true;await held;}await route.fulfill({response});});
   await target(page);await expect.poll(()=>delayed).toBe(true);await page.getByLabel('End X',{exact:true}).fill('35');release();await page.unrouteAll({behavior:'wait'});await waitForMapDraw(page);await expect(page.getByRole('button',{name:'Confirm girder change',exact:true})).toBeDisabled();

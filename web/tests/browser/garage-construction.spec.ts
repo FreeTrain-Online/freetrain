@@ -1,4 +1,4 @@
-import {savedMixed} from './browser-helpers.ts';
+import { savedMixed,expectTask,expectTaskDisabled,openTask } from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Page } from './fixtures.ts';
@@ -30,7 +30,7 @@ for(const ja of [false,true])test(`garage axes, ground legality, cumulative remo
    if(ja){await openPanel(page,'settings');await page.getByLabel('Language',{exact:true}).selectOption('ja');await closePanel(page);}
    if(ja&&!extended())await page.setViewportSize({width:430,height:850});
    await ready(page,ja?'ja':'en');
-   await page.getByRole('button',{name:ja?'機関庫':'Train garage',exact:true}).click();
+   await openTask(page,'garage');
    const before=await save(page);await target(page,[30,27],[x,y],2,ja);
    await expect(page.getByTestId('rail-status')).toContainText(ja?'地表の高さ':'local ground level');
    await expect(page.getByRole('button',{name:ja?'機関庫の変更を確定':'Confirm garage change',exact:true})).toBeDisabled();
@@ -46,7 +46,7 @@ for(const ja of [false,true])test(`garage axes, ground legality, cumulative remo
 
    if(extended()||!ja&&x===34&&y===27){
     const captured=await save(page);await replace(page,captured);await assertExact(await save(page),captured,"await save(page)");
-    await page.getByRole('button',{name:ja?'機関庫':'Train garage',exact:true}).click();await page.getByLabel(ja?'線路の操作':'Track action',{exact:true}).selectOption('remove');
+    await openTask(page,'garage');await page.getByLabel(ja?'線路の操作':'Track action',{exact:true}).selectOption('remove');
     await target(page,[30,27],[x,y],1,ja);await expect(page.getByTestId('rail-cost')).toContainText('2,000,000');await confirm(page,ja);
     const removed=await state(page);expect(removed.mixed.voxels.filter((v:any)=>v.traffic?.rail.definition.recipeId===garage)).toHaveLength(1);
     await assertExact((await savedMixed(page)).accounts.transactions.map((t:any)=>t.expenditure),['32500000','200000','400000','600000','800000'],"(await savedMixed(page)).accounts.transactions.map((t:any)=>t.expenditure)");
@@ -63,7 +63,7 @@ test('garage map picks, keyboard cancellation, mixed track replacement and obser
  await page.goto('/');await ready(page);const original=await save(page);const viewer=await browser.newPage();
  try{
   await empty(page);const canvas=page.locator('canvas');await canvas.evaluate(el=>(window as any).garageCanvas=el);
-  await canvas.focus();await page.keyboard.press('h');await expect(page.getByRole('button',{name:'Train garage',exact:true})).toHaveAttribute('aria-pressed','true');
+  await canvas.focus();await page.keyboard.press('h');await expectTask(page,'garage');
   for(const x of [30,34]){
    const q=await canvas.evaluate((el,x)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),z=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(x+27-20)+16-cx)*z,y:r.y+r.height/2+(8*(-x+27+20)-16+8-cy)*z};},x);
    await page.mouse.click(q.x,q.y);
@@ -71,12 +71,12 @@ test('garage map picks, keyboard cancellation, mixed track replacement and obser
   await expect(page.getByLabel('Track level',{exact:true})).toHaveValue('1');await expect(page.getByRole('button',{name:'Confirm garage change',exact:true})).toBeEnabled();
   const before=await save(page);await canvas.focus();await page.keyboard.press('Escape');await expect(page.getByTestId('rail-route')).toHaveCount(0);await assertExact(await save(page),before,"await save(page)");
   await page.getByRole('button',{name:'Track',exact:true}).click();await target(page,[30,27],[31,27],1);await confirm(page,false,true);
-  await page.getByRole('button',{name:'Train garage',exact:true}).click();await target(page);await confirm(page);
+  await openTask(page,'garage');await target(page);await confirm(page);
   const built=await state(page);expect(built.mixed.voxels).toHaveLength(5);await assertExact((await savedMixed(page)).accounts.transactions.map((t:any)=>t.expenditure),['12000000','32500000'],"(await savedMixed(page)).accounts.transactions.map((t:any)=>t.expenditure)");
   expect(await canvas.evaluate(el=>el===(window as any).garageCanvas)).toBe(true);
   expect((await viewer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await viewer.goto('/');await ready(viewer);
-  await expect(viewer.getByRole('button',{name:'Train garage',exact:true})).toBeDisabled();
-  await page.setViewportSize({width:430,height:850});await expect(page.getByRole('button',{name:'Train garage',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expectTaskDisabled(viewer,'garage');
+  await page.setViewportSize({width:430,height:850});await expectTask(page,'garage');
   await target(page);await expect(page.getByRole('button',{name:'Confirm garage change',exact:true})).toBeEnabled();
 
  }finally{await viewer.close();await replace(page,original);}

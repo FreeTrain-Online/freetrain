@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {ready,openPanel,exposeMapPoint,liveMixed,bootstrapSnapshot} from './browser-helpers.ts';
+import { ready,openPanel,exposeMapPoint,liveMixed,bootstrapSnapshot,openTask,expectTaskDisabled } from './browser-helpers.ts';
 import {assertExact} from './assertions.ts';
 import type {ObservedSession} from './session.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
@@ -43,8 +43,8 @@ test('P8-17 stadium: EN Owner builds with the stadium tool and pays at natural c
 
   // EN Owner: the special-structure tool shows the source facts and reviews a
   // level 10x6 site with nothing to pay until completion (ECON-D026).
-  await expect(observer.getByRole('button',{name:en.stadiumTask,exact:true})).toBeDisabled();
-  await page.getByRole('button',{name:en.stadiumTask,exact:true}).click();
+  await expectTaskDisabled(observer,'stadium');
+  await openTask(page,'stadium');
   const card=page.locator('.stadium-task');
   await expect(card).toContainText(en.stadiumDescription);
   await expect(card.getByTestId('stadium-facts')).toHaveText(`${en.stationaryDimensions}: 10 × 6 × 2 · ${en.price}: ¥330,000,000 · ${en.stadiumCapacity}: 40,000`);
@@ -85,7 +85,7 @@ test('P8-17 stadium: EN Owner builds with the stadium tool and pays at natural c
 
   // JA narrow Operator: remove mode picks the stadium sprite by touch and
   // reviews PThreeDimStructure's 500,000 x 10 x 6 charge (ECON-F006).
-  await operator.getByRole('button',{name:ja.stadiumTask,exact:true}).click();
+  await openTask(operator,'stadium');
   const jaCard=operator.locator('.stadium-task');
   await jaCard.getByRole('radio',{name:ja.stadiumRemove}).check();
   await jaCard.getByRole('button',{name:ja.stadiumPickRemove,exact:true}).click();

@@ -1,5 +1,6 @@
 // P9-03: the Game menu, tool strip and shortcuts against the source menu bar (MAN-A01).
-import { menuBar, menuGroups, menuItem, menuShortcut, panels, toolAvailability, toolbarMenu, tools, registry } from '../src/lib/game-ui.ts';
+import { menuBar, menuGroups, menuItem, menuShortcut, panels, stripTool, toolAvailability, toolbarMenu, tools, toolStrip, registry } from '../src/lib/game-ui.ts';
+import { specialRails, toolCategory } from '../src/lib/building-catalog.ts';
 import { messages } from '../src/lib/localization.ts';
 import delivery from '../../doc/parity/workflow-delivery.json' with { type: 'json' };
 import fixtures from '../../doc/parity/workflow-fixtures.json' with { type: 'json' };
@@ -50,7 +51,7 @@ Deno.test('every menu label exists in English and Japanese and every target is a
   }
 });
 
-Deno.test('every tool strip task has a menu item opening the same task (MAN-A01)', () => {
+Deno.test('every task has a menu item opening the same task (MAN-A01)', () => {
   for (const tool of tools) {
     if (tool.id === 'inspect') continue; // The default state; Escape and the strip return to it.
     const source = (toolbarMenu as Record<string, string>)[tool.id] ?? fail(`No menu equivalent for ${tool.id}`);
@@ -68,6 +69,33 @@ Deno.test('every tool strip task has a menu item opening the same task (MAN-A01)
     if (port === 'fleet') { if (item.target.kind !== 'panel' || item.target.panel !== 'fleet') fail(pair.toolbar); }
     else if (item.target.kind !== 'tool' || item.target.tool !== port) fail(`${pair.toolbar} → ${port}`);
   }
+});
+
+// P9-03-A11 (owner direction 8 December, option C): the strip follows ExAV's toolbar.
+Deno.test('the tool strip groups special rails and the stadium; signals, poles and speed limits are menu-only', () => {
+  same(toolStrip.map(b => b.id), ['inspect', 'build', 'road', 'slope', 'specialRail', 'station', 'land', 'city', 'stationary', 'terrain', 'remove'], 'strip buttons');
+  // With the Trains button, 12 buttons in all (from 19).
+  const held = toolStrip.flatMap(b => b.members);
+  if (new Set(held).size !== held.length) fail('A task sits under two strip buttons');
+  same(tools.map(t => t.id).filter(id => !held.includes(id)), ['speed', 'pole', 'signal'], 'menu-only tasks');
+  const special = toolStrip.find(b => b.id === 'specialRail')!;
+  same([...special.members].sort(), specialRails.map(r => r.tool).sort(), 'Special rails holds the catalog category');
+  for (const tool of special.members) if (toolCategory(tool) !== 'specialRail') fail(`${tool} is not a special rail`);
+  same(special.shortcut, undefined, 'Special rails has no single shortcut');
+  same(toolStrip.find(b => b.id === 'city')!.members, ['city', 'stadium'], 'Buildings holds the stadium');
+  for (const b of toolStrip) {
+    if (!messages.en[b.label] || !messages.ja[b.label]) fail(`Unlabelled strip button ${b.id}`);
+    // A single-task button announces its task's own letter.
+    if (b.shortcut && tools.find(t => t.id === b.members[0])?.shortcut !== b.shortcut) fail(`${b.id} announces a foreign shortcut`);
+  }
+  // Every task keeps its letter, which opens exactly that task.
+  const letters = tools.map(t => t.shortcut);
+  if (new Set(letters).size !== letters.length) fail('Duplicate letter shortcut');
+  // Special rails opens the catalog's special rail; anything else falls back to its first member.
+  for (const r of specialRails) same(stripTool(special, r.tool), r.tool, r.tool);
+  same(stripTool(special, undefined), 'garage', 'no catalog choice');
+  same(stripTool(special, 'signal'), 'garage', 'foreign choice');
+  same(stripTool(toolStrip.find(b => b.id === 'city')!, 'tunnel'), 'city', 'Buildings ignores the special-rail choice');
 });
 
 Deno.test('menu modes match the source dialogs they replace', () => {

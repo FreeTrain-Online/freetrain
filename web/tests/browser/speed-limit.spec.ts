@@ -2,7 +2,7 @@ import { waitForMapDraw } from './map-picking.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Page } from './fixtures.ts';
-import { chooseCatalog,closePanel,openPanel,ready,canonicalState as state } from './browser-helpers.ts';
+import { chooseCatalog,closePanel,openPanel,ready,canonicalState as state,expectTask,expectTaskDisabled,openTask } from './browser-helpers.ts';
 const icons=JSON.parse(readFileSync('src/generated/speed-limit-icons.json','utf8'));
 
 const text=(ja=false)=>({task:ja?'速度制限':'Speed limits',confirm:ja?'速度制限の変更を確定':'Confirm speed-limit change',fromX:ja?'始点 X':'Start X',fromY:ja?'始点 Y':'Start Y',toX:ja?'終点 X':'End X',toY:ja?'終点 Y':'End Y',level:ja?'線路の高さ':'Track level',check:ja?'経路をプレビュー':'Preview route',action:ja?'線路の操作':'Track action',speed:ja?'速度':'Speed',shape:ja?'区間の形状':'Section shape',direction:ja?'上り方向':'Uphill direction'});
@@ -47,7 +47,7 @@ for(const ja of [false,true])test(`speed-limit level sections, three speeds, ove
   await empty(page);await track(page);await peer.goto('/');await ready(peer);if(ja)await locale(page,true);
   if(ja&&!extended())await page.setViewportSize({width:430,height:850});
   const t=text(ja),canvas=page.locator('canvas');await canvas.evaluate(el=>el.dataset.instance='speed-canvas');const camera=await canvas.getAttribute('data-camera'),bare=await state(page);
-  await page.getByRole('button',{name:t.task,exact:true}).click();
+  await openTask(page,'speed');
   for(const speed of ['low','medium','fast'] as const){
    await chooseCatalog(page,icons[speed].id,{art:true});const before=await save(page);await range(page,ja);await expect(page.getByRole('button',{name:t.confirm,exact:true})).toBeEnabled();await assertExact(await save(page),before,"await save(page)");
    if(ja&&!extended()){const primary=page.getByRole('button',{name:t.confirm,exact:true});await expect(primary).toBeInViewport();await primary.focus();await page.keyboard.press('Enter');await expect(page.getByTestId('rail-route')).toHaveCount(0);}else await confirm(page,ja);
@@ -61,7 +61,7 @@ for(const ja of [false,true])test(`speed-limit level sections, three speeds, ove
    await page.getByLabel(ja?'速度制限を表示':'Show speed limits',{exact:true}).check();await closePanel(page);await expect.poll(()=>canvasHash(page)).toBe(shown);
 
    await replace(page,saved,ja);await assertExact(await save(page),saved,"await save(page)");await page.reload();await ready(page,ja?'ja':'en');await assertExact(await save(page),saved,"await save(page)");
-   await page.getByRole('button',{name:t.task,exact:true}).click();await page.getByLabel(t.action,{exact:true}).selectOption('remove');await range(page,ja);await confirm(page,ja);expect((await state(page)).mixed.speedLimits).toBeUndefined();
+   await openTask(page,'speed');await page.getByLabel(t.action,{exact:true}).selectOption('remove');await range(page,ja);await confirm(page,ja);expect((await state(page)).mixed.speedLimits).toBeUndefined();
    await range(page,ja);await expect(page.getByTestId('speed-membership')).toContainText(ja?'制限なし':'No limit');await expect(page.getByRole('button',{name:t.confirm,exact:true})).toBeEnabled();await page.getByLabel(t.action,{exact:true}).selectOption('lay');
   }
   // Separate authored world never inherits membership; restoring a limited world restores exactly.
@@ -75,9 +75,9 @@ test('speed-limit four-position slopes in all cardinal directions, wrong-directi
    await empty(page);await page.getByRole('button',{name:'Slope',exact:true}).click();
    for(const [name,n] of [['Slope X',30],['Slope Y',27],['Base / selected level',1]] as const)await page.getByLabel(name,{exact:true}).fill(String(n));
    await page.getByLabel('Uphill direction',{exact:true}).selectOption(String(d));await page.getByRole('button',{name:'Preview slope',exact:true}).click();await page.getByRole('button',{name:'Confirm slope change',exact:true}).click();await expect(page.getByTestId('slope-base')).toHaveCount(0);
-   await page.getByRole('button',{name:'Speed limits',exact:true}).click();await page.getByLabel('Section shape',{exact:true}).selectOption({label:'Slope section'});await page.getByLabel('Uphill direction',{exact:true}).selectOption(String(d));await range(page);await confirm(page);
+   await openTask(page,'speed');await page.getByLabel('Section shape',{exact:true}).selectOption({label:'Slope section'});await page.getByLabel('Uphill direction',{exact:true}).selectOption(String(d));await range(page);await confirm(page);
    const built=await state(page),dx=[0,1,0,-1][d/2],dy=[-1,0,1,0][d/2];await assertExact(built.mixed.speedLimits.low,[0,1,2,3].map(i=>({x:30+i*dx,y:27+i*dy,z:1+Math.floor(i/2)})),"built.mixed.speedLimits.low");
-   const saved=await save(page);await replace(page,saved);await assertExact(await save(page),saved,"await save(page)");await page.getByRole('button',{name:'Speed limits',exact:true}).click();await page.getByLabel('Section shape',{exact:true}).selectOption({label:'Slope section'});await page.getByLabel('Track action',{exact:true}).selectOption('remove');await page.getByLabel('Uphill direction',{exact:true}).selectOption(String((d+2)%8));await range(page,false,[30+3*dx,27+3*dy,2]);await expect(page.getByRole('button',{name:'Confirm speed-limit change',exact:true})).toBeDisabled();
+   const saved=await save(page);await replace(page,saved);await assertExact(await save(page),saved,"await save(page)");await openTask(page,'speed');await page.getByLabel('Section shape',{exact:true}).selectOption({label:'Slope section'});await page.getByLabel('Track action',{exact:true}).selectOption('remove');await page.getByLabel('Uphill direction',{exact:true}).selectOption(String((d+2)%8));await range(page,false,[30+3*dx,27+3*dy,2]);await expect(page.getByRole('button',{name:'Confirm speed-limit change',exact:true})).toBeDisabled();
    await page.getByLabel('Uphill direction',{exact:true}).selectOption(String(d));await range(page,false,[30+3*dx,27+3*dy,2]);await confirm(page);expect((await state(page)).mixed.speedLimits).toBeUndefined();
    await page.getByLabel('Track action',{exact:true}).selectOption('lay');await range(page);await confirm(page);
    await page.getByRole('button',{name:'Slope',exact:true}).click();await page.getByLabel('Track action',{exact:true}).selectOption('remove');for(const [name,n] of [['Slope X',30],['Slope Y',27],['Base / selected level',1]] as const)await page.getByLabel(name,{exact:true}).fill(String(n));await page.getByLabel('Uphill direction',{exact:true}).selectOption(String(d));await page.getByRole('button',{name:'Preview slope',exact:true}).click();await page.getByRole('button',{name:'Confirm slope change',exact:true}).click();await expect(page.getByTestId('slope-base')).toHaveCount(0);expect((await state(page)).mixed.speedLimits).toBeUndefined();
@@ -87,11 +87,11 @@ test('speed-limit four-position slopes in all cardinal directions, wrong-directi
 test('speed-limit L/Escape, map selection, stale quote, Observer and narrow controls',async({page,browser})=>{
  await page.goto('/');await ready(page);const original=await save(page),viewer=await browser.newPage();
  try{
-  await empty(page);const untouched=await save(page);await page.getByRole('button',{name:'Speed limits',exact:true}).click();await page.getByLabel('Track action',{exact:true}).selectOption('remove');await range(page);await confirm(page);expect((await state(page)).mixed).toBeUndefined();await assertExact(await save(page),untouched,"await save(page)");await track(page);const canvas=page.locator('canvas'),before=await save(page),camera=await canvas.getAttribute('data-camera');await canvas.focus();await page.keyboard.press('l');await expect(page.getByRole('button',{name:'Speed limits',exact:true})).toHaveAttribute('aria-pressed','true');
+  await empty(page);const untouched=await save(page);await openTask(page,'speed');await page.getByLabel('Track action',{exact:true}).selectOption('remove');await range(page);await confirm(page);expect((await state(page)).mixed).toBeUndefined();await assertExact(await save(page),untouched,"await save(page)");await track(page);const canvas=page.locator('canvas'),before=await save(page),camera=await canvas.getAttribute('data-camera');await canvas.focus();await page.keyboard.press('l');await expectTask(page,'speed');
   await click(page,30,27,1);await click(page,33,27,1);await expect(page.getByRole('button',{name:'Confirm speed-limit change',exact:true})).toBeEnabled();await canvas.focus();await page.keyboard.press('Escape');await expect(page.getByTestId('rail-route')).toHaveCount(0);await assertExact(await save(page),before,"await save(page)");await expect(canvas).toHaveAttribute('data-camera',camera!);
   await range(page);const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:before})).ok()).toBe(true);await ready(page);await expect(page.getByTestId('rail-route')).toHaveCount(0);
-  await page.getByRole('button',{name:'Speed limits',exact:true}).click();await page.setViewportSize({width:430,height:850});await range(page);await expect(page.getByRole('button',{name:'Confirm speed-limit change',exact:true})).toBeEnabled();
-  expect((await viewer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await viewer.goto('/');await ready(viewer);await expect(viewer.getByRole('button',{name:'Speed limits',exact:true})).toBeDisabled();
+  await openTask(page,'speed');await page.setViewportSize({width:430,height:850});await range(page);await expect(page.getByRole('button',{name:'Confirm speed-limit change',exact:true})).toBeEnabled();
+  expect((await viewer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await viewer.goto('/');await ready(viewer);await expectTaskDisabled(viewer,'speed');
  }finally{await viewer.close();await replace(page,original);}
 });
 
@@ -101,7 +101,7 @@ test('Japanese slope controls, source-icon inspection and narrow confirmation',a
   await empty(page);await page.getByRole('button',{name:'Slope',exact:true}).click();
   for(const [name,n] of [['Slope X',30],['Slope Y',27],['Base / selected level',1]] as const)await page.getByLabel(name,{exact:true}).fill(String(n));
   await page.getByLabel('Uphill direction',{exact:true}).selectOption('2');await page.getByRole('button',{name:'Preview slope',exact:true}).click();await page.getByRole('button',{name:'Confirm slope change',exact:true}).click();await expect(page.getByTestId('slope-base')).toHaveCount(0);
-  await locale(page,true);await page.getByRole('button',{name:'速度制限',exact:true}).click();await page.getByLabel('区間の形状',{exact:true}).selectOption({label:'速度制限区間（勾配）'});await page.getByLabel('上り方向',{exact:true}).selectOption('2');await chooseCatalog(page,icons.fast.id);
+  await locale(page,true);await openTask(page,'speed');await page.getByLabel('区間の形状',{exact:true}).selectOption({label:'速度制限区間（勾配）'});await page.getByLabel('上り方向',{exact:true}).selectOption('2');await chooseCatalog(page,icons.fast.id);
   await page.setViewportSize({width:430,height:850});await range(page,true);await expect(page.getByRole('button',{name:'速度制限の変更を確定',exact:true})).toBeEnabled();await confirm(page,true);
   await page.setViewportSize({width:1280,height:900});await page.locator('canvas').focus();await page.keyboard.press('i');await canvasHash(page);
   const q=await page.locator('canvas').evaluate(el=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(30+27-20)+16.5-cx)*zoom,y:r.y+r.height/2+(8*(-30+27+20)-16+5.5-cy)*zoom};});

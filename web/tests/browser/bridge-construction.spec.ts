@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Browser,type Page } from './fixtures.ts';
 import { sourcePixelCounts } from './pixel-helpers.ts';
-import { closePanel,openPanel,ready,canonicalState as state } from './browser-helpers.ts';
+import { closePanel,openPanel,ready,canonicalState as state,expectTaskDisabled,openTask } from './browser-helpers.ts';
 const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
 const bridge='{874B8BFD-1EF4-4828-9C5A-D0EA1049D28D}';
 const compat='protocolVersion=18&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
@@ -32,7 +32,7 @@ test('all four bridge directions retain exact source art, alternating piers, act
  await page.goto('/');await ready(page);const original=await save(page);
  try{
   for(const [x,y,variants] of [[30,23,[3,4,4,4,5]],[34,27,[2,1,1,1,0]],[30,31,[5,4,4,4,3]],[26,27,[0,1,1,1,2]]] as const){
-   await empty(page);await page.getByRole('button',{name:'Bridge',exact:true}).click();const before=await save(page);
+   await empty(page);await openTask(page,'bridge');const before=await save(page);
    await target(page,[30,27],[x,y]);await expect(page.getByTestId('rail-status')).toContainText('route is legal');await expect(page.getByTestId('rail-cost')).toContainText('90,000,000');
    await assertExact(await save(page),before,"await save(page)");
    await confirm(page);const s=await state(page),rails=s.mixed.voxels.filter((v:any)=>v.traffic?.rail),piers=s.mixed.voxels.filter((v:any)=>v.kind==='pier');
@@ -44,7 +44,7 @@ test('all four bridge directions retain exact source art, alternating piers, act
     const captured=await save(page);await replace(page,captured);await assertExact(await save(page),captured,"await save(page)");
     await cut(page,2);
     expect((await pixels(page,(await state(page)).mixed.voxels.filter((v:any)=>v.kind==='pier'))).some(n=>n>10)).toBe(true);
-    await cut(page,5);await page.getByRole('button',{name:'Bridge',exact:true}).click();await page.getByLabel('Track action',{exact:true}).selectOption('remove');await target(page,[30,27],[x,y]);
+    await cut(page,5);await openTask(page,'bridge');await page.getByLabel('Track action',{exact:true}).selectOption('remove');await target(page,[30,27],[x,y]);
     await expect(page.getByTestId('rail-cost')).toContainText('30,000,000');await expect(page.locator('.rail-losses li')).toHaveCount(6);await confirm(page);
     expect((await state(page)).mixed.voxels).toHaveLength(0);expect((await state(page)).mixed.journalCursor).toBe('2');
    }
@@ -55,13 +55,13 @@ test('all four bridge directions retain exact source art, alternating piers, act
 test('map short-span cancel and snapped long span synchronize with a peer and preserve the live canvas',async({page,browser})=>{
  await page.goto('/');await ready(page);const original=await save(page),ctx=await browser.newContext(),peer=await ctx.newPage();
  try{
-  await empty(page);await peer.goto('/');await ready(peer);await page.getByRole('button',{name:'Bridge',exact:true}).click();
+  await empty(page);await peer.goto('/');await ready(peer);await openTask(page,'bridge');
   const canvas=page.locator('canvas');const before=await save(page);
   await click(page,30,27,1);await click(page,31,27,1);await expect(page.getByTestId('rail-status')).toContainText('route is legal');await expect(page.getByTestId('rail-cost')).toContainText('12,000,000');
   await page.getByRole('button',{name:'Cancel preview',exact:true}).click();await assertExact(await save(page),before,"await save(page)");
   await target(page,[30,27],[31,27],1);await confirm(page);await assertExact((await state(page)).mixed.voxels.filter((v:any)=>v.traffic?.rail).map((v:any)=>v.traffic.rail.variant),[2,0],"(await state(page)).mixed.voxels.filter((v:any)=>v.traffic?.rail).map((v:any)=>v.traffic.rail.variant)");
   const shortSave=await save(page);await replace(page,shortSave);await assertExact(await save(page),shortSave,"await save(page)");
-  await page.getByRole('button',{name:'Bridge',exact:true}).click();await page.getByLabel('Track action',{exact:true}).selectOption('remove');await target(page,[30,27],[31,27],1);await expect(page.getByTestId('rail-cost')).toContainText('4,000,000');await confirm(page);
+  await openTask(page,'bridge');await page.getByLabel('Track action',{exact:true}).selectOption('remove');await target(page,[30,27],[31,27],1);await expect(page.getByTestId('rail-cost')).toContainText('4,000,000');await confirm(page);
   await page.getByLabel('Track action',{exact:true}).selectOption('lay');await canvas.evaluate(el=>(el as any).__bridgeIdentity=true);
   await target(page,[30,27],[34,29],3);await expect(page.getByTestId('rail-route')).toContainText('30, 27, 3 → 34, 27, 3');await confirm(page);
   await expect(peer.locator('canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');await assertExact(await state(peer),await state(page),"await state(peer)");expect(await canvas.evaluate(el=>(el as any).__bridgeIdentity)).toBe(true);
@@ -74,7 +74,7 @@ test('existing straight segments survive bridge construction, wrong axis rejects
  try{
   await empty(page);await page.getByRole('button',{name:'Track',exact:true}).click();await target(page,[30,27],[32,27],1);await confirm(page,false,true);
   const existing=(await state(page)).mixed.voxels.filter((v:any)=>v.traffic?.rail);
-  await page.getByRole('button',{name:'Bridge',exact:true}).click();await target(page,[29,27],[34,27],1);await expect(page.getByTestId('rail-cost')).toContainText('36,000,000');await confirm(page);
+  await openTask(page,'bridge');await target(page,[29,27],[34,27],1);await expect(page.getByTestId('rail-cost')).toContainText('36,000,000');await confirm(page);
   let s=await state(page);expect(existing.every((v:any)=>s.mixed.voxels.some((n:any)=>JSON.stringify(v)===JSON.stringify(n)))).toBe(true);
   await assertExact(s.mixed.voxels.filter((v:any)=>v.traffic?.rail?.definition.recipeId===bridge).map((v:any)=>[v.position.x,v.traffic.rail.variant]).sort((a:any,b:any)=>a[0]-b[0]),[[29,2],[33,2],[34,0]],"s.mixed.voxels.filter((v:any)=>v.traffic?.rail?.definition.recipeId===bridge).map((v:any)=>[v.position.x,");
   const before=await save(page);await target(page,[30,26],[30,28],1);await expect(page.getByTestId('rail-status')).not.toContainText('route is legal');await assertExact(await save(page),before,"await save(page)");
@@ -117,7 +117,7 @@ async function wire(browser:Browser,q:any,secret?:string,duplicate=false){
     if(m.type==='rejected'||m.type==='accepted')finish(m);
    });
   });await p.goto('/');await ready(p);
-  if(secret)await expect(p.getByRole('button',{name:'Bridge',exact:true})).toBeDisabled();
+  if(secret)await expectTaskDisabled(p,'bridge');
   return await receipt;
  }finally{await p.close();}
 }
@@ -125,7 +125,7 @@ async function wire(browser:Browser,q:any,secret?:string,duplicate=false){
 test('late bridge previews cannot replace edited drafts, Observer commits reject and duplicate receipts book once',async({page,browser})=>{
  await page.goto('/');await ready(page);const original=await save(page);let release=()=>{};
  try{
-  await empty(page);await page.getByRole('button',{name:'Bridge',exact:true}).click();
+  await empty(page);await openTask(page,'bridge');
   let delayed=false;const held=new Promise<void>(resolve=>release=resolve);
   await page.route('**/api/railway/preview?*',async route=>{const response=await route.fetch();if(!delayed){delayed=true;await held;}await route.fulfill({response});});
   await target(page);await expect.poll(()=>delayed).toBe(true);await page.getByLabel('End X',{exact:true}).fill('35');release();await page.unrouteAll({behavior:'wait'});await waitForMapDraw(page);await expect(page.getByRole('button',{name:'Confirm bridge change',exact:true})).toBeDisabled();

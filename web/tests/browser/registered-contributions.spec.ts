@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
-import {registry,tools as toolStrip} from '../../src/lib/game-ui.ts';
+import {registry,type Tool} from '../../src/lib/game-ui.ts';
 import {test,expect,type Page} from './fixtures.ts';
-import {openPanel,ready} from './browser-helpers.ts';
+import {openPanel,ready,openTask,expectTask,expectTaskDisabled} from './browser-helpers.ts';
 const texts:Record<string,string>[]=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 // RegisteredBookingTests writes the bookings world (FREETRAIN_REGISTERED_BOOKINGS_OUTPUT):
 // the P7-29 commands-built mixed city after a P5 purchase and resale, three days of
@@ -23,10 +23,7 @@ type Entry=(typeof registry)[keyof typeof registry];
 const implemented=(record.routes as {closure:string;destinations?:string[]}[]).filter(r=>r.closure==='runtime'||r.closure==='empty-extension');
 const destinations=[...new Set(implemented.flatMap(r=>r.destinations??[]))].map(d=>(registry as Record<string,Entry>)[d]);
 const panels=[...new Set(destinations.flatMap(d=>d.kind==='panel'?[d.panel]:[]))].filter(p=>p!=='inspector'&&p!=='catalog');
-const tools=[...new Set(destinations.flatMap(d=>d.kind==='tool'?[d.tool]:[]))];
-// Tool buttons are found by their shortcut: labels vary by world kind (Inspect is
-// 確認 or 調査, the track tool is Track or Rail).
-const toolButton=(p:Page,tool:string)=>p.locator(`.tool-strip button[aria-keyshortcuts="${toolStrip.find(t=>t.id===tool)!.shortcut}"]`);
+const tools=[...new Set(destinations.flatMap(d=>d.kind==='tool'?[d.tool]:[]))] as Tool[];
 const panelTitle=(t:Record<string,string>,panel:string)=>t[(registry as Record<string,Entry>)[panel].labelKey];
 
 async function expectReport(p:Page,t:Record<string,string>){
@@ -53,10 +50,10 @@ async function tour(p:Page,t:Record<string,string>,language:'en'|'ja',owner:bool
  }
  await p.locator('.primary-panel .panel-title button:last-child').click();
  for(const tool of tools){
-  const button=toolButton(p,tool);
-  if(!owner&&tool!=='inspect'){await expect(button).toBeDisabled();continue;}
-  await button.click();
-  await expect(button).toHaveAttribute('aria-pressed','true');
+  // Tasks are found by id, not label (Inspect is 確認 or 調査, the track tool Track
+  // or Rail); grouped and menu-only tasks open from their menu item (P9-03-A11).
+  if(!owner&&tool!=='inspect'){await expectTaskDisabled(p,tool);continue;}
+  await openTask(p,tool);await expectTask(p,tool);
   // In a railway world the building catalog opens beside the map with its tool.
   if(tool==='city')await expect(p.locator('#building-catalog h2')).toHaveText(t.buildings);
   await p.keyboard.press('Escape');

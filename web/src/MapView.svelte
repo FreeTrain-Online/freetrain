@@ -28,7 +28,8 @@
   import type { Position, Track, SpatialPreview } from './generated/contracts.ts';
   import { demoScene, demoCamera } from './lib/demo-scene.ts';
   import { demoLoopPeriod } from './lib/demo-railway-path.ts';
-  import { tools, toolAvailability, type Tool, type Panel, type ToolEntry } from './lib/game-ui.ts';
+  import { tools, toolStrip, stripTool, toolAvailability, type StripButton, type Tool, type Panel, type ToolEntry } from './lib/game-ui.ts';
+  import { specialRails } from './lib/building-catalog.ts';
   import StationControls from './StationControls.svelte';
   import SlopeControls from './SlopeControls.svelte';
   import type { SlopePreview } from './generated/contracts.ts';
@@ -232,6 +233,9 @@
     }
   }
   export function availability(id: Tool) { return toolAvailability(id, { railway, terrain, reference }, blocked); }
+  // P9-03-A11: a grouped strip button is pressed for any of its tasks and then
+  // toggles that task off; otherwise it opens its task (Special rails: the catalog's choice).
+  const stripTarget=(button:StripButton)=>button.members.includes(tool)?tool:stripTool(button,specialRails.find(r=>r.id===view.catalogSelections.specialRail)?.tool);
   // A menu item always opens its task (no toggle back to Inspect) and may pick a
   // source mode; the toolbar button and letter shortcut toggle as before.
   // Open a source mode of the current task (a menu item or a catalog card, P9-03/P9-10).
@@ -571,13 +575,13 @@
 </script>
 
 <div class="map-viewport" class:demo={!live} inert={!live} aria-hidden={!live}>
-  <canvas bind:this={canvas} class="world-canvas" style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} oncontextmenu={event => { if (live) event.preventDefault(); }} onpointercancel={cancelGesture} onlostpointercapture={cancelGesture} onpointerleave={() => { railControls?.hoverPosition?.(); if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
+  <canvas bind:this={canvas} class="world-canvas" data-tool={live ? tool : undefined} style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} oncontextmenu={event => { if (live) event.preventDefault(); }} onpointercancel={cancelGesture} onlostpointercapture={cancelGesture} onpointerleave={() => { railControls?.hoverPosition?.(); if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
 </div>
 {#if live}
   <div class="tool-strip" role="toolbar" aria-orientation={narrow ? 'horizontal' : 'vertical'} aria-label={text.mapTools} aria-describedby="mutation-help" use:toolbar={narrow ? 'horizontal' : 'vertical'}>
-    {#each tools.filter(item=>availability(item.id)!=='hidden') as item}
+    {#each toolStrip.filter(item=>availability(stripTarget(item))!=='hidden') as item (item.id)}
       {@const label=reference && item.id==='inspect' ? text.referenceInspect : railway && item.id==='build' ? text.trackTask : reference && item.id==='build' ? text.spatialTarget : text[item.label]}
-      <button aria-label={label} title={`${label} (${item.shortcut})${item.id==='terrain'&&!terrain?` · ${text.terrainUnavailable}`:''}`} aria-keyshortcuts={item.shortcut} aria-describedby={item.id==='terrain'&&!terrain?'terrain-unavailable':undefined} aria-pressed={tool === item.id} disabled={availability(item.id) === 'disabled'} onclick={() => ontool(item.id)}>{#if item.icon==='station'}<StationToolIcon />{:else if item.icon==='rail'}<RailToolIcon />{:else if item.icon==='pole'}<RailToolIcon pole />{:else if item.icon==='garage'}<RailToolIcon garage />{:else if item.icon==='tunnel'}<RailToolIcon tunnel />{:else if item.icon==='girder'}<RailToolIcon girder />{:else if item.icon==='bridge'}<RailToolIcon bridge />{:else if item.icon==='slope'}<RailToolIcon slope />{:else}{item.icon}{/if}</button>
+      <button data-tools={item.members.join(' ')} aria-label={label} title={`${label}${item.shortcut?` (${item.shortcut})`:''}${item.id==='terrain'&&!terrain?` · ${text.terrainUnavailable}`:''}`} aria-keyshortcuts={item.shortcut} aria-describedby={item.id==='terrain'&&!terrain?'terrain-unavailable':undefined} aria-pressed={item.members.includes(tool)} disabled={availability(stripTarget(item)) === 'disabled'} onclick={() => ontool(stripTarget(item))}>{#if item.icon==='station'}<StationToolIcon />{:else if item.icon==='rail'}<RailToolIcon />{:else if item.icon==='pole'}<RailToolIcon pole />{:else if item.icon==='garage'}<RailToolIcon garage />{:else if item.icon==='tunnel'}<RailToolIcon tunnel />{:else if item.icon==='girder'}<RailToolIcon girder />{:else if item.icon==='bridge'}<RailToolIcon bridge />{:else if item.icon==='slope'}<RailToolIcon slope />{:else}{item.icon}{/if}</button>
       {#if item.id === 'inspect'}
         <button aria-label={text.fleet} title={text.fleet} aria-expanded={panel === 'fleet'} aria-controls="primary-panel" onclick={event => onfleet(event.currentTarget)}><TrainToolIcon /></button>
       {/if}

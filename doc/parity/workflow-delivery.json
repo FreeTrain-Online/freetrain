@@ -76,6 +76,12 @@
           "port": "Game → Settings holds Settings, View and Development settings; View keeps the source order of its remaining items."
         },
         {
+          "id": "P9-03-A11",
+          "topic": "Tool strip follows the ExAV toolbar (owner direction 8 December, option C)",
+          "source": "The toolbar holds 線路, 勾配, 駅, 鉄道アクセサリ, the three train buttons, 整地, 建物総合 and 撤去. 鉄橋, ガード高架, トンネル and 機関庫 are Rail items served by one SpecialPurposeRailController; 信号, 架線柱 and 速度制限 are menu-only plugins; the stadium is a Construction item.",
+          "port": "Twelve strip buttons (from 19): Inspect, Trains, Track, Road, Slope, Special rails, Station, Land, City buildings, Railway accessories, Terrain and Remove. Special rails opens the special rail last chosen in the catalog and is pressed for all four; City buildings is pressed for the stadium. Signals, poles and speed limits have no button. Every task keeps its menu item, catalog cards and letter shortcut, which open that exact task."
+        },
+        {
           "id": "P9-03-A08",
           "topic": "Bank and securities icons (P9-D018)",
           "source": "bank_icon.bmp (32×32) and SEC_icon.bmp (64×16) are embedded but never loaded (P9-F012).",

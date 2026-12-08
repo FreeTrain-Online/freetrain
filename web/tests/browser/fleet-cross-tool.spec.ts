@@ -2,12 +2,13 @@ import {savedMixed} from './browser-helpers.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
-import {canonicalState as state,openPanel,closePanel,ready,previewRemovalLine,confirmRemoval,chooseTrainLength} from './browser-helpers.ts';
+import {canonicalState as state,openPanel,closePanel,ready,previewRemovalLine,confirmRemoval,chooseTrainLength,openTask,expectTaskAvailable} from './browser-helpers.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
-const tasks=['trackTask','slopeTask','bridgeTask','girderTask','tunnelTask','garageTask',
- 'signalTask','poleTask','stationaryTask','speedTask','removeTool'] as const;
+// P9-03-A11: tasks by id; openTask uses the strip button or, for grouped and menu-only tasks, the menu item.
+const tasks=['build','slope','bridge','girder','tunnel','garage',
+ 'signal','pole','stationary','speed','remove'] as const;
 const button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true});
 const save=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
 
@@ -88,12 +89,12 @@ for(const locale of ['en','ja'] as const)test(`${locale} real moving fleet survi
  await closePanel(p);await expect(p.getByTestId('clock-state')).toHaveText(text.running);
  // P9-10: an open catalog follows the task to its own category, loading that category's card art once.
  // Warm every task twice (the catalog opens part-way through the first pass); switching again must then decode nothing.
- for(const pass of [0,1])for(const task of tasks){void pass;await p.locator('.tool-strip').getByRole('button',{name:text[task],exact:true}).click();await expect(p.getByTestId('clock-state')).toHaveText(text.running);}
+ for(const pass of [0,1])for(const task of tasks){void pass;await openTask(p,task);await expect(p.getByTestId('clock-state')).toHaveText(text.running);}
  let lastDecodes=-1;await expect.poll(async()=>{const n=await p.evaluate(()=>(window as any).__decodes),settled=n===lastDecodes;lastDecodes=n;return settled;},{intervals:[500]}).toBe(true);
  await button(p,text.referenceInspect).click();
  const decodes=await p.evaluate(()=>(window as any).__decodes);
  const tick=(await state(p)).tick;
- for(const task of tasks){await p.locator('.tool-strip').getByRole('button',{name:text[task],exact:true}).click();await expect(p.getByTestId('clock-state')).toHaveText(text.running);}
+ for(const task of tasks){await openTask(p,task);await expect(p.getByTestId('clock-state')).toHaveText(text.running);}
  await expect.poll(async()=>(await state(p)).tick).not.toBe(tick);
  await expect.poll(async()=>(await state(p)).mixed.fleet.trains[0].moveCount).toBeGreaterThan(0);
  await button(p,text.referenceInspect).click();
@@ -112,7 +113,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} real moving fleet survi
  for(const [secret,role] of [['operator-test',text.operator],['observer-test',text.observer]]){
   expect((await p.request.post('/api/access',{data:{secret}})).ok()).toBe(true);await p.reload();await ready(p,locale);
   await expect(p.getByTestId('participant-role')).toHaveText(role);
-  for(const task of tasks)await expect(button(p,text[task]))[secret==='observer-test'?'toBeDisabled':'toBeEnabled']();
+  for(const task of tasks)await expectTaskAvailable(p,task,secret!=='observer-test');
  }
  await p.request.post('/api/access',{data:{secret:''}});await assertExact(await save(p),saved,"await save(p)");expect(errors).toEqual([]);
 });

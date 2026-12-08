@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { assertExact } from './assertions.ts';
 import { expect, test, type Page } from './fixtures.ts';
-import { canonicalState, chooseCatalog, openPanel, ready } from './browser-helpers.ts';
+import { canonicalState, chooseCatalog, openPanel, ready, openTask, expectTask } from './browser-helpers.ts';
 
 const texts = ['en', 'ja'].map(l => JSON.parse(readFileSync(`src/locales/${l}/app.json`, 'utf8')));
 const icons = JSON.parse(readFileSync('src/generated/speed-limit-icons.json', 'utf8'));
@@ -69,10 +69,10 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
       const item = cat.locator(`li[data-variant="${id}"]`); await expect(item).toHaveClass(/catalog-active/);
       if (direction !== undefined) await press(item.locator('.catalog-options').last().getByRole('button').nth(direction / 2));
     };
-    await choose('specialRail', ids.tunnel); await expect(tool(t.tunnelTask)).toHaveAttribute('aria-pressed', 'true');
-    await choose('pole', ids.single2); await expect(tool(t.poleTask)).toHaveAttribute('aria-pressed', 'true');
+    await choose('specialRail', ids.tunnel); await expectTask(page, 'tunnel');
+    await choose('pole', ids.single2); await expectTask(page, 'pole');
     await expect(page.getByTestId('catalog-selection')).toHaveText(`${t.poleType}: ${t.poleSingle2}`);
-    await choose('speed', icons.fast.id); await expect(tool(t.speedTask)).toHaveAttribute('aria-pressed', 'true');
+    await choose('speed', icons.fast.id); await expectTask(page, 'speed');
     await expect(page.getByTestId('catalog-selection')).toHaveText(`${t.speedValue}: ${t.speedFast}`);
     await choose('road', ids.syosei); await expect(tool(t.roadTask)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('catalog-selection')).toHaveText(`${t.roadStyle}: ${t.roadSyosei}`);
@@ -83,7 +83,7 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
     await expect(page.getByTestId('catalog-selection')).toHaveText(`${t.passageMaterial}: ${t.passageGreen}`);
     await choose('structure', ids.terrace); await expect(tool(t.terrainTool)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByLabel(t.terrainScope, { exact: true })).toHaveValue('terrace');
-    await choose('structure', ids.stadium); await expect(tool(t.stadiumTask)).toHaveAttribute('aria-pressed', 'true');
+    await choose('structure', ids.stadium); await expectTask(page, 'stadium');
     await choose('fence', ids.hedge); await expect(page.getByLabel(t.landAction, { exact: true })).toHaveValue('fence');
     await expect(page.getByTestId('catalog-selection')).toHaveText(`${t.fenceType}: ${t.fenceLowHedge}`);
     await choose('ground', ids.farmland); await expect(page.getByLabel(t.landAction, { exact: true })).toHaveValue('cover');
@@ -100,7 +100,7 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
 
     // Retention: each family keeps its choice across tool switches; search is per category.
     // The strip's first button is Inspect (its label follows the world kind).
-    await press(page.locator('.tool-strip button').first()); await press(tool(t.poleTask));
+    await press(page.locator('.tool-strip button').first()); await openTask(page, 'pole', ja);
     await expect(page.getByTestId('catalog-selection')).toHaveText(`${t.poleType}: ${t.poleSingle2}`);
     await chooseCatalog(page, ids.single2, { keepOpen: true, tap: ja }); await cat.getByLabel(t.catalogSearch, { exact: true }).fill('zz-none');
     await expect(cat.getByText(t.catalogNoResults)).toBeVisible();

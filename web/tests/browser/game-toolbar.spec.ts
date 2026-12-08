@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { wideMovingFleetSave } from '../helpers/moving-fleet-save.ts';
 import { test, expect } from './fixtures.ts';
-import { canonicalState, chooseClock, closeMenus, openMenu, openPanel, ready, setGameSpeed } from './browser-helpers.ts';
+import { canonicalState, chooseClock, closeMenus, expectTask, openMenu, openPanel, openTask, ready, setGameSpeed, stripButton } from './browser-helpers.ts';
 import { fit } from './layout-helpers.ts';
 
 test('Trains opens from the map toolbar in English and Japanese and returns focus on close', { tag: '@smoke' }, async ({ page }, testInfo) => {
@@ -31,6 +31,41 @@ test('Trains opens from the map toolbar in English and Japanese and returns focu
   }
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.screenshot({ path: testInfo.outputPath('trains-toolbar.png') });
+});
+
+// P9-03-A11 (owner direction 8 December, option C): ExAV's toolbar tasks plus Inspect,
+// Trains, Road and Land. Special rails opens the catalog's special rail; Buildings holds the
+// stadium; signals, poles and speed limits keep their letters and menu items only.
+test('the tool strip groups special rails and the stadium, and letters still open the exact task', async ({ page }) => {
+  await page.goto('/'); await ready(page);
+  const strip = page.locator('.tool-strip button');
+  expect(await strip.evaluateAll(b => b.map(e => e.getAttribute('data-tools') ?? 'trains'))).toEqual(
+    ['inspect', 'trains', 'build', 'road', 'slope', 'garage bridge girder tunnel', 'station', 'land', 'city stadium', 'stationary', 'terrain', 'remove']);
+  const special = stripButton(page, 'bridge'), pressed = page.locator('.tool-strip button[aria-pressed="true"]');
+  await expect(special).toHaveAccessibleName('Special rails');
+  await expect(special).toHaveAttribute('title', 'Special rails');
+  expect(await special.getAttribute('aria-keyshortcuts')).toBeNull();
+  // The catalog's initial special rail is the bridge; the pressed button toggles back to Inspect.
+  await special.click(); await expectTask(page, 'bridge');
+  await expect(page.locator('.tool-card h2')).toHaveText('Bridge');
+  await special.click(); await expectTask(page, 'inspect');
+  // A menu item or letter opens one kind; the button then reopens the last kind chosen.
+  await openTask(page, 'tunnel'); await expect(pressed).toHaveCount(1); await expect(special).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('canvas').focus(); await page.keyboard.press('Escape'); await expectTask(page, 'inspect');
+  await special.click(); await expectTask(page, 'tunnel');
+  await page.locator('canvas').focus(); await page.keyboard.press('h'); await expectTask(page, 'garage');
+  await expect(page.locator('.tool-card h2')).toHaveText('Train garage');
+  // The stadium presses Buildings (City buildings), which then toggles it off.
+  await openTask(page, 'stadium'); const buildings = stripButton(page, 'stadium');
+  await expect(buildings).toHaveAccessibleName('City buildings'); await expect(buildings).toHaveAttribute('aria-pressed', 'true');
+  await buildings.click(); await expectTask(page, 'inspect');
+  // Signals, poles and speed limits have no button: their letters open them with nothing pressed.
+  for (const [letter, tool] of [['f', 'signal'], ['e', 'pole'], ['l', 'speed']] as const) {
+    await expect(stripButton(page, tool)).toHaveCount(0);
+    await page.locator('canvas').focus(); await page.keyboard.press(letter);
+    await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-tool', tool); await expect(pressed).toHaveCount(0);
+  }
+  await page.locator('canvas').focus(); await page.keyboard.press('Escape'); await expectTask(page, 'inspect');
 });
 
 test('shared speed confirms across peers, survives reconnect, and keeps pause and step authoritative', { tag: '@smoke' }, async ({ page, browser, baseURL }) => {

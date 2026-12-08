@@ -1,6 +1,6 @@
 import { assertExact } from './assertions.ts';
 import { expect,extended,test,type Page } from './fixtures.ts';
-import { canonicalState,closePanel,openPanel,ready } from './browser-helpers.ts';
+import { canonicalState,closePanel,openPanel,ready,expectTask } from './browser-helpers.ts';
 
 test.use({ actionTimeout: 10_000 });
 const map = (page: Page) => page.locator('canvas.world-canvas');
@@ -80,7 +80,7 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
     expect(await map(page).getAttribute('data-camera')).toBe(camera); await assertExact(await save(page),before,"await save(page)");
     await category.selectOption('signal');
     await catalog.getByRole('button', { name: ja ? '入替信号' : 'Shunting signal', exact: true }).click();
-    await expect(page.getByRole('button', { name: ja ? '信号' : 'Signals', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expectTask(page,'signal');
     await expect(page.getByTestId('catalog-selection')).toContainText(ja ? '入替信号' : 'Shunting signal');
     const direction = catalog.getByRole('group', { name: `${ja ? '入替信号' : 'Shunting signal'} · ${ja ? '信号の向き' : 'Signal direction'}`, exact: true }); await direction.getByRole('button', { name: ja ? '南 (4)' : 'South (4)', exact: true }).click();
     for (const [label, value] of [[ja ? '始点 X' : 'Start X', '30'], [ja ? '始点 Y' : 'Start Y', '27'], [ja ? '線路の高さ' : 'Track level', '1']]) await page.getByLabel(label, { exact: true }).fill(value);

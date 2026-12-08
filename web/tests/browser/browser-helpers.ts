@@ -1,5 +1,5 @@
 import {snapshotRead} from '../../src/lib/live-mixed-state.ts';
-import { menuBarOf, menuGroups, panels, type MenuGroupId } from '../../src/lib/game-ui.ts';
+import { menuBarOf, menuGroups, panels, toolStrip, toolbarMenu, type MenuGroupId, type Tool } from '../../src/lib/game-ui.ts';
 import type {City, LiveCity, LiveMixed, Mixed} from '../../src/generated/contracts.ts';
 import { compatibilityURL } from './transport-helpers.ts';
 import { mkdir } from 'node:fs/promises';
@@ -182,6 +182,50 @@ export async function openPanel(page: Page, id: string, language = 'en') {
   await openMenu(page, panelMenu(id));
   await page.locator('#game-menu').getByRole('button', { name: labels[id][language === 'ja' ? 1 : 0], exact: true }).click();
 }
+// P9-03-A11: the strip button holding a task. Special rails holds four tasks and
+// Buildings the stadium; signals, poles and speed limits have none (count 0).
+export const stripButton = (page: Page, tool: Tool) => page.locator(`.tool-strip button[data-tools~="${tool}"]`);
+const ownButton = (tool: Tool) => toolStrip.some(b => b.id !== 'specialRail' && b.members[0] === tool);
+// The menu item opening a task (the source's toolbar/menu equivalence, MAN-A01).
+async function taskMenuItem(page: Page, tool: Tool, tap = false) {
+  const source = (toolbarMenu as Record<string, string>)[tool];
+  const group = menuGroups.find(g => g.items.some(i => i.sources.includes(source)));
+  if (!group) throw new Error(`No menu item opens ${tool}`);
+  await openMenu(page, group.id, tap);
+  const item = page.locator(`#game-menu button[data-menu-source~="${source}"]`);
+  await item.scrollIntoViewIfNeeded();
+  return item;
+}
+// Opens exactly this task: its own strip button (unless already pressed), otherwise
+// its menu item, which never toggles a task off (P9-03-A05).
+export async function openTask(page: Page, tool: Tool, tap = false) {
+  if (ownButton(tool)) {
+    const button = stripButton(page, tool);
+    if (await button.getAttribute('aria-pressed') !== 'true') await (tap ? button.tap() : button.click());
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    return;
+  }
+  const item = await taskMenuItem(page, tool, tap);
+  await (tap ? item.tap() : item.click());
+  await expect(page.locator('#game-menu')).toHaveCount(0);
+  if (await stripButton(page, tool).count()) await expect(stripButton(page, tool)).toHaveAttribute('aria-pressed', 'true');
+}
+// The open task is exactly this one (the map's data-tool), with its strip button
+// pressed when it has one.
+export async function expectTask(page: Page, tool: Tool) {
+  await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-tool', tool);
+  if (await stripButton(page, tool).count()) await expect(stripButton(page, tool)).toHaveAttribute('aria-pressed', 'true');
+}
+// A task is present and enabled or disabled (Observer, pending work): its strip
+// button, or for a task without one its menu item (same availability rule).
+export async function expectTaskAvailable(page: Page, tool: Tool, enabled: boolean) {
+  const button = stripButton(page, tool);
+  if (await button.count()) { await (enabled ? expect(button).toBeEnabled() : expect(button).toBeDisabled()); return; }
+  const item = await taskMenuItem(page, tool);
+  await (enabled ? expect(item).toBeEnabled() : expect(item).toBeDisabled());
+  await closeMenus(page);
+}
+export const expectTaskDisabled = (page: Page, tool: Tool) => expectTaskAvailable(page, tool, false);
 // Escape closes one menu level (a narrow submenu returns to the Game list first).
 export async function closeMenus(page: Page) {
   for (let i = 0; i < 2 && await page.locator('#game-menu').isVisible(); i++) await page.keyboard.press('Escape');

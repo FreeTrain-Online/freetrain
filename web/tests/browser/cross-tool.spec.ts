@@ -1,6 +1,6 @@
 import { assertExact } from './assertions.ts';
 import { expect,extended,test,type Page } from './fixtures.ts';
-import { closePanel,openPanel,ready,canonicalState as state } from './browser-helpers.ts';
+import { closePanel,openPanel,ready,canonicalState as state,openTask } from './browser-helpers.ts';
 async function save(p:Page){return(await p.request.get('/api/saves/download')).body();}
 async function replace(p:Page,b:Buffer){const s=await state(p);expect((await p.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:b})).ok()).toBe(true);}
 async function empty(p:Page){
@@ -30,7 +30,7 @@ for(const ja of [false,true])test(`cross-tool terrain protection, unrelated peer
   }
   // A pole changes mixed geometry at an unrelated site. Confirm the original
   // terrain review without requesting another preview.
-  await peer.getByRole('button',{name:'Electric poles',exact:true}).click();
+  await openTask(peer,'pole');
   for(const [name,n] of [['Start X',30],['Start Y',27],['Track level',1]] as const)await peer.getByLabel(name,{exact:true}).fill(String(n));
   await peer.getByRole('button',{name:'Preview route',exact:true}).click();await peer.getByRole('button',{name:'Confirm pole change',exact:true}).click();await expect(peer.getByTestId('rail-route')).toHaveCount(0);
   const withPole=await state(page);expect(withPole.terrain.geometryRevision).toBe(built.terrain.geometryRevision);

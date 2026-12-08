@@ -202,6 +202,7 @@ export const registry = {
 export type ActionId = keyof typeof registry;
 
 
+// Every task and its letter shortcut. The tool strip (toolStrip) groups some of them.
 export const tools = [
   { id: 'inspect', shortcut: 'I', label: registry.inspect.labelKey, icon: '↖' },
   { id: 'build', shortcut: 'T', label: registry.rail.labelKey, icon: 'rail' },
@@ -222,10 +223,36 @@ export const tools = [
   { id: 'terrain', shortcut: 'G', label: registry.terrain.labelKey, icon: '⛰' },
   { id: 'remove', shortcut: 'R', label: registry.demolish.labelKey, icon: '×' },
 ] as const satisfies readonly { id: Tool; label: keyof typeof messages.en; icon: string; shortcut: string }[];
+export type ToolInfo = typeof tools[number];
+const task = (id: Tool): ToolInfo => tools.find(t => t.id === id)!;
+
+// P9-03-A11 (owner direction 8 December, option C): the tool strip follows
+// ExAV's toolbar (Track, Slope, Station, Railway accessories, Terrain, Buildings,
+// Bulldoze) plus the port's Inspect, Road and Land tasks. Bridge, girder, tunnel
+// and garage share one Special rails button, as they share ExAV's
+// SpecialPurposeRailController; it opens the special rail last chosen in the
+// catalog. The stadium sits under Buildings. Signals, poles and speed limits
+// keep only their Railway menu items, catalog cards and letter shortcuts, as
+// ExAV's menu-only plugins. Every task's letter shortcut opens that exact task.
+export type StripButton = { id: string; label: keyof typeof messages.en; icon: string; shortcut?: string; members: readonly Tool[] };
+const single = (id: Tool): StripButton => { const t = task(id); return { id, label: t.label, icon: t.icon, shortcut: t.shortcut, members: [id] }; };
+export const specialRailTools = ['garage', 'bridge', 'girder', 'tunnel'] as const satisfies readonly Tool[];
+export const toolStrip: readonly StripButton[] = [
+  single('inspect'), single('build'), single('road'), single('slope'),
+  { id: 'specialRail', label: 'catalogSpecialRails', icon: 'bridge', members: specialRailTools },
+  single('station'), single('land'),
+  { ...single('city'), members: ['city', 'stadium'] },
+  single('stationary'), single('terrain'), single('remove'),
+];
+// The task a strip button opens: its first member, or for Special rails the
+// catalog's special-rail choice (one of its members).
+export function stripTool(button: StripButton, specialRail: Tool | undefined): Tool {
+  return button.id === 'specialRail' && specialRail && button.members.includes(specialRail) ? specialRail : button.members[0];
+}
 
 // Tasks that exist only in a world carrying the railway/city layers.
 const railwayTools: readonly Tool[] = ['land','city','stadium','station','road','slope','bridge','girder','tunnel','garage','signal','pole','stationary','speed'];
-// One availability rule for the tool strip, its letter shortcuts and the Game menu.
+// One availability rule for the tool strip, the letter shortcuts and the Game menu.
 export function toolAvailability(id: Tool, world: { railway: boolean; terrain: boolean; reference: boolean }, blocked: boolean): 'hidden' | 'disabled' | 'enabled' {
   if (railwayTools.includes(id) && !world.railway) return 'hidden';
   if (id === 'terrain' && !world.terrain || id === 'remove' && world.reference && !world.railway || id !== 'inspect' && blocked) return 'disabled';

@@ -1,7 +1,7 @@
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
-import {canonicalState as state,ready,closePanel,openPanel} from './browser-helpers.ts';
+import { canonicalState as state,ready,closePanel,openPanel,openTask } from './browser-helpers.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
@@ -38,8 +38,8 @@ for(const locale of ['en','ja'] as const)test(`P6-24 ${locale} station cross-too
   await scene(p,locale);await peer.request.post('/api/access',{data:{secret:'operator-test'}});await peer.goto('/');await ready(peer);
   const canvas=p.locator('.world-canvas');await canvas.evaluate(el=>el.dataset.instance='station-cross-tool');
   // Visit each construction task against the live station graph and real train.
-  for(const task of ['stationTask','trackTask','slopeTask','bridgeTask','girderTask','tunnelTask','garageTask','signalTask','poleTask','stationaryTask','speedTask','terrainTool','removeTool'] as const){
-   await p.getByRole('button',{name:text[task],exact:true}).click();
+  for(const task of ['station','build','slope','bridge','girder','tunnel','garage','signal','pole','stationary','speed','terrain','remove'] as const){
+   await openTask(p,task);
   }
   // A station footprint protects the same ground used by the terrain tool.
   await p.getByRole('button',{name:text.terrainTool,exact:true}).click();
@@ -60,7 +60,7 @@ for(const locale of ['en','ja'] as const)test(`P6-24 ${locale} station cross-too
   await passage();await expect(confirm()).toBeEnabled();await assertExact(await save(p),before,"await save(p)");
   // Source pole setters allow a real car/platform host. The original cosmetic
   // passage review survives this unrelated edit and the next real callback.
-  await peer.getByRole('button',{name:'Electric poles',exact:true}).click();
+  await openTask(peer,'pole');
   for(const [label,value] of [['Start X',25],['Start Y',15],['Track level',2]] as const)await peer.getByLabel(label,{exact:true}).fill(String(value));
   await peer.getByRole('button',{name:'Preview route',exact:true}).click();await peer.getByRole('button',{name:'Confirm pole change',exact:true}).click();
   await expect(peer.getByTestId('rail-route')).toHaveCount(0);await expect(confirm()).toBeEnabled();
