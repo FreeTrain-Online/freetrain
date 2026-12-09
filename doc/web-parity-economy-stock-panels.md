@@ -3,7 +3,8 @@
 P8-16 adds the panels for ExAV's stock market. **Stock market** (株式市場) lists every
 company and charts it, and you buy and sell from it. **Stock holdings**
 (保有株式一覧) lists what you hold. Market news shows the economic events that ExAV
-only wrote to its Debug output. The rules are [P8-14](web-parity-economy-stock-simulation.md)
+only wrote to its Debug output; the Stock market panel lists it, and since 9 December each new
+entry also appears in the news ticker (OWNER-MARKET-NEWS-TICKER-2026-12-09). The rules are [P8-14](web-parity-economy-stock-simulation.md)
 and [P8-15](web-parity-economy-stock-trading.md). This slice adds three owner decisions:
 
 - **ECON-D038:** trades are admitted only while the market is open.
@@ -26,7 +27,7 @@ The authority is stable ExAV `883cf7d81cf49db25ff38cd3a25d0f140afe31a0`,
 | Decision | Status | ExAV behavior | Adapted behavior |
 | --- | --- | --- | --- |
 | ECON-D038 | **Correction** of ECON-D018 (owner-directed) | `StockMarketForm` trades at any game time. `StocksWindow.tl_status` shows 営業中/時間外/休日 only as a label. | A trade is admitted only while `StockMarketSchedule.Status` is Open: weekdays, 09:00 ≤ hour < 17:00, the bundled `businessHour`, as the bank counter is gated. A closed or holiday trade is refused as `operationUnavailable` and books nothing. The `company` quote's reason is `operationUnavailable` outside hours. The quote fingerprint commits to that reason, so a review held across 17:00 is `staleRevision`. `StockMarketSchedule.NextOpening` gives the next weekday 09:00. Code comments: `StockTrading.Trade`, `StockMarketSchedule.Status`. |
-| ECON-D039 | Plan adaptation (owner-approved news design, ECON-T008) | `EventManager.update` executes each fired event and writes `getLatestEventMessage()` to Debug output only. The message is each action's description, with `%target%` replaced by `Target.getTargetNames()`. | The newest 16 fired events are saved with the world, oldest first. Each entry has a sequence (+1 per recorded event), the game minute, the event id and one line per executed action that has a description. A line keeps the description key and its target names as tokens: economy, a business type or company by id, or the と/など connectors. Every browser renders the text in its own locale. The Stock market panel lists the news newest first, with the date; a company name selects it. An event that names a held company or the whole economy is one non-blocking, dismissible notice in the shared Notices area on every peer. A world first seen (join, reload, reopen, replacement) is history, not news. Code comments: `StockNews` (EconomyState), `Market.Report` and `Names` (StockEconomy). |
+| ECON-D039 | Plan adaptation (owner-approved news design, ECON-T008) | `EventManager.update` executes each fired event and writes `getLatestEventMessage()` to Debug output only. The message is each action's description, with `%target%` replaced by `Target.getTargetNames()`. | The newest 16 fired events are saved with the world, oldest first. Each entry has a sequence (+1 per recorded event), the game minute, the event id and one line per executed action that has a description. A line keeps the description key and its target names as tokens: economy, a business type or company by id, or the と/など connectors. Every browser renders the text in its own locale. The Stock market panel lists the news newest first, with the date; a company name selects it. Every new entry also enters the news ticker with its game time (OWNER-MARKET-NEWS-TICKER-2026-12-09). An event that names a held company or the whole economy is one non-blocking, dismissible notice in the shared Notices area on every peer. A world first seen (join, reload, reopen, replacement) is history, not news. Code comments: `StockNews` (EconomyState), `Market.Report` and `Names` (StockEconomy). |
 | ECON-F004 (settled) | Owner decision | `NumberEditEx` does not clamp typed digits to the MAX, and `StockData.buy` checks no cash. | Unchanged from P8-15. The editor clamps typed units to the MAX, or to the units held for a sale, with a message. The server refuses anything above the MAX. |
 
 `%target%` names follow the source exactly. A single target names its object: the
@@ -42,6 +43,8 @@ to trim the joined message's trailing newline but discards the result; lines are
 separate here.
 
 ## Panels
+
+**Stock market** (`StockMarket.svelte`) and **Stock holdings** open wide on desktop (`--panel: min(760px, 64vw)` at 1024 px and up), so the company tables do not scroll sideways. The panel carries no help text; the game manual covers the rules (9 December).
 
 **Stock market** (`StockMarket.svelte`):
 
@@ -195,7 +198,8 @@ python3 scripts/economy-stock-traces.py --check
   and EN Observer:
   - holdings with exact columns and totals, and 取引窓口 opening the market on the
     selection;
-  - grouped list, chart (monthly and table) and news on every peer;
+  - grouped list, chart (monthly and table) and news on every peer, with no sideways scrolling
+    of either table on the EN desktop;
   - Observer UI and `notAuthorized`;
   - an EN 5-unit buy with fee and total before Confirm, whose price impact stales the
     JA Operator's MAX review, with the held quote refused as `staleRevision`;
@@ -206,8 +210,8 @@ python3 scripts/economy-stock-traces.py --check
     server refusal;
   - checkpoint restart reopening exactly;
   - the night world: a quiet join, then one Step whose news names the held company:
-    one notice per peer in EN/JA, local dismissal, the news link selecting the
-    company, and no repeat after a reload.
+    one notice per peer in EN/JA, the newest event as each peer's news ticker line,
+    local dismissal, the news link selecting the company, and no repeat after a reload.
 
 ## Handoff
 

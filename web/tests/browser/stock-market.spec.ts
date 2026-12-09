@@ -4,6 +4,8 @@ import {test,expect,type Page} from './fixtures.ts';
 import {openPanel,ready} from './browser-helpers.ts';
 import type {ObservedSession} from './session.ts';
 import {assertExact} from './assertions.ts';
+// The news ticker carries market news (OWNER-MARKET-NEWS-TICKER-2026-12-09); the harness hides it by default.
+test.use({newsTicker:true});
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 // StockMarketWindowTests writes two worlds and the values the journey checks, all
 // from production StockTrading: "open" is Monday Y1-04-03 16:58 (open; two Steps
@@ -31,6 +33,8 @@ const money=(v:string|bigint|number)=>{const n=BigInt(v);return `${n<0n?'-':''}�
 const change=(v:number)=>`${v>0?'+':''}${v.toLocaleString('en-US')}`;
 const units=(v:number)=>v.toLocaleString('en-US');
 const contentVersion='mixed-railway-content-1',others='{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}';
+// Both panels are wide enough on a desktop that their company tables do not scroll sideways.
+const noSideScroll=async(p:Page,table:string)=>{const w=await p.getByTestId(table).locator('xpath=..').evaluate(e=>({scroll:e.scrollWidth,client:e.clientWidth}));expect(w.scroll,`${table} ${JSON.stringify(w)}`).toBeLessThanOrEqual(w.client);};
 const download=async(p:Page)=>(await (await p.request.get('/api/saves/download')).json()).mixed;
 // The stock world is too large for a bootstrap snapshot: read each peer's observed session.
 // deno-lint-ignore no-explicit-any
@@ -81,6 +85,7 @@ test('P8-16 stock market and holdings: EN Owner and JA narrow Operator buy and s
   await expect(page.getByTestId('shares-holdings-gain')).toHaveText(money(BigInt(h.gain)+BigInt(o.gain)));
   await page.getByTestId(`shares-holding-${held}`).click();
   await expect(page.getByTestId('shares-holdings-chart')).toBeVisible();
+  await noSideScroll(page,'shares-holdings-table');
 
   // 取引窓口 opens the stock market on the selected holding.
   await page.getByTestId('shares-holdings-counter').click();
@@ -88,6 +93,7 @@ test('P8-16 stock market and holdings: EN Owner and JA narrow Operator buy and s
   await expect(page.getByTestId('shares-detail')).toHaveAttribute('data-id',held);
   await expect(page.getByTestId('shares-status')).toHaveText(en.sharesOpen);
   await expect(page.getByTestId('shares-cash')).toHaveText(money(expected.cash));
+  await noSideScroll(page,'shares-companies');
   // The list is grouped by business type in catalog order, with the source columns.
   const sectors=await page.getByTestId('shares-companies').locator('tbody').evaluateAll(e=>e.map(t=>t.getAttribute('data-type')));
   expect(sectors).toEqual([...new Set(catalog.companies.map((c:{type:string})=>c.type))].sort((a,b)=>
@@ -248,13 +254,15 @@ test('P8-16 stock market and holdings: EN Owner and JA narrow Operator buy and s
   await expect(page.getByTestId('shares-holdings-table').locator(`tr[data-id="${other}"] [data-column="owned"]`)).toHaveText(units(o.owned-5));
 
   // ECON-D039 market news: the night world joins quietly; the 01:00 update's event
-  // names the held company, so every peer gets one notice; dismissal is local.
+  // names the held company, so every peer gets one notice; dismissal is local. Every
+  // fresh event enters the news ticker (OWNER-MARKET-NEWS-TICKER-2026-12-09).
   await sessions.replaceSave(owner,night,'P8-16 night world');
   await ready(page);await ready(operator,'ja');await ready(observer);
   const notice=(p:Page)=>p.getByTestId('shares-news-notice');
   for(const p of [page,operator,observer])await expect(notice(p)).toHaveCount(0);
   await openPanel(page,'shares');
   await expect(page.getByTestId('shares-news').locator('li')).toHaveCount(expected.nightNewsCount);
+  const tickerBefore=await page.getByTestId('news-ticker-latest').textContent();
   await sessions.minute(owner,()=>page.locator('.transport .step').click(),'01:00 news');
   const fresh=expected.nightNews;
   expect(fresh.some(n=>n.lines.some(l=>l.names.some(x=>x.kind==='company'&&x.id===held)))).toBe(true);
@@ -265,6 +273,11 @@ test('P8-16 stock market and holdings: EN Owner and JA narrow Operator buy and s
   await operator.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/stock-news-ja-operator.png`});
   await expect(page.getByTestId('shares-news').locator('li').first()).toHaveAttribute('data-sequence',fresh.at(-1)!.sequence);
   await expect(page.getByTestId('shares-news').locator('li').first().locator('.news-line')).toHaveText(newsText(fresh.at(-1)!,'en'));
+  // The ticker's latest line is the newest event, in each peer's locale.
+  await expect(page.getByTestId('news-ticker-latest')).toContainText(en.sharesNewsNotice.replace('{text}',newsText(fresh.at(-1)!,'en').join(' / ')));
+  await expect(operator.getByTestId('news-ticker-latest')).toContainText(ja.sharesNewsNotice.replace('{text}',newsText(fresh.at(-1)!,'ja').join(' / ')));
+  await expect(observer.getByTestId('news-ticker-latest')).toContainText(en.sharesNewsNotice.replace('{text}',newsText(fresh.at(-1)!,'en').join(' / ')));
+  expect(await page.getByTestId('news-ticker-latest').textContent()).not.toBe(tickerBefore);
   await notice(page).first().getByRole('button',{name:en.bankruptcyDismiss,exact:true}).click();
   await expect(notice(page)).toHaveCount(fresh.length-1);await expect(notice(observer)).toHaveCount(fresh.length);
   // A company named in the news selects it.

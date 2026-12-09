@@ -122,8 +122,9 @@
   const loanWarnings=createLoanWarningTracker();
   let loanNotices=$state<{id:string;due:string}[]>([]);
   // P8-16 (ECON-D039, owner-approved): market news that names a held company or the
-  // whole economy is one non-blocking notice on every peer; the stock market panel
-  // can open on a company chosen in the holdings window.
+  // whole economy is one non-blocking notice on every peer. OWNER-MARKET-NEWS-TICKER-2026-12-09:
+  // every market news entry enters the news ticker. The stock market panel can open on a
+  // company chosen in the holdings window.
   let sharesMarket=$state<ReturnType<typeof StockMarket>>();
   let sharesSelection=$state<string>();
   const marketNews=createNewsTracker();
@@ -275,8 +276,9 @@
   $effect(() => {
     const current=read,fresh=marketNews.observe(current);
     if(!fresh.length)return;
-    untrack(()=>{newsNotices=[...newsNotices,...fresh.map(entry=>({id:`${current!.worldEpoch}:${entry.sequence}`,entry}))].slice(-4);
-      for(const entry of fresh)post({kind:'notice',source:'economy',historyOnly:true,gameMinute:gameMinute(),text:(t,locale)=>t.sharesNewsNotice.replace('{text}',newsLines(entry,locale as Locale).join(' / '))});});
+    untrack(()=>{newsNotices=[...newsNotices,...fresh.filter(n=>n.notice).map(({entry})=>({id:`${current!.worldEpoch}:${entry.sequence}`,entry}))].slice(-4);
+      // A notice presents (and announces) its own entry; other news is announced from the ticker.
+      for(const {entry,notice} of fresh)post({kind:'notice',source:'economy',historyOnly:notice,gameMinute:entry.minute,text:(t,locale)=>t.sharesNewsNotice.replace('{text}',newsLines(entry,locale as Locale).join(' / '))});});
   });
   // P9-08: a clock halt keeps its approved chip in the command bar and enters the ticker history once.
   let priorHalt: string | undefined;
@@ -607,7 +609,7 @@
       </div>
     </div>
   {/if}
-  <main class="map-stage" class:fleet-open={panel==='fleet'} class:fleet-picking={panel==='fleet'&&deploymentPicking} class:with-catalog={live && catalogOpen && !panel}>
+  <main class="map-stage" class:fleet-open={panel==='fleet'} class:wide-panel={panel==='shares'||panel==='holdings'} class:fleet-picking={panel==='fleet'&&deploymentPicking} class:with-catalog={live && catalogOpen && !panel}>
     <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} landProbe={panel==='landValue'} landProbeAt={panel==='landValue'?landProbe:undefined} onlandprobe={p=>{if(landProbe?.x!==p.x||landProbe?.y!==p.y||landProbe?.z!==p.z)landProbe={...p};}} onsecondary={inspectInformation} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} informationTrainId={informationTrainId} oninformationselect={chooseInformationTrain} inputSuspended={synchronizing || !!menu || !!navigation || dialogOpen} selection={mapSelection} onfleet={openFleet} fleetTab={panel === 'fleet' ? fleetTab : undefined} bind:appearanceChoice ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog}>
       {#snippet ticker()}{#if messagePreferences.ticker}<NewsTicker lines={tickerLines} latestKind={messageState.history[0]?.kind} {text}/>{/if}{/snippet}
     </MapView>

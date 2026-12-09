@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fixtures from '../../doc/parity/economy-fixtures.json' with {type:'json'};
 import save from './fixtures/economy-v14.json' with {type:'json'};
 import {assessed,averageCost,benefitPerUnit,buyTotal,buyableUnits,chartCandles,chartRange,commission,createNewsTracker,dividendRatio,formatChange,
- gain,holdings,marketGroups,marketStatus,newsLines,newsNames,nextOpening,parseUnits,perShare,priceChange,reviewChanged,sellTotal,slotDate,
+ gain,holdings,marketGroups,marketStatus,newsLines,newsNames,newsParts,nextOpening,parseUnits,perShare,priceChange,reviewChanged,sellTotal,slotDate,
  type StockCompany,type StockMarket,type StockNews} from '../src/lib/stock-market.ts';
 import {stockMarket} from '../src/lib/stock-market-catalog.ts';
 import {parseMessageValue} from '../src/lib/protocol.ts';
@@ -119,21 +119,25 @@ Deno.test('ECON-D039 news text: the source description with its %target% names i
  assert.deepEqual([newsNames(pair,'ja'),newsNames(pair,'en')],[`大製建設と${stockMarket.companies[1].name}`,`Daisei Construction and ${newsNames([pair[2]],'en')}`]);
  assert.deepEqual([newsNames([{kind:'company',id:someCompany},{kind:'others',id:null}],'ja'),newsNames([{kind:'company',id:someCompany},{kind:'others',id:null}],'en')],
   ['大製建設など','Daisei Construction and others']);
+ // Each company name is its own part, so the panel links it; the joined parts are the line.
+ const two=newsNames([pair[2]],'en');
+ assert.deepEqual(newsParts(entry(1,'s008',[...pair]),'en'),[[{text:'Daisei Construction',company:someCompany},{text:' and ',company:undefined},{text:two,company:other},{text:': internal reform'}]]);
+ assert.deepEqual(newsParts(entry(1,'s009',[{kind:'company',id:someCompany}]),'ja'),[[{text:'大製建設',company:someCompany},{text:'の事故・醜聞'}]]);
  // ` ＮＮＴ` is trimmed for display.
  assert.equal(newsNames([{kind:'company',id:'9432'}],'ja'),'ＮＮＴ');
 });
 
-Deno.test('news notices: history is silent; later news naming a held company or the economy notifies once',()=>{
+Deno.test('market news: history is silent; later news enters the ticker once and notifies when it names a held company or the economy',()=>{
  const tracker=createNewsTracker();
  const at=(epoch:string,news:StockNews[],owned:string[]=[])=>({worldEpoch:epoch,tick:'2000',mixed:{economy:{stocks:{...market,news,
   companies:market.companies.map(c=>owned.includes(c.id)?{...c,owned:1,moneySpent:'100'}:c)}}}}) as unknown as ReadState;
  const first=[entry(1,'s001',[{kind:'economy',id:null}])];
  assert.deepEqual(tracker.observe(at('1',first)),[]);
  const held=entry(2,'s008',[{kind:'company',id:someCompany}]),unheld=entry(3,'s009',[{kind:'company',id:other}]),sector=entry(4,'s004',[{kind:'business',id:someBusiness}]);
- assert.deepEqual(tracker.observe(at('1',[...first,held,unheld,sector],[someCompany])).map(n=>n.sequence),['2']);
+ assert.deepEqual(tracker.observe(at('1',[...first,held,unheld,sector],[someCompany])).map(n=>[n.entry.sequence,n.notice]),[['2',true],['3',false],['4',false]]);
  assert.deepEqual(tracker.observe(at('1',[...first,held,unheld,sector],[someCompany])),[]);
  const economy=entry(5,'s002',[{kind:'economy',id:null}]);
- assert.deepEqual(tracker.observe(at('1',[held,unheld,sector,economy])).map(n=>n.sequence),['5']);
+ assert.deepEqual(tracker.observe(at('1',[held,unheld,sector,economy])).map(n=>[n.entry.sequence,n.notice]),[['5',true]]);
  // A new epoch (reload, reopen or replacement) is history again.
  assert.deepEqual(tracker.observe(at('2',[entry(9,'s002',[{kind:'economy',id:null}])])),[]);
 });

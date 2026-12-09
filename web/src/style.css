@@ -278,6 +278,8 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 }
 @media (min-width: 1024px) {
   .map-stage.fleet-open { --panel: min(780px, 64vw); }
+  /* Stock market and Stock holdings: wide enough for the company tables without horizontal scrolling. */
+  .map-stage.wide-panel { --panel: min(760px, 64vw); }
   .fleet-open > .primary-panel { height: min(680px, calc(100% - 60px)); }
   .fleet-open > .primary-panel > .panel-body { flex: 1; overflow: hidden; display: flex; }
   .fleet-open.fleet-picking > .primary-panel { width: min(352px, calc(100% - var(--strip) - 16px)); }
@@ -311,6 +313,8 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 /* Only the ticker gives way when the row is short; the zoom and camera controls keep their size. */
 .map-navigation > * { flex-shrink: 0; }
 .map-navigation > .news-ticker { flex-shrink: 1; }
+/* Beside an open panel the row ends at the panel, so it also leaves the panel's width (the wide stock panels). */
+@media (min-width: 640px) { .map-navigation.beside-panel { max-width: calc(100% - var(--strip) - var(--panel) - 32px); } }
 /* At most 600 px, narrowing with the viewport so the lower-left status line keeps room (about 560 px for it, the tool
    strip and the map controls); the absolutely placed control row sizes to content, so the width is explicit, and the
    ticker is still the item that shrinks when the row is short. */

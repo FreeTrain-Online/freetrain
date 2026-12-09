@@ -131,20 +131,29 @@ export function newsNames(names:readonly StockNewsName[],locale:Locale):string {
  return names.map(n=>n.kind==='economy'?literal('literal/economy-name','経済',locale):n.kind==='business'?businessLabel(n.id!,locale):
   n.kind==='company'?companyLabel(n.id!,locale):n.kind==='and'?literal('literal/target-and','と',locale):literal('literal/target-others','など',locale)).join('');
 }
-// SingleAction.execute: the description with %target% replaced by the names.
-export function newsLines(entry:StockNews,locale:Locale):string[] {
+// SingleAction.execute: the description with %target% replaced by the names. Each
+// name is its own part, so the Stock market panel can link a company's name; the
+// localized description keeps its %target% placeholder.
+export interface NewsPart {text:string;company?:string}
+export function newsParts(entry:StockNews,locale:Locale):NewsPart[][] {
  return entry.lines.map(l=>{
   const key=`${l.key}/description`,original=descriptions.get(key);
-  return original===undefined?'':stockMarketText(key,original,locale).replaceAll('%target%',newsNames(l.names,locale));
+  if(original===undefined)return [];
+  const names=l.names.map(n=>({text:newsNames([n],locale),company:n.kind==='company'?n.id!:undefined}));
+  return stockMarketText(key,original,locale).split('%target%').flatMap((text,i)=>i?[...names,{text}]:[{text}]).filter(p=>p.text);
  });
 }
+export const newsLines=(entry:StockNews,locale:Locale):string[]=>newsParts(entry,locale).map(parts=>parts.map(p=>p.text).join(''));
 export const newsCompanies=(entry:StockNews)=>[...new Set(entry.lines.flatMap(l=>l.names.filter(n=>n.kind==='company').map(n=>n.id!)))];
 export const newsNewestFirst=(market:StockMarket|undefined)=>[...(market?.news??[])].reverse();
 
-// The owner-approved notice: an event that names a held company or the whole
-// economy is one non-blocking notice on every peer. A world first seen (join,
-// reload, reopen or a new epoch) is history, not news; later entries notify once.
-export interface NewsTracker {observe(read:ReadState|undefined):readonly StockNews[]}
+// OWNER-MARKET-NEWS-TICKER-2026-12-09: every fresh entry enters the news ticker (the
+// Stock market panel also lists the news, newest first). An event that names a held company or
+// the whole economy is also one non-blocking notice on every peer (ECON-D039). A world
+// first seen (join, reload, reopen or a new epoch) is history, not news; later entries
+// are reported once.
+export interface FreshNews {entry:StockNews;notice:boolean}
+export interface NewsTracker {observe(read:ReadState|undefined):readonly FreshNews[]}
 export function createNewsTracker():NewsTracker {
  let epoch:string|undefined,seen=0n;
  return {observe(read){
@@ -155,7 +164,7 @@ export function createNewsTracker():NewsTracker {
   const fresh=news.filter(n=>BigInt(n.sequence)>seen);
   if(last>seen)seen=last;
   const held=new Set(holdings(market).map(c=>c.id));
-  return fresh.filter(n=>n.lines.some(l=>l.names.some(x=>x.kind==='economy'||x.kind==='company'&&held.has(x.id!))));
+  return fresh.map(entry=>({entry,notice:entry.lines.some(l=>l.names.some(x=>x.kind==='economy'||x.kind==='company'&&held.has(x.id!)))}));
  }};
 }
 

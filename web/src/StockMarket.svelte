@@ -7,7 +7,8 @@
  // quote, clamps to the editor's MAX and sends only on Confirm; the server refuses
  // rather than re-clamps (ECON-F004). ECON-D038: trades are admitted only while the
  // market is open; the panel opens at any time and shows the status and the next
- // opening. ECON-D039: the owner-approved market news, newest first.
+ // opening. ECON-D039: the owner-approved market news, newest first; each new entry
+ // is also posted to the news ticker (OWNER-MARKET-NEWS-TICKER-2026-12-09).
  import {untrack} from 'svelte';
  import StockChart from './StockChart.svelte';
  import {messages} from './lib/localization.ts';
@@ -16,7 +17,7 @@
  import {formatMoney} from './lib/account-report.ts';
  import {economyQuery} from './lib/economy-edit.ts';
  import {averageCost,benefitPerUnit,businessLabel,catalogCompany,buyTotal,buyableUnits,commission,companyLabel,dividendRatio,formatChange,formatUnits,formatYield,
-  marketGroups,marketStatus,newsLines,newsNewestFirst,nextOpening,parseUnits,perShare,priceChange,publishedMarket,reviewChanged,sellTotal,untilOpening} from './lib/stock-market.ts';
+  marketGroups,marketStatus,newsNewestFirst,newsParts,nextOpening,parseUnits,perShare,priceChange,publishedMarket,reviewChanged,sellTotal,untilOpening} from './lib/stock-market.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {EconomyPreview} from './generated/contracts.ts';
  let {model,view,initial}:{model:ShellModel;view:ShellState;initial?:string}=$props();
@@ -217,7 +218,7 @@
       </section>
      {/if}
     </section>
-   {:else}<p class="hint" data-testid="shares-select-hint">{text.sharesSelectHint}</p>{/if}
+   {/if}
    {#if view.role==='observer'}<p class="hint" data-testid="shares-observer">{text.sharesObserverHint}</p>{/if}
    <p role="status" data-testid="shares-message" data-state={phase}>{stateText}</p>
    <section class="shares-news" aria-labelledby="shares-news-title" data-testid="shares-news">
@@ -227,17 +228,14 @@
       {#each news as n (n.sequence)}
        <li data-sequence={n.sequence} data-event={n.event}>
         <time data-minute={n.minute}>{formatGameTime(n.minute,view.locale)}</time>
-        {#each newsLines(n,view.locale) as line,i (i)}<span class="news-line">{line}</span>{/each}
-        {#each n.lines.flatMap(l=>l.names).filter(x=>x.kind==='company') as name (name.id)}
-         <button type="button" class="link" data-testid={`shares-news-company-${name.id}`} onclick={()=>select(name.id!)}>{companyLabel(name.id!,view.locale)}</button>
-        {/each}
+        <!-- A company's name in the news is a link that selects it (its chart and trading). -->
+        {#each newsParts(n,view.locale) as parts,i (i)}<span class="news-line">{#each parts as p,j (j)}{#if p.company}<button type="button" class="link" data-testid={`shares-news-company-${p.company}`} onclick={()=>select(p.company!)}>{p.text}</button>{:else}{p.text}{/if}{/each}</span>{/each}
        </li>
       {/each}
      </ol>
     {:else}<p data-testid="shares-news-empty">{text.sharesNewsEmpty}</p>{/if}
    </section>
   {/if}
-  <p class="hint">{text.sharesHelp}</p>
  {/if}
 </section>
 <style>
@@ -261,4 +259,5 @@
  .shares-news ol{list-style:none;padding:0;margin:0;max-height:12rem;overflow-y:auto}
  .shares-news li{display:flex;flex-wrap:wrap;gap:.25rem .5rem;padding:.2rem 0;border-bottom:1px solid var(--border,#8884)}
  .shares-news time{font-variant-numeric:tabular-nums;opacity:.8}
+ .shares-news button.link{box-shadow:none;min-width:0;min-height:0;vertical-align:baseline}
 </style>
