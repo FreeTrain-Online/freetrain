@@ -63,7 +63,7 @@ h1 { font-size: 20px; margin: 8px 0; } h2 { font-size: 13px; margin: 0; } h3 { f
 .panel-title button:not(.primary) { color: var(--ink); }
 .panel-actions { display: flex; gap: 4px; flex-shrink: 0; }
 .panel-title .sheet-toggle { flex: 0 0 auto; white-space: nowrap; }
-.sheet-toggle, .overflow-step { display: none; }
+.sheet-toggle, .overflow-step, .overflow-session { display: none; }
 .panel-body { padding: 8px; overflow: auto; overscroll-behavior: contain; min-height: 0; overflow-wrap: anywhere; }
 .panel-body > :first-child { margin-block-start: 0; }
 .panel-body > :last-child { margin-block-end: 0; }
@@ -167,7 +167,8 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
   .command-bar { column-gap: 3px; }
   .bankruptcy-notices { inset-block-end: calc(var(--target) + 44px); }
 }
-@media (max-width: 760px) { .clock-summary, .bar-end { display: none; } .command-bar { gap: 2px; } }
+/* Where the players button is hidden, the Menu list opens Session instead. */
+@media (max-width: 760px) { .clock-summary, .bar-end { display: none; } .overflow-session { display: block; } .command-bar { gap: 2px; } }
 @media (pointer: coarse) {
   :root { --bar: 52px; --strip: 52px; --target: 44px; }
   .map-options label { min-height: 44px; }
@@ -277,7 +278,9 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .deployment-review ol { max-height: 9rem; overflow-y: auto; overscroll-behavior: contain; }
 .decision-dialog.left-aligned { inset-inline-start: 8px; inset-inline-end: auto; margin-inline: 0; }
 @media (min-width: 640px) {
-  .fleet-open > .primary-panel { inset-inline-start: calc(var(--strip) + 8px); inset-inline-end: auto; }
+  /* Owner direction 9 December: panels open beside the tool strip; Selected object, Session and the
+     building catalog stay at the right edge. */
+  .map-stage:not(.right-panel) > .primary-panel { inset-inline-start: calc(var(--strip) + 8px); inset-inline-end: auto; }
   .decision-dialog.left-aligned { inset-inline-start: calc(var(--strip) + 8px); width: min(440px, calc(100% - var(--strip) - 16px)); }
 }
 @media (min-width: 1024px) {

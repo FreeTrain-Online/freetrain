@@ -243,7 +243,7 @@ ROAD = 'core/framework/MainWindow.cs#road'
 # Menu sources in production order per group (mirrors web/src/lib/game-ui.ts; the Deno
 # test fails if they differ). port:* entries have no source menu item.
 MENU_ORDER = {
-    'file': ['menuItem_File_New', 'MenuItem_File_Open', 'MenuItem_File_Save', 'menuItem_listPlugins', 'port:session', 'menuQuit'],
+    'file': ['menuItem_File_New', 'MenuItem_File_Open', 'MenuItem_File_Save', 'menuItem_listPlugins', 'menuQuit'],
     'view': ['MenuItem_OpenMap', 'menuItem_balanceSheet', '{12DB2C30-14B2-426D-B324-639BE17268C5}',
              '{7A5AE360-0974-4e6a-A7BB-70A3906C406E}', '{533F5EF1-2E97-46aa-A231-49BB0D2A724D}',
              '{25FBD928-C82D-4EB3-C477-D08AC8A5504F}', '{8254AA45-A93B-4989-C477-3D3BD31F7A8D}',

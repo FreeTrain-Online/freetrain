@@ -199,9 +199,18 @@ export async function confirmRemoval(page:Page,ja=false){
 export async function openPanel(page: Page, id: string, language = 'en') {
   const labels: Record<string, string[]> = { stations: ['Station list', '駅一覧'], landValue: ['Land value inspection', '地価の検査'], fleet: ['Trains', '列車'], newWorld: ['New world', '新しい世界'], inspector: ['Selected object', '選択した対象'], catalog: ['Building catalog', '建物一覧'], saves: ['Save and restore', '保存と復元'], view: ['View', '表示'], settings: ['Settings', '設定'], development: ['Development settings', '発展パラメータ調整'], accounts: ['Sales report', '売上レポート'], balance: ['Balance sheet', 'バランスシート'], market: ['Subsidiary trading', '子会社売買'], bank: ['Bank counter', '銀行窓口'], bankbook: ['Loans and deposits', '借入金・預金一覧'], shares: ['Stock market', '株式市場'], holdings: ['Stock holdings', '保有株式一覧'], session: ['Session', '接続情報'], help: ['Help', 'ヘルプ'] };
   await closePanel(page);
-  // P9-03-A12: Train trading opens Trains on its purchase page, the panel's first page.
+  // P9-03-A12: Train trading opens Trains on its purchase page.
   if (id === 'fleet') {
     await page.locator('.tool-strip button[data-fleet-tab="purchase"]').click();
+    await expect(page.locator('.primary-panel h2')).toHaveText(labels[id][language === 'ja' ? 1 : 0]);
+    return;
+  }
+  // Session has no menu item: the command bar's players button opens it, or the
+  // Menu list's Session entry where narrow layouts hide that button.
+  if (id === 'session') {
+    const presence = page.locator('.command-bar .session-presence');
+    if (await presence.isVisible()) await presence.click();
+    else { await page.locator('.command-bar .game-launcher').click(); await page.locator('#game-menu .overflow-session').click(); }
     await expect(page.locator('.primary-panel h2')).toHaveText(labels[id][language === 'ja' ? 1 : 0]);
     return;
   }

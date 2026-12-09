@@ -14,7 +14,7 @@ plain dropdowns now choose from the shared [building catalog](web-building-catal
 - special structures;
 - train purchase.
 
-Every family keeps search, author/plugin attribution, its supported direction, colour, design and
+Every family keeps search, author/plugin attribution (in the placement dialog), its supported direction, colour, design and
 height choices, and a retained local selection. No tool's command changes: a card only picks what
 the task will send.
 
@@ -64,7 +64,8 @@ Road, Construction). The new categories are shown in bold:
   - speed-limit cards use the SpeedLimit plugin's own icons;
   - the rectangle-terrain card (Mountain2) is the only card without art, because ExAV has no
     picture for it.
-- Plugin-backed cards name their XML author and plugin title.
+- Plugin-backed objects name their XML author and plugin title in the placement dialog, not on
+  the card.
 - Search is independent for each category.
 
 **Opening the catalog from a task.**

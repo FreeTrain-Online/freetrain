@@ -72,7 +72,8 @@ Deno.test('P7-12 all 129 registered cards preserve source categories, identities
    assert.equal(row.sourceGroup,field('group'));assert.equal(row.sourceSubgroup,field('subgroup'));
    assert(row.search!.includes(d.reference.contributionId));
    const origin=objectOrigin(content,row.id,locale)!;assert(origin.author);assert(row.search!.includes(origin.author));
-   assert(row.detail.includes(locale==='en'?(d.computerCannotBuild?'Manual placement only':'Eligible for automatic development'):(d.computerCannotBuild?'手動建設のみ':'自動発展の対象')));
+   // Eligibility is shown in the placement dialog, not repeated on every card.
+   assert(!['Manual placement only','Eligible for automatic development','手動建設のみ','自動発展の対象'].some(s=>row.detail.includes(s)));
    const initial=cityCatalogChoice(row.id);
    const choices=d.kind==='variable'?[{...initial,height:d.minimumHeight},{...initial,height:d.maximumHeight}]:d.kind==='half'?d.halfVariants.map(v=>({...initial,side:v.side===0?'back' as const:'fore' as const,direction:v.direction as 0|2|4|6,color:v.color})):[initial];
    for(const choice of choices){

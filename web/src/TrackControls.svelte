@@ -1,7 +1,8 @@
 <script lang="ts">
   import {constructionFence,currentQuote} from './lib/quote-validity.ts';
   import stationaryTypes from './generated/stationary-types.json' with {type:'json'};
-  import { signalTypes, signalDirections, poleTypes, speedTypes, type SignalType, type CatalogCategory } from './lib/building-catalog.ts';
+  import { signalTypes, signalDirections, poleTypes, speedTypes, specialRails, type SignalType, type CatalogCategory } from './lib/building-catalog.ts';
+  import ObjectProvenance from './ObjectProvenance.svelte';
   import { untrack } from 'svelte';
   import { WorldSpace } from './lib/map-geometry.ts';
   import { primaryAction } from './lib/primary-action.ts';
@@ -38,6 +39,7 @@
   const road=$derived(roadStyles.find(s=>s.definition.contributionId===view.catalogSelections.road)??roadStyles[0]);
   const roadStyle=$derived(road.definition.contributionId);
   const roadDefinition=$derived(road.definition);
+  const specialRailId=$derived(specialRails.find(r=>r.tool===infrastructure)?.id);
   const catalogCategory=$derived<CatalogCategory|undefined>(infrastructure==='road'?'road':infrastructure==='speed'?'speed':infrastructure==='pole'?'pole':infrastructure==='signal'?'signal':infrastructure==='stationary'?'stationary':infrastructure==='normal'?undefined:'specialRail');
   const levelLabel=$derived(infrastructure==='road'?text.roadLevel:text.buildLevel);
   let routing=$state<'closest'|'source'|'alternate'>('closest');
@@ -185,26 +187,26 @@
   {#if layingTrack}<p class="hint" data-testid="rail-nodes">{text.railNodeHelp} {hasA?1+via.length+(hasB?1:0):0}/10</p>{/if}
   <form onsubmit={event=>{event.preventDefault();void check();}}>
     {#if infrastructure==='stationary'}
-      {#if action==='lay'}<p data-testid="catalog-selection">{text.stationaryType}: {view.locale==='ja'?stationary.groupJa:stationary.groupEn} · {stationary.variant}</p><div class="form-actions"><button type="button" onclick={()=>oncatalog('stationary')}>{text.chooseFromCatalog}</button></div>{/if}
+      {#if action==='lay'}<p data-testid="catalog-selection">{text.stationaryType}: {view.locale==='ja'?stationary.groupJa:stationary.groupEn} · {stationary.variant}</p><div class="form-actions"><button type="button" onclick={()=>oncatalog('stationary')}>{text.chooseFromCatalog}</button></div><ObjectProvenance id={stationary.id} locale={view.locale}/>{/if}
       {#if shownStationary}
       {#if action==='remove'}<p>{text.stationaryTarget}: {view.locale==='ja'?shownStationary.groupJa:shownStationary.groupEn} · {shownStationary.variant}</p>{/if}
       <p>{text.stationaryDimensions}: {shownStationary.sizeX} × {shownStationary.sizeY} × {shownStationary.height}{#if action==='lay'} · {text.price}: {shownStationary.price.toLocaleString(view.locale)}{/if}</p>
       {/if}
     {/if}
     {#if infrastructure==='road'&&action==='lay'}
-      <p data-testid="catalog-selection">{text.roadStyle}: {text[road.label]}</p><button type="button" disabled={view.pending} onclick={()=>oncatalog('road')}>{text.chooseFromCatalog}</button>
+      <p data-testid="catalog-selection">{text.roadStyle}: {text[road.label]}</p><button type="button" disabled={view.pending} onclick={()=>oncatalog('road')}>{text.chooseFromCatalog}</button><ObjectProvenance id={roadStyle} locale={view.locale}/>
       <RoadStyleDetails definition={roadDefinition} locale={view.locale}/>
     {/if}
     {#if infrastructure==='speed'}
       <label>{text.speedSection}<select aria-label={text.speedSection} bind:value={speedSlope} disabled={view.pending} onchange={()=>{cancelDraft();}}><option value={false}>{text.speedFlat}</option><option value={true}>{text.speedSlope}</option></select></label>
-      {#if action==='lay'}<p data-testid="catalog-selection">{text.speedValue}: {text[speedType.label]}</p><button type="button" disabled={view.pending} onclick={()=>oncatalog('speed')}>{text.chooseFromCatalog}</button>{/if}
+      {#if action==='lay'}<p data-testid="catalog-selection">{text.speedValue}: {text[speedType.label]}</p><button type="button" disabled={view.pending} onclick={()=>oncatalog('speed')}>{text.chooseFromCatalog}</button><ObjectProvenance id={speedType.id} locale={view.locale}/>{/if}
       {#if speedSlope}<label>{text.slopeDirection}<select aria-label={text.slopeDirection} bind:value={speedClimb} disabled={view.pending} onchange={edit}>{#each signalDirections as d}<option value={d.value}>{text[d.label]}</option>{/each}</select></label>{/if}
       <p data-testid="speed-membership">{text.speedMembership}: {result ? result.cells.map(c=>`${c.position.x}, ${c.position.y}, ${c.position.z}: ${speedNames(c.position)}`).join(' · ') : text.speedMembershipHint}</p>
     {/if}
-    {#if infrastructure==='pole'&&action==='lay'}<p data-testid="catalog-selection">{text.poleType}: {text[pole.label]}</p><button type="button" disabled={view.pending} onclick={()=>oncatalog('pole')}>{text.chooseFromCatalog}</button>{/if}
-    {#if catalogCategory==='specialRail'}<button type="button" disabled={view.pending} onclick={()=>oncatalog('specialRail')}>{text.chooseFromCatalog}</button>{/if}
+    {#if infrastructure==='pole'&&action==='lay'}<p data-testid="catalog-selection">{text.poleType}: {text[pole.label]}</p><button type="button" disabled={view.pending} onclick={()=>oncatalog('pole')}>{text.chooseFromCatalog}</button><ObjectProvenance id={pole.id} locale={view.locale}/>{/if}
+    {#if catalogCategory==='specialRail'}<button type="button" disabled={view.pending} onclick={()=>oncatalog('specialRail')}>{text.chooseFromCatalog}</button>{#if specialRailId}<ObjectProvenance id={specialRailId} locale={view.locale}/>{/if}{/if}
     {#if infrastructure==='signal'}
-      <p data-testid="catalog-selection">{text.signalType}: {text[signalTypes.find(type=>type.id===signalType)!.label]}</p><button type="button" onclick={()=>oncatalog('signal')}>{text.chooseFromCatalog}</button>
+      <p data-testid="catalog-selection">{text.signalType}: {text[signalTypes.find(type=>type.id===signalType)!.label]}</p><button type="button" onclick={()=>oncatalog('signal')}>{text.chooseFromCatalog}</button><ObjectProvenance id={signalType} locale={view.locale}/>
       <p data-testid="signal-direction">{text.signalDirection}: {text[signalDirections.find(d=>d.value===signalDirection)!.label]}</p>
     {/if}
     <div class="form-actions">

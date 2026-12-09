@@ -8,6 +8,8 @@
  import {messages} from './lib/localization.ts';
  import {primaryAction} from './lib/primary-action.ts';
  import {formatMoney} from './lib/account-report.ts';
+ import {specialStructures} from './lib/building-catalog.ts';
+ import ObjectProvenance from './ObjectProvenance.svelte';
  import {stadiumDefinition,stadiumQuery} from './lib/stadium-edit.ts';
  import {fixedCityFence} from './lib/fixed-city-edit.ts';
  import {railwayReasons} from './lib/railway-edit.ts';
@@ -56,6 +58,7 @@
  <h2>{text.stadiumTask}</h2>
  <p>{text.stadiumDescription}</p>
  <button type="button" onclick={()=>oncatalog('structure')}>{text.chooseFromCatalog}</button>
+ <ObjectProvenance id={specialStructures[0].id} locale={view.locale}/>
  <form onsubmit={e=>{e.preventDefault();void check();}}>
  <fieldset disabled={view.pending}>
  <div class="mode" role="radiogroup" aria-label={text.stadiumMode}>

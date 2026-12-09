@@ -29,8 +29,9 @@ translation metadata and authoritative preview/confirm boundary.
   translations. Search includes names, source groups, descriptions, exact IDs,
   plugin names and authors. Search and filters survive closing/reopening and
   category changes. Eight definitions marked `computerCannotBuild` remain manually
-  constructible and display **Manual placement only**; the other 121 display
-  **Eligible for automatic development**. Actual automatic growth remains P7-25–29.
+  constructible and their placement dialog displays **Manual placement only**; for
+  the other 121 it displays **Eligible for automatic development**. Cards do not
+  repeat this. Actual automatic growth remains P7-25–29.
 - [P7-12 source dispositions and verification](web-parity-city-catalog.md) cover
   hidden generic null content, unsupported generated/optional families, the source
   category tree and P9's color-test workflow.
@@ -53,7 +54,8 @@ translation metadata and authoritative preview/confirm boundary.
   of a direction dropdown. Preview artwork follows the selected direction.
   Accessory bitmap previews appear in the catalog; the building task shows the
   selected variant, dimensions and price without duplicating its bitmap.
-- Cards and the railway object inspector also show **Author** and **Plugin**.
+- Placement dialogs and the railway object inspector show **Author** and **Plugin**;
+  catalog cards do not repeat them (search still matches them).
   Author and plugin title come directly from the owning plugin's
   original XML `<author>`/`<title>` metadata in the verified catalog, with names
   preserved verbatim. Missing author/title fields display localized “Not specified”; no author

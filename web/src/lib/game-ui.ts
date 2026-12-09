@@ -322,12 +322,12 @@ const panel = (source: string | readonly string[], labelKey: keyof typeof messag
 // Owner direction 8 December: the File menu shows no visible heading in the Game menu
 // (its name stays as the group's accessible name), and the Game menu drops the separators
 // after Save and restore, Session, Sound effects and Help.
+// Owner direction 9 December: Session leaves the Game menu; the header's players button opens it.
 export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof messages.en; hideHeading?: true; items: readonly MenuItem[] }[] = [
   { id: 'file', labelKey: 'menuFile', hideHeading: true, items: [
     panel('menuItem_File_New', 'newWorld', 'newWorld'),
     // One Saves panel serves both ExAV dialogs (open and save).
     panel(['MenuItem_File_Open', 'MenuItem_File_Save'], 'saves', 'saves'),
-    panel('port:session', 'session', 'session'),
     { sources: ['menuQuit'], labelKey: 'leaveGame', target: { kind: 'leave' }, shortcut: 'Control+Q' },
   ] },
   { id: 'view', labelKey: 'view', items: [

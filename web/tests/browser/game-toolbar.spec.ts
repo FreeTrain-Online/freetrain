@@ -37,7 +37,7 @@ test('the train buttons open their Trains pages in English and Japanese and retu
       await expect(diagram).toBeFocused(); await expect(diagram).toHaveAttribute('aria-pressed', 'false');
       // A page chosen inside the panel presses its button.
       await group.getByRole('button', { name: names[1], exact: true }).click();
-      await page.locator('.fleet-tabs button').nth(1).click();
+      await page.locator('.fleet-tabs button').nth(0).click();
       await expect(group.locator('button[aria-pressed="true"]')).toHaveAttribute('data-fleet-tab', 'owned');
       await page.locator('.primary-panel .panel-title button:last-child').click();
       await expect(group.locator('button[aria-pressed="true"]')).toHaveCount(0);

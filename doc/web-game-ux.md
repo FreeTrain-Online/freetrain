@@ -23,14 +23,17 @@ describe delivered behavior only.
 
 The production app now uses the approved visual foundation:
 a fixed viewport, a 40 px desktop command bar and tool strip, square
-controls, semantic surface colors and overlay panels. At 1280×720 the canvas
+controls, semantic surface colors and overlay panels. From 640 px wide, panels
+open beside the tool strip; Selected object, Session and the building catalog
+open at the right edge. At 1280×720 the canvas
 measures 1240×680 (91.49% of the viewport). Panels preserve its element, bounds,
 image decodes and live camera. Narrow layouts use a tool row and bounded sheets;
 long content scrolls inside the panel or session dialog.
 
 The first playable slice includes picked train/station/building/track inspectors,
 clock controls, explicit rail/removal Confirm and Cancel, and access to every
-previous operation through Game, View and Session. Train operations capture the
+previous operation through Game, View and the command bar's players button,
+which opens Session (the Menu list's Session entry where narrow layouts hide it). Train operations capture the
 selected ID; station edits retain the selected ID and original revision through
 confirmation. Catalog choice is independent of map selection. Manual input
 requires deliberate canvas focus, Inspect, a selected manual train and its owned

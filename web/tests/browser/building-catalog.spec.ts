@@ -22,19 +22,22 @@ async function restore(page: Page, bytes: Buffer) {
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch=' + state.worldEpoch, { data: bytes })).ok()).toBe(true);
 }
 
-test('plugin attribution follows language changes while the catalog stays open', async ({ page }) => {
+test('plugin attribution stays in the placement dialog and follows language changes while the catalog stays open', async ({ page }) => {
   await page.goto('/'); await ready(page);
   await openPanel(page, 'catalog');
-  const catalog = page.locator('#building-catalog');
-  await expect(catalog.getByTestId('object-author').first()).toHaveText('Author: Kohsuke Kawaguchi');
-  await expect(catalog.getByTestId('object-plugin').first()).toHaveText('Plugin: Railway Signals');
+  const catalog = page.locator('#building-catalog'), task = page.locator('.track-task');
+  await catalog.getByRole('button', { name: 'Three-aspect signal', exact: true }).click(); await expectTask(page, 'signal');
+  // Cards list the object only; author and plugin belong to the placement dialog.
+  await expect(catalog.getByTestId('object-author')).toHaveCount(0); await expect(catalog.getByTestId('object-plugin')).toHaveCount(0);
+  await expect(task.getByTestId('object-author')).toHaveText('Author: Kohsuke Kawaguchi');
+  await expect(task.getByTestId('object-plugin')).toHaveText('Plugin: Railway Signals');
   const camera = await map(page).getAttribute('data-camera');
   for (const locale of ['ja', 'en']) {
     await openPanel(page, 'settings', locale === 'ja' ? 'en' : 'ja');
     await page.getByLabel(locale === 'ja' ? 'Language' : '言語', { exact: true }).selectOption(locale);
     await closePanel(page);
-    await expect(catalog.getByTestId('object-author').first()).toHaveText(locale === 'ja' ? '作者: 川口耕介' : 'Author: Kohsuke Kawaguchi');
-    await expect(catalog.getByTestId('object-plugin').first()).toHaveText(locale === 'ja' ? 'プラグイン: 鉄道用信号機' : 'Plugin: Railway Signals');
+    await expect(task.getByTestId('object-author')).toHaveText(locale === 'ja' ? '作者: 川口耕介' : 'Author: Kohsuke Kawaguchi');
+    await expect(task.getByTestId('object-plugin')).toHaveText(locale === 'ja' ? 'プラグイン: 鉄道用信号機' : 'Plugin: Railway Signals');
     expect(await map(page).getAttribute('data-camera')).toBe(camera);
   }
 });
@@ -56,15 +59,12 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
     await expect(catalog.locator('.catalog-item')).toHaveCount(2);
     await expect(catalog.locator('img')).toHaveCount(2);
     const signalCard = catalog.getByRole('button', { name: ja ? '三灯式' : 'Three-aspect signal', exact: true });
-    await expect(signalCard.getByTestId('object-author')).toHaveText(ja ? '作者: 川口耕介' : 'Author: Kohsuke Kawaguchi');
-    await expect(signalCard.getByTestId('object-plugin')).toHaveText(ja ? 'プラグイン: 鉄道用信号機' : 'Plugin: Railway Signals');
+    await expect(signalCard).toBeVisible(); await expect(catalog.getByTestId('object-author')).toHaveCount(0);
     await expect(inspect).toHaveAttribute('aria-pressed', 'true');
     await chooseCatalogNode(catalog, 'stationary'); await expect(catalog.locator('.catalog-item')).toHaveCount(9);
     await expect(catalog.locator('[data-catalog-variant]')).toHaveCount(54);
     await expect(catalog.locator('img')).toHaveCount(9);
-    await expect(catalog.getByTestId('object-author')).toHaveCount(9);
-    await expect(catalog.locator('.catalog-item').first().getByTestId('object-author')).toHaveText(ja ? '作者: いっちー' : 'Author: Icchi');
-    await expect(catalog.locator('.catalog-item').first().getByTestId('object-plugin')).toHaveText(ja ? 'プラグイン: もっともっと橋脚' : 'Plugin: Even More Bridge Piers');
+    await expect(catalog.getByTestId('object-author')).toHaveCount(0); await expect(catalog.getByTestId('object-plugin')).toHaveCount(0);
     await expect.poll(() => catalog.locator('img').evaluateAll(images => images.every(image => (image as HTMLImageElement).complete))).toBe(true);
     expect(await catalog.locator('img').evaluateAll(images => images.every(image => {
       const canvas = document.createElement('canvas'); canvas.width = 96; canvas.height = 80;
@@ -81,6 +81,7 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
     await catalog.getByRole('button', { name: ja ? '入替信号' : 'Shunting signal', exact: true }).click();
     await expectTask(page,'signal');
     await expect(page.getByTestId('catalog-selection')).toContainText(ja ? '入替信号' : 'Shunting signal');
+    await expect(page.locator('.track-task').getByTestId('object-plugin')).toHaveText(ja ? 'プラグイン: 鉄道用信号機' : 'Plugin: Railway Signals');
     const direction = catalog.getByRole('group', { name: `${ja ? '入替信号' : 'Shunting signal'} · ${ja ? '信号の向き' : 'Signal direction'}`, exact: true }); await direction.getByRole('button', { name: ja ? '南 (4)' : 'South (4)', exact: true }).click();
     for (const [label, value] of [[ja ? '始点 X' : 'Start X', '30'], [ja ? '始点 Y' : 'Start Y', '27'], [ja ? '線路の高さ' : 'Track level', '1']]) await page.getByLabel(label, { exact: true }).fill(value);
     await page.getByRole('button', { name: ja ? '経路をプレビュー' : 'Preview route', exact: true }).click();
@@ -113,6 +114,7 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
     const second = catalog.getByRole('button', { name: `${ja ? 'レンガ橋脚' : 'Brick pier'} · 2`, exact: true });
     await second.click(); await expect(second).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('catalog-selection')).toContainText(`${ja ? 'レンガ橋脚' : 'Brick pier'} · 2`);
+    await expect(page.locator('.track-task').getByTestId('object-author')).toBeVisible(); await expect(page.locator('.track-task').getByTestId('object-plugin')).toBeVisible();
     for (const [label, value] of [[ja ? '始点 X' : 'Start X', '30'], [ja ? '始点 Y' : 'Start Y', '27'], [ja ? '線路の高さ' : 'Track level', '1']]) await page.getByLabel(label, { exact: true }).fill(value);
     await page.getByRole('button', { name: ja ? '経路をプレビュー' : 'Preview route', exact: true }).click();
     const accessoryConfirm = page.getByRole('button', { name: ja ? 'アクセサリの操作を確定' : 'Confirm accessory action', exact: true }); await expect(accessoryConfirm).toBeEnabled();

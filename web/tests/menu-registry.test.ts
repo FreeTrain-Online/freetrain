@@ -41,12 +41,13 @@ Deno.test('every menu label exists in English and Japanese and every target is a
   }
   // Every panel the old flat menu offered is still reachable from the menu.
   for (const id of Object.keys(panels)) {
-    if (id === 'inspector') continue;
+    // The inspector opens from the map; Session from the command bar's players button (owner direction 9 December).
+    if (id === 'inspector' || id === 'session') continue;
     if (!menuGroups.some(g => g.items.some(i => i.target.kind === 'panel' && i.target.panel === id))) fail(`Panel ${id} lost its menu item`);
   }
   // Items named after their panel keep the panel's label (the toggle launcher).
   for (const [id, label] of Object.entries(panels)) {
-    if (id === 'inspector' || id === 'fleet') continue;
+    if (id === 'inspector' || id === 'fleet' || id === 'session') continue;
     if (!menuGroups.some(g => g.items.some(i => i.target.kind === 'panel' && i.target.panel === id && i.labelKey === label))) fail(`Panel ${id} has no launcher item`);
   }
 });

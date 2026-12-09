@@ -4,7 +4,6 @@
   import { bundledCatalog } from './lib/bundled-catalog.ts';
   import {cityCatalogChoice,fixedCityDefinitions,type CityCatalogChoice} from './lib/fixed-city-edit.ts';
   import CatalogPreview from './CatalogPreview.svelte';
-  import ObjectProvenance from './ObjectProvenance.svelte';
   import CatalogTree from './CatalogTree.svelte';
   import { untrack } from 'svelte';
   let { locale, category, selections, signalDirection, platformDirection = 2, roadPattern = 0, randomDesign = false, cityChoices, queries, filters, showAll = true, treeOpen = $bindable(false), reveal = 0, pending, onquery, onfilter, onshowall, oncategory, onselect, oncitychoice, onroadpattern, onrandomdesign, onrandomize, onclose }:
@@ -74,7 +73,7 @@
         <li class="catalog-item" class:catalog-active={active} data-variant={chosen.id}>
           <button class="catalog-item-main" aria-label={item.variants.length === 1 ? chosen.title : item.title} aria-pressed={active} data-catalog-variant={item.variants.length === 1 ? chosen.id : undefined} disabled={pending} onclick={() => random ? onrandomize?.(item.variants.map(v => v.id)) : onselect(category, chosen.id)}>
             {#if chosen.previewId !== null}<CatalogPreview id={chosen.previewId ?? chosen.id} {choice} direction={category === 'signal' ? directionOf(active) : undefined} roadPattern={category === 'road' ? roadPattern : undefined} unavailable={text.catalogPreviewUnavailable}/>{/if}
-            <span><strong>{item.variants.length === 1 ? chosen.title : item.title}</strong><small>{chosen.detail}</small>{#if chosen.price !== undefined}<small>{text.price}: ¥{chosen.price.toLocaleString(locale)}</small>{/if}{#if chosen.originId !== null}<small><ObjectProvenance id={chosen.originId ?? chosen.id} {locale}/></small>{/if}</span>
+            <span><strong>{item.variants.length === 1 ? chosen.title : item.title}</strong><small>{chosen.detail}</small>{#if chosen.price !== undefined}<small>{text.price}: ¥{chosen.price.toLocaleString(locale)}</small>{/if}</span>
           </button>
           {#if item.variants.length > 1}
             <div class="catalog-options" role="group" aria-label={`${item.title} · ${text.catalogVariants}`}>

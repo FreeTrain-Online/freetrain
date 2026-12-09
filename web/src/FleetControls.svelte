@@ -88,8 +88,8 @@
 </script>
 <div class="fleet-controls">
   <div class="form-actions fleet-tabs" role="group" aria-label={text.fleet}>
-    <button aria-pressed={tab==='purchase'} disabled={loading||submitting} onclick={()=>requestNavigation(()=>{cancel();tab='purchase';})}>{text.stockPurchase}</button>
     <button aria-pressed={tab==='owned'} disabled={loading||submitting} onclick={()=>{if(tab!=='owned')requestNavigation(()=>{cancel();trainId=trains[0]?.id??'';dirty=false;failed=false;tab='owned';});}}>{text.ownedStock} ({fmt(trains.length)})</button>
+    <button aria-pressed={tab==='purchase'} disabled={loading||submitting} onclick={()=>requestNavigation(()=>{cancel();tab='purchase';})}>{text.stockPurchase}</button>
     <button aria-pressed={tab==='controllers'} disabled={loading||submitting} onclick={()=>requestNavigation(()=>{cancel();tab='controllers';})}>{text.controllerManager}</button>
   </div>
   {#if tab==='controllers'}

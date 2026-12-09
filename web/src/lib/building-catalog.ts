@@ -161,8 +161,8 @@ export function catalogItems(category: CatalogCategory, locale: Locale, content?
       group.variants.push({id:d.reference.recipeId,title:`${d.title} · ${label}`,label,
         group:d.group,subgroup:d.subgroup,sourceGroup:d.sourceGroup,sourceSubgroup:d.sourceSubgroup,
         search:[d.reference.contributionId,d.reference.recipeId,d.pluginId,d.sourceGroup,d.sourceSubgroup,d.description,...Object.values(objectOrigin(content!,d.reference.recipeId,locale)??{})].join(' '),
-        detail:[d.group,d.subgroup,d.orientation,`${d.sizeX} × ${d.sizeY} × ${height}`,
-          text[d.computerCannotBuild?'cityManualOnly':'cityAutomaticEligible']].filter(Boolean).join(' · '),
+        // Automatic-development eligibility, author and plugin stay in the placement dialog.
+        detail:[d.group,d.subgroup,d.orientation,`${d.sizeX} × ${d.sizeY} × ${height}`].filter(Boolean).join(' · '),
         price:Number(d.unitPrice)*(d.kind==='variable'?choice.height:1)});
     }
     return [...groups.values()];

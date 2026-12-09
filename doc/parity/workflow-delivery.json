@@ -117,10 +117,6 @@
               "fixtureText": "保存(&S)..."
             },
             {
-              "source": "port:session",
-              "fixtureText": null
-            },
-            {
               "source": "menuQuit",
               "fixtureText": "終了(&Q)"
             }

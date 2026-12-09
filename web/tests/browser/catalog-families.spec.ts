@@ -48,7 +48,7 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
     const cat = page.locator('#building-catalog');
     const camera = await page.locator('canvas.world-canvas').getAttribute('data-camera'), initial = await save(page);
 
-    // Browsing: every family lists its exact choices, localized titles, source art and plugin attribution.
+    // Browsing: every family lists its exact choices, localized titles and source art.
     await openPanel(page, 'catalog', locale); await expect(cat).toBeVisible();
     for (const family of families) {
       await chooseCatalogNode(cat, family.id, ja);
@@ -56,7 +56,8 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
       await expect(cat.locator('.catalog-item-main strong', { hasText: t[family.title] }).first()).toBeVisible();
       await expect(cat.locator('.catalog-preview img')).toHaveCount(family.art);
       for (const image of await cat.locator('.catalog-preview img').all()) expect(await image.evaluate(el => (el as HTMLImageElement).decode().then(() => (el as HTMLImageElement).naturalWidth))).toBeGreaterThan(0);
-      if (family.id !== 'platform' && family.id !== 'passage') await expect(cat.getByTestId('object-plugin').first()).toBeVisible();
+      // Author and plugin are shown in the placement dialog, not on the cards.
+      await expect(cat.getByTestId('object-plugin')).toHaveCount(0);
     }
     // Merely browsing changes neither the save nor the camera.
     await assertExact(await save(page), initial, 'browsing preserves the save');
