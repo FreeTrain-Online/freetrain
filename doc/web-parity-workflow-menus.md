@@ -34,17 +34,29 @@ Each source menu keeps its heading, item order and items:
 
 | Launcher | Source menu | Items (source order) |
 | --- | --- | --- |
-| Game | File | New world · Save and restore · Session · Leave game (Ctrl+Q) |
-| | Settings | Settings · View · Development settings (P9-03-A10) |
-| | Help | Help · About FreeTrain Online · optional-set credits |
-| View | View | Map (Ctrl+M) · Balance sheet · Sales report · Subsidiary trading · Train information · Stock holdings · Loans and deposits · Building catalog · Station list · Land value inspection · Show electric poles · Stock market · Test train colors · Bank counter · Height cut · Train tracking |
-| Railway | Railway | Track · Slope · Stations · Footbridge · Railway accessories · Signals · three speed-limit sections · Place trains · Buy trains · Controller manager · Electric poles · Train garage · Bridge · Girder viaduct · Tunnel |
-| Construction | Road | Road construction · Road accessories · Cars |
-| | Construction | City buildings · Modify terrain · Ground cover · Land trading · Half-voxel buildings · Soccer stadium · Rectangle and repair · Terraces and cuts · Remove |
+| Game | File | New world · Save and restore · Leave game (Ctrl+Q) |
+| | Settings | Sound effects · Settings (with Test train colors) · View (with Show electric poles and Height cut) · Development settings (P9-03-A10) |
+| | Help | Help · Installed plugins · About FreeTrain Online · optional-set credits |
+| View | View | Balance sheet · Sales report · Subsidiary trading · Train information (with Train tracking) · Stock holdings · Loans and deposits · Building catalog · Station list · Land value inspection · Stock market · Bank counter |
+| Railway | Railway | Track · Slope · Stations (with Footbridge) · Railway accessories · Signals · Speed limits (the three sections) · Place trains · Buy trains · Controller manager · Electric poles · Train garage · Bridge · Girder viaduct · Tunnel |
+| Construction | Road | Road construction (with Road accessories and Cars) |
+| | Construction | City buildings (with Half-voxel buildings and Soccer stadium) · Modify terrain (with Rectangle and repair, Terraces and cuts) · Land and ground cover (Ground cover, Land trading) · Remove |
+
+**Folded items (P9-03-A14, owner direction 9 December).** Where ExAV has several items for
+one task or panel, the port shows one item carrying all their source ids (`data-menu-source`).
+It opens the task as it is, and the task offers the source modes: the Stations tabs, the
+Speed limits section, the Land action, the terrain scope, the City buildings catalog (which
+holds the half-voxel buildings and the stadium) and Road construction's accessories and cars
+disclosure. ExAV's 自動車 places decorative parked cars on roads; the bundled catalog has none,
+so the disclosure reports None installed (P9-12-A06). View → Map is gone: ExAV opened a second
+map window, and the port has one map view per page (P9-D007), so the item only refocused the
+map. Ctrl+M still does that. Train information and the map window's 列車追跡 are the same
+window in ExAV (name, state, passengers, capacity, Move, and tracking), so they open one Train
+information panel. The View panel no longer has a train section.
 
 - **Same task, same options.** A tool item opens the same task as its tool strip button
-  and letter shortcut. Where ExAV opens a distinct dialog or dialog page, the item opens
-  the task in that mode:
+  and letter shortcut. Until P9-03-A14, where ExAV opens a distinct dialog or dialog page,
+  the item opened the task in that mode (only the Trains pages still do):
   - footbridge page of Stations;
   - ground cover or trading in Land;
   - paint, rectangle or terrace scope in terrain;
@@ -73,7 +85,7 @@ Each source menu keeps its heading, item order and items:
   - Every task keeps its menu item, catalog cards and letter shortcut (B, V, U, H, F, E,
     L, K, …), which open that exact task.
 - **Panels.** The item named after a panel toggles it, like the old launcher. Other items
-  that reach the same panel always open it (for example Train tracking → View).
+  that reach the same panel always open it (for example Place trains → Trains).
 - **Availability.** The tool strip, its letter shortcuts and the menu share one rule
   (`toolAvailability`):
   - railway tasks are hidden in a world without railway layers;
@@ -112,6 +124,7 @@ Each source result is recorded beside its port behaviour in the delivery record.
 | P9-03-A09 | Seven top-level menus. | Four launchers (Game, View, Railway, Construction) from 1,100 px, one Menu list below. Source headings, order and items unchanged (owner direction 7 December). |
 | P9-03-A12 | Three train buttons (車両設置, 車両売買, ダイアグラム設定) share the commands of their Rail items. | Three joined strip buttons after Inspect, named by the source tooltips; each opens its Trains page and is pressed while it is open (owner direction 8 December). |
 | P9-03-A13 | Ten 16×15 4-bit `Toolbar.bmp` icons keyed on #C0C0C0. | Inline vector traces (`ToolIcon.svelte`), currentColor with the source grey at half opacity; Inspect, Road and Land drawn on the same grid (owner direction 8 December). |
+| P9-03-A14 | Several items per destination (跨線橋, the three 速度制限 items, アクセサリ/自動車, 地表/土地売買, 半ボクセル建築/サッカースタジアム, 整地/地形操作/雛壇, 列車情報/列車追跡, 架線柱を非表示, 試験列車の色設定, the height-cut items), マップ, and File → プラグイン一覧. | One item per destination carrying every source id, opening the task or panel as it is; a Train information panel; View → Map removed (Ctrl+M kept); Installed plugins under Help (owner direction 9 December). |
 | P9-03-A11 | The toolbar holds Track, Slope, Station, Railway accessories, three train buttons, Terrain, Buildings and Bulldoze. Special rails share one controller; signals, poles and speed limits are menu-only. | Twelve strip buttons (from 19). Special rails opens the catalog's choice; City buildings holds the stadium; signals, poles and speed limits keep their menu item, catalog and letter only (owner direction 8 December, option C). |
 
 Not shown, with their owners:

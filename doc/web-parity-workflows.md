@@ -114,7 +114,7 @@ Of the 145 MAN/DEV rows:
 | P9-D004 | Fast clock | Owner, empirical gate | Owner-only shared Fastest preset, 8× as the goal. P9-04 measures it, may reduce publication frequency, and may settle slower. Panels never pause shared time. |
 | P9-D005 | Messages | Retain source | `showErrorMessageBox` / `messageDisplayTime` become one local preference: timed (3 s) or persistent. |
 | P9-D006 | Surface allocation, VRAM | Plan adaptation (MAN-M07) | Native-only. About shows build, protocol, save and catalog identity instead. |
-| P9-D007 | Multiple map windows | Owner | One map view per page. View → Map / Ctrl+M focus it; the height-cut window becomes the View slider. |
+| P9-D007 | Multiple map windows | Owner | One map view per page. Ctrl+M focuses it (View → Map removed, P9-03-A14); the height-cut window becomes the View slider. |
 | P9-D008 | Wheel and height cut | Owner | Plain wheel zooms/pans; Shift+wheel steps the cut; Alt/Option with `-` / `+` / `=` steps it from the keyboard (typed character or physical key), pairing with the plain `-`/`+`/`=` zoom. Ctrl/Cmd stays browser page zoom. |
 | P9-D009 | Bounding boxes, hidden trees | Retain source | Local View options, defaults off. |
 | P9-D010 | Sound effects | Retain source + browser-audio policy | Local, default on. Source repeat limits; play only where the event is visible locally; own purchase/placement only; gesture-gated. |

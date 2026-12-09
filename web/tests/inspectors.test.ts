@@ -20,10 +20,12 @@ Deno.test('View → Land value inspection opens its own panel, as ExAV opens the
   same([messages.en.menuLandValue, messages.ja.menuLandValue], ['Land value inspection', '地価の検査'], 'source caption');
 });
 
-Deno.test('Road → Accessories and Cars open the road task on its empty extensions disclosure', () => {
+// P9-03-A14 (owner direction 9 December): the two items fold into Road construction, whose task card holds the disclosure.
+Deno.test('Road → Accessories and Cars fold into Road construction, which holds the empty extensions disclosure', () => {
   for (const source of [ACCESSORY, CARS]) {
     const item = menuItem(source) ?? fail('Road extension item missing: ' + source);
-    same(item.target, { kind: 'tool', tool: 'road', entry: { tool: 'road', section: 'extensions' } }, source);
+    same(item.target, { kind: 'tool', tool: 'road' }, source);
+    same(item.sources[0], 'core/framework/MainWindow.cs#road', source);
   }
   same(roadExtensions.map(e => [e.sourceType, e.count]), [['roadAccessory', 0], ['DummyCar', 0]], 'bundled catalogs stay empty');
 });

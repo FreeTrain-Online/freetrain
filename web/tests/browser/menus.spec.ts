@@ -76,8 +76,9 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
   await openMenu(page,'file');
   await expect(item(page,'menuQuit')).toHaveAttribute('aria-keyshortcuts','Control+Q');
   await expect(item(page,'menuQuit')).toHaveAccessibleName(en.leaveGame);
+  // Ctrl+M has no item since View → Map went (P9-03-A14).
   await openMenu(page,'view');
-  await expect(item(page,'MenuItem_OpenMap')).toHaveAttribute('aria-keyshortcuts','Control+M');
+  await expect(menu(page).locator('button[aria-keyshortcuts]')).toHaveCount(0);
   // P9-D018: the source bank/securities bitmaps load after their labels.
   // Trailing, so every label keeps the same start edge.
   for(const [source,width,height] of [['plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs',32,24],['plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs',64,16]] as const){
@@ -113,22 +114,24 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
    await closeCard(page);
   }
 
-  // 3. Menu items choose the source dialog's mode.
+  // 3. Folded items (P9-03-A14): one item opens the task as it is, and the task offers the source modes.
   await choose(page,en,'menuItem_stationPassageway');
-  await expect(page.getByRole('tab',{name:en.passageTab,exact:true})).toHaveAttribute('aria-selected','true');
+  await expect(page.getByRole('tab',{name:en.passageTab,exact:true})).toBeVisible();
   await closeCard(page);
-  await choose(page,en,'menuItem_land');await expect(page.getByLabel(en.landAction,{exact:true})).toHaveValue('cover');
-  await choose(page,en,'menuItem_landProperty');await expect(page.getByLabel(en.landAction,{exact:true})).toHaveValue('buy');
+  await choose(page,en,'menuItem_landProperty');
+  await expect(page.getByLabel(en.landAction,{exact:true}).locator('option[value="cover"]')).toHaveCount(1);
   await closeCard(page);
-  await choose(page,en,'plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs');await expect(page.getByLabel(en.terrainScope,{exact:true})).toHaveValue('rectangle');
-  await choose(page,en,'plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs');await expect(page.getByLabel(en.terrainScope,{exact:true})).toHaveValue('terrace');
-  await choose(page,en,'menuItem_terrain');await expect(page.getByLabel(en.terrainScope,{exact:true})).toHaveValue('paint');
+  await choose(page,en,'plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs');
+  await expect(page.getByLabel(en.terrainScope,{exact:true}).locator('option[value="terrace"]')).toHaveCount(1);
   await closeCard(page);
-  for(const [i,slope,action] of [[1,'true','lay'],[2,'false','remove'],[0,'false','lay']] as const){
-   await choose(page,en,`plugins/SpeedLimit/MenuContributionImpl.cs#${i}`);
-   await expect(page.getByLabel(en.speedSection,{exact:true})).toHaveValue(slope);
-   await expect(page.getByLabel(en.railAction,{exact:true})).toHaveValue(action);
-  }
+  await choose(page,en,'plugins/SpeedLimit/MenuContributionImpl.cs#2');
+  await expect(page.getByLabel(en.speedSection,{exact:true})).toBeVisible();await expect(page.getByLabel(en.railAction,{exact:true})).toBeVisible();
+  await closeCard(page);
+  await choose(page,en,'plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs');
+  await expect(page.getByTestId('road-extensions')).toBeVisible();
+  await closeCard(page);
+  await choose(page,en,'plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs');
+  await expect(pressed(page)).toHaveAttribute('data-tools','city stadium');
   await closeCard(page);
   for(const [source,tab] of [['menuItem_TrainPlacement',en.ownedStock],['{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}',en.controllerManager],['menuItem_TrainTrading',en.stockPurchase]] as const){
    await choose(page,en,source);
@@ -145,17 +148,19 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
 
   // 4. Panel items: the panel named by the item toggles; other items open it.
   for(const [source,heading] of [['menuItem_balanceSheet',en.balanceSheet],['plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs',en.bankCounter],
-   ['plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs',en.sharesMarket],['menuItem_trainTracking',en.view],['menuItem_option',en.settings]] as const){
+   ['plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs',en.sharesMarket],['menuItem_trainTracking',en.trainInformation],['menuItem_option',en.settings]] as const){
    await choose(page,en,source);await expect(page.locator('#primary-panel h2')).toHaveText(heading);
   }
+  // The Train information panel replaces the View panel's train section (P9-03-A14).
+  await choose(page,en,'menuItem_trainTracking');await expect(page.locator('#primary-panel').getByLabel(en.trainSelect,{exact:true})).toBeVisible();
   await choose(page,en,'menuItem_heightCut');await expect(page.locator('#primary-panel h2')).toHaveText(en.view);
+  await expect(page.locator('#primary-panel .train-information')).toHaveCount(0);
   await expect(page.getByLabel(en.heightCut,{exact:true})).toBeVisible();
 
   // 5. Ctrl+M focuses the one map view from a panel field (modifiers: menu-registry.test.ts).
   await page.getByLabel(en.heightCut,{exact:true}).focus();
   await page.keyboard.press('Control+m');await expect(page.locator('canvas')).toBeFocused();
   await expect(page.locator('#primary-panel h2')).toHaveText(en.view);
-  await choose(page,en,'MenuItem_OpenMap');await expect(page.locator('canvas')).toBeFocused();
   // Keyboard: Enter opens a launcher's menu; arrows, Home and End move inside it;
   // Left/Right move to the neighbouring menu; Escape returns to its launcher.
   const file=page.locator('.menu-bar [data-menu-launcher="game"]');
@@ -163,7 +168,7 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
   await expect(item(page,'menuItem_File_New')).toBeFocused();
   await page.keyboard.press('End');await expect(menu(page).locator('button').last()).toBeFocused();
   await page.keyboard.press('Home');await expect(item(page,'menuItem_File_New')).toBeFocused();
-  await page.keyboard.press('ArrowRight');await expect(item(page,'MenuItem_OpenMap')).toBeFocused();
+  await page.keyboard.press('ArrowRight');await expect(item(page,'menuItem_balanceSheet')).toBeFocused();
   await page.keyboard.press('ArrowLeft');await page.keyboard.press('ArrowLeft');
   await expect(menu(page)).toHaveAttribute('aria-label',en.menuConstruction);
   await page.keyboard.press('Escape');await expect(page.locator('.menu-bar [data-menu-launcher="construction"]')).toBeFocused();

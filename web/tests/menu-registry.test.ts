@@ -57,7 +57,9 @@ Deno.test('every task has a menu item opening the same task (MAN-A01)', () => {
     if (tool.id === 'inspect') continue; // The default state; Escape and the strip return to it.
     const source = (toolbarMenu as Record<string, string>)[tool.id] ?? fail(`No menu equivalent for ${tool.id}`);
     const item = menuItem(source) ?? fail(`Missing menu item ${source}`);
-    if (item.target.kind !== 'tool' || item.target.tool !== tool.id) fail(`${source} opens another task than ${tool.id}`);
+    // P9-03-A14: the stadium folds into City buildings, whose catalog holds it.
+    const opens = tool.id === 'stadium' ? 'city' : tool.id;
+    if (item.target.kind !== 'tool' || item.target.tool !== opens) fail(`${source} opens another task than ${opens}`);
     if (!registry[tool.id === 'build' ? 'rail' : tool.id === 'remove' ? 'demolish' : tool.id]) fail(`Unregistered ${tool.id}`);
   }
   const trains = menuItem(toolbarMenu.fleet)!;
@@ -111,15 +113,35 @@ Deno.test('the train buttons open the pages of their Rail menu items', () => {
   for (const b of fleetStrip) if (!messages.en[b.label]) fail(`Unlabelled train button ${b.tab}`);
 });
 
-Deno.test('menu modes match the source dialogs they replace', () => {
-  const entry = (source: string) => { const t = menuItem(source)?.target; return t?.kind === 'tool' ? t.entry : t?.kind === 'panel' ? t.tab : undefined; };
-  same(entry('menuItem_stationPassageway'), { tool: 'station', tab: 'passage' }, '跨線橋');
-  same(entry('menuItem_land'), { tool: 'land', action: 'cover' }, '地表');
-  same(entry('menuItem_landProperty'), { tool: 'land', action: 'buy' }, '土地売買');
-  same(entry('plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs'), { tool: 'terrain', scope: 'rectangle' }, '地形操作（範囲指定）');
-  same(entry('plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs'), { tool: 'terrain', scope: 'terrace' }, '雛壇と切り通し');
-  same(['#0', '#1', '#2'].map(i => entry('plugins/SpeedLimit/MenuContributionImpl.cs' + i)),
-    [{ tool: 'speed', section: 'flat' }, { tool: 'speed', section: 'slope' }, { tool: 'speed', section: 'remove' }], '速度制限');
+// P9-03-A14 (owner direction 9 December): items that opened the same task or panel fold into one.
+Deno.test('folded source items share one item that opens their task or panel as it is', () => {
+  const folded: [readonly string[], string, string][] = [
+    [['{533F5EF1-2E97-46aa-A231-49BB0D2A724D}', 'menuItem_trainTracking'], 'panel', 'trains'],
+    [['menuItem_Platform', 'menuItem_stationPassageway'], 'tool', 'station'],
+    [['#0', '#1', '#2'].map(i => 'plugins/SpeedLimit/MenuContributionImpl.cs' + i), 'tool', 'speed'],
+    [['core/framework/MainWindow.cs#road', 'plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs',
+      'plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs'], 'tool', 'road'],
+    [['plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs', 'plugins/jp.co.tripod.chiname.lib.halfvoxel/MenuContributionImpl.cs',
+      'plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs'], 'tool', 'city'],
+    [['menuItem_terrain', 'plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs',
+      'plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs'], 'tool', 'terrain'],
+    [['menuItem_land', 'menuItem_landProperty'], 'tool', 'land'],
+    [['menuItem_option', 'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs'], 'panel', 'settings'],
+    [['port:view', 'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide', 'menuItem_heightCut', 'menuItem_heightCutWnd'], 'panel', 'view'],
+  ];
+  for (const [sources, kind, id] of folded) {
+    const item = menuItem(sources[0]) ?? fail(`Missing ${sources[0]}`);
+    same(item.sources, sources, `${id} sources`);
+    same(item.target, kind === 'tool' ? { kind, tool: id } : { kind, panel: id }, `${id} target`);
+  }
+  // No item opens a source mode: the task or panel offers it (P9-03-A14).
+  for (const g of menuGroups) for (const i of g.items) if (i.target.kind === 'tool' && i.target.entry) fail(`${i.sources[0]} opens a mode`);
+  // One map view per page (P9-D007): View → Map is gone; Ctrl+M still focuses the map.
+  if (menuItem('MenuItem_OpenMap')) fail('View → Map is shown');
+});
+
+Deno.test('menu pages and icons match the source dialogs they replace', () => {
+  const entry = (source: string) => { const t = menuItem(source)?.target; return t?.kind === 'panel' ? t.tab : undefined; };
   same(['menuItem_TrainPlacement', 'menuItem_TrainTrading', '{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}'].map(entry), ['owned', 'purchase', 'controllers'], '車両');
   same(menuItem('plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs')?.icon, 'bank', 'bank icon (P9-D018)');
   same(menuItem('plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs')?.icon, 'securities', 'securities icon (P9-D018)');
@@ -127,9 +149,9 @@ Deno.test('menu modes match the source dialogs they replace', () => {
 
 Deno.test('Ctrl+Q and Ctrl+M are the only shortcuts, as in ExAV', () => {
   const source = fixtures.groups.menus.cases.find(c => c.id === 'shortcuts')!.expected.source as { shortcuts: { keys: string; item: string }[] };
-  same(source.shortcuts.map(s => [s.keys.replace('Ctrl', 'Control+'), menuItem(s.item)?.shortcut]),
-    [['Control+Q', 'Control+Q'], ['Control+M', 'Control+M']], 'fixture shortcuts bind their items');
-  same(menuGroups.flatMap(g => g.items.filter(i => i.shortcut).map(i => i.sources[0])), ['menuQuit', 'MenuItem_OpenMap'], 'no other shortcut');
+  same(source.shortcuts.map(s => [s.keys, s.item]), [['CtrlQ', 'menuQuit'], ['CtrlM', 'MenuItem_OpenMap']], 'fixture shortcuts');
+  // Ctrl+M has no item since View → Map went (P9-03-A14); the chord still focuses the map.
+  same(menuGroups.flatMap(g => g.items.filter(i => i.shortcut).map(i => [i.sources[0], i.shortcut])), [['menuQuit', 'Control+Q']], 'no other item shortcut');
   const key = (code: string, mods: Partial<Record<'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'isComposing', boolean>> = {}) =>
     menuShortcut({ code, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, isComposing: false, keyCode: 0, ...mods } as KeyboardEvent);
   same([key('KeyQ', { ctrlKey: true }), key('KeyM', { ctrlKey: true })], ['Control+Q', 'Control+M'], 'Ctrl chords');

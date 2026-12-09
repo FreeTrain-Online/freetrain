@@ -130,7 +130,7 @@ for(const west of [false,true])test(`P6-21 ${west?'JA narrow touch westbound':'E
   for(const i of [0,1])expect(bells(i)).toHaveLength(bellBaseline[i]);
   await until(s=>s.tick===depart.tick);await assertExact(await save(page),uninterrupted,"await save(page)");
   for(const i of [0,1])expect(bells(i)).toHaveLength(bellBaseline[i]+1);
-  await openPanel(page,'view',locale);await page.getByLabel(text.trainSelect,{exact:true}).selectOption(train.id);
+  await openPanel(page,'trains',locale);await page.getByLabel(text.trainSelect,{exact:true}).selectOption(train.id);
   await page.getByRole('button',{name:text.trainMove,exact:true}).click();
   await page.getByTestId('information-passengers').scrollIntoViewIfNeeded();
   await expect(page.getByTestId('information-passengers')).toBeVisible();

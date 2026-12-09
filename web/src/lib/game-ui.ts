@@ -2,7 +2,7 @@ import type { messages } from './localization.ts';
 export type Tool = 'land' | 'city' | 'stadium' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road';
 export const panels = {
   newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'view',
-  stations: 'stationList', landValue: 'menuLandValue', settings: 'settings', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'help',
+  stations: 'stationList', trains: 'trainInformation', landValue: 'menuLandValue', settings: 'settings', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'help',
 } as const satisfies Record<string, keyof typeof messages.en>;
 export type Panel = keyof typeof panels;
 
@@ -44,6 +44,7 @@ export const registry = {
   inspector: { kind: 'panel', panel: 'inspector', labelKey: 'selectionInspector', icon: 'window', availability: 'live' },
   catalog: { kind: 'panel', panel: 'catalog', labelKey: 'buildings', icon: 'window', availability: 'live' },
   stations: {kind:'panel',panel:'stations',labelKey:'stationList',icon:'window',availability:'live'},
+  trains: {kind:'panel',panel:'trains',labelKey:'trainInformation',icon:'window',availability:'live'},
   // P9-12: ExAV's 地価の検査 controller window (LandValueInspector) with its pointed-location readout.
   landValue: {kind:'panel',panel:'landValue',labelKey:'menuLandValue',icon:'window',availability:'live'},
   'station-selection': field('stationSelect','stations','local'),
@@ -160,9 +161,9 @@ export const registry = {
   'zoom-out': action('zoomOut', 'map', 'live'),
   'reset-camera': action('homeMap', 'map', 'live'),
   'find-train': action('findTrain', 'inspector', 'live'),
-  'train-selection': field('trainSelect', 'view', 'local'),
-  'train-move': action('trainMove', 'view', 'local'),
-  'train-follow': action('trainFollow', 'view', 'local'),
+  'train-selection': field('trainSelect', 'trains', 'local'),
+  'train-move': action('trainMove', 'trains', 'local'),
+  'train-follow': action('trainFollow', 'trains', 'local'),
   // P9-07 minimap (P9-D002): local switch, collapse and click/keyboard centring.
   minimap: { kind: 'switch', labelKey: 'showMinimap', icon: 'switch', destination: 'view', availability: 'local' },
   'minimap-toggle': action('minimap', 'map', 'live'),
@@ -275,20 +276,17 @@ export function toolAvailability(id: Tool, world: { railway: boolean; terrain: b
   return 'enabled';
 }
 
-// P9-03: a menu item may open its task in a source mode (ExAV opens a distinct
-// dialog or dialog page for these items).
+// A catalog card may open its task in a source mode (ExAV opens a distinct dialog or
+// dialog page for these choices); menu items open the task as it is (P9-03-A14).
 export type ToolEntry =
   | { tool: 'station'; tab: 'building' | 'platform' | 'passage' }
   | { tool: 'land'; action: 'buy' | 'cover' | 'fence' }
-  | { tool: 'terrain'; scope: 'paint' | 'rectangle' | 'terrace' }
-  | { tool: 'speed'; section: 'flat' | 'slope' | 'remove' }
-  // P9-12: Road → アクセサリ/自動車 open Road construction on its accessories and cars disclosure.
-  | { tool: 'road'; section: 'extensions' };
+  | { tool: 'terrain'; scope: 'paint' | 'rectangle' | 'terrace' };
 export type FleetTab = 'purchase' | 'owned' | 'controllers';
 export type MenuTarget =
   | { kind: 'tool'; tool: Tool; entry?: ToolEntry }
-  | { kind: 'panel'; panel: Panel; tab?: FleetTab; section?: 'tracking' }
-  | { kind: 'map' } | { kind: 'leave' } | { kind: 'optional-credits' }
+  | { kind: 'panel'; panel: Panel; tab?: FleetTab }
+  | { kind: 'leave' } | { kind: 'optional-credits' }
   // P9-13: the installed content list and About, each a dialog.
   | { kind: 'plugins' } | { kind: 'about' }
   // P9-09: 効果音 → あり/なし as one item with an on/off switch; it toggles the local sound-effect switch at once.
@@ -305,12 +303,15 @@ export interface MenuItem {
   separator?: boolean;
 }
 export type MenuGroupId = 'file' | 'view' | 'rail' | 'road' | 'construction' | 'settings' | 'help';
-const tool = (source: string, labelKey: keyof typeof messages.en, id: Tool, entry?: ToolEntry, separator?: boolean): MenuItem =>
-  ({ sources: [source], labelKey, target: { kind: 'tool', tool: id, ...(entry ? { entry } : {}) }, ...(separator ? { separator } : {}) });
-const panel = (source: string | readonly string[], labelKey: keyof typeof messages.en, id: Panel, extra: Partial<MenuItem> & { tab?: FleetTab; section?: 'tracking' } = {}): MenuItem => {
-  const { tab, section, ...rest } = extra;
-  return { sources: typeof source === 'string' ? [source] : source, labelKey, target: { kind: 'panel', panel: id, ...(tab ? { tab } : {}), ...(section ? { section } : {}) }, ...rest };
+const tool = (source: string | readonly string[], labelKey: keyof typeof messages.en, id: Tool, entry?: ToolEntry, separator?: boolean): MenuItem =>
+  ({ sources: typeof source === 'string' ? [source] : source, labelKey, target: { kind: 'tool', tool: id, ...(entry ? { entry } : {}) }, ...(separator ? { separator } : {}) });
+const panel = (source: string | readonly string[], labelKey: keyof typeof messages.en, id: Panel, extra: Partial<MenuItem> & { tab?: FleetTab } = {}): MenuItem => {
+  const { tab, ...rest } = extra;
+  return { sources: typeof source === 'string' ? [source] : source, labelKey, target: { kind: 'panel', panel: id, ...(tab ? { tab } : {}) }, ...rest };
 };
+// P9-03-A14 (owner direction 9 December): an item carries several source items when they
+// open the same task or panel, which already offers their modes; the first source is the
+// item's place in source order.
 // ExAV's menu bar (MainWindow merge orders 0–6) with its plugin contributions merged.
 // Where the source plugin order is unspecified (P9-F011), the port fixes one
 // admissible order: Rail keeps 速度制限 before the separator and the garage before
@@ -323,6 +324,10 @@ const panel = (source: string | readonly string[], labelKey: keyof typeof messag
 // (its name stays as the group's accessible name), and the Game menu drops the separators
 // after Save and restore, Session, Sound effects and Help.
 // Owner direction 9 December: Session leaves the Game menu; the header's players button opens it.
+// Owner direction 9 December (P9-03-A14): items that duplicated another item or a panel
+// fold into it. Map goes (one map view per page, P9-D007; Ctrl+M still focuses it);
+// Train information and Train tracking open their own Train information panel; Show
+// electric poles and Height cut fold into Settings → View; Test train colors into Settings.
 export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof messages.en; hideHeading?: true; items: readonly MenuItem[] }[] = [
   { id: 'file', labelKey: 'menuFile', hideHeading: true, items: [
     panel('menuItem_File_New', 'newWorld', 'newWorld'),
@@ -331,35 +336,28 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     { sources: ['menuQuit'], labelKey: 'leaveGame', target: { kind: 'leave' }, shortcut: 'Control+Q' },
   ] },
   { id: 'view', labelKey: 'view', items: [
-    { sources: ['MenuItem_OpenMap'], labelKey: 'menuMap', target: { kind: 'map' }, shortcut: 'Control+M' },
     panel('menuItem_balanceSheet', 'balanceSheet', 'balance'),
     panel('{12DB2C30-14B2-426D-B324-639BE17268C5}', 'accountSummary', 'accounts'),
     panel('{7A5AE360-0974-4e6a-A7BB-70A3906C406E}', 'subsidiaryMarket', 'market'),
-    panel('{533F5EF1-2E97-46aa-A231-49BB0D2A724D}', 'menuTrainInformation', 'view'),
+    // TrainInformationWindow and MapView 列車追跡 (TrainTrackingWindow) show the same train details, move and follow.
+    panel(['{533F5EF1-2E97-46aa-A231-49BB0D2A724D}', 'menuItem_trainTracking'], 'trainInformation', 'trains'),
     panel('{25FBD928-C82D-4EB3-C477-D08AC8A5504F}', 'sharesHoldings', 'holdings'),
     panel('{8254AA45-A93B-4989-C477-3D3BD31F7A8D}', 'bankbook', 'bankbook'),
     panel('{C7E08038-DADA-46FD-C477-AEB5A4112B1C}', 'buildings', 'catalog'),
     panel('{6DC3BD54-6282-4522-A157-C4E15FFF21CE}', 'stationList', 'stations'),
     panel('core/world/development/LandValueInspectorPlugin.cs', 'menuLandValue', 'landValue'),
-    panel('plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide', 'showPoles', 'view'),
     panel('plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs', 'sharesMarket', 'shares', { icon: 'securities' }),
-    panel('plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs', 'menuTrainColors', 'settings'),
     panel('plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs', 'bankCounter', 'bank', { icon: 'bank' }),
-    // P9-D007: the height-cut window becomes the View panel's slider.
-    panel(['menuItem_heightCut', 'menuItem_heightCutWnd'], 'heightCut', 'view', { separator: true }),
-    // P9-07: MapView 列車追跡 opens the View panel at its train selector (TrainTrackingWindow).
-    panel('menuItem_trainTracking', 'menuTrainTracking', 'view', { section: 'tracking' }),
   ] },
   { id: 'rail', labelKey: 'menuRail', items: [
     tool('menuItem_RailRoadConstruction', 'trackTask', 'build'),
     tool('menuItem_SlopeRailRoad', 'slopeTask', 'slope'),
-    tool('menuItem_Platform', 'stationTask', 'station'),
-    tool('menuItem_stationPassageway', 'menuPassage', 'station', { tool: 'station', tab: 'passage' }),
+    // 跨線橋 is the Stations task's footbridge page.
+    tool(['menuItem_Platform', 'menuItem_stationPassageway'], 'stationTask', 'station'),
     tool('menuItem_railStationary', 'stationaryTask', 'stationary'),
     tool('plugins/org.kohsuke.freetrain.rail.signal/src/MenuContributionImpl.cs', 'signalTask', 'signal'),
-    tool('plugins/SpeedLimit/MenuContributionImpl.cs#0', 'menuSpeedFlat', 'speed', { tool: 'speed', section: 'flat' }),
-    tool('plugins/SpeedLimit/MenuContributionImpl.cs#1', 'menuSpeedSlope', 'speed', { tool: 'speed', section: 'slope' }),
-    tool('plugins/SpeedLimit/MenuContributionImpl.cs#2', 'menuSpeedRemove', 'speed', { tool: 'speed', section: 'remove' }),
+    // The 速度制限 submenu's level, slope and removal items are the Speed limits task's sections.
+    tool(['plugins/SpeedLimit/MenuContributionImpl.cs#0', 'plugins/SpeedLimit/MenuContributionImpl.cs#1', 'plugins/SpeedLimit/MenuContributionImpl.cs#2'], 'speedTask', 'speed'),
     panel('menuItem_TrainPlacement', 'menuTrainPlacement', 'fleet', { tab: 'owned', separator: true }),
     panel('menuItem_TrainTrading', 'menuTrainTrading', 'fleet', { tab: 'purchase' }),
     panel('{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}', 'controllerManager', 'fleet', { tab: 'controllers' }),
@@ -370,28 +368,30 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     tool('core/world/rail/TunnelRail.cs', 'tunnelTask', 'tunnel'),
   ] },
   { id: 'road', labelKey: 'menuRoad', items: [
-    tool('core/framework/MainWindow.cs#road', 'roadTask', 'road'),
-    tool('plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs', 'menuRoadAccessory', 'road', { tool: 'road', section: 'extensions' }),
-    tool('plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs', 'menuRoadCars', 'road', { tool: 'road', section: 'extensions' }),
+    // アクセサリ and 自動車 (decorative parked cars) are Road construction's accessories and cars disclosure (P9-12).
+    tool(['core/framework/MainWindow.cs#road', 'plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs',
+      'plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs'], 'roadTask', 'road'),
   ] },
   { id: 'construction', labelKey: 'menuConstruction', items: [
-    tool('plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs', 'cityTask', 'city'),
-    tool('menuItem_terrain', 'terrainTool', 'terrain', { tool: 'terrain', scope: 'paint' }),
-    tool('menuItem_land', 'menuGround', 'land', { tool: 'land', action: 'cover' }),
-    tool('menuItem_landProperty', 'menuLandTrading', 'land', { tool: 'land', action: 'buy' }),
-    tool('plugins/jp.co.tripod.chiname.lib.halfvoxel/MenuContributionImpl.cs', 'menuHalfVoxel', 'city'),
-    tool('plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs', 'stadiumTask', 'stadium'),
-    tool('plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs', 'rectangleTool', 'terrain', { tool: 'terrain', scope: 'rectangle' }),
-    tool('plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs', 'terraceTool', 'terrain', { tool: 'terrain', scope: 'terrace' }),
+    // Half-voxel buildings and the soccer stadium are City buildings catalog categories.
+    tool(['plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs', 'plugins/jp.co.tripod.chiname.lib.halfvoxel/MenuContributionImpl.cs',
+      'plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs'], 'cityTask', 'city'),
+    // Rectangle and terraces are the Modify terrain task's scopes.
+    tool(['menuItem_terrain', 'plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs',
+      'plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs'], 'terrainTool', 'terrain'),
+    // Ground cover and land trading are the Land task's actions.
+    tool(['menuItem_land', 'menuItem_landProperty'], 'landTask', 'land'),
     // ExAV's Bulldoze button has no menu item; the port adds one so every toolbar task has a menu equivalent.
     tool('port:bulldoze', 'removeTool', 'remove', undefined, true),
   ] },
   { id: 'settings', labelKey: 'settings', items: [
     { sources: ['menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect'], labelKey: 'soundEffects', target: { kind: 'sound' } },
-    panel('menuItem_option', 'settings', 'settings'),
+    // 試験列車の色設定 is the Settings panel's train colors section (P9-03-A14).
+    panel(['menuItem_option', 'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs'], 'settings', 'settings'),
     // Owner direction 7 December (P9-03-A10): the View panel and ExAV's View →
-    // 発展パラメータ調整 are settings, so they sit here.
-    panel('port:view', 'view', 'view'),
+    // 発展パラメータ調整 are settings, so they sit here. 架線柱を非表示 and the height
+    // cut items are View panel controls (P9-D007, P9-03-A14).
+    panel(['port:view', 'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide', 'menuItem_heightCut', 'menuItem_heightCutWnd'], 'view', 'view'),
     panel('core/world/development/DevelopConfigurePlugin.cs', 'developmentSettings', 'development'),
   ] },
   { id: 'help', labelKey: 'help', items: [

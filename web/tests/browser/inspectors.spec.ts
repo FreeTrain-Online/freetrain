@@ -112,13 +112,13 @@ test('P9-12 EN station click and right click, city right click, Owner label, lan
   await expect(canvas).toHaveAttribute('data-land-value-map', '');
   await expect(canvas).toHaveAttribute('data-presentation', 'ready');
 
-  // Road → Accessories / Cars: Road construction on its expanded, focused accessories and cars disclosure.
+  // Road → Accessories / Cars fold into Road construction (P9-03-A14), whose card holds the accessories and cars disclosure.
   for (const source of [ACCESSORY, CARS]) {
     await openMenu(page, 'road');
     await page.locator(`#game-menu button[data-menu-source~="${source}"]`).click();
     const disclosure = page.getByTestId('road-extensions');
-    await expect(disclosure).toHaveAttribute('open', '');
-    await expect(disclosure.locator('summary')).toBeFocused();
+    await expect(disclosure).toBeVisible();
+    await disclosure.locator('summary').click(); await expect(disclosure).toHaveAttribute('open', '');
     await expect(disclosure.getByTestId('road-extension-roadAccessory')).toHaveText(en.roadExtensionNone);
     await expect(disclosure.getByTestId('road-extension-DummyCar')).toHaveText(en.roadExtensionNone);
     await expect(disclosure.getByRole('button')).toHaveCount(0);

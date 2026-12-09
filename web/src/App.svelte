@@ -460,7 +460,7 @@
     return item.target.kind !== 'tool' || map?.availability(item.target.tool) !== 'hidden';
   }
   // The item named after its panel toggles it, like the old launcher; other items
-  // reaching the same panel (Train tracking → View) always open it.
+  // reaching the same panel (the Trains pages) always open it.
   const primaryMenuItem = (item: MenuItem) => item.target.kind === 'panel' && item.labelKey === panels[item.target.panel];
   function chooseMenu(item: MenuItem, source: HTMLElement) {
     const target = item.target;
@@ -471,10 +471,8 @@
       request(() => {
         launcher = visibleLauncher(); panel = target.panel; catalogOpen = false;
         if (tab) void tick().then(() => { if (panel === 'fleet') fleetControls?.enter(tab); });
-        if (target.section === 'tracking') void tick().then(() => { if (panel === 'view') void map?.focusTracking(); });
       });
     }
-    else if (target.kind === 'map') { closeMenu(); focusMapView(); }
     else if (target.kind === 'leave') { menu = undefined; leave(); }
     else if (target.kind === 'plugins' || target.kind === 'about') { map.resetInteraction(); closeMenu(); infoDialog = target.kind; }
     // The switch flips in place; the menu stays open so the new state is visible.
@@ -615,7 +613,7 @@
     </div>
   {/if}
   <main class="map-stage" class:fleet-open={panel==='fleet'} class:right-panel={panel==='session'||panel==='inspector'||panel==='catalog'} class:wide-panel={panel==='shares'||panel==='holdings'} class:fleet-picking={panel==='fleet'&&deploymentPicking} class:with-catalog={live && catalogOpen && !panel}>
-    <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} landProbe={panel==='landValue'} landProbeAt={panel==='landValue'?landProbe:undefined} onlandprobe={p=>{if(landProbe?.x!==p.x||landProbe?.y!==p.y||landProbe?.z!==p.z)landProbe={...p};}} onsecondary={inspectInformation} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} informationTrainId={informationTrainId} oninformationselect={chooseInformationTrain} inputSuspended={synchronizing || !!menu || !!navigation || dialogOpen} selection={mapSelection} onfleet={openFleet} fleetTab={panel === 'fleet' ? fleetTab : undefined} bind:appearanceChoice ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog}>
+    <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} landProbe={panel==='landValue'} landProbeAt={panel==='landValue'?landProbe:undefined} onlandprobe={p=>{if(landProbe?.x!==p.x||landProbe?.y!==p.y||landProbe?.z!==p.z)landProbe={...p};}} onsecondary={inspectInformation} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} inputSuspended={synchronizing || !!menu || !!navigation || dialogOpen} selection={mapSelection} onfleet={openFleet} fleetTab={panel === 'fleet' ? fleetTab : undefined} bind:appearanceChoice ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog}>
       {#snippet ticker()}{#if messagePreferences.ticker}<NewsTicker lines={tickerLines} latestKind={messageState.history[0]?.kind} {text}/>{/if}{/snippet}
     </MapView>
     {#if live && menu}
@@ -687,6 +685,9 @@
           <FleetControls ontab={next => { fleetTab = next; }} picked={deploymentPicked} onmap={v=>{deploymentPicking=v;if(v){deploymentPicked=undefined;map?.focusMap();}}} onpreview={p=>{deploymentPreview=p;}} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||!!menu||!!navigation||dialogOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
         {:else if panel === 'landValue'}
           <LandValueInspection {model} {view} position={landProbe} available={!!mixed}/>
+        {:else if panel === 'trains'}
+          <!-- P9-03-A14: TrainInformationWindow (列車情報) and MapView 列車追跡 as one panel. -->
+          <TrainInformation fleet={read?.mixed?.fleet} locale={view.locale} trainId={informationTrainId} onselect={chooseInformationTrain} onmove={id=>{followingTrainId=undefined;map.focusTrain(id);}} following={followingTrainId} onfollow={id=>{followingTrainId=id;if(id)map.focusTrain(id);}}/>
         {:else if panel === 'stations'}
           <StationList {model} {view} selected={informationStationId} onselect={id=>request(()=>{informationStationId=id;})} onmove={moveStation} oninspect={inspectStation}/>
         {:else if panel === 'inspector'}

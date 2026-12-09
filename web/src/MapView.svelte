@@ -7,7 +7,6 @@
   import {labelFont,labelSizeRange,validLabelSize} from './lib/name-labels.ts';
   import {loadRailwayDisplay,saveRailwayDisplay} from './lib/railway-display.ts';
   import {preferenceWriteFailed,recordPreferenceWrite} from './lib/preference-storage.svelte.ts';
-  import TrainInformation from './TrainInformation.svelte';
   import {trainLocation,initialTrainLabels,persistTrainLabels} from './lib/train-information.ts';
   import { pickRailwayLocation } from './lib/railway-renderer.ts';
   import { createTerrainPainter, type PaintState, type PaintTarget } from './lib/terrain-painter.ts';
@@ -46,8 +45,8 @@
   import PanelFrame from './PanelFrame.svelte';
   import MapOverview from './MapOverview.svelte';
   import { centreOn, loadOverviewPreference, saveOverviewPreference, type OverviewPlan } from './lib/map-overview.ts';
-  let { followingTrainId=$bindable(),informationTrainId,oninformationselect, model, view, live, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,deploymentPreview,ondeploymentpick,landProbe=false,landProbeAt,onlandprobe,onsecondary, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, fleetTab, appearanceChoice = $bindable(loadAppearanceChoice()), ticker }:
-    {followingTrainId?:string;informationTrainId?:string;oninformationselect:(id:string)=>void; model: ShellModel; view: ShellState; live: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;deploymentPreview?:import('./generated/contracts.ts').FleetDeploymentPreview;ondeploymentpick:(p:Position)=>void;
+  let { followingTrainId=$bindable(), model, view, live, panel, inputSuspended, tool = $bindable('inspect'), renderState = $bindable('loading'), selection, deploymentPicking=false,deploymentPreview,ondeploymentpick,landProbe=false,landProbeAt,onlandprobe,onsecondary, ontool, onselect, onclose, onclock, oncatalog, onpassage, onfleet, fleetTab, appearanceChoice = $bindable(loadAppearanceChoice()), ticker }:
+    {followingTrainId?:string; model: ShellModel; view: ShellState; live: boolean; panel?: Panel; inputSuspended: boolean; tool?: Tool; renderState?: 'loading' | 'ready' | 'failed'; selection?: Selection;deploymentPicking?:boolean;deploymentPreview?:import('./generated/contracts.ts').FleetDeploymentPreview;ondeploymentpick:(p:Position)=>void;
     /** P9-12: the Land value inspection panel (LandValueInspector) is open; hover, click or tap reports the pointed ground. */
     landProbe?:boolean;onlandprobe?:(p:Position)=>void;
     /** The ground last reported to the Land value inspection panel, outlined on its heatmap. */
@@ -140,7 +139,7 @@
       }).catch(()=>{if(landFetch===request)request.controller=undefined;});
     });
   });
-  let railControls=$state<{cancelDraft:()=>boolean;usesAutomaticPick:()=>boolean;enter?:(section:'flat'|'slope'|'remove'|'extensions')=>void;isRemoving?:()=>boolean;usesSlopePick?:()=>boolean;pickPosition?:(p:Position,append?:boolean)=>void;hoverPosition?:(p?:Position)=>void}>();
+  let railControls=$state<{cancelDraft:()=>boolean;usesAutomaticPick:()=>boolean;isRemoving?:()=>boolean;usesSlopePick?:()=>boolean;pickPosition?:(p:Position,append?:boolean)=>void;hoverPosition?:(p?:Position)=>void}>();
   let landControls=$state<LandControls>(),landPicked=$state<{position:Position;side?:number}>(),landPreview=$state<import('./generated/contracts.ts').LandPreview>();
   let cityControls=$state<FixedCityControls>(),cityPicked=$state<Position>(),cityPreview=$state<import('./generated/contracts.ts').FixedCityPreview>();
   let stadiumControls=$state<StadiumControls>(),stadiumPicked=$state<Position>();
@@ -222,12 +221,6 @@
   export function suspendInput() { cancelGesture(); }
   export function resetInteraction() { cancelGesture(); cancelDraft(); }
   export function focusMap() { if (live) canvas.focus({ preventScroll: true }); }
-  // P9-07: View → Train tracking (MapView 列車追跡) opens the View panel at its train selector.
-  export async function focusTracking() {
-    await tick();
-    const select=document.querySelector<HTMLSelectElement>('.map-options .train-information select');
-    select?.scrollIntoView({block:'nearest'});select?.focus();
-  }
   export function escape() {
     if(tool==='land'&&landControls?.cancelDraft()) {}
     else if(tool==='city'&&cityControls?.cancelDraft()) {}
@@ -280,8 +273,7 @@
     if (!live || tool !== entry.tool) return;
     if (entry.tool === 'station') stationControls?.enter(entry.tab);
     else if (entry.tool === 'land') landControls?.enter(entry.action);
-    else if (entry.tool === 'terrain') cornerControls?.enter(entry.scope);
-    else railControls?.enter?.(entry.section);
+    else cornerControls?.enter(entry.scope);
   }
   export function activateTool(next: Tool, entry?: ToolEntry, toggle = true) {
     if (!live || availability(next) !== 'enabled') return;
@@ -692,7 +684,6 @@
           <label class="field">{text.trainNameColor}<input aria-label={text.trainNameColor} type="color" bind:value={trainLabels.color}/></label>
           <p class="name-sample" data-testid="train-name-sample" style:font={labelFont(trainLabels)} style:color={trainLabels.color}>{text.trainNameSample}</p>
         </fieldset>
-        <TrainInformation fleet={view.read?.mixed?.fleet} locale={view.locale} trainId={informationTrainId} onselect={oninformationselect} onmove={id=>{followingTrainId=undefined;focusTrain(id);}} following={followingTrainId} onfollow={id=>{followingTrainId=id;if(id)focusTrain(id);}}/>
         <button onclick={()=>{followingTrainId=undefined;home();}}>{text.homeMap}</button>
       </div>
     </PanelFrame>

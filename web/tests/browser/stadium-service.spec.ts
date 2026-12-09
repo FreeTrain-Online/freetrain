@@ -43,7 +43,7 @@ async function stationPanel(p:Page,id:string,l:'en'|'ja'){
 }
 async function trainPanel(p:Page,id:string,l:'en'|'ja'){
  const t=texts[l==='en'?0:1];
- await openPanel(p,'view',l);await p.getByLabel(t.trainSelect,{exact:true}).selectOption(id);
+ await openPanel(p,'trains',l);await p.getByLabel(t.trainSelect,{exact:true}).selectOption(id);
  await p.getByRole('button',{name:t.trainMove,exact:true}).click();
  await p.getByTestId('information-passengers').scrollIntoViewIfNeeded();
 }

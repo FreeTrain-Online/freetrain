@@ -52,7 +52,7 @@ async function upload(page:Page){
  const read=await state(page);return {read,plan:overviewPlan(read)};
 }
 async function follow(page:Page,id:string){
- await openPanel(page,'view');const info=page.locator('.train-information');
+ await openPanel(page,'trains');const info=page.locator('.train-information');
  await info.getByLabel(en.trainSelect,{exact:true}).selectOption(id);await info.getByRole('button',{name:en.trainFollow,exact:true}).click();
  await expect(map(page)).toHaveAttribute('data-following-train',id);await closePanel(page);
 }
@@ -123,9 +123,9 @@ test('P9-07 minimap and tracking: plan, viewport, click/drag/keys to centre, Vie
  await expect(map(page)).toHaveAttribute('data-following-train','17');await consistent(page,plan);
  await click(page,.1,.1);await expect(map(page)).toHaveAttribute('data-following-train','');
 
- // 5. View → Train tracking (MapView 列車追跡) opens the View panel at the tracking selector.
+ // 5. MapView 列車追跡 folds into View → Train information, which opens its panel (P9-03-A14).
  await openMenu(page,'view');await page.locator('#game-menu button[data-menu-source~="menuItem_trainTracking"]').click();
- await expect(page.locator('.map-options .train-information select')).toBeFocused();
+ await expect(page.locator('#primary-panel .train-information select')).toBeVisible();
  await page.screenshot({path:testInfo.outputPath('map-overview-en-desktop.png')});
 
  // 6. Collapse from the map navigation, then the View switch: local, default on, per-field fallback.

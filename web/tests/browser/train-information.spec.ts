@@ -18,12 +18,13 @@ for(const locale of ['en','ja'] as const)test(`${locale} information, local labe
  const initial=await setup(page,locale),train=initial.mixed.fleet.trains[1],unplaced=initial.mixed.fleet.trains[0];
  if(locale==='ja'){await page.setViewportSize({width:390,height:844});await page.evaluate(()=>document.documentElement.style.fontSize='200%');}
  const bytes=await(await page.request.get('/api/saves/download')).body();
- await openPanel(page,'view',locale);const info=page.locator('.train-information'),canvas=page.locator('.world-canvas'),selector=info.getByLabel(text.trainSelect,{exact:true});
+ await openPanel(page,'trains',locale);const info=page.locator('.train-information'),canvas=page.locator('.world-canvas'),selector=info.getByLabel(text.trainSelect,{exact:true});
  await selector.selectOption(train.id);await expect(info.getByTestId('information-capacity')).toHaveText('0');await expect(info.getByTestId('information-passengers')).toHaveText('0 (—%)');
  await info.getByRole('button',{name:text.trainMove,exact:true}).click();await expect(canvas).toHaveAttribute('data-following-train','');
  await info.getByRole('button',{name:text.trainFollow,exact:true}).click();await expect(canvas).toHaveAttribute('data-following-train',train.id);
  const decodes=await page.evaluate(()=>(window as any).__decodes);
- await page.getByLabel(text.trainNamesVisible,{exact:true}).check();await page.getByLabel(text.trainNameFont,{exact:true}).selectOption('monospace');
+ // Train names are View panel options; the train section is its own panel (P9-03-A14).
+ await openPanel(page,'view',locale);await page.getByLabel(text.trainNamesVisible,{exact:true}).check();await page.getByLabel(text.trainNameFont,{exact:true}).selectOption('monospace');
  await page.getByLabel(text.trainNameSize,{exact:true}).fill('14');await page.getByLabel(text.trainNameSize,{exact:true}).press('Tab');await page.getByLabel(text.trainNameColor,{exact:true}).fill('#12abcd');
  expect(await page.evaluate(()=>(window as any).__decodes)).toBe(decodes);await assertExact(await(await page.request.get('/api/saves/download')).body(),bytes,"await(await page.request.get('/api/saves/download')).body()");
  mkdirSync(evidence+'/information',{recursive:true});await page.screenshot({path:evidence+`/information/${locale}.png`});
@@ -39,11 +40,11 @@ for(const locale of ['en','ja'] as const)test(`${locale} information, local labe
  await expect.poll(()=>canvas.getAttribute('data-camera-state')).not.toBe(camera);await expect(canvas).toHaveAttribute('data-following-train',train.id);
  await page.keyboard.press('+');await expect(canvas).toHaveAttribute('data-following-train',train.id);
  const box=(await canvas.boundingBox())!;await page.mouse.move(box.x+box.width*.3,box.y+box.height*.3);await page.mouse.down();await page.mouse.move(box.x+box.width*.3+40,box.y+box.height*.3+20,{steps:4});await page.mouse.up();await expect(canvas).toHaveAttribute('data-following-train','');
- await openPanel(page,'view',locale);await expect(selector).toHaveValue(train.id);await selector.selectOption(unplaced.id);
+ await openPanel(page,'trains',locale);await expect(selector).toHaveValue(train.id);await selector.selectOption(unplaced.id);
  await expect(info.getByRole('button',{name:text.trainMove,exact:true})).toBeDisabled();await expect(info.getByRole('button',{name:text.trainFollow,exact:true})).toBeDisabled();
  await selector.selectOption(train.id);await info.getByRole('button',{name:text.trainFollow,exact:true}).click();const before=await state(page);
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:bytes})).ok()).toBe(true);
- await expect(canvas).toHaveAttribute('data-following-train','');await ready(page,locale);await openPanel(page,'view',locale);await expect(selector).toHaveValue('');await expect(page.getByLabel(text.trainNamesVisible,{exact:true})).toBeChecked();expect(errors).toEqual([]);
+ await expect(canvas).toHaveAttribute('data-following-train','');await ready(page,locale);await openPanel(page,'trains',locale);await expect(selector).toHaveValue('');await openPanel(page,'view',locale);await expect(page.getByLabel(text.trainNamesVisible,{exact:true})).toBeChecked();expect(errors).toEqual([]);
 });
 test('color templates, exact XML, retained drafts, shared apply, observer and checkpoint',async({page,browser,baseURL,worldServer,sessions})=>{
  test.setTimeout(90000);const owner=await sessions.observe(page,'owner');const initial=await setup(page);await openPanel(page,'settings');const editor=page.locator('.train-color-controls'),template=editor.getByLabel(en.trainColorTemplate,{exact:true});
@@ -111,7 +112,7 @@ test('stable TrainId follow survives Outside return and explicit reversal, then 
  const before=await state(page),input=readFileSync('tests/fixtures/fleet-follow-outside-v14.json');
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:input})).ok()).toBe(true);await page.goto('/');await ready(page);
  const initial=await state(page),train=initial.mixed.fleet.trains[0],canvas=page.locator('.world-canvas');
- await openPanel(page,'view');const info=page.locator('.train-information');await info.getByLabel(en.trainSelect,{exact:true}).selectOption(train.id);
+ await openPanel(page,'trains');const info=page.locator('.train-information');await info.getByLabel(en.trainSelect,{exact:true}).selectOption(train.id);
  await expect(info).toContainText(en.trainOutside);await info.getByRole('button',{name:en.trainFollow,exact:true}).click();await expect(canvas).toHaveAttribute('data-following-train',train.id);
  await closePanel(page);await canvas.focus();for(let i=0;i<2;i++){const tick=(await state(page)).tick;await canvas.press('n');await expect.poll(async()=>(await state(page)).tick).toBe(String(BigInt(tick)+1n));}
  const returned=(await state(page)).mixed.fleet.trains[0];expect(returned.id).toBe(train.id);expect(returned.cars[0].id).toBe(train.cars[0].id);expect(returned.cars[0].state.heading).toBe(6);expect(returned.cars[0].state.kind).toBe('inside');await expect(canvas).toHaveAttribute('data-following-train',train.id);
@@ -120,5 +121,5 @@ test('stable TrainId follow survives Outside return and explicit reversal, then 
  await expect.poll(async()=>(await state(page)).mixed.fleet.trains[0].cars[0].id).not.toBe(train.cars[0].id);await expect(canvas).toHaveAttribute('data-following-train',train.id);
  await page.getByRole('button',{name:en.withdrawTrain,exact:true}).click();await page.getByRole('button',{name:en.withdrawConfirm,exact:true}).click();
  await expect(canvas).toHaveAttribute('data-following-train','');await page.getByRole('button',{name:en.stockSaleQuote,exact:true}).click();await page.getByRole('button',{name:en.stockConfirmSell,exact:true}).click();
- await openPanel(page,'view');await expect(info.getByLabel(en.trainSelect,{exact:true})).toHaveValue('');
+ await openPanel(page,'trains');await expect(info.getByLabel(en.trainSelect,{exact:true})).toHaveValue('');
 });

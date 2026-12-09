@@ -90,22 +90,22 @@ DESTINATIONS = {
     'track': ('Track task: tool strip Build track ↔ Railway → Track', TOOLS),
     'slope': ('Slope task: tool strip ↔ Railway → Slope', TOOLS),
     'station': ('Station task: tool strip ↔ Railway → Stations', TOOLS),
-    'passage': ('Station task, footbridge page: Railway → Footbridge', MODES),
+    'passage': ('Station task, footbridge page: Railway → Stations (P9-03-A14)', MODES),
     'stationary': ('Railway accessories task: tool strip ↔ Railway → Railway accessories', TOOLS),
     'fleet-place': ('Trains panel, owned trains page: tool strip Train placement ↔ Railway → Place trains (P9-03-A12)', MODES),
     'fleet-buy': ('Trains panel, purchase page: tool strip Train trading ↔ Railway → Buy trains (P9-03-A12)', MODES),
     'fleet-diagram': ('Trains panel, controller page: tool strip Diagram settings ↔ Railway → Controller manager (P9-03-A12)', MODES),
-    'terrain': ('Terrain task, paint scope: tool strip ↔ Construction → Modify terrain', MODES),
+    'terrain': ('Terrain task: tool strip ↔ Construction → Modify terrain', MODES),
     'bulldoze': ('Remove task: tool strip ↔ Construction → Remove (P9-03-A03)', TOOLS),
-    'ground': ('Land task, ground cover: Construction → Ground cover', MODES),
-    'land-trading': ('Land task, trading: tool strip ↔ Construction → Land trading', MODES),
+    'ground': ('Land task, ground cover: Construction → Land and ground cover (P9-03-A14)', MODES),
+    'land-trading': ('Land task, trading: tool strip ↔ Construction → Land and ground cover', MODES),
     'city': ('City buildings task: tool strip ↔ Construction → City buildings (runtime-bound toolbar index 10)', TOOLS),
     'special-items': ('Special rail, special structure and road items: tools in Railway/Construction/Road groups', TOOLS),
     'item-status': ('Hidden status-bar descriptions (P9-F010): no visible effect, nothing ported', MENU),
     'commands': ('Registry command execution: chooseMenu/requestTool/openPanel and the tool strip', MENU),
     'command-state': ('Command update state: derived disabled/pressed/expanded attributes', MENU),
     'shortcut-quit': ('Ctrl+Q → Leave game (menuShortcut)', MENU),
-    'map-menu': ('Map-window View items merged into the View group (P9-D007)', MENU),
+    'map-menu': ('Map-window items: 列車追跡 folds into View → Train information, the height-cut items into Settings → View (P9-D007, P9-03-A14)', MENU),
     'docking': ('Docking contents become registry panels with View menu items (P9-D012)', LAYOUT),
     'toolbar-layout': ('Toolbar docking/customizing replaced by the fixed command bar and tool strip (P9-D012)', LAYOUT),
 }
@@ -174,10 +174,10 @@ ADAPTATIONS = [
      'port': 'Construction → Remove opens the same task, so every toolbar task has a menu equivalent (MAN-A01).'},
     {'id': 'P9-03-A04', 'topic': 'Height-cut window',
      'source': 'View → ハイトカット(&H) submenu and ハイトカットウィンドウ.',
-     'port': 'One "Height cut" item opens the View panel slider (P9-D007). The cut steps stay with P9-06.'},
+     'port': 'The View panel slider (P9-D007), opened by Game → Settings → View since P9-03-A14. The cut steps stay with P9-06.'},
     {'id': 'P9-03-A05', 'topic': 'Menu items open, toolbar buttons toggle',
      'source': 'A controller menu item and its toolbar button run the same Command; ExAV does not toggle a tool off.',
-     'port': 'A menu item always opens its task; the tool strip button and letter shortcut keep the port toggle back to Inspect. A source mode (footbridge, ground cover, land trading, terrain scope, speed section, fleet page) is selected on entry.'},
+     'port': 'A menu item always opens its task; the tool strip button and letter shortcut keep the port toggle back to Inspect. A fleet page is selected on entry; since P9-03-A14 the other source modes are chosen inside their task.'},
     {'id': 'P9-03-A06', 'topic': 'Plugin menu order',
      'source': 'Set.getOne over an identity Hashtable gives two admissible Rail orders and unordered View/Construction plugin groups (P9-F011).',
      'port': 'Rail: 速度制限 before the separator, 機関庫 before 鉄橋/ガード高架/トンネル (fixture rail-orders admissible[2]). View and Construction plugin groups: the P9-02 fixture listing.'},
@@ -197,7 +197,8 @@ ADAPTATIONS = [
                'served by one SpecialPurposeRailController; 信号, 架線柱 and 速度制限 are menu-only plugins; the stadium is a Construction item.',
      'port': 'Twelve strip buttons (from 19): Inspect, Trains, Track, Road, Slope, Special rails, Station, Land, City buildings, Railway accessories, Terrain and Remove. '
              'Special rails opens the special rail last chosen in the catalog and is pressed for all four; City buildings is pressed for the stadium. '
-             'Signals, poles and speed limits have no button. Every task keeps its menu item, catalog cards and letter shortcut, which open that exact task.'},
+             'Signals, poles and speed limits have no button. Every task keeps its catalog cards and letter shortcut, which open that exact task, and a menu item '
+             '(the stadium\'s is City buildings since P9-03-A14).'},
     {'id': 'P9-03-A12', 'topic': 'Three train buttons (owner direction 8 December)',
      'source': 'The toolbar holds 車両設置, 車両売買 and ダイアグラム設定 (tbTrainPlacement, tbTrainTrading, tbTrainDiagram), sharing the commands of '
                'Rail → 車両配置 and 車両購入 and the diagram contribution {CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}.',
@@ -209,6 +210,16 @@ ADAPTATIONS = [
      'port': 'Inline vector traces on the 16×15 grid (ToolIcon.svelte): black as currentColor, the source grey at half opacity, pixel staircases as diagonals and '
              'curves. Inspect (pointing hand), Road (two lanes and a dashed centre line) and Land (a spruce) have no source icon and are drawn on the same grid. '
              'Special rails keeps the port line icon.'},
+    {'id': 'P9-03-A14', 'topic': 'Redundant menu items fold (owner direction 9 December)',
+     'source': 'Separate items for one destination: 跨線橋 (Stations footbridge page); the three 速度制限 items; Road アクセサリ and 自動車 (empty '
+               'bundled pickers); 地表 and 土地売買; 半ボクセル建築 and サッカースタジアム; 整地, 地形操作（範囲指定） and 雛壇と切り通し; '
+               '列車情報 and the map window\'s 列車追跡; View → 架線柱を非表示, 試験列車の色設定 and the height-cut items; '
+               'マップ (another map window); File → プラグイン一覧.',
+     'port': 'One item per destination, carrying every source item, opening the task or panel as it is, where its modes are chosen: Railway → '
+             'Stations, Speed limits; Construction → Road construction, City buildings (with the stadium), Modify terrain, Land and ground cover. '
+             'View → Train information opens a Train information panel (selector, live details, Move and Follow train) in place of the View '
+             'panel section. Pole display and height cut fold into Game → Settings → View, train colors into Settings. View → Map goes '
+             '(one map view per page, P9-D007); Ctrl+M still focuses the map. Installed plugins sits under Help.'},
     {'id': 'P9-03-A08', 'topic': 'Bank and securities icons (P9-D018)',
      'source': 'bank_icon.bmp (32×32) and SEC_icon.bmp (64×16) are embedded but never loaded (P9-F012).',
      'port': 'Shown after the labels of View → Bank counter (24×24 CSS from 32×32) and View → Stock market (64×16, native) as decorative images (alt=""), so every label keeps one start edge. Kept as an experiment; the owner confirms the look (P9-D018).'},
@@ -243,16 +254,13 @@ ROAD = 'core/framework/MainWindow.cs#road'
 # Menu sources in production order per group (mirrors web/src/lib/game-ui.ts; the Deno
 # test fails if they differ). port:* entries have no source menu item.
 MENU_ORDER = {
-    'file': ['menuItem_File_New', 'MenuItem_File_Open', 'MenuItem_File_Save', 'menuItem_listPlugins', 'menuQuit'],
-    'view': ['MenuItem_OpenMap', 'menuItem_balanceSheet', '{12DB2C30-14B2-426D-B324-639BE17268C5}',
-             '{7A5AE360-0974-4e6a-A7BB-70A3906C406E}', '{533F5EF1-2E97-46aa-A231-49BB0D2A724D}',
+    'file': ['menuItem_File_New', 'MenuItem_File_Open', 'MenuItem_File_Save', 'menuQuit'],
+    'view': ['menuItem_balanceSheet', '{12DB2C30-14B2-426D-B324-639BE17268C5}',
+             '{7A5AE360-0974-4e6a-A7BB-70A3906C406E}', '{533F5EF1-2E97-46aa-A231-49BB0D2A724D}', 'menuItem_trainTracking',
              '{25FBD928-C82D-4EB3-C477-D08AC8A5504F}', '{8254AA45-A93B-4989-C477-3D3BD31F7A8D}',
              '{C7E08038-DADA-46FD-C477-AEB5A4112B1C}', '{6DC3BD54-6282-4522-A157-C4E15FFF21CE}',
-             'core/world/development/LandValueInspectorPlugin.cs',
-             POLE + '#hide', 'plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs',
-             'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs',
-             'plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs', 'menuItem_heightCut', 'menuItem_heightCutWnd',
-             'menuItem_trainTracking'],
+             'core/world/development/LandValueInspectorPlugin.cs', 'plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs',
+             'plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs'],
     'rail': ['menuItem_RailRoadConstruction', 'menuItem_SlopeRailRoad', 'menuItem_Platform', 'menuItem_stationPassageway',
              'menuItem_railStationary', 'plugins/org.kohsuke.freetrain.rail.signal/src/MenuContributionImpl.cs',
              SPEED + '#0', SPEED + '#1', SPEED + '#2', 'menuItem_TrainPlacement', 'menuItem_TrainTrading',
@@ -260,23 +268,52 @@ MENU_ORDER = {
              'core/world/rail/BridgeRail.cs', 'core/world/rail/StealSupportedRailContributionImpl.cs', 'core/world/rail/TunnelRail.cs'],
     'road': [ROAD, 'plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs',
              'plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs'],
-    'construction': ['plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs', 'menuItem_terrain', 'menuItem_land',
-                     'menuItem_landProperty', 'plugins/jp.co.tripod.chiname.lib.halfvoxel/MenuContributionImpl.cs',
-                     'plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs',
+    'construction': ['plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs',
+                     'plugins/jp.co.tripod.chiname.lib.halfvoxel/MenuContributionImpl.cs',
+                     'plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs', 'menuItem_terrain',
                      'plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs',
-                     'plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs', 'port:bulldoze'],
+                     'plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs', 'menuItem_land',
+                     'menuItem_landProperty', 'port:bulldoze'],
     # P9-09: the 効果音 submenu and its あり/なし pair are one item with an on/off switch.
-    'settings': ['menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect', 'menuItem_option', 'port:view',
-                 'core/world/development/DevelopConfigurePlugin.cs'],
+    'settings': ['menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect', 'menuItem_option',
+                 'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs', 'port:view', POLE + '#hide',
+                 'menuItem_heightCut', 'menuItem_heightCutWnd', 'core/world/development/DevelopConfigurePlugin.cs'],
     # Credits and License open from About (in the game and the connect dialog), not from their own items.
-    'help': ['menuItem_onlineHelp', 'menuItem_About', 'port:optional-credits'],
+    'help': ['menuItem_onlineHelp', 'menuItem_listPlugins', 'menuItem_About', 'port:optional-credits'],
 }
-# Source items the owner moved to another source menu: source → (source menu, port menu).
-RELOCATED = {'core/world/development/DevelopConfigurePlugin.cs': ('view', 'settings')}
+# Source items the owner moved to another source menu: source → (source menu, port menu, adaptation).
+RELOCATED = {
+    'core/world/development/DevelopConfigurePlugin.cs': ('view', 'settings', 'P9-03-A10'),
+    'menuItem_listPlugins': ('file', 'help', 'P9-03-A14'),
+    'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs': ('view', 'settings', 'P9-03-A14'),
+    POLE + '#hide': ('view', 'settings', 'P9-03-A14'),
+    'menuItem_heightCut': ('view', 'settings', 'P9-03-A14'),
+    'menuItem_heightCutWnd': ('view', 'settings', 'P9-03-A14'),
+}
+# P9-03-A14 (owner direction 9 December): source items folded into the item of the
+# source listed first, which opens the same task or panel and offers their modes.
+# Folded sources follow their lead in MENU_ORDER and are left out of the order checks.
+FOLDED = {
+    'menuItem_trainTracking': '{533F5EF1-2E97-46aa-A231-49BB0D2A724D}',
+    'menuItem_stationPassageway': 'menuItem_Platform',
+    SPEED + '#1': SPEED + '#0', SPEED + '#2': SPEED + '#0',
+    'plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs': ROAD,
+    'plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs': ROAD,
+    'plugins/jp.co.tripod.chiname.lib.halfvoxel/MenuContributionImpl.cs': 'plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs',
+    'plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs': 'plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs',
+    'plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs': 'menuItem_terrain',
+    'plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs': 'menuItem_terrain',
+    'menuItem_landProperty': 'menuItem_land',
+    'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs': 'menuItem_option',
+    POLE + '#hide': 'port:view',
+    'menuItem_heightCut': 'port:view',
+    'menuItem_heightCutWnd': 'port:view',
+}
 # Source menu items with no item in the port menu, and where they go.
 NOT_SHOWN = {
     'mruMenuItem': 'P10 recent files',
     'menuItem_music': 'BGM deferred (OWNER-AUDIO-2026-10-27)',
+    'MenuItem_OpenMap': 'one map view per page (P9-D007); Ctrl+M focuses it (P9-03-A14)',
 }
 # Source toolbar buttons → port tool strip button (MAN-A01 equivalence).
 TOOLBAR = {
@@ -752,21 +789,21 @@ def build_map_view(review, fixtures):
 
 
 # ---- P9-07: train tracking and map navigation -----------------------------------------------
-TRACKING_CORE = [UI + 'TrainInformation.svelte', UI + 'MapView.svelte', UI + 'lib/train-information.ts', UT + 'train-information.test.ts',
+TRACKING_CORE = [UI + 'TrainInformation.svelte', UI + 'App.svelte', UI + 'MapView.svelte', UI + 'lib/train-information.ts', UT + 'train-information.test.ts',
                  BR + 'train-information.spec.ts', BR + 'map-overview.spec.ts', TRACKING_DOC]
 OVERVIEW = [UI + 'MapOverview.svelte', UI + 'lib/map-overview.ts', UI + 'MapView.svelte', UT + 'map-overview.test.ts', BR + 'map-overview.spec.ts', TRACKING_DOC]
 TRACKING_DESTINATIONS = {
-    'open-map': ('MenuItem_OpenMap (Ctrl+M, addView(new MapView())) → View → Map and Ctrl+M give the single map view keyboard focus '
-                 '(P9-D007, P9-07-A06; runtime from P9-03)', [UI + 'App.svelte', UI + 'lib/game-ui.ts', UT + 'menu-registry.test.ts', BR + 'menus.spec.ts', TRACKING_DOC]),
-    'tracking-menu': ('MapView 列車追跡(&T) (creates or brings TrainTrackingWindow to front) → View → Train tracking opens the View panel with '
-                      'focus on its train selector (P9-07-A07)', [UI + 'lib/game-ui.ts', UI + 'App.svelte', UI + 'MapView.svelte', BR + 'map-overview.spec.ts', TRACKING_DOC]),
-    'info-select': ('TrainInformationWindow buttonSelect/populateMenu/MenuHandler → the View panel train selector in nested group order; '
+    'open-map': ('MenuItem_OpenMap (Ctrl+M, addView(new MapView())) → Ctrl+M gives the single map view keyboard focus; the menu item '
+                 'went with P9-03-A14 (P9-D007, P9-07-A06; runtime from P9-03)', [UI + 'App.svelte', UI + 'lib/game-ui.ts', UT + 'menu-registry.test.ts', BR + 'menus.spec.ts', TRACKING_DOC]),
+    'tracking-menu': ('MapView 列車追跡(&T) (creates or brings TrainTrackingWindow to front) → View → Train information opens the Train '
+                      'information panel (P9-07-A07, P9-03-A14)', [UI + 'lib/game-ui.ts', UI + 'App.svelte', BR + 'map-overview.spec.ts', TRACKING_DOC]),
+    'info-select': ('TrainInformationWindow buttonSelect/populateMenu/MenuHandler → the Train information panel selector in nested group order; '
                     'groups are headings (P5-25)', TRACKING_CORE),
     'info-move': ('TrainInformationWindow 移動 (onMove, updateTrackButton) → Move frames the current head once in the map view, enabled only '
                   'for a placed train, and ends following (P5-25)', TRACKING_CORE),
     'info-state': ('TrainInformationWindow onStateChanged (nonPersistentStateListeners) → name, state, cars, capacity and passengers '
                    'with the integer percentage, read live from the fleet (P5-25)', TRACKING_CORE),
-    'tracking-select': ('TrainTrackingWindow buttonSelect/populateMenu/MenuHandler → the same View panel selector; following keeps its '
+    'tracking-select': ('TrainTrackingWindow buttonSelect/populateMenu/MenuHandler → the same Train information panel selector; following keeps its '
                         'train when another is selected (P9-07-A01)', TRACKING_CORE),
     'tracking-move': ('TrainTrackingWindow 移動(&M) (onMove, updateTrackButton) → Move, enabled for a placed train (P9-07-A01)', TRACKING_CORE),
     'tracking-toggle': ('TrainTrackingWindow 追跡(&T) (TrainTrackingOn, trackingtoTrain on every paint) → Follow train (aria-pressed): the map '
@@ -795,8 +832,8 @@ TRACKING_ADAPTATIONS = [
     {'id': 'P9-07-A01', 'topic': 'TrainTrackingWindow becomes the View panel train section (P9-D007)',
      'source': 'A tool window per map view with its own train popup (nested groups), name/state/passengers/capacity/length labels, 移動 and a 追跡 toggle button; '
                'TrainInformationWindow is a second window with the same selection and 移動, moving the primary map view.',
-     'port': 'One map view, so one train section in the View panel: the nested selector, the same live information, Move and Follow train (aria-pressed). '
-             'Selecting another train never changes the followed one (stable TrainId).'},
+     'port': 'One map view, so one train section: the nested selector, the same live information, Move and Follow train (aria-pressed). '
+             'Selecting another train never changes the followed one (stable TrainId). Since P9-03-A14 it is its own Train information panel.'},
     {'id': 'P9-07-A02', 'topic': 'Re-framing cadence and point',
      'source': 'trackingtoTrain runs in MapView.OnPaint and calls moveTo(head location) whenever the head voxel differs from the last one, '
                'centring the voxel\'s projected origin.',
@@ -813,10 +850,10 @@ TRACKING_ADAPTATIONS = [
              'with the camera and map focus kept. This replaces the P5-25 rule that a disconnect stopped following.'},
     {'id': 'P9-07-A06', 'topic': 'View → Map (P9-D007)',
      'source': 'MenuItem_OpenMap (Ctrl+M) adds another MapView window, each with its own scroll, height cut and tracking window.',
-     'port': 'One map view per page; View → Map and Ctrl+M focus it. The minimap and Follow train cover looking at another place or train.'},
+     'port': 'One map view per page; Ctrl+M focuses it (View → Map went with P9-03-A14). The minimap and Follow train cover looking at another place or train.'},
     {'id': 'P9-07-A07', 'topic': 'Map-view 列車追跡 menu item',
      'source': 'The map window\'s View menu item creates the tracking window or brings it to front.',
-     'port': 'View → Train tracking opens the View panel and focuses its train selector.'},
+     'port': 'View → Train information carries it and opens the Train information panel (P9-03-A14).'},
     {'id': 'P9-07-A08', 'topic': 'Embedded minimap (port addition, P9-D002)',
      'source': 'No overview map: PreviewMapWindow is an unconsumed full-scale preview-world view (P9-D014).',
      'port': 'A flat-colour plan (water and land by height, roads, rails, buildings, stations) with the viewport frame, above the map navigation. '
@@ -831,9 +868,9 @@ TRACKING_FINDINGS = [
 TRACKING_ROWS = {
     'MAN-A13': ('partial', ['P9-12'], 'Train framing (Move) versus continuous tracking (Follow) with a stable TrainId selection, through moves, reversal, '
                                       'Outside return, removal and reconnection; station data and lists remain with P9-12.'),
-    'MAN-E03': ('partial', ['P9-12'], 'Train tracking is the View panel section and View → Train tracking; multiple map windows are one view with the minimap '
+    'MAN-E03': ('partial', ['P9-12'], 'Train tracking is the Train information panel (View → Train information); multiple map windows are one view with the minimap '
                                       'and Follow (P9-D007, P9-D002); the station list and inspectors remain with P9-12.'),
-    'MAN-M02': ('closed', [], 'Map focuses the map (Ctrl+M); train information and tracking are the View panel section; height cut was P9-06; '
+    'MAN-M02': ('closed', [], 'Ctrl+M focuses the map; train information and tracking are the Train information panel; height cut was P9-06; '
                               'the debug window stays excluded.'),
     'MAN-O03': ('closed', [], 'Balance sheet, the View reports, train information and tracking are reachable; video recorder and debug stay excluded.'),
     'MAN-W10': ('partial', ['P9-12'], 'Train information selects a train and shows name, state and passengers/occupancy; Move frames it in the map view. '
@@ -882,7 +919,7 @@ def build_tracking(review):
         'status': 'delivered',
         'deliveredOn': '2026-12-07',
         'scope': 'bundled browser/portable',
-        'runtimeStatus': 'View panel train section with Move and Follow, View → Train tracking and View → Map/Ctrl+M focus, following across a '
+        'runtimeStatus': 'Train information panel with Move and Follow (View → Train information, P9-03-A14), Ctrl+M focus, following across a '
                          'reconnection, and the embedded minimap with its local Show minimap switch; no simulation, protocol, save or content change.',
         'counts': {**counts, 'rows': len(TRACKING_ROWS), 'consumerTexts': step.get('consumerTexts', 0), 'fixtureCases': 0},
         'decisions': step['decisions'],
@@ -1690,8 +1727,7 @@ INSPECTOR_DESTINATIONS = {
                      [UI + 'StationList.svelte', UI + 'lib/station-information.ts', UI + 'lib/game-ui.ts', UI + 'App.svelte',
                       BR + 'station-information.spec.ts', INSPECTOR_DOC]),
     'road-extension-menu': ('RoadAccessory/DummyCars MenuContributionImpl (Road → アクセサリ(&A)... / 自動車(&A)...) → Construction ▾ → Road → '
-                            'Accessories / Cars open Road construction with its Road accessories and cars disclosure expanded and focused '
-                            '(P9-12-A06)', INSPECTOR_CORE + [UI + 'lib/game-ui.ts', UI + 'TrackControls.svelte', UI + 'RoadExtensions.svelte']),
+                            'Road construction, whose task card holds the Road accessories and cars disclosure (P9-12-A06, P9-03-A14)', INSPECTOR_CORE + [UI + 'lib/game-ui.ts', UI + 'TrackControls.svelte', UI + 'RoadExtensions.svelte']),
     'road-extension-form': ('RoadAccessory/DummyCars ControllerForm (type list, 設置/撤去 radios, colour selector) over empty bundled catalogs → '
                             'recorded disposition: the disclosure reports both catalogs None installed and offers no control (P7-24, '
                             'EXAV-ACTION-010, P9-12-A06)', [UI + 'RoadExtensions.svelte', UI + 'lib/road-extensions.ts',
@@ -1748,9 +1784,9 @@ INSPECTOR_ADAPTATIONS = [
     {'id': 'P9-12-A06', 'topic': 'Road accessory and car menu items',
      'source': 'Road → アクセサリ(&A)... and 自動車(&A)... open ControllerForms over the bundled catalogs, which are empty: the type list is '
                'empty, the car form disables everything but 撤去, and 撤去 in the accessory form throws on its null builder (P7-24).',
-     'port': 'Construction ▾ → Road → Accessories / Cars open Road construction with its Road accessories and cars disclosure expanded and '
-             'focused. It reports None installed for both and has no control, so the source crash cannot be reached. Optional '
-             'definitions stay EXTRA-06.'},
+     'port': 'Construction ▾ → Road → Road construction holds the Road accessories and cars disclosure; the two items fold into it '
+             '(owner direction 9 December, P9-03-A14). It reports None installed for both and has no control, so the source crash cannot '
+             'be reached. Optional definitions stay EXTRA-06.'},
 ]
 INSPECTOR_FINDINGS = [
     {'id': 'P9-12-F001', 'finding': 'StationList.StationListBox_DoubleClick indexes stationHashList with SelectedIndex without a check. A '
@@ -1826,11 +1862,12 @@ def build_inspectors(review):
               for name in ('lib/game-ui.ts', 'MapView.svelte', 'App.svelte', 'style.css', 'LandValueInspection.svelte', 'TrackControls.svelte')}
     if "panel('core/world/development/LandValueInspectorPlugin.cs', 'menuLandValue', 'landValue')" not in source['lib/game-ui.ts']:
         raise ValueError('View → Land value inspection no longer opens its panel')
-    for menu in ('RoadAccessory', 'DummyCars'):
-        if f"{menu}/MenuContributionImpl.cs', " not in source['lib/game-ui.ts'] or "{ tool: 'road', section: 'extensions' }" not in source['lib/game-ui.ts']:
-            raise ValueError(f'The {menu} menu item no longer opens the road extensions disclosure')
-    if "if(section==='extensions'){if(infrastructure==='road')roadExtensions?.reveal();return;}" not in source['TrackControls.svelte']:
-        raise ValueError('Road construction no longer reveals the extensions disclosure')
+    # P9-03-A14: アクセサリ and 自動車 fold into Road construction, which holds the disclosure.
+    if ("tool(['core/framework/MainWindow.cs#road', 'plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs',\n"
+            "      'plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs'], 'roadTask', 'road')") not in source['lib/game-ui.ts']:
+        raise ValueError('The RoadAccessory/DummyCars items no longer fold into Road construction')
+    if "{#if infrastructure==='road'}<RoadExtensions locale={view.locale}/>{/if}" not in source['TrackControls.svelte']:
+        raise ValueError('Road construction no longer shows the extensions disclosure')
     if 'event.button === 2' not in source['MapView.svelte'] or "tool === 'inspect' && !landProbe" not in source['MapView.svelte']:
         raise ValueError('Inspect no longer dispatches the right click')
     if "if (selection?.kind === 'station') select(selection, true);" not in source['App.svelte']:
@@ -2395,7 +2432,7 @@ def build_settings(review, fixtures):
     registry = sources['lib/game-ui.ts']
     for entry in ("'poles-visible': { kind: 'switch', labelKey: 'showPoles', icon: 'switch', destination: 'view', availability: 'local' }",
                   "'speed-limits-visible': { kind: 'switch', labelKey: 'showSpeedLimits', icon: 'switch', destination: 'view', availability: 'local' }",
-                  "panel('menuItem_option', 'settings', 'settings')"):
+                  "panel(['menuItem_option', 'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs'], 'settings', 'settings')"):
         if entry not in registry:
             raise ValueError('Registry entry changed: ' + entry)
     return {
@@ -2453,27 +2490,32 @@ def check_orders(texts, cases):
         # The three speed-limit items are one 速度制限 submenu in the source order.
         out = []
         for s in MENU_ORDER[group]:
+            if s in FOLDED:
+                continue
             text = texts[SPEED] if s.startswith(SPEED + '#') else None if s.startswith('port:') else texts[s]
             if text is not None and not (out and out[-1] == text == texts[SPEED]):
                 out.append(text)
         return out
+    # Folded, relocated and unshown source items leave the source order they had.
+    gone = {texts[s] for s in FOLDED} | {texts[s] for s in RELOCATED} | {texts[s] for s in NOT_SHOWN if s in texts}
     rail = [t for t in cases['rail-orders']['expected']['source']['admissible']]
-    chosen = [t for t in rail[2] if t != '-']
+    chosen = [t for t in rail[2] if t != '-' and t not in gone]
     if seq('rail') != chosen:
         raise ValueError('Rail order is not the recorded admissible order')
-    moved = {texts[s] for s, (src, _) in RELOCATED.items() if src == 'view'}
-    view = [t for g in cases['view-order']['expected']['source']['groups'] for t in g['items'] if t != '-' and t not in moved]
+    view = [t for g in cases['view-order']['expected']['source']['groups'] for t in g['items'] if t != '-' and t not in gone]
     if seq('view') != view:
         raise ValueError('View order differs from the fixture groups')
-    construction = [t for g in cases['construction-order']['expected']['source']['groups'] for t in g['items']]
+    groups = cases['construction-order']['expected']['source']['groups']
+    fixed = [t for t in groups[0]['items'] if t not in gone]
+    construction = fixed + [t for g in groups[1:] for t in g['items'] if t not in gone]
     produced = seq('construction')
-    if produced[:5] != construction[:5] or sorted(produced[5:]) != sorted(construction[5:]):
+    if produced[:len(fixed)] != fixed or sorted(produced[len(fixed):]) != sorted(construction[len(fixed):]):
         raise ValueError('Construction order differs from the fixture groups')
-    if seq('road') != [t for g in cases['road-order']['expected']['source']['groups'] for t in g['items']]:
+    if seq('road') != [t for g in cases['road-order']['expected']['source']['groups'] for t in g['items'] if t not in gone]:
         raise ValueError('Road order differs from the fixture')
     static = {m['name']: [i['name'] for i in m['items'] if i['text'] != '-'] for m in cases['menu-static']['expected']['source']['menus']}
     file_items = [s for s in MENU_ORDER['file'] if not s.startswith('port:')]
-    if file_items != [s for s in static['menuItem_file'] if s not in NOT_SHOWN]:
+    if file_items != [s for s in static['menuItem_file'] if s not in NOT_SHOWN and s not in RELOCATED]:
         raise ValueError('File order differs from the fixture')
     return {'rail': 2}
 
@@ -2498,7 +2540,11 @@ def build():
     for item in contributed:
         if not any(s == item or s.startswith(item + '#') for s in shown):
             raise ValueError('Contributed menu item not shown: ' + item)
-    for source, (_, port) in RELOCATED.items():
+    for source, lead in FOLDED.items():
+        holder = [g for g, sources in MENU_ORDER.items() if source in sources]
+        if len(holder) != 1 or lead not in MENU_ORDER[holder[0]] or lead in FOLDED:
+            raise ValueError('Folded item not beside its lead: ' + source)
+    for source, (_, port, _) in RELOCATED.items():
         if [g for g, sources in MENU_ORDER.items() if source in sources] != [port]:
             raise ValueError('Relocated item not exactly once in its port menu: ' + source)
     choice = check_orders(texts, cases)
@@ -2566,10 +2612,11 @@ def build():
                      for group, sources in MENU_ORDER.items()],
             'menuOrderChoice': {'railAdmissibleIndex': choice['rail'], 'finding': 'P9-F011', 'adaptation': 'P9-03-A06'},
             'notShown': [{'source': k, 'owner': v} for k, v in NOT_SHOWN.items()],
-            'relocated': [{'source': k, 'sourceMenu': v[0], 'portMenu': v[1], 'adaptation': 'P9-03-A10'} for k, v in RELOCATED.items()],
+            'relocated': [{'source': k, 'sourceMenu': v[0], 'portMenu': v[1], 'adaptation': v[2]} for k, v in RELOCATED.items()],
+            'folded': [{'source': k, 'into': v, 'adaptation': 'P9-03-A14'} for k, v in FOLDED.items()],
             'toolbar': toolbar,
             'shortcuts': [{'keys': 'Control+Q', 'source': 'menuQuit', 'destination': 'Leave game', 'adaptation': 'P9-03-A01'},
-                          {'keys': 'Control+M', 'source': 'MenuItem_OpenMap', 'destination': 'focus the map view', 'decision': 'P9-D007'}],
+                          {'keys': 'Control+M', 'source': 'MenuItem_OpenMap', 'destination': 'focus the map view (no menu item, P9-03-A14)', 'decision': 'P9-D007'}],
             'icons': [{'file': 'web/public/assets/menu-bank.png', 'source': 'content/bundled-v2/source/trunk/' + 'plugins/jp.co.tripod.chiname.financial.bank/bank_icon.bmp',
                        'menu': 'plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs', 'kept': True, 'ownerReview': 'requested'},
                       {'file': 'web/public/assets/menu-securities.png', 'source': 'content/bundled-v2/source/trunk/' + 'plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.bmp',
