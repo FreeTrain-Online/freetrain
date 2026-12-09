@@ -101,18 +101,17 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .catalog-preview { flex: 0 0 96px; height: 80px; display: grid; place-items: center; }
 .catalog-preview img { object-fit: contain; image-rendering: pixelated; }
 .object-provenance { display: grid; gap: 2px; overflow-wrap: anywhere; }
-.with-catalog .map-navigation, .with-catalog .map-overview { inset-inline-end: calc(var(--panel) + 16px); }
 .with-catalog .tool-card { width: min(320px, calc(100% - var(--panel) - var(--strip) - 32px)); }
 .map-options { display: grid; gap: 8px; }
 .map-options label { display: flex; gap: 4px; align-items: center; }
 .map-options input[type="range"] { width: 120px; }
 .tool-card { position: absolute; inset-block-end: 60px; inset-inline-start: calc(var(--strip) + 8px); width: min(320px, calc(100% - var(--strip) - 16px)); max-height: calc(100% - 76px); overflow: auto; overscroll-behavior: contain; padding: 8px; z-index: 20; }
-/* One above the minimap (10), so the height-cut popup opening from it covers the minimap. */
+/* The map navigation and minimap stay put when a panel or the building catalog opens; those
+   (z-index 25-31) layer over them. One above the minimap (10), so the height-cut popup opening
+   from it covers the minimap. */
 .map-navigation { position: absolute; inset-block-end: 8px; inset-inline-end: 8px; display: flex; gap: 4px; z-index: 11; }
-.map-navigation.beside-panel { inset-inline-end: calc(var(--panel) + 16px); }
-/* P9-07 minimap (P9-D002): above the map navigation, moving beside an open panel with it. */
+/* P9-07 minimap (P9-D002): above the map navigation. */
 .map-overview { position: absolute; inset-block-end: calc(var(--target) + 16px); inset-inline-end: 8px; display: flex; align-items: flex-end; gap: 4px; padding: 2px; background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); z-index: 10; }
-.map-overview.beside-panel { inset-inline-end: calc(var(--panel) + 16px); }
 .map-overview-plan { position: relative; overflow: hidden; touch-action: none; cursor: crosshair; background: #d8e5d9; }
 .map-overview-plan img { display: block; image-rendering: pixelated; pointer-events: none; user-select: none; }
 .map-overview-viewport { position: absolute; box-sizing: border-box; border: 2px solid #fff; box-shadow: 0 0 0 1px #17241e, inset 0 0 0 1px #17241e; pointer-events: none; }
@@ -188,7 +187,6 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
   .fleet-buttons button + button { border-block-start-width: 1px; border-inline-start-width: 0; }
   .map-viewport { inset: var(--strip) 0 0; }
   .primary-panel { width: calc(100% - 16px); inset-block-start: auto; inset-block-end: 52px; max-height: calc(100% - var(--strip) - 60px); }
-  .map-navigation.beside-panel, .map-overview.beside-panel { inset-inline-end: 8px; }
   .tool-card { inset-inline-start: 8px; width: calc(100% - 16px); max-height: 58%; }
   /* The bottom sheet covers the lower map, so notices sit under the tool strip. */
   .bankruptcy-notices { inset-inline-start: 8px; max-width: calc(100% - 16px); inset-block-start: calc(var(--bar) + var(--strip) + 8px); inset-block-end: auto; }
@@ -219,7 +217,6 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
   .catalog-item .catalog-item-main { min-height: 72px; }
   .catalog-preview { height: 64px; flex-basis: 72px; }
   .catalog-preview img { width: 72px; height: 64px; }
-  .with-catalog .map-navigation, .with-catalog .map-overview { inset-inline-end: 8px; }
   .with-catalog .tool-card { width: calc(100% - 16px); max-height: 42%; }
 }
 /* Transient overlays consume the complete gesture; native modal dialogs make
@@ -281,7 +278,6 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .decision-dialog.left-aligned { inset-inline-start: 8px; inset-inline-end: auto; margin-inline: 0; }
 @media (min-width: 640px) {
   .fleet-open > .primary-panel { inset-inline-start: calc(var(--strip) + 8px); inset-inline-end: auto; }
-  .fleet-open .map-navigation.beside-panel, .fleet-open .map-overview.beside-panel { inset-inline-end: 8px; }
   .decision-dialog.left-aligned { inset-inline-start: calc(var(--strip) + 8px); width: min(440px, calc(100% - var(--strip) - 16px)); }
 }
 @media (min-width: 1024px) {
@@ -321,8 +317,6 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 /* Only the ticker gives way when the row is short; the zoom and camera controls keep their size. */
 .map-navigation > * { flex-shrink: 0; }
 .map-navigation > .news-ticker { flex-shrink: 1; }
-/* Beside an open panel the row ends at the panel, so it also leaves the panel's width (the wide stock panels). */
-@media (min-width: 640px) { .map-navigation.beside-panel { max-width: calc(100% - var(--strip) - var(--panel) - 32px); } }
 /* At most 600 px, narrowing with the viewport so the lower-left status line keeps room (about 560 px for it, the tool
    strip and the map controls); the absolutely placed control row sizes to content, so the width is explicit, and the
    ticker is still the item that shrinks when the row is short. */

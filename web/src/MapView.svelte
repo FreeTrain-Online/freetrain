@@ -640,7 +640,7 @@
     {/each}
   </div>
   {#if !terrain}<span id="terrain-unavailable" class="sr-only">{text.terrainUnavailable}</span>{/if}
-  <div class="map-navigation" class:beside-panel={!!panel}>
+  <div class="map-navigation">
     {@render ticker?.()}
     <button aria-label={text.zoomOut} onclick={() => zoomStep(-.25)}>−</button><span class="zoom-level" aria-label={text.zoomLevel}>{zoomPercent}%</span><button aria-label={text.zoomIn} onclick={() => zoomStep(.25)}>＋</button><button onclick={home}>{text.homeMap}</button>
     {#if view.read && live}
@@ -659,7 +659,7 @@
   </div>
   {#if overviewPreference.visible && view.read && liveScene && overviewExpanded}
     <!-- The STRETCH-TRAIN-STRIP would sit beside the minimap in this group. -->
-    <div id="map-overview" class="map-overview" class:beside-panel={!!panel} role="group" aria-label={text.minimap}>
+    <div id="map-overview" class="map-overview" role="group" aria-label={text.minimap}>
       <MapOverview bind:this={overview} read={view.read} {text} {narrow} worldCentre={visibleWorldCentre} oncentre={centreOverview}/>
     </div>
   {/if}
