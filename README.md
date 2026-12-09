@@ -1,6 +1,6 @@
 # FreeTrain Online
 
-<img width="1726" height="971" alt="Screenshot 2026-12-08 at 15 58 03" src="https://github.com/user-attachments/assets/15809865-275c-4b46-9847-ef11729e23ec" />
+<img width="1726" height="972" alt="Screenshot 2026-12-09 at 8 11 24" src="https://github.com/user-attachments/assets/a1ca0bd6-5181-408c-9ad8-c5d82499b032" />
 
 A web-based multiplayer version of FreeTrain, a train simulation game originally developed by [Kohsuke Kawaguchi](https://www.kohsuke.org/freetrain/). This project aims to bring the classic FreeTrain experience to modern web browsers, allowing players to enjoy the game together online or in single-player mode.
 
