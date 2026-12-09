@@ -1,5 +1,5 @@
-// P9-13: content diagnostics, About and support. File → プラグイン一覧 (PluginListDialog) is Installed plugins: the
-// selected content sets with their identity and notices, then every plugin with ExAV's columns and the source's
+// P9-13: content diagnostics, About and support. File → プラグイン一覧 (PluginListDialog) is Help → Installed plugins
+// (owner direction 9 December): the selected content sets with their identity, then every plugin with ExAV's columns and the source's
 // column-click sorting. Help → FreeTrain Ex Avについて (AboutDialog) is About FreeTrain Online: build, protocol, save
 // format and content identity instead of DirectDraw VRAM (P9-D006), with about.html's lineage. A rejected upload is
 // explained against the installed content before anything is replaced (MAN-A21/O10). EN desktop mouse/keyboard
@@ -23,8 +23,8 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   await page.goto('/'); await ready(page);
   const initial = await save(page), s = await state(page);
 
-  // File → Installed plugins, after Save and restore as プラグイン一覧 follows 保存.
-  await openMenu(page, 'file');
+  // Help → Installed plugins, between Help and About (owner direction 9 December).
+  await openMenu(page, 'help');
   const item = page.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]');
   await expect(item).toHaveText(en.menuInstalledPlugins); await expect(item).toHaveAttribute('aria-haspopup', 'dialog');
   await item.click();
@@ -33,11 +33,7 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   const bundled = plugins.getByTestId('content-set-bundled');
   await expect(bundled).toContainText('exav-stable-bundled 2'); await expect(bundled).toContainText(bundledHash);
   await expect(bundled).toContainText('ExAV 2.1.1.12 · 883cf7d81cf49db25ff38cd3a25d0f140afe31a0');
-  await expect(bundled.getByRole('link')).toHaveCount(catalog.notices.length);
-  for (const link of await bundled.getByRole('link').all()) {
-    await expect(link).toHaveAttribute('target', '_blank'); await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect((await page.request.get((await link.getAttribute('href'))!)).status()).toBe(200);
-  }
+  await expect(bundled.getByRole('link')).toHaveCount(0);
   await expect(plugins.getByTestId('content-base-only')).toHaveText(en.pluginsBaseOnly);
   const table = plugins.getByTestId('plugin-list');
   await expect(table.locator('tbody tr')).toHaveCount(54);
@@ -61,8 +57,6 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   await expect(table.locator('thead th[data-column="author"]')).toHaveAttribute('aria-sort', 'ascending');
   await expect(table.locator('thead th[data-column="title"]')).toHaveAttribute('aria-sort', 'none');
   const authors = await column(plugins, 'author'); expect(authors).toEqual([...authors].sort(collate));
-  await expect(plugins.getByTestId('plugins-excluded')).toContainText('org.kohsuke.freetrain.tools.dbgwnd');
-  await expect(plugins.getByTestId('plugins-excluded')).toContainText('org.kohsuke.freetrain.music.a4mem');
   await page.screenshot({ path: evidence('content-diagnostics-en-plugins.png') });
   await page.keyboard.press('Escape'); await expect(plugins).toBeHidden();
   await expect(page.locator('.menu-bar [data-menu-launcher="game"]')).toBeFocused();
@@ -154,7 +148,7 @@ test('P9-13 JA 430 px touch Observer: installed plugins and About in Japanese wi
     await peer.addInitScript(() => localStorage.setItem('freetrain-online.locale', 'ja'));
     expect((await peer.request.post('/api/access', { data: { secret: 'observer-test' } })).ok()).toBe(true);
     await peer.goto('/'); await ready(peer, 'ja');
-    await openMenu(peer, 'file', true);
+    await openMenu(peer, 'help', true);
     await expect(peer.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]')).toHaveText(ja.menuInstalledPlugins);
     await peer.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]').tap();
     const plugins = peer.getByRole('dialog', { name: ja.installedPluginsTitle });

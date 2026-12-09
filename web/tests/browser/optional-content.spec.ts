@@ -38,7 +38,7 @@ test('installed plugins and About name the enabled optional sets',async({page})=
   await page.goto('/');
   await expect(page.getByTestId('connection')).toHaveText('Connected to game',{timeout:30000});
   const content=await (await page.request.get('/api/content')).json();
-  await openMenu(page,'file');
+  await openMenu(page,'help');
   await page.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]').click();
   const dialog=page.getByRole('dialog',{name:'Installed plugins',exact:true});
   await expect(dialog.getByTestId('content-set-optional')).toHaveCount(2);
@@ -46,7 +46,6 @@ test('installed plugins and About name the enabled optional sets',async({page})=
   for(const pack of content.packs){
     const set=dialog.locator(`[data-testid="content-set-optional"][data-pack="${pack.id}"]`);
     await expect(set).toContainText(`${pack.id} ${pack.version}`);await expect(set).toContainText(pack.catalogHash);await expect(set).toContainText('synthetic-v2');
-    await expect(set.getByRole('link',{name:'notice.txt'})).toHaveAttribute('href',new RegExp(`/api/content/${pack.id}/[a-f0-9]{64}/notices/notice.txt`));
   }
   await expect(dialog.locator('tbody tr')).toHaveCount(56);
   const one=dialog.locator('tr[data-plugin="synthetic-one"]'),two=dialog.locator('tr[data-plugin="synthetic-two"]');

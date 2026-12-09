@@ -15,12 +15,13 @@ const root = new URL('../../', import.meta.url);
 const read = (path: string) => Deno.readTextFileSync(new URL(path, root));
 const record = delivery.slices['P9-13'];
 
-Deno.test('File → Installed plugins and Help → About sit at their ExAV menu positions with EN/JA labels', () => {
+Deno.test('Help → Installed plugins and Help → About sit at their menu positions with EN/JA labels', () => {
   const sources = (id: string) => menuGroups.find(g => g.id === id)!.items.flatMap(i => i.sources);
   const file = sources('file'), help = sources('help');
   // ExAV File: 新規作成, 開く, 保存, -, プラグイン一覧, -, MRU, -, 終了. Help: オンラインヘルプ, FreeTrain Ex Avについて.
-  if (file.indexOf('menuItem_listPlugins') !== file.indexOf('MenuItem_File_Save') + 1) fail('Installed plugins is not after Save');
-  if (help.indexOf('menuItem_About') !== help.indexOf('menuItem_onlineHelp') + 1) fail('About is not after Help');
+  // Owner direction 9 December: プラグイン一覧 moves from File to Help, between Help and About.
+  if (file.includes('menuItem_listPlugins')) fail('Installed plugins is still in File');
+  same(help.slice(0, 3), ['menuItem_onlineHelp', 'menuItem_listPlugins', 'menuItem_About'], 'Help order');
   for (const key of ['menuInstalledPlugins', 'installedPluginsTitle', 'menuAbout'] as const)
     if (!messages.en[key]?.trim() || !messages.ja[key]?.trim()) fail('Missing label ' + key);
   same([messages.ja.installedPluginsTitle, messages.ja.menuInstalledPlugins], ['インストールされているプラグイン', 'プラグイン一覧'], 'source wording');

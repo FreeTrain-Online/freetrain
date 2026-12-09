@@ -126,7 +126,7 @@ for (const locale of ['en', 'ja'] as const) {
         }
       }
       await openTask(page, 'inspect');
-      // Help → About, its Credits and License, and File → Installed plugins.
+      // Help → About, its Credits and License, and Help → Installed plugins.
       await openMenu(page, 'help');
       await page.locator('#game-menu button[data-menu-source~="menuItem_About"]').click();
       const about = page.getByRole('dialog', { name: t.menuAbout });
@@ -138,7 +138,7 @@ for (const locale of ['en', 'ja'] as const) {
         await page.keyboard.press('Escape'); await expect(nested).toBeHidden();
       }
       await about.getByRole('button', { name: t.messageOk }).click(); await expect(about).toBeHidden();
-      await openMenu(page, 'file');
+      await openMenu(page, 'help');
       await page.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]').click();
       const plugins = page.getByRole('dialog', { name: t.installedPluginsTitle });
       await check(page, plugins, locale, width, 'dialog-plugins', issues);

@@ -316,7 +316,8 @@ const panel = (source: string | readonly string[], labelKey: keyof typeof messag
 // admissible order: Rail keeps 速度制限 before the separator and the garage before
 // the three rail-plugin special rails; View and Construction plugin groups follow
 // the P9-02 fixture listing. Items with no browser destination (MRU, music) stay with
-// P10 or the deferred BGM and are not shown; the plugin list and About are P9-13's.
+// P10 or the deferred BGM and are not shown; the plugin list and About are P9-13's
+// (owner direction 9 December: the plugin list sits under Help, before About).
 // The 効果音 submenu (P9-09) and its あり/なし pair are one item with an on/off switch.
 // Owner direction 8 December: the File menu shows no visible heading in the Game menu
 // (its name stays as the group's accessible name), and the Game menu drops the separators
@@ -326,7 +327,6 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     panel('menuItem_File_New', 'newWorld', 'newWorld'),
     // One Saves panel serves both ExAV dialogs (open and save).
     panel(['MenuItem_File_Open', 'MenuItem_File_Save'], 'saves', 'saves'),
-    { sources: ['menuItem_listPlugins'], labelKey: 'menuInstalledPlugins', target: { kind: 'plugins' } },
     panel('port:session', 'session', 'session'),
     { sources: ['menuQuit'], labelKey: 'leaveGame', target: { kind: 'leave' }, shortcut: 'Control+Q' },
   ] },
@@ -396,6 +396,8 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
   ] },
   { id: 'help', labelKey: 'help', items: [
     panel('menuItem_onlineHelp', 'help', 'help'),
+    // Owner direction 9 December: Installed plugins moves from File to between Help and About.
+    { sources: ['menuItem_listPlugins'], labelKey: 'menuInstalledPlugins', target: { kind: 'plugins' } },
     // Credits and License open from About rather than from their own items.
     { sources: ['menuItem_About'], labelKey: 'menuAbout', target: { kind: 'about' } },
     { sources: ['port:optional-credits'], labelKey: 'credits', target: { kind: 'optional-credits' } },

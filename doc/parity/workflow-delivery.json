@@ -117,10 +117,6 @@
               "fixtureText": "保存(&S)..."
             },
             {
-              "source": "menuItem_listPlugins",
-              "fixtureText": "プラグイン一覧(&P)..."
-            },
-            {
               "source": "port:session",
               "fixtureText": null
             },
@@ -369,6 +365,10 @@
             {
               "source": "menuItem_onlineHelp",
               "fixtureText": "オンラインヘルプ(&O)"
+            },
+            {
+              "source": "menuItem_listPlugins",
+              "fixtureText": "プラグイン一覧(&P)..."
             },
             {
               "source": "menuItem_About",
@@ -5362,7 +5362,7 @@
       "status": "delivered",
       "deliveredOn": "2026-12-08",
       "scope": "bundled browser/portable",
-      "runtimeStatus": "Game → File → Installed plugins (content sets and every plugin, sortable), Game → Help → About FreeTrain Online (build, protocol, save format and content identity; no VRAM), and rejected-save guidance in the Saves panel. No simulation, protocol, save or content change.",
+      "runtimeStatus": "Game → Help → Installed plugins (content sets and every plugin, sortable), Game → Help → About FreeTrain Online (build, protocol, save format and content identity; no VRAM), and rejected-save guidance in the Saves panel. No simulation, protocol, save or content change.",
       "counts": {
         "residue": 21,
         "closure": 1,
@@ -5435,13 +5435,13 @@
           "id": "P9-13-A01",
           "topic": "Installed plugins",
           "source": "File → プラグイン一覧 opens PluginListDialog: a ListView of Core.plugins with 名前, 製作者, Ver., 連絡先, プラグイン名 and プラグインディレクトリ, sorted on column 0 at open; a column click sorts by it, the same column again reverses (String.Compare).",
-          "port": "Game → File → Installed plugins opens a dialog with one row per plugin: Name, Author, Ver., Contact, Plugin and Content set, plus Requires (the declared dependencies, system included). The directory becomes the content set: a browser never sees server paths. Column headings are sort buttons with aria-sort, with the source's same-column toggle; ties keep load order. Names and authors use the reviewed English overlay in English (P2); a missing <version> is empty, as in the source; the contact is text, as in the ListView. Every role can open it; it is page state and never pauses shared time."
+          "port": "Game → Help → Installed plugins opens a dialog with one row per plugin: Name, Author, Ver., Contact, Plugin and Content set, plus Requires (the declared dependencies, system included). The directory becomes the content set: a browser never sees server paths. Column headings are sort buttons with aria-sort, with the source's same-column toggle; ties keep load order. Names and authors use the reviewed English overlay in English (P2); a missing <version> is empty, as in the source; the contact is text, as in the ListView. Every role can open it; it is page state and never pauses shared time."
         },
         {
           "id": "P9-13-A02",
           "topic": "Content sets",
           "source": "One plugin directory; the list says nothing about which files or versions make up the installation.",
-          "port": "The dialog first lists the content sets the server selected: the bundled set (exav-stable-bundled 2, ExAV 2.1.1.12 at the pinned revision, its catalog hash and its four notices) and each enabled optional set (id, version, profile, source revision, catalog hash, notices). Base-only servers say so. The two owner-excluded ExAV plugins (the debug window and the A4 memorial BGM) are named below the list."
+          "port": "The dialog first lists the content sets the server selected: the bundled set (exav-stable-bundled 2, ExAV 2.1.1.12 at the pinned revision, its catalog hash) and each enabled optional set (id, version, profile, source revision, catalog hash). Base-only servers say so. Owner direction 9 December: the dialog no longer lists notices (License and the optional credits still carry them), the sort hint, or the two owner-excluded ExAV plugins."
         },
         {
           "id": "P9-13-A03",
@@ -5526,7 +5526,7 @@
           "remaining": [
             "P10"
           ],
-          "evidence": "File → Installed plugins is delivered beside New world, Save and restore and Leave game; the MRU list stays with P10."
+          "evidence": "Installed plugins is delivered under Help, between Help and About (owner direction 9 December), beside New world, Save and restore and Leave game in File; the MRU list stays with P10."
         },
         {
           "id": "MAN-M07",
@@ -5666,7 +5666,7 @@
           ]
         },
         "plugin-list": {
-          "destination": "PluginListDialog (インストールされているプラグイン: a ListView of every loaded plugin, filled on Load, closed by OK) → the Installed plugins dialog: the content sets with their identity and notices, then one row per plugin with name, author, Ver., contact, plugin and content set, plus its dependencies; OK and Escape close it (P9-13-A01–A03)",
+          "destination": "PluginListDialog (インストールされているプラグイン: a ListView of every loaded plugin, filled on Load, closed by OK) → the Installed plugins dialog: the content sets with their identity, then one row per plugin with name, author, Ver., contact, plugin and content set, plus its dependencies; OK and Escape close it (P9-13-A01–A03)",
           "files": [
             "web/src/lib/game-ui.ts",
             "web/src/App.svelte",
@@ -5847,13 +5847,13 @@
           "id": "exav-883cf7d-trunk:surface:core/framework/plugin/PluginListDialog.cs:control:this.button1 = new System.Windows.Forms.Button(:1",
           "disposition": "p9-residue",
           "binding": "plugin-list",
-          "destination": "PluginListDialog (インストールされているプラグイン: a ListView of every loaded plugin, filled on Load, closed by OK) → the Installed plugins dialog: the content sets with their identity and notices, then one row per plugin with name, author, Ver., contact, plugin and content set, plus its dependencies; OK and Escape close it (P9-13-A01–A03)"
+          "destination": "PluginListDialog (インストールされているプラグイン: a ListView of every loaded plugin, filled on Load, closed by OK) → the Installed plugins dialog: the content sets with their identity, then one row per plugin with name, author, Ver., contact, plugin and content set, plus its dependencies; OK and Escape close it (P9-13-A01–A03)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/plugin/PluginListDialog.cs:control:this.list = new System.Windows.Forms.ListView(:1",
           "disposition": "p9-residue",
           "binding": "plugin-list",
-          "destination": "PluginListDialog (インストールされているプラグイン: a ListView of every loaded plugin, filled on Load, closed by OK) → the Installed plugins dialog: the content sets with their identity and notices, then one row per plugin with name, author, Ver., contact, plugin and content set, plus its dependencies; OK and Escape close it (P9-13-A01–A03)"
+          "destination": "PluginListDialog (インストールされているプラグイン: a ListView of every loaded plugin, filled on Load, closed by OK) → the Installed plugins dialog: the content sets with their identity, then one row per plugin with name, author, Ver., contact, plugin and content set, plus its dependencies; OK and Escape close it (P9-13-A01–A03)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/plugin/PluginListDialog.cs:delegate:new System.Windows.Forms.ColumnClickEventHandler(this.list_ColumnClick):1",
@@ -5865,13 +5865,13 @@
           "id": "exav-883cf7d-trunk:surface:core/framework/plugin/PluginListDialog.cs:delegate:new System.EventHandler(this.PluginListDialog_Load):1",
           "disposition": "p9-residue",
           "binding": "plugin-list",
-          "destination": "PluginListDialog (インストールされているプラグイン: a ListView of every loaded plugin, filled on Load, closed by OK) → the Installed plugins dialog: the content sets with their identity and notices, then one row per plugin with name, author, Ver., contact, plugin and content set, plus its dependencies; OK and Escape close it (P9-13-A01–A03)"
+          "destination": "PluginListDialog (インストールされているプラグイン: a ListView of every loaded plugin, filled on Load, closed by OK) → the Installed plugins dialog: the content sets with their identity, then one row per plugin with name, author, Ver., contact, plugin and content set, plus its dependencies; OK and Escape close it (P9-13-A01–A03)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/plugin/PluginListDialog.cs:dialog-result:this.button1.DialogResult = System.Windows.Forms.DialogResult.OK:1",
           "disposition": "p9-residue",
           "binding": "plugin-list",
-          "destination": "PluginListDialog (インストールされているプラグイン: a ListView of every loaded plugin, filled on Load, closed by OK) → the Installed plugins dialog: the content sets with their identity and notices, then one row per plugin with name, author, Ver., contact, plugin and content set, plus its dependencies; OK and Escape close it (P9-13-A01–A03)"
+          "destination": "PluginListDialog (インストールされているプラグイン: a ListView of every loaded plugin, filled on Load, closed by OK) → the Installed plugins dialog: the content sets with their identity, then one row per plugin with name, author, Ver., contact, plugin and content set, plus its dependencies; OK and Escape close it (P9-13-A01–A03)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/res/about.html:html:0",

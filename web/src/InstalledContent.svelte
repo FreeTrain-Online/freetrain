@@ -2,11 +2,11 @@
   // P9-13: Game → Installed plugins (ExAV File → プラグイン一覧, PluginListDialog "インストールされているプラグイン").
   // ExAV lists every loaded plugin (名前, 製作者, Ver., 連絡先, プラグイン名, プラグインディレクトリ) in a ListView
   // sorted by a column click. The browser lists the content sets the server selected (bundled and optional) with
-  // their identity and notices, then every plugin with the set holding it and its dependencies (P9-13-A01–A03).
+  // their identity, then every plugin with the set holding it and its dependencies (P9-13-A01–A03).
   import DecisionModal from './DecisionModal.svelte';
   import { messages, type Locale } from './lib/localization.ts';
   import { bundledCatalog } from './lib/bundled-catalog.ts';
-  import { bundledIdentity, bundledManifests, bundledPluginRows, excludedPlugins, initialPluginSort, loadPackCatalog, nextPluginSort,
+  import { bundledIdentity, bundledManifests, bundledPluginRows, initialPluginSort, loadPackCatalog, nextPluginSort,
     packPluginRows, pluginColumns, sortPlugins, type BundledCatalogPlugins, type PluginColumn, type PluginRow } from './lib/content-diagnostics.ts';
   import type { PluginPack } from './lib/optional-content.ts';
   let { locale, packs, onclose }: { locale: Locale; packs: readonly PluginPack[]; onclose: () => void } = $props();
@@ -28,7 +28,6 @@
   const rows = $derived(bundled ? sortPlugins([...bundledPluginRows(bundled, locale), ...optional.flatMap(o => o.rows)], sort, locale) : []);
   const labels: Record<PluginColumn, keyof typeof messages.en> = { title: 'pluginColumnTitle', author: 'pluginColumnAuthor', version: 'pluginColumnVersion',
     homepage: 'pluginColumnHomepage', id: 'pluginColumnId', set: 'pluginColumnSet', dependencies: 'pluginColumnDependencies' };
-  const excluded = $derived(excludedPlugins(locale).map(p => `${p.title} (${p.id})`).join(locale.startsWith('ja') ? '、' : ', '));
 </script>
 
 <DecisionModal title={text.installedPluginsTitle} oncancel={onclose} widest>
@@ -38,7 +37,6 @@
       <div><dt>{text.pluginsBundledSet}</dt><dd>{bundledIdentity.id} {bundledIdentity.version}</dd></div>
       <div><dt>{text.pluginsSetSource}</dt><dd>ExAV {bundledManifests.engineVersion} · {bundledManifests.sourceRevision}</dd></div>
       <div><dt>{text.pluginsSetCatalog}</dt><dd class="hash">{bundledIdentity.catalogHash}</dd></div>
-      {#if bundled?.notices?.length}<div><dt>{text.pluginsSetNotices}</dt><dd><ul class="notices">{#each bundled.notices as notice}<li><a href={notice.url} target="_blank" rel="noopener noreferrer">{notice.path.replace(/^trunk\//, '')}</a></li>{/each}</ul></dd></div>{/if}
     </dl>
     {#each packs as pack (pack.id)}
       <dl class="details content-set" data-testid="content-set-optional" data-pack={pack.id}>
@@ -46,7 +44,6 @@
         <div><dt>{text.pluginsSetProfile}</dt><dd>{pack.profile}</dd></div>
         <div><dt>{text.pluginsSetSource}</dt><dd>{pack.sourceRevision}</dd></div>
         <div><dt>{text.pluginsSetCatalog}</dt><dd class="hash">{pack.catalogHash}</dd></div>
-        {#if pack.notices.length}<div><dt>{text.pluginsSetNotices}</dt><dd><ul class="notices">{#each pack.notices as notice}<li><a href={notice.url} target="_blank" rel="noopener noreferrer">{notice.path}</a></li>{/each}</ul></dd></div>{/if}
       </dl>
     {:else}
       <p class="hint" data-testid="content-base-only">{text.pluginsBaseOnly}</p>
@@ -57,11 +54,10 @@
     {#if failed}<p role="alert" data-testid="plugins-unavailable">{text.pluginsUnavailable}</p>
     {:else if !bundled}<p role="status">{text.pluginsLoading}</p>
     {:else}
-      <p class="hint" id="plugin-sort-hint">{text.pluginsSortHint}</p>
       <!-- Keyboard focus lets readers scroll the wide table sideways on narrow screens. -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <div class="table-scroll" tabindex="0" role="region" aria-labelledby="plugin-list-title">
-        <table data-testid="plugin-list" aria-describedby="plugin-sort-hint">
+        <table data-testid="plugin-list">
           <thead><tr>
             {#each pluginColumns as column}
               <th scope="col" data-column={column} aria-sort={sort.column === column ? (sort.descending ? 'descending' : 'ascending') : 'none'}>
@@ -84,7 +80,6 @@
           </tbody>
         </table>
       </div>
-      <p class="hint" data-testid="plugins-excluded">{text.pluginsExcluded.replace('{plugins}', excluded)}</p>
     {/if}
   </section>
   {#snippet actions()}
@@ -98,7 +93,6 @@
   .content-set dt { flex: 0 0 auto; max-width: 40%; }
   .content-set dd { flex: 1 1 0; margin: 0; min-width: 0; text-align: end; }
   .hash { font-family: ui-monospace, monospace; font-size: .85em; overflow-wrap: anywhere; }
-  .notices { margin: 0; padding-inline-start: 1.2em; }
   .table-scroll { overflow: auto; max-height: 50vh; border: 1px solid var(--border); }
   table { border-collapse: collapse; width: 100%; }
   th, td { padding: .15rem .4rem; text-align: start; white-space: nowrap; vertical-align: top; }
