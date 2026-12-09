@@ -106,7 +106,7 @@ a controlled dispatcher to verify save/reload scheduling and construction
 coexistence; no runnable-train or production motion credit is claimed.
 
 Withdrawal clears **every** Inside slot, converts Inside and Outside cars to
-Unplaced, sets the train Unplaced and cancels exactly its callback. Owned stock,
+Unplaced, sets the train Unplaced and cancels exactly its callback. Owned trains,
 current/original order, group membership and shared controllers remain. Neighbor
 and construction callbacks keep their registration/order/due values; no sale or
 revenue occurs. Repeated withdrawal and placement of already placed stock reject.

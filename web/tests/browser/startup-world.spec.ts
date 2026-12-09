@@ -30,6 +30,6 @@ test('fresh paused world can quote and purchase the initially selected train', {
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button',{name:'Confirm purchase',exact:true}).click();
   await expect(dialog).toHaveCount(0);
-  await page.getByRole('button',{name:'Owned stock',exact:false}).click();
+  await page.getByRole('button',{name:'Owned trains',exact:false}).click();
   await expect(page.locator('.fleet-owned .catalog-item-main')).toHaveCount(1);
 });

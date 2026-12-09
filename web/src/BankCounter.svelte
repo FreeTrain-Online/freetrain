@@ -262,7 +262,8 @@
  .bank-tabs [role="tab"]{flex:1 1 auto;min-width:5em}
  .bank-tabs [aria-selected="true"]{font-weight:700;outline:2px solid currentColor;outline-offset:-2px}
  .terms{display:flex;flex-wrap:wrap;gap:.25rem .75rem;margin:.25rem 0}
- .terms label{display:inline-flex;align-items:center;gap:.25em;min-height:var(--target,32px)}
+ /* P9-15: a term and its rate stay on one line; the group wraps whole choices ("1 yr" split per letter at 360 px). */
+ .terms label{display:inline-flex;align-items:center;gap:.25em;min-height:var(--target,32px);white-space:nowrap}
  .terms label.checked{font-weight:700}
  .amount,.fills{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;margin:.25rem 0}
  .amount input{flex:1 1 8em;min-width:0;font-variant-numeric:tabular-nums;text-align:end}

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { locales, resolveLocale, negotiateLocale, interpolate, pluralMessage } from '../src/lib/localization.ts';
 import { matchLocale } from '../src/lib/locale-matching.ts';
-import { checkLocales, validateMessages } from '../scripts/check-locales.ts';
+import { checkLocales, validateGlossary, validateMessages, type GlossaryTerm } from '../scripts/check-locales.ts';
+import glossary from '../src/locales/glossary.json' with { type: 'json' };
 import { bundledLocalization, contentText } from '../src/lib/content-localization.ts';
 import { bundledPluginLocalization, pluginText } from '../src/lib/plugin-localization.ts';
 import { objectOrigin } from '../src/lib/object-provenance.ts';
@@ -25,6 +26,20 @@ Deno.test('catalog validation rejects missing/unknown keys, empty wording and ch
   validateMessages({hello:'{name}: {count}'}, {hello:'{count} — {name}'}, 'fixture');
   assert.equal(interpolate('{name}: {count}', {name:'{count}<b>',count:2n}), '{count}<b>: 2');
   assert.throws(() => interpolate('{missing}', {}));
+});
+// P9-15: a label whose Japanese is a glossary term cannot drift to another English word.
+Deno.test('the glossary binds its keys and fixes the English of exact Japanese labels', () => {
+  const en = { ...locales.en.messages } as Record<string, string>, ja = { ...locales.ja.messages } as Record<string, string>;
+  const terms = glossary.terms as GlossaryTerm[];
+  validateGlossary(terms, en, ja);
+  assert.throws(() => validateGlossary(terms, { ...en, walletFunds: 'Cash' }, { ...ja, walletFunds: '資金' }), /Glossary funds: walletFunds reads "Cash"/);
+  assert.throws(() => validateGlossary(terms, { ...en, speedFast: 'Quick' }, ja), /Glossary speed-high: speedFast English lacks High \/ Fast/);
+  assert.throws(() => validateGlossary(terms, en, { ...ja, accountGenreRoad: '道路' }), /Glossary bus: accountGenreRoad Japanese lacks バス/);
+  assert.throws(() => validateGlossary([...terms, terms[0]], en, ja), /Invalid glossary term: station-information/);
+  assert.throws(() => validateGlossary([{ ...terms[0], keys: ['noSuchKey'] }], en, ja), /unknown key noSuchKey/);
+  // Homographs: 高速 is High as a speed limit and Fast as a clock speed; 地表 is Surface and Ground cover.
+  assert.equal(en.speedFast, 'High'); assert.equal(en.gameSpeedFast, 'Fast');
+  assert.equal(en.heightCutSurface, 'Surface'); assert.equal(en.menuGround, 'Ground cover');
 });
 Deno.test('plural rules accommodate languages with more categories than English', () => {
   assert.equal(pluralMessage('en',locales.en.formats.frameCount,1),'1 frame');

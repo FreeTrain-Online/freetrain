@@ -198,3 +198,13 @@ Itsuhishi, 日参 Hizan). Japanese shows them as written (ECON-T007). Event desc
 source Debug output; their wording is recorded, and presenting it as news waits for
 the owner's approval of a news design (ECON-T008). `check:locales` requires
 exact coverage. See [stock market content](web-parity-economy-stock-content.md).
+
+## P9-15 localization closure — 9 December 2026
+
+The [localization overlay](parity/localization-overlay.json) classifies every text candidate P9-01 left to
+P9-15 (809 in 149 files) as presentation, invariant, technical, diagnostic or inactive, and binds each
+presentation candidate to EN/JA app messages; see [the P9-15 report](web-parity-workflow-localization.md).
+`web/src/locales/glossary.json` is the EN/JA glossary. Each term names the keys that carry it, and an exact
+term fixes the English of every app message whose Japanese is exactly that term. `check:locales` enforces
+it, so when you add a label whose Japanese is a glossary term, use the glossary's English or record a new
+homograph there. A new language follows the same terms: translate the glossary's meaning, not its English.

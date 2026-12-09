@@ -1,7 +1,7 @@
 # P5-10 purchase and owned-stock browser workflows — 3 November 2026
 
-P5-10 delivers **Game → Trains / ゲーム → 列車**, with separate **Purchase stock /
-車両購入** and **Owned stock / 保有車両** destinations. Deployment/withdrawal
+P5-10 delivers **Game → Trains / ゲーム → 列車**, with separate **Buy trains /
+車両購入** and **Owned trains / 保有車両** destinations. Deployment/withdrawal
 controls remain P5-11. The [trading domain](web-parity-fleet-trading.md),
 [stock registration](web-parity-rolling-stock.md) and
 [source contract](web-parity-train-contract.md) remain authoritative.
@@ -59,7 +59,7 @@ Cancellation/rejection preserves profile, cash, allocator, callbacks and RNG.
 Confirmation publishes the whole graph and one RAIL_SERVICE purchase receipt
 together. The existing 15-billion-yen initial account/bankruptcy rules remain.
 
-Owned stock is distinct from the purchase catalog. `renameFleet` uses TrainId
+Owned trains is distinct from the purchase catalog. `renameFleet` uses TrainId
 and retained train revision, trims names and applies the existing 1–256
 character/no-control-character fleet invariant. The established unsaved-draft
 dialog protects close, navigation and retargeting. Peer changes retain the

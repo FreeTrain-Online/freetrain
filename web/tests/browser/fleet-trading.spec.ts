@@ -104,7 +104,7 @@ test('purchase, stale/cancelled quotes, duplicate confirmation, rename and resal
   const context=await browser.newContext({baseURL}),peer=await context.newPage();
   try{
     await peer.goto('/');await ready(peer);await openPanel(page,'fleet');await expect(page.locator('.primary-panel').getByRole('combobox',{name:'Language',exact:true})).toHaveCount(0);await openPanel(peer,'fleet');
-    await peer.getByRole('button',{name:'Owned stock',exact:false}).click();await expect(peer.getByText('No trains owned.',{exact:false})).toBeVisible();
+    await peer.getByRole('button',{name:'Owned trains',exact:false}).click();await expect(peer.getByText('No trains owned.',{exact:false})).toBeVisible();
     for(const [width,height] of [[1024,768],[1280,900]]){
       await page.setViewportSize({width,height});
       await expect.poll(async()=>page.locator('.fleet-layout').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
@@ -139,11 +139,11 @@ test('purchase, stale/cancelled quotes, duplicate confirmation, rename and resal
     const count=receipts.length;socket!.send(JSON.stringify(lastTrade));await expect.poll(()=>receipts.length).toBe(count+1);
     expect(receipts.at(-1).type).toBe('accepted');await assertExact(await state(page),bought,"await state(page)");
     socket!.send(JSON.stringify({...lastTrade,requestId:'stale-trade-new-id'}));await expect.poll(()=>receipts.at(-1)?.requestId).toBe('stale-trade-new-id');expect(receipts.at(-1).code).toBe('staleRevision');
-    await page.getByRole('button',{name:'Owned stock',exact:false}).click();
+    await page.getByRole('button',{name:'Owned trains',exact:false}).click();
     await expect(page.locator('.fleet-owned .catalog-item-main').first()).toHaveAttribute('aria-pressed','true');
     await page.locator('.fleet-owned .catalog-item-main').last().click();
-    await page.getByRole('button',{name:'Purchase stock',exact:true}).click();
-    await page.getByRole('button',{name:'Owned stock',exact:false}).click();
+    await page.getByRole('button',{name:'Buy trains',exact:true}).click();
+    await page.getByRole('button',{name:'Owned trains',exact:false}).click();
     await expect(page.locator('.fleet-owned .catalog-item-main').first()).toHaveAttribute('aria-pressed','true');
     const id=bought.mixed.fleet.trains[0].id;await page.getByRole('button',{name:new RegExp(`TR${id}.*#${id}`)}).click();
     for(const [width,height] of [[1024,768],[1280,900]]){await page.setViewportSize({width,height});await desktopColumns(page);}
@@ -190,7 +190,7 @@ test('Japanese narrow purchase and observer catalog browse preserve controls at 
     await viewer.goto('/');await ready(viewer);await openPanel(viewer,'fleet');
     await viewer.getByLabel('Search catalog',{exact:true}).fill('Komachi');await expect(viewer.locator('.fleet-catalog li')).toHaveCount(1);
     await viewer.getByRole('button',{name:/JR East.*E3 series.*Komachi/}).click();await expect(viewer.getByRole('button',{name:'Get purchase quote',exact:true})).toBeDisabled();
-    await viewer.getByRole('button',{name:'Owned stock',exact:false}).click();await viewer.locator('.catalog-item-main').click();
+    await viewer.getByRole('button',{name:'Owned trains',exact:false}).click();await viewer.locator('.catalog-item-main').click();
     await expect(viewer.getByLabel('Name',{exact:true})).toBeDisabled();await expect(viewer.getByRole('button',{name:'Get sale quote',exact:true})).toBeDisabled();
     expect((await state(viewer)).mixed.fleet.trains).toHaveLength(1);
   }finally{await context.close();}
@@ -199,12 +199,12 @@ test('Japanese narrow purchase and observer catalog browse preserve controls at 
 test('placed inventory requires withdrawal before sale and rename drafts detect a peer edit',async({page,browser,baseURL})=>{
   const before=await state(page),save=readFileSync('../prototype/protocol/saves/fleet-v14.json');
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:save})).ok()).toBe(true);
-  await page.goto('/');await ready(page);await openPanel(page,'fleet');await page.getByRole('button',{name:'Owned stock',exact:false}).click();
+  await page.goto('/');await ready(page);await openPanel(page,'fleet');await page.getByRole('button',{name:'Owned trains',exact:false}).click();
   await page.locator('.catalog-item-main').first().click();await expect(page.getByText('Withdraw this train before selling.')).toBeVisible();
   await expect(page.getByRole('button',{name:'Get sale quote',exact:true})).toBeDisabled();
   const context=await browser.newContext({baseURL}),peer=await context.newPage();
   try{
-    await peer.goto('/');await ready(peer);await openPanel(peer,'fleet');await peer.getByRole('button',{name:'Owned stock',exact:false}).click();await peer.locator('.catalog-item-main').first().click();
+    await peer.goto('/');await ready(peer);await openPanel(peer,'fleet');await peer.getByRole('button',{name:'Owned trains',exact:false}).click();await peer.locator('.catalog-item-main').first().click();
     await page.getByLabel('Name',{exact:true}).fill('My draft');await peer.getByLabel('Name',{exact:true}).fill('Peer name');await peer.getByRole('button',{name:'Rename train',exact:true}).click();
     await expect(page.getByText('This train changed while you were editing.',{exact:false})).toBeVisible();await expect(page.getByLabel('Name',{exact:true})).toHaveValue('My draft');
     await expect(page.getByRole('button',{name:'Rename train',exact:true})).toBeDisabled();await page.getByRole('button',{name:'Reset draft',exact:true}).click();await expect(page.getByLabel('Name',{exact:true})).toHaveValue('Peer name');

@@ -202,7 +202,7 @@ ADAPTATIONS = [
      'source': 'The toolbar holds 車両設置, 車両売買 and ダイアグラム設定 (tbTrainPlacement, tbTrainTrading, tbTrainDiagram), sharing the commands of '
                'Rail → 車両配置 and 車両購入 and the diagram contribution {CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}.',
      'port': 'One Trains button becomes three joined buttons after Inspect, in toolbar order and named by the source tooltips (Train placement, Train trading, '
-             'Diagram settings). Each opens the Trains panel on the page its menu item opens (Owned stock, Purchase stock, Controller manager) and is pressed '
+             'Diagram settings). Each opens the Trains panel on the page its menu item opens (Owned trains, Buy trains, Controller manager) and is pressed '
              'while that page is open; the pressed one closes the panel. Fourteen strip buttons in all.'},
     {'id': 'P9-03-A13', 'topic': 'Tool strip icons traced from the source bitmaps (owner direction 8 December)',
      'source': 'Toolbar.bmp holds ten 16×15 4-bit icons keyed on #C0C0C0 (toolBarIcons.TransparentColor = GetPixel(0,0)).',

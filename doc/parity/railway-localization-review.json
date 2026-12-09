@@ -1440,7 +1440,7 @@
         ],
         "wording": {
           "en": {
-            "speedFast": "Fast"
+            "speedFast": "High"
           },
           "ja": {
             "speedFast": "高速"
@@ -1585,7 +1585,7 @@
         ],
         "wording": {
           "en": {
-            "speedFast": "Fast"
+            "speedFast": "High"
           },
           "ja": {
             "speedFast": "高速"
@@ -1672,7 +1672,7 @@
         ],
         "wording": {
           "en": {
-            "speedFast": "Fast"
+            "speedFast": "High"
           },
           "ja": {
             "speedFast": "高速"
@@ -1936,7 +1936,7 @@
         ],
         "wording": {
           "en": {
-            "speedFast": "Fast"
+            "speedFast": "High"
           },
           "ja": {
             "speedFast": "高速"
@@ -2055,7 +2055,7 @@
         ],
         "wording": {
           "en": {
-            "speedFast": "Fast"
+            "speedFast": "High"
           },
           "ja": {
             "speedFast": "高速"
@@ -2693,7 +2693,7 @@
     "internal persistence keys",
     "numeric formats/defaults"
   ],
-  "reviewSha256": "404b0feb9a0f7ff5f679a8916e01fd323a46b6b04faf5fdc7e23cece200694ee",
+  "reviewSha256": "2b90060cbc70fbd192d46d94d9af6d3fa904beb10ee9c316fcee47bf16248fe2",
   "delivery": {
     "slice": "P4-22",
     "status": "all-78-dispositions-reviewed",

@@ -18,6 +18,27 @@ export function validateMessages(source: Record<string, string>, translated: Rec
     if (JSON.stringify(parameters(value)) !== JSON.stringify(parameters(source[key]))) throw new Error(`${label}.${key}: interpolation parameters differ`);
   }
 }
+// P9-15: the EN/JA glossary. Each term's keys carry it in both languages; an exact term also fixes the
+// English of every message whose Japanese is exactly that term, so a label cannot drift in one panel.
+export interface GlossaryTerm { id: string; ja: string; enForms: string[]; exact?: boolean; keys: string[]; source: string; decision: string }
+export function validateGlossary(terms: GlossaryTerm[], en: Record<string, string>, ja: Record<string, string>): void {
+  const ids = new Set<string>();
+  for (const term of terms) {
+    if (ids.has(term.id) || !term.ja.trim() || !term.enForms.length || !term.source.trim() || !term.decision.trim()) throw new Error(`Invalid glossary term: ${term.id}`);
+    ids.add(term.id);
+    const forms = term.enForms.map(f => f.toLowerCase());
+    for (const key of term.keys) {
+      if (!(key in en) || !(key in ja)) throw new Error(`Glossary ${term.id}: unknown key ${key}`);
+      if (!ja[key].includes(term.ja)) throw new Error(`Glossary ${term.id}: ${key} Japanese lacks ${term.ja}`);
+      if (!forms.some(f => en[key].toLowerCase().includes(f))) throw new Error(`Glossary ${term.id}: ${key} English lacks ${term.enForms.join(' / ')}`);
+    }
+    if (term.exact) {
+      const labels = Object.keys(ja).filter(k => ja[k] === term.ja);
+      if (!labels.length && !term.keys.length) throw new Error(`Glossary ${term.id}: binds nothing`);
+      for (const key of labels) if (!term.enForms.includes(en[key])) throw new Error(`Glossary ${term.id}: ${key} reads "${en[key]}", not ${term.enForms.join(' / ')}`);
+    } else if (!term.keys.length) throw new Error(`Glossary ${term.id}: binds nothing`);
+  }
+}
 export async function checkLocales() {
   const stockEntries=stockEnglish.entries as Record<string,{original:string;text:string}>;
   if(Object.keys(stockEntries).length!==stockCatalog.length*5)throw new Error('Stock translation coverage changed');
@@ -48,6 +69,8 @@ export async function checkLocales() {
     }
     if (!locale.formats.frameCount.other) throw new Error(`${id}: plural fallback required`);
   }
+  const glossary = JSON.parse(await Deno.readTextFile(new URL('../src/locales/glossary.json', import.meta.url)));
+  validateGlossary(glossary.terms, locales.en.messages as Record<string, string>, locales.ja.messages as Record<string, string>);
   const review = JSON.parse(await Deno.readTextFile(new URL('../../content/bundled-v2/review.json', import.meta.url)));
   const pluginBundle = bundledPluginLocalization;
   const sourceIndex = JSON.parse(await Deno.readTextFile(new URL('../../content/bundled-v2/source-index.json', import.meta.url)));
@@ -87,6 +110,6 @@ export async function checkLocales() {
       if (JSON.stringify(parameters(entry.text)) !== JSON.stringify(parameters(original.originalText))) throw new Error(`Content parameters differ: ${key}`);
     }
   }
-  console.log(`Localization checks passed: ${Object.keys(locales).length} UI locales, ${Object.keys(bundledLocalization.entries).length} source-bound content strings, ${Object.keys(pluginBundle.entries).length} localized plugins`);
+  console.log(`Localization checks passed: ${Object.keys(locales).length} UI locales, ${glossary.terms.length} glossary terms, ${Object.keys(bundledLocalization.entries).length} source-bound content strings, ${Object.keys(pluginBundle.entries).length} localized plugins`);
 }
 if (import.meta.main) await checkLocales();

@@ -1,7 +1,7 @@
 # P5-11 deployment and first playable slice — 3 November 2026
 
 P5-11 connects owned stock to actual P4 infrastructure and the production train
-callback through **Game → Trains → Owned stock / ゲーム → 列車 → 保有車両**.
+callback through **Game → Trains → Owned trains / ゲーム → 列車 → 保有車両**.
 This is the initial browser/portable playable scope; full P5 acceptance remains
 with the subsequent numbered steps.
 

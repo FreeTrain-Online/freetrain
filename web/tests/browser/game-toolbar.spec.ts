@@ -8,7 +8,7 @@ import { fit } from './layout-helpers.ts';
 // ダイアグラム設定) open Trains on the page of their Rail menu items; the pressed one closes it.
 test('the train buttons open their Trains pages in English and Japanese and return focus on close', { tag: '@smoke' }, async ({ page }, testInfo) => {
   await page.goto('/'); await ready(page);
-  const pages = { owned: ['Owned stock', '保有車両'], purchase: ['Purchase stock', '車両購入'], controllers: ['Controller manager', 'ダイヤグラム管理'] } as const;
+  const pages = { owned: ['Owned trains', '保有車両'], purchase: ['Buy trains', '車両購入'], controllers: ['Controller manager', 'ダイヤグラム管理'] } as const;
   for (const locale of ['en', 'ja'] as const) {
     if (locale === 'ja') {
       await openPanel(page, 'settings');

@@ -92,6 +92,7 @@ export const browserSpecs = {
     'inspectors.spec.ts',
     'content-diagnostics.spec.ts',
     'settings-options.spec.ts',
+    'localization-closure.spec.ts',
     'object-removal.spec.ts',
     'railway-construction.spec.ts',
     'bridge-construction.spec.ts',

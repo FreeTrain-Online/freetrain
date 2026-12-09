@@ -637,7 +637,7 @@ numbered owners.
 ## P5-11 deployment browser slice
 
 [Deployment controls and evidence](web-parity-fleet-deployment-browser.md) bind
-MAN-T06/W08/A11 and DEV-P14/P19/P24 to Game → Trains → Owned stock. Select a
+MAN-T06/W08/A11 and DEV-P14/P19/P24 to Game → Trains → Owned trains. Select a
 train, pick its tail on the map or enter X/Y/Z, preview the complete formation,
 review direction and confirm. Reverse selects the source reversal on that same
 footprint; placement retains the selected height even on a ramp. Pause shared

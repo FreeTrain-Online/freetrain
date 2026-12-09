@@ -59,7 +59,7 @@ Each source menu keeps its heading, item order and items:
   and Remove.
   - The train buttons are ExAV's 車両設置, 車両売買 and ダイアグラム設定 (Train placement,
     Train trading, Diagram settings), joined as one split button in toolbar order. Each
-    opens Trains on the page its Railway item opens (Owned stock, Purchase stock,
+    opens Trains on the page its Railway item opens (Owned trains, Buy trains,
     Controller manager) and is pressed while that page is open; the pressed one closes
     the panel.
   - The icons are vector traces of ExAV's `Toolbar.bmp` (P9-03-A13). Inspect (a pointing

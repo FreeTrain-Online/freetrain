@@ -124,7 +124,7 @@ participant credentials, input sequences or held buttons in the saved world.
 
 ## Browser workflow and P5-18 boundary
 
-Open Trains → Owned stock, select a placed train and choose Manual. The existing
+Open Trains → Owned trains, select a placed train and choose Manual. The existing
 assignment flow obtains a lease first. Take/Release control, current holder,
 confirmed controller and five hold buttons are also available in the actual
 picked-car inspector. Buttons support pointer capture, touch, held Space/Enter
