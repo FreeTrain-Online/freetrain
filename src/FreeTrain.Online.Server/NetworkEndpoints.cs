@@ -736,7 +736,7 @@ public static class NetworkEndpoints
             if (!Compatible(context)) { context.Response.StatusCode = 426; return; }
             if (!context.WebSockets.IsWebSocketRequest) { context.Response.StatusCode = 400; return; }
             var peer = session.Connect(DateTimeOffset.UtcNow, Identity(context), context.Request.Cookies[CookieName],
-                appliedRevisions: context.Request.Query["appliedRevisions"] == "true");
+                appliedRevisions: context.Request.Query["appliedRevisions"] == "true", presence: context.Request.Query["presence"] == "true");
             if (peer == null) { context.Response.StatusCode = 409; return; }
             try
             {

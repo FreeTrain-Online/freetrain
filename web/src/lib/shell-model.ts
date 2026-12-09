@@ -3,7 +3,7 @@ import {cityCatalogChoice,fixedCityDefinitions,type CityCatalogChoice} from './f
 import type { CornerTerrainQuery } from '../generated/contracts.ts';
 import { railwayRevision } from './railway-edit.ts';
 import type { CommandPayload, Rejected, SpatialQuery } from '../generated/contracts.ts';
-import type { ConnectionStatus, FixtureBehavior, ReadState, SessionClient } from './session-client.ts';
+import type { ConnectionStatus, FixtureBehavior, Participants, ReadState, SessionClient } from './session-client.ts';
 import type { Locale } from './localization.ts';
 import { initialCatalogSelection, isCatalogItem, signalDirections, emptyCatalogQueries, emptyCatalogFilters, catalogCategories, roadPreviewPatterns, type SignalDirection, type CatalogCategory, type CatalogFilter } from './building-catalog.ts';
 import { stocks } from './stock-catalog.ts';
@@ -23,6 +23,8 @@ export interface ShellState {
   anonymousAccess: boolean;
   participantId?: string;
   role?: 'owner' | 'operator' | 'observer';
+  // Everyone connected to this world now, when the server reports it.
+  participants?: Participants;
   locale: Locale;
   draft: string;
   draftDirty: boolean;
@@ -62,6 +64,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
   let client: SessionClient | undefined;
   let unsubscribe: (() => void) | undefined;
   let unsubscribeStatus: (() => void) | undefined;
+  let unsubscribePresence: (() => void) | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let generation = 0;
   let disposed = false;
@@ -80,13 +83,14 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
     clearTimeout(timer);
     unsubscribe?.(); unsubscribe = undefined;
     unsubscribeStatus?.(); unsubscribeStatus = undefined;
+    unsubscribePresence?.(); unsubscribePresence = undefined;
     client?.dispose(); client = undefined;
   };
   const reconnect = () => {
     if (disposed || state.leaving || leaveRequested) return;
     const ambiguous = (state.pending && client?.mode === 'remote') || state.feedback === 'unresolved';
     release();
-    update({ connection: 'loading', retryAt: undefined, connectionStage: 'bootstrap', pending: false, feedback: ambiguous ? 'unresolved' : 'idle' });
+    update({ connection: 'loading', retryAt: undefined, connectionStage: 'bootstrap', pending: false, participants: undefined, feedback: ambiguous ? 'unresolved' : 'idle' });
     timer = setTimeout(() => {
       try {
         client = connect();
@@ -104,6 +108,9 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
           if (!dirty) draftRevision = station?.revision;
           update({ read, participantId: client?.participantId, role: client?.role, connection: 'ready', ...(!dirty ? { draft: station?.name ?? '' } : {}) });
         });
+        unsubscribePresence = client.subscribePresence?.(participants => {
+          if (!disposed && current === generation && !leaveRequested && !state.signedOut) update({ participants });
+        });
         unsubscribeStatus = client.subscribeStatus?.(connection => {
           if (disposed || current !== generation || leaveRequested) return;
           if (state.signedOut && connection === 'ready') return;
@@ -113,7 +120,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
           }
           update({ connection, retryAt: activeClient.retryAt, connectionStage: activeClient.connectionStage, authRequiredAgain: activeClient.authRequiredAgain || (connection === 'accessRequired' && authorizedBefore && !state.signedOut), anonymousAccess: client?.anonymousAccess ?? false,
             ...(connection !== 'ready' && !(connection === 'loading' && activeClient.connectionStage === 'synchronizing') ? { pending: false } : {}),
-            ...(connection === 'accessRequired' ? { read: undefined, role: undefined, participantId: undefined, draft: '', composing: false } : {}),
+            ...(connection === 'accessRequired' ? { read: undefined, role: undefined, participantId: undefined, participants: undefined, draft: '', composing: false } : {}),
             ...(client?.unresolved ? { feedback: 'unresolved' } : connection === 'disconnected' ? { feedback: 'unavailable' }
               : connection === 'ready' && state.feedback === 'unavailable' ? { feedback: 'idle' } : {}),
           });
@@ -367,7 +374,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
       const current = generation;
       const unresolved = state.feedback === 'unresolved' || state.pending;
       dirty = false; stationId = undefined; draftRevision = undefined;
-      update({ leaving: true, read: undefined, participantId: undefined, role: undefined, anonymousAccess: false,
+      update({ leaving: true, read: undefined, participantId: undefined, role: undefined, participants: undefined, anonymousAccess: false,
         draft: '', composing: false, pending: false, connection: 'loading', retryAt: undefined, feedback: unresolved ? 'unresolved' : 'idle' });
       try {
         await revoke();

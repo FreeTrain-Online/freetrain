@@ -59,7 +59,7 @@ test('default live H/V map renders, picks source rails and keeps unsupported ope
   for(const track of before.tracks){const entity=before.entities.find((e:any)=>e.id===track.entityId);expect(entity.anchor).toEqual(track.position);expect(entity.definition.recipeId).toBe(track.shape);}
   await canvas.evaluate(el=>el.setAttribute('data-instance','canonical-preserved'));
   await target(page,{x:31,y:24,z:0});await expect(page.getByTestId('selected-object')).toHaveText(`Track · ${before.tracks.find((t:any)=>t.position.x===31&&t.position.y===24).entityId} · 31, 24, 0`);await expect(page.locator('.primary-panel')).toContainText('Normal rail pattern 6');
-  await openPanel(page,'session');await expect(page.locator('.primary-panel')).toContainText('Economy, trains and construction are not available yet.');
+  await openPanel(page,'help');await expect(page.locator('.primary-panel')).toContainText('Economy, trains and construction are not available yet.');
   await expect(canvas).toHaveAttribute('data-instance','canonical-preserved');await assertExact(await bootstrap(page),before,"await bootstrap(page)");expect(errors).toEqual([]);
 });
 
@@ -129,7 +129,7 @@ test('canonical Japanese presentation fits narrow DPR 2 and retains canvas throu
   const context=await browser.newContext({viewport:{width:640,height:1000},deviceScaleFactor:2,locale:'ja-JP'});
   try{
     const page=await context.newPage();await page.goto('/');await ready(page,'ja');await expect(page.getByTestId('reference-world')).toHaveText('空間参照ワールド');
-    await openPanel(page,'session','ja');await expect(page.locator('.primary-panel')).toContainText('8方向の環状線');await closePanel(page);
+    await openPanel(page,'help','ja');await expect(page.locator('.primary-panel')).toContainText('8方向の環状線');await closePanel(page);
     await page.getByRole('button',{name:'メニュー ▾',exact:true}).click();
     await expect(page.getByTestId('menu-game-time')).toContainText('年4月1日(土)');
     await page.keyboard.press('Escape');

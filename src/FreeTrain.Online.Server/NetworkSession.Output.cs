@@ -15,11 +15,13 @@ public sealed partial class NetworkSession
 
     public sealed class Peer
     {
-        internal Peer(DateTimeOffset now, ParticipantContext participant, string? accessCredential, bool appliedRevisions)
+        internal Peer(DateTimeOffset now, ParticipantContext participant, string? accessCredential, bool appliedRevisions,
+            bool presence = false)
         {
             Participant = participant;
             AccessCredential = accessCredential;
             AppliedRevisions = appliedRevisions;
+            Presence = presence;
             LastSeen = Window = now;
         }
 
@@ -27,6 +29,9 @@ public sealed partial class NetworkSession
         public CancellationTokenSource Stop { get; } = new();
         internal string? AccessCredential { get; }
         internal bool AppliedRevisions { get; }
+        internal bool Presence { get; }
+        // The roster changed since this peer was last told; one current list is sent when output is free.
+        internal bool PresencePending;
         internal readonly Channel<byte> Signal = Channel.CreateBounded<byte>(new BoundedChannelOptions(1)
         { SingleReader = true, FullMode = BoundedChannelFullMode.DropWrite });
         internal readonly Queue<OrderedOutput> Ordered = new();
@@ -79,6 +84,20 @@ public sealed partial class NetworkSession
         return target;
     }
 
+    private static readonly ParticipantRole[] presenceOrder = [ParticipantRole.Owner, ParticipantRole.Operator, ParticipantRole.Observer];
+
+    private void NotifyPresence()
+    {
+        foreach (var peer in peers.Values)
+            if (peer.Presence) { peer.PresencePending = true; peer.Wake(); }
+    }
+
+    private PresenceMessage Presence() => new(peers.Values
+        .OrderBy(p => Array.IndexOf(presenceOrder, p.Participant.Role))
+        .ThenBy(p => p.Participant.ParticipantId, StringComparer.Ordinal)
+        .Select(p => new PresenceRead(p.Participant.ParticipantId, p.Participant.Role.ToString().ToLowerInvariant()))
+        .ToArray());
+
     private static bool SameState(SnapshotMessage? previous, SnapshotMessage next) =>
         previous?.WorldEpoch == next.WorldEpoch && previous.Revision == next.Revision &&
         previous.Ruleset == next.Ruleset && previous.ContentVersion == next.ContentVersion;
@@ -127,6 +146,13 @@ public sealed partial class NetworkSession
             {
                 peer.Full = null;
                 return peer.Sending = new(null, full.Target, full.Message, null, full.Target.At);
+            }
+
+            // After the join so the browser has a session; independent of any state target.
+            if (peer.PresencePending && peer.Joined)
+            {
+                peer.PresencePending = false;
+                return peer.Sending = new(null, null, Presence(), null, DateTimeOffset.UtcNow);
             }
 
             if (peer.Ordered.TryPeek(out var entry))

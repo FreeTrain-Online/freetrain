@@ -1,9 +1,11 @@
 import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import fixture from '../../../prototype/protocol/fixtures/snapshot.json' with { type: 'json' };
-import type { Accepted, Command, Rejected, CornerTerrainQuery, CornerTerrainPreview, SpatialQuery, SpatialPreview } from '../generated/contracts.ts';
+import type { Accepted, Command, Rejected, CornerTerrainQuery, CornerTerrainPreview, SpatialQuery, SpatialPreview, PresenceParticipant } from '../generated/contracts.ts';
 
 type DeepReadonly<T> = T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T;
 export type ReadState = DeepReadonly<Snapshot>;
+// The participants connected to the session now (server order: owners, operators, observers).
+export type Participants = readonly Readonly<PresenceParticipant>[];
 export type ConnectionStatus = 'loading' | 'ready' | 'disconnected' | 'accessRequired' | 'incompatible';
 // A quote refused because funds would leave the range the server can record (ECON-D033).
 export class MoneyLimitError extends Error {}
@@ -17,6 +19,7 @@ export interface SessionClient {
   readonly mode: 'fixture' | 'remote';
   subscribe(listener: (state: ReadState) => void): () => void;
   subscribeStatus?(listener: (status: ConnectionStatus) => void): () => void;
+  subscribePresence?(listener: (participants: Participants) => void): () => void;
   readonly unresolved?: boolean;
   send(command: Command): Promise<Accepted | Rejected>;
   previewFleetTrade?(query:import('../generated/contracts.ts').FleetTradeQuery,signal:AbortSignal):Promise<import('../generated/contracts.ts').FleetTradePreview>;
@@ -72,6 +75,7 @@ export function createFixtureService(delays = { normal: 180, delayed: 900 }) {
       connections.add(listeners);
       return {
         mode: 'fixture', participantId: 'fixture-owner', role: 'owner',
+        subscribePresence(listener) { listener([{ participantId: 'fixture-owner', role: 'owner' }]); return () => {}; },
         subscribe(listener) {
           if (disposed) throw new Error('Connection disposed');
           listeners.add(listener);

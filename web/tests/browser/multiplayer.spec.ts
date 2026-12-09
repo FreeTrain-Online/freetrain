@@ -1,4 +1,4 @@
-import { bootstrap,openPanel,ready,selectStation,selectTrain } from './browser-helpers.ts';
+import { bootstrap,closePanel,openPanel,ready,selectStation,selectTrain } from './browser-helpers.ts';
 import { expect,test,type Page } from './fixtures.ts';
 
 test('independent browsers share edits; reconnect and hidden tabs preserve the shared world', { tag: '@smoke' }, async ({ browser }) => {
@@ -14,6 +14,15 @@ test('independent browsers share edits; reconnect and hidden tabs preserve the s
     expect(alice.participantId).not.toBe(bob.participantId);
     expect(alice.serverIncarnation).toBe(bob.serverIncarnation); expect(alice.worldEpoch).toBe(bob.worldEpoch);
     await expect(a.getByTestId('participant-role')).toHaveText('Owner');
+    // The toolbar counts connected players; the Session panel lists them with roles.
+    for (const page of [a, b]) await expect(page.getByTestId('participant-count')).toHaveText('2');
+    await expect(a.locator('.session-presence')).toHaveAccessibleName('Session: 2 connected');
+    await a.locator('.session-presence').click();
+    await expect(a.getByTestId('session-participants').locator('li')).toHaveCount(2);
+    await expect(a.locator(`[data-participant-id="${alice.participantId}"]`)).toContainText('(you)');
+    await expect(a.locator(`[data-participant-id="${bob.participantId}"]`)).not.toContainText('(you)');
+    await expect(a.locator(`[data-participant-id="${bob.participantId}"] .participant-role`)).toHaveText('Owner');
+    await closePanel(a);
     if (!alice.snapshot.paused) await a.getByRole('button', { name: 'Pause', exact: false }).click();
     await expect(b.getByTestId('clock-state')).toHaveText('Paused');
     await selectTrain(a); await selectTrain(b);
@@ -36,6 +45,7 @@ test('independent browsers share edits; reconnect and hidden tabs preserve the s
     await expect(a.getByTestId('clock-state')).toHaveText('Running');
     await a.getByRole('button', { name: 'Pause', exact: false }).click();
     await expect(a.getByTestId('clock-state')).toHaveText('Paused');
+    await b.close(); await expect(a.getByTestId('participant-count')).toHaveText('1');
     expect(errors).toEqual([]);
   } finally { await first.close(); await second.close(); }
 });

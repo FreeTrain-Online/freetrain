@@ -1801,6 +1801,9 @@
         },
         {
           "$ref": "#/$defs/DepartureBell"
+        },
+        {
+          "$ref": "#/$defs/Presence"
         }
       ]
     },
@@ -1902,6 +1905,48 @@
       },
       "required": [
         "type"
+      ]
+    },
+    "Presence": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Opt-in (presence=true on the session socket): every participant connected now, owners first, then operators and observers, each by ID. Sent after the join and whenever the roster changes.",
+      "properties": {
+        "type": {
+          "const": "presence"
+        },
+        "participants": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/PresenceParticipant"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "participants"
+      ]
+    },
+    "PresenceParticipant": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "participantId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "enum": [
+            "owner",
+            "operator",
+            "observer"
+          ]
+        }
+      },
+      "required": [
+        "participantId",
+        "role"
       ]
     },
     "SoundEvent": {

@@ -6,7 +6,7 @@
   // currentColor; the source's mid-grey (#808080) is currentColor at half opacity over the
   // button, or white at half opacity over black. Land, Road and Inspect have no ExAV art
   // and are drawn in the same grid (owner direction 8 December).
-  export const toolIconNames = ['track', 'slope', 'station', 'accessory', 'trainPlacement', 'trainTrading', 'trainDiagram', 'terrain', 'buildings', 'bulldozer', 'land', 'road', 'inspect', 'followClock', 'alwaysDay', 'alwaysNight'] as const;
+  export const toolIconNames = ['track', 'slope', 'station', 'accessory', 'trainPlacement', 'trainTrading', 'trainDiagram', 'terrain', 'buildings', 'bulldozer', 'land', 'road', 'inspect', 'followClock', 'alwaysDay', 'alwaysNight', 'players'] as const;
   export type ToolIconName = typeof toolIconNames[number];
   export const isToolIconName = (value: string): value is ToolIconName => (toolIconNames as readonly string[]).includes(value);
 </script>
@@ -46,6 +46,9 @@
     <path fill="none" stroke="currentColor" stroke-width="1.4" d="M8 .3v2.5M8 12.2v2.5M.8 7.5h2.5M12.7 7.5h2.5M2.91 2.41l1.77 1.77M11.32 10.82l1.77 1.77M13.09 2.41l-1.77 1.77M4.68 10.82l-1.77 1.77"/><circle fill="#fff" stroke="currentColor" stroke-opacity=".5" stroke-width=".9" cx="8" cy="7.5" r="3.7"/>
   {:else if name === 'alwaysNight'}<!-- DayNight.bmp #2 -->
     <path d="M0 0h16v15H0z"/><path fill="#fff" d="M3.5 1.2 4 3l1.8.5L4 4l-.5 1.8L3 4l-1.8-.5L3 3z"/><path fill="#fff" d="M4.63 10.23A5.3 5.3 0 1 0 11.7 3.53A4.9 4.9 0 0 1 4.63 10.23Z"/>
+  {:else if name === 'players'}<!-- Port-drawn: the session's connected-players indicator. -->
+    <path fill-opacity=".5" d="M11 1.2a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zM12.2 13.5V12A6 6 0 0 0 10 7.3 4.4 4.4 0 0 1 15.6 11.6v1.9z"/>
+    <circle cx="5.8" cy="4.2" r="2.8"/><path d="M.4 14.5v-1.7a5.4 5.4 0 0 1 10.8 0v1.7z"/>
   {/if}
 </svg>
 

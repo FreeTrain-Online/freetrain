@@ -240,7 +240,8 @@ public sealed partial class NetworkSession
     public FleetTradePreviewRead PreviewFleetTrade(FleetTradeQuery query) { lock (gate) return host.PreviewFleetTrade(query); }
     public RemovalPreviewRead PreviewRemoval(RemovalQuery query) { lock (gate) return host.PreviewRemoval(query); }
     public SpatialPreviewRead PreviewSpatial(SpatialQuery query) { lock (gate) return host.PreviewSpatial(query); }
-    public Peer? Connect(DateTimeOffset now, ParticipantContext? participant = null, string? accessCredential = null, bool appliedRevisions = false)
+    public Peer? Connect(DateTimeOffset now, ParticipantContext? participant = null, string? accessCredential = null, bool appliedRevisions = false,
+        bool presence = false)
     {
         lock (gate)
         {
@@ -252,8 +253,9 @@ public sealed partial class NetworkSession
             participant ??= new("operator-1");
             if (peers.ContainsKey(participant.ParticipantId) || peers.Count >= options.MaximumPeers) return null;
             participant = participant with { ConnectionId = Guid.NewGuid().ToString("N") };
-            var peer = new Peer(now, participant, accessCredential, appliedRevisions);
+            var peer = new Peer(now, participant, accessCredential, appliedRevisions, presence);
             peers.Add(participant.ParticipantId, peer);
+            NotifyPresence();
             host.RegisterParticipant(participant);
             var join = Join(participant) with { AppliedRevisions = appliedRevisions ? true : null };
             peer.Full = (new(host.LiveSnapshot(), now), join);
@@ -278,6 +280,7 @@ public sealed partial class NetworkSession
             peer.Awaiting = null;
             peer.LastSnapshot = null;
             peer.Stop.Cancel();
+            NotifyPresence();
             host.DisconnectParticipant(peer.Participant);
             if (!HasOperators) disconnectedAt ??= now;
         }

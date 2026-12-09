@@ -1,0 +1,17 @@
+{
+  "type": "presence",
+  "participants": [
+    {
+      "participantId": "operator-1",
+      "role": "owner"
+    },
+    {
+      "participantId": "local-6f2a43170b8e4c1d9a5f3e2b1c0d9e8f",
+      "role": "operator"
+    },
+    {
+      "participantId": "viewer",
+      "role": "observer"
+    }
+  ]
+}

@@ -196,7 +196,7 @@ policy, including list/download, even if service permissions are broader.
 | `save-slot`, `write-save`, `load-save` / SaveControls | Saves panel: slots 1–3 and checkpoint; Save/Load | Owner-only current frontend policy; checkpoint read-only; empty slots cannot load; busy feedback retained |
 | `download-save`, `upload-save` / SaveControls | Saves panel; download and labeled JSON file input | Owner-only frontend policy; upload max 1 MiB, clear file input after selection; invalid data leaves world intact |
 | `replace-world` / SaveControls | Modal over Saves; shared consequence and explicit Confirm load/Cancel | Owner, current epoch, slot/file captured; load/upload replaces shared game, clears input and starts paused; no automatic retries |
-| `session`, `reconnect`, `leave` / App → model | Session panel shows confirmed connection/role and unresolved result; reconnect and Leave | Reconnect unavailable during leave; leave blocked during save; mute audio/clear secret; Retry leave after failure |
+| `session`, `reconnect`, `leave` / App → model | Toolbar launcher shows the connected-player count; Session panel lists connected players and roles (own row marked) with Reconnect and Leave; unresolved results are posted as messages | Reconnect unavailable during leave; leave blocked during save; mute audio/clear secret; Retry leave after failure |
 | `connect`, `retry`, `retry-leave`, `reload` / App, remote client | Mandatory session gate; access-key form / recovery actions | Automatic discovery/join remains; empty key allowed only when anonymousAccess is true; incompatible requires update/reload |
 
 `game` is a menu (since P9-03, one of four menu launchers), the other launchers open one panel. On narrow layouts the Menu list

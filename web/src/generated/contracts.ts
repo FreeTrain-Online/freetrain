@@ -54,7 +54,8 @@ export type WireMessage =
   | SoundEvent
   | StateChunk
   | SessionOffer
-  | DepartureBell;
+  | DepartureBell
+  | Presence;
 export type Counter = string;
 export type Money = string;
 export type Heading = number;
@@ -3068,6 +3069,20 @@ export interface DepartureBell {
   platformId: Counter;
   bell: Definition;
   location: Position;
+}
+/**
+ * Opt-in (presence=true on the session socket): every participant connected now, owners first, then operators and observers, each by ID. Sent after the join and whenever the roster changes.
+ */
+export interface Presence {
+  type: "presence";
+  /**
+   * @maxItems 256
+   */
+  participants: PresenceParticipant[];
+}
+export interface PresenceParticipant {
+  participantId: string;
+  role: "owner" | "operator" | "observer";
 }
 export interface SpatialQuery {
   expectedWorldEpoch: Counter;

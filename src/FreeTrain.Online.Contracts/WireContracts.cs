@@ -90,6 +90,7 @@ public sealed class DecimalInt128Converter : JsonConverter<Int128>
 [JsonDerivedType(typeof(DepartureBellMessage), "departureBell")]
 [JsonDerivedType(typeof(StateChunkMessage), "stateChunk")]
 [JsonDerivedType(typeof(SessionOfferMessage), "sessionOffer")]
+[JsonDerivedType(typeof(PresenceMessage), "presence")]
 public abstract record WireMessage;
 
 public sealed record StateChunkMessage(string TransferId, long WorldEpoch, long Revision, int Index, int Count,
@@ -98,6 +99,10 @@ public sealed record SessionOfferMessage(int ProtocolVersion, string ContentVers
     string SessionId, string ParticipantId, string Role, long WorldEpoch, string Ruleset, RequiredPackRead[] RequiredPacks) : WireMessage;
 public sealed record StateTransferPayload(WireMessage Message, PackedTerrainRead? PackedTerrain);
 
+// Opt-in (`presence=true` on the session socket): the participants connected now, sent
+// after the join and again whenever one connects or disconnects. Coalesced, never queued.
+public sealed record PresenceRead(string ParticipantId, string Role);
+public sealed record PresenceMessage(PresenceRead[] Participants) : WireMessage;
 public sealed record SoundEventMessage(string EventId, long WorldEpoch, string Kind) : WireMessage;
 public sealed record EffectsBaselineMessage(long WorldEpoch, string LiveEpoch, long PublicationSequence);
 public sealed record DepartureBellMessage(long WorldEpoch, string LiveEpoch, long PublicationSequence, int EffectOrdinal,

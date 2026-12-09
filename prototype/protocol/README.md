@@ -304,6 +304,18 @@ remain associated with their request IDs. A stalled peer or an exhausted
 ordered queue closes that connection. The browser reconnects with backoff and
 applies a fresh join.
 
+## Presence
+
+The browser opts in with `presence=true` on the WebSocket URL. Such a peer
+receives `{"type":"presence","participants":[{"participantId":"operator-1","role":"owner"}, …]}`
+after its join has been delivered (or applied, with applied state credit), and
+again whenever a participant connects or disconnects. The list is every peer
+connected now, owners first, then operators and observers, each ordered by
+participant ID. Changes are coalesced into one pending flag per peer, never
+queued, so roster churn cannot exhaust the ordered output, and a peer always
+receives the current list. Peers that do not opt in never receive it, so this
+is an additive extension of protocol 18.
+
 ## P3-04 terrain transport
 
 `terrain-state-1` / `terrain-content-1` selects the exact bundled pack/hash in

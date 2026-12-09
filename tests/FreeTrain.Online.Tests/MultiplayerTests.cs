@@ -23,6 +23,34 @@ public class MultiplayerTests
     private static string Json(object value) => JsonSerializer.Serialize(value, NetworkSession.Json);
 
     [Fact]
+    public void Presence_is_opt_in_follows_the_join_and_coalesces_roster_changes()
+    {
+        var session = PrototypeNetwork.Create(new());
+        var legacy = session.Connect(Now, new("legacy", ParticipantRole.Operator))!;
+        var owner = session.Connect(Now, new("owner"), presence: true)!;
+        Assert.IsType<JoinMessage>(Assert.IsAssignableFrom<WireMessage>(Next(owner)));
+        Assert.Equal(["owner:owner", "legacy:operator"], Roster(Next(owner)));
+        Assert.Null(Next(owner));
+        // Two changes before the owner reads its output produce one current list.
+        var viewer = session.Connect(Now, new("viewer", ParticipantRole.Observer), presence: true)!;
+        var helper = session.Connect(Now, new("helper", ParticipantRole.Operator))!;
+        Assert.Equal(["owner:owner", "helper:operator", "legacy:operator", "viewer:observer"], Roster(Next(owner)));
+        Assert.Null(Next(owner));
+        session.Disconnect(helper, Now);
+        Assert.Equal(["owner:owner", "legacy:operator", "viewer:observer"], Roster(Next(owner)));
+        // The joining peer hears the roster only after its own join.
+        Assert.IsType<JoinMessage>(Next(viewer));
+        Assert.Equal(["owner:owner", "legacy:operator", "viewer:observer"], Roster(Next(viewer)));
+        // A peer that did not opt in never receives presence.
+        Assert.IsType<JoinMessage>(Next(legacy));
+        Assert.Null(Next(legacy));
+
+        WireMessage? Next(NetworkSession.Peer peer) => session.TryReadOutput(peer, out var message) ? message : null;
+        static string[] Roster(WireMessage? message) =>
+            Assert.IsType<PresenceMessage>(message).Participants.Select(p => $"{p.ParticipantId}:{p.Role}").ToArray();
+    }
+
+    [Fact]
     public void Revocable_credentials_bind_identity_role_and_server_incarnation()
     {
         var session = PrototypeNetwork.Create(new());

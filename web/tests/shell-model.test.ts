@@ -1,5 +1,6 @@
 import { createFixtureService, type ReadState, type SessionClient } from '../src/lib/session-client.ts';
 import { createShellModel } from '../src/lib/shell-model.ts';
+import { participantLabel } from '../src/lib/participants.ts';
 import type { Accepted, Snapshot } from '../src/generated/contracts.ts';
 
 function assert(condition: unknown, message = 'Assertion failed'): asserts condition {
@@ -17,6 +18,25 @@ function setup() {
   const model = createShellModel(() => service.connect(), 'en', 1);
   return { service, model };
 }
+
+Deno.test('session roster follows the connection and clears on leave', async () => {
+  const { model } = setup();
+  try {
+    await until(() => model.state.connection === 'ready');
+    assert(JSON.stringify(model.state.participants) === '[{"participantId":"fixture-owner","role":"owner"}]');
+    model.reconnect();
+    assert(model.state.participants === undefined);
+    await until(() => model.state.connection === 'ready' && model.state.participants?.length === 1);
+    await model.leave(async () => {});
+    assert(model.state.participants === undefined);
+  } finally { model.dispose(); }
+});
+
+Deno.test('participant labels keep configured names and shorten anonymous local IDs', () => {
+  assert(participantLabel('operator-1', 'Local player {id}') === 'operator-1');
+  assert(participantLabel('local-6f2a43170b8e4c1d9a5f3e2b1c0d9e8f', 'Local player {id}') === 'Local player 6F2A');
+  assert(participantLabel('local-host', 'Local player {id}') === 'local-host');
+});
 
 Deno.test('delayed confirmation leaves confirmed state unchanged and blocks duplicate submission', async () => {
   const { service, model } = setup();

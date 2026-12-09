@@ -111,7 +111,7 @@ export class SessionObservation {
         this.receipts.set(message.requestId, message);
         if (this.receipts.size > 256) this.receipts.delete(this.receipts.keys().next().value!);
         break;
-      case 'soundEvent': case 'departureBell': break;
+      case 'soundEvent': case 'departureBell': case 'presence': break;
       default: throw new Error(`unexpected server message ${message.type}`);
     }
   }

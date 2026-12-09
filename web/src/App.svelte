@@ -78,6 +78,7 @@
   import { panels, menuBar, menuGroups, menuShortcut, type FleetTab, type MenuBarId, type MenuItem, type Panel, type Tool, type ToolEntry } from './lib/game-ui.ts';
   import { dayNightChoices, dayNightLabelKeys, loadAppearanceChoice } from './lib/appearance.ts';
   import ToolIcon from './ToolIcon.svelte';
+  import { participantLabel } from './lib/participants.ts';
   const icon = '/assets/FTOicon.png';
   // P9-D018: ExAV embeds these plugin bitmaps but never shows them (P9-F012).
   const bankIcon = '/assets/menu-bank.png', securitiesIcon = '/assets/menu-securities.png';
@@ -230,6 +231,7 @@
   const mixed = $derived(!!read && isMixedWorld(read));
   const reference = $derived(isReferenceWorld(read) || terrain || mixed);
   const worldHint = $derived(mixed ? text.mixedWorldHint : terrain ? text.terrainWorldHint : text.referenceWorldHint);
+  const presenceLabel = $derived(view.participants ? text.sessionPresence.replace('{count}', String(view.participants.length)) : text.session);
   const clockDisabled = $derived(saveBusy || view.pending || view.connection !== 'ready' || !live || view.role === 'observer');
   const disabled = $derived(reference || clockDisabled);
   const draftStation = $derived(read?.mixed?.stationGraph?.buildings.find(item=>item.id===view.draftStationId) ?? read?.stations.find(item => item.id === view.draftStationId));
@@ -604,7 +606,10 @@
       {/if}
       <strong class="cash-summary" data-testid="current-funds" aria-label={`${text.cash}: ¥${new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}`} title={`${text.cash}: ¥${new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}`}>¥{new Intl.NumberFormat(view.locale).format(BigInt(read!.cash))}</strong>
       <div class="bar-end">
-        <button aria-controls="primary-panel" aria-expanded={panel === 'session'} onclick={event => openPanel('session', event.currentTarget)}>{text.session} · <span data-testid="participant-role">{text[view.role!]}</span></button>
+        <!-- The Session panel's launcher shows how many players are connected to this world. -->
+        <button class="session-presence" aria-controls="primary-panel" aria-expanded={panel === 'session'} aria-label={presenceLabel} title={presenceLabel}
+          onclick={event => openPanel('session', event.currentTarget)}><ToolIcon name="players" /><span data-testid="participant-count">{view.participants?.length ?? '–'}</span></button>
+        <span class="sr-only" data-testid="participant-role">{text[view.role!]}</span>
         <span class="sr-only" data-testid="connection">{text[view.connection]}</span>
       </div>
     </div>
@@ -793,9 +798,21 @@
         {:else if panel === 'holdings'}
           <StockHoldings {view} onmarket={(id:string|undefined,source?:HTMLElement)=>{sharesSelection=id;openPanel('shares',source);}}/>
         {:else if panel === 'session'}
-          {#if reference}<p>{worldHint}</p>{/if}
           {#if read?.ruleset==='prototype-reference-1'}<p data-testid="compatibility-mode">{text.temporaryReferenceWorld}</p>{/if}
-          <p>{text[view.connection]} · {view.role ? text[view.role] : ''}</p><p>{text[view.feedback]}</p><button disabled={saveBusy || view.pending} onclick={() => request(model.reconnect)}>{text.reconnect}</button><button disabled={saveBusy} onclick={leave}>{text.leaveGame}</button>
+          {#if view.connection !== 'ready'}<p>{text[view.connection]}</p>{/if}
+          {#if view.participants}
+            <h3>{text.sessionPlayers.replace('{count}', String(view.participants.length))}</h3>
+            <ul class="participant-list" data-testid="session-participants">
+              {#each view.participants as participant (participant.participantId)}
+                {@const self = participant.participantId === view.participantId}
+                <li data-participant-id={participant.participantId} data-role={participant.role} class:self>
+                  <span class="participant-name">{participantLabel(participant.participantId, text.localParticipant)}{#if self}<span class="participant-you">{text.participantYou}</span>{/if}</span>
+                  <span class="participant-role">{text[participant.role]}</span>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+          <div class="form-actions"><button disabled={saveBusy || view.pending} onclick={() => request(model.reconnect)}>{text.reconnect}</button><button disabled={saveBusy} onclick={leave}>{text.leaveGame}</button></div>
         {:else if panel === 'help'}
           <p>{text.mapHelp}</p><p>{text.toolShortcuts}</p><p>{text.toolbarHelp}</p>
           {#if reference}<p>{worldHint}</p>{#if terrain||mixed}<h3>{text.stationTask}</h3><p>{text.stationBuildingHelp}</p><p>{text.stationServicePending}</p><h3>{text.landTask}</h3><p>{text.landHelp}</p><p>{text.landInspectHelp}</p><p>{text.groundHelp}</p><p>{text.forestPlantHelp}</p><h3>{text.trackTask}</h3><p>{text.railHelp}</p><p>{text.railHeuristicHelp}</p><p>{text.railRemovalHelp}</p><p>{text.railCutHelp}</p><h3>{text.stationaryTask}</h3><p>{text.stationaryHelp}</p><p>{text.stationaryRules}</p><p>{text.stationaryRemovalHelp}</p><h3>{text.speedTask}</h3><p>{text.speedHelp}</p><p>{text.speedRules}</p><p>{text.speedRemovalHelp}</p><h3>{text.poleTask}</h3><p>{text.poleHelp}</p><p>{text.poleRules}</p><p>{text.poleRemovalHelp}</p><h3>{text.signalTask}</h3><p>{text.signalHelp}</p><p>{text.signalRules}</p><p>{text.signalRemovalHelp}</p><h3>{text.garageTask}</h3><p>{text.garageDescription}</p><p>{text.garageHelp}</p><p>{text.garageRules}</p><p>{text.garageRemovalHelp}</p><h3>{text.tunnelTask}</h3><p>{text.tunnelDescription}</p><p>{text.tunnelHelp}</p><p>{text.tunnelRules}</p><p>{text.tunnelRemovalHelp}</p><h3>{text.girderTask}</h3><p>{text.girderDescription}</p><p>{text.girderHelp}</p><p>{text.girderRules}</p><p>{text.girderRemovalHelp}</p><h3>{text.bridgeTask}</h3><p>{text.bridgeDescription}</p><p>{text.bridgeHelp}</p><p>{text.bridgeRules}</p><p>{text.bridgeRemovalHelp}</p><h3>{text.slopeTask}</h3><p>{text.slopeHelp}</p><p>{text.slopeRemovalHelp}</p><p>{text.slopeGhostHelp}</p>{/if}

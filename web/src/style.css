@@ -33,6 +33,14 @@ input[type="range"] { padding: 0; }
 /* P9-05-A07: the game time opens the day/night sub-panel; its icon shows the current choice. */
 :where(button).clock-summary { display: inline-flex; align-items: center; gap: 4px; --tool-icon-width: 16px; --tool-icon-height: 15px; }
 :where(button).clock-summary [data-testid="game-time"] { overflow: hidden; text-overflow: ellipsis; }
+.session-presence { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; --tool-icon-width: 16px; --tool-icon-height: 15px; }
+.participant-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.participant-list li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.participant-list .participant-name { overflow-wrap: anywhere; }
+.participant-list .self .participant-name { font-weight: 600; }
+.participant-list .participant-you, .participant-list .participant-role { color: var(--muted); font-weight: normal; }
+.participant-list .participant-you { margin-inline-start: .3em; }
+.participant-list .participant-role { flex-shrink: 0; }
 [data-testid="menu-game-time"] { white-space: pre; }
 /* Shrinks before every other bar item; the title keeps the full text. */
 .halt-reason { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--danger); font-weight: 600; }
