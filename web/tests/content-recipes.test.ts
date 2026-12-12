@@ -1,4 +1,4 @@
-import { RecipeImageCache, instantiate, traversal, composeTrain, validateCatalog, halfBlend, type RenderCatalog, type Recipe } from '../src/lib/content-recipes.ts';
+import { RecipeImageCache, RasterCache, instantiate, traversal, composeTrain, validateCatalog, halfBlend, type RenderCatalog, type Recipe } from '../src/lib/content-recipes.ts';
 import { objectOrigin } from '../src/lib/object-provenance.ts';
 import { catalogItems } from '../src/lib/building-catalog.ts';
 import stationaryTypes from '../src/generated/stationary-types.json' with { type: 'json' };
@@ -73,3 +73,30 @@ Deno.test('asset readiness deduplicates concurrent decodes and evicts failures f
   await Promise.allSettled([cache.get(media),cache.get(media)]);assert(attempts===1);
   await Promise.all([cache.get(media),cache.get(media)]);assert(attempts===2);
 });
+
+function withCanvases(run:(canvases:{width:number;height:number}[])=>Promise<void>|void) {
+  const descriptor=Object.getOwnPropertyDescriptor(globalThis,'OffscreenCanvas'),canvases:{width:number;height:number}[]=[];
+  const context=()=>{let scale=1;return new Proxy({setTransform:(a:number)=>{scale=a;},getTransform:()=>({a:scale})},{get:(t,k)=>Reflect.get(t,k)??(()=>{})}) as unknown as CanvasRenderingContext2D;};
+  class Canvas {private ctx=context();constructor(public width:number,public height:number){canvases.push(this);}getContext(){return this.ctx;}}
+  Object.defineProperty(globalThis,'OffscreenCanvas',{configurable:true,writable:true,value:Canvas});
+  return Promise.resolve(run(canvases)).finally(()=>{if(descriptor)Object.defineProperty(globalThis,'OffscreenCanvas',descriptor);else Reflect.deleteProperty(globalThis,'OffscreenCanvas');});
+}
+Deno.test('raster cache evicts the least recently used raster past its budget',()=>withCanvases(()=>{
+  const cache=new RasterCache(3*4*100),draws:string[]=[],get=(key:string)=>cache.get(key,10,10,()=>draws.push(key));
+  const a=get('a');get('b');get('c');assert(get('a')===a,'A hit returns the same raster');
+  get('d');equal(draws,['a','b','c','d']);
+  get('a');get('c');equal(draws,['a','b','c','d'],'Recently used rasters survive');
+  get('b');equal(draws,['a','b','c','d','b'],'The least recently used raster was evicted');
+  equal(cache.get('huge',4096,1025,()=>{}),undefined);
+}));
+Deno.test('scaled sprite crops survive across scenes prepared from one image cache',()=>withCanvases(async canvases=>{
+  const images=new RecipeImageCache(async media=>{const b=Object.values(c.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;return {image:{} as CanvasImageSource,width:b.width,height:b.height};});
+  const layers=instantiate(byHandler('road'),'1',[0,0,0]),view={x:.25,y:0,zoom:1.5},variant={season:'spring',night:false} as const;
+  const ctx=new OffscreenCanvas(1,1).getContext('2d')! as unknown as CanvasRenderingContext2D,before=canvases.length;
+  const first=await images.ready(c,layers,variant);first.paintNormal(ctx,view,layers[0],true);
+  equal(canvases.length,before+1);
+  const next=await images.ready(c,layers,variant);next.paintNormal(ctx,view,layers[0],true);
+  equal(canvases.length,before+1);
+  const night=await images.ready(c,layers,{season:'spring',night:true});night.paintNormal(ctx,view,layers[0],true);
+  equal(canvases.length,before+2);
+}));

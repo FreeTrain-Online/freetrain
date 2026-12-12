@@ -85,10 +85,36 @@ async function browserDecode(media:Media):Promise<SpriteImage> {
     return {image,width:image.naturalWidth,height:image.naturalHeight};
   } finally { URL.revokeObjectURL(url); }
 }
+/** Rasters by key within a byte budget, evicting the least recently used. */
+export class RasterCache {
+  private rasters=new Map<string,{image:OffscreenCanvas;bytes:number}>();
+  private bytes=0;
+  constructor(private budget=64*1024*1024) {}
+  /** Undefined for a single raster above 16 MiB: the caller paints directly. */
+  get(key:string,width:number,height:number,draw:(paint:OffscreenCanvasRenderingContext2D)=>void):OffscreenCanvas|undefined {
+    const bytes=width*height*4;if(bytes>16*1024*1024)return;
+    const cached=this.rasters.get(key);
+    if(cached){this.rasters.delete(key);this.rasters.set(key,cached);return cached.image;}
+    while(this.bytes+bytes>this.budget&&this.rasters.size) {
+      const first=this.rasters.keys().next().value!;this.bytes-=this.rasters.get(first)!.bytes;this.rasters.delete(first);
+    }
+    // CPU-backed on purpose. Chrome accelerates only large 2D canvases, so crops
+    // would land on either side by size. Drawing a GPU raster into a CPU-backed
+    // target (small compositor scratch and mask canvases) reads it back per
+    // call, about 35x slower; CPU rasters are cheap into either kind.
+    const image=new OffscreenCanvas(width,height);draw(image.getContext('2d',{willReadFrequently:true})!);
+    this.rasters.set(key,{image,bytes});this.bytes+=bytes;return image;
+  }
+}
 /** Concurrent requests share a decode; failed loads can be retried. Owned by a
  * catalog consumer, so a replaced world/catalog cannot reuse stale readiness. */
 export class RecipeImageCache {
   private pending=new Map<string,Promise<SpriteImage>>();
+  /** Scaled sprite crops at subpixel phases, shared by every ReadyScene made
+   * here. Each publication prepares a new scene; sharing keeps the crops it
+   * would otherwise rasterize again on its first frames. Keys carry image
+   * identity, so variants and catalog extensions cannot collide. */
+  private crops=new RasterCache();
   constructor(private decode:Decoder=browserDecode) {}
   get(media:Media):Promise<SpriteImage> {
     safeMedia(media); const key=media.url+'#'+media.sha256;
@@ -109,7 +135,7 @@ export class RecipeImageCache {
         images.set(id,loaded);
       }));
     }));
-    return new ReadyScene(catalog,layers,variant,images);
+    return new ReadyScene(catalog,layers,variant,images,this.crops);
   }
 }
 export interface RecipeOptions { height?:number; angle?:number; slope?:number; selectors?:Record<string,number|boolean> }
@@ -183,24 +209,22 @@ const imageIds=new WeakMap<object,number>();let nextImageId=0;
 export class ReadyScene {
   private normalImages=new Map<string,CanvasImageSource>();
   private frameKeys=new WeakMap<object,string>();
-  private scaledFrames=new Map<string,{image:OffscreenCanvas;bytes:number}>();
-  private scaledBytes=0;
-  constructor(private catalog:RenderCatalog, readonly layers:readonly Layer[], readonly variant:Variant, private images:Map<string,SpriteImage>) {}
+  constructor(private catalog:RenderCatalog, readonly layers:readonly Layer[], readonly variant:Variant, private images:Map<string,SpriteImage>,private crops=new RasterCache()) {}
   private normalImage(id:string):CanvasImageSource {
     let image=this.normalImages.get(id);
     if(!image){image=this.images.get(id)?.image;if(!image)throw new Error('Scene assets not ready');this.normalImages.set(id,image);}
     return image;
   }
-  private frameKey(f:Frame):string {
-    let base=this.frameKeys.get(f);if(!base){base=f.surfaceSet!+'/'+f.rectangle!.join(',');this.frameKeys.set(f,base);}
-    return base;
-  }
   /** Names a layer's source pixels. Rasters keyed by it can outlive this scene,
    * so it includes the decoded image's identity, not just its surface set id. */
   spriteKey(l:Layer):string {
-    const image=this.normalImage(l.frame.surfaceSet!);
-    let id=imageIds.get(image);if(id===undefined){id=++nextImageId;imageIds.set(image,id);}
-    return this.frameKey(l.frame)+'#'+id;
+    const f=l.frame;let key=this.frameKeys.get(f);
+    if(!key) {
+      const image=this.normalImage(f.surfaceSet!);
+      let id=imageIds.get(image);if(id===undefined){id=++nextImageId;imageIds.set(image,id);}
+      key=f.surfaceSet!+'/'+f.rectangle!.join(',')+'#'+id;this.frameKeys.set(f,key);
+    }
+    return key;
   }
   /** Draws a layer's crop into a raster at a subpixel phase, as paintNormal's
    * pixel-stable path caches it. */
@@ -217,18 +241,9 @@ export class ReadyScene {
       // This avoids GPU nearest-neighbor tie rounding changing as the same
       // scaled sprite moves across a large canvas, and makes scroll reuse exact.
       const dpr=ctx.getTransform().a,scale=view.zoom*dpr,[ix,fx]=pixelPhase(left*dpr),[iy,fy]=pixelPhase(top*dpr);
-      const key=this.frameKey(f)+'/'+[scale,fx,fy].join(','),width=Math.ceil(w*scale+fx),height=Math.ceil(h*scale+fy),bytes=width*height*4;
-      if(bytes<=16*1024*1024) {
-        let cached=this.scaledFrames.get(key);
-        if(!cached) {
-          while(this.scaledBytes+bytes>64*1024*1024&&this.scaledFrames.size) {
-            const first=this.scaledFrames.keys().next().value!;this.scaledBytes-=this.scaledFrames.get(first)!.bytes;this.scaledFrames.delete(first);
-          }
-          const raster=new OffscreenCanvas(width,height);
-          this.rasterize(raster.getContext('2d')!,l,fx,fy,scale);cached={image:raster,bytes};this.scaledFrames.set(key,cached);this.scaledBytes+=bytes;
-        }
-        ctx.drawImage(cached.image,ix/dpr,iy/dpr,width/dpr,height/dpr);return;
-      }
+      const width=Math.ceil(w*scale+fx),height=Math.ceil(h*scale+fy);
+      const crop=this.crops.get(this.spriteKey(l)+'/'+[scale,fx,fy].join(','),width,height,paint=>this.rasterize(paint,l,fx,fy,scale));
+      if(crop){ctx.drawImage(crop,ix/dpr,iy/dpr,width/dpr,height/dpr);return;}
     }
     ctx.drawImage(image,sx,sy,w,h,left,top,w*view.zoom,h*view.zoom);
   }

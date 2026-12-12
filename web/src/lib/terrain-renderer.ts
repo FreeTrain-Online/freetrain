@@ -8,7 +8,7 @@ import { terrainLookup, terrainChangedColumns } from './terrain-state.ts';
 // TerraceVoxel.draw and ColorMap. Original authors; LGPL-2.1-or-later.
 import type { Position, TerrainOccupant } from '../generated/contracts.ts';
 import { WorldSpace, move, type Point } from './map-geometry.ts';
-import { RecipeImageCache, creekArtConnection, pixelPhase, type RenderCatalog, type Layer, type Variant, type ReadyScene, type View } from './content-recipes.ts';
+import { RecipeImageCache, RasterCache, creekArtConnection, pixelPhase, type RenderCatalog, type Layer, type Variant, type ReadyScene, type View } from './content-recipes.ts';
 import { isTerrainWorld, isMixedWorld, validSnapshot } from './world-identity.ts';
 import { RailwayRenderPlan, pickRailwayLocation, type RailwayTarget, type RailwayPickPolicy } from './railway-renderer.ts';
 import paletteData from './terrain-palettes.json' with { type: 'json' };
@@ -60,7 +60,7 @@ export class TerrainScene {
   private bounds=new WeakMap<Operation,Bounds>();
   // Clipped polygon and masked sprite rasters, shared by same-identity scenes.
   private shapeKeys=new WeakMap<Operation,string>();
-  private shapes={rasters:new Map<string,{image:OffscreenCanvas;bytes:number}>(),bytes:0};
+  private shapes=new RasterCache();
   private raster?:{image:OffscreenCanvas;spare?:OffscreenCanvas;view:View;width:number;height:number;dpr:number;drawn:number};
   private viewKey='';
   private cellCache=new Map<number,{signature:string;operations:Operation[]}>();
@@ -436,19 +436,6 @@ export class TerrainScene {
     }
     this.bounds.set(op,b);return b;
   }
-  /** Rasterizes once per key, evicting the oldest rasters past the budget. */
-  private shapeRaster(key:string,width:number,height:number,draw:(paint:OffscreenCanvasRenderingContext2D)=>void):OffscreenCanvas|undefined {
-    const bytes=width*height*4;if(bytes>16*1024*1024)return;
-    let cached=this.shapes.rasters.get(key);
-    if(!cached) {
-      while(this.shapes.bytes+bytes>64*1024*1024&&this.shapes.rasters.size) {
-        const first=this.shapes.rasters.keys().next().value!;this.shapes.bytes-=this.shapes.rasters.get(first)!.bytes;this.shapes.rasters.delete(first);
-      }
-      const image=new OffscreenCanvas(width,height);draw(image.getContext('2d')!);
-      cached={image,bytes};this.shapes.rasters.set(key,cached);this.shapes.bytes+=bytes;
-    }
-    return cached.image;
-  }
   private maskKey(op:Operation,b:Bounds):string {
     return (op.terrainMasks??[]).map(m=>[m.key,m.left-b.left,m.top-b.top].join(',')).join('/');
   }
@@ -459,7 +446,7 @@ export class TerrainScene {
     let shape=this.shapeKeys.get(op);
     if(!shape){shape=[op.color,op.edge??'',this.maskKey(op,b),...op.points.flatMap(p=>[p.x-b.left,p.y-b.top])].join('/');this.shapeKeys.set(op,shape);}
     const width=Math.ceil((b.right-b.left)*scale+fx),height=Math.ceil((b.bottom-b.top)*scale+fy);
-    const image=this.shapeRaster(shape+'/'+[scale,fx,fy].join(','),width,height,paint=>{
+    const image=this.shapes.get(shape+'/'+[scale,fx,fy].join(','),width,height,paint=>{
       this.clipTerrain(paint,op,(x,y)=>({x:(x-b.left)*scale+fx,y:(y-b.top)*scale+fy}),width,height);paint.beginPath();
       op.points.forEach((p,i)=>{const x=(p.x-b.left)*scale+fx,y=(p.y-b.top)*scale+fy;i?paint.lineTo(x,y):paint.moveTo(x,y);});
       paint.closePath();paint.fillStyle=op.color;paint.fill();
@@ -482,7 +469,7 @@ export class TerrainScene {
     const [ix,fx]=pixelPhase((view.x+b.left*view.zoom)*dpr),[iy,fy]=pixelPhase((view.y+b.top*view.zoom)*dpr);
     let masks=this.shapeKeys.get(op);if(masks===undefined){masks=this.maskKey(op,b);this.shapeKeys.set(op,masks);}
     const width=Math.ceil(w*scale+fx),height=Math.ceil(h*scale+fy);
-    const image=this.shapeRaster('sprite/'+this.ready.spriteKey(op.layer)+'/'+masks+'/'+[scale,fx,fy].join(','),width,height,paint=>{
+    const image=this.shapes.get('sprite/'+this.ready.spriteKey(op.layer)+'/'+masks+'/'+[scale,fx,fy].join(','),width,height,paint=>{
       this.clipTerrain(paint,op,(x,y)=>({x:(x-b.left)*scale+fx,y:(y-b.top)*scale+fy}),width,height);
       this.ready.rasterize(paint,op.layer,fx,fy,scale);
     });
