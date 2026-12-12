@@ -164,6 +164,28 @@ Deno.test('large mixed viewport publishes matching railway pixels and picks toge
   assert.equal(canvases.filter(c=>c.width===256&&c.height===288).length,1);
  }finally {if(descriptor)Object.defineProperty(globalThis,'OffscreenCanvas',descriptor);else Reflect.deleteProperty(globalThis,'OffscreenCanvas');}
 });
+Deno.test('rail-masked ground sprites build their clip once per phase and reuse it across frames and publications',async()=>{
+ const descriptor=Object.getOwnPropertyDescriptor(globalThis,'OffscreenCanvas');let canvases=0,rects=0,copies=0;
+ const context=()=>{let scale=1;return new Proxy({setTransform:(a:number)=>{scale=a;},getTransform:()=>({a:scale}),rect:()=>{rects++;},drawImage:()=>{copies++;}},{get:(t,k)=>Reflect.get(t,k)??(()=>{})}) as unknown as CanvasRenderingContext2D;};
+ class Canvas {private ctx=context();constructor(public width:number,public height:number){canvases++;}getContext(){return this.ctx;}}
+ Object.defineProperty(globalThis,'OffscreenCanvas',{configurable:true,writable:true,value:Canvas});
+ try {
+  // Above 16384 cells, so ground sprites take ReadyScene's pixel-stable path.
+  const s=flat(130,130);for(let v=2;v<20;v+=2)for(let h=1;h<10;h+=2)rail(s,h,v,1,(v*5+h)%28);
+  const images=cache(),scene=await TerrainScene.prepare(s,catalog,images,day,5),camera={x:40,y:120,zoom:1},ctx=context();ctx.setTransform(1.5,0,0,1.5,0,0);
+  const masked=(t:TerrainScene)=>[...t.viewportOperations(camera,480,400)].flat().filter(o=>'layer' in o&&o.terrainMasks?.length);
+  const ops=masked(scene);assert(ops.length>10,'Rails must mask neighboring ground sprites');
+  scene.paintOperations(ctx,camera,480,400,ops);
+  const allocated=canvases;assert(allocated>0&&rects>0);rects=0;copies=0;
+  for(let frame=0;frame<3;frame++)scene.paintOperations(ctx,camera,480,400,ops);
+  assert.equal(rects,0,'Repaints must not rebuild clip paths');assert.equal(canvases,allocated);assert(copies>0);
+  const next=await TerrainScene.prepare(structuredClone(s),catalog,images,day,5,scene);
+  next.paintOperations(ctx,camera,480,400,masked(next));
+  assert.equal(rects,0,'A publication of the same world reuses clipped sprites');assert.equal(canvases,allocated);
+  scene.paintOperations(ctx,{...camera,x:40.25},480,400,ops);
+  assert(rects>0&&canvases>allocated,'Another subpixel phase is rasterized separately');
+ }finally {if(descriptor)Object.defineProperty(globalThis,'OffscreenCanvas',descriptor);else Reflect.deleteProperty(globalThis,'OffscreenCanvas');}
+});
 Deno.test('S/W slope pier binding preserves the pinned second core crop, anchor and saved selector',async()=>{
  const recipe=catalog.renderRecipes.find(r=>r.id==='system:pier/slopeNE')!;
  assert.equal(recipe.sourceSymbol,'BridgePierVoxel.slopeNESprite');

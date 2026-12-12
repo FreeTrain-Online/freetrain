@@ -8,7 +8,7 @@ import { terrainLookup, terrainChangedColumns } from './terrain-state.ts';
 // TerraceVoxel.draw and ColorMap. Original authors; LGPL-2.1-or-later.
 import type { Position, TerrainOccupant } from '../generated/contracts.ts';
 import { WorldSpace, move, type Point } from './map-geometry.ts';
-import { RecipeImageCache, creekArtConnection, type RenderCatalog, type Layer, type Variant, type ReadyScene, type View } from './content-recipes.ts';
+import { RecipeImageCache, creekArtConnection, pixelPhase, type RenderCatalog, type Layer, type Variant, type ReadyScene, type View } from './content-recipes.ts';
 import { isTerrainWorld, isMixedWorld, validSnapshot } from './world-identity.ts';
 import { RailwayRenderPlan, pickRailwayLocation, type RailwayTarget, type RailwayPickPolicy } from './railway-renderer.ts';
 import paletteData from './terrain-palettes.json' with { type: 'json' };
@@ -58,8 +58,9 @@ export function inPolygon(p:Point,points:readonly Point[]):boolean {
 export class TerrainScene {
   private gridBuckets=new Map<string,string>();
   private bounds=new WeakMap<Operation,Bounds>();
-  private polygonKeys=new WeakMap<Operation,string>();
-  private polygons={rasters:new Map<string,{image:OffscreenCanvas;bytes:number}>(),bytes:0};
+  // Clipped polygon and masked sprite rasters, shared by same-identity scenes.
+  private shapeKeys=new WeakMap<Operation,string>();
+  private shapes={rasters:new Map<string,{image:OffscreenCanvas;bytes:number}>(),bytes:0};
   private raster?:{image:OffscreenCanvas;spare?:OffscreenCanvas;view:View;width:number;height:number;dpr:number;drawn:number};
   private viewKey='';
   private cellCache=new Map<number,{signature:string;operations:Operation[]}>();
@@ -132,8 +133,8 @@ export class TerrainScene {
       scene.gridKey=gridKey;scene.gridBuckets=new Map([...gridBuckets].map(([k,entries])=>[k,JSON.stringify(entries.map(e=>[e.mask.key,e.mask.left,e.mask.top,e.z,e.rail]))]));
       scene.cellCache=cellCache;scene.cacheIdentity=cacheIdentity;scene.heat=heat;scene.read=read as Snapshot;scene.space=space;scene.railway=railway;scene.stations=stations;scene.city=city;
       if(previous?.cacheIdentity===cacheIdentity) {
-        scene.bounds=previous.bounds;scene.polygonKeys=previous.polygonKeys;
-        scene.polygons=previous.polygons;
+        scene.bounds=previous.bounds;scene.shapeKeys=previous.shapeKeys;
+        scene.shapes=previous.shapes;
       }
       // The retained viewport builder shares this preparation's closure scope.
       // Keep reusable cache data, but release the previous scene so publications
@@ -435,30 +436,60 @@ export class TerrainScene {
     }
     this.bounds.set(op,b);return b;
   }
+  /** Rasterizes once per key, evicting the oldest rasters past the budget. */
+  private shapeRaster(key:string,width:number,height:number,draw:(paint:OffscreenCanvasRenderingContext2D)=>void):OffscreenCanvas|undefined {
+    const bytes=width*height*4;if(bytes>16*1024*1024)return;
+    let cached=this.shapes.rasters.get(key);
+    if(!cached) {
+      while(this.shapes.bytes+bytes>64*1024*1024&&this.shapes.rasters.size) {
+        const first=this.shapes.rasters.keys().next().value!;this.shapes.bytes-=this.shapes.rasters.get(first)!.bytes;this.shapes.rasters.delete(first);
+      }
+      const image=new OffscreenCanvas(width,height);draw(image.getContext('2d')!);
+      cached={image,bytes};this.shapes.rasters.set(key,cached);this.shapes.bytes+=bytes;
+    }
+    return cached.image;
+  }
+  private maskKey(op:Operation,b:Bounds):string {
+    return (op.terrainMasks??[]).map(m=>[m.key,m.left-b.left,m.top-b.top].join(',')).join('/');
+  }
   private paintPolygon(ctx:CanvasRenderingContext2D,view:View,op:Extract<Operation,{points:Point[]}>):boolean {
     if(typeof OffscreenCanvas==='undefined')return false;
     const b=this.operationBounds(op),dpr=ctx.getTransform().a,scale=view.zoom*dpr;
-    const px=(view.x+b.left*view.zoom)*dpr,py=(view.y+b.top*view.zoom)*dpr;
-    const ix=Math.floor(px+1e-7),iy=Math.floor(py+1e-7),fx=Math.max(0,Math.round((px-ix)*1e7)/1e7),fy=Math.max(0,Math.round((py-iy)*1e7)/1e7);
-    let shape=this.polygonKeys.get(op);
-    if(!shape){shape=[op.color,op.edge??'',...(op.terrainMasks??[]).map(m=>[m.key,m.left-b.left,m.top-b.top].join(',')),...op.points.flatMap(p=>[p.x-b.left,p.y-b.top])].join('/');this.polygonKeys.set(op,shape);}
-    const width=Math.ceil((b.right-b.left)*scale+fx),height=Math.ceil((b.bottom-b.top)*scale+fy),bytes=width*height*4;
-    if(bytes>16*1024*1024)return false;
-    const key=shape+'/'+[scale,fx,fy].join(',');let cached=this.polygons.rasters.get(key);
-    if(!cached) {
-      while(this.polygons.bytes+bytes>64*1024*1024&&this.polygons.rasters.size) {
-        const first=this.polygons.rasters.keys().next().value!;this.polygons.bytes-=this.polygons.rasters.get(first)!.bytes;this.polygons.rasters.delete(first);
-      }
-      const image=new OffscreenCanvas(width,height),paint=image.getContext('2d')!;
-      this.clipTerrain(paint as unknown as CanvasRenderingContext2D,op,(x,y)=>({x:(x-b.left)*scale+fx,y:(y-b.top)*scale+fy}),width,height);paint.beginPath();
+    const [ix,fx]=pixelPhase((view.x+b.left*view.zoom)*dpr),[iy,fy]=pixelPhase((view.y+b.top*view.zoom)*dpr);
+    let shape=this.shapeKeys.get(op);
+    if(!shape){shape=[op.color,op.edge??'',this.maskKey(op,b),...op.points.flatMap(p=>[p.x-b.left,p.y-b.top])].join('/');this.shapeKeys.set(op,shape);}
+    const width=Math.ceil((b.right-b.left)*scale+fx),height=Math.ceil((b.bottom-b.top)*scale+fy);
+    const image=this.shapeRaster(shape+'/'+[scale,fx,fy].join(','),width,height,paint=>{
+      this.clipTerrain(paint,op,(x,y)=>({x:(x-b.left)*scale+fx,y:(y-b.top)*scale+fy}),width,height);paint.beginPath();
       op.points.forEach((p,i)=>{const x=(p.x-b.left)*scale+fx,y=(p.y-b.top)*scale+fy;i?paint.lineTo(x,y):paint.moveTo(x,y);});
       paint.closePath();paint.fillStyle=op.color;paint.fill();
       if(op.edge){paint.strokeStyle=op.edge;paint.lineWidth=scale;paint.stroke();}
-      cached={image,bytes};this.polygons.rasters.set(key,cached);this.polygons.bytes+=bytes;
-    }
-    ctx.drawImage(cached.image,ix/dpr,iy/dpr,width/dpr,height/dpr);return true;
+    });
+    if(!image)return false;
+    ctx.drawImage(image,ix/dpr,iy/dpr,width/dpr,height/dpr);return true;
   }
-  private clipTerrain(ctx:CanvasRenderingContext2D,op:Pick<Operation,'terrainMasks'>,project:(x:number,y:number)=>Point,width:number,height:number) {
+  /** Ground sprites beside rails carry terrain masks. Rebuilding their clip
+   * path costs a regex scan and hundreds of rects, and the compositor replays
+   * these track beds under every moving train each frame, so cache the clipped
+   * sprite like paintPolygon does. This composes ReadyScene's pixel-stable
+   * crop at the same phase (all non-train sprites take that path), so it
+   * matches the uncached clip and copy. Like
+   * paintPolygon, a mask edge within ~1e-4 px of a pixel center (fractional
+   * dpr) can round to the other side of it than an uncached clip would. */
+  private paintMaskedSprite(ctx:CanvasRenderingContext2D,view:View,op:Extract<Operation,{layer:Layer}>):boolean {
+    if(typeof OffscreenCanvas==='undefined'||op.target.kind==='train')return false;
+    const b=this.operationBounds(op),[,,w,h]=op.layer.frame.rectangle!,dpr=ctx.getTransform().a,scale=view.zoom*dpr;
+    const [ix,fx]=pixelPhase((view.x+b.left*view.zoom)*dpr),[iy,fy]=pixelPhase((view.y+b.top*view.zoom)*dpr);
+    let masks=this.shapeKeys.get(op);if(masks===undefined){masks=this.maskKey(op,b);this.shapeKeys.set(op,masks);}
+    const width=Math.ceil(w*scale+fx),height=Math.ceil(h*scale+fy);
+    const image=this.shapeRaster('sprite/'+this.ready.spriteKey(op.layer)+'/'+masks+'/'+[scale,fx,fy].join(','),width,height,paint=>{
+      this.clipTerrain(paint,op,(x,y)=>({x:(x-b.left)*scale+fx,y:(y-b.top)*scale+fy}),width,height);
+      this.ready.rasterize(paint,op.layer,fx,fy,scale);
+    });
+    if(!image)return false;
+    ctx.drawImage(image,ix/dpr,iy/dpr,width/dpr,height/dpr);return true;
+  }
+  private clipTerrain(ctx:CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D,op:Pick<Operation,'terrainMasks'>,project:(x:number,y:number)=>Point,width:number,height:number) {
     // Separate clips make overlapping sprite masks a union of holes.
     for(const mask of op.terrainMasks??[]) {
       ctx.beginPath();ctx.rect(0,0,width,height);
@@ -481,8 +512,9 @@ export class TerrainScene {
       drawn++;
       if(clips&&!clips.some(c=>right>=c.left&&bottom>=c.top&&left<=c.right&&top<=c.bottom))continue;
       if('layer' in op) {
+        if(op.terrainMasks&&this.paintMaskedSprite(ctx,view,op))continue;
         if(op.terrainMasks){ctx.save();this.clipTerrain(ctx,op,(x,y)=>({x:view.x+x*view.zoom,y:view.y+y*view.zoom}),width,height);}
-        this.ready.paintNormal(ctx,view,op.layer,!!this.region&&op.target.kind!=='train');
+        this.ready.paintNormal(ctx,view,op.layer,op.target.kind!=='train');
         if(op.terrainMasks)ctx.restore();
         continue;
       }

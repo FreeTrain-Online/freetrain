@@ -3,7 +3,7 @@ import { TerrainScene, mountainPoints, treeOffset, mountainColor, terrainColor, 
 import { RecipeImageCache, type RenderCatalog, type Variant, type View } from '../src/lib/content-recipes.ts';
 import type { Snapshot } from '../src/generated/contracts.ts';
 import { WorldSpace, move } from '../src/lib/map-geometry.ts';
-import { TerrainViewport } from '../src/lib/terrain-viewport.ts';
+import { TerrainViewport, mergeDamage } from '../src/lib/terrain-viewport.ts';
 import { TrainCompositor } from '../src/lib/train-compositor.ts';
 import { TerrainOperationIndex } from '../src/lib/terrain-operation-index.ts';
 import { creekPreviewLayers, groundCatalogDefinitions, landQuery } from '../src/lib/land-edit.ts';
@@ -92,6 +92,42 @@ Deno.test('cold views and uncovered pans publish visible terrain and picks befor
  });
 });
 
+Deno.test('damage merging joins overlapping or adjacent regions and keeps distant ones apart',()=>{
+ equal(mergeDamage([]),[]);
+ equal(mergeDamage([{left:0,top:0,right:10,bottom:10},{left:300,top:200,right:320,bottom:220}]),[{left:0,top:0,right:10,bottom:10},{left:300,top:200,right:320,bottom:220}]);
+ equal(mergeDamage([{left:0,top:0,right:10,bottom:10},{left:15,top:0,right:30,bottom:10}]),[{left:0,top:0,right:30,bottom:10}]);
+ // The second merge grows the first region onto one it had already passed.
+ equal(mergeDamage([{left:0,top:0,right:10,bottom:10},{left:100,top:0,right:110,bottom:10},{left:5,top:5,right:105,bottom:8}]),[{left:0,top:0,right:110,bottom:10}]);
+});
+Deno.test('distant local edits repaint separate damage regions instead of their union',async()=>{
+ const {parseMessage,applyDelta,immutable}=await import('../src/lib/protocol.ts');
+ const before=immutable(parseMessage(JSON.stringify(flat(200,100))) as Snapshot),space=new WorldSpace(200,100,6);
+ // Two certified mountains at opposite corners of the view, like two trains or construction sites.
+ const definition={packId:before.requiredPacks[0].id,contributionId:'system:terrain/mountain',recipeId:'geometry:quarter-mountain-1'};
+ const ids=[before.terrain!.nextEntityId,String(BigInt(before.terrain!.nextEntityId)+1n)];
+ const anchors=[space.location({h:1,v:4,z:1}),space.location({h:10,v:30,z:1})];
+ const delta:import('../src/generated/contracts.ts').Delta={type:'delta',worldEpoch:before.worldEpoch,baseRevision:before.revision,revision:String(BigInt(before.revision)+1n),tick:before.tick,paused:true,cash:'0',ruleset:before.ruleset,contentVersion:before.contentVersion,requiredPacks:before.requiredPacks,
+  trains:[],stations:[],buildings:[],tracks:[],removed:{trainIds:[],stationIds:[],buildingIds:[],trackPositions:[],entityIds:[]},
+  entities:ids.map((id,i)=>({id,revision:'0',definition,anchor:anchors[i],footprint:[{offset:{x:0,y:0,z:0},transparent:false}],owned:false,silentlyReclaimable:false,value:'0'})),
+  terrain:{waterLevel:0,constructionMode:false,geometryRevision:String(BigInt(before.terrain!.geometryRevision)+1n),nextEntityId:String(BigInt(before.terrain!.nextEntityId)+2n),cells:[],
+   occupants:ids.map(entityId=>({entityId,kind:'mountain' as const,ne:1,se:0,sw:0,nw:0,creekConnections:0,forest:null}))}};
+ const after=applyDelta(before,delta) as Snapshot;assert(after);
+ await withViewport(async(_scene,_viewport,ctx)=>{
+  const scene=await TerrainScene.prepare(before,catalog,cache(),day,5),viewport=new TerrainViewport(scene),camera={x:0,y:32,zoom:1};
+  const settle=()=>{for(let n=0;n<10000;n++){const r=viewport.draw(ctx,camera,400,300,1);if(!r.pending)return r;}throw new Error('Viewport never settled');};
+  viewport.setDrawRanges(true);const settled=settle(),prior=settled.drawRanges;
+  const next=await TerrainScene.prepare(after,catalog,cache(),day,5,scene);
+  let replayed=0;const paint=next.paintOperations.bind(next);
+  next.paintOperations=(...args)=>{replayed+=args[4].length;return paint(...args);};
+  viewport.setScene(next);const result=viewport.draw(ctx,camera,400,300,1);
+  assert(result.ready&&!result.pending&&result.updateKind==='local','Distant local edits must patch the retained raster');
+  for(const [i,anchor] of anchors.entries()){const c=space.center(anchor);equal(viewport.pick({x:c.x+camera.x,y:c.y+camera.y},camera)?.id,ids[i]);}
+  assert(result.drawRanges===prior+2,`Expected two separate repaint regions, got ${result.drawRanges-prior}`);
+  const range=result.drawRange!;
+  assert(range.right-range.left>200&&range.bottom-range.top>150,'The reported envelope spans both edits');
+  assert(replayed<settled.drawn/4,`Separate regions must replay only nearby operations (${replayed} of ${settled.drawn})`);
+ });
+});
 Deno.test('offscreen edits on small maps retain complete source operations for a later pan',async()=>{
  await withViewport(async(_scene,_viewport,ctx)=>{
   const before=flat(64,64),scene=await TerrainScene.prepare(before,catalog,cache(),day,5),viewport=new TerrainViewport(scene);

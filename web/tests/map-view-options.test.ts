@@ -6,6 +6,7 @@ import {
   mapViewOptionsKey, panAccel, panStep, resolveMapViewOptions, saveMapViewOptions, stepHeightCut,
 } from '../src/lib/map-view-options.ts';
 import { createWheelClassifier } from '../src/lib/map-input.ts';
+import { FrameMeter } from '../src/lib/frame-meter.ts';
 import { TerrainScene } from '../src/lib/terrain-renderer.ts';
 import { TerrainViewport, outlineDrawRange } from '../src/lib/terrain-viewport.ts';
 import { RecipeImageCache, type RenderCatalog, type Variant } from '../src/lib/content-recipes.ts';
@@ -116,11 +117,12 @@ Deno.test('bounding-box and hide-trees options are local, default off and fall b
     assert.equal(defaultMapViewOptions[c.expected.adapted.preference as keyof typeof defaultMapViewOptions], c.expected.adapted.default);
   }
   const store = new Map<string, string>(), storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
-  assert.deepEqual(loadMapViewOptions(storage), { boundingBoxes: false, hideTrees: false });
-  assert(saveMapViewOptions({ boundingBoxes: true, hideTrees: true }, storage));
-  assert.deepEqual(loadMapViewOptions(storage), { boundingBoxes: true, hideTrees: true });
+  assert.deepEqual(loadMapViewOptions(storage), { boundingBoxes: false, hideTrees: false, frameRate: false });
+  assert(saveMapViewOptions({ boundingBoxes: true, hideTrees: true, frameRate: true }, storage));
+  assert.deepEqual(loadMapViewOptions(storage), { boundingBoxes: true, hideTrees: true, frameRate: true });
+  // A preference stored before the frame meter existed keeps its fields; the meter stays off.
   store.set(mapViewOptionsKey, JSON.stringify({ boundingBoxes: 'yes', hideTrees: true }));
-  assert.deepEqual(loadMapViewOptions(storage), { boundingBoxes: false, hideTrees: true });
+  assert.deepEqual(loadMapViewOptions(storage), { boundingBoxes: false, hideTrees: true, frameRate: false });
   store.set(mapViewOptionsKey, '{corrupt');
   assert.deepEqual(loadMapViewOptions(storage), defaultMapViewOptions);
   assert.deepEqual(resolveMapViewOptions(null), defaultMapViewOptions);
@@ -143,6 +145,21 @@ function column(levels: number, water: number, ground: number): Snapshot {
   s.terrain!.provenance.requestJson = JSON.stringify(request); return s;
 }
 
+Deno.test('the frame meter reports repaints per second, mean paint cost and the longest frame gap', () => {
+  const meter = new FrameMeter(500);
+  assert.equal(meter.frame(0), undefined);
+  // Thirty 16 ms frames, a repaint in every other one, then one 120 ms stall.
+  let now = 0;
+  for (let i = 1; i <= 30; i++) { now = i * 16; assert.equal(meter.frame(now), undefined); if (i % 2) meter.draw(4); }
+  now += 120;
+  const stats = meter.frame(now)!;
+  assert.deepEqual(stats, { fps: 15 * 1000 / 600, paintMs: 4, worstMs: 120 });
+  // An idle window reports no repaints rather than the display rate.
+  for (let i = 1; i <= 32; i++) { const s = meter.frame(now + i * 16); if (s) { assert.deepEqual(s, { fps: 0, paintMs: 0, worstMs: 16 }); break; } }
+  // After a reset (hidden page), the gap across the pause is not reported as a stall.
+  meter.reset(); meter.frame(10_000);
+  for (let i = 1; i <= 40; i++) { const s = meter.frame(10_000 + i * 16); if (s) { assert.equal(s.worstMs, 16); break; } }
+});
 Deno.test('the inclusive 0..cut boundary and the underground chip replay the P9-02 draw cases', async () => {
   for (const c of group('heightCut').filter(c => c.input.kind === 'draw')) {
     const read = column(c.input.z, c.input.water, c.input.ground);

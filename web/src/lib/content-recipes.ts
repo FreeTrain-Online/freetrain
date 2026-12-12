@@ -174,34 +174,58 @@ export function halfBlend(source:readonly number[],destination:readonly number[]
   return source[3]===0 ? [...destination] : [0,1,2].map(i=>(source[i]>>1)+(destination[i]>>1)).concat(destination[3]);
 }
 export type DrawEffect = {kind:'normal'} | {kind:'shape';color:string} | {kind:'alpha'};
+/** Splits a physical-pixel coordinate into its whole pixel and a subpixel phase
+ * rounded so that float noise from different camera arithmetic agrees. */
+export function pixelPhase(p:number):[whole:number,phase:number] {
+  const whole=Math.floor(p+1e-7);return [whole,Math.max(0,Math.round((p-whole)*1e7)/1e7)];
+}
+const imageIds=new WeakMap<object,number>();let nextImageId=0;
 export class ReadyScene {
   private normalImages=new Map<string,CanvasImageSource>();
   private frameKeys=new WeakMap<object,string>();
   private scaledFrames=new Map<string,{image:OffscreenCanvas;bytes:number}>();
   private scaledBytes=0;
   constructor(private catalog:RenderCatalog, readonly layers:readonly Layer[], readonly variant:Variant, private images:Map<string,SpriteImage>) {}
-  paintNormal(ctx:CanvasRenderingContext2D,view:View,l:Layer,pixelStable=false) {
-    const f=l.frame,id=f.surfaceSet!;
+  private normalImage(id:string):CanvasImageSource {
     let image=this.normalImages.get(id);
-    if(!image){const binding=this.catalog.surfaceSets[id][variantKey(this.variant)];image=this.images.get(id)?.image;if(!image)throw new Error('Scene assets not ready');this.normalImages.set(id,image);}
+    if(!image){image=this.images.get(id)?.image;if(!image)throw new Error('Scene assets not ready');this.normalImages.set(id,image);}
+    return image;
+  }
+  private frameKey(f:Frame):string {
+    let base=this.frameKeys.get(f);if(!base){base=f.surfaceSet!+'/'+f.rectangle!.join(',');this.frameKeys.set(f,base);}
+    return base;
+  }
+  /** Names a layer's source pixels. Rasters keyed by it can outlive this scene,
+   * so it includes the decoded image's identity, not just its surface set id. */
+  spriteKey(l:Layer):string {
+    const image=this.normalImage(l.frame.surfaceSet!);
+    let id=imageIds.get(image);if(id===undefined){id=++nextImageId;imageIds.set(image,id);}
+    return this.frameKey(l.frame)+'#'+id;
+  }
+  /** Draws a layer's crop into a raster at a subpixel phase, as paintNormal's
+   * pixel-stable path caches it. */
+  rasterize(paint:OffscreenCanvasRenderingContext2D,l:Layer,fx:number,fy:number,scale:number) {
+    const [sx,sy,w,h]=l.frame.rectangle!;
+    paint.imageSmoothingEnabled=false;paint.drawImage(this.normalImage(l.frame.surfaceSet!),sx,sy,w,h,fx,fy,w*scale,h*scale);
+  }
+  paintNormal(ctx:CanvasRenderingContext2D,view:View,l:Layer,pixelStable=false) {
+    const f=l.frame,image=this.normalImage(f.surfaceSet!);
     const [x,y,z]=l.position,[ax,ay]=f.anchor!,[sx,sy,w,h]=f.rectangle!;
     const left=view.x+(16*(x+y)-ax)*view.zoom,top=view.y+(8*(y-x)-16*z-ay)*view.zoom;
     if(pixelStable&&typeof OffscreenCanvas!=='undefined') {
       // Rasterize a crop at its subpixel phase once, then copy physical pixels.
       // This avoids GPU nearest-neighbor tie rounding changing as the same
       // scaled sprite moves across a large canvas, and makes scroll reuse exact.
-      const dpr=ctx.getTransform().a,scale=view.zoom*dpr,px=left*dpr,py=top*dpr;
-      const ix=Math.floor(px+1e-7),iy=Math.floor(py+1e-7),fx=Math.max(0,Math.round((px-ix)*1e7)/1e7),fy=Math.max(0,Math.round((py-iy)*1e7)/1e7);
-      let base=this.frameKeys.get(f);if(!base){base=id+'/'+[sx,sy,w,h].join(',');this.frameKeys.set(f,base);}
-      const key=base+'/'+[scale,fx,fy].join(','),width=Math.ceil(w*scale+fx),height=Math.ceil(h*scale+fy),bytes=width*height*4;
+      const dpr=ctx.getTransform().a,scale=view.zoom*dpr,[ix,fx]=pixelPhase(left*dpr),[iy,fy]=pixelPhase(top*dpr);
+      const key=this.frameKey(f)+'/'+[scale,fx,fy].join(','),width=Math.ceil(w*scale+fx),height=Math.ceil(h*scale+fy),bytes=width*height*4;
       if(bytes<=16*1024*1024) {
         let cached=this.scaledFrames.get(key);
         if(!cached) {
           while(this.scaledBytes+bytes>64*1024*1024&&this.scaledFrames.size) {
             const first=this.scaledFrames.keys().next().value!;this.scaledBytes-=this.scaledFrames.get(first)!.bytes;this.scaledFrames.delete(first);
           }
-          const raster=new OffscreenCanvas(width,height),paint=raster.getContext('2d')!;paint.imageSmoothingEnabled=false;
-          paint.drawImage(image,sx,sy,w,h,fx,fy,w*scale,h*scale);cached={image:raster,bytes};this.scaledFrames.set(key,cached);this.scaledBytes+=bytes;
+          const raster=new OffscreenCanvas(width,height);
+          this.rasterize(raster.getContext('2d')!,l,fx,fy,scale);cached={image:raster,bytes};this.scaledFrames.set(key,cached);this.scaledBytes+=bytes;
         }
         ctx.drawImage(cached.image,ix/dpr,iy/dpr,width/dpr,height/dpr);return;
       }

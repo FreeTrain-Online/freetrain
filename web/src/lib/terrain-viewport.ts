@@ -36,6 +36,26 @@ export function outlineDrawRange(paint:Pick<CanvasRenderingContext2D,'save'|'res
   return true;
 }
 
+const envelope=(a:Bounds,b:Bounds):Bounds=>({left:Math.min(a.left,b.left),top:Math.min(a.top,b.top),right:Math.max(a.right,b.right),bottom:Math.max(a.bottom,b.bottom)});
+// Regions this close are cheaper to repaint together than to query and clip twice.
+const damageGap=8;
+/** Merges overlapping or nearly adjacent raster rectangles until all are disjoint.
+ * Distant damage stays separate, so its repaint cost follows the changed area. */
+export function mergeDamage(regions:readonly Bounds[]):Bounds[] {
+  const merged=[...regions];
+  for(let again=true;again;) {
+    again=false;
+    for(let i=0;i<merged.length;i++)for(let j=i+1;j<merged.length;) {
+      const a=merged[i],b=merged[j];
+      if(a.left<=b.right+damageGap&&b.left<=a.right+damageGap&&a.top<=b.bottom+damageGap&&b.top<=a.bottom+damageGap) {
+        // A grown rectangle may now reach one already passed: scan again.
+        merged[i]=envelope(a,b);merged.splice(j,1);j=i+1;again=true;
+      }else j++;
+    }
+  }
+  return merged;
+}
+
 function covers(region:Region,view:View,width:number,height:number,insetX=0,insetY=0) {
   const scale=region.view.zoom/view.zoom;
   const left=region.view.x-view.x*scale,top=region.view.y-view.y*scale;
@@ -79,39 +99,54 @@ export class TerrainViewport {
     const columns=scene.changedColumns(old.scene);if(!columns||columns.length>2048)return false;
     if(!columns.length){old.index.replace(scene,new Map());this.raster={...old,scene};scene.retainViewportOperations(old.operations);return true;}
     const changed=new Map<number,readonly TerrainOperation[]>();let drawn=old.drawn;
-    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
-    const damage=(op:TerrainOperation,owner:TerrainScene)=>{
-      const b=owner.boundsFor(op);left=Math.min(left,b.left);top=Math.min(top,b.top);right=Math.max(right,b.right);bottom=Math.max(bottom,b.bottom);
-    };
+    const v=old.view;
+    // Each changed column damages its own raster rectangle: old AND new bounds,
+    // so lowered/removed art is cleared. Unioning every column into a single box
+    // made distant changes (several trains or construction sites) repaint most
+    // of the viewport, or abandon the patch for a full rebuild.
+    const regions:Bounds[]=[];
     const visible=(op:TerrainOperation,owner=scene)=>{
-      const b=owner.boundsFor(op),v=old.view;
+      const b=owner.boundsFor(op);
       return v.x+b.right*v.zoom>=0&&v.y+b.bottom*v.zoom>=0&&v.x+b.left*v.zoom<=old.width&&v.y+b.top*v.zoom<=old.height;
     };
     for(const i of columns){
+      let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+      const damage=(op:TerrainOperation,owner:TerrainScene)=>{
+        const b=owner.boundsFor(op);left=Math.min(left,b.left);top=Math.min(top,b.top);right=Math.max(right,b.right);bottom=Math.max(bottom,b.bottom);
+      };
       for(const op of old.index.column(i)){damage(op,old.scene);if(visible(op,old.scene))drawn--;}
       const ops=scene.columnOperations(i).filter(op=>visible(op));changed.set(i,ops);drawn+=ops.length;
       for(const op of ops)damage(op,scene);
+      if(left===Infinity)continue;
+      const clip={left:Math.max(0,Math.floor(v.x+left*v.zoom)-2),top:Math.max(0,Math.floor(v.y+top*v.zoom)-2),
+        right:Math.min(old.width,Math.ceil(v.x+right*v.zoom)+2),bottom:Math.min(old.height,Math.ceil(v.y+bottom*v.zoom)+2)};
+      if(clip.right>clip.left&&clip.bottom>clip.top)regions.push(clip);
     }
     const publish=()=>{
       old.index.replace(scene,changed);const operations=old.index.operations;
       this.raster={...old,scene,operations,drawn};scene.retainViewportOperations(operations);
     };
-    if(left===Infinity){publish();return true;}
-    // Repaint all overlapping layers, including unchanged forests/cliffs, in
-    // source order. Old AND new bounds clear pixels from lowered/removed art.
-    const v=old.view,clip:Bounds={left:Math.max(0,Math.floor(v.x+left*v.zoom)-2),top:Math.max(0,Math.floor(v.y+top*v.zoom)-2),
-      right:Math.min(old.width,Math.ceil(v.x+right*v.zoom)+2),bottom:Math.min(old.height,Math.ceil(v.y+bottom*v.zoom)+2)};
-    if(clip.right<=clip.left||clip.bottom<=clip.top){publish();return true;}
-    if((clip.right-clip.left)*(clip.bottom-clip.top)>old.width*old.height/3)return false;
+    if(!regions.length){publish();return true;}
+    const clips=mergeDamage(regions);
+    if(clips.reduce((n,c)=>n+(c.right-c.left)*(c.bottom-c.top),0)>old.width*old.height/3)return false;
     // The complete local repaint is synchronous. Updating the retained image
     // in place avoids copying the overscanned viewport for every moving train.
     publish();
     const paint=old.image.getContext('2d')!;paint.setTransform(1,0,0,1,0,0);paint.imageSmoothingEnabled=false;
-    paint.save();paint.beginPath();paint.rect(clip.left,clip.top,clip.right-clip.left,clip.bottom-clip.top);paint.clip();
-    paint.fillStyle=scene.backgroundColor;paint.fillRect(clip.left,clip.top,clip.right-clip.left,clip.bottom-clip.top);
-    const operations=old.index.query({left:(clip.left-v.x)/v.zoom,top:(clip.top-v.y)/v.zoom,right:(clip.right-v.x)/v.zoom,bottom:(clip.bottom-v.y)/v.zoom});
-    scene.paintOperations(paint as unknown as CanvasRenderingContext2D,v,old.width,old.height,operations,[clip]);paint.restore();
-    if(this.drawRanges&&outlineDrawRange(paint as unknown as CanvasRenderingContext2D,clip))this.raster={...this.raster!,ranges:this.raster!.ranges+1,lastRange:clip};
+    // Merged regions are disjoint, so each pixel is cleared and replayed once.
+    // Repaint all overlapping layers, including unchanged forests/cliffs, in source order.
+    for(const clip of clips) {
+      paint.save();paint.beginPath();paint.rect(clip.left,clip.top,clip.right-clip.left,clip.bottom-clip.top);paint.clip();
+      paint.fillStyle=scene.backgroundColor;paint.fillRect(clip.left,clip.top,clip.right-clip.left,clip.bottom-clip.top);
+      const operations=old.index.query({left:(clip.left-v.x)/v.zoom,top:(clip.top-v.y)/v.zoom,right:(clip.right-v.x)/v.zoom,bottom:(clip.bottom-v.y)/v.zoom});
+      scene.paintOperations(paint as unknown as CanvasRenderingContext2D,v,old.width,old.height,operations,[clip]);paint.restore();
+    }
+    if(this.drawRanges) {
+      // Outline after every region is painted, so a neighbor's repaint cannot cover it.
+      // The reported range is the envelope of this publication's outlined regions.
+      const outlined=clips.filter(clip=>outlineDrawRange(paint as unknown as CanvasRenderingContext2D,clip));
+      if(outlined.length)this.raster={...this.raster!,ranges:this.raster!.ranges+outlined.length,lastRange:outlined.reduce(envelope)};
+    }
     return true;
   }
 

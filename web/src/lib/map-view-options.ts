@@ -12,13 +12,15 @@
 //   the click; a release back within 5 px still clicks.
 // - GlobalOptions.drawBoundingBox and hideTrees: application options, default false. The port keeps them in
 //   localStorage (P9-D009), never world state.
+// - Port addition: frameRate shows the developer frame meter (frame-meter.ts) over the map, default off,
+//   kept with the source's debug option.
 // Corrected (P9-F008): ExAV's drag reads AutoScrollPosition but writes the margin-adjusted scrollPos
 // setter, so every successful drag also jumps 16 px left and 8 px up. The port pans by the pointer
 // distance times the modifier factor only.
 
-export interface MapViewOptions { boundingBoxes: boolean; hideTrees: boolean }
+export interface MapViewOptions { boundingBoxes: boolean; hideTrees: boolean; frameRate: boolean }
 export const mapViewOptionsKey = 'freetrain-online.map-view.v1';
-export const defaultMapViewOptions: MapViewOptions = { boundingBoxes: false, hideTrees: false };
+export const defaultMapViewOptions: MapViewOptions = { boundingBoxes: false, hideTrees: false, frameRate: false };
 
 /** Each field falls back to its source default (off) on its own when missing or invalid. */
 export function resolveMapViewOptions(value: unknown): MapViewOptions {
@@ -26,6 +28,7 @@ export function resolveMapViewOptions(value: unknown): MapViewOptions {
   return {
     boundingBoxes: typeof v.boundingBoxes === 'boolean' ? v.boundingBoxes : false,
     hideTrees: typeof v.hideTrees === 'boolean' ? v.hideTrees : false,
+    frameRate: typeof v.frameRate === 'boolean' ? v.frameRate : false,
   };
 }
 export function loadMapViewOptions(storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): MapViewOptions {

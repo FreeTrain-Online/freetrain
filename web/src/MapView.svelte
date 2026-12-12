@@ -19,7 +19,8 @@
   import { onMount, untrack, tick } from 'svelte';
   import type { MapDrawObservation } from './lib/test-observation.ts';
   import type { ShellModel, ShellState } from './lib/shell-model.ts';
-  import { messages } from './lib/localization.ts';
+  import { messages, interpolate } from './lib/localization.ts';
+  import { FrameMeter, type FrameStats } from './lib/frame-meter.ts';
   import { MapRenderer, loadImages, type Selection } from './lib/map-renderer.ts';
   import { landValueOverlay, type LandValueOverlay } from './lib/land-value-map.ts';
   import { same, tileAt, zoomAt, type Camera } from './lib/map-display.ts';
@@ -79,6 +80,9 @@
   // ExAV's "樹木の描画を省略" (hide trees) is presented inverted, as a "Show trees" switch checked by default
   // (owner request); the stored and rendered flag stays hideTrees.
   let mapViewOptions=$state(loadMapViewOptions());
+  // Port addition: the developer frame meter (View panel). Updated once per meter window, not every frame.
+  const frameMeter=new FrameMeter();
+  let frameStats=$state<FrameStats>();
   $effect(()=>{recordPreferenceWrite('map-view','view',saveMapViewOptions({...mapViewOptions}));});
   // P9-07 minimap (P9-D002): the View switch is local per browser, default on. The minimap itself
   // collapses from the map navigation; it starts open on wide screens and behind its button on narrow ones.
@@ -551,12 +555,16 @@
       }
       lastDemoTick=animate?now:undefined;
       if (lastDpr !== devicePixelRatio) { lastDpr = devicePixelRatio; dirty = true; }
+      const metering=mapViewOptions.frameRate&&liveScene&&!document.hidden;
+      if(metering){const stats=frameMeter.frame(now);if(stats)frameStats=stats;}
+      else if(frameStats){frameStats=undefined;frameMeter.reset();}
       if(followingTrainId&&live&&renderer&&trainLocation(view.read,followingTrainId)) {
         const position=renderer.trainCenter(followingTrainId)??space.center(trainLocation(view.read,followingTrainId)!);
         const center=visibleCenter(),x=position.x-(center.x-width/2)/camera.zoom,y=position.y-(center.y-height/2)/camera.zoom;
         if(camera.x!==x||camera.y!==y){camera={...camera,x,y};dirty=true;}
       }
       if (dirty && renderer && width && height && !document.hidden) {
+        const drawStart=performance.now();
         try {
           const ready=renderer.draw(liveScene ? camera : demoCamera(width,height), width, height, devicePixelRatio, liveScene
             ? { landValues:landProbe?landValues:undefined,landProbeAt,landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&new URLSearchParams(location.search).get('smoothTrains')!=='0',motionTime:now,fleetPreview:deploymentPreview?.legal?deploymentPreview.cars:undefined,heightCut, level, drawPoles:railwayDisplay.poles, drawSpeedLimits:railwayDisplay.speedLimits, hideTrees:mapViewOptions.hideTrees, boundingBoxes:mapViewOptions.boundingBoxes, night, season, recolor, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
@@ -574,6 +582,7 @@
             for (const waiter of drawWaiters) waiter.resolve(); drawWaiters.clear();
           }
         } catch { readyDraw = false; if(liveScene)renderState = 'failed'; }
+        if(metering)frameMeter.draw(performance.now()-drawStart);
         dirty = renderer.needsFrame;
       }
       frame = requestAnimationFrame(paint);
@@ -581,7 +590,7 @@
     const blur = () => { cancelGesture(); };
     const focus = () => { resumeMotion=true;dirty=true; };
     const visibility = () => {
-      lastDemoTick=undefined;blur();
+      lastDemoTick=undefined;blur();frameMeter.reset();
       if(document.hidden){renderer?.resetTrainMotion();lastMotionResume=-Infinity;}
       resumeMotion=!document.hidden;lastFrame=undefined;dirty=true;
     };
@@ -615,6 +624,7 @@
 
 <div class="map-viewport" class:demo={!live} inert={!live} aria-hidden={!live}>
   <canvas bind:this={canvas} class="world-canvas" data-tool={live ? tool : undefined} style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} oncontextmenu={event => { if (live) event.preventDefault(); }} onpointercancel={cancelGesture} onlostpointercapture={cancelGesture} onpointerleave={() => { railControls?.hoverPosition?.(); if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
+  {#if frameStats}<output class="frame-meter" data-testid="frame-meter" aria-label={text.frameMeter}>{interpolate(text.frameRateMeter,{fps:Math.round(frameStats.fps),paint:frameStats.paintMs.toFixed(1),worst:Math.round(frameStats.worstMs)})}</output>{/if}
 </div>
 {#if live}
   <div class="tool-strip" role="toolbar" aria-orientation={narrow ? 'horizontal' : 'vertical'} aria-label={text.mapTools} aria-describedby="mutation-help" use:toolbar={narrow ? 'horizontal' : 'vertical'}>
@@ -666,6 +676,7 @@
         <label><input type="checkbox" checked={!mapViewOptions.hideTrees} onchange={e=>{mapViewOptions.hideTrees=!e.currentTarget.checked;}}/>{text.showTrees}</label>
         <label><input type="checkbox" bind:checked={overviewPreference.visible}/>{text.showMinimap}</label>
         <label><input type="checkbox" bind:checked={mapViewOptions.boundingBoxes}/>{text.boundingBoxes}</label>
+        <label><input type="checkbox" bind:checked={mapViewOptions.frameRate}/>{text.frameRate}</label>
         <label class="field">{text.dayNight}<select aria-label={text.dayNight} bind:value={appearanceChoice.dayNight}>{#each dayNightChoices as choice (choice)}<option value={choice}>{text[dayNightLabelKeys[choice]]}</option>{/each}</select></label>
         <label class="field">{text.season}<select aria-label={text.season} bind:value={appearanceChoice.season}>{#each seasonChoices as choice (choice)}<option value={choice}>{text[seasonLabelKeys[choice]]}</option>{/each}</select></label>
         <label><input type="checkbox" bind:checked={recolor}/>{text.recolor}</label>

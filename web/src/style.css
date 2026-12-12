@@ -230,6 +230,8 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 /* P9-13: the installed plugin list's seven columns. */
 .decision-dialog.widest { width: min(960px, calc(100% - 24px)); }
 .decision-dialog::backdrop { background: #17241e55; }
+/* Port addition: the developer frame meter (View panel), over the map's top-left corner; it never takes input. */
+.frame-meter { position: absolute; inset-block-start: 8px; inset-inline-start: 8px; padding: 2px 6px; font: 12px/1.4 ui-monospace, monospace; font-variant-numeric: tabular-nums; background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); pointer-events: none; z-index: 1; }
 .map-navigation .zoom-level { align-self: center; padding: 2px 4px; font-variant-numeric: tabular-nums; background: var(--ui-window-background); }
 .map-navigation .height-cut-control { position: relative; display: flex; }
 .map-navigation .height-cut-toggle { min-width: var(--target); justify-content: center; font-size: 1.25em; line-height: 1; }

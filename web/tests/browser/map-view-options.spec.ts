@@ -152,7 +152,7 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   const hidden=await pixels(page,whole);let changed=0;
   for(let i=0;i<shown.length;i+=4)if(Math.abs(shown[i]-hidden[i])+Math.abs(shown[i+1]-hidden[i+1])+Math.abs(shown[i+2]-hidden[i+2])>90)changed++;
   expect(changed).toBeGreaterThan(20);
-  expect(JSON.parse((await stored(page))!)).toEqual({boundingBoxes:false,hideTrees:true});
+  expect(JSON.parse((await stored(page))!)).toEqual({boundingBoxes:false,hideTrees:true,frameRate:false});
   await page.screenshot({path:testInfo.outputPath('map-view-en-hidden-trees.png')});
   await openPanel(page,'view');await page.getByLabel(en.showTrees,{exact:true}).check();await page.getByLabel(en.heightCut,{exact:true}).fill('5');await closePanel(page);
   await expect(map).toHaveAttribute('data-hide-trees','false');await cut(page,5);await settled(page);
@@ -201,6 +201,17 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   await expect(map).toHaveAttribute('data-hide-trees','true');await expect(map).toHaveAttribute('data-draw-ranges','0');
   await page.evaluate(()=>localStorage.setItem('freetrain-online.map-view.v1','{corrupt'));
   await page.reload();await ready(page);await settled(page);await expect(map).toHaveAttribute('data-hide-trees','false');
+
+  // 8b. Port addition: the developer frame meter is off by default, reports over the map while on, and
+  // never takes pointer input from it.
+  await expect(page.getByTestId('frame-meter')).toHaveCount(0);
+  await openPanel(page,'view');await page.getByLabel(en.frameRate,{exact:true}).check();await closePanel(page);
+  const meter=page.getByTestId('frame-meter');
+  await expect(meter).toHaveText(/^\d+ fps · draw \d+\.\d ms · longest frame \d+ ms$/);
+  await expect(meter).toHaveCSS('pointer-events','none');
+  expect(JSON.parse((await stored(page))!)).toMatchObject({frameRate:true});
+  await openPanel(page,'view');await page.getByLabel(en.frameRate,{exact:true}).uncheck();await closePanel(page);
+  await expect(meter).toHaveCount(0);
 
   // 9. JA 390 px touch Observer: the same local choices and source labels, reachable at narrow width;
   // its cut and hidden trees never reach the Owner.
