@@ -1,4 +1,4 @@
-import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
+import type { MixedRead, SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import {cityOwners,cityProfile,validCity} from './city-state.ts';
 import {validEconomy} from './economy-state.ts';
 import {entitiesById} from './entity-index.ts';
@@ -33,7 +33,7 @@ function sameMovingGeometry(before:Snapshot,after:Snapshot):boolean {
  const staticMixed=(m:NonNullable<Snapshot['mixed']>)=>[m.slopes,m.speedLimits];
  const x=before.mixed!,y=after.mixed!;
  const prior=groups(x);
- if(groups(y).some((rows,i)=>rows?.length!==prior[i]?.length||rows?.some((r,j)=>r.id!==prior[i]![j].id)))return false;
+ if(groups(y).some((rows,i)=>rows!==prior[i]&&(rows?.length!==prior[i]?.length||rows?.some((r,j)=>r.id!==prior[i]![j].id))))return false;
  if(JSON.stringify(staticMixed(x))!==JSON.stringify(staticMixed(y))||x.voxels.length!==y.voxels.length)return false;
  const staticVoxel=(v:RailwayVoxel)=>({...v,traffic:v.traffic?{...v.traffic,car:undefined}:null});
  return y.voxels.every((v,i)=>v===x.voxels[i]||JSON.stringify(staticVoxel(v))===JSON.stringify(staticVoxel(x.voxels[i])));
@@ -41,12 +41,45 @@ function sameMovingGeometry(before:Snapshot,after:Snapshot):boolean {
 export function shareMixedValidation(before:object,after:object) {
  if(Object.isFrozen(before)&&validatedMixed.has(before))validatedMixed.add(after);
 }
+// Stations reserve IDs against the fleet. The queue expects one action per
+// placed train. Movement alone changes neither of these inputs.
+function sameFleetMembership(a:MixedRead['fleet'],b:MixedRead['fleet']):boolean {
+ if(a===b)return true;
+ if(!a||!b)return false;
+ const sameIds=(x:{id:string}[],y:{id:string}[])=>x===y||x.length===y.length&&x.every((v,i)=>v.id===y[i].id);
+ return sameIds(a.groups,b.groups)&&sameIds(a.controllers,b.controllers)&&sameIds(a.trains,b.trains)&&
+  a.trains.every((t,i)=>(t.state==='unplaced')===(b.trains[i].state==='unplaced')&&sameIds(t.cars,b.trains[i].cars));
+}
 export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
  const m=read.mixed,t=read.terrain;
  if(!m||!t||!read.entities||read.tracks.length||read.trains.length||read.stations.length||read.buildings.length||
     BigInt(m.geometryRevision)>BigInt(read.revision)||BigInt(m.geometryRevision)<BigInt(t.geometryRevision)||BigInt(m.nextEntityId)<BigInt(t.nextEntityId))return false;
- if(previous&&Object.isFrozen(previous)&&validatedMixed.has(previous)&&sameMovingGeometry(previous,read)) {
-  if(BigInt(read.tick)>maximumGameMinute||!(m.accounts!==undefined&&m.accounts===previous.mixed!.accounts?read.cash===previous.cash:validMixedAccounts(read))||!validFleet(read)||!validStations(read)||!validMixedQueue(read)||!validCity(read)||!validEconomy(read))return false;
+ if(previous&&Object.isFrozen(previous)&&validatedMixed.has(previous)&&
+    BigInt(read.tick)>=BigInt(previous.tick)&&BigInt(m.nextEntityId)>=BigInt(previous.mixed!.nextEntityId)&&
+    read.requiredPacks[0].id===previous.requiredPacks[0].id&&sameMovingGeometry(previous,read)) {
+  const prior=previous.mixed!,tick=BigInt(read.tick);
+  if(tick>maximumGameMinute||!(m.accounts!==undefined&&m.accounts===prior.accounts?read.cash===previous.cash:validMixedAccounts(read)))return false;
+  // sameMovingGeometry permits car movement and spatial revision changes.
+  // Retained city and station owners must still match their spatial revisions.
+  if((m.fleet!==prior.fleet||m.voxels!==prior.voxels)&&!validFleet(read))return false;
+  const graph=m.stationGraph;
+  if(read.entities!==previous.entities){
+   const entities=entitiesById(read.entities);
+   const stale=(o:{id:string;revision:string})=>entities.get(o.id)?.revision!==o.revision;
+   if(graph&&graph===prior.stationGraph&&(graph.buildings.some(stale)||graph.platforms.some(p=>p.kind==='wide'&&stale(p))))return false;
+   if(m.city&&m.city===prior.city&&cityOwners(m.city).some(stale))return false;
+  }
+  const membershipChanged=!sameFleetMembership(m.fleet,prior.fleet);
+  if((graph!==prior.stationGraph||membershipChanged)&&!validStations(read))return false;
+  // The validated queue is sorted and includes every station timer. Advancing
+  // time can only invalidate its earliest deadline, even when nothing was patched.
+  if(m.queue!==prior.queue||membershipChanged||graph!==prior.stationGraph||m.city!==prior.city||m.economy!==prior.economy){
+   if(!validMixedQueue(read))return false;
+  }else if(m.queue?.pending.length&&BigInt(m.queue.pending[0].dueMinute)<=tick)return false;
+  // Geometry fixes station IDs and validFleet excludes all spatial owners.
+  if((m.city!==prior.city||graph?.listeners!==prior.stationGraph?.listeners||m.economy?.stadiums!==prior.economy?.stadiums||
+      (m.journalCursor===undefined)!==(prior.journalCursor===undefined))&&!validCity(read))return false;
+  if((m.economy!==prior.economy||m.city?.structures!==prior.city?.structures)&&!validEconomy(read))return false;
   shareTerrainValidation(previous,read);validatedMixed.add(read);return true;
  }
  const terrainIds=new Set(t.occupants.map(o=>o.entityId)),terrainEntities=read.entities.filter(e=>terrainIds.has(e.id));

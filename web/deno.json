@@ -29,6 +29,7 @@
     "install:browser": "deno run -A npm:@playwright/test@1.64.1 install chromium",
     "test:browser": "deno task build && deno task test:browser:run",
     "profile": "deno task build && deno run -A npm:vite@8.3.4 build --config vite.profile.config.ts && deno run -A scripts/profile-web.ts",
+    "profile:zoom": "deno run -A scripts/profile-zoom.ts",
     "test:deployment": "deno run -A scripts/check-deployment.ts",
     "import:content": "deno run --allow-run=python3 scripts/import-content.ts",
     "check:content": "deno run --allow-run=python3 scripts/import-content.ts --check",

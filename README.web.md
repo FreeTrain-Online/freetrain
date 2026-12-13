@@ -697,6 +697,14 @@ The newest 8 entries are kept.
   section with the size, seed and "Finish construction before loading", a
   progress bar and Cancel. Without the setting, the section isn't shown.
 
+  For mixed-world frame pacing, clear **Finish construction before loading**,
+  choose **Build test city**, confirm the replacement, then press **Run**.
+  At seed 3, small starts with 8 trains and 176 active sites among 200 structures.
+  Medium starts with 32 trains and 1,720 active sites among 2,000 structures.
+  These are fixed presets. Turn on **View → Show frame rate (debug)** to compare
+  mean draw time and the longest animation-frame gap in each half-second window.
+  The [Chrome profiler](#mixed-world-frame-pacing) runs the same cities in isolation.
+
   The build runs in the background. When it finishes, the city loads like an
   uploaded save, and every connected player receives it. The endpoints don't
   exist unless the setting is on, and it is off by default.
@@ -838,6 +846,33 @@ development/preview proxy target only; the production client uses its own origin
 Browser tests use Release server builds by default. To check development-build
 latency and connection behavior, build the server with `-c Debug` and set
 `FREETRAIN_ONLINE_TEST_SERVER_CONFIGURATION=Debug` for the browser run.
+
+### Mixed-world frame pacing
+
+Build once from the repository root, then run either [developer city](#developer-scenarios)
+with installed Chrome. Rebuild after changing the server or web client.
+
+```sh
+dotnet build src/FreeTrain.Online.Server -c Release
+deno task --cwd web build
+CHANNEL=chrome deno task --cwd web profile:zoom
+CHANNEL=chrome SCENARIO=medium CPU_PROFILE=1 deno task --cwd web profile:zoom
+```
+
+[`profile-zoom.ts`](web/scripts/profile-zoom.ts) starts a loopback server with
+temporary saves, seed 3 and unfinished construction. It warms up for 3 seconds
+at each zoom and samples 8 seconds at 150% by default (1600×1000, DPR 2).
+Check the logged renderer and 2D canvas status for software fallback.
+Use `COMPLETE=true` for the finished city, `SAMPLE_MS` for duration, `DPR` for
+pixel ratio or `ZOOMS=3,2,1.5,1.25` for a sweep. The clock keeps running
+between zooms, so run one zoom per invocation to compare the same starting city.
+
+Each run writes JSON under `tmp/profile-zoom/` with the meter text, individual
+paints, animation frames and applied revisions. `intoRevisionMs` measures gaps
+ending on the first frame observing a changed revision, `afterRevisionMs` the
+next gap and `otherGapMs` the remaining gaps. Multiple updates can arrive
+between frames, so these intervals describe what the client saw. Set
+`CPU_PROFILE=1` for a separate four-second DevTools CPU capture after each sample.
 
 ## Headless scenario
 

@@ -7,6 +7,32 @@ import type {Snapshot,Delta,StateChunk} from '../src/generated/contracts.ts';
 const base=new URL('../../prototype/protocol/',import.meta.url);
 const json=async(p:string)=>JSON.parse(await Deno.readTextFile(new URL(p,base)));
 const scene=async()=>parseMessageValue(await json('fixtures/snapshot-mixed.json')) as Snapshot;
+Deno.test('retained city, stations and queue still enforce owner revisions, listeners and deadlines',async()=>{
+ const before=immutable(parseMessageValue(await json('fixtures/snapshot-city.json')) as Snapshot);
+ const m=before.mixed!,graph=m.stationGraph!,city=m.city!;
+ const next={...before,revision:'6',mixed:{...m,geometryRevision:'6'}};
+ assert(validSnapshot(next,before));
+ for(const owner of [city.structures[0],graph.buildings[0]]){
+  const entities=before.entities!.map(e=>e.id===owner.id?{...e,revision:String(BigInt(e.revision)+1n)}:e);
+  assert.equal(validSnapshot({...next,entities},before),false);
+ }
+ const stationGraph=structuredClone(graph);
+ stationGraph.listeners[0].provider!.input='controlled';
+ assert.equal(validSnapshot({...next,mixed:{...next.mixed,stationGraph}},before),false);
+ const changedCity={...city,heatCallback:{...city.heatCallback!,dueMinute:'2001'}};
+ assert.equal(validSnapshot({...next,mixed:{...next.mixed,city:changedCity}},before),false);
+ assert.equal(validSnapshot({...next,tick:m.queue!.pending[0].dueMinute},before),false);
+});
+Deno.test('retained fleet and queue still enforce car occupancy and placement actions',async()=>{
+ const before=immutable(parseMessageValue(await json('fixtures/snapshot-fleet.json')) as Snapshot);
+ const placement=parseMessageValue(await json('fixtures/delta-fleet-placement.json')) as Delta;
+ const missingAction=structuredClone(placement);
+ missingAction.mixed!.queue=structuredClone(before.mixed!.queue);
+ assert.equal(applyDelta(before,missingAction),undefined);
+ const extraCar=structuredClone(missingAction);
+ extraCar.mixed!.fleet=structuredClone(before.mixed!.fleet);
+ assert.equal(applyDelta(before,extraCar),undefined);
+});
 Deno.test('mixed geometry reuse rejects removal of a natural terrain entity whose occupant remains unchanged',async()=>{
  const before=immutable(await scene()),delta=parseMessageValue(await json('fixtures/delta-mixed.json')) as Delta;
  assert(before.terrain!.occupants.length>0);
