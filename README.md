@@ -67,6 +67,7 @@ and other infrastructure.
 
 For more setup, multiplayer, deployment and development details, see
 [README.web.md](README.web.md).
+The [player manual](web/manual/README.md) is a separate English/Japanese site.
 
 ## License
 

@@ -1,0 +1,42 @@
+name: Publish manual to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/manual/**'
+      - 'web/deno.json'
+      - 'web/deno.lock'
+      - '.deno-version'
+      - '.github/workflows/manual-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: manual-pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version-file: .deno-version
+      - name: Build manual
+        run: deno task manual:build
+        working-directory: web
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/manual/dist
+      - uses: actions/deploy-pages@v5
+        id: deployment

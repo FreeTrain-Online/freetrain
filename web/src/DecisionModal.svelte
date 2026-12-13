@@ -18,7 +18,7 @@
     event.stopPropagation();
     if (event.key === 'Escape') { event.preventDefault(); oncancel(); }
     if (event.key === 'Tab') {
-      const controls = [...dialog.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href],[tabindex="0"]')];
+      const controls = [...dialog.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href],iframe,[tabindex="0"]')];
       const index = controls.indexOf(document.activeElement as HTMLElement);
       if (event.shiftKey && index <= 0) { event.preventDefault(); controls.at(-1)?.focus(); }
       else if (!event.shiftKey && (index < 0 || index === controls.length - 1)) { event.preventDefault(); controls[0]?.focus(); }

@@ -44,6 +44,8 @@
   import { activatePrimary } from './lib/primary-action.ts';
   import { creditFor, type PluginPack } from './lib/optional-content.ts';
   import AboutDialog from './AboutDialog.svelte';
+  import ManualDialog from './ManualDialog.svelte';
+  import { manualUrl } from './lib/manual-site.ts';
   import InstalledContent from './InstalledContent.svelte';
   import { installedPacks } from './lib/content-diagnostics.ts';
   import SchemeSelect from './SchemeSelect.svelte';
@@ -172,7 +174,8 @@
   let catalogTreeOpen = $state(false), catalogReveal = $state(0), buildingCatalog = $state<ReturnType<typeof BuildingCatalog>>();
   let catalogLauncher: HTMLElement | undefined;
   // P9-13: Game → Installed plugins (PluginListDialog) or About (AboutDialog).
-  let infoDialog = $state<'plugins' | 'about'>();
+  let infoDialog = $state<'plugins' | 'about' | 'manual'>();
+  let manualStart = $state('');
   const dialogOpen = $derived(!!optionalCredits || !!infoDialog);
   let renderState = $state<'loading' | 'ready' | 'failed'>('loading');
   let launcher: HTMLElement | undefined;
@@ -371,6 +374,7 @@
   function closeNow() { panel = undefined; menu = undefined; returnFocus(); }
   function closePanel() { request(closeNow); }
   function openPanel(next: Panel, source?: HTMLElement) {
+    if (next === 'help') { manualStart = manualUrl(view.locale, panel, tool); infoDialog = 'manual'; menu = undefined; return; }
     if (next === 'catalog' && reference) {
       const nextOpen = !catalogOpen || !!panel;
       request(() => {
@@ -474,6 +478,7 @@
   const primaryMenuItem = (item: MenuItem) => item.target.kind === 'panel' && item.labelKey === panels[item.target.panel];
   function chooseMenu(item: MenuItem, source: HTMLElement) {
     const target = item.target;
+    if (target.kind === 'panel' && target.panel === 'help') { manualStart = manualUrl(view.locale, panel, tool); closeMenu(); infoDialog = 'manual'; return; }
     if (target.kind === 'tool') requestTool(target.tool, target.entry, false);
     else if (target.kind === 'panel') {
       if (primaryMenuItem(item)) { openPanel(target.panel, source); return; }
@@ -824,11 +829,6 @@
             </ul>
           {/if}
           <div class="form-actions"><button disabled={saveBusy || view.pending} onclick={() => request(model.reconnect)}>{text.reconnect}</button><button disabled={saveBusy} onclick={leave}>{text.leaveGame}</button></div>
-        {:else if panel === 'help'}
-          <p>{text.mapHelp}</p><p>{text.toolShortcuts}</p><p>{text.toolbarHelp}</p>
-          {#if reference}<p>{worldHint}</p>{#if terrain||mixed}<h3>{text.stationTask}</h3><p>{text.stationBuildingHelp}</p><p>{text.stationServicePending}</p><h3>{text.landTask}</h3><p>{text.landHelp}</p><p>{text.landInspectHelp}</p><p>{text.groundHelp}</p><p>{text.forestPlantHelp}</p><h3>{text.trackTask}</h3><p>{text.railHelp}</p><p>{text.railHeuristicHelp}</p><p>{text.railRemovalHelp}</p><p>{text.railCutHelp}</p><h3>{text.stationaryTask}</h3><p>{text.stationaryHelp}</p><p>{text.stationaryRules}</p><p>{text.stationaryRemovalHelp}</p><h3>{text.speedTask}</h3><p>{text.speedHelp}</p><p>{text.speedRules}</p><p>{text.speedRemovalHelp}</p><h3>{text.poleTask}</h3><p>{text.poleHelp}</p><p>{text.poleRules}</p><p>{text.poleRemovalHelp}</p><h3>{text.signalTask}</h3><p>{text.signalHelp}</p><p>{text.signalRules}</p><p>{text.signalRemovalHelp}</p><h3>{text.garageTask}</h3><p>{text.garageDescription}</p><p>{text.garageHelp}</p><p>{text.garageRules}</p><p>{text.garageRemovalHelp}</p><h3>{text.tunnelTask}</h3><p>{text.tunnelDescription}</p><p>{text.tunnelHelp}</p><p>{text.tunnelRules}</p><p>{text.tunnelRemovalHelp}</p><h3>{text.girderTask}</h3><p>{text.girderDescription}</p><p>{text.girderHelp}</p><p>{text.girderRules}</p><p>{text.girderRemovalHelp}</p><h3>{text.bridgeTask}</h3><p>{text.bridgeDescription}</p><p>{text.bridgeHelp}</p><p>{text.bridgeRules}</p><p>{text.bridgeRemovalHelp}</p><h3>{text.slopeTask}</h3><p>{text.slopeHelp}</p><p>{text.slopeRemovalHelp}</p><p>{text.slopeGhostHelp}</p>{/if}
-          {:else}<p>{text.observerHint}</p><p>{text.constructionHelp}</p>{/if}
-          {#if terrain}<h3>{text.terrainTool}</h3><p>{text.terrainPaintHelp}</p><p>{text.rectangleHelp}</p>{/if}
         {/if}
       </PanelFrame>{/key}
     {/if}
@@ -854,6 +854,7 @@
   {/if}
   {#if errorReportOpen}<ErrorDetails report={errorReportText} {text} onclose={() => { errorReportOpen = undefined; const origin = errorReportOrigin; errorReportOrigin = undefined; if (origin?.isConnected) void tick().then(() => origin.focus({ preventScroll: true })); }}/>{/if}
   {#if live && infoDialog === 'plugins'}<InstalledContent locale={view.locale} packs={enabledPacks} onclose={() => { infoDialog = undefined; }}/>{/if}
+  {#if live && infoDialog === 'manual'}<ManualDialog locale={view.locale} src={manualStart} onclose={() => { infoDialog = undefined; }}/>{/if}
   {#if live && infoDialog === 'about'}<AboutDialog locale={view.locale} onclose={() => { infoDialog = undefined; }} identity={{ app: appName, build: buildIdentity, protocol: protocolVersion, saveFormat: saveFormatVersion,
     ruleset: read?.ruleset, contentVersion: read?.contentVersion, requiredPacks: read?.requiredPacks, contentSet: enabledContentHash || undefined, packs: enabledPacks }}/>{/if}
   {#if live}<p id="mutation-help" class="sr-only">{reference ? worldHint : text.observerHint}</p><p class="command-feedback sr-only" data-feedback={view.feedback} class:error={announcement?.kind === 'error'} data-error-cue={text.messageErrorPrefix} role="status" aria-live="polite" aria-atomic="true">{announcement ? announcement.text(text, view.locale) : view.feedback === 'waiting' ? text.waiting : ''}</p>

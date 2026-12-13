@@ -38,6 +38,7 @@ export const browserSpecs = {
     'subsidiary-market.spec.ts',
     'balance-sheet.spec.ts',
     'menus.spec.ts',
+    'manual.spec.ts',
     'clock.spec.ts',
     'appearance.spec.ts',
     'workflow-lifecycle.spec.ts',
