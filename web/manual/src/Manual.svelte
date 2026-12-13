@@ -50,7 +50,7 @@
       <section id={section.id}>
         <h2>{section.title}</h2>
         {#each section.body as paragraph, paragraphIndex}
-          <p>{paragraph}</p>
+          {#if Array.isArray(paragraph)}<ul class="body-list">{#each paragraph as item}<li>{item}</li>{/each}</ul>{:else}<p>{paragraph}</p>{/if}
           {#if paragraphIndex === 0 && section.screenshot}
             <figure class="action-shot">
               <img src={`${import.meta.env.BASE_URL}screenshots/${section.screenshot.file}`} width={section.screenshot.width} height={section.screenshot.height} alt={section.screenshot.alt} loading="lazy" decoding="async"/>
