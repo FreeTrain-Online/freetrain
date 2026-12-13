@@ -40,6 +40,7 @@ export const browserSpecs = {
     'menus.spec.ts',
     'clock.spec.ts',
     'appearance.spec.ts',
+    'workflow-lifecycle.spec.ts',
     'map-view-options.spec.ts',
     'map-overview.spec.ts',
     'registered-contributions.spec.ts',
