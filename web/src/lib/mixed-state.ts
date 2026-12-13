@@ -119,10 +119,14 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
   if(list.length>8192||list.some(p=>!voxels.get(key(p))?.traffic))return false;
  }
  const slopes=new Map(m.slopes.map(s=>[s.entityId,s]));if(slopes.size!==m.slopes.length)return false;
+ // City and station validators check their own spatial owners. Thin platforms
+ // share railway traffic cells and have no spatial owner of their own.
+ const cityAndStationIds=new Set<string>();
+ for(const owner of cityOwners(m.city))cityAndStationIds.add(owner.id);
+ for(const building of m.stationGraph?.buildings??[])cityAndStationIds.add(building.id);
+ for(const platform of m.stationGraph?.platforms??[])if(platform.kind==='wide')cityAndStationIds.add(platform.id);
  for(const e of read.entities){
-  if(terrainIds.has(e.id))continue;
-  if(cityOwners(m.city).some(o=>o.id===e.id))continue;
-  if(m.stationGraph?.buildings.some(b=>b.id===e.id)||m.stationGraph?.platforms.some(p=>p.kind==='wide'&&p.id===e.id))continue;
+  if(terrainIds.has(e.id)||cityAndStationIds.has(e.id))continue;
   const group=owners.get(e.id),s=slopes.get(e.id);
   if(!group||group.length!==e.footprint.length||e.owned!==(group[0].construction===undefined)||e.silentlyReclaimable||e.value!=='0')return false;
   for(const f of e.footprint){const v=voxels.get(key({x:e.anchor.x+f.offset.x,y:e.anchor.y+f.offset.y,z:e.anchor.z+f.offset.z}));if(v?.ownerId!==e.id||group[0].kind!=='stationary'&&!f.transparent)return false;}

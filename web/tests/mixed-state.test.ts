@@ -7,6 +7,20 @@ import type {Snapshot,Delta,StateChunk} from '../src/generated/contracts.ts';
 const base=new URL('../../prototype/protocol/',import.meta.url);
 const json=async(p:string)=>JSON.parse(await Deno.readTextFile(new URL(p,base)));
 const scene=async()=>parseMessageValue(await json('fixtures/snapshot-mixed.json')) as Snapshot;
+Deno.test('mixed owner lookup rejects orphaned city entities and still checks station traffic owners',async()=>{
+ const city=immutable(parseMessageValue(await json('fixtures/snapshot-city.json')) as Snapshot);
+ const m=city.mixed!;
+ const [property,...properties]=m.city!.properties;
+ const removed={...city,mixed:{...m,city:{...m.city!,properties}}};
+ assert(!validSnapshot(removed,city));
+ assert(validSnapshot({...removed,entities:city.entities!.filter(e=>e.id!==property.id)},city));
+
+ const stations=immutable(parseMessageValue(await json('fixtures/snapshot-stations.json')) as Snapshot);
+ const thin=stations.mixed!.stationGraph!.platforms.find(p=>p.kind==='thin')!;
+ const id=thin.yards[0].trafficOwnerId;
+ const entities=stations.entities!.map(e=>e.id===id?{...e,owned:false}:e);
+ assert(!validSnapshot({...stations,entities},stations));
+});
 Deno.test('retained city, stations and queue still enforce owner revisions, listeners and deadlines',async()=>{
  const before=immutable(parseMessageValue(await json('fixtures/snapshot-city.json')) as Snapshot);
  const m=before.mixed!,graph=m.stationGraph!,city=m.city!;
