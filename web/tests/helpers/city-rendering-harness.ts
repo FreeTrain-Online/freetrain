@@ -90,11 +90,11 @@ export async function constructionGallery(catalog:RenderCatalog,variant:Variant)
  return {png:gallery.toDataURL(),cases:70,pixels,picks};
 }
 
-export async function cityLocalPixels(catalog:RenderCatalog){
- const s=trainSceneFixture(source as any,catalog,catalog.renderRecipes.find(r=>r.handler==='train-composition')!,false,200,100);
+export async function cityLocalPixels(catalog:RenderCatalog,width:number,height:number){
+ const s=trainSceneFixture(source as any,catalog,catalog.renderRecipes.find(r=>r.handler==='train-composition')!,false,width,height);
  s.mixed!.stationGraph={nextStationName:1,nextPlatformName:1,buildings:[],platforms:[],passages:[],listeners:[],listenerMemberships:[]};
- s.mixed!.city=cityScene(200,100).mixed!.city;
- const space=new WorldSpace(200,100,6),head=s.mixed!.fleet!.trains[0].cars[0].state.location!,p=space.storage({...head,x:head.x-2,y:head.y+1});
+ s.mixed!.city=cityScene(width,height).mixed!.city;
+ const space=new WorldSpace(width,height,6),head=s.mixed!.fleet!.trains[0].cars[0].state.location!,p=space.storage({...head,x:head.x-2,y:head.y+1});
  addStation(s,stationDefinitions.find(d=>d.sizeX===1&&d.sizeY===2&&d.height===2)!,p.h-2,p.v);
  addPassagePlatform(s,0,{x:head.x+1,y:head.y+1,z:2});
  const site=structuredClone(s),d=fixedDefinitions.find(d=>d.sizeX===2&&d.sizeY===2&&d.minimumHeight===3)!;addCity(site,d,p.h,p.v,0);

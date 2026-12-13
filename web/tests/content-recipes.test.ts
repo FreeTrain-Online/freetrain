@@ -67,6 +67,21 @@ Deno.test('draw and reverse picking share traversal, cut, crop anchor and varian
   equal(halfBlend([255,3,9,255],[1,5,8,255]),[127,3,8,255]);
   equal(halfBlend([255,3,9,0],[1,5,8,255]),[1,5,8,255]);
 });
+Deno.test('scene readiness resolves shared sprite and base sheets once without dropping layers',async()=>{
+  const [layer]=instantiate(byHandler('land-0d'),'ground',[0,0,0]);
+  const surface=layer.frame.surfaceSet!,base=Object.keys(c.surfaceSets).find(id=>id!==surface)!;
+  const frame={...layer.frame,baseSurfaceSet:base};
+  const layers=Array.from({length:100},(_,i)=>({...layer,entityId:String(i),frame}));
+  const cache=new RecipeImageCache(),requests:string[]=[];
+  cache.get=async media=>{
+    requests.push(media.url);
+    const binding=[surface,base].map(id=>c.surfaceSets[id]['spring/day']).find(b=>b.image===media)!;
+    return {image:{} as CanvasImageSource,width:binding.width,height:binding.height};
+  };
+  const scene=await cache.ready(c,layers,{season:'spring',night:false});
+  equal(requests,[surface,base].map(id=>c.surfaceSets[id]['spring/day'].image.url));
+  assert(scene.layers===layers);
+});
 Deno.test('asset readiness deduplicates concurrent decodes and evicts failures for retry',async()=>{
   const media=Object.values(c.surfaceSets)[0]['spring/day'].image;
   let attempts=0;const cache=new RecipeImageCache(async()=>{attempts++;if(attempts===1)throw new Error('offline');return {image:{} as CanvasImageSource,width:1,height:1};});

@@ -127,13 +127,18 @@ export class RecipeImageCache {
   }
   async ready(catalog:RenderCatalog, layers:readonly Layer[], variant:Variant):Promise<ReadyScene> {
     const key=variantKey(variant), images=new Map<string,SpriteImage>();
-    await Promise.all(layers.map(async layer=>{
-      const f=layer.frame; if(f.status==='invisible' || !f.masks?.[key]) return;
-      await Promise.all([...new Set([f.surfaceSet!,f.baseSurfaceSet??f.surfaceSet!])].map(async id=>{
-        const binding=catalog.surfaceSets[id][key], loaded=catalog[runtimeSurfaces]?.get(`${id}/${key}`)??await this.get(binding.image);
-        if(loaded.width!==binding.width || loaded.height!==binding.height) throw new Error('Bundled image extent mismatch');
-        images.set(id,loaded);
-      }));
+    // Thousands of terrain layers can share one sheet. Resolve and check each
+    // variant binding once while keeping every layer in its original order.
+    const surfaces=new Set<string>();
+    for(const {frame} of layers){
+      if(frame.status==='invisible'||!frame.masks?.[key])continue;
+      surfaces.add(frame.surfaceSet!);
+      if(frame.baseSurfaceSet!==undefined)surfaces.add(frame.baseSurfaceSet);
+    }
+    await Promise.all([...surfaces].map(async id=>{
+      const binding=catalog.surfaceSets[id][key], loaded=catalog[runtimeSurfaces]?.get(`${id}/${key}`)??await this.get(binding.image);
+      if(loaded.width!==binding.width || loaded.height!==binding.height) throw new Error('Bundled image extent mismatch');
+      images.set(id,loaded);
     }));
     return new ReadyScene(catalog,layers,variant,images,this.crops);
   }

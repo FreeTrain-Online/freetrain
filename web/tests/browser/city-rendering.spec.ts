@@ -77,8 +77,15 @@ test('real site completion renders canonical owners in EN and JA narrow DPR2 and
 });
 test('city site stage completion and removal local pixels and picks match full scenes beside trains and stations',async({page})=>{
  test.setTimeout(90000);await harness(page);await page.goto('/');await ready(page);
- const reports=await page.evaluate(async catalog=>{const {cityLocalPixels}=await import('/__tests/city-rendering.js');return cityLocalPixels(catalog);},catalog);
- expect(reports).toHaveLength(4);for(const [i,r] of reports.entries()){expect(r.kind).toBe('local');expect(r.picks).toBe(30000);expect(r.columns.length).toBeGreaterThanOrEqual(4);save('city-local-'+i,r.png);}
+ // Exercise both a complete scene and a lazy viewport.
+ for(const [width,height] of [[16,32],[200,100]]){
+  const reports=await page.evaluate(async({catalog,width,height})=>{const {cityLocalPixels}=await import('/__tests/city-rendering.js');return cityLocalPixels(catalog,width,height);},{catalog,width,height});
+  expect(reports).toHaveLength(4);
+  for(const [i,r] of reports.entries()){
+   expect(r.kind).toBe('local');expect(r.picks).toBe(30000);expect(r.columns.length).toBeGreaterThanOrEqual(4);
+   save((width===16?'city-local-complete-':'city-local-')+i,r.png);
+  }
+ }
 });
 test('every fixed footprint including invisible members paints and picks source brown cut pixels at forced winter night',async({page})=>{
  await harness(page);await page.goto('/');await ready(page);

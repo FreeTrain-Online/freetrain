@@ -7,6 +7,7 @@ import {CityRenderPlan} from '../src/lib/city-renderer.ts';
 import {RecipeImageCache,type RenderCatalog,type Variant} from '../src/lib/content-recipes.ts';
 import {WorldSpace} from '../src/lib/map-geometry.ts';
 import {validSnapshot} from '../src/lib/world-identity.ts';
+import {immutable} from '../src/lib/protocol.ts';
 const catalog=variableCityArt(JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog);
 const day:Variant={season:'spring',night:false},view={x:0,y:0,zoom:1};
 const images=(c=catalog,onDecode=()=>{})=>new RecipeImageCache(async media=>{onDecode();const b=Object.values(c.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;return {image:{} as CanvasImageSource,width:b.width,height:b.height};});
@@ -81,6 +82,29 @@ Deno.test('localized city mask damage covers every changed full-render ground co
   for(const i of new Set([...a.keys(),...b.keys()]))if(a.get(i)!==b.get(i))assert(changed.has(i),`Changed full-render column ${i} was not invalidated`);
   prior=next;
  }
+});
+Deno.test('complete city scenes compare against both the displayed and pending revisions',async()=>{
+ const cache=images(catalog),s=cityScene(128,128);
+ const d=fixedDefinitions.find(d=>d.sizeX===2&&d.sizeY===2)!;
+ addCity(s,d,10,22,0);addCity(s,d,92,96,0);
+ const base=immutable(s);
+ const displayed=await TerrainScene.prepare(base,catalog,cache,day,31);
+ const advance=(before:typeof base,index:number)=>{
+  const mixed=structuredClone(before.mixed!);
+  for(const block of mixed.city!.structures[index].construction)block.cell.state=3;
+  const next=immutable({...before,mixed});
+  assert(validSnapshot(next,before));
+  return next;
+ };
+ const first=advance(base,0),pending=await TerrainScene.prepare(first,catalog,cache,day,31,displayed);
+ const second=advance(first,1),latest=await TerrainScene.prepare(second,catalog,cache,day,31,pending);
+ const fresh=await TerrainScene.prepare(second,catalog,cache,day,31);
+ const a=pending.changedColumns(displayed)!,b=latest.changedColumns(pending)!;
+ assert(a.length>=4&&b.length>=4);
+ assert.deepEqual(new Set(latest.changedColumns(displayed)),new Set([...a,...b]));
+ assert.deepEqual(latest.changedColumns(fresh),[]);
+ assert.deepEqual(latest.operations,fresh.operations);
+ assert.equal(latest.columnOperations(0),displayed.columnOperations(0));
 });
 Deno.test('missing or malformed fixed and construction art blocks readiness above cuts and offscreen',()=>{
  const s=cityScene(200,100),b=addCity(s,fixedDefinitions[0],150,70);
