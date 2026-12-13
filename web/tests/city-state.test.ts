@@ -8,7 +8,7 @@ import {parseMessageValue,immutable,applyDelta,parseCityPreview} from '../src/li
 import {cityQuery,currentCityDraft} from '../src/lib/city-edit.ts';
 import {StateAssembler,stateChunkBytes} from '../src/lib/state-transfer.ts';
 import {snapshotRead} from '../src/lib/live-mixed-state.ts';
-import {cityProfile} from '../src/lib/city-state.ts';
+import {cityProfile,validCitySuccessor} from '../src/lib/city-state.ts';
 import {WorldSpace} from '../src/lib/map-geometry.ts';
 import type {Snapshot,Delta,StateChunk} from '../src/generated/contracts.ts';
 const snapshot=()=>parseMessageValue(structuredClone(literal)) as Snapshot;
@@ -88,6 +88,36 @@ Deno.test('city malformed definitions, cells, producer provenance, handles, buff
  s=>s.mixed!.city!.properties=Array(8193).fill(s.mixed!.city!.properties[0]),s=>delete s.mixed!.city,
  ];
  for(const mutate of mutations){const s=structuredClone(literal) as Snapshot;mutate(s);assert.throws(()=>parseMessageValue(s));}
+});
+Deno.test('city successors match owners by ID and kind across reorderings and revisions',()=>{
+ const {city,nextEntityId}=snapshot().mixed!,before=immutable(city!);
+ const after=structuredClone(before);
+ after.structures.reverse();after.producers.reverse();
+ assert(validCitySuccessor(before,after,nextEntityId));
+ const changedKind={...after,properties:after.fenceHosts,fenceHosts:after.properties};
+ assert(!validCitySuccessor(before,changedKind,nextEntityId));
+ const owner=after.structures.find(s=>s.id===before.structures[0].id)!;
+ owner.revision='0';
+ assert(!validCitySuccessor(before,after,nextEntityId));
+ owner.revision='3';
+ assert(validCitySuccessor(before,after,nextEntityId));
+ owner.definition.recipeId='different';
+ assert(!validCitySuccessor(before,after,nextEntityId));
+});
+Deno.test('city successors check producers and ordered fences even for retained owners',()=>{
+ const {city,nextEntityId}=snapshot().mixed!;
+ city!.fences.push({...city!.fences[0],side:1});
+ const before=immutable(city!);
+ const reordered={...before,fences:[...before.fences].reverse()};
+ assert(!validCitySuccessor(before,reordered,nextEntityId));
+ assert(validCitySuccessor(before,{...reordered,fenceHosts:[{...before.fenceHosts[0],revision:'1'}]},nextEntityId));
+ const [producer,...rest]=before.producers;
+ const removed={...before,producers:rest};
+ assert(!validCitySuccessor(before,removed,nextEntityId));
+ const revised={...removed,structures:before.structures.map(s=>s.id===producer.ownerId?{...s,revision:'2'}:s)};
+ assert(validCitySuccessor(before,revised,nextEntityId));
+ revised.producers.push({...producer,initialHeight:producer.initialHeight+1});
+ assert(!validCitySuccessor(before,revised,nextEntityId));
 });
 Deno.test('city coherent removal delta cancels callbacks and owners once, preserves cached samples and rejects stale or malformed successors',()=>{
  const before=immutable(snapshot()),d=parseMessageValue(removal) as Delta,next=applyDelta(before,d);assert(next);

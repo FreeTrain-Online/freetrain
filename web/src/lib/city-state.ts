@@ -114,19 +114,44 @@ export function validCity(read:Snapshot):boolean {
  }
  return true;
 }
-export function validCitySuccessor(before:NonNullable<ReadState['mixed']>['city'],after:City|undefined,allocator:string):boolean {
+type ReadCity=NonNullable<NonNullable<ReadState['mixed']>['city']>;
+const ownerKinds=['properties','structures','ground','fenceHosts'] as const;
+type OwnerKind=typeof ownerKinds[number];
+// validCity guarantees at most one producer per owner. A host can have several fences,
+// whose order within that host is part of the same-revision comparison.
+const producersByOwner=(city:ReadCity)=>new Map(city.producers.map(p=>[p.ownerId,p]));
+function fencesByHost(city:ReadCity){
+ const hosts=new Map<string,ReadCity['fences'][number][]>();
+ for(const fence of city.fences){
+  const group=hosts.get(fence.hostOwnerId);
+  if(group)group.push(fence);else hosts.set(fence.hostOwnerId,[fence]);
+ }
+ return hosts;
+}
+export function validCitySuccessor(before:ReadCity|undefined,after:City|undefined,allocator:string):boolean {
  if(before===after)return true;
  if(!after)return !before;
- const old=new Map(cityOwners(before as City|undefined).map(o=>[o.id,o]));
- const kind=(c:City,id:string)=>c.structures.some(o=>o.id===id)?'structure':c.ground.some(o=>o.id===id)?'ground':c.properties.some(o=>o.id===id)?'property':'fenceHost';
- for(const o of cityOwners(after)){
-  const prior=old.get(o.id);
-  if(!prior){if(BigInt(o.id)<BigInt(allocator))return false;continue;}
-  if(!before||kind(before as City,o.id)!==kind(after,o.id)||BigInt(o.revision)<BigInt(prior.revision))return false;
-  if('definition' in o&&'definition' in prior&&!equal(o.definition,prior.definition)||!equal(o.location,prior.location))return false;
-  if(o.revision===prior.revision&&(!equal(o,prior)||!equal(before.producers.filter(p=>p.ownerId===o.id),after.producers.filter(p=>p.ownerId===o.id))||
-   !equal(before.fences.filter(f=>f.hostOwnerId===o.id),after.fences.filter(f=>f.hostOwnerId===o.id))))return false;
-  const a=before.producers.find(p=>p.ownerId===o.id),b=after.producers.find(p=>p.ownerId===o.id);if(a&&b&&!equal(a,b))return false;
+ if(!before)return cityOwners(after).every(o=>BigInt(o.id)>=BigInt(allocator));
+ const producersChanged=before.producers!==after.producers,fencesChanged=before.fences!==after.fences;
+ if(!producersChanged&&!fencesChanged&&ownerKinds.every(kind=>before[kind]===after[kind]))return true;
+ const old=new Map<string,{kind:OwnerKind;owner:ReadCity[OwnerKind][number]}>();
+ for(const kind of ownerKinds)for(const owner of before[kind])old.set(owner.id,{kind,owner});
+ const oldProducers=producersChanged?producersByOwner(before):undefined,newProducers=producersChanged?producersByOwner(after):undefined;
+ const oldFences=fencesChanged?fencesByHost(before):undefined,newFences=fencesChanged?fencesByHost(after):undefined;
+ for(const kind of ownerKinds)for(const o of after[kind]){
+  const entry=old.get(o.id);
+  if(!entry){if(BigInt(o.id)<BigInt(allocator))return false;continue;}
+  if(entry.kind!==kind)return false;
+  const prior=entry.owner;
+  // Related rows can change even when the owner object itself was retained.
+  const a=oldProducers?.get(o.id),b=newProducers?.get(o.id);
+  if(o.revision===prior.revision){
+   if(!equal(o,prior)||!equal(a,b)||!equal(oldFences?.get(o.id),newFences?.get(o.id)))return false;
+   continue;
+  }
+  if(BigInt(o.revision)<BigInt(prior.revision)||!equal(o.location,prior.location))return false;
+  if('definition' in o&&'definition' in prior&&!equal(o.definition,prior.definition))return false;
+  if(a&&b&&!equal(a,b))return false;
  }
  return true;
 }
