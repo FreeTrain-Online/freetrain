@@ -105,6 +105,7 @@ Deno.test('motion/reversal changes only dependent columns, reuses decoded assets
  const originalOperations=before.operations;let reads=0;
  Object.defineProperty(before,'operations',{configurable:true,get(){reads++;return originalOperations;}});
  const columns=moved.changedColumns(before)!;assert.equal(columns.length,2);assert.equal(reads,0);
+ assert(columns.every(i=>moved.sameMaskedGround(i,before)),'Car motion must not consume the mask rebuild budget');
  Object.defineProperty(before,'operations',{configurable:true,writable:true,value:originalOperations});
  const old=before.operations.find(o=>o.target.kind==='train'&&o.target.carId==='19');
  assert.equal(moved.operations.find(o=>o.target.kind==='train'&&o.target.carId==='19'),old);

@@ -159,8 +159,12 @@ export class TerrainScene {
       // Only lazy or terrain-only scenes need bucket comparisons. A complete
       // mixed scene already has the exact mask dependencies of every column.
       if(large||!railway){
-        scene.gridMasks=index=>cellCache.get(index)?.signature.grid??
-          terrainMasks(space.location({h:index%read.map.width,v:Math.floor(index/read.map.width),z:t.cells[index].ground}));
+        scene.gridMasks=index=>{
+          const cached=cellCache.get(index);
+          if(cached)return cached.signature.grid;
+          const p=space.location({h:index%read.map.width,v:Math.floor(index/read.map.width),z:t.cells[index].ground});
+          return drawsGround(p,isFlat(at.get(key(p))))?terrainMasks(p):emptyGrid;
+        };
         scene.gridBuckets=gridBuckets;
       }else reusable=undefined;
       scene.cellCache=cellCache;scene.cacheIdentity=cacheIdentity;scene.heat=heat;scene.read=read as Snapshot;scene.space=space;scene.railway=railway;scene.stations=stations;scene.city=city;
@@ -223,13 +227,21 @@ export class TerrainScene {
       creekLayers.set(entity.id,layer);
       addGridMask(layer,p.z);
     }
+    // Only the flat ground chip and its grid consume masks. Keep all mask
+    // sources in the buckets: they can still overhang exposed neighbors.
+    const isFlat=(surface:Occupant|undefined)=>surface?.kind!=='mountain'||
+      surface.ne===0&&surface.se===0&&surface.sw===0&&surface.nw===0;
+    const drawsGround=(p:Position,flat:boolean)=>flat&&!heat&&p.z<=cut&&(!full||p.z>=t.waterLevel)&&
+      !stations.contains(p)&&!city.contains(p)&&(!railway||railway.drawGround(p,read.map.levels));
     const terrainMasks=(p:Position):readonly GridEntry[]=>{
       if(!gridBuckets.size)return emptyGrid;
       const q=space.project(p),left=q.x-2,top=q.y-2,right=q.x+34,bottom=q.y+18;
       let found:Set<GridEntry>|undefined;
       for(let by=Math.floor(top/64);by<=Math.floor(bottom/64);by++)for(let bx=Math.floor(left/64);bx<=Math.floor(right/64);bx++)
         for(const e of gridBuckets.get(`${bx},${by}`)??emptyGrid)
-          if(e.z>=p.z&&e.mask.left<=right&&e.right>=left&&e.mask.top<=bottom&&e.bottom>=top)(found??=new Set()).add(e);
+          // Below the waterline a cut shows the chip without a grid stroke.
+          if(e.z>=p.z&&(p.z>=t.waterLevel||e.rail&&e.z===p.z)&&
+             e.mask.left<=right&&e.right>=left&&e.mask.top<=bottom&&e.bottom>=top)(found??=new Set()).add(e);
       return found?[...found]:emptyGrid;
     };
     const addSprite=(id:string,frameKey:string|undefined,p:Position,target:TerrainTarget,offset:Point={x:0,y:0})=>{
@@ -252,6 +264,7 @@ export class TerrainScene {
       let reused:CachedCell|undefined;
       try {
       const cell=t.cells[v*read.map.width+h],base=space.location({h,v,z:cell.ground});
+      const surface=at.get(key(base)),flat=isFlat(surface),groundVisible=drawsGround(base,flat);
       // Skip dependency serialization for cells that cannot enter the bounded
       // reuse cache and have no previous operations to compare.
       if(railway&&(cellCache.size<maximumCachedCells||reusable?.has(index))) {
@@ -263,7 +276,7 @@ export class TerrainScene {
           return [space.containsHorizontal(p)?t.cells[s.v*read.map.width+s.h]:null,surface,backing,surface&&entities.get(surface.entityId)?.definition,backing&&entities.get(backing.entityId)?.definition];
         })]);
         signature=heat?{terrain,grid:emptyGrid,band:heat.bands[index]}:
-          {terrain,grid:terrainMasks(base),railway:railway.signature(index),station:stations.signature(index),city:city.signature(index)};
+          {terrain,grid:groundVisible?terrainMasks(base):emptyGrid,railway:railway.signature(index),station:stations.signature(index),city:city.signature(index)};
         if(old&&sameCell(old.signature,signature)){
           reused=old;ops.push(...old.operations);
           for(const op of old.operations)if('layer' in op)layers.push(op.layer);
@@ -271,7 +284,7 @@ export class TerrainScene {
         }
       }
       const target=(p:Position,surface:TerrainTarget['surface'],id?:string):TerrainTarget=>({kind:'terrain',id:id??`cell:${h},${v}`,position:{...p},surface});
-      const surface=at.get(key(base)),terrace=at.get(key({...base,z:base.z-1}));
+      const terrace=at.get(key({...base,z:base.z-1}));
       const visibleTerrace=terrace?.kind==='terrace'&&base.z-1<=cut&&(!full||base.z-1>=t.waterLevel);
       if(visibleTerrace) {
         const p={...base,z:base.z-1},tt=target(p,'terrace',terrace.entityId);
@@ -290,7 +303,6 @@ export class TerrainScene {
         if(heat||!stations.contains(p)&&!city.contains(p))addPolygon(p,target(p,'water'),diamond,color,color);continue;
       }
       const mountain=surface?.kind==='mountain'?surface:undefined;
-      const flat=!mountain||[mountain.ne,mountain.se,mountain.sw,mountain.nw].every(n=>n===0);
       if(flat&&heat) {
         const ground=target(base,'ground');
         addPolygon(base,ground,diamond,landValueShade(heat.bands[index]),heatEdge);
@@ -299,7 +311,7 @@ export class TerrainScene {
           const nc=space.containsHorizontal(neighbor)?t.cells[s.v*read.map.width+s.h]:undefined;
           if(nc&&Math.max(nc.ground,full?t.waterLevel:0)<base.z)addPolygon(base,ground,[diamond[i],diamond[(i+1)%4]],'transparent',rimEdge);
         }
-      }else if(flat&&!stations.contains(base)&&!city.contains(base)&&(!railway||railway.drawGround(base,read.map.levels))) {
+      }else if(groundVisible) {
         const ground=target(base,'ground');
         addSprite('system:ground/'+(base.z<t.waterLevel?'water':variant.season==='winter'?'winter':'spring'),undefined,base,ground);
         // Same-level rails can extend into an otherwise empty neighbor's diamond.
@@ -448,6 +460,11 @@ export class TerrainScene {
   }
   columnOperations(index:number):readonly TerrainOperation[] {
     return this.cellCache.get(index)?.operations??this.columnBuilder!(index);
+  }
+  /** Moving cars can replace a column while its clipped ground stays reusable. */
+  sameMaskedGround(index:number,previous:TerrainScene):boolean {
+    const a=this.cellCache.get(index)?.signature,b=previous.cellCache.get(index)?.signature;
+    return !!a&&!!b&&a.terrain===b.terrain&&sameMasks(a.grid,b.grid);
   }
   boundsFor(op:TerrainOperation):Bounds {return this.operationBounds(op);}
   draw(ctx:CanvasRenderingContext2D,view:View,width:number,height:number):number {

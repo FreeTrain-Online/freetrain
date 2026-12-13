@@ -39,6 +39,9 @@ export function outlineDrawRange(paint:Pick<CanvasRenderingContext2D,'save'|'res
 const envelope=(a:Bounds,b:Bounds):Bounds=>({left:Math.min(a.left,b.left),top:Math.min(a.top,b.top),right:Math.max(a.right,b.right),bottom:Math.max(a.bottom,b.bottom)});
 // Regions this close are cheaper to repaint together than to query and clip twice.
 const damageGap=8;
+// A dense construction update can fit the area budget but require thousands
+// of clips to rasterize changed ground. Defer that work to the sliced reveal.
+const maximumPatchMasks=6144;
 /** Merges overlapping or nearly adjacent raster rectangles until all are disjoint.
  * Distant damage stays separate, so its repaint cost follows the changed area. */
 export function mergeDamage(regions:readonly Bounds[]):Bounds[] {
@@ -117,6 +120,7 @@ export class TerrainViewport {
     // made distant changes (several trains or construction sites) repaint most
     // of the viewport, or abandon the patch for a full rebuild.
     const regions:Bounds[]=[];
+    let masks=0;
     for(const i of columns){
       let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
       const damage=(b:Bounds)=>{
@@ -126,11 +130,17 @@ export class TerrainViewport {
         const b=old.scene.boundsFor(op);
         if(visible(b,v,old.width,old.height)){damage(b);drawn--;}
       }
+      let columnMasks=0;
       const ops=scene.columnOperations(i).filter(op=>{
         const b=scene.boundsFor(op);
         if(!visible(b,v,old.width,old.height))return op.target.kind==='train';
+        columnMasks+=op.terrainMasks?.length??0;
         damage(b);drawn++;return true;
       });
+      if(columnMasks&&!scene.sameMaskedGround(i,old.scene)){
+        masks+=columnMasks;
+        if(masks>maximumPatchMasks)return;
+      }
       changed.set(i,ops);
       if(left===Infinity)continue;
       const clip={left:Math.max(0,Math.floor(v.x+left*v.zoom)-2),top:Math.max(0,Math.floor(v.y+top*v.zoom)-2),
@@ -139,7 +149,7 @@ export class TerrainViewport {
     }
     const clips=mergeDamage(regions);
     if(clips.reduce((n,c)=>n+(c.right-c.left)*(c.bottom-c.top),0)>old.width*old.height/3)return;
-    // Past both budget checks, patch pixels and index together synchronously.
+    // Past all budget checks, patch pixels and index together synchronously.
     old.index.replace(scene,changed);
     const patched={...old,scene,operations:old.index.operations,drawn};
     if(!clips.length)return patched;

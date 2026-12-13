@@ -1,7 +1,7 @@
 import {variableCityArt} from '../src/lib/variable-city-art.ts';
 import assert from 'node:assert/strict';
 import {cityScene,addCity,fixedDefinitions} from './helpers/city-scene.ts';
-import {addRail} from './helpers/station-scene.ts';
+import {addRail,addStation} from './helpers/station-scene.ts';
 import {TerrainScene} from '../src/lib/terrain-renderer.ts';
 import {CityRenderPlan} from '../src/lib/city-renderer.ts';
 import {RecipeImageCache,type RenderCatalog,type Variant} from '../src/lib/content-recipes.ts';
@@ -65,6 +65,27 @@ Deno.test('city stage/build/removal invalidate full footprints and preserve unre
  const again=await TerrainScene.prepare(complete,catalog,cache,day,31,done);assert.equal(decoded,count);assert.deepEqual(again.changedColumns(done),[]);
  const removed=await TerrainScene.prepare(s,catalog,cache,day,31,done);assert(removed.changedColumns(done)!.length>=4);assert.equal(ops(removed).length,0);
  assert(removed.operations.includes(empty.operations.find(o=>o.target.id===railId)!));assert(ops(site).length>0);
+});
+Deno.test('construction masks skip opaque neighbors and still invalidate exposed ground in complete and lazy scenes',async()=>{
+ for(const width of [40,200]){
+  const cache=images(),s=cityScene(width,100);
+  const unit=fixedDefinitions.find(d=>d.sizeX===1&&d.sizeY===1&&d.minimumHeight===1)!;
+  addCity(s,unit,9,21);addStation(s,undefined,10,21);
+  const built=structuredClone(s);addCity(built,unit,10,22,0);
+  const before=await TerrainScene.prepare(s,catalog,cache,day,31);
+  const city=21*width+9,station=city+1,open=23*width+10;
+  const retained=before.columnOperations(city);
+  const next=await TerrainScene.prepare(built,catalog,cache,day,31,before);
+  // Leave the station uncached in both lazy scenes for the bucket comparison.
+  const changed=new Set(next.changedColumns(before));
+  assert(!changed.has(city)&&!changed.has(station));
+  assert.equal(next.columnOperations(city)[0],retained[0]);
+  assert(changed.has(open)&&next.columnOperations(open).some(op=>op.terrainMasks?.length));
+  assert(!next.sameMaskedGround(open,before));
+  const removed=await TerrainScene.prepare(s,catalog,cache,day,31,next);
+  assert.deepEqual(new Set(removed.changedColumns(next)),changed);
+  assert.deepEqual(removed.columnOperations(open),before.columnOperations(open));
+ }
 });
 Deno.test('localized city mask damage covers every changed full-render ground column at stage transitions and removal',async()=>{
  const cache=images(catalog),s=cityScene(),built=structuredClone(s);

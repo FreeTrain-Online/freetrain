@@ -269,6 +269,30 @@ Deno.test('local scene publications cannot starve initial rendering or zoom refi
     }
   });
 });
+Deno.test('dense visible masks defer a small patch without changing the displayed index or picks',async()=>{
+ await withViewport(async(_scene,_viewport,ctx)=>{
+  const {stationScene}=await import('./helpers/station-scene.ts');
+  const read=stationScene(16,16),raised=structuredClone(read);
+  for(const cell of raised.terrain!.cells)cell.ground=3;
+  const first=await TerrainScene.prepare(read,catalog,cache(),day,7);
+  const next=await TerrainScene.prepare(raised,catalog,cache(),day,7,first);
+  const camera={x:0,y:48,zoom:1},viewport=new TerrainViewport(first);
+  const draw=()=>viewport.draw(ctx,camera,512,320,1);
+  const settle=()=>{for(let n=0;n<100;n++)if(!draw().pending)return;throw new Error('Unfinished viewport');};
+  settle();
+  const front=viewport.presentation!;
+  equal(next.changedColumns(first)?.length,256);
+  const masks=Array.from({length:32},(_,i)=>({key:String(i),left:0,top:0,rows:['0']}));
+  for(const op of next.operations)if('points' in op)op.terrainMasks=masks;
+  viewport.setScene(next);
+  assert(draw().pending&&viewport.presentation!.scene===first);
+  assert(front.index.operations===front.operations);
+  equal(viewport.pick({x:16,y:24},camera)?.position.z,2);
+  settle();
+  assert(viewport.presentation!.scene===next);
+  equal(viewport.pick({x:16,y:8},camera)?.position.z,3);
+ });
+});
 Deno.test('large compatible publications advance during a rebuild stream, then catch up and restore overscan',async()=>{
   await withViewport(async(_scene,_viewport,ctx)=>{
     const camera={x:0,y:48,zoom:1};

@@ -401,6 +401,19 @@ Deno.test('building and removing track updates neighboring grid masks',async()=>
  assert(!removed.operations.some(o=>'points' in o&&o.terrainMasks?.length));
 });
 
+Deno.test('a submerged cut has no grid but still tracks same-level rail masks on its ground chips',async()=>{
+ const empty=flat(3,5);empty.terrain!.waterLevel=3;
+ const before=await prepare(empty,4);
+ const elevated=structuredClone(empty);rail(elevated,1,2,2,10);
+ const high=await prepare(elevated,4,catalog,before);
+ assert.deepEqual(high.changedColumns(before),[7]);
+ const level=structuredClone(empty);rail(level,1,2,1,10);
+ const low=await prepare(level,4,catalog,high),changed=low.changedColumns(high)!;
+ const masked=low.operations.filter(op=>op.terrainMasks?.length);
+ assert(masked.length>1&&masked.every(op=>'layer' in op&&changed.includes(low.columnIndex(op))));
+ assert.deepEqual(low.operations,(await prepare(level,4)).operations);
+});
+
 Deno.test('diagonal rail overhangs stay pickable across empty same-level neighbors but remain behind higher ground',async()=>{
  const s=flat(3,5);const first=rail(s,1,0,1,1);rail(s,1,2,1,1);rail(s,1,4,1,1);
  const scene=await prepare(s);
