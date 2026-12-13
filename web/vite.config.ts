@@ -11,5 +11,5 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', 'FREETRAIN_ONLINE_');
   const proxy = { '/api': { target: env.FREETRAIN_ONLINE_API_TARGET ?? 'http://127.0.0.1:5080', ws: true } };
   const build = env.FREETRAIN_ONLINE_BUILD || gitBuild();
-  return { define: { __FREETRAIN_BUILD__: JSON.stringify(build), __FREETRAIN_MANUAL_URL__: JSON.stringify(env.FREETRAIN_ONLINE_MANUAL_URL || 'https://rdmark.github.io/freetrain/') }, build: { rollupOptions: { input: { app: 'index.html', contentGallery: 'content-gallery.html' } } }, plugins: [svelte(), { name: 'app-name', transformIndexHtml: (html: string) => html.replace('%APP_NAME%', appName) }], server: { proxy }, preview: { proxy } };
+  return { define: { __FREETRAIN_BUILD__: JSON.stringify(build), __FREETRAIN_MANUAL_URL__: JSON.stringify(env.FREETRAIN_ONLINE_MANUAL_URL || 'https://freetrain-online.github.io/freetrain/') }, build: { rollupOptions: { input: { app: 'index.html', contentGallery: 'content-gallery.html' } } }, plugins: [svelte(), { name: 'app-name', transformIndexHtml: (html: string) => html.replace('%APP_NAME%', appName) }], server: { proxy }, preview: { proxy } };
 });

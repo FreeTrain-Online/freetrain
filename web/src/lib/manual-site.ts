@@ -3,7 +3,7 @@ import type { Panel, Tool } from './game-ui.ts';
 
 declare const __FREETRAIN_MANUAL_URL__: string | undefined;
 export const manualBase = typeof __FREETRAIN_MANUAL_URL__ === 'string'
-  ? __FREETRAIN_MANUAL_URL__ : 'https://rdmark.github.io/freetrain/';
+  ? __FREETRAIN_MANUAL_URL__ : 'https://freetrain-online.github.io/freetrain/';
 
 export function manualUrl(locale: Locale, panel?: Panel, tool?: Tool, base = manualBase): string {
   let destination = 'interface.html#map';

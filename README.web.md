@@ -429,7 +429,7 @@ is complete at source level. [P0 coverage is closed](doc/web-parity-phase-gates.
 [maintained source policy](doc/web-feature-parity.md).
 
 Keep LGPL bundled content separate from the non-LGPL V2 additional set, canonical
-[https://github.com/rdmark/freetrain-online-plugins-nonfree]. Startup support
+[https://github.com/FreeTrain-Online/additional-plugins-nonfree]. Startup support
 uses explicit repeatable `--plugin-dir` arguments and adds a localized credits button
 for each enabled set, with credits supplied by XML in that separate repository.
 See [the implemented loading/credits interface and source diagnostics](doc/web-parity-plugin-startup.md).

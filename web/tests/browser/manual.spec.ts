@@ -9,7 +9,7 @@ const root = resolve('manual/dist');
 const chapters = ['interface', 'worlds', 'railway', 'stations', 'trains', 'city', 'saves', 'troubleshooting'];
 
 async function localManual(page: Page) {
-  await page.route('https://rdmark.github.io/freetrain/**', async route => {
+  await page.route('https://freetrain-online.github.io/freetrain/**', async route => {
     const path = new URL(route.request().url()).pathname.replace(/^\/freetrain\//, '');
     const file = resolve(root, path || 'index.html');
     if (!file.startsWith(`${root}/`) || !existsSync(file)) throw new Error(`Manual asset missing: ${path}`);

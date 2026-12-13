@@ -28,7 +28,7 @@ deno task manual:build
 deno run -A npm:vite@8.3.4 preview --config manual/vite.config.ts --host 127.0.0.1 --port 5174
 ```
 
-The default base is `/freetrain/`, for `https://rdmark.github.io/freetrain/`.
+The default base is `/freetrain/`, for `https://freetrain-online.github.io/freetrain/`.
 Set `FREETRAIN_MANUAL_BASE=/` for a custom-domain root. The game defaults to
 that Pages URL; set `FREETRAIN_ONLINE_MANUAL_URL` when building the game to use
 another hosted manual or a local preview. Include the trailing slash.
