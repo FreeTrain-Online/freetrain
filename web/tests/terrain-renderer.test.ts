@@ -269,6 +269,128 @@ Deno.test('local scene publications cannot starve initial rendering or zoom refi
     }
   });
 });
+Deno.test('large compatible publications advance during a rebuild stream, then catch up and restore overscan',async()=>{
+  await withViewport(async(_scene,_viewport,ctx)=>{
+    const camera={x:0,y:48,zoom:1};
+    const columns=Array.from({length:64*40},(_,i)=>i);
+    const scenes:TerrainScene[]=[];
+    for(let i=0;i<12;i++){
+      const scene=await TerrainScene.prepare(flat(64,40,1+i%2),catalog,cache(),day,5);
+      // Simulate a certified broad edit, even when two snapshots have the same height.
+      scene.changedColumns=()=>columns;
+      scenes.push(scene);
+    }
+    const viewport=new TerrainViewport(scenes[0]);
+    const draw=()=>viewport.draw(ctx,camera,128,96,1);
+    const settle=()=>{for(let n=0;n<100;n++)if(!draw().pending)return;throw new Error('Unfinished viewport');};
+    settle();
+    const descriptor=Object.getOwnPropertyDescriptor(performance,'now');let time=0;
+    Object.defineProperty(performance,'now',{configurable:true,value:()=>time+=9});
+    try {
+      let shown=0,advances=0;
+      for(let i=1;i<scenes.length;i++){
+        viewport.setScene(scenes[i]);
+        for(let frame=0;frame<4;frame++){
+          const result=draw(),front=viewport.presentation!,index=scenes.indexOf(front.scene);
+          assert(result.pending&&!result.settled,'A lagging reveal must request another frame');
+          assert(index>=shown&&index<i,'Only advance to a finished scene');
+          if(index===shown)continue;
+          shown=index;advances++;
+          equal([front.width,front.height],[160,120]);
+          assert(front.operations.length<front.scene.operations.length,'Exclude offscreen operations from the index');
+          assert(front.index.operations===front.operations);
+          const z=1+index%2;
+          equal(viewport.pick({x:16,y:camera.y+8-16*z},camera)?.position.z,z);
+        }
+      }
+      assert(advances>=2,'Large publications starved the viewport');
+    }finally{
+      if(descriptor)Object.defineProperty(performance,'now',descriptor);else Reflect.deleteProperty(performance,'now');
+    }
+    settle();
+    assert(viewport.presentation!.scene===scenes.at(-1));
+    equal([viewport.presentation!.width,viewport.presentation!.height],[256,288]);
+    equal(viewport.pick({x:16,y:24},camera)?.position.z,2);
+  });
+});
+Deno.test('a missed publication replaces redundant prefetch but keeps offscreen car sources for interpolation',async()=>{
+  await withViewport(async(_scene,_viewport,ctx)=>{
+    const {trainSceneFixture}=await import('./helpers/train-scene.ts');
+    const source=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-fleet.json',import.meta.url))) as Snapshot;
+    const stock=catalog.renderRecipes.find(r=>r.handler==='train-composition')!;
+    const before=await TerrainScene.prepare(trainSceneFixture(source,catalog,stock),catalog,cache(),day,5);
+    const next=await TerrainScene.prepare(trainSceneFixture(source,catalog,stock,true),catalog,cache(),day,5);
+    const viewport=new TerrainViewport(before),draw=()=>viewport.draw(ctx,{x:0,y:32,zoom:1},80,64,1);
+    const reveal=()=>{for(let n=0;n<100;n++)if(draw().settled)return;throw new Error('Missing reveal');};
+    reveal();
+    assert(draw().pending,'Start prefetch');
+    const original=before.viewportOperations.bind(before);
+    let obsoleteBatches=0;
+    before.viewportOperations=function*(...args){obsoleteBatches++;yield* original(...args);};
+    // The full-map diff is compatible but exceeds the area budget of the small reveal.
+    next.changedColumns=()=>Array.from({length:16*32},(_,i)=>i);
+    viewport.setScene(next);
+    reveal();
+    equal(obsoleteBatches,0);
+    const front=viewport.presentation!;
+    assert(front.scene===next&&front.width===100);
+    const cars=next.operations.filter(op=>op.target.kind==='train');
+    assert(cars.length>0&&cars.every(op=>front.view.x+next.boundsFor(op).left>front.width));
+    equal([...front.index.cars.values()],cars);
+  });
+});
+Deno.test('older camera work cannot roll back a local patch when the latest edit is too large',async()=>{
+  await withViewport(async(first,viewport,ctx)=>{
+    const camera={x:0,y:48,zoom:1},zoomed={...camera,zoom:1.5};
+    const draw=(v:View)=>viewport.draw(ctx,v,128,96,1);
+    for(let n=0;n<1000;n++)if(!draw(camera).pending)break;
+    assert(draw(zoomed).pending);
+    const raised=flat(200,100);raised.terrain!.cells[0].ground=2;
+    const local=await TerrainScene.prepare(raised,catalog,cache(),day,5);
+    local.changedColumns=()=>[0];
+    viewport.setScene(local);
+    assert(viewport.presentation?.scene===local);
+    const latest=await TerrainScene.prepare(flat(200,100,3),catalog,cache(),day,5);
+    latest.changedColumns=()=>Array.from({length:20000},(_,i)=>i);
+    viewport.setScene(latest);
+    let restored=false,settled=false;
+    for(let n=0;n<1000;n++){
+      const state=draw(zoomed),front=viewport.presentation!;
+      assert(front.scene!==first,'An older camera build replaced a newer local patch');
+      if(front.scene===local&&front.view.zoom===zoomed.zoom){
+        restored=true;
+        assert(state.pending&&!state.settled);
+        equal(viewport.pick({x:24,y:12},zoomed)?.position.z,2);
+      }
+      if(!state.pending){settled=true;break;}
+    }
+    assert(restored&&settled&&viewport.presentation!.scene===latest);
+  });
+});
+Deno.test('discard a pan buffer when an offscreen patch to the front is too large at the new camera',async()=>{
+  await withViewport(async(_scene,_viewport,ctx)=>{
+    const first=await TerrainScene.prepare(flat(64,40),catalog,cache(),day,5);
+    const viewport=new TerrainViewport(first),draw=(x:number)=>viewport.draw(ctx,{x,y:48,zoom:1},128,96,1);
+    for(let n=0;n<100;n++)if(!draw(0).pending)break;
+    assert(draw(-1280).pending);
+    // The edit covers the new view but misses every pixel in the displayed one.
+    const read=flat(64,40),columns:number[]=[];
+    read.terrain!.cells.forEach((cell,i)=>{if(i%64>=32){cell.ground=2;columns.push(i);}});
+    const edited=await TerrainScene.prepare(read,catalog,cache(),day,5);
+    edited.changedColumns=()=>columns;
+    viewport.setScene(edited);
+    assert(viewport.presentation?.scene===edited);
+    for(let n=0;n<100;n++){
+      const state=draw(-1280);
+      assert(viewport.presentation?.scene===edited,'Stale pixels or picks during the pan');
+      if(!state.pending){
+        equal(viewport.pick({x:16,y:24},{x:-1280,y:48,zoom:1})?.position.z,2);
+        return;
+      }
+    }
+    throw new Error('Pan did not recover after discarding its obsolete buffer');
+  });
+});
 Deno.test('zooming out replaces the buffer and publishes newly visible terrain without a pan',async()=>{
   await withViewport((scene,viewport,ctx)=>{
     const width=128,height=96,center={x:1600,y:400};

@@ -19,7 +19,7 @@ export function terrainRasterZoom(zoom:number):number {
 type Raster={image:OffscreenCanvas;scene:TerrainScene;view:View;cameraZoom:number;width:number;height:number;operations:readonly TerrainOperation[];index:TerrainOperationIndex;drawn:number;ranges:number;lastRange?:Bounds};
 type Region={view:View;width:number;height:number};
 type Bounds={left:number;top:number;right:number;bottom:number};
-type Work=Region&{key:string;scene:TerrainScene;image:OffscreenCanvas;steps:Generator<void,Raster>};
+type Work=Region&{key:string;publication:number;scene:TerrainScene;image:OffscreenCanvas;steps:Generator<void,Raster>};
 
 /**
  * GlobalOptions.drawBoundingBox (P9-06, P9-D009): QuarterViewDrawer.draw outlines each redrawn region,
@@ -63,6 +63,10 @@ function covers(region:Region,view:View,width:number,height:number,insetX=0,inse
   return left>=xInset&&top>=yInset&&left+width*scale<=region.width-xInset&&top+height*scale<=region.height-yInset;
 }
 
+function visible(b:Bounds,v:View,width:number,height:number) {
+  return v.x+b.right*v.zoom>=0&&v.y+b.bottom*v.zoom>=0&&v.x+b.left*v.zoom<=width&&v.y+b.top*v.zoom<=height;
+}
+
 /** Bounded, overscanned viewport images. Camera motion presents the last completed image
  * immediately; replacement work yields between ordered build/paint batches.
  * Only a complete image and its matching pick operations are published. */
@@ -70,6 +74,10 @@ export class TerrainViewport {
   private raster?:Raster;
   private spare?:OffscreenCanvas;
   private work?:Work;
+  // Order publications locally: sprite and height-cut changes can share a world revision.
+  private publication=0;
+  private displayed=0;
+  private revealUpdate=false;
   private completedKey='';
   private updateKind='full';
   private drawRanges=false;
@@ -82,22 +90,26 @@ export class TerrainViewport {
   }
 
   setScene(scene:TerrainScene) {
-    // Reuse the displayed image until the new geometry is fully rendered.
-    // Its picks must keep using the scene that produced those visible pixels.
-    // Local publications must not starve a zoom/pan rebuild. Finish its immutable
-    // source scene, then patch it to the latest publication before displaying it.
-    const columns=this.work&&scene.changedColumns(this.work.scene);
-    if(this.work&&(!columns||columns.length>2048)) {
-      this.spare=this.work.image;this.work=undefined;
+    const old=this.raster,columns=old&&scene.changedColumns(old.scene);
+    // A large compatible diff can be too expensive to patch, but cancelling its
+    // rebuild on each publication would prevent any new pixels reaching the screen.
+    if(this.work) {
+      const pending=this.work.scene===old?.scene?columns:scene.changedColumns(this.work.scene);
+      if(!pending){this.spare=this.work.image;this.work=undefined;}
     }
-    const patched=this.patch(scene);this.scene=scene;this.updateKind=patched?'local':'full';
-    if(!patched)this.completedKey='';
+    this.scene=scene;this.publication++;
+    const patched=old&&columns&&this.patch(old,scene,columns);
+    this.updateKind=patched?'local':'full';
+    this.revealUpdate=!!columns&&!patched;
+    if(patched) {
+      this.raster=patched;this.displayed=this.publication;
+      scene.retainViewportOperations(patched.operations);
+    }
   }
 
-  private patch(scene:TerrainScene):boolean {
-    const old=this.raster;if(!old)return false;
-    const columns=scene.changedColumns(old.scene);if(!columns||columns.length>2048)return false;
-    if(!columns.length){old.index.replace(scene,new Map());this.raster={...old,scene};scene.retainViewportOperations(old.operations);return true;}
+  private patch(old:Raster,scene:TerrainScene,columns:readonly number[]):Raster|undefined {
+    if(columns.length>2048)return;
+    if(!columns.length){old.index.replace(scene,new Map());return {...old,scene};}
     const changed=new Map<number,readonly TerrainOperation[]>();let drawn=old.drawn;
     const v=old.view;
     // Each changed column damages its own raster rectangle: old AND new bounds,
@@ -105,33 +117,32 @@ export class TerrainViewport {
     // made distant changes (several trains or construction sites) repaint most
     // of the viewport, or abandon the patch for a full rebuild.
     const regions:Bounds[]=[];
-    const visible=(op:TerrainOperation,owner=scene)=>{
-      const b=owner.boundsFor(op);
-      return v.x+b.right*v.zoom>=0&&v.y+b.bottom*v.zoom>=0&&v.x+b.left*v.zoom<=old.width&&v.y+b.top*v.zoom<=old.height;
-    };
     for(const i of columns){
       let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
-      const damage=(op:TerrainOperation,owner:TerrainScene)=>{
-        const b=owner.boundsFor(op);left=Math.min(left,b.left);top=Math.min(top,b.top);right=Math.max(right,b.right);bottom=Math.max(bottom,b.bottom);
+      const damage=(b:Bounds)=>{
+        left=Math.min(left,b.left);top=Math.min(top,b.top);right=Math.max(right,b.right);bottom=Math.max(bottom,b.bottom);
       };
-      for(const op of old.index.column(i)){damage(op,old.scene);if(visible(op,old.scene))drawn--;}
-      const ops=scene.columnOperations(i).filter(op=>visible(op));changed.set(i,ops);drawn+=ops.length;
-      for(const op of ops)damage(op,scene);
+      for(const op of old.index.column(i)){
+        const b=old.scene.boundsFor(op);
+        if(visible(b,v,old.width,old.height)){damage(b);drawn--;}
+      }
+      const ops=scene.columnOperations(i).filter(op=>{
+        const b=scene.boundsFor(op);
+        if(!visible(b,v,old.width,old.height))return op.target.kind==='train';
+        damage(b);drawn++;return true;
+      });
+      changed.set(i,ops);
       if(left===Infinity)continue;
       const clip={left:Math.max(0,Math.floor(v.x+left*v.zoom)-2),top:Math.max(0,Math.floor(v.y+top*v.zoom)-2),
         right:Math.min(old.width,Math.ceil(v.x+right*v.zoom)+2),bottom:Math.min(old.height,Math.ceil(v.y+bottom*v.zoom)+2)};
       if(clip.right>clip.left&&clip.bottom>clip.top)regions.push(clip);
     }
-    const publish=()=>{
-      old.index.replace(scene,changed);const operations=old.index.operations;
-      this.raster={...old,scene,operations,drawn};scene.retainViewportOperations(operations);
-    };
-    if(!regions.length){publish();return true;}
     const clips=mergeDamage(regions);
-    if(clips.reduce((n,c)=>n+(c.right-c.left)*(c.bottom-c.top),0)>old.width*old.height/3)return false;
-    // The complete local repaint is synchronous. Updating the retained image
-    // in place avoids copying the overscanned viewport for every moving train.
-    publish();
+    if(clips.reduce((n,c)=>n+(c.right-c.left)*(c.bottom-c.top),0)>old.width*old.height/3)return;
+    // Past both budget checks, patch pixels and index together synchronously.
+    old.index.replace(scene,changed);
+    const patched={...old,scene,operations:old.index.operations,drawn};
+    if(!clips.length)return patched;
     const paint=old.image.getContext('2d')!;paint.setTransform(1,0,0,1,0,0);paint.imageSmoothingEnabled=false;
     // Merged regions are disjoint, so each pixel is cleared and replayed once.
     // Repaint all overlapping layers, including unchanged forests/cliffs, in source order.
@@ -145,9 +156,31 @@ export class TerrainViewport {
       // Outline after every region is painted, so a neighbor's repaint cannot cover it.
       // The reported range is the envelope of this publication's outlined regions.
       const outlined=clips.filter(clip=>outlineDrawRange(paint as unknown as CanvasRenderingContext2D,clip));
-      if(outlined.length)this.raster={...this.raster!,ranges:this.raster!.ranges+outlined.length,lastRange:outlined.reduce(envelope)};
+      if(outlined.length){patched.ranges+=outlined.length;patched.lastRange=outlined.reduce(envelope);}
     }
-    return true;
+    return patched;
+  }
+
+  private complete(work:Work,candidate:Raster) {
+    const front=this.raster;
+    let publication=work.publication;
+    if(publication!==this.publication) {
+      const columns=this.scene.changedColumns(candidate.scene);
+      const latest=columns&&this.patch(candidate,this.scene,columns);
+      if(latest) {
+        candidate=latest;publication=this.publication;
+      }else if(front&&publication<this.displayed) {
+        // A local patch advanced the front during a camera rebuild. Salvage
+        // its new coverage only if we can at least match the displayed scene.
+        const diff=front.scene!==this.scene&&front.scene.changedColumns(candidate.scene);
+        const current=diff&&this.patch(candidate,front.scene,diff);
+        if(!current){this.spare=candidate.image;return;}
+        candidate=current;publication=this.displayed;
+      }
+    }
+    this.spare=front?.image;this.raster=candidate;this.displayed=publication;
+    this.completedKey=work.key;this.revealUpdate=publication!==this.publication;
+    candidate.scene.retainViewportOperations(candidate.operations);
   }
 
   private *render(scene:TerrainScene,image:OffscreenCanvas,view:View,width:number,height:number,dpr:number,cameraZoom:number):Generator<void,Raster> {
@@ -156,7 +189,16 @@ export class TerrainViewport {
     paint.fillStyle=scene.backgroundColor;paint.fillRect(0,0,width,height);
     yield;
     const operations:TerrainOperation[]=[];
-    for(const batch of scene.viewportOperations(view,width,height)) {operations.push(...batch);yield;}
+    // A complete scene yields the entire map in one batch. Only index the
+    // raster's contents, plus car sources that may interpolate into the view.
+    for(const batch of scene.viewportOperations(view,width,height)) {
+      for(let i=0;i<batch.length;i++) {
+        const op=batch[i];
+        if(op.target.kind==='train'||visible(scene.boundsFor(op),view,width,height))operations.push(op);
+        if(i%512===511)yield;
+      }
+      yield;
+    }
     let drawn=0;
     for(let i=0;i<operations.length;i+=64) {
       drawn+=scene.paintOperations(paint as unknown as CanvasRenderingContext2D,view,width,height,operations.slice(i,i+64));
@@ -175,13 +217,18 @@ export class TerrainViewport {
     const ratio=zoom/view.zoom;
     // Translation is handled by coverage, so small pans keep the same work.
     const key=JSON.stringify([view.zoom,width,height,dpr,zoom]);
-    if(key===this.completedKey&&this.raster&&covers(this.raster,view,width,height,overscanX/2,overscanY/2)) {
+    const outdated=this.displayed!==this.publication;
+    // A background refill of the same or an older scene can delay fresh
+    // visible pixels. Keep work that advances the front or restores coverage.
+    const obsolete=this.work&&outdated&&this.work.publication<=this.displayed&&this.raster&&
+      key===this.completedKey&&covers(this.raster,view,width,height);
+    if(!outdated&&key===this.completedKey&&this.raster&&covers(this.raster,view,width,height,overscanX/2,overscanY/2)) {
       // Returning to the safe interior cancels an obsolete edge refresh too.
       if(this.work){this.spare=this.work.image;this.work=undefined;}
-    }else if(!this.work||key!==this.work.key||!covers(this.work,view,width,height)) {
+    }else if(!this.work||obsolete||key!==this.work.key||!covers(this.work,view,width,height)) {
       // Reveal newly exposed terrain before filling the much larger panning
       // buffer. This matters for cold views and long pans as well as zoom-out.
-      const reveal=!this.raster||view.zoom!==this.raster.cameraZoom||!covers(this.raster,view,width,height);
+      const reveal=this.revealUpdate||!this.raster||view.zoom!==this.raster.cameraZoom||!covers(this.raster,view,width,height);
       const renderWidth=reveal?width*(1+2*revealOverscan):paddedWidth;
       const renderHeight=reveal?height*(1+2*revealOverscan):paddedHeight;
       const pixelWidth=Math.max(1,Math.floor(renderWidth*ratio)),pixelHeight=Math.max(1,Math.floor(renderHeight*ratio));
@@ -190,7 +237,7 @@ export class TerrainViewport {
       this.spare=undefined;
       if(image.width!==pixelWidth)image.width=pixelWidth;
       if(image.height!==pixelHeight)image.height=pixelHeight;
-      this.work={key,scene:this.scene,image,view:target,width:pixelWidth,height:pixelHeight,steps:this.render(this.scene,image,target,pixelWidth,pixelHeight,1,view.zoom)};
+      this.work={key,publication:this.publication,scene:this.scene,image,view:target,width:pixelWidth,height:pixelHeight,steps:this.render(this.scene,image,target,pixelWidth,pixelHeight,1,view.zoom)};
       // Give the camera's first frame to the cached image before doing refinement.
     }else if(this.work) {
       // Leave half a 60 Hz frame for presentation and incoming publications.
@@ -198,10 +245,7 @@ export class TerrainViewport {
       do {
         const step=this.work.steps.next();
         if(step.done) {
-          this.spare=this.raster?.image;this.raster=step.value;
-          this.completedKey=this.work.key;this.work=undefined;
-          if(this.raster.scene!==this.scene&&!this.patch(this.scene))this.completedKey='';
-          this.raster.scene.retainViewportOperations(this.raster.operations);
+          this.complete(this.work,step.value);this.work=undefined;
           break;
         }
       }while(performance.now()<deadline);
@@ -214,11 +258,11 @@ export class TerrainViewport {
     }
     // A completed reveal still needs frames to expand into the panning buffer.
     const needsBuffer=raster&&!covers(raster,view,width,height,overscanX/2,overscanY/2);
-    const settled=!!raster&&this.completedKey===key&&raster.scene===this.scene&&covers(raster,view,width,height);
+    const settled=!!raster&&this.completedKey===key&&this.displayed===this.publication&&covers(raster,view,width,height);
     // The last outlined range in canvas CSS pixels, for diagnostics and tests.
     const range=raster?.lastRange,scale=raster?view.zoom/raster.view.zoom:1,ox=raster?view.x-raster.view.x*scale:0,oy=raster?view.y-raster.view.y*scale:0;
     const drawRange=range&&{left:ox+range.left*scale,top:oy+range.top*scale,right:ox+range.right*scale,bottom:oy+range.bottom*scale,scale};
-    return {ready:!!raster,settled,pending:!!this.work||!!needsBuffer||this.completedKey!==key,drawn:raster?.drawn??0,renderZoom:(raster?.view.zoom??zoom)/dpr,updateKind:this.updateKind,drawRanges:raster?.ranges??0,drawRange};
+    return {ready:!!raster,settled,pending:!!this.work||!!needsBuffer||!settled,drawn:raster?.drawn??0,renderZoom:(raster?.view.zoom??zoom)/dpr,updateKind:this.updateKind,drawRanges:raster?.ranges??0,drawRange};
   }
   get presentation() {return this.raster?{scene:this.raster.scene,operations:this.raster.operations,index:this.raster.index,view:this.raster.view,width:this.raster.width,height:this.raster.height}:undefined;}
   pick(p:Point,view:View) {
