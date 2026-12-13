@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {closeMenus,closePanel,openMenu,openPanel,ready} from './browser-helpers.ts';
-import {menuBar} from '../../src/lib/game-ui.ts';
+import {menuBar,menuBarOf} from '../../src/lib/game-ui.ts';
 // P9-03 (MAN-A01): ExAV's seven menus in source order under four launchers (command-bar
 // buttons where they fit, Menu ▾ listing them on narrow layouts); every tool
 // strip task opens the same task and options from it; Ctrl+Q/Ctrl+M are the only
@@ -32,6 +32,49 @@ async function closeCard(p:Page){
  for(let i=0;i<3;i++){await p.locator('canvas').focus();await p.keyboard.press('Escape');}
  await expect(pressed(p)).toHaveAttribute('aria-label',texts[0].referenceInspect);
 }
+
+test('P9-16 panel and catalog focus returns from fields and dialogs in EN/JA', async ({page,browser,baseURL,sessions}) => {
+ test.setTimeout(120000);
+ const owner=await sessions.observe(page,'owner');
+ await page.goto('/');await ready(page);
+ await sessions.replaceSave(owner,save,'P9-16 focus world');
+ for(const [width,height,t] of [[1280,900,texts[0]],[360,780,texts[0]]] as const){
+  await page.setViewportSize({width,height});
+  await openPanel(page,'view');
+  await expect(page.locator('#primary-panel h2')).toBeFocused();
+  await page.getByLabel(t.heightCut,{exact:true}).focus();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#primary-panel')).toHaveCount(0);
+  await expect(width===360?page.locator('.game-launcher'):page.locator('.menu-bar [data-menu-launcher="game"]')).toBeFocused();
+  await openMenu(page,'view');
+  await menu(page).getByRole('button',{name:t.buildings,exact:true}).click();
+  const catalog=page.locator('#building-catalog');
+  await expect(catalog).toBeVisible();
+  await catalog.locator('input[type="search"]').focus();
+  await page.keyboard.press('Escape');
+  await expect(catalog).toHaveCount(0);
+  await expect(width===360?page.locator('.game-launcher'):page.locator('.menu-bar [data-menu-launcher="view"]')).toBeFocused();
+  await openMenu(page,'help');
+  await menu(page).getByRole('button',{name:t.menuAbout,exact:true}).click();
+  const about=page.locator('dialog.decision-dialog');
+  await expect(about).toBeVisible();
+  await expect(about).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(about).toHaveCount(0);
+  await expect(width===360?page.locator('.game-launcher'):page.locator(`.menu-bar [data-menu-launcher="${menuBarOf('help').id}"]`)).toBeFocused();
+ }
+ const context=await browser.newContext({baseURL,locale:'ja-JP',viewport:{width:360,height:780},isMobile:true,hasTouch:true});
+ try {
+  const jaPage=await context.newPage();
+  await jaPage.goto('/');await ready(jaPage,'ja');
+  await openPanel(jaPage,'view','ja');
+  await expect(jaPage.locator('#primary-panel h2')).toBeFocused();
+  await jaPage.getByLabel(texts[1].heightCut,{exact:true}).focus();
+  await jaPage.keyboard.press('Escape');
+  await expect(jaPage.locator('#primary-panel')).toHaveCount(0);
+  await expect(jaPage.locator('.game-launcher')).toBeFocused();
+ } finally {await context.close();}
+});
 
 test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, icons, Ctrl+Q/Ctrl+M, narrow JA touch Observer',
  async({page,browser,baseURL,sessions},testInfo)=>{

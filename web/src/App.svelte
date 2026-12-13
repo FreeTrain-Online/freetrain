@@ -325,7 +325,12 @@
     const shown = (b?: HTMLElement | null) => !!b?.isConnected && b.getClientRects().length > 0;
     return [menuLauncher, gameLauncher, document.querySelector<HTMLButtonElement>('.menu-bar button')].find(shown) as HTMLButtonElement | undefined;
   }
-  function returnFocus() { (launcher?.isConnected && launcher.getClientRects().length ? launcher : visibleLauncher())?.focus({ preventScroll: true }); }
+  function returnFocus() {
+    // Menu items and panel controls can still be connected here, but disappear
+    // when Svelte flushes the close. Return to a persistent launcher instead.
+    const stable = launcher?.isConnected && launcher.getClientRects().length && !launcher.closest('#game-menu, #primary-panel');
+    (stable ? launcher : visibleLauncher())?.focus({ preventScroll: true });
+  }
   function focusFirstMenuItem() {
     void tick().then(() => [...document.querySelectorAll<HTMLButtonElement>('#game-menu button')].find(button => !button.disabled && button.getClientRects().length)?.focus({ preventScroll: true }));
   }
@@ -364,13 +369,14 @@
   }
   function closeMenu() { menu = undefined; visibleLauncher()?.focus({ preventScroll: true }); }
   function closeNow() { panel = undefined; menu = undefined; returnFocus(); }
-  function closePanel() { request(() => { closeNow(); if (tool !== 'inspect') map?.focusMap(); }); }
+  function closePanel() { request(closeNow); }
   function openPanel(next: Panel, source?: HTMLElement) {
     if (next === 'catalog' && reference) {
       const nextOpen = !catalogOpen || !!panel;
       request(() => {
         if (source) catalogLauncher = visibleLauncher();
         panel = undefined; catalogOpen = nextOpen;
+        if (!nextOpen) void tick().then(() => closeCatalogFocus());
         // P9-11: CategoryTreeWnd is the View menu's docking content, so its item
         // opens the catalog with the category tree shown and focused.
         if (catalogOpen) void tick().then(() => buildingCatalog?.focusTree());
@@ -422,7 +428,11 @@
   }
   function closeCatalog() {
     catalogOpen = false;
+    closeCatalogFocus();
+  }
+  function closeCatalogFocus() {
     if (catalogLauncher?.isConnected) catalogLauncher.focus({ preventScroll: true });
+    else if (visibleLauncher()) visibleLauncher()?.focus({ preventScroll: true });
     else map?.focusMap();
   }
   function chooseCatalogItem(category: CatalogCategory, id: string, direction?: SignalDirection) {
@@ -526,7 +536,6 @@
     if (event.key !== 'Escape' || !live || event.isComposing || event.keyCode === 229) return;
     if (menu) { event.preventDefault(); if (menu !== 'list' && menu !== 'clock' && menu !== 'dayNight' && menuLauncher === gameLauncher) backToGame(menu); else closeMenu(); return; }
     if (catalogOpen && event.target instanceof HTMLElement && event.target.closest('#building-catalog')) { event.preventDefault(); closeCatalog(); return; }
-    if (event.target instanceof HTMLElement && event.target.matches('input,select,textarea,[contenteditable="true"]')) return;
     event.preventDefault();
     if(panel==='fleet'&&fleetControls?.cancelDeployment())return;
     if(panel==='inspector'&&inspectorFleetControls?.cancelDraft())return;
@@ -680,7 +689,7 @@
       {#snippet platformActions()}
         <button class="primary" type="submit" form="platform-properties-form" disabled={!platformCanApply}>{text.platformApply}</button><button type="button" disabled={view.pending} onclick={()=>platformProperties?.resetDraft()}>{text.resetDraft}</button>
       {/snippet}
-      <PanelFrame locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || panel === 'shares' || (panel === 'inspector' && (mapSelection?.kind === 'station'||!!platformSelection||!!cityStadium))} footer={panel === 'inspector' ? platformSelection ? platformActions : mapSelection?.kind === 'station' ? stationActions : undefined : undefined}>
+      {#key panel}<PanelFrame locale={view.locale} title={text[panels[panel]]} closeLabel={text.close} onclose={closePanel} primaryInContent={panel === 'fleet' || panel === 'newWorld' || panel === 'saves' || panel === 'development' || panel === 'market' || panel === 'bank' || panel === 'shares' || (panel === 'inspector' && (mapSelection?.kind === 'station'||!!platformSelection||!!cityStadium))} footer={panel === 'inspector' ? platformSelection ? platformActions : mapSelection?.kind === 'station' ? stationActions : undefined : undefined}>
         {#if panel === 'fleet'}
           <FleetControls ontab={next => { fleetTab = next; }} picked={deploymentPicked} onmap={v=>{deploymentPicking=v;if(v){deploymentPicked=undefined;map?.focusMap();}}} onpreview={p=>{deploymentPreview=p;}} bind:this={fleetControls} {model} {view} busy={saveBusy||synchronizing||!!menu||!!navigation||dialogOpen} requestNavigation={request} ondraft={(dirty,canApply,draft)=>{fleetDirty=dirty;fleetCanApply=canApply;fleetDraft=draft;}}/>
         {:else if panel === 'landValue'}
@@ -821,7 +830,7 @@
           {:else}<p>{text.observerHint}</p><p>{text.constructionHelp}</p>{/if}
           {#if terrain}<h3>{text.terrainTool}</h3><p>{text.terrainPaintHelp}</p><p>{text.rectangleHelp}</p>{/if}
         {/if}
-      </PanelFrame>
+      </PanelFrame>{/key}
     {/if}
   </main>
   {#if live && navigation}

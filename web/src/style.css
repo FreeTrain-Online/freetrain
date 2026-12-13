@@ -58,6 +58,8 @@ input[type="range"] { padding: 0; }
 .primary-panel, .tool-card, .game-menu, .session-dialog { background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); }
 .primary-panel { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; width: min(var(--panel), calc(100% - var(--strip) - 16px)); max-height: calc(100% - 60px); display: flex; flex-direction: column; z-index: 30; }
 .panel-title { display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 4px; color: #fff; background: var(--ui-title-bar); flex-shrink: 0; }
+.panel-title h2:focus { outline: 2px solid #fff; outline-offset: 2px; }
+.decision-dialog:focus, .session-dialog:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
 h1 { font-size: 20px; margin: 8px 0; } h2 { font-size: 13px; margin: 0; } h3 { font-size: 14px; margin: 8px 0; }
 .panel-title button { flex: 0 0 var(--target); }
 .panel-title button:not(.primary) { color: var(--ink); }
