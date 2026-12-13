@@ -1,34 +1,67 @@
 export type Locale = 'en' | 'ja';
 // A body entry is a paragraph, or an array of strings shown as a bulleted list.
-export type Section = { id: string; title: string; body: (string | string[])[]; links?: string[]; screenshot?: { file: string; width: number; height: number; caption: string; alt: string } };
+// external is one outside link shown after the body (opens in a new tab).
+export type Section = { id: string; title: string; body: (string | string[])[]; links?: string[]; external?: { href: string; label: string }; screenshot?: { file: string; width: number; height: number; caption: string; alt: string } };
+
+export const issueTracker = 'https://github.com/FreeTrain-Online/freetrain/issues';
 export type Chapter = { id: string; title: string; intro: string; sections: Section[] };
 
 export const chapters: Record<Locale, Chapter[]> = {
   en: [
     { id: 'interface', title: 'Interface and controls', intro: 'Start with the map, then choose a task. The menus and tool strip lead to the same game actions.', sections: [
       { id: 'map', title: 'Move around the map', body: ['Drag the map to pan. Use the map controls to zoom, turn the view, or change the height cut. The minimap helps you return to a place quickly.', 'Select an object to inspect it. Ctrl+M moves keyboard focus to the map. To follow a train, open View → Train information, choose the train and press Follow train.'], links: ['worlds', 'railway'] },
+      { id: 'controls', title: 'Mouse and keyboard', body: [[
+        'Pan: drag with any mouse button or one finger, or scroll with two fingers on a trackpad. Hold Ctrl or Shift as you press to pan twice as far, or both for four times as far.',
+        'Zoom: mouse wheel, trackpad pinch, + / − or the zoom buttons, between 50% and 400%. The wheel and pinch zoom around the pointer.',
+        'Height cut: Shift+wheel, or Alt/Option with − / +, moves it one level.',
+        'Time: with the map focused, Space runs or pauses game time and N advances one step while paused, when your role permits it.',
+        'Tasks: with the map focused, a letter opens a task: I Inspect, T Track, S Slope, B Bridge, V Girder viaduct, U Tunnel, J Stations, F Signals, L Speed limits, E Electric poles, A Railway accessories, H Train garage, D Road construction, G Modify terrain, O Land and ground cover, C City buildings, K Soccer stadium, R Remove.',
+        'Ctrl+M moves keyboard focus to the map; Ctrl+Q leaves the game. In a toolbar, the arrow keys, Home and End move between buttons.',
+      ]], links: ['railway', 'worlds'] },
       { id: 'tasks', title: 'Choose and review a task', body: ['Choose a construction or management task from the menu or tool strip. A task card describes what to select on the map and shows a preview before a shared change is committed.', 'The catalog lets you choose a design or vehicle. Available choices depend on the world and installed content. Cancel a preview if the placement is not what you intended.'], links: ['railway', 'trains'] },
       { id: 'time', title: 'Time, appearance and preferences', body: ['The time controls pause, resume, step and change the shared simulation speed when your role permits it. View settings such as day and night, drawing range, minimap and labels affect your own display.', 'Game settings include language, sound effects and message presentation. These local preferences do not change another player’s view.'], links: ['saves'] },
     ] },
     { id: 'worlds', title: 'Worlds and terrain', intro: 'Create a world, shape its ground and prepare space for transport and development.', sections: [
       { id: 'create', title: 'Create a world', body: ['Game → New world offers an empty world, a generated landscape or a heightmap upload. Review dimensions, water and the preview before the Owner confirms the new world.', 'A new world replaces the current shared world. Save a copy first when you want to keep the current one.'], links: ['saves'] },
-      { id: 'terrain', title: 'Shape terrain', body: ['Terrain tools raise, dig and repair ground; the rectangle and terrace controls help work across larger areas. The preview shows legal targets and the result before you confirm.', 'A height cut changes what is visible, not the terrain itself. Ground cover, forests, fields, creeks and fences are separate land tools.'], links: ['city', 'railway'], screenshot: { file: 'raise-terrain.png', width: 230, height: 155, caption: 'Raising terrain corners on the map.', alt: 'Two raised terrain corners and a selected corner on the game map.' } },
+      { id: 'terrain', title: 'Shape terrain', body: ['Modify terrain raises, digs and repairs ground; the rectangle and terrace controls help work across larger areas.', 'To shape ground by hand, click the corner where four voxels meet, then hold the left mouse button on the map to keep raising or lowering it; drag to move to other corners. Each step moves the corner a quarter level, and Shift reverses the direction. Painting applies at once and can remove forests or land ownership; release the button or press Escape to stop. To preview a change before confirming it, enter coordinates instead.', 'A height cut changes what is visible, not the terrain itself. Ground cover, forests, fields, creeks and fences are separate land tools.'], links: ['city', 'railway'], screenshot: { file: 'raise-terrain.png', width: 230, height: 155, caption: 'Raising terrain corners on the map.', alt: 'Two raised terrain corners and a selected corner on the game map.' } },
       { id: 'land', title: 'Land and removal', body: ['Inspect land value before buying or selling land. Construction, ownership and development can affect its value.', 'Use the relevant remove tool for track, structures or ground cover. Check the preview: nearby rails, stations and slopes may restrict a change.'], links: ['city'] },
     ] },
     { id: 'railway', title: 'Railway construction', intro: 'Plan connected track first, then add the infrastructure that gives it a purpose.', sections: [
       { id: 'track', title: 'Lay and remove track', body: ['Choose Track, select a design and mark the route on the map. The preview shows whether the route is legal. Ordinary track is laid as soon as you finish a legal route; other construction and removal wait for you to confirm the preview. Slopes, bridges, tunnels and crossings have their own construction choices.', 'To lay a route with bends, click to set the start, on existing track or at ground level. Then hold Shift and click on the map to add each node the track should pass through; the preview follows the pointer. Finally, click without Shift to set the end and lay the whole route. Shift-click a node to remove it, or click the start again to close a loop. A route can have up to 10 nodes.', 'Use the track removal task to review the affected route. A supported structure or occupied track may need another change first.'], links: ['worlds', 'stations'], screenshot: { file: 'track-route-preview.png', width: 862, height: 490, caption: 'Start at A, mark bends at B and C, then finish at D.', alt: 'Existing track ends at A. A teal planned route passes through B and C to D on the game map.' } },
+      { id: 'limits', title: 'Track rules and structures', body: ['The preview rejects a route that breaks these rules. Lengths and distances are counted in voxels.', [
+        'Track turns at most 45° in one voxel, so a right-angle turn needs at least two voxels.',
+        'Track cannot pass through buildings or other occupied voxels.',
+        'Slope track climbs one level over four voxels.',
+        'Elevated track: continue from the top of a slope, or enter a higher level. Piers are added below it automatically.',
+        'Underground track: enter a level below the ground, and use the height cut to see it.',
+        'A bridge runs straight along the X or Y axis.',
+        'A girder viaduct runs straight in one of eight directions, and every voxel must be above the ground below it.',
+        'A tunnel runs along the X or Y axis, at or above the water level, through at least one voxel of sloped mountain ground.',
+        'A platform needs straight ordinary track; see Stations and passengers.',
+      ]], links: ['stations', 'worlds'] },
       { id: 'equipment', title: 'Add railway equipment', body: ['Signals, speed limits, poles and other railway structures use their own tasks and catalogs. Their availability depends on the selected world and content.', 'A signal or speed limit affects train movement; decorative structures do not by themselves create a train service.'], links: ['trains'] },
       { id: 'roads', title: 'Roads and crossings', body: ['Choose a bundled road style and extend a road from a valid anchor. Roads can connect across railway crossings and influence city development.'], links: ['city'] },
     ] },
     { id: 'stations', title: 'Stations and passengers', intro: 'A station needs a usable platform, a connected building and a train service.', sections: [
-      { id: 'build', title: 'Build a station', body: ['Place a platform beside track, then connect a station building. Platform forms and passage materials are chosen in their task cards. Inspect the result to see its station relationship.', 'A platform and its station building are separate objects. Review connections and access when a train does not serve the station.'], links: ['railway', 'trains'], screenshot: { file: 'platform-preview.png', width: 340, height: 175, caption: 'An existing platform and an outlined placement preview.', alt: 'A built platform beside a teal platform preview on the game map.' } },
-      { id: 'service', title: 'Start passenger service', body: ['Place the train on track connected to a station and let it run. A train stops automatically at any station platform long enough for it, and waits there for 30 minutes; create a stopping rule only if you want to change where or how long it stops. The station information and station list show demand, service and current state.', 'Passenger demand depends on nearby producers, station reach and the service offered. A nearby building alone does not guarantee boarding.'], links: ['trains', 'city'] },
-      { id: 'diagnose', title: 'When a train does not stop', body: ['Check track direction and connection, the train’s active controller, its stopping rule, platform access and the station information diagnosis.', 'Signals and routing can make a train wait away from the platform; inspect the train and its timetable before changing the station.'], links: ['trains', 'troubleshooting'] },
+      { id: 'build', title: 'Build a station', body: ['A station is a station building and the platforms connected to it. Build each one in the Stations task. A new platform connects automatically to a station building within 8 voxels of the platform, up to one level higher or lower, or directly above or below it.', [
+        'A platform is 1 to 100 voxels long. A train longer than the platform does not stop there.',
+        'A platform needs empty voxels or straight ordinary track with no train on it. It cannot be built on curves, junctions or special track.',
+        'A slim platform, roofed or unroofed, runs beside one track. A wide platform has a track to the right of its chosen direction and, if you choose, a second track to the left.',
+        'Enter a level to build an elevated or underground platform.',
+      ], 'Inspect a platform to change its name, its connection and its departure bell. A platform can connect to a station building, or to another platform that is already connected. A platform with no connection shows a warning, and trains pass through it without stopping.', 'Footbridges are decoration only: they do not connect platforms or stations. Build the passage first, across slim platforms at right angles, then add stairs on a slim platform next to it.'], links: ['railway', 'trains'], screenshot: { file: 'platform-preview.png', width: 340, height: 175, caption: 'An existing platform and an outlined placement preview.', alt: 'A built platform beside a teal platform preview on the game map.' } },
+      { id: 'service', title: 'Start passenger service', body: ['Place the train on track connected to a station and let it run. Under the Simple controller, a train stops automatically at every connected platform long enough for it, and waits there for 30 minutes; assign a TAT timetable only if you want to change where or how long it stops. The station information and station list show demand, service and current state.', 'Passenger demand depends on nearby producers, station reach and the service offered. A nearby building alone does not guarantee boarding.'], links: ['trains', 'city'] },
+      { id: 'diagnose', title: 'When a train does not stop', body: ['Work through these checks in order:', [
+        'Is the platform connected? A disconnected platform shows a warning; inspect it and choose a connection.',
+        'Is the platform at least as long as the train?',
+        'Does the train run along the platform’s track, rather than a parallel or crossing track?',
+        'Does the train’s controller stop here? Simple stops at every connected platform long enough for the train. A TAT timetable stops only where its rules say, and can be set to pass.',
+        'Is the train held elsewhere? Signals and junction routes can keep it away from the platform.',
+      ], 'Station information has a Stop and passenger check: choose a platform and a train to see why that train stops or passes now. If a train stops but no one boards, demand is zero. Check that there are completed city buildings within the station’s catchment.'], links: ['trains', 'troubleshooting'] },
     ] },
     { id: 'trains', title: 'Trains and timetables', intro: 'Buy a formation, place it on a route and give it a controller that matches the service you want.', sections: [
-      { id: 'buy', title: 'Buy and place trains', body: ['Open Trains to browse the vehicle catalog, review a formation and buy it. Owned trains can be placed on suitable track, withdrawn and placed again.', 'Direction matters at placement. Inspect the train after it starts moving: View → Train information shows its details and can move the map to it or follow it.'], links: ['railway'] },
-      { id: 'rules', title: 'Set a service pattern', body: ['A controller can define stops, waits, junction choices and other running rules. Configure and assign it to a train; review the route and station results while the train runs.', 'Controllers can be renamed, copied and managed separately from trains. Rule files can be imported, appended or exported.'], links: ['stations'] },
-      { id: 'groups', title: 'Organize trains', body: ['Use groups to organize trains and share an assigned controller where delegation applies. A train can also use its own controller.', 'Train information shows its current movement and service state. Withdraw or reverse a train through the available train actions when a route needs correction.'], links: ['stations', 'troubleshooting'] },
+      { id: 'buy', title: 'Buy and place trains', body: ['Open Trains to browse the vehicle catalog, review a formation and buy it. Owned trains can be placed on suitable track, withdrawn and placed again.', 'To place a train, pick its tail position on the track; the formation follows the track from there at one level. Tick Reverse placement direction to make it face the other way. Pause time before you confirm, so the preview stays current.', 'Withdraw a train before selling it. Withdrawing keeps the train and earns nothing; selling shows a quote first. After a train starts moving, View → Train information shows its details and can move the map to it or follow it.'], links: ['railway'] },
+      { id: 'rules', title: 'Set a service pattern', body: ['Every train runs under a controller. Simple stops at every connected platform long enough for the train and waits 30 minutes. A TAT timetable sets stops, waits, passes and junction routes for each station or signal by time; if no junction rule matches, the train takes the default route.', 'Configure a controller and assign it to a train, then review the route and station results while the train runs. Controllers can be renamed, copied and managed separately from trains. Rule files can be imported, appended or exported.'], links: ['stations'] },
+      { id: 'groups', title: 'Organize trains', body: ['Groups organize trains and can be nested. To share a controller, assign it to a group, then set each train to Use group controller, or a sub-group to Use parent group controller. A train with its own controller keeps it, even when moved to another group. Groups cannot be deleted.', 'Train information shows a train’s current movement and service state. Withdraw or reverse a train through the train actions when a route needs correction.'], links: ['stations', 'troubleshooting'] },
     ] },
     { id: 'city', title: 'City and economy', intro: 'Develop land around transport, then read the financial results of your decisions.', sections: [
       { id: 'buildings', title: 'Build and develop', body: ['City building tasks offer residences, workplaces, farms, forests and special structures. Choose a design and review its footprint before building. Roads and stations influence growth.', 'Development settings control automatic growth. Inspect buildings and land values to understand a location.'], links: ['worlds', 'stations'] },
@@ -42,35 +75,83 @@ export const chapters: Record<Locale, Chapter[]> = {
     ] },
     { id: 'troubleshooting', title: 'Troubleshooting and glossary', intro: 'Start with the current message, the selected object and the session state.', sections: [
       { id: 'problems', title: 'Common checks', body: ['If construction is unavailable, inspect the preview and its reason, the selected content, land or track connection, and your session role.', 'If a save is rejected, compare its format, rules and required packs with the installed set. If a train does not stop, work through the station and timetable checks.'], links: ['saves', 'stations'] },
-      { id: 'report', title: 'Report a problem', body: ['Open Details on a real error message. The report includes build and session context that can help reproduce it. Describe the steps you took and what you expected.'], links: ['interface'] },
-      { id: 'terms', title: 'Terms', body: [['Controller: the running rules assigned to a train or group.', 'Platform: the trackside stopping place connected to a station building.', 'Catchment: the area from which a station receives demand.']], links: ['trains', 'stations', 'city'] },
+      { id: 'report', title: 'Report a problem', body: ['Report problems on the FreeTrain Online issue tracker on GitHub. Search the existing issues first; if the problem is already there, add what you know to that issue.', [
+        'Report one problem per issue.',
+        'Try to make the problem happen again, then list the steps, what you expected and what happened instead.',
+        'If an error message appeared, open its details and copy them into the issue. They include build and session information but no saved world.',
+        'For drawing or layout problems, attach a screenshot.',
+        'Say which optional plugins are installed, and whether the problem still happens without them.',
+      ]], external: { href: issueTracker, label: 'Open the issue tracker' }, links: ['interface'] },
+      { id: 'terms', title: 'Terms', body: [[
+        'Voxel: one cube of map space. Positions, lengths and distances are counted in voxels.',
+        'Level: the height of a voxel. A world’s number of levels is set when it is created.',
+        'Height cut: hides everything above a chosen level, so you can see and build underground or behind tall structures.',
+        'Elevated: track or a structure that does not rest on the ground.',
+        'Junction: a place where track splits into two routes.',
+        'Platform: the trackside stopping place connected to a station building.',
+        'Station: a station building and its connected platforms.',
+        'Catchment: the area from which a station receives demand.',
+        'Controller: the running rules assigned to a train or group, either Simple or a TAT timetable.',
+        'Signal: a place on the track where TAT timetable rules can apply, as at a station.',
+        'Plugin: a set of buildings, vehicles or other content. Game → Installed plugins lists those in use.',
+      ]], links: ['trains', 'stations', 'city'] },
     ] },
   ],
   ja: [
     { id: 'interface', title: '画面と操作', intro: '地図を見てから作業を選びます。メニューとツールバーから同じ操作を始められます。', sections: [
       { id: 'map', title: '地図を移動する', body: ['地図をドラッグすると移動できます。地図の操作で拡大・縮小、回転、高さの表示範囲を変更できます。ミニマップは場所を探すときに役立ちます。', '対象を選ぶと情報を確認できます。Ctrl+M で地図にキーボードのフォーカスを移します。列車を追うには「表示 → 列車の情報」で列車を選び、「列車を追跡」を押します。'], links: ['worlds', 'railway'] },
+      { id: 'controls', title: 'マウスとキーボード', body: [[
+        '移動：どのマウスボタンでも1本指でもドラッグするか、トラックパッドを2本指でスクロールします。押すときにCtrlかShiftを押していると2倍、両方で4倍移動します。',
+        'ズーム：マウスホイール、トラックパッドのピンチ、+ / − キー、拡大・縮小ボタンで50%～400%の間で変更します。ホイールとピンチはポインターを中心にズームします。',
+        '高さ表示：Shift+ホイール、またはAlt/Optionと − / + で1段ずつ変えます。',
+        '時間：権限があれば、地図にフォーカスがあるときにSpaceでゲーム時間の進行・一時停止を切り替え、一時停止中はNで1ステップ進めます。',
+        '作業：地図にフォーカスがあるとき、文字キーで作業を開きます。I 調査、T 線路、S 勾配線路、B 鉄橋、V ガード高架、U トンネル、J 駅、F 信号、L 速度制限、E 架線柱、A 鉄道アクセサリ、H 機関庫、D 道路工事、G 地形操作、O 土地・地表、C 都市の建物、K サッカースタジアム、R 撤去。',
+        'Ctrl+M で地図にキーボードのフォーカスを移し、Ctrl+Q でゲームを退出します。ツールバーでは矢印キー、Home、End でボタン間を移動します。',
+      ]], links: ['railway', 'worlds'] },
       { id: 'tasks', title: '作業を選んで確認する', body: ['建設や管理の作業はメニューまたはツールバーから選びます。作業カードに地図で選ぶ対象と、共有する変更を確定する前のプレビューが表示されます。', 'カタログから設計や車両を選びます。選択肢はマップや導入済みコンテンツによって変わります。意図と違う配置は確定前に取り消してください。'], links: ['railway', 'trains'] },
       { id: 'time', title: '時間・表示・設定', body: ['権限があれば、時間の操作で共有シミュレーションの一時停止、再開、1ステップ進行、速度変更ができます。昼夜、描画範囲、ミニマップ、名前表示は自分の画面だけに適用されます。', 'ゲーム設定には言語、効果音、メッセージ表示があります。これらのローカル設定はほかの参加者の画面を変えません。'], links: ['saves'] },
     ] },
     { id: 'worlds', title: 'マップと地形', intro: 'マップを作成し、地形を整えて交通と開発の場所を用意します。', sections: [
       { id: 'create', title: 'マップを作成する', body: ['「ゲーム → 新しいマップ」では平地、生成地形、標高画像のアップロードを選べます。大きさ、水位、プレビューを確認してからオーナーが確定します。', '新しいマップは現在の共有マップを置き換えます。残したい場合は先に保存してください。'], links: ['saves'] },
-      { id: 'terrain', title: '地形を整える', body: ['地形ツールで土地を上げ、掘り、修復できます。矩形と段丘の操作では広い範囲を扱えます。確定前にプレビューで対象と結果を確認します。', '高さの表示範囲は見え方だけを変え、地形そのものは変更しません。地表、森林、田畑、小川、柵は別の土地ツールです。'], links: ['city', 'railway'], screenshot: { file: 'raise-terrain.png', width: 230, height: 155, caption: '地図上で地形の角を上げます。', alt: 'ゲームの地図上に、上げた地形の角が二つと選択中の角が表示されています。' } },
+      { id: 'terrain', title: '地形を整える', body: ['「地形操作」で土地を上げ、掘り、修復できます。矩形と段丘の操作では広い範囲を扱えます。', '手で地形を整えるには、4つのボクセルが接する角をクリックし、地図上で左ボタンを押し続けて隆起または掘削を続けます。ドラッグするとほかの角へ移動します。1回で角が1/4段変わり、Shiftを押すと方向が逆になります。この操作はすぐに反映され、森林や土地の所有権が失われることがあります。ボタンを離すかEscapeで止めます。確定前にプレビューしたい場合は座標を入力してください。','高さの表示範囲は見え方だけを変え、地形そのものは変更しません。地表、森林、田畑、小川、柵は別の土地ツールです。'], links: ['city', 'railway'], screenshot: { file: 'raise-terrain.png', width: 230, height: 155, caption: '地図上で地形の角を上げます。', alt: 'ゲームの地図上に、上げた地形の角が二つと選択中の角が表示されています。' } },
       { id: 'land', title: '土地と撤去', body: ['土地を売買する前に地価を調べます。建設、所有、開発によって価値が変わることがあります。', '線路、建物、地表にはそれぞれの撤去ツールを使います。近くの線路、駅、斜面のために変更できない場合があるので、プレビューを確認してください。'], links: ['city'] },
     ] },
     { id: 'railway', title: '鉄道建設', intro: 'まず線路をつなぎ、次に運行に必要な設備を追加します。', sections: [
       { id: 'track', title: '線路を敷く・撤去する', body: ['線路を選び、設計を選択して地図上で経路を指定します。プレビューに建設可能かどうかが表示されます。通常の線路は有効な経路を指定し終えるとすぐに敷設され、それ以外の建設や撤去はプレビューを確認してから確定します。勾配、橋、トンネル、踏切には専用の選択肢があります。', '曲がる経路を敷くには、まず既設線路上か地面の高さでクリックして始点を決めます。次にShiftキーを押しながら地図をクリックし、線路が通る中間点を追加します。プレビューはポインターに追従します。最後にShiftなしでクリックすると終点が決まり、経路全体を敷設します。中間点はShift+クリックで削除でき、始点をもう一度クリックするとループを閉じます。点は最大10個です。', '線路の撤去では影響する経路を確認します。支えられている構造物や列車がある場合は、先に別の変更が必要なことがあります。'], links: ['worlds', 'stations'], screenshot: { file: 'track-route-preview.png', width: 862, height: 490, caption: 'Aから始め、B・Cで曲がり、Dを終点にします。', alt: '既存の線路がAで終わり、青緑色の予定経路がBとCを通ってDまで延びています。' } },
+      { id: 'limits', title: '線路の条件と構造物', body: ['次の条件に合わない経路はプレビューで拒否されます。長さと距離はボクセル単位で数えます。', [
+        '線路は1ボクセルで最大45°しか曲がれません。直角に曲げるには2ボクセル以上必要です。',
+        '建物などで埋まっているボクセルには線路を通せません。',
+        '勾配線路は4ボクセルで1段上がります。',
+        '高架線路：勾配線路の上端から続けて敷くか、高い高さを入力します。下には自動的に橋脚が付きます。',
+        '地下線路：地面より低い高さを入力し、高さ表示で確認します。',
+        '鉄橋はX軸かY軸に沿ってまっすぐ架けます。',
+        'ガード高架は8方向のいずれかにまっすぐ延び、すべてのボクセルが下の地面より上にある必要があります。',
+        'トンネルはX軸かY軸に沿い、水位以上で、山の斜面のボクセルを1つ以上通る必要があります。',
+        'ホームには通常の直線線路が必要です。「駅と旅客」を参照してください。',
+      ]], links: ['stations', 'worlds'] },
       { id: 'equipment', title: '鉄道設備を追加する', body: ['信号、速度制限、架線柱などはそれぞれの作業とカタログから選びます。使用できるものはマップとコンテンツによって変わります。', '信号と速度制限は列車の運行に影響します。装飾的な構造物だけでは列車の運行は始まりません。'], links: ['trains'] },
       { id: 'roads', title: '道路と踏切', body: ['付属の道路から種類を選び、有効な起点から道路を延ばします。道路は踏切で線路と交差でき、都市開発にも影響します。'], links: ['city'] },
     ] },
     { id: 'stations', title: '駅と旅客', intro: '駅の利用には、使えるホーム、接続された駅舎、列車の運行が必要です。', sections: [
-      { id: 'build', title: '駅を建設する', body: ['線路のそばにホームを置き、駅舎を接続します。ホームの種類や跨線橋の材料は各作業カードで選びます。完成後に調べると駅との関係を確認してください。'], links: ['railway', 'trains'], screenshot: { file: 'platform-preview.png', width: 340, height: 175, caption: '既存のホームと、青緑色で囲まれた配置プレビュー。', alt: 'ゲームの地図上に、建設済みのホームと青緑色のホーム配置プレビューが表示されています。' } },
-      { id: 'service', title: '旅客運行を始める', body: ['駅につながる線路に列車を配置して運行します。列車は十分な長さのある駅のホームに自動的に停車し、30分間停車します。停車する駅や時間を変えたいときだけ停車規則を設定してください。駅情報と駅一覧で需要、運行、現在の状態を確認できます。', '旅客需要は近隣の施設、駅の到達範囲、運行内容によって決まります。建物が近いだけで乗車するとは限りません。'], links: ['trains', 'city'] },
-      { id: 'diagnose', title: '列車が停車しないとき', body: ['線路の方向と接続、列車の有効な運行設定、停車規則、ホームへの通行、駅情報の診断を確認します。', '信号や経路のため列車がホームの手前で待つこともあります。駅を変更する前に列車とダイヤを調べてください。'], links: ['trains', 'troubleshooting'] },
+      { id: 'build', title: '駅を建設する', body: ['駅は駅舎と、それに接続したホームでできています。どちらも「駅」の作業で建設します。新しいホームは、ホームから8ボクセル以内で高さの差が1段以内にある駅舎か、ホームの真上・真下にある駅舎に自動的に接続します。', [
+        'ホームの長さは1～100ボクセルです。ホームより長い列車はそのホームに停車しません。',
+        'ホームには空きボクセルか、列車のいない通常の直線線路が必要です。曲線、分岐、特殊線路には建設できません。',
+        '狭いホーム（屋根付き・屋根なし）は1本の線路に沿います。広いホームは選んだ方向の右側に線路があり、必要なら左側にも2本目の線路を付けられます。',
+        '高架や地下のホームは高さを入力して建設します。',
+      ], 'ホームを調べると、名前、接続先、発車ベルを変更できます。ホームは駅舎か、すでに接続済みの別のホームに接続できます。未接続のホームには警告が表示され、列車は停車せずに通過します。', '跨線橋は外観だけのもので、ホームや駅を接続しません。先に通路を狭いホームと直角に交差させて設置し、次に通路の隣の狭いホームに階段を設置します。'], links: ['railway', 'trains'], screenshot: { file: 'platform-preview.png', width: 340, height: 175, caption: '既存のホームと、青緑色で囲まれた配置プレビュー。', alt: 'ゲームの地図上に、建設済みのホームと青緑色のホーム配置プレビューが表示されています。' } },
+      { id: 'service', title: '旅客運行を始める', body: ['駅につながる線路に列車を配置して運行します。簡易制御では、列車は十分な長さのある接続済みのホームすべてに自動的に停車し、30分間停車します。停車する駅や時間を変えたいときだけTATダイヤグラムを割り当ててください。駅情報と駅一覧で需要、運行、現在の状態を確認できます。', '旅客需要は近隣の施設、駅の到達範囲、運行内容によって決まります。建物が近いだけで乗車するとは限りません。'], links: ['trains', 'city'] },
+      { id: 'diagnose', title: '列車が停車しないとき', body: ['次の順に確認してください。', [
+        'ホームは接続されていますか。未接続のホームには警告が表示されます。ホームを調べて接続先を選んでください。',
+        'ホームは列車と同じかそれ以上の長さですか。',
+        '列車はホームの線路を走っていますか。並行する線路や交差する線路ではありませんか。',
+        '列車の運行設定はここで停車しますか。簡易制御は列車が収まる接続済みのホームすべてに停車します。TATダイヤグラムは規則で指定した場所だけに停車し、通過も設定できます。',
+        '列車がほかの場所で止められていませんか。信号や分岐の経路でホームに来ないことがあります。',
+      ], '駅情報の「停車・乗客の確認」でホームと列車を選ぶと、その列車がいま停車するか通過するか、その理由がわかります。停車しても乗客が乗らない場合は需要がゼロです。駅の到達範囲に完成した都市の建物があるか確認してください。'], links: ['trains', 'troubleshooting'] },
     ] },
     { id: 'trains', title: '列車とダイヤ', intro: '編成を購入し、経路に配置し、目的に合う運行設定を割り当てます。', sections: [
-      { id: 'buy', title: '列車を購入・配置する', body: ['「列車」で車両カタログを開き、編成を確認して購入します。保有列車は適切な線路に配置し、引き上げて再配置できます。', '配置時の向きは重要です。走り始めたら「表示 → 列車の情報」で列車の情報を確認し、地図をその列車へ移動したり追跡したりできます。'], links: ['railway'] },
-      { id: 'rules', title: '運行を設定する', body: ['運行設定には停車、待機、分岐などの規則を指定できます。設定して列車に割り当て、走行中に経路と駅の結果を確認してください。', '運行設定は列車とは別に名前変更、複製、管理できます。規則ファイルの読み込み、追加読み込み、書き出しもできます。'], links: ['stations'] },
-      { id: 'groups', title: '列車を整理する', body: ['グループで列車を整理し、委譲が適用される場合は割り当てた運行設定を共有できます。列車ごとの運行設定も使えます。', '列車情報には現在の走行と運行状態が表示されます。経路を直すときは、使用可能な操作から引き上げや反転を行います。'], links: ['stations', 'troubleshooting'] },
+      { id: 'buy', title: '列車を購入・配置する', body: ['「列車」で車両カタログを開き、編成を確認して購入します。保有列車は適切な線路に配置し、撤去して再配置できます。', '列車を配置するには、線路上で最後尾の位置を選びます。編成はそこから同じ高さの線路に沿って並びます。向きを逆にするには「配置方向を反転」をオンにします。プレビューを最新に保つため、確定する前に時間を一時停止してください。', '売却する前に列車を撤去します。撤去しても列車は手元に残り、収入はありません。売却では先に見積もりが表示されます。走り始めたら「表示 → 列車の情報」で列車の情報を確認し、地図をその列車へ移動したり追跡したりできます。'], links: ['railway'] },
+      { id: 'rules', title: '運行を設定する', body: ['列車はすべて運行設定に従って走ります。簡易制御は列車が収まる接続済みのホームすべてに停車し、30分間待ちます。TATダイヤグラムでは駅や信号ごとに、時刻に応じた停車、待機、通過、分岐の経路を設定できます。分岐でどの規則にも合わない場合、列車は標準の経路を進みます。', '運行設定を作って列車に割り当て、走行中に経路と駅の結果を確認してください。運行設定は列車とは別に名前変更、複製、管理できます。規則ファイルの読み込み、追加読み込み、書き出しもできます。'], links: ['stations'] },
+      { id: 'groups', title: '列車を整理する', body: ['グループで列車を整理でき、グループの中にグループを作ることもできます。運行設定を共有するには、グループに運行設定を割り当て、各列車を「グループの設定に従う」、下位グループを「親グループの設定に従う」にします。独自の運行設定を持つ列車は、別のグループへ移してもその設定のままです。グループは削除できません。', '列車情報には現在の走行と運行状態が表示されます。経路を直すときは、列車の操作から撤去や反転を行います。'], links: ['stations', 'troubleshooting'] },
     ] },
     { id: 'city', title: '都市と経営', intro: '交通の周囲を開発し、その結果を財務情報で確認します。', sections: [
       { id: 'buildings', title: '建設と開発', body: ['都市の建設作業から住宅、職場、農地、森林、特別な建物を選べます。設計を選び、建設前に敷地を確認します。道路と駅は成長に影響します。', '開発設定で自動的な成長を調整できます。建物と地価を調べると場所の状態がわかります。'], links: ['worlds', 'stations'] },
@@ -84,8 +165,26 @@ export const chapters: Record<Locale, Chapter[]> = {
     ] },
     { id: 'troubleshooting', title: 'トラブル対応と用語', intro: 'まず現在のメッセージ、選択した対象、セッション状態を確認します。', sections: [
       { id: 'problems', title: 'よくある確認事項', body: ['建設できない場合はプレビューの理由、選択したコンテンツ、土地や線路の接続、自分の権限を確認します。', 'セーブが拒否された場合は形式、ルール、必要なパックを導入済みのものと比べます。列車が停車しない場合は駅とダイヤの確認手順をたどります。'], links: ['saves', 'stations'] },
-      { id: 'report', title: '問題を報告する', body: ['実際のエラーメッセージから「詳細」を開きます。報告には再現に役立つビルドとセッションの情報が含まれます。操作手順と期待した結果を書いてください。'], links: ['interface'] },
-      { id: 'terms', title: '用語', body: [['運行設定: 列車またはグループに割り当てる走行規則。', 'ホーム: 駅舎につながる線路脇の停車場所。', '駅の到達範囲: 駅が需要を受け取る範囲。']], links: ['trains', 'stations', 'city'] },
+      { id: 'report', title: '問題を報告する', body: ['問題はGitHubにあるFreeTrain Onlineの課題管理（Issues）に報告してください。先に既存の課題を検索し、同じ問題があればその課題に情報を追加してください。', [
+        '1件の報告には1つの問題だけを書いてください。',
+        '問題をもう一度起こせるか試し、操作手順、期待した結果、実際に起きたことを書いてください。',
+        'エラーメッセージが表示された場合は、その詳細を開いて報告にコピーしてください。ビルドとセッションの情報が含まれ、保存したマップは含まれません。',
+        '表示や配置の問題にはスクリーンショットを添付してください。',
+        '導入している追加プラグインと、それを外しても問題が起きるかを書いてください。',
+      ]], external: { href: issueTracker, label: '課題管理を開く' }, links: ['interface'] },
+      { id: 'terms', title: '用語', body: [[
+        'ボクセル: マップ空間の立方体1つ分。位置、長さ、距離はボクセル単位で数えます。',
+        '高さ: ボクセルの高さの段。マップの段数は作成時に決まります。',
+        '高さ表示: 選んだ段より上をすべて隠す表示。地下や高い建物の陰を見たり工事したりできます。',
+        '高架: 地面に接していない線路や構造物。',
+        '分岐: 線路が2つの経路に分かれる場所。',
+        'ホーム: 駅舎につながる線路脇の停車場所。',
+        '駅: 駅舎と、それに接続したホーム。',
+        '駅の到達範囲: 駅が需要を受け取る範囲。',
+        '運行設定: 列車またはグループに割り当てる走行規則。簡易制御かTATダイヤグラムのどちらか。',
+        '信号: 駅と同じようにTATダイヤグラムの規則を適用できる線路上の場所。',
+        'プラグイン: 建物、車両などのコンテンツのまとまり。「ゲーム → プラグイン一覧」で使用中のものを確認できます。',
+      ]], links: ['trains', 'stations', 'city'] },
     ] },
   ],
 };

@@ -58,6 +58,7 @@
             </figure>
           {/if}
         {/each}
+        {#if section.external}<p class="external"><a href={section.external.href} target="_blank" rel="noopener noreferrer">{section.external.label}</a></p>{/if}
         {#if section.links?.length}<p class="related"><strong>{labels.related}:</strong> {#each section.links as id, i}{#if i}{', '}{/if}<a href={href(locale, id)}>{list.find(item => item.id === id)?.title}</a>{/each}</p>{/if}
       </section>
     {/each}
