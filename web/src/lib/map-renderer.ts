@@ -47,6 +47,7 @@ export async function loadImages() {
 }
 export class MapRenderer {
   private visualKey='';
+  private visualRevision=0;
   private motion=new TrainMotionPlayer();
   private compositor=new TrainCompositor();
   private renderCatalog?:RenderCatalog;
@@ -85,7 +86,7 @@ export class MapRenderer {
       const traffic=v.traffic;
       return traffic?.car&&traffic.accessory&&isCrossing(traffic.accessory.definition);
     });
-    this.visualKey=JSON.stringify([read.terrain?.geometryRevision,
+    const visualKey=JSON.stringify([read.terrain?.geometryRevision,
       closedCrossing?crossingFlash(read.tick):null,
       read.mixed&&[read.mixed.voxels,read.mixed.slopes,read.mixed.speedLimits,
         read.mixed.stationGraph?.buildings.map(b=>[b.id,b.definition,b.location]),
@@ -93,6 +94,9 @@ export class MapRenderer {
         read.mixed.city?.structures.map(b=>[b.id,b.definition,b.location,b.height,b.construction,b.halves]),
         read.mixed.city?.fences,
         read.mixed.fleet?.trains.map(t=>[t.id,t.isReversed,t.cars.map(c=>[c.id,c.definition,c.state])])]]);
+    // Compare the full visual payload once per publication. Draws only need
+    // a local change counter, including while an older preparation is pending.
+    if(visualKey!==this.visualKey){this.visualKey=visualKey;this.visualRevision++;}
     delete this.canvas.dataset.demoTrain;delete this.canvas.dataset.demoLoop;
     this.space=mapSpace(read.map);
     this.buildings=new Map(read.buildings.map(building=>[building.id,building]));
@@ -138,7 +142,7 @@ export class MapRenderer {
       const worldKey=JSON.stringify([read.worldEpoch,read.requiredPacks,read.map,decorative]);
       const presentationKey=JSON.stringify([worldKey,variant,options.heightCut,read.mixed?.fleet?.colorTest,options.landValues?.key]);
       const landValues=options.landValues;
-      const key=JSON.stringify([presentationKey,this.visualKey]);
+      const key=JSON.stringify([presentationKey,this.visualRevision]);
       if(this.terrainKey!==key) {
         this.canvas.dataset.presentation='pending';
         // Keep the front buffer during edits and sprite/cut changes in this world.

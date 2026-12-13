@@ -766,6 +766,36 @@ Deno.test('synthetic rail-bed blending has no cut exemptions and restores the no
   for(const c of grid)assert(c.corners.every(n=>n>=0&&n<=4));
 });
 
+Deno.test('map publications reuse equal visuals and ignore a superseded preparation',async()=>{
+  await withViewport(async(scene,_viewport,ctx)=>{
+    const canvas={width:128,height:96,dataset:{},getContext:()=>ctx} as unknown as HTMLCanvasElement;
+    let invalidations=0;
+    const renderer=new MapRenderer(canvas,new Map(),()=>invalidations++);
+    const read=flat(200,100),prepare=TerrainScene.prepare;
+    Object.assign(renderer,{catalog:Promise.resolve(catalog),catalogHash:read.requiredPacks[0].catalogHash});
+    const requests:PromiseWithResolvers<TerrainScene>[]=[];
+    TerrainScene.prepare=()=>{
+      const request=Promise.withResolvers<TerrainScene>();requests.push(request);return request.promise;
+    };
+    const draw=()=>renderer.draw({x:0,y:0,zoom:1},128,96,1,
+      {heightCut:5,level:1,night:false,recolor:false,shape:'eastWest',remove:false});
+    const flush=()=>new Promise(resolve=>setTimeout(resolve,0));
+    try {
+      renderer.setRead(read);draw();await flush();
+      renderer.setRead({...structuredClone(read),tick:'99',revision:'99'});draw();await flush();
+      equal(requests.length,1);
+      renderer.setRead({...read,terrain:{...read.terrain!,geometryRevision:'100'},revision:'100'});draw();await flush();
+      equal(requests.length,2);
+      requests[0].resolve(scene);await flush();
+      equal(invalidations,0);assert(!draw());
+      requests[1].resolve(scene);await flush();
+      equal(invalidations,1);
+      for(let n=0;n<1000&&!draw();n++)assert(renderer.needsFrame);
+      equal(canvas.dataset.renderRevision,'100');
+    } finally {TerrainScene.prepare=prepare;}
+  });
+});
+
 Deno.test('map sprite changes retain the front buffer through preparation and progressive rendering',async()=>{
   await withViewport(async(scene,_viewport,ctx,canvases)=>{
     const prepare=TerrainScene.prepare;

@@ -108,14 +108,16 @@ export function validStations(read:Snapshot):boolean {
   if(!v||v.traffic!.platform||yards.has(key(p.location))||yardOwners.has(p.trafficOwnerId))return false;
   yards.add(key(p.location));yardOwners.add(p.trafficOwnerId);
  }
- const providers=new Set(g.listeners.map(l=>l.providerId));
- if(!unique(g.listeners.map(l=>l.providerId))||!unique(g.listenerMemberships.map(l=>l.stationId))||g.listeners.some(l=>
+ const providers=new Map(g.listeners.map(l=>[l.providerId,l]));
+ if(providers.size!==g.listeners.length||!unique(g.listenerMemberships.map(l=>l.stationId))||g.listeners.some(l=>
    !entities.has(l.providerId)||ids.has(l.providerId)||!unique(l.stations)||l.stations.some(id=>!buildings.has(id))||l.provider&&!validPopulation(l.provider.population))||
-   g.listenerMemberships.some(l=>!buildings.has(l.stationId)||!unique(l.providers)||l.providers.some(id=>!providers.has(id)||
-    g.listeners.some(p=>p.providerId===id&&p.provider&&!p.stations.some(s=>s===l.stationId)))))return false;
+  g.listenerMemberships.some(l=>!buildings.has(l.stationId)||!unique(l.providers)||l.providers.some(id=>{
+   const p=providers.get(id);return !p||p.provider&&!p.stations.some(s=>s===l.stationId);
+  })))return false;
  const timers=stationTimers(g);return unique(timers.map(t=>t.registration))&&unique(timers.map(t=>t.order));
 }
 export function validStationSuccessor(before:NonNullable<ReadState['mixed']>['stationGraph'],after:StationGraph|undefined,firstId:string,previous:Snapshot,next:Snapshot):boolean {
+ if(before===after)return true;
  if(!after)return !before;
  if(before&&(after.nextStationName<before.nextStationName||after.nextPlatformName<before.nextPlatformName))return false;
  const rows=(g:NonNullable<ReadState['mixed']>['stationGraph'])=>[...(g?.buildings??[]).map(b=>({...b,type:'building'})),...(g?.platforms??[]).map(p=>({...p,type:'platform'}))];
@@ -128,11 +130,20 @@ export function validStationSuccessor(before:NonNullable<ReadState['mixed']>['st
  }
  for(const b of after.buildings)if(before?.buildings.some(a=>a.id===b.id&&a.revision===b.revision)&&
   !equal(before.listenerMemberships.find(l=>l.stationId===b.id)?.providers??[],after.listenerMemberships.find(l=>l.stationId===b.id)?.providers??[]))return false;
- for(const id of new Set([...(before?.listeners??[]).map(l=>l.providerId),...after.listeners.map(l=>l.providerId),...(before?.passages??[]).map(p=>p.trafficOwnerId),...after.passages.map(p=>p.trafficOwnerId)])){
-  if((!equal(before?.listeners.find(l=>l.providerId===id)?.stations??[],after.listeners.find(l=>l.providerId===id)?.stations??[])||
-     !equal(before?.listeners.find(l=>l.providerId===id)?.provider,after.listeners.find(l=>l.providerId===id)?.provider)||
-     !equal(before?.passages.find(p=>p.trafficOwnerId===id),after.passages.find(p=>p.trafficOwnerId===id)))&&
-     next.entities!.some(e=>e.id===id&&e.revision===previous.entities!.find(e=>e.id===id)?.revision))return false;
+ // Only changed listener or passage payloads require a revised spatial owner.
+ if(before?.listeners===after.listeners&&before.passages===after.passages)return true;
+ const prior=entitiesById(previous.entities!),current=entitiesById(next.entities!);
+ const unchanged=(id:string)=>current.has(id)&&current.get(id)!.revision===prior.get(id)?.revision;
+ if(before?.listeners!==after.listeners){
+  const a=new Map(before?.listeners.map(l=>[l.providerId,l])),b=new Map(after.listeners.map(l=>[l.providerId,l]));
+  for(const id of new Set([...a.keys(),...b.keys()])){
+   const x=a.get(id),y=b.get(id);
+   if(x!==y&&(!equal(x?.stations??[],y?.stations??[])||!equal(x?.provider,y?.provider))&&unchanged(id))return false;
+  }
+ }
+ if(before?.passages!==after.passages){
+  const a=new Map(before?.passages.map(p=>[p.trafficOwnerId,p])),b=new Map(after.passages.map(p=>[p.trafficOwnerId,p]));
+  for(const id of new Set([...a.keys(),...b.keys()]))if(!equal(a.get(id),b.get(id))&&unchanged(id))return false;
  }
  return true;
 }

@@ -50,6 +50,18 @@ Deno.test('controlled station provider expressions are bounded and require owner
  for(const mutate of mutations){const bad=structuredClone(s);mutate(bad);assert.throws(()=>parseMessage(JSON.stringify(bad)));}
  assert.equal(l.provider.input,'controlled');
 });
+Deno.test('passage and listener changes independently require a revision on their shared owner',async()=>{
+ const s=immutable(await scene()),graph=s.mixed!.stationGraph!;
+ const id=graph.passages[0].trafficOwnerId;
+ assert.equal(graph.listeners[0].providerId,id);
+ for(const section of ['listeners','passages'] as const){
+  const d=delta(s);d.mixed!.geometryRevision='1';
+  d.mixed!.stationGraph![section]=[];
+  assert.equal(applyDelta(s,structuredClone(d)),undefined);
+  d.entities=s.entities!.filter(e=>e.id===id).map(e=>({...e,revision:'1'}));
+  assert(applyDelta(s,d));
+ }
+});
 Deno.test('station logical edits require revisions and fixed geometry; complete removal preserves name allocators atomically',async()=>{
  const s=immutable(await scene()),d=delta(s as Snapshot);d.mixed!.geometryRevision='1';d.mixed!.stationGraph!.platforms[0].name='Edited';
  assert.equal(applyDelta(s,structuredClone(d)),undefined);d.mixed!.stationGraph!.platforms[0].revision='1';const renamed=applyDelta(s,d);assert(renamed);

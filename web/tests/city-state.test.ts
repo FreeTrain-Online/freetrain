@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import Ajv from 'ajv';
 import schema from '../../prototype/protocol/save-v14.schema.json' with {type:'json'};
 import literal from '../../prototype/protocol/fixtures/snapshot-city.json' with {type:'json'};
+import railway from '../../prototype/protocol/fixtures/snapshot-mixed.json' with {type:'json'};
 import removal from '../../prototype/protocol/fixtures/delta-city.json' with {type:'json'};
 import save from './fixtures/city-v14.json' with {type:'json'};
 import {parseMessageValue,immutable,applyDelta,parseCityPreview} from '../src/lib/protocol.ts';
 import {cityQuery,currentCityDraft} from '../src/lib/city-edit.ts';
 import {StateAssembler,stateChunkBytes} from '../src/lib/state-transfer.ts';
 import {snapshotRead} from '../src/lib/live-mixed-state.ts';
-import {cityProfile,validCitySuccessor} from '../src/lib/city-state.ts';
+import {cityProfile,validCity,validCitySuccessor} from '../src/lib/city-state.ts';
 import {WorldSpace} from '../src/lib/map-geometry.ts';
 import type {Snapshot,Delta,StateChunk} from '../src/generated/contracts.ts';
 const snapshot=()=>parseMessageValue(structuredClone(literal)) as Snapshot;
@@ -88,6 +89,19 @@ Deno.test('city malformed definitions, cells, producer provenance, handles, buff
  s=>s.mixed!.city!.properties=Array(8193).fill(s.mixed!.city!.properties[0]),s=>delete s.mixed!.city,
  ];
  for(const mutate of mutations){const s=structuredClone(literal) as Snapshot;mutate(s);assert.throws(()=>parseMessageValue(s));}
+});
+Deno.test('city validation checks every owner kind against voxels and restricts producers to structures and ground',()=>{
+ const read=snapshot(),m=read.mixed!,c=m.city!;
+ const voxel=(railway as Snapshot).mixed!.voxels[0];
+ assert(validCity({...read,mixed:{...m,voxels:[voxel]}}));
+ for(const owners of [c.structures,c.properties,c.ground,c.fenceHosts]){
+  const ownerId=owners.at(-1)!.id;
+  assert(!validCity({...read,mixed:{...m,voxels:[voxel,{...voxel,ownerId}]}}));
+ }
+ for(const ownerId of [c.properties[0].id,c.fenceHosts[0].id,'999']){
+  const producers=[...c.producers,{...c.producers[0],ownerId}];
+  assert(!validCity({...read,mixed:{...m,city:{...c,producers}}}));
+ }
 });
 Deno.test('city successors match owners by ID and kind across reorderings and revisions',()=>{
  const {city,nextEntityId}=snapshot().mixed!,before=immutable(city!);

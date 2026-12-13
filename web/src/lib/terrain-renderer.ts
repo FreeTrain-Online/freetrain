@@ -146,6 +146,7 @@ export class TerrainScene {
     const t=read.terrain!,space=new WorldSpace(read.map.width,read.map.height,read.map.levels);
     if(heat&&(heat.width!==read.map.width||heat.height!==read.map.height||heat.bands.length!==read.map.width*read.map.height))throw new Error('Land value overlay mismatch');
     const heatEdge='rgba(70,20,10,.22)';
+    const planStart=performance.now();
     const railway=read.mixed?new RailwayRenderPlan(read,catalog,variant):undefined;
     const stations=new StationRenderPlan(read,catalog,variant),city=new CityRenderPlan(read,catalog,variant);
     const cacheIdentity=JSON.stringify([read.worldEpoch,read.requiredPacks,read.map,variant,heightCut,read.mixed?.fleet?.colorTest,!!heat]);
@@ -395,6 +396,10 @@ export class TerrainScene {
     // Both scene shapes share the backdrop; small maps used to keep the day color at night.
     const background=read.worldEpoch==='local-demo-only'?'#0072bc':variant.night?'#17232b':'#d8e5d9';
     if(read.map.width*read.map.height<=16384) {
+      // When planning already took a frame, give the browser a chance to
+      // present the retained scene before building all columns. Yield once,
+      // only on compatible updates. The caller still checks the requested key.
+      if(reusable&&performance.now()-planStart>=16&&typeof globalThis.scheduler?.yield==='function')await scheduler.yield();
       const all=build(0,read.map.width,0,read.map.height);
       return finish(new TerrainScene(all,await cache.ready(catalog,heat?layers:[...layers,...carTemplates,...(railway?.layers??[]),...stations.layers,...city.layers],variant),undefined,background));
     }

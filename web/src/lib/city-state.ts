@@ -26,13 +26,16 @@ export function validCity(read:Snapshot):boolean {
  const space=new WorldSpace(read.map.width,read.map.height,read.map.levels),entities=entitiesById(read.entities!);
  const owners=cityOwners(c),ids=new Set(owners.map(o=>o.id)),producers=new Map(c.producers.map(p=>[p.ownerId,p]));
  const stadiums=new Map((read.mixed?.economy?.stadiums??[]).map(t=>[t.ownerId,t]));
- if(c.structures.some(s=>!s.construction.length&&structureDefinition(s.definition)?.kind==='stadium'&&
-  !listeners.some(l=>l.providerId===s.id)))return false;
  const reserved=new Set([...(read.mixed!.stationGraph?.buildings??[]).map(o=>o.id),
   ...(read.mixed!.stationGraph?.platforms??[]).map(o=>o.id),...(read.mixed!.fleet?.trains??[]).flatMap(t=>[t.id,...t.cars.map(v=>v.id)]),
   ...(read.mixed!.fleet?.groups??[]).map(o=>o.id),...(read.mixed!.fleet?.controllers??[]).map(o=>o.id)]);
  if(c.format!==1||owners.length>8192||ids.size!==owners.length||owners.some(o=>reserved.has(o.id)||terrainById(read.terrain!.occupants,o.id,v=>v.entityId)||BigInt(o.id)<1n||BigInt(o.revision)<0n)||
   producers.size!==c.producers.length||c.structures.reduce((n,s)=>n+s.construction.length,0)>8192)return false;
+ // City owners and railway voxels are disjoint. Check the whole set once
+ // instead of scanning the railway for every building and parcel.
+ if(ids.size&&read.mixed!.voxels.some(v=>ids.has(v.ownerId)))return false;
+ const structures=new Map(c.structures.map(s=>[s.id,s])),groundIds=new Set(c.ground.map(g=>g.id));
+ if(c.producers.some(p=>!structures.has(p.ownerId)&&!groundIds.has(p.ownerId)))return false;
  const heat=c.heat,n=(read.map.width+2)*(read.map.height+2);
  if((heat===undefined)!==(read.mixed?.journalCursor!==undefined))return false;
  if(heat){
@@ -46,8 +49,7 @@ export function validCity(read:Snapshot):boolean {
   const e=entities.get(o.id);
   if(!e||e.revision!==o.revision||!equal(e.anchor,o.location)||!same(e.definition,d)||e.owned!==owned||e.silentlyReclaimable!==reusable||BigInt(e.value)!==value||value<0n||value>max||sx*sy*sz!==e.footprint.length)return false;
   const offsets=new Set(e.footprint.map(f=>key(f.offset)));
-  return offsets.size===e.footprint.length&&e.footprint.every(f=>f.transparent===transparent&&f.offset.x>=0&&f.offset.x<sx&&f.offset.y>=0&&f.offset.y<sy&&f.offset.z>=0&&f.offset.z<sz)&&
-   !read.mixed!.voxels.some(v=>v.ownerId===o.id);
+  return offsets.size===e.footprint.length&&e.footprint.every(f=>f.transparent===transparent&&f.offset.x>=0&&f.offset.x<sx&&f.offset.y>=0&&f.offset.y<sy&&f.offset.z>=0&&f.offset.z<sz);
  };
  const hasProducer=(id:string,d:Definition,height:number,required:boolean)=>{
   const p=producers.get(id);return required?!!p&&same(p.initialDefinition,d)&&p.initialHeight===height:!p;
@@ -67,7 +69,7 @@ export function validCity(read:Snapshot):boolean {
     v.offset.x<0||v.offset.x>=d.sizeX||v.offset.y<0||v.offset.y>=d.sizeY||v.offset.z<0||v.offset.z>=s.height||
     v.cell.needsDoor&&v.offset.x===0&&v.offset.y===d.sizeY-1||(v.cell.state<4)!==!!v.callback||
     v.callback&&(v.callback.handlerId!==`city/construction/${s.id}/${v.offset.x}/${v.offset.y}/${v.offset.z}`||v.callback.interval!=='0'||BigInt(v.callback.dueMinute)-BigInt(read.tick)>119n)))return false;
-  }else if(d.kind==='stadium'?s.subsidiary||!s.owned||!stadiums.has(s.id):!s.subsidiary)return false;
+  }else if(d.kind==='stadium'?s.subsidiary||!s.owned||!stadiums.has(s.id)||!listeners.some(l=>l.providerId===s.id):!s.subsidiary)return false;
   if(d.kind==='stadium'&&s.caller!=='legacyplayer')return false;
   if(s.subsidiary&&(BigInt(s.subsidiary.marketPrice)<0n||BigInt(s.subsidiary.totalLandValue)<0n||s.subsidiary.callback&&
     (s.subsidiary.callback.handlerId!==`city/subsidiary/${s.id}`||s.subsidiary.callback.interval!=='0')))return false;
@@ -79,7 +81,6 @@ export function validCity(read:Snapshot):boolean {
  }
  for(const o of c.properties)if(!owner(o,profile.propertyDefinition,1,1,1,true,true,0n,false))return false;
  for(const o of c.fenceHosts)if(!owner(o,profile.fenceHostDefinition,1,1,1,true,true,0n,true))return false;
- if(c.producers.some(p=>!c.structures.some(s=>s.id===p.ownerId)&&!c.ground.some(g=>g.id===p.ownerId)))return false;
  const occupied=new Map<string,string>();if(c.fences.length)for(const e of read.entities!)for(const f of e.footprint)occupied.set(key({x:e.anchor.x+f.offset.x,y:e.anchor.y+f.offset.y,z:e.anchor.z+f.offset.z}),e.id);
  if(new Set(c.fences.map(f=>`${key(f.location)}/${f.side}`)).size!==c.fences.length||c.fences.some(f=>f.side<0||f.side>3||occupied.get(key(f.location))!==f.hostOwnerId||groundDefinition(f.definition)?.handler!=='fence'||groundDefinition(f.definition)?.remover))return false;
  const box=(p:{x:number;y:number;z:number},x:number,y:number,z:number)=>x>0&&y>0&&z>0&&[p,{...p,x:p.x+x-1},{...p,y:p.y+y-1},{x:p.x+x-1,y:p.y+y-1,z:p.z+z-1}].every(v=>space.contains(v));
@@ -103,7 +104,7 @@ export function validCity(read:Snapshot):boolean {
  for(const l of listeners){
   if(!ids.has(l.providerId)){if(l.provider&&l.provider.input!=='controlled')return false;continue;}
   const p=producers.get(l.providerId),v=l.provider;if(!p||!v)return false;
-  const s=c.structures.find(s=>s.id===l.providerId),d=s?structureDefinition(p.initialDefinition):undefined,g=s?undefined:groundDefinition(p.initialDefinition);
+  const s=structures.get(l.providerId),d=s?structureDefinition(p.initialDefinition):undefined,g=s?undefined:groundDefinition(p.initialDefinition);
   // P8-17: the stadium's special listener mirrors its PopulationImpl populs/enters.
   if(d?.kind==='stadium'){const t=stadiums.get(l.providerId);
    if(!t||v.input!=='city-stadium'||!v.special||v.landValue!==0||v.xySize!==1||v.zSize!==1||
