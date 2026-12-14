@@ -58,8 +58,12 @@ public static class RoadConstruction
         return checked(300_000 * (height < 0 ? -2 * height : height + 1) + reclaimableValue);
     }
 
+    // Owner extension (mirrors the normal-track Shift-click route): up to
+    // MaximumVia intermediate nodes. ExAV builds one straight drag at a time.
+    public const int MaximumVia = 8;
+
     public static RoadConstructionPlan Preview(MixedConstructionState source, Location from, Location to,
-        DefinitionReference? definition, bool removal, GameTime time)
+        DefinitionReference? definition, bool removal, GameTime time, IReadOnlyList<Location>? via = null)
     {
         RoadConstructionPlan Reject(string reason) => new(source, reason);
         var world = source.World;
@@ -67,29 +71,56 @@ public static class RoadConstruction
         var style = definition == null ? null : profile?.Road(definition);
         if (profile == null || (!removal && (style == null || profile.Bindings.Single(b => b.Reference == definition).PlayerCannotBuild)))
             return Reject("unavailableRoadBinding");
-        if (from.Z != to.Z) return Reject("noncoplanar");
+        via ??= [];
+        if (via.Count > MaximumVia || removal && via.Count > 0) return Reject("invalidInput");
+        if (via.Any(p => p.Z != from.Z) || from.Z != to.Z) return Reject("noncoplanar");
 
-        // AbstractLineController.align4To, including its X tie-break. Apply
-        // this to coordinate entry as well as map picks.
-        var dx = (long)to.X - from.X;
-        var dy = (long)to.Y - from.Y;
-        to = Math.Abs(dx) >= Math.Abs(dy) ? to with { Y = from.Y } : to with { X = from.X };
-        if (from == to) return Reject("samePoint");
-        var length = Math.Max(Math.Abs(dx), Math.Abs(dy)) + 1;
-        if (length > NormalRailwayConstruction.MaximumRailwayVoxels) return Reject("routeWorkLimit");
-        var stepX = to.X.CompareTo(from.X);
-        var stepY = to.Y.CompareTo(from.Y);
-        var direction = Heading.FromOffset(stepX, stepY);
+        // Each leg is snapped by AbstractLineController.align4To, including its
+        // X tie-break, from the previous snapped node. Apply this to coordinate
+        // entry as well as map picks. A leg may continue straight or turn 90
+        // degrees. Where align4To would reverse onto the previous leg, the leg
+        // snaps to the other axis instead: in the isometric view a pointer moved
+        // straight down or across the screen is an exact X/Y tie. A node exactly
+        // behind on the previous line is refused.
+        var route = new List<Location>();
+        var attach = new Dictionary<Location, int>();
+        Heading? direction = null;
+        var previous = from;
+        foreach (var node in via.Append(to))
+        {
+            var dx = (long)node.X - previous.X;
+            var dy = (long)node.Y - previous.Y;
+            var alongX = Math.Abs(dx) >= Math.Abs(dy);
+            if (direction is {} last && (alongX ? last.Offset.X * dx : last.Offset.Y * dy) < 0)
+            {
+                if ((alongX ? dy : dx) == 0) return Reject("roadReversal");
+                alongX = !alongX;
+            }
+            var next = alongX ? node with { Y = previous.Y } : node with { X = previous.X };
+            if (next == previous) return Reject("samePoint");
+            var length = Math.Abs(alongX ? dx : dy) + 1;
+            if (route.Count + length > NormalRailwayConstruction.MaximumRailwayVoxels) return Reject("routeWorkLimit");
+            var leg = Heading.FromOffset(next.X.CompareTo(previous.X), next.Y.CompareTo(previous.Y));
+            direction = leg;
+            for (int i = 0; i < length; i++)
+            {
+                var p = new Location(previous.X + i * leg.Offset.X, previous.Y + i * leg.Offset.Y, from.Z);
+                if (!attach.TryGetValue(p, out var mask)) route.Add(p);
+                if (i != 0) mask = RoadPattern.Attach(mask, leg.Opposite);
+                if (i != length - 1) mask = RoadPattern.Attach(mask, leg);
+                attach[p] = mask;
+            }
+            previous = next;
+        }
 
         try
         {
-            var cells = ImmutableArray.CreateBuilder<RoadRouteCell>((int)length);
+            var cells = ImmutableArray.CreateBuilder<RoadRouteCell>(route.Count);
             var changes = new List<(Location Position, RailwayVoxel? Before, TrafficComponents After)>();
             var notifications = new List<Location>();
             long cost = 0;
-            for (int i = 0; i < length; i++)
+            foreach (var p in route)
             {
-                var p = new Location(from.X + i * stepX, from.Y + i * stepY, from.Z);
                 if (!world.Terrain.Space.ContainsVoxel(p)) return Reject("outside");
                 var voxel = world.At(p);
                 var traffic = voxel?.Traffic;
@@ -106,7 +137,7 @@ public static class RoadConstruction
                             (world.Fleet != null || !world.Profile.Resolve(car.Definition).IsRoadCar);
                         if (!protectedByTrain)
                         {
-                            mask = RoadPattern.DetachAxis(mask, direction);
+                            mask = RoadPattern.DetachAxis(mask, direction!.Value);
                             cellCost = 100_000 * (Math.Abs((long)to.Z - world.Terrain.WaterLevel) + 1);
                         }
                     }
@@ -115,8 +146,7 @@ public static class RoadConstruction
                 {
                     if (traffic == null && world.Spatial.At(p).Entity != null) return Reject("obstacle");
                     if (traffic?.Car != null) return Reject("carOccupied");
-                    if (i != 0) mask = RoadPattern.Attach(mask, direction.Opposite);
-                    if (p != to) mask = RoadPattern.Attach(mask, direction);
+                    mask |= attach[p];
                     if (road == null)
                     {
                         var column = world.Terrain.Space.ToStorage(p);

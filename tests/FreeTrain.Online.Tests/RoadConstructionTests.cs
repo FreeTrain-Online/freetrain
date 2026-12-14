@@ -148,6 +148,55 @@ public class RoadConstructionTests
         Assert.Throws<InvalidOperationException>(() => RoadConstruction.Apply(result, removal));
     }
 
+    [Fact]
+    public void Road_nodes_snap_each_leg_turn_ninety_degrees_and_merge_crossings_and_loops()
+    {
+        var before = LandTradingTests.Empty().Construction;
+        var a = Start with { X = 12 };
+        Location Build2(int x, int y) => Start with { X = x, Y = y };
+        RoadConstructionPlan Nodes(Location to, params Location[] via) =>
+            RoadConstruction.Preview(before, a, to, Style.Reference, false, Now, via);
+
+        // The node snaps east of the start and the end snaps south of the node.
+        var corner = Nodes(Build2(17, 15), Build2(16, 13));
+        Assert.True(corner.Legal, corner.Reason);
+        Assert.Equal([Build2(12, 12), Build2(13, 12), Build2(14, 12), Build2(15, 12), Build2(16, 12), Build2(16, 13), Build2(16, 14), Build2(16, 15)],
+            corner.Cells.Select(c => c.Position));
+        Assert.Equal([2, 10, 10, 10, 12, 5, 5, 1], corner.Cells.Select(c => Mask(c.After)));
+        var built = RoadConstruction.Apply(before, corner);
+        Assert.Equal(12, Mask(built.World.At(Build2(16, 12))!.Traffic!.Road));
+
+        // A straight node changes nothing; a crossing is charged once and becomes a junction.
+        Assert.Equal(Build(before, a, Build2(16, 12)).Cells.Select(c => Mask(c.After)),
+            Nodes(Build2(16, 12), Build2(14, 12)).Cells.Select(c => Mask(c.After)));
+        var crossing = Nodes(Build2(14, 10), Build2(16, 12), Build2(16, 14), Build2(14, 14));
+        Assert.True(crossing.Legal, crossing.Reason);
+        Assert.Equal(crossing.Cells.Length, crossing.Cells.Select(c => c.Position).Distinct().Count());
+        Assert.Equal(15, Mask(crossing.Cells.Single(c => c.Position == Build2(14, 12)).After));
+        Assert.Equal(crossing.Cells.Sum(c => c.Cost), crossing.Cost);
+
+        // Returning to the start closes the loop with a corner at the start.
+        var loop = Nodes(a, Build2(16, 12), Build2(16, 15), Build2(12, 15));
+        Assert.True(loop.Legal, loop.Reason);
+        Assert.Equal(14, loop.Cells.Length);
+        Assert.All(loop.Cells, c => Assert.Equal(2, int.PopCount(Mask(c.After))));
+        Assert.Equal(6, Mask(loop.Cells[0].After));
+
+        // An X tie that would reverse the eastward leg snaps south instead (a
+        // pointer moved straight down the screen); only a point exactly behind is refused.
+        var tie = Nodes(Build2(14, 14), Build2(16, 12));
+        Assert.True(tie.Legal, tie.Reason);
+        Assert.Equal(Build2(16, 14), tie.Cells[^1].Position);
+        Assert.Equal(7, tie.Cells.Length);
+        var westerly = Nodes(Build2(13, 15), Build2(16, 12));
+        Assert.Equal(Build2(16, 15), westerly.Cells[^1].Position);
+        Assert.Equal("roadReversal", Nodes(Build2(13, 12), Build2(16, 12)).Reason);
+        Assert.Equal("samePoint", Nodes(Build2(16, 12), Build2(12, 12)).Reason);
+        Assert.Equal("noncoplanar", Nodes(Build2(16, 14), Build2(16, 12) with { Z = 3 }).Reason);
+        Assert.Equal("invalidInput", Nodes(Build2(16, 12), Enumerable.Range(0, 9).Select(i => Build2(13 + i % 2, 12)).ToArray()).Reason);
+        Assert.Equal("invalidInput", RoadConstruction.Preview(built, a, Build2(16, 15), null, true, Now, [Build2(16, 12)]).Reason);
+    }
+
     [Theory]
     [InlineData(2, 2, 0, 123, 300123)]
     [InlineData(4, 2, 0, 123, 900123)]

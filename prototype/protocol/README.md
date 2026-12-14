@@ -411,8 +411,13 @@ protocol6 peers are rejected. Exact content hashes remain unchanged.
 Normal railway build queries optionally include `via`, an ordered array of up to
 eight intermediate positions (10 nodes including `from` and `to`). The server
 validates the continuous, coplanar route including bends at intermediate nodes,
-and previews and commits it as one atomic construction edit. Other railway
-infrastructure and removal queries do not accept nonempty `via`.
+and previews and commits it as one atomic construction edit. Road build queries
+accept the same `via`: the server snaps each leg to an east-west or north-south
+line through the previous snapped node, allows straight continuation or a
+90-degree turn at each node, snaps to the other axis where the dominant axis
+would reverse onto the previous leg, and rejects a node exactly behind on the
+previous line with `roadReversal`. Other
+railway infrastructure and removal queries do not accept nonempty `via`.
 
 
 Canonical manual driving was removed on 7 November 2026. Snapshot/Delta no longer

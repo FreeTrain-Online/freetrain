@@ -36,6 +36,21 @@
   let action=$state<'lay'|'remove'>('lay');
   const layingTrack=$derived(infrastructure==='normal'&&action==='lay');
   const removingTrack=$derived(infrastructure==='normal'&&action==='remove');
+  // Track and road share the Shift-click node route. Road legs snap to an
+  // east-west or north-south line through the previous node, as the server does.
+  const layingRoad=$derived(infrastructure==='road'&&action==='lay');
+  const multiNode=$derived(layingTrack||layingRoad);
+  // Where the X tie-break would reverse onto the previous leg, use the other
+  // axis: a pointer moved straight down or across the screen is an exact tie.
+  function snap(previous:Pick<Position,'x'|'y'>,p:Position,before?:Pick<Position,'x'|'y'>):Position{
+    if(!layingRoad)return p;
+    const dx=p.x-previous.x,dy=p.y-previous.y;
+    let alongX=Math.abs(dx)>=Math.abs(dy);
+    if(before&&(alongX?Math.sign(previous.x-before.x)*dx:Math.sign(previous.y-before.y)*dy)<0&&(alongX?dy:dx)!==0)alongX=!alongX;
+    return alongX?{...p,y:previous.y}:{...p,x:previous.x};
+  }
+  const lastNode=()=>via.at(-1)??{x:ax,y:ay};
+  const beforeLastNode=()=>via.length?via.at(-2)??{x:ax,y:ay}:undefined;
   const road=$derived(roadStyles.find(s=>s.definition.contributionId===view.catalogSelections.road)??roadStyles[0]);
   const roadStyle=$derived(road.definition.contributionId);
   const roadDefinition=$derived(road.definition);
@@ -62,9 +77,9 @@
   function edit(){reset();points();}
   function changeAction(value:string){
     action=value==='remove'?'remove':'lay';
-    if(removingTrack){
+    if(action==='remove'){
       via=[];hovering=false;
-      if(routing==='closest')routing='source';
+      if(removingTrack&&routing==='closest')routing='source';
     }
     edit();
   }
@@ -93,13 +108,13 @@
     if(pointTool){bx=ax;by=ay;}
     hasA=true;if(!live){hasB=true;hovering=false;}points();
     const routeVia=via.at(-1)?.x===bx&&via.at(-1)?.y===by?via.slice(0,-1):via;
-    const query:RailwayQuery={expectedWorldEpoch:read.worldEpoch,expectedMinute:read.tick,expectedGeometryRevision:revision,expectedContentVersion:read.contentVersion as RailwayQuery['expectedContentVersion'],from:{x:ax,y:ay,z:level},to:{x:bx,y:by,z:level},action,routing:infrastructure==='road'?'source':routing,infrastructure,...(infrastructure==='road'&&action==='lay'?{roadDefinition}:{}),...(layingTrack&&routeVia.length?{via:routeVia.map(p=>({...p,z:level})) as RailwayQuery['via']}:{}),...(infrastructure==='speed'?{speed,speedSlope,speedClimb}:{}),...(infrastructure==='signal'?{signalType,signalDirection}:{}),...(infrastructure==='pole'?{poleType}:{}),...(infrastructure==='stationary'?{stationaryType}:{}),...(infrastructure==='tunnel'&&action==='lay'?{tunnelRouting:autoLevel?'portals-auto' as const:'portals' as const}:{})};
+    const query:RailwayQuery={expectedWorldEpoch:read.worldEpoch,expectedMinute:read.tick,expectedGeometryRevision:revision,expectedContentVersion:read.contentVersion as RailwayQuery['expectedContentVersion'],from:{x:ax,y:ay,z:level},to:{x:bx,y:by,z:level},action,routing:infrastructure==='road'?'source':routing,infrastructure,...(infrastructure==='road'&&action==='lay'?{roadDefinition}:{}),...(multiNode&&routeVia.length?{via:routeVia.map(p=>({...p,z:level})) as RailwayQuery['via']}:{}),...(infrastructure==='speed'?{speed,speedSlope,speedClimb}:{}),...(infrastructure==='signal'?{signalType,signalDirection}:{}),...(infrastructure==='pole'?{poleType}:{}),...(infrastructure==='stationary'?{stationaryType}:{}),...(infrastructure==='tunnel'&&action==='lay'?{tunnelRouting:autoLevel?'portals-auto' as const:'portals' as const}:{})};
     const id=version;fence=constructionFence(read);status='checking';request=new AbortController();
     try{
       const preview=await model.previewRailway(query,request.signal);
       if(id!==version||fence!==constructionFence(view.read)||blocked)return;
       result=preview;status='ready';if(infrastructure==='tunnel'&&action==='lay'&&autoLevel&&preview.legal&&preview.cells.length)level=preview.cells[0].position.z;onpreview(preview);
-      if(infrastructure!=='normal'&&!pointTool&&preview.cells.length)onpoints([{position:preview.cells[0].position,label:'A'},{position:preview.cells.at(-1)!.position,label:'B'}]);
+      if(infrastructure!=='normal'&&!pointTool&&!(layingRoad&&via.length)&&preview.cells.length)onpoints([{position:preview.cells[0].position,label:'A'},{position:preview.cells.at(-1)!.position,label:'B'}]);
       if(place&&preview.legal)await commit();
     }catch(error){if(id===version){requestRejected=error instanceof RailwayPreviewRequestError;status='failed';onpreview();}}
   }
@@ -114,6 +129,7 @@
   export function hoverPosition(p?:Position){
     if((infrastructure!=='normal'&&infrastructure!=='road')||blocked||!hasA||hasB||point!=='to')return;
     if(!p){if(hovering){reset();hovering=false;points();}return;}
+    p=snap(lastNode(),p,beforeLastNode());
     const key=`${p.x},${p.y}`;
     if(key===hoverKey)return;
     reset();hoverKey=key;bx=p.x;by=p.y;hovering=true;points();
@@ -123,22 +139,24 @@
     if(blocked)return;
     reset();hovering=false;
     // The start is the loop-closing target, never a removable waypoint.
-    if(layingTrack&&hasA&&p.x===ax&&p.y===ay){
+    if(multiNode&&hasA&&p.x===ax&&p.y===ay){
       if(hasB&&(bx!==ax||by!==ay)&&!(via.at(-1)?.x===bx&&via.at(-1)?.y===by)){
         if(via.length>=8){points();return;}
         via=[...via,{x:bx,y:by,z:level}];
       }
       bx=ax;by=ay;hasB=via.length>0||!append;point='to';points();
-      if(hasB)void check(false,true);
+      if(hasB)void check(false,layingTrack||layingRoad&&!append);
       return;
     }
-    if(append&&layingTrack&&hasA){
+    if(append&&multiNode&&hasA){
       const nodes=[{x:ax,y:ay,z:level},...via,...(hasB?[{x:bx,y:by,z:level}]:[])];
       const index=nodes.findIndex(node=>node.x===p.x&&node.y===p.y);
       if(index!==-1){
         const keepEndpoint=hasB&&index!==nodes.length-1;
         nodes.splice(index,1);
         if(!nodes.length){cancelDraft();return;}
+        // Later road nodes may no longer line up with their new predecessor.
+        for(let i=1;i<nodes.length;i++)nodes[i]=snap(nodes[i-1],nodes[i],nodes[i-2]);
         ax=nodes[0].x;ay=nodes[0].y;point='to';autoCoordinates=false;
         hasB=keepEndpoint&&nodes.length>1;
         via=nodes.slice(1,hasB?-1:undefined);
@@ -153,13 +171,15 @@
       if(autoLevel)level=infrastructure==='girder'&&action==='lay'?(startLevel(p)??p.z):p.z;
       ax=p.x;ay=p.y;hasA=true;autoCoordinates=false;point=pointTool?'from':'to';
       if(pointTool){hasB=true;bx=ax;by=ay;}
-    }else if(append&&layingTrack&&via.length<8){
-      const last=via.at(-1)??{x:ax,y:ay};
+    }else if(append&&multiNode&&via.length<8){
+      const last=lastNode();p=snap(last,p,beforeLastNode());
       if(p.x===last.x&&p.y===last.y){points();return;}
       bx=p.x;by=p.y;via=[...via,{...p,z:level}];hasB=false;
       points();void check(true);return;
-    }else{bx=p.x;by=p.y;hasB=true;}
-    points();if(hasA&&hasB)void check(false,layingTrack&&!append);
+    }else{p=snap(lastNode(),p,beforeLastNode());bx=p.x;by=p.y;hasB=true;}
+    // A plain click after Shift-clicked nodes builds the route at once, as
+    // track does. A single straight road keeps its preview-then-confirm step.
+    points();if(hasA&&hasB)void check(false,(layingTrack||layingRoad&&via.length>0)&&!append);
   }
   $effect(()=>{const p=picked;if(p)untrack(()=>pickPosition(p));});
   $effect(()=>{
@@ -176,7 +196,7 @@
   <h2>{text[wording.task]}</h2>
   {#if infrastructure!=='normal'&&infrastructure!=='road'}<p>{text[wording.description]}</p>{/if}
   <p class="hint">{text[wording.help]}</p>
-  {#if layingTrack}<p class="hint" data-testid="rail-nodes">{text.railNodeHelp} {hasA?1+via.length+(hasB?1:0):0}/10</p>{/if}
+  {#if multiNode}<p class="hint" data-testid="rail-nodes">{text[layingRoad?'roadNodeHelp':'railNodeHelp']} {hasA?1+via.length+(hasB?1:0):0}/10</p>{/if}
   <form onsubmit={event=>{event.preventDefault();void check();}}>
     {#if infrastructure==='stationary'}
       {#if action==='lay'}<p data-testid="catalog-selection">{text.stationaryType}: {view.locale==='ja'?stationary.groupJa:stationary.groupEn} · {stationary.variant}</p><div class="form-actions"><button type="button" onclick={()=>oncatalog('stationary')}>{text.chooseFromCatalog}</button></div><ObjectProvenance id={stationary.id} locale={view.locale}/>{/if}

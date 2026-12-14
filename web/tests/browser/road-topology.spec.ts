@@ -32,11 +32,14 @@ async function roadPixel(page:Page,world=center) {
   return [...el.getContext('2d')!.getImageData(px,py,1,1).data];
  },world);
 }
-async function mapPick(page:Page,world:ReturnType<typeof worldPoint>) {
+async function mapPick(page:Page,world:ReturnType<typeof worldPoint>,mode:'click'|'shift'|'hover'='click') {
  await waitForMapDraw(page);
  const {point}=await projectMapPoint(page,world);
  const p=await exposeMapPoint(page,point);
+ if(mode==='hover'){await page.mouse.move(p.x,p.y);return;}
+ if(mode==='shift')await page.keyboard.down('Shift');
  await page.mouse.click(p.x,p.y);
+ if(mode==='shift')await page.keyboard.up('Shift');
 }
 async function coordinateQuote(page:Page,t:Record<string,string>,ax:number,ay:number,bx:number,by:number) {
  for(const [label,v] of [[t.railFromX,ax],[t.railFromY,ay],[t.railToX,bx],[t.railToY,by],[t.roadLevel,2]] as const)
@@ -269,4 +272,59 @@ test(`P7-24 ${locale} road accessory and car pickers show empty catalogs without
  await extensions.scrollIntoViewIfNeeded();
  await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/road-extensions-${locale}.png`});
  await assertSaveBytes(await bytes(page),initial,{phase:'road extension disclosure',peer:'owner'});
+});
+
+test('Shift-click road nodes snap each leg, turn 90 degrees and a plain click builds one road',async({page,sessions})=>{
+ const t=strings('en');
+ const owner=await sessions.observe(page,'owner');
+ await page.goto('/');await ready(page);await owner.ready();
+ await sessions.replaceSave(owner,readFileSync(browserFixture('ricefield')),'flat road node seed');
+ await ready(page);
+ const initial=await bytes(page);
+ await button(page,t.roadTask).click();
+ await expect(page.getByTestId('rail-nodes')).toContainText('0/10');
+ await mapPick(page,worldPoint(14,12));
+ // (17,13) snaps east of the start, so the node is (17,12).
+ await mapPick(page,worldPoint(17,13),'shift');
+ await expect(page.getByTestId('rail-nodes')).toContainText('2/10');
+ // A hover back west of the node would reverse the road; the preview refuses it.
+ await mapPick(page,worldPoint(15,12),'hover');
+ await expect(page.getByTestId('rail-status')).toHaveText(t.roadReversal);
+ await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','0');
+ // Straight down the screen from the node is an X/Y tie; it turns south instead of reversing.
+ await mapPick(page,worldPoint(15,14),'hover');
+ await expect(page.getByTestId('rail-status')).toHaveText(t.railLegal);
+ await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','6');
+ await assertSaveBytes(await bytes(page),initial,{phase:'road node review',peer:'owner'});
+ const response=page.waitForResponse(r=>r.url().includes('/api/railway/preview')&&r.request().postDataJSON().to.y===14);
+ // (16,14) snaps south of the node to (17,14). A plain click after Shift-clicked
+ // nodes builds the reviewed route at once, without the Confirm step.
+ expect((await owner.actionReceipt(()=>mapPick(page,worldPoint(16,14)))).type).toBe('accepted');
+ const preview=await (await response).json();
+ expect(preview.query.via).toEqual([{x:17,y:12,z:2}]);
+ expect(preview.query.to).toEqual({x:17,y:14,z:2});
+ expect(preview.cells.map((c:any)=>[c.position.x,c.position.y])).toEqual([[14,12],[15,12],[16,12],[17,12],[17,13],[17,14]]);
+ const built=await sessions.checkpoint(owner,'road with corner built');
+ await assertCanonicalState(built.mixed!.voxels.filter(v=>v.traffic?.road).map(v=>[v.position.x,v.position.y]).sort(),
+  [[14,12],[15,12],[16,12],[17,12],[17,13],[17,14]],{phase:'road node voxels',peer:'owner'});
+ await expect(page.getByTestId('rail-nodes')).toContainText('0/10');
+});
+
+test('A plain click on the start closes and builds a road loop after Shift-clicked nodes',async({page,sessions})=>{
+ const t=strings('en');
+ const owner=await sessions.observe(page,'owner');
+ await page.goto('/');await ready(page);await owner.ready();
+ await sessions.replaceSave(owner,readFileSync(browserFixture('ricefield')),'flat road loop seed');
+ await ready(page);
+ await button(page,t.roadTask).click();
+ await mapPick(page,worldPoint(14,12));
+ for(const [x,y] of [[17,12],[17,14],[14,14]])await mapPick(page,worldPoint(x,y),'shift');
+ await expect(page.getByTestId('rail-nodes')).toContainText('4/10');
+ expect((await owner.actionReceipt(()=>mapPick(page,worldPoint(14,12)))).type).toBe('accepted');
+ const built=await sessions.checkpoint(owner,'road loop built');
+ const loop=[[14,12],[14,13],[14,14],[15,12],[15,14],[16,12],[16,14],[17,12],[17,13],[17,14]];
+ await assertCanonicalState(built.mixed!.voxels.filter(v=>v.traffic?.road).map(v=>[v.position.x,v.position.y]).sort(),loop,{phase:'road loop voxels',peer:'owner'});
+ // Every loop cell joins exactly two neighbours: the start is a corner, not a dead end.
+ for(const v of built.mixed!.voxels.filter(v=>v.traffic?.road))expect(v.traffic!.road!.edges.toString(2).replaceAll('0','').length,`${v.position.x},${v.position.y}`).toBe(2);
+ await expect(page.getByTestId('rail-nodes')).toContainText('0/10');
 });

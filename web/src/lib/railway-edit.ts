@@ -39,7 +39,7 @@ export const slopeQueryKey = (q:import('../generated/contracts.ts').SlopeQuery) 
 export const railwayReasons = {
   unavailableRoadBinding:'roadBinding',
   speedLimitTraffic:'speedLimitTraffic',speedLimitOverlap:'speedLimitOverlap',stationaryNotFound:'stationaryNotFound',stationaryGround:'stationaryGround',poleNotFound:'poleNotFound',poleTarget:'poleTarget',signalNotFound:'signalNotFound',signalTarget:'signalTarget',invalidInput:'geometryFailed',nonCardinalSlope:'slopeCardinal',notSlope:'slopeNotFound',slopeDirectionMismatch:'slopeMismatch',occupiedCar:'railCar',unavailableSlopeBinding:'railBinding',staleRevision:'railStale',
-  garageGroundRequired:'garageGroundRequired',garageDependency:'garageDependency',tunnelMountainRequired:'tunnelMountainRequired',tunnelComponentDependency:'tunnelComponentDependency',girderAboveGround:'girderAboveGround',samePoint:'railSamePoint',noncoplanar:'railNoncoplanar',routeWorkLimit:'railWorkLimit',outside:'outsideMap',
+  garageGroundRequired:'garageGroundRequired',garageDependency:'garageDependency',tunnelMountainRequired:'tunnelMountainRequired',tunnelComponentDependency:'tunnelComponentDependency',girderAboveGround:'girderAboveGround',samePoint:'railSamePoint',roadReversal:'roadReversal',noncoplanar:'railNoncoplanar',routeWorkLimit:'railWorkLimit',outside:'outsideMap',
   unusableStart:'railStart',underwater:'railUnderwater',obstacle:'railObstacle',carOccupied:'railCar',
   existingMiddleRail:'railMiddle',cannotAttach:'railAttach',invalidRailPattern:'railPattern',
   unavailableRailBinding:'railBinding',unavailablePierBinding:'railBinding',unavailableCrossingBinding:'railBinding',

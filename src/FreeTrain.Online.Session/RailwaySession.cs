@@ -11,7 +11,7 @@ public sealed partial class SessionHost
     private MixedSessionState RailwayState(RailwayQuery query)
     {
         if (query.Via is {Length: > 8} || query.Via?.Any(p => p == null) == true ||
-            query.Via is {Length: > 0} && (query.Infrastructure != "normal" || query.Action != "lay") ||
+            query.Via is {Length: > 0} && (query.Infrastructure is not ("normal" or "road") || query.Action != "lay") ||
             query.From == null || query.To == null || query.Action is not ("lay" or "remove") ||
             query.Routing is not ("closest" or "source" or "alternate") || query.Infrastructure is not ("normal" or "bridge" or "girder" or "tunnel" or "garage" or "signal" or "pole" or "stationary" or "speed" or "road") ||
             (query.Infrastructure == "road"
@@ -161,7 +161,7 @@ public sealed partial class SessionHost
         var d = query.RoadDefinition;
         var plan = RoadConstruction.Preview(active.Construction, new(query.From.X, query.From.Y, query.From.Z),
             new(query.To.X, query.To.Y, query.To.Z), d == null ? null : new(d.PackId, d.ContributionId, d.RecipeId),
-            query.Action == "remove", active.Clock.Time);
+            query.Action == "remove", active.Clock.Time, query.Via?.Select(p => new Location(p.X, p.Y, p.Z)).ToArray());
         return (plan, plan.Legal ? active.Successor(active.Revision, RoadConstruction.Apply(active.Construction, plan), active.ConstructionMode) : null);
     }
 
