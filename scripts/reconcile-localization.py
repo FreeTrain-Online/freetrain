@@ -269,8 +269,7 @@ def build():
             'inactive': 'Presentation with no reachable port surface (deferred, excluded, retired or a placeholder).',
         },
         'counts': {'texts': len(texts), 'files': len(groups), 'byClass': by_class, 'consumerTexts': consumers,
-                   'boundLocaleKeys': len(bound), 'glossaryTerms': len(glossary['terms']),
-                   'appMessages': {'en': len(en), 'ja': len(ja)}},
+                   'boundLocaleKeys': len(bound), 'glossaryTerms': len(glossary['terms'])},
         'rules': [{'id': r['id'], 'class': r['class'], 'count': used[r['id']], 'note': r['note'],
                    **({'match': r['match']} if r['match'] else {})} for r in RULES],
         'glossary': glossary['terms'],
@@ -279,7 +278,9 @@ def build():
                               'Follow clock / Always day / Always night, world levels fixed at creation, Bus/バス) and enforced by '
                               'check:locales; the manual chapter stays with P9-HELP.'}],
         'texts': texts,
-        'inputs': [{'path': p, 'sha256': sha(p)} for p in (REVIEW, EN, JA, GLOSSARY)],
+        # Live locale files are not pinned (P7-33 policy): the bound EN/JA texts above re-prove closure,
+        # so unrelated message edits do not make the overlay stale (P9-18-F003).
+        'inputs': [{'path': p, 'sha256': sha(p)} for p in (REVIEW, GLOSSARY)],
     }
 
 

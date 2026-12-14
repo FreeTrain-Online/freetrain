@@ -1,0 +1,937 @@
+{
+  "schemaVersion": 1,
+  "step": "P9-18",
+  "title": "Workflow content, localization and evidence reconciliation",
+  "status": "delivered",
+  "deliveredOn": "2026-12-14",
+  "scope": "bundled browser/portable and clean distribution",
+  "inputs": [
+    {
+      "path": "doc/parity/workflow-review.json",
+      "sha256": "52f4c6cf483390ff5a4c3536b3548507f9748b18b4f196144b3109b44012ae56"
+    },
+    {
+      "path": "doc/parity/workflow-fixtures.json",
+      "sha256": "6261fc45f8293f3633fc172977a074a1d6ad102c985305634cbc0a54f95fdad0"
+    },
+    {
+      "path": "doc/parity/workflow-delivery.json",
+      "sha256": "eed0cbd6d2c4aa7fa4fd5d0e51caa94a13a31b56e73881dd56d2e6fbd184b18e"
+    },
+    {
+      "path": "doc/parity/localization-overlay.json",
+      "sha256": "eecae49856e532fed27be14ffc799c899d000b8c588f2865085ecb45d2550159"
+    }
+  ],
+  "actions": {
+    "total": 1406,
+    "p9": 336,
+    "boundBySlice": {
+      "P9-03": 96,
+      "P9-04": 24,
+      "P9-05": 16,
+      "P9-06": 18,
+      "P9-07": 34,
+      "P9-08": 14,
+      "P9-09": 10,
+      "P9-10": 37,
+      "P9-11": 5,
+      "P9-12": 42,
+      "P9-13": 22,
+      "P9-14": 15,
+      "P9-HELP": 3
+    },
+    "earlierOrDecided": {
+      "authoring-reference": 9,
+      "deferred": 4,
+      "delivered": 843,
+      "excluded": 7,
+      "infrastructure": 151,
+      "later-phase": 12,
+      "source-only": 16,
+      "source-only-player-entry": 8,
+      "source-only-reference": 14,
+      "stretch": 1,
+      "supporting-code": 5
+    },
+    "evidenceRecords": {
+      "city-delivery": "doc/parity/city-delivery.json",
+      "city-review": "doc/parity/city-review.json",
+      "economy-delivery": "doc/parity/economy-delivery.json",
+      "economy-review": "doc/parity/economy-review.json",
+      "railway-review": "doc/parity/railway-review.json",
+      "station-delivery": "doc/parity/station-delivery.json",
+      "station-review": "doc/parity/station-review.json",
+      "terrain-review": "doc/parity/terrain-review.json",
+      "train-review": "doc/parity/train-review.json"
+    },
+    "helpActions": [
+      {
+        "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_onlineHelp",
+        "destination": "Help opens the manual site in an iframe dialog",
+        "decision": "P9-D011",
+        "witnesses": [
+          "web/src/ManualDialog.svelte",
+          "web/src/lib/manual-site.ts",
+          "web/tests/browser/manual.spec.ts"
+        ]
+      },
+      {
+        "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_help = new System.Windows.Forms.MenuItem(:1",
+        "destination": "Help opens the manual site in an iframe dialog",
+        "decision": "P9-D011",
+        "witnesses": [
+          "web/src/ManualDialog.svelte",
+          "web/src/lib/manual-site.ts",
+          "web/tests/browser/manual.spec.ts"
+        ]
+      },
+      {
+        "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_onlineHelp = new System.Windows.Forms.MenuItem(:1",
+        "destination": "Help opens the manual site in an iframe dialog",
+        "decision": "P9-D011",
+        "witnesses": [
+          "web/src/ManualDialog.svelte",
+          "web/src/lib/manual-site.ts",
+          "web/tests/browser/manual.spec.ts"
+        ]
+      }
+    ]
+  },
+  "rows": {
+    "total": 145,
+    "byDisposition": {
+      "authoring-reference": 5,
+      "closed-by-slices": 88,
+      "deferred": 2,
+      "historical-context": 3,
+      "p9-residue": 43,
+      "proposal-no-credit": 4
+    },
+    "residue": [
+      {
+        "id": "MAN-A01",
+        "status": "closed",
+        "closedBy": [
+          "P9-03"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-A13",
+        "status": "closed",
+        "closedBy": [
+          "P9-07",
+          "P9-12"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-A14",
+        "status": "closed",
+        "closedBy": [
+          "P9-06"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-A15",
+        "status": "closed",
+        "closedBy": [
+          "P9-08",
+          "P9-09",
+          "P9-14"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-A16",
+        "status": "closed",
+        "closedBy": [
+          "P9-17"
+        ],
+        "remaining": [],
+        "helpWitnesses": {
+          "P9-17": "Owner, Operator and Observer journeys on one committed fleet world: authority, drafts across world replacement, cold rejoin, reconnect backoff and checkpoint restart (workflow-lifecycle.spec.ts)."
+        }
+      },
+      {
+        "id": "MAN-A20",
+        "status": "closed",
+        "closedBy": [
+          "P9-05",
+          "P9-12"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-A21",
+        "status": "closed-for-P9",
+        "closedBy": [
+          "P9-13",
+          "P9-HELP"
+        ],
+        "remaining": [
+          "P10"
+        ],
+        "helpWitnesses": {
+          "P9-HELP": [
+            "saves#save",
+            "troubleshooting#problems"
+          ]
+        }
+      },
+      {
+        "id": "MAN-A22",
+        "status": "closed-for-P9",
+        "closedBy": [
+          "P9-HELP"
+        ],
+        "remaining": [
+          "P11",
+          "P9-HELP-05"
+        ],
+        "helpWitnesses": {
+          "P9-HELP": [
+            "trains#groups",
+            "interface#controls",
+            "worlds#terrain",
+            "stations#diagnose",
+            "interface#time",
+            "saves#save"
+          ]
+        }
+      },
+      {
+        "id": "MAN-D05",
+        "status": "closed",
+        "closedBy": [
+          "P9-09",
+          "P9-13"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-E01",
+        "status": "closed",
+        "closedBy": [
+          "P9-03",
+          "P9-04",
+          "P9-05"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-E03",
+        "status": "closed",
+        "closedBy": [
+          "P9-06",
+          "P9-07",
+          "P9-12"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-E05",
+        "status": "closed",
+        "closedBy": [
+          "P9-10"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-E13",
+        "status": "closed-for-P9",
+        "closedBy": [
+          "P9-13",
+          "P9-HELP"
+        ],
+        "remaining": [
+          "P10"
+        ],
+        "helpWitnesses": {
+          "P9-HELP": [
+            "saves#save",
+            "troubleshooting#problems"
+          ]
+        }
+      },
+      {
+        "id": "MAN-E14",
+        "status": "closed",
+        "closedBy": [
+          "P9-13"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-E16",
+        "status": "closed",
+        "closedBy": [
+          "P9-04",
+          "P9-HELP"
+        ],
+        "remaining": [],
+        "helpWitnesses": {
+          "P9-HELP": [
+            "interface#time",
+            "city#reports"
+          ]
+        }
+      },
+      {
+        "id": "MAN-E17",
+        "status": "closed",
+        "closedBy": [
+          "P9-HELP"
+        ],
+        "remaining": [],
+        "helpWitnesses": {
+          "P9-HELP": [
+            "trains#buy",
+            "railway#roads",
+            "city#reports"
+          ]
+        }
+      },
+      {
+        "id": "MAN-M01",
+        "status": "closed-for-P9",
+        "closedBy": [
+          "P9-03",
+          "P9-13"
+        ],
+        "remaining": [
+          "P10"
+        ],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-M02",
+        "status": "closed",
+        "closedBy": [
+          "P9-03",
+          "P9-06",
+          "P9-07"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-M03",
+        "status": "closed",
+        "closedBy": [
+          "P9-03"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-M04",
+        "status": "closed",
+        "closedBy": [
+          "P9-03"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-M05",
+        "status": "closed",
+        "closedBy": [
+          "P9-03"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-M06",
+        "status": "closed",
+        "closedBy": [
+          "P9-08",
+          "P9-09",
+          "P9-14"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-M07",
+        "status": "closed",
+        "closedBy": [
+          "P9-13",
+          "P9-HELP"
+        ],
+        "remaining": [],
+        "helpWitnesses": {
+          "P9-HELP": [
+            "troubleshooting#report"
+          ]
+        }
+      },
+      {
+        "id": "MAN-O01",
+        "status": "closed",
+        "closedBy": [
+          "P9-03",
+          "P9-04"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-O02",
+        "status": "closed",
+        "closedBy": [
+          "P9-03"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-O03",
+        "status": "closed",
+        "closedBy": [
+          "P9-03",
+          "P9-07"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-O10",
+        "status": "closed-for-P9",
+        "closedBy": [
+          "P9-13",
+          "P9-HELP"
+        ],
+        "remaining": [
+          "P10"
+        ],
+        "helpWitnesses": {
+          "P9-HELP": [
+            "saves#save",
+            "troubleshooting#problems"
+          ]
+        }
+      },
+      {
+        "id": "MAN-O11",
+        "status": "closed",
+        "closedBy": [
+          "P9-08",
+          "P9-13"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-O12",
+        "status": "closed",
+        "closedBy": [
+          "P9-05",
+          "P9-HELP"
+        ],
+        "remaining": [],
+        "helpWitnesses": {
+          "P9-HELP": [
+            "troubleshooting#terms",
+            "interface#time"
+          ]
+        }
+      },
+      {
+        "id": "MAN-O14",
+        "status": "closed",
+        "closedBy": [
+          "P9-13",
+          "P9-HELP"
+        ],
+        "remaining": [],
+        "helpWitnesses": {
+          "P9-HELP": [
+            "troubleshooting#terms",
+            "troubleshooting#report"
+          ]
+        }
+      },
+      {
+        "id": "MAN-O15",
+        "status": "closed",
+        "closedBy": [
+          "P9-13"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-T01",
+        "status": "closed",
+        "closedBy": [
+          "P9-03",
+          "P9-04"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-T10",
+        "status": "closed",
+        "closedBy": [
+          "P9-10"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-W10",
+        "status": "closed",
+        "closedBy": [
+          "P9-07",
+          "P9-12"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-W11",
+        "status": "closed",
+        "closedBy": [
+          "P9-06"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "MAN-W12",
+        "status": "closed",
+        "closedBy": [
+          "P9-08",
+          "P9-13",
+          "P9-HELP"
+        ],
+        "remaining": [],
+        "helpWitnesses": {
+          "P9-HELP": [
+            "troubleshooting#report",
+            "troubleshooting#problems",
+            "saves#save"
+          ]
+        }
+      },
+      {
+        "id": "DEV-P08",
+        "status": "closed",
+        "closedBy": [
+          "P9-03"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "DEV-P23",
+        "status": "closed",
+        "closedBy": [
+          "P9-HELP"
+        ],
+        "remaining": [],
+        "helpWitnesses": {
+          "P9-HELP": [
+            "troubleshooting#problems",
+            "troubleshooting#report"
+          ]
+        }
+      },
+      {
+        "id": "DEV-P27",
+        "status": "closed",
+        "closedBy": [
+          "P9-13"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "DEV-P35",
+        "status": "closed",
+        "closedBy": [
+          "P9-11"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "DEV-A04",
+        "status": "closed",
+        "closedBy": [
+          "P9-05"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "DEV-A07",
+        "status": "closed",
+        "closedBy": [
+          "P9-10",
+          "P9-11",
+          "P9-12"
+        ],
+        "remaining": [],
+        "helpWitnesses": {}
+      },
+      {
+        "id": "DEV-A08",
+        "status": "closed-for-P9",
+        "closedBy": [
+          "P9-13",
+          "P9-HELP"
+        ],
+        "remaining": [
+          "P10",
+          "P11"
+        ],
+        "helpWitnesses": {
+          "P9-HELP": [
+            "troubleshooting#terms",
+            "troubleshooting#report"
+          ]
+        }
+      }
+    ]
+  },
+  "texts": {
+    "candidates": 3671,
+    "byDisposition": {
+      "authoring-reference": 190,
+      "dependency-reference": 106,
+      "excluded": 57,
+      "p9-residue": 809,
+      "slice-reviewed": 2408,
+      "source-only-reference": 101
+    },
+    "residueByClass": {
+      "diagnostic": 67,
+      "inactive": 41,
+      "invariant": 15,
+      "presentation": 49,
+      "technical": 637
+    },
+    "boundLocaleKeys": 38
+  },
+  "options": {
+    "fields": 17,
+    "byScope": {
+      "local": 12,
+      "native-only": 1,
+      "retired": 2,
+      "world-rule": 2
+    },
+    "storageKeys": 18
+  },
+  "sounds": [
+    {
+      "effect": "construction",
+      "served": "web/public/assets/effects/construction.wav",
+      "sha256": "b8abf914200b3806a933cca03805042db53d827bb99dd6b3c3bb376a54532563"
+    },
+    {
+      "effect": "train",
+      "served": "web/public/assets/effects/train.wav",
+      "sha256": "f556e0b0ce18bbe2b9f8c86f3468a6767a6a4f96cab3386338d36da08d890efe"
+    },
+    {
+      "effect": "vehiclePurchase",
+      "served": "web/public/assets/effects/vehiclePurchase.wav",
+      "sha256": "e5078f98c3c28dff9c2750008b0923c0f7cee1ad34000cbe5679ec5a5ea38110"
+    }
+  ],
+  "icons": [
+    {
+      "file": "web/public/assets/menu-bank.png",
+      "kept": true,
+      "ownerReview": "requested"
+    },
+    {
+      "file": "web/public/assets/menu-securities.png",
+      "kept": true,
+      "ownerReview": "requested"
+    }
+  ],
+  "manual": {
+    "chapters": [
+      {
+        "id": "interface",
+        "en": "Interface and controls",
+        "ja": "画面と操作",
+        "sections": [
+          "map",
+          "controls",
+          "tasks",
+          "time"
+        ]
+      },
+      {
+        "id": "worlds",
+        "en": "Worlds and terrain",
+        "ja": "マップと地形",
+        "sections": [
+          "create",
+          "terrain",
+          "land"
+        ]
+      },
+      {
+        "id": "railway",
+        "en": "Railway construction",
+        "ja": "鉄道建設",
+        "sections": [
+          "track",
+          "limits",
+          "equipment",
+          "roads"
+        ]
+      },
+      {
+        "id": "stations",
+        "en": "Stations and passengers",
+        "ja": "駅と旅客",
+        "sections": [
+          "build",
+          "service",
+          "diagnose"
+        ]
+      },
+      {
+        "id": "trains",
+        "en": "Trains and timetables",
+        "ja": "列車とダイヤ",
+        "sections": [
+          "buy",
+          "rules",
+          "turning",
+          "groups"
+        ]
+      },
+      {
+        "id": "city",
+        "en": "City and economy",
+        "ja": "都市と経営",
+        "sections": [
+          "buildings",
+          "reports",
+          "stadium"
+        ]
+      },
+      {
+        "id": "saves",
+        "en": "Saves and multiplayer",
+        "ja": "保存とマルチプレイヤー",
+        "sections": [
+          "save",
+          "roles",
+          "reconnect"
+        ]
+      },
+      {
+        "id": "troubleshooting",
+        "en": "Troubleshooting and glossary",
+        "ja": "トラブル対応と用語",
+        "sections": [
+          "problems",
+          "report",
+          "terms"
+        ]
+      }
+    ],
+    "pages": {
+      "en": [
+        "web/manual/en/interface.html",
+        "web/manual/en/worlds.html",
+        "web/manual/en/railway.html",
+        "web/manual/en/stations.html",
+        "web/manual/en/trains.html",
+        "web/manual/en/city.html",
+        "web/manual/en/saves.html",
+        "web/manual/en/troubleshooting.html"
+      ],
+      "ja": [
+        "web/manual/ja/interface.html",
+        "web/manual/ja/worlds.html",
+        "web/manual/ja/railway.html",
+        "web/manual/ja/stations.html",
+        "web/manual/ja/trains.html",
+        "web/manual/ja/city.html",
+        "web/manual/ja/saves.html",
+        "web/manual/ja/troubleshooting.html"
+      ]
+    },
+    "screenshots": [
+      "platform-preview.png",
+      "raise-terrain.png",
+      "track-route-preview.png"
+    ],
+    "deepLinks": [
+      "city.html#buildings",
+      "city.html#reports",
+      "interface.html#map",
+      "interface.html#time",
+      "railway.html#track",
+      "saves.html#roles",
+      "saves.html#save",
+      "stations.html#build",
+      "stations.html#service",
+      "trains.html#buy",
+      "worlds.html#create",
+      "worlds.html#land",
+      "worlds.html#terrain"
+    ]
+  },
+  "glossaryHelp": [
+    {
+      "term": "bus",
+      "section": "city#reports"
+    }
+  ],
+  "decisions": {
+    "decisions": 18,
+    "ownerQuestions": 7,
+    "openOwnerQuestions": 0
+  },
+  "distribution": {
+    "game": "web/dist, served from the image as wwwroot",
+    "manual": "web/manual/dist, published by manual-pages.yml",
+    "imageExcludesManual": true
+  },
+  "witnesses": {
+    "P9-15": [
+      "scripts/reconcile-localization.py",
+      "doc/parity/localization-overlay.json",
+      "web/src/locales/glossary.json",
+      "web/scripts/check-locales.ts",
+      "web/tests/browser/localization-closure.spec.ts",
+      "doc/web-parity-workflow-localization.md"
+    ],
+    "P9-16": [
+      "web/tests/browser/menus.spec.ts",
+      "web/src/App.svelte",
+      "web/src/lib/game-ui.ts"
+    ],
+    "P9-17": [
+      "web/tests/browser/workflow-lifecycle.spec.ts",
+      "web/tests/remote-client.test.ts",
+      "tests/FreeTrain.Online.Tests/PlaybackRateTests.cs"
+    ],
+    "P9-HELP": [
+      "web/manual/src/content.ts",
+      "web/manual/src/Manual.svelte",
+      "web/manual/src/main.ts",
+      "web/manual/vite.config.ts",
+      "web/manual/README.md",
+      "web/src/ManualDialog.svelte",
+      "web/src/lib/manual-site.ts",
+      "web/tests/browser/manual.spec.ts",
+      ".github/workflows/manual-pages.yml",
+      "doc/web-parity-manual-site.md"
+    ]
+  },
+  "findings": [
+    {
+      "id": "P9-18-F001",
+      "status": "fixed",
+      "finding": "The P9-15 glossary decision for Bus/バス says the manual explains the RoadService account category, but no manual chapter did. City and economy → Read the accounts now says road construction is booked under Bus and that there are no buses, in EN and JA; MANUAL_TERMS checks it."
+    },
+    {
+      "id": "P9-18-F002",
+      "status": "fixed",
+      "firstBad": "9f494f4c",
+      "finding": "check-project-boundaries.py had failed since the Scenarios library joined the solution, which stopped check-web-prototype.sh at its first step. The allowlist now has Scenarios → Content, Persistence and Server → Scenarios, matching the project references."
+    },
+    {
+      "id": "P9-18-F003",
+      "status": "fixed",
+      "firstBad": "after P9-15",
+      "finding": "The P9-15 overlay pinned the live EN/JA locale files and counted their messages, so two later messages made reconcile-localization.py --check fail with no change in any classification. Following the P7-33 policy it now pins only the review and glossary; the bound EN/JA texts it embeds still re-prove closure."
+    },
+    {
+      "id": "P9-18-F004",
+      "status": "fixed",
+      "firstBad": "P9-05",
+      "finding": "test_inventory_parity still required the historical night registry id that P9-05 replaced with the day-night choice (OWNER-APPEARANCE-2026-12-06); P9-15 recorded the failure. The test now relocates night to day-night, as it already relocates controller to fleet."
+    }
+  ],
+  "openItems": [
+    {
+      "item": "P9-HELP-05: refresh the save/import/recovery chapters and accept every chapter against P10 behavior",
+      "owner": "P10 (P9-HELP-05)"
+    },
+    {
+      "item": "Historical import, MRU and additional recovery paths (MAN-A21, MAN-E13, MAN-M01, MAN-O10)",
+      "owner": "P10"
+    },
+    {
+      "item": "Operator and authoring documents for stable ids, pack errors and compatibility limits (DEV-A08)",
+      "owner": "P10/P11"
+    },
+    {
+      "item": "Owner look at the bank and securities menu icons (P9-D018, ownerReview \"requested\")",
+      "owner": "P9-19 (owner)"
+    },
+    {
+      "item": "P9-16 automated accessibility check per panel family; the focused audit covered menus, panels, About and EN/JA narrow touch only",
+      "owner": "P9-19"
+    },
+    {
+      "item": "P9-15 observation: at 360 px, View → Building catalog toggled the catalog closed after the 1280 px pass",
+      "owner": "P9-19"
+    },
+    {
+      "item": "P9-14 recorded failure: train-information colour-template checkpoint expects day pixels at night",
+      "owner": "P9-19"
+    },
+    {
+      "item": "Real devices and other browser engines (P9-16/P9-17 exit criteria)",
+      "owner": "UX3"
+    },
+    {
+      "item": "UI performance budgets and Fastest (8×) beyond the P9-04 empirical gate",
+      "owner": "P11"
+    },
+    {
+      "item": "Weather overlay",
+      "owner": "STRETCH-WEATHER"
+    },
+    {
+      "item": "BGM playback",
+      "owner": "deferred (OWNER-AUDIO-2026-10-27)"
+    },
+    {
+      "item": "Legacy WAV/BMP effect and icon sources",
+      "owner": "POST-ASSETS"
+    }
+  ],
+  "counts": {
+    "actions": 1406,
+    "p9Actions": 336,
+    "rows": 145,
+    "residueRows": 43,
+    "residueRowsClosed": 37,
+    "texts": 3671,
+    "options": 17,
+    "sounds": 3,
+    "icons": 2,
+    "chapters": 8,
+    "sections": 27,
+    "openItems": 12
+  }
+}

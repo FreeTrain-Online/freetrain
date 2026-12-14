@@ -91,7 +91,9 @@ class PinnedInventory(unittest.TestCase):
         # Preserve the historical ledger's operation IDs. The former controller
         # panel was removed with Manual driving; shared controller management is
         # delivered through Trains -> Controller manager instead.
-        relocated = {'controller': 'fleet'}
+        # P9-05 replaced the Night switch with the local Day and night choice
+        # (OWNER-APPEARANCE-2026-12-06; P9-18-F004).
+        relocated = {'controller': 'fleet', 'night': 'day-night'}
         fleet = (inventory.ROOT / 'web/src/FleetControls.svelte').read_text()
         self.assertIn('<FleetControllerManager', fleet)
         self.assertIn('{text.controllerManager}</button>', fleet)

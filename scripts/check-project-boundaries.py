@@ -9,7 +9,8 @@ allowed = {
     'Persistence': {'Simulation', 'Contracts'}, 'Content': {'Simulation'},
     'Session': {'Simulation', 'Contracts', 'Persistence'},
     'Plugins.ManualController': {'Simulation'},
-    'Server': {'Session', 'Contracts', 'Content', 'Plugins.ManualController'},
+    'Scenarios': {'Content', 'Persistence'},
+    'Server': {'Session', 'Contracts', 'Content', 'Scenarios', 'Plugins.ManualController'},
 }
 solution = ET.parse(root / 'FreeTrain.Online.slnx').getroot()
 projects = {(root / p.attrib['Path']).resolve() for p in solution.iter('Project')}
@@ -35,4 +36,4 @@ for name, dependencies in allowed.items():
         forbidden = ['System.Windows.Forms', 'System.Drawing', 'Microsoft.DirectX', 'MagicLibrary', 'DllImport(']
         if name != 'Server': forbidden.append('Microsoft.AspNetCore')
         assert not any(token in text for token in forbidden), f'{source}: platform dependency'
-print('Project boundaries: 7 backend projects and isolated test project; no legacy references.')
+print(f'Project boundaries: {len(allowed)} backend projects and isolated test project; no legacy references.')

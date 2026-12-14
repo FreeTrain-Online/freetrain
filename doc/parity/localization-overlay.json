@@ -32,11 +32,7 @@
       "P9-12": 16
     },
     "boundLocaleKeys": 38,
-    "glossaryTerms": 46,
-    "appMessages": {
-      "en": 1713,
-      "ja": 1713
-    }
+    "glossaryTerms": 46
   },
   "rules": [
     {
@@ -8159,14 +8155,6 @@
     {
       "path": "doc/parity/workflow-review.json",
       "sha256": "52f4c6cf483390ff5a4c3536b3548507f9748b18b4f196144b3109b44012ae56"
-    },
-    {
-      "path": "web/src/locales/en/app.json",
-      "sha256": "aad5058dec81ee289ec402607e8cc6354e706370d9c4036e9a652c835da99b46"
-    },
-    {
-      "path": "web/src/locales/ja/app.json",
-      "sha256": "19bf20f5651ad66b9a171840c42b6d9899b1b96746a3a61101884374a80aa4cd"
     },
     {
       "path": "web/src/locales/glossary.json",

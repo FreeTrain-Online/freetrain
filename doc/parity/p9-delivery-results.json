@@ -1,0 +1,92 @@
+{
+ "schemaVersion": 1,
+ "slice": "P9-18",
+ "recordedOn": "2026-12-14",
+ "deliverySha256": "d635cc9adb50919d64c740735f148be23e26865caf709b0c31cc66b8b2fb67ae",
+ "generatorSha256": "309093de1dabd28ed5e6dc6a7d936a3a9bd5de234796d40829be27c269c9d0ed",
+ "checks": {
+  "checkWebPrototype": {
+   "status": "passed",
+   "note": "Full scripts/check-web-prototype.sh after P9-18-F002..F004; it had stopped at its first step before."
+  },
+  "dotnet": {
+   "total": 3031,
+   "passed": 3031,
+   "failed": 0,
+   "skipped": 0,
+   "configuration": "Release, locked restore, full suite"
+  },
+  "client": {
+   "passed": 692,
+   "failed": 0,
+   "note": "deno task test"
+  },
+  "python": {
+   "run": 577,
+   "passed": 576,
+   "failed": 0,
+   "skipped": 1,
+   "skipReason": "Owner-supplied historical persistence sample not distributed"
+  },
+  "p9Delivery": {
+   "passed": 22,
+   "failed": 0
+  },
+  "svelte": {
+   "files": 401,
+   "errors": 0,
+   "warnings": 0
+  },
+  "sourceChecks": [
+   "review-workflows --source-root (archive)",
+   "workflow-fixtures --source-root (archive)",
+   "reconcile-workflow-delivery",
+   "reconcile-localization",
+   "reconcile-p9-delivery",
+   "project boundaries"
+  ],
+  "browser": {
+   "policy": "selected specs only; no full run",
+   "project": "canonical",
+   "specs": [
+    "manual.spec.ts",
+    "train-information.spec.ts"
+   ],
+   "passed": 5,
+   "failed": 1,
+   "runs": 1,
+   "summary": "tmp/browser-run-wU2GIP/summary.json",
+   "failures": [
+    {
+     "test": "train-information.spec.ts › color templates, exact XML, retained drafts, shared apply, observer and checkpoint",
+     "cause": "Polls for day-palette pixels (161,178,195) while the map shows night; the failure P9-14 recorded. Open item for P9-19."
+    }
+   ]
+  },
+  "dotnetSdk": "10.0.402",
+  "hostDeno": "2.9.8",
+  "pinnedDeno": "2.9.8",
+  "containerDeno": "2.9.8 (pinned base image)"
+ },
+ "artifacts": {
+  "image": {
+   "platform": "linux/arm64",
+   "tag": "freetrain-online:p9-18-arm64",
+   "id": "sha256:2c796d02ec797fa11ccec464d6a0868d8467125ab7c390cf158ddd4da68f82cb",
+   "build": "clean, --no-cache",
+   "log": "tmp/p9-18/docker-arm64.log"
+  },
+  "staticFiles": 617,
+  "staticMatch": "all files equal except the build stamp: the image's app bundle and index.html carry build id 'development' (no .git in the build context) where the local build carries the commit",
+  "imageContainsManual": false,
+  "manualFiles": 24,
+  "publishedFiles": 251,
+  "publishHasOptionalManifests": false
+ },
+ "notRun": [
+  "linux/amd64 image",
+  "synthetic optional-pack image checks",
+  "full Chromium suite (owner policy)",
+  "other P9 specs rely on their recorded P9-03..17 runs"
+ ]
+}
