@@ -16,25 +16,10 @@ const revealOverscan=.125;
 export function terrainRasterZoom(zoom:number):number {
   return scales.reduce((best,scale)=>Math.abs(Math.log(scale/zoom))<Math.abs(Math.log(best/zoom))?scale:best);
 }
-type Raster={image:OffscreenCanvas;scene:TerrainScene;view:View;cameraZoom:number;width:number;height:number;operations:readonly TerrainOperation[];index:TerrainOperationIndex;drawn:number;ranges:number;lastRange?:Bounds};
+type Raster={image:OffscreenCanvas;scene:TerrainScene;view:View;cameraZoom:number;width:number;height:number;operations:readonly TerrainOperation[];index:TerrainOperationIndex;drawn:number};
 type Region={view:View;width:number;height:number};
 type Bounds={left:number;top:number;right:number;bottom:number};
 type Work=Region&{key:string;publication:number;scene:TerrainScene;image:OffscreenCanvas;steps:Generator<void,Raster>};
-
-/**
- * GlobalOptions.drawBoundingBox (P9-06, P9-D009): QuarterViewDrawer.draw outlines each redrawn region,
- * rectClient.Inflate(-1,-1) then drawBox, in the retained offscreen buffer, so outlines stay until that
- * area is drawn again. Corrected: drawBox is GDI Rectangle on a fresh DC, whose default WHITE_BRUSH also
- * fills the region white and hides the map it just drew (P9-06-F001); the port strokes the 1 px black
- * outline (the default BLACK_PEN) only. GDI excludes the right and bottom edges.
- */
-export function outlineDrawRange(paint:Pick<CanvasRenderingContext2D,'save'|'restore'|'setTransform'|'strokeRect'|'lineWidth'|'strokeStyle'>,r:Bounds) {
-  const left=r.left+1,top=r.top+1,right=r.right-1,bottom=r.bottom-1;
-  if(right-left<1||bottom-top<1)return false;
-  paint.save();paint.setTransform(1,0,0,1,0,0);paint.lineWidth=1;paint.strokeStyle='#000000';
-  paint.strokeRect(left+.5,top+.5,right-left-1,bottom-top-1);paint.restore();
-  return true;
-}
 
 const envelope=(a:Bounds,b:Bounds):Bounds=>({left:Math.min(a.left,b.left),top:Math.min(a.top,b.top),right:Math.max(a.right,b.right),bottom:Math.max(a.bottom,b.bottom)});
 // Regions this close are cheaper to repaint together than to query and clip twice.
@@ -83,14 +68,7 @@ export class TerrainViewport {
   private revealUpdate=false;
   private completedKey='';
   private updateKind='full';
-  private drawRanges=false;
   constructor(private scene:TerrainScene) {}
-
-  /** Toggling repaints the whole buffer, so outlines appear or disappear at once. */
-  setDrawRanges(on:boolean) {
-    if(this.drawRanges===on)return;
-    this.drawRanges=on;this.completedKey='';
-  }
 
   setScene(scene:TerrainScene) {
     const old=this.raster,columns=old&&scene.changedColumns(old.scene);
@@ -162,12 +140,6 @@ export class TerrainViewport {
       const operations=old.index.query({left:(clip.left-v.x)/v.zoom,top:(clip.top-v.y)/v.zoom,right:(clip.right-v.x)/v.zoom,bottom:(clip.bottom-v.y)/v.zoom});
       scene.paintOperations(paint as unknown as CanvasRenderingContext2D,v,old.width,old.height,operations,[clip]);paint.restore();
     }
-    if(this.drawRanges) {
-      // Outline after every region is painted, so a neighbor's repaint cannot cover it.
-      // The reported range is the envelope of this publication's outlined regions.
-      const outlined=clips.filter(clip=>outlineDrawRange(paint as unknown as CanvasRenderingContext2D,clip));
-      if(outlined.length){patched.ranges+=outlined.length;patched.lastRange=outlined.reduce(envelope);}
-    }
     return patched;
   }
 
@@ -214,8 +186,7 @@ export class TerrainViewport {
       drawn+=scene.paintOperations(paint as unknown as CanvasRenderingContext2D,view,width,height,operations.slice(i,i+64));
       yield;
     }
-    const whole={left:0,top:0,right:width,bottom:height},ranges=this.drawRanges&&outlineDrawRange(paint as unknown as CanvasRenderingContext2D,whole)?1:0;
-    return {image,scene,view,cameraZoom,width,height,operations,index:new TerrainOperationIndex(scene,operations),drawn,ranges,lastRange:ranges?whole:undefined};
+    return {image,scene,view,cameraZoom,width,height,operations,index:new TerrainOperationIndex(scene,operations),drawn};
   }
   draw(ctx:CanvasRenderingContext2D,view:View,width:number,height:number,dpr:number) {
     // The nearest-scale ratio squared is at most 1.5. Reserve that headroom
@@ -269,10 +240,7 @@ export class TerrainViewport {
     // A completed reveal still needs frames to expand into the panning buffer.
     const needsBuffer=raster&&!covers(raster,view,width,height,overscanX/2,overscanY/2);
     const settled=!!raster&&this.completedKey===key&&this.displayed===this.publication&&covers(raster,view,width,height);
-    // The last outlined range in canvas CSS pixels, for diagnostics and tests.
-    const range=raster?.lastRange,scale=raster?view.zoom/raster.view.zoom:1,ox=raster?view.x-raster.view.x*scale:0,oy=raster?view.y-raster.view.y*scale:0;
-    const drawRange=range&&{left:ox+range.left*scale,top:oy+range.top*scale,right:ox+range.right*scale,bottom:oy+range.bottom*scale,scale};
-    return {ready:!!raster,settled,pending:!!this.work||!!needsBuffer||!settled,drawn:raster?.drawn??0,renderZoom:(raster?.view.zoom??zoom)/dpr,updateKind:this.updateKind,drawRanges:raster?.ranges??0,drawRange};
+    return {ready:!!raster,settled,pending:!!this.work||!!needsBuffer||!settled,drawn:raster?.drawn??0,renderZoom:(raster?.view.zoom??zoom)/dpr,updateKind:this.updateKind};
   }
   get presentation() {return this.raster?{scene:this.raster.scene,operations:this.raster.operations,index:this.raster.index,view:this.raster.view,width:this.raster.width,height:this.raster.height}:undefined;}
   pick(p:Point,view:View) {

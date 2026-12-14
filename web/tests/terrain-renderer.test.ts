@@ -115,16 +115,13 @@ Deno.test('distant local edits repaint separate damage regions instead of their 
  await withViewport(async(_scene,_viewport,ctx)=>{
   const scene=await TerrainScene.prepare(before,catalog,cache(),day,5),viewport=new TerrainViewport(scene),camera={x:0,y:32,zoom:1};
   const settle=()=>{for(let n=0;n<10000;n++){const r=viewport.draw(ctx,camera,400,300,1);if(!r.pending)return r;}throw new Error('Viewport never settled');};
-  viewport.setDrawRanges(true);const settled=settle(),prior=settled.drawRanges;
+  const settled=settle();
   const next=await TerrainScene.prepare(after,catalog,cache(),day,5,scene);
   let replayed=0;const paint=next.paintOperations.bind(next);
   next.paintOperations=(...args)=>{replayed+=args[4].length;return paint(...args);};
   viewport.setScene(next);const result=viewport.draw(ctx,camera,400,300,1);
   assert(result.ready&&!result.pending&&result.updateKind==='local','Distant local edits must patch the retained raster');
   for(const [i,anchor] of anchors.entries()){const c=space.center(anchor);equal(viewport.pick({x:c.x+camera.x,y:c.y+camera.y},camera)?.id,ids[i]);}
-  assert(result.drawRanges===prior+2,`Expected two separate repaint regions, got ${result.drawRanges-prior}`);
-  const range=result.drawRange!;
-  assert(range.right-range.left>200&&range.bottom-range.top>150,'The reported envelope spans both edits');
   assert(replayed<settled.drawn/4,`Separate regions must replay only nearby operations (${replayed} of ${settled.drawn})`);
  });
 });

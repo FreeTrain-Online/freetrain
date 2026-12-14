@@ -10,23 +10,25 @@
 // - Drag scroll: a press starts a drag for every button; it pans while the truncated pointer distance from
 //   the press exceeds 5 px, by (Ctrl?2:1)*(Shift?2:1) sampled at the press. A release that pans suppresses
 //   the click; a release back within 5 px still clicks.
-// - GlobalOptions.drawBoundingBox and hideTrees: application options, default false. The port keeps them in
-//   localStorage (P9-D009), never world state.
+// - GlobalOptions.hideTrees: an application option, default false. The port keeps it in localStorage
+//   (P9-D009), never world state.
+// - GlobalOptions.drawBoundingBox (描画範囲を表示(デバッグ)) is not ported (owner direction 14 December 2026,
+//   P9-06-A07): the port's retained, overscanned terrain buffer leaves its outlines mostly off screen, so it
+//   no longer shows what ExAV's did. A stored boundingBoxes field from earlier versions is ignored.
 // - Port addition: frameRate shows the developer frame meter (frame-meter.ts) over the map, default off,
 //   kept with the source's debug option.
 // Corrected (P9-F008): ExAV's drag reads AutoScrollPosition but writes the margin-adjusted scrollPos
 // setter, so every successful drag also jumps 16 px left and 8 px up. The port pans by the pointer
 // distance times the modifier factor only.
 
-export interface MapViewOptions { boundingBoxes: boolean; hideTrees: boolean; frameRate: boolean }
+export interface MapViewOptions { hideTrees: boolean; frameRate: boolean }
 export const mapViewOptionsKey = 'freetrain-online.map-view.v1';
-export const defaultMapViewOptions: MapViewOptions = { boundingBoxes: false, hideTrees: false, frameRate: false };
+export const defaultMapViewOptions: MapViewOptions = { hideTrees: false, frameRate: false };
 
 /** Each field falls back to its source default (off) on its own when missing or invalid. */
 export function resolveMapViewOptions(value: unknown): MapViewOptions {
   const v = (value && typeof value === 'object' ? value : {}) as Partial<Record<keyof MapViewOptions, unknown>>;
   return {
-    boundingBoxes: typeof v.boundingBoxes === 'boolean' ? v.boundingBoxes : false,
     hideTrees: typeof v.hideTrees === 'boolean' ? v.hideTrees : false,
     frameRate: typeof v.frameRate === 'boolean' ? v.frameRate : false,
   };

@@ -116,7 +116,7 @@ Of the 145 MAN/DEV rows:
 | P9-D006 | Surface allocation, VRAM | Plan adaptation (MAN-M07) | Native-only. About shows build, protocol, save and catalog identity instead. |
 | P9-D007 | Multiple map windows | Owner | One map view per page. Ctrl+M focuses it (View → Map removed, P9-03-A14); the height-cut window becomes the map navigation height-cut button and its slider. |
 | P9-D008 | Wheel and height cut | Owner | Plain wheel zooms/pans; Shift+wheel steps the cut; Alt/Option with `-` / `+` / `=` steps it from the keyboard (typed character or physical key), pairing with the plain `-`/`+`/`=` zoom. Ctrl/Cmd stays browser page zoom. |
-| P9-D009 | Bounding boxes, hidden trees | Retain source | Local View options, defaults off. |
+| P9-D009 | Bounding boxes, hidden trees | Retain source | Local View options, defaults off. The bounding-box (drawing range) option was later removed by owner direction (14 December, P9-06-A07). |
 | P9-D010 | Sound effects | Retain source + browser-audio policy | Local, default on. Source repeat limits; play only where the event is visible locally; own purchase/placement only; gesture-gated. |
 | P9-D011 | Online help | Owner (OWNER-MANUAL-SITE-2026-12-06) | Manual site in an iframe dialog. |
 | P9-D012 | Docking/toolbar customizing | Plan adaptation | Browser layout and registry destinations. |

@@ -133,7 +133,6 @@
   "heightCutNone": "None",
   "heightCutSurface": "Surface",
   "showTrees": "Show trees",
-  "boundingBoxes": "Show drawing range (debug)",
   "frameRate": "Show frame rate (debug)",
   "frameRateMeter": "{fps} fps · draw {paint} ms · longest frame {worst} ms",
   "frameMeter": "Frame rate",

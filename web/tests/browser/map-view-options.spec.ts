@@ -28,7 +28,7 @@ async function drag(p:Page,from:{x:number;y:number},by:{x:number;y:number},butto
 }
 const prevented=(p:Page,init:KeyboardEventInit)=>canvas(p).evaluate((el,init)=>{const e=new KeyboardEvent('keydown',{...init,bubbles:true,cancelable:true});el.dispatchEvent(e);return e.defaultPrevented;},init);
 
-test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier drag pan, hidden trees and drawing ranges, local per browser',
+test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier drag pan, hidden trees and no drawing-range option, local per browser',
  async({page,browser,baseURL},testInfo)=>{
  test.setTimeout(180000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
@@ -39,11 +39,11 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   await page.goto('/');await ready(page);await settled(page);
   const map=canvas(page);
 
-  // 1. View panel: the two map switches and no height-cut slider (owner direction 14 December).
+  // 1. View panel: Show trees, and neither a height-cut slider nor a drawing-range switch (owner direction 14 December).
   await openPanel(page,'view');
   await expect(page.locator('#primary-panel input[type="range"]')).toHaveCount(0);
   await expect(page.getByLabel(en.showTrees,{exact:true})).toBeChecked();
-  await expect(page.getByLabel(en.boundingBoxes,{exact:true})).not.toBeChecked();
+  await expect(page.locator('#primary-panel').getByText('drawing range')).toHaveCount(0);
   await page.screenshot({path:testInfo.outputPath('map-view-en-view-panel.png')});
   await closePanel(page);
   // 1a. The navigation button's slider starts at なし/None (levels-1) and names every level by the source labels.
@@ -153,53 +153,27 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   const hidden=await pixels(page,whole);let changed=0;
   for(let i=0;i<shown.length;i+=4)if(Math.abs(shown[i]-hidden[i])+Math.abs(shown[i+1]-hidden[i+1])+Math.abs(shown[i+2]-hidden[i+2])>90)changed++;
   expect(changed).toBeGreaterThan(20);
-  expect(JSON.parse((await stored(page))!)).toEqual({boundingBoxes:false,hideTrees:true,frameRate:false});
+  expect(JSON.parse((await stored(page))!)).toEqual({hideTrees:true,frameRate:false});
   await page.screenshot({path:testInfo.outputPath('map-view-en-hidden-trees.png')});
   await openPanel(page,'view');await page.getByLabel(en.showTrees,{exact:true}).check();await closePanel(page);await setHeightCut(page,5);
   await expect(map).toHaveAttribute('data-hide-trees','false');await cut(page,5);await settled(page);
 
-  // 7. Drawing ranges (描画範囲を表示(デバッグ)): the full buffer render, then a terrain edit's local
-  // repaint, are outlined with a 1 px black line in the retained image.
-  await openPanel(page,'view');await page.getByLabel(en.boundingBoxes,{exact:true}).check();await closePanel(page);
-  await expect(map).toHaveAttribute('data-draw-ranges','1');await settled(page);
-  await page.getByRole('button',{name:'Modify terrain',exact:true}).click();
-  // Terrain edits need an editable world: replace it with an empty 30×42 world (as corner-terrain.spec),
-  // which is also a full render, then raise the corner of cell (20,20) for a local repaint.
+  // 7. Replace the world with an empty 30×42 world (water level 1, as corner-terrain.spec) for the steps below.
   const s0=await state(page);
-  const preview=await page.request.post('/api/worlds/empty/preview',{data:{name:'Ranges',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s0.worldEpoch,revision:s0.revision}});expect(preview.ok()).toBe(true);
+  const preview=await page.request.post('/api/worlds/empty/preview',{data:{name:'Empty',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s0.worldEpoch,revision:s0.revision}});expect(preview.ok()).toBe(true);
   const c=await preview.json();expect((await page.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s0.worldEpoch,revision:s0.revision}})).ok()).toBe(true);
   await expect(map).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page);await settled(page);
-  await expect(map).toHaveAttribute('data-draw-ranges','1');
-  await page.getByRole('button',{name:'Modify terrain',exact:true}).click();
-  const corner=await map.evaluate(el=>{const [cx,cy]=el.dataset.camera!.split(',').map(Number),z=Number(el.dataset.zoom),r=el.getBoundingClientRect();
-   return {x:r.x+r.width/2+(16*(20+20-20)+16-cx)*z,y:r.y+r.height/2+(8*(-20+20+20)-16+3-cy)*z};});
-  await page.mouse.click(corner.x,corner.y);await expect(map).toHaveAttribute('data-terrain-corner','20,20');
-  const revision=Number(await map.getAttribute('data-render-revision'));
-  await page.getByRole('button',{name:'Raise corner',exact:true}).click();
-  await expect.poll(async()=>Number(await map.getAttribute('data-render-revision'))).toBeGreaterThan(revision);
-  expect(Number(await map.getAttribute('data-render-revision'))).toBeGreaterThan(revision);
-  await expect(map).toHaveAttribute('data-terrain-update','local');
-  await expect.poll(async()=>Number(await map.getAttribute('data-draw-ranges'))).toBeGreaterThanOrEqual(2);
-  const range=JSON.parse((await map.getAttribute('data-draw-range'))!) as {left:number;top:number;right:number;bottom:number;scale:number};
-  expect(range.right-range.left).toBeLessThan(box.width);
-  // The outline's top row, sampled within a few device pixels (the raster is drawn at a small scale).
-  const r=await map.boundingBox(),y=r!.y+range.top+range.scale,dark:boolean[]=[];
-  for(let i=1;i<=6;i++){
-   const x=r!.x+range.left+(range.right-range.left)*i/7,column=await pixels(page,{x,y:y-2,w:1,h:5});
-   let hit=false;for(let k=0;k<column.length;k+=4)if(column[k]<48&&column[k+1]<48&&column[k+2]<48)hit=true;dark.push(hit);
-  }
-  expect(dark).toEqual([true,true,true,true,true,true]);
-  await page.screenshot({path:testInfo.outputPath('map-view-en-draw-ranges.png')});
-  await page.keyboard.press('Escape');await page.keyboard.press('Escape');
 
   // 8. Reload keeps the choices; an invalid field falls back to off on its own.
   await page.reload();await ready(page);await settled(page);
   await openPanel(page,'view');
-  await expect(page.getByLabel(en.boundingBoxes,{exact:true})).toBeChecked();await expect(page.getByLabel(en.showTrees,{exact:true})).toBeChecked();
+  await expect(page.getByLabel(en.showTrees,{exact:true})).toBeChecked();
   await closePanel(page);
-  await page.evaluate(()=>localStorage.setItem('freetrain-online.map-view.v1',JSON.stringify({boundingBoxes:'on',hideTrees:true})));
+  // An earlier version's boundingBoxes field is ignored.
+  await page.evaluate(()=>localStorage.setItem('freetrain-online.map-view.v1',JSON.stringify({boundingBoxes:true,hideTrees:true,frameRate:'on'})));
   await page.reload();await ready(page);await settled(page);
-  await expect(map).toHaveAttribute('data-hide-trees','true');await expect(map).toHaveAttribute('data-draw-ranges','0');
+  await expect(map).toHaveAttribute('data-hide-trees','true');await expect(page.getByTestId('frame-meter')).toHaveCount(0);
+  await expect(map).not.toHaveAttribute('data-draw-ranges');
   await page.evaluate(()=>localStorage.setItem('freetrain-online.map-view.v1','{corrupt'));
   await page.reload();await ready(page);await settled(page);await expect(map).toHaveAttribute('data-hide-trees','false');
 
@@ -227,11 +201,11 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   await peerSlider.fill('1');await expect(peerSlider).toHaveAttribute('aria-valuetext','地表');await cut(peer,1);
   await peerSlider.press('Escape');
   await openPanel(peer,'view','ja');
-  for(const label of [ja.showTrees,ja.boundingBoxes]){
-   const control=peer.getByLabel(label,{exact:true});await control.scrollIntoViewIfNeeded();
+  {
+   const control=peer.getByLabel(ja.showTrees,{exact:true});await control.scrollIntoViewIfNeeded();
    const b=(await control.boundingBox())!;expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.width).toBeLessThanOrEqual(390);
   }
-  expect([ja.showTrees,ja.boundingBoxes]).toEqual(['樹木を表示','描画範囲を表示(デバッグ)']);
+  expect(ja.showTrees).toBe('樹木を表示');
   await expect(peer.getByLabel(ja.showTrees,{exact:true})).toBeChecked();
   await peer.getByLabel(ja.showTrees,{exact:true}).tap();
   await expect(peer.getByLabel(ja.showTrees,{exact:true})).not.toBeChecked();

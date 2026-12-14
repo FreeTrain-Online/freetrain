@@ -223,7 +223,8 @@ class WorkflowDeliveryTests(unittest.TestCase):
         slice_ = self.build()['slices']['P9-06']
         self.assertEqual((slice_['counts']['residue'], slice_['counts']['closure']), (12, 6))
         self.assertEqual(len({a['id'] for a in slice_['actions']}), 18)
-        self.assertEqual(slice_['storage']['fallback'], {'boundingBoxes': False, 'hideTrees': False})
+        self.assertEqual(slice_['storage']['fallback'], {'hideTrees': False})
+        self.assertEqual(slice_['retiredOptions'], [{'fixture': 'opt-draw-bounding-box', 'source': 'drawBoundingBox', 'disposition': 'P9-06-A07'}])
         self.assertEqual({r['id']: r['status'] for r in slice_['rows']}, {'MAN-A14': 'closed', 'MAN-E03': 'partial', 'MAN-M02': 'partial', 'MAN-W11': 'closed'})
 
     def test_unbound_map_view_action_is_rejected(self):
@@ -660,6 +661,7 @@ class WorkflowDeliveryTests(unittest.TestCase):
         self.assertEqual((names['fontstringStationNames']['portDefault'], names['fontstringTrainNames']['portDefault']), (['sans-serif', 10], ['sans-serif', 8]))
         self.assertEqual((names['colorvalueStationNames']['sourceAlpha'], names['colorvalueStationNames']['portDefault']), (0, '#ffffff'))
         self.assertEqual(names['surfaceAlloc']['scope'], 'native-only')
+        self.assertEqual((names['drawBoundingBox']['scope'], names['drawBoundingBox']['key']), ('retired', None))
 
     def test_unbound_settings_action_is_rejected(self):
         with self.assertRaisesRegex(ValueError, 'Unbound P9-14 action.*optionTabControl'):

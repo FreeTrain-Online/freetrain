@@ -649,9 +649,9 @@ MAP_VIEW_DESTINATIONS = {
     'hide-trees': ('ConfigDialog hideTrees → the View panel "Show trees" switch, inverted and on by default (registry hide-trees, local): unchecked, '
                    'MountainVoxel tree sprites are not drawn or picked; ground stays (P9-D009, P9-06-A06/A08)',
                    MAP_VIEW_CORE + [UI + 'lib/terrain-renderer.ts', UI + 'lib/map-renderer.ts', UI + 'lib/game-ui.ts']),
-    'bounding-boxes': ('ConfigDialog showBoundingBox → the View panel "Show drawing range (debug)" switch (registry bounding-boxes, local): '
-                       'each retained-buffer render and local repaint is outlined (P9-D009, P9-06-A06/A07, P9-06-F001)',
-                       MAP_VIEW_CORE + [UI + 'lib/terrain-viewport.ts', UI + 'lib/map-renderer.ts', UI + 'lib/game-ui.ts']),
+    'bounding-boxes': ('ConfigDialog showBoundingBox (描画範囲を表示(デバッグ)) → not ported (owner direction 14 December): no View switch, '
+                       'no outline; a stored boundingBoxes field from earlier versions is ignored (P9-06-A07)',
+                       [UI + 'lib/map-view-options.ts', UT + 'map-view-options.test.ts', BR + 'map-view-options.spec.ts', MAP_VIEW_DOC]),
 }
 MAP_VIEW_RULES = [
     (r'^(ui|surface):core/views/map/HeightCutWindow\.cs:', 'cut-slider'),
@@ -664,7 +664,9 @@ MAP_VIEW_RULES = [
 ]
 # Every P9-02 case the slice replays in production (web/tests/map-view-options.test.ts), by group.
 MAP_VIEW_FIXTURES = {'heightCut': 20, 'pan': 11}
-MAP_VIEW_OPTIONS = {'opt-draw-bounding-box': ('drawBoundingBox', 'boundingBoxes', 'bounding-boxes'), 'opt-hide-trees': ('hideTrees', 'hideTrees', 'hide-trees')}
+MAP_VIEW_OPTIONS = {'opt-hide-trees': ('hideTrees', 'hideTrees', 'hide-trees')}
+# P9-02 option cases the port no longer delivers (owner direction), by source field.
+MAP_VIEW_RETIRED_OPTIONS = {'opt-draw-bounding-box': 'drawBoundingBox'}
 MAP_VIEW_ADAPTATIONS = [
     {'id': 'P9-06-A01', 'topic': 'Height-cut window and menu become the map navigation height-cut button (P9-D007)',
      'source': 'A vertical TrackBar in a floating tool window (0..size.z-1) and a View submenu with one checked item per level, labelled なし/地表/h-waterLevel.',
@@ -689,20 +691,22 @@ MAP_VIEW_ADAPTATIONS = [
              'pan-clamp-low needs no clamp and matches.'},
     {'id': 'P9-06-A06', 'topic': 'Local options (P9-D009)',
      'source': 'GlobalOptions.drawBoundingBox and hideTrees are application options saved by the Options dialog, default false.',
-     'port': 'View panel switches for every role, stored per browser in localStorage (freetrain-online.map-view.v1), default off, each field falling back to off on its own; '
-             'never world state, protocol or save.'},
-    {'id': 'P9-06-A07', 'topic': 'Drawing range outline',
-     'source': 'QuarterViewDrawer.draw outlines each redrawn region (Inflate(-1,-1), drawBox) in the offscreen buffer; drawBox also fills it white (P9-06-F001).',
-     'port': 'A 1 px black outline only, in the retained terrain buffer around each full render and each local repaint (the whole canvas where no buffer is used). '
-             'Moving cars composited every frame are not part of that buffer. Switching the option repaints the buffer.'},
+     'port': 'hideTrees is a View panel switch for every role, stored per browser in localStorage (freetrain-online.map-view.v1), default off, falling back to off on its own; '
+             'never world state, protocol or save. drawBoundingBox is not ported (P9-06-A07).'},
+    {'id': 'P9-06-A07', 'topic': 'Drawing range outline not ported (owner direction 14 December)',
+     'source': 'QuarterViewDrawer.draw outlines each redrawn region (Inflate(-1,-1), drawBox) in the window-sized offscreen buffer, so a full redraw '
+               'frames the window and each scrolled strip or dirty rectangle is outlined; drawBox also fills it white (P9-06-F001). A debug option, default off.',
+     'port': 'No option. The port\'s retained terrain buffer is overscanned beyond the view and panning moves it instead of redrawing strips, so full-render '
+             'outlines fall off screen and only local repaints would show, while cars, labels and previews are composited over it unoutlined: the '
+             'option no longer showed what ExAV\'s did. Removed by owner direction after delivery on 7 December.'},
     {'id': 'P9-06-A08', 'topic': 'Picking with hidden trees',
      'source': 'Clicks pick by location, top-down from the cut, so hiding trees changes no pick.',
      'port': 'Picks follow the visible pixels: with trees hidden no tree is drawn or picked, and every pick equals the same world without trees.'},
 ]
 MAP_VIEW_FINDINGS = [
     {'id': 'P9-06-F001', 'finding': 'DirectDraw.cpp drawBox calls GDI Rectangle on a fresh surface DC, whose default brush is WHITE_BRUSH, so with drawBoundingBox on '
-                                    'every redrawn region is filled white over the map it just drew. The intent (描画範囲を表示) is an outline; the port draws the '
-                                    'black outline only (obvious defect, ECON-POLICY-001).'},
+                                    'every redrawn region is filled white over the map it just drew. The intent (描画範囲を表示) is an outline. Until 14 December the '
+                                    'port drew the black outline only (obvious defect, ECON-POLICY-001); the option is no longer ported (P9-06-A07).'},
 ]
 MAP_VIEW_ROWS = {
     'MAN-A14': ('closed', [], 'Cut slider and Shift+wheel/Alt keys, the inclusive 0..cut boundary and underground chip (P9-02 draw cases in production), top-down '
@@ -730,8 +734,11 @@ def build_map_view(review, fixtures):
     if any('P9-F008' not in c.get('findings', []) for c in corrections):
         raise ValueError('A pan correction is not P9-F008')
     options = {c['id']: c for c in groups['options']['cases'] if c.get('owner') == 'P9-06'}
-    if sorted(options) != sorted(MAP_VIEW_OPTIONS):
+    if sorted(options) != sorted(MAP_VIEW_OPTIONS | MAP_VIEW_RETIRED_OPTIONS):
         raise ValueError('P9-06 option fixtures differ: ' + ', '.join(sorted(options)))
+    for cid, field in MAP_VIEW_RETIRED_OPTIONS.items():
+        if options[cid]['input']['field'] != field:
+            raise ValueError(f'P9-06 retired option {cid} is not {field}')
     for cid, (field, preference, _) in MAP_VIEW_OPTIONS.items():
         c = options[cid]
         if c['input']['field'] != field or c['expected']['adapted'] != {'scope': 'local', 'preference': preference, 'default': False} \
@@ -771,12 +778,13 @@ def build_map_view(review, fixtures):
         'deliveredOn': '2026-12-07',
         'scope': 'bundled browser/portable',
         'runtimeStatus': 'Labelled View height-cut slider, Shift+wheel and Alt/Option step keys, drag pan for every button and tool with Ctrl/Shift factors, '
-                         'local hide-trees and drawing-range options; no simulation, protocol, save or content change.',
+                         'local hide-trees option (the drawing-range option is not ported, P9-06-A07); no simulation, protocol, save or content change.',
         'counts': {**counts, 'rows': len(MAP_VIEW_ROWS), 'consumerTexts': step['consumerTexts'],
                    'fixtureCases': sum(MAP_VIEW_FIXTURES.values()) + len(MAP_VIEW_OPTIONS)},
         'decisions': step['decisions'],
-        'storage': {'key': 'freetrain-online.map-view.v1', 'fallback': {'boundingBoxes': False, 'hideTrees': False}},
+        'storage': {'key': 'freetrain-online.map-view.v1', 'fallback': {'hideTrees': False}},
         'options': [{'fixture': k, 'source': v[0], 'preference': v[1], 'registry': v[2]} for k, v in MAP_VIEW_OPTIONS.items()],
+        'retiredOptions': [{'fixture': k, 'source': v, 'disposition': 'P9-06-A07'} for k, v in MAP_VIEW_RETIRED_OPTIONS.items()],
         'gestures': {'panThreshold': 5, 'panFactors': {'ctrl': 2, 'shift': 2, 'both': 4}, 'cutWheel': 'Shift+wheel, one level per event',
                      'cutKeys': 'Alt/Option with - / + / =', 'zoom': 'plain wheel, pinch and - / + / =', 'browserZoom': 'Ctrl/Cmd'},
         'fixtures': {name: [c['id'] for c in groups[name]['cases']] for name in MAP_VIEW_FIXTURES} | {'options': sorted(MAP_VIEW_OPTIONS)},
@@ -2171,8 +2179,8 @@ SETTINGS_DESTINATIONS = {
               'sample label shows the result → each View name group\'s font, size (pt, 8–16) and colour with the black sample '
               '(P9-14-A02, P9-14-F001)', SETTINGS_CORE + LABELS),
     'tabs': ('ConfigDialog optionTabControl: 全般 (messages, names, poles, drawing range, trees, surface allocation), 破産 (bankruptcy), '
-             'フォント (name fonts) → the Settings panel (game messages, bankruptcy) and the View panel (names, fonts, poles, trees, drawing '
-             'range), one section per source group (P9-14-A05)', SETTINGS_CORE + [UI + 'MessageSettings.svelte', UI + 'BankruptcySettings.svelte']),
+             'フォント (name fonts) → the Settings panel (game messages, bankruptcy) and the View panel (names, fonts, poles, trees), '
+             'one section per source group; drawing range is not ported (P9-14-A05, P9-06-A07)', SETTINGS_CORE + [UI + 'MessageSettings.svelte', UI + 'BankruptcySettings.svelte']),
     'cancel': ('ConfigDialog ｷｬﾝｾﾙ(&C) (DialogResult.Cancel, the form\'s CancelButton) → no Cancel: every local choice applies and is kept at '
                'once, the shared bankruptcy rule applies on choice, and Close/Escape leave the panel (P9-14-A03)',
                SETTINGS_CORE + [UI + 'PanelFrame.svelte']),
@@ -2197,7 +2205,7 @@ SETTINGS_OPTIONS = {
     'showErrorMessageBox': ('P9-08', 'settings', 'local', 'freetrain-online.messages.v1', ('lib/messages.ts', 'defaultMessagePreferences'), 'style', 'ticker'),
     'messageDisplayTime': ('P9-08', None, 'retired', None, None, None, None),
     'enableSoundEffect': ('P9-09', 'settings', 'local', 'freetrain-online.sound.v1', ('lib/sound-effects.ts', 'defaultSoundPreferences'), 'effects', True),
-    'drawBoundingBox': ('P9-06', 'view', 'local', 'freetrain-online.map-view.v1', ('lib/map-view-options.ts', 'defaultMapViewOptions'), 'boundingBoxes', False),
+    'drawBoundingBox': ('P9-06', None, 'retired', None, None, None, None),
     'hideTrees': ('P9-06', 'view', 'local', 'freetrain-online.map-view.v1', ('lib/map-view-options.ts', 'defaultMapViewOptions'), 'hideTrees', False),
     'surfaceAlloc': ('P9-13', None, 'native-only', None, None, None, None),
     'drawStationNames': ('P9-14', 'view', 'local', 'freetrain-online.station-labels.v2', ('lib/station-labels.ts', 'defaultStationLabels'), 'visible', True),
@@ -2216,7 +2224,7 @@ SETTINGS_OPTION_NOTES = {
     'showErrorMessageBox': 'Settings → Game message display; the P9-02 adapted default "timed" is the news ticker (OWNER-MESSAGE-TICKER-2026-12-08).',
     'messageDisplayTime': 'Retired with the status line (P9-08-A08); the P9-02 range cases remain the source record.',
     'enableSoundEffect': 'Game → Settings → Sound effects switch (P9-D010); ExAV has no ConfigDialog control for it.',
-    'drawBoundingBox': 'View → Show drawing ranges (P9-D009).',
+    'drawBoundingBox': 'Owner direction 14 December (P9-06-A07): the debug outline no longer matched ExAV\'s with the overscanned terrain buffer, so the switch is gone.',
     'hideTrees': 'View → Show trees, presented inverted (P9-D009).',
     'surfaceAlloc': 'DirectDraw offscreen-surface placement has no browser counterpart (P9-D006); no control.',
     'fontstringStationNames': 'MS P Gothic → sans serif; 10 pt kept in points (P9-14-A02).',
@@ -2242,7 +2250,7 @@ SETTINGS_STORAGE = {
     'freetrain-online.station-labels.v2': ('view', 'station-labels', 'MapView.svelte', 'Station names (P9-14)'),
     'freetrain-online.train-labels.v2': ('view', 'train-labels', 'MapView.svelte', 'Train names (P9-14)'),
     'freetrain-online.railway-display.v1': ('view', 'railway-display', 'MapView.svelte', 'Electric poles and speed limits (P9-14)'),
-    'freetrain-online.map-view.v1': ('view', 'map-view', 'MapView.svelte', 'Trees and drawing ranges (P9-06)'),
+    'freetrain-online.map-view.v1': ('view', 'map-view', 'MapView.svelte', 'Trees (P9-06) and the frame meter'),
     'freetrain-online.minimap.v1': ('view', 'minimap', 'MapView.svelte', 'Minimap (P9-07)'),
     'freetrain-online.appearance.v1': ('view', 'appearance', 'MapView.svelte', 'Day/night and season (P9-05)'),
     'freetrain-online.station-labels.v1': ('legacy', None, 'lib/station-labels.ts', 'Read once for migration; never written'),
@@ -2293,8 +2301,8 @@ SETTINGS_ADAPTATIONS = [
              'holding it shows an alert, as the report genre editor does (accountGenresSaveFailed). A later successful write clears it.'},
     {'id': 'P9-14-A05', 'topic': 'Tabs',
      'source': 'optionTabControl with 全般, 破産 and フォント.',
-     'port': 'One scrolling panel per destination instead of tabs: Settings holds Game message display and Bankruptcy; View holds poles, '
-             'trees and drawing ranges, then Station names and Train names, each with its font controls and a black sample '
+     'port': 'One scrolling panel per destination instead of tabs: Settings holds Game message display and Bankruptcy; View holds poles '
+             'and trees, then Station names and Train names, each with its font controls and a black sample '
              '(駅名サンプル / 列車名サンプル), as the フォント tab\'s sample labels.'},
     {'id': 'P9-14-A06', 'topic': 'Speed-limit signs (port addition)',
      'source': 'ExAV always draws speed-limit signs; there is no option.',
@@ -2308,8 +2316,8 @@ SETTINGS_FINDINGS = [
                                     'yellow (an obvious defect; code comment in name-labels.ts).'},
 ]
 SETTINGS_ROWS = {
-    'MAN-A15': ('closed', [], 'Every ConfigDialog option is bound: game messages (P9-08), names and fonts (P9-14), poles (P9-14), trees and '
-                              'drawing ranges (P9-06), bankruptcy (P8-08), surface allocation native-only (P9-D006); sound effects are the '
+    'MAN-A15': ('closed', [], 'Every ConfigDialog option is bound: game messages (P9-08), names and fonts (P9-14), poles (P9-14), trees '
+                              '(P9-06), drawing ranges retired (P9-06-A07), bankruptcy (P8-08), surface allocation native-only (P9-D006); sound effects are the '
                               'Settings switch (P9-09).'),
     'MAN-M06': ('closed', [], 'Options → the Settings and View panels with every option bound, local per browser with a storage-failure '
                               'alert; BGM stays deferred (OWNER-AUDIO-2026-10-27).'),

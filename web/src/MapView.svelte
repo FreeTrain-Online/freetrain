@@ -76,7 +76,8 @@
   $effect(()=>{recordPreferenceWrite('train-labels','view',persistTrainLabels({...trainLabels}));});
   let railwayDisplay=$state(loadRailwayDisplay());
   $effect(()=>{recordPreferenceWrite('railway-display','view',saveRailwayDisplay({...railwayDisplay}));});
-  // P9-06 (P9-D009): local per-browser drawBoundingBox/hideTrees, default off; never world state.
+  // P9-06 (P9-D009): local per-browser hideTrees, default off; never world state. ExAV's drawBoundingBox
+  // (描画範囲を表示(デバッグ)) is not ported (owner direction 14 December 2026, P9-06-A07).
   // ExAV's "樹木の描画を省略" (hide trees) is presented inverted, as a "Show trees" switch checked by default
   // (owner request); the stored and rendered flag stays hideTrees.
   let mapViewOptions=$state(loadMapViewOptions());
@@ -515,7 +516,7 @@
   // Read each label property: bindings mutate the reactive objects in place.
   // Reading only their references misses visibility, font, size and color edits.
   $effect(() => { void {...stationLabels};void {...trainLabels};dirty = true; });
-  $effect(() => { void followingTrainId;void panel;void deploymentPreview; void heightCut; void railwayDisplay.poles; void railwayDisplay.speedLimits; void mapViewOptions.hideTrees; void mapViewOptions.boundingBoxes; void night; void season; void recolor; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void anchor; void tool; void landProbeAt; dirty = true; });
+  $effect(() => { void followingTrainId;void panel;void deploymentPreview; void heightCut; void railwayDisplay.poles; void railwayDisplay.speedLimits; void mapViewOptions.hideTrees; void night; void season; void recolor; void selection; void preview; void cornerSelection; void rectangleEnd; void terrainSites; void landPreview; void removalPath; void cityPreview; void stationPreview;void platformPreview;void railPreview; void slopePreview; void railPoints; void anchor; void tool; void landProbeAt; dirty = true; });
   onMount(() => {
     canvas.dataset.toolActivation = String(toolActivation);
     let active = true, frame = 0, readyDraw = false;
@@ -567,7 +568,7 @@
         const drawStart=performance.now();
         try {
           const ready=renderer.draw(liveScene ? camera : demoCamera(width,height), width, height, devicePixelRatio, liveScene
-            ? { landValues:landProbe?landValues:undefined,landProbeAt,landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&new URLSearchParams(location.search).get('smoothTrains')!=='0',motionTime:now,fleetPreview:deploymentPreview?.legal?deploymentPreview.cars:undefined,heightCut, level, drawPoles:railwayDisplay.poles, drawSpeedLimits:railwayDisplay.speedLimits, hideTrees:mapViewOptions.hideTrees, boundingBoxes:mapViewOptions.boundingBoxes, night, season, recolor, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
+            ? { landValues:landProbe?landValues:undefined,landProbeAt,landPreview,cityPreview,stationPreview,platformPreview,stationLabels,trainLabels,smoothTrains:!reduced.matches&&live&&new URLSearchParams(location.search).get('smoothTrains')!=='0',motionTime:now,fleetPreview:deploymentPreview?.legal?deploymentPreview.cars:undefined,heightCut, level, drawPoles:railwayDisplay.poles, drawSpeedLimits:railwayDisplay.speedLimits, hideTrees:mapViewOptions.hideTrees, night, season, recolor, selection, preview:cornerSelection?undefined:preview, terrainCorner:cornerSelection, rectangleEnd, terrainSites, removalPath, railPreview, slopePreview, railPoints, anchor, shape, remove: tool === 'remove' }
             : { heightCut: demoScene.map.levels-1, level: 1, night: false, recolor: false, shape: 'buffer', remove: false, demoTime });
           canvas.dataset.scene = liveScene ? 'live' : 'demo';
           canvas.dataset.followingTrain=followingTrainId??'';canvas.dataset.cameraState=JSON.stringify(camera);
@@ -672,7 +673,6 @@
         <label><input type="checkbox" bind:checked={railwayDisplay.speedLimits}/>{text.showSpeedLimits}</label>
         <label><input type="checkbox" checked={!mapViewOptions.hideTrees} onchange={e=>{mapViewOptions.hideTrees=!e.currentTarget.checked;}}/>{text.showTrees}</label>
         <label><input type="checkbox" bind:checked={overviewPreference.visible}/>{text.showMinimap}</label>
-        <label><input type="checkbox" bind:checked={mapViewOptions.boundingBoxes}/>{text.boundingBoxes}</label>
         <label><input type="checkbox" bind:checked={mapViewOptions.frameRate}/>{text.frameRate}</label>
         <label class="field">{text.dayNight}<select aria-label={text.dayNight} bind:value={appearanceChoice.dayNight}>{#each dayNightChoices as choice (choice)}<option value={choice}>{text[dayNightLabelKeys[choice]]}</option>{/each}</select></label>
         <label class="field">{text.season}<select aria-label={text.season} bind:value={appearanceChoice.season}>{#each seasonChoices as choice (choice)}<option value={choice}>{text[seasonLabelKeys[choice]]}</option>{/each}</select></label>

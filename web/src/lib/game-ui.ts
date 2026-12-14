@@ -150,9 +150,8 @@ export const registry = {
   // P9-14: GlobalOptions.drawElectlicPoles and the port's speed-limit switch, local per browser (railway-display.ts).
   'speed-limits-visible': { kind: 'switch', labelKey: 'showSpeedLimits', icon: 'switch', destination: 'view', availability: 'local' },
   'poles-visible': { kind: 'switch', labelKey: 'showPoles', icon: 'switch', destination: 'view', availability: 'local' },
-  // P9-06: local per-browser GlobalOptions.hideTrees / drawBoundingBox for every role (P9-D009).
+  // P9-06: local per-browser GlobalOptions.hideTrees for every role (P9-D009); drawBoundingBox is not ported (P9-06-A07).
   'hide-trees': { kind: 'switch', labelKey: 'showTrees', icon: 'switch', destination: 'view', availability: 'local' },
-  'bounding-boxes': { kind: 'switch', labelKey: 'boundingBoxes', icon: 'switch', destination: 'view', availability: 'local' },
   // P9-05: local per-browser appearance choices for every role (P9-D003).
   'day-night': field('dayNight', 'view', 'local'),
   season: field('season', 'view', 'local'),

@@ -2559,13 +2559,13 @@
       "status": "delivered",
       "deliveredOn": "2026-12-07",
       "scope": "bundled browser/portable",
-      "runtimeStatus": "Labelled View height-cut slider, Shift+wheel and Alt/Option step keys, drag pan for every button and tool with Ctrl/Shift factors, local hide-trees and drawing-range options; no simulation, protocol, save or content change.",
+      "runtimeStatus": "Labelled View height-cut slider, Shift+wheel and Alt/Option step keys, drag pan for every button and tool with Ctrl/Shift factors, local hide-trees option (the drawing-range option is not ported, P9-06-A07); no simulation, protocol, save or content change.",
       "counts": {
         "residue": 12,
         "closure": 6,
         "rows": 4,
         "consumerTexts": 22,
-        "fixtureCases": 33
+        "fixtureCases": 32
       },
       "decisions": [
         "P9-D007",
@@ -2575,22 +2575,22 @@
       "storage": {
         "key": "freetrain-online.map-view.v1",
         "fallback": {
-          "boundingBoxes": false,
           "hideTrees": false
         }
       },
       "options": [
         {
-          "fixture": "opt-draw-bounding-box",
-          "source": "drawBoundingBox",
-          "preference": "boundingBoxes",
-          "registry": "bounding-boxes"
-        },
-        {
           "fixture": "opt-hide-trees",
           "source": "hideTrees",
           "preference": "hideTrees",
           "registry": "hide-trees"
+        }
+      ],
+      "retiredOptions": [
+        {
+          "fixture": "opt-draw-bounding-box",
+          "source": "drawBoundingBox",
+          "disposition": "P9-06-A07"
         }
       ],
       "gestures": {
@@ -2642,7 +2642,6 @@
           "pan-clamp-high"
         ],
         "options": [
-          "opt-draw-bounding-box",
           "opt-hide-trees"
         ]
       },
@@ -2681,13 +2680,13 @@
           "id": "P9-06-A06",
           "topic": "Local options (P9-D009)",
           "source": "GlobalOptions.drawBoundingBox and hideTrees are application options saved by the Options dialog, default false.",
-          "port": "View panel switches for every role, stored per browser in localStorage (freetrain-online.map-view.v1), default off, each field falling back to off on its own; never world state, protocol or save."
+          "port": "hideTrees is a View panel switch for every role, stored per browser in localStorage (freetrain-online.map-view.v1), default off, falling back to off on its own; never world state, protocol or save. drawBoundingBox is not ported (P9-06-A07)."
         },
         {
           "id": "P9-06-A07",
-          "topic": "Drawing range outline",
-          "source": "QuarterViewDrawer.draw outlines each redrawn region (Inflate(-1,-1), drawBox) in the offscreen buffer; drawBox also fills it white (P9-06-F001).",
-          "port": "A 1 px black outline only, in the retained terrain buffer around each full render and each local repaint (the whole canvas where no buffer is used). Moving cars composited every frame are not part of that buffer. Switching the option repaints the buffer."
+          "topic": "Drawing range outline not ported (owner direction 14 December)",
+          "source": "QuarterViewDrawer.draw outlines each redrawn region (Inflate(-1,-1), drawBox) in the window-sized offscreen buffer, so a full redraw frames the window and each scrolled strip or dirty rectangle is outlined; drawBox also fills it white (P9-06-F001). A debug option, default off.",
+          "port": "No option. The port's retained terrain buffer is overscanned beyond the view and panning moves it instead of redrawing strips, so full-render outlines fall off screen and only local repaints would show, while cars, labels and previews are composited over it unoutlined: the option no longer showed what ExAV's did. Removed by owner direction after delivery on 7 December."
         },
         {
           "id": "P9-06-A08",
@@ -2699,7 +2698,7 @@
       "findings": [
         {
           "id": "P9-06-F001",
-          "finding": "DirectDraw.cpp drawBox calls GDI Rectangle on a fresh surface DC, whose default brush is WHITE_BRUSH, so with drawBoundingBox on every redrawn region is filled white over the map it just drew. The intent (描画範囲を表示) is an outline; the port draws the black outline only (obvious defect, ECON-POLICY-001)."
+          "finding": "DirectDraw.cpp drawBox calls GDI Rectangle on a fresh surface DC, whose default brush is WHITE_BRUSH, so with drawBoundingBox on every redrawn region is filled white over the map it just drew. The intent (描画範囲を表示) is an outline. Until 14 December the port drew the black outline only (obvious defect, ECON-POLICY-001); the option is no longer ported (P9-06-A07)."
         }
       ],
       "rows": [
@@ -2834,16 +2833,12 @@
           ]
         },
         "bounding-boxes": {
-          "destination": "ConfigDialog showBoundingBox → the View panel \"Show drawing range (debug)\" switch (registry bounding-boxes, local): each retained-buffer render and local repaint is outlined (P9-D009, P9-06-A06/A07, P9-06-F001)",
+          "destination": "ConfigDialog showBoundingBox (描画範囲を表示(デバッグ)) → not ported (owner direction 14 December): no View switch, no outline; a stored boundingBoxes field from earlier versions is ignored (P9-06-A07)",
           "files": [
             "web/src/lib/map-view-options.ts",
-            "web/src/MapView.svelte",
             "web/tests/map-view-options.test.ts",
             "web/tests/browser/map-view-options.spec.ts",
-            "doc/web-parity-workflow-map-view.md",
-            "web/src/lib/terrain-viewport.ts",
-            "web/src/lib/map-renderer.ts",
-            "web/src/lib/game-ui.ts"
+            "doc/web-parity-workflow-map-view.md"
           ]
         }
       },
@@ -2864,7 +2859,7 @@
           "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.showBoundingBox = new System.Windows.Forms.CheckBox(:1",
           "disposition": "p9-closure",
           "binding": "bounding-boxes",
-          "destination": "ConfigDialog showBoundingBox → the View panel \"Show drawing range (debug)\" switch (registry bounding-boxes, local): each retained-buffer render and local repaint is outlined (P9-D009, P9-06-A06/A07, P9-06-F001)"
+          "destination": "ConfigDialog showBoundingBox (描画範囲を表示(デバッグ)) → not ported (owner direction 14 December): no View switch, no outline; a stored boundingBoxes field from earlier versions is ignored (P9-06-A07)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.hideTrees = new System.Windows.Forms.CheckBox(:1",
@@ -6097,11 +6092,11 @@
             "showBoundingBox"
           ],
           "owner": "P9-06",
-          "panel": "view",
-          "scope": "local",
-          "key": "freetrain-online.map-view.v1",
-          "portDefault": false,
-          "note": "View → Show drawing ranges (P9-D009)."
+          "panel": null,
+          "scope": "retired",
+          "key": null,
+          "portDefault": null,
+          "note": "Owner direction 14 December (P9-06-A07): the debug outline no longer matched ExAV's with the overscanned terrain buffer, so the switch is gone."
         },
         {
           "field": "hideTrees",
@@ -6477,7 +6472,7 @@
           "panel": "view",
           "id": "map-view",
           "file": "web/src/MapView.svelte",
-          "purpose": "Trees and drawing ranges (P9-06)"
+          "purpose": "Trees (P9-06) and the frame meter"
         },
         {
           "key": "freetrain-online.minimap.v1",
@@ -6647,7 +6642,7 @@
           "id": "P9-14-A05",
           "topic": "Tabs",
           "source": "optionTabControl with 全般, 破産 and フォント.",
-          "port": "One scrolling panel per destination instead of tabs: Settings holds Game message display and Bankruptcy; View holds poles, trees and drawing ranges, then Station names and Train names, each with its font controls and a black sample (駅名サンプル / 列車名サンプル), as the フォント tab's sample labels."
+          "port": "One scrolling panel per destination instead of tabs: Settings holds Game message display and Bankruptcy; View holds poles and trees, then Station names and Train names, each with its font controls and a black sample (駅名サンプル / 列車名サンプル), as the フォント tab's sample labels."
         },
         {
           "id": "P9-14-A06",
@@ -6667,7 +6662,7 @@
           "id": "MAN-A15",
           "status": "closed",
           "remaining": [],
-          "evidence": "Every ConfigDialog option is bound: game messages (P9-08), names and fonts (P9-14), poles (P9-14), trees and drawing ranges (P9-06), bankruptcy (P8-08), surface allocation native-only (P9-D006); sound effects are the Settings switch (P9-09)."
+          "evidence": "Every ConfigDialog option is bound: game messages (P9-08), names and fonts (P9-14), poles (P9-14), trees (P9-06), drawing ranges retired (P9-06-A07), bankruptcy (P8-08), surface allocation native-only (P9-D006); sound effects are the Settings switch (P9-09)."
         },
         {
           "id": "MAN-M06",
@@ -6740,7 +6735,7 @@
           ]
         },
         "tabs": {
-          "destination": "ConfigDialog optionTabControl: 全般 (messages, names, poles, drawing range, trees, surface allocation), 破産 (bankruptcy), フォント (name fonts) → the Settings panel (game messages, bankruptcy) and the View panel (names, fonts, poles, trees, drawing range), one section per source group (P9-14-A05)",
+          "destination": "ConfigDialog optionTabControl: 全般 (messages, names, poles, drawing range, trees, surface allocation), 破産 (bankruptcy), フォント (name fonts) → the Settings panel (game messages, bankruptcy) and the View panel (names, fonts, poles, trees), one section per source group; drawing range is not ported (P9-14-A05, P9-06-A07)",
           "files": [
             "web/src/lib/game-ui.ts",
             "web/src/App.svelte",
@@ -6809,7 +6804,7 @@
           "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.optionTabControl = new System.Windows.Forms.TabControl(:1",
           "disposition": "p9-closure",
           "binding": "tabs",
-          "destination": "ConfigDialog optionTabControl: 全般 (messages, names, poles, drawing range, trees, surface allocation), 破産 (bankruptcy), フォント (name fonts) → the Settings panel (game messages, bankruptcy) and the View panel (names, fonts, poles, trees, drawing range), one section per source group (P9-14-A05)"
+          "destination": "ConfigDialog optionTabControl: 全般 (messages, names, poles, drawing range, trees, surface allocation), 破産 (bankruptcy), フォント (name fonts) → the Settings panel (game messages, bankruptcy) and the View panel (names, fonts, poles, trees), one section per source group; drawing range is not ported (P9-14-A05, P9-06-A07)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.drawTrainNames = new System.Windows.Forms.CheckBox(:1",

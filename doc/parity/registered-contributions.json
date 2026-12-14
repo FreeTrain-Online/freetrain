@@ -81,6 +81,16 @@
    "references": [
     "doc/web-parity-economy-registrations.md"
    ]
+  },
+  "OWNER-DRAW-RANGE-2026-12-14": {
+   "decidedOn": "2026-12-14",
+   "decidedBy": "project owner",
+   "disposition": "owner-removed",
+   "decision": "ExAV's debug option 描画範囲を表示(デバッグ) (drawBoundingBox) is removed. The port's retained terrain buffer is overscanned beyond the view and panning moves it instead of redrawing strips, so the outline no longer showed what ExAV's did; it served no player or development purpose. The P9-02 option case stays as the source record.",
+   "references": [
+    "doc/web-parity-workflow-map-view.md",
+    "doc/parity/workflow-delivery.json"
+   ]
   }
  },
  "routes": [
@@ -1002,8 +1012,7 @@
     "train-labels",
     "poles-visible",
     "day-night",
-    "hide-trees",
-    "bounding-boxes"
+    "hide-trees"
    ],
    "production": [
     "web/src/BankruptcySettings.svelte",
@@ -1438,23 +1447,19 @@
    "source": [
     "showBoundingBox"
    ],
-   "closure": "runtime",
+   "closure": "owner-removed",
+   "owner": "OWNER-DRAW-RANGE-2026-12-14",
    "slices": [
     "P9-06"
-   ],
-   "destinations": [
-    "bounding-boxes"
-   ],
-   "production": [
-    "web/src/lib/map-view-options.ts",
-    "web/src/MapView.svelte",
-    "web/src/lib/terrain-viewport.ts"
    ],
    "witnesses": [
     "web/tests/map-view-options.test.ts",
     "web/tests/browser/map-view-options.spec.ts"
    ],
-   "note": "P9-06: View panel \"Show drawing range (debug)\" (source 描画範囲を表示(デバッグ)), local per browser (P9-D009); outlines each retained-buffer render and local repaint, outline only (P9-06-F001 white fill corrected)."
+   "docs": [
+    "doc/web-parity-workflow-map-view.md"
+   ],
+   "note": "P9-06-A07: \"Show drawing range (debug)\" (source 描画範囲を表示(デバッグ)) was a local View switch from 7 to 14 December; removed by owner direction. A stored boundingBoxes field is ignored."
   },
   {
    "id": "hide-trees",

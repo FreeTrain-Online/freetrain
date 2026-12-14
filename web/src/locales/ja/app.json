@@ -133,7 +133,6 @@
   "heightCutNone": "なし",
   "heightCutSurface": "地表",
   "showTrees": "樹木を表示",
-  "boundingBoxes": "描画範囲を表示(デバッグ)",
   "frameRate": "フレームレートを表示(デバッグ)",
   "frameRateMeter": "{fps} fps・描画 {paint} ms・最長フレーム {worst} ms",
   "frameMeter": "フレームレート",

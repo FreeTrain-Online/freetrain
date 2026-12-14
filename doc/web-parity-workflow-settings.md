@@ -3,7 +3,7 @@
 **Delivered at bundled browser/portable scope.** Every control in ExAV's options dialog (ConfigDialog,
 ツール → オプション) and every application option it edits now has a place in the game:
 - **Game → Settings → Settings** holds the game message display and the bankruptcy rescue amount;
-- **Game → Settings → View** holds the map drawing options: electric poles, trees, drawing ranges, and
+- **Game → Settings → View** holds the map drawing options: electric poles, trees, and
   **Station names** and **Train names**, each with its font, size and colour and a black sample, as ExAV's
   フォント tab;
 - every choice is kept in this browser with ExAV's default, for every role, and applies at once;
@@ -47,7 +47,7 @@ deno test -A --no-check web/tests/settings-options.test.ts         # defaults, f
 **View.** **Game → Settings → View** opens the View panel. From ExAV's 全般 tab:
 - **Show electric poles** (架線柱を表示), on by default. It is now kept per browser; before P9-14 it
   reset on every load;
-- **Show trees** and **Show drawing ranges** (P9-06).
+- **Show trees** (P9-06). ExAV's drawing-range debug option is not ported (P9-06-A07).
 
 From the 全般 tab's name check boxes and the フォント tab, two groups:
 - **Station names** (駅名): Show station names (on), font (Sans serif), size in points (10) and colour
@@ -102,7 +102,7 @@ to the source default.
 | `showErrorMessageBox` | false | Settings → Game message display, news ticker (P9-08) | local |
 | `messageDisplayTime` | 3 | Retired with the status line (P9-08-A08) | — |
 | `enableSoundEffect` | true | Game → Settings → Sound effects (P9-09) | local |
-| `drawBoundingBox` | false | View → Show drawing ranges (P9-06) | local |
+| `drawBoundingBox` | false | Retired by owner direction 14 December: not ported (P9-06-A07) | — |
 | `hideTrees` | false | View → Show trees, inverted (P9-06) | local |
 | `surfaceAlloc` | ForceSystemMem | No browser counterpart (P9-D006) | native-only |
 | `drawStationNames` | true | View → Station names → Show station names | local |
@@ -129,7 +129,7 @@ recolor, train tracking) and every storage key the client writes.
 | P9-14-A02 | FontDialog over installed fonts, 8–16 pt, style, effects and colour. | Family is Sans serif, Serif or Monospace (no portable font list; MS P Gothic → Sans serif); size in points, 8–16; colour; no style or effects. Earlier pixel sizes reset to the source default. |
 | P9-14-A03 | OK saves everything; Cancel discards. | Panels, not dialogs: each choice applies and is kept at once, so there is nothing to cancel; Close and Escape leave. The bankruptcy amount applies on choice (P8-08). |
 | P9-14-A04 | No failure path. | A refused write keeps the choice for the page and shows an alert in the panel that holds it, as the genre editor. |
-| P9-14-A05 | Tabs 全般, 破産, フォント. | Settings (messages, bankruptcy) and View (poles, trees, ranges, then Station names and Train names with their samples). |
+| P9-14-A05 | Tabs 全般, 破産, フォント. | Settings (messages, bankruptcy) and View (poles, trees, then Station names and Train names with their samples). |
 | P9-14-A06 | No option to hide speed-limit signs. | The port's View switch for them is kept per browser beside the poles, default on. |
 
 ## Finding
@@ -146,7 +146,7 @@ an obvious defect, so the port draws opaque white and yellow; a code comment in
 - **MAN-A15** closed. Every ConfigDialog option is bound:
   - game messages (P9-08);
   - names, fonts and poles (P9-14);
-  - trees and drawing ranges (P9-06);
+  - trees (P9-06), with drawing ranges retired (P9-06-A07);
   - bankruptcy (P8-08);
   - surface allocation, native-only (P9-D006);
   - sound effects, the Settings switch (P9-09).

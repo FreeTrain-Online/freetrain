@@ -1,5 +1,5 @@
 // P9-06 map view options: replays the P9-02 heightCut, pan and option fixtures through production code,
-// and the rendering/picking galleries for the cut boundary, hidden trees and drawing ranges.
+// and the rendering/picking galleries for the cut boundary and hidden trees.
 import assert from 'node:assert/strict';
 import {
   defaultMapViewOptions, formatHeightCut, heightCutLabel, heightCutLabels, heightCutWheelStep, loadMapViewOptions, mapStepKey,
@@ -8,7 +8,6 @@ import {
 import { createWheelClassifier } from '../src/lib/map-input.ts';
 import { FrameMeter } from '../src/lib/frame-meter.ts';
 import { TerrainScene } from '../src/lib/terrain-renderer.ts';
-import { TerrainViewport, outlineDrawRange } from '../src/lib/terrain-viewport.ts';
 import { RecipeImageCache, type RenderCatalog, type Variant } from '../src/lib/content-recipes.ts';
 import { landPropertyArt } from '../src/lib/land-property-art.ts';
 import { WorldSpace } from '../src/lib/map-geometry.ts';
@@ -16,7 +15,6 @@ import { immutable, parseMessageValue } from '../src/lib/protocol.ts';
 import { validSnapshot } from '../src/lib/world-identity.ts';
 import type { Snapshot } from '../src/generated/contracts.ts';
 import { variableCityArt } from '../src/lib/variable-city-art.ts';
-import { cityScene, addCity, fixedDefinitions } from './helpers/city-scene.ts';
 
 type Case = { id: string; classification: string; input: Record<string, any>; expected: { source: any; adapted?: any }; decisions?: string[] };
 const fixtures = JSON.parse(await Deno.readTextFile(new URL('../../doc/parity/workflow-fixtures.json', import.meta.url)));
@@ -102,21 +100,23 @@ Deno.test('drag pan replays every P9-02 pan case with the P9-F008 correction', (
   }
 });
 
-Deno.test('bounding-box and hide-trees options are local, default off and fall back per field', () => {
+Deno.test('the hide-trees option is local, default off and falls back per field; drawing ranges are not ported', () => {
   const options = group('options');
-  for (const id of ['opt-draw-bounding-box', 'opt-hide-trees']) {
-    const c = options.find(c => c.id === id)!;
-    assert.equal(c.expected.source.default, false);
-    assert.equal(c.expected.adapted.scope, 'local');
-    assert.equal(defaultMapViewOptions[c.expected.adapted.preference as keyof typeof defaultMapViewOptions], c.expected.adapted.default);
-  }
+  const trees = options.find(c => c.id === 'opt-hide-trees')!;
+  assert.equal(trees.expected.source.default, false);
+  assert.equal(trees.expected.adapted.scope, 'local');
+  assert.equal(defaultMapViewOptions[trees.expected.adapted.preference as keyof typeof defaultMapViewOptions], trees.expected.adapted.default);
+  // P9-06-A07: the source drawBoundingBox case stays in the P9-02 record; the port has no such preference.
+  assert.equal(options.find(c => c.id === 'opt-draw-bounding-box')!.expected.source.default, false);
+  assert(!('boundingBoxes' in defaultMapViewOptions));
   const store = new Map<string, string>(), storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
-  assert.deepEqual(loadMapViewOptions(storage), { boundingBoxes: false, hideTrees: false, frameRate: false });
-  assert(saveMapViewOptions({ boundingBoxes: true, hideTrees: true, frameRate: true }, storage));
-  assert.deepEqual(loadMapViewOptions(storage), { boundingBoxes: true, hideTrees: true, frameRate: true });
-  // A preference stored before the frame meter existed keeps its fields; the meter stays off.
-  store.set(mapViewOptionsKey, JSON.stringify({ boundingBoxes: 'yes', hideTrees: true }));
-  assert.deepEqual(loadMapViewOptions(storage), { boundingBoxes: false, hideTrees: true, frameRate: false });
+  assert.deepEqual(loadMapViewOptions(storage), { hideTrees: false, frameRate: false });
+  assert(saveMapViewOptions({ hideTrees: true, frameRate: true }, storage));
+  assert.deepEqual(loadMapViewOptions(storage), { hideTrees: true, frameRate: true });
+  // A preference stored by an earlier version keeps its fields; the retired boundingBoxes field is dropped
+  // and the frame meter stays off.
+  store.set(mapViewOptionsKey, JSON.stringify({ boundingBoxes: true, hideTrees: true }));
+  assert.deepEqual(loadMapViewOptions(storage), { hideTrees: true, frameRate: false });
   store.set(mapViewOptionsKey, '{corrupt');
   assert.deepEqual(loadMapViewOptions(storage), defaultMapViewOptions);
   assert.deepEqual(resolveMapViewOptions(null), defaultMapViewOptions);
@@ -213,45 +213,3 @@ Deno.test('hidden trees remove only tree sprites and pick exactly like a world w
   assert.notEqual(a.cacheIdentity, b.cacheIdentity);
 });
 
-Deno.test('drawing ranges outline full renders and local repaints without changing picks', async () => {
-  const strokes: number[][] = [];
-  const context = () => new Proxy({ strokeRect: (...r: number[]) => { strokes.push(r); }, setTransform: () => {}, getTransform: () => ({ a: 1 }) }, { get: (t, k) => Reflect.get(t, k) ?? (() => {}) }) as unknown as CanvasRenderingContext2D;
-  class Canvas { private ctx = context(); constructor(public width: number, public height: number) {} getContext() { return this.ctx; } }
-  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'OffscreenCanvas');
-  Object.defineProperty(globalThis, 'OffscreenCanvas', { configurable: true, writable: true, value: Canvas });
-  try {
-    // GDI Rectangle after Inflate(-1,-1): border pixels left+1..right-2 and top+1..bottom-2.
-    const recorded: number[][] = [], paint = { save() {}, restore() {}, setTransform() {}, lineWidth: 0, strokeStyle: '', strokeRect: (...r: number[]) => { recorded.push(r); } };
-    assert(outlineDrawRange(paint, { left: 10, top: 20, right: 50, bottom: 40 }));
-    assert.deepEqual(recorded, [[11.5, 21.5, 37, 17]]);
-    assert.equal(outlineDrawRange(paint, { left: 0, top: 0, right: 2, bottom: 2 }), false);
-    // A mixed world, so a city construction repaints only its columns (TerrainViewport.patch).
-    const empty = cityScene(), space = new WorldSpace(empty.map.width, empty.map.height, empty.map.levels);
-    const scene = await TerrainScene.prepare(empty, cityCatalog, cache(), day, 31), viewport = new TerrainViewport(scene), ctx = context();
-    const center = space.center(space.location({ h: 10, v: 22, z: 2 })), camera = { x: 200 - center.x, y: 150 - center.y, zoom: 1 };
-    const settle = () => { let r; for (let i = 0; i < 4000; i++) { r = viewport.draw(ctx, camera, 400, 300, 1); if (r.settled && !r.pending) break; } return r!; };
-    let result = settle();
-    assert.equal(result.drawRanges, 0);
-    const picks = () => [[200, 150], [120, 90], [300, 200]].map(([x, y]) => JSON.stringify(viewport.pick({ x, y }, camera)));
-    const before = picks();
-    strokes.length = 0; viewport.setDrawRanges(true); result = settle();
-    assert.equal(result.drawRanges, 1);
-    assert.equal(strokes.length, 1);
-    assert.deepEqual(picks(), before);
-    // A local edit outlines only its repaint clip, in the retained buffer.
-    const built = structuredClone(empty); addCity(built, fixedDefinitions.find(d => d.sizeX === 2 && d.sizeY === 2)!, 10, 22, 0);
-    const next = await TerrainScene.prepare(built, cityCatalog, cache(), day, 31, scene);
-    strokes.length = 0; viewport.setScene(next); result = viewport.draw(ctx, camera, 400, 300, 1);
-    assert.equal(result.updateKind, 'local');
-    assert.equal(result.drawRanges, 2);
-    assert.equal(strokes.length, 1);
-    const range = result.drawRange!;
-    assert(range.right - range.left < 400 && range.bottom - range.top < 300, 'a local range is smaller than the view');
-    // Switching off repaints the whole buffer with no outline.
-    strokes.length = 0; viewport.setDrawRanges(false); result = settle();
-    assert.equal(result.drawRanges, 0);
-    assert.equal(strokes.length, 0);
-  } finally {
-    if (descriptor) Object.defineProperty(globalThis, 'OffscreenCanvas', descriptor); else Reflect.deleteProperty(globalThis, 'OffscreenCanvas');
-  }
-});

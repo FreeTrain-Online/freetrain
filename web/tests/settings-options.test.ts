@@ -70,7 +70,7 @@ Deno.test('the earlier CSS-pixel name records carry visibility, family and colou
 
 Deno.test('View and Settings options are local registry entries with EN/JA labels and the source sample wording', () => {
   for (const id of ['poles-visible', 'speed-limits-visible', 'station-labels', 'station-label-font', 'station-label-size', 'station-label-color',
-    'train-labels', 'train-label-font', 'train-label-size', 'train-label-color', 'hide-trees', 'bounding-boxes', 'message-style', 'sound'] as const)
+    'train-labels', 'train-label-font', 'train-label-size', 'train-label-color', 'hide-trees', 'message-style', 'sound'] as const)
     assert.equal(registry[id].availability, 'local', id);
   for (const key of ['stationNames', 'trainNames', 'stationNameSample', 'trainNameSample', 'preferencesSaveFailed', 'stationNameSize', 'trainNameSize'] as const)
     assert.ok(messages.en[key]?.trim() && messages.ja[key]?.trim(), key);

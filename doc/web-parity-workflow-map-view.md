@@ -1,13 +1,14 @@
 # P9-06 map view options — 7 December 2026
 
-**Delivered at bundled browser/portable scope.** ExAV's height cut, drag scrolling and two map
-options are now complete in the browser:
+**Delivered at bundled browser/portable scope.** ExAV's height cut, drag scrolling and the hide-trees
+map option are now complete in the browser:
 - the height-cut window and menu are a **Height cut** button in the map navigation, opening a vertical slider
   (until 14 December, a slider in the View panel; owner direction 14 December removed it and the menu item);
 - Shift+wheel and Alt/Option with `-` / `+` / `=` step the cut from the map;
 - drag panning works with every button in every tool, with the source Ctrl/Shift factors;
-- **Show trees** (ExAV `hideTrees`, inverted) and **Show drawing range (debug)** (`drawBoundingBox`) are
-  local View switches.
+- **Show trees** (ExAV `hideTrees`, inverted) is a local View switch;
+- ExAV's debug option **描画範囲を表示(デバッグ)** (`drawBoundingBox`) is not ported. It was a local View
+  switch until owner direction removed it on 14 December (P9-06-A07).
 
 No simulation rule, booking, random draw, economic result, protocol or save changes (protocol 18,
 Save 14). This slice consumes the [P9-01 contract](web-parity-workflows.md) and the
@@ -17,7 +18,8 @@ The P9-06 section of the [delivery record](parity/workflow-delivery.json) is gen
 `scripts/reconcile-workflow-delivery.py`. It does three things:
 - binds all 18 P9-06 actions (12 residue, 6 closures) to production destinations and witnesses;
 - checks the P9-02 `heightCut` (20), `pan` (11) and two P9-06 `options` cases: wheel and key plans
-  are P9-D008, pan corrections are P9-F008, both options are local, default off and P9-D009;
+  are P9-D008, pan corrections are P9-F008, the hide-trees option is local, default off and P9-D009,
+  and the drawing-range case is recorded as retired (P9-06-A07);
 - records the four rows, eight adaptations and one finding below.
 
 ```sh
@@ -57,14 +59,13 @@ deno test -A --no-check web/tests/map-view-options.test.ts   # fixtures and gall
   drawn. Their ground stays. ExAV's `ForestVoxel` is source-only. Picking
   follows the visible pixels: with trees hidden, every pick equals that of the same world without
   trees.
-- **Show drawing range (debug)** (`bounding-boxes`, source `描画範囲を表示(デバッグ)`). Each region the
-  map's retained terrain buffer draws is outlined in 1 px black:
-  - the full buffer after a camera, zoom or option change;
-  - each local repaint after an edit or a train move.
-
-  Outlines stay until that area is drawn again, as in ExAV's offscreen buffer. Worlds drawn without
-  a buffer outline the whole canvas each frame. Picks are unchanged.
-- **Local.** Both switches are per browser, for every role, stored in `localStorage`
+- **No drawing-range option** (source `描画範囲を表示(デバッグ)`, P9-06-A07). ExAV outlined each region
+  its window-sized offscreen buffer redrew. The port's terrain buffer extends beyond the view, and
+  panning moves it rather than redrawing strips. Full-render outlines would fall off screen, and cars,
+  labels and previews are drawn over the buffer without outlines. The option no longer showed what ExAV's
+  did, so the owner removed it on 14 December. A `boundingBoxes` field stored by an earlier version is
+  ignored.
+- **Local.** The trees switch is per browser, for every role, stored in `localStorage`
   (`freetrain-online.map-view.v1`), default off. A missing or invalid field falls back to off on
   its own. The cut itself is per map view and resets to なし for a new or replaced world, as
   `QuarterViewDrawer` does.
@@ -81,14 +82,15 @@ The record keeps the source result beside each (ECON-POLICY-001).
 | P9-06-A03 | A drag pans for every button and controller; right clicks go to `onRightClick`. | Same rule in every tool, replacing the Inspect-only 3 px pan. The context menu is suppressed; right click alone does nothing; terrain painting keeps the left drag. |
 | P9-06-A04 | Each drag also jumps 16 px left and 8 px up (P9-F008). | Pointer distance × factor only. |
 | P9-06-A05 | AutoScroll clamps the scroll position. | Free camera (P3-05). `pan-clamp-high` ends at [4000, 805] where source and plan clamp to [4000, 800]; `pan-clamp-low` matches. |
-| P9-06-A06 | Application options, saved by the Options dialog. | Local View switches, all roles, `localStorage`, per-field fallback (P9-D009). |
-| P9-06-A07 | Each redrawn region outlined in the offscreen buffer, and filled white (P9-06-F001). | Outline only, around buffer renders and local repaints; moving cars composited each frame are not in the buffer. |
+| P9-06-A06 | Application options, saved by the Options dialog. | `hideTrees`: local View switch, all roles, `localStorage`, per-field fallback (P9-D009). `drawBoundingBox`: see A07. |
+| P9-06-A07 | Each redrawn region outlined in the window-sized offscreen buffer, and filled white (P9-06-F001). | Not ported (owner direction 14 December): the overscanned buffer leaves full-render outlines off screen, so the option no longer showed what ExAV's did. |
 | P9-06-A08 | Location picks ignore hidden trees. | Pixel picks: hidden trees are not picked. |
 
 **P9-06-F001.** `DirectDraw.cpp` `drawBox` calls GDI `Rectangle` on a fresh surface DC. That DC's
 default brush is `WHITE_BRUSH`, so ExAV fills every redrawn region white over the map it has just
-drawn. The option's purpose (描画範囲を表示) is an outline, so this is an obvious defect: the port
-draws the default black pen's outline only. A code comment in `terrain-viewport.ts` records it.
+drawn. The option's purpose (描画範囲を表示) is an outline, so this is an obvious defect: until
+14 December the port drew the default black pen's outline only. The option is no longer ported
+(P9-06-A07).
 
 ## Closure
 
@@ -99,8 +101,8 @@ draws the default black pen's outline only. A code comment in `terrain-viewport.
     button and its slider (no menu item since 14 December);
   - `MapView.OnMouseWheel` → Shift+wheel and the step keys;
   - `OnMouseDown`/`OnMouseMove`/`OnMouseUp`/`OnClick` → drag pan;
-  - the `showBoundingBox` and `hideTrees` ConfigDialog controls (P8-27 options boundary) → the two
-    View switches.
+  - the `hideTrees` ConfigDialog control (P8-27 options boundary) → the Show trees switch;
+  - the `showBoundingBox` control → not ported (P9-06-A07).
 - **Rows:**
   - **MAN-W11 closed:** drag scrolling with its modifiers, Shift+wheel and the slider, and the
     inclusive cut.
@@ -113,24 +115,22 @@ draws the default black pen's outline only. A code comment in `terrain-viewport.
 - **Texts (22).** The なし/地表 labels are now locale keys. The menu captions, designer names,
   `Debug.WriteLine` strings and the source-only `PreviewForm`/`PreviewMapWindow` names add no
   player-visible wording; P9-15 classifies them.
-- **P8-22 record.** The `bounding-box` and `hide-trees` routes are closed at runtime by P9-06, and
-  the `options` route names `hide-trees` and `bounding-boxes`
+- **P8-22 record.** The `hide-trees` option is closed at runtime by P9-06, and the `options` route
+  names `hide-trees`. The `bounding-box` option is owner-removed (`OWNER-DRAW-RANGE-2026-12-14`)
   (`reconcile-registered-contributions.py --check`).
 
 ## Production
 
 - `web/src/lib/map-view-options.ts`: the source labels, cut steps, the Shift+wheel and step-key
   classification, the pan rule and the local option storage.
-- `web/src/MapView.svelte`: the slider labels, indicator and announcement, the two switches, and
+- `web/src/MapView.svelte`: the slider labels, indicator and announcement, the trees switch, and
   the wheel, key and drag handlers.
 - `web/src/lib/terrain-renderer.ts`: `Variant.hideTrees` skips tree sprites and is part of the
   scene identity.
-- `web/src/lib/terrain-viewport.ts`: `outlineDrawRange` and `setDrawRanges`, with the last range
-  for diagnostics. `map-renderer.ts` passes both options and exposes `data-hide-trees`,
-  `data-draw-ranges` and `data-draw-range`.
-- `web/src/lib/game-ui.ts`: registry switches `hide-trees` and `bounding-boxes` (local).
-- EN/JA locale keys `heightCutNone`, `heightCutSurface`, `heightCutHint`, `showTrees` and
-  `boundingBoxes`; the map help describes the new gestures.
+- `map-renderer.ts` passes the trees option and exposes `data-hide-trees`.
+- `web/src/lib/game-ui.ts`: registry switch `hide-trees` (local).
+- EN/JA locale keys `heightCutNone`, `heightCutSurface`, `heightCutHint` and `showTrees`; the map
+  help describes the new gestures.
 
 ## Verification (7 December)
 
