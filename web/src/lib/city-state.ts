@@ -44,7 +44,10 @@ export function validCity(read:Snapshot):boolean {
   (!reusableHeat||!validatedHeat.has(heat))&&([heat.q,heat.back,heat.rho].some(a=>a.some(v=>!Number.isFinite(v)||Math.abs(v)>3.4028234663852886e38))||heat.rho.some(v=>v<0)))return false;
  if(reusableHeat)validatedHeat.add(heat);
  }
- if(Object.values(c.settings).some(v=>!Number.isFinite(v))||c.settings.updateFrequencyHours<1||c.settings.maximumPricePower===0||!Number.isFinite(1/c.settings.maximumPricePower))return false;
+ // growthEnabled (not ExAV) is the only non-number: written only as false, absent means enabled.
+ const {growthEnabled,...numbers}=c.settings;
+ if(growthEnabled!==undefined&&typeof growthEnabled!=='boolean')return false;
+ if(Object.values(numbers).some(v=>!Number.isFinite(v))||c.settings.updateFrequencyHours<1||c.settings.maximumPricePower===0||!Number.isFinite(1/c.settings.maximumPricePower))return false;
  const owner=(o:{id:string;revision:string;location:{x:number;y:number;z:number}},d:Definition,sx:number,sy:number,sz:number,owned:boolean,reusable:boolean,value:bigint,transparent:boolean)=>{
   const e=entities.get(o.id);
   if(!e||e.revision!==o.revision||!equal(e.anchor,o.location)||!same(e.definition,d)||e.owned!==owned||e.silentlyReclaimable!==reusable||BigInt(e.value)!==value||value<0n||value>max||sx*sy*sz!==e.footprint.length)return false;

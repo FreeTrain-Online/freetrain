@@ -16,14 +16,19 @@ public sealed record CitySelectedPlanRead(DefinitionRead Definition, PositionRea
 public sealed record CitySearchPlanRead(long StationId, string Phase, double Strength, int Budget, int[] Work, PositionRead? Scanning, CitySelectedPlanRead? Selected);
 public sealed record CityLandCacheRead(PositionRead Corner, int SizeX, int SizeY, long LandValue, long EntityValue);
 public sealed record CityHeatRead(int HorizontalSize, int VerticalSize, ImmutableArray<float> Q, ImmutableArray<float> Back, ImmutableArray<float> Rho);
-public sealed record CitySettingsRead(double StrengthDiffusion, double PopulationPower, int PopulationBase, double PopulationScale, double LandPriceScale, double ReplacementFactor, double MaximumPricePower, float Alpha, float Diffusion, int UpdateFrequencyHours, double LandValuePower, float BareConductivity);
+// GrowthEnabled (not ExAV): absent means enabled, so it is written only as false
+// and saves from before the switch read back unchanged.
+public sealed record CitySettingsRead(double StrengthDiffusion, double PopulationPower, int PopulationBase, double PopulationScale, double LandPriceScale, double ReplacementFactor, double MaximumPricePower, float Alpha, float Diffusion, int UpdateFrequencyHours, double LandValuePower, float BareConductivity,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? GrowthEnabled = null);
 public sealed record CityRead(int Format, CityPropertyRead[] Properties, CityStructureRead[] Structures, CityGroundRead[] Ground, CityProducerRead[] Producers, CityFenceRead[] Fences, CityHeatRead Heat, CitySettingsRead Settings, CitySearchPlanRead[] Plans, CityLandCacheRead[] LandCache, CityFenceHostRead[] FenceHosts, MixedActionRead? HeatCallback, MixedActionRead? DevelopmentCallback);
 
 // P7-28: the eleven DevelopConfigure fields in source dialog order. Every value
 // is a JSON number; the cadence is admitted as an integer by the server.
+// GrowthEnabled is the non-ExAV growth switch; absent means enabled.
 public sealed record CitySettingsValuesRead(double LandPriceScale, double MaximumPricePower, double StrengthDiffusion,
     double ReplacementFactor, double PopulationScale, double PopulationPower, double Alpha, double UpdateFrequencyHours,
-    double LandValuePower, double Diffusion, double BareConductivity);
+    double LandValuePower, double Diffusion, double BareConductivity,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? GrowthEnabled = null);
 // Compare-and-set on the complete current values; no partial assignment.
 public sealed record ConfigureCitySettingsCommand(CitySettingsValuesRead Expected, CitySettingsValuesRead Settings) : CommandPayload;
 

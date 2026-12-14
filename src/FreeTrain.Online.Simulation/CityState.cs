@@ -74,7 +74,7 @@ public sealed record CityDevelopmentSettings(double StrengthDiffusion = 0.2, dou
     int PopulationBase = 10, double PopulationScale = 0.1, double LandPriceScale = 1,
     double ReplacementFactor = 2.5, double MaximumPricePower = 0.2,
     float Alpha = 0.240f, float Diffusion = 0.99f, int UpdateFrequencyHours = 10,
-    double LandValuePower = (double)0.3f, float BareConductivity = 0.80f)
+    double LandValuePower = (double)0.3f, float BareConductivity = 0.80f, bool GrowthEnabled = true)
 {
     public void Validate()
     {

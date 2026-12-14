@@ -46,8 +46,9 @@ public static class CityWire
     private static readonly ConditionalWeakTable<CityHeatState, CityHeatRead> heat = new();
     private static CityHeatRead M(CityHeatState v) => heat.GetValue(v, h => new(h.HorizontalSize, h.VerticalSize, h.Q, h.Back, h.Rho));
     private static CityHeatState M(CityHeatRead v) => new(v.HorizontalSize, v.VerticalSize, v.Q.ToImmutableArray(), v.Back.ToImmutableArray(), v.Rho.ToImmutableArray());
-    private static CitySettingsRead M(CityDevelopmentSettings v) => new(v.StrengthDiffusion, v.PopulationPower, v.PopulationBase, v.PopulationScale, v.LandPriceScale, v.ReplacementFactor, v.MaximumPricePower, v.Alpha, v.Diffusion, v.UpdateFrequencyHours, v.LandValuePower, v.BareConductivity);
-    private static CityDevelopmentSettings M(CitySettingsRead v) => new(v.StrengthDiffusion, v.PopulationPower, v.PopulationBase, v.PopulationScale, v.LandPriceScale, v.ReplacementFactor, v.MaximumPricePower, v.Alpha, v.Diffusion, v.UpdateFrequencyHours, v.LandValuePower, v.BareConductivity);
+    // GrowthEnabled is written only when false; absent (older saves) reads as enabled.
+    private static CitySettingsRead M(CityDevelopmentSettings v) => new(v.StrengthDiffusion, v.PopulationPower, v.PopulationBase, v.PopulationScale, v.LandPriceScale, v.ReplacementFactor, v.MaximumPricePower, v.Alpha, v.Diffusion, v.UpdateFrequencyHours, v.LandValuePower, v.BareConductivity, v.GrowthEnabled ? null : false);
+    private static CityDevelopmentSettings M(CitySettingsRead v) => new(v.StrengthDiffusion, v.PopulationPower, v.PopulationBase, v.PopulationScale, v.LandPriceScale, v.ReplacementFactor, v.MaximumPricePower, v.Alpha, v.Diffusion, v.UpdateFrequencyHours, v.LandValuePower, v.BareConductivity, v.GrowthEnabled ?? true);
     public static CityRead? Read(CityGraph? graph)
     {
         if (graph == null) return null;

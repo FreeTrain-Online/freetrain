@@ -7117,6 +7117,10 @@
         },
         "bareConductivity": {
           "type": "number"
+        },
+        "growthEnabled": {
+          "type": "boolean",
+          "description": "Not an ExAV setting: false pauses automatic city development. Absent means enabled; snapshots write it only as false."
         }
       }
     },
@@ -9241,6 +9245,10 @@
         },
         "bareConductivity": {
           "type": "number"
+        },
+        "growthEnabled": {
+          "type": "boolean",
+          "description": "Not an ExAV setting: false pauses automatic city development. Absent means enabled."
         }
       }
     },

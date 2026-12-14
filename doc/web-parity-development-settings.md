@@ -128,6 +128,30 @@ base changed shows a conflict; Cancel shows the current values again.
   not game data, and reset to defaults on restart until Load. The port's help
   says they are rules of this world, saved with it.
 
+## Extension: Enable city growth
+
+Not in ExAV, which always develops. Owner request (2026-12-14): an **Enable
+city growth** checkbox at the top of the panel, checked by default. It is a
+per-world rule like the eleven values (`CityDevelopmentSettings.GrowthEnabled`).
+It is applied with Apply, Owner-only, in the same compare-and-set. Zero
+strength diffusion only nearly stops growth: an in-flight plan can still build,
+and a rejected fit's penalty can re-seed strength until midnight. So the
+switch is explicit.
+
+- While it is off, the hourly development call processes no search plan: no
+  phase or budget change, no `development` random draw, no build or rebuild.
+  The development timer, midnight strength/budget refresh, land-value
+  diffusion and deposits, construction-site progress and player placement are
+  unchanged. Turning it on again resumes each plan where it stopped, against
+  the current world (a saved Build re-runs FitPlace).
+- Wire: optional `growthEnabled` in `CitySettings` and `CitySettingsValues`.
+  Absent means enabled, and snapshots and saves write it only as `false`. Saves
+  and fixtures from before the switch are byte-identical and read as enabled.
+  The browser always sends it explicitly.
+- Presets (`freetrain.developmentPreset.v1`) keep the eleven values only, and
+  Load leaves the checkbox as it is.
+- Everyone sees "City growth is paused in this world." while it is off.
+
 ## Information
 
 Building, ownership, population and construction information stays read-only
@@ -152,12 +176,15 @@ control forces growth or shows search state.
   production SelectStruct1 using an applied price scale, with exact reopen;
   provider land-value refresh after a power change; and Owner-only host Apply
   with operator/observer, stale, static and context refusals leaving save bytes
-  unchanged, no-op, float-text compare and reopen.
+  unchanged, no-op, float-text compare and reopen. The growth-switch test
+  covers a paused hourly call leaving an accepted fit unbuilt and unchanged,
+  resume building at the next hour, exact reopen, the wire writing only
+  `false`, and stale-switch conflict.
 - `web/tests/city-settings.test.ts`: the 17 state-independent fixture checks
   mirrored in the browser, exact text, parsing, presets and EN/JA coverage.
 - `development-settings.spec.ts` (Chromium): EN Owner local error, context
   refusal, Return Apply, timer unchanged; JA narrow Observer read-only and live;
-  another Owner command makes the draft stale; Save/Load preset; backend
-  restart with exact save bytes.
+  another Owner command makes the draft stale; Save/Load preset; growth switch
+  off by Apply, shown to the JA Observer; backend restart with exact save bytes.
 - `city-rendering.spec.ts` real-site test: site and completed owner name and
   ownership rows in EN and JA.

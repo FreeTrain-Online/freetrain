@@ -74,12 +74,19 @@ Deno.test('city snapshots accept a midnight plan and a candidate awaiting its fi
  plan.scanning=space.location({h:0,v:0,z:2});
  assert.throws(()=>parseMessageValue(s));
 });
+Deno.test('city settings accept the growth switch, written only as false',()=>{
+ const s=structuredClone(literal) as Snapshot;
+ assert.equal(s.mixed!.city!.settings.growthEnabled,undefined);
+ s.mixed!.city!.settings.growthEnabled=false;
+ assert.doesNotThrow(()=>parseMessageValue(s));
+});
 Deno.test('city malformed definitions, cells, producer provenance, handles, buffers, plans, fences and bounds reject before publication',()=>{
  const mutations:((s:Snapshot)=>void)[]=[
  s=>s.mixed!.city!.structures[0].definition.contributionId='missing',s=>s.mixed!.city!.structures[0].subsidiary=null,
  s=>s.mixed!.city!.structures[3].construction[0].callback!.handlerId='wrong',s=>s.mixed!.city!.structures[3].construction[0].cell.state=4,
  s=>s.mixed!.city!.structures[3].construction[0].offset.z=1,s=>s.mixed!.city!.structures[3].caller='unknown' as never,
  s=>s.mixed!.city!.heat.q.pop(),s=>s.mixed!.city!.heat.rho[0]=-1,s=>s.mixed!.city!.settings.maximumPricePower=0,
+ s=>(s.mixed!.city!.settings as unknown as {growthEnabled:string}).growthEnabled='no',
  s=>s.mixed!.city!.producers[0].ownerId='20',s=>s.mixed!.stationGraph!.listeners[0].provider!.input='controlled',
  s=>s.mixed!.stationGraph!.listeners[0].provider!.input='city-ground',s=>s.mixed!.stationGraph!.listeners[0].provider!.population.base++,
  s=>s.mixed!.city!.plans[0].stationId='999',s=>s.mixed!.city!.plans[0].selected!.finalPrice='0',

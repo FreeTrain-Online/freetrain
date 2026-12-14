@@ -156,6 +156,50 @@ public class CitySettingsTests
             CitySettings.Apply(powered, Defaults, Defaults with { LandValuePower = 0.5 })).Message);
     }
 
+    // Not ExAV: the owner-requested "Enable city growth" switch.
+    [Fact]
+    public async Task Growth_switch_pauses_hourly_development_resumes_where_it_stopped_and_is_written_only_when_off()
+    {
+        var s = B.Scene(1979); var id = B.Id(s);
+        var off = Defaults with { GrowthEnabled = false };
+        Assert.Null(Reason(off));
+        var paused = CitySettings.Apply(B.Arm(s, 1980, B.Fitting(id, B.Selected(B.Fixed(1, 1), Site))), Defaults, off);
+        Assert.False(paused.World.City!.State.Settings.GrowthEnabled);
+        var plan = B.PlanOf(paused, id);
+        var reopened = B.Exact(paused);
+        paused.AdvanceOneMinute(); reopened.AdvanceOneMinute();
+        // The due hourly call processes nothing: no build, phase or budget change.
+        Assert.Empty(paused.World.City!.State.Structures);
+        var frozen = B.PlanOf(paused, id);
+        Assert.Equal((plan.Phase, plan.Strength, plan.Budget, plan.Selected), (frozen.Phase, frozen.Strength, frozen.Budget, frozen.Selected));
+        B.Exact(paused, reopened);
+        // Turning it back on resumes the same plan at the next hourly call.
+        var resumed = CitySettings.Apply(paused, off, Defaults);
+        B.To(resumed, 1980 + CityDevelopmentSearch.Interval + 1);
+        Assert.Single(resumed.World.City!.State.Structures);
+
+        // Wire: absent means enabled, so only false is written and older saves read as enabled.
+        var options = WireJson.CreateOptions();
+        using var host = new SessionHost(Inactive(), "owner", TerrainProfiles.Resolve, RailwayProfiles.Resolve);
+        Assert.IsType<AcceptedMessage>(await Send(host, new ConfigureCitySettingsCommand(Wire(Defaults), Wire(Defaults with { LandPriceScale = 2 }))));
+        var enabled = host.Snapshot().Mixed!.City!.Settings;
+        Assert.Null(enabled.GrowthEnabled);
+        Assert.DoesNotContain("growthEnabled", JsonSerializer.Serialize(enabled, options));
+        Assert.IsType<AcceptedMessage>(await Send(host, new ConfigureCitySettingsCommand(
+            Wire(Defaults with { LandPriceScale = 2 }), Wire(Defaults with { LandPriceScale = 2 }) with { GrowthEnabled = false })));
+        var disabled = host.Snapshot().Mixed!.City!.Settings;
+        Assert.False(disabled.GrowthEnabled);
+        Assert.Contains("\"growthEnabled\":false", JsonSerializer.Serialize(disabled, options));
+        // A stale expected switch is a conflict like any other value.
+        Assert.Equal("staleRevision", Assert.IsType<RejectedMessage>(await Send(host, new ConfigureCitySettingsCommand(
+            Wire(Defaults with { LandPriceScale = 2 }), Wire(Defaults)))).Code);
+        var bytes = await Save(host);
+        using var again = new SessionHost(SaveCodec.ReadWorld(bytes, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!,
+            "owner", TerrainProfiles.Resolve, RailwayProfiles.Resolve);
+        Assert.Equal(bytes, await Save(again));
+        Assert.False(again.Snapshot().Mixed!.City!.Settings.GrowthEnabled);
+    }
+
     static async Task<WireMessage> Send(SessionHost h, CommandPayload payload, ParticipantContext? who = null)
     {
         var task = h.Enqueue(who ?? new("owner"), new(Guid.NewGuid().ToString(), h.WorldEpoch, payload));

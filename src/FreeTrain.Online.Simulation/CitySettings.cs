@@ -9,13 +9,15 @@ namespace FreeTrain.Online.Simulation;
 // double so that a fractional or out-of-range cadence reaches admission and is
 // rejected with a reason, instead of failing earlier in a typed conversion.
 // F_PopAmpBase (10) is not a field: the dialog has no box for it.
+// GrowthEnabled is not an ExAV setting: the owner-requested "Enable city
+// growth" switch (see CityDevelopmentSearch.Hour). ExAV always develops.
 public sealed record CitySettingsCandidate(double LandPriceScale, double MaximumPricePower, double StrengthDiffusion,
     double ReplacementFactor, double PopulationScale, double PopulationPower, double Alpha, double UpdateFrequencyHours,
-    double LandValuePower, double Diffusion, double BareConductivity)
+    double LandValuePower, double Diffusion, double BareConductivity, bool GrowthEnabled = true)
 {
     public static CitySettingsCandidate From(CityDevelopmentSettings s) => new(s.LandPriceScale, s.MaximumPricePower,
         s.StrengthDiffusion, s.ReplacementFactor, s.PopulationScale, s.PopulationPower, s.Alpha, s.UpdateFrequencyHours,
-        s.LandValuePower, s.Diffusion, s.BareConductivity);
+        s.LandValuePower, s.Diffusion, s.BareConductivity, s.GrowthEnabled);
 }
 public sealed record CitySettingsIssue(ImmutableArray<string> Fields, string Reason);
 public sealed class CitySettingsRejectedException(ImmutableArray<CitySettingsIssue> issues)
@@ -67,7 +69,7 @@ public static class CitySettings
         if (issues.Count > 0) return (null, issues.ToImmutable());
         var settings = new CityDevelopmentSettings(c.StrengthDiffusion, c.PopulationPower, 10, c.PopulationScale,
             c.LandPriceScale, c.ReplacementFactor, c.MaximumPricePower, (float)c.Alpha, (float)c.Diffusion,
-            (int)c.UpdateFrequencyHours, c.LandValuePower, (float)c.BareConductivity);
+            (int)c.UpdateFrequencyHours, c.LandValuePower, (float)c.BareConductivity, c.GrowthEnabled);
         settings.Validate();
         return (settings, []);
     }
@@ -154,7 +156,7 @@ public static class CitySettings
     }
 
     // ---- Apply ----------------------------------------------------------------------
-    // Atomic replacement of all eleven values (CITY-D010): no partial assignment.
+    // Atomic replacement of all eleven values and the growth switch (CITY-D010): no partial assignment.
     // The diffusion timer keeps the interval it captured (CITY-D011); only later
     // deposits read the new cadence. Rho is not rescanned for a new bare
     // conductivity: as in the source, only later voxel changes write it.

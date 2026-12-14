@@ -97,6 +97,24 @@ test('P7-28 owner applies development settings by Return; JA narrow observer, co
   saved=await savedMixed(page);
   await assertExact(saved.city!.settings.strengthDiffusion,0.5,'preset load changes nothing until Apply');
 
+  // Not ExAV: the growth switch applies like the values and is shown to everyone.
+  const growth=input(page,'growthEnabled');
+  await expect(growth).toBeChecked();
+  await expect(page.getByTestId('development-growth-paused')).toHaveCount(0);
+  await growth.uncheck();
+  await expect(apply).toBeEnabled();
+  await apply.click();
+  await expect(page.getByTestId('development-status')).toHaveText(en.developmentApplied);
+  await expect(page.getByTestId('development-growth-paused')).toHaveText(en.developmentGrowthPaused);
+  await page.getByTestId('development-growth-paused').scrollIntoViewIfNeeded();
+  await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/development-settings-growth-paused-en.png`});
+  saved=await savedMixed(page);
+  await assertExact(saved.city!.settings.growthEnabled,false,'growth switch saved with the world');
+  await assertExact(saved.city!.settings.strengthDiffusion,0.5,'growth switch leaves the values unchanged');
+  await expect(input(peer,'growthEnabled')).not.toBeChecked();
+  await expect(input(peer,'growthEnabled')).toBeDisabled();
+  await expect(peer.getByTestId('development-growth-paused')).toHaveText(ja.developmentGrowthPaused);
+
   // Restart: the per-world values return exactly from the saved world.
   const bytes=await(await page.request.get('/api/saves/download')).body();
   await restartWorldServer(worldServer);
@@ -107,6 +125,7 @@ test('P7-28 owner applies development settings by Return; JA narrow observer, co
   await expect(input(page,'landPriceScale')).toHaveValue('1.5');
   await expect(input(page,'updateFrequencyHours')).toHaveValue('4');
   await expect(input(page,'strengthDiffusion')).toHaveValue('0.5');
+  await expect(input(page,'growthEnabled')).not.toBeChecked();
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });

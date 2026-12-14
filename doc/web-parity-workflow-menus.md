@@ -35,7 +35,7 @@ Each source menu keeps its heading, item order and items:
 | Launcher | Source menu | Items (source order) |
 | --- | --- | --- |
 | Game | File | New world · Save and restore · Leave game (Ctrl+Q) |
-| | Settings | Sound effects · Settings (with Test train colors) · View (with Show electric poles and Height cut) · City development (P9-03-A10) |
+| | Settings | Sound effects · Settings (with Test train colors) · View (with Show electric poles and Height cut) · City growth (P9-03-A10) |
 | | Help | Help · Installed plugins · About FreeTrain Online · optional-set credits |
 | View | View | Balance sheet · Sales report · Subsidiary trading · Train information (with Train tracking) · Stock holdings · Loans and deposits · Building catalog · Station list · Land value inspection · Stock market · Bank counter |
 | Railway | Railway | Track · Slope · Stations (with Footbridge) · Railway accessories · Signals · Speed limits (the three sections) · Place trains · Buy trains · Controller manager · Electric poles · Train garage · Bridge · Girder viaduct · Tunnel |

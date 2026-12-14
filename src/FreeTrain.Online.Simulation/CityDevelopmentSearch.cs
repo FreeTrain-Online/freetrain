@@ -98,11 +98,18 @@ public static class CityDevelopmentSearch
 
     // doClock at hours 1..23: Process every plan once, in station-ID order.
     // An accepted fit builds before the next plan runs, as in the source.
+    // Not in ExAV, which always develops: the owner-requested "Enable city
+    // growth" switch. While it is off, the hourly call processes no plan: no
+    // phase or budget change, no development draw, no build or rebuild. The
+    // timer, midnight strength/budget refresh and land value keep running, so
+    // turning it back on resumes every plan where it stopped, against the
+    // current world (a saved Build re-runs FitPlace). Sites already under
+    // construction still complete; placement by players is unaffected.
     private static MixedConstructionState Hour(MixedConstructionState before, Clock clock, RandomStreams random, int hour)
     {
         var draft = before.World; var state = draft.City!.State;
         var charges = new List<AccountCharge>();
-        if (!state.Plans.IsEmpty)
+        if (!state.Plans.IsEmpty && state.Settings.GrowthEnabled)
         {
             var pools = CityBuilderPools.For(draft.City.Profile);
             Func<int, int> next = random[CityDevelopment.RandomStream].Next;

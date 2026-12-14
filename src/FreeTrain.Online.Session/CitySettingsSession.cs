@@ -6,7 +6,7 @@ namespace FreeTrain.Online.Session;
 
 public sealed partial class SessionHost
 {
-    // P7-28 DevelopConfigure Apply. The eleven values are shared world rules,
+    // P7-28 DevelopConfigure Apply. The eleven values and the growth switch are shared world rules,
     // so only the Owner applies them, like the playback rate and saves.
     private string? ConfigureCitySettings(ParticipantContext participant, ConfigureCitySettingsCommand command,
         out Dictionary<string, string>? arguments)
@@ -36,5 +36,5 @@ public sealed partial class SessionHost
     }
     private static CitySettingsCandidate Candidate(CitySettingsValuesRead v) => new(v.LandPriceScale, v.MaximumPricePower,
         v.StrengthDiffusion, v.ReplacementFactor, v.PopulationScale, v.PopulationPower, v.Alpha, v.UpdateFrequencyHours,
-        v.LandValuePower, v.Diffusion, v.BareConductivity);
+        v.LandValuePower, v.Diffusion, v.BareConductivity, v.GrowthEnabled ?? true);
 }

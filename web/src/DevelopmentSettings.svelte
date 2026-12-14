@@ -2,7 +2,8 @@
  import type {CitySettingsValues} from './generated/contracts.ts';
  import type {CitySettingsDraft} from './lib/city-settings.ts';
  // Kept by the shell, like train colors, so closing the panel keeps the draft.
- export interface DevelopmentDraft {epoch:string;base:CitySettingsValues;texts:CitySettingsDraft}
+ // growthEnabled: the draft state of the non-ExAV "Enable city growth" checkbox.
+ export interface DevelopmentDraft {epoch:string;base:CitySettingsValues;texts:CitySettingsDraft;growthEnabled:boolean}
 </script>
 <script lang="ts">
  import {messages} from './lib/localization.ts';
@@ -19,7 +20,10 @@
  const editable=$derived(available&&owner&&view.connection==='ready');
  let conflict=$state(false);
  const stale=$derived(!!draft&&(conflict||draft.epoch!==view.read?.worldEpoch||!sameCitySettings(draft.base,current)));
- const changed=$derived(!!validation.values&&!!draft&&!sameCitySettings(validation.values,draft.base));
+ const growthEnabled=$derived(draft?draft.growthEnabled:current.growthEnabled!==false);
+ // Always send the switch explicitly: an absent value would mean enabled.
+ const values=$derived(validation.values?{...validation.values,growthEnabled}:undefined);
+ const changed=$derived(!!values&&!!draft&&!sameCitySettings(values,draft.base));
  const canApply=$derived(editable&&!view.pending&&!stale&&changed);
  const timer=$derived(view.read?.mixed?.city?.heatCallback);
  let status=$state<'applied'|'saved'|'loaded'|'missing'|'saveFailed'>();
@@ -32,16 +36,19 @@
   'price-window-range':'developmentReasonPriceWindow','replacement-threshold-range':'developmentReasonReplacementThreshold',
   'negative-Next-bound':'developmentReasonNegativeNextBound','invalid-Int32-Next-bound':'developmentReasonNextBound','strength-range':'developmentReasonStrength'} as const;
  const reasonText=(reason:string)=>text[reasonKeys[reason as keyof typeof reasonKeys]??'developmentReasonInvalidNumber'];
+ const started=():DevelopmentDraft=>draft??{epoch:view.read!.worldEpoch,base:current,texts:citySettingsDraft(current),
+  growthEnabled:current.growthEnabled!==false};
  function edit(field:CitySettingField,value:string){
   status=undefined;rejected=undefined;
-  const base=draft?draft:{epoch:view.read!.worldEpoch,base:current,texts:citySettingsDraft(current)};
+  const base=started();
   draft={...base,texts:{...base.texts,[field]:value}};
  }
+ function toggleGrowth(enabled:boolean){status=undefined;rejected=undefined;draft={...started(),growthEnabled:enabled};}
  function cancel(){draft=undefined;status=undefined;rejected=undefined;conflict=false;}
  async function apply(){
-  if(!canApply||!draft||!validation.values)return;
-  const submitted=draft,values=validation.values;rejected=undefined;status=undefined;
-  const ok=await model.send({kind:'configureCitySettings',expected:submitted.base,settings:values});
+  if(!canApply||!draft||!values)return;
+  const submitted=draft,settings=values;rejected=undefined;status=undefined;
+  const ok=await model.send({kind:'configureCitySettings',expected:submitted.base,settings});
   if(ok){if(draft===submitted)draft=undefined;status='applied';}
   else if(view.feedback==='staleRevision')conflict=true;
   else if(view.feedback==='invalidInput'&&view.feedbackArguments?.reason)
@@ -54,8 +61,8 @@
  function loadPreset(){
   const preset=loadCityPreset(storage);rejected=undefined;
   if(!preset){status='missing';return;}
-  const base=draft??{epoch:view.read!.worldEpoch,base:current,texts:citySettingsDraft(current)};
-  draft={...base,texts:citySettingsDraft(preset)};status='loaded';
+  // Presets hold the eleven values only; the growth checkbox keeps its state.
+  draft={...started(),texts:citySettingsDraft(preset)};status='loaded';
  }
  $effect(()=>{if(draft&&view.read&&draft.epoch!==view.read.worldEpoch)draft=undefined;});
 </script>
@@ -66,7 +73,13 @@
   {#if !owner}<p role="status" data-testid="development-owner-only">{text.developmentOwnerOnly}</p>{/if}
   {#if !view.read?.mixed?.city}<p class="hint" data-testid="development-inactive">{text.developmentInactive}</p>
   {:else if timer}<p class="hint" data-testid="development-timer">{text.developmentTimer.replace('{hours}',new Intl.NumberFormat(view.locale).format(BigInt(timer.interval)/60n))}</p>{/if}
+  {#if current.growthEnabled===false}<p role="status" data-testid="development-growth-paused">{text.developmentGrowthPaused}</p>{/if}
   <form id="development-settings-form" onsubmit={e=>{e.preventDefault();void apply();}} novalidate>
+   <fieldset disabled={!editable} data-group="growth">
+    <label class="toggle"><input type="checkbox" data-field="growthEnabled" checked={growthEnabled}
+     aria-describedby="development-growthEnabled-hint" onchange={e=>toggleGrowth(e.currentTarget.checked)}/>{text.developmentGrowthEnabled}</label>
+    <p class="hint" id="development-growthEnabled-hint">{text.developmentGrowthEnabledHelp}</p>
+   </fieldset>
    {#each citySettingGroups as group (group.id)}
     <fieldset disabled={!editable} data-group={group.id}>
      <legend>{text[labels[group.id]]}</legend>
@@ -101,6 +114,8 @@
  fieldset{border:1px solid var(--border,currentColor);border-radius:.4rem;margin:0 0 .75rem;padding:.5rem .75rem;min-width:0}
  legend{font-weight:600;padding:0 .25rem}
  input{width:100%;font-variant-numeric:tabular-nums}
+ .toggle{display:flex;align-items:center;gap:.5rem;font-weight:600}
+ .toggle input{width:auto;margin:0}
  .hint span{display:block}
  .field-error{color:var(--danger,#b3261e);margin:.1rem 0 .5rem}
  input[aria-invalid="true"]{outline:2px solid var(--danger,#b3261e)}

@@ -1351,6 +1351,10 @@ export interface CitySettings {
   updateFrequencyHours: number;
   landValuePower: number;
   bareConductivity: number;
+  /**
+   * Not an ExAV setting: false pauses automatic city development. Absent means enabled; snapshots write it only as false.
+   */
+  growthEnabled?: boolean;
 }
 export interface CitySearchPlan {
   stationId: EntityId;
@@ -2158,6 +2162,10 @@ export interface CitySettingsValues {
   landValuePower: number;
   diffusion: number;
   bareConductivity: number;
+  /**
+   * Not an ExAV setting: false pauses automatic city development. Absent means enabled.
+   */
+  growthEnabled?: boolean;
 }
 export interface StationBuildingQuery {
   expectedWorldEpoch: Counter;

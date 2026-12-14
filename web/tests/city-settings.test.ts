@@ -49,11 +49,23 @@ Deno.test('text parsing rejects grouping, empty, fractional cadence and out-of-r
  assert.equal(citySettingIssue('replacementFactor',1e100),undefined); // no invented balancing cap
 });
 
+Deno.test('the growth switch reads absent as enabled and takes part in comparison',()=>{
+ assert.equal(defaultCitySettings.growthEnabled,true);
+ const settings={...defaultCitySettings,populationBase:10};
+ assert.equal(currentCitySettings({mixed:{city:{settings:{...settings,growthEnabled:undefined}}}} as never).growthEnabled,true);
+ const paused=currentCitySettings({mixed:{city:{settings:{...settings,growthEnabled:false}}}} as never);
+ assert.equal(paused.growthEnabled,false);
+ assert(!sameCitySettings(paused,defaultCitySettings));
+ assert(sameCitySettings({...defaultCitySettings,growthEnabled:undefined},defaultCitySettings));
+ assert(!citySettingFields.includes('growthEnabled' as never));
+});
+
 Deno.test('local presets are browser-only, validated on load and never partial',()=>{
  const store=new Map<string,string>(),storage={getItem:(k:string)=>store.get(k)??null,setItem:(k:string,v:string)=>{store.set(k,v);}};
  assert.equal(loadCityPreset(storage),undefined);
- const values={...defaultCitySettings,landPriceScale:3,updateFrequencyHours:4};
- saveCityPreset(storage,values);assert.deepEqual(loadCityPreset(storage),values);
+ // Presets hold the eleven values only, never the growth switch.
+ const {growthEnabled:_,...values}={...defaultCitySettings,landPriceScale:3,updateFrequencyHours:4};
+ saveCityPreset(storage,{...values,growthEnabled:false});assert.deepEqual(loadCityPreset(storage),values);
  for(const bad of ['{',JSON.stringify({...values,updateFrequencyHours:0}),JSON.stringify({...values,extra:1}),JSON.stringify({landPriceScale:3}),'[]','null'])
   {store.set(cityPresetKey,bad);assert.equal(loadCityPreset(storage),undefined,bad);}
 });
