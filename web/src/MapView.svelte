@@ -668,8 +668,7 @@
   {#if panel === 'view'}
     <PanelFrame locale={view.locale} title={text.view} closeLabel={text.close} {onclose}>
       <div class="map-options">
-        <label>{text.heightCut}<input aria-label={text.heightCut} aria-valuetext={heightCutText(heightCut)} aria-describedby="height-cut-hint" type="range" min="0" max={view.read!.map.levels-1} bind:value={heightCut}/><span data-testid="height-cut-label">{heightCutText(heightCut)}</span></label>
-        <p class="hint" id="height-cut-hint">{text.heightCutHint}</p>
+        <label>{text.heightCut}<input aria-label={text.heightCut} aria-valuetext={heightCutText(heightCut)} type="range" min="0" max={view.read!.map.levels-1} bind:value={heightCut}/><span data-testid="height-cut-label">{heightCutText(heightCut)}</span></label>
         {#if preferenceWriteFailed('view')}<p role="alert" data-testid="preferences-save-failed">{text.preferencesSaveFailed}</p>{/if}
         <label><input type="checkbox" bind:checked={railwayDisplay.poles}/>{text.showPoles}</label>
         <label><input type="checkbox" bind:checked={railwayDisplay.speedLimits}/>{text.showSpeedLimits}</label>

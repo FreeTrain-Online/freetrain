@@ -44,7 +44,6 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   const slider=page.getByLabel(en.heightCut,{exact:true});
   await expect(slider).toHaveValue('5');await expect(slider).toHaveAttribute('aria-valuetext',en.heightCutNone);
   await expect(page.getByTestId('height-cut-label')).toHaveText(en.heightCutNone);
-  await expect(page.locator('#height-cut-hint')).toHaveText(en.heightCutHint);
   for(const [z,label] of [['3',en.heightCutSurface],['4','1'],['1','-2'],['0','-3']]){
    await slider.fill(z);await expect(page.getByTestId('height-cut-label')).toHaveText(label);await cut(page,Number(z));
   }

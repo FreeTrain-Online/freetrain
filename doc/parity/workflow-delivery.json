@@ -73,7 +73,7 @@
           "id": "P9-03-A10",
           "topic": "Settings section (owner direction 7 December)",
           "source": "View → 発展パラメータ調整 sits in the View menu; the View panel is a port addition.",
-          "port": "Game → Settings holds Settings, View and Development settings; View keeps the source order of its remaining items."
+          "port": "Game → Settings holds Settings, View and City development; View keeps the source order of its remaining items."
         },
         {
           "id": "P9-03-A11",
@@ -6303,7 +6303,7 @@
           "scope": "world-rule",
           "key": "freetrain.developmentPreset.v1",
           "portDefault": null,
-          "note": "Game → Settings → Development settings keeps the eleven values per world (Owner applies); Save/Load settings use this browser's preset (P7-28)."
+          "note": "Game → Settings → City development keeps the eleven values per world (Owner applies); Save/Load settings use this browser's preset (P7-28)."
         },
         {
           "field": "nightSpriteMode",

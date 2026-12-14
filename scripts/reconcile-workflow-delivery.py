@@ -191,7 +191,7 @@ ADAPTATIONS = [
              'one long menu was too long, and seven launchers needed 1200 px.'},
     {'id': 'P9-03-A10', 'topic': 'Settings section (owner direction 7 December)',
      'source': 'View → 発展パラメータ調整 sits in the View menu; the View panel is a port addition.',
-     'port': 'Game → Settings holds Settings, View and Development settings; View keeps the source order of its remaining items.'},
+     'port': 'Game → Settings holds Settings, View and City development; View keeps the source order of its remaining items.'},
     {'id': 'P9-03-A11', 'topic': 'Tool strip follows the ExAV toolbar (owner direction 8 December, option C)',
      'source': 'The toolbar holds 線路, 勾配, 駅, 鉄道アクセサリ, the three train buttons, 整地, 建物総合 and 撤去. 鉄橋, ガード高架, トンネル and 機関庫 are Rail items '
                'served by one SpecialPurposeRailController; 信号, 架線柱 and 速度制限 are menu-only plugins; the stadium is a Construction item.',
@@ -2224,7 +2224,7 @@ SETTINGS_OPTION_NOTES = {
     'colorvalueTrainNames': 'RGB kept; the zero alpha byte is corrected to opaque (P9-14-F001).',
     'bunkruptMessageFlag': 'Owner direction 8 December (P8-08): every rescue always reaches the news ticker, so the check box is gone.',
     'liquidPlusAtBunkrupt': 'Settings → Bankruptcy: a shared world rule, Owner applies, others read it (P8-08).',
-    'devParams': 'Game → Settings → Development settings keeps the eleven values per world (Owner applies); Save/Load settings use this '
+    'devParams': 'Game → Settings → City development keeps the eleven values per world (Owner applies); Save/Load settings use this '
                  'browser\'s preset (P7-28).',
     'nightSpriteMode': 'World-serialized in ExAV; local by owner direction (OWNER-APPEARANCE-2026-12-06, P9-D003).',
 }
