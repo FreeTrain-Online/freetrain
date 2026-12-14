@@ -656,7 +656,7 @@
       </div>
     {/if}
     <span class="sr-only" aria-live="polite" data-testid="height-cut-announcement">{view.read ? `${text.heightCut}: ${heightCutText(heightCut)}` : ''}</span>
-    {#if overviewPreference.visible && view.read && liveScene}<button class="minimap-toggle" aria-label={text.minimap} title={text.minimap} aria-expanded={overviewExpanded} aria-controls="map-overview" onclick={()=>{overviewOpen=!overviewExpanded;}}>▣</button>{/if}
+    {#if overviewPreference.visible && view.read && liveScene}<button class="minimap-toggle" aria-label={text.minimap} title={text.minimap} aria-expanded={overviewExpanded} aria-controls="map-overview" onclick={()=>{overviewOpen=!overviewExpanded;}}><ToolIcon name="minimap" /></button>{/if}
   </div>
   {#if overviewPreference.visible && view.read && liveScene && overviewExpanded}
     <!-- The STRETCH-TRAIN-STRIP would sit beside the minimap in this group. -->

@@ -56,7 +56,7 @@ deno test -A --no-check web/tests/map-overview.test.ts       # plan, content, ca
     - Home returns to the middle;
     - each step is announced ("View centred 56% across and 50% down the world").
   - The frame follows pans, zooms and tracking. Centring from the minimap releases following.
-  - The ▣ button beside the zoom controls collapses and restores it. It starts open on wide screens
+  - The folded-map button beside the zoom controls collapses and restores it. It starts open on wide screens
     and collapsed on screens under 640 px.
   - The image is rebuilt when the world, its revision or its geometry changes, at most once a
     second. Train movement alone never rebuilds it.
@@ -118,7 +118,7 @@ offers only trains, so this cannot happen; the port has no counterpart.
   most once a second, scaled to the shown size and shown as an image, with the viewport as a
   positioned frame, so the map stays the page's only `<canvas>`. Also the pointer and key handling
   and the announcement.
-- `web/src/MapView.svelte`: the minimap, its ▣ button and View switch, centring, `focusTracking`, and
+- `web/src/MapView.svelte`: the minimap, its folded-map button and View switch, centring, `focusTracking`, and
   following across a reconnection.
 - `web/src/lib/game-ui.ts` and `web/src/App.svelte`: View → Train tracking lands on the selector;
   registry entries `minimap`, `minimap-toggle` and `minimap-centre`.

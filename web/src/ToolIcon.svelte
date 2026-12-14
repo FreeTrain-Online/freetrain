@@ -6,7 +6,7 @@
   // currentColor; the source's mid-grey (#808080) is currentColor at half opacity over the
   // button, or white at half opacity over black. Land, Road and Inspect have no ExAV art
   // and are drawn in the same grid (owner direction 8 December).
-  export const toolIconNames = ['track', 'slope', 'station', 'accessory', 'trainPlacement', 'trainTrading', 'trainDiagram', 'terrain', 'buildings', 'bulldozer', 'land', 'road', 'inspect', 'followClock', 'alwaysDay', 'alwaysNight', 'players'] as const;
+  export const toolIconNames = ['track', 'slope', 'station', 'accessory', 'trainPlacement', 'trainTrading', 'trainDiagram', 'terrain', 'buildings', 'bulldozer', 'land', 'road', 'inspect', 'followClock', 'alwaysDay', 'alwaysNight', 'players', 'minimap'] as const;
   export type ToolIconName = typeof toolIconNames[number];
   export const isToolIconName = (value: string): value is ToolIconName => (toolIconNames as readonly string[]).includes(value);
 </script>
@@ -49,6 +49,8 @@
   {:else if name === 'players'}<!-- Port-drawn: the session's connected-players indicator. -->
     <path fill-opacity=".5" d="M11 1.2a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zM12.2 13.5V12A6 6 0 0 0 10 7.3 4.4 4.4 0 0 1 15.6 11.6v1.9z"/>
     <circle cx="5.8" cy="4.2" r="2.8"/><path d="M.4 14.5v-1.7a5.4 5.4 0 0 1 10.8 0v1.7z"/>
+  {:else if name === 'minimap'}<!-- Port-drawn: the minimap toggle, a tri-folded paper map with a route; the middle panel is shaded as the fold. -->
+    <path fill="#fff" stroke="currentColor" stroke-linejoin="round" d="M.5 2.5 5.5.5l5 2 5-2v12l-5 2-5-2-5 2z"/><path fill-opacity=".3" d="M5.5.5l5 2v12l-5-2z"/><path fill="none" stroke="currentColor" stroke-linejoin="round" d="M5.5.5v12M10.5 2.5v12"/><path fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" d="M2.6 11 4 7.4l4 2.2 5.2-4.4"/>
   {/if}
 </svg>
 

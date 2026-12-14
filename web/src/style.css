@@ -239,6 +239,7 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .map-navigation .zoom-level { width: calc(5ch + 10px); text-align: center; font-variant-numeric: tabular-nums; }
 .map-navigation .height-cut-control { position: relative; display: flex; }
 .map-navigation .height-cut-toggle { min-width: var(--target); justify-content: center; }
+.map-navigation .minimap-toggle { --tool-icon-width: 20px; --tool-icon-height: 19px; }
 /* Port addition: the raw cut level in a CSS-drawn circle. Unicode circled digits (⓪①..⑳) fall back to
    different fonts per range, so ⑩ and up rendered larger than ⓪..⑨. */
 .height-cut-badge { box-sizing: border-box; display: inline-grid; place-items: center; min-width: 1.9em; height: 1.9em; padding-inline: .15em; border: 1.5px solid currentColor; border-radius: 999px; font-size: .75em; line-height: 1; font-variant-numeric: tabular-nums; }
