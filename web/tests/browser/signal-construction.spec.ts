@@ -50,7 +50,8 @@ test('signal point pick, F/Escape, observer and narrow controls',async({page,bro
  try{
   await empty(page);const canvas=page.locator('canvas');await canvas.focus();await page.keyboard.press('f');await expectTask(page,'signal');
   const q=await canvas.evaluate(el=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),z=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(30+27-20)+16-cx)*z,y:r.y+r.height/2+(8*(-30+27+20)-16+8-cy)*z};});
-  await page.mouse.click(q.x,q.y);await expect(page.getByRole('button',{name:'Confirm signal change',exact:true})).toBeEnabled();const before=await save(page);
+  // A mouse hover quotes the point under the pointer (a click would place it).
+  await page.mouse.move(q.x,q.y);await expect(page.getByRole('button',{name:'Confirm signal change',exact:true})).toBeEnabled();const before=await save(page);
   await canvas.focus();await page.keyboard.press('Escape');await expect(page.getByTestId('rail-route')).toHaveCount(0);await assertExact(await save(page),before,"await save(page)");
   await page.setViewportSize({width:430,height:850});await page.getByRole('button',{name:'Preview route',exact:true}).click();await expect(page.getByRole('button',{name:'Confirm signal change',exact:true})).toBeEnabled();
   expect((await viewer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await viewer.goto('/');await ready(viewer);await expectTaskDisabled(viewer,'signal');

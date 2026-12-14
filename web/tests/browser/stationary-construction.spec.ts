@@ -78,7 +78,11 @@ test('all 54 completed variants form a live source-art gallery, with actual-type
   const after=await state(page);expect(after.mixed.voxels.some((v:any)=>v.ownerId===tall.id)).toBe(false);expect((await savedMixed(page)).accounts.transactions[0].genre).toBe('{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}');
   await page.setViewportSize({width:1280,height:900});await page.getByLabel('Track action',{exact:true}).selectOption('lay');await page.getByLabel('Auto-detect start level',{exact:true}).check();
   const point=await map(page).evaluate(el=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(30+27-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-30+27+20)-16+8-cy)*zoom};});
-  const unchanged=await save(page);await page.mouse.click(point.x,point.y);await expect(confirm).toBeEnabled();await map(page).focus();await page.keyboard.press('Escape');await expect(page.getByTestId('rail-route')).toHaveCount(0);await assertExact(await save(page),unchanged,"await save(page)");
+  // A mouse hover quotes the accessory under the pointer; Escape drops it unchanged.
+  const unchanged=await save(page);await page.mouse.move(point.x,point.y);await expect(confirm).toBeEnabled();await map(page).focus();await page.keyboard.press('Escape');await expect(page.getByTestId('rail-route')).toHaveCount(0);await assertExact(await save(page),unchanged,"await save(page)");
+  // A left click places it at once (no Confirm).
+  const placed=(await state(page)).mixed.voxels.length;await page.mouse.move(point.x+1,point.y);await page.mouse.click(point.x,point.y);
+  await expect.poll(async()=>(await state(page)).mixed.voxels.length).toBeGreaterThan(placed);
   expect((await viewer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await viewer.goto('/');await ready(viewer);await expect(viewer.getByRole('button',{name:'Railway accessories',exact:true})).toBeDisabled();
  }finally{await viewer.close();await replace(page,original);}
 });

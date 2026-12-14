@@ -1,7 +1,8 @@
 <script lang="ts">
  import {currentQuote} from './lib/quote-validity.ts';
  import {WorldSpace} from './lib/map-geometry.ts';
- import {untrack} from 'svelte';
+ import {untrack,tick} from 'svelte';
+ import {createPlacementHover} from './lib/placement-hover.ts';
  import {messages} from './lib/localization.ts';
  import {primaryAction} from './lib/primary-action.ts';
  import {bundledCatalog} from './lib/bundled-catalog.ts';
@@ -26,13 +27,24 @@
  let detectCoordinates=true;
  let result=$state<FixedCityPreview>(),status=$state<'idle'|'checking'|'ready'|'failed'|'stale'|'missing'>('idle');
  let fence=$state<string>(),submitting=false,version=0,request:AbortController|undefined;
+ let hoverKey='',hoverTimer:ReturnType<typeof setTimeout>|undefined;
  const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||view.feedback==='unresolved');
- function reset(){version++;request?.abort();fence=undefined;result=undefined;status='idle';onpreview();}
+ function reset(){clearTimeout(hoverTimer);hoverKey='';version++;request?.abort();fence=undefined;result=undefined;status='idle';onpreview();}
  export function cancelDraft(){const had=status!=='idle';reset();return had;}
  export function usesAutomaticPick(){return autoLevel;}
  function edit(){reset();}
- async function check(){
-  reset();if(blocked||!view.read)return;
+ // ExAV MultiSelectorController: onMouseMove moves the alpha-blended ghost with
+ // the pointer and onClick builds at once. A mouse hover quotes the footprint
+ // under the pointer and a left click builds it; touch and typed coordinates
+ // keep the explicit Check/Confirm review.
+ const hover=createPlacementHover({placing:()=>!blocked&&action==='place',key:()=>hoverKey,
+  clear:reset,
+  quote:(p,key,place)=>{reset();hoverKey=key;x=p.x;y=p.y;detectCoordinates=false;if(autoLevel)level=p.z;
+   if(place)void check(true);else hoverTimer=setTimeout(()=>void check(),40);},
+  ready:()=>status==='ready'&&!!result?.legal,commit:()=>void commit()});
+ export const hoverPlacement=hover.hover,placeAt=hover.place;
+ async function check(place=false){
+  const key=hoverKey;reset();hoverKey=key;if(blocked||!view.read)return;
   if(![x,y,level,floors].every(Number.isSafeInteger)||floors%4!==0||!selected){status='failed';return;}
   const read=view.read;
   if(autoLevel&&detectCoordinates&&read.terrain){
@@ -43,7 +55,7 @@
   const query=fixedCityQuery(read,{x,y,z:level},fixedCityDefinitions.find(d=>d.reference.recipeId===definitionId)!.reference,selected.kind==='half'&&action==='remove',selected.kind==='variable'?floors/4:undefined,half);
   if(!query){status='missing';return;}
   fence=fixedCityFence(read);const id=version;request=new AbortController();status='checking';
-  try{const p=await model.previewFixedCity(query,request.signal);if(id!==version||fence!==fixedCityFence(view.read)||blocked)return;result=p;status='ready';onpreview(p);}
+  try{const p=await model.previewFixedCity(query,request.signal);if(id!==version||fence!==fixedCityFence(view.read)||blocked)return;result=p;status='ready';onpreview(p);if(place&&p.legal)await commit();}
   catch{if(id===version)status='failed';}
  }
  async function commit(){
@@ -52,13 +64,13 @@
   const accepted=await model.send({kind:'editFixedCity',query:result.query,expectedCost:result.cost});submitting=false;
   // MultiSelectorController.onClick ends with randomize(): the next design of the same card.
   if(accepted&&action==='place')model.randomizeCityDesign(designs);
-  if(id!==version)return;reset();if(!accepted)status='stale';
+  if(id!==version)return;reset();if(!accepted)status='stale';else void tick().then(hover.resume);
  }
  // Derived text stays stable across snapshots; direct view reads would reset every tick.
  $effect(()=>{void text;void definitionId;void floors;void side;void direction;void color;void action;untrack(reset);});
  $effect(()=>{const p=picked;if(p)untrack(()=>{reset();x=p.x;y=p.y;detectCoordinates=false;if(autoLevel)level=p.z;void check();});});
  $effect(()=>{const current=fixedCityFence(view.read);if(fence&&(fence!==current||result&&!currentQuote(view.read,result.query))&&!submitting){reset();status='stale';}if(view.connection!=='ready'||view.role==='observer')untrack(reset);});
- $effect(()=>()=>{version++;request?.abort();onpreview();});
+ $effect(()=>()=>{clearTimeout(hoverTimer);version++;request?.abort();onpreview();});
  const reasons={invalidPlacement:'cityInvalid',...railwayReasons,stationGround:'stationGround',stationNotFound:'stationNotFound',unavailableStationBinding:'railBinding'} as const;
 </script>
 <section class="tool-card track-task city-task" use:primaryAction aria-label={text.cityTask}>

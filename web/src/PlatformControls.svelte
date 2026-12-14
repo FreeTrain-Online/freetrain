@@ -1,7 +1,8 @@
 <script lang="ts">
  import {currentQuote} from './lib/quote-validity.ts';
  import {WorldSpace,offset} from './lib/map-geometry.ts';
- import {untrack} from 'svelte';
+ import {untrack,tick} from 'svelte';
+ import {createPlacementHover} from './lib/placement-hover.ts';
  import {messages} from './lib/localization.ts';
  import {primaryAction} from './lib/primary-action.ts';
  import {stationBuildingFence} from './lib/station-building-edit.ts';
@@ -21,15 +22,25 @@
  let detectCoordinates=true;
  let result=$state<PlatformPreview>(),status=$state<'idle'|'checking'|'ready'|'failed'|'stale'|'missing'|'invalid'>('idle');
  let fence=$state<string>(),submitting=false,version=0,request:AbortController|undefined;
+ let hoverKey='',hoverTimer:ReturnType<typeof setTimeout>|undefined;
  const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||view.feedback==='unresolved');
- function reset(){version++;request?.abort();fence=undefined;result=undefined;status='idle';onpreview();}
+ function reset(){clearTimeout(hoverTimer);hoverKey='';version++;request?.abort();fence=undefined;result=undefined;status='idle';onpreview();}
  export function cancelDraft(){const had=status!=='idle';reset();return had;}
  export function isRemoving(){return action==='remove';}
  export function pickPolicy(){return wide&&action==='place'?{kind:'widePlatform' as const,direction}:{kind:'railOrGround' as const};}
  export function usesAutomaticPick(){return autoLevel;}
  function edit(){reset();}
- async function check(){
-  reset();if(blocked||!view.read)return;
+ // ExAV PlatformController: onMouseMove moves the platform ghost with the
+ // pointer and onClick builds at once. A mouse hover quotes the platform at the
+ // pointer and a left click builds it; touch and typed coordinates keep Check/Confirm.
+ const hover=createPlacementHover({placing:()=>!blocked&&action==='place',key:()=>hoverKey,
+  clear:reset,
+  quote:(p,key,place)=>{reset();hoverKey=key;x=p.x;y=p.y;detectCoordinates=false;if(autoLevel)level=p.z;
+   if(place)void check(true);else hoverTimer=setTimeout(()=>void check(),40);},
+  ready:()=>status==='ready'&&!!result?.legal,commit:()=>void commit()});
+ export const hoverPlacement=hover.hover,placeAt=hover.place;
+ async function check(place=false){
+  const key=hoverKey;reset();hoverKey=key;if(blocked||!view.read)return;
   if(![x,y,level].every(Number.isSafeInteger)){status='failed';return;}
   if(!Number.isInteger(length)||length<1||length>100){status='invalid';return;}
   const read=view.read;
@@ -43,20 +54,20 @@
   const query=at||action==='place'&&wide?widePlatformQuery(read,{x,y,z:level},direction,length,secondLane,action==='remove'):thinPlatformQuery(read,{x,y,z:level},direction,length,roof,action==='remove');
   if(!query){status='missing';return;}
   fence=stationBuildingFence(read);const id=version;request=new AbortController();status='checking';
-  try{const p=await ('secondLane' in query?model.previewWidePlatform(query,request.signal):model.previewThinPlatform(query,request.signal));if(id!==version||fence!==stationBuildingFence(view.read)||blocked)return;result=p;status='ready';onpreview(p);}
+  try{const p=await ('secondLane' in query?model.previewWidePlatform(query,request.signal):model.previewThinPlatform(query,request.signal));if(id!==version||fence!==stationBuildingFence(view.read)||blocked)return;result=p;status='ready';onpreview(p);if(place&&p.legal)await commit();}
   catch{if(id===version)status='failed';}
  }
  async function commit(){
   if(blocked||!result?.legal||status!=='ready'||fence!==stationBuildingFence(view.read))return;
   const id=version;submitting=true;
   const accepted=await model.send('secondLane' in result.query?{kind:'editWidePlatform',query:result.query,expectedCost:result.cost}:{kind:'editThinPlatform',query:result.query,expectedCost:result.cost});submitting=false;
-  if(id!==version)return;reset();if(!accepted)status='stale';
+  if(id!==version)return;reset();if(!accepted)status='stale';else void tick().then(hover.resume);
  }
  // Derived text stays stable across snapshots; direct view reads would reset every tick.
  $effect(()=>{void text;void style;void direction;untrack(reset);});
  $effect(()=>{const p=removeTarget??picked;if(p)untrack(()=>{reset();if(removeTarget)action='remove';x=p.x;y=p.y;detectCoordinates=false;if(autoLevel||removeTarget)level=p.z;void check();});});
  $effect(()=>{const current=stationBuildingFence(view.read);if(fence&&(fence!==current||result&&!currentQuote(view.read,result.query))&&!submitting){reset();status='stale';}if(view.connection!=='ready'||view.role==='observer')untrack(reset);});
- $effect(()=>()=>{version++;request?.abort();onpreview();});
+ $effect(()=>()=>{clearTimeout(hoverTimer);version++;request?.abort();onpreview();});
  const reasons={...railwayReasons,stationGround:'stationGround',platformNotFound:'platformNotFound',invalidPlatformGeometry:'platformGeometry',incompatiblePlatformRail:'platformRail',unavailableStationBinding:'railBinding'} as const;
 </script>
 <section class="platform-task" use:primaryAction aria-label={text.platformTab}>
@@ -75,6 +86,7 @@
  <label class="automatic"><input type="checkbox" bind:checked={autoLevel} onchange={()=>{detectCoordinates=true;edit();}}/>{text.railAutoLevel}</label>
  <button type="button" onclick={()=>{reset();onpick();}}>{text.platformPick}</button>
  </fieldset>
+ {#if action==='place'}<p class="hint">{text.placementHoverHelp}</p>{/if}
  <details><summary>{text.help}</summary><p class="hint">{wide?text.platformWideHelp:text.platformHelp}</p></details>
  <button disabled={blocked||status==='checking'}>{text.stationCheck}</button>
  </form>

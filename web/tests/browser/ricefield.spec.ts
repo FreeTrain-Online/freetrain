@@ -30,7 +30,8 @@ for(const ja of [false,true])test(`P7-18 ricefield ${ja?'JA phone touch':'EN key
   await expect(page.getByTestId('land-counts')).toContainText(`${t.landSelected}: 4`);await expect(page.getByTestId('land-amount')).toContainText(ja?'12,000,000':'12,000,000');await exact(original,'preview or cancellation preserves save');
   await page.getByRole('button',{name:t.cancelPreview,exact:true}).click();await expect(confirm).toBeDisabled();await exact(original,'preview or cancellation preserves save');
   // Ground/property alpha picks participate in the same two-corner workflow.
-  for(const [x,y] of [[14,12],[15,13]]){const at=await exposeMapPoint(page,await point(page,x,y));if(ja)await page.touchscreen.tap(at.x,at.y);else await page.mouse.click(at.x,at.y);}
+  // A mouse clicks the anchor and hovers the far corner; touch taps both.
+  for(const [i,[x,y]] of [[14,12],[15,13]].entries()){const at=await exposeMapPoint(page,await point(page,x,y));if(ja)await page.touchscreen.tap(at.x,at.y);else if(i)await page.mouse.move(at.x,at.y);else await page.mouse.click(at.x,at.y);}
   await expect(confirm).toBeEnabled();await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/ricefield-${locale}-review.png`});
   await page.locator('canvas').focus();expect((await owner.actionReceipt(()=>page.keyboard.press('Enter'))).type).toBe('accepted');
   let after=requireMixedState(await sessions.checkpoint(owner,'ricefield placed'),'city','stationGraph');expect(after.mixed.city.ground).toHaveLength(4);

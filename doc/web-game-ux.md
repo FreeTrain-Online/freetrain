@@ -217,6 +217,19 @@ clock changes. Confirm clears submitted geometry on success, retains a correctab
 draft on rejection, and leaves the tool selected. An uncertain outcome locks the
 submitted draft against replay; require fresh authoritative review/targeting.
 
+Placement follows ExAV's placement controllers (StructPlacementController,
+MultiSelectorController, PlatformController, StationPassagewayController,
+RectSelectorController, BorderSelectorController) with a mouse. One-point tasks
+(City buildings, the stadium, station buildings, platforms, stairs, railway
+accessories, signals, poles, slope speed markers) quote the pointed voxel as the
+pointer moves and build on a left click; after a build the outline returns under
+the resting pointer. Two-point tasks (passages, land purchase, ground cover,
+fences) take their anchor with the first click; the far end then follows the
+pointer and the second click builds. Leaving the map clears a hover quote (an
+anchor stays). Touch taps, typed coordinates and Check keep the explicit review
+and Confirm. Removal modes always confirm. [placement-hover.ts](../web/src/lib/placement-hover.ts)
+tracks the pointed target; each task owns its quote.
+
 One primary panel, one optional compact tool card, one menu and one modal are
 enough. A panel may coexist with a selected construction tool, but targeting is
 suspended, its old geometry cleared, and its tool card says “Close panel to

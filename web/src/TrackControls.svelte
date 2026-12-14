@@ -3,7 +3,8 @@
   import stationaryTypes from './generated/stationary-types.json' with {type:'json'};
   import { signalTypes, signalDirections, poleTypes, speedTypes, specialRails, type SignalType, type CatalogCategory } from './lib/building-catalog.ts';
   import ObjectProvenance from './ObjectProvenance.svelte';
-  import { untrack } from 'svelte';
+  import { untrack, tick } from 'svelte';
+  import { createPlacementHover } from './lib/placement-hover.ts';
   import { WorldSpace } from './lib/map-geometry.ts';
   import { primaryAction } from './lib/primary-action.ts';
   import type { Position, RailwayPreview, RailwayQuery } from './generated/contracts.ts';
@@ -123,9 +124,22 @@
     const id=version,query=result.query;submitting=true;
     const accepted=await model.send({kind:'editRailway',query});submitting=false;
     if(id!==version)return;
-    if(accepted)cancelDraft();
+    if(accepted){cancelDraft();if(pointTool)void tick().then(placement.resume);}
     else {reset();status='stale';}
   }
+  // ExAV's one-voxel rail controllers (accessories, signals, poles, slope speed
+  // markers) follow the mouse and place on click. With a mouse, the marker quote
+  // follows the pointer and a left click places it; touch, typed coordinates and
+  // removal keep Check/Confirm.
+  const placement=createPlacementHover({placing:()=>!blocked&&pointTool&&action==='lay',key:()=>hoverKey,
+    clear:cancelDraft,
+    quote:(p,key,place)=>{
+      reset();via=[];hovering=false;if(autoLevel)level=p.z;
+      ax=bx=p.x;ay=by=p.y;hasA=hasB=true;autoCoordinates=false;point='from';points();hoverKey=key;
+      if(place)void check(true,true);else hoverTimer=setTimeout(()=>{void check(true);},40);
+    },
+    ready:()=>status==='ready'&&!!result?.legal,commit:()=>void commit()});
+  export const hoverPlacement=placement.hover,placeAt=placement.place;
   export function hoverPosition(p?:Position){
     if((infrastructure!=='normal'&&infrastructure!=='road')||blocked||!hasA||hasB||point!=='to')return;
     if(!p){if(hovering){reset();hovering=false;points();}return;}
@@ -196,6 +210,7 @@
   <h2>{text[wording.task]}</h2>
   {#if infrastructure!=='normal'&&infrastructure!=='road'}<p>{text[wording.description]}</p>{/if}
   <p class="hint">{text[wording.help]}</p>
+  {#if pointTool&&action==='lay'}<p class="hint">{text.placementHoverHelp}</p>{/if}
   {#if multiNode}<p class="hint" data-testid="rail-nodes">{text[layingRoad?'roadNodeHelp':'railNodeHelp']} {hasA?1+via.length+(hasB?1:0):0}/10</p>{/if}
   <form onsubmit={event=>{event.preventDefault();void check();}}>
     {#if infrastructure==='stationary'}

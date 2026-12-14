@@ -4,7 +4,8 @@
  // only. Original authors, LGPL-2.1-or-later. P8-17.
  import {currentQuote} from './lib/quote-validity.ts';
  import {WorldSpace} from './lib/map-geometry.ts';
- import {untrack} from 'svelte';
+ import {untrack,tick} from 'svelte';
+ import {createPlacementHover} from './lib/placement-hover.ts';
  import {messages} from './lib/localization.ts';
  import {primaryAction} from './lib/primary-action.ts';
  import {formatMoney} from './lib/account-report.ts';
@@ -22,14 +23,25 @@
  let detectCoordinates=true;
  let result=$state<FixedCityPreview>(),status=$state<'idle'|'checking'|'ready'|'failed'|'stale'|'missing'>('idle');
  let fence=$state<string>(),submitting=false,version=0,request:AbortController|undefined;
+ let hoverKey='',hoverTimer:ReturnType<typeof setTimeout>|undefined;
  const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||view.feedback==='unresolved');
- function reset(){version++;request?.abort();fence=undefined;result=undefined;status='idle';onpreview();}
+ function reset(){clearTimeout(hoverTimer);hoverKey='';version++;request?.abort();fence=undefined;result=undefined;status='idle';onpreview();}
  export function cancelDraft(){const had=status!=='idle';reset();return had;}
  export function usesAutomaticPick(){return autoLevel;}
  // Remove mode selects the stadium itself (exact object picking).
  export function removing(){return action==='remove';}
- async function check(){
-  reset();if(blocked||!view.read)return;
+ // ExAV StructPlacementController: onMouseMove moves the alpha-blended ghost
+ // with the pointer and onClick builds at once. A mouse hover quotes the
+ // footprint under the pointer and a left click builds it; touch and typed
+ // coordinates keep the explicit Check/Confirm review.
+ const hover=createPlacementHover({placing:()=>!blocked&&action==='place',key:()=>hoverKey,
+  clear:reset,
+  quote:(p,key,place)=>{reset();hoverKey=key;x=p.x;y=p.y;detectCoordinates=false;if(autoLevel)level=p.z;
+   if(place)void check(true);else hoverTimer=setTimeout(()=>void check(),40);},
+  ready:()=>status==='ready'&&!!result?.legal,commit:()=>void commit()});
+ export const hoverPlacement=hover.hover,placeAt=hover.place;
+ async function check(place=false){
+  const key=hoverKey;reset();hoverKey=key;if(blocked||!view.read)return;
   if(![x,y,level].every(Number.isSafeInteger)){status='failed';return;}
   const read=view.read;
   if(action==='place'&&autoLevel&&detectCoordinates&&read.terrain){
@@ -39,19 +51,19 @@
   const query=stadiumQuery(read,{x,y,z:level},action==='remove');
   if(!query){status='missing';return;}
   fence=fixedCityFence(read);const id=version;request=new AbortController();status='checking';
-  try{const p=await model.previewFixedCity(query,request.signal);if(id!==version||fence!==fixedCityFence(view.read)||blocked)return;result=p;status='ready';onpreview(p);}
+  try{const p=await model.previewFixedCity(query,request.signal);if(id!==version||fence!==fixedCityFence(view.read)||blocked)return;result=p;status='ready';onpreview(p);if(place&&p.legal)await commit();}
   catch{if(id===version)status='failed';}
  }
  async function commit(){
   if(blocked||!result?.legal||status!=='ready'||fence!==fixedCityFence(view.read))return;
   const id=version;submitting=true;
   const accepted=await model.send({kind:'editFixedCity',query:result.query,expectedCost:result.cost});submitting=false;
-  if(id!==version)return;reset();if(!accepted)status='stale';
+  if(id!==version)return;reset();if(!accepted)status='stale';else void tick().then(hover.resume);
  }
  $effect(()=>{void text;void action;untrack(reset);});
  $effect(()=>{const p=picked;if(p)untrack(()=>{reset();x=p.x;y=p.y;detectCoordinates=false;if(autoLevel||action==='remove')level=p.z;void check();});});
  $effect(()=>{const current=fixedCityFence(view.read);if(fence&&(fence!==current||result&&!currentQuote(view.read,result.query))&&!submitting){reset();status='stale';}if(view.connection!=='ready'||view.role==='observer')untrack(reset);});
- $effect(()=>()=>{version++;request?.abort();onpreview();});
+ $effect(()=>()=>{clearTimeout(hoverTimer);version++;request?.abort();onpreview();});
  const reasons={invalidPlacement:'stadiumInvalid',...railwayReasons,stationGround:'stationGround',stationNotFound:'stationNotFound',unavailableStationBinding:'railBinding'} as const;
 </script>
 <section class="tool-card track-task stadium-task" use:primaryAction aria-label={text.stadiumTask}>

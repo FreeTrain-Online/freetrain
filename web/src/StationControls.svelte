@@ -14,6 +14,9 @@
  export function isRemoving(){return tab==='passage'?passage?.isRemoving():tab==='building'?false:platform?.isRemoving();}
  export function usesAutomaticPick(){return tab==='building'?building?.usesAutomaticPick():tab==='passage'?passage?.usesAutomaticPick():platform?.usesAutomaticPick();}
  export function pickPolicy(){return tab==='passage'?passage?.pickPolicy()??{kind:'thinPlatformOrGround' as const}:tab==='platform'?platform?.pickPolicy()??{kind:'railOrGround' as const}:{kind:'ground' as const};}
+ // Mouse hover/click placement on the open page (lib/placement-hover.ts).
+ export function hoverPlacement(p?:Position){(tab==='building'?building:tab==='passage'?passage:platform)?.hoverPlacement(p);}
+ export function placeAt(p:Position){return (tab==='building'?building:tab==='passage'?passage:platform)?.placeAt(p)??false;}
  export function selectBuilding(){if(tab!=='building')select('building');}
  // P9-03: Rail → 跨線橋 opens the station task on its footbridge page; P9-10 catalog
  // platform and passage cards open their pages too.

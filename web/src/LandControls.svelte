@@ -1,6 +1,7 @@
 <script lang="ts">
  import ObjectProvenance from './ObjectProvenance.svelte';
  import {untrack} from 'svelte';
+ import {createPlacementHover,placementKey} from './lib/placement-hover.ts';
  import {messages} from './lib/localization.ts';
  import {landQuery,groundCatalogDefinitions} from './lib/land-edit.ts';
  import {groundLabel,type CatalogCategory} from './lib/building-catalog.ts';
@@ -19,6 +20,7 @@
  const definitionId=$derived(view.catalogSelections.ground),fenceId=$derived(view.catalogSelections.fence);
  let result=$state<LandPreview>(),status=$state<'idle'|'checking'|'ready'|'failed'|'stale'>('idle');
  let fence:string|undefined,version=0,request:AbortController|undefined,submitting=false;
+ let hoverKey='',hoverTimer:ReturnType<typeof setTimeout>|undefined;
  const selectedGround=$derived(action==='cover'?groundCatalogDefinitions.find(d=>d.reference.recipeId===definitionId):undefined);
  const editingFence=$derived(action==='fence');
  const fenceLine=$derived(editingFence&&fenceMode==='line');
@@ -28,7 +30,7 @@
  const help=$derived(editingFence?(fenceLine?text.fenceLineHelp:text.fenceRectangleHelp):action==='bulldoze'?text.groundBulldozeHelp:selectedGround?.handler==='creek'?text.creekLandHelp:selectedGround?.handler==='vinyl'?text.vinylLandHelp:
   selectedGround?.handler==='rice'?text.ricefieldHelp:action==='cover'||action==='removeCover'?`${text.groundHelp} ${text.forestPlantHelp}`:text.landHelp);
  const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||view.feedback==='unresolved');
- function reset(){version++;request?.abort();result=undefined;status='idle';fence=undefined;onpreview();}
+ function reset(){clearTimeout(hoverTimer);hoverKey='';version++;request?.abort();result=undefined;status='idle';fence=undefined;onpreview();}
  export function cancelDraft(){const had=status!=='idle'||!!first;reset();first=undefined;return had;}
  // P9-03: Construction → 地表 / 土地売買 open this task on ground cover or trading.
  export function enter(value:'buy'|'cover'|'fence'){action=value;}
@@ -37,13 +39,30 @@
   return first||!autoLevel?{kind:'sameLevel',level}:fenceLine?{kind:'railOrGround'}:{kind:'ground'};
  }
  export function fenceAnchor(){return fenceLine?first:undefined;}
- async function check(keepLevel=false){
-  reset();if(blocked||!view.read)return;
+ function showAnchor(){
+  const p=first;if(!p)return;
+  const query=view.read&&landQuery(view.read,p,p,action,definition,fenceLine?side:undefined);
+  if(query)onpreview({query,legal:false,reason:'draft',amount:'0',cells:[],reclaimed:[],positions:[p]});
+ }
+ // ExAV RectSelectorController / BorderSelectorController: after the anchor
+ // click the selection follows the mouse, and the next click applies it. With a
+ // mouse, buying, ground cover and fences quote the area at the pointer and the
+ // second click builds; touch, typed corners and removals keep Check/Confirm.
+ const hover=createPlacementHover<{position:Position;side?:number}>({
+  placing:()=>!blocked&&!!first&&(action==='buy'||action==='cover'||editingFence),key:()=>hoverKey,
+  clear:()=>{reset();showAnchor();},
+  quote:(t,key,place)=>{reset();hoverKey=key;ex=t.position.x;ey=t.position.y;if(t.side!==undefined)side=t.side;
+   if(place)void check(editingFence,true);else hoverTimer=setTimeout(()=>void check(editingFence),40);},
+  ready:()=>status==='ready'&&!!result?.legal,commit:()=>void commit()},
+  t=>`${placementKey(t.position)}/${t.side??''}`);
+ export const hoverPlacement=hover.hover,placeAt=hover.place;
+ async function check(keepLevel=false,place=false){
+  const key=hoverKey;reset();hoverKey=key;if(blocked||!view.read)return;
   if(![ax,ay,ex,ey,level].every(Number.isSafeInteger)){status='failed';return;}
   if(autoLevel&&!keepLevel&&view.read.terrain){const s=new WorldSpace(view.read.map.width,view.read.map.height,view.read.map.levels),p={x:ax,y:ay,z:0};if(s.containsHorizontal(p)){const hv=s.storage(p);level=view.read.terrain.cells[hv.v*s.horizontalSize+hv.h].ground;}}
   const query=landQuery(view.read,{x:ax,y:ay,z:level},{x:ex,y:ey,z:level},action,definition,fenceLine?side:undefined);if(!query){status='failed';return;}
   fence=constructionFence(view.read);const id=version;request=new AbortController();status='checking';
-  try{const p=await model.previewLand(query,request.signal);if(id!==version||fence!==constructionFence(view.read)||blocked)return;result=p;status='ready';onpreview(p);}catch{if(id===version)status='failed';}
+  try{const p=await model.previewLand(query,request.signal);if(id!==version||fence!==constructionFence(view.read)||blocked)return;result=p;status='ready';onpreview(p);if(place&&p.legal)await commit();}catch{if(id===version)status='failed';}
  }
  async function commit(){
   if(blocked||status!=='ready'||!result?.legal||fence!==constructionFence(view.read))return;
@@ -57,9 +76,7 @@
    const p=pick.position;
    reset();
    if(!first){
-    first={...p};ax=ex=p.x;ay=ey=p.y;level=p.z;
-    const query=view.read&&landQuery(view.read,p,p,action,definition,fenceLine?side:undefined);
-    if(query)onpreview({query,legal:false,reason:'draft',amount:'0',cells:[],reclaimed:[],positions:[p]});
+    first={...p};ax=ex=p.x;ay=ey=p.y;level=p.z;showAnchor();
    }else{
     ex=p.x;ey=p.y;first=undefined;
     if(pick.side!==undefined)side=pick.side;
@@ -68,7 +85,7 @@
   });
  });
  $effect(()=>{const read=view.read;if(fence&&(fence!==constructionFence(read)||result&&!currentQuote(read,result.query))&&!submitting){untrack(reset);status='stale';}if(view.connection!=='ready'||view.role==='observer')untrack(cancelDraft);});
- $effect(()=>()=>{version++;request?.abort();onpreview();});
+ $effect(()=>()=>{clearTimeout(hoverTimer);version++;request?.abort();onpreview();});
  const skipped=$derived(result?.cells.filter(c=>!['buyable','sellable','placeable','removable'].includes(c.status))??[]);
  const skipReasons={outside:'landOutside',underground:'landUnderground',protected:'landProtected',owned:'landAlreadyOwned',notProperty:'landNotProperty',vacant:'landNotProperty',uneven:'groundUneven',notCover:'groundNotCover'} as const;
  const eligible=$derived(result?.cells.filter(c=>['buyable','sellable','placeable','removable'].includes(c.status))??[]);
@@ -92,7 +109,7 @@
  <label>{text.landLevel}<input aria-label={text.landLevel} type="number" bind:value={level} oninput={()=>{autoLevel=false;cancelDraft();}}/></label>
  <label><input type="checkbox" bind:checked={autoLevel} onchange={cancelDraft}/>{text.railAutoLevel}</label>
  <button type="button" onclick={()=>{cancelDraft();onpick();}}>{pickLabel}</button>
- </fieldset><p class="hint">{help}</p><button disabled={blocked||status==='checking'}>{text[editingFence?'fenceReview':groundAction?'groundCheck':'landCheck']}</button>
+ </fieldset><p class="hint">{help}</p>{#if action==='buy'||action==='cover'||editingFence}<p class="hint">{text.placementAnchorHelp}</p>{/if}<button disabled={blocked||status==='checking'}>{text[editingFence?'fenceReview':groundAction?'groundCheck':'landCheck']}</button>
  </form>
  <p role="status" data-testid="land-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:result?result.legal?text[editingFence?'fenceReviewReady':groundAction?'groundReviewReady':'cityLegal']:result.reason==='noEligibleCells'?text.landNoCells:result.reason==='moneyLimit'?text.moneyLimit:text.cityInvalid:pickLabel}</p>
  {#if result}<details><summary>{text.landSkipped}: {skipped.length}</summary><ul>{#each skipped as c}<li>{c.position.x}, {c.position.y}, {c.position.z} · {text[editingFence&&c.status==='notCover'?'fenceEmpty':skipReasons[c.status as keyof typeof skipReasons]??'landNotProperty']}</li>{/each}</ul></details>

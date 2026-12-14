@@ -28,9 +28,10 @@ for(const ja of [false,true])test(`passage ${ja?'JA narrow touch':'EN'} all mate
   await task(page,ja);const initial=await state(page),initialBytes=await save(page),confirm=page.getByRole('button',{name:ja?'通路の設置を確定':'Confirm passage',exact:true});
   await quote(page,ja);await page.getByRole('button',{name:ja?'通路のプレビューを表示':'Show passage preview',exact:true}).click();
   await page.getByRole('button',{name:ja?'地図で通路の両端を選択':'Pick passage endpoints on map',exact:true}).click();
+  // A mouse clicks the anchor and hovers the far end, whose quote follows it; touch taps both.
   for(const x of [24,27]){
    const point=await page.locator('canvas.world-canvas').evaluate((el,x)=>{const r=el.getBoundingClientRect(),[cx,cy]=el.dataset.camera!.split(',').map(Number),zoom=Number(el.dataset.zoom);return {x:r.x+r.width/2+(16*(x-19+25)+16-cx)*zoom,y:r.y+r.height/2+(8*(25-x+19)-32+8-cy)*zoom};},x);
-   const exposed=await exposeMapPoint(page,point);if(ja)await page.touchscreen.tap(exposed.x,exposed.y);else await page.mouse.click(exposed.x,exposed.y);
+   const exposed=await exposeMapPoint(page,point);if(ja)await page.touchscreen.tap(exposed.x,exposed.y);else if(x===27)await page.mouse.move(exposed.x,exposed.y);else await page.mouse.click(exposed.x,exposed.y);
   }
   await expect(confirm).toBeEnabled();await expect(page.getByLabel(ja?'通路の始点 X':'Passage start X',{exact:true})).toHaveValue('24');await expect(page.getByLabel(ja?'通路の終点 X':'Passage end X',{exact:true})).toHaveValue('27');await assertExact(await save(page),initialBytes,"await save(page)");
   await page.getByRole('button',{name:ja?'プレビューを取消':'Cancel preview',exact:true}).click();
@@ -104,10 +105,12 @@ for(const ja of [false,true])test(`stairs ${ja?'JA narrow touch':'EN'} materials
    if(material==='concrete'){
     await page.getByRole('button',{name:ja?'地図で階段の位置を選択':'Pick stair location on map',exact:true}).click();
     const point=await page.locator('canvas.world-canvas').evaluate(el=>{const r=el.getBoundingClientRect(),[cx,cy]=el.dataset.camera!.split(',').map(Number),zoom=Number(el.dataset.zoom);return {x:r.x+r.width/2+(16*(25-19+26)+16-cx)*zoom,y:r.y+r.height/2+(8*(26-25+19)-32+8-cy)*zoom};});
-    const exposed=await exposeMapPoint(page,point);if(ja)await page.touchscreen.tap(exposed.x,exposed.y);else await page.mouse.click(exposed.x,exposed.y);
+    // A mouse hover quotes the stairs under the pointer (a click would build); touch taps.
+    const exposed=await exposeMapPoint(page,point);if(ja)await page.touchscreen.tap(exposed.x,exposed.y);else await page.mouse.move(exposed.x,exposed.y);
     await expect(confirm).toBeEnabled();await expect(page.getByLabel(ja?'階段 X':'Stair X',{exact:true})).toHaveValue('25');await expect(page.getByLabel(ja?'階段 Y':'Stair Y',{exact:true})).toHaveValue('26');
    }
-   await page.getByRole('button',{name:ja?'プレビューを取消':'Cancel preview',exact:true}).click();await expect(confirm).toBeDisabled();
+   // Leaving the map drops a hover quote.
+   if(material==='concrete'&&!ja)await page.mouse.move(0,0);else await page.getByRole('button',{name:ja?'プレビューを取消':'Cancel preview',exact:true}).click();await expect(confirm).toBeDisabled();
    await stair(material);await confirm.click();await waitForExact(async()=>(await state(peer)).mixed.stationGraph.platforms[0].yards[1].outlook,{kind:'stair',material,bridge:false,upward:false},"async()=>(await state(peer)).mixed.stationGraph.platforms[0].yards[1].outlook");
    await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/stairs-${ja?'ja':'en'}-${material}.png`});
    const bytes=await save(page),now=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+now.worldEpoch,{data:bytes})).ok()).toBe(true);await ready(page,ja?'ja':'en');await assertExact(await save(page),bytes,"await save(page)");await task(page,ja);

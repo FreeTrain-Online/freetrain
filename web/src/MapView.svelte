@@ -143,7 +143,7 @@
       }).catch(()=>{if(landFetch===request)request.controller=undefined;});
     });
   });
-  let railControls=$state<{cancelDraft:()=>boolean;usesAutomaticPick:()=>boolean;isRemoving?:()=>boolean;usesSlopePick?:()=>boolean;pickPosition?:(p:Position,append?:boolean)=>void;hoverPosition?:(p?:Position)=>void}>();
+  let railControls=$state<{cancelDraft:()=>boolean;usesAutomaticPick:()=>boolean;isRemoving?:()=>boolean;usesSlopePick?:()=>boolean;pickPosition?:(p:Position,append?:boolean)=>void;hoverPosition?:(p?:Position)=>void;hoverPlacement?:(p?:Position)=>void;placeAt?:(p:Position)=>boolean}>();
   let landControls=$state<LandControls>(),landPicked=$state<{position:Position;side?:number}>(),landPreview=$state<import('./generated/contracts.ts').LandPreview>();
   let cityControls=$state<FixedCityControls>(),cityPicked=$state<Position>(),cityPreview=$state<import('./generated/contracts.ts').FixedCityPreview>();
   let stadiumControls=$state<StadiumControls>(),stadiumPicked=$state<Position>();
@@ -326,10 +326,51 @@
     // LandValueInspector.onMouseMove reports the ground under the pointer (GroundDisambiguator).
     if(landProbe&&!drag){const at=renderer?.pickLocation(p,{kind:'ground'});if(at)onlandprobe?.(at);}
     if(railway&&(tool==='build'||tool==='road')&&!drag&&!panel&&!blocked)railControls?.hoverPosition?.(tileAt(p,railLevel,camera,width,height,space));
+    if(railway&&event.pointerType==='mouse'&&!drag&&!panel&&!blocked)placementControls()?.hoverPlacement(placementTarget(p));
     if (!railway && tool !== 'inspect' && tool !== 'terrain' && !panel && !view.pending && !uncertain) {
       const raw=tileAt(p,level,camera,width,height,space);
       preview=selectedPosition??(anchor?snap(raw,anchor,snapMode):raw);dirty=true;
     }
+  }
+  // Fixed-footprint structures follow ExAV's placement controllers with a mouse:
+  // the ghost follows the pointer and a left click builds. Touch keeps tap,
+  // review and Confirm, since it has no hover.
+  // Each task decides whether it builds on click now (place mode, anchor set):
+  // when it does not, the click picks as for touch (lib/placement-hover.ts).
+  type MousePlacement={hoverPlacement(target?:any):void;placeAt(target:any):boolean};
+  function placementControls():MousePlacement|undefined{
+    if(tool==='city')return cityControls;
+    if(tool==='stadium')return stadiumControls;
+    if(tool==='station')return stationControls;
+    if(tool==='land')return landControls;
+    if(tool==='stationary'||tool==='signal'||tool==='pole'||tool==='speed')return railControls?.hoverPlacement&&railControls as MousePlacement;
+  }
+  function placementTarget(p:{x:number;y:number}){
+    if(tool==='land')return landTarget(p);
+    if(tool==='stationary'||tool==='signal'||tool==='pole'||tool==='speed')return railTarget(p);
+    const automatic=tool==='city'?cityControls?.usesAutomaticPick():tool==='stadium'?stadiumControls?.usesAutomaticPick():stationControls?.usesAutomaticPick();
+    return automatic?renderer?.pickLocation(p,tool==='station'?stationControls?.pickPolicy()??{kind:'ground'}:{kind:'ground'}):tileAt(p,railLevel,camera,width,height,space);
+  }
+  function placeWithMouse(p:{x:number;y:number}){
+    const controls=placementControls(),target=controls&&placementTarget(p);
+    return !!target&&controls!.placeAt(target);
+  }
+  function landTarget(p:{x:number;y:number}){
+    const policy=landControls?.pickPolicy()??{kind:'ground'};
+    const position=policy.kind==='sameLevel'?tileAt(p,policy.level,camera,width,height,space):renderer?.pickLocation(p,policy);
+    if(!position)return;
+    const anchor=landControls?.fenceAnchor();
+    const aligned=anchor&&alignFenceEnd(anchor,position);
+    const endpoint=aligned&&space.project(aligned);
+    const side=anchor&&aligned&&endpoint?fencePointerSide(anchor,aligned,{
+      x:Math.floor((p.x-width/2)/camera.zoom+camera.x-endpoint.x),
+      y:Math.floor((p.y-height/2)/camera.zoom+camera.y-endpoint.y),
+    }):undefined;
+    return {position,side};
+  }
+  function railTarget(p:{x:number;y:number}){
+    const normalStart=tool==='build'&&railControls?.usesAutomaticPick()&&view.read?.terrain;
+    return normalStart?pickRailwayLocation(view.read!,{x:(p.x-width/2)/camera.zoom+camera.x,y:(p.y-height/2)/camera.zoom+camera.y},heightCut,{kind:'railOrGround'}):railControls?.usesAutomaticPick()?renderer?.pickLocation(p,{kind:tool==='slope'||tool==='speed'&&railControls?.usesSlopePick?.()?'slopeOrGround':tool==='speed'?'trafficOrGround':tool==='road'?'roadOrGround':tool==='stationary'?(railControls?.isRemoving?.()?'stationaryOrGround':'ground'):'railOrGround'}):tileAt(p,railLevel,camera,width,height,space);
   }
   function paintTarget(event:PointerEvent):PaintTarget|undefined {
     const p=point(event),read=view.read;if(!read?.terrain||p.x<0||p.y<0||p.x>=width||p.y>=height)return;
@@ -389,20 +430,8 @@
     if(deploymentPicking&&!blocked){const location=renderer?.pickLocation(p,{kind:'railOrGround'});if(location)ondeploymentpick(location);}
     else if (tool === 'inspect') { onselect(renderer?.pick(p, camera.zoom)); }
     else if(tool==='terrain'&&!blocked&&!panel)pickCorner(event,false);
-    else if(railway&&tool==='land'&&!blocked&&!panel){
-      const policy=landControls?.pickPolicy()??{kind:'ground'};
-      const position=policy.kind==='sameLevel'?tileAt(p,policy.level,camera,width,height,space):renderer?.pickLocation(p,policy);
-      if(position){
-        const anchor=landControls?.fenceAnchor();
-        const aligned=anchor&&alignFenceEnd(anchor,position);
-        const endpoint=aligned&&space.project(aligned);
-        const side=anchor&&aligned&&endpoint?fencePointerSide(anchor,aligned,{
-          x:Math.floor((p.x-width/2)/camera.zoom+camera.x-endpoint.x),
-          y:Math.floor((p.y-height/2)/camera.zoom+camera.y-endpoint.y),
-        }):undefined;
-        landPicked={position,side};
-      }
-    }
+    else if(railway&&event.pointerType==='mouse'&&!blocked&&!panel&&placeWithMouse(p)){}
+    else if(railway&&tool==='land'&&!blocked&&!panel){const target=landTarget(p);if(target)landPicked=target;}
     else if(railway&&tool==='city'&&!blocked&&!panel){cityPicked=cityControls?.usesAutomaticPick()?renderer?.pickLocation(p,{kind:'ground'}):tileAt(p,railLevel,camera,width,height,space);}
     // PlacementController.isSelectable: ground while placing, the stadium itself while removing.
     else if(railway&&tool==='stadium'&&!blocked&&!panel){const hit=stadiumControls?.removing()?renderer?.pick(p,camera.zoom):undefined;
@@ -417,8 +446,7 @@
       if(!removePicked)removeControls?.cancelDraft();
     }
     else if(railway&&(tool==='road'||tool==='build'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='signal'||tool==='garage')&&!blocked&&!panel){
-      const normalStart=tool==='build'&&railControls?.usesAutomaticPick()&&view.read?.terrain;
-      const picked=normalStart?pickRailwayLocation(view.read!,{x:(p.x-width/2)/camera.zoom+camera.x,y:(p.y-height/2)/camera.zoom+camera.y},heightCut,{kind:'railOrGround'}):railControls?.usesAutomaticPick()?renderer?.pickLocation(p,{kind:tool==='slope'||tool==='speed'&&railControls?.usesSlopePick?.()?'slopeOrGround':tool==='speed'?'trafficOrGround':tool==='road'?'roadOrGround':tool==='stationary'?(railControls?.isRemoving?.()?'stationaryOrGround':'ground'):'railOrGround'}):tileAt(p,railLevel,camera,width,height,space);
+      const picked=railTarget(p);
       if((tool==='build'||tool==='road')&&picked)railControls?.pickPosition?.(picked,event.shiftKey);else railPicked=picked;
     }
     else if (!blocked && !panel && !uncertain) { void chooseTarget(tileAt(p,level,camera,width,height,space)); }
@@ -623,7 +651,7 @@
 <svelte:window onpointerdown={dismissHeightCut}/>
 
 <div class="map-viewport" class:demo={!live} inert={!live} aria-hidden={!live}>
-  <canvas bind:this={canvas} class="world-canvas" data-tool={live ? tool : undefined} style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} oncontextmenu={event => { if (live) event.preventDefault(); }} onpointercancel={cancelGesture} onlostpointercapture={cancelGesture} onpointerleave={() => { railControls?.hoverPosition?.(); if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
+  <canvas bind:this={canvas} class="world-canvas" data-tool={live ? tool : undefined} style:cursor={tool==='remove'||tool==='terrain'&&paintingMode()?'crosshair':undefined} tabindex={live ? 0 : -1} aria-label={text.mapCanvas} aria-describedby="map-help" onpointerdown={down} onpointermove={move} onpointerup={up} oncontextmenu={event => { if (live) event.preventDefault(); }} onpointercancel={cancelGesture} onlostpointercapture={cancelGesture} onpointerleave={() => { railControls?.hoverPosition?.();placementControls()?.hoverPlacement(); if (!drag) { preview = selectedPosition; dirty = true; } }} onkeydown={event => key(event, true)} onkeyup={event => key(event, false)} onblur={()=>{cancelGesture();}}></canvas>
   {#if frameStats}<output class="frame-meter" data-testid="frame-meter" aria-label={text.frameMeter}>{interpolate(text.frameRateMeter,{fps:Math.round(frameStats.fps),paint:frameStats.paintMs.toFixed(1),worst:Math.round(frameStats.worstMs)})}</output>{/if}
 </div>
 {#if live}

@@ -98,7 +98,8 @@ for(const ja of [false,true])test(`playable station ${ja?'JA narrow touch':'EN d
    await expect(canvas).not.toHaveAttribute('data-camera',camera!);
   }
   const target=await point(page,{x:16*(30-19+30)+16,y:8*19-32+8});
-  if(ja)await page.touchscreen.tap(target.x,target.y);else await page.mouse.click(target.x,target.y);
+  // A mouse hover quotes the building under the pointer (a click would build); touch taps.
+  if(ja)await page.touchscreen.tap(target.x,target.y);else await page.mouse.move(target.x,target.y);
   await expect(page.getByRole('button',{name:ja?'駅舎の建設を確定':'Confirm station building',exact:true})).toBeEnabled();
   await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-station-ghost-ready','true');
   // The authored Hakodate red roof must reach the map ghost after decoding;

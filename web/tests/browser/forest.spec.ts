@@ -28,7 +28,8 @@ for(const ja of [false,true])test(`P7-17 forest ${ja?'JA phone touch':'EN keyboa
   await expect(page.getByTestId('land-counts')).toContainText(`${t.landSelected}: 4`);await expect(page.getByTestId('land-amount')).toContainText('400');await assertExact(await bytes(page),original,"await bytes(page)");
   await page.getByRole('button',{name:t.cancelPreview,exact:true}).click();await expect(confirm).toBeDisabled();await assertExact(await bytes(page),original,"await bytes(page)");
   // Map or touch retains the existing two-corner workflow.
-  for(const [x,y] of [[14,12],[15,13]]){const at=await exposeMapPoint(page,await point(page,x,y));if(ja)await page.touchscreen.tap(at.x,at.y);else await page.mouse.click(at.x,at.y);}
+  // A mouse clicks the anchor and hovers the far corner; touch taps both.
+  for(const [i,[x,y]] of [[14,12],[15,13]].entries()){const at=await exposeMapPoint(page,await point(page,x,y));if(ja)await page.touchscreen.tap(at.x,at.y);else if(i)await page.mouse.move(at.x,at.y);else await page.mouse.click(at.x,at.y);}
   await expect(confirm).toBeEnabled();await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/forest-${locale}-review.png`});
   await page.locator('canvas').focus();await page.keyboard.press('Enter');
   await expect.poll(async()=>(await state(peer)).terrain.occupants.length).toBe(4);let after=await state(page);

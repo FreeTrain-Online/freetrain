@@ -33,11 +33,12 @@ for(const ja of [false,true])test(`P7-15 land ${ja?'JA phone touch':'EN keyboard
   await expect(page.getByTestId('land-counts')).toContainText(`${t.landSelected}: 2`);await assertExact(await bytes(page),original,"await bytes(page)");
   await page.getByRole('button',{name:t.cancelPreview,exact:true}).click();await expect(confirm).toBeDisabled();await assertExact(await bytes(page),original,"await bytes(page)");
   // Actual two-corner map selection fixes the anchor level and uses the same quote.
-  for(const [x,y] of [[14,12],[15,13]]){const p=await exposeMapPoint(page,await point(page,x,y));if(ja)await page.touchscreen.tap(p.x,p.y);else await page.mouse.click(p.x,p.y);}
+  // A mouse clicks the anchor, hovers the far corner and clicks it to buy; touch taps both and confirms.
+  let corner={x:0,y:0};for(const [i,[x,y]] of [[14,12],[15,13]].entries()){const p=corner=await exposeMapPoint(page,await point(page,x,y));if(ja)await page.touchscreen.tap(p.x,p.y);else if(i)await page.mouse.move(p.x,p.y);else await page.mouse.click(p.x,p.y);}
   await expect(confirm).toBeEnabled();await expect(page.getByTestId('land-amount')).toBeInViewport();
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/land-${locale}-preview.png`});
   const reviewed=await(await page.request.post('/api/land/preview?'+compatibility,{data:observedQuery})).json();expect(reviewed.cells.filter((c:any)=>c.status==='buyable')).toHaveLength(2);
-  const before=await state(page);await page.locator('canvas').focus();await page.keyboard.press('Enter');
+  const before=await state(page);if(ja){await page.locator('canvas').focus();await page.keyboard.press('Enter');}else await page.mouse.click(corner.x,corner.y);
   await expect.poll(async()=>(await state(peer)).mixed.city.properties.length).toBe(3);
   const after=await state(page);expect(BigInt(before.cash)-BigInt(after.cash)).toBe(BigInt(reviewed.amount));
   expect(after.mixed.city.ground).toHaveLength(1);expect(after.mixed.city.producers).toHaveLength(1);

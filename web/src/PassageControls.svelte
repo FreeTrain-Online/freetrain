@@ -1,6 +1,7 @@
 <script lang="ts">
  import {currentQuote} from './lib/quote-validity.ts';
- import {untrack} from 'svelte';
+ import {untrack,tick} from 'svelte';
+ import {createPlacementHover,placementKey} from './lib/placement-hover.ts';
  import {messages} from './lib/localization.ts';
  import {primaryAction} from './lib/primary-action.ts';
  import {stationBuildingFence} from './lib/station-building-edit.ts';
@@ -18,35 +19,49 @@
  let x=$state(0),y=$state(0),endX=$state(1),endY=$state(0),anchor=$state<Position>();
  let result=$state<PassagePreview>(),checking=$state(false),failed=$state(false),stale=$state(false);
  let fence=$state<string>(),version=0,request:AbortController|undefined;
+ let hoverKey='',hoverTimer:ReturnType<typeof setTimeout>|undefined;
  const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||view.feedback==='unresolved');
- function reset(){version++;request?.abort();fence=undefined;result=undefined;checking=false;failed=false;stale=false;onpreview();}
+ function reset(){clearTimeout(hoverTimer);hoverKey='';version++;request?.abort();fence=undefined;result=undefined;checking=false;failed=false;stale=false;onpreview();}
  function edit(){anchor=undefined;reset();}
  export function cancelDraft(){const had=!!result||checking||!!anchor;anchor=undefined;reset();return had;}
  export function isRemoving(){return action==='remove';}
  export function usesAutomaticPick(){return true;}
  export function pickPolicy(){return anchor?{kind:'sameLevel' as const,level:anchor.z}:{kind:'thinPlatformOrGround' as const};}
- async function check(){
-  reset();if(blocked||!view.read)return;
+ // Source align4To: select the dominant horizontal axis at the anchor height.
+ function aligned(p:Position,from:Position){return Math.abs(p.x-from.x)>=Math.abs(p.y-from.y)?{x:p.x,y:from.y}:{x:from.x,y:p.y};}
+ // ExAV StationPassagewayController.onMouseMove: stairs follow the pointer; a
+ // passage follows it from its anchor, and onClick builds at once. With a mouse,
+ // the first click still places the anchor; touch and typed coordinates keep Check/Confirm.
+ const hover=createPlacementHover({placing:()=>!blocked&&action==='place'&&(part==='stairs'||!!anchor),key:()=>hoverKey,
+  clear:reset,
+  quote:(p,key,place)=>{reset();hoverKey=key;
+   if(part==='stairs'){x=p.x;y=p.y;level=p.z;}else{const end=aligned(p,anchor!);endX=end.x;endY=end.y;}
+   if(place)void check(true);else hoverTimer=setTimeout(()=>void check(),40);},
+  ready:()=>!checking&&!!result?.legal,commit:()=>void commit()},
+  p=>part==='stairs'||!anchor?placementKey(p):placementKey({...aligned(p,anchor),z:anchor.z}));
+ export const hoverPlacement=hover.hover,placeAt=hover.place;
+ async function check(place=false){
+  const key=hoverKey;reset();hoverKey=key;if(blocked||!view.read)return;
   if(![x,y,endX,endY,level].every(Number.isSafeInteger)){failed=true;return;}
   const q=passageQuery(view.read,{x,y,z:level},part==='stairs'?{x,y,z:level}:{x:endX,y:endY,z:level},material,action==='remove',part);if(!q)return;
   fence=stationBuildingFence(view.read);const id=version;request=new AbortController();checking=true;
-  try{const p=await model.previewPassage(q,request.signal);if(id!==version||blocked||fence!==stationBuildingFence(view.read))return;result=p;onpreview(p);}
+  try{const p=await model.previewPassage(q,request.signal);if(id!==version||blocked||fence!==stationBuildingFence(view.read))return;result=p;onpreview(p);if(place&&p.legal)await commit();}
   catch{if(id===version)failed=true;}finally{if(id===version)checking=false;}
  }
  async function commit(){
   if(blocked||!result?.legal||fence!==stationBuildingFence(view.read))return;
-  const p=result;anchor=undefined;reset();await model.send({kind:'editPassage',query:p.query,expectedCost:p.cost});
+  const p=result;anchor=undefined;reset();const accepted=await model.send({kind:'editPassage',query:p.query,expectedCost:p.cost});
+  if(accepted)void tick().then(hover.resume);
  }
  $effect(()=>{const p=picked;if(p)untrack(()=>{
   reset();if(part==='stairs'){x=p.x;y=p.y;level=p.z;void check();return;}if(!anchor){anchor=p;x=p.x;y=p.y;level=p.z;return;}
-  // Source align4To: select the dominant horizontal axis at the anchor height.
-  if(Math.abs(p.x-anchor.x)>=Math.abs(p.y-anchor.y)){endX=p.x;endY=anchor.y;}else{endX=anchor.x;endY=p.y;}
+  const end=aligned(p,anchor);endX=end.x;endY=end.y;
   void check();
  });});
  // Derived text stays stable across snapshots; direct view reads would reset every tick.
  $effect(()=>{void text;void material;untrack(()=>{anchor=undefined;reset();});});
  $effect(()=>{if(fence&&(fence!==stationBuildingFence(view.read)||result&&!currentQuote(view.read,result.query))){reset();anchor=undefined;stale=true;}if(view.connection!=='ready'||view.role==='observer')untrack(()=>{anchor=undefined;reset();});});
- $effect(()=>()=>{version++;request?.abort();onpreview();});
+ $effect(()=>()=>{clearTimeout(hoverTimer);version++;request?.abort();onpreview();});
 </script>
 <section class="passage-task" use:primaryAction aria-label={text.passageTab}>
  <p class="hint">{part==='stairs'?text.stairSummary:text.passageSummary}</p>
@@ -67,6 +82,7 @@
  <button disabled={checking}>{text.stationCheck}</button>
  </fieldset>
  </form>
+ {#if action==='place'}<p class="hint">{text[part==='stairs'?'placementHoverHelp':'placementAnchorHelp']}</p>{/if}
  <details><summary>{text.help}</summary><p class="hint">{text.passageHelp}</p></details>
  <p role="status" data-testid="passage-status">{checking?text.checkingGeometry:failed?text.geometryFailed:stale?text.railStale:result?result.legal?(part==='stairs'?text.stairLegal:text.passageLegal):result.reason==='outside'?text.trainOutside:result.reason==='stairTarget'?text.stairTarget:result.reason==='stairNeighbor'?text.stairNeighbor:result.reason==='passageTarget'?text.passageTarget:result.reason==='moneyLimit'?text.moneyLimit:text.passageGeometry:anchor?text.passagePickEnd:part==='stairs'?text.stairPick:text.passagePick}</p>
  {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}

@@ -86,7 +86,8 @@ test('pole point pick, E/Escape, obstruction, observer and narrow controls',asyn
  try{
   await empty(page);await track(page,3,0);const canvas=page.locator('canvas');await canvas.focus();await page.keyboard.press('e');await expectTask(page,'pole');
   const q=await canvas.evaluate(el=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),z=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(30+27-20)+16-cx)*z,y:r.y+r.height/2+(8*(-30+27+20)-16+8-cy)*z};});
-  await page.mouse.click(q.x,q.y);await expect(page.getByRole('button',{name:'Confirm pole change',exact:true})).toBeEnabled();const before=await save(page);
+  // A mouse hover quotes the point under the pointer (a click would place it).
+  await page.mouse.move(q.x,q.y);await expect(page.getByRole('button',{name:'Confirm pole change',exact:true})).toBeEnabled();const before=await save(page);
   await canvas.focus();await page.keyboard.press('Escape');await expect(page.getByTestId('rail-route')).toHaveCount(0);await assertExact(await save(page),before,"await save(page)");
   await page.setViewportSize({width:430,height:850});await target(page);await expect(page.getByRole('button',{name:'Confirm pole change',exact:true})).toBeEnabled();
   await page.getByLabel('Start X',{exact:true}).fill('28');await page.getByRole('button',{name:'Preview route',exact:true}).click();await expect(page.getByRole('button',{name:'Confirm pole change',exact:true})).toBeDisabled();

@@ -51,11 +51,13 @@ for(const ja of [false,true])test(`P7-09 playable populated building ${ja?'JA na
   const baseline=await bytes(page);await quote(page,t);await assertExact(await bytes(page),baseline,"await bytes(page)");
   await expect(page.locator('canvas')).toHaveAttribute('data-city-ghost-cells','1');await page.getByRole('button',{name:t.cancelPreview,exact:true}).click();
   const ground=await exposeMapPoint(page,await point(page,{x:16*(14-11+12)+16,y:8*(12-(14-11))-32+8}));
-  if(ja)await page.touchscreen.tap(ground.x,ground.y);else await page.mouse.click(ground.x,ground.y);
+  // A mouse hover quotes the footprint under the pointer and a click builds it
+  // (ExAV MultiSelectorController); touch taps, reviews and confirms.
+  if(ja)await page.touchscreen.tap(ground.x,ground.y);else await page.mouse.move(ground.x,ground.y);
   const confirm=page.getByRole('button',{name:t.cityConfirm,exact:true});await expect(confirm).toBeEnabled();
-  await expect(page.getByTestId('city-cost')).toBeInViewport();
+  await expect(page.locator('canvas')).toHaveAttribute('data-city-ghost-cells','1');await expect(page.getByTestId('city-cost')).toBeInViewport();
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-building-${locale}-preview.png`});
-  await page.locator('canvas').focus();await page.keyboard.press('Enter');
+  if(ja){await page.locator('canvas').focus();await page.keyboard.press('Enter');}else await page.mouse.click(ground.x,ground.y);
   await expect.poll(async()=>(await state(peer)).mixed.city?.structures.length).toBe(1);
   expect((await state(page)).mixed.city.producers).toHaveLength(0);
   // Clock advancement and unrelated construction retain the reviewed quote.

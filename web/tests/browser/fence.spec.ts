@@ -49,9 +49,10 @@ for(const locale of ['en','ja'])test(`P7-20 fences ${locale} perimeter, shared e
   const operator=await sessions.observe(peer,'operator');await peer.goto('/');await ready(peer);await operator.ready();
   const initial=await bytes(page),initialJournal=(await savedMixed(page)).accounts.transactions.length;
   const confirm=button(page,t.fenceConfirm);
-  const selectPoint=async(x:number,y:number,offsetX:number,offsetY:number)=>{
+  // hover: a mouse only points at the far end, whose quote follows it (a click would build).
+  const selectPoint=async(x:number,y:number,offsetX:number,offsetY:number,hover=false)=>{
    const p=await point(page,x,y,offsetX,offsetY);
-   if(ja)await page.touchscreen.tap(p.x,p.y);else await page.mouse.click(p.x,p.y);
+   if(ja)await page.touchscreen.tap(p.x,p.y);else if(hover)await page.mouse.move(p.x,p.y);else await page.mouse.click(p.x,p.y);
   };
   const confirmByInput=async()=>{
    if(ja)return owner.actionReceipt(()=>confirm.tap());
@@ -113,7 +114,7 @@ for(const locale of ['en','ja'])test(`P7-20 fences ${locale} perimeter, shared e
   await enterFence(page,t,remover,'line');
   await button(page,t.fencePick).click();
   await selectPoint(14,12,16,6);
-  await selectPoint(16,12,16,6);
+  await selectPoint(16,12,16,6,true);
   await expect(canvas(page)).toHaveAttribute('data-fence-ghost-edges','3');
   await expect(page.getByTestId('land-amount')).toContainText('¥0');
   expect((await confirmByInput()).type).toBe('accepted');
