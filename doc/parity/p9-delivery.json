@@ -16,7 +16,7 @@
     },
     {
       "path": "doc/parity/workflow-delivery.json",
-      "sha256": "eed0cbd6d2c4aa7fa4fd5d0e51caa94a13a31b56e73881dd56d2e6fbd184b18e"
+      "sha256": "07014f126a1c33d98a429ad4aab29354a4666e9c040e7edf734b8febcf2698ad"
     },
     {
       "path": "doc/parity/localization-overlay.json",
@@ -632,9 +632,9 @@
   "options": {
     "fields": 17,
     "byScope": {
-      "local": 12,
+      "local": 11,
       "native-only": 1,
-      "retired": 2,
+      "retired": 3,
       "world-rule": 2
     },
     "storageKeys": 18
@@ -729,6 +729,7 @@
         "ja": "都市と経営",
         "sections": [
           "buildings",
+          "development",
           "reports",
           "stadium"
         ]
@@ -783,6 +784,7 @@
     ],
     "deepLinks": [
       "city.html#buildings",
+      "city.html#development",
       "city.html#reports",
       "interface.html#map",
       "interface.html#time",
@@ -931,7 +933,7 @@
     "sounds": 3,
     "icons": 2,
     "chapters": 8,
-    "sections": 27,
+    "sections": 28,
     "openItems": 12
   }
 }

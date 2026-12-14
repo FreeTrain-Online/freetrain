@@ -5,7 +5,6 @@
     "pier": {
       "image": "/assets/pier.png",
       "nightImage": "/assets/pier-night.png",
-      "tintImage": "/assets/pier-tint.png",
       "width": 32,
       "height": 32,
       "offset": 16,
@@ -47,7 +46,6 @@
     "condo-top": {
       "image": "/assets/condo-top.png",
       "nightImage": "/assets/condo-top-night.png",
-      "tintImage": "/assets/condo-top-tint.png",
       "width": 32,
       "height": 29,
       "offset": 13,
@@ -86,7 +84,6 @@
     "condo-middle": {
       "image": "/assets/condo-middle.png",
       "nightImage": "/assets/condo-middle-night.png",
-      "tintImage": "/assets/condo-middle-tint.png",
       "width": 32,
       "height": 23,
       "offset": 7,
@@ -119,7 +116,6 @@
     "condo-bottom": {
       "image": "/assets/condo-bottom.png",
       "nightImage": "/assets/condo-bottom-night.png",
-      "tintImage": "/assets/condo-bottom-tint.png",
       "width": 32,
       "height": 23,
       "offset": 7,
@@ -152,7 +148,6 @@
     "train-north": {
       "image": "/assets/train-north.png",
       "nightImage": "/assets/train-north-night.png",
-      "tintImage": "/assets/train-north-tint.png",
       "width": 32,
       "height": 32,
       "offset": 9,
@@ -194,7 +189,6 @@
     "train-east": {
       "image": "/assets/train-east.png",
       "nightImage": "/assets/train-east-night.png",
-      "tintImage": "/assets/train-east-tint.png",
       "width": 32,
       "height": 32,
       "offset": 9,
@@ -236,7 +230,6 @@
     "train-south": {
       "image": "/assets/train-south.png",
       "nightImage": "/assets/train-south-night.png",
-      "tintImage": "/assets/train-south-tint.png",
       "width": 32,
       "height": 32,
       "offset": 9,
@@ -278,7 +271,6 @@
     "train-west": {
       "image": "/assets/train-west.png",
       "nightImage": "/assets/train-west-night.png",
-      "tintImage": "/assets/train-west-tint.png",
       "width": 32,
       "height": 32,
       "offset": 9,
@@ -320,7 +312,6 @@
     "fence": {
       "image": "/assets/fence.png",
       "nightImage": "/assets/fence-night.png",
-      "tintImage": "/assets/fence-tint.png",
       "width": 32,
       "height": 32,
       "offset": 16,
@@ -362,7 +353,6 @@
     "slope": {
       "image": "/assets/slope.png",
       "nightImage": "/assets/slope-night.png",
-      "tintImage": "/assets/slope-tint.png",
       "width": 32,
       "height": 32,
       "offset": 0,

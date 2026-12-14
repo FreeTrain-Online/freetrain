@@ -19,7 +19,7 @@ const read: Snapshot = {
 const canvas = document.querySelector('canvas')!;
 const renderer = new MapRenderer(canvas, await loadImages());
 renderer.setRead(read);
-const options = { heightCut: 15, level: 1, night: false, winter: false, recolor: false, shape: 'buffer' as const, remove: false };
+const options = { heightCut: 15, level: 1, night: false, winter: false, shape: 'buffer' as const, remove: false };
 function distribution(values: number[]) {
   const sorted = [...values].sort((a,b) => a-b);
   const p = (q:number) => sorted[Math.min(sorted.length-1, Math.ceil(q*sorted.length)-1)];

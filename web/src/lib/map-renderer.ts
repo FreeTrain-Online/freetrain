@@ -36,11 +36,11 @@ export interface MapOptions {
   landValues?:import('./land-value-map.ts').LandValueOverlay;
   /** The ground cell the land value inspection last reported. */
   landProbeAt?:Position;
-  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; fleetPreview?:import('../generated/contracts.ts').FleetDeploymentCar[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; recolor: boolean; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
+  landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; fleetPreview?:import('../generated/contracts.ts').FleetDeploymentCar[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
 interface Item { position: Position; kind: 'train'|'station'|'building'|'track'|'sample'; id: string; sprite?: SpriteKey; heading?: number; shape?: Track['shape']; cut?: boolean; }
 export async function loadImages() {
   const images = new Map<string, HTMLImageElement>();
-  await Promise.all(Object.values(content.sprites).flatMap(sprite => [sprite.image,sprite.nightImage,sprite.tintImage]).map(async path => {
+  await Promise.all(Object.values(content.sprites).flatMap(sprite => [sprite.image,sprite.nightImage]).map(async path => {
     const image = new Image(); image.src=path; await image.decode(); images.set(path,image);
   }));
   return images;
@@ -411,7 +411,7 @@ export class MapRenderer {
     const sprite=(key:SpriteKey,p:Point) => {
       const s=content.sprites[key], x=p.x-16*zoom, y=p.y-(s.offset+8)*zoom;
       if (!visible(x,y,s.width*zoom,s.height*zoom,width,height)) {culled++;return false;}
-      const path=options.night?s.nightImage:options.recolor?s.tintImage:s.image;
+      const path=options.night?s.nightImage:s.image;
       ctx.drawImage(this.images.get(path)!,x,y,s.width*zoom,s.height*zoom);drawn++; return true;
     };
     for(const cell of space.ground()) {

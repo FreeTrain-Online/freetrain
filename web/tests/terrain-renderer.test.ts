@@ -775,7 +775,7 @@ Deno.test('map publications reuse equal visuals and ignore a superseded preparat
       const request=Promise.withResolvers<TerrainScene>();requests.push(request);return request.promise;
     };
     const draw=()=>renderer.draw({x:0,y:0,zoom:1},128,96,1,
-      {heightCut:5,level:1,night:false,recolor:false,shape:'eastWest',remove:false});
+      {heightCut:5,level:1,night:false,shape:'eastWest',remove:false});
     const flush=()=>new Promise(resolve=>setTimeout(resolve,0));
     try {
       renderer.setRead(read);draw();await flush();
@@ -807,7 +807,7 @@ Deno.test('map sprite changes retain the front buffer through preparation and pr
     Object.assign(renderer,{catalog:Promise.resolve(catalog),catalogHash:read.requiredPacks[0].catalogHash});
     TerrainScene.prepare=()=>new Promise(resolve=>{complete=resolve;preparationStarted.resolve();});
     const camera={x:0,y:0,zoom:1};
-    let options:MapOptions={heightCut:5,level:1,night:false,recolor:false,shape:'eastWest',remove:false};
+    let options:MapOptions={heightCut:5,level:1,night:false,shape:'eastWest',remove:false};
     const draw=()=>{images.length=0;return renderer.draw(camera,128,96,1,options);};
     const settle=()=>{for(let n=0;n<1000;n++){draw();if(!renderer.needsFrame)return;}throw new Error('Map never settled');};
     const prepared=async(next:TerrainScene)=>{
@@ -859,7 +859,7 @@ Deno.test('map half-building previews use the selected side and direction sprite
    for(const d of fixedCityDefinitions.filter(d=>d.kind==='half'))for(const side of ['back','fore'] as const)for(const direction of [0,2,4,6] as const){
     frames=[];
     const position={x:0,y:0,z:1};
-    const options:MapOptions={heightCut:5,level:1,night:false,recolor:false,shape:'eastWest',remove:false,
+    const options:MapOptions={heightCut:5,level:1,night:false,shape:'eastWest',remove:false,
      cityPreview:{query:{expectedWorldEpoch:read.worldEpoch,expectedGeometryRevision:'0',expectedMinute:read.tick,expectedContentVersion:read.contentVersion,action:'place',position,definition:d.reference,ownerId:'0',expectedOwnerRevision:'0',half:{side,direction,color:0}},legal:true,reason:null,cost:d.unitPrice,positions:[position],losses:[]}};
     for(let n=0;n<100&&!frames.length;n++){renderer.draw({x:0,y:0,zoom:1},128,96,1,options);await Promise.resolve();}
     equal(frames.length,1);

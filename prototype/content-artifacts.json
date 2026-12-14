@@ -6,7 +6,7 @@
   "files": [
     {
       "path": "web/src/generated/sprites.json",
-      "sha256": "0607821d22faaae836a3f04246a9a79f6c7779aa19081390244fb227a461af2c"
+      "sha256": "e6208fd9ff5893bfef8840ee8da8c43b9fc2066c32908891d2496874fffdf2e2"
     },
     {
       "path": "web/public/assets/COPYING.txt",
@@ -22,15 +22,11 @@
     },
     {
       "path": "web/public/assets/NOTICE.txt",
-      "sha256": "1528463db9230e5904cf2e1e0deee11526fb801d93ca971de156d9a5d3d5121f"
+      "sha256": "fbe463d79f8a91396620d3093939488b83de4be3f438fe7e67bec857b70371b1"
     },
     {
       "path": "web/public/assets/condo-bottom-night.png",
       "sha256": "1982557510004b7cedbcffca67b0e35a8e31f5f25bd7dc07e9d929683fc51512"
-    },
-    {
-      "path": "web/public/assets/condo-bottom-tint.png",
-      "sha256": "b19d8dd1b507d150684f5ebb7b1b6fab304bb46b64a8fef82e829f55fda9f51e"
     },
     {
       "path": "web/public/assets/condo-bottom.png",
@@ -41,20 +37,12 @@
       "sha256": "26781866cce89f0ecdb6df8b189e7e34a01dcb1c13d5b958cb590ba9514bca0e"
     },
     {
-      "path": "web/public/assets/condo-middle-tint.png",
-      "sha256": "5f6c62531b0ad6857c56636afa5454908bf05a41bfc4d157bc8173b085544396"
-    },
-    {
       "path": "web/public/assets/condo-middle.png",
       "sha256": "02c4bd8dd3fbe472e252cb55ee0d4fa65bbfeb6f65b8be5776d7ff3654eaaf00"
     },
     {
       "path": "web/public/assets/condo-top-night.png",
       "sha256": "2cf6b2c93039c35c84f41f7d2019e43a6f9930cd3d324123ee471c79297434d5"
-    },
-    {
-      "path": "web/public/assets/condo-top-tint.png",
-      "sha256": "7ed1cd171bfcd56aad6858d76b270013f5758bc31602bb41f3de831d8bbb643f"
     },
     {
       "path": "web/public/assets/condo-top.png",
@@ -65,20 +53,12 @@
       "sha256": "f4407f733673725977947b5fce6694979461a30533de64afa5ca51dbb654307e"
     },
     {
-      "path": "web/public/assets/fence-tint.png",
-      "sha256": "f78fa2b6c504a9a8dfb3ef051361b6cbbdcc0d70ebe0820f274c20ff2a25e659"
-    },
-    {
       "path": "web/public/assets/fence.png",
       "sha256": "04f369a47d41cb2ed087861bf82f5f412a680ad6647dfedeaf399d83027c7c24"
     },
     {
       "path": "web/public/assets/pier-night.png",
       "sha256": "73c0ad8b11bd1628d6f5e2f7eebd94ee2f11dfb5a32c0ddb62cf326fff0abfe5"
-    },
-    {
-      "path": "web/public/assets/pier-tint.png",
-      "sha256": "5f013bf69796f04edf5a88ae2ad03ab5a01e2243fb5f61a0da561d4c70e811b3"
     },
     {
       "path": "web/public/assets/pier.png",
@@ -89,20 +69,12 @@
       "sha256": "21a7ffe4d4a5f2586060e15f3a30c7c584d6cf97d6434eb6291e2dd7cc295893"
     },
     {
-      "path": "web/public/assets/slope-tint.png",
-      "sha256": "e009f3c50606949322fdab557fb2bdbaddaf0d894f58c46778de0dab8e48fe35"
-    },
-    {
       "path": "web/public/assets/slope.png",
       "sha256": "c4281707b48c9ae6ad6becb5019556899d83138d0face1b04a44f7789e06e7a2"
     },
     {
       "path": "web/public/assets/train-east-night.png",
       "sha256": "92aaa5a9898de1d709f1f6fca2268754e3a706dec57163c70e060f698ec64f91"
-    },
-    {
-      "path": "web/public/assets/train-east-tint.png",
-      "sha256": "0df404e941f74fc5386c3a01c70ed915e9ec06411ed10963da3f873e0e3f379a"
     },
     {
       "path": "web/public/assets/train-east.png",
@@ -113,10 +85,6 @@
       "sha256": "18a413d2427727ba81335e834c1314085a4f44b355aa536fcda1d59b874a3da9"
     },
     {
-      "path": "web/public/assets/train-north-tint.png",
-      "sha256": "a1cdadaac811f4e6ae5b6c9ad052dc32874647e2036d509d2bdae156eb00f056"
-    },
-    {
       "path": "web/public/assets/train-north.png",
       "sha256": "e9db98b41e6b82b81f026d246e427209259d8ae9adf2eb627032a16bab590c89"
     },
@@ -125,20 +93,12 @@
       "sha256": "18a413d2427727ba81335e834c1314085a4f44b355aa536fcda1d59b874a3da9"
     },
     {
-      "path": "web/public/assets/train-south-tint.png",
-      "sha256": "a1cdadaac811f4e6ae5b6c9ad052dc32874647e2036d509d2bdae156eb00f056"
-    },
-    {
       "path": "web/public/assets/train-south.png",
       "sha256": "e9db98b41e6b82b81f026d246e427209259d8ae9adf2eb627032a16bab590c89"
     },
     {
       "path": "web/public/assets/train-west-night.png",
       "sha256": "92aaa5a9898de1d709f1f6fca2268754e3a706dec57163c70e060f698ec64f91"
-    },
-    {
-      "path": "web/public/assets/train-west-tint.png",
-      "sha256": "0df404e941f74fc5386c3a01c70ed915e9ec06411ed10963da3f873e0e3f379a"
     },
     {
       "path": "web/public/assets/train-west.png",

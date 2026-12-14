@@ -12,7 +12,6 @@ fence*, slope*: FreeTrain core/res/ConstructionFence.bmp and ugslope.bmp
 
 Converted to cropped RGBA PNG with upper-left color-key alpha and source offsets.
 Night variants use core/framework/graphics/ColorMap.cs palette rules.
-Tint variants are an authored red/green channel swap, not historical variants.
 Sources, hashes and alpha masks: web/src/generated/sprites.json.
 Reproduce: deno task --cwd web import:content (Python 3 standard library).
 

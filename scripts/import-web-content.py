@@ -76,11 +76,8 @@ def main():
         mask = [''.join('1' if p[3] else '0' for p in rgba[j*w:(j+1)*w]) for j in range(h)]
         lights = {(8,0,0):(255,8,8), (0,8,0):(252,243,148), (0,0,8):(255,227,99)}
         night = [(*lights.get(p[:3], tuple(v//4 for v in p[:3])),p[3]) for p in rgba]
-        # Authored recolor variant: swap red/green channels; preserve alpha.
-        tint = [(p[1],p[0],p[2],p[3]) for p in rgba]
         write(OUT/(name+'-night.png'),png(w,h,night))
-        write(OUT/(name+'-tint.png'),png(w,h,tint))
-        sprites[name] = dict(image='/assets/'+image, nightImage='/assets/'+name+'-night.png', tintImage='/assets/'+name+'-tint.png', width=w,height=h,offset=offset,mask=mask)
+        sprites[name] = dict(image='/assets/'+image, nightImage='/assets/'+name+'-night.png', width=w,height=h,offset=offset,mask=mask)
         source = str(path.relative_to(ROOT))
         if not any(s['path'] == source for s in sources): sources.append(dict(path=source,sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
     ayase = ROOT/'plugins/org.kohsuke.freetrain.structure.ayase'

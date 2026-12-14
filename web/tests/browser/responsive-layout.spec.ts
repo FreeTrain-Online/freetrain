@@ -13,7 +13,7 @@ test('fixed viewport, persistent canvas and overlay-independent camera at target
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({ width: 1280, height: 720 });
   const sprites=JSON.parse(readFileSync('src/generated/sprites.json','utf8')).sprites;
-  const mapPaths=Object.values(sprites).flatMap((s:any)=>[s.image,s.nightImage,s.tintImage]);
+  const mapPaths=Object.values(sprites).flatMap((s:any)=>[s.image,s.nightImage]);
   await page.addInitScript((mapPaths: string[]) => {
     const testWindow = window as unknown as { mapDecodes: number }; testWindow.mapDecodes = 0;
     const decode = HTMLImageElement.prototype.decode;

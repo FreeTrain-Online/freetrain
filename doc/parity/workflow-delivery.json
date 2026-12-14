@@ -6601,12 +6601,6 @@
           "owner": "P9-05"
         },
         {
-          "control": "Recolor",
-          "panel": "view",
-          "scope": "page",
-          "owner": "P5 train colours"
-        },
-        {
           "control": "Train information and tracking",
           "panel": "view",
           "scope": "page",

@@ -2273,7 +2273,6 @@ SETTINGS_PORT = [
     {'control': 'Show speed limits', 'panel': 'view', 'scope': 'local', 'owner': 'P9-14-A06 (port addition)'},
     {'control': 'Show minimap', 'panel': 'view', 'scope': 'local', 'owner': 'P9-07'},
     {'control': 'Day/night, Season', 'panel': 'view', 'scope': 'local', 'owner': 'P9-05'},
-    {'control': 'Recolor', 'panel': 'view', 'scope': 'page', 'owner': 'P5 train colours'},
     {'control': 'Train information and tracking', 'panel': 'view', 'scope': 'page', 'owner': 'P9-07'},
 ]
 SETTINGS_ADAPTATIONS = [
