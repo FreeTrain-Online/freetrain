@@ -58,7 +58,6 @@
 <section class="balance-sheet" aria-label={text.balanceSheet} data-testid="balance-sheet" aria-busy={mixed&&!current}>
  {#if !mixed}<p role="status">{text.accountNotMixed}</p>
  {:else}
-  <p class="adaptation" data-testid="balance-adaptation">{text.balanceAdaptation}</p>
   <div class="boxes">
    <table data-testid="balance-assets" aria-labelledby="balance-assets-title">
     <thead><tr><th scope="col" id="balance-assets-title">{text.balanceAssets}</th>
@@ -91,7 +90,6 @@
  {/if}
 </section>
 <style>
- .adaptation{font-style:italic}
  .boxes{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-start}
  .boxes table{flex:1 1 15rem;min-width:0;border-collapse:collapse;font-variant-numeric:tabular-nums}
  .boxes thead th,.boxes thead td{font-weight:700;border:1px solid var(--border,currentColor);padding:.35em .4em}

@@ -194,16 +194,16 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
    ['plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs',en.sharesMarket],['menuItem_trainTracking',en.trainInformation],['menuItem_option',en.settings]] as const){
    await choose(page,en,source);await expect(page.locator('#primary-panel h2')).toHaveText(heading);
   }
-  // The Train information panel replaces the View panel's train section (P9-03-A14).
+  // The Train information panel replaces the Display panel's train section (P9-03-A14).
   await choose(page,en,'menuItem_trainTracking');await expect(page.locator('#primary-panel').getByLabel(en.trainSelect,{exact:true})).toBeVisible();
-  await choose(page,en,'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide');await expect(page.locator('#primary-panel h2')).toHaveText(en.view);
+  await choose(page,en,'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide');await expect(page.locator('#primary-panel h2')).toHaveText(en.display);
   await expect(page.locator('#primary-panel .train-information')).toHaveCount(0);
   await expect(page.getByLabel(en.showPoles,{exact:true})).toBeVisible();
 
   // 5. Ctrl+M focuses the one map view from a panel field (modifiers: menu-registry.test.ts).
   await page.getByLabel(en.showPoles,{exact:true}).focus();
   await page.keyboard.press('Control+m');await expect(page.locator('canvas')).toBeFocused();
-  await expect(page.locator('#primary-panel h2')).toHaveText(en.view);
+  await expect(page.locator('#primary-panel h2')).toHaveText(en.display);
   // Keyboard: Enter opens a launcher's menu; arrows, Home and End move inside it;
   // Left/Right move to the neighbouring menu; Escape returns to its launcher.
   const file=page.locator('.menu-bar [data-menu-launcher="game"]');

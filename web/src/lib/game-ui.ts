@@ -1,7 +1,7 @@
 import type { messages } from './localization.ts';
 export type Tool = 'land' | 'city' | 'stadium' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road';
 export const panels = {
-  newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'view',
+  newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'display',
   stations: 'stationList', trains: 'trainInformation', landValue: 'menuLandValue', settings: 'settings', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'help',
 } as const satisfies Record<string, keyof typeof messages.en>;
 export type Panel = keyof typeof panels;
@@ -57,7 +57,7 @@ export const registry = {
   fleet: { kind: 'panel', panel: 'fleet', labelKey: 'fleet', icon: 'window', availability: 'live' },
   newWorld: { kind: 'panel', panel: 'newWorld', labelKey: 'newWorld', icon: 'window', availability: 'owner-save' },
   saves: { kind: 'panel', panel: 'saves', labelKey: 'saves', icon: 'window', availability: 'live' },
-  view: { kind: 'panel', panel: 'view', labelKey: 'view', icon: 'window', availability: 'live' },
+  view: { kind: 'panel', panel: 'view', labelKey: 'display', icon: 'window', availability: 'live' },
   settings: { kind: 'panel', panel: 'settings', labelKey: 'settings', icon: 'window', availability: 'live' },
   development: { kind: 'panel', panel: 'development', labelKey: 'developmentSettings', icon: 'window', availability: 'live' },
   accounts: { kind: 'panel', panel: 'accounts', labelKey: 'accountSummary', icon: 'window', availability: 'live' },
@@ -325,7 +325,7 @@ const panel = (source: string | readonly string[], labelKey: keyof typeof messag
 // Owner direction 9 December (P9-03-A14): items that duplicated another item or a panel
 // fold into it. Map goes (one map view per page, P9-D007; Ctrl+M still focuses it);
 // Train information and Train tracking open their own Train information panel; Show
-// electric poles and Height cut fold into Settings → View; Test train colors into Settings.
+// electric poles and Height cut fold into Settings → Display; Test train colors into Settings.
 export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof messages.en; hideHeading?: true; items: readonly MenuItem[] }[] = [
   { id: 'file', labelKey: 'menuFile', hideHeading: true, items: [
     panel('menuItem_File_New', 'newWorld', 'newWorld'),
@@ -386,11 +386,11 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     { sources: ['menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect'], labelKey: 'soundEffects', target: { kind: 'sound' } },
     // 試験列車の色設定 is the Settings panel's train colors section (P9-03-A14).
     panel(['menuItem_option', 'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs'], 'settings', 'settings'),
-    // Owner direction 7 December (P9-03-A10): the View panel and ExAV's View →
-    // 発展パラメータ調整 are settings, so they sit here. 架線柱を非表示 is a View panel
+    // Owner direction 7 December (P9-03-A10): the Display panel and ExAV's View →
+    // 発展パラメータ調整 are settings, so they sit here. 架線柱を非表示 is a Display panel
     // control (P9-D007, P9-03-A14). Owner direction 14 December: the height-cut items have
     // no menu item; the map navigation's height-cut button replaces them (P9-06-A01).
-    panel(['port:view', 'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide'], 'view', 'view'),
+    panel(['port:view', 'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide'], 'display', 'view'),
     panel('core/world/development/DevelopConfigurePlugin.cs', 'developmentSettings', 'development'),
   ] },
   { id: 'help', labelKey: 'help', items: [
@@ -415,7 +415,7 @@ export const menuBar: readonly { id: MenuBarId; labelKey: keyof typeof messages.
 export const menuBarOf = (group: MenuGroupId) => menuBar.find(entry => entry.groups.includes(group))!;
 // Source toolbar buttons and their menu equivalents (MAN-A01). The port's tool
 // strip carries the same tasks; Time and day/night stay in the command bar and
-// View panel (P9-04/P9-05), as ExAV gives them no menu item.
+// Display panel (P9-04/P9-05), as ExAV gives them no menu item.
 export const toolbarMenu = {
   build: 'menuItem_RailRoadConstruction', slope: 'menuItem_SlopeRailRoad', station: 'menuItem_Platform',
   stationary: 'menuItem_railStationary', terrain: 'menuItem_terrain', city: 'plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs',

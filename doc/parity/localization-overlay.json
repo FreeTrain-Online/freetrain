@@ -746,7 +746,7 @@
         "heightCut"
       ],
       "source": "MAN-O12; P9-06",
-      "decision": "ExAV's ハイトカット menu and window are the View panel's Height cut slider (P9-D007)."
+      "decision": "ExAV's ハイトカット menu and window are the Display panel's Height cut slider (P9-D007)."
     },
     {
       "id": "height-cut-none",
@@ -8158,7 +8158,7 @@
     },
     {
       "path": "web/src/locales/glossary.json",
-      "sha256": "77e88a99d6e2b1efc6f3bd114ce2074a20ae106e64ce72305e5530d89e694ea3"
+      "sha256": "59df53c73d055199fce29699fb0c2cd1e2d1bffdd9ca53d8fc27ab432082858a"
     }
   ]
 }

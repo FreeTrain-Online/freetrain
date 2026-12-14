@@ -22,7 +22,7 @@ export interface Appearance { season: Season; night: boolean }
 export const seasons: readonly Season[] = ['spring', 'summer', 'autumn', 'winter']; // Season enum order
 export const dayNightChoices: readonly DayNightChoice[] = ['followClock', 'alwaysDay', 'alwaysNight'];
 export const seasonChoices: readonly SeasonChoice[] = ['followCalendar', ...seasons];
-// Locale keys for the View panel choices (source tooltips 昼と夜 / 常に昼 / 常に夜).
+// Locale keys for the Display panel choices (source tooltips 昼と夜 / 常に昼 / 常に夜).
 export const dayNightLabelKeys = { followClock: 'dayNightFollowClock', alwaysDay: 'dayNightAlwaysDay', alwaysNight: 'dayNightAlwaysNight' } as const;
 export const seasonLabelKeys = { followCalendar: 'seasonFollowCalendar', spring: 'seasonSpring', summer: 'seasonSummer', autumn: 'seasonAutumn', winter: 'seasonWinter' } as const;
 export const defaultAppearanceChoice: AppearanceChoice = { dayNight: 'followClock', season: 'followCalendar' };

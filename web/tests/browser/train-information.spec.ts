@@ -23,7 +23,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} information, local labe
  await info.getByRole('button',{name:text.trainMove,exact:true}).click();await expect(canvas).toHaveAttribute('data-following-train','');
  await info.getByRole('button',{name:text.trainFollow,exact:true}).click();await expect(canvas).toHaveAttribute('data-following-train',train.id);
  const decodes=await page.evaluate(()=>(window as any).__decodes);
- // Train names are View panel options; the train section is its own panel (P9-03-A14).
+ // Train names are Display panel options; the train section is its own panel (P9-03-A14).
  await openPanel(page,'view',locale);await page.getByLabel(text.trainNamesVisible,{exact:true}).check();await page.getByLabel(text.trainNameFont,{exact:true}).selectOption('monospace');
  await page.getByLabel(text.trainNameSize,{exact:true}).fill('14');await page.getByLabel(text.trainNameSize,{exact:true}).press('Tab');await page.getByLabel(text.trainNameColor,{exact:true}).fill('#12abcd');
  expect(await page.evaluate(()=>(window as any).__decodes)).toBe(decodes);await assertExact(await(await page.request.get('/api/saves/download')).body(),bytes,"await(await page.request.get('/api/saves/download')).body()");

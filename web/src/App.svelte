@@ -181,7 +181,7 @@
   let launcher: HTMLElement | undefined;
   let deploymentPicking=$state(false),deploymentPicked=$state<import('./generated/contracts.ts').Position>(),deploymentPreview=$state<import('./generated/contracts.ts').FleetDeploymentPreview>();
   let fleetControls=$state<FleetControls>(), fleetTab=$state<FleetTab>('purchase');
-  // P9-05 appearance, shared by the View panel and the game time's day/night sub-panel (P9-05-A07).
+  // P9-05 appearance, shared by the Display panel and the game time's day/night sub-panel (P9-05-A07).
   let appearanceChoice = $state(loadAppearanceChoice());
   let inspectorFleetControls=$state<FleetDeploymentControls>();
   let platformProperties=$state<PlatformProperties>(),platformDirty=$state(false),platformCanApply=$state(false),platformDraft=$state('');
@@ -626,7 +626,7 @@
       </div>
     </div>
   {/if}
-  <main class="map-stage" class:fleet-open={panel==='fleet'} class:right-panel={panel==='session'||panel==='inspector'||panel==='catalog'} class:wide-panel={panel==='shares'||panel==='holdings'} class:fleet-picking={panel==='fleet'&&deploymentPicking} class:with-catalog={live && catalogOpen && !panel}>
+  <main class="map-stage" class:fleet-open={panel==='fleet'} class:right-panel={panel==='session'||panel==='inspector'||panel==='catalog'} class:wide-panel={panel==='shares'||panel==='holdings'||panel==='accounts'||panel==='market'||panel==='bankbook'} class:fleet-picking={panel==='fleet'&&deploymentPicking} class:with-catalog={live && catalogOpen && !panel}>
     <MapView bind:followingTrainId deploymentPicking={deploymentPicking&&panel==='fleet'} {deploymentPreview} ondeploymentpick={p=>{deploymentPicked={...p};}} landProbe={panel==='landValue'} landProbeAt={panel==='landValue'?landProbe:undefined} onlandprobe={p=>{if(landProbe?.x!==p.x||landProbe?.y!==p.y||landProbe?.z!==p.z)landProbe={...p};}} onsecondary={inspectInformation} bind:this={map} {model} view={{ ...view, pending: view.pending || saveBusy || synchronizing }} {live} {panel} inputSuspended={synchronizing || !!menu || !!navigation || dialogOpen} selection={mapSelection} onfleet={openFleet} fleetTab={panel === 'fleet' ? fleetTab : undefined} bind:appearanceChoice ontool={requestTool} bind:tool bind:renderState onselect={select} onclose={closePanel} onclock={clock} onpassage={()=>{if(catalogCategory!=='passage')catalogOpen=false;}} oncatalog={showCatalog}>
       {#snippet ticker()}{#if messagePreferences.ticker}<NewsTicker lines={tickerLines} latestKind={messageState.history[0]?.kind} {text}/>{/if}{/snippet}
     </MapView>

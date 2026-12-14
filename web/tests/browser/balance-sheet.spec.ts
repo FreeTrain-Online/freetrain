@@ -54,12 +54,9 @@ test('P8-21 balance sheet: EN Owner and JA narrow Observer read the independentl
   expect((await peer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);
   await peer.goto('/');await ready(peer,'ja');
 
-  // Both roles open the read-only sheet from the Game menu; it is labelled as an
-  // adaptation and offers no command.
+  // Both roles open the read-only sheet from the Game menu; it offers no command.
   await openPanel(page,'balance');await openPanel(peer,'balance','ja');
   await expect(page.locator('#primary-panel h2')).toHaveText(en.balanceSheet);
-  await expect(page.getByTestId('balance-adaptation')).toHaveText(en.balanceAdaptation);
-  await expect(peer.getByTestId('balance-adaptation')).toHaveText(ja.balanceAdaptation);
   await expectSheet(page,en,record.sheets.open);
   await expectSheet(peer,ja,record.sheets.open);
   await expect(page.getByTestId('balance-sheet').getByRole('button')).toHaveCount(0);

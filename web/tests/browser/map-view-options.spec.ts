@@ -39,7 +39,7 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   await page.goto('/');await ready(page);await settled(page);
   const map=canvas(page);
 
-  // 1. View panel: Show trees, and neither a height-cut slider nor a drawing-range switch (owner direction 14 December).
+  // 1. Display panel: Show trees, and neither a height-cut slider nor a drawing-range switch (owner direction 14 December).
   await openPanel(page,'view');
   await expect(page.locator('#primary-panel input[type="range"]')).toHaveCount(0);
   await expect(page.getByLabel(en.showTrees,{exact:true})).toBeChecked();

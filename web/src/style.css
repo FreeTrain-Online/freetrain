@@ -232,7 +232,7 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 /* P9-13: the installed plugin list's seven columns. */
 .decision-dialog.widest { width: min(960px, calc(100% - 24px)); }
 .decision-dialog::backdrop { background: #17241e55; }
-/* Port addition: the developer frame meter (View panel), over the map's top-left corner; it never takes input. */
+/* Port addition: the developer frame meter (Display panel), over the map's top-left corner; it never takes input. */
 .frame-meter { position: absolute; inset-block-start: 8px; inset-inline-start: 8px; padding: 2px 6px; font: 12px/1.4 ui-monospace, monospace; font-variant-numeric: tabular-nums; background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); pointer-events: none; z-index: 1; }
 /* Fixed width sized for the widest label ("400%", zoomAt's cap) so the row doesn't shift while zooming;
    5ch leaves room for "%", which is wider than a tabular digit. 10px = padding + border. */
@@ -243,7 +243,7 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 /* Port addition: the raw cut level in a CSS-drawn circle. Unicode circled digits (⓪①..⑳) fall back to
    different fonts per range, so ⑩ and up rendered larger than ⓪..⑨. */
 .height-cut-badge { box-sizing: border-box; display: inline-grid; place-items: center; min-width: 1.9em; height: 1.9em; padding-inline: .15em; border: 1.5px solid currentColor; border-radius: 999px; font-size: .75em; line-height: 1; font-variant-numeric: tabular-nums; }
-/* Port addition: a vertical copy of the View panel's height-cut slider, opening above its button. */
+/* Port addition: a vertical copy of the Display panel's height-cut slider, opening above its button. */
 .height-cut-popup { position: absolute; inset-block-end: calc(100% + 4px); inset-inline-start: 50%; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); z-index: 11; }
 .height-cut-popup input[type="range"] { writing-mode: vertical-lr; direction: rtl; width: auto; height: 160px; margin: 0; }
 .tool-card > .form-actions:last-child, .tool-card > section > .form-actions:last-child { position: sticky; bottom: -8px; padding-block: 4px; background: var(--ui-window-background); }
@@ -294,7 +294,8 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 }
 @media (min-width: 1024px) {
   .map-stage.fleet-open { --panel: min(780px, 64vw); }
-  /* Stock market and Stock holdings: wide enough for the company tables without horizontal scrolling. */
+  /* Stock market, Stock holdings, Sales report, Subsidiary trading and Loans and deposits share one width:
+     wide enough for their tables without horizontal scrolling. */
   .map-stage.wide-panel { --panel: min(760px, 64vw); }
   .fleet-open > .primary-panel { height: min(680px, calc(100% - 60px)); }
   .fleet-open > .primary-panel > .panel-body { flex: 1; overflow: hidden; display: flex; }

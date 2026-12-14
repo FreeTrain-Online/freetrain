@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {canonicalState as state,closePanel,openPanel,ready,setGameSpeed} from './browser-helpers.ts';
 // P9-05 (P9-D003, P9-D016; MAN-E01, MAN-O12, DEV-A04): ExAV's 昼と夜/常に昼/常に夜 toolbar
-// modes and a port season override as local View panel choices. Follow clock switches at
+// modes and a port season override as local Display panel choices. Follow clock switches at
 // exactly 18:00 and 06:00 (Time.dayOrNight); Follow calendar shows a new season from the
 // 06:00 repaint of its first day (PictureManager.reset), while joining or reloading repaints
 // at once (World.onNewWorld). Choices are per browser (localStorage), all roles, never world
@@ -104,7 +104,7 @@ test('P9-05 appearance: Follow switches at 18:00 and at 06:00 of a new season, l
 // P9-05-A07 (owner direction 8 December): the game time opens ExAV's toolBar2 (昼と夜, 常に昼,
 // 常に夜) as a sub-panel with one pressed button. It shares the stored choice with the View
 // panel select, stays open to show it, and closes with Escape back to the game time.
-test('P9-05-A07 day/night sub-panel under the game time shares the View panel choice',async({page,sessions},testInfo)=>{
+test('P9-05-A07 day/night sub-panel under the game time shares the Display panel choice',async({page,sessions},testInfo)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  const owner=await sessions.observe(page,'owner');
  await page.setViewportSize({width:1280,height:900});
@@ -135,7 +135,7 @@ test('P9-05-A07 day/night sub-panel under the game time shares the View panel ch
  await page.keyboard.press('Escape');await expect(panel).toHaveCount(0);await expect(time).toBeFocused();
  await expect(time).toHaveAttribute('aria-expanded','false');
  const after=await state(page);expect([after.revision,after.tick,after.paused]).toEqual([before.revision,before.tick,before.paused]);
- // The View panel select shows the same choice, and a change there shows on the game time.
+ // The Display panel select shows the same choice, and a change there shows on the game time.
  await openPanel(page,'view');await expect(dayNight(page)).toHaveValue('alwaysNight');
  await dayNight(page).selectOption({label:en.dayNightFollowClock});await closePanel(page);
  await expect(time.locator('svg')).toHaveAttribute('data-icon','followClock');

@@ -69,7 +69,7 @@
   let level = $state(1), heightCut = $state(15);
   let shape = $state<Track['shape']>('buffer');
   // P9-14: ConfigDialog's names, fonts and poles are local per browser with the source defaults (name-labels.ts,
-  // railway-display.ts); a refused write is reported in the View panel (preference-storage.svelte.ts).
+  // railway-display.ts); a refused write is reported in the Display panel (preference-storage.svelte.ts).
   let stationLabels=$state(initialStationLabels());
   $effect(()=>{recordPreferenceWrite('station-labels','view',persistStationLabels({...stationLabels}));});
   let trainLabels=$state(initialTrainLabels());
@@ -81,7 +81,7 @@
   // ExAV's "樹木の描画を省略" (hide trees) is presented inverted, as a "Show trees" switch checked by default
   // (owner request); the stored and rendered flag stays hideTrees.
   let mapViewOptions=$state(loadMapViewOptions());
-  // Port addition: the developer frame meter (View panel). Updated once per meter window, not every frame.
+  // Port addition: the developer frame meter (Display panel). Updated once per meter window, not every frame.
   const frameMeter=new FrameMeter();
   let frameStats=$state<FrameStats>();
   $effect(()=>{recordPreferenceWrite('map-view','view',saveMapViewOptions({...mapViewOptions}));});
@@ -103,7 +103,7 @@
   // HeightCutMenuItem labels: なし (no cut) at the top level, 地表 at the water level, else relative to it.
   const heightCutText=(z:number)=>formatHeightCut(heightCutLabel(z,cutLevels,view.read?.terrain?.waterLevel??0),text);
   function changeHeightCut(step:number){const next=stepHeightCut(heightCut,step,cutLevels);if(next!==heightCut)heightCut=next;}
-  // Port addition: the navigation's circled-digit button opens a vertical copy of the View panel's slider.
+  // Port addition: the navigation's circled-digit button opens a vertical copy of the Display panel's slider.
   let heightCutOpen=$state(false);
   let heightCutControl=$state<HTMLElement>();
   $effect(()=>{if(!view.read||!live)heightCutOpen=false;});
@@ -665,7 +665,7 @@
     </div>
   {/if}
   {#if panel === 'view'}
-    <PanelFrame locale={view.locale} title={text.view} closeLabel={text.close} {onclose}>
+    <PanelFrame locale={view.locale} title={text.display} closeLabel={text.close} {onclose}>
       <div class="map-options">
         {#if preferenceWriteFailed('view')}<p role="alert" data-testid="preferences-save-failed">{text.preferencesSaveFailed}</p>{/if}
         <label><input type="checkbox" bind:checked={railwayDisplay.poles}/>{text.showPoles}</label>
