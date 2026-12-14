@@ -1,4 +1,4 @@
-import { at,clickTile,openMenu,ready } from './browser-helpers.ts';
+import { at,clickTile,localManual,openMenu,ready } from './browser-helpers.ts';
 import { expect,test } from './fixtures.ts';
 
 test('owner and observer inspect drags survive running world updates', async ({ page, browser }) => {
@@ -69,13 +69,15 @@ test('trackpad pans, wheel and keyboard zoom, and tool shortcuts select without 
   }
   await canvas.dispatchEvent('keydown', { key: 't', ctrlKey: true });
   await expect(page.getByRole('button', { name: 'Inspect', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await localManual(page);
   await openMenu(page, 'help');
-  await page.locator('#game-menu').getByRole('button', { name: 'Help', exact: true }).click();
-  const help = page.locator('.primary-panel');
-  await expect(help).toContainText('two-finger');
-  await expect(help).toContainText('I — Inspect');
-  await expect(help).not.toContainText('Diagnostics');
-  await expect(help).not.toContainText('Network');
+  await page.locator('#game-menu [data-menu-source~="menuItem_onlineHelp"]').click();
+  await expect(page.locator('iframe[title="Manual"]')).toHaveAttribute('src', /\/en\/interface\.html#map$/);
+  const controls = page.frameLocator('iframe[title="Manual"]').locator('main');
+  await expect(controls).toContainText('scroll with two fingers on a trackpad');
+  await expect(controls).toContainText('I Inspect');
+  await expect(controls).not.toContainText('Diagnostics');
+  await expect(controls).not.toContainText('Network');
 });
 
 test('middle and Space pan never pick or target, including Space released before pointer-up', async ({ page }) => {

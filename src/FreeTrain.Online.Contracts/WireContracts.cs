@@ -22,7 +22,7 @@ public static class ProtocolIdentity
     public const string PrototypeRuleset = "prototype-reference-1";
     public const string PrototypeContent = "prototype-content-1";
     // SHA-256 of the reviewed prototype sprites.json catalog (not a canonical content pack).
-    public static RequiredPackRead[] PrototypePacks => [new("prototype-reference", "1", "0607821d22faaae836a3f04246a9a79f6c7779aa19081390244fb227a461af2c")];
+    public static RequiredPackRead[] PrototypePacks => [new("prototype-reference", "1", "e6208fd9ff5893bfef8840ee8da8c43b9fc2066c32908891d2496874fffdf2e2")];
 }
 public sealed record RequiredPackRead(string Id, string Version, string CatalogHash);
 

@@ -4,10 +4,13 @@
 
 A web-based multiplayer version of FreeTrain, a train simulation game originally developed by [Kohsuke Kawaguchi](https://www.kohsuke.org/freetrain/). This project aims to bring the classic FreeTrain experience to modern web browsers, allowing players to enjoy the game together online or in single-player mode.
 
-We are forked from [FreeTrain English version](https://sourceforge.net/projects/freetrain/) while borrowing elements from [FreeTrain EX Av](https://w.atwiki.jp/freetrain-exav/pages/13.html), but the codebase is largely rewritten in modern C# and TypeScript. The server is built with .NET 10, while the client uses Svelte and Vite.
+FreeTrain is a simulation game about building and managing a Japanese railway company. You build railways, stations, and trains, construct towns, and manage the balance sheet of your company. Invest in the stock market, take bank loans, and build a soccer stadium for your local hometown team. The game is played in real-time, with a day/night cycle and seasonal changes.
 
-FreeTrain Online is under heavy development with a placeholder UI, but mostly
-at par with FreeTrain EX Av in terms of features.
+We are forked from [FreeTrain English version](https://sourceforge.net/projects/freetrain/) while aiming for feature parity with the later [FreeTrain EX A-version](https://w.atwiki.jp/freetrain-exav/pages/13.html).
+
+The codebase is largely rewritten in modern C# and TypeScript. The server is built with .NET 10, while the client uses Svelte and Vite.
+
+FreeTrain Online is under heavy development with UI and gameplay evolving rapidly.
 
 ## Features
 
@@ -33,7 +36,7 @@ at par with FreeTrain EX Av in terms of features.
 
 ## Run locally
 
-Install the .NET SDK in `global.json` and Deno in `.deno-version`. See the official
+Install the .NET 10.0 SDK and Deno in `.deno-version`. See the official
 [.NET download](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and
 [Deno installation guide](https://docs.deno.com/runtime/getting_started/installation/).
 
@@ -53,21 +56,16 @@ Local browsers join automatically and share the same world.
 
 ## Getting started
 
-Drag the map to pan and use the mouse wheel or zoom buttons to zoom. To edit the
-landscape, open **Game → Modify terrain**, choose **Terrain selection → Paint
-terrain**, and select **Raise terrain** or **Lower terrain**. Hold the left mouse
-button over the map to paint; changes appear in the shared world immediately.
+Once the client is open you join a shared world: pan and zoom the map,
+then pick a tool from the left panel to lay track, build stations, buy
+trains and shape the terrain.
 
-Use **Game → New world** to create or import a world. The game saves automatic
-checkpoints, and you can also save, load or download a world from the save panel.
-**Game → Settings** lets you change the language and appearance.
-
-Use the various tools in the left panel to build and remove railway, trains,
-and other infrastructure.
+To learn how to play, read the
+[player manual](https://freetrain-online.github.io/freetrain/), available in
+English and Japanese.
 
 For more setup, multiplayer, deployment and development details, see
 [README.web.md](README.web.md).
-The [player manual](web/manual/README.md) is a separate English/Japanese site.
 
 ## License
 

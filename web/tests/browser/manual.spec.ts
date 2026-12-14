@@ -1,21 +1,9 @@
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { expect, test, type Page } from './fixtures.ts';
-import { canonicalState, closePanel, openMenu, openPanel, ready } from './browser-helpers.ts';
+import { expect, test } from './fixtures.ts';
+import { canonicalState, closePanel, localManual, openMenu, openPanel, ready } from './browser-helpers.ts';
 import { renderedCamera } from './map-picking.ts';
 import { assertExact } from './assertions.ts';
 
-const root = resolve('manual/dist');
 const chapters = ['interface', 'worlds', 'railway', 'stations', 'trains', 'city', 'saves', 'troubleshooting'];
-
-async function localManual(page: Page) {
-  await page.route('https://freetrain-online.github.io/freetrain/**', async route => {
-    const path = new URL(route.request().url()).pathname.replace(/^\/freetrain\//, '');
-    const file = resolve(root, path || 'index.html');
-    if (!file.startsWith(`${root}/`) || !existsSync(file)) throw new Error(`Manual asset missing: ${path}`);
-    await route.fulfill({ path: file });
-  });
-}
 
 test('P9-HELP stand-alone chapters and in-game Help preserve the world', async ({ page, browser, baseURL }) => {
   test.setTimeout(120_000);

@@ -263,7 +263,9 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
  await search.fill('no-such-definition');await expect(cards).toHaveCount(0);await expect(cat.getByText(t.catalogNoResults,{exact:true})).toBeVisible();
  await chooseCatalogNode(cat,'city');await search.fill('');
  const manual=definitions.find((d:any)=>d.computerCannotBuild);await search.fill(manual.reference.recipeId);await expect(cards).toHaveCount(2); // family contains both exact baked orientations
- await cat.locator(`[data-catalog-variant="${manual.reference.recipeId}"]`).click();await expect(cat.locator('.catalog-active')).toContainText(t.cityManualOnly);
+ await cat.locator(`[data-catalog-variant="${manual.reference.recipeId}"]`).click();
+ // Eligibility shows in the placement dialog, not on the card (9d6bbbf6).
+ await expect(page.locator('.city-task')).toContainText(t.cityManualOnly);await expect(cat.locator('.catalog-active')).not.toContainText(t.cityManualOnly);
  await search.fill('');
  // P9-11-A06: an open category tree already expands the phone sheet; close it first.
  if(ja){const tree=cat.locator('.catalog-tree-toggle');if(await tree.getAttribute('aria-expanded')==='true')await tree.click();await cat.getByRole('button',{name:t.expandPanel,exact:true}).click();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}

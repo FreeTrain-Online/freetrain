@@ -3,9 +3,9 @@ import { menuBarOf, menuGroups, panels, toolStrip, toolbarMenu, type MenuGroupId
 import type {City, LiveCity, LiveMixed, Mixed} from '../../src/generated/contracts.ts';
 import { compatibilityURL } from './transport-helpers.ts';
 import { mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { expect, type Locator, type Page, type WebSocketRoute } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { panMapBy, projectMapPoint, renderedCamera } from './map-picking.ts';
 const sprites = JSON.parse(readFileSync('src/generated/sprites.json', 'utf8')).sprites as Record<string, { height: number; offset: number; mask: string[] }>;
 export const bootstrap = async (page: Page) => (await (await page.request.get(compatibilityURL('/api/bootstrap', ['prototype-content-1']))).json()).snapshot;
@@ -240,9 +240,39 @@ async function taskMenuItem(page: Page, tool: Tool, tap = false) {
   await item.scrollIntoViewIfNeeded();
   return item;
 }
-// Opens exactly this task: its own strip button (unless already pressed), otherwise
-// its menu item, which never toggles a task off (P9-03-A05).
+// Tasks with no menu item or strip button of their own, opened by their catalog card:
+// the soccer stadium's menu source is a City buildings item (01aadc28), and its card
+// sits in the catalog's special-structure category.
+const catalogOnly: Partial<Record<Tool, { node: string; id: string }>> = {
+  stadium: { node: 'structure', id: '{458C17B4-9426-4060-97B5-9A7090664175}' },
+};
+// Opens exactly this task: its own strip button (unless already pressed), its catalog
+// card, otherwise its menu item, which never toggles a task off (P9-03-A05).
 export async function openTask(page: Page, tool: Tool, tap = false) {
+  const card = catalogOnly[tool];
+  if (card) {
+    const canvas = page.locator('canvas.world-canvas');
+    if (await canvas.getAttribute('data-tool') === tool) return;
+    const buildings = stripButton(page, tool), catalog = page.locator('#building-catalog');
+    // Buildings opens City buildings with its catalog; if City buildings is already
+    // open with the catalog closed, toggle it off and on to reopen the catalog.
+    if (await buildings.getAttribute('aria-pressed') === 'true' && !await catalog.isVisible()) {
+      await (tap ? buildings.tap() : buildings.click());
+      await expect(buildings).toHaveAttribute('aria-pressed', 'false');
+    }
+    if (await buildings.getAttribute('aria-pressed') !== 'true') await (tap ? buildings.tap() : buildings.click());
+    await expect(catalog).toBeVisible();
+    await chooseCatalogNode(catalog, card.node, tap);
+    const choice = catalog.locator(`[data-catalog-variant="${card.id}"]`);
+    await (tap ? choice.tap() : choice.click());
+    await expect(canvas).toHaveAttribute('data-tool', tool);
+    await expect(buildings).toHaveAttribute('aria-pressed', 'true');
+    // Leave the task card as its menu item did: without the catalog over it.
+    const close = catalog.locator('.panel-actions > button:not(.sheet-toggle)');
+    await (tap ? close.tap() : close.click());
+    await expect(catalog).toHaveCount(0);
+    return;
+  }
   if (ownButton(tool)) {
     const button = stripButton(page, tool);
     if (await button.getAttribute('aria-pressed') !== 'true') await (tap ? button.tap() : button.click());
@@ -284,6 +314,16 @@ export function panelMenu(id: string): MenuGroupId {
 // Opens the launcher holding one of ExAV's seven source menus: a command-bar launcher
 // on wide layouts, or Game ▾ and then that launcher's entry on narrow ones. Clicks,
 // or taps on touch pages.
+// Serves the built stand-alone manual (manual/dist) for the in-game Manual dialog's iframe.
+export async function localManual(page: Page) {
+  const root = resolve('manual/dist');
+  await page.route('https://freetrain-online.github.io/freetrain/**', async route => {
+    const path = new URL(route.request().url()).pathname.replace(/^\/freetrain\//, '');
+    const file = resolve(root, path || 'index.html');
+    if (!file.startsWith(`${root}/`) || !existsSync(file)) throw new Error(`Manual asset missing: ${path}`);
+    await route.fulfill({ path: file });
+  });
+}
 export async function openMenu(page: Page, group: MenuGroupId, tap = false) {
   const press = (l: import('@playwright/test').Locator) => tap ? l.tap() : l.click();
   const menu = page.locator('#game-menu');

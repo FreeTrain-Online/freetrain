@@ -438,8 +438,7 @@ postponed in the separate repository.
 
 ## Prerequisites and checks
 
-Install the exact .NET SDK in `global.json` (10.0.402) and Deno in
-`.deno-version` (2.9.8). See the official
+Install a .NET 10.0 SDK and Deno in `.deno-version` (2.9.8). See the official
 [.NET download](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and
 [Deno installation guide](https://docs.deno.com/runtime/getting_started/installation/).
 
@@ -452,9 +451,8 @@ The solution to build is `FreeTrain.Online.slnx`.
 ### C# language and .NET compatibility direction
 
 The adopted baseline, assessed **15 November 2026**, is **C# 12.0 with
-.NET 10 LTS**. Defer the Framework Mono port. Keep the runtime target `net10.0`
-and the repository's exact SDK pin (`10.0.402`) for reproducible builds until
-a separately validated toolchain update. .NET 10 is supported through
+.NET 10 LTS**. Defer the Framework Mono port. Keep the runtime target `net10.0`;
+any .NET 10.0 SDK builds the solution. .NET 10 is supported through
 14 November 2028; .NET 8 and 9 reached end of support on 10 November 2026, so
 neither is an appropriate older production baseline now. See the
 [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core).
@@ -483,16 +481,12 @@ including `Convert.ToHexStringLower`, JSON constructor/nullability validation
 options and WebSocket keepalive timeouts. Lowering `LangVersion` preserves an
 older syntax baseline; it does not backport those APIs or certify Mono support.
 
-Older **10.0 SDK feature bands** may be considered separately from older .NET
-runtime majors. Before claiming one works, test its fully patched SDK against
-locked restore, the complete solution, test runner, probe tools, generated
-fixtures and publish output. `global.json` currently uses `rollForward: disable`,
-so even another 10.0 SDK is not accepted automatically. After validating a
-minimum SDK, a future change can set `version` to that tested minimum and use
-`rollForward: latestFeature` to allow installed later 10.0 feature bands while
-keeping prereleases disabled. Changing only the roll-forward setting would
-still exclude SDKs older than the existing pin. Keep CI and Docker builds on
-explicit reviewed versions and update servicing patches regularly. See
+`global.json` sets a minimum 10.0 SDK with `rollForward: latestFeature`, so
+the newest installed 10.0 SDK at or above that minimum is used.
+Prereleases stay disabled, and SDKs for other major versions are not accepted.
+Locked restore, the complete solution, test runner, probe tools and publish
+output are verified on the 1xx and 4xx feature bands. Keep installed SDKs on
+current servicing patches. See
 [SDK selection rules](https://learn.microsoft.com/en-us/dotnet/core/tools/global-json).
 
 For future Mono work, keep simulation rules independent of HTTP hosting and

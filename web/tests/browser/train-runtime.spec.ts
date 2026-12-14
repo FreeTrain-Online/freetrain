@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {test,expect} from './fixtures.ts';
-import {canonicalState,ready} from './browser-helpers.ts';
+import {canonicalState,ready,setGameSpeed} from './browser-helpers.ts';
 import {wideMovingFleetSave,tunnelMovingFleetSave} from '../helpers/moving-fleet-save.ts';
 
 test('cold Run and resume fill once, then move continuously through startup delivery stalls',async({page},testInfo)=>{
@@ -96,7 +96,7 @@ test('running speed changes keep visible poses and settle after one refill in bo
   });
  });
  await page.goto('/');await ready(page);
- const canvas=page.locator('.world-canvas'),speed=page.getByLabel('Game speed',{exact:true});
+ const canvas=page.locator('.world-canvas'),speed=page.locator('.command-bar .game-speed');
  await expect(canvas).toHaveAttribute('data-presentation','ready',{timeout:20_000});
  await canvas.focus();for(let n=0;n<4;n++)await page.keyboard.press('-');
  await expect(canvas).toHaveAttribute('data-presentation','ready',{timeout:20_000});
@@ -131,7 +131,7 @@ test('running speed changes keep visible poses and settle after one refill in bo
     };requestAnimationFrame(frame);
    });
   });
-  stalled=0;await speed.selectOption(rate);await expect(speed).toBeEnabled();
+  stalled=0;await setGameSpeed(page,Number(rate));await expect(speed).toBeEnabled();
   const sample=await page.evaluate(()=>(window as any).speedMeasurement);
   report.push({rate,...sample});
   await testInfo.attach(`speed-transition-${rate}.json`,{body:JSON.stringify({rate,...sample},null,2),contentType:'application/json'});
@@ -243,7 +243,7 @@ test('tunnel and bridge viewport redraws settle promptly while paused and runnin
  },{target,v:save.map.height});await page.mouse.up({button:'middle'});
  await expect(canvas).toHaveAttribute('data-refinement','ready',{timeout:30_000});
  for(const running of [false,true]) {
-  if(running){await page.getByLabel('Game speed',{exact:true}).selectOption('0.125');await page.getByRole('button',{name:'Run',exact:false}).first().click();}
+  if(running)await setGameSpeed(page,0.125); // a speed also resumes the clock
   await cdp.send('Profiler.start');
   try {
    for(const zoom of [.5,1,.5]) {
@@ -291,7 +291,7 @@ test('many moving trains remain responsive with smooth Normal and discrete Fast 
  const upload=await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:JSON.stringify(save)});
  expect(upload.ok(),await upload.text()).toBe(true);
  await page.goto('/');await ready(page);
- const canvas=page.locator('.world-canvas'),speed=page.getByLabel('Game speed',{exact:true});
+ const canvas=page.locator('.world-canvas'),speed=page.locator('.command-bar .game-speed');
  await expect(canvas).toHaveAttribute('data-refinement','ready',{timeout:15_000});
  await canvas.focus();for(let n=0;n<4;n++)await page.keyboard.press('-');
  await expect(canvas).toHaveAttribute('data-zoom','0.500');
@@ -301,8 +301,8 @@ test('many moving trains remain responsive with smooth Normal and discrete Fast 
  await cdp.send('Emulation.setCPUThrottlingRate',{rate:cpuRate});
  try {
   for(const rate of ['1','2']) {
-   await speed.selectOption(rate);await expect(speed).toBeEnabled();
-   await page.getByRole('button',{name:'Run',exact:false}).first().click();
+   // A speed also resumes the clock; each pass pauses again at its end.
+   await setGameSpeed(page,Number(rate));await expect(speed).toBeEnabled();
    const cars=rate==='1'?trains*3:0;
    await expect(canvas).toHaveAttribute('data-moving-cars',String(cars));
    await expect(canvas).toHaveAttribute('data-train-motion',cars?'smooth':'discrete');

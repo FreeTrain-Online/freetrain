@@ -2,7 +2,7 @@ import { waitForMapDraw } from './map-picking.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
-import { canonicalState as state, ready, closePanel } from './browser-helpers.ts';
+import { canonicalState as state, ready, closePanel, setGameSpeed } from './browser-helpers.ts';
 test.use({hasTouch:true});
 const profile=JSON.parse(readFileSync('src/generated/station-profile.json','utf8'));
 const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
@@ -39,8 +39,7 @@ async function quote(p:Page,ja=false,x=25,y=25){
 }
 test('station placement remains usable while the simulation runs',async({page})=>{
  await page.goto('/');await ready(page);await empty(page);await ready(page);
- await page.getByLabel('Game speed',{exact:true}).selectOption('0.125');
- await page.getByRole('button',{name:'Run',exact:false}).first().click();
+ await setGameSpeed(page,0.125); // a speed also resumes the clock
  await task(page);await quote(page);
  const quoted=(await state(page)).tick;
  await expect.poll(async()=>BigInt((await state(page)).tick)-BigInt(quoted)).toBeGreaterThanOrEqual(2n);

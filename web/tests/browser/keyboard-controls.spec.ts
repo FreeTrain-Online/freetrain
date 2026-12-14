@@ -14,7 +14,8 @@ test('panel/menu gestures isolate the world, return focus and invalidate geometr
   await expect(canvas).toHaveAttribute('data-zoom', zoom!);
   await catalog.getByRole('button').last().click();
   await closePanel(page); await expect(page.getByTestId('preview-position')).toHaveText('Select a tile on the map');
-  await expect(canvas).toBeFocused();
+  // P9-16: closing returns focus to the persistent launcher, not the map.
+  await expect(page.locator('.menu-bar [data-menu-launcher="view"]')).toBeFocused();
   await page.getByRole('button', { name: 'Game ▾', exact: true }).click();
   await page.mouse.click(600, 400); await expect(page.locator('#game-menu')).toHaveCount(0);
   await expect(page.getByTestId('preview-position')).toHaveText('Select a tile on the map');
@@ -28,7 +29,7 @@ test('panel/menu gestures isolate the world, return focus and invalidate geometr
 test('keyboard toolbars, native editing, Escape layers and deliberate map focus', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/'); await ready(page);
   const game = page.getByRole('button',{name:'Game ▾',exact:true}); await game.focus();
-  await page.keyboard.press('End'); await expect(page.getByRole('button',{name:/Session ·/})).toBeFocused();
+  await page.keyboard.press('End'); await expect(page.getByRole('button',{name:/^Session: \d+ connected$/})).toBeFocused();
   await page.keyboard.press('Home'); await expect(game).toBeFocused();
   await page.keyboard.press('Enter'); await page.keyboard.press('End');
   await expect(page.locator('#game-menu button').last()).toBeFocused();
@@ -42,7 +43,9 @@ test('keyboard toolbars, native editing, Escape layers and deliberate map focus'
   await selectStation(page); const input = page.getByLabel('Station name',{exact:true}); await input.fill('Editing');
   await input.press('Home'); await input.press('Shift+End');
   expect(await input.evaluate(el => (el as HTMLInputElement).selectionEnd)).toBe(7);
-  await input.press('Escape'); await expect(page.locator('.decision-dialog')).toHaveCount(0);
+  // P9-16: Escape from a field reaches the panel layer, so a dirty draft asks before closing.
+  await input.press('Escape'); await expect(page.locator('.decision-dialog')).toBeVisible(); await page.keyboard.press('Escape');
+  await expect(page.locator('.decision-dialog')).toHaveCount(0);
   await page.getByRole('button',{name:'Close panel',exact:true}).focus(); await page.keyboard.press('Escape');
   await expect(page.locator('.decision-dialog')).toBeVisible(); await page.keyboard.press('Escape');
   await expect(input).toHaveValue('Editing'); await expect(page.locator('.primary-panel')).toBeVisible();
