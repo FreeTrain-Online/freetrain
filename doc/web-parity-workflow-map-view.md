@@ -2,7 +2,8 @@
 
 **Delivered at bundled browser/portable scope.** ExAV's height cut, drag scrolling and two map
 options are now complete in the browser:
-- the height-cut window and menu are a labelled **Height cut** slider in the View panel;
+- the height-cut window and menu are a **Height cut** button in the map navigation, opening a vertical slider
+  (until 14 December, a slider in the View panel; owner direction 14 December removed it and the menu item);
 - Shift+wheel and Alt/Option with `-` / `+` / `=` step the cut from the map;
 - drag panning works with every button in every tool, with the source Ctrl/Shift factors;
 - **Show trees** (ExAV `hideTrees`, inverted) and **Show drawing range (debug)** (`drawBoundingBox`) are
@@ -27,7 +28,8 @@ deno test -A --no-check web/tests/map-view-options.test.ts   # fixtures and gall
 
 ## What the player gets
 
-- **Height cut** (View panel, `height-cut`). A slider from level 0 to the top level, labelled as
+- **Height cut** (map navigation button, `height-cut`). The button shows the raw level in a drawn circle and
+  opens a vertical slider from level 0 to the top level, labelled as
   ExAV's menu: `なし`/None at the top level (no cut), `地表`/Surface at the water level, otherwise the
   level relative to the water (`-2`, `1`, …). The label is also the slider's spoken value. Drawing
   is inclusive: everything at or below the cut is drawn, and ground that the cut passes under shows
@@ -74,7 +76,7 @@ The record keeps the source result beside each (ECON-POLICY-001).
 
 | Id | Source | Port |
 | --- | --- | --- |
-| P9-06-A01 | Vertical TrackBar in a floating window, plus a View submenu with one checked level. | Horizontal labelled slider in the View panel (P9-D007), with a map indicator and a live announcement. |
+| P9-06-A01 | Vertical TrackBar in a floating window, plus a View submenu with one checked level. | A map navigation button showing the level opens a vertical labelled slider (P9-D007), with a live announcement. No menu item or View panel slider (owner direction 14 December). |
 | P9-06-A02 | Every plain wheel event steps the cut; modifiers are ignored (P9-F004); no keys, no zoom. | Shift+wheel and Alt/Option `-`/`+`/`=`; plain wheel and keys zoom; Ctrl/Cmd is page zoom. |
 | P9-06-A03 | A drag pans for every button and controller; right clicks go to `onRightClick`. | Same rule in every tool, replacing the Inspect-only 3 px pan. The context menu is suppressed; right click alone does nothing; terrain painting keeps the left drag. |
 | P9-06-A04 | Each drag also jumps 16 px left and 8 px up (P9-F008). | Pointer distance × factor only. |
@@ -93,7 +95,8 @@ draws the default black pen's outline only. A code comment in `terrain-viewport.
 - **Actions (18):**
   - `HeightCutWindow` (TrackBar, `trackBar_Scroll`, `onHeightCutChange`) and `TrackBarEx.OnMouseWheel`
     → the slider;
-  - `menuItem_heightCut`, `menuItem_heightCutWnd` and the level popup → the View panel slider;
+  - `menuItem_heightCut`, `menuItem_heightCutWnd` and the level popup → the map navigation height-cut
+    button and its slider (no menu item since 14 December);
   - `MapView.OnMouseWheel` → Shift+wheel and the step keys;
   - `OnMouseDown`/`OnMouseMove`/`OnMouseUp`/`OnClick` → drag pan;
   - the `showBoundingBox` and `hideTrees` ConfigDialog controls (P8-27 options boundary) → the two

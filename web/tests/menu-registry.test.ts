@@ -127,7 +127,7 @@ Deno.test('folded source items share one item that opens their task or panel as 
       'plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs'], 'tool', 'terrain'],
     [['menuItem_land', 'menuItem_landProperty'], 'tool', 'land'],
     [['menuItem_option', 'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs'], 'panel', 'settings'],
-    [['port:view', 'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide', 'menuItem_heightCut', 'menuItem_heightCutWnd'], 'panel', 'view'],
+    [['port:view', 'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide'], 'panel', 'view'],
   ];
   for (const [sources, kind, id] of folded) {
     const item = menuItem(sources[0]) ?? fail(`Missing ${sources[0]}`);
@@ -138,6 +138,8 @@ Deno.test('folded source items share one item that opens their task or panel as 
   for (const g of menuGroups) for (const i of g.items) if (i.target.kind === 'tool' && i.target.entry) fail(`${i.sources[0]} opens a mode`);
   // One map view per page (P9-D007): View → Map is gone; Ctrl+M still focuses the map.
   if (menuItem('MenuItem_OpenMap')) fail('View → Map is shown');
+  // Owner direction 14 December: the map navigation's height-cut button replaces both height-cut items.
+  for (const source of ['menuItem_heightCut', 'menuItem_heightCutWnd']) if (menuItem(source)) fail(`${source} is shown`);
 });
 
 Deno.test('menu pages and icons match the source dialogs they replace', () => {

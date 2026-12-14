@@ -35,7 +35,7 @@ Each source menu keeps its heading, item order and items:
 | Launcher | Source menu | Items (source order) |
 | --- | --- | --- |
 | Game | File | New world · Save and restore · Leave game (Ctrl+Q) |
-| | Settings | Sound effects · Settings (with Test train colors) · View (with Show electric poles and Height cut) · City growth (P9-03-A10) |
+| | Settings | Sound effects · Settings (with Test train colors) · View (with Show electric poles) · City growth (P9-03-A10) |
 | | Help | Help · Installed plugins · About FreeTrain Online · optional-set credits |
 | View | View | Balance sheet · Sales report · Subsidiary trading · Train information (with Train tracking) · Stock holdings · Loans and deposits · Building catalog · Station list · Land value inspection · Stock market · Bank counter |
 | Railway | Railway | Track · Slope · Stations (with Footbridge) · Railway accessories · Signals · Speed limits (the three sections) · Place trains · Buy trains · Controller manager · Electric poles · Train garage · Bridge · Girder viaduct · Tunnel |
@@ -115,7 +115,7 @@ Each source result is recorded beside its port behaviour in the delivery record.
 | P9-03-A01 | Quit calls `Form.Close()`. Once the clock passes three days, `OnClosing` asks ゲームを保存しないで終了しますか？ (default No). | File → Leave game and Ctrl+Q run the existing Leave game, with its unsaved-draft decision. The shared world keeps running on the server, so nothing is lost and there is no save prompt (MAN-M01: Exit → participant Leave). |
 | P9-03-A02 | Separate Open and Save dialogs. | One Save and restore item and panel serve both. |
 | P9-03-A03 | Bulldoze has no menu item. | Construction → Remove, so every toolbar task has a menu equivalent (MAN-A01). |
-| P9-03-A04 | ハイトカット submenu and ハイトカットウィンドウ. | One Height cut item opens the View slider (P9-D007). The cut steps stay with P9-06. |
+| P9-03-A04 | ハイトカット submenu and ハイトカットウィンドウ. | No menu item (owner direction 14 December): the map navigation height-cut button opens a vertical slider (P9-D007, P9-06-A01). The cut steps stay with P9-06. |
 | P9-03-A05 | A menu item and its toolbar button run the same `Command`. | Menu items open, the strip toggles; source modes are selected on entry. |
 | P9-03-A06 | Plugin order is unspecified (P9-F011). | Rail uses admissible order 3: 速度制限 before the separator, and 機関庫 before the three special rails. View and Construction plugin groups follow the fixture listing. |
 | P9-03-A07 | `&` mnemonics with four collisions (P9-F015). | No access keys: browsers reserve Alt+letter, and the menu has roving focus. Labels drop `(&X)` and the `...`. |

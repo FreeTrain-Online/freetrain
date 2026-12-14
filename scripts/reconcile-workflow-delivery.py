@@ -105,7 +105,7 @@ DESTINATIONS = {
     'commands': ('Registry command execution: chooseMenu/requestTool/openPanel and the tool strip', MENU),
     'command-state': ('Command update state: derived disabled/pressed/expanded attributes', MENU),
     'shortcut-quit': ('Ctrl+Q → Leave game (menuShortcut)', MENU),
-    'map-menu': ('Map-window items: 列車追跡 folds into View → Train information, the height-cut items into Settings → View (P9-D007, P9-03-A14)', MENU),
+    'map-menu': ('Map-window items: 列車追跡 folds into View → Train information; the height-cut items have no menu item, the map navigation height-cut button replaces them (P9-D007, P9-03-A04, P9-03-A14)', MENU),
     'docking': ('Docking contents become registry panels with View menu items (P9-D012)', LAYOUT),
     'toolbar-layout': ('Toolbar docking/customizing replaced by the fixed command bar and tool strip (P9-D012)', LAYOUT),
 }
@@ -174,7 +174,7 @@ ADAPTATIONS = [
      'port': 'Construction → Remove opens the same task, so every toolbar task has a menu equivalent (MAN-A01).'},
     {'id': 'P9-03-A04', 'topic': 'Height-cut window',
      'source': 'View → ハイトカット(&H) submenu and ハイトカットウィンドウ.',
-     'port': 'The View panel slider (P9-D007), opened by Game → Settings → View since P9-03-A14. The cut steps stay with P9-06.'},
+     'port': 'No menu item (owner direction 14 December): the map navigation height-cut button opens a vertical slider (P9-D007, P9-06-A01). The cut steps stay with P9-06.'},
     {'id': 'P9-03-A05', 'topic': 'Menu items open, toolbar buttons toggle',
      'source': 'A controller menu item and its toolbar button run the same Command; ExAV does not toggle a tool off.',
      'port': 'A menu item always opens its task; the tool strip button and letter shortcut keep the port toggle back to Inspect. A fleet page is selected on entry; since P9-03-A14 the other source modes are chosen inside their task.'},
@@ -191,7 +191,7 @@ ADAPTATIONS = [
              'one long menu was too long, and seven launchers needed 1200 px.'},
     {'id': 'P9-03-A10', 'topic': 'Settings section (owner direction 7 December)',
      'source': 'View → 発展パラメータ調整 sits in the View menu; the View panel is a port addition.',
-     'port': 'Game → Settings holds Settings, View and City development; View keeps the source order of its remaining items.'},
+     'port': 'Game → Settings holds Settings, View and City growth; View keeps the source order of its remaining items.'},
     {'id': 'P9-03-A11', 'topic': 'Tool strip follows the ExAV toolbar (owner direction 8 December, option C)',
      'source': 'The toolbar holds 線路, 勾配, 駅, 鉄道アクセサリ, the three train buttons, 整地, 建物総合 and 撤去. 鉄橋, ガード高架, トンネル and 機関庫 are Rail items '
                'served by one SpecialPurposeRailController; 信号, 架線柱 and 速度制限 are menu-only plugins; the stadium is a Construction item.',
@@ -277,7 +277,7 @@ MENU_ORDER = {
     # P9-09: the 効果音 submenu and its あり/なし pair are one item with an on/off switch.
     'settings': ['menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect', 'menuItem_option',
                  'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs', 'port:view', POLE + '#hide',
-                 'menuItem_heightCut', 'menuItem_heightCutWnd', 'core/world/development/DevelopConfigurePlugin.cs'],
+                 'core/world/development/DevelopConfigurePlugin.cs'],
     # Credits and License open from About (in the game and the connect dialog), not from their own items.
     'help': ['menuItem_onlineHelp', 'menuItem_listPlugins', 'menuItem_About', 'port:optional-credits'],
 }
@@ -287,8 +287,6 @@ RELOCATED = {
     'menuItem_listPlugins': ('file', 'help', 'P9-03-A14'),
     'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs': ('view', 'settings', 'P9-03-A14'),
     POLE + '#hide': ('view', 'settings', 'P9-03-A14'),
-    'menuItem_heightCut': ('view', 'settings', 'P9-03-A14'),
-    'menuItem_heightCutWnd': ('view', 'settings', 'P9-03-A14'),
 }
 # P9-03-A14 (owner direction 9 December): source items folded into the item of the
 # source listed first, which opens the same task or panel and offers their modes.
@@ -306,14 +304,15 @@ FOLDED = {
     'menuItem_landProperty': 'menuItem_land',
     'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs': 'menuItem_option',
     POLE + '#hide': 'port:view',
-    'menuItem_heightCut': 'port:view',
-    'menuItem_heightCutWnd': 'port:view',
 }
 # Source menu items with no item in the port menu, and where they go.
 NOT_SHOWN = {
     'mruMenuItem': 'P10 recent files',
     'menuItem_music': 'BGM deferred (OWNER-AUDIO-2026-10-27)',
     'MenuItem_OpenMap': 'one map view per page (P9-D007); Ctrl+M focuses it (P9-03-A14)',
+    # Owner direction 14 December: the map navigation's height-cut button and its slider replace both items.
+    'menuItem_heightCut': 'the map navigation height-cut button and its vertical slider (P9-03-A04, P9-06-A01)',
+    'menuItem_heightCutWnd': 'the map navigation height-cut button and its vertical slider (P9-03-A04, P9-06-A01)',
 }
 # Source toolbar buttons → port tool strip button (MAN-A01 equivalence).
 TOOLBAR = {
@@ -638,10 +637,11 @@ def build_appearance(review, fixtures):
 # ---- P9-06: map view options ----------------------------------------------------------
 MAP_VIEW_CORE = [UI + 'lib/map-view-options.ts', UI + 'MapView.svelte', UT + 'map-view-options.test.ts', BR + 'map-view-options.spec.ts', MAP_VIEW_DOC]
 MAP_VIEW_DESTINATIONS = {
-    'cut-slider': ('HeightCutWindow TrackBar → the View panel "Height cut" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and '
-                   'kept in step with every other cut change (P9-D007, P9-06-A01)', MAP_VIEW_CORE),
-    'cut-menu': ('View → 高さカット / 高さカットウィンドウ and the checked level submenu → the View panel slider with the source labels; '
-                 'the menu item opens it (P9-03) and a map indicator shows any active cut (P9-06-A01)', MAP_VIEW_CORE + [UI + 'lib/game-ui.ts']),
+    'cut-slider': ('HeightCutWindow TrackBar → the map navigation height-cut button\'s vertical slider, 0..levels-1, labelled なし/地表/±n '
+                   '(aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)', MAP_VIEW_CORE),
+    'cut-menu': ('View → 高さカット / 高さカットウィンドウ and the checked level submenu → the map navigation height-cut button, which shows '
+                 'the raw level and opens the vertical slider; no menu item (P9-03-A04, P9-06-A01)',
+                 MAP_VIEW_CORE + [UI + 'lib/game-ui.ts']),
     'cut-wheel': ('OnMouseWheel → Shift+wheel steps the cut one level per event (DOM deltaY>0 raises), Alt/Option with - / + / = steps it '
                   'from the keyboard; the plain wheel and keys keep zoom and pan (P9-D008, P9-06-A02)', MAP_VIEW_CORE + [UI + 'lib/map-input.ts']),
     'drag-pan': ('OnMouseDown/Move/Up/OnClick → drag pan for every button and tool beyond 5 px, Ctrl and Shift ×2 sampled at the press, '
@@ -666,10 +666,11 @@ MAP_VIEW_RULES = [
 MAP_VIEW_FIXTURES = {'heightCut': 20, 'pan': 11}
 MAP_VIEW_OPTIONS = {'opt-draw-bounding-box': ('drawBoundingBox', 'boundingBoxes', 'bounding-boxes'), 'opt-hide-trees': ('hideTrees', 'hideTrees', 'hide-trees')}
 MAP_VIEW_ADAPTATIONS = [
-    {'id': 'P9-06-A01', 'topic': 'Height-cut window and menu become the View slider (P9-D007)',
+    {'id': 'P9-06-A01', 'topic': 'Height-cut window and menu become the map navigation height-cut button (P9-D007)',
      'source': 'A vertical TrackBar in a floating tool window (0..size.z-1) and a View submenu with one checked item per level, labelled なし/地表/h-waterLevel.',
-     'port': 'A horizontal range in the View panel with the same range and labels (visible text and aria-valuetext), usable by keyboard and touch at 390 px. '
-             'A map indicator shows an active cut and a polite live region announces every change.'},
+     'port': 'A map navigation button shows the raw level in a drawn circle and opens a vertical range above it with the same range and labels '
+             '(aria-valuetext), usable by keyboard and touch at 390 px; there is no menu item or View panel slider (owner direction 14 December). '
+             'A polite live region announces every change.'},
     {'id': 'P9-06-A02', 'topic': 'Shift+wheel and Alt/Option step keys (P9-D008, P9-Q007)',
      'source': 'Every plain wheel event steps the cut by one level whatever its delta; modifiers are ignored (P9-F004). There is no keyboard step and no zoom.',
      'port': 'Shift+wheel steps one level per event (deltaX where the browser turns Shift+wheel horizontal); Alt/Option with - lowers and with + or = raises, '
@@ -707,9 +708,9 @@ MAP_VIEW_ROWS = {
     'MAN-A14': ('closed', [], 'Cut slider and Shift+wheel/Alt keys, the inclusive 0..cut boundary and underground chip (P9-02 draw cases in production), top-down '
                               'picking, tall-building cut silhouettes and picks (P7 city galleries re-run) and the documented pan modifiers with their '
                               'recorded portable dispositions (P9-06-A02–A05).'),
-    'MAN-E03': ('partial', ['P9-07', 'P9-12'], 'Pole and height-cut View items are accounted for; train tracking and multiple map windows remain with P9-07, '
+    'MAN-E03': ('partial', ['P9-07', 'P9-12'], 'Pole and height-cut View items are accounted for (the height cut on the map navigation button); train tracking and multiple map windows remain with P9-07, '
                                                'the station list and inspectors with P9-12.'),
-    'MAN-M02': ('partial', ['P9-07'], 'Height cut and height-cut window are the View slider with source labels; train information/tracking stays with P9-07.'),
+    'MAN-M02': ('partial', ['P9-07'], 'Height cut and height-cut window are the map navigation height-cut button and its slider with source labels; train information/tracking stays with P9-07.'),
     'MAN-W11': ('closed', [], 'Left or right drag scrolls beyond 5 px, Shift or Ctrl doubles and both quadruple it; Shift+wheel and the slider change the cut, '
                               'which limits the displayed height inclusively.'),
 }
@@ -2224,7 +2225,7 @@ SETTINGS_OPTION_NOTES = {
     'colorvalueTrainNames': 'RGB kept; the zero alpha byte is corrected to opaque (P9-14-F001).',
     'bunkruptMessageFlag': 'Owner direction 8 December (P8-08): every rescue always reaches the news ticker, so the check box is gone.',
     'liquidPlusAtBunkrupt': 'Settings → Bankruptcy: a shared world rule, Owner applies, others read it (P8-08).',
-    'devParams': 'Game → Settings → City development keeps the eleven values per world (Owner applies); Save/Load settings use this '
+    'devParams': 'Game → Settings → City growth keeps the eleven values per world (Owner applies); Save/Load settings use this '
                  'browser\'s preset (P7-28).',
     'nightSpriteMode': 'World-serialized in ExAV; local by owner direction (OWNER-APPEARANCE-2026-12-06, P9-D003).',
 }

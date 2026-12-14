@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {at,canonicalState as state,closePanel,openPanel,ready} from './browser-helpers.ts';
+import {at,canonicalState as state,closePanel,openPanel,ready,setHeightCut} from './browser-helpers.ts';
 import {renderedCamera} from './map-picking.ts';
 // P9-06 (P9-D007/D008/D009; MAN-W11, MAN-A14): the height cut as a labelled View slider with the
 // source なし/地表/±n labels, Shift+wheel and Alt/Option - / + / = steps (plain wheel and keys still
@@ -39,49 +39,51 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   await page.goto('/');await ready(page);await settled(page);
   const map=canvas(page);
 
-  // 1. View panel: the slider starts at なし/None (levels-1) and names every level by the source labels.
+  // 1. View panel: the two map switches and no height-cut slider (owner direction 14 December).
   await openPanel(page,'view');
-  const slider=page.getByLabel(en.heightCut,{exact:true});
-  await expect(slider).toHaveValue('5');await expect(slider).toHaveAttribute('aria-valuetext',en.heightCutNone);
-  await expect(page.getByTestId('height-cut-label')).toHaveText(en.heightCutNone);
-  for(const [z,label] of [['3',en.heightCutSurface],['4','1'],['1','-2'],['0','-3']]){
-   await slider.fill(z);await expect(page.getByTestId('height-cut-label')).toHaveText(label);await cut(page,Number(z));
-  }
+  await expect(page.locator('#primary-panel input[type="range"]')).toHaveCount(0);
   await expect(page.getByLabel(en.showTrees,{exact:true})).toBeChecked();
   await expect(page.getByLabel(en.boundingBoxes,{exact:true})).not.toBeChecked();
-  await slider.fill('5');await cut(page,5);
   await page.screenshot({path:testInfo.outputPath('map-view-en-view-panel.png')});
   await closePanel(page);
-  await expect(page.getByTestId('height-cut-toggle')).toHaveText('⑤');
+  // 1a. The navigation button's slider starts at なし/None (levels-1) and names every level by the source labels.
+  await page.getByTestId('height-cut-toggle').click();
+  const slider=page.locator('#height-cut-popup input[type="range"]');
+  await expect(slider).toHaveValue('5');await expect(slider).toHaveAttribute('aria-valuetext',en.heightCutNone);
+  for(const [z,label] of [['3',en.heightCutSurface],['4','1'],['1','-2'],['0','-3']]){
+   await slider.fill(z);await expect(slider).toHaveAttribute('aria-valuetext',label);await cut(page,Number(z));
+  }
+  await slider.fill('5');await cut(page,5);await slider.press('Escape');
+  await expect(page.getByTestId('height-cut-toggle')).toHaveText('5');
 
-  // 1b. Port addition: the navigation button shows the raw cut as a circled digit and opens a vertical
+  // 1b. Port addition: the navigation button shows the raw cut in a CSS-drawn circle and opens a vertical
   // copy of the slider above it; outside presses and Escape close it.
   const toggle=page.getByTestId('height-cut-toggle');
-  await expect(toggle).toHaveText('⑤');await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await expect(toggle).toHaveText('5');await expect(toggle).toHaveAttribute('aria-expanded','false');
   await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');
   const popupSlider=page.locator('#height-cut-popup input[type="range"]');
   await expect(popupSlider).toBeFocused();await expect(popupSlider).toHaveValue('5');
   const sliderBox=(await popupSlider.boundingBox())!;expect(sliderBox.height).toBeGreaterThan(sliderBox.width);
   await popupSlider.fill('3');await cut(page,3);
   await page.screenshot({path:testInfo.outputPath('map-view-en-height-cut-popup.png')});
-  await expect(toggle).toHaveText('③');await expect(page.getByTestId('height-cut-popup-label')).toHaveText(en.heightCutSurface);
-  await popupSlider.press('ArrowUp');await cut(page,4);await expect(toggle).toHaveText('④');
+  await expect(toggle).toHaveText('3');await expect(popupSlider).toHaveAttribute('aria-valuetext',en.heightCutSurface);
+  await popupSlider.press('ArrowUp');await cut(page,4);await expect(toggle).toHaveText('4');
   await popupSlider.press('Escape');await expect(page.locator('#height-cut-popup')).toHaveCount(0);await expect(toggle).toBeFocused();
   await toggle.click();await expect(page.locator('#height-cut-popup')).toBeVisible();
   await page.mouse.click(40,300);await expect(page.locator('#height-cut-popup')).toHaveCount(0);
   await toggle.click();await page.locator('#height-cut-popup input[type="range"]').fill('5');await cut(page,5);
-  await toggle.click();await expect(page.locator('#height-cut-popup')).toHaveCount(0);await expect(toggle).toHaveText('⑤');
+  await toggle.click();await expect(page.locator('#height-cut-popup')).toHaveCount(0);await expect(toggle).toHaveText('5');
 
   // 2. Shift+wheel steps one level per event whatever the magnitude; DOM deltaY<0 (Win32 Delta>0) lowers.
   // Chromium reports a Shift+wheel turn as deltaX. Plain wheel zooms and leaves the cut.
   const z0=await zoom(page);
   await map.dispatchEvent('wheel',{deltaY:-1,deltaMode:0,shiftKey:true});await cut(page,4);
-  await expect(page.getByTestId('height-cut-toggle')).toHaveText('④');
+  await expect(page.getByTestId('height-cut-toggle')).toHaveText('4');
   await map.dispatchEvent('wheel',{deltaX:-360,deltaMode:0,shiftKey:true});await cut(page,3);
-  await expect(page.getByTestId('height-cut-toggle')).toHaveText('③');
+  await expect(page.getByTestId('height-cut-toggle')).toHaveText('3');
   await expect(page.getByTestId('height-cut-announcement')).toHaveText(`${en.heightCut}: ${en.heightCutSurface}`);
   for(let i=0;i<3;i++)await map.dispatchEvent('wheel',{deltaY:120,deltaMode:0,shiftKey:true});
-  await cut(page,5);await expect(page.getByTestId('height-cut-toggle')).toHaveText('⑤');
+  await cut(page,5);await expect(page.getByTestId('height-cut-toggle')).toHaveText('5');
   await map.dispatchEvent('wheel',{deltaY:0,deltaMode:0,shiftKey:true});await cut(page,5);
   expect(await zoom(page)).toBe(z0);
   const box=(await map.boundingBox())!,center={x:box.x+box.width/2,y:box.y+box.height/2};
@@ -140,7 +142,7 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   // 6. Show trees, unchecked (source 樹木の描画を省略, inverted). The forested mountain (1,0,2) lies under the sea at full view, so
   // cut at level 2, where the source still draws its trees. Exactly its two tree sprites disappear and
   // return; the choice is stored locally and never shared.
-  await openPanel(page,'view');await page.getByLabel(en.heightCut,{exact:true}).fill('2');await closePanel(page);await cut(page,2);
+  await setHeightCut(page,2);await cut(page,2);
   await page.getByRole('button',{name:en.homeMap,exact:true}).click();await settled(page);
   const whole=await map.boundingBox().then(b=>({x:b!.x,y:b!.y,w:b!.width,h:b!.height}));
   const drawn=async()=>Number(await map.getAttribute('data-drawn'));
@@ -153,7 +155,7 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   expect(changed).toBeGreaterThan(20);
   expect(JSON.parse((await stored(page))!)).toEqual({boundingBoxes:false,hideTrees:true,frameRate:false});
   await page.screenshot({path:testInfo.outputPath('map-view-en-hidden-trees.png')});
-  await openPanel(page,'view');await page.getByLabel(en.showTrees,{exact:true}).check();await page.getByLabel(en.heightCut,{exact:true}).fill('5');await closePanel(page);
+  await openPanel(page,'view');await page.getByLabel(en.showTrees,{exact:true}).check();await closePanel(page);await setHeightCut(page,5);
   await expect(map).toHaveAttribute('data-hide-trees','false');await cut(page,5);await settled(page);
 
   // 7. Drawing ranges (描画範囲を表示(デバッグ)): the full buffer render, then a terrain edit's local
@@ -216,11 +218,15 @@ test('P9-06 map view options: labelled cut, Shift+wheel and Alt keys, modifier d
   // its cut and hidden trees never reach the Owner.
   expect((await peer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);
   await peer.goto('/');await ready(peer,'ja');await settled(peer);
-  await openPanel(peer,'view','ja');
-  const peerSlider=peer.getByLabel(ja.heightCut,{exact:true});
+  await peer.getByTestId('height-cut-toggle').tap();
+  const peerSlider=peer.locator('#height-cut-popup input[type="range"]');
   await expect(peerSlider).toHaveAttribute('aria-valuetext','なし');
+  const popup=(await peer.locator('#height-cut-popup').boundingBox())!;
+  expect(popup.x).toBeGreaterThanOrEqual(0);expect(popup.x+popup.width).toBeLessThanOrEqual(390);
   // The empty world's water level is 1.
-  await peerSlider.fill('1');await expect(peer.getByTestId('height-cut-label')).toHaveText('地表');await cut(peer,1);
+  await peerSlider.fill('1');await expect(peerSlider).toHaveAttribute('aria-valuetext','地表');await cut(peer,1);
+  await peerSlider.press('Escape');
+  await openPanel(peer,'view','ja');
   for(const label of [ja.showTrees,ja.boundingBoxes]){
    const control=peer.getByLabel(label,{exact:true});await control.scrollIntoViewIfNeeded();
    const b=(await control.boundingBox())!;expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.width).toBeLessThanOrEqual(390);

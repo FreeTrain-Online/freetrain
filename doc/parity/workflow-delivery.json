@@ -10,7 +10,7 @@
       "counts": {
         "residue": 87,
         "adaptation": 9,
-        "menuSources": 59,
+        "menuSources": 57,
         "toolbarButtons": 14,
         "rows": 12,
         "consumerTexts": 19
@@ -43,7 +43,7 @@
           "id": "P9-03-A04",
           "topic": "Height-cut window",
           "source": "View → ハイトカット(&H) submenu and ハイトカットウィンドウ.",
-          "port": "The View panel slider (P9-D007), opened by Game → Settings → View since P9-03-A14. The cut steps stay with P9-06."
+          "port": "No menu item (owner direction 14 December): the map navigation height-cut button opens a vertical slider (P9-D007, P9-06-A01). The cut steps stay with P9-06."
         },
         {
           "id": "P9-03-A05",
@@ -344,14 +344,6 @@
               "fixtureText": "架線柱を非表示"
             },
             {
-              "source": "menuItem_heightCut",
-              "fixtureText": "ハイトカット(&H)"
-            },
-            {
-              "source": "menuItem_heightCutWnd",
-              "fixtureText": "ハイトカットウィンドウ"
-            },
-            {
               "source": "core/world/development/DevelopConfigurePlugin.cs",
               "fixtureText": "発展パラメータ調整"
             }
@@ -396,6 +388,14 @@
         {
           "source": "MenuItem_OpenMap",
           "owner": "one map view per page (P9-D007); Ctrl+M focuses it (P9-03-A14)"
+        },
+        {
+          "source": "menuItem_heightCut",
+          "owner": "the map navigation height-cut button and its vertical slider (P9-03-A04, P9-06-A01)"
+        },
+        {
+          "source": "menuItem_heightCutWnd",
+          "owner": "the map navigation height-cut button and its vertical slider (P9-03-A04, P9-06-A01)"
         }
       ],
       "relocated": [
@@ -419,18 +419,6 @@
         },
         {
           "source": "plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide",
-          "sourceMenu": "view",
-          "portMenu": "settings",
-          "adaptation": "P9-03-A14"
-        },
-        {
-          "source": "menuItem_heightCut",
-          "sourceMenu": "view",
-          "portMenu": "settings",
-          "adaptation": "P9-03-A14"
-        },
-        {
-          "source": "menuItem_heightCutWnd",
           "sourceMenu": "view",
           "portMenu": "settings",
           "adaptation": "P9-03-A14"
@@ -499,16 +487,6 @@
         },
         {
           "source": "plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide",
-          "into": "port:view",
-          "adaptation": "P9-03-A14"
-        },
-        {
-          "source": "menuItem_heightCut",
-          "into": "port:view",
-          "adaptation": "P9-03-A14"
-        },
-        {
-          "source": "menuItem_heightCutWnd",
           "into": "port:view",
           "adaptation": "P9-03-A14"
         }
@@ -1134,7 +1112,7 @@
           ]
         },
         "map-menu": {
-          "destination": "Map-window items: 列車追跡 folds into View → Train information, the height-cut items into Settings → View (P9-D007, P9-03-A14)",
+          "destination": "Map-window items: 列車追跡 folds into View → Train information; the height-cut items have no menu item, the map navigation height-cut button replaces them (P9-D007, P9-03-A04, P9-03-A14)",
           "files": [
             "web/src/lib/game-ui.ts",
             "web/src/App.svelte",
@@ -1736,13 +1714,13 @@
           "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:control:this.menuItem1 = new System.Windows.Forms.MenuItem(:1",
           "disposition": "p9-residue",
           "binding": "map-menu",
-          "destination": "Map-window items: 列車追跡 folds into View → Train information, the height-cut items into Settings → View (P9-D007, P9-03-A14)"
+          "destination": "Map-window items: 列車追跡 folds into View → Train information; the height-cut items have no menu item, the map navigation height-cut button replaces them (P9-D007, P9-03-A04, P9-03-A14)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:control:this.menuItem4 = new System.Windows.Forms.MenuItem(:1",
           "disposition": "p9-residue",
           "binding": "map-menu",
-          "destination": "Map-window items: 列車追跡 folds into View → Train information, the height-cut items into Settings → View (P9-D007, P9-03-A14)"
+          "destination": "Map-window items: 列車追跡 folds into View → Train information; the height-cut items have no menu item, the map navigation height-cut button replaces them (P9-D007, P9-03-A04, P9-03-A14)"
         }
       ]
     },
@@ -2671,9 +2649,9 @@
       "adaptations": [
         {
           "id": "P9-06-A01",
-          "topic": "Height-cut window and menu become the View slider (P9-D007)",
+          "topic": "Height-cut window and menu become the map navigation height-cut button (P9-D007)",
           "source": "A vertical TrackBar in a floating tool window (0..size.z-1) and a View submenu with one checked item per level, labelled なし/地表/h-waterLevel.",
-          "port": "A horizontal range in the View panel with the same range and labels (visible text and aria-valuetext), usable by keyboard and touch at 390 px. A map indicator shows an active cut and a polite live region announces every change."
+          "port": "A map navigation button shows the raw level in a drawn circle and opens a vertical range above it with the same range and labels (aria-valuetext), usable by keyboard and touch at 390 px; there is no menu item or View panel slider (owner direction 14 December). A polite live region announces every change."
         },
         {
           "id": "P9-06-A02",
@@ -2738,7 +2716,7 @@
             "P9-07",
             "P9-12"
           ],
-          "evidence": "Pole and height-cut View items are accounted for; train tracking and multiple map windows remain with P9-07, the station list and inspectors with P9-12."
+          "evidence": "Pole and height-cut View items are accounted for (the height cut on the map navigation button); train tracking and multiple map windows remain with P9-07, the station list and inspectors with P9-12."
         },
         {
           "id": "MAN-M02",
@@ -2746,7 +2724,7 @@
           "remaining": [
             "P9-07"
           ],
-          "evidence": "Height cut and height-cut window are the View slider with source labels; train information/tracking stays with P9-07."
+          "evidence": "Height cut and height-cut window are the map navigation height-cut button and its slider with source labels; train information/tracking stays with P9-07."
         },
         {
           "id": "MAN-W11",
@@ -2801,7 +2779,7 @@
       ],
       "witnesses": {
         "cut-slider": {
-          "destination": "HeightCutWindow TrackBar → the View panel \"Height cut\" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)",
+          "destination": "HeightCutWindow TrackBar → the map navigation height-cut button's vertical slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)",
           "files": [
             "web/src/lib/map-view-options.ts",
             "web/src/MapView.svelte",
@@ -2811,7 +2789,7 @@
           ]
         },
         "cut-menu": {
-          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the View panel slider with the source labels; the menu item opens it (P9-03) and a map indicator shows any active cut (P9-06-A01)",
+          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the map navigation height-cut button, which shows the raw level and opens the vertical slider; no menu item (P9-03-A04, P9-06-A01)",
           "files": [
             "web/src/lib/map-view-options.ts",
             "web/src/MapView.svelte",
@@ -2874,13 +2852,13 @@
           "id": "exav-883cf7d-trunk:ui:core/views/map/HeightCutWindow.cs:1668:this.trackBar:ValueChanged:trackBar_Scroll",
           "disposition": "p9-residue",
           "binding": "cut-slider",
-          "destination": "HeightCutWindow TrackBar → the View panel \"Height cut\" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
+          "destination": "HeightCutWindow TrackBar → the map navigation height-cut button's vertical slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:ui:core/views/map/MapView.cs:4354:this.menuItem_heightCutWnd:Click:menuItem_heightCutWnd_Click",
           "disposition": "p9-residue",
           "binding": "cut-menu",
-          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the View panel slider with the source labels; the menu item opens it (P9-03) and a map indicator shows any active cut (P9-06-A01)"
+          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the map navigation height-cut button, which shows the raw level and opens the vertical slider; no menu item (P9-03-A04, P9-06-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/ConfigDialog.cs:control:this.showBoundingBox = new System.Windows.Forms.CheckBox(:1",
@@ -2898,49 +2876,49 @@
           "id": "exav-883cf7d-trunk:surface:core/views/map/HeightCutWindow.cs:control:this.trackBar = new freetrain.controls.TrackBarEx(:1",
           "disposition": "p9-residue",
           "binding": "cut-slider",
-          "destination": "HeightCutWindow TrackBar → the View panel \"Height cut\" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
+          "destination": "HeightCutWindow TrackBar → the map navigation height-cut button's vertical slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/views/map/HeightCutWindow.cs:delegate:new EventHandler(onHeightCutChange):1",
           "disposition": "p9-residue",
           "binding": "cut-slider",
-          "destination": "HeightCutWindow TrackBar → the View panel \"Height cut\" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
+          "destination": "HeightCutWindow TrackBar → the map navigation height-cut button's vertical slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/views/map/HeightCutWindow.cs:delegate:new System.EventHandler(this.trackBar_Scroll):1",
           "disposition": "p9-residue",
           "binding": "cut-slider",
-          "destination": "HeightCutWindow TrackBar → the View panel \"Height cut\" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
+          "destination": "HeightCutWindow TrackBar → the map navigation height-cut button's vertical slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/views/map/HeightCutWindow.cs:delegate:new EventHandler(onHeightCutChange):2",
           "disposition": "p9-residue",
           "binding": "cut-slider",
-          "destination": "HeightCutWindow TrackBar → the View panel \"Height cut\" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
+          "destination": "HeightCutWindow TrackBar → the map navigation height-cut button's vertical slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:control:this.menuItem_heightCut = new System.Windows.Forms.MenuItem(:1",
           "disposition": "p9-residue",
           "binding": "cut-menu",
-          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the View panel slider with the source labels; the menu item opens it (P9-03) and a map indicator shows any active cut (P9-06-A01)"
+          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the map navigation height-cut button, which shows the raw level and opens the vertical slider; no menu item (P9-03-A04, P9-06-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:control:this.menuItem_heightCutWnd = new System.Windows.Forms.MenuItem(:1",
           "disposition": "p9-residue",
           "binding": "cut-menu",
-          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the View panel slider with the source labels; the menu item opens it (P9-03) and a map indicator shows any active cut (P9-06-A01)"
+          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the map navigation height-cut button, which shows the raw level and opens the vertical slider; no menu item (P9-03-A04, P9-06-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:delegate:new System.EventHandler(this.menuItem_heightCut_Popup):1",
           "disposition": "p9-residue",
           "binding": "cut-menu",
-          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the View panel slider with the source labels; the menu item opens it (P9-03) and a map indicator shows any active cut (P9-06-A01)"
+          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the map navigation height-cut button, which shows the raw level and opens the vertical slider; no menu item (P9-03-A04, P9-06-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:delegate:new System.EventHandler(this.menuItem_heightCutWnd_Click):1",
           "disposition": "p9-residue",
           "binding": "cut-menu",
-          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the View panel slider with the source labels; the menu item opens it (P9-03) and a map indicator shows any active cut (P9-06-A01)"
+          "destination": "View → 高さカット / 高さカットウィンドウ and the checked level submenu → the map navigation height-cut button, which shows the raw level and opens the vertical slider; no menu item (P9-03-A04, P9-06-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/views/map/MapView.cs:input-hook:protected override void OnMouseWheel( MouseEventArgs arg ):1",
@@ -2976,7 +2954,7 @@
           "id": "exav-883cf7d-trunk:surface:lib/Controls/src/TrackBarEx.cs:input-hook:protected override void OnMouseWheel(MouseEventArgs e):1",
           "disposition": "p9-residue",
           "binding": "cut-slider",
-          "destination": "HeightCutWindow TrackBar → the View panel \"Height cut\" slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
+          "destination": "HeightCutWindow TrackBar → the map navigation height-cut button's vertical slider, 0..levels-1, labelled なし/地表/±n (aria-valuetext) and kept in step with every other cut change (P9-D007, P9-06-A01)"
         }
       ]
     },

@@ -236,10 +236,12 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .frame-meter { position: absolute; inset-block-start: 8px; inset-inline-start: 8px; padding: 2px 6px; font: 12px/1.4 ui-monospace, monospace; font-variant-numeric: tabular-nums; background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); pointer-events: none; z-index: 1; }
 .map-navigation .zoom-level { align-self: center; padding: 2px 4px; font-variant-numeric: tabular-nums; background: var(--ui-window-background); }
 .map-navigation .height-cut-control { position: relative; display: flex; }
-.map-navigation .height-cut-toggle { min-width: var(--target); justify-content: center; font-size: 1.25em; line-height: 1; }
+.map-navigation .height-cut-toggle { min-width: var(--target); justify-content: center; }
+/* Port addition: the raw cut level in a CSS-drawn circle. Unicode circled digits (⓪①..⑳) fall back to
+   different fonts per range, so ⑩ and up rendered larger than ⓪..⑨. */
+.height-cut-badge { box-sizing: border-box; display: inline-grid; place-items: center; min-width: 1.9em; height: 1.9em; padding-inline: .15em; border: 1.5px solid currentColor; border-radius: 999px; font-size: .75em; line-height: 1; font-variant-numeric: tabular-nums; }
 /* Port addition: a vertical copy of the View panel's height-cut slider, opening above its button. */
 .height-cut-popup { position: absolute; inset-block-end: calc(100% + 4px); inset-inline-start: 50%; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); z-index: 11; }
-.height-cut-popup span { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .height-cut-popup input[type="range"] { writing-mode: vertical-lr; direction: rtl; width: auto; height: 160px; margin: 0; }
 .tool-card > .form-actions:last-child, .tool-card > section > .form-actions:last-child { position: sticky; bottom: -8px; padding-block: 4px; background: var(--ui-window-background); }
 

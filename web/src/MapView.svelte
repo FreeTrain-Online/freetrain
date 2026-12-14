@@ -25,7 +25,7 @@
   import { landValueOverlay, type LandValueOverlay } from './lib/land-value-map.ts';
   import { same, tileAt, zoomAt, type Camera } from './lib/map-display.ts';
   import { createWheelClassifier } from './lib/map-input.ts';
-  import { formatHeightCut, heightCutGlyph, heightCutLabel, mapStepKey, heightCutWheelStep, loadMapViewOptions, panAccel, panStep, saveMapViewOptions, stepHeightCut } from './lib/map-view-options.ts';
+  import { formatHeightCut, heightCutLabel, mapStepKey, heightCutWheelStep, loadMapViewOptions, panAccel, panStep, saveMapViewOptions, stepHeightCut } from './lib/map-view-options.ts';
   import { snap } from './lib/map-geometry.ts';
   import { homeLocation, mapSpace } from './lib/map-space.ts';
   import { localSpatialPreview, matchesSpatialPreview } from './lib/spatial-preview.ts';
@@ -647,10 +647,9 @@
     <button aria-label={text.zoomOut} onclick={() => zoomStep(-.25)}>−</button><span class="zoom-level" aria-label={text.zoomLevel}>{zoomPercent}%</span><button aria-label={text.zoomIn} onclick={() => zoomStep(.25)}>＋</button><button onclick={home}>{text.homeMap}</button>
     {#if view.read && live}
       <div class="height-cut-control" bind:this={heightCutControl}>
-        <button class="height-cut-toggle" data-testid="height-cut-toggle" aria-label={`${text.heightCut}: ${heightCutText(heightCut)}`} title={`${text.heightCut}: ${heightCutText(heightCut)}`} aria-expanded={heightCutOpen} aria-controls="height-cut-popup" onclick={()=>{heightCutOpen=!heightCutOpen;}}>{heightCutGlyph(heightCut)}</button>
+        <button class="height-cut-toggle" data-testid="height-cut-toggle" aria-label={`${text.heightCut}: ${heightCutText(heightCut)}`} title={`${text.heightCut}: ${heightCutText(heightCut)}`} aria-expanded={heightCutOpen} aria-controls="height-cut-popup" onclick={()=>{heightCutOpen=!heightCutOpen;}}><span class="height-cut-badge" aria-hidden="true">{heightCut}</span></button>
         {#if heightCutOpen}
           <div id="height-cut-popup" class="height-cut-popup" role="group" aria-label={text.heightCut}>
-            <span data-testid="height-cut-popup-label">{heightCutText(heightCut)}</span>
             <input aria-label={text.heightCut} aria-valuetext={heightCutText(heightCut)} aria-orientation="vertical" type="range" min="0" max={view.read.map.levels-1} bind:value={heightCut} onkeydown={event=>{if(event.key==='Escape'){event.stopPropagation();heightCutOpen=false;heightCutControl?.querySelector('button')?.focus();}}} {@attach el=>{el.focus();}}/>
           </div>
         {/if}
@@ -668,7 +667,6 @@
   {#if panel === 'view'}
     <PanelFrame locale={view.locale} title={text.view} closeLabel={text.close} {onclose}>
       <div class="map-options">
-        <label>{text.heightCut}<input aria-label={text.heightCut} aria-valuetext={heightCutText(heightCut)} type="range" min="0" max={view.read!.map.levels-1} bind:value={heightCut}/><span data-testid="height-cut-label">{heightCutText(heightCut)}</span></label>
         {#if preferenceWriteFailed('view')}<p role="alert" data-testid="preferences-save-failed">{text.preferencesSaveFailed}</p>{/if}
         <label><input type="checkbox" bind:checked={railwayDisplay.poles}/>{text.showPoles}</label>
         <label><input type="checkbox" bind:checked={railwayDisplay.speedLimits}/>{text.showSpeedLimits}</label>

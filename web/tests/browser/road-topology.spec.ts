@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {assertCanonicalState,assertSaveBytes} from './assertions.ts';
-import {closePanel,exposeMapPoint,openPanel,ready,savedMixed,chooseCatalog} from './browser-helpers.ts';
+import {closePanel,exposeMapPoint,openPanel,ready,savedMixed,chooseCatalog,setHeightCut} from './browser-helpers.ts';
 import {test,expect,type Page} from './fixtures.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {projectMapPoint,renderedTool,waitForMapDraw} from './map-picking.ts';
@@ -136,7 +136,7 @@ test(`P7-22 ${style.name} ${locale} reviews, draws source pixels, inspects, reop
   await expect(canvas(peer)).toHaveAttribute('data-terrain-variant','winter/night');
   await expect(canvas(peer)).toHaveAttribute('data-presentation','ready');
   expect(await roadPixel(peer)).toEqual(style.night);
-  await field(peer,en.heightCut).fill('1');
+  await closePanel(peer);await setHeightCut(peer,1);
   await expect(canvas(peer)).toHaveAttribute('data-terrain-cut','1');
   await expect(canvas(peer)).toHaveAttribute('data-presentation','ready');
   expect(await roadPixel(peer)).not.toEqual(style.night);

@@ -389,9 +389,10 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     // 試験列車の色設定 is the Settings panel's train colors section (P9-03-A14).
     panel(['menuItem_option', 'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs'], 'settings', 'settings'),
     // Owner direction 7 December (P9-03-A10): the View panel and ExAV's View →
-    // 発展パラメータ調整 are settings, so they sit here. 架線柱を非表示 and the height
-    // cut items are View panel controls (P9-D007, P9-03-A14).
-    panel(['port:view', 'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide', 'menuItem_heightCut', 'menuItem_heightCutWnd'], 'view', 'view'),
+    // 発展パラメータ調整 are settings, so they sit here. 架線柱を非表示 is a View panel
+    // control (P9-D007, P9-03-A14). Owner direction 14 December: the height-cut items have
+    // no menu item; the map navigation's height-cut button replaces them (P9-06-A01).
+    panel(['port:view', 'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide'], 'view', 'view'),
     panel('core/world/development/DevelopConfigurePlugin.cs', 'developmentSettings', 'development'),
   ] },
   { id: 'help', labelKey: 'help', items: [

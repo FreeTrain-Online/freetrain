@@ -102,6 +102,15 @@ export async function closePanel(page: Page) {
   const close = page.locator('.primary-panel .panel-title button:last-child');
   if (await close.count()) await close.click();
 }
+// The height cut is set only from the map navigation button's slider (owner direction 14 December).
+export async function setHeightCut(page: Page, level: number) {
+  const toggle = page.getByTestId('height-cut-toggle');
+  if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+  const slider = page.locator('#height-cut-popup input[type="range"]');
+  await slider.fill(String(level));
+  await slider.press('Escape');
+  await expect(page.locator('#height-cut-popup')).toHaveCount(0);
+}
 // P9-10: a task's selector is a shared catalog card. Open the catalog from the
 // task, choose the card (and optionally its inline direction), then close it so
 // the map stays clear for targeting.

@@ -42,7 +42,7 @@ test('P9-16 panel and catalog focus returns from fields and dialogs in EN/JA', a
   await page.setViewportSize({width,height});
   await openPanel(page,'view');
   await expect(page.locator('#primary-panel h2')).toBeFocused();
-  await page.getByLabel(t.heightCut,{exact:true}).focus();
+  await page.getByLabel(t.showTrees,{exact:true}).focus();
   await page.keyboard.press('Escape');
   await expect(page.locator('#primary-panel')).toHaveCount(0);
   await expect(width===360?page.locator('.game-launcher'):page.locator('.menu-bar [data-menu-launcher="game"]')).toBeFocused();
@@ -69,7 +69,7 @@ test('P9-16 panel and catalog focus returns from fields and dialogs in EN/JA', a
   await jaPage.goto('/');await ready(jaPage,'ja');
   await openPanel(jaPage,'view','ja');
   await expect(jaPage.locator('#primary-panel h2')).toBeFocused();
-  await jaPage.getByLabel(texts[1].heightCut,{exact:true}).focus();
+  await jaPage.getByLabel(texts[1].showTrees,{exact:true}).focus();
   await jaPage.keyboard.press('Escape');
   await expect(jaPage.locator('#primary-panel')).toHaveCount(0);
   await expect(jaPage.locator('.game-launcher')).toBeFocused();
@@ -196,12 +196,12 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
   }
   // The Train information panel replaces the View panel's train section (P9-03-A14).
   await choose(page,en,'menuItem_trainTracking');await expect(page.locator('#primary-panel').getByLabel(en.trainSelect,{exact:true})).toBeVisible();
-  await choose(page,en,'menuItem_heightCut');await expect(page.locator('#primary-panel h2')).toHaveText(en.view);
+  await choose(page,en,'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide');await expect(page.locator('#primary-panel h2')).toHaveText(en.view);
   await expect(page.locator('#primary-panel .train-information')).toHaveCount(0);
-  await expect(page.getByLabel(en.heightCut,{exact:true})).toBeVisible();
+  await expect(page.getByLabel(en.showPoles,{exact:true})).toBeVisible();
 
   // 5. Ctrl+M focuses the one map view from a panel field (modifiers: menu-registry.test.ts).
-  await page.getByLabel(en.heightCut,{exact:true}).focus();
+  await page.getByLabel(en.showPoles,{exact:true}).focus();
   await page.keyboard.press('Control+m');await expect(page.locator('canvas')).toBeFocused();
   await expect(page.locator('#primary-panel h2')).toHaveText(en.view);
   // Keyboard: Enter opens a launcher's menu; arrows, Home and End move inside it;
