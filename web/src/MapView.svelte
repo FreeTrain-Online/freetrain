@@ -644,7 +644,7 @@
   {#if !terrain}<span id="terrain-unavailable" class="sr-only">{text.terrainUnavailable}</span>{/if}
   <div class="map-navigation">
     {@render ticker?.()}
-    <button aria-label={text.zoomOut} onclick={() => zoomStep(-.25)}>−</button><span class="zoom-level" aria-label={text.zoomLevel}>{zoomPercent}%</span><button aria-label={text.zoomIn} onclick={() => zoomStep(.25)}>＋</button><button onclick={home}>{text.homeMap}</button>
+    <button aria-label={text.zoomOut} onclick={() => zoomStep(-.25)}>−</button><button class="zoom-level" aria-label={text.homeMap} title={text.homeMap} aria-describedby="map-zoom-level" onclick={home}>{zoomPercent}%</button><span id="map-zoom-level" class="sr-only">{text.zoomLevel}: {zoomPercent}%</span><button aria-label={text.zoomIn} onclick={() => zoomStep(.25)}>＋</button>
     {#if view.read && live}
       <div class="height-cut-control" bind:this={heightCutControl}>
         <button class="height-cut-toggle" data-testid="height-cut-toggle" aria-label={`${text.heightCut}: ${heightCutText(heightCut)}`} title={`${text.heightCut}: ${heightCutText(heightCut)}`} aria-expanded={heightCutOpen} aria-controls="height-cut-popup" onclick={()=>{heightCutOpen=!heightCutOpen;}}><span class="height-cut-badge" aria-hidden="true">{heightCut}</span></button>
@@ -690,7 +690,6 @@
           <label class="field">{text.trainNameColor}<input aria-label={text.trainNameColor} type="color" bind:value={trainLabels.color}/></label>
           <p class="name-sample" data-testid="train-name-sample" style:font={labelFont(trainLabels)} style:color={trainLabels.color}>{text.trainNameSample}</p>
         </fieldset>
-        <button onclick={()=>{followingTrainId=undefined;home();}}>{text.homeMap}</button>
       </div>
     </PanelFrame>
   {/if}

@@ -12,7 +12,7 @@ export const chapters: Record<Locale, Chapter[]> = {
       { id: 'map', title: 'Move around the map', body: ['Drag the map to pan. Use the map controls to zoom, turn the view, or change the height cut. The minimap helps you return to a place quickly.', 'Select an object to inspect it. Ctrl+M moves keyboard focus to the map. To follow a train, open View → Train information, choose the train and press Follow train.'], links: ['worlds', 'railway'] },
       { id: 'controls', title: 'Mouse and keyboard', body: [[
         'Pan: drag with any mouse button or one finger, or scroll with two fingers on a trackpad. Hold Ctrl or Shift as you press to pan twice as far, or both for four times as far.',
-        'Zoom: mouse wheel, trackpad pinch, + / − or the zoom buttons, between 50% and 400%. The wheel and pinch zoom around the pointer.',
+        'Zoom: mouse wheel, trackpad pinch, + / − or the zoom buttons, between 50% and 400%. The wheel and pinch zoom around the pointer. Select the zoom percentage to return to the default zoom.',
         'Height cut: the numbered button beside the zoom controls shows the current level; select it to open a slider. Shift+wheel, or Alt/Option with − / +, moves it one level. On the slider, None shows every level and Surface cuts at the water level.',
         'Time: with the map focused, Space runs or pauses game time and N advances one step while paused, when your role permits it.',
         'Tasks: with the map focused, a letter opens a task: I Inspect, T Track, S Slope, B Bridge, V Girder viaduct, U Tunnel, J Stations, F Signals, L Speed limits, E Electric poles, A Railway accessories, H Train garage, D Road construction, G Modify terrain, O Land and ground cover, C City buildings, K Soccer stadium, R Remove.',
@@ -108,7 +108,7 @@ export const chapters: Record<Locale, Chapter[]> = {
       { id: 'map', title: '地図を移動する', body: ['地図をドラッグすると移動できます。地図の操作で拡大・縮小、回転、高さの表示範囲を変更できます。ミニマップは場所を探すときに役立ちます。', '対象を選ぶと情報を確認できます。Ctrl+M で地図にキーボードのフォーカスを移します。列車を追うには「表示 → 列車の情報」で列車を選び、「列車を追跡」を押します。'], links: ['worlds', 'railway'] },
       { id: 'controls', title: 'マウスとキーボード', body: [[
         '移動：どのマウスボタンでも1本指でもドラッグするか、トラックパッドを2本指でスクロールします。押すときにCtrlかShiftを押していると2倍、両方で4倍移動します。',
-        'ズーム：マウスホイール、トラックパッドのピンチ、+ / − キー、拡大・縮小ボタンで50%～400%の間で変更します。ホイールとピンチはポインターを中心にズームします。',
+        'ズーム：マウスホイール、トラックパッドのピンチ、+ / − キー、拡大・縮小ボタンで50%～400%の間で変更します。ホイールとピンチはポインターを中心にズームします。倍率の表示を選ぶと標準の倍率に戻ります。',
         '高さ表示：ズーム操作の横にある番号のボタンに現在の高さが表示され、選ぶとスライダーが開きます。Shift+ホイール、またはAlt/Optionと − / + で1段ずつ変えます。スライダーでは、「なし」はすべての高さを表示し、「地表」は水面の高さで切ります。',
         '時間：権限があれば、地図にフォーカスがあるときにSpaceでゲーム時間の進行・一時停止を切り替え、一時停止中はNで1ステップ進めます。',
         '作業：地図にフォーカスがあるとき、文字キーで作業を開きます。I 調査、T 線路、S 勾配線路、B 鉄橋、V ガード高架、U トンネル、J 駅、F 信号、L 速度制限、E 架線柱、A 鉄道アクセサリ、H 機関庫、D 道路工事、G 地形操作、O 土地・地表、C 都市の建物、K サッカースタジアム、R 撤去。',

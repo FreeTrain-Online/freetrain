@@ -234,7 +234,9 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .decision-dialog::backdrop { background: #17241e55; }
 /* Port addition: the developer frame meter (View panel), over the map's top-left corner; it never takes input. */
 .frame-meter { position: absolute; inset-block-start: 8px; inset-inline-start: 8px; padding: 2px 6px; font: 12px/1.4 ui-monospace, monospace; font-variant-numeric: tabular-nums; background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); pointer-events: none; z-index: 1; }
-.map-navigation .zoom-level { align-self: center; padding: 2px 4px; font-variant-numeric: tabular-nums; background: var(--ui-window-background); }
+/* Fixed width sized for the widest label ("400%", zoomAt's cap) so the row doesn't shift while zooming;
+   5ch leaves room for "%", which is wider than a tabular digit. 10px = padding + border. */
+.map-navigation .zoom-level { width: calc(5ch + 10px); text-align: center; font-variant-numeric: tabular-nums; }
 .map-navigation .height-cut-control { position: relative; display: flex; }
 .map-navigation .height-cut-toggle { min-width: var(--target); justify-content: center; }
 /* Port addition: the raw cut level in a CSS-drawn circle. Unicode circled digits (⓪①..⑳) fall back to
