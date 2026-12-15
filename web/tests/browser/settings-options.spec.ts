@@ -25,12 +25,12 @@ test('P9-14 EN desktop Owner: ConfigDialog options in Settings and View with the
   await page.goto('/'); await ready(page);
   const initial = await save(page);
 
-  // ツール → オプション is Game → Settings → Settings.
+  // ツール → オプション is Game → Settings → Game options.
   await openMenu(page, 'settings');
   const item = page.locator('#game-menu button[data-menu-source~="menuItem_option"]');
-  await expect(item).toHaveText(en.settings);
+  await expect(item).toHaveText(en.gameOptions);
   await item.click();
-  await expect(page.locator('.primary-panel h2')).toHaveText(en.settings);
+  await expect(page.locator('.primary-panel h2')).toHaveText(en.gameOptions);
   await expect(page.getByTestId('message-settings')).toBeVisible();
   await expect(page.getByTestId('bankruptcy-settings')).toBeVisible();
   await expect(page.getByTestId('bankruptcy-owner-only')).toHaveCount(0);

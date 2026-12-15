@@ -203,7 +203,7 @@ test('Normal and Fast keep moving trains responsive without resync or disabled-b
       for(const el of document.querySelectorAll('.game-speed,.transport button:first-child'))w.clockObserver.observe(el,{attributes:true,attributeFilter:['disabled']});
     });
     // Menus must respond while movement publications keep arriving.
-    await openPanel(page,'settings');await expect(page.getByRole('heading',{name:'Settings',exact:true})).toBeVisible();
+    await openPanel(page,'settings');await expect(page.getByRole('heading',{name:'Game options',exact:true})).toBeVisible();
     await page.evaluate(()=>new Promise(resolve=>setTimeout(resolve,3000)));
     const sample=await page.evaluate(()=>{
       const w=window as any;clearInterval(w.clockTimer);w.clockObserver.disconnect();

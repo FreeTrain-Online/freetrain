@@ -41,7 +41,7 @@ for(const narrow of [false,true])test.describe(narrow?'coarse 390×844 200%':'de
   // draft before it can unmount the train form, including on a coarse layout.
   const settings=async()=>{
    await openMenu(page,'settings');
-   await page.locator('#game-menu').getByRole('button',{name:locale==='ja'?'設定':'Settings',exact:true}).click();
+   await page.locator('#game-menu').getByRole('button',{name:locale==='ja'?'ゲームオプション':'Game options',exact:true}).click();
   };
   await settings();
   let decision=page.getByRole('dialog',{name:text.stockDirtyTitle,exact:true});

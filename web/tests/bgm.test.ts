@@ -68,12 +68,14 @@ Deno.test('music preferences are local, default to silence, migrate the track-on
   assert.equal(musicGain(0), 0); assert.equal(musicGain(1), 1); assert.equal(musicGain(0.5), 0.25);
 });
 
-Deno.test('Settings → Music & sound is the first Settings item and holds 音楽 and 効果音', () => {
+Deno.test('Settings → Music & sound is the third Settings item and holds 音楽 and 効果音', () => {
   const settings = menuGroups.find(g => g.id === 'settings')!;
-  assert.deepEqual(settings.items[0].sources, ['menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect']);
+  // Owner direction 15 December 2026: Game options, Display, Music & sound, City growth parameters.
+  assert.deepEqual(settings.items.map(i => i.labelKey), ['gameOptions', 'display', 'soundAndMusic', 'developmentSettings']);
+  assert.deepEqual(settings.items[2].sources, ['menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect']);
   assert.deepEqual(menuItem('menuItem_music')?.target, { kind: 'panel', panel: 'sound' });
-  assert.equal(settings.items[0].labelKey, 'soundAndMusic');
-  assert.deepEqual(settings.items[1].sources[0], 'menuItem_option');
+  assert.deepEqual(settings.items[0].sources[0], 'menuItem_option');
+  assert.deepEqual([en.gameOptions, en.display, en.developmentSettings], ['Game options', 'Display', 'City growth parameters']);
   assert.deepEqual(registry.sound, { kind: 'panel', panel: 'sound', labelKey: 'soundAndMusic', icon: 'window', availability: 'local' });
   assert.deepEqual([registry.music.kind, registry['music-track'].labelKey], ['field', 'musicChooseTrack']);
   assert.equal(en.soundAndMusic, 'Music & sound'); assert.equal(ja.soundAndMusic, '音楽・効果音');

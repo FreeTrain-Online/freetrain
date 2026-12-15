@@ -2,7 +2,7 @@ import type { messages } from './localization.ts';
 export type Tool = 'land' | 'city' | 'stadium' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road';
 export const panels = {
   newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'display',
-  stations: 'stationList', trains: 'trainInformation', landValue: 'menuLandValue', settings: 'settings', sound: 'soundAndMusic', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'help',
+  stations: 'stationList', trains: 'trainInformation', landValue: 'menuLandValue', settings: 'gameOptions', sound: 'soundAndMusic', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'playersManual',
 } as const satisfies Record<string, keyof typeof messages.en>;
 export type Panel = keyof typeof panels;
 
@@ -58,7 +58,7 @@ export const registry = {
   newWorld: { kind: 'panel', panel: 'newWorld', labelKey: 'newWorld', icon: 'window', availability: 'owner-save' },
   saves: { kind: 'panel', panel: 'saves', labelKey: 'saves', icon: 'window', availability: 'live' },
   view: { kind: 'panel', panel: 'view', labelKey: 'display', icon: 'window', availability: 'live' },
-  settings: { kind: 'panel', panel: 'settings', labelKey: 'settings', icon: 'window', availability: 'live' },
+  settings: { kind: 'panel', panel: 'settings', labelKey: 'gameOptions', icon: 'window', availability: 'live' },
   development: { kind: 'panel', panel: 'development', labelKey: 'developmentSettings', icon: 'window', availability: 'live' },
   accounts: { kind: 'panel', panel: 'accounts', labelKey: 'accountSummary', icon: 'window', availability: 'live' },
   // P8-21: ExAV's バランスシート menu item, computed (ECON-D007/D041/D042).
@@ -101,7 +101,7 @@ export const registry = {
   'holdings-selection': field('sharesCompany', 'holdings', 'local'),
   'holdings-counter': action('sharesTradingCounter', 'shares', 'local'),
   session: { kind: 'panel', panel: 'session', labelKey: 'session', icon: 'window', availability: 'live' },
-  help: { kind: 'panel', panel: 'help', labelKey: 'help', icon: 'window', availability: 'live' },
+  help: { kind: 'panel', panel: 'help', labelKey: 'playersManual', icon: 'window', availability: 'live' },
   credits: action('credits', 'credits-modal', 'local'), // Opened from About, in the game and the session gate.
   license: action('license', 'license-modal', 'local'), // Opened from About, in the game and the session gate.
   // P9-13: File → プラグイン一覧 (PluginListDialog) and Help → FreeTrain Ex Avについて (AboutDialog).
@@ -331,7 +331,7 @@ const panel = (source: string | readonly string[], labelKey: keyof typeof messag
 // Owner direction 9 December (P9-03-A14): items that duplicated another item or a panel
 // fold into it. Map goes (one map view per page, P9-D007; Ctrl+M still focuses it);
 // Train information and Train tracking open their own Train information panel; Show
-// electric poles and Height cut fold into Settings → Display; Test train colors into Settings.
+// electric poles and Height cut fold into Settings → Display; Test train colors into Game options.
 export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof messages.en; hideHeading?: true; items: readonly MenuItem[] }[] = [
   { id: 'file', labelKey: 'menuFile', hideHeading: true, items: [
     panel('menuItem_File_New', 'newWorld', 'newWorld'),
@@ -389,19 +389,20 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     tool('port:bulldoze', 'removeTool', 'remove', undefined, true),
   ] },
   { id: 'settings', labelKey: 'settings', items: [
-    // 音楽 (BGM) and 効果音 あり/なし: the Music & sound panel's choices (owner direction 15 December 2026).
-    panel(['menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect'], 'soundAndMusic', 'sound'),
-    // 試験列車の色設定 is the Settings panel's train colors section (P9-03-A14).
-    panel(['menuItem_option', 'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs'], 'settings', 'settings'),
+    // Owner direction 15 December 2026: Game options, Display, Music & sound, City growth parameters.
+    // 試験列車の色設定 is the Game options panel's train colors section (P9-03-A14).
+    panel(['menuItem_option', 'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs'], 'gameOptions', 'settings'),
     // Owner direction 7 December (P9-03-A10): the Display panel and ExAV's View →
     // 発展パラメータ調整 are settings, so they sit here. 架線柱を非表示 is a Display panel
     // control (P9-D007, P9-03-A14). Owner direction 14 December: the height-cut items have
     // no menu item; the map navigation's height-cut button replaces them (P9-06-A01).
     panel(['port:view', 'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide'], 'display', 'view'),
+    // 音楽 (BGM) and 効果音 あり/なし: the Music & sound panel's choices (owner direction 15 December 2026).
+    panel(['menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect'], 'soundAndMusic', 'sound'),
     panel('core/world/development/DevelopConfigurePlugin.cs', 'developmentSettings', 'development'),
   ] },
   { id: 'help', labelKey: 'help', items: [
-    panel('menuItem_onlineHelp', 'help', 'help'),
+    panel('menuItem_onlineHelp', 'playersManual', 'help'),
     // Owner direction 9 December: Installed plugins moves from File to between Help and About.
     { sources: ['menuItem_listPlugins'], labelKey: 'menuInstalledPlugins', target: { kind: 'plugins' } },
     // Credits and License open from About rather than from their own items.

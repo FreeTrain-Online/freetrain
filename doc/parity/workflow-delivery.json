@@ -73,7 +73,7 @@
           "id": "P9-03-A10",
           "topic": "Settings section (owner direction 7 December)",
           "source": "View → 発展パラメータ調整 sits in the View menu; the View panel is a port addition.",
-          "port": "Game → Settings holds Settings, View and City growth; View keeps the source order of its remaining items."
+          "port": "Game → Settings holds Game options, Display, Music & sound and City growth parameters, in that order (owner direction 15 December 2026); View keeps the source order of its remaining items."
         },
         {
           "id": "P9-03-A11",
@@ -316,22 +316,6 @@
           "group": "settings",
           "sources": [
             {
-              "source": "menuItem_music",
-              "fixtureText": "音楽(&M)"
-            },
-            {
-              "source": "menuItem_soundEffect",
-              "fixtureText": "効果音(&S)"
-            },
-            {
-              "source": "menuItem_enableSoundEffect",
-              "fixtureText": "あり(&N)"
-            },
-            {
-              "source": "menuItem_disableSoundEffect",
-              "fixtureText": "なし(&F)"
-            },
-            {
               "source": "menuItem_option",
               "fixtureText": "オプション(&O)..."
             },
@@ -346,6 +330,22 @@
             {
               "source": "plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs#hide",
               "fixtureText": "架線柱を非表示"
+            },
+            {
+              "source": "menuItem_music",
+              "fixtureText": "音楽(&M)"
+            },
+            {
+              "source": "menuItem_soundEffect",
+              "fixtureText": "効果音(&S)"
+            },
+            {
+              "source": "menuItem_enableSoundEffect",
+              "fixtureText": "あり(&N)"
+            },
+            {
+              "source": "menuItem_disableSoundEffect",
+              "fixtureText": "なし(&F)"
             },
             {
               "source": "core/world/development/DevelopConfigurePlugin.cs",
@@ -6279,7 +6279,7 @@
           "scope": "world-rule",
           "key": "freetrain.developmentPreset.v1",
           "portDefault": null,
-          "note": "Game → Settings → City growth keeps the eleven values per world (Owner applies); Save/Load settings use this browser's preset (P7-28)."
+          "note": "Game → Settings → City growth parameters keeps the eleven values per world (Owner applies); Save/Load settings use this browser's preset (P7-28)."
         },
         {
           "field": "nightSpriteMode",

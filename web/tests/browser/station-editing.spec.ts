@@ -21,7 +21,7 @@ test('dirty close traps focus, consumes Escape once, and supports Keep, Discard 
   await page.getByRole('button', { name: 'Close panel', exact: true }).click();
   await dialog.getByRole('button', { name: 'Keep editing', exact: true }).click(); await expect(input).toHaveValue('UX2 編集中');
   await openMenu(page, 'settings');
-  await page.locator('#game-menu').getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.locator('#game-menu').getByRole('button', { name: 'Game options', exact: true }).click();
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Keep editing', exact: true }).click();
   await expect(page.locator('.primary-panel h2')).toBeFocused(); await expect(input).toHaveValue('UX2 編集中');

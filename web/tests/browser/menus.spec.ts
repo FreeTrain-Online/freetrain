@@ -191,7 +191,7 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
 
   // 4. Panel items: the panel named by the item toggles; other items open it.
   for(const [source,heading] of [['menuItem_balanceSheet',en.balanceSheet],['plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs',en.bankCounter],
-   ['plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs',en.sharesMarket],['menuItem_trainTracking',en.trainInformation],['menuItem_option',en.settings]] as const){
+   ['plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs',en.sharesMarket],['menuItem_trainTracking',en.trainInformation],['menuItem_option',en.gameOptions]] as const){
    await choose(page,en,source);await expect(page.locator('#primary-panel h2')).toHaveText(heading);
   }
   // The Train information panel replaces the Display panel's train section (P9-03-A14).
