@@ -7,6 +7,7 @@
  import {untrack,tick} from 'svelte';
  import {createPlacementHover} from './lib/placement-hover.ts';
  import {messages} from './lib/localization.ts';
+ import {coordinateFields} from './lib/dev-mode.ts';
  import {primaryAction} from './lib/primary-action.ts';
  import {formatMoney} from './lib/account-report.ts';
  import {specialStructures} from './lib/building-catalog.ts';
@@ -78,12 +79,12 @@
   <label><input type="radio" name="stadium-mode" value="remove" bind:group={action}/>{text.stadiumRemove}</label>
  </div>
  <p data-testid="stadium-facts">{text.stationaryDimensions}: {d.sizeX} × {d.sizeY} × {d.minimumHeight} · {text.price}: {formatMoney(d.unitPrice,view.locale)} · {text.stadiumCapacity}: {(d.capacity??0).toLocaleString(view.locale)}</p>
- <div class="form-actions"><label>X<input aria-label={text.stadiumX} type="number" step="1" bind:value={x} oninput={()=>{detectCoordinates=true;reset();}}/></label><label>Y<input aria-label={text.stadiumY} type="number" step="1" bind:value={y} oninput={()=>{detectCoordinates=true;reset();}}/></label><label>{text.cityLevel}<input aria-label={text.stadiumLevel} type="number" step="1" bind:value={level} oninput={()=>{autoLevel=false;reset();}}/></label></div>
+ <div class="form-actions">{#if coordinateFields}<label>X<input aria-label={text.stadiumX} type="number" step="1" bind:value={x} oninput={()=>{detectCoordinates=true;reset();}}/></label><label>Y<input aria-label={text.stadiumY} type="number" step="1" bind:value={y} oninput={()=>{detectCoordinates=true;reset();}}/></label>{/if}<label>{text.cityLevel}<input aria-label={text.stadiumLevel} type="number" step="1" bind:value={level} oninput={()=>{autoLevel=false;reset();}}/></label></div>
  {#if action==='place'}<label><input type="checkbox" bind:checked={autoLevel} onchange={()=>{detectCoordinates=true;reset();}}/>{text.railAutoLevel}</label>{/if}
  <button type="button" onclick={()=>{reset();onpick();}}>{action==='place'?text.stadiumPick:text.stadiumPickRemove}</button>
  </fieldset>
  <p class="hint">{action==='place'?text.stadiumHelp:text.stadiumRemoveHelp}</p>
- <button disabled={blocked||status==='checking'}>{text.stationCheck}</button>
+ {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.stationCheck}</button>{/if}
  </form>
  <p role="status" data-testid="stadium-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.stadiumMissing:result?result.legal?(action==='place'?text.stadiumLegal:text.stadiumRemovalLegal):text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:action==='place'?text.stadiumPick:text.stadiumPickRemove}</p>
  {#if result?.losses.length}<details open><summary>{text.railLossDetails}</summary><ul>{#each result.losses as loss}<li>{text.railReclamationLoss}: {loss.ownerId} · {loss.position.x}, {loss.position.y}, {loss.position.z}</li>{/each}</ul></details>{/if}

@@ -5,6 +5,7 @@
   import type { CornerTerrainQuery, CornerTerrainPreview, Position } from './generated/contracts.ts';
   import type { ShellModel, ShellState } from './lib/shell-model.ts';
   import { messages } from './lib/localization.ts';
+  import { coordinateFields } from './lib/dev-mode.ts';
   import { terrainReasons } from './lib/terrain-edit.ts';
   let {model,view,picked,onpreview,onreset,authoring=false,terrace=false}: {model:ShellModel;view:ShellState;authoring?:boolean;terrace?:boolean;picked?:{position:Position;reverse:boolean;soft?:boolean};onpreview:(p:Position|undefined,end?:Position,sites?:{position:Position;skipped:boolean}[])=>void;onreset:()=>void}=$props();
   const text=$derived(messages[view.locale]);
@@ -72,14 +73,14 @@
       {#if !selectedForest}<p role="status">{text.forestUnavailable}</p>{/if}
     {/if}
     <div class="form-actions">
-      <label>X<input aria-label={text.cornerX} type="number" step="1" bind:value={x} oninput={clear} disabled={blocked}/></label>
-      <label>Y<input aria-label={text.cornerY} type="number" step="1" bind:value={y} oninput={clear} disabled={blocked}/></label>
+      {#if coordinateFields}<label>X<input aria-label={text.cornerX} type="number" step="1" bind:value={x} oninput={clear} disabled={blocked}/></label>
+      <label>Y<input aria-label={text.cornerY} type="number" step="1" bind:value={y} oninput={clear} disabled={blocked}/></label>{/if}
       <label>Z<input aria-label={text.cornerZ} type="number" min="0" max={(view.read?.map.levels??1)-1} step="1" bind:value={z} oninput={clear} disabled={blocked}/></label>
-      <label>{text.rectangleEndX}<input aria-label={text.rectangleEndX} type="number" step="1" bind:value={endX} oninput={clear} disabled={blocked}/></label>
-      <label>{text.rectangleEndY}<input aria-label={text.rectangleEndY} type="number" step="1" bind:value={endY} oninput={clear} disabled={blocked}/></label>
+      {#if coordinateFields}<label>{text.rectangleEndX}<input aria-label={text.rectangleEndX} type="number" step="1" bind:value={endX} oninput={clear} disabled={blocked}/></label>
+      <label>{text.rectangleEndY}<input aria-label={text.rectangleEndY} type="number" step="1" bind:value={endY} oninput={clear} disabled={blocked}/></label>{/if}
     </div>
     {#if !authoring&&!terrace}<label><input type="checkbox" bind:checked={soft} disabled={blocked||action!=='raise'} onchange={reset}/>{text.rectangleSoft}</label>{/if}
-    <button disabled={blocked||status==='checking'||authoring&&action==='plantForest'&&!selectedForest}>{terrace?text.terraceCheck:authoring?text.previewDecorations:text.rectangleCheck}</button>
+    {#if coordinateFields}<button disabled={blocked||status==='checking'||authoring&&action==='plantForest'&&!selectedForest}>{terrace?text.terraceCheck:authoring?text.previewDecorations:text.rectangleCheck}</button>{/if}
   </form>
   <p role="status" data-testid="rectangle-status">{status==='checking'?text.checkingGeometry:status==='failed'?(terrace?text.terraceBatchInvalid:authoring?text.authoringInvalid:text.rectangleInvalid):status==='stale'?text.cornerStale:result?result.legal?(terrace?text.terraceBatchReady:authoring?text.authoringLegal:text.cornerLegal):text[terrainReasons[result.reason??'invalidInput']]:anchor?text.rectanglePickEnd:text.pickTile}</p>
   {#if result}

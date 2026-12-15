@@ -645,6 +645,16 @@ one active socket; tabs sharing cookies share that identity. Local browsers
 receive independent Owner identities. Train/construction operations are
 unavailable until their canonical implementations arrive.
 
+Under the Vite dev server the construction dialogs also show typed X/Y
+coordinate fields, Pick start/end buttons and a Preview (or Check) button,
+developer aids that players do not see: for them a map pick previews by itself. To show them in a
+production build (as the browser tests do), set the flag in the browser console
+and reload:
+
+```js
+localStorage.setItem('freetrain-online.dev.v1', '{"coordinateFields":true}')
+```
+
 Fresh-world defaults can be configured with `FreeTrainOnline__StartupWorld__…`:
 `Width` (H: 400), `Height` (V: 600), `Hills` (35, range 0–100), `TreesPercent` (15, range
 0–90), and `Water` (`Random`, `Dry`, `Lake`, `River`, or `Coast`). Set `Seed` to an

@@ -3,6 +3,7 @@
  import {untrack,tick} from 'svelte';
  import {createPlacementHover,placementKey} from './lib/placement-hover.ts';
  import {messages} from './lib/localization.ts';
+ import {coordinateFields} from './lib/dev-mode.ts';
  import {primaryAction} from './lib/primary-action.ts';
  import {stationBuildingFence} from './lib/station-building-edit.ts';
  import {passageQuery} from './lib/passage-edit.ts';
@@ -72,14 +73,14 @@
  <p data-testid="catalog-selection">{part==='stairs'?text.stairMaterial:text.passageMaterial}: {text[materialEntry.label]}</p>
  <button type="button" onclick={()=>oncatalog('passage')}>{text.chooseFromCatalog}</button>
  <div class="form-actions">
- <label>{part==='stairs'?text.stairX:text.passageStartX}<input type="number" step="1" bind:value={x} oninput={edit}/></label>
+ {#if coordinateFields}<label>{part==='stairs'?text.stairX:text.passageStartX}<input type="number" step="1" bind:value={x} oninput={edit}/></label>
  <label>{part==='stairs'?text.stairY:text.passageStartY}<input type="number" step="1" bind:value={y} oninput={edit}/></label>
  {#if part==='passage'}<label>{text.passageEndX}<input type="number" step="1" bind:value={endX} oninput={edit}/></label>
- <label>{text.passageEndY}<input type="number" step="1" bind:value={endY} oninput={edit}/></label>{/if}
+ <label>{text.passageEndY}<input type="number" step="1" bind:value={endY} oninput={edit}/></label>{/if}{/if}
  <label>{part==='stairs'?text.stairLevel:text.passageLevel}<input type="number" step="1" bind:value={level} oninput={edit}/></label>
  </div>
  <button type="button" onclick={()=>{anchor=undefined;reset();onpick();}}>{part==='stairs'?text.stairPick:text.passagePick}</button>
- <button disabled={checking}>{text.stationCheck}</button>
+ {#if coordinateFields}<button disabled={checking}>{text.stationCheck}</button>{/if}
  </fieldset>
  </form>
  {#if action==='place'}<p class="hint">{text[part==='stairs'?'placementHoverHelp':'placementAnchorHelp']}</p>{/if}

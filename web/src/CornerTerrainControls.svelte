@@ -9,6 +9,7 @@
   import type { CornerTerrainQuery, CornerTerrainPreview, Position } from './generated/contracts.ts';
   import type { ShellModel, ShellState } from './lib/shell-model.ts';
   import { messages } from './lib/localization.ts';
+  import { coordinateFields } from './lib/dev-mode.ts';
   import { specialStructures } from './lib/building-catalog.ts';
   import ObjectProvenance from './ObjectProvenance.svelte';
   let {model,view,picked,onpreview,onreset,onmode,paintState,onpaintstop,onadjust}: {model:ShellModel;view:ShellState;picked?:{position:Position;offsetX:number|null;offsetY:number|null;reverse:boolean;append?:boolean;painting?:boolean;soft?:boolean};onpreview:(p:Position|undefined,end?:Position,sites?:{position:Position;skipped:boolean}[])=>void;onreset:()=>void;onmode:(rectangle:boolean,strategy?:string)=>void;paintState:PaintState;onpaintstop:()=>void;onadjust:(p:Position,direction:'raise'|'lower',continuous:boolean)=>void}=$props();
@@ -145,11 +146,11 @@
       {:else}
       <label>{text.cornerAction}<select aria-label={text.cornerAction} bind:value={action} disabled={view.pending} onchange={()=>{clear();onreset();if(scope==='paint'){onmode(false,action==='raise'?'paintRaise':'paintLower');}}}><option value="raise">{scope==='paint'?text.paintRaise:text.cornerRaise}</option><option value="lower">{scope==='paint'?text.paintLower:text.cornerLower}</option></select></label>
       {/if}
-      <label>X<input aria-label={text.cornerX} type="number" step="1" bind:value={x} oninput={()=>{clear();onreset();}} disabled={view.pending}/></label>
-      <label>Y<input aria-label={text.cornerY} type="number" step="1" bind:value={y} oninput={()=>{clear();onreset();}} disabled={view.pending}/></label>
+      {#if coordinateFields}<label>X<input aria-label={text.cornerX} type="number" step="1" bind:value={x} oninput={()=>{clear();onreset();}} disabled={view.pending}/></label>
+      <label>Y<input aria-label={text.cornerY} type="number" step="1" bind:value={y} oninput={()=>{clear();onreset();}} disabled={view.pending}/></label>{/if}
       <label>Z<input aria-label={text.cornerZ} type="number" min="0" max={(view.read?.map.levels??1)-1} step="1" bind:value={z} oninput={()=>{clear();onreset();}} disabled={view.pending}/></label>
     </div>
-    <button disabled={blocked||status==='checking'}>{scope==='terrace'?text.terraceCheck:text.cornerCheck}</button>
+    {#if coordinateFields}<button disabled={blocked||status==='checking'}>{scope==='terrace'?text.terraceCheck:text.cornerCheck}</button>{/if}
 
   </form>
 

@@ -4,6 +4,7 @@
  import {untrack,tick} from 'svelte';
  import {createPlacementHover} from './lib/placement-hover.ts';
  import {messages} from './lib/localization.ts';
+ import {coordinateFields} from './lib/dev-mode.ts';
  import {primaryAction} from './lib/primary-action.ts';
  import {stationBuildingFence} from './lib/station-building-edit.ts';
  import {widePlatformAt,widePlatformQuery,type PlatformPreview} from './lib/wide-platform-edit.ts';
@@ -82,13 +83,13 @@
  <label>{text.platformLength}<input aria-label={text.platformLength} type="number" min="1" max="100" step="1" bind:value={length} oninput={edit}/></label>
  <p>{text.stationUpkeep}: ¥{(180000n*BigInt(Number.isSafeInteger(length)?length:0)).toLocaleString(view.locale)}</p>
  {/if}
- <div class="form-actions"><label>X<input aria-label={text.platformX} type="number" step="1" bind:value={x} oninput={()=>{detectCoordinates=true;edit();}}/></label><label>Y<input aria-label={text.platformY} type="number" step="1" bind:value={y} oninput={()=>{detectCoordinates=true;edit();}}/></label><label>{text.platformLevel}<input aria-label={text.platformLevel} type="number" step="1" bind:value={level} oninput={()=>{autoLevel=false;edit();}}/></label></div>
+ <div class="form-actions">{#if coordinateFields}<label>X<input aria-label={text.platformX} type="number" step="1" bind:value={x} oninput={()=>{detectCoordinates=true;edit();}}/></label><label>Y<input aria-label={text.platformY} type="number" step="1" bind:value={y} oninput={()=>{detectCoordinates=true;edit();}}/></label>{/if}<label>{text.platformLevel}<input aria-label={text.platformLevel} type="number" step="1" bind:value={level} oninput={()=>{autoLevel=false;edit();}}/></label></div>
  <label class="automatic"><input type="checkbox" bind:checked={autoLevel} onchange={()=>{detectCoordinates=true;edit();}}/>{text.railAutoLevel}</label>
  <button type="button" onclick={()=>{reset();onpick();}}>{text.platformPick}</button>
  </fieldset>
  {#if action==='place'}<p class="hint">{text.placementHoverHelp}</p>{/if}
  <details><summary>{text.help}</summary><p class="hint">{wide?text.platformWideHelp:text.platformHelp}</p></details>
- <button disabled={blocked||status==='checking'}>{text.stationCheck}</button>
+ {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.stationCheck}</button>{/if}
  </form>
  <p role="status" data-testid="platform-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.platformNotFound:status==='invalid'?text.platformGeometry:result?result.legal?text.platformLegal:text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:text.platformPick}</p>
  {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}

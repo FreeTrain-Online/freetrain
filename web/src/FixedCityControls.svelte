@@ -4,6 +4,7 @@
  import {untrack,tick} from 'svelte';
  import {createPlacementHover} from './lib/placement-hover.ts';
  import {messages} from './lib/localization.ts';
+ import {coordinateFields} from './lib/dev-mode.ts';
  import {primaryAction} from './lib/primary-action.ts';
  import {bundledCatalog} from './lib/bundled-catalog.ts';
  import {cityCatalogChoice,fixedCityDefinitions,fixedCityCatalog,fixedCityQuery,fixedCityFence} from './lib/fixed-city-edit.ts';
@@ -87,12 +88,12 @@
  <p class="hint">{text.cityHalfHelp}</p>
  {/if}
  {#if selected?.kind==='variable'}<label>{text.cityHeight}<input aria-label={text.cityHeight} type="number" min={selected.minimumHeight*4} max={selected.maximumHeight*4} step="4" value={floors} oninput={event=>model.setCityChoice(definitionId,{height:event.currentTarget.valueAsNumber/4})}/></label>{/if}
- <div class="form-actions"><label>X<input aria-label={text.cityX} type="number" step="1" bind:value={x} oninput={()=>{detectCoordinates=true;edit();}}/></label><label>Y<input aria-label={text.cityY} type="number" step="1" bind:value={y} oninput={()=>{detectCoordinates=true;edit();}}/></label><label>{text.cityLevel}<input aria-label={text.cityLevel} type="number" step="1" bind:value={level} oninput={()=>{autoLevel=false;edit();}}/></label></div>
+ <div class="form-actions">{#if coordinateFields}<label>X<input aria-label={text.cityX} type="number" step="1" bind:value={x} oninput={()=>{detectCoordinates=true;edit();}}/></label><label>Y<input aria-label={text.cityY} type="number" step="1" bind:value={y} oninput={()=>{detectCoordinates=true;edit();}}/></label>{/if}<label>{text.cityLevel}<input aria-label={text.cityLevel} type="number" step="1" bind:value={level} oninput={()=>{autoLevel=false;edit();}}/></label></div>
  <label><input type="checkbox" bind:checked={autoLevel} onchange={()=>{detectCoordinates=true;edit();}}/>{text.railAutoLevel}</label>
  <button type="button" onclick={()=>{reset();onpick();}}>{text.cityPick}</button>
  </fieldset>
  <p class="hint">{text.cityHelp}</p>
- <button disabled={blocked||status==='checking'}>{text.stationCheck}</button>
+ {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.stationCheck}</button>{/if}
  </form>
  <p role="status" data-testid="city-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.cityMissing:result?result.legal?text.cityLegal:text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:text.cityPick}</p>
  {#if result}

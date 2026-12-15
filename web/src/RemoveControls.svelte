@@ -4,6 +4,7 @@
   import { untrack } from 'svelte';
   import { primaryAction } from './lib/primary-action.ts';
   import { messages } from './lib/localization.ts';
+  import { coordinateFields } from './lib/dev-mode.ts';
   import { railwayRevision, railwayReasons, railwayStartLevel } from './lib/railway-edit.ts';
   import { stationBuildingAt, stationBuildingQuery, stationBuildingFence } from './lib/station-building-edit.ts';
   import { removalAt, removalQuery } from './lib/object-removal.ts';
@@ -105,19 +106,19 @@
       <label>{text.removeLevel}<input aria-label={text.removeLevel} type="number" min="0" max={(view.read?.map.levels??1)-1} step="1" bind:value={level} disabled={view.pending} oninput={event=>{autoLevel=false;level=event.currentTarget.valueAsNumber;edit();}}/></label>
       <label><input type="checkbox" aria-label={text.railAutoLevel} bind:checked={autoLevel} disabled={view.pending} onchange={()=>{autoCoordinates=true;edit();}}/>{text.railAutoLevel}</label>
     </div>
-    <fieldset disabled={view.pending}><legend>{text[mode==='line'?'railFrom':'removeSingle']}</legend><div class="form-actions">
+    {#if coordinateFields}<fieldset disabled={view.pending}><legend>{text[mode==='line'?'railFrom':'removeSingle']}</legend><div class="form-actions">
       <label>X<input aria-label={text[mode==='line'?'railFromX':'removeX']} type="number" step="1" bind:value={ax} oninput={editStart}/></label>
       <label>Y<input aria-label={text[mode==='line'?'railFromY':'removeY']} type="number" step="1" bind:value={ay} oninput={editStart}/></label>
       {#if mode==='line'}<button type="button" aria-pressed={point==='from'} onclick={()=>choosePoint('from')}>{text.railPickFrom}</button>{/if}
-    </div></fieldset>
-    {#if mode==='line'}
+    </div></fieldset>{/if}
+    {#if mode==='line'&&coordinateFields}
       <fieldset disabled={view.pending}><legend>{text.railTo}</legend><div class="form-actions">
         <label>X<input aria-label={text.railToX} type="number" step="1" bind:value={bx} oninput={()=>{hasB=true;edit();}}/></label>
         <label>Y<input aria-label={text.railToY} type="number" step="1" bind:value={by} oninput={()=>{hasB=true;edit();}}/></label>
         <button type="button" aria-pressed={point==='to'} onclick={()=>choosePoint('to')}>{text.railPickTo}</button>
       </div></fieldset>
     {/if}
-    <button disabled={blocked||status==='checking'}>{text.previewRemoval}</button>
+    {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.previewRemoval}</button>{/if}
   </form>
   <p role="status" data-testid="remove-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.removeStale:status==='terrain'?text.removeTerrainHelp:preview?preview.legal?text.removeReady:text[reasons[preview.reason as keyof typeof reasons]??'removeUnavailable']:text[mode==='line'?(point==='from'?'railPickFrom':'railPickTo'):'removePick']}</p>
   {#if hasA}<p data-testid="remove-target">{cityResult?text.cityTask:stationResult?text.stationBuildingTab:result?text[kinds[result.objectKind]]:text[mode==='line'?'removeLine':'removeSingle']} · {ax}, {ay}, {level}{#if mode==='line'&&hasB} → {bx}, {by}, {level}{/if}</p>{/if}

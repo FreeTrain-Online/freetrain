@@ -10,6 +10,7 @@
   import type { Position, RailwayPreview, RailwayQuery } from './generated/contracts.ts';
   import type { ShellModel, ShellState } from './lib/shell-model.ts';
   import { messages } from './lib/localization.ts';
+  import { coordinateFields } from './lib/dev-mode.ts';
   import { railwayRevision, railwayReasons, railwayLossLabels, railwayStartLevel, RailwayPreviewRequestError } from './lib/railway-edit.ts';
   import { roadStyles } from './lib/road-art.ts';
   import RoadStyleDetails from './RoadStyleDetails.svelte';
@@ -242,7 +243,7 @@
     </div>
     <label><input type="checkbox" aria-label={text.railAutoLevel} bind:checked={autoLevel} disabled={view.pending} onchange={event=>changeLevelMode(event.currentTarget.checked)}/>{text.railAutoLevel}</label>
     <p class="hint" data-testid="rail-level-state">{autoLevel?(hasA&&!autoCoordinates?`${text.railLevelDetected}: ${level}`:text.railLevelWaiting):`${text.railLevelManual}: ${level}`}</p>
-    <fieldset disabled={view.pending}><legend>{text.railFrom}</legend><div class="form-actions">
+    {#if coordinateFields}<fieldset disabled={view.pending}><legend>{text.railFrom}</legend><div class="form-actions">
       <label>X<input aria-label={text.railFromX} type="number" step="1" bind:value={ax} oninput={editStart}/></label>
       <label>Y<input aria-label={text.railFromY} type="number" step="1" bind:value={ay} oninput={editStart}/></label>
       <button type="button" aria-pressed={point==='from'} onclick={()=>choosePoint('from')}>{text.railPickFrom}</button>
@@ -252,10 +253,10 @@
       <label>Y<input aria-label={text.railToY} type="number" step="1" bind:value={by} oninput={()=>{hasB=true;edit();}}/></label>
       <button type="button" aria-pressed={point==='to'} onclick={()=>choosePoint('to')}>{text.railPickTo}</button>
     </div></fieldset>
-    {/if}
+    {/if}{/if}
     {#if infrastructure==='normal'}<label>{text.railRouting}<select aria-label={text.railRouting} bind:value={routing} disabled={view.pending} onchange={edit}>{#if layingTrack}<option value="closest">{text.railClosest}</option>{/if}<option value="source">{text.railSource}</option><option value="alternate">{text.railAlternate}</option></select></label>{/if}
     {#if action==='remove'}<p class="hint">{text[wording.removal]}</p>{/if}
-    <button disabled={blocked||status==='checking'}>{text.railCheck}</button>
+    {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.railCheck}</button>{/if}
   </form>
   <p role="status" data-testid="rail-status">{status==='checking'?text.checkingGeometry:status==='failed'?text[requestRejected?'railPreviewRequestRejected':'geometryFailed']:status==='stale'?text.railStale:result?result.legal?text.railLegal:text[railwayReasons[result.reason as keyof typeof railwayReasons]??'geometryFailed']:text[point==='from'?'railPickFrom':'railPickTo']}</p>
   {#if result}

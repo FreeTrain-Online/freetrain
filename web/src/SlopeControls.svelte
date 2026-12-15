@@ -5,6 +5,7 @@
   import type { Position, SlopePreview, SlopeQuery } from './generated/contracts.ts';
   import type { ShellModel, ShellState } from './lib/shell-model.ts';
   import { messages } from './lib/localization.ts';
+  import { coordinateFields } from './lib/dev-mode.ts';
   import { railwayRevision, railwayReasons, railwayStartLevel } from './lib/railway-edit.ts';
   let {model,view,picked,level=$bindable(1),onpreview,onpoints,onreveal,heightCut}:
     {model:ShellModel;view:ShellState;picked?:Position;level?:number;onpreview:(p?:SlopePreview)=>void;onpoints:(p:{position:Position;label:string}[])=>void;onreveal:(level:number)=>void;heightCut:number}=$props();
@@ -65,12 +66,12 @@
       <label>{text.slopeDirection}<select aria-label={text.slopeDirection} bind:value={climb} disabled={view.pending} onchange={edit}>{#each [0,2,4,6] as d}<option value={d}>{text[(['slopeNorth','slopeEast','slopeSouth','slopeWest'] as const)[d/2]]}</option>{/each}</select></label>
     </div>
     <div class="form-actions">
-      <label>X<input aria-label={text.slopeX} type="number" step="1" bind:value={x} disabled={view.pending} oninput={()=>{hasTarget=true;edit();}}/></label>
-      <label>Y<input aria-label={text.slopeY} type="number" step="1" bind:value={y} disabled={view.pending} oninput={()=>{hasTarget=true;edit();}}/></label>
+      {#if coordinateFields}<label>X<input aria-label={text.slopeX} type="number" step="1" bind:value={x} disabled={view.pending} oninput={()=>{hasTarget=true;edit();}}/></label>
+      <label>Y<input aria-label={text.slopeY} type="number" step="1" bind:value={y} disabled={view.pending} oninput={()=>{hasTarget=true;edit();}}/></label>{/if}
       <label>{text.slopeLevel}<input aria-label={text.slopeLevel} type="number" min="0" max={(view.read?.map.levels??1)-1} step="1" bind:value={level} disabled={view.pending} oninput={event=>{autoLevel=false;level=event.currentTarget.valueAsNumber;edit();}}/></label>
     </div>
     <label><input type="checkbox" aria-label={text.railAutoLevel} bind:checked={autoLevel} disabled={view.pending} onchange={edit}/>{text.railAutoLevel}</label>
-    <button disabled={blocked||status==='checking'}>{text.slopeCheck}</button>
+    {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.slopeCheck}</button>{/if}
   </form>
   <p role="status" data-testid="slope-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:result?result.legal?text.railLegal:text[railwayReasons[result.reason as keyof typeof railwayReasons]??'geometryFailed']:text.slopePick}</p>
   {#if result}

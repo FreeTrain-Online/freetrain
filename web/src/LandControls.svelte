@@ -3,6 +3,7 @@
  import {untrack} from 'svelte';
  import {createPlacementHover,placementKey} from './lib/placement-hover.ts';
  import {messages} from './lib/localization.ts';
+ import {coordinateFields} from './lib/dev-mode.ts';
  import {landQuery,groundCatalogDefinitions} from './lib/land-edit.ts';
  import {groundLabel,type CatalogCategory} from './lib/building-catalog.ts';
  import {fenceDefinitions,fenceName,fenceSides} from './lib/fence-edit.ts';
@@ -104,12 +105,12 @@
    {#if fenceLine}<label>{text.fenceSide}<select aria-label={text.fenceSide} bind:value={side} onchange={cancelDraft}>{#each fenceSides as label,i}<option value={i}>{text[label]}</option>{/each}</select></label>{/if}
   </div>
  {/if}
- <div class="form-actions"><label>{text.landAnchorX}<input aria-label={text.landAnchorX} type="number" bind:value={ax} oninput={cancelDraft}/></label><label>{text.landAnchorY}<input aria-label={text.landAnchorY} type="number" bind:value={ay} oninput={cancelDraft}/></label></div>
- <div class="form-actions"><label>{text.landEndX}<input aria-label={text.landEndX} type="number" bind:value={ex} oninput={cancelDraft}/></label><label>{text.landEndY}<input aria-label={text.landEndY} type="number" bind:value={ey} oninput={cancelDraft}/></label></div>
+ {#if coordinateFields}<div class="form-actions"><label>{text.landAnchorX}<input aria-label={text.landAnchorX} type="number" bind:value={ax} oninput={cancelDraft}/></label><label>{text.landAnchorY}<input aria-label={text.landAnchorY} type="number" bind:value={ay} oninput={cancelDraft}/></label></div>
+ <div class="form-actions"><label>{text.landEndX}<input aria-label={text.landEndX} type="number" bind:value={ex} oninput={cancelDraft}/></label><label>{text.landEndY}<input aria-label={text.landEndY} type="number" bind:value={ey} oninput={cancelDraft}/></label></div>{/if}
  <label>{text.landLevel}<input aria-label={text.landLevel} type="number" bind:value={level} oninput={()=>{autoLevel=false;cancelDraft();}}/></label>
  <label><input type="checkbox" bind:checked={autoLevel} onchange={cancelDraft}/>{text.railAutoLevel}</label>
  <button type="button" onclick={()=>{cancelDraft();onpick();}}>{pickLabel}</button>
- </fieldset><p class="hint">{help}</p>{#if action==='buy'||action==='cover'||editingFence}<p class="hint">{text.placementAnchorHelp}</p>{/if}<button disabled={blocked||status==='checking'}>{text[editingFence?'fenceReview':groundAction?'groundCheck':'landCheck']}</button>
+ </fieldset><p class="hint">{help}</p>{#if action==='buy'||action==='cover'||editingFence}<p class="hint">{text.placementAnchorHelp}</p>{/if}{#if coordinateFields}<button disabled={blocked||status==='checking'}>{text[editingFence?'fenceReview':groundAction?'groundCheck':'landCheck']}</button>{/if}
  </form>
  <p role="status" data-testid="land-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:result?result.legal?text[editingFence?'fenceReviewReady':groundAction?'groundReviewReady':'cityLegal']:result.reason==='noEligibleCells'?text.landNoCells:result.reason==='moneyLimit'?text.moneyLimit:text.cityInvalid:pickLabel}</p>
  {#if result}<details><summary>{text.landSkipped}: {skipped.length}</summary><ul>{#each skipped as c}<li>{c.position.x}, {c.position.y}, {c.position.z} · {text[editingFence&&c.status==='notCover'?'fenceEmpty':skipReasons[c.status as keyof typeof skipReasons]??'landNotProperty']}</li>{/each}</ul></details>

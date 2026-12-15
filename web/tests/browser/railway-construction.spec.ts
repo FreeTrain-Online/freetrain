@@ -426,3 +426,26 @@ test('a lost construction acknowledgement recovers the committed route without r
   await expect(page.getByRole('button',{name:'Confirm track change',exact:true})).toBeDisabled();await expect(page.getByRole('button',{name:'Preview route',exact:true})).toBeDisabled();
  }finally{await replace(page,original);}
 });
+
+// Typed X/Y fields, the Pick start/end buttons and Preview are developer aids (src/lib/dev-mode.ts);
+// players see the level and preview by picking on the map.
+test.describe('player view',()=>{
+ test.use({coordinateFields:false});
+ test('construction dialogs hide the X/Y fields, pick and preview buttons and still preview on the map',async({page})=>{
+  await page.goto('/');await ready(page);const original=await save(page);
+  try{
+   await empty(page);
+   await page.getByRole('button',{name:'Track',exact:true}).click();
+   for(const name of ['Start X','Start Y','End X','End Y'])await expect(page.getByLabel(name,{exact:true})).toHaveCount(0);
+   await expect(page.getByLabel('Track level',{exact:true})).toBeVisible();
+   for(const name of ['Pick start on map','Pick end on map','Preview route'])await expect(page.getByRole('button',{name,exact:true})).toHaveCount(0);
+   await click(page,30,27);await expect(page.getByTestId('rail-level-state')).toContainText('Detected level: 1');
+   await click(page,34,27,1,'hover');await expect(page.getByTestId('rail-route')).toContainText('30, 27, 1 → 34, 27, 1');
+   await expect(page.getByTestId('rail-status')).toContainText('route is legal');
+   await page.getByRole('button',{name:'Remove',exact:true}).click();
+   await expect(page.getByLabel('Voxel X',{exact:true})).toHaveCount(0);
+   await expect(page.getByRole('button',{name:'Preview removal',exact:true})).toHaveCount(0);
+   await expect(page.getByLabel('Removal level',{exact:true})).toBeVisible();
+  }finally{await replace(page,original);}
+ });
+});

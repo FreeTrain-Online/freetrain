@@ -4,6 +4,7 @@
  import {untrack,tick} from 'svelte';
  import {createPlacementHover} from './lib/placement-hover.ts';
  import {messages} from './lib/localization.ts';
+ import {coordinateFields} from './lib/dev-mode.ts';
  import {primaryAction} from './lib/primary-action.ts';
  import {bundledCatalog} from './lib/bundled-catalog.ts';
  import {stationDefinitions,stationCatalog,stationBuildingQuery,stationBuildingFence} from './lib/station-building-edit.ts';
@@ -72,12 +73,12 @@
  <p data-testid="catalog-selection">{text.stationBuildingType}: {selected?.title}{#if selected?.orientation} · {selected.orientation}{/if}</p>
  <button type="button" onclick={()=>oncatalog('station')}>{text.chooseFromCatalog}</button>
  {#if selected}<p>{selected.description}</p><p>{text.stationaryDimensions}: {selected.sizeX} × {selected.sizeY} × {selected.height} · {text.price}: ¥{BigInt(selected.price).toLocaleString(view.locale)} · {text.stationUpkeep}: ¥{BigInt(selected.upkeep).toLocaleString(view.locale)}</p><ObjectProvenance id={definitionId} locale={view.locale}/>{/if}
- <div class="form-actions"><label>X<input aria-label={text.stationX} type="number" step="1" bind:value={x} oninput={()=>{detectCoordinates=true;edit();}}/></label><label>Y<input aria-label={text.stationY} type="number" step="1" bind:value={y} oninput={()=>{detectCoordinates=true;edit();}}/></label><label>{text.stationLevel}<input aria-label={text.stationLevel} type="number" step="1" bind:value={level} oninput={()=>{autoLevel=false;edit();}}/></label></div>
+ <div class="form-actions">{#if coordinateFields}<label>X<input aria-label={text.stationX} type="number" step="1" bind:value={x} oninput={()=>{detectCoordinates=true;edit();}}/></label><label>Y<input aria-label={text.stationY} type="number" step="1" bind:value={y} oninput={()=>{detectCoordinates=true;edit();}}/></label>{/if}<label>{text.stationLevel}<input aria-label={text.stationLevel} type="number" step="1" bind:value={level} oninput={()=>{autoLevel=false;edit();}}/></label></div>
  <label><input type="checkbox" bind:checked={autoLevel} onchange={()=>{detectCoordinates=true;edit();}}/>{text.railAutoLevel}</label>
  <button type="button" onclick={()=>{reset();onpick();}}>{text.stationPick}</button>
  </fieldset>
  <p class="hint">{text.stationBuildingHelp}</p>
- <button disabled={blocked||status==='checking'}>{text.stationCheck}</button>
+ {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.stationCheck}</button>{/if}
  </form>
  <p role="status" data-testid="station-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.stationNotFound:result?result.legal?text.stationLegal:text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:text.stationPick}</p>
  {#if result}<p data-testid="station-cost">{text.cornerCost}: ¥{BigInt(result.cost).toLocaleString(view.locale)} · {text.stationCells}: {result.positions.length}</p>
