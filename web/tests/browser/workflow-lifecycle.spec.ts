@@ -56,8 +56,8 @@ test('P9-17 EN/JA Owner, Operator and Observer retain local workflows across rep
     await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-variant', 'summer/day');
     await expect(observer.peer.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-variant', 'winter/night');
     await setSoundEffects(operator.peer, true);
-    await expect.poll(() => preference(operator.peer, 'freetrain-online.sound.v1')).toBe('{"effects":true}');
-    expect(await preference(page, 'freetrain-online.sound.v1')).toBe('{"effects":false}');
+    await expect.poll(() => preference(operator.peer, 'freetrain-online.sound.v1')).toBe('{"effects":true,"volume":1}');
+    expect(await preference(page, 'freetrain-online.sound.v1')).toBe('{"effects":false,"volume":1}');
     await openPanel(page, 'settings');
     await page.getByLabel(en.messageStyle, { exact: true }).selectOption('box');
     await page.getByLabel(en.language, { exact: true }).selectOption('ja');
@@ -103,7 +103,7 @@ test('P9-17 EN/JA Owner, Operator and Observer retain local workflows across rep
     await expect(observer.peer.locator('canvas.world-canvas')).toHaveAttribute('data-terrain-variant', 'winter/night');
     await openPanel(page, 'view'); await expect(page.getByLabel(en.trainNamesVisible, { exact: true })).toBeChecked(); await closePanel(page);
     await openPanel(page, 'settings'); await expect(page.getByLabel(en.messageStyle, { exact: true })).toHaveValue('box'); await closePanel(page);
-    expect(await preference(operator.peer, 'freetrain-online.sound.v1')).toBe('{"effects":true}');
+    expect(await preference(operator.peer, 'freetrain-online.sound.v1')).toBe('{"effects":true,"volume":1}');
     expect(errors).toEqual([]);
   } finally { await Promise.all(contexts.map(({ context }) => context.close())); }
 });

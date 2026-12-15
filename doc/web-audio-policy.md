@@ -31,6 +31,7 @@ retain their existing exclusion.
 One local Sound effects switch, on by default, gates them, the departure bells and the
 station sound; output starts at the first click or key press, hidden tabs are silent, and
 nothing is replayed ([sound effects](web-parity-workflow-sound.md)). BGM was still deferred then.
+Since 15 December 2026 the switch and an effects volume sit in the Music & sound panel.
 
 ## Rendered OPNA BGM — 15 December 2026
 
@@ -113,20 +114,32 @@ minutes; ymfm takes seconds. Other libOPNMIDI commits are refused unless
 `--any-commit` is given. A different ffmpeg or libopus can change the Opus bytes, so
 review the diff and listen before committing.
 
-**Player (BGM-04).** Game → Settings → **Music** (音楽) comes before Sound effects, as
-in ExAV's 設定 menu. It opens the Music panel:
+**Player (BGM-04).** Game → Settings → **Music & sound** (音楽・効果音) is the first
+Settings item. It carries ExAV's 音楽 and 効果音 items together (owner direction
+15 December 2026), and opens one panel with a Music section and a Sound effects section:
 
-- **Choices.** None (なし) and the three tracks, with their composers. A choice
-  applies at once and replaces the current track. None stops it.
+- **Choices.** Music offers None (なし), Ambient (アンビエント) and Choose track (曲を選ぶ).
+  Choose track loops the track selected in a drop-down, and shows its composer below
+  it. Choosing from the drop-down also selects Choose track. A choice applies at once
+  and replaces the current track. None stops it.
+- **Ambient.** A port addition in the manner of SimCity 2000. A random piece plays
+  once through, not looped, and its last two seconds fade out. The next piece is
+  never the same one twice in a row. It starts 150–210 s after the previous one
+  started, and at least 30 s after it ended. The silence counts only while the music
+  could be heard (tab visible, game view live). ExAV had no such mode.
 - **Volume.** A volume slider (default 70 %, squared to gain) balances the music
   against the effects. ExAV had no volume control.
-- **Local storage.** The choice and volume are kept in this browser only
-  (`freetrain-online.music.v1`). A refused write shows the usual preference alert.
+- **Local storage.** The mode, the drop-down's track and the volume are kept in this
+  browser only (`freetrain-online.music.v1`). A record from before Ambient (a track,
+  or null for None) reads as Choose track or None. A refused write shows the usual
+  preference alert.
 - **Start and pause.** A remembered track starts at the first click or key press.
   Music pauses while the tab is hidden or the game view is not live (session gate,
   disconnected, leaving), and resumes where it stopped.
 - **Independence.** Music is separate from the Sound effects switch, as BGM and 効果音
-  are in ExAV.
+  are in ExAV. The Sound effects section holds that switch, an effects volume (default
+  100 %, the same squared curve) for the effects and departure bells, and the
+  departure bell preview, which used to be in Settings.
 - **Failures.** A failed fetch, hash check or decode shows a status message with
   Try again.
 

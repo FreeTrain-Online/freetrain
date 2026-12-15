@@ -20,6 +20,11 @@
 //   music; it resumes where it stopped. Music is independent of the Sound effects switch, as BGM and
 //   効果音 are separate in ExAV.
 // - A volume control (local, default 70 %) balances the music against the effects; ExAV had none.
+// - Owner direction 15 December 2026: Music offers None, Ambient and Choose track. Ambient is a port addition
+//   in the manner of SimCity 2000: one random piece plays once through (no loop), then silence; the next piece
+//   starts roughly three minutes after the previous one started, never sooner than ambientMinimumRestMs after
+//   it ended, and never the same piece twice in a row. The silence counts only while the music could be heard
+//   (tab visible, game view live). Choose track loops one piece as ExAV does.
 import { sha256, type RenderCatalog } from './content-recipes.ts';
 import { bundledLocalization, contentText } from './content-localization.ts';
 import { matchLocale } from './locale-matching.ts';
@@ -44,14 +49,20 @@ export function loopRegion(track: MusicTrack): { start: number; end: number } {
   return { start: track.marginFrames / musicSampleRate, end: (track.marginFrames + track.periodFrames) / musicSampleRate };
 }
 
-export interface MusicPreferences { track: string | null; volume: number }
+/** None (silence), Ambient (an occasional random piece) or one chosen track, looped. */
+export type MusicMode = 'none' | 'ambient' | 'track';
+export const musicModes: readonly MusicMode[] = ['none', 'ambient', 'track'];
+/** `track` is the Choose track selection, remembered while another mode is chosen. */
+export interface MusicPreferences { mode: MusicMode; track: string; volume: number }
 export const musicPreferencesKey = 'freetrain-online.music.v1';
-export const defaultMusicPreferences: MusicPreferences = { track: null, volume: 0.7 };
+export const defaultMusicPreferences: MusicPreferences = { mode: 'none', track: musicTracks[0].id, volume: 0.7 };
 export function resolveMusicPreferences(value: unknown): MusicPreferences {
   const v = (value && typeof value === 'object' ? value : {}) as Partial<Record<keyof MusicPreferences, unknown>>;
-  const track = typeof v.track === 'string' && musicTracks.some(t => t.id === v.track) ? v.track : null;
+  const known = typeof v.track === 'string' && musicTracks.some(t => t.id === v.track) ? v.track : undefined;
+  // Before 15 December 2026 the record held only a track (null for silence) and a volume.
+  const mode = musicModes.includes(v.mode as MusicMode) ? v.mode as MusicMode : known ? 'track' : 'none';
   const volume = typeof v.volume === 'number' && Number.isFinite(v.volume) ? Math.min(1, Math.max(0, v.volume)) : defaultMusicPreferences.volume;
-  return { track, volume };
+  return { mode, track: known ?? defaultMusicPreferences.track, volume };
 }
 export function loadMusicPreferences(storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): MusicPreferences {
   try { return resolveMusicPreferences(JSON.parse(storage?.getItem(musicPreferencesKey) ?? 'null')); } catch { return { ...defaultMusicPreferences }; }
@@ -88,12 +99,23 @@ export function musicCredit(item: BundledMusic, locale: string): string {
   return matchLocale(locale, ['ja', 'en']) === 'en' ? romanizedComposers[item.author] ?? item.author : item.author;
 }
 
-export type MusicState = 'off' | 'waiting' | 'loading' | 'playing' | 'paused' | 'failed';
+/** `resting` is Ambient's silence between pieces. */
+export type MusicState = 'off' | 'waiting' | 'loading' | 'playing' | 'paused' | 'resting' | 'failed';
+// Ambient: a piece starts roughly every three minutes (start to start), with at least half a minute of silence
+// after one ends; a single pass ends with a short fade, since the recordings are cut to seamless loop periods.
+export const ambientIntervalMs = { min: 150_000, max: 210_000 };
+export const ambientMinimumRestMs = 30_000;
+export const ambientFadeSeconds = 2;
+export interface MusicTimers { set(run: () => void, ms: number): unknown; clear(handle: unknown): void; now(): number }
+const realTimers: MusicTimers = { set: (run, ms) => setTimeout(run, ms), clear: handle => clearTimeout(handle as number), now: () => performance.now() };
 export interface MusicPlayerOptions {
   context?: () => AudioContext;
   hidden?: () => boolean;
   load?: (track: MusicTrack, signal: AbortSignal) => Promise<ArrayBuffer>;
   onstate?: (state: MusicState) => void;
+  /** Ambient's piece choice and interval; Math.random by default. */
+  random?: () => number;
+  timers?: MusicTimers;
 }
 async function fetchTrack(track: MusicTrack, signal: AbortSignal): Promise<ArrayBuffer> {
   const response = await fetch(track.url, { signal }); if (!response.ok) throw new Error('Music unavailable');
@@ -102,20 +124,36 @@ async function fetchTrack(track: MusicTrack, signal: AbortSignal): Promise<Array
   return bytes.buffer;
 }
 
-/** One looping music source per page. unlock() must run inside a trusted click or key handler. */
+/** One music source per page. unlock() must run inside a trusted click or key handler. */
 export function createMusicPlayer(options: MusicPlayerOptions = {}) {
   const available = !!options.context || typeof globalThis.AudioContext === 'function';
   const hidden = options.hidden ?? (() => document.hidden);
   const load = options.load ?? fetchTrack;
-  let context: AudioContext | undefined, gain: GainNode | undefined, source: AudioBufferSourceNode | undefined;
-  let desired: MusicTrack | undefined, volume = defaultMusicPreferences.volume, active = true, unlocked = false, disposed = false;
+  const random = options.random ?? Math.random, timers = options.timers ?? realTimers;
+  let context: AudioContext | undefined, gain: GainNode | undefined, source: AudioBufferSourceNode | undefined, fade: GainNode | undefined;
+  let mode: MusicMode = 'none', chosen: MusicTrack | undefined, current: MusicTrack | undefined, last: MusicTrack | undefined;
+  let volume = defaultMusicPreferences.volume, active = true, unlocked = false, disposed = false;
   let state: MusicState = 'off', generation = 0, abort: AbortController | undefined;
+  // Ambient's countdown to the next piece; it runs only while the music could be heard.
+  let rest: { remaining: number; handle?: unknown; since: number } | undefined;
   // Only the current recording stays decoded (a two-minute stereo buffer is about 45 MB).
   let buffer: { id: string; data: AudioBuffer } | undefined;
   const set = (next: MusicState) => { if (state !== next) { state = next; options.onstate?.(next); } };
-  const stopSource = () => { if (source) { try { source.stop(); } catch { /* not started */ } source.disconnect(); source = undefined; } };
+  const stopSource = () => {
+    if (source) { source.onended = null; try { source.stop(); } catch { /* not started */ } source.disconnect(); source = undefined; }
+    fade?.disconnect(); fade = undefined;
+  };
   const audible = () => active && !hidden() && !disposed;
-  // The context exists only once a track is wanted after a gesture: silence creates no audio context.
+  const holdRest = () => {
+    if (rest?.handle === undefined) return;
+    timers.clear(rest.handle); rest.handle = undefined; rest.remaining = Math.max(0, rest.remaining - (timers.now() - rest.since));
+  };
+  const runRest = () => {
+    if (!rest || rest.handle !== undefined || !audible()) return;
+    rest.since = timers.now(); rest.handle = timers.set(() => { rest = undefined; void start(); }, rest.remaining);
+  };
+  const clearRest = () => { if (rest?.handle !== undefined) timers.clear(rest.handle); rest = undefined; };
+  // The context exists only once music is wanted after a gesture: silence creates no audio context.
   const ensureContext = () => {
     if (context) return true;
     try {
@@ -125,17 +163,31 @@ export function createMusicPlayer(options: MusicPlayerOptions = {}) {
     } catch { context = undefined; gain = undefined; return false; }
   };
   const apply = () => {
+    if (audible()) runRest(); else holdRest();
     if (!context || context.state === 'closed') return;
     if (audible()) void context.resume().catch(() => {}); else void context.suspend().catch(() => {});
     if (source) set(audible() ? 'playing' : 'paused');
   };
+  /** Ambient: never the piece just heard, when there is another. */
+  const pick = () => {
+    const pool = musicTracks.length > 1 ? musicTracks.filter(t => t !== last) : musicTracks;
+    return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
+  };
+  /** Ambient: the piece ended after `played` seconds; wait for the next. */
+  const ended = (played: number) => {
+    stopSource(); buffer = undefined; current = undefined;
+    const interval = ambientIntervalMs.min + random() * (ambientIntervalMs.max - ambientIntervalMs.min);
+    rest = { remaining: Math.max(ambientMinimumRestMs, interval - played * 1000), since: 0 };
+    set('resting'); runRest();
+  };
   async function start() {
-    const track = desired, current = ++generation;
-    abort?.abort(); abort = undefined; stopSource();
-    if (!track) { buffer = undefined; set('off'); return; }
+    const generationAtStart = ++generation;
+    abort?.abort(); abort = undefined; stopSource(); clearRest();
+    if (mode === 'none' || (mode === 'track' && !chosen)) { buffer = undefined; current = undefined; set('off'); return; }
     if (!unlocked) { set('waiting'); return; }
     if (!ensureContext()) { set('failed'); return; }
-    const ctx = context!, out = gain!;
+    const ctx = context!, out = gain!, track = mode === 'track' ? chosen! : pick();
+    current = track;
     apply(); set('loading');
     try {
       let data = buffer?.id === track.id ? buffer.data : undefined;
@@ -143,34 +195,50 @@ export function createMusicPlayer(options: MusicPlayerOptions = {}) {
         buffer = undefined;
         const controller = abort = new AbortController();
         const bytes = await load(track, controller.signal);
-        if (current !== generation) return;
+        if (generationAtStart !== generation) return;
         data = await ctx.decodeAudioData(bytes);
-        if (current !== generation) return;
+        if (generationAtStart !== generation) return;
         buffer = { id: track.id, data };
       }
       const node = ctx.createBufferSource(), region = loopRegion(track);
-      node.buffer = data; node.loop = true; node.loopStart = region.start; node.loopEnd = region.end;
-      node.connect(out); node.start(0, region.start); source = node;
+      node.buffer = data;
+      if (mode === 'track') {
+        node.loop = true; node.loopStart = region.start; node.loopEnd = region.end;
+        node.connect(out); node.start(0, region.start);
+      } else {
+        // One pass of the loop period, faded out over its last seconds.
+        const length = region.end - region.start, at = ctx.currentTime, piece = ctx.createGain();
+        piece.gain.setValueAtTime(1, at + Math.max(0, length - ambientFadeSeconds));
+        piece.gain.linearRampToValueAtTime(0, at + length);
+        piece.connect(out); node.connect(piece); fade = piece;
+        node.onended = () => { if (generationAtStart === generation && source === node) ended(length); };
+        node.start(at, region.start, length);
+        last = track;
+      }
+      source = node;
       set('playing'); apply();
-    } catch { if (current === generation) set('failed'); }
+    } catch { if (generationAtStart === generation) set('failed'); }
   }
   return {
     available,
     get state() { return state; },
-    get track() { return desired?.id ?? null; },
-    /** From a trusted click or key press: create and resume the context, then play the chosen track. */
+    get mode() { return mode; },
+    /** The chosen track, or Ambient's current piece; null in silence and between Ambient pieces. */
+    get track() { return current?.id ?? null; },
+    /** From a trusted click or key press: create and resume the context, then play what is chosen. */
     unlock() {
       if (!available || disposed) return false;
       unlocked = true; apply();
-      if (desired && (state === 'waiting' || state === 'failed')) void start();
+      if (mode !== 'none' && (state === 'waiting' || state === 'failed')) void start();
       return true;
     },
-    select(id: string | null) {
-      const track = id ? musicTracks.find(t => t.id === id) : undefined;
-      if (track?.id === desired?.id && state !== 'failed' && state !== 'off') return;
-      desired = track; void start();
+    /** None, Ambient, or a track to loop. An unknown track is silence. */
+    choose(next: MusicMode, id?: string | null) {
+      const track = next === 'track' ? musicTracks.find(t => t.id === id) : undefined;
+      if (next === mode && track === chosen && state !== 'failed' && state !== 'off') return;
+      mode = next; chosen = track; void start();
     },
-    retry() { if (desired) void start(); },
+    retry() { if (mode !== 'none') void start(); },
     setVolume(value: number) {
       volume = Math.min(1, Math.max(0, value));
       if (gain && context) gain.gain.setTargetAtTime(musicGain(volume), context.currentTime, 0.03);
@@ -180,7 +248,7 @@ export function createMusicPlayer(options: MusicPlayerOptions = {}) {
     /** Call on visibilitychange. */
     visibility() { apply(); },
     dispose() {
-      disposed = true; generation++; abort?.abort(); stopSource(); buffer = undefined;
+      disposed = true; generation++; abort?.abort(); stopSource(); clearRest(); buffer = undefined; current = undefined;
       const closing = context; context = undefined; gain = undefined; void closing?.close().catch(() => {}); set('off');
     },
   };

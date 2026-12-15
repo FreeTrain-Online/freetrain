@@ -10,7 +10,7 @@ export function manualUrl(locale: Locale, panel?: Panel, tool?: Tool, base = man
   if (panel === 'newWorld') destination = 'worlds.html#create';
   else if (panel === 'saves') destination = 'saves.html#save';
   else if (panel === 'session') destination = 'saves.html#roles';
-  else if (panel === 'settings') destination = 'interface.html#time';
+  else if (panel === 'settings' || panel === 'sound') destination = 'interface.html#time';
   else if (panel === 'landValue') destination = 'worlds.html#land';
   else if (panel === 'development') destination = 'city.html#development';
   else if (panel === 'catalog') destination = 'city.html#buildings';

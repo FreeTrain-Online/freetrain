@@ -55,8 +55,9 @@ STEPS = [
     {'id': 'BGM-03', 'status': 'delivered', 'evidence': 'The client binds the catalog bgm contributions to recordings of '
      'the exact prepared MIDI bytes, with localized names and romanized composers; NOTICE.txt and the Credits dialog '
      'carry the composer, rendering and bank (MIT) credits; this record closes the registered contributions.'},
-    {'id': 'BGM-04', 'status': 'delivered', 'evidence': 'Game → Settings → Music: None and the three tracks, volume, '
-     'local persistence, gesture gating, gapless loop, hidden/not-live pause, failure and retry, EN/JA.'},
+    {'id': 'BGM-04', 'status': 'delivered', 'evidence': 'Game → Settings → Music & sound (owner direction 15 December 2026): '
+     'None, Ambient and Choose track over the three tracks, volume, local persistence, gesture gating, gapless loop, '
+     'hidden/not-live pause, failure and retry, EN/JA.'},
     {'id': 'BGM-05', 'status': 'delivered', 'evidence': 'Unit and focused Chromium witnesses pass; owner listening '
      'acceptance on Chrome, Firefox and Safari.'},
     {'id': 'BGM-06', 'status': 'delivered', 'evidence': 'Manual settings and sharing sections (EN/JA), audio policy with '
@@ -79,6 +80,12 @@ ADAPTATIONS = [
     {'id': 'BGM-A05', 'topic': 'Browser audio rules', 'source': 'Playback starts when chosen.',
      'port': 'A remembered track starts at the first click or key press; music pauses while the tab is hidden or '
              'the game view is not live and resumes where it stopped.'},
+    {'id': 'BGM-A06', 'topic': 'Ambient and one panel (owner direction 15 December 2026)',
+     'source': '設定 → 音楽 lists なし and one checked item per track; 設定 → 効果音 is a separate submenu.',
+     'port': 'One Music & sound panel holds both. Music is None, Ambient or Choose track (a drop-down with the '
+             'composer below). Ambient, a port addition after SimCity 2000, plays a random piece once (never the same '
+             'twice in a row, faded at its end); the next starts about three minutes (150–210 s) after the previous '
+             'one started and at least 30 s after it ended, counting only while the music could be heard.'},
 ]
 ACCEPTANCE = {
     'date': '2026-12-15', 'by': 'project owner', 'browsers': ['Chrome', 'Firefox', 'Safari'],

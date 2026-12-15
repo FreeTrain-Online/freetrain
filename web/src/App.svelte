@@ -50,8 +50,8 @@
   import { installedPacks } from './lib/content-diagnostics.ts';
   import SchemeSelect from './SchemeSelect.svelte';
   import LanguageSelect from './LanguageSelect.svelte';
-  import BellControls from './BellControls.svelte';
   import MusicControls from './MusicControls.svelte';
+  import SoundEffectControls from './SoundEffectControls.svelte';
   import PlatformProperties from './PlatformProperties.svelte';
   import { resolvedPlatformStation } from './lib/platform-properties.ts';
   import { applyScheme, initialScheme, type Scheme } from './lib/ui-preferences.ts';
@@ -66,8 +66,8 @@
   import NewsTicker from './NewsTicker.svelte';
   import ErrorDetails from './ErrorDetails.svelte';
   import MessageSettings from './MessageSettings.svelte';
-  import { createEffectTriggers, createWebAudioOutput, loadSoundPreferences, saveSoundPreferences } from './lib/sound-effects.ts';
-  import { createMusicPlayer, loadMusicPreferences, saveMusicPreferences, type MusicState } from './lib/bgm.ts';
+  import { createEffectTriggers, createWebAudioOutput, effectGain, loadSoundPreferences, saveSoundPreferences } from './lib/sound-effects.ts';
+  import { createMusicPlayer, loadMusicPreferences, saveMusicPreferences, type MusicMode, type MusicState } from './lib/bgm.ts';
   import { dismissMessage, emptyMessages, errorDetails, errorReport, isRejection, loadMessagePreferences, clearAnnouncement, postMessage, repeatsLatest, saveMessagePreferences, tickerLine, visibleBoxes, type Message, type MessageInput, type MessageState } from './lib/messages.ts';
   import { buildIdentity, saveFormatVersion } from './lib/app-identity.ts';
   import type { Locale, Messages } from './lib/localization.ts';
@@ -93,19 +93,25 @@
   const effectOutput = createWebAudioOutput();
   const effects = createEffectTriggers(effectOutput, position => !!map?.departureVisible(position));
   const soundAvailable = effectOutput.available;
-  let soundPreferences = $state(loadSoundPreferences());
+  // Owner direction 15 December 2026: the switch and a local effects volume sit in the Music & sound panel.
+  const storedSound = loadSoundPreferences();
+  let soundPreferences = $state(storedSound);
   let soundStarted = $state(false), saveBusy = $state(false);
-  $effect(() => { recordPreferenceWrite('sound', 'settings', saveSoundPreferences($state.snapshot(soundPreferences))); });
-  // BGM (owner decision 15 December 2026): a local choice of bundled track and volume, independent of the
-  // sound-effect switch. A remembered track starts at the first click or key press and plays only while the
-  // game view is live and the tab visible (lib/bgm.ts).
+  effectOutput.setVolume(storedSound.volume); audio.setVolume(effectGain(storedSound.volume));
+  $effect(() => { recordPreferenceWrite('sound', 'sound', saveSoundPreferences($state.snapshot(soundPreferences))); });
+  function setSoundVolume(volume: number) {
+    soundPreferences = { ...soundPreferences, volume }; effectOutput.setVolume(volume); audio.setVolume(effectGain(volume));
+  }
+  // BGM (owner decision 15 December 2026): a local choice of None, Ambient or one bundled track, and a volume,
+  // independent of the sound-effect switch. Remembered music starts at the first click or key press and plays
+  // only while the game view is live and the tab visible (lib/bgm.ts).
   let musicState = $state<MusicState>('off');
   const music = createMusicPlayer({ onstate: value => { musicState = value; } });
   const storedMusic = loadMusicPreferences();
   let musicPreferences = $state(storedMusic);
-  music.setVolume(storedMusic.volume); music.select(storedMusic.track);
-  $effect(() => { recordPreferenceWrite('music', 'music', saveMusicPreferences($state.snapshot(musicPreferences))); });
-  function selectMusic(track: string | null) { musicPreferences = { ...musicPreferences, track }; music.select(track); music.unlock(); }
+  music.setVolume(storedMusic.volume); music.choose(storedMusic.mode, storedMusic.track);
+  $effect(() => { recordPreferenceWrite('music', 'sound', saveMusicPreferences($state.snapshot(musicPreferences))); });
+  function chooseMusic(mode: MusicMode, track: string) { musicPreferences = { ...musicPreferences, mode, track }; music.choose(mode, track); music.unlock(); }
   function setMusicVolume(volume: number) { musicPreferences = { ...musicPreferences, volume }; music.setVolume(volume); }
   // Only from a trusted click or key press: browsers refuse audio started anywhere else.
   function startSound() {
@@ -114,10 +120,10 @@
     effectOutput.enable();
     void audio.enable().then(ok => { if (!ok && soundPreferences.effects) soundStarted = false; });
   }
-  // 効果音 あり/なし: the Game menu switch, saved at once like GlobalOptions.save().
+  // 効果音 あり/なし: the Music & sound panel switch, saved at once like GlobalOptions.save().
   function setSoundEffects(on: boolean) {
     if (!soundAvailable) return;
-    soundPreferences = { effects: on };
+    soundPreferences = { ...soundPreferences, effects: on };
     if (on) startSound();
     else { soundStarted = false; audio.disable(); effectOutput.disable(); effects.reset(); }
   }
@@ -481,7 +487,6 @@
   function menuDisabled(item: MenuItem) {
     const target = item.target;
     if (target.kind === 'tool') return map?.availability(target.tool) !== 'enabled';
-    if (target.kind === 'sound') return !soundAvailable; // MainWindow: c.Enabled = soundEffectManager.IsAvailable
     return target.kind === 'leave' && saveBusy;
   }
   function menuVisible(item: MenuItem) {
@@ -504,8 +509,6 @@
     }
     else if (target.kind === 'leave') { menu = undefined; leave(); }
     else if (target.kind === 'plugins' || target.kind === 'about') { map.resetInteraction(); closeMenu(); infoDialog = target.kind; }
-    // The switch flips in place; the menu stays open so the new state is visible.
-    else if (target.kind === 'sound') setSoundEffects(!soundPreferences.effects);
   }
   // P9-D007: one map view per page; View → Map and Ctrl+M give it keyboard focus.
   function focusMapView() { followingTrainId = undefined; map?.focusMap(); }
@@ -686,10 +689,8 @@
                 aria-haspopup={target.kind === 'plugins' || target.kind === 'about' ? 'dialog' : undefined}
                 aria-expanded={primaryMenuItem(item) && target.kind === 'panel' ? (target.panel === 'catalog' && reference ? catalogOpen && !panel : panel === target.panel) : undefined}
                 aria-controls={target.kind === 'panel' ? (target.panel === 'catalog' && reference ? 'building-catalog' : 'primary-panel') : undefined}
-                role={target.kind === 'sound' ? 'switch' : undefined}
-                aria-checked={target.kind === 'sound' ? soundAvailable && soundPreferences.effects : undefined}
                 onclick={event => chooseMenu(item, event.currentTarget)}>
-<span class="menu-label">{text[item.labelKey]}</span>{#if target.kind === 'sound'}<span class="menu-switch" class:on={soundAvailable && soundPreferences.effects} aria-hidden="true"></span>{/if}{#if item.icon}<img class="menu-icon" class:menu-banner={item.icon === 'securities'} src={item.icon === 'bank' ? bankIcon : securitiesIcon} alt="" width={item.icon === 'bank' ? 24 : 64} height={item.icon === 'bank' ? 24 : 16}/>{/if}{#if item.shortcut}<kbd aria-hidden="true">{item.shortcut === 'Control+Q' ? 'Ctrl+Q' : 'Ctrl+M'}</kbd>{/if}
+<span class="menu-label">{text[item.labelKey]}</span>{#if item.icon}<img class="menu-icon" class:menu-banner={item.icon === 'securities'} src={item.icon === 'bank' ? bankIcon : securitiesIcon} alt="" width={item.icon === 'bank' ? 24 : 64} height={item.icon === 'bank' ? 24 : 16}/>{/if}{#if item.shortcut}<kbd aria-hidden="true">{item.shortcut === 'Control+Q' ? 'Ctrl+Q' : 'Ctrl+M'}</kbd>{/if}
               </button>
             {/if}
           {/each}
@@ -806,15 +807,16 @@
           {#if preferenceWriteFailed('settings')}<p role="alert" data-testid="preferences-save-failed">{text.preferencesSaveFailed}</p>{/if}
           <SchemeSelect locale={view.locale} {scheme} onchange={value => { scheme = value; }}/>
           <LanguageSelect locale={view.locale} onchange={model.setLocale}/>
-          <BellControls locale={view.locale}/>
           <MessageSettings bind:preferences={messagePreferences} {text}/>
           <BankruptcySettings {model} {view}/>
           <!-- Owner direction 8 December: the color-test train settings come last. -->
           <TrainColorControls {model} {view} bind:draft={colorDraft}/>
-        {:else if panel === 'music'}
-          {#if preferenceWriteFailed('music')}<p role="alert" data-testid="preferences-save-failed">{text.preferencesSaveFailed}</p>{/if}
+        {:else if panel === 'sound'}
+          {#if preferenceWriteFailed('sound')}<p role="alert" data-testid="preferences-save-failed">{text.preferencesSaveFailed}</p>{/if}
           <MusicControls locale={view.locale} preferences={musicPreferences} status={musicState} available={music.available}
-            onselect={selectMusic} onvolume={setMusicVolume} onretry={() => { music.unlock(); music.retry(); }}/>
+            onchoose={chooseMusic} onvolume={setMusicVolume} onretry={() => { music.unlock(); music.retry(); }}/>
+          <SoundEffectControls locale={view.locale} preferences={soundPreferences} available={soundAvailable}
+            onswitch={setSoundEffects} onvolume={setSoundVolume}/>
         {:else if panel === 'development'}
           <DevelopmentSettings {model} {view} bind:draft={developmentDraft}/>
         {:else if panel === 'accounts'}

@@ -101,7 +101,7 @@ to the source default.
 | --- | --- | --- | --- |
 | `showErrorMessageBox` | false | Settings → Game message display, news ticker (P9-08) | local |
 | `messageDisplayTime` | 3 | Retired with the status line (P9-08-A08) | — |
-| `enableSoundEffect` | true | Game → Settings → Sound effects (P9-09) | local |
+| `enableSoundEffect` | true | Game → Settings → Music & sound → Play sound effects (P9-09; owner direction 15 December 2026) | local |
 | `drawBoundingBox` | false | Retired by owner direction 14 December: not ported (P9-06-A07) | — |
 | `hideTrees` | false | View → Show trees, inverted (P9-06) | local |
 | `surfaceAlloc` | ForceSystemMem | No browser counterpart (P9-D006) | native-only |

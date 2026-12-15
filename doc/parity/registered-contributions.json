@@ -34,7 +34,7 @@
   },
   {
    "path": "doc/parity/bgm-delivery.json",
-   "sha256": "559a27322043c7226575b85f6a19b81c980ba3d4250c680761792508a03d42dc"
+   "sha256": "0e4d369ed6d3a38d3bad2af3e333f90cb8751ee620843035fa676382f0912bea"
   }
  ],
  "closureKinds": {
@@ -1066,7 +1066,8 @@
     "web/src/lib/browser-audio.ts",
     "web/src/lib/bundled-audio.ts",
     "web/src/lib/bgm.ts",
-    "web/src/MusicControls.svelte"
+    "web/src/MusicControls.svelte",
+    "web/src/SoundEffectControls.svelte"
    ],
    "witnesses": [
     "tests/FreeTrain.Online.Tests/StationDepartureBellTests.cs",

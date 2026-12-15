@@ -87,7 +87,7 @@
   },
   {
    "path": "doc/parity/workflow-rules.json",
-   "sha256": "188faa390dadc59dd188c01ce50c1fbe1696abafa4092f50bf85698e3e55b9c3"
+   "sha256": "3b222e2a75287647176dc673b20d3b60daf890c6790042e81e0f681a93c8d480"
   },
   {
    "path": "doc/web-parity-manual.md",
@@ -592,7 +592,7 @@
    "authority": "OWNER-BGM-2026-12-15 (reverses OWNER-AUDIO-2026-10-27)",
    "observations": [],
    "sourceBehavior": "BGMManager menus play plugin MIDI, A4 or user files; the choice starts as silence and is saved in each world.",
-   "disposition": "The three bundled MIDI tracks play as pre-rendered PC-98 OPNA recordings from Settings → Music (なし and one choice per track), looped as ExAV rewinds them; the choice and a volume are local per browser, not world state. A4 and user-file music excluded.",
+   "disposition": "The three bundled MIDI tracks play as pre-rendered PC-98 OPNA recordings from Settings → Music & sound (None, Ambient or one chosen track, owner direction 15 December 2026), a chosen track looped as ExAV rewinds them; the choice and a volume are local per browser, not world state. A4 and user-file music excluded.",
    "steps": []
   },
   {
@@ -3181,7 +3181,7 @@
    "scope": "in-scope",
    "disposition": "p9-residue",
    "step": "P9-09",
-   "destination": "local sound-effect switch (registry.sound)",
+   "destination": "local sound-effect switch in the Music & sound panel (registry.sound-effects)",
    "basis": "P9-D010"
   },
   {
@@ -3190,7 +3190,7 @@
    "scope": "in-scope",
    "disposition": "p9-residue",
    "step": "P9-09",
-   "destination": "local sound-effect switch (registry.sound)",
+   "destination": "local sound-effect switch in the Music & sound panel (registry.sound-effects)",
    "basis": "P9-D010"
   },
   {
@@ -7849,7 +7849,7 @@
    "scope": "in-scope",
    "disposition": "delivered",
    "owner": "BGM-04",
-   "destination": "Music panel: なし and the three bundled tracks as rendered OPNA recordings (lib/bgm.ts)",
+   "destination": "Music & sound panel: None, Ambient and Choose track over the three bundled tracks as rendered OPNA recordings (lib/bgm.ts)",
    "basis": "P9-D015"
   },
   {
@@ -7858,7 +7858,7 @@
    "scope": "in-scope",
    "disposition": "delivered",
    "owner": "BGM-04",
-   "destination": "Music panel: なし and the three bundled tracks as rendered OPNA recordings (lib/bgm.ts)",
+   "destination": "Music & sound panel: None, Ambient and Choose track over the three bundled tracks as rendered OPNA recordings (lib/bgm.ts)",
    "basis": "P9-D015"
   },
   {
@@ -7875,7 +7875,7 @@
    "scope": "in-scope",
    "disposition": "delivered",
    "owner": "BGM-04",
-   "destination": "Music panel: なし and the three bundled tracks as rendered OPNA recordings (lib/bgm.ts)",
+   "destination": "Music & sound panel: None, Ambient and Choose track over the three bundled tracks as rendered OPNA recordings (lib/bgm.ts)",
    "basis": "P9-D015"
   },
   {
@@ -8545,7 +8545,7 @@
    "scope": "in-scope",
    "disposition": "delivered",
    "owner": "BGM-04",
-   "destination": "Settings → Music panel (registry.music)",
+   "destination": "Settings → Music & sound panel, Music section (registry.sound, registry.music)",
    "basis": "P9-D015"
   },
   {
@@ -8554,7 +8554,7 @@
    "scope": "in-scope",
    "disposition": "p9-residue",
    "step": "P9-09",
-   "destination": "local sound-effect switch (registry.sound)",
+   "destination": "local sound-effect switch in the Music & sound panel (registry.sound-effects)",
    "basis": "P9-D010"
   },
   {
@@ -8563,7 +8563,7 @@
    "scope": "in-scope",
    "disposition": "p9-residue",
    "step": "P9-09",
-   "destination": "local sound-effect switch (registry.sound)",
+   "destination": "local sound-effect switch in the Music & sound panel (registry.sound-effects)",
    "basis": "P9-D010"
   },
   {
@@ -8572,7 +8572,7 @@
    "scope": "in-scope",
    "disposition": "p9-residue",
    "step": "P9-09",
-   "destination": "local sound-effect switch (registry.sound)",
+   "destination": "local sound-effect switch in the Music & sound panel (registry.sound-effects)",
    "basis": "P9-D010"
   },
   {
@@ -8878,7 +8878,7 @@
    "scope": "in-scope",
    "disposition": "p9-residue",
    "step": "P9-09",
-   "destination": "local sound-effect switch (registry.sound)",
+   "destination": "local sound-effect switch in the Music & sound panel (registry.sound-effects)",
    "basis": "P9-D010"
   },
   {
@@ -8887,7 +8887,7 @@
    "scope": "in-scope",
    "disposition": "p9-residue",
    "step": "P9-09",
-   "destination": "local sound-effect switch (registry.sound)",
+   "destination": "local sound-effect switch in the Music & sound panel (registry.sound-effects)",
    "basis": "P9-D010"
   },
   {
@@ -8896,7 +8896,7 @@
    "scope": "in-scope",
    "disposition": "p9-residue",
    "step": "P9-09",
-   "destination": "local sound-effect switch (registry.sound)",
+   "destination": "local sound-effect switch in the Music & sound panel (registry.sound-effects)",
    "basis": "P9-D010"
   },
   {
@@ -8905,7 +8905,7 @@
    "scope": "in-scope",
    "disposition": "p9-residue",
    "step": "P9-09",
-   "destination": "local sound-effect switch (registry.sound)",
+   "destination": "local sound-effect switch in the Music & sound panel (registry.sound-effects)",
    "basis": "P9-D010"
   },
   {

@@ -206,7 +206,7 @@ export async function confirmRemoval(page:Page,ja=false){
  await expect(page.getByRole('button',{name:ja?'撤去を確定':'Confirm removal',exact:true})).toBeDisabled();
 }
 export async function openPanel(page: Page, id: string, language = 'en') {
-  const labels: Record<string, string[]> = { stations: ['Station list', '駅一覧'], trains: ['Train information', '列車の情報'], landValue: ['Land value inspection', '地価の検査'], fleet: ['Trains', '列車'], newWorld: ['New world', '新しい世界'], inspector: ['Selected object', '選択した対象'], catalog: ['Building catalog', '建物一覧'], saves: ['Save and restore', '保存と復元'], view: ['Display', '表示'], settings: ['Settings', '設定'], music: ['Music', '音楽'], development: ['City growth', '発展パラメータ調整'], accounts: ['Sales report', '売上レポート'], balance: ['Balance sheet', 'バランスシート'], market: ['Subsidiary trading', '子会社売買'], bank: ['Bank counter', '銀行窓口'], bankbook: ['Loans and deposits', '借入金・預金一覧'], shares: ['Stock market', '株式市場'], holdings: ['Stock holdings', '保有株式一覧'], session: ['Session', '接続情報'], help: ['Help', 'ヘルプ'] };
+  const labels: Record<string, string[]> = { stations: ['Station list', '駅一覧'], trains: ['Train information', '列車の情報'], landValue: ['Land value inspection', '地価の検査'], fleet: ['Trains', '列車'], newWorld: ['New world', '新しい世界'], inspector: ['Selected object', '選択した対象'], catalog: ['Building catalog', '建物一覧'], saves: ['Save and restore', '保存と復元'], view: ['Display', '表示'], settings: ['Settings', '設定'], sound: ['Music & sound', '音楽・効果音'], development: ['City growth', '発展パラメータ調整'], accounts: ['Sales report', '売上レポート'], balance: ['Balance sheet', 'バランスシート'], market: ['Subsidiary trading', '子会社売買'], bank: ['Bank counter', '銀行窓口'], bankbook: ['Loans and deposits', '借入金・預金一覧'], shares: ['Stock market', '株式市場'], holdings: ['Stock holdings', '保有株式一覧'], session: ['Session', '接続情報'], help: ['Help', 'ヘルプ'] };
   await closePanel(page);
   // P9-03-A12: Train trading opens Trains on its purchase page.
   if (id === 'fleet') {
@@ -338,14 +338,21 @@ export async function openMenu(page: Page, group: MenuGroupId, tap = false) {
   }
   await expect(menu.locator(`[data-menu-group="${group}"]`)).toBeVisible();
 }
-// P9-09: Game → Sound effects, the only sound switch (Settings no longer repeats it). Clicking it is a
-// real gesture, so switching on also starts audio output.
-export async function setSoundEffects(page: Page, on: boolean) {
+// P9-09: the Sound effects switch, a check box in Game → Settings → Music & sound (owner direction
+// 15 December 2026), reached by its source menu item in either language. Clicking it is a real gesture,
+// so switching on also starts audio output. Any open panel is closed, and so is Music & sound.
+export async function openSoundPanel(page: Page) {
+  await closePanel(page);
   await openMenu(page, 'settings');
-  const toggle = page.locator('#game-menu button[data-menu-source~="menuItem_soundEffect"]');
-  if (await toggle.getAttribute('aria-checked') !== String(on)) await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-checked', String(on));
-  await closeMenus(page);
+  await page.locator('#game-menu button[data-menu-source~="menuItem_soundEffect"]').click();
+  await expect(page.getByTestId('sound-effect-controls')).toBeVisible();
+}
+export async function setSoundEffects(page: Page, on: boolean) {
+  await openSoundPanel(page);
+  const box = page.getByTestId('sound-effects');
+  if (await box.isChecked() !== on) await box.click();
+  await expect(box).toBeChecked({ checked: on });
+  await closePanel(page);
 }
 // P9-04: the Time drop-down (ExAV tbTimer). A speed item sets the shared rate and, as
 // the source's timer.Start(), resumes a paused clock; 一時停止 pauses.

@@ -79,7 +79,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} real moving fleet survi
  }
  await catalog.getByRole('button',{name:text.closeCatalog,exact:true}).click();
  await p.locator('.transport button').first().click();
- await setSoundEffects(p,true);await openPanel(p,'settings',locale);
+ await setSoundEffects(p,true);await openPanel(p,'sound',locale);
  // P9-09: the effects keep their own running context; the bell preview's context closes after playing.
  const effectContexts=await p.evaluate(()=>(window as any).__bellContexts.length);
  await button(p,text.previewBell).click();

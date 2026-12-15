@@ -4,7 +4,9 @@
   import { loadRenderCatalog, sha256, type RenderCatalog } from './lib/content-recipes.ts';
   import { bundledBells, bellCredit, type BundledBell } from './lib/bundled-audio.ts';
   import { bundledLocalization, contentText } from './lib/content-localization.ts';
-  let { locale, selected=$bindable(), disabled=false, onchange }: { locale: Locale; selected?:string; disabled?:boolean; onchange?:(id:string)=>void } = $props();
+  import { effectGain, loadSoundPreferences } from './lib/sound-effects.ts';
+  // volume: the effects volume (owner direction 15 December 2026); where no panel passes it, the stored one.
+  let { locale, selected=$bindable(), disabled=false, volume, onchange }: { locale: Locale; selected?:string; disabled?:boolean; volume?:number; onchange?:(id:string)=>void } = $props();
   const text = $derived(messages[locale]);
   let catalog = $state<RenderCatalog>(), bells = $state<BundledBell[]>([]), loaded = $state(false), failed = $state(false);
   let bell = $state(''), bellFailed = $state(false);
@@ -22,7 +24,8 @@
       if (bytes.length !== item.media.bytes || await sha256(bytes) !== item.media.sha256) throw new Error('Bell hash mismatch');
       const buffer = await context.decodeAudioData(bytes.buffer); await resumed;
       if (current !== bellGeneration) return;
-      const sound = context.createBufferSource(); sound.buffer = buffer; sound.connect(context.destination);
+      const level = context.createGain(); level.gain.value = effectGain(volume ?? loadSoundPreferences().volume); level.connect(context.destination);
+      const sound = context.createBufferSource(); sound.buffer = buffer; sound.connect(level);
       sound.onended = () => { if (current === bellGeneration) stopBell(); }; sound.start();
     } catch { if (current === bellGeneration) { stopBell(); bellFailed = true; } }
   }
@@ -44,8 +47,8 @@
   });
 </script>
 
-<fieldset>
-  <legend>{text.departureBells}</legend>
+<!-- No box or heading of its own: the labelled drop-down names it (owner direction 15 December 2026). -->
+<div class="bell-controls" data-testid="bell-controls">
   {#if failed}<p role="status">{text.soundFailed}</p><button type="button" onclick={load}>{text.retryNow}</button>{/if}
   <label class="field">{text.departureBells}<select aria-label={text.departureBells} bind:value={bell} disabled={!loaded||disabled} onchange={changed}>
     {#each bells as item (item.id)}<option value={item.id}>{title(item)}</option>{/each}
@@ -53,4 +56,4 @@
   <button type="button" disabled={!loaded || !bell} onclick={previewBell}>{text.previewBell}</button>
   {#each bells.filter(item => item.id === bell) as item}<p data-testid="audio-credit">{text.audioCredit}: {catalog ? bellCredit(catalog, item, locale) : item.author}</p>{/each}
   {#if bellFailed}<p role="status">{text.soundFailed}</p>{/if}
-</fieldset>
+</div>

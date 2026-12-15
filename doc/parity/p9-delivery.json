@@ -8,7 +8,7 @@
   "inputs": [
     {
       "path": "doc/parity/workflow-review.json",
-      "sha256": "6664347b3dfc6f8e4b9d6645695c1c082882d1fbd12063bd54a3cf901cbabba3"
+      "sha256": "76543bf5be309386ab49e2ed40768fd67b81859d8e5034673c909761adf55231"
     },
     {
       "path": "doc/parity/workflow-fixtures.json",
@@ -16,11 +16,11 @@
     },
     {
       "path": "doc/parity/workflow-delivery.json",
-      "sha256": "fd81890eefb610f9f847e0c52758e639346337260c1121ba981724387ca6e04b"
+      "sha256": "caa45ee93612ec1f615f1d24b47f45332010c285bc0bcdd861802617f64cde4a"
     },
     {
       "path": "doc/parity/localization-overlay.json",
-      "sha256": "412cdd83eaa51e602299dfa4d2097882708b286b3b6a64245bf71319ede21cfd"
+      "sha256": "3ed61c6b85d92a581f6365c3c81302b77a337929f9cbbfb0137f6f17c492ebbd"
     }
   ],
   "actions": {

@@ -34,14 +34,18 @@ deno test -A --no-check web/tests/sound-effects.test.ts      # limiter, triggers
 
 ## What the player gets
 
-- **Game → Settings → Sound effects** (JA 効果音). The source submenu 効果音 and its あり/なし
-  pair (`menuItem_soundEffect`, `menuItem_enableSoundEffect`, `menuItem_disableSoundEffect`) are
-  one item with a horizontal on/off switch: green when on, grey when off. It is a `switch` with
-  `aria-checked`; choosing it flips the switch in place and the menu stays open.
-- The Settings panel no longer repeats the switch or its status texts (owner direction
-  8 December). Where Web Audio is missing, the menu item is disabled.
+- **Game → Settings → Music & sound → Play sound effects** (JA 音楽・効果音 → 効果音を鳴らす).
+  The source submenu 効果音 and its あり/なし pair (`menuItem_soundEffect`,
+  `menuItem_enableSoundEffect`, `menuItem_disableSoundEffect`) share one menu item with 音楽.
+  It opens the Music & sound panel, whose Sound effects section has the check box, an effects
+  volume and the departure bell preview (owner direction 15 December 2026). From 8 to
+  15 December the switch was a green/grey on/off switch in the Game menu.
+- The Settings panel holds neither the switch nor the bells. Where Web Audio is missing, the
+  check box and volume are disabled.
+- **Effects volume.** A local slider, default 100 %, squared to gain like the music volume. It
+  applies to the three effects, the departure bells and their preview. ExAV had none.
 - The choice applies at once and is kept in this browser only (`freetrain-online.sound.v1`,
-  default on, falling back to on for a missing or invalid value). It is never world state, and peers
+  default on at 100 %, each field falling back on its own for a missing or invalid value). It is never world state, and peers
   keep their own choices.
 - **Construction** and **trains** are heard where they are visible on this player's map, whoever
   built or runs them. Off-screen and above-the-height-cut locations are silent.

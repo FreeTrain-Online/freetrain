@@ -384,7 +384,7 @@ class WorkflowDeliveryTests(unittest.TestCase):
         slice_ = self.build()['slices']['P9-09']
         self.assertEqual((slice_['counts']['residue'], slice_['counts']['closure'], slice_['counts']['fixtureCases']), (10, 0, 32))
         self.assertEqual(len({a['id'] for a in slice_['actions']}), 10)
-        self.assertEqual(slice_['storage']['fallback'], {'effects': True})
+        self.assertEqual(slice_['storage']['fallback'], {'effects': True, 'volume': 1})
         self.assertEqual({l['effect']: (l['concurrent'], l['intervalMs'], l['runtime']) for l in slice_['limits']},
                          {'construction': (5, 200, True), 'train': (1, 300, True), 'departureBell': (3, 200, False)})
         self.assertEqual({r['id']: r['remaining'] for r in slice_['rows']}, {'MAN-A15': ['P9-14'], 'MAN-D05': ['P9-13'], 'MAN-M06': ['P9-14']})

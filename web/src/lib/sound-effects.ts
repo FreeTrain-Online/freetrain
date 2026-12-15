@@ -15,7 +15,8 @@
 // Port decisions:
 // - P9-D010 / OWNER-SOUND-SWITCH-2026-12-08: one local switch, default on, per browser in localStorage; it
 //   gates these effects and the departure bells (as ExAV's SoundEffectManager does). Browsers allow audio
-//   only after a click or key press, so output starts at the first one (P9-09-A02).
+//   only after a click or key press, so output starts at the first one (P9-09-A02). Owner direction
+//   15 December 2026: the switch and a volume sit in the Music & sound panel with the music.
 // - The browser sees the simulation through publications, so one applied publication is one source turn,
 //   and the steps and moves are read from it: a construction cell's state increase and a train's moveCount
 //   increase (P9-09-A03). Peers' construction and trains are heard where visible on this map; the purchase
@@ -26,13 +27,20 @@ import type { CommandPayload, Position } from '../generated/contracts.ts';
 import type { ReadState } from './session-client.ts';
 import { sha256 } from './content-recipes.ts';
 
-export interface SoundPreferences { effects: boolean }
+// Owner direction 15 December 2026: a local effects volume beside the music's (ExAV had none), default full,
+// for the three effects and the departure bells, with the music slider's squared curve.
+export interface SoundPreferences { effects: boolean; volume: number }
 export const soundPreferencesKey = 'freetrain-online.sound.v1';
-export const defaultSoundPreferences: SoundPreferences = { effects: true };
+export const defaultSoundPreferences: SoundPreferences = { effects: true, volume: 1 };
 export function resolveSoundPreferences(value: unknown): SoundPreferences {
   const v = (value && typeof value === 'object' ? value : {}) as Partial<Record<keyof SoundPreferences, unknown>>;
-  return { effects: typeof v.effects === 'boolean' ? v.effects : defaultSoundPreferences.effects };
+  return {
+    effects: typeof v.effects === 'boolean' ? v.effects : defaultSoundPreferences.effects,
+    volume: typeof v.volume === 'number' && Number.isFinite(v.volume) ? Math.min(1, Math.max(0, v.volume)) : defaultSoundPreferences.volume,
+  };
 }
+/** Slider position to gain: the squared curve of musicGain (lib/bgm.ts). */
+export const effectGain = (volume: number) => volume * volume;
 export function loadSoundPreferences(storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): SoundPreferences {
   try { return resolveSoundPreferences(JSON.parse(storage?.getItem(soundPreferencesKey) ?? 'null')); } catch { return { ...defaultSoundPreferences }; }
 }
@@ -195,7 +203,8 @@ export function createWebAudioOutput(options: {
     if (bytes.length !== clip.bytes || await sha256(bytes) !== clip.sha256) throw new Error('Effect sound hash mismatch');
     return bytes.buffer;
   });
-  let context: AudioContext | undefined, enabled = false, loading: Promise<void> | undefined, failed = false;
+  let context: AudioContext | undefined, gain: GainNode | undefined, enabled = false, loading: Promise<void> | undefined, failed = false;
+  let volume = defaultSoundPreferences.volume;
   const buffers = new Map<EffectId, AudioBuffer>(), sources = new Set<AudioBufferSourceNode>();
   const stop = () => { for (const source of [...sources]) { try { source.stop(); } catch { /* not started */ } } sources.clear(); };
   return {
@@ -206,7 +215,12 @@ export function createWebAudioOutput(options: {
     enable() {
       if (!available) return false;
       enabled = true; failed = false;
-      try { context ??= options.context ? options.context() : new AudioContext(); } catch { enabled = false; failed = true; return false; }
+      try {
+        if (!context) {
+          context = options.context ? options.context() : new AudioContext();
+          gain = context.createGain(); gain.gain.value = effectGain(volume); gain.connect(context.destination);
+        }
+      } catch { context = undefined; gain = undefined; enabled = false; failed = true; return false; }
       void context.resume().catch(() => { failed = true; });
       const current = context;
       loading ??= Promise.all((Object.keys(effectClips) as EffectId[]).map(async id => {
@@ -217,15 +231,19 @@ export function createWebAudioOutput(options: {
     },
     disable() { enabled = false; stop(); },
     stop,
+    setVolume(value: number) {
+      volume = Math.min(1, Math.max(0, value));
+      if (gain && context) gain.gain.setTargetAtTime(effectGain(volume), context.currentTime, 0.03);
+    },
     play(effect: EffectId, leadMs: number): PlaybackState | null {
       const buffer = buffers.get(effect);
-      if (!enabled || !context || context.state !== 'running' || hidden() || !buffer) return null;
+      if (!enabled || !context || !gain || context.state !== 'running' || hidden() || !buffer) return null;
       const node = context.createBufferSource(), state = { playing: true };
-      node.buffer = buffer; node.connect(context.destination); sources.add(node);
+      node.buffer = buffer; node.connect(gain); sources.add(node);
       node.onended = () => { state.playing = false; sources.delete(node); };
       node.start(context.currentTime + leadMs / 1000);
       return state;
     },
-    dispose() { enabled = false; stop(); const closing = context; context = undefined; buffers.clear(); loading = undefined; void closing?.close().catch(() => {}); },
+    dispose() { enabled = false; stop(); const closing = context; context = undefined; gain = undefined; buffers.clear(); loading = undefined; void closing?.close().catch(() => {}); },
   };
 }

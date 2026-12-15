@@ -39,7 +39,8 @@ ordinals, and consumes suppressed events too. Reconnect clears the subscription
 and obtains a new baseline. No receipt, snapshot or save reconstructs effects.
 
 The local sound-effect switch also gates real departures. Since P9-09 it is
-ExAV's 効果音 あり/なし: Game → Settings → Sound effects, on by default, and it replaced
+ExAV's 効果音 あり/なし: Game → Settings → Music & sound → Play sound effects (owner direction
+15 December 2026; with an effects volume that the bells follow), on by default, and it replaced
 the Enable sound/Disable sound button ([sound effects](web-parity-workflow-sound.md)). Each
 peer independently needs a successful user gesture, a visible document and the
 source location inside its current viewport/height cut. The selected contribution
@@ -47,7 +48,8 @@ resolves through the hash-checked bundled catalog and its exact WAV checksum.
 Mute, disconnect, replacement, hidden-document changes and disposal cancel pending
 loads. Suppressed events never queue for later; playback failure cannot change
 simulation, receipts or save bytes. The six separately gesture-gated WebAudio
-previews retain their existing controls and EN/JA credits. BGM remains deferred.
+previews retain their existing controls and EN/JA credits; since 15 December 2026 they sit in the
+Music & sound panel's Sound effects section instead of Settings. BGM remains deferred.
 EN/JA platform help now describes actual departure playback.
 
 ## Verification and scope

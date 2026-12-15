@@ -1,3 +1,5 @@
+**Music & sound — 15 December:** [Audio policy](doc/web-audio-policy.md#rendered-opna-bgm--15-december-2026). **Game → Settings → Music & sound** (音楽・効果音) now holds every audio setting in one panel. **Music** is None, **Ambient** or **Choose track**. Ambient plays a random piece once every few minutes, in the manner of SimCity 2000. Choose track loops the track picked in a drop-down and shows its composer. A music volume slider follows. **Sound effects** has the on/off switch that used to be in the Game menu, a new volume slider for the effects and departure bells, and the departure bell preview that used to be in Settings. Everything is kept per browser.
+
 **P9-HELP player manual — 13 December:** [Manual site delivery](doc/web-parity-manual-site.md). The English/Japanese player manual is a small, phone-friendly site built separately from the game. **Game → Help** opens it in a dialog; a new-tab link opens the current chapter directly. The [manual README](web/manual/README.md) lists its components, build command and GitHub Pages setup. The first edition uses general task instructions and one schematic, with no UI screenshots. P10 historical import and recovery instructions remain to be added when those workflows are delivered.
 
 **Menu tidy-up — 9 December:** [Menus](doc/web-parity-workflow-menus.md). Menu items that led to the same place are now one item. **Railway → Stations** includes the footbridge, and **Speed limits** includes its three sections. **Construction → Road construction** includes road accessories and cars. **City buildings** includes half-voxel buildings and the soccer stadium. **Modify terrain** includes rectangles and terraces, and **Land and ground cover** includes ground cover and land trading. Choose the mode inside the task, as before. **View → Train information** (also ExAV's Train tracking) opens its own panel, where you pick a train, see its details, and move to or follow it; the View panel no longer has a train section. Show electric poles and Height cut are in **Game → Settings → View**, and Test train colors is in **Settings**. View → Map is gone because there is only one map view; Ctrl+M still focuses the map. Protocol and saves are unchanged.
@@ -291,10 +293,11 @@ with **Save 10** and protocol **9**. Construct railways, stations and platforms,
 purchase/deploy trains, configure Simple/shared TAT service, exchange passengers
 from controlled supply and book source-derived fares/upkeep. City population
 producers remain P7 and full accounting reports remain P8.
-Settings offers six departure-bell previews alongside the existing sound effects.
-Settings → Music plays the three original MIDI compositions as
+Settings → Music & sound offers six departure-bell previews alongside the sound effects
+switch and volume. Its Music section plays the three original MIDI compositions as
 [pre-rendered PC-98 OPNA recordings](doc/web-audio-policy.md) (owner decision,
-15 December 2026), looped gaplessly, with a local track choice and volume. The
+15 December 2026): Ambient, now and then, or one chosen track looped gaplessly, with a
+local choice and volume. The
 earlier runtime TinySynth experiment was removed after audible pops and crackles. English/Japanese text uses a shared language registry with
 separate translation files; see [adding a language](doc/web-parity-localization.md)
 and [P2 acceptance evidence](doc/web-parity-p2-acceptance.md).
@@ -812,9 +815,10 @@ is never overwritten. `/api/saves/status` reports availability and startup error
 See [the save contract](prototype/protocol/save-v10.schema.json) and
 [current policy](doc/web-parity-runtime-policy.md).
 
-**Settings → Sound effects** (on by default, kept per browser) plays committed canonical
-train departures and the construction, train and purchase effects; sound starts at your first
-click or key press. **Preview bell** plays the six bundled departure bells. Local switch,
+**Settings → Music & sound → Play sound effects** (on by default, kept per browser, with its own
+volume) plays committed canonical train departures and the construction, train and purchase
+effects; sound starts at your first click or key press. **Preview bell** plays the six bundled
+departure bells. Local switch,
 browser gesture, visibility and viewport rules apply. Reconnects and refreshes do not replay
 events.
 

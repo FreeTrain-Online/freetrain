@@ -8154,7 +8154,7 @@
   "inputs": [
     {
       "path": "doc/parity/workflow-review.json",
-      "sha256": "6664347b3dfc6f8e4b9d6645695c1c082882d1fbd12063bd54a3cf901cbabba3"
+      "sha256": "76543bf5be309386ab49e2ed40768fd67b81859d8e5034673c909761adf55231"
     },
     {
       "path": "web/src/locales/glossary.json",

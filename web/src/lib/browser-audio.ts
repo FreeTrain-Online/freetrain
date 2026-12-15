@@ -22,14 +22,14 @@ export function createBrowserAudio(create = () => new Audio('/assets/station.wav
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (bytes.length !== clip.bytes || await sha256(bytes) !== clip.sha256) throw new Error('Bell hash mismatch');
   }) {
-  let audio: HTMLAudioElement | undefined;
+  let audio: HTMLAudioElement | undefined, volume = 1;
   let enabled = false, disposed = false, generation = 0, enabling = 0;
   const seen = new Set<string>();
   const play = async (url = '/assets/station.wav', muted = false) => {
     if (disposed) return false;
     const current = generation;
     try {
-      audio ??= create(); audio.muted = muted; audio.src = url; audio.preload = 'auto'; audio.currentTime = 0;
+      audio ??= create(); audio.volume = volume; audio.muted = muted; audio.src = url; audio.preload = 'auto'; audio.currentTime = 0;
       await audio.play(); if (muted) audio.pause(); return true;
     } catch { if (current === generation) enabled = false; return false; }
   };
@@ -45,6 +45,8 @@ export function createBrowserAudio(create = () => new Audio('/assets/station.wav
     disable() { generation++; enabling++; enabled = false; audio?.pause(); },
     cancel() { generation++; audio?.pause(); },
     get enabled() { return enabled; },
+    /** The effects volume (owner direction 15 December 2026) as element gain, 0–1. */
+    setVolume(gain: number) { volume = Math.min(1, Math.max(0, gain)); if (audio) audio.volume = volume; },
     async event(event: SoundEvent | DepartureBell, worldEpoch: string) {
       if (disposed || event.worldEpoch !== worldEpoch) return;
       if (event.type === 'soundEvent') {

@@ -2,7 +2,7 @@ import type { messages } from './localization.ts';
 export type Tool = 'land' | 'city' | 'stadium' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road';
 export const panels = {
   newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'display',
-  stations: 'stationList', trains: 'trainInformation', landValue: 'menuLandValue', settings: 'settings', music: 'music', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'help',
+  stations: 'stationList', trains: 'trainInformation', landValue: 'menuLandValue', settings: 'settings', sound: 'soundAndMusic', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'help',
 } as const satisfies Record<string, keyof typeof messages.en>;
 export type Panel = keyof typeof panels;
 
@@ -13,7 +13,7 @@ type Descriptor = { labelKey: keyof typeof messages.en; icon: 'pointer' | 'rail'
   | { kind: 'panel'; panel: Panel }
   | { kind: 'menu'; menu: 'game' }
   | { kind: 'action'; destination: 'clock' | 'map' | 'tool-card' | Panel | 'session-gate' | 'replace-modal' | 'credits-modal' | 'license-modal' | 'about-modal' | 'plugins-modal' }
-  | { kind: 'switch'; destination: 'view' | 'settings' }
+  | { kind: 'switch'; destination: 'view' | 'settings' | 'sound' }
   | { kind: 'field'; destination: 'tool-card' | Panel | 'session-gate' }
 );
 const action = (labelKey: keyof typeof messages.en, destination: Extract<Descriptor, { kind: 'action' }>['destination'], availability: Availability): Descriptor =>
@@ -174,12 +174,15 @@ export const registry = {
   'train-color-copy': action('trainColorCopy','settings','local'),
   'train-color-export': action('trainColorExport','settings','local'),
   'train-color-apply': action('trainColorApply','settings','mutation'),
-  // BGM (owner decision 15 December 2026, P9-D015): 設定 → 音楽 なし and the bundled tracks, local per browser.
-  music: { kind: 'panel', panel: 'music', labelKey: 'music', icon: 'window', availability: 'local' },
-  'music-track': field('musicTrack', 'music', 'local'),
-  'music-volume': field('musicVolume', 'music', 'local'),
-  // P9-09 (P9-D010, OWNER-SOUND-SWITCH-2026-12-08): 設定 → 効果音 あり/なし, one local switch, default on.
-  sound: { kind: 'switch', labelKey: 'soundEffects', icon: 'switch', destination: 'settings', availability: 'local' },
+  // Owner direction 15 December 2026: one Music & sound panel holds 設定 → 音楽 and 設定 → 効果音, local per browser.
+  sound: { kind: 'panel', panel: 'sound', labelKey: 'soundAndMusic', icon: 'window', availability: 'local' },
+  // BGM (owner decision 15 December 2026, P9-D015): 音楽 as None, Ambient or Choose track, with a volume.
+  music: field('music', 'sound', 'local'),
+  'music-track': field('musicChooseTrack', 'sound', 'local'),
+  'music-volume': field('musicVolume', 'sound', 'local'),
+  // P9-09 (P9-D010, OWNER-SOUND-SWITCH-2026-12-08): 効果音 あり/なし, one local switch, default on, and its volume.
+  'sound-effects': { kind: 'switch', labelKey: 'soundEffectsEnabled', icon: 'switch', destination: 'sound', availability: 'local' },
+  'sound-volume': field('soundVolume', 'sound', 'local'),
   // P9-08 (P9-D005): ConfigDialog error-message style and the owner-directed news ticker switch; local per browser.
   // The display time went with the status line (OWNER-MESSAGE-TICKER-2026-12-08).
   'message-style': field('messageStyle', 'settings', 'local'),
@@ -290,9 +293,7 @@ export type MenuTarget =
   | { kind: 'panel'; panel: Panel; tab?: FleetTab }
   | { kind: 'leave' } | { kind: 'optional-credits' }
   // P9-13: the installed content list and About, each a dialog.
-  | { kind: 'plugins' } | { kind: 'about' }
-  // P9-09: 効果音 → あり/なし as one item with an on/off switch; it toggles the local sound-effect switch at once.
-  | { kind: 'sound' };
+  | { kind: 'plugins' } | { kind: 'about' };
 export type MenuShortcut = 'Control+Q' | 'Control+M';
 export interface MenuItem {
   // Source menu items (designer field, contribution file or docking id), or port:<id>
@@ -321,7 +322,8 @@ const panel = (source: string | readonly string[], labelKey: keyof typeof messag
 // the P9-02 fixture listing. Items with no browser destination (MRU) stay with
 // P10 and are not shown; the plugin list and About are P9-13's
 // (owner direction 9 December: the plugin list sits under Help, before About).
-// The 効果音 submenu (P9-09) and its あり/なし pair are one item with an on/off switch.
+// 音楽 and the 効果音 submenu with its あり/なし pair are one item opening the Music & sound panel (owner
+// direction 15 December 2026; before then 効果音 was an on/off switch in the menu, P9-09).
 // Owner direction 8 December: the File menu shows no visible heading in the Game menu
 // (its name stays as the group's accessible name), and the Game menu drops the separators
 // after Save and restore, Session, Sound effects and Help.
@@ -387,9 +389,8 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     tool('port:bulldoze', 'removeTool', 'remove', undefined, true),
   ] },
   { id: 'settings', labelKey: 'settings', items: [
-    // 音楽 (BGM, owner decision 15 December 2026): its なし and per-track items are the Music panel's choices.
-    panel('menuItem_music', 'music', 'music'),
-    { sources: ['menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect'], labelKey: 'soundEffects', target: { kind: 'sound' } },
+    // 音楽 (BGM) and 効果音 あり/なし: the Music & sound panel's choices (owner direction 15 December 2026).
+    panel(['menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect'], 'soundAndMusic', 'sound'),
     // 試験列車の色設定 is the Settings panel's train colors section (P9-03-A14).
     panel(['menuItem_option', 'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs'], 'settings', 'settings'),
     // Owner direction 7 December (P9-03-A10): the Display panel and ExAV's View →

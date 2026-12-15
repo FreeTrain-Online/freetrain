@@ -274,8 +274,8 @@ MENU_ORDER = {
                      'plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs',
                      'plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs', 'menuItem_land',
                      'menuItem_landProperty', 'port:bulldoze'],
-    # BGM (owner decision 15 December 2026): 音楽 opens the Music panel. P9-09: the 効果音 submenu and its
-    # あり/なし pair are one item with an on/off switch.
+    # Owner direction 15 December 2026: 音楽 (BGM) and the 効果音 submenu with its あり/なし pair (P9-09) are one
+    # item opening the Music & sound panel.
     'settings': ['menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect', 'menuItem_option',
                  'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs', 'port:view', POLE + '#hide',
                  'core/world/development/DevelopConfigurePlugin.cs'],
@@ -1157,14 +1157,16 @@ def build_messages(review, fixtures):
 
 
 # ---- P9-09: sound effects --------------------------------------------------------------------
-SOUND_CORE = [UI + 'lib/sound-effects.ts', UI + 'App.svelte', UT + 'sound-effects.test.ts', BR + 'sound-effects.spec.ts', SOUND_DOC]
+SOUND_CORE = [UI + 'lib/sound-effects.ts', UI + 'App.svelte', UI + 'SoundEffectControls.svelte', UT + 'sound-effects.test.ts',
+              BR + 'sound-effects.spec.ts', SOUND_DOC]
 SOUND_DESTINATIONS = {
     'switch': ('MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect '
-               'saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per '
-               'browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)',
+               'saved at once) → Game → Settings → Music & sound, the Sound effects section\'s Play sound effects check box (owner '
+               'direction 15 December 2026; an on/off switch in the Game menu before then); one local switch per browser, default on, '
+               'that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)',
                SOUND_CORE + [UI + 'lib/game-ui.ts', UI + 'lib/browser-audio.ts', UT + 'menu-registry.test.ts', BR + 'menus.spec.ts']),
-    'submenu': ('MainWindow menuItem_soundEffect (効果音 submenu) → the single Sound effects item, whose switch replaces the あり/なし pair '
-                '(P9-09-A01)', [UI + 'lib/game-ui.ts', UT + 'menu-registry.test.ts', BR + 'menus.spec.ts', SOUND_DOC]),
+    'submenu': ('MainWindow menuItem_soundEffect (効果音 submenu) → the single Music & sound item, shared with 音楽, whose panel '
+                'switch replaces the あり/なし pair (P9-09-A01)', [UI + 'lib/game-ui.ts', UT + 'menu-registry.test.ts', BR + 'menus.spec.ts', SOUND_DOC]),
     'repeat': ('RepeatableSoundEffectImpl.onTurnEnd (the per-turn queue at lead times 0, interval, 2·interval…) → RepeatableEffect.endOfTurn once per '
                'applied publication, construction 5/200 ms and train 1/300 ms, visible locations only (P9-09-A03, P9-09-A04)', SOUND_CORE),
 }
@@ -1184,9 +1186,10 @@ SOUND_ADAPTATIONS = [
      'source': '設定 → 効果音 → あり/なし sets GlobalOptions.enableSoundEffect (default true) and saves the options at once; the same flag gates '
                'every SoundEffectManager play, departure bells included.',
      'port': 'One local switch, default on, kept per browser in localStorage (freetrain-online.sound.v1, per-field fallback): Game → Settings → '
-             'Sound effects, one item whose horizontal switch is green when on and grey when off (replacing the あり/なし pair; the menu stays '
-             'open as it flips). The Settings panel no longer repeats it (owner direction 8 December). It gates the three effects, the '
-             'departure bells and the station sound, and replaces the earlier opt-in Enable sound button. Bell preview stays an explicit button.'},
+             'Music & sound → Play sound effects, a check box replacing the あり/なし pair. Owner direction 15 December 2026 moved it there from '
+             'the Game menu (where it was an on/off switch from 8 December), beside the music, a local effects volume (default 100 %, a port '
+             'addition) and the departure bell preview from Settings. It gates the three effects, the departure bells and the station sound, '
+             'and replaces the earlier opt-in Enable sound button. Bell preview stays an explicit button.'},
     {'id': 'P9-09-A02', 'topic': 'Starting audio in a browser',
      'source': 'DirectAudio plays from start-up; if it cannot initialise, a message box explains it and effects are off.',
      'port': 'Browsers refuse audio before a user activation, so output starts at the first trusted click or key press with the switch on '
@@ -1210,7 +1213,7 @@ SOUND_ADAPTATIONS = [
              'is silent and a peer\'s purchase is not heard. A reverse is silent, as in the source. The browser never blocks for a sound.'},
     {'id': 'P9-09-A06', 'topic': 'Audio unavailable',
      'source': 'If DirectAudio fails, both menu items are disabled and enableSoundEffect becomes false (not saved).',
-     'port': 'Without Web Audio the Sound effects menu item is disabled and the stored choice is kept.'},
+     'port': 'Without Web Audio the Sound effects check box and volume are disabled and the stored choice is kept.'},
 ]
 SOUND_FINDINGS = [
     {'id': 'P9-09-F001', 'finding': 'P9-F007 records that departure bells use the default RepeatableSoundEffectImpl limits (3 concurrent, 200 ms). '
@@ -1227,8 +1230,8 @@ SOUND_ROWS = {
                                       'deferred (OWNER-AUDIO-2026-10-27). The option sweep remains with P9-14.'),
 }
 SOUND_TEXTS = ('Debug.Print queue counters in RepeatableSoundEffectImpl.play/onTurnEnd are developer output, never shown to a player; no locale '
-               'text. The switch wording is the new EN/JA key soundEffects (効果音).')
-SOUND_STORAGE = ("soundPreferencesKey = 'freetrain-online.sound.v1'", 'defaultSoundPreferences: SoundPreferences = { effects: true }')
+               'text. The section and switch wording are the new EN/JA keys soundEffects (効果音) and soundEffectsEnabled (効果音を鳴らす).')
+SOUND_STORAGE = ("soundPreferencesKey = 'freetrain-online.sound.v1'", 'defaultSoundPreferences: SoundPreferences = { effects: true, volume: 1 }')
 
 
 def repeat_turns(case):
@@ -1339,7 +1342,7 @@ def build_sound(review, fixtures):
                          'simulation, protocol, save or content change.',
         'counts': {**counts, 'rows': len(SOUND_ROWS), 'consumerTexts': step.get('consumerTexts', 0), 'fixtureCases': len(repeat) + len(trig) + 1},
         'decisions': step['decisions'] + ['OWNER-SOUND-SWITCH-2026-12-08'],
-        'storage': {'key': 'freetrain-online.sound.v1', 'fallback': {'effects': True}},
+        'storage': {'key': 'freetrain-online.sound.v1', 'fallback': {'effects': True, 'volume': 1}},
         'limits': [{'effect': k, 'concurrent': v[0], 'intervalMs': v[1], 'runtime': k != 'departureBell'} for k, v in SOUND_LIMITS.items()],
         'files': [{'effect': k, 'served': 'web/public/assets/effects/' + v, 'source': 'content/bundled-v2/source/trunk/core/res/' + v} for k, v in SOUND_FILES.items()],
         'fixtures': {'repeatableEffects': sorted(repeat), 'effectTriggers': bound, 'options': ['opt-enable-sound-effect']},
@@ -2205,7 +2208,7 @@ SETTINGS_RULES = [
 SETTINGS_OPTIONS = {
     'showErrorMessageBox': ('P9-08', 'settings', 'local', 'freetrain-online.messages.v1', ('lib/messages.ts', 'defaultMessagePreferences'), 'style', 'ticker'),
     'messageDisplayTime': ('P9-08', None, 'retired', None, None, None, None),
-    'enableSoundEffect': ('P9-09', 'settings', 'local', 'freetrain-online.sound.v1', ('lib/sound-effects.ts', 'defaultSoundPreferences'), 'effects', True),
+    'enableSoundEffect': ('P9-09', 'sound', 'local', 'freetrain-online.sound.v1', ('lib/sound-effects.ts', 'defaultSoundPreferences'), 'effects', True),
     'drawBoundingBox': ('P9-06', None, 'retired', None, None, None, None),
     'hideTrees': ('P9-06', 'view', 'local', 'freetrain-online.map-view.v1', ('lib/map-view-options.ts', 'defaultMapViewOptions'), 'hideTrees', False),
     'surfaceAlloc': ('P9-13', None, 'native-only', None, None, None, None),
@@ -2224,7 +2227,8 @@ SETTINGS_OPTIONS = {
 SETTINGS_OPTION_NOTES = {
     'showErrorMessageBox': 'Settings → Game message display; the P9-02 adapted default "timed" is the news ticker (OWNER-MESSAGE-TICKER-2026-12-08).',
     'messageDisplayTime': 'Retired with the status line (P9-08-A08); the P9-02 range cases remain the source record.',
-    'enableSoundEffect': 'Game → Settings → Sound effects switch (P9-D010); ExAV has no ConfigDialog control for it.',
+    'enableSoundEffect': 'Game → Settings → Music & sound → Play sound effects (P9-D010; owner direction 15 December 2026); ExAV has no '
+                         'ConfigDialog control for it.',
     'drawBoundingBox': 'Owner direction 14 December (P9-06-A07): the debug outline no longer matched ExAV\'s with the overscanned terrain buffer, so the switch is gone.',
     'hideTrees': 'View → Show trees, presented inverted (P9-D009).',
     'surfaceAlloc': 'DirectDraw offscreen-surface placement has no browser counterpart (P9-D006); no control.',
@@ -2247,8 +2251,8 @@ SETTINGS_STORAGE = {
     'freetrain-online.ui.v1': ('settings', 'scheme', 'App.svelte', 'Colour scheme (port)'),
     'freetrain-online.locale': ('settings', 'locale', 'App.svelte', 'Language (port)'),
     'freetrain-online.messages.v1': ('settings', 'messages', 'App.svelte', 'Game message display (P9-08)'),
-    'freetrain-online.sound.v1': ('settings', 'sound', 'App.svelte', 'Sound effects (P9-09)'),
-    'freetrain-online.music.v1': ('music', 'music', 'App.svelte', 'Music track and volume (BGM, owner decision 15 December 2026)'),
+    'freetrain-online.sound.v1': ('sound', 'sound', 'App.svelte', 'Sound effects switch (P9-09) and volume (owner direction 15 December 2026)'),
+    'freetrain-online.music.v1': ('sound', 'music', 'App.svelte', 'Music None/Ambient/track and volume (BGM, owner decision 15 December 2026)'),
     'freetrain-online.station-labels.v2': ('view', 'station-labels', 'MapView.svelte', 'Station names (P9-14)'),
     'freetrain-online.train-labels.v2': ('view', 'train-labels', 'MapView.svelte', 'Train names (P9-14)'),
     'freetrain-online.railway-display.v1': ('view', 'railway-display', 'MapView.svelte', 'Electric poles and speed limits (P9-14)'),
@@ -2319,9 +2323,10 @@ SETTINGS_FINDINGS = [
 SETTINGS_ROWS = {
     'MAN-A15': ('closed', [], 'Every ConfigDialog option is bound: game messages (P9-08), names and fonts (P9-14), poles (P9-14), trees '
                               '(P9-06), drawing ranges retired (P9-06-A07), bankruptcy (P8-08), surface allocation native-only (P9-D006); sound effects are the '
-                              'Settings switch (P9-09).'),
+                              'Music & sound switch (P9-09).'),
     'MAN-M06': ('closed', [], 'Options → the Settings and View panels with every option bound, local per browser with a storage-failure '
-                              'alert; Settings → Music (BGM, owner decision 15 December 2026) holds the local track and volume.'),
+                              'alert; Settings → Music & sound (owner direction 15 December 2026) holds the local music choice, the '
+                              'sound-effect switch and both volumes.'),
 }
 
 
@@ -2434,9 +2439,9 @@ def build_settings(review, fixtures):
     for key, (panel, ident, where, _) in SETTINGS_STORAGE.items():
         if key not in ''.join(sources.values()):
             raise ValueError('Storage key not found: ' + key)
-        if panel in ('settings', 'view', 'music') and not re.search(rf"recordPreferenceWrite\(\s*'{re.escape(ident)}'\s*,\s*'{panel}'", sources[where]):
+        if panel in ('settings', 'view', 'sound') and not re.search(rf"recordPreferenceWrite\(\s*'{re.escape(ident)}'\s*,\s*'{panel}'", sources[where]):
             raise ValueError(f'{key} does not report a refused write in {panel}')
-    for panel, where in (('settings', 'App.svelte'), ('view', 'MapView.svelte'), ('music', 'App.svelte')):
+    for panel, where in (('settings', 'App.svelte'), ('view', 'MapView.svelte'), ('sound', 'App.svelte')):
         if f"preferenceWriteFailed('{panel}')" not in sources[where]:
             raise ValueError(f'The {panel} panel does not show a refused write')
     registry = sources['lib/game-ui.ts']

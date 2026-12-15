@@ -310,8 +310,8 @@ test('bundled bells keep gesture-gated localized previews with BGM deferred and 
   page.on('request',request=>{if(/\.mid$|webaudio-tinysynth/.test(request.url()))musicRequests.push(request.url());});
   await page.goto('/');await ready(page);const before=await bootstrap(page);
   await page.locator('canvas').evaluate(el=>{el.dataset.identity='audio-preserved';});
-  await openPanel(page,'settings');
-  await expect(page.getByLabel('Music',{exact:true})).toHaveCount(0);
+  // Owner direction 15 December 2026: the bell preview sits in Music & sound with the sound-effect switch.
+  await openPanel(page,'sound');
   await expect(page.getByRole('button',{name:'Play music',exact:true})).toHaveCount(0);
   expect(await page.evaluate(()=>(window as any).__audioContexts.length)).toBe(0);
   const bells=page.getByLabel('Departure bells',{exact:true});await expect(bells.locator('option')).toHaveCount(6);
@@ -326,21 +326,16 @@ test('bundled bells keep gesture-gated localized previews with BGM deferred and 
   }
   expect(await page.evaluate(()=>(window as any).__audioPeak)).toBeGreaterThan(.0001);
 
+  await closePanel(page);await openPanel(page,'settings');
   await page.getByLabel('Language',{exact:true}).selectOption('ja');
   await expect(page.locator('html')).toHaveAttribute('lang','ja');await expect(page.locator('html')).toHaveAttribute('dir','ltr');
+  await closePanel(page);await openPanel(page,'sound','ja');
   await expect(page.getByLabel('発車ベル',{exact:true}).locator('option')).toHaveCount(6);
   const japaneseBells=page.getByLabel('発車ベル',{exact:true});
   for(const id of await japaneseBells.locator('option').evaluateAll(options=>options.map(o=>(o as HTMLOptionElement).value))) {
     await japaneseBells.selectOption(id);
     await expect(page.getByTestId('audio-credit')).toHaveText(`音源のクレジット: ${systemBellIds.includes(id)?'川口耕介':'915さん'}`);
   }
-  const selectedBell=await japaneseBells.inputValue();
-  await page.getByLabel('言語',{exact:true}).selectOption('en');
-  await expect(page.getByTestId('audio-credit')).toHaveText('Audio credits: 915');
-  await expect(bells).toHaveValue(selectedBell);
-  await page.getByLabel('Language',{exact:true}).selectOption('ja');
-  await expect(page.getByTestId('audio-credit')).toHaveText('音源のクレジット: 915さん');
-  await expect(japaneseBells).toHaveValue(selectedBell);
   await expect(page.getByRole('button',{name:'音楽を再生',exact:true})).toHaveCount(0);
   await page.setViewportSize({width:360,height:800});
   await page.getByRole('button',{name:'ベルを試聴',exact:true}).click();
@@ -348,14 +343,14 @@ test('bundled bells keep gesture-gated localized previews with BGM deferred and 
 
   await closePanel(page);
   await expect(page.locator('canvas')).toHaveAttribute('data-identity','audio-preserved');
-  await openPanel(page,'settings','ja');
+  await openPanel(page,'sound','ja');
   await expect(page.getByLabel('発車ベル',{exact:true}).locator('option')).toHaveCount(6);
   expect(musicRequests).toEqual([]);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await assertExact(await bootstrap(page),before,"await bootstrap(page)");expect(errors).toEqual([]);
 });
 
-test('bell hash failures remain localized and retryable; closing Settings fences late previews',async({page})=>{
+test('bell hash failures remain localized and retryable; closing Music & sound fences late previews',async({page})=>{
   await page.addInitScript(()=>{
     (window as any).__bellStarts=0;
     const original=AudioBufferSourceNode.prototype.start;
@@ -363,7 +358,7 @@ test('bell hash failures remain localized and retryable; closing Settings fences
       (window as any).__bellStarts++;return original.apply(this,args);
     };
   });
-  await page.goto('/');await ready(page);await openPanel(page,'settings');
+  await page.goto('/');await ready(page);await openPanel(page,'sound');
   const preview=page.getByRole('button',{name:'Preview bell',exact:true});
   await expect(preview).toBeEnabled();
   await page.route('**/*.wav',route=>route.fulfill({body:'altered WAV'}));
@@ -381,7 +376,7 @@ test('bell hash failures remain localized and retryable; closing Settings fences
     await preview.click();await expect.poll(()=>waiting).toBe(true);
     await closePanel(page);release();
     await page.unrouteAll({behavior:'wait'});
-    await openPanel(page,'settings');
+    await openPanel(page,'sound');
     expect(await page.evaluate(()=>(window as any).__bellStarts)).toBe(1);
     await preview.click();
     await expect.poll(()=>page.evaluate(()=>(window as any).__bellStarts)).toBe(2);

@@ -3846,7 +3846,8 @@
       "storage": {
         "key": "freetrain-online.sound.v1",
         "fallback": {
-          "effects": true
+          "effects": true,
+          "volume": 1
         }
       },
       "limits": [
@@ -4027,7 +4028,7 @@
           "id": "P9-09-A01",
           "topic": "One switch (P9-D010, OWNER-SOUND-SWITCH-2026-12-08)",
           "source": "設定 → 効果音 → あり/なし sets GlobalOptions.enableSoundEffect (default true) and saves the options at once; the same flag gates every SoundEffectManager play, departure bells included.",
-          "port": "One local switch, default on, kept per browser in localStorage (freetrain-online.sound.v1, per-field fallback): Game → Settings → Sound effects, one item whose horizontal switch is green when on and grey when off (replacing the あり/なし pair; the menu stays open as it flips). The Settings panel no longer repeats it (owner direction 8 December). It gates the three effects, the departure bells and the station sound, and replaces the earlier opt-in Enable sound button. Bell preview stays an explicit button."
+          "port": "One local switch, default on, kept per browser in localStorage (freetrain-online.sound.v1, per-field fallback): Game → Settings → Music & sound → Play sound effects, a check box replacing the あり/なし pair. Owner direction 15 December 2026 moved it there from the Game menu (where it was an on/off switch from 8 December), beside the music, a local effects volume (default 100 %, a port addition) and the departure bell preview from Settings. It gates the three effects, the departure bells and the station sound, and replaces the earlier opt-in Enable sound button. Bell preview stays an explicit button."
         },
         {
           "id": "P9-09-A02",
@@ -4057,7 +4058,7 @@
           "id": "P9-09-A06",
           "topic": "Audio unavailable",
           "source": "If DirectAudio fails, both menu items are disabled and enableSoundEffect becomes false (not saved).",
-          "port": "Without Web Audio the Sound effects menu item is disabled and the stored choice is kept."
+          "port": "Without Web Audio the Sound effects check box and volume are disabled and the stored choice is kept."
         }
       ],
       "findings": [
@@ -4096,16 +4097,17 @@
         {
           "path": "core/framework/sound/RepeatableSoundEffectImpl.cs",
           "count": 2,
-          "disposition": "Debug.Print queue counters in RepeatableSoundEffectImpl.play/onTurnEnd are developer output, never shown to a player; no locale text. The switch wording is the new EN/JA key soundEffects (効果音).",
+          "disposition": "Debug.Print queue counters in RepeatableSoundEffectImpl.play/onTurnEnd are developer output, never shown to a player; no locale text. The section and switch wording are the new EN/JA keys soundEffects (効果音) and soundEffectsEnabled (効果音を鳴らす).",
           "step": "P9-15"
         }
       ],
       "witnesses": {
         "switch": {
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)",
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Music & sound, the Sound effects section's Play sound effects check box (owner direction 15 December 2026; an on/off switch in the Game menu before then); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)",
           "files": [
             "web/src/lib/sound-effects.ts",
             "web/src/App.svelte",
+            "web/src/SoundEffectControls.svelte",
             "web/tests/sound-effects.test.ts",
             "web/tests/browser/sound-effects.spec.ts",
             "doc/web-parity-workflow-sound.md",
@@ -4116,7 +4118,7 @@
           ]
         },
         "submenu": {
-          "destination": "MainWindow menuItem_soundEffect (効果音 submenu) → the single Sound effects item, whose switch replaces the あり/なし pair (P9-09-A01)",
+          "destination": "MainWindow menuItem_soundEffect (効果音 submenu) → the single Music & sound item, shared with 音楽, whose panel switch replaces the あり/なし pair (P9-09-A01)",
           "files": [
             "web/src/lib/game-ui.ts",
             "web/tests/menu-registry.test.ts",
@@ -4129,6 +4131,7 @@
           "files": [
             "web/src/lib/sound-effects.ts",
             "web/src/App.svelte",
+            "web/src/SoundEffectControls.svelte",
             "web/tests/sound-effects.test.ts",
             "web/tests/browser/sound-effects.spec.ts",
             "doc/web-parity-workflow-sound.md"
@@ -4140,55 +4143,55 @@
           "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_enableSoundEffect",
           "disposition": "p9-residue",
           "binding": "switch",
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Music & sound, the Sound effects section's Play sound effects check box (owner direction 15 December 2026; an on/off switch in the Game menu before then); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:command:core/framework/MainWindow.cs:menuItem_disableSoundEffect",
           "disposition": "p9-residue",
           "binding": "switch",
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Music & sound, the Sound effects section's Play sound effects check box (owner direction 15 December 2026; an on/off switch in the Game menu before then); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_soundEffect = new System.Windows.Forms.MenuItem(:1",
           "disposition": "p9-residue",
           "binding": "submenu",
-          "destination": "MainWindow menuItem_soundEffect (効果音 submenu) → the single Sound effects item, whose switch replaces the あり/なし pair (P9-09-A01)"
+          "destination": "MainWindow menuItem_soundEffect (効果音 submenu) → the single Music & sound item, shared with 音楽, whose panel switch replaces the あり/なし pair (P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_enableSoundEffect = new System.Windows.Forms.MenuItem(:1",
           "disposition": "p9-residue",
           "binding": "switch",
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Music & sound, the Sound effects section's Play sound effects check box (owner direction 15 December 2026; an on/off switch in the Game menu before then); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_disableSoundEffect = new System.Windows.Forms.MenuItem(:1",
           "disposition": "p9-residue",
           "binding": "switch",
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Music & sound, the Sound effects section's Play sound effects check box (owner direction 15 December 2026; an on/off switch in the Game menu before then); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(enableSoundEffect):1",
           "disposition": "p9-residue",
           "binding": "switch",
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Music & sound, the Sound effects section's Play sound effects check box (owner direction 15 December 2026; an on/off switch in the Game menu before then); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(updateEnableSoundEffect):1",
           "disposition": "p9-residue",
           "binding": "switch",
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Music & sound, the Sound effects section's Play sound effects check box (owner direction 15 December 2026; an on/off switch in the Game menu before then); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(disableSoundEffect):1",
           "disposition": "p9-residue",
           "binding": "switch",
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Music & sound, the Sound effects section's Play sound effects check box (owner direction 15 December 2026; an on/off switch in the Game menu before then); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:delegate:new CommandHandler(updateDisableSoundEffect):1",
           "disposition": "p9-residue",
           "binding": "switch",
-          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Sound effects, one item with an on/off switch (role switch); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
+          "destination": "MainWindow 設定 → 効果音 → あり/なし (enableSoundEffect/disableSoundEffect and their update handlers, GlobalOptions.enableSoundEffect saved at once) → Game → Settings → Music & sound, the Sound effects section's Play sound effects check box (owner direction 15 December 2026; an on/off switch in the Game menu before then); one local switch per browser, default on, that also gates the departure bells (P9-D010, OWNER-SOUND-SWITCH-2026-12-08, P9-09-A01)"
         },
         {
           "id": "exav-883cf7d-trunk:surface:core/framework/sound/RepeatableSoundEffectImpl.cs:delegate:new EventHandler(onTurnEnd):1",
@@ -6078,11 +6081,11 @@
           "sourceDefault": true,
           "sourceControls": [],
           "owner": "P9-09",
-          "panel": "settings",
+          "panel": "sound",
           "scope": "local",
           "key": "freetrain-online.sound.v1",
           "portDefault": true,
-          "note": "Game → Settings → Sound effects switch (P9-D010); ExAV has no ConfigDialog control for it."
+          "note": "Game → Settings → Music & sound → Play sound effects (P9-D010; owner direction 15 December 2026); ExAV has no ConfigDialog control for it."
         },
         {
           "field": "drawBoundingBox",
@@ -6441,17 +6444,17 @@
         },
         {
           "key": "freetrain-online.sound.v1",
-          "panel": "settings",
+          "panel": "sound",
           "id": "sound",
           "file": "web/src/App.svelte",
-          "purpose": "Sound effects (P9-09)"
+          "purpose": "Sound effects switch (P9-09) and volume (owner direction 15 December 2026)"
         },
         {
           "key": "freetrain-online.music.v1",
-          "panel": "music",
+          "panel": "sound",
           "id": "music",
           "file": "web/src/App.svelte",
-          "purpose": "Music track and volume (BGM, owner decision 15 December 2026)"
+          "purpose": "Music None/Ambient/track and volume (BGM, owner decision 15 December 2026)"
         },
         {
           "key": "freetrain-online.station-labels.v2",
@@ -6663,13 +6666,13 @@
           "id": "MAN-A15",
           "status": "closed",
           "remaining": [],
-          "evidence": "Every ConfigDialog option is bound: game messages (P9-08), names and fonts (P9-14), poles (P9-14), trees (P9-06), drawing ranges retired (P9-06-A07), bankruptcy (P8-08), surface allocation native-only (P9-D006); sound effects are the Settings switch (P9-09)."
+          "evidence": "Every ConfigDialog option is bound: game messages (P9-08), names and fonts (P9-14), poles (P9-14), trees (P9-06), drawing ranges retired (P9-06-A07), bankruptcy (P8-08), surface allocation native-only (P9-D006); sound effects are the Music & sound switch (P9-09)."
         },
         {
           "id": "MAN-M06",
           "status": "closed",
           "remaining": [],
-          "evidence": "Options → the Settings and View panels with every option bound, local per browser with a storage-failure alert; Settings → Music (BGM, owner decision 15 December 2026) holds the local track and volume."
+          "evidence": "Options → the Settings and View panels with every option bound, local per browser with a storage-failure alert; Settings → Music & sound (owner direction 15 December 2026) holds the local music choice, the sound-effect switch and both volumes."
         }
       ],
       "witnesses": {
@@ -6873,7 +6876,7 @@
   "inputs": [
     {
       "path": "doc/parity/workflow-review.json",
-      "sha256": "6664347b3dfc6f8e4b9d6645695c1c082882d1fbd12063bd54a3cf901cbabba3"
+      "sha256": "76543bf5be309386ab49e2ed40768fd67b81859d8e5034673c909761adf55231"
     },
     {
       "path": "doc/parity/workflow-fixtures.json",

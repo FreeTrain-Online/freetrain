@@ -72,7 +72,7 @@ test('bundled WAV and a transport sound fixture play once; reconnect never repla
   });
   await page.goto('/'); await ready(page);
   expect(await page.evaluate(() => (window as unknown as { soundPlays: number }).soundPlays)).toBe(0);
-  // P9-09: the Game menu's sound-effect switch (off in test contexts, fixtures.ts) is the gesture; it unlocks the WAV muted.
+  // P9-09: the Music & sound panel's sound-effect switch (off in test contexts, fixtures.ts) is the gesture; it unlocks the WAV muted.
   await setSoundEffects(page, true);
   await expect.poll(() => page.evaluate(() => (window as unknown as { wavDuration: number }).wavDuration)).toBeGreaterThan(0);
   const count = await page.evaluate(() => (window as unknown as { soundPlays: number }).soundPlays);

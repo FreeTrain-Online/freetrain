@@ -2,7 +2,7 @@
 // repeatableEffects, effectTriggers and options fixtures.
 import assert from 'node:assert/strict';
 import {
-  commandEffect, constructionSteps, createEffectTriggers, createWebAudioOutput, defaultSoundPreferences, effectClips,
+  commandEffect, constructionSteps, createEffectTriggers, createWebAudioOutput, defaultSoundPreferences, effectClips, effectGain,
   loadSoundPreferences, RepeatableEffect, repeatLimits, resolveSoundPreferences, saveSoundPreferences, soundPreferencesKey,
   trainMoves, type EffectId, type EffectOutput, type PlaybackState,
 } from '../src/lib/sound-effects.ts';
@@ -121,39 +121,45 @@ Deno.test('placement, removal and purchase play vehiclePurchase.wav only after a
   assert.deepEqual(played.map(e => `${e}.wav`), [plan.expected.adapted!.own]);
 });
 
-Deno.test('the switch is local, default on, saved at once and falls back per field (options and sound-menu fixtures)', () => {
+Deno.test('the switch is local, default on, saved at once and falls back per field (options and sound-menu fixtures), with a volume', () => {
   const option = byId(options, 'opt-enable-sound-effect');
   assert.deepEqual(option.decisions, ['P9-D010']);
   assert.deepEqual([option.expected.source!.default, option.expected.adapted!.scope, option.expected.adapted!.default], [true, 'local', true]);
-  assert.deepEqual(defaultSoundPreferences, { effects: option.expected.adapted!.default });
+  assert.deepEqual(defaultSoundPreferences, { effects: option.expected.adapted!.default, volume: 1 });
   assert.equal(soundPreferencesKey, 'freetrain-online.sound.v1');
   const store = new Map<string, string>();
   const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); } };
-  assert.deepEqual(loadSoundPreferences(storage), { effects: true });
+  assert.deepEqual(loadSoundPreferences(storage), { effects: true, volume: 1 });
   for (const choice of ['on', 'off'] as const) {
     const source = byId(triggers, `sound-menu-${choice}`).expected.source!;
-    assert.equal(saveSoundPreferences({ effects: choice === 'on' }, storage), source.savedImmediately);
-    assert.deepEqual(loadSoundPreferences(storage), { effects: source.enableSoundEffect });
+    assert.equal(saveSoundPreferences({ effects: choice === 'on', volume: 0.5 }, storage), source.savedImmediately);
+    assert.deepEqual(loadSoundPreferences(storage), { effects: source.enableSoundEffect, volume: 0.5 });
   }
-  for (const bad of ['not json', '{"effects":"yes"}', '[]', 'null']) { store.set(soundPreferencesKey, bad); assert.deepEqual(loadSoundPreferences(storage), { effects: true }, bad); }
-  assert.deepEqual(resolveSoundPreferences({ effects: false, extra: 1 }), { effects: false });
+  for (const bad of ['not json', '{"effects":"yes"}', '[]', 'null']) { store.set(soundPreferencesKey, bad); assert.deepEqual(loadSoundPreferences(storage), { effects: true, volume: 1 }, bad); }
+  // Records from before the volume (15 December 2026) keep their switch; each field falls back on its own.
+  assert.deepEqual(resolveSoundPreferences({ effects: false, extra: 1 }), { effects: false, volume: 1 });
+  assert.deepEqual(resolveSoundPreferences({ effects: 'yes', volume: 0.25 }), { effects: true, volume: 0.25 });
+  assert.deepEqual(resolveSoundPreferences({ effects: true, volume: 7 }), { effects: true, volume: 1 });
+  assert.deepEqual(resolveSoundPreferences({ effects: true, volume: Number.NaN }), { effects: true, volume: 1 });
+  assert.equal(effectGain(0.5), 0.25); assert.equal(effectGain(1), 1);
   assert.equal(loadSoundPreferences({ getItem() { throw new Error('blocked'); } }).effects, true);
-  assert.equal(saveSoundPreferences({ effects: false }, { setItem() { throw new Error('quota'); } }), false);
+  assert.equal(saveSoundPreferences({ effects: false, volume: 1 }, { setItem() { throw new Error('quota'); } }), false);
   // sound-unavailable: without Web Audio the output reports unavailable and never enables.
   const unavailable = byId(triggers, 'sound-unavailable').expected.source!;
   assert.equal(typeof (globalThis as { AudioContext?: unknown }).AudioContext, 'undefined');
   const output = createWebAudioOutput({ hidden: () => false });
   assert.equal(output.available, unavailable.menusEnabled);
   assert.equal(output.enable(), false); assert.equal(output.play('train', 0), null);
-  // Registry, menu labels and EN/JA wording.
-  assert.equal(registry.sound.labelKey, 'soundEffects');
-  for (const key of ['soundEffects', 'soundFailed'] as const)
+  // Registry, labels and EN/JA wording: the switch and volume are in the Music & sound panel (owner direction 15 December 2026).
+  assert.deepEqual(registry['sound-effects'], { kind: 'switch', labelKey: 'soundEffectsEnabled', icon: 'switch', destination: 'sound', availability: 'local' });
+  assert.deepEqual([registry['sound-volume'].kind, registry['sound-volume'].labelKey], ['field', 'soundVolume']);
+  for (const key of ['soundEffects', 'soundEffectsEnabled', 'soundVolume', 'soundUnavailable', 'soundFailed'] as const)
     assert.ok((en as Record<string, string>)[key]?.trim() && (ja as Record<string, string>)[key]?.trim(), key);
   assert.equal((ja as Record<string, string>).soundEffects, '効果音');
-  // 効果音 and its あり/なし pair are one menu item with an on/off switch.
+  // 効果音 and its あり/なし pair open the Music & sound panel, with 音楽, as one menu item.
   const item = menuItem('menuItem_soundEffect')!;
-  assert.deepEqual(item.sources, ['menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect']);
-  assert.deepEqual([item.labelKey, item.target], ['soundEffects', { kind: 'sound' }]);
+  assert.deepEqual(item.sources, ['menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect']);
+  assert.deepEqual([item.labelKey, item.target], ['soundAndMusic', { kind: 'panel', panel: 'sound' }]);
 });
 
 Deno.test('one publication is one turn: visible requests queue, the rest drop, invisible ones never count', () => {
@@ -188,14 +194,16 @@ Deno.test('one publication is one turn: visible requests queue, the rest drop, i
 });
 
 class FakeContext {
-  state = 'suspended'; currentTime = 2; started: { when: number; buffer: unknown }[] = []; closed = false;
+  state = 'suspended'; currentTime = 2; started: { when: number; buffer: unknown; to: unknown }[] = []; closed = false;
   readonly destination = {};
+  readonly gain = { gain: { value: 1, setTargetAtTime(v: number) { this.value = v; } }, connect() {} };
+  createGain() { return this.gain; }
   resume() { this.state = 'running'; return Promise.resolve(); }
   close() { this.closed = true; return Promise.resolve(); }
   decodeAudioData(data: ArrayBuffer) { return Promise.resolve({ bytes: data.byteLength }); }
   createBufferSource() {
     const context = this;
-    const node = { buffer: undefined as unknown, onended: null as null | (() => void), connect() {}, start(when: number) { context.started.push({ when, buffer: node.buffer }); }, stop() { node.onended?.(); } };
+    const node = { buffer: undefined as unknown, to: undefined as unknown, onended: null as null | (() => void), connect(to: unknown) { node.to = to; }, start(when: number) { context.started.push({ when, buffer: node.buffer, to: node.to }); }, stop() { node.onended?.(); } };
     return node;
   }
 }
@@ -214,6 +222,10 @@ Deno.test('Web Audio output starts in a gesture, verifies the three clips and sc
   assert.equal(output.active, true);
   const first = output.play('construction', 0), second = output.play('construction', 400) as PlaybackState;
   assert.deepEqual(context.started.map(s => [s.when, (s.buffer as { bytes: number }).bytes]), [[2, 24634], [2.4, 24634]]);
+  // Every effect plays through the volume gain.
+  assert.ok(context.started.every(s => s.to === context.gain));
+  assert.equal(context.gain.gain.value, 1);
+  output.setVolume(0.5); assert.equal(context.gain.gain.value, 0.25);
   assert.equal(first?.playing, true);
   hidden = true; assert.equal(output.play('train', 0), null, 'hidden tab'); assert.equal(output.active, false); hidden = false;
   output.disable(); assert.equal(second.playing, false, 'switching off stops every effect');

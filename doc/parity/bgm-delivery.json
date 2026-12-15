@@ -30,11 +30,11 @@
   },
   {
    "path": "web/src/lib/bgm.ts",
-   "sha256": "8661e593a79fc17f9ebe7dec69d8848b0c05d7fb0a0485db4c074d038af64cc5"
+   "sha256": "7903dc6ab475d39558584f384e0e06e18001ad05b612c3698c59a9f81d871806"
   },
   {
    "path": "web/src/MusicControls.svelte",
-   "sha256": "05222fd8e7cff3e5e4e2a49805e8953c4583f5467ef357c14dee6d9bc23f4a62"
+   "sha256": "b6c422f11cec5249e849662fd17e98868f79c0002b5652fcb4b5bac856fcf2a7"
   },
   {
    "path": "scripts/render-bgm.py",
@@ -168,7 +168,7 @@
   {
    "id": "BGM-04",
    "status": "delivered",
-   "evidence": "Game → Settings → Music: None and the three tracks, volume, local persistence, gesture gating, gapless loop, hidden/not-live pause, failure and retry, EN/JA."
+   "evidence": "Game → Settings → Music & sound (owner direction 15 December 2026): None, Ambient and Choose track over the three tracks, volume, local persistence, gesture gating, gapless loop, hidden/not-live pause, failure and retry, EN/JA."
   },
   {
    "id": "BGM-05",
@@ -211,6 +211,12 @@
    "topic": "Browser audio rules",
    "source": "Playback starts when chosen.",
    "port": "A remembered track starts at the first click or key press; music pauses while the tab is hidden or the game view is not live and resumes where it stopped."
+  },
+  {
+   "id": "BGM-A06",
+   "topic": "Ambient and one panel (owner direction 15 December 2026)",
+   "source": "設定 → 音楽 lists なし and one checked item per track; 設定 → 効果音 is a separate submenu.",
+   "port": "One Music & sound panel holds both. Music is None, Ambient or Choose track (a drop-down with the composer below). Ambient, a port addition after SimCity 2000, plays a random piece once (never the same twice in a row, faded at its end); the next starts about three minutes (150–210 s) after the previous one started and at least 30 s after it ended, counting only while the music could be heard."
   }
  ],
  "acceptance": {

@@ -6,9 +6,9 @@ const event = (id: string, epoch = '1') => ({ type: 'soundEvent' as const, event
 function fixture() {
   let plays = 0, paused = 0, fail = false, hidden = false;
   const muted: boolean[] = [];
-  const media = { src: '', currentTime: 0, preload: '', muted: false, play() { plays++; muted.push(this.muted); return fail ? Promise.reject(new Error('Blocked')) : Promise.resolve(); }, pause() { paused++; } };
+  const media = { src: '', currentTime: 0, preload: '', muted: false, volume: 1, play() { plays++; muted.push(this.muted); return fail ? Promise.reject(new Error('Blocked')) : Promise.resolve(); }, pause() { paused++; } };
   const audio = createBrowserAudio(() => media as unknown as HTMLAudioElement, () => hidden);
-  return { audio, muted, get plays() { return plays; }, get paused() { return paused; }, set fail(value: boolean) { fail = value; }, set hidden(value: boolean) { hidden = value; } };
+  return { audio, muted, media, get plays() { return plays; }, get paused() { return paused; }, set fail(value: boolean) { fail = value; }, set hidden(value: boolean) { hidden = value; } };
 }
 Deno.test('audio waits for a gesture with the switch on and plays each current live event once', async () => {
   const f = fixture(); await f.audio.event(event('old'), '1'); assert.equal(f.plays, 0);
@@ -18,6 +18,13 @@ Deno.test('audio waits for a gesture with the switch on and plays each current l
   await f.audio.event(event('wrong', '2'), '1'); assert.equal(f.plays, 2);
   // P9-09-A02: enabling inside the gesture is a muted, paused unlock; live events play audibly.
   assert.deepEqual(f.muted, [true, false]); assert.equal(f.paused, 1);
+  f.audio.dispose();
+});
+Deno.test('the effects volume reaches the bell element before and after it exists', async () => {
+  const f = fixture(); f.audio.setVolume(0.25);
+  await f.audio.enable(); assert.equal(f.media.volume, 0.25);
+  f.audio.setVolume(2); assert.equal(f.media.volume, 1);
+  f.audio.setVolume(0.5); await f.audio.event(event('live'), '1'); assert.equal(f.media.volume, 0.5);
   f.audio.dispose();
 });
 Deno.test('hidden, disabled and disposed audio never queues a replay backlog', async () => {
