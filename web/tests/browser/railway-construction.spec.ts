@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import { createHash } from 'node:crypto';
 import type { StateChunk } from '../../src/generated/contracts.ts';
 import { expect,test,type Browser,type Page } from './fixtures.ts';
-import { closePanel,confirmRemoval,previewRemovalLine,ready,setHeightCut,canonicalState as state } from './browser-helpers.ts';
+import { closePanel,confirmRemoval,openPanel,previewRemovalLine,ready,setHeightCut,canonicalState as state } from './browser-helpers.ts';
 const compat='protocolVersion=18&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 async function save(page:Page){return (await page.request.get('/api/saves/download')).body();}
 async function replace(page:Page,bytes:Buffer){const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:bytes})).ok()).toBe(true);}
@@ -353,7 +353,8 @@ test('automatic coordinate levels, cut-aware picking and explicit manual overrid
   await page.getByLabel('Track level',{exact:true}).fill('1');await expect(page.getByLabel('Auto-detect start level',{exact:true})).not.toBeChecked();await page.getByRole('button',{name:'Preview route',exact:true}).click();
   await expect(page.getByTestId('rail-route')).toContainText('30, 28, 1 → 32, 28, 1');await expect(page.getByTestId('rail-level-state')).toContainText('Manual level: 1');
   await page.getByLabel('Auto-detect start level',{exact:true}).check();await page.getByRole('button',{name:'Preview route',exact:true}).click();await expect(page.getByLabel('Track level',{exact:true})).toHaveValue('4');
-  await setHeightCut(page,2);await expect(page.locator('canvas')).toHaveAttribute('data-terrain-cut','2');
+  // Escape discards the previewed draft so the next click picks a new start (opening the Display panel used to do this).
+  await page.locator('canvas').focus();await page.keyboard.press('Escape');await setHeightCut(page,2);await expect(page.locator('canvas')).toHaveAttribute('data-terrain-cut','2');
   await click(page,30,27,2);await expect(page.getByLabel('Track level',{exact:true})).toHaveValue('2');await click(page,32,27,2,'preview');
   await expect(page.getByTestId('rail-status')).toContainText('route is legal');await expect(page.getByTestId('rail-route')).toContainText('30, 27, 2 → 32, 27, 2');
  }finally{await replace(page,original);}

@@ -50,7 +50,7 @@ test('terrain Japanese narrow DPR2 view and failed recipe decoding gate the live
  await page.goto('/');await ready(page,'ja');const original=await(await page.request.get('/api/saves/download')).body();
  try{
   await replace(page,save);await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page,'ja');
-  await openPanel(page,'view','ja');await page.getByLabel('高さ表示',{exact:true}).fill('4');await expect(page.locator('canvas')).toHaveAttribute('data-assets','ready');
+  await setHeightCut(page,4);await openPanel(page,'view','ja');await expect(page.locator('canvas')).toHaveAttribute('data-assets','ready');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 
   await page.route('**/content/bundled-v2/**/*.png',route=>route.abort());

@@ -76,7 +76,7 @@ test('source sprites pick real buildings and station; camera, cut and display ef
 
   await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Always day'});await page.getByLabel('Season',{exact:true}).selectOption({label:'Always winter'});
 
-  await closePanel(page);await setHeightCut(page,0);await expect(canvas).toHaveAttribute('data-terrain-cut','0');
+  await closePanel(page);await setHeightCut(page,0);await expect(page.getByTestId('height-cut-toggle')).toHaveText('0');
   await clickTile(page,{x:34,y:22,z:0});await expect(page.getByTestId('selected-object')).toContainText('building-2');
 
   await setHeightCut(page,before.map.levels-1);await openPanel(page, 'view');
