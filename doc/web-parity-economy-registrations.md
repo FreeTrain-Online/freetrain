@@ -16,27 +16,35 @@ booking call sites from the pinned archive (`883cf7d`, `trunk/`).
 **Result.** No in-scope registered gameplay contribution lacks an implementation.
 Every exception names its owner.
 
+**Update, 15 December 2026.** Owner decision OWNER-BGM-2026-12-15 reversed the BGM
+deferral. The three `bgm` contributions are now runtime, bound by the
+[BGM delivery record](parity/bgm-delivery.json) (`scripts/reconcile-bgm-delivery.py`).
+That record supersedes the P6 station record's `deferred-P2-audio` class for exactly
+these three contributions. Each entry names the class it supersedes, and the check
+rejects a supersession that the earlier record does not contain. The P6 record and
+the acceptance evidence that pins it are unchanged. The tables below show the
+current closure.
+
 ## Contributions: 483 of 483
 
 The P0-03 action review assigns each of the 482 declared contributions and the one
 generated child to one of 46 consumer routes. The closure resolves every
 contribution in one of two ways:
 
-- through the P5/P6/P7 delivery record that already binds it to runtime, or
+- through the P5/P6/P7 or BGM delivery record that already binds it to runtime, or
 - through this record's route closure. A few contributions have their own override.
 
 | Closure | Contributions | Meaning |
 | --- | ---: | --- |
-| Runtime | 354 | Delivered implementation with production code and named witnesses |
+| Runtime | 357 | Delivered implementation with production code and named witnesses |
 | Support | 119 | Pictures, factories, palettes, loaders and car definitions that an owning runtime route consumes |
 | Empty extension | 4 | Registered shells with zero bundled instances: road accessories, dummy cars, the generic null contribution and its generated child (P7-24, P7-12) |
 | Owner-removed | 1 | The manual `trainController` |
-| Owner-deferred | 3 | The three `bgm` contributions |
 | Owner-excluded | 2 | The debug window (`dockingContent`) and the A4 music factory (`bgmFactory`) |
 
 The delivery records bind 342 contributions: the [city delivery](web-parity-city-delivery.md)
-209, the [station delivery](web-parity-station-delivery.md) 99 and the
-[train delivery](web-parity-train-delivery.md) 34. This record binds the other 141.
+209, the [station delivery](web-parity-station-delivery.md) 96, the
+[train delivery](web-parity-train-delivery.md) 34 and the [BGM delivery](parity/bgm-delivery.json) 3. This record binds the other 141.
 They are the remaining support resources, and the P3 new-world, terrain and terrace
 routes, the P4 poles and the P8 reports, subsidiaries, bank and stock routes. It also
 binds the two exclusions. Where a delivery record names a contribution, its delivery
@@ -52,7 +60,7 @@ production files, its witnesses and its browser entries in `web/src/lib/game-ui.
 | new-world, terrain, terrain-two, terraces | Runtime | P3 (empty world and heightmap providers, corner, rectangle and repair, terraces) |
 | rail, special-rail, speed-limits, poles, signals, rail-accessories | Runtime | P4 (normal and slope track, bridge, girder, tunnel, garage, speed limits, poles, signals, accessories) |
 | train-trading, train-info, timetables, delegation, color-test | Runtime | P5 (purchase and resale, information, TAT and Simple controllers, groups, P5-25 colour test) |
-| stations, station-info, music | Runtime | P6 (35 stations, station list and information, six departure bells) |
+| stations, station-info, music | Runtime | P6 (35 stations, station list and information, six departure bells); BGM-04 (the three bundled tracks) |
 | direct-buildings, generic, half-voxel, land, roads, development-tuning, land-value | Runtime | P7 (catalog placement, 66 commercial and 55 variable buildings, half voxels, land and ground, roads, development settings, land value) |
 | road-extensions | Empty extension | P7-24 |
 | special-structures, stadium, reports, balance-sheet, subsidiaries, bank, stocks | Runtime | P3/P8-17 (special structures), P8-06–21 |
@@ -69,7 +77,7 @@ The four named cases in the plan:
 | P9 colour test | Delivered by P5-25: Settings ▸ Color-test train settings, with world-local apply, previews and XML copy/export. Only the final action-map and help-chapter entries remain, and they are not gameplay. | P5-25 runtime; P9 for help |
 | Debug window | `org.kohsuke.freetrain.tools.dbgwnd` docking content is excluded. Ordinary diagnostics stay in scope. | OWNER-EXCLUSIONS-P0 |
 | Manual driving | The manual controller is removed. Its identity stays in the records, and commands, leases and controls are rejected. | OWNER-MANUAL-2026-11-07 (P5-17) |
-| BGM | The three bundled tracks and Silence are deferred to a future music project. Departure bells are delivered. | OWNER-AUDIO-2026-10-27 ([audio policy](web-audio-policy.md)) |
+| BGM | Delivered 15 December 2026: Settings ▸ Music plays the three bundled tracks as rendered PC-98 OPNA recordings, with None (Silence) and a local volume. Departure bells are delivered. The 27 October deferral (OWNER-AUDIO-2026-10-27) is reversed. | OWNER-BGM-2026-12-15 ([audio policy](web-audio-policy.md), [BGM delivery](parity/bgm-delivery.json)) |
 
 The four engine registrations are also closed. The Simple controller and group
 delegation are runtime; delegation's historical import goes to P10. The A4 local

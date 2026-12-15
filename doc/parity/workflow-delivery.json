@@ -10,7 +10,7 @@
       "counts": {
         "residue": 87,
         "adaptation": 9,
-        "menuSources": 57,
+        "menuSources": 58,
         "toolbarButtons": 14,
         "rows": 12,
         "consumerTexts": 19
@@ -316,6 +316,10 @@
           "group": "settings",
           "sources": [
             {
+              "source": "menuItem_music",
+              "fixtureText": "音楽(&M)"
+            },
+            {
               "source": "menuItem_soundEffect",
               "fixtureText": "効果音(&S)"
             },
@@ -380,10 +384,6 @@
         {
           "source": "mruMenuItem",
           "owner": "P10 recent files"
-        },
-        {
-          "source": "menuItem_music",
-          "owner": "BGM deferred (OWNER-AUDIO-2026-10-27)"
         },
         {
           "source": "MenuItem_OpenMap",
@@ -5592,7 +5592,7 @@
           "id": "MAN-D05",
           "status": "closed",
           "remaining": [],
-          "evidence": "Content and error diagnosis delivered: the installed content dialog, About's identity and the P9-08 error report. Debug tools, external music and Windows setup stay excluded; bundled MIDI deferred."
+          "evidence": "Content and error diagnosis delivered: the installed content dialog, About's identity and the P9-08 error report. Debug tools, external music and Windows setup stay excluded; the bundled music plays as rendered recordings (BGM, 15 December)."
         },
         {
           "id": "MAN-E13",
@@ -6029,7 +6029,7 @@
         "rows": 2,
         "options": 17,
         "configDialogActions": 31,
-        "storageKeys": 18
+        "storageKeys": 19
       },
       "decisions": [
         "P9-D005",
@@ -6447,6 +6447,13 @@
           "purpose": "Sound effects (P9-09)"
         },
         {
+          "key": "freetrain-online.music.v1",
+          "panel": "music",
+          "id": "music",
+          "file": "web/src/App.svelte",
+          "purpose": "Music track and volume (BGM, owner decision 15 December 2026)"
+        },
+        {
           "key": "freetrain-online.station-labels.v2",
           "panel": "view",
           "id": "station-labels",
@@ -6662,7 +6669,7 @@
           "id": "MAN-M06",
           "status": "closed",
           "remaining": [],
-          "evidence": "Options → the Settings and View panels with every option bound, local per browser with a storage-failure alert; BGM stays deferred (OWNER-AUDIO-2026-10-27)."
+          "evidence": "Options → the Settings and View panels with every option bound, local per browser with a storage-failure alert; Settings → Music (BGM, owner decision 15 December 2026) holds the local track and volume."
         }
       ],
       "witnesses": {
@@ -6866,7 +6873,7 @@
   "inputs": [
     {
       "path": "doc/parity/workflow-review.json",
-      "sha256": "52f4c6cf483390ff5a4c3536b3548507f9748b18b4f196144b3109b44012ae56"
+      "sha256": "6664347b3dfc6f8e4b9d6645695c1c082882d1fbd12063bd54a3cf901cbabba3"
     },
     {
       "path": "doc/parity/workflow-fixtures.json",

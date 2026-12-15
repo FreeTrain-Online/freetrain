@@ -105,6 +105,7 @@ export const browserSpecs = {
     'speed-limit.spec.ts',
     'stationary-construction.spec.ts',
     'sound-effects.spec.ts',
+    'music.spec.ts',
     'tunnel-construction.spec.ts',
     'slope-construction.spec.ts',
     'railway-rendering.spec.ts',

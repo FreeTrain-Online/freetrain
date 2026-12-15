@@ -2,7 +2,7 @@ import type { messages } from './localization.ts';
 export type Tool = 'land' | 'city' | 'stadium' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road';
 export const panels = {
   newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'display',
-  stations: 'stationList', trains: 'trainInformation', landValue: 'menuLandValue', settings: 'settings', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'help',
+  stations: 'stationList', trains: 'trainInformation', landValue: 'menuLandValue', settings: 'settings', music: 'music', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'help',
 } as const satisfies Record<string, keyof typeof messages.en>;
 export type Panel = keyof typeof panels;
 
@@ -174,6 +174,10 @@ export const registry = {
   'train-color-copy': action('trainColorCopy','settings','local'),
   'train-color-export': action('trainColorExport','settings','local'),
   'train-color-apply': action('trainColorApply','settings','mutation'),
+  // BGM (owner decision 15 December 2026, P9-D015): 設定 → 音楽 なし and the bundled tracks, local per browser.
+  music: { kind: 'panel', panel: 'music', labelKey: 'music', icon: 'window', availability: 'local' },
+  'music-track': field('musicTrack', 'music', 'local'),
+  'music-volume': field('musicVolume', 'music', 'local'),
   // P9-09 (P9-D010, OWNER-SOUND-SWITCH-2026-12-08): 設定 → 効果音 あり/なし, one local switch, default on.
   sound: { kind: 'switch', labelKey: 'soundEffects', icon: 'switch', destination: 'settings', availability: 'local' },
   // P9-08 (P9-D005): ConfigDialog error-message style and the owner-directed news ticker switch; local per browser.
@@ -314,8 +318,8 @@ const panel = (source: string | readonly string[], labelKey: keyof typeof messag
 // Where the source plugin order is unspecified (P9-F011), the port fixes one
 // admissible order: Rail keeps 速度制限 before the separator and the garage before
 // the three rail-plugin special rails; View and Construction plugin groups follow
-// the P9-02 fixture listing. Items with no browser destination (MRU, music) stay with
-// P10 or the deferred BGM and are not shown; the plugin list and About are P9-13's
+// the P9-02 fixture listing. Items with no browser destination (MRU) stay with
+// P10 and are not shown; the plugin list and About are P9-13's
 // (owner direction 9 December: the plugin list sits under Help, before About).
 // The 効果音 submenu (P9-09) and its あり/なし pair are one item with an on/off switch.
 // Owner direction 8 December: the File menu shows no visible heading in the Game menu
@@ -383,6 +387,8 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     tool('port:bulldoze', 'removeTool', 'remove', undefined, true),
   ] },
   { id: 'settings', labelKey: 'settings', items: [
+    // 音楽 (BGM, owner decision 15 December 2026): its なし and per-track items are the Music panel's choices.
+    panel('menuItem_music', 'music', 'music'),
     { sources: ['menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect'], labelKey: 'soundEffects', target: { kind: 'sound' } },
     // 試験列車の色設定 is the Settings panel's train colors section (P9-03-A14).
     panel(['menuItem_option', 'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs'], 'settings', 'settings'),

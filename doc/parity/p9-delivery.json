@@ -8,7 +8,7 @@
   "inputs": [
     {
       "path": "doc/parity/workflow-review.json",
-      "sha256": "52f4c6cf483390ff5a4c3536b3548507f9748b18b4f196144b3109b44012ae56"
+      "sha256": "6664347b3dfc6f8e4b9d6645695c1c082882d1fbd12063bd54a3cf901cbabba3"
     },
     {
       "path": "doc/parity/workflow-fixtures.json",
@@ -16,11 +16,11 @@
     },
     {
       "path": "doc/parity/workflow-delivery.json",
-      "sha256": "07014f126a1c33d98a429ad4aab29354a4666e9c040e7edf734b8febcf2698ad"
+      "sha256": "fd81890eefb610f9f847e0c52758e639346337260c1121ba981724387ca6e04b"
     },
     {
       "path": "doc/parity/localization-overlay.json",
-      "sha256": "eecae49856e532fed27be14ffc799c899d000b8c588f2865085ecb45d2550159"
+      "sha256": "412cdd83eaa51e602299dfa4d2097882708b286b3b6a64245bf71319ede21cfd"
     }
   ],
   "actions": {
@@ -43,8 +43,7 @@
     },
     "earlierOrDecided": {
       "authoring-reference": 9,
-      "deferred": 4,
-      "delivered": 843,
+      "delivered": 847,
       "excluded": 7,
       "infrastructure": 151,
       "later-phase": 12,
@@ -637,7 +636,7 @@
       "retired": 3,
       "world-rule": 2
     },
-    "storageKeys": 18
+    "storageKeys": 19
   },
   "sounds": [
     {
@@ -915,7 +914,7 @@
     },
     {
       "item": "BGM playback",
-      "owner": "deferred (OWNER-AUDIO-2026-10-27)"
+      "owner": "BGM-01–06 (owner decision 15 December 2026; reverses OWNER-AUDIO-2026-10-27)"
     },
     {
       "item": "Legacy WAV/BMP effect and icon sources",

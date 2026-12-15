@@ -292,10 +292,10 @@ purchase/deploy trains, configure Simple/shared TAT service, exchange passengers
 from controlled supply and book source-derived fares/upkeep. City population
 producers remain P7 and full accounting reports remain P8.
 Settings offers six departure-bell previews alongside the existing sound effects.
-BGM is deferred to a [future improvement project](doc/web-audio-policy.md); the
-TinySynth feasibility experiment was removed after audible pops and crackles.
-Future music may use digital audio, including reimagined versions of the original
-MIDI compositions. English/Japanese text uses a shared language registry with
+Settings → Music plays the three original MIDI compositions as
+[pre-rendered PC-98 OPNA recordings](doc/web-audio-policy.md) (owner decision,
+15 December 2026), looped gaplessly, with a local track choice and volume. The
+earlier runtime TinySynth experiment was removed after audible pops and crackles. English/Japanese text uses a shared language registry with
 separate translation files; see [adding a language](doc/web-parity-localization.md)
 and [P2 acceptance evidence](doc/web-parity-p2-acceptance.md).
 See [P1-02 clock and scheduler](doc/web-parity-clock.md) and

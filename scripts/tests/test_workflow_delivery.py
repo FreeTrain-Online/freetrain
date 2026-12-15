@@ -394,7 +394,8 @@ class WorkflowDeliveryTests(unittest.TestCase):
         self.assertEqual((sounds['construction-decoration'], sounds['construction-complete'], sounds['placement-reverse'], sounds['purchase-ok']),
                          (None, 'construction.wav', None, 'vehiclePurchase.wav'))
         menu = next(g for g in self.build()['slices']['P9-03']['menu'] if g['group'] == 'settings')
-        self.assertEqual([s['source'] for s in menu['sources']][:3], ['menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect'])
+        # ExAV 設定: 音楽 (Music, BGM 15 December 2026) first, then the 効果音 switch.
+        self.assertEqual([s['source'] for s in menu['sources']][:4], ['menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect'])
 
     def test_unbound_sound_action_is_rejected(self):
         rules = [r for r in delivery.SOUND_RULES if r[1] != 'repeat']

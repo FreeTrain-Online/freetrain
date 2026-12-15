@@ -8,7 +8,10 @@ decision. This script checks that closure without importing production code:
 
 * every one of the 46 P0-03 consumer routes and every one of the 483 ledger
   contributions (482 declared plus one generated child) resolves to a closure,
-  through the P5/P6/P7 delivery records where they bind it, or through this record;
+  through the P5/P6/P7 and BGM delivery records where they bind it, or through this record;
+  a later delivery record may supersede an earlier one's class for a contribution only
+  by naming that record and class, which must match (the BGM record supersedes the P6
+  station record's deferred-P2-audio class, leaving the P6 record unchanged);
 * every exception (removed, deferred, excluded, source-only, assigned) names its
   owner, and no in-scope gameplay contribution is left without an implementation;
 * every cited production file, witness and document exists, and every browser
@@ -44,6 +47,8 @@ DELIVERIES = {
                                        'owner-removed-2026-11-07': 'owner-removed'},
     'doc/parity/station-delivery.json': {'runtime-bound': 'runtime', 'deferred-P2-audio': 'owner-deferred'},
     'doc/parity/city-delivery.json': {'runtime-bound': 'runtime', 'browser-adaptation': 'runtime', 'reviewed-empty': 'empty-extension'},
+    # OWNER-BGM-2026-12-15: the three bundled bgm contributions as rendered recordings (scripts/reconcile-bgm-delivery.py).
+    'doc/parity/bgm-delivery.json': {'runtime-bound': 'runtime'},
 }
 IMPLEMENTED = {'runtime', 'empty-extension', 'support'}
 GENRES = ('RailService', 'RoadService', 'Subsidiaries', 'Others', 'SoccerTeam')
@@ -76,7 +81,7 @@ def registry_ids():
     return set(re.findall(r"^\s*'?([A-Za-z][\w-]*)'?\s*:", block, re.M))
 
 
-def resolve(record, actions, deliveries):
+def resolve(record, actions, deliveries, superseded=frozenset()):
     """Closure of every contribution: (coverageId, type, route, closure, owner, boundBy)."""
     routes = {r['id']: r for r in record['routes']}
     out = []
@@ -88,7 +93,7 @@ def resolve(record, actions, deliveries):
             if o.get('type') == c['contributionType'] and o.get('contributionId', c['contributionId']) == c['contributionId']:
                 closure, owner = o['closure'], o['owner']
         for path, classes in deliveries.items():
-            if c['coverageId'] in classes:
+            if c['coverageId'] in classes and (path, c['coverageId']) not in superseded:
                 delivered = classes[c['coverageId']]
                 # A delivery record refines an implemented route (an empty generic
                 # choice); an exception it records must be this record's exception.
@@ -103,15 +108,23 @@ def resolve(record, actions, deliveries):
 
 
 def delivery_classes():
-    out = {}
+    """Per record, coverageId -> closure; and the (record, coverageId) classes a later record supersedes."""
+    out, raw, superseded = {}, {}, set()
     for path, mapping in DELIVERIES.items():
         doc = load(ROOT / path)
-        classes = {}
+        classes, raw[path] = {}, {}
         for c in doc['contributions']:
             require(c['delivery'] in mapping, f"{path}: unknown delivery class {c['delivery']}")
             classes[c['coverageId']] = mapping[c['delivery']]
+            raw[path][c['coverageId']] = c['delivery']
+            if 'supersedes' in c:
+                earlier, cls = c['supersedes']['record'], c['supersedes']['delivery']
+                require(earlier in raw and earlier != path, f"{path}: {c['coverageId']} supersedes an unknown or later record {earlier}")
+                require(raw[earlier].get(c['coverageId']) == cls,
+                        f"{path}: {c['coverageId']} supersedes {earlier} {cls}, which that record does not deliver")
+                superseded.add((earlier, c['coverageId']))
         out[path] = classes
-    return out
+    return out, superseded
 
 
 def check_owner(record, item, where):
@@ -342,7 +355,7 @@ def summary(resolved):
 def validate(record, source_root=None):
     actions = load(ACTIONS)
     check_structure(record, actions)
-    resolved = resolve(record, actions, delivery_classes())
+    resolved = resolve(record, actions, *delivery_classes())
     require(len(resolved) == 483, f'expected 483 contributions, resolved {len(resolved)}')
     for r in resolved:
         if r['closure'] not in IMPLEMENTED:

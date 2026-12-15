@@ -274,8 +274,9 @@ MENU_ORDER = {
                      'plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs',
                      'plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs', 'menuItem_land',
                      'menuItem_landProperty', 'port:bulldoze'],
-    # P9-09: the 効果音 submenu and its あり/なし pair are one item with an on/off switch.
-    'settings': ['menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect', 'menuItem_option',
+    # BGM (owner decision 15 December 2026): 音楽 opens the Music panel. P9-09: the 効果音 submenu and its
+    # あり/なし pair are one item with an on/off switch.
+    'settings': ['menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect', 'menuItem_option',
                  'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs', 'port:view', POLE + '#hide',
                  'core/world/development/DevelopConfigurePlugin.cs'],
     # Credits and License open from About (in the game and the connect dialog), not from their own items.
@@ -308,7 +309,6 @@ FOLDED = {
 # Source menu items with no item in the port menu, and where they go.
 NOT_SHOWN = {
     'mruMenuItem': 'P10 recent files',
-    'menuItem_music': 'BGM deferred (OWNER-AUDIO-2026-10-27)',
     'MenuItem_OpenMap': 'one map view per page (P9-D007); Ctrl+M focuses it (P9-03-A14)',
     # Owner direction 14 December: the map navigation's height-cut button and its slider replace both items.
     'menuItem_heightCut': 'the map navigation height-cut button and its vertical slider (P9-03-A04, P9-06-A01)',
@@ -2023,7 +2023,8 @@ DIAGNOSTICS_ROWS = {
                                                'against this server, with the current world and file unchanged (P9-13-A08). The help text is '
                                                'P9-HELP; importing other formats is P10.'),
     'MAN-D05': ('closed', [], 'Content and error diagnosis delivered: the installed content dialog, About\'s identity and the P9-08 error '
-                              'report. Debug tools, external music and Windows setup stay excluded; bundled MIDI deferred.'),
+                              'report. Debug tools, external music and Windows setup stay excluded; the bundled music plays as rendered '
+                              'recordings (BGM, 15 December).'),
     'MAN-E13': ('partial', ['P9-HELP'], 'Engine, rules, pack and save identities are shown in About and the installed content dialog, and a '
                                         'rejected save names the identity it needs. The compatibility explanation is P9-HELP.'),
     'MAN-E14': ('closed', [], 'Content, version and error diagnosis: installed content, About, rejected-save guidance and the error report. '
@@ -2247,6 +2248,7 @@ SETTINGS_STORAGE = {
     'freetrain-online.locale': ('settings', 'locale', 'App.svelte', 'Language (port)'),
     'freetrain-online.messages.v1': ('settings', 'messages', 'App.svelte', 'Game message display (P9-08)'),
     'freetrain-online.sound.v1': ('settings', 'sound', 'App.svelte', 'Sound effects (P9-09)'),
+    'freetrain-online.music.v1': ('music', 'music', 'App.svelte', 'Music track and volume (BGM, owner decision 15 December 2026)'),
     'freetrain-online.station-labels.v2': ('view', 'station-labels', 'MapView.svelte', 'Station names (P9-14)'),
     'freetrain-online.train-labels.v2': ('view', 'train-labels', 'MapView.svelte', 'Train names (P9-14)'),
     'freetrain-online.railway-display.v1': ('view', 'railway-display', 'MapView.svelte', 'Electric poles and speed limits (P9-14)'),
@@ -2319,7 +2321,7 @@ SETTINGS_ROWS = {
                               '(P9-06), drawing ranges retired (P9-06-A07), bankruptcy (P8-08), surface allocation native-only (P9-D006); sound effects are the '
                               'Settings switch (P9-09).'),
     'MAN-M06': ('closed', [], 'Options → the Settings and View panels with every option bound, local per browser with a storage-failure '
-                              'alert; BGM stays deferred (OWNER-AUDIO-2026-10-27).'),
+                              'alert; Settings → Music (BGM, owner decision 15 December 2026) holds the local track and volume.'),
 }
 
 
@@ -2432,9 +2434,9 @@ def build_settings(review, fixtures):
     for key, (panel, ident, where, _) in SETTINGS_STORAGE.items():
         if key not in ''.join(sources.values()):
             raise ValueError('Storage key not found: ' + key)
-        if panel in ('settings', 'view') and not re.search(rf"recordPreferenceWrite\(\s*'{re.escape(ident)}'\s*,\s*'{panel}'", sources[where]):
+        if panel in ('settings', 'view', 'music') and not re.search(rf"recordPreferenceWrite\(\s*'{re.escape(ident)}'\s*,\s*'{panel}'", sources[where]):
             raise ValueError(f'{key} does not report a refused write in {panel}')
-    for panel, where in (('settings', 'App.svelte'), ('view', 'MapView.svelte')):
+    for panel, where in (('settings', 'App.svelte'), ('view', 'MapView.svelte'), ('music', 'App.svelte')):
         if f"preferenceWriteFailed('{panel}')" not in sources[where]:
             raise ValueError(f'The {panel} panel does not show a refused write')
     registry = sources['lib/game-ui.ts']

@@ -14,6 +14,9 @@
   <h3>{text.englishVersion}</h3>
   <p>{text.englishContributorNames}</p>
   <p><a href="https://sourceforge.net/projects/freetrain/" target="_blank" rel="noopener noreferrer">FreeTrain — SourceForge</a></p>
+  <h3>{text.musicRecordings}</h3>
+  <p>{text.musicRecordingCredits}</p>
+  <p><a href="https://github.com/Wohlstand/libOPNMIDI" target="_blank" rel="noopener noreferrer">libOPNMIDI — GitHub</a></p>
   <h3>{appName}</h3>
   <p>{text.onlineContributorNames}</p>
   {#snippet actions()}

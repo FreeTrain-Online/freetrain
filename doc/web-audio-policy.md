@@ -1,6 +1,13 @@
-# Web audio scope and future BGM project
+# Web audio scope and BGM project
 
-**Owner decision — 27 October 2026:** remove WebAudio TinySynth and defer
+**Owner decision — 15 December 2026 (OWNER-BGM-2026-12-15), delivered the same day:** the 27 October deferral below is reversed.
+BGM returns to scope as pre-rendered recordings of the three bundled ExAV MIDI
+compositions, played through Web Audio. Runtime MIDI synthesis stays removed.
+The recordings emulate the NEC PC-98's YM2608 (OPNA) FM sound chip, as on the
+PC-9801-86 board. See [Rendered OPNA BGM](#rendered-opna-bgm--15-december-2026)
+for the plan and prototype.
+
+**Owner decision — 27 October 2026 (reversed 15 December 2026):** remove WebAudio TinySynth and defer
 background music (BGM) to a future improvement project. The browser MIDI
 experiment demonstrated feasibility, but listening exposed pops and crackles.
 Its automated playback/timing checks did not establish acceptable sound quality.
@@ -23,9 +30,130 @@ retain their existing exclusion.
 `train.wav`, `vehiclePurchase.wav`) now play at their source triggers through Web Audio.
 One local Sound effects switch, on by default, gates them, the departure bells and the
 station sound; output starts at the first click or key press, hidden tabs are silent, and
-nothing is replayed ([sound effects](web-parity-workflow-sound.md)). BGM stays deferred.
+nothing is replayed ([sound effects](web-parity-workflow-sound.md)). BGM was still deferred then.
 
-## Future improvement project
+## Rendered OPNA BGM — 15 December 2026
+
+**ExAV behavior.** `BGMManager` offers a silence entry and one menu entry per
+`bgm` contribution. Choosing a track stops the current one and plays the new one.
+`DirectAudio.cpp`'s `BGM` player loops by default: on `EC_COMPLETE` it rewinds to
+the start of the whole file. The files have no internal loop points. The bundled
+set is `org.kohsuke.freetrain.music`:
+
+| Contribution | File | Composer | Loop period |
+| --- | --- | --- | --- |
+| 開拓 `{4DFF42D2-…}` | `map.mid` | 後援者Ａさん | 24.000 s (12 bars at 120 BPM) |
+| 新興住宅地 `{32A3B9EB-…}` | `S_JUTAKU.mid` | 915さん | 116.667 s (end marker, tick 10080) |
+| 都市 `{4435A2E7-…}` | `TOSHI.mid` | 915さん | 117.708 s (end marker, tick 13560) |
+
+All three are General MIDI files (GM System On). They peak at 13 simultaneous
+notes, including drums.
+
+**Loop decisions.** Each recording is exactly one loop period.
+
+- 開拓's End-of-Track marker falls 16 ticks (17 ms) before its 12th bar line, so its
+  loop is squared to the bar (adaptation).
+- 都市 keeps the roughly 3 s of silence after its final hit, because ExAV's sequencer
+  played to the End-of-Track marker. libOPNMIDI's own loop would stop at the last note.
+- Release tails past the period are added back onto the loop start. That matches what a
+  whole-file rewind loop sounds like from its second pass on.
+
+**Synthesis.** The renderer is
+[libOPNMIDI](https://github.com/Wohlstand/libOPNMIDI), which emulates the YM2608
+(OPNA). Rendering uses its bank `necopn_gm.wopn`, MIT, © 2026 Vitaliy Novichkov
+and 馬頭猫. The bank recreates NEC's NECOPN.DRV General MIDI driver for Windows
+95/98 on the PC-98.
+
+- **Polyphony.** One OPNA has 6 FM voices, so rendering uses three emulated chips.
+  The PC-98 timbre is kept, but the songs are not rearranged for a single chip.
+- **Drums.** Drums use the bank's FM patches. libOPNMIDI never enables the YM2608
+  rhythm unit, so the chip's internal rhythm ROM samples do not reach the recordings.
+- **Emulator core.** The owner compared Neko Project II Kai, ymfm and Nuked OPNA-LLE
+  by listening and chose **Nuked OPNA-LLE**, with **ymfm** as the fallback when a fast
+  re-render is needed (owner decision, 15 December 2026). The rendered audio carries no
+  code from the emulator or the library. `web/public/assets/bgm/NOTICE.txt` records
+  the core, library commit, bank hash, settings and output hashes.
+
+**Mastering and delivery.**
+
+- Linear gain to −23 LUFS integrated, without compression or limiting. True peaks
+  land between −8 and −5 dBTP.
+- The repository master is FLAC, 24-bit, 48 kHz, holding exactly one period.
+- Playback uses Ogg Opus at 96 kbit/s VBR, about 0.25 MB for 開拓 and 1.6–1.8 MB
+  for each of the others.
+- The Opus file adds wrap-around margins of 100 ms (4,800 frames): the loop's last
+  frames before the start and its first frames after the end. Playback uses an
+  `AudioBufferSourceNode` with `loopStart`/`loopEnd` around the period, so the
+  codec's stream-edge effects are never heard. `<audio loop>` is not gapless and is
+  not used.
+- In Chromium, `decodeAudioData` returned exactly period + 2 × margin frames for
+  every prototype file, with zero alignment lag against the FLAC master.
+
+**What is committed.** The source MIDI files stay in the bundled content. The three
+Ogg Opus recordings are committed under `web/public/assets/bgm/`, with `NOTICE.txt`,
+and pinned in `web/src/lib/bgm.ts`. Lossless masters are not committed, because the
+pinned pipeline can regenerate them. libOPNMIDI is not vendored.
+
+**Check and re-render.** `python3 scripts/render-bgm.py --check` uses the standard
+library only. It fails when a source MIDI file, a served recording or a pin drifts.
+To re-render:
+
+```sh
+git clone https://github.com/Wohlstand/libOPNMIDI.git /path/to/libOPNMIDI
+git -C /path/to/libOPNMIDI checkout a3bfab259e8a1af61279015f25792e9b5ae911cc
+python3 scripts/render-bgm.py --render --libopnmidi /path/to/libOPNMIDI        # Nuked OPNA-LLE
+python3 scripts/render-bgm.py --render --libopnmidi /path/to/libOPNMIDI --core ymfm
+```
+
+`--render` needs cmake, a C++14 compiler and ffmpeg with libopus. It builds libOPNMIDI
+and `scripts/bgm/render.cpp` in a temporary directory (or `--work DIR`), renders all
+three tracks in parallel, and rewrites the Opus files, the pins and `NOTICE.txt`. The
+LLE core runs at about a tenth of real time, so a full render takes roughly 20
+minutes; ymfm takes seconds. Other libOPNMIDI commits are refused unless
+`--any-commit` is given. A different ffmpeg or libopus can change the Opus bytes, so
+review the diff and listen before committing.
+
+**Player (BGM-04).** Game → Settings → **Music** (音楽) comes before Sound effects, as
+in ExAV's 設定 menu. It opens the Music panel:
+
+- **Choices.** None (なし) and the three tracks, with their composers. A choice
+  applies at once and replaces the current track. None stops it.
+- **Volume.** A volume slider (default 70 %, squared to gain) balances the music
+  against the effects. ExAV had no volume control.
+- **Local storage.** The choice and volume are kept in this browser only
+  (`freetrain-online.music.v1`). A refused write shows the usual preference alert.
+- **Start and pause.** A remembered track starts at the first click or key press.
+  Music pauses while the tab is hidden or the game view is not live (session gate,
+  disconnected, leaving), and resumes where it stopped.
+- **Independence.** Music is separate from the Sound effects switch, as BGM and 効果音
+  are in ExAV.
+- **Failures.** A failed fetch, hash check or decode shows a status message with
+  Try again.
+
+**Adaptations.**
+
+- **Local choice.** ExAV writes `currentBGM` into each world save. The port keeps the
+  choice per player and browser, so one player's music never changes another's in a
+  shared world.
+- **Default.** A new ExAV world starts silent, and so does a browser with no stored
+  choice.
+- **User files.** ファイルから選択 (user files) stays excluded.
+
+**Acceptance — 15 December 2026.** The owner listened in Chrome, Firefox and Safari.
+Sound effects and BGM played together, and the BGM looped without interruption. This
+completes BGM-05. Automated witnesses: `web/tests/bgm.test.ts` and
+`web/tests/browser/music.spec.ts`.
+
+**Delivery record.** [bgm-delivery.json](parity/bgm-delivery.json) records the delivery.
+`scripts/reconcile-bgm-delivery.py --check` rebuilds it and also runs
+`scripts/render-bgm.py --check`. It binds each `bgm` contribution to its source MIDI
+file, its recording, its loop region, the adaptations BGM-A01–A05, the witnesses and
+this acceptance. `doc/parity/registered-contributions.json` now closes the three
+contributions as runtime, under owner OWNER-BGM-2026-12-15. The BGM record explicitly
+supersedes the P6 station record's `deferred-P2-audio` class for exactly these three
+contributions. The P6 record and the acceptance evidence that pins it are unchanged.
+
+## Future improvement project (27 October 2026 guidance, still applicable)
 
 There is no requirement to use MIDI files or runtime MIDI synthesis for music.
 Consider digital audio through the same browser playback facilities as sound

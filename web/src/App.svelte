@@ -51,6 +51,7 @@
   import SchemeSelect from './SchemeSelect.svelte';
   import LanguageSelect from './LanguageSelect.svelte';
   import BellControls from './BellControls.svelte';
+  import MusicControls from './MusicControls.svelte';
   import PlatformProperties from './PlatformProperties.svelte';
   import { resolvedPlatformStation } from './lib/platform-properties.ts';
   import { applyScheme, initialScheme, type Scheme } from './lib/ui-preferences.ts';
@@ -66,6 +67,7 @@
   import ErrorDetails from './ErrorDetails.svelte';
   import MessageSettings from './MessageSettings.svelte';
   import { createEffectTriggers, createWebAudioOutput, loadSoundPreferences, saveSoundPreferences } from './lib/sound-effects.ts';
+  import { createMusicPlayer, loadMusicPreferences, saveMusicPreferences, type MusicState } from './lib/bgm.ts';
   import { dismissMessage, emptyMessages, errorDetails, errorReport, isRejection, loadMessagePreferences, clearAnnouncement, postMessage, repeatsLatest, saveMessagePreferences, tickerLine, visibleBoxes, type Message, type MessageInput, type MessageState } from './lib/messages.ts';
   import { buildIdentity, saveFormatVersion } from './lib/app-identity.ts';
   import type { Locale, Messages } from './lib/localization.ts';
@@ -94,6 +96,17 @@
   let soundPreferences = $state(loadSoundPreferences());
   let soundStarted = $state(false), saveBusy = $state(false);
   $effect(() => { recordPreferenceWrite('sound', 'settings', saveSoundPreferences($state.snapshot(soundPreferences))); });
+  // BGM (owner decision 15 December 2026): a local choice of bundled track and volume, independent of the
+  // sound-effect switch. A remembered track starts at the first click or key press and plays only while the
+  // game view is live and the tab visible (lib/bgm.ts).
+  let musicState = $state<MusicState>('off');
+  const music = createMusicPlayer({ onstate: value => { musicState = value; } });
+  const storedMusic = loadMusicPreferences();
+  let musicPreferences = $state(storedMusic);
+  music.setVolume(storedMusic.volume); music.select(storedMusic.track);
+  $effect(() => { recordPreferenceWrite('music', 'music', saveMusicPreferences($state.snapshot(musicPreferences))); });
+  function selectMusic(track: string | null) { musicPreferences = { ...musicPreferences, track }; music.select(track); music.unlock(); }
+  function setMusicVolume(volume: number) { musicPreferences = { ...musicPreferences, volume }; music.setVolume(volume); }
   // Only from a trusted click or key press: browsers refuse audio started anywhere else.
   function startSound() {
     if (!soundAvailable || !soundPreferences.effects) return;
@@ -111,7 +124,7 @@
   let enabledContentHash = $state('');
   let enabledPacks = $state<PluginPack[]>([]), optionalCredits = $state<PluginPack>();
   const model = createShellModel(() => createRemoteSessionClient((event, epoch) => { void audio.event(event, epoch).then(() => { if (soundStarted && !audio.enabled) soundStarted = false; }); }, content => { enabledPacks = content.packs; enabledContentHash = content.setHash; }), initialLocale());
-  const dispose = () => { model.dispose(); audio.dispose(); effects.reset(); effectOutput.dispose(); };
+  const dispose = () => { model.dispose(); audio.dispose(); effects.reset(); effectOutput.dispose(); music.dispose(); };
   // The model publishes replacement states containing validated immutable reads.
   // Preserve their identity for validation and incremental rendering caches.
   let view = $state.raw(model.state);
@@ -206,6 +219,7 @@
   // A same-socket state transfer keeps the completed world on screen.
   const synchronizing = $derived(view.connection === 'loading' && view.connectionStage === 'synchronizing');
   const live = $derived((view.connection === 'ready' || synchronizing) && !!read && !view.leaving && !view.signedOut && renderState === 'ready');
+  $effect(() => { music.setActive(live); });
   const train = $derived(mapSelection?.kind === 'train' ? read?.trains.find(item => item.id === mapSelection?.id) : undefined);
   const fleetTrain = $derived(mapSelection?.kind === 'train' ? read?.mixed?.fleet?.trains.find(item=>item.id===mapSelection?.id) : undefined);
   const selectedCarId = $derived(mapSelection?.kind === 'train' && 'carId' in mapSelection ? mapSelection.carId : undefined);
@@ -570,10 +584,10 @@
     const pageError = (event: ErrorEvent) => { if (event.error !== undefined || event.message !== 'Script error.') reportClientError(event.error ?? event.message); };
     const rejection = (event: PromiseRejectionEvent) => { if (!(event.reason instanceof DOMException && event.reason.name === 'AbortError')) reportClientError(event.reason); };
     window.addEventListener('error', pageError); window.addEventListener('unhandledrejection', rejection);
-    const audioVisibility = () => { if (document.hidden) { audio.cancel(); effectOutput.stop(); } };
+    const audioVisibility = () => { music.visibility(); if (document.hidden) { audio.cancel(); effectOutput.stop(); } };
     document.addEventListener('visibilitychange', audioVisibility);
     // P9-09-A02: the first trusted click or key press with the switch on starts sound output.
-    const soundGesture = (event: Event) => { if (event.isTrusted && !soundStarted) startSound(); };
+    const soundGesture = (event: Event) => { if (!event.isTrusted) return; music.unlock(); if (!soundStarted) startSound(); };
     window.addEventListener('pointerdown', soundGesture, true); window.addEventListener('keydown', soundGesture, true);
     const pagehide = (event: PageTransitionEvent) => { if (!event.persisted) dispose(); };
     const viewport = () => {
@@ -797,6 +811,10 @@
           <BankruptcySettings {model} {view}/>
           <!-- Owner direction 8 December: the color-test train settings come last. -->
           <TrainColorControls {model} {view} bind:draft={colorDraft}/>
+        {:else if panel === 'music'}
+          {#if preferenceWriteFailed('music')}<p role="alert" data-testid="preferences-save-failed">{text.preferencesSaveFailed}</p>{/if}
+          <MusicControls locale={view.locale} preferences={musicPreferences} status={musicState} available={music.available}
+            onselect={selectMusic} onvolume={setMusicVolume} onretry={() => { music.unlock(); music.retry(); }}/>
         {:else if panel === 'development'}
           <DevelopmentSettings {model} {view} bind:draft={developmentDraft}/>
         {:else if panel === 'accounts'}

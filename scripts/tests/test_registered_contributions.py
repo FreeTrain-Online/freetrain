@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location('reconcile_registered_contributions', ROOT / 'scripts/reconcile-registered-contributions.py')
@@ -28,8 +29,9 @@ class RegisteredContributionTests(unittest.TestCase):
     def test_checked_record(self):
         result = rrc.validate(deepcopy(self.record))
         self.assertEqual(result['contributions'], 483)
-        self.assertEqual(result['byClosure'], {'empty-extension': 4, 'owner-deferred': 3, 'owner-excluded': 2,
-                                               'owner-removed': 1, 'runtime': 354, 'support': 119})
+        self.assertEqual(result['byClosure'], {'empty-extension': 4, 'owner-excluded': 2,
+                                               'owner-removed': 1, 'runtime': 357, 'support': 119})
+        self.assertEqual(result['byBinding']['doc/parity/bgm-delivery.json'], 3)
 
     def test_exceptions_name_their_owner_decisions(self):
         exceptions = [r for r in self.record['routes'] if r['closure'] not in rrc.IMPLEMENTED]
@@ -66,10 +68,36 @@ class RegisteredContributionTests(unittest.TestCase):
         self.route(record, 'reports')['witnesses'] = []
         self.fails(record, 'an implementation needs production, witnesses and slices')
 
-    def test_deferred_bgm_needs_its_override(self):
+    def test_bgm_delivery_supersedes_the_station_deferral(self):
+        music = self.route(self.record, 'music')
+        self.assertIn('music', music['destinations'])
+        self.assertIn('web/src/lib/bgm.ts', music['production'])
+        self.assertEqual(self.record['owners']['OWNER-BGM-2026-12-15']['disposition'], 'runtime')
+        self.assertEqual(self.record['owners']['OWNER-AUDIO-2026-10-27']['reversedBy'], 'OWNER-BGM-2026-12-15')
+        self.assertFalse([o for o in self.record['overrides'] if o['type'] == 'bgm'])
+        # A restored deferral contradicts the BGM record.
         record = deepcopy(self.record)
-        record['overrides'] = [o for o in record['overrides'] if o['type'] != 'bgm']
-        self.fails(record, 'station-delivery.json delivers owner-deferred but the closure is runtime')
+        record['overrides'].append({'type': 'bgm', 'closure': 'owner-deferred', 'owner': 'OWNER-AUDIO-2026-10-27'})
+        self.fails(record, 'bgm-delivery.json delivers runtime but the closure is owner-deferred')
+
+    def with_bgm_record(self, change):
+        original = rrc.load
+        def load(path):
+            doc = original(path)
+            if Path(path).name == 'bgm-delivery.json':
+                doc = deepcopy(doc)
+                for c in doc['contributions']:
+                    change(c)
+            return doc
+        return mock.patch.object(rrc, 'load', load)
+
+    def test_supersession_must_be_explicit_and_match(self):
+        with self.with_bgm_record(lambda c: c.pop('supersedes')):
+            self.fails(deepcopy(self.record), 'station-delivery.json delivers owner-deferred but the closure is runtime')
+        with self.with_bgm_record(lambda c: c['supersedes'].update(delivery='runtime-bound')):
+            self.fails(deepcopy(self.record), 'which that record does not deliver')
+        with self.with_bgm_record(lambda c: c['supersedes'].update(record='doc/parity/missing-delivery.json')):
+            self.fails(deepcopy(self.record), 'supersedes an unknown or later record')
 
     def test_settings_symbols_must_be_in_production(self):
         record = deepcopy(self.record)

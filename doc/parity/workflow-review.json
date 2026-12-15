@@ -87,7 +87,7 @@
   },
   {
    "path": "doc/parity/workflow-rules.json",
-   "sha256": "2e1f8c83674ff0bee47181b95869cbdcb0ef8824d9f5a3936f5b8ba37b734113"
+   "sha256": "188faa390dadc59dd188c01ce50c1fbe1696abafa4092f50bf85698e3e55b9c3"
   },
   {
    "path": "doc/web-parity-manual.md",
@@ -103,8 +103,7 @@
   "actionDispositions": {
    "adaptation": 9,
    "authoring-reference": 9,
-   "deferred": 4,
-   "delivered": 843,
+   "delivered": 847,
    "excluded": 7,
    "infrastructure": 151,
    "later-phase": 12,
@@ -534,7 +533,7 @@
     "P9-OBS-006"
    ],
    "sourceBehavior": "enableSoundEffect defaults to true. Repeatable effects play only if the location is visible in a map view: construction.wav (5 concurrent, 200 ms) on construction progress, train.wav (1, 300 ms) on each train move; vehiclePurchase.wav plays on placement/removal (asynchronous) and purchase (synchronous).",
-   "disposition": "Local switch, default on. Repeatable effects keep the source limits and play only when the event location is in the local view, so peers' construction and trains are heard where visible. The purchase/placement sound plays for the acting player's own confirmed command. No sound before a user gesture; hidden tabs are silent; departure bells unchanged; BGM deferred.",
+   "disposition": "Local switch, default on. Repeatable effects keep the source limits and play only when the event location is in the local view, so peers' construction and trains are heard where visible. The purchase/placement sound plays for the acting player's own confirmed command. No sound before a user gesture; hidden tabs are silent; departure bells unchanged; BGM is separate (P9-D015).",
    "steps": [
     "P9-02",
     "P9-09"
@@ -590,10 +589,10 @@
    "id": "P9-D015",
    "topic": "Music",
    "status": "owner-directed",
-   "authority": "OWNER-AUDIO-2026-10-27",
+   "authority": "OWNER-BGM-2026-12-15 (reverses OWNER-AUDIO-2026-10-27)",
    "observations": [],
-   "sourceBehavior": "BGMManager menus play plugin MIDI, A4 or user files.",
-   "disposition": "BGM deferred; A4 and user-file music excluded.",
+   "sourceBehavior": "BGMManager menus play plugin MIDI, A4 or user files; the choice starts as silence and is saved in each world.",
+   "disposition": "The three bundled MIDI tracks play as pre-rendered PC-98 OPNA recordings from Settings → Music (なし and one choice per track), looped as ExAV rewinds them; the choice and a volume are local per browser, not world state. A4 and user-file music excluded.",
    "steps": []
   },
   {
@@ -1480,7 +1479,7 @@
    ],
    "actions": {
     "adaptation": 4,
-    "deferred": 1,
+    "delivered": 1,
     "infrastructure": 105,
     "later-phase": 6,
     "p9-residue": 99,
@@ -1637,7 +1636,7 @@
     "P9"
    ],
    "actions": {
-    "deferred": 3
+    "delivered": 3
    }
   },
   {
@@ -7848,16 +7847,18 @@
    "id": "exav-883cf7d-trunk:surface:core/framework/BGMManager.cs:delegate:new EventHandler(silence.update):1",
    "workflow": "music",
    "scope": "in-scope",
-   "disposition": "deferred",
-   "destination": "BGM deferred (OWNER-AUDIO-2026-10-27)",
+   "disposition": "delivered",
+   "owner": "BGM-04",
+   "destination": "Music panel: なし and the three bundled tracks as rendered OPNA recordings (lib/bgm.ts)",
    "basis": "P9-D015"
   },
   {
    "id": "exav-883cf7d-trunk:surface:core/framework/BGMManager.cs:delegate:new EventHandler(child.update):1",
    "workflow": "music",
    "scope": "in-scope",
-   "disposition": "deferred",
-   "destination": "BGM deferred (OWNER-AUDIO-2026-10-27)",
+   "disposition": "delivered",
+   "owner": "BGM-04",
+   "destination": "Music panel: なし and the three bundled tracks as rendered OPNA recordings (lib/bgm.ts)",
    "basis": "P9-D015"
   },
   {
@@ -7872,8 +7873,9 @@
    "id": "exav-883cf7d-trunk:surface:core/framework/BGMManager.cs:input-hook:protected override void OnClick(EventArgs e):1",
    "workflow": "music",
    "scope": "in-scope",
-   "disposition": "deferred",
-   "destination": "BGM deferred (OWNER-AUDIO-2026-10-27)",
+   "disposition": "delivered",
+   "owner": "BGM-04",
+   "destination": "Music panel: なし and the three bundled tracks as rendered OPNA recordings (lib/bgm.ts)",
    "basis": "P9-D015"
   },
   {
@@ -8541,8 +8543,9 @@
    "id": "exav-883cf7d-trunk:surface:core/framework/MainWindow.cs:control:this.menuItem_music = new System.Windows.Forms.MenuItem(:1",
    "workflow": "framework",
    "scope": "in-scope",
-   "disposition": "deferred",
-   "destination": "BGM deferred (OWNER-AUDIO-2026-10-27)",
+   "disposition": "delivered",
+   "owner": "BGM-04",
+   "destination": "Settings → Music panel (registry.music)",
    "basis": "P9-D015"
   },
   {

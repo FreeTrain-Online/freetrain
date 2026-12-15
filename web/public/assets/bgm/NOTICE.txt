@@ -1,0 +1,49 @@
+FreeTrain Online background music (BGM)
+
+Pre-rendered recordings of the three General MIDI compositions bundled with FreeTrain Ex AV
+stable 2.1.1.12/V2 (Git 883cf7d81cf4, trunk/plugins/org.kohsuke.freetrain.music/), played as
+seamless loops. Composers as declared in that plugin.xml:
+
+map.opus: map.mid (3100 bytes, SHA-256 ec8835dc1ca6d561f3089bff3399ebd448db48a96d190ffe066e6faf76217fd3), contribution {4DFF42D2-FD4A-4d45-A18A-F2882D936C73}
+  285753 bytes, SHA-256 5c8919a63328a23ad1bd1d716ea093144a653245caa68b4f50d12f3e106fd8ac
+  loop period 1152000 frames at 48000 Hz (23040 ticks); End-of-Track at tick 23024 is 16 ticks before the 12th bar line; squared to 12 bars (adaptation)
+  loop region [4800, 1156800) frames; source loudness -30.2 LUFS, gain +7.20 dB, true peak -6.1 dBTP
+S_JUTAKU.opus: S_JUTAKU.mid (20084 bytes, SHA-256 4b242a0cbebcd84090e60045559b9b12c00b9b5545bb41cd54a01816713e8b09), contribution {32A3B9EB-8E86-4F4A-A314-891115B97A9F}
+  1817470 bytes, SHA-256 0d15d703f004ed003f1f02da183980c923e2e1a4474a810e0e3a0939d784ed48
+  loop period 5600004 frames at 48000 Hz (10080 ticks); loop at the last End-of-Track (tick 10080)
+  loop region [4800, 5604804) frames; source loudness -23.7 LUFS, gain +0.70 dB, true peak -8.1 dBTP
+TOSHI.opus: TOSHI.mid (22400 bytes, SHA-256 918260dcf41baf840b159730207a7f89b03371e71cbc3a230f8e875f437f2002), contribution {4435A2E7-8B1D-4342-BA93-F2750EF48C41}
+  1628145 bytes, SHA-256 5c2d5ea9c1f3e4e0393168886e02365d1e9a9641547e8d655ab07295d063fa28
+  loop period 5650005 frames at 48000 Hz (13560 ticks); loop at the last End-of-Track (tick 13560), keeping the silence after the final hit
+  loop region [4800, 5654805) frames; source loudness -23.2 LUFS, gain +0.20 dB, true peak -6.5 dBTP
+
+Composers: 開拓 (map.mid) 後援者Ａさん; 新興住宅地 (S_JUTAKU.mid) and 都市 (TOSHI.mid) 915さん.
+FreeTrain copyright 2002 Kohsuke Kawaguchi et al., LGPL 2.1 or later; see ../COPYING.txt and the
+original source notices.
+
+Rendering: libOPNMIDI (https://github.com/Wohlstand/libOPNMIDI) commit a3bfab259e8a1af61279015f25792e9b5ae911cc,
+emulator Nuked OPNA-LLE (YM2608), 3 chips, 48000 Hz, through scripts/bgm/render.cpp. Drums are FM patches
+from the bank; the YM2608 rhythm unit and its internal ROM are never used. No libOPNMIDI code or
+bank data is included in the recordings or in this repository.
+Instrument bank: fm_banks/necopn_gm.wopn (SHA-256 24506154ba52c833a31a4a64c5c115a5d2cf0692d65e369b5c39b594dedcdd59), recreating NEC's NECOPN.DRV General MIDI
+driver for Windows 95/98 on the PC-98:
+
+  MIT License
+  Copyright (c) 2026 Vitaliy Novichkov, 馬頭猫
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+  and associated documentation files (the "Software"), to deal in the Software without
+  restriction, including without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+  Software is furnished to do so, subject to the following conditions: The above copyright
+  notice and this permission notice shall be included in all copies or substantial portions of
+  the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+  PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+  LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+  OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+  IN THE SOFTWARE.
+
+Mastering: linear gain to -23 LUFS integrated, no compression or limiting. Encoding: Ogg Opus
+96kbit/s VBR with 4800-frame wrap-around margins (ffmpeg version 9.1).
+Reproduce: python3 scripts/render-bgm.py --render --libopnmidi PATH   Check: python3 scripts/render-bgm.py --check

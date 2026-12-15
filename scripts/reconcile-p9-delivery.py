@@ -123,7 +123,7 @@ OPEN_ITEMS = [
     {'item': 'Real devices and other browser engines (P9-16/P9-17 exit criteria)', 'owner': 'UX3'},
     {'item': 'UI performance budgets and Fastest (8×) beyond the P9-04 empirical gate', 'owner': 'P11'},
     {'item': 'Weather overlay', 'owner': 'STRETCH-WEATHER'},
-    {'item': 'BGM playback', 'owner': 'deferred (OWNER-AUDIO-2026-10-27)'},
+    {'item': 'BGM playback', 'owner': 'BGM-01–06 (owner decision 15 December 2026; reverses OWNER-AUDIO-2026-10-27)'},
     {'item': 'Legacy WAV/BMP effect and icon sources', 'owner': 'POST-ASSETS'},
 ]
 

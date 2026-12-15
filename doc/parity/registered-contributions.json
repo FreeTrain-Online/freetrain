@@ -31,6 +31,10 @@
   {
    "path": "doc/parity/economy-review.json",
    "sha256": "2c37da39b69e4fea961dee40a842dd6f4ca3da782e72b86c3da4db3b2262dff2"
+  },
+  {
+   "path": "doc/parity/bgm-delivery.json",
+   "sha256": "559a27322043c7226575b85f6a19b81c980ba3d4250c680761792508a03d42dc"
   }
  ],
  "closureKinds": {
@@ -61,7 +65,8 @@
    "decision": "Background music (bundled BGM and Silence) is deferred to a future improvement project; it is not a P0-P11 parity exit requirement. Departure bells and sound effects stay in scope.",
    "references": [
     "doc/web-audio-policy.md"
-   ]
+   ],
+   "reversedBy": "OWNER-BGM-2026-12-15"
   },
   "OWNER-EXCLUSIONS-P0": {
    "decidedOn": "2026-10-20",
@@ -90,6 +95,16 @@
    "references": [
     "doc/web-parity-workflow-map-view.md",
     "doc/parity/workflow-delivery.json"
+   ]
+  },
+  "OWNER-BGM-2026-12-15": {
+   "decidedOn": "2026-12-15",
+   "decidedBy": "project owner",
+   "disposition": "runtime",
+   "decision": "Reverses OWNER-AUDIO-2026-10-27: the three bundled bgm contributions play as pre-rendered PC-98 OPNA recordings from Settings → Music, with a local choice and volume. Runtime MIDI synthesis stays removed; A4 and user-file music stay excluded.",
+   "references": [
+    "doc/web-audio-policy.md",
+    "doc/parity/bgm-delivery.json"
    ]
   }
  },
@@ -1038,26 +1053,33 @@
    "id": "music",
    "closure": "runtime",
    "slices": [
-    "P6-21"
+    "P6-21",
+    "BGM-04"
    ],
    "destinations": [
-    "sound"
+    "sound",
+    "music"
    ],
    "deliveryRecord": "doc/parity/station-delivery.json",
    "production": [
     "web/src/BellControls.svelte",
     "web/src/lib/browser-audio.ts",
-    "web/src/lib/bundled-audio.ts"
+    "web/src/lib/bundled-audio.ts",
+    "web/src/lib/bgm.ts",
+    "web/src/MusicControls.svelte"
    ],
    "witnesses": [
     "tests/FreeTrain.Online.Tests/StationDepartureBellTests.cs",
     "web/tests/audio.test.ts",
-    "web/tests/browser/departure-bells.spec.ts"
+    "web/tests/browser/departure-bells.spec.ts",
+    "web/tests/bgm.test.ts",
+    "web/tests/browser/music.spec.ts"
    ],
    "docs": [
-    "doc/web-parity-departure-bells.md"
+    "doc/web-parity-departure-bells.md",
+    "doc/web-audio-policy.md"
    ],
-   "note": "Six departure bells are delivered; the three bgm contributions are owner-deferred per contribution."
+   "note": "Six departure bells (P6-21) and the three bgm contributions as rendered recordings (BGM, OWNER-BGM-2026-12-15; doc/parity/bgm-delivery.json supersedes the station record's deferred-P2-audio class) are delivered."
   },
   {
    "id": "external-music",
@@ -1256,11 +1278,6 @@
    "type": "trainController",
    "closure": "owner-removed",
    "owner": "OWNER-MANUAL-2026-11-07"
-  },
-  {
-   "type": "bgm",
-   "closure": "owner-deferred",
-   "owner": "OWNER-AUDIO-2026-10-27"
   }
  ],
  "runtimeRegistrations": [
@@ -2485,16 +2502,16 @@
   "contributions": 483,
   "byClosure": {
    "empty-extension": 4,
-   "owner-deferred": 3,
    "owner-excluded": 2,
    "owner-removed": 1,
-   "runtime": 354,
+   "runtime": 357,
    "support": 119
   },
   "byBinding": {
+   "doc/parity/bgm-delivery.json": 3,
    "doc/parity/city-delivery.json": 209,
    "doc/parity/registered-contributions.json": 141,
-   "doc/parity/station-delivery.json": 99,
+   "doc/parity/station-delivery.json": 96,
    "doc/parity/train-delivery.json": 34
   }
  }
