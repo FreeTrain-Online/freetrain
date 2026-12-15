@@ -4,6 +4,8 @@ import { expect,test,type Page } from './fixtures.ts';
 import { canonicalState,closePanel,openPanel,ready } from './browser-helpers.ts';
 const compat='protocolVersion=18&contentVersion=terrain-content-1';
 const state=canonicalState;
+// Touch keeps tap, review and Confirm; a mouse click changes an intersection at once.
+test.use({hasTouch:true});
 async function replace(page:Page,bytes:Buffer){const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:bytes})).ok()).toBe(true);}
 async function empty(page:Page,locale='en'){
  const s=await state(page);const response=await page.request.post('/api/worlds/empty/preview',{data:{name:'Corners',dimensions:{h:30,v:42,z:6},waterLevel:1,epoch:s.worldEpoch,revision:s.revision}});expect(response.ok()).toBe(true);
@@ -54,7 +56,7 @@ test('intersection selection stays fixed while held buttons raise and lower all 
   await expect(page.getByLabel('Terrain selection',{exact:true})).toHaveValue('paint');
   await expect(page.getByLabel('Terrain selection',{exact:true}).locator('option[value=corner]')).toHaveCount(0);
   const before=await(await page.request.get('/api/saves/download')).body();
-  const p=await pixel(page,20,20,1,16,3);await page.mouse.click(p.x,p.y);
+  const p=await pixel(page,20,20,1,16,3);await page.touchscreen.tap(p.x,p.y);
   await expect(page.locator('canvas')).toHaveAttribute('data-terrain-corner','20,20');
   await expect(page.locator('.corner-changes li')).toHaveCount(4);
   await assertExact(await(await page.request.get('/api/saves/download')).body(),before,"await(await page.request.get('/api/saves/download')).body()");
@@ -82,6 +84,10 @@ test('intersection selection stays fixed while held buttons raise and lower all 
   await raise.hover();await page.mouse.down();await expect(page.getByTestId('paint-status')).toHaveAttribute('data-active','true');
   await page.keyboard.press('Escape');await page.mouse.up();await expect(page.getByTestId('paint-status')).toHaveAttribute('data-active','false');
   await expect(page.locator('canvas')).toHaveAttribute('data-terrain-corner','20,20');
+  // MountainController.onClick: a mouse click changes the intersection at once and keeps it selected.
+  // Click a flat intersection: the raised ground at 20,20 no longer projects to p.
+  await expect.poll(()=>pending.size).toBe(0);const clicked=Number((await state(page)).terrain.geometryRevision),q=await pixel(page,24,24,1,16,3);await page.mouse.click(q.x,q.y);
+  await expect.poll(async()=>Number((await state(page)).terrain.geometryRevision)).toBe(clicked+1);await expect(page.locator('canvas')).toHaveAttribute('data-terrain-corner','24,24');await expect(raise).toBeEnabled();
   await openPanel(page,'help');await closePanel(page);await expect(page.locator('canvas')).toHaveAttribute('data-terrain-corner','');
  }finally{await page.mouse.up();await replace(page,original);}
 });

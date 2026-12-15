@@ -32,9 +32,10 @@
  export function usesAutomaticPick(){return autoLevel;}
  function edit(){reset();}
  // ExAV PlatformController: onMouseMove moves the platform ghost with the
- // pointer and onClick builds at once. A mouse hover quotes the platform at the
- // pointer and a left click builds it; touch and typed coordinates keep Check/Confirm.
- const hover=createPlacementHover({placing:()=>!blocked&&action==='place',key:()=>hoverKey,
+ // pointer and onClick builds or removes at once. A mouse hover quotes the
+ // platform at the pointer and a left click applies it; touch and typed
+ // coordinates keep Check/Confirm.
+ const hover=createPlacementHover({placing:()=>!blocked,key:()=>hoverKey,
   clear:reset,
   quote:(p,key,place)=>{reset();hoverKey=key;x=p.x;y=p.y;detectCoordinates=false;if(autoLevel)level=p.z;
    if(place)void check(true);else hoverTimer=setTimeout(()=>void check(),40);},
@@ -87,7 +88,7 @@
  <label class="automatic"><input type="checkbox" bind:checked={autoLevel} onchange={()=>{detectCoordinates=true;edit();}}/>{text.railAutoLevel}</label>
  <button type="button" onclick={()=>{reset();onpick();}}>{text.platformPick}</button>
  </fieldset>
- {#if action==='place'}<p class="hint">{text.placementHoverHelp}</p>{/if}
+ <p class="hint">{text[action==='place'?'placementHoverHelp':'removalHoverHelp']}</p>
  <details><summary>{text.help}</summary><p class="hint">{wide?text.platformWideHelp:text.platformHelp}</p></details>
  {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.stationCheck}</button>{/if}
  </form>

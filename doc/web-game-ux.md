@@ -217,17 +217,25 @@ clock changes. Confirm clears submitted geometry on success, retains a correctab
 draft on rejection, and leaves the tool selected. An uncertain outcome locks the
 submitted draft against replay; require fresh authoritative review/targeting.
 
-Placement follows ExAV's placement controllers (StructPlacementController,
+Construction follows ExAV's controllers with a mouse (StructPlacementController,
 MultiSelectorController, PlatformController, StationPassagewayController,
-RectSelectorController, BorderSelectorController) with a mouse. One-point tasks
-(City buildings, the stadium, station buildings, platforms, stairs, railway
-accessories, signals, poles, slope speed markers) quote the pointed voxel as the
-pointer moves and build on a left click; after a build the outline returns under
-the resting pointer. Two-point tasks (passages, land purchase, ground cover,
-fences) take their anchor with the first click; the far end then follows the
-pointer and the second click builds. Leaving the map clears a hover quote (an
-anchor stays). Touch taps, typed coordinates and Check keep the explicit review
-and Confirm. Removal modes always confirm. [placement-hover.ts](../web/src/lib/placement-hover.ts)
+RailRoadController, AbstractLineController, SlopeRailRoadController,
+RectSelectorController, BorderSelectorController, MountainController,
+TerraceController): there is no confirmation step, and removal acts on click
+as placement does. One-point tasks (City buildings, the stadium, station
+buildings, platforms, stairs, railway accessories, signals, poles, slope speed
+markers, slopes, the Remove tool's single objects, and their removal modes)
+quote the pointed voxel or object as the pointer moves and build or remove on a
+left click; after a build the outline returns under the resting pointer. Line
+and area tasks (track, road, bridges, girders, tunnels, garages, speed limits,
+passages, land, ground cover, fences, terrain rectangles, terraces in batch,
+scenery, the Remove tool's lines, and their removal modes) take their anchor
+with the first click; the far end then follows the pointer and the second click
+applies it. Single-corner terrain changes (a quick click while painting, a
+terrace) apply on the click. Leaving the map clears a hover quote (an anchor
+stays). Touch taps, typed coordinates and Check keep the explicit review and
+Confirm, as does a removal opened from an inspector's Remove button: the pointer
+crossing the map does not replace that quote. [placement-hover.ts](../web/src/lib/placement-hover.ts)
 tracks the pointed target; each task owns its quote.
 
 One primary panel, one optional compact tool card, one menu and one modal are

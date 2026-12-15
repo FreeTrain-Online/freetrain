@@ -47,10 +47,10 @@
  }
  // ExAV RectSelectorController / BorderSelectorController: after the anchor
  // click the selection follows the mouse, and the next click applies it. With a
- // mouse, buying, ground cover and fences quote the area at the pointer and the
- // second click builds; touch, typed corners and removals keep Check/Confirm.
+ // mouse, every land and ground action quotes the area at the pointer and the
+ // second click applies it; touch and typed corners keep Check/Confirm.
  const hover=createPlacementHover<{position:Position;side?:number}>({
-  placing:()=>!blocked&&!!first&&(action==='buy'||action==='cover'||editingFence),key:()=>hoverKey,
+  placing:()=>!blocked&&!!first,key:()=>hoverKey,
   clear:()=>{reset();showAnchor();},
   quote:(t,key,place)=>{reset();hoverKey=key;ex=t.position.x;ey=t.position.y;if(t.side!==undefined)side=t.side;
    if(place)void check(editingFence,true);else hoverTimer=setTimeout(()=>void check(editingFence),40);},
@@ -110,7 +110,7 @@
  <label>{text.landLevel}<input aria-label={text.landLevel} type="number" bind:value={level} oninput={()=>{autoLevel=false;cancelDraft();}}/></label>
  <label><input type="checkbox" bind:checked={autoLevel} onchange={cancelDraft}/>{text.railAutoLevel}</label>
  <button type="button" onclick={()=>{cancelDraft();onpick();}}>{pickLabel}</button>
- </fieldset><p class="hint">{help}</p>{#if action==='buy'||action==='cover'||editingFence}<p class="hint">{text.placementAnchorHelp}</p>{/if}{#if coordinateFields}<button disabled={blocked||status==='checking'}>{text[editingFence?'fenceReview':groundAction?'groundCheck':'landCheck']}</button>{/if}
+ </fieldset><p class="hint">{help}</p><p class="hint">{text[action==='buy'||action==='cover'||editingFence?'placementAnchorHelp':'selectionAnchorHelp']}</p>{#if coordinateFields}<button disabled={blocked||status==='checking'}>{text[editingFence?'fenceReview':groundAction?'groundCheck':'landCheck']}</button>{/if}
  </form>
  <p role="status" data-testid="land-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:result?result.legal?text[editingFence?'fenceReviewReady':groundAction?'groundReviewReady':'cityLegal']:result.reason==='noEligibleCells'?text.landNoCells:result.reason==='moneyLimit'?text.moneyLimit:text.cityInvalid:pickLabel}</p>
  {#if result}<details><summary>{text.landSkipped}: {skipped.length}</summary><ul>{#each skipped as c}<li>{c.position.x}, {c.position.y}, {c.position.z} · {text[editingFence&&c.status==='notCover'?'fenceEmpty':skipReasons[c.status as keyof typeof skipReasons]??'landNotProperty']}</li>{/each}</ul></details>

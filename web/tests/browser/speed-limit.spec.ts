@@ -21,7 +21,9 @@ async function track(p:Page){
  await p.getByRole('button',{name:'Track',exact:true}).click();await range(p);await p.getByRole('button',{name:'Confirm track change',exact:true}).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);
 }
 async function locale(p:Page,ja:boolean){await openPanel(p,'settings',ja?'en':'ja');await p.getByLabel(ja?'Language':'言語',{exact:true}).selectOption(ja?'ja':'en');await closePanel(p);await ready(p,ja?'ja':'en');}
-async function click(p:Page,x:number,y:number,z:number){const q=await p.locator('canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});await p.mouse.click(q.x,q.y);}
+// Touch keeps tap, review and Confirm; with a mouse the B click builds at once.
+test.use({hasTouch:true});
+async function click(p:Page,x:number,y:number,z:number,how:'click'|'move'|'tap'='click'){const q=await p.locator('canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});if(how==='tap')await p.touchscreen.tap(q.x,q.y);else if(how==='move')await p.mouse.move(q.x,q.y);else await p.mouse.click(q.x,q.y);}
 async function canvasHash(p:Page){
  await waitForMapDraw(p);
  return p.locator('canvas').evaluate(async el=>{
@@ -88,7 +90,7 @@ test('speed-limit L/Escape, map selection, stale quote, Observer and narrow cont
  await page.goto('/');await ready(page);const original=await save(page),viewer=await browser.newPage();
  try{
   await empty(page);const untouched=await save(page);await openTask(page,'speed');await page.getByLabel('Track action',{exact:true}).selectOption('remove');await range(page);await confirm(page);expect((await state(page)).mixed).toBeUndefined();await assertExact(await save(page),untouched,"await save(page)");await track(page);const canvas=page.locator('canvas'),before=await save(page),camera=await canvas.getAttribute('data-camera');await canvas.focus();await page.keyboard.press('l');await expectTask(page,'speed');
-  await click(page,30,27,1);await click(page,33,27,1);await expect(page.getByRole('button',{name:'Confirm speed-limit change',exact:true})).toBeEnabled();await canvas.focus();await page.keyboard.press('Escape');await expect(page.getByTestId('rail-route')).toHaveCount(0);await assertExact(await save(page),before,"await save(page)");await expect(canvas).toHaveAttribute('data-camera',camera!);
+  await click(page,30,27,1,'tap');await click(page,33,27,1,'tap');await expect(page.getByRole('button',{name:'Confirm speed-limit change',exact:true})).toBeEnabled();await canvas.focus();await page.keyboard.press('Escape');await expect(page.getByTestId('rail-route')).toHaveCount(0);await assertExact(await save(page),before,"await save(page)");await expect(canvas).toHaveAttribute('data-camera',camera!);
   await range(page);const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:before})).ok()).toBe(true);await ready(page);await expect(page.getByTestId('rail-route')).toHaveCount(0);
   await openTask(page,'speed');await page.setViewportSize({width:430,height:850});await range(page);await expect(page.getByRole('button',{name:'Confirm speed-limit change',exact:true})).toBeEnabled();
   expect((await viewer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await viewer.goto('/');await ready(viewer);await expectTaskDisabled(viewer,'speed');

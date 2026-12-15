@@ -31,9 +31,10 @@
  // Source align4To: select the dominant horizontal axis at the anchor height.
  function aligned(p:Position,from:Position){return Math.abs(p.x-from.x)>=Math.abs(p.y-from.y)?{x:p.x,y:from.y}:{x:from.x,y:p.y};}
  // ExAV StationPassagewayController.onMouseMove: stairs follow the pointer; a
- // passage follows it from its anchor, and onClick builds at once. With a mouse,
- // the first click still places the anchor; touch and typed coordinates keep Check/Confirm.
- const hover=createPlacementHover({placing:()=>!blocked&&action==='place'&&(part==='stairs'||!!anchor),key:()=>hoverKey,
+ // passage follows it from its anchor, and onClick builds or removes at once.
+ // With a mouse, the first click still places the anchor; touch and typed
+ // coordinates keep Check/Confirm.
+ const hover=createPlacementHover({placing:()=>!blocked&&(part==='stairs'||!!anchor),key:()=>hoverKey,
   clear:reset,
   quote:(p,key,place)=>{reset();hoverKey=key;
    if(part==='stairs'){x=p.x;y=p.y;level=p.z;}else{const end=aligned(p,anchor!);endX=end.x;endY=end.y;}
@@ -83,7 +84,7 @@
  {#if coordinateFields}<button disabled={checking}>{text.stationCheck}</button>{/if}
  </fieldset>
  </form>
- {#if action==='place'}<p class="hint">{text[part==='stairs'?'placementHoverHelp':'placementAnchorHelp']}</p>{/if}
+ <p class="hint">{text[action==='place'?(part==='stairs'?'placementHoverHelp':'placementAnchorHelp'):part==='stairs'?'removalHoverHelp':'removalAnchorHelp']}</p>
  <details><summary>{text.help}</summary><p class="hint">{text.passageHelp}</p></details>
  <p role="status" data-testid="passage-status">{checking?text.checkingGeometry:failed?text.geometryFailed:stale?text.railStale:result?result.legal?(part==='stairs'?text.stairLegal:text.passageLegal):result.reason==='outside'?text.trainOutside:result.reason==='stairTarget'?text.stairTarget:result.reason==='stairNeighbor'?text.stairNeighbor:result.reason==='passageTarget'?text.passageTarget:result.reason==='moneyLimit'?text.moneyLimit:text.passageGeometry:anchor?text.passagePickEnd:part==='stairs'?text.stairPick:text.passagePick}</p>
  {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}

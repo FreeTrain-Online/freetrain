@@ -143,7 +143,7 @@
       }).catch(()=>{if(landFetch===request)request.controller=undefined;});
     });
   });
-  let railControls=$state<{cancelDraft:()=>boolean;usesAutomaticPick:()=>boolean;isRemoving?:()=>boolean;usesSlopePick?:()=>boolean;pickPosition?:(p:Position,append?:boolean)=>void;hoverPosition?:(p?:Position)=>void;hoverPlacement?:(p?:Position)=>void;placeAt?:(p:Position)=>boolean}>();
+  let railControls=$state<{cancelDraft:()=>boolean;usesAutomaticPick:()=>boolean;isRemoving?:()=>boolean;usesSlopePick?:()=>boolean;pickPosition?:(p:Position,append?:boolean,mouse?:boolean)=>void;hoverPosition?:(at?:()=>Position|undefined)=>void;hoverPlacement?:(p?:Position)=>void;placeAt?:(p:Position)=>boolean}>();
   let landControls=$state<LandControls>(),landPicked=$state<{position:Position;side?:number}>(),landPreview=$state<import('./generated/contracts.ts').LandPreview>();
   let cityControls=$state<FixedCityControls>(),cityPicked=$state<Position>(),cityPreview=$state<import('./generated/contracts.ts').FixedCityPreview>();
   let stadiumControls=$state<StadiumControls>(),stadiumPicked=$state<Position>();
@@ -151,11 +151,11 @@
   let stationControls=$state<StationControls>(),stationPicked=$state<Position>(),stationPreview=$state<import('./generated/contracts.ts').StationBuildingPreview>(),platformPreview=$state<import('./lib/wide-platform-edit.ts').StationAccessoryPreview>();
   export async function selectStationBuilding(){await tick();stationControls?.selectBuilding();}
   export async function removeStation(position:Position){if(tool!=='remove')activateTool('remove');await tick();removePicked={...position};}
-  let removeControls=$state<{cancelDraft:()=>boolean;pickMode:()=> 'object'|'auto'|'level'}>(),removePicked=$state<Selection|Position>();
+  let removeControls=$state<{cancelDraft:()=>boolean;pickMode:()=> 'object'|'auto'|'level';hoverPlacement:(target?:Selection|Position)=>void;placeAt:(target:Selection|Position)=>boolean}>(),removePicked=$state<Selection|Position>();
   let removeLevel=$state(1),removalPath=$state<Position[]>([]);
   let railPicked=$state<Position>(),railPreview=$state<RailwayPreview>(),slopePreview=$state<SlopePreview>();
   let railPoints=$state<{position:Position;label:string}[]>([]),railLevel=$state(1);
-  let cornerControls=$state<{cancelDraft:()=>boolean;cancelHold:()=>void;enter:(scope:'paint'|'rectangle'|'terrace')=>void}>();
+  let cornerControls=$state<{cancelDraft:()=>boolean;cancelHold:()=>void;enter:(scope:'paint'|'rectangle'|'terrace')=>void;hoverPlacement:(target?:CornerTarget)=>void;placeAt:(target:CornerTarget)=>boolean}>();
   let rectangleMode=false;
   let cornerSelection=$state<Position>();
   let terrainStrategy=$state<string>();
@@ -165,7 +165,8 @@
   let rectangleEnd=$state<Position>();
   let terrainSites=$state<{position:Position;skipped:boolean}[]>();
   let cornerGeneration=$state(0);
-  let cornerPicked=$state<{position:Position;offsetX:number|null;offsetY:number|null;reverse:boolean;append?:boolean;painting?:boolean;soft?:boolean}>();
+  type CornerTarget={position:Position;offsetX:number|null;offsetY:number|null;reverse:boolean;append?:boolean;painting?:boolean;soft?:boolean;place?:boolean};
+  let cornerPicked=$state<CornerTarget>();
   let rawPosition:Position|undefined;
   let anchor=$state<Position>();
   let snapMode=$state<0|4|8>(0);
@@ -325,35 +326,58 @@
     }
     // LandValueInspector.onMouseMove reports the ground under the pointer (GroundDisambiguator).
     if(landProbe&&!drag){const at=renderer?.pickLocation(p,{kind:'ground'});if(at)onlandprobe?.(at);}
-    if(railway&&(tool==='build'||tool==='road')&&!drag&&!panel&&!blocked)railControls?.hoverPosition?.(tileAt(p,railLevel,camera,width,height,space));
-    if(railway&&event.pointerType==='mouse'&&!drag&&!panel&&!blocked)placementControls()?.hoverPlacement(placementTarget(p));
+    if(railway&&lineTool()&&!drag&&!panel&&!blocked)railControls?.hoverPosition?.(()=>railTarget(p));
+    if(railway&&event.pointerType==='mouse'&&!drag&&!panel&&!blocked)placementControls()?.hoverPlacement(placementTarget(p,event));
     if (!railway && tool !== 'inspect' && tool !== 'terrain' && !panel && !view.pending && !uncertain) {
       const raw=tileAt(p,level,camera,width,height,space);
       preview=selectedPosition??(anchor?snap(raw,anchor,snapMode):raw);dirty=true;
     }
   }
-  // Fixed-footprint structures follow ExAV's placement controllers with a mouse:
-  // the ghost follows the pointer and a left click builds. Touch keeps tap,
-  // review and Confirm, since it has no hover.
-  // Each task decides whether it builds on click now (place mode, anchor set):
+  // Construction follows ExAV's controllers with a mouse: the ghost or removal
+  // highlight follows the pointer and a left click builds or removes at once
+  // (StructPlacementController, PlatformController, RailRoadController,
+  // RectSelectorController, MountainController ...). Touch keeps tap, review
+  // and Confirm, since it has no hover.
+  // Each task decides whether it acts on click now (anchor set when needed):
   // when it does not, the click picks as for touch (lib/placement-hover.ts).
   type MousePlacement={hoverPlacement(target?:any):void;placeAt(target:any):boolean};
+  const railTools=['road','build','slope','bridge','girder','tunnel','speed','stationary','pole','signal','garage'];
+  // Two-point TrackControls tasks: the B end follows the pointer once A is set.
+  const lineTool=()=>railTools.includes(tool)&&tool!=='slope';
   function placementControls():MousePlacement|undefined{
     if(tool==='city')return cityControls;
     if(tool==='stadium')return stadiumControls;
     if(tool==='station')return stationControls;
     if(tool==='land')return landControls;
-    if(tool==='stationary'||tool==='signal'||tool==='pole'||tool==='speed')return railControls?.hoverPlacement&&railControls as MousePlacement;
+    if(tool==='remove')return removeControls;
+    if(tool==='terrain')return cornerControls;
+    if(railTools.includes(tool))return railControls?.hoverPlacement&&railControls as MousePlacement;
   }
-  function placementTarget(p:{x:number;y:number}){
+  function placementTarget(p:{x:number;y:number},event:PointerEvent){
     if(tool==='land')return landTarget(p);
-    if(tool==='stationary'||tool==='signal'||tool==='pole'||tool==='speed')return railTarget(p);
-    const automatic=tool==='city'?cityControls?.usesAutomaticPick():tool==='stadium'?stadiumControls?.usesAutomaticPick():stationControls?.usesAutomaticPick();
-    return automatic?renderer?.pickLocation(p,tool==='station'?stationControls?.pickPolicy()??{kind:'ground'}:{kind:'ground'}):tileAt(p,railLevel,camera,width,height,space);
+    if(tool==='remove')return removeTarget(p);
+    if(tool==='terrain')return cornerTarget(event);
+    if(tool==='stadium')return stadiumTarget(p);
+    if(tool==='station')return stationTarget(p);
+    if(railTools.includes(tool))return railTarget(p);
+    return cityControls?.usesAutomaticPick()?renderer?.pickLocation(p,{kind:'ground'}):tileAt(p,railLevel,camera,width,height,space);
   }
-  function placeWithMouse(p:{x:number;y:number}){
-    const controls=placementControls(),target=controls&&placementTarget(p);
+  function placeWithMouse(p:{x:number;y:number},event:PointerEvent){
+    const controls=placementControls(),target=controls&&placementTarget(p,event);
     return !!target&&controls!.placeAt(target);
+  }
+  // PlacementController.isSelectable: ground while placing, the stadium itself while removing.
+  function stadiumTarget(p:{x:number;y:number}){
+    if(stadiumControls?.removing()){const hit=renderer?.pick(p,camera.zoom);return hit?{...hit.position}:undefined;}
+    return stadiumControls?.usesAutomaticPick()?renderer?.pickLocation(p,{kind:'ground'}):tileAt(p,railLevel,camera,width,height,space);
+  }
+  function stationTarget(p:{x:number;y:number}){
+    const selected=stationControls?.isRemoving()?renderer?.pick(p,camera.zoom):undefined;
+    return selected&&(selected.kind==='station'||selected.kind==='railway'&&selected.component==='platform')?{...selected.position}:stationControls?.usesAutomaticPick()?renderer?.pickLocation(p,stationControls?.pickPolicy()??{kind:'ground'}):tileAt(p,railLevel,camera,width,height,space);
+  }
+  function removeTarget(p:{x:number;y:number}){
+    const pick=removeControls?.pickMode();
+    return pick==='object'?renderer?.pick(p,camera.zoom):pick==='auto'?renderer?.pickLocation(p,{kind:'railOrGround'}):tileAt(p,removeLevel,camera,width,height,space);
   }
   function landTarget(p:{x:number;y:number}){
     const policy=landControls?.pickPolicy()??{kind:'ground'};
@@ -382,15 +406,22 @@
     cornerSelection=target.position;
     cornerPicked={...target,painting:true};
   }
-  function pickCorner(event:PointerEvent,append:boolean){
+  function cornerTarget(event:PointerEvent):CornerTarget|undefined{
     const p=point(event),read=view.read;if(!read?.terrain)return;
     const world={x:(p.x-width/2)/camera.zoom+camera.x,y:(p.y-height/2)/camera.zoom+camera.y};
     const intersection=paintingMode();
     const position=intersection?pickTerrainIntersection(read,world,heightCut):pickTerrainStrategy(read,world,heightCut,terrainStrategy);if(!position)return;
-    if(intersection)cornerSelection=position;
     const projected=space.project(position);
-    const next={position,offsetX:intersection?null:Math.max(0,Math.min(31,Math.floor(world.x-projected.x))),offsetY:intersection?null:Math.max(-32,Math.min(32,Math.floor(world.y-projected.y))),reverse:event.ctrlKey,soft:event.shiftKey,append};
-    cornerPicked=next;
+    return {position,offsetX:intersection?null:Math.max(0,Math.min(31,Math.floor(world.x-projected.x))),offsetY:intersection?null:Math.max(-32,Math.min(32,Math.floor(world.y-projected.y))),
+      // Shift reverses a painted intersection, as it does a painting stroke (paintTarget).
+      reverse:intersection?event.shiftKey:event.ctrlKey,soft:!intersection&&event.shiftKey};
+  }
+  // MountainController and TerraceController act on the clicked corner at once
+  // (onClick): a mouse click applies a single-corner change; touch reviews it.
+  function pickCorner(event:PointerEvent,append:boolean){
+    const next=cornerTarget(event);if(!next)return;
+    if(paintingMode())cornerSelection=next.position;
+    cornerPicked={...next,append,place:event.pointerType==='mouse'};
   }
   // Pans while the truncated distance from the press exceeds 5 px, by the factor sampled at the press;
   // back within 5 px the view stays where the last pan left it (source scrollByDrag).
@@ -429,25 +460,20 @@
     if (landProbe) { const at = renderer?.pickLocation(p, { kind: 'ground' }); if (at) onlandprobe?.(at); return; }
     if(deploymentPicking&&!blocked){const location=renderer?.pickLocation(p,{kind:'railOrGround'});if(location)ondeploymentpick(location);}
     else if (tool === 'inspect') { onselect(renderer?.pick(p, camera.zoom)); }
-    else if(tool==='terrain'&&!blocked&&!panel)pickCorner(event,false);
-    else if(railway&&event.pointerType==='mouse'&&!blocked&&!panel&&placeWithMouse(p)){}
+    else if(tool==='terrain'&&!blocked&&!panel){if(!(event.pointerType==='mouse'&&placeWithMouse(p,event)))pickCorner(event,false);}
+    else if(railway&&event.pointerType==='mouse'&&!blocked&&!panel&&placeWithMouse(p,event)){}
     else if(railway&&tool==='land'&&!blocked&&!panel){const target=landTarget(p);if(target)landPicked=target;}
     else if(railway&&tool==='city'&&!blocked&&!panel){cityPicked=cityControls?.usesAutomaticPick()?renderer?.pickLocation(p,{kind:'ground'}):tileAt(p,railLevel,camera,width,height,space);}
-    // PlacementController.isSelectable: ground while placing, the stadium itself while removing.
-    else if(railway&&tool==='stadium'&&!blocked&&!panel){const hit=stadiumControls?.removing()?renderer?.pick(p,camera.zoom):undefined;
-      stadiumPicked=hit?{...hit.position}:stadiumControls?.removing()?undefined:stadiumControls?.usesAutomaticPick()?renderer?.pickLocation(p,{kind:'ground'}):tileAt(p,railLevel,camera,width,height,space);}
-    else if(railway&&tool==='station'&&!blocked&&!panel){
-      const selected=stationControls?.isRemoving()?renderer?.pick(p,camera.zoom):undefined;
-      stationPicked=selected&&(selected.kind==='station'||selected.kind==='railway'&&selected.component==='platform')?{...selected.position}:stationControls?.usesAutomaticPick()?renderer?.pickLocation(p,stationControls?.pickPolicy()??{kind:'ground'}):tileAt(p,railLevel,camera,width,height,space);
-    }
+    else if(railway&&tool==='stadium'&&!blocked&&!panel)stadiumPicked=stadiumTarget(p);
+    else if(railway&&tool==='station'&&!blocked&&!panel)stationPicked=stationTarget(p);
     else if(railway&&tool==='remove'&&!blocked&&!panel){
-      const pick=removeControls?.pickMode();
-      removePicked=pick==='object'?renderer?.pick(p,camera.zoom):pick==='auto'?renderer?.pickLocation(p,{kind:'railOrGround'}):tileAt(p,removeLevel,camera,width,height,space);
+      removePicked=removeTarget(p);
       if(!removePicked)removeControls?.cancelDraft();
     }
-    else if(railway&&(tool==='road'||tool==='build'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='signal'||tool==='garage')&&!blocked&&!panel){
+    else if(railway&&railTools.includes(tool)&&!blocked&&!panel){
       const picked=railTarget(p);
-      if((tool==='build'||tool==='road')&&picked)railControls?.pickPosition?.(picked,event.shiftKey);else railPicked=picked;
+      // A mouse click on the B end builds or removes the quoted line at once.
+      if(tool!=='slope'&&picked)railControls?.pickPosition?.(picked,event.shiftKey,event.pointerType==='mouse');else railPicked=picked;
     }
     else if (!blocked && !panel && !uncertain) { void chooseTarget(tileAt(p,level,camera,width,height,space)); }
     dirty = true;

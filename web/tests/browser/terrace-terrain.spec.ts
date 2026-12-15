@@ -1,6 +1,8 @@
 import { assertExact } from './assertions.ts';
 import { expect,test,type Page } from './fixtures.ts';
 import { canonicalState,closePanel,openPanel,ready } from './browser-helpers.ts';
+// Touch keeps tap, review and Confirm; a mouse click applies a terrace change at once.
+test.use({hasTouch:true});
 const compat='protocolVersion=18&contentVersion=terrain-content-1';
 const state=canonicalState;
 const save=async(page:Page)=>(await page.request.get('/api/saves/download')).body();
@@ -58,9 +60,10 @@ test('terrace map ray selects backed-up voxel; Escape and panels clear review, p
  await page.goto('/');await ready(page);const original=await save(page);const peer=await browser.newPage();
  try{
   await empty(page);await slope(page);const canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','terrace'));
-  const p=await pixel(page,20,20);await page.mouse.click(p.x,p.y);await expect(page.getByTestId('corner-status')).toContainText('change is legal');
-  await confirm(page).click();await expect.poll(async()=>Buffer.from(JSON.parse((await save(page)).toString()).packedTerrain.cells,'base64')[610]).toBe(130);
-  await page.getByLabel('Terrain action',{exact:true}).selectOption('removeTerrace');await page.mouse.click(p.x,p.y);
+  // TerraceController.onClick: a mouse click places the terrace at once; a tap reviews it.
+  const p=await pixel(page,20,20);await page.mouse.click(p.x,p.y);
+  await expect.poll(async()=>Buffer.from(JSON.parse((await save(page)).toString()).packedTerrain.cells,'base64')[610]).toBe(130);
+  await page.getByLabel('Terrain action',{exact:true}).selectOption('removeTerrace');await page.touchscreen.tap(p.x,p.y);
   await expect(page.getByTestId('corner-position')).toContainText('20, 20, 1');await expect(confirm(page)).toBeEnabled();
   await page.keyboard.press('Escape');await expect(confirm(page)).toBeDisabled();
   await terraceTarget(page,'removeTerrace');await openPanel(page,'help');await closePanel(page);await expect(confirm(page)).toBeDisabled();
@@ -101,7 +104,8 @@ test('two map corners select terrace batch; Escape clears review and peer confli
  await page.goto('/');await ready(page);const original=await save(page),peer=await browser.newPage();
  try{
   await empty(page);await slope(page);await page.getByRole('checkbox',{name:'Place terraces in a rectangle',exact:true}).check();const before=await save(page);const canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','terrace-batch'));
-  const a=await pixel(page,20,20),b=await pixel(page,21,21);await page.mouse.click(a.x,a.y);await expect(confirm(page)).toBeDisabled();await page.mouse.click(b.x,b.y);
+  // Taps review the rectangle; with a mouse the second click would place it.
+  const a=await pixel(page,20,20),b=await pixel(page,21,21);await page.touchscreen.tap(a.x,a.y);await expect(confirm(page)).toBeDisabled();await page.touchscreen.tap(b.x,b.y);
   await expect(page.getByTestId('terrace-batch-count')).toHaveText('Terraces to place: 4');await assertExact(await save(page),before,"await save(page)");
 
   await page.keyboard.press('Escape');await expect(confirm(page)).toBeDisabled();await batchTarget(page);
@@ -124,8 +128,10 @@ test('bare ground map targeting places a terrace directly and removes it back to
  await page.goto('/');await ready(page);const original=await save(page);
  try{
   await empty(page);await tool(page);await assertExact((await state(page)).terrain.occupants,[],"(await state(page)).terrain.occupants");const before=await save(page);
-  const p=await pixel(page,20,20);await page.mouse.click(p.x,p.y);await expect(page.getByTestId('corner-position')).toContainText('20, 20, 1');await expect(confirm(page)).toBeEnabled();await assertExact(await save(page),before,"await save(page)");
-  await confirm(page).click();await expect.poll(async()=>(await state(page)).terrain.occupants.filter((o:any)=>o.kind==='terrace').length).toBe(1);
+  // A tap reviews the terrace without changing the world; a mouse click places it at once.
+  const p=await pixel(page,20,20);await page.touchscreen.tap(p.x,p.y);await expect(page.getByTestId('corner-position')).toContainText('20, 20, 1');await expect(confirm(page)).toBeEnabled();await assertExact(await save(page),before,"await save(page)");
+  await page.keyboard.press('Escape');await expect(confirm(page)).toBeDisabled();
+  await page.mouse.click(p.x,p.y);await expect.poll(async()=>(await state(page)).terrain.occupants.filter((o:any)=>o.kind==='terrace').length).toBe(1);
   const terrace=await save(page);await page.reload();await ready(page);await assertExact(await save(page),terrace,"await save(page)");await tool(page);await terraceTarget(page,'removeTerrace');await confirm(page).click();
   await expect.poll(async()=>Buffer.from(JSON.parse((await save(page)).toString()).packedTerrain.cells,'base64')[610]).toBe(65);
   const current=await state(page);expect(current.terrain.occupants[0].kind).toBe('mountain');await assertExact([current.terrain.occupants[0].ne,current.terrain.occupants[0].se,current.terrain.occupants[0].sw,current.terrain.occupants[0].nw],[0,0,0,0],"[current.terrain.occupants[0].ne,current.terrain.occupants[0].se,current.terrain.occupants[0].sw,current.");

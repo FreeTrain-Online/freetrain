@@ -101,6 +101,9 @@ export async function ready(page: Page, language = 'en') {
 export async function closePanel(page: Page) {
   const close = page.locator('.primary-panel .panel-title button:last-child');
   if (await close.count()) await close.click();
+  // Help → Player's manual opens a modal manual dialog instead of a panel (b9f7a119).
+  const manual = page.locator('.decision-dialog:has(iframe)');
+  if (await manual.count()) { await manual.locator('.panel-footer button.primary').click(); await expect(manual).toHaveCount(0); }
 }
 // The height cut is set only from the map navigation button's slider (owner direction 14 December).
 export async function setHeightCut(page: Page, level: number) {

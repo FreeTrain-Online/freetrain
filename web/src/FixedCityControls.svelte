@@ -36,9 +36,9 @@
  function edit(){reset();}
  // ExAV MultiSelectorController: onMouseMove moves the alpha-blended ghost with
  // the pointer and onClick builds at once. A mouse hover quotes the footprint
- // under the pointer and a left click builds it; touch and typed coordinates
- // keep the explicit Check/Confirm review.
- const hover=createPlacementHover({placing:()=>!blocked&&action==='place',key:()=>hoverKey,
+ // under the pointer and a left click builds (or, for a half building, removes)
+ // it; touch and typed coordinates keep the explicit Check/Confirm review.
+ const hover=createPlacementHover({placing:()=>!blocked,key:()=>hoverKey,
   clear:reset,
   quote:(p,key,place)=>{reset();hoverKey=key;x=p.x;y=p.y;detectCoordinates=false;if(autoLevel)level=p.z;
    if(place)void check(true);else hoverTimer=setTimeout(()=>void check(),40);},
@@ -92,7 +92,7 @@
  <label><input type="checkbox" bind:checked={autoLevel} onchange={()=>{detectCoordinates=true;edit();}}/>{text.railAutoLevel}</label>
  <button type="button" onclick={()=>{reset();onpick();}}>{text.cityPick}</button>
  </fieldset>
- <p class="hint">{text.cityHelp}</p>
+ <p class="hint">{text.cityHelp}</p>{#if action==='remove'}<p class="hint">{text.removalHoverHelp}</p>{/if}
  {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.stationCheck}</button>{/if}
  </form>
  <p role="status" data-testid="city-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.cityMissing:result?result.legal?text.cityLegal:text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:text.cityPick}</p>

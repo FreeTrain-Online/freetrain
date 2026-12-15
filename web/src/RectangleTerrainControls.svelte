@@ -2,6 +2,7 @@
   import {constructionFence,currentQuote} from './lib/quote-validity.ts';
   import { railwayRevision } from './lib/railway-edit.ts';
   import { untrack } from 'svelte';
+  import { createPlacementHover, placementKey } from './lib/placement-hover.ts';
   import type { CornerTerrainQuery, CornerTerrainPreview, Position } from './generated/contracts.ts';
   import type { ShellModel, ShellState } from './lib/shell-model.ts';
   import { messages } from './lib/localization.ts';
@@ -17,6 +18,7 @@
   let anchorFence:string|undefined;
   let requestFence=$state<string>();
   let version=0,request:AbortController|undefined;
+  let hoverKey='',hoverTimer:ReturnType<typeof setTimeout>|undefined;
   type ForestChoice={binding:{packId:string;contributionId:string};species:string;variant:string};
   let forestChoices=$state<ForestChoice[]>([]),species=$state('cedar'),variant=$state('natural');
   const speciesLabels={cedar:'treeCedar',pine:'treePine',camphor:'treeCamphor',maple:'treeMaple',ginkgo:'treeGinkgo',beech:'treeBeech'} as const;
@@ -24,10 +26,23 @@
   $effect(()=>{if(!authoring)return;const controller=new AbortController();void fetch('/api/worlds/generated/forests',{signal:controller.signal}).then(r=>r.ok?r.json():[]).then(rows=>{if(!controller.signal.aborted)forestChoices=rows;}).catch(()=>{});return()=>controller.abort();});
   const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||uncertain||authoring&&!view.read?.terrain?.constructionMode);
   export function cancelDraft(){if(anchor||status!=='idle'){clear();onreset();return true;}return false;}
-  function reset(){requestFence=undefined;version++;request?.abort();query=undefined;result=undefined;status='idle';uncertain=false;onpreview(undefined);}
+  function reset(){clearTimeout(hoverTimer);hoverKey='';requestFence=undefined;version++;request?.abort();query=undefined;result=undefined;status='idle';uncertain=false;onpreview(undefined);}
   function clear(){anchor=undefined;anchorFence=undefined;reset();}
-  async function check(mode=action,profile=soft){
-    if(blocked||authoring&&action==='plantForest'&&!selectedForest)return;reset();const id=version,read=view.read;if(!read?.terrain)return;
+  type Target={position:Position;reverse:boolean;soft?:boolean};
+  const mode=(p:Target)=>!authoring&&!terrace&&p.reverse?'repair':action,profile=(p:Target)=>!authoring&&!terrace&&(!!p.soft||soft);
+  // ExAV RectSelectorController: after the anchor click the rectangle follows
+  // the mouse (onMouseMove) and the next click applies it (onRectSelected). With
+  // a mouse the far corner's quote follows the pointer and a left click applies
+  // it; touch and typed corners keep Check/Confirm.
+  const hover=createPlacementHover<Target>({placing:()=>!blocked&&!!anchor,key:()=>hoverKey,
+    clear:()=>{reset();if(anchor)onpreview(anchor);},
+    quote:(p,key,place)=>{reset();hoverKey=key;endX=p.position.x;endY=p.position.y;
+      if(place)void check(mode(p),profile(p),true);else hoverTimer=setTimeout(()=>void check(mode(p),profile(p)),40);},
+    ready:()=>status==='ready'&&!!result?.legal,commit:()=>void commit()},
+    p=>`${placementKey(p.position)}/${mode(p)}/${profile(p)}`);
+  export const hoverPlacement=hover.hover,placeAt=hover.place;
+  async function check(mode=action,profile=soft,place=false){
+    if(blocked||authoring&&action==='plantForest'&&!selectedForest)return;const key=hoverKey;reset();hoverKey=key;const id=version,read=view.read;if(!read?.terrain)return;
     if(![x,y,z,endX,endY].every(Number.isSafeInteger)){status='failed';return;}
     const target:CornerTerrainQuery={expectedWorldEpoch:read.worldEpoch,expectedMinute:read.tick,expectedGeometryRevision:railwayRevision(read)!,
       position:{x,y,z},action:mode,offsetX:null,offsetY:null,stroke:null,rectangle:{end:{x:endX,y:endY,z},soft:authoring||terrace?false:profile},...(authoring&&mode==='plantForest'&&selectedForest?{forest:{packId:selectedForest.binding.packId,contributionId:selectedForest.binding.contributionId,recipeId:selectedForest.binding.contributionId}}:{})};
@@ -36,12 +51,13 @@
       const preview=await model.previewCorner(target,request.signal);
       if(id!==version||read.worldEpoch!==view.read?.worldEpoch||!currentQuote(view.read,target))return;
       query=target;result=preview;status='ready';onpreview(target.position,authoring||terrace?undefined:target.rectangle!.end,authoring||terrace?[...preview.changes.map(c=>({position:c.position,skipped:false})),...preview.skipped.map(c=>({position:c.position,skipped:true}))]:undefined);
+      if(place&&preview.legal)await commit();
     }catch{if(id===version)status='failed';}
   }
   function pick(p:NonNullable<typeof picked>){
     if(blocked)return;
     if(!anchor){reset();x=p.position.x;y=p.position.y;z=p.position.z;anchor={x,y,z};anchorFence=constructionFence(view.read);onpreview(anchor);}
-    else {endX=p.position.x;endY=p.position.y;anchor=undefined;void check(!authoring&&!terrace&&p.reverse?'repair':action,!authoring&&!terrace&&(p.soft||soft));}
+    else {endX=p.position.x;endY=p.position.y;anchor=undefined;void check(mode(p),profile(p));}
   }
   async function commit(){
     if(blocked||status!=='ready'||!result?.legal||!query)return;
@@ -61,10 +77,10 @@
     }
     if(view.connection!=='ready'||view.role==='observer'||authoring&&!view.read?.terrain?.constructionMode)clear();
   });
-  $effect(()=>()=>{version++;request?.abort();onpreview(undefined);});
+  $effect(()=>()=>{clearTimeout(hoverTimer);version++;request?.abort();onpreview(undefined);});
 </script>
 <section aria-label={terrace?text.terraceBatch:authoring?text.authoringDecorations:text.rectangleTool}>
-  <h2>{terrace?text.terraceBatch:authoring?text.authoringDecorations:text.rectangleTool}</h2><p class="hint">{terrace?text.terraceBatchHelp:authoring?text.authoringDecorationsHelp:text.rectangleHelp}</p>
+  <h2>{terrace?text.terraceBatch:authoring?text.authoringDecorations:text.rectangleTool}</h2><p class="hint">{terrace?text.terraceBatchHelp:authoring?text.authoringDecorationsHelp:text.rectangleHelp}</p><p class="hint">{text.selectionAnchorHelp}</p>
   <form onsubmit={event=>{event.preventDefault();anchor=undefined;void check();}}>
     {#if terrace}<p>{text.placeTerrace}</p>{:else}<label>{text.cornerAction}<select aria-label={text.cornerAction} bind:value={action} disabled={blocked} onchange={clear}>{#if authoring}<option value="plantForest">{text.plantForest}</option><option value="placeCreek">{text.placeCreek}</option>{:else}<option value="raise">{text.rectangleRaise}</option><option value="lower">{text.rectangleLower}</option><option value="repair">{text.rectangleRepair}</option>{/if}</select></label>{/if}
     {#if authoring&&action==='plantForest'}

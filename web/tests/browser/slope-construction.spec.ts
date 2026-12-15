@@ -1,7 +1,7 @@
 import { assertExact, waitForExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Browser,type Page } from './fixtures.ts';
-import { closePanel,openPanel,ready,canonicalState as state } from './browser-helpers.ts';
+import { ready,setHeightCut,canonicalState as state } from './browser-helpers.ts';
 const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
 
 async function save(p:Page){return(await p.request.get('/api/saves/download')).body();}
@@ -17,11 +17,11 @@ async function target(p:Page,x=30,y=27,z=1,d=2,ja=false){
  await p.getByRole('button',{name:ja?'勾配をプレビュー':'Preview slope',exact:true}).click();
 }
 async function confirm(p:Page,ja=false){await p.getByRole('button',{name:ja?'勾配の変更を確定':'Confirm slope change',exact:true}).click();await expect(p.getByTestId('slope-base')).toHaveCount(0);await expect(p.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');}
-async function click(p:Page,x:number,y:number,z:number){
+async function click(p:Page,x:number,y:number,z:number,how:'click'|'move'|'tap'='click'){
  const q=await p.locator('canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});
- await p.mouse.click(q.x,q.y);
+ if(how==='tap')await p.touchscreen.tap(q.x,q.y);else if(how==='move')await p.mouse.move(q.x,q.y);else await p.mouse.click(q.x,q.y);
 }
-async function cut(p:Page,z:number){await openPanel(p,'view');await p.getByLabel('Height cut',{exact:true}).fill(String(z));await closePanel(p);await expect(p.locator('canvas')).toHaveAttribute('data-terrain-cut',String(z));}
+async function cut(p:Page,z:number){await setHeightCut(p,z);await expect(p.locator('canvas')).toHaveAttribute('data-terrain-cut',String(z));}
 async function track(p:Page,from:number[],to:number[],z:number){
  if(await p.getByRole('button',{name:'Preview route',exact:true}).count()===0)await p.getByRole('button',{name:'Track',exact:true}).click();
  for(const [name,value] of [['Start X',from[0]],['Start Y',from[1]],['End X',to[0]],['End Y',to[1]],['Track level',z]] as const)await p.getByLabel(name,{exact:true}).fill(String(value));
@@ -86,10 +86,11 @@ test('map slope preview/cancel and flat-to-slope-to-elevated network synchronize
   await peer.goto('/');await ready(peer);const before=await state(page),bytes=await save(page),canvas=page.locator('canvas');await canvas.evaluate(el=>el.dataset.instance='slope-canvas');
   const camera=await canvas.getAttribute('data-camera');await canvas.focus();await page.keyboard.press('s');
   const slopeButton=page.getByRole('button',{name:'Slope',exact:true});await expect(slopeButton).toHaveAttribute('aria-pressed','true');await expect(slopeButton).toHaveAttribute('aria-keyshortcuts','S');
-  await page.keyboard.press('s');await expect(slopeButton).toHaveAttribute('aria-pressed','true');await click(page,30,27,1);
+  await page.keyboard.press('s');await expect(slopeButton).toHaveAttribute('aria-pressed','true');await click(page,30,27,1,'move');
   await expect(page.getByTestId('slope-status')).toContainText('route is legal');await expect(canvas).toHaveAttribute('data-slope-ghost-cells','8');await expect(page.getByTestId('slope-cost')).toContainText('40,000,000');
   await assertExact(await save(page),bytes,"await save(page)");
-  await page.getByRole('button',{name:'Cancel preview',exact:true}).click();await assertExact(await save(page),bytes,"await save(page)");await expect(canvas).toHaveAttribute('data-slope-ghost-cells','0');
+  // Leaving the map drops the hover quote.
+  await page.mouse.move(0,0);await assertExact(await save(page),bytes,"await save(page)");await expect(canvas).toHaveAttribute('data-slope-ghost-cells','0');
   await target(page);await confirm(page);await expect(canvas).toHaveAttribute('data-ruleset','mixed-railway-1');await ready(peer);await expect(peer.locator('canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');
   await expect(page.getByRole('button',{name:'Modify terrain',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Modify terrain',exact:true})).toBeEnabled();await expect(page.getByRole('button',{name:'Modify terrain',exact:true})).toHaveAttribute('title','Modify terrain (G)');
   await canvas.focus();await page.keyboard.press('g');await expect(page.getByRole('button',{name:'Modify terrain',exact:true})).toHaveAttribute('aria-pressed','true');await page.keyboard.press('s');await expect(slopeButton).toHaveAttribute('aria-pressed','true');
@@ -104,8 +105,9 @@ test('map slope preview/cancel and flat-to-slope-to-elevated network synchronize
   await page.reload();await ready(page);await assertExact(await save(page),captured,"await save(page)");
   await page.getByRole('button',{name:'Slope',exact:true}).click();await page.getByLabel('Track action',{exact:true}).selectOption('remove');
   // The upper paired filler at the lower end has no visible artwork but is a valid map target.
-  await click(page,30,27,2);await expect(page.getByTestId('slope-base')).toContainText('30, 27, 1 → 2');await expect(page.getByLabel('Base / selected level',{exact:true})).toHaveValue('2');
-  await confirm(page);expect((await state(page)).mixed.slopes).toHaveLength(0);expect((await state(page)).mixed.voxels.filter((v:any)=>v.traffic?.rail)).toHaveLength(6);
+  // SlopeRailRoadController.onClick removes the ramp under the pointer at once.
+  await click(page,30,27,2,'move');await expect(page.getByTestId('slope-base')).toContainText('30, 27, 1 → 2');await expect(page.getByLabel('Base / selected level',{exact:true})).toHaveValue('2');
+  await click(page,30,27,2);await expect.poll(async()=>(await state(page)).mixed.slopes.length).toBe(0);expect((await state(page)).mixed.voxels.filter((v:any)=>v.traffic?.rail)).toHaveLength(6);
   const clock=(await state(page)).tick;await page.getByRole('button',{name:'Run',exact:false}).first().click();await expect.poll(async()=>(await state(page)).paused).toBe(false);
   await page.getByLabel('Track action',{exact:true}).selectOption('lay');await target(page,30,22);await expect(page.getByTestId('slope-status')).toContainText('route is legal');await page.getByRole('button',{name:'Cancel preview',exact:true}).click();await expect.poll(async()=>BigInt((await state(page)).tick)>BigInt(clock)).toBe(true);expect((await state(page)).paused).toBe(false);
  }finally{await replace(page,original);await context.close();}
@@ -169,7 +171,7 @@ test('Japanese narrow DPR2 slope task supports keyboard, map removal, Escape and
   await expect(page.getByTestId('slope-cost')).toBeInViewport();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'勾配の変更を確定',exact:true})).toBeDisabled();
   await target(page,30,27,1,6,true);await confirm(page,true);const bytes=await save(page);await page.reload();await ready(page,'ja');await assertExact(await save(page),bytes,"await save(page)");
-  await page.getByRole('button',{name:'勾配線路',exact:true}).click();await page.getByLabel('線路の操作',{exact:true}).selectOption('remove');await click(page,30,27,2);await expect(page.getByTestId('slope-base')).toContainText('30, 27, 1');await confirm(page,true);expect((await state(page)).mixed.voxels).toHaveLength(0);
+  await page.getByRole('button',{name:'勾配線路',exact:true}).click();await page.getByLabel('線路の操作',{exact:true}).selectOption('remove');await click(page,30,27,2,'tap');await expect(page.getByTestId('slope-base')).toContainText('30, 27, 1');await confirm(page,true);expect((await state(page)).mixed.voxels).toHaveLength(0);
  }finally{const s=await state(page);await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:original});await context.close();}
 });
 

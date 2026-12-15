@@ -12,7 +12,7 @@
   import { coordinateFields } from './lib/dev-mode.ts';
   import { specialStructures } from './lib/building-catalog.ts';
   import ObjectProvenance from './ObjectProvenance.svelte';
-  let {model,view,picked,onpreview,onreset,onmode,paintState,onpaintstop,onadjust}: {model:ShellModel;view:ShellState;picked?:{position:Position;offsetX:number|null;offsetY:number|null;reverse:boolean;append?:boolean;painting?:boolean;soft?:boolean};onpreview:(p:Position|undefined,end?:Position,sites?:{position:Position;skipped:boolean}[])=>void;onreset:()=>void;onmode:(rectangle:boolean,strategy?:string)=>void;paintState:PaintState;onpaintstop:()=>void;onadjust:(p:Position,direction:'raise'|'lower',continuous:boolean)=>void}=$props();
+  let {model,view,picked,onpreview,onreset,onmode,paintState,onpaintstop,onadjust}: {model:ShellModel;view:ShellState;picked?:{position:Position;offsetX:number|null;offsetY:number|null;reverse:boolean;append?:boolean;painting?:boolean;soft?:boolean;place?:boolean};onpreview:(p:Position|undefined,end?:Position,sites?:{position:Position;skipped:boolean}[])=>void;onreset:()=>void;onmode:(rectangle:boolean,strategy?:string)=>void;paintState:PaintState;onpaintstop:()=>void;onadjust:(p:Position,direction:'raise'|'lower',continuous:boolean)=>void}=$props();
   let scope=$state<'rectangle'|'terrace'|'authoring'|'paint'>('paint');
   let terraceBatch=$state(false);
   let modeReview=$state(false);
@@ -26,7 +26,12 @@
     if(accepted)modeReview=false;else if(view.feedback==='unresolved')modeUncertain=true;
   }
   $effect(()=>{if(modeFence&&(modeFence!==constructionFence(view.read)||view.role!=='owner'||view.connection!=='ready')){modeReview=false;modeFence=undefined;onreset();}});
-  let rectangleControls=$state<{cancelDraft:()=>boolean}>();
+  let rectangleControls=$state<{cancelDraft:()=>boolean;hoverPlacement:(target?:{position:Position;reverse:boolean;soft?:boolean})=>void;placeAt:(target:{position:Position;reverse:boolean;soft?:boolean})=>boolean}>();
+  // Rectangle scopes follow the mouse from their anchor (RectangleTerrainControls);
+  // single-corner scopes act on the click itself (MapView.pickCorner).
+  const rectangleScope=$derived(!modeReview&&(scope==='rectangle'||scope==='authoring'||scope==='terrace'&&terraceBatch));
+  export function hoverPlacement(target?:{position:Position;reverse:boolean;soft?:boolean}){if(rectangleScope)rectangleControls?.hoverPlacement(target);}
+  export function placeAt(target:{position:Position;reverse:boolean;soft?:boolean}){return rectangleScope&&!!rectangleControls?.placeAt(target);}
   const text=$derived(messages[view.locale]);
   let x=$state(0),y=$state(0),z=$state(1),action=$state<'raise'|'lower'>('raise'),terraceAction=$state<'placeTerrace'|'removeTerrace'|'placeCut'|'removeCut'>('placeTerrace');
   let result=$state<CornerTerrainPreview>(),query:CornerTerrainQuery|undefined;
@@ -54,6 +59,8 @@
       const preview=await model.previewCorner(target,request.signal);
       if(id!==version||read.worldEpoch!==view.read?.worldEpoch||!currentQuote(view.read,target))return;
       query=target;result=preview;status='ready';onpreview(preview.position);
+      // A painted intersection stays selected for Raise corner / Lower corner.
+      if(p?.place&&preview.legal)await commit(scope==='paint');
     }catch{if(id===version)status='failed';}
   }
   function adjust(direction:'raise'|'lower',continuous:boolean){
@@ -82,12 +89,12 @@
     event.preventDefault();if(!event.repeat)beginHold(direction);
   }
   function releaseKey(event:KeyboardEvent){if(event.key==='Enter'||event.key===' '){event.preventDefault();releaseHold();}}
-  async function commit(){
+  async function commit(keepSelection=false){
     if(blocked||status!=='ready'||!result?.legal||!query)return;
     const id=version,target=query;submitting=true;
     const accepted=await model.send({kind:'editCorner',query:target});
     submitting=false;if(id!==version)return;
-    if(accepted){clear();onreset();}
+    if(accepted){if(keepSelection)reset();else{clear();onreset();}}
     else if(view.feedback==='unresolved')uncertain=true;
     else {status='stale';result=undefined;onpreview(undefined);}
   }
@@ -126,7 +133,7 @@
 {:else}
 <section aria-label={text.terrainTool}>
   <h2>{scope==='paint'?text.terrainPaint:scope==='terrace'?text.terraceTool:text.terrainTool}</h2>
-  <p class="hint">{scope==='paint'?text.terrainPaintHelp:text.terraceHelp}</p>
+  <p class="hint">{scope==='paint'?text.terrainPaintHelp:text.terraceHelp}</p>{#if scope==='terrace'}<p class="hint">{text.cornerClickHelp}</p>{/if}
   {#if scope==='paint'}
     <div class="form-actions">
       {#each ['raise','lower'] as direction}
@@ -162,7 +169,7 @@
     <ul class="corner-changes">{#each result.changes as c}<li>{c.position.x}, {c.position.y}: {c.beforeGround} [{c.beforeNE},{c.beforeSE},{c.beforeSW},{c.beforeNW}] → {c.afterGround} [{c.afterNE},{c.afterSE},{c.afterSW},{c.afterNW}]{#if c.losesForest} · {text.cornerForestLoss}{/if}{#if c.losesOwnership} · {text.cornerOwnershipLoss}{/if}</li>{/each}</ul>
   {/if}
   {#if !['idle','waiting','accepted'].includes(view.feedback)}<p>{text[view.feedback]}</p>{/if}
-  <div class="form-actions"><button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={commit}>{text.confirmTerrain}</button><button disabled={view.pending||!result} onclick={()=>{clear();onreset();}}>{text.cancelPreview}</button></div>
+  <div class="form-actions"><button class="primary" disabled={blocked||status!=='ready'||!result?.legal} onclick={()=>commit()}>{text.confirmTerrain}</button><button disabled={view.pending||!result} onclick={()=>{clear();onreset();}}>{text.cancelPreview}</button></div>
 </section>
 
 {/if}

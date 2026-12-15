@@ -1,7 +1,7 @@
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
-import { closePanel,openPanel,openTask,ready,canonicalState as state } from './browser-helpers.ts';
+import { closePanel,openPanel,openTask,ready,setHeightCut,canonicalState as state } from './browser-helpers.ts';
 const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
 const tunnel='{3E66FC7A-2B58-4182-8A8E-2D5A01BE78E5}';
 
@@ -32,9 +32,11 @@ async function target(p:Page,from=[30,27],to=[34,27],z=2,ja=false){
  await p.getByRole('button',{name:ja?'経路をプレビュー':'Preview route',exact:true}).click();
 }
 async function confirm(p:Page,ja=false){await p.getByRole('button',{name:ja?'トンネルの変更を確定':'Confirm tunnel change',exact:true}).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);await expect(p.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');}
-async function cut(p:Page,z:number){await openPanel(p,'view');await p.getByLabel('Height cut',{exact:true}).fill(String(z));await closePanel(p);await expect(p.locator('canvas')).toHaveAttribute('data-terrain-cut',String(z));}
-async function click(p:Page,x:number,y:number,z:number){
- const q=await p.locator('canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});await p.mouse.click(q.x,q.y);
+async function cut(p:Page,z:number){await setHeightCut(p,z);await expect(p.locator('canvas')).toHaveAttribute('data-terrain-cut',String(z));}
+// Touch keeps tap, review and Confirm; with a mouse the B click builds at once.
+test.use({hasTouch:true});
+async function click(p:Page,x:number,y:number,z:number,how:'click'|'move'|'tap'='click'){
+ const q=await p.locator('canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});if(how==='tap')await p.touchscreen.tap(q.x,q.y);else if(how==='move')await p.mouse.move(q.x,q.y);else await p.mouse.click(q.x,q.y);
 }
 
 async function pixels(p:Page,voxels:any[]){
@@ -99,7 +101,8 @@ test('cut map picks, keyboard shortcut, illegal and cancelled work, stale quote 
   await target(page,[30,27],[34,27],0);await expect(page.getByTestId('rail-status')).toContainText('crosses water');await expect(page.getByRole('button',{name:'Confirm tunnel change',exact:true})).toBeDisabled();await assertExact(await save(page),before,"await save(page)");
   await target(page,[30,29],[34,29]);await expect(page.getByTestId('rail-status')).toContainText('Mountain cell');await assertExact(await save(page),before,"await save(page)");
   await page.getByRole('button',{name:'Cancel preview',exact:true}).click();await cut(page,2);await selectTunnel(page);
-  await click(page,30,27,2);await click(page,34,27,2);await expect(page.getByTestId('rail-status')).toContainText('route is legal');
+  // The route follows the pointer from A; Cancel preview drops it and the anchor.
+  await click(page,30,27,2);await click(page,34,27,2,'move');await expect(page.getByTestId('rail-status')).toContainText('route is legal');
   await page.getByRole('button',{name:'Cancel preview',exact:true}).click();await assertExact(await save(page),before,"await save(page)");
   await target(page);await selectTunnel(peer);await target(peer);await confirm(page);
   await expect(peer.getByTestId('rail-status')).toContainText('world changed');await expect(peer.getByRole('button',{name:'Confirm tunnel change',exact:true})).toBeDisabled();
@@ -152,7 +155,7 @@ test('outside and inside sloped-hill clicks resolve portals, automatic height an
   await expect(page.getByLabel('Track level',{exact:true})).toHaveValue('6');await expect(page.getByTestId('rail-route')).toContainText('30, 27, 6 → 43, 27, 6');
   await expect(page.getByRole('button',{name:'Confirm tunnel change',exact:true})).toBeEnabled();
   await page.getByRole('button',{name:'Cancel preview',exact:true}).click();
-  await click(page,31,27,7);await click(page,42,27,7);
+  await click(page,31,27,7,'tap');await click(page,42,27,7,'tap');
   await expect(page.getByTestId('rail-route')).toContainText('30, 27, 6 → 43, 27, 6');await expect(page.getByLabel('Track level',{exact:true})).toHaveValue('6');
   const refreshed=page.waitForResponse(r=>r.url().includes('/api/railway/preview'));
   await page.getByRole('button',{name:'Preview route',exact:true}).click();

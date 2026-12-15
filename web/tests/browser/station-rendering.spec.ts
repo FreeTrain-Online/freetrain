@@ -3,7 +3,7 @@ import { waitForExact, assertExact } from './assertions.ts';
 import {renderingHarness} from './rendering-harnesses.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import { test, expect, type Page } from './fixtures.ts';
-import {canonicalState as state,ready,openPanel,closePanel} from './browser-helpers.ts';
+import {canonicalState as state,ready,openPanel,closePanel,setHeightCut} from './browser-helpers.ts';
 import {settled} from './layout-helpers.ts';
 const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
 const profile=JSON.parse(readFileSync('src/generated/station-profile.json','utf8'));
@@ -78,7 +78,7 @@ test('real station art cut picks names and EN/JA presentation preserve canvas ca
     await expect.poll(async()=>(await canvas.evaluate(el=>el.toDataURL()))===named).toBe(true);
     await page.getByLabel('Station name font',{exact:true}).selectOption('serif');await page.getByLabel('Station name size',{exact:true}).fill('18');await page.getByLabel('Station name size',{exact:true}).blur();
     expect(await page.evaluate(()=>(window as any).__stationDecodes)).toBe(initialDecodes);
-    await page.getByLabel('Height cut',{exact:true}).fill('2');await expect(canvas).toHaveAttribute('data-terrain-cut','2');await expect(canvas).toHaveAttribute('data-presentation','ready');await closePanel(page);
+    await closePanel(page);await setHeightCut(page,2);await expect(canvas).toHaveAttribute('data-terrain-cut','2');await expect(canvas).toHaveAttribute('data-presentation','ready');
     const cut=await point(page,16*(b.location.x-19+b.location.y)+16,8*(b.location.y-b.location.x+19)-32+8);await page.mouse.click(cut.x,cut.y);
     await expect(page.getByTestId('selected-object')).toContainText('Station · '+b.id);await expect(page.getByTestId('confirmed-name')).toHaveText(b.name);
     await expect(page.getByTestId('selected-object')).toContainText(`${b.location.x}, ${b.location.y}, 2`);
@@ -86,7 +86,7 @@ test('real station art cut picks names and EN/JA presentation preserve canvas ca
     // Selection has a hollow outline; the center must be the source Gray cap.
     expect(gray).toEqual([128,128,128,255]);
     await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/station-en-cut.png`});
-    await openPanel(page,'view');await page.getByLabel('Height cut',{exact:true}).fill('7');await expect(canvas).toHaveAttribute('data-terrain-cut','7');await expect(canvas).toHaveAttribute('data-presentation','ready');
+    await setHeightCut(page,7);await openPanel(page,'view');await expect(canvas).toHaveAttribute('data-terrain-cut','7');await expect(canvas).toHaveAttribute('data-presentation','ready');
     await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Always night'});await page.getByLabel('Season',{exact:true}).selectOption({label:'Always winter'});await expect(canvas).toHaveAttribute('data-terrain-variant','winter/night');await expect(canvas).toHaveAttribute('data-presentation','ready');
     await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/station-en-night.png`});
     await openPanel(peer,'view','ja');await peer.getByLabel('駅名を表示',{exact:true}).uncheck();await peer.getByLabel('駅名を表示',{exact:true}).check();await closePanel(peer);

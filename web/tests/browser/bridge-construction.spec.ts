@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Browser,type Page } from './fixtures.ts';
 import { sourcePixelCounts } from './pixel-helpers.ts';
-import { closePanel,openPanel,ready,canonicalState as state,expectTaskDisabled,openTask } from './browser-helpers.ts';
+import { closePanel,openPanel,ready,setHeightCut,canonicalState as state,expectTaskDisabled,openTask } from './browser-helpers.ts';
 const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
 const bridge='{874B8BFD-1EF4-4828-9C5A-D0EA1049D28D}';
 const compat='protocolVersion=18&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
@@ -20,10 +20,10 @@ async function target(p:Page,from=[30,27],to=[34,27],z=3,ja=false){
  await p.getByRole('button',{name:ja?'経路をプレビュー':'Preview route',exact:true}).click();
 }
 async function confirm(p:Page,ja=false,normal=false){await p.getByRole('button',{name:normal?'Confirm track change':ja?'鉄橋の変更を確定':'Confirm bridge change',exact:true}).click();await expect(p.getByTestId('rail-route')).toHaveCount(0);await expect(p.locator('.command-feedback')).toHaveAttribute('data-feedback','accepted');}
-async function cut(p:Page,z:number){await openPanel(p,'view');await p.getByLabel('Height cut',{exact:true}).fill(String(z));await closePanel(p);await expect(p.locator('canvas')).toHaveAttribute('data-terrain-cut',String(z));}
-async function click(p:Page,x:number,y:number,z:number){
+async function cut(p:Page,z:number){await setHeightCut(p,z);await expect(p.locator('canvas')).toHaveAttribute('data-terrain-cut',String(z));}
+async function click(p:Page,x:number,y:number,z:number,how:'click'|'move'|'tap'='click'){
  const q=await p.locator('canvas').evaluate((el,a)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),zoom=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(a.x+a.y-20)+16-cx)*zoom,y:r.y+r.height/2+(8*(-a.x+a.y+20)-16*a.z+8-cy)*zoom};},{x,y,z});
- await p.mouse.click(q.x,q.y);
+ if(how==='tap')await p.touchscreen.tap(q.x,q.y);else if(how==='move')await p.mouse.move(q.x,q.y);else await p.mouse.click(q.x,q.y);
 }
 const pixels=(p:Page,voxels:any[])=>sourcePixelCounts(p,catalog,voxels,'rail');
 
@@ -57,9 +57,10 @@ test('map short-span cancel and snapped long span synchronize with a peer and pr
  try{
   await empty(page);await peer.goto('/');await ready(peer);await openTask(page,'bridge');
   const canvas=page.locator('canvas');const before=await save(page);
-  await click(page,30,27,1);await click(page,31,27,1);await expect(page.getByTestId('rail-status')).toContainText('route is legal');await expect(page.getByTestId('rail-cost')).toContainText('12,000,000');
-  await page.getByRole('button',{name:'Cancel preview',exact:true}).click();await assertExact(await save(page),before,"await save(page)");
-  await target(page,[30,27],[31,27],1);await confirm(page);await assertExact((await state(page)).mixed.voxels.filter((v:any)=>v.traffic?.rail).map((v:any)=>v.traffic.rail.variant),[2,0],"(await state(page)).mixed.voxels.filter((v:any)=>v.traffic?.rail).map((v:any)=>v.traffic.rail.variant)");
+  // AbstractLineController.onMouseMove: the span follows the pointer from A, and the B click builds it.
+  await click(page,30,27,1);await click(page,31,27,1,'move');await expect(page.getByTestId('rail-status')).toContainText('route is legal');await expect(page.getByTestId('rail-cost')).toContainText('12,000,000');
+  await assertExact(await save(page),before,"await save(page)");
+  await click(page,31,27,1);await expect.poll(async()=>(await state(page)).mixed?.voxels.filter((v:any)=>v.traffic?.rail).length).toBe(2);await assertExact((await state(page)).mixed.voxels.filter((v:any)=>v.traffic?.rail).map((v:any)=>v.traffic.rail.variant),[2,0],"(await state(page)).mixed.voxels.filter((v:any)=>v.traffic?.rail).map((v:any)=>v.traffic.rail.variant)");
   const shortSave=await save(page);await replace(page,shortSave);await assertExact(await save(page),shortSave,"await save(page)");
   await openTask(page,'bridge');await page.getByLabel('Track action',{exact:true}).selectOption('remove');await target(page,[30,27],[31,27],1);await expect(page.getByTestId('rail-cost')).toContainText('4,000,000');await confirm(page);
   await page.getByLabel('Track action',{exact:true}).selectOption('lay');await canvas.evaluate(el=>(el as any).__bridgeIdentity=true);

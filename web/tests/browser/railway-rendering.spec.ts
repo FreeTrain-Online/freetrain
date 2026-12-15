@@ -1,7 +1,7 @@
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
-import { canonicalState,closePanel,openPanel,ready } from './browser-helpers.ts';
+import { canonicalState,closePanel,openPanel,ready,setHeightCut } from './browser-helpers.ts';
 const save=readFileSync('../prototype/protocol/saves/mixed-v14.json');
 const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
 async function replace(page:Page,data:Buffer) {const before=await canonicalState(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data})).ok()).toBe(true);}
@@ -32,9 +32,9 @@ test('mixed railway art matches prepared pixels, picks rail/pier IDs, cuts exact
   },{set:catalog.surfaceSets[f.surfaceSet],rectangle:f.rectangle});expect(pixels.actual).toEqual(pixels.expected);
   await closePanel(page);const pier=await point(page,16.5,-40.5);await page.mouse.click(pier.x,pier.y);await expect(page.getByTestId('selected-object')).toHaveText('Railway · 8 · 1, 0, 3');await expect(page.getByTestId('railway-component')).toHaveText('Railroad pier');
 
-  await openPanel(page,'view');await page.getByLabel('Height cut',{exact:true}).fill('3');await expect(canvas).toHaveAttribute('data-terrain-cut','3');await expect(canvas).toHaveAttribute('data-presentation','ready');await closePanel(page);
+  await setHeightCut(page,3);await expect(canvas).toHaveAttribute('data-terrain-cut','3');await expect(canvas).toHaveAttribute('data-presentation','ready');
   const cut=await point(page,16.5,-55.5);await page.mouse.click(cut.x,cut.y);await expect(page.getByTestId('selected-object')).toContainText('Railway · 8');
-  await openPanel(page,'view');await page.getByLabel('Height cut',{exact:true}).fill('5');await expect(canvas).toHaveAttribute('data-terrain-cut','5');
+  await setHeightCut(page,5);await openPanel(page,'view');await expect(canvas).toHaveAttribute('data-terrain-cut','5');
   // Retained-buffer readiness precedes completion of the requested cut.
   await expect(canvas).toHaveAttribute('data-presentation','ready');const hash=await canvas.evaluate(el=>el.toDataURL());
   await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Always night'});await expect(canvas).toHaveAttribute('data-terrain-variant','spring/night');

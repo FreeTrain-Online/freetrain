@@ -32,12 +32,13 @@
  // Remove mode selects the stadium itself (exact object picking).
  export function removing(){return action==='remove';}
  // ExAV StructPlacementController: onMouseMove moves the alpha-blended ghost
- // with the pointer and onClick builds at once. A mouse hover quotes the
- // footprint under the pointer and a left click builds it; touch and typed
- // coordinates keep the explicit Check/Confirm review.
- const hover=createPlacementHover({placing:()=>!blocked&&action==='place',key:()=>hoverKey,
+ // with the pointer and onClick builds at once; in remove mode onClick removes
+ // the stadium under the pointer (soccerStadium PlacementController.remove). A
+ // mouse hover quotes the footprint under the pointer and a left click applies
+ // it; touch and typed coordinates keep the explicit Check/Confirm review.
+ const hover=createPlacementHover({placing:()=>!blocked,key:()=>hoverKey,
   clear:reset,
-  quote:(p,key,place)=>{reset();hoverKey=key;x=p.x;y=p.y;detectCoordinates=false;if(autoLevel)level=p.z;
+  quote:(p,key,place)=>{reset();hoverKey=key;x=p.x;y=p.y;detectCoordinates=false;if(autoLevel||action==='remove')level=p.z;
    if(place)void check(true);else hoverTimer=setTimeout(()=>void check(),40);},
   ready:()=>status==='ready'&&!!result?.legal,commit:()=>void commit()});
  export const hoverPlacement=hover.hover,placeAt=hover.place;
@@ -83,7 +84,7 @@
  {#if action==='place'}<label><input type="checkbox" bind:checked={autoLevel} onchange={()=>{detectCoordinates=true;reset();}}/>{text.railAutoLevel}</label>{/if}
  <button type="button" onclick={()=>{reset();onpick();}}>{action==='place'?text.stadiumPick:text.stadiumPickRemove}</button>
  </fieldset>
- <p class="hint">{action==='place'?text.stadiumHelp:text.stadiumRemoveHelp}</p>
+ <p class="hint">{action==='place'?text.stadiumHelp:text.stadiumRemoveHelp}</p>{#if action==='remove'}<p class="hint">{text.removalHoverHelp}</p>{/if}
  {#if coordinateFields}<button disabled={blocked||status==='checking'}>{text.stationCheck}</button>{/if}
  </form>
  <p role="status" data-testid="stadium-status">{status==='checking'?text.checkingGeometry:status==='failed'?text.geometryFailed:status==='stale'?text.railStale:status==='missing'?text.stadiumMissing:result?result.legal?(action==='place'?text.stadiumLegal:text.stadiumRemovalLegal):text[reasons[result.reason as keyof typeof reasons]??'geometryFailed']:action==='place'?text.stadiumPick:text.stadiumPickRemove}</p>

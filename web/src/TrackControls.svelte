@@ -129,10 +129,10 @@
     else {reset();status='stale';}
   }
   // ExAV's one-voxel rail controllers (accessories, signals, poles, slope speed
-  // markers) follow the mouse and place on click. With a mouse, the marker quote
-  // follows the pointer and a left click places it; touch, typed coordinates and
-  // removal keep Check/Confirm.
-  const placement=createPlacementHover({placing:()=>!blocked&&pointTool&&action==='lay',key:()=>hoverKey,
+  // markers) follow the mouse and place or remove on click. With a mouse, the
+  // marker quote follows the pointer and a left click places or removes it;
+  // touch and typed coordinates keep Check/Confirm.
+  const placement=createPlacementHover({placing:()=>!blocked&&pointTool,key:()=>hoverKey,
     clear:cancelDraft,
     quote:(p,key,place)=>{
       reset();via=[];hovering=false;if(autoLevel)level=p.z;
@@ -141,8 +141,12 @@
     },
     ready:()=>status==='ready'&&!!result?.legal,commit:()=>void commit()});
   export const hoverPlacement=placement.hover,placeAt=placement.place;
-  export function hoverPosition(p?:Position){
-    if((infrastructure!=='normal'&&infrastructure!=='road')||blocked||!hasA||hasB||point!=='to')return;
+  // ExAV AbstractLineController / RailRoadController.onMouseMove: once A is set,
+  // the route (or removal) follows the pointer; the B click applies it.
+  // at reads the pointed position only while the end follows the pointer.
+  export function hoverPosition(at?:()=>Position|undefined){
+    if(pointTool||blocked||!hasA||hasB||point!=='to')return;
+    let p=at?.();
     if(!p){if(hovering){reset();hovering=false;points();}return;}
     p=snap(lastNode(),p,beforeLastNode());
     const key=`${p.x},${p.y}`;
@@ -150,7 +154,9 @@
     reset();hoverKey=key;bx=p.x;by=p.y;hovering=true;points();
     hoverTimer=setTimeout(()=>{void check(true);},40);
   }
-  export function pickPosition(p:Position,append=false){
+  // mouse: the B click builds or removes at once, as ExAV's onClick does; touch
+  // and typed coordinates review the quote and confirm.
+  export function pickPosition(p:Position,append=false,mouse=false){
     if(blocked)return;
     reset();hovering=false;
     // The start is the loop-closing target, never a removable waypoint.
@@ -193,8 +199,8 @@
       points();void check(true);return;
     }else{p=snap(lastNode(),p,beforeLastNode());bx=p.x;by=p.y;hasB=true;}
     // A plain click after Shift-clicked nodes builds the route at once, as
-    // track does. A single straight road keeps its preview-then-confirm step.
-    points();if(hasA&&hasB)void check(false,(layingTrack||layingRoad&&via.length>0)&&!append);
+    // track does; with a mouse every line task builds or removes on the B click.
+    points();if(hasA&&hasB)void check(false,(layingTrack||layingRoad&&via.length>0||mouse)&&!(append&&multiNode));
   }
   $effect(()=>{const p=picked;if(p)untrack(()=>pickPosition(p));});
   $effect(()=>{
@@ -211,7 +217,7 @@
   <h2>{text[wording.task]}</h2>
   {#if infrastructure!=='normal'&&infrastructure!=='road'}<p>{text[wording.description]}</p>{/if}
   <p class="hint">{text[wording.help]}</p>
-  {#if pointTool&&action==='lay'}<p class="hint">{text.placementHoverHelp}</p>{/if}
+  {#if pointTool}<p class="hint">{text[action==='lay'?'placementHoverHelp':'removalHoverHelp']}</p>{:else if !multiNode}<p class="hint">{text[action==='lay'?'placementAnchorHelp':'removalAnchorHelp']}</p>{/if}
   {#if multiNode}<p class="hint" data-testid="rail-nodes">{text[layingRoad?'roadNodeHelp':'railNodeHelp']} {hasA?1+via.length+(hasB?1:0):0}/10</p>{/if}
   <form onsubmit={event=>{event.preventDefault();void check();}}>
     {#if infrastructure==='stationary'}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import {constructionFence,currentQuote} from './lib/quote-validity.ts';
-  import { untrack } from 'svelte';
+  import { untrack, tick } from 'svelte';
+  import { createPlacementHover } from './lib/placement-hover.ts';
   import { primaryAction } from './lib/primary-action.ts';
   import type { Position, SlopePreview, SlopeQuery } from './generated/contracts.ts';
   import type { ShellModel, ShellState } from './lib/shell-model.ts';
@@ -15,14 +16,33 @@
   let result=$state<SlopePreview>(),status=$state<'idle'|'checking'|'ready'|'failed'|'stale'>('idle');
   let fence=$state<string>(),submitting=$state(false);
   let version=0,request:AbortController|undefined;
+  let hoverKey='',hoverTimer:ReturnType<typeof setTimeout>|undefined;
   const blocked=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||view.feedback==='unresolved');
-  function reset(){version++;request?.abort();fence=undefined;result=undefined;status='idle';onpreview();}
+  function reset(){clearTimeout(hoverTimer);hoverKey='';version++;request?.abort();fence=undefined;result=undefined;status='idle';onpreview();}
   function points(){onpoints(hasTarget?[{position:{x,y,z:level},label:'A'}]:[]);}
   function edit(){reset();points();}
   export function usesAutomaticPick(){return autoLevel||action==='remove';}
   export function cancelDraft(){const had=hasTarget||status!=='idle';reset();hasTarget=false;onpoints([]);return had;}
-  async function check(detect=true){
-    if(blocked)return;reset();const read=view.read,revision=railwayRevision(read);if(!read||revision===undefined)return;
+  // A removal pick detects the ramp's direction from the slope under it.
+  function target(p:Position){
+    x=p.x;y=p.y;if(usesAutomaticPick())level=p.z;hasTarget=true;
+    if(action==='remove'){
+      const member=view.read?.mixed?.voxels.find(v=>v.position.x===x&&v.position.y===y&&v.position.z===level);
+      const owner=view.read?.mixed?.slopes.find(s=>s.entityId===member?.ownerId);
+      if(owner)climb=owner.climb as typeof climb;
+    }
+  }
+  // ExAV SlopeRailRoadController.onMouseMove draws the ramp ghost at the pointer
+  // and onClick builds or removes it at once. With a mouse the quote follows the
+  // pointer and a left click applies it; touch and typed coordinates keep Check/Confirm.
+  const hover=createPlacementHover({placing:()=>!blocked,key:()=>hoverKey,
+    clear:cancelDraft,
+    quote:(p,key,place)=>{reset();hoverKey=key;target(p);points();
+      if(place)void check(false,true);else hoverTimer=setTimeout(()=>void check(false),40);},
+    ready:()=>status==='ready'&&!!result?.legal,commit:()=>void commit()});
+  export const hoverPlacement=hover.hover,placeAt=hover.place;
+  async function check(detect=true,place=false){
+    if(blocked)return;const key=hoverKey;reset();hoverKey=key;const read=view.read,revision=railwayRevision(read);if(!read||revision===undefined)return;
     if(detect&&autoLevel){const z=railwayStartLevel(read,{x,y},heightCut);if(z!==undefined)level=z;}
     if(![x,y,level].every(Number.isSafeInteger)){status='failed';return;}
     hasTarget=true;points();
@@ -32,6 +52,7 @@
       const preview=await model.previewSlope(query,request.signal);
       if(id!==version||fence!==constructionFence(view.read)||blocked)return;
       result=preview;status='ready';onpreview(preview);
+      if(place&&preview.legal)await commit();
     }catch{if(id===version){status='failed';onpreview();}}
   }
   async function commit(){
@@ -39,16 +60,11 @@
     const id=version,query=result.query;submitting=true;
     const accepted=await model.send({kind:'editSlope',query});submitting=false;
     if(id!==version)return;
-    if(accepted)cancelDraft();else {reset();status='stale';}
+    if(accepted){cancelDraft();void tick().then(hover.resume);}else {reset();status='stale';}
   }
   $effect(()=>{const p=picked;if(p)untrack(()=>{
     if(blocked)return;
-    reset();x=p.x;y=p.y;if(usesAutomaticPick())level=p.z;hasTarget=true;
-    if(action==='remove'){
-      const member=view.read?.mixed?.voxels.find(v=>v.position.x===x&&v.position.y===y&&v.position.z===level);
-      const owner=view.read?.mixed?.slopes.find(s=>s.entityId===member?.ownerId);
-      if(owner)climb=owner.climb as typeof climb;
-    }
+    reset();target(p);
     points();void check(false);
   });});
   $effect(()=>{
@@ -56,10 +72,10 @@
     if(fence&&(fence!==current||result&&!currentQuote(view.read,result.query))&&!submitting){reset();status='stale';}
     if(view.connection!=='ready'||view.role==='observer')untrack(()=>cancelDraft());
   });
-  $effect(()=>()=>{version++;request?.abort();onpreview();onpoints([]);});
+  $effect(()=>()=>{clearTimeout(hoverTimer);version++;request?.abort();onpreview();onpoints([]);});
 </script>
 <section class="tool-card track-task slope-task" use:primaryAction aria-label={text.slopeTask}>
-  <h2>{text.slopeTask}</h2><p class="hint">{text.slopeHelp}</p>
+  <h2>{text.slopeTask}</h2><p class="hint">{text.slopeHelp}</p><p class="hint">{text[action==='lay'?'placementHoverHelp':'removalHoverHelp']}</p>
   <form onsubmit={event=>{event.preventDefault();void check();}}>
     <div class="form-actions">
       <label>{text.railAction}<select aria-label={text.railAction} bind:value={action} disabled={view.pending} onchange={edit}><option value="lay">{text.railLay}</option><option value="remove">{text.railRemove}</option></select></label>

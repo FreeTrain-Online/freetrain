@@ -46,11 +46,15 @@ test('rectangle pointer two picks use Shift upper profile and Ctrl repair; Escap
  try{
   await empty(page);await tool(page);const a=await pixel(page,20,20),b=await pixel(page,21,21);
   await page.mouse.click(a.x,a.y);await expect(page.getByTestId('rectangle-status')).toContainText('opposite endpoint');
-  await page.keyboard.down('Shift');await page.mouse.click(b.x,b.y);await page.keyboard.up('Shift');
+  // RectSelectorController.onMouseMove: the far corner's quote follows the pointer, modifiers included.
+  await page.keyboard.down('Shift');await page.mouse.move(b.x,b.y);await page.keyboard.up('Shift');
   await expect(page.getByTestId('rectangle-status')).toContainText('change is legal');await expect(page.locator('.corner-changes')).toContainText('[0,2,0,0]');
   await page.keyboard.press('Escape');await expect(confirm(page)).toBeDisabled();
-  await page.mouse.click(a.x,a.y);await page.keyboard.down('Control');await page.mouse.click(b.x,b.y);await page.keyboard.up('Control');
+  await page.mouse.click(a.x,a.y);await page.keyboard.down('Control');await page.mouse.move(b.x,b.y);await page.keyboard.up('Control');
   await expect(page.getByTestId('rectangle-position')).toContainText('Repair corners');await expect(page.getByTestId('rectangle-status')).toContainText('No change');
+  // The second click applies the rectangle at once (onRectSelected).
+  await page.keyboard.press('Escape');await page.mouse.click(a.x,a.y);await page.mouse.click(b.x,b.y);
+  await expect.poll(async()=>Number((await state(page)).terrain.geometryRevision)).toBeGreaterThan(0);
   await target(page);await openPanel(page,'help');await closePanel(page);await expect(confirm(page)).toBeDisabled();
  }finally{await replace(page,original);}
 });

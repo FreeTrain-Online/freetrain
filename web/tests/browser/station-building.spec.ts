@@ -132,7 +132,8 @@ for(const ja of [false,true])test(`playable station ${ja?'JA narrow touch':'EN d
   await expect(page.locator('.remove-task')).toBeVisible();await expect(page.locator('.station-task')).toHaveCount(0);
   const confirm=page.getByRole('button',{name:ja?'撤去を確定':'Confirm removal',exact:true});await expect(confirm).toBeEnabled();await assertExact(await bytes(page),saved,"await bytes(page)");
   await page.getByRole('button',{name:ja?'プレビューを取消':'Cancel preview',exact:true}).click();await expect(confirm).toBeDisabled();await assertExact(await bytes(page),saved,"await bytes(page)");
-  if(!ja){await pick(page,b);await expect(confirm).toBeEnabled();}
+  // A tap reviews the removal; a mouse click would remove it at once (ExAV StructPlacementController.remove).
+  if(!ja){await pick(page,b,true);await expect(confirm).toBeEnabled();}
   else{
    // Any occupied cell can target the building, including an upper storey.
    await page.getByLabel('ボクセル X',{exact:true}).fill(String(b.location.x));

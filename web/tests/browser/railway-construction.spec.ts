@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import { createHash } from 'node:crypto';
 import type { StateChunk } from '../../src/generated/contracts.ts';
 import { expect,test,type Browser,type Page } from './fixtures.ts';
-import { closePanel,confirmRemoval,openPanel,previewRemovalLine,ready,canonicalState as state } from './browser-helpers.ts';
+import { closePanel,confirmRemoval,previewRemovalLine,ready,setHeightCut,canonicalState as state } from './browser-helpers.ts';
 const compat='protocolVersion=18&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 async function save(page:Page){return (await page.request.get('/api/saves/download')).body();}
 async function replace(page:Page,bytes:Buffer){const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:bytes})).ok()).toBe(true);}
@@ -353,7 +353,7 @@ test('automatic coordinate levels, cut-aware picking and explicit manual overrid
   await page.getByLabel('Track level',{exact:true}).fill('1');await expect(page.getByLabel('Auto-detect start level',{exact:true})).not.toBeChecked();await page.getByRole('button',{name:'Preview route',exact:true}).click();
   await expect(page.getByTestId('rail-route')).toContainText('30, 28, 1 → 32, 28, 1');await expect(page.getByTestId('rail-level-state')).toContainText('Manual level: 1');
   await page.getByLabel('Auto-detect start level',{exact:true}).check();await page.getByRole('button',{name:'Preview route',exact:true}).click();await expect(page.getByLabel('Track level',{exact:true})).toHaveValue('4');
-  await openPanel(page,'view');await page.getByLabel('Height cut',{exact:true}).fill('2');await closePanel(page);await expect(page.locator('canvas')).toHaveAttribute('data-terrain-cut','2');
+  await setHeightCut(page,2);await expect(page.locator('canvas')).toHaveAttribute('data-terrain-cut','2');
   await click(page,30,27,2);await expect(page.getByLabel('Track level',{exact:true})).toHaveValue('2');await click(page,32,27,2,'preview');
   await expect(page.getByTestId('rail-status')).toContainText('route is legal');await expect(page.getByTestId('rail-route')).toContainText('30, 27, 2 → 32, 27, 2');
  }finally{await replace(page,original);}
@@ -389,7 +389,7 @@ test('elevated and buried normal routes build, preview exact support losses, sav
   await page.getByRole('button',{name:'Track',exact:true}).click();await target(page,[30,27],[32,27],3);await expect(page.getByTestId('rail-cost')).toContainText('42,000,000');await expect(page.getByTestId('rail-cost')).toContainText('New piers: 4');await confirm(page);
   const elevated=await save(page);await replace(page,elevated);await ready(page);await previewRemovalLine(page,[30,27],[32,27],3);await expect(page.locator('.remove-task .rail-losses li')).toHaveCount(7);await confirmRemoval(page);
   await page.getByRole('button',{name:'Track',exact:true}).click();await target(page,[30,29],[32,29],0);await expect(page.getByTestId('rail-cost')).toContainText('36,000,000');await confirm(page);
-  const buried=await save(page);await replace(page,buried);await ready(page);await openPanel(page,'view');await page.getByLabel('Height cut',{exact:true}).fill('0');await closePanel(page);await expect(page.locator('canvas')).toHaveAttribute('data-terrain-cut','0');
+  const buried=await save(page);await replace(page,buried);await ready(page);await setHeightCut(page,0);await expect(page.locator('canvas')).toHaveAttribute('data-terrain-cut','0');
   await previewRemovalLine(page,[30,29],[32,29],0);await confirmRemoval(page);expect((await state(page)).mixed.voxels).toHaveLength(0);
  }finally{await replace(page,original);}
 });

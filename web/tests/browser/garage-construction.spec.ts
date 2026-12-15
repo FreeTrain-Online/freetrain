@@ -58,6 +58,7 @@ for(const ja of [false,true])test(`garage axes, ground legality, cumulative remo
  }finally{await peer.close();await replace(page,original);}
 });
 
+test.use({hasTouch:true});
 test('garage map picks, keyboard cancellation, mixed track replacement and observer controls preserve the map',async({page,browser})=>{
  test.setTimeout(90_000);page.setDefaultTimeout(10_000);
  await page.goto('/');await ready(page);const original=await save(page);const viewer=await browser.newPage();
@@ -66,7 +67,8 @@ test('garage map picks, keyboard cancellation, mixed track replacement and obser
   await canvas.focus();await page.keyboard.press('h');await expectTask(page,'garage');
   for(const x of [30,34]){
    const q=await canvas.evaluate((el,x)=>{const c=el as HTMLCanvasElement,r=c.getBoundingClientRect(),[cx,cy]=c.dataset.camera!.split(',').map(Number),z=Number(c.dataset.zoom);return{x:r.x+r.width/2+(16*(x+27-20)+16-cx)*z,y:r.y+r.height/2+(8*(-x+27+20)-16+8-cy)*z};},x);
-   await page.mouse.click(q.x,q.y);
+   // Taps review the route before Confirm; with a mouse the second click would build it at once.
+   await page.touchscreen.tap(q.x,q.y);
   }
   await expect(page.getByLabel('Track level',{exact:true})).toHaveValue('1');await expect(page.getByRole('button',{name:'Confirm garage change',exact:true})).toBeEnabled();
   const before=await save(page);await canvas.focus();await page.keyboard.press('Escape');await expect(page.getByTestId('rail-route')).toHaveCount(0);await assertExact(await save(page),before,"await save(page)");

@@ -32,11 +32,14 @@ async function roadPixel(page:Page,world=center) {
   return [...el.getContext('2d')!.getImageData(px,py,1,1).data];
  },world);
 }
-async function mapPick(page:Page,world:ReturnType<typeof worldPoint>,mode:'click'|'shift'|'hover'='click') {
+// Touch keeps tap, review and Confirm; with a mouse the B click builds at once (AbstractLineController).
+test.use({hasTouch:true});
+async function mapPick(page:Page,world:ReturnType<typeof worldPoint>,mode:'click'|'shift'|'hover'|'tap'='click') {
  await waitForMapDraw(page);
  const {point}=await projectMapPoint(page,world);
  const p=await exposeMapPoint(page,point);
  if(mode==='hover'){await page.mouse.move(p.x,p.y);return;}
+ if(mode==='tap'){await page.touchscreen.tap(p.x,p.y);return;}
  if(mode==='shift')await page.keyboard.down('Shift');
  await page.mouse.click(p.x,p.y);
  if(mode==='shift')await page.keyboard.up('Shift');
@@ -92,8 +95,8 @@ test(`P7-22 ${style.name} ${locale} reviews, draws source pixels, inspects, reop
   await roadCatalog.getByRole('button',{name:t.closeCatalog,exact:true}).click();
   if(keyboard)await coordinateQuote(page,t,14,12,16,14);
   else {
-   await mapPick(page,worldPoint(14,12));
-   await mapPick(page,worldPoint(16,14));
+   await mapPick(page,worldPoint(14,12),'tap');
+   await mapPick(page,worldPoint(16,14),'tap');
   }
   await expect(confirm).toBeEnabled();
   await expect(page.getByTestId('rail-route')).toHaveText('14, 12, 2 → 16, 12, 2');

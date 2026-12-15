@@ -1,7 +1,7 @@
 import { waitForMapDraw } from './map-picking.ts';
 import { assertExact } from './assertions.ts';
 import { writeFile } from 'node:fs/promises';
-import { at,bootstrap,clickSprite,clickTile,closePanel,evidenceDirectory,openPanel,ready,selectStation,selectTrain,worldReplacementFixture } from './browser-helpers.ts';
+import { at,bootstrap,clickSprite,clickTile,closePanel,evidenceDirectory,openPanel,ready,setHeightCut,selectStation,selectTrain,worldReplacementFixture } from './browser-helpers.ts';
 import { settled } from './layout-helpers.ts';
 import { expect,test } from './fixtures.ts';
 
@@ -76,11 +76,11 @@ test('source sprites pick real buildings and station; camera, cut and display ef
 
   await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Always day'});await page.getByLabel('Season',{exact:true}).selectOption({label:'Always winter'});
 
-  await page.getByLabel('Height cut',{exact:true}).focus();await page.keyboard.press('Home');await expect(page.getByLabel('Height cut',{exact:true})).toHaveValue('0');
-  await closePanel(page);await clickTile(page,{x:34,y:22,z:0});await expect(page.getByTestId('selected-object')).toContainText('building-2');
+  await closePanel(page);await setHeightCut(page,0);await expect(canvas).toHaveAttribute('data-terrain-cut','0');
+  await clickTile(page,{x:34,y:22,z:0});await expect(page.getByTestId('selected-object')).toContainText('building-2');
 
-  await openPanel(page, 'view');
-  await page.getByLabel('Height cut',{exact:true}).focus();await page.keyboard.press('End');await page.getByLabel('Season',{exact:true}).selectOption({label:'Follow calendar'});await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Follow clock'});
+  await setHeightCut(page,before.map.levels-1);await openPanel(page, 'view');
+  await page.getByLabel('Season',{exact:true}).selectOption({label:'Follow calendar'});await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Follow clock'});
 
   const after=await bootstrap(page);expect(after.cash).toBe(before.cash);await assertExact(after.tracks,before.tracks,"after.tracks");expect(after.tick).toBe(before.tick);
   expect(Number(await canvas.getAttribute('data-culled'))).toBeGreaterThan(0);expect(errors).toEqual([]);

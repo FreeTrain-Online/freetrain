@@ -2,7 +2,7 @@ import { waitForMapDraw } from './map-picking.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
-import { canonicalState,closePanel,openPanel,ready } from './browser-helpers.ts';
+import { canonicalState,closePanel,openPanel,ready,setHeightCut } from './browser-helpers.ts';
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
 const state=canonicalState;
 const savedGround=(s:any)=>[...Buffer.from(s.packedTerrain.cells,'base64')].map(n=>n&63);
@@ -24,7 +24,7 @@ test('real terrain save replacement renders sea/cut/forest, picks independently,
   await expect(page.getByRole('button',{name:'Remove',exact:true})).toBeEnabled();
   // H0,V0 at water z3: source centre 16,-40; no sprite or land at this height.
   const q=await point(page,16,-40);await page.mouse.click(q.x,q.y);await expect(page.getByTestId('selected-object')).toHaveText('Terrain · cell:0,0 · 1, 0, 3');
-  await openPanel(page,'view');await page.getByLabel('Height cut',{exact:true}).fill('4');await expect(canvas).toHaveAttribute('data-terrain-cut','4');await expect(canvas).toHaveAttribute('data-assets','ready');
+  await setHeightCut(page,4);await openPanel(page,'view');await expect(canvas).toHaveAttribute('data-terrain-cut','4');await expect(canvas).toHaveAttribute('data-assets','ready');
   await expect.poll(()=>sheets).toBeGreaterThan(0);
   await expect(canvas).toHaveAttribute('data-presentation','ready');
   const terrainHash=await canvas.evaluate(el=>el.toDataURL());
@@ -63,7 +63,7 @@ test('late night-sheet decoding cannot replace a newer day view or its hit targe
  let release=()=>{},waiting=0;const held=new Promise<void>(r=>{release=r;});
  try{
   await replace(page,save);await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page);
-  await openPanel(page,'view');const canvas=page.locator('canvas');await page.getByLabel('Height cut',{exact:true}).fill('4');await expect.poll(()=>canvas.evaluate(el=>el.dataset.terrainCut)).toBe('4');await expect(canvas).toHaveAttribute('data-presentation','ready');
+  const canvas=page.locator('canvas');await setHeightCut(page,4);await openPanel(page,'view');await expect.poll(()=>canvas.evaluate(el=>el.dataset.terrainCut)).toBe('4');await expect(canvas).toHaveAttribute('data-presentation','ready');
   const before=await canvas.evaluate(el=>el.toDataURL());
   await page.route('**/content/bundled-v2/**/*.png',async route=>{const response=await route.fetch();waiting++;await held;await route.fulfill({response});});
   // Sprite changes retain the completed scene and its hit targets while the
