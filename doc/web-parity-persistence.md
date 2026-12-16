@@ -383,9 +383,16 @@ string/16 MiB total string bytes, 256 members per class, rank at most 8,
 20,000,000 elements per array/40,000,000 total, depth 100, exactly two roots
 and no trailing bytes. These are explicit offline inspection budgets, not
 supported gameplay limits or a hardened service memory budget. P10 still needs
-typed graph/domain validation, profile mappings, bounded SOAP readers (BZ: STRETCH-OG-SAVES) and
-reviewed original-runtime continuation. Default generation/tests require no
-owner sample or extra suite; the sample assertion skips when absent.
+typed graph/domain validation, profile mappings and reviewed original-runtime
+continuation. Default generation/tests require no owner sample or extra suite;
+the sample assertion skips when absent.
+
+The production counterpart is the P10-02 [inert reader](web-parity-legacy-import-reader.md)
+(`FreeTrain.Online.Persistence.Legacy`). It has the same records, limits and codes,
+adds the bounded SOAP reader and a precise BZ rejection (decompression is
+STRETCH-OG-SAVES), and reports trailing bytes rather than rejecting them (IMPORT-F05).
+`scripts/review-legacy-reader.py --check` proves that it decodes both owner samples to
+the same graph as this reader.
 
 ## Difference register and remaining gates
 

@@ -1,0 +1,137 @@
+UC<SOAP-ENV:Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:SOAP-ENC="http://schemas.xmlsoap.org/soap/encoding/" xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:clr="http://schemas.microsoft.com/clr/" SOAP-ENV:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
+  <SOAP-ENV:Body>
+    <SOAP-ENC:Array id="ref-1" xmlns:a1="http://schemas.microsoft.com/clr/nsassem/freetrain.contributions.sound/generate%2C%20Version%3D0.0.0.0%2C%20Culture%3Dneutral%2C%20PublicKeyToken%3Dnull" SOAP-ENC:arrayType="a1:BGMContribution[1]">
+    </SOAP-ENC:Array>
+  </SOAP-ENV:Body>
+</SOAP-ENV:Envelope><SOAP-ENV:Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:SOAP-ENC="http://schemas.xmlsoap.org/soap/encoding/" xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:clr="http://schemas.microsoft.com/clr/" SOAP-ENV:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
+  <SOAP-ENV:Body>
+    <a1:World id="ref-1" xmlns:a1="http://schemas.microsoft.com/clr/nsassem/freetrain.world/generate%2C%20Version%3D0.0.0.0%2C%20Culture%3Dneutral%2C%20PublicKeyToken%3Dnull">
+      <type id="ref-2">ワールド</type>
+      <size href="#ref-3" />
+      <waterLevel>4</waterLevel>
+      <location>
+        <x>1</x>
+        <y>2</y>
+        <z>3</z>
+      </location>
+      <boxedLocation xsi:type="a1:Location">
+        <x>7</x>
+        <y>8</y>
+        <z>9</z>
+      </boxedLocation>
+      <locations href="#ref-4" />
+      <heights href="#ref-5" />
+      <grid href="#ref-6" />
+      <jagged href="#ref-7" />
+      <objects href="#ref-8" />
+      <names href="#ref-9" />
+      <otherObjects href="#ref-10" />
+      <contribution href="#ref-11" />
+      <sameContribution href="#ref-11" />
+      <ratio>1.5</ratio>
+      <nan>NaN</nan>
+      <negativeInfinity>-Infinity</negativeInfinity>
+      <letter>ア</letter>
+      <money>1234.5</money>
+      <flag>true</flag>
+      <big>-5000000000</big>
+      <unsigned>18446744073709551615</unsigned>
+      <small>-2</small>
+      <tiny>-1</tiny>
+      <when>2009-02-08T00:00:00.0000000+00:00</when>
+      <span>PT1H30M</span>
+      <nothing xsi:null="1" />
+      <self href="#ref-1" />
+      <type id="ref-12">structure</type>
+    </a1:World>
+    <a1:Distance id="ref-3" xmlns:a1="http://schemas.microsoft.com/clr/nsassem/freetrain.world/generate%2C%20Version%3D0.0.0.0%2C%20Culture%3Dneutral%2C%20PublicKeyToken%3Dnull">
+      <x>400</x>
+      <y>600</y>
+      <z>16</z>
+    </a1:Distance>
+    <SOAP-ENC:Array id="ref-4" xmlns:a1="http://schemas.microsoft.com/clr/nsassem/freetrain.world/generate%2C%20Version%3D0.0.0.0%2C%20Culture%3Dneutral%2C%20PublicKeyToken%3Dnull" SOAP-ENC:arrayType="a1:Location[2]">
+      <item>
+        <x>4</x>
+        <y>5</y>
+        <z>6</z>
+      </item>
+      <item>
+        <x>-1</x>
+        <y>-2</y>
+        <z>-3</z>
+      </item>
+    </SOAP-ENC:Array>
+    <SOAP-ENC:Array id="ref-5" xsi:type="SOAP-ENC:base64">AAH+/w==</SOAP-ENC:Array>
+    <SOAP-ENC:Array id="ref-6" SOAP-ENC:arrayType="xsd:int[2,3]">
+      <item>1</item>
+      <item>2</item>
+      <item>3</item>
+      <item>4</item>
+      <item>5</item>
+      <item>6</item>
+    </SOAP-ENC:Array>
+    <SOAP-ENC:Array id="ref-7" xmlns:a2="http://schemas.microsoft.com/clr/ns/System" SOAP-ENC:arrayType="a2:Int32[][2]">
+      <item href="#ref-13" />
+    </SOAP-ENC:Array>
+    <SOAP-ENC:Array id="ref-8" SOAP-ENC:arrayType="xsd:anyType[40]">
+      <item href="#ref-3" />
+      <item id="ref-14" xsi:type="SOAP-ENC:string">shared</item>
+      <item xsi:type="xsd:int">42</item>
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item xsi:null="1" />
+      <item href="#ref-9" />
+    </SOAP-ENC:Array>
+    <SOAP-ENC:Array id="ref-9" SOAP-ENC:arrayType="SOAP-ENC:string[4]">
+      <item id="ref-15">a</item>
+      <item xsi:null="1" />
+      <item id="ref-16" />
+    </SOAP-ENC:Array>
+    <a3:Hashtable id="ref-10" xmlns:a3="http://schemas.microsoft.com/clr/ns/System.Collections">
+      <LoadFactor>0.720000029</LoadFactor>
+      <Version>1</Version>
+      <Comparer xsi:null="1" />
+      <HashCodeProvider xsi:null="1" />
+      <HashSize>3</HashSize>
+      <Keys href="#ref-17" />
+      <Values href="#ref-18" />
+    </a3:Hashtable>
+    <a1:Contribution_x002B_ReferenceImpl id="ref-11" xmlns:a1="http://schemas.microsoft.com/clr/nsassem/freetrain.world/generate%2C%20Version%3D0.0.0.0%2C%20Culture%3Dneutral%2C%20PublicKeyToken%3Dnull">
+      <id id="ref-19">{9B087AEA-6E9C-48cd-A1F3-1B774500752E}</id>
+    </a1:Contribution_x002B_ReferenceImpl>
+    <SOAP-ENC:Array id="ref-13" SOAP-ENC:arrayType="xsd:int[2]">
+      <item>10</item>
+      <item>11</item>
+    </SOAP-ENC:Array>
+    <SOAP-ENC:Array id="ref-17" SOAP-ENC:arrayType="xsd:anyType[1]">
+      <item id="ref-20" xsi:type="SOAP-ENC:string">key</item>
+    </SOAP-ENC:Array>
+    <SOAP-ENC:Array id="ref-18" SOAP-ENC:arrayType="xsd:anyType[1]">
+      <item href="#ref-3" />
+    </SOAP-ENC:Array>
+  </SOAP-ENV:Body>
+</SOAP-ENV:Envelope>

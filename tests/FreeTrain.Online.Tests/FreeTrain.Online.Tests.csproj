@@ -18,6 +18,8 @@
     <ProjectReference Include="../../src/FreeTrain.Online.Server/FreeTrain.Online.Server.csproj" />
     <ProjectReference Include="../../src/FreeTrain.Online.Plugins.ManualController/FreeTrain.Online.Plugins.ManualController.csproj" />
     <None Include="../fixtures/heightmaps/*" Link="Heightmaps/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../fixtures/legacy-reader/mono-graph.*" Link="LegacyReader/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../doc/parity/legacy-import-reader.json" Link="LegacyReader/legacy-import-reader.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/performance/*" Link="Performance/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../prototype/protocol/saves/*.json" Link="Saves/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../doc/parity/railway-accessories.json" Link="Spatial/railway-accessories.json" CopyToOutputDirectory="PreserveNewest" />

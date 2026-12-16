@@ -9,3 +9,5 @@ web/public/content/bundled-v2/catalog.json text eol=lf
 web/public/content/bundled-v2/catalog.sha256 text eol=lf
 web/public/content/bundled-v2/**/*.json text eol=lf
 web/public/content/bundled-v2/provenance.json text eol=lf
+# P10-02 reader fixtures are real formatter output; keep their bytes exactly.
+tests/fixtures/legacy-reader/mono-graph.* -text
