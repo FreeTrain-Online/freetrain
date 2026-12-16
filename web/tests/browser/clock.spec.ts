@@ -9,7 +9,7 @@ import {clockMenu} from '../../src/lib/clock.ts';
 // the Owner changes the rate, and the Japanese status clock is Time.displayString.
 // Uses the gameplay-built moving ring so time, trains and the calendar all advance.
 const [en,ja]=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8'))) as Record<string,string>[];
-const ring=readFileSync('tests/helpers/moving-fleet-v14.json');
+const ring=readFileSync('tests/helpers/moving-fleet-v15.json');
 const sources=clockMenu.map(i=>i.source);
 // Time.displayString, derived here from the source format: "{0}年{1}月{2}日({3}) {4,2:d}時{5,1:d}0分".
 const weekdays=JSON.parse(readFileSync('src/locales/ja/formats.json','utf8')).weekdays as string[];

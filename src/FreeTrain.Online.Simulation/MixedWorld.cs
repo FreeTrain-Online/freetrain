@@ -267,8 +267,13 @@ public sealed class MixedWorld
         if (t.Road is {} road && (City?.Profile.Road(road.Definition) is {} ?
                 road.Edges<1 || (road.Edges&~0x55)!=0 : Profile.Resolve(road.Definition).Handler != RailwayHandler.Road || road.Edges is < 1 or > 255))
             throw new ArgumentException("Invalid road component.");
-        if (t.Accessory is {} a && (Profile.Resolve(a.Definition).Handler is not (RailwayHandler.Pole or RailwayHandler.Crossing) ||
-            a.Direction is < 0 or > 7 || Profile.Resolve(a.Definition).Handler == RailwayHandler.Pole && a.Direction > 1)) throw new ArgumentException("Invalid accessory component.");
+        if (t.Accessory is {} a && (Profile.Resolve(a.Definition) is not {Handler: RailwayHandler.Pole or RailwayHandler.Crossing or RailwayHandler.DummyCar} accessory ||
+            a.Direction is < 0 or > 7 || accessory.Handler is RailwayHandler.Pole or RailwayHandler.DummyCar && a.Direction > 1 ||
+            (accessory.Handler == RailwayHandler.DummyCar ? a.Color < 0 || a.Color >= accessory.Colors : a.Color != 0)))
+            throw new ArgumentException("Invalid accessory component.");
+        // Adaptation (STRETCH-ROAD-CARS): a dummy car always stands on a road; see TrafficLifecycle.Refresh.
+        if (t.Accessory is {} dummy && Profile.Resolve(dummy.Definition).Handler == RailwayHandler.DummyCar && t.Road == null)
+            throw new ArgumentException("Invalid dummy car components.");
         if (t.Accessory is {} crossing && Profile.Resolve(crossing.Definition).Handler == RailwayHandler.Crossing &&
             (t.Rail == null || t.Road == null ||
                 !TrafficLifecycle.HasCrossing(t)))

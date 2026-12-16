@@ -155,7 +155,7 @@ public class StockMarketWindowTests
             File.WriteAllBytes(path+".night.json",night);
             File.WriteAllText(path+".expected.json",text);
         }
-        var fixture=Path.Combine(AppContext.BaseDirectory,"Economy/stock-market-v14.json");
+        var fixture=Path.Combine(AppContext.BaseDirectory,"Economy/stock-market-v15.json");
         Assert.Equal(File.ReadAllBytes(fixture),open);
         Assert.Equal(File.ReadAllBytes(fixture+".night.json"),night);
         Assert.Equal(File.ReadAllText(fixture+".expected.json"),text);

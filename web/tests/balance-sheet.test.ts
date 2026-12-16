@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import contract from '../../prototype/protocol/fixtures/balance-sheet.json' with {type:'json'};
 import record from '../../doc/parity/economy-balance-sheet.json' with {type:'json'};
-import save from './fixtures/balance-sheet-v14.json' with {type:'json'};
+import save from './fixtures/balance-sheet-v15.json' with {type:'json'};
 import {parseBalanceSheet} from '../src/lib/protocol.ts';
 import {assetLines,assetRows,balanceSheetKey,balanceSheetQuery,liabilityRows} from '../src/lib/balance-sheet.ts';
 import {messages} from '../src/lib/localization.ts';

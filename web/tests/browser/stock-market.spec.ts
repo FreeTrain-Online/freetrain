@@ -12,13 +12,13 @@ const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.jso
 // reach the 17:00 close, next opening Tuesday 09:00) with units of a news company
 // and of 1801 bought and partly sold through tradeStock; "night" is the same world
 // at 00:59 before the 01:00 update whose economic event names the held company.
-const save=readFileSync('tests/fixtures/stock-market-v14.json');
-const night=readFileSync('tests/fixtures/stock-market-v14.json.night.json');
+const save=readFileSync('tests/fixtures/stock-market-v15.json');
+const night=readFileSync('tests/fixtures/stock-market-v15.json.night.json');
 type Row={price:number;perShare:number;change:number;inMarket:number;owned:number;book:string;averagePerShare:number;benefitPerShare:number;
  assessed:string;gain:string;buyMax:number;commission5:string;buyTotal5:string;sellTotal5:string};
 type Name={kind:string;id:string|null};type News={sequence:string;minute:string;event:string;lines:{key:string;names:Name[]}[]};
 const expected:{held:string;other:string;cash:string;closeMinute:number;nextOpening:number;newsMinute:number;companies:Record<string,Row>;news:News[];nightNews:News[];nightNewsCount:number}=
- JSON.parse(readFileSync('tests/fixtures/stock-market-v14.json.expected.json','utf8'));
+ JSON.parse(readFileSync('tests/fixtures/stock-market-v15.json.expected.json','utf8'));
 // Names and messages as the reviewed catalog gives them (ECON-T007, ECON-D039).
 const catalog=JSON.parse(readFileSync('src/generated/stock-market.json','utf8'));
 const overlay=JSON.parse(readFileSync('../content/localization/exav-stable-bundled/stock-market-en.json','utf8')).entries;

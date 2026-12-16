@@ -40,12 +40,14 @@ Deno.test('column sorting follows ListViewItemComparer: same column flips, anoth
   same(sortPlugins(list, { column: 'version', descending: false }, 'en').map(r => r.version), ['', '', '1.0', '2'], 'empty versions first');
 });
 
-Deno.test('the bundled set lists its 54 selected plugins with manifest homepage, version and dependencies; two are excluded', () => {
+Deno.test('the bundled set lists its 54 selected plugins and the original car set with manifest homepage, version and dependencies; two are excluded', () => {
   const en = bundledPluginRows(catalog, 'en'), ja = bundledPluginRows(catalog, 'ja');
   same(en.map(r => r.id), catalog.pluginOrder, 'load order');
-  same(en.length, 54, 'selected plugins');
+  // 54 pinned ExAV plugins plus the port-original road-car set (STRETCH-ROAD-CARS).
+  same(en.length, 55, 'selected plugins');
   const by = (list: PluginRow[], id: string) => list.find(r => r.id === id) ?? fail('missing ' + id);
   same([by(ja, 'SpeedLimit').title, by(en, 'SpeedLimit').title], ['速度制限モジュール', 'Speed Limit Module'], 'title overlay');
+  same([by(ja, 'freetrain.online.road.cars').title, by(en, 'freetrain.online.road.cars').title], ['自動車', 'Cars'], 'original plugin title');
   same(by(en, 'jp.sourceforge.freetrain-exav.plugin.tools.stationlist').version, '1.0.0.0', 'the only declared version');
   same(en.filter(r => r.version).length, 1, 'other versions empty, as Plugin.cs');
   same(by(ja, 'org.kohsuke.freetrain.road.dh').homepage, '通信圏外', 'homepage text as declared');
@@ -58,14 +60,14 @@ Deno.test('the bundled set lists its 54 selected plugins with manifest homepage,
     [{ title: 'X', author: 'A', version: '', homepage: 'h', id: 'x', set: 'fixture-one', dependencies: ['system'] }], 'optional rows');
 });
 
-const fixture = () => new Blob([read('web/tests/fixtures/city-v14.json')]);
+const fixture = () => new Blob([read('web/tests/fixtures/city-v15.json')]);
 const saved = async (edit: (s: Record<string, unknown>) => void) => {
-  const s = JSON.parse(read('web/tests/fixtures/city-v14.json')); edit(s); return readSaveIdentity(new Blob([JSON.stringify(s)]));
+  const s = JSON.parse(read('web/tests/fixtures/city-v15.json')); edit(s); return readSaveIdentity(new Blob([JSON.stringify(s)]));
 };
 Deno.test('a rejected save is explained from its head against the installed content, without importing it', async () => {
   const installed = installedPacks([]);
   const current = (await readSaveIdentity(fixture()))!;
-  same([current.saveVersion, current.ruleset, current.contentVersion], [14, 'mixed-railway-1', 'mixed-railway-content-1'], 'head identity');
+  same([current.saveVersion, current.ruleset, current.contentVersion], [15, 'mixed-railway-1', 'mixed-railway-content-1'], 'head identity');
   same(diagnoseSave(current, installed, saveFormatVersion).verdict, 'contents', 'everything installed: the contents were rejected');
   const missing = (await saved(s => { (s.requiredPacks as unknown[]).push({ id: 'fixture-x', version: '3', catalogHash: 'a'.repeat(64) }); }))!;
   const m = diagnoseSave(missing, installed, saveFormatVersion);
@@ -77,25 +79,25 @@ Deno.test('a rejected save is explained from its head against the installed cont
   same(diagnoseSave(changed, installed, saveFormatVersion).packs[0].status, 'otherCatalog', 'other catalog');
   const older = (await saved(s => { s.saveVersion = 12; }))!;
   same([diagnoseSave(older, installed, saveFormatVersion).format, diagnoseSave(older, installed, saveFormatVersion).verdict], ['older', 'format'], 'older');
-  same(diagnoseSave((await saved(s => { s.saveVersion = 15; }))!, installed, saveFormatVersion).format, 'newer', 'newer');
+  same(diagnoseSave((await saved(s => { s.saveVersion = 16; }))!, installed, saveFormatVersion).format, 'newer', 'newer');
   same(diagnoseSave((await saved(s => { s.ruleset = 'legacy-exav'; }))!, installed, saveFormatVersion).verdict, 'rules', 'rules');
   same(await readSaveIdentity(new Blob(['not a save'])), undefined, 'unreadable');
   // Only the head is read: a large tail is never parsed.
-  const big = new Blob([read('web/tests/fixtures/city-v14.json').slice(0, 400), 'x'.repeat(1 << 20)]);
+  const big = new Blob([read('web/tests/fixtures/city-v15.json').slice(0, 400), 'x'.repeat(1 << 20)]);
   same((await readSaveIdentity(big))!.requiredPacks, current.requiredPacks, 'head only');
 });
 
 Deno.test('About shows build, protocol, save format and content identity, and never a VRAM figure (P9-D006)', () => {
   const labels: AboutLabels = { build: 'Version', protocol: 'Protocol', saveFormat: 'Save format', worldRules: 'World rules', requiredContent: 'Requires',
     bundledContent: 'Bundled', optionalContent: 'Optional', contentSet: 'Set', none: 'None' };
-  const identity = { app: 'FreeTrain Online', build: 'abc', protocol: 18, saveFormat: saveFormatVersion, ruleset: 'mixed-railway-1',
+  const identity = { app: 'FreeTrain Online', build: 'abc', protocol: 19, saveFormat: saveFormatVersion, ruleset: 'mixed-railway-1',
     contentVersion: 'mixed-railway-content-1', requiredPacks: [bundledIdentity], packs: [] };
   const lines = Object.fromEntries(aboutLines(identity, labels));
   same([lines.Version, lines.Protocol, lines['Save format'], lines['World rules'], lines.Optional, lines.Set],
-    ['abc', '18', '14', 'mixed-railway-1 · mixed-railway-content-1', 'None', 'None'], 'identity lines');
+    ['abc', '19', '15', 'mixed-railway-1 · mixed-railway-content-1', 'None', 'None'], 'identity lines');
   if (!lines.Requires.includes(bundledIdentity.catalogHash) || !lines.Bundled.includes('ExAV 2.1.1.12 @ 883cf7d')) fail('content identity');
   // The connect dialog has no world: only the build lines and the bundled content.
-  same(aboutLines({ app: 'FreeTrain Online', build: 'abc', protocol: 18, saveFormat: saveFormatVersion }, labels).map(([k]) => k),
+  same(aboutLines({ app: 'FreeTrain Online', build: 'abc', protocol: 19, saveFormat: saveFormatVersion }, labels).map(([k]) => k),
     ['Version', 'Protocol', 'Save format', 'Bundled'], 'connect dialog lines');
   const about = read('web/src/AboutDialog.svelte');
   if (/VRAM|deviceMemory|WEBGL_debug_renderer_info/.test(about)) fail('VRAM figure');

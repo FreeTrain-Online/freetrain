@@ -8,7 +8,7 @@ const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.jso
 // stock market open. doc/parity/economy-balance-sheet.json is the independent
 // prediction (scripts/economy-balance-sheet.py) for that save and one Step later,
 // when the 13:00 update reprices the holdings.
-const save=readFileSync('tests/fixtures/balance-sheet-v14.json');
+const save=readFileSync('tests/fixtures/balance-sheet-v15.json');
 type Line={amount:string;count:number};
 type Sheet={minute:number;cash:string;deposits:Line;securities:Line;subsidiaries:Line;land:Line;trains:Line;assets:string;loans:Line;liabilities:string;net:string};
 const record:{sheets:{open:Sheet;stepped:Sheet}}=JSON.parse(readFileSync('../doc/parity/economy-balance-sheet.json','utf8'));

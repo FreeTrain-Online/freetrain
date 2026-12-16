@@ -119,7 +119,8 @@ class CityDeliveryTests(unittest.TestCase):
                                                 'sourceTexts', 'catalogTexts'))
         # P8-17: the stadium structure adds one geometry recipe and one runtime-bound declaration.
         self.assertEqual(counts, (16, 209, 201, 215, 26, 4, 4, 10, 7, 194, 776, 324))
-        self.assertEqual(sum(x['delivery'] == 'runtime-bound' for x in result['contributions']), 199)
+        # STRETCH-ROAD-CARS: the DummyCar menu becomes runtime-bound.
+        self.assertEqual(sum(x['delivery'] == 'runtime-bound' for x in result['contributions']), 200)
         self.assertEqual(sum(x['corrected'] for x in result['geometryRecipes']), 18)
         for row in result['actions']:
             self.assertIn(row['operation'], result['bindings'])

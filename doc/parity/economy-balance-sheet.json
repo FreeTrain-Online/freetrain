@@ -17,13 +17,13 @@
     "loans": "BankModule.totalDebt (ECON-D041, ECON-D005)"
   },
   "paths": {
-    "open": "web/tests/fixtures/balance-sheet-v14.json",
-    "stepped": "web/tests/fixtures/balance-sheet-v14.json.stepped.json"
+    "open": "web/tests/fixtures/balance-sheet-v15.json",
+    "stepped": "web/tests/fixtures/balance-sheet-v15.json.stepped.json"
   },
-  "catalogSha256": "0d444d7e85fc1f941e8595aa29dc4eb6a86cc88c71017057ab07a249aa65f86f",
+  "catalogSha256": "cf7bfe58e363f1081e4038c34b9367dd8bbdd20e07cdf9b9605fdbaf4fe59bcb",
   "saves": {
-    "open": "29eb729cf8e8005d8c109cb5f3c927723caec8823840694ad111f1d77c537d44",
-    "stepped": "f2d2dda11f0769734ba5c09cb69c8bf94c9d6c32ac65a616f49d2044121aa3a9"
+    "open": "47a61122ccffa39a8463b43c841036e3a8c6f917617fb68a93900a3395827341",
+    "stepped": "693932beff767b90c7705429758e45fd9bd9dab18f04061590783f8465e816b2"
   },
   "sheets": {
     "open": {
@@ -89,5 +89,5 @@
       "net": "15074861995"
     }
   },
-  "sha256": "9848c4541fa6f02737a9318e4203c2318e4e9975b50244f8e4d1a3bfdf644910"
+  "sha256": "83ebd3fc90f8e8cd95287cad260e9886ecc3c2d1fe3b7499baf7b1c4b3a3a117"
 }

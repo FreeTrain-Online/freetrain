@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fixtures from '../../doc/parity/economy-fixtures.json' with {type:'json'};
-import save from './fixtures/economy-v14.json' with {type:'json'};
+import save from './fixtures/economy-v15.json' with {type:'json'};
 import {assessed,averageCost,benefitPerUnit,buyTotal,buyableUnits,chartCandles,chartRange,commission,createNewsTracker,dividendRatio,formatChange,
  gain,holdings,marketGroups,marketStatus,newsLines,newsNames,newsParts,nextOpening,parseUnits,perShare,priceChange,reviewChanged,sellTotal,slotDate,
  type StockCompany,type StockMarket,type StockNews} from '../src/lib/stock-market.ts';
@@ -156,7 +156,7 @@ Deno.test('a review is stale when the price moves, the market closes or the quot
 });
 
 Deno.test('published news is validated against the market and the clock',async()=>{
- const good=JSON.parse(await Deno.readTextFile(new URL('./fixtures/economy-v14.json.before.json',import.meta.url)));
+ const good=JSON.parse(await Deno.readTextFile(new URL('./fixtures/economy-v15.json.before.json',import.meta.url)));
  const tick=BigInt(good.tick);
  const set=(news:StockNews[])=>{const v=structuredClone(good);v.liveMixed.economy.stocks.news=news;return v;};
  const at=(n:StockNews,minute=tick)=>({...n,minute:String(minute)});

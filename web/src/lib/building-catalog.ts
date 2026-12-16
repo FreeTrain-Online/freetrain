@@ -6,6 +6,7 @@ import stationaryTypes from '../generated/stationary-types.json' with { type: 'j
 import { messages, type Locale } from './localization.ts';
 import {speedIcons} from './speed-limit-display.ts';
 import {roadStyles} from './road-art.ts';
+import {roadCars,roadCarModel,roadCarSourceModel,roadCarTitle} from './road-cars.ts';
 import {groundCatalogDefinitions,staticGroundDefinitions,mixedGroundDefinitions,forestGroundLabels,riceGroundDefinitions,vinylGroundDefinitions} from './land-edit.ts';
 import {fenceDefinitions,fenceName} from './fence-edit.ts';
 import {stadiumDefinition} from './stadium-edit.ts';
@@ -24,6 +25,7 @@ export const catalogCategories = [
   { id: 'pole', label: 'poleTask' },
   { id: 'specialRail', label: 'catalogSpecialRails' },
   { id: 'road', label: 'roadTask' },
+  { id: 'car', label: 'roadCarTask' },
   { id: 'city', label: 'cityTask' },
   { id: 'ground', label: 'menuGround' },
   { id: 'fence', label: 'fence' },
@@ -35,7 +37,7 @@ export type CatalogCategory = typeof catalogCategories[number]['id'];
 // categories follow in catalogCategories order.
 export const catalogMenuGroups = [
   { id: 'rail', label: 'menuRail', categories: ['station', 'platform', 'passage', 'stationary', 'signal', 'speed', 'pole', 'specialRail'] },
-  { id: 'road', label: 'menuRoad', categories: ['road'] },
+  { id: 'road', label: 'menuRoad', categories: ['road', 'car'] },
   { id: 'construction', label: 'menuConstruction', categories: ['city', 'ground', 'fence', 'structure'] },
 ] as const satisfies readonly { id: string; label: keyof typeof messages.en; categories: readonly CatalogCategory[] }[];
 // A tree node below a category: a source group and optionally its subgroup
@@ -98,7 +100,7 @@ export const roadPreviewPatterns = 3;
 export const initialCatalogSelection: Record<CatalogCategory, string> = {
   city: fixedCityDefinitions[0].reference.recipeId, signal: signalTypes[0].id, stationary: stationaryTypes[0].id, station: stationDefinitions[0].reference.recipeId,
   platform: platformStyles[0].id, passage: passageMaterials[0].id, speed: speedTypes[0].id, pole: poleTypes[0].id, specialRail: specialRails[1].id,
-  road: roadStyles[0].definition.contributionId, ground: staticGroundDefinitions[0].reference.recipeId,
+  road: roadStyles[0].definition.contributionId, car: roadCars[0]?.reference.contributionId ?? '', ground: staticGroundDefinitions[0].reference.recipeId,
   fence: fenceDefinitions.find(d => !d.remover)!.reference.recipeId, structure: specialStructures[0].id,
 };
 export const emptyCatalogQueries = (): Record<CatalogCategory, string> =>
@@ -196,6 +198,13 @@ export function catalogItems(category: CatalogCategory, locale: Locale, content?
   if (category === 'pole') return poleTypes.map(p => single(p.id, text[p.label], text.poleDescription));
   if (category === 'specialRail') return specialRails.map(r => single(r.id, text[r.label], text[r.description], { search: r.tool }));
   if (category === 'road') return roadStyles.map(s => single(s.definition.contributionId, text[s.label], `${text[s.group]} · ${text[s.description]}`));
+  // DummyCars ControllerForm lists every declaration (sorted); one card per declared
+  // type, grouped under its vehicle in the tree. Placement is free.
+  if (category === 'car') return roadCars.map(c => {
+    const model = roadCarModel(c, locale);
+    return single(c.reference.contributionId, roadCarTitle(c, locale), `${text.roadCarDescription} · ${text.roadCarColors}: ${c.colors.toLocaleString(locale)}`,
+      { price: 0, group: model, sourceGroup: roadCarSourceModel(c), search: [c.name, model, c.pluginId].join(' ') });
+  });
   if (category === 'structure') return specialStructures.map(s => single(s.id, text[s.label], text[s.description], {
     previewId: s.preview, ...(s.id === specialStructures[0].id ? { price: Number(stadiumDefinition.unitPrice) } : {}) }));
   if (category === 'fence') return fenceDefinitions.map(d => single(d.reference.recipeId, text[fenceName(d.reference.recipeId)], text.fence));
@@ -227,6 +236,7 @@ const staticIds: Partial<Record<CatalogCategory, readonly string[]>> = {
   signal: signalTypes.map(t => t.id), stationary: stationaryTypes.map(t => t.id), platform: platformStyles.map(s => s.id),
   passage: passageMaterials.map(m => m.id), speed: speedTypes.map(s => s.id), pole: poleTypes.map(p => p.id),
   specialRail: specialRails.map(r => r.id), road: roadStyles.map(s => s.definition.contributionId),
+  car: roadCars.map(c => c.reference.contributionId),
   ground: groundCatalogDefinitions.map(d => d.reference.recipeId), fence: fenceDefinitions.map(d => d.reference.recipeId),
   structure: specialStructures.map(s => s.id),
 };
@@ -252,7 +262,7 @@ export function catalogTool(category: CatalogCategory, id: string): { tool: Tool
 export function toolCategory(tool: Tool): CatalogCategory | undefined {
   if (tool === 'stadium') return 'structure';
   if (specialRails.some(r => r.tool === tool)) return 'specialRail';
-  return (['city', 'signal', 'stationary', 'station', 'speed', 'pole', 'road'] as const).find(c => c === tool);
+  return (['city', 'signal', 'stationary', 'station', 'speed', 'pole', 'road', 'car'] as const).find(c => c === tool);
 }
 export const specialRailId = (tool: Tool) => specialRails.find(r => r.tool === tool)?.id;
 // P9-11: the cards a tree node shows. A card belongs to a node when one of its

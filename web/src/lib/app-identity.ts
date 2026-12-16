@@ -6,4 +6,4 @@ declare const __FREETRAIN_BUILD__: string | undefined;
 export const buildIdentity: string = typeof __FREETRAIN_BUILD__ === 'string' ? __FREETRAIN_BUILD__ : 'development';
 // P9-13 (P9-D006): the save format this build reads and writes, shown in About and used to explain a
 // rejected save. scripts/reconcile-workflow-delivery.py checks it against SaveCodec.Version.
-export const saveFormatVersion = 14;
+export const saveFormatVersion = 15;

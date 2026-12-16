@@ -13,7 +13,11 @@ public sealed partial class SessionHost
         if (query.Via is {Length: > 8} || query.Via?.Any(p => p == null) == true ||
             query.Via is {Length: > 0} && (query.Infrastructure is not ("normal" or "road") || query.Action != "lay") ||
             query.From == null || query.To == null || query.Action is not ("lay" or "remove") ||
-            query.Routing is not ("closest" or "source" or "alternate") || query.Infrastructure is not ("normal" or "bridge" or "girder" or "tunnel" or "garage" or "signal" or "pole" or "stationary" or "speed" or "road") ||
+            query.Routing is not ("closest" or "source" or "alternate") || query.Infrastructure is not ("normal" or "bridge" or "girder" or "tunnel" or "garage" or "signal" or "pole" or "stationary" or "speed" or "road" or "car") ||
+            (query.Infrastructure == "car"
+                ? query.Action == "lay" ? query.CarType is not {Length: > 0 and <= 512} || query.CarColor is not (>= 0 and < 256)
+                    : query.CarType != null || query.CarColor != null
+                : query.CarType != null || query.CarColor != null) ||
             (query.Infrastructure == "road"
                 ? query.Routing != "source" || query.ExpectedMinute == null ||
                     (query.Action == "lay" ? query.RoadDefinition is not {PackId.Length: > 0 and <= 512, ContributionId.Length: > 0 and <= 512, RecipeId.Length: > 0 and <= 512}
@@ -24,7 +28,7 @@ public sealed partial class SessionHost
             query.SignalDirection is not (0 or 2 or 4 or 6) ||
             query.SignalType is not (SignalRailwayConstruction.ThreeAspect or SignalRailwayConstruction.Shunting) ||
             !PoleRailwayConstruction.IsBundledType(query.PoleType) || query.StationaryType is not {Length: <= 512} ||
-            query.Infrastructure is ("signal" or "pole" or "stationary") && query.From != query.To ||
+            query.Infrastructure is ("signal" or "pole" or "stationary" or "car") && query.From != query.To ||
             query.TunnelRouting is not ("exact" or "portals" or "portals-auto") ||
             query.TunnelRouting != "exact" && (query.Infrastructure != "tunnel" || query.Action != "lay")) throw new ArgumentException("invalidInput");
         if(query.ExpectedMinute is {} minute) ValidateQuoteAge(minute);
@@ -54,6 +58,7 @@ public sealed partial class SessionHost
         if (query.Infrastructure == "speed") return SpeedLimitConstruction.Preview(state.World,from,to,query.Speed,query.Action=="remove",query.SpeedSlope,query.SpeedClimb);
         if (query.Infrastructure == "stationary") return StationaryConstruction.Preview(state.World,from,query.StationaryType,query.Action == "remove");
         if (query.Infrastructure == "pole") return PoleRailwayConstruction.Preview(state.World,from,query.PoleType,query.Action == "remove");
+        if (query.Infrastructure == "car") return DummyCarConstruction.Preview(state.World,from,query.CarType,query.CarColor,query.Action == "remove");
         if (query.Infrastructure == "signal") return SignalRailwayConstruction.Preview(state.World,from,query.SignalType,query.SignalDirection,query.Action == "remove");
         if (query.Infrastructure == "garage") return GarageRailwayConstruction.Preview(state.World,from,to,query.Action == "remove");
         if (query.Infrastructure == "tunnel") return query.TunnelRouting == "exact"
@@ -131,6 +136,8 @@ public sealed partial class SessionHost
             }
             var construction = query.Infrastructure == "speed" ? SpeedLimitConstruction.Apply(before.Construction,plan,before.Clock.Time) : query.Infrastructure == "stationary" ? before.Construction : query.Infrastructure == "pole"
                 ? PoleRailwayConstruction.Apply(before.Construction,plan,before.Clock.Time)
+                : query.Infrastructure == "car"
+                ? DummyCarConstruction.Apply(before.Construction,plan,before.Clock.Time)
                 : query.Infrastructure == "signal"
                 ? SignalRailwayConstruction.Apply(before.Construction,plan,before.Clock.Time)
                 : query.Infrastructure == "garage"

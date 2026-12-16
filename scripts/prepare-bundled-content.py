@@ -14,12 +14,22 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
-from content_bitmap import decode, surface, png
+from content_bitmap import decode, decode_png, surface, png
 from content_recipes import Compiler, transform_pixel
 import content_stock_market
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUT = ROOT / 'content/bundled-v2'
+# Port-original plugins (STRETCH-ROAD-CARS): canonical PNG masters and expanded
+# UTF-8 manifests authored for this project, not ExAV archive blobs. They share
+# the bundled pack and recipe compiler; their provenance is recorded separately.
+ORIGINAL = ROOT / 'content/original'
+ORIGINAL_PLUGINS = {'freetrain.online.road.cars': dict(
+    dependencies=['jp.co.tripod.chiname.lib'], generator='scripts/road-cars-art.py',
+    author='FreeTrain Online contributors←C477@2両目', license='LGPL-2.1-or-later', notice='trunk/doc/COPYING.txt')}
+# Factory implementations an original declaration may name by its type.
+ORIGINAL_TYPES = {'picture': dict(name='freetrain.contributions.common.PictureContribution', codebase=None),
+                  'DummyCar': dict(name='freetrain.world.road.dummycar.DummyCarContribution', codebase='DummyCars.DLL')}
 OUTPUT = ROOT / 'web/public/content/bundled-v2'
 CATALOG = ROOT / 'src/FreeTrain.Online.Content/bundled-v2.json'
 PIN = '883cf7d81cf49db25ff38cd3a25d0f140afe31a0'
@@ -209,6 +219,65 @@ def load_inputs(root=INPUT):
     return index, review, files, digest(index_data)
 
 
+def load_original(review, root=ORIGINAL):
+    """Merge port-original plugins into the reviewed rows; returns (review, files, records)."""
+    files, records = {}, []
+    plugins, recipes, assets, pictures = [], [], [], []
+    notices = {n['path']: n for n in review['notices']}
+    expected = set()
+    for identity, meta in sorted(ORIGINAL_PLUGINS.items()):
+        directory = 'original/plugins/' + identity
+        manifest_path = directory + '/plugin.xml'
+        raw = checked_read(root, 'plugins/' + identity + '/plugin.xml')
+        if b'<!DOCTYPE' in raw or b'<!ENTITY' in raw:
+            raise ValueError('Original manifests must be expanded: ' + manifest_path)
+        node = ET.fromstring(raw)
+        if node.tag != 'plug-in' or [d.attrib.get('on') for d in node.findall('depend')] != meta['dependencies']:
+            raise ValueError('Original manifest identity drift: ' + manifest_path)
+        files[manifest_path] = raw
+        records.append(dict(path=manifest_path, sha256=digest(raw), bytes=len(raw), generator=meta['generator']))
+        expected.add('plugins/' + identity + '/plugin.xml')
+        plugins.append(dict(id=identity, path=manifest_path, dependencies=meta['dependencies'], scope='in-scope',
+                            title=node.findtext('title'), author=node.findtext('author')))
+        credits = []
+        for index, contribution in enumerate(node.findall('contribution')):
+            kind, ident = contribution.attrib['type'], contribution.attrib['id']
+            if kind not in ORIGINAL_TYPES:
+                raise ValueError('Unsupported original contribution type: ' + kind)
+            coverage = f'original:contribution:{identity}:{index}:{ident}'
+            implementation = dict(ORIGINAL_TYPES[kind], resolution='original-plugin-factory', sources=[])
+            recipes.append(dict(coverageId=coverage, contributionId=ident, pluginId=identity, scope='in-scope',
+                                contributionType=kind, effectiveImplementation=implementation,
+                                declaration=xml_tree(contribution), ruleIds=['original-content']))
+            credits.append(dict(coverageId=coverage, author=meta['author']))
+            if kind == 'picture':
+                pictures.append(dict(owner=coverage, pictureId=ident, source='manifest-picture',
+                                     declaration=xml_tree(contribution.find('picture'))))
+        for picture in node.iter('picture'):
+            if 'src' not in picture.attrib:
+                continue
+            relative = safe_path(picture.attrib['src'])
+            path = directory + '/' + relative
+            if path in files:
+                continue
+            raw = checked_read(root, 'plugins/' + identity + '/' + relative)
+            files[path] = raw
+            expected.add('plugins/' + identity + '/' + relative)
+            records.append(dict(path=path, sha256=digest(raw), bytes=len(raw), generator=meta['generator']))
+            if meta['notice'] not in notices:
+                raise ValueError('Unknown original notice: ' + meta['notice'])
+            assets.append(dict(coverageId='original:asset:' + path, baselinePath=path, sha256=digest(raw), bytes=len(raw),
+                               mediaType='png', scope='in-scope', declaredPluginAuthor=meta['author'],
+                               directContributionCredits=credits, notices=[notices[meta['notice']]],
+                               reachability='original-plugin', license=meta['license']))
+    actual = {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()} if root.exists() else set()
+    if actual != expected:
+        raise ValueError('Unexpected/missing original inputs: ' + str(sorted(actual ^ expected)))
+    merged = dict(review, plugins=review['plugins'] + plugins, recipes=review['recipes'] + recipes,
+                  assets=review['assets'] + assets, pictures=review['pictures'] + pictures)
+    return merged, files, records
+
+
 def resolve_resource(files, directory, reference):
     # Legacy case-insensitive paths are resolved exactly once into canonical paths.
     reference = reference.replace('\\', '/')
@@ -314,7 +383,7 @@ def system_recipes(catalog, review):
 
 
 def prepared_bitmap(path, raw):
-    width, height, pixels = decode(raw)
+    width, height, pixels = decode_png(raw) if path.startswith('original/') else decode(raw)
     # Web ground art: flatten the land and snow diamonds while retaining their
     # exact transparency footprints and the water/underground source tiles.
     if path in ('trunk/core/res/EmptyChip.bmp', 'trunk/core/res/EmptyChip_n.bmp'):
@@ -396,8 +465,12 @@ def render_surfaces(catalog, files, artifact):
     catalog['surfaceSets'],catalog['masks']=sets,masks
 
 
-def prepare(root=INPUT):
+def prepare(root=INPUT, original_root=ORIGINAL):
     index, review, files, index_hash = load_inputs(root)
+    pinned = {key: len(review[key]) for key in ('plugins', 'recipes')}
+    review, original_files, original_records = load_original(review, original_root)
+    files = dict(files, **original_files)
+    original_ids = set(ORIGINAL_PLUGINS)
     plugins = [p for p in review['plugins'] if p['scope'] == 'in-scope']
     order = plugin_order(plugins)
     by_plugin = unique(plugins, 'id', 'plugin')
@@ -421,7 +494,8 @@ def prepare(root=INPUT):
                      attribution=dict(declaredPluginAuthor=row['declaredPluginAuthor'],
                          directContributionCredits=row['directContributionCredits'],
                          individualImageAuthorStatus='not independently verified; preserve declared evidence'))
-        if row['mediaType'] == 'bmp':
+        original = path.startswith('original/')
+        if row['mediaType'] == 'bmp' or original:
             width, height, pixels = prepared_bitmap(path, raw)
             if path in ('trunk/core/res/EmptyChip.bmp', 'trunk/core/res/EmptyChip_n.bmp'):
                 asset['adaptation'] = 'Web flat land/snow tiles: uniform #dbc383/#ffffff (authored night #373121/#404040); original alpha footprints preserved.'
@@ -430,7 +504,9 @@ def prepare(root=INPUT):
             asset.update(width=width, height=height, status='converted-surface',
                          day=artifact(png(width, height, surface(pixels)), 'png', path, 'day'),
                          night=artifact(png(width, height, surface(pixels, True)), 'png', path, 'night'))
-        else:
+        if original:
+            asset.update(license=row['license'], origin='original-plugin')
+        elif row['mediaType'] != 'bmp':
             asset.update(status='retained-midi' if row['mediaType'] == 'mid' else 'retained-native',
                          native=artifact(raw, row['mediaType'], path, 'native'))
         assets.append(asset)
@@ -526,11 +602,21 @@ def prepare(root=INPUT):
                    plugins=[by_plugin[p] for p in order], factories=factories, contributions=definitions,
                    pictures=list(pictures.values()), selections=review['aliases'], assets=assets, notices=notices,
                    excluded=excluded, diagnostics=diagnostics,
-                   counts=dict(manifests=len(review['plugins']), selectedPlugins=len(plugins),
-                               declarations=len(review['recipes']), factories=len(factories), contributions=len(definitions),
-                               pictures=len(pictures), preparedPictures=sum(p['status']=='prepared-picture' for p in pictures.values()),
-                               assets=len(assets), convertedBitmaps=sum(a['mediaType']=='bmp' for a in assets),
+                   counts=dict(manifests=pinned['plugins'], selectedPlugins=len(plugins) - len(original_ids),
+                               declarations=pinned['recipes'], factories=len(factories),
+                               contributions=sum(d['pluginId'] not in original_ids for d in definitions),
+                               pictures=sum(not p['owner'].startswith('original:') for p in pictures.values()),
+                               preparedPictures=sum(p['status']=='prepared-picture' and not p['owner'].startswith('original:') for p in pictures.values()),
+                               assets=sum(not a['path'].startswith('original/') for a in assets),
+                               convertedBitmaps=sum(a['mediaType']=='bmp' for a in assets),
                                excluded=len(excluded)))
+    # Port-original plugins are counted and sourced apart from the pinned ExAV denominators.
+    catalog['original'] = dict(policy='Port-original content authored for FreeTrain Online; not part of the pinned ExAV source.',
+        plugins=[dict(id=i, **{k: v for k, v in m.items() if k != 'dependencies'}) for i, m in sorted(ORIGINAL_PLUGINS.items())],
+        files=original_records,
+        counts=dict(plugins=len(original_ids), contributions=sum(d['pluginId'] in original_ids for d in definitions),
+                    pictures=sum(p['owner'].startswith('original:') for p in pictures.values()),
+                    assets=sum(a['path'].startswith('original/') for a in assets)))
     # P8-13: inert stock market data in manifest load order, bound by this catalog's hash.
     catalog['stockMarket'] = content_stock_market.prepare(definitions, files, resolve_resource)
     catalog['renderRecipes'] = Compiler(catalog).run()
@@ -540,7 +626,7 @@ def prepare(root=INPUT):
     for plugin in catalog['plugins']:
         path = PurePosixPath(plugin['path']).parent.as_posix().removeprefix('trunk/') + '/metadata.json'
         data = dump(dict(plugin=plugin, source=index['source'],
-            sourceFiles=[r for r in index['files'] if r['path'].startswith(str(PurePosixPath(plugin['path']).parent)+'/')],
+            sourceFiles=[r for r in index['files'] + original_records if r['path'].startswith(str(PurePosixPath(plugin['path']).parent)+'/')],
             contributions=[d for d in definitions if d['pluginId']==plugin['id']],
             assets=[a['path'] for a in assets if a['pluginId']==plugin['id']],
             translations=[t for t in review['translations'] if t['path'].startswith(str(PurePosixPath(plugin['path']).parent)+'/')]))
@@ -549,7 +635,8 @@ def prepare(root=INPUT):
     provenance = dict(schemaVersion=1, packId=PACK, version='2', source=index['source'],
         attributionPolicy='Plugin namespace and declared credits are source evidence; individual image authorship is unverified unless explicitly credited.',
         sourceIndexSha256=index_hash, assets=assets, plugins=catalog['plugins'], pluginMetadata=catalog['pluginMetadata'], contributions=[dict(id=d['id'],pluginId=d['pluginId'],
-            sourcePath=d['sourcePath'],coverageId=d['coverageId']) for d in definitions], notices=notices)
+            sourcePath=d['sourcePath'],coverageId=d['coverageId']) for d in definitions], notices=notices,
+        original=catalog['original'])
     artifacts['provenance.json'] = dump(provenance)
     catalog['provenance'] = dict(url=URL+'provenance.json',sha256=digest(artifacts['provenance.json']))
     catalog['recipeCounts'] = dict(recipes=len(catalog['renderRecipes']),

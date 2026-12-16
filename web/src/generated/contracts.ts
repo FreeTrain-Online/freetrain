@@ -384,7 +384,7 @@ export type WideMoney = string;
 
 export interface Join {
   type: "join";
-  protocolVersion: 18;
+  protocolVersion: 19;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;
@@ -644,6 +644,10 @@ export interface RoadComponent {
 export interface AccessoryComponent {
   definition: Definition;
   direction: number;
+  /**
+   * A DummyCar accessory's colour variation; present exactly for DummyCar accessories (Save 15).
+   */
+  color?: number;
 }
 export interface CarComponent {
   definition: Definition;
@@ -2099,12 +2103,20 @@ export interface RailwayQuery {
   signalDirection?: 0 | 2 | 4 | 6;
   tunnelRouting?: "exact" | "portals" | "portals-auto";
   infrastructure?:
-    "normal" | "bridge" | "girder" | "tunnel" | "garage" | "signal" | "pole" | "stationary" | "speed" | "road";
+    "normal" | "bridge" | "girder" | "tunnel" | "garage" | "signal" | "pole" | "stationary" | "speed" | "road" | "car";
   stationaryType?: string;
   speed?: "low" | "medium" | "fast";
   speedSlope?: boolean;
   speedClimb?: 0 | 2 | 4 | 6;
   roadDefinition?: Definition;
+  /**
+   * Infrastructure car, action lay: the DummyCar contribution ID (STRETCH-ROAD-CARS). Absent otherwise.
+   */
+  carType?: string;
+  /**
+   * Infrastructure car, action lay: the colour variation index. Absent otherwise.
+   */
+  carColor?: number;
   expectedMinute?: Counter;
 }
 export interface SlopeQuery {
@@ -3054,7 +3066,7 @@ export interface StateChunk {
 }
 export interface SessionOffer {
   type: "sessionOffer";
-  protocolVersion: 18;
+  protocolVersion: 19;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;

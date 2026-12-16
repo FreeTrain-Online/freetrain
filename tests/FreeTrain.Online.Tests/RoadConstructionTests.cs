@@ -496,7 +496,7 @@ public class RoadConstructionTests
     }
 
     [Fact]
-    public async Task Road_extension_factories_bind_empty_catalogs_and_admit_no_traffic_accessory_or_road_command()
+    public async Task Road_extension_factories_bind_original_cars_only_and_admit_no_traffic_accessory_or_road_command()
     {
         var city = Profile.City!;
         var catalog = PreparedContentCatalog.Bundled;
@@ -505,12 +505,12 @@ public class RoadConstructionTests
             city.RoadExtensions.Select(e => e.FactoryId));
         Assert.Equal(["{3773CA2C-11B5-4DCC-C477-2296E9EBEBA7}", "{BFC035E9-8B0E-41D6-C477-72F99D820290}"],
             city.RoadExtensions.Select(e => e.Menu.ContributionId));
-        Assert.All(city.RoadExtensions, e =>
-        {
-            Assert.Empty(e.Definitions);
-            Assert.Equal("menu", city.Bindings.Single(b => b.Reference == e.Menu).SourceType);
-        });
-        Assert.DoesNotContain(catalog.Definitions, d => d.Type is "roadAccessory" or "DummyCar");
+        Assert.All(city.RoadExtensions, e => Assert.Equal("menu", city.Bindings.Single(b => b.Reference == e.Menu).SourceType));
+        Assert.Empty(city.RoadExtensions[0].Definitions);
+        Assert.DoesNotContain(catalog.Definitions, d => d.Type == "roadAccessory");
+        // STRETCH-ROAD-CARS: the port-original set supplies every DummyCar.
+        Assert.Equal(28, city.RoadExtensions[1].Definitions.Length);
+        Assert.All(catalog.Definitions.Where(d => d.Type == "DummyCar"), d => Assert.Equal("freetrain.online.road.cars", d.PluginId));
 
         // A declared instance or changed registration fails closed instead of becoming an inert control.
         var instance = new PreparedDefinition("{test-road-accessory}", "jp.co.tripod.chiname.lib", "roadAccessory",
@@ -525,7 +525,7 @@ public class RoadConstructionTests
         Assert.Throws<ArgumentException>(() => new CityProfile(city.Packs, city.Bindings, city.Structures, city.Roads, city.Ground,
             [city.RoadExtensions[0] with { Menu = Style.Reference }]));
 
-        // The shared Traffic accessory slot still admits only poles and crossings.
+        // The shared Traffic accessory slot admits poles, crossings and bound cars, never a menu or factory.
         var state = LandTradingTests.Empty();
         foreach (var e in city.RoadExtensions)
             foreach (var definition in new[] { e.Menu, Ref(e.FactoryId) })

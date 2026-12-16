@@ -8,11 +8,14 @@ namespace FreeTrain.Online.Simulation;
 public enum RailwayHandler
 {
     Normal, Junction, Slope, Bridge, Girder, Tunnel, Garage, Signal,
-    Pole, Crossing, Road, Car, Platform, Pier, SlopeSupport, SlopeWall, Stationary, ConstructionArt
+    Pole, Crossing, Road, Car, Platform, Pier, SlopeSupport, SlopeWall, Stationary, ConstructionArt,
+    // STRETCH-ROAD-CARS: ExAV DummyCar, a stationary TrafficVoxel.Accessory (not the Car slot).
+    DummyCar
 }
 public sealed record StationaryType(int SizeX, int SizeY, int Height, long Price);
+// Colors: a DummyCar's colour-variation count (DummyCarContribution.colorVariations).
 public sealed record RailwayBinding(DefinitionReference Reference, RailwayHandler Handler, int Variant = -1,
-    StationaryType? Stationary = null, bool IsRoadCar = false);
+    StationaryType? Stationary = null, bool IsRoadCar = false, int Colors = 0);
 
 // Trusted state handlers, not command or renderer registration. Road/car/platform
 // consumers must supply explicit bindings; bundled art alone never enables them.
@@ -51,6 +54,8 @@ public sealed class RailwayProfile
         foreach (var b in Bindings)
         {
             b.Reference.Validate();
+            if ((b.Handler == RailwayHandler.DummyCar) != (b.Colors > 0) || b.Colors > 256)
+                throw new ArgumentException("Invalid dummy car binding.");
             if (b.IsRoadCar && b.Handler != RailwayHandler.Car ||
                 (b.Handler == RailwayHandler.Stationary) != (b.Stationary != null) ||
                 b.Stationary is {} type && (type.SizeX is < 1 or > 32 || type.SizeY is < 1 or > 32 || type.Height is < 1 or > 32 || type.Price < 0))
@@ -62,6 +67,10 @@ public sealed class RailwayProfile
                 throw new ArgumentException("Invalid railway binding.");
         }
         this.bindings = Bindings.ToFrozenDictionary(b => b.Reference);
+        // Every DummyCar the city catalog lists has a DummyCar state binding.
+        if (city != null && city.RoadExtensions.Where(e => e.SourceType == "DummyCar").SelectMany(e => e.Definitions)
+                .Any(d => !this.bindings.TryGetValue(d, out var b) || b.Handler != RailwayHandler.DummyCar))
+            throw new ArgumentException("Dummy car catalog/binding mismatch.");
     }
     public RailwayBinding Resolve(DefinitionReference reference) => bindings.TryGetValue(reference, out var b)
         ? b : throw new ArgumentException("Unavailable railway definition/recipe.");
@@ -72,7 +81,9 @@ public sealed class RailwayProfile
 public sealed record RailComponent(DefinitionReference Definition, int Pattern, int Variant = 0,
     QuarterCorners? TerrainBackup = null, int Direction = 0, long? ControllerId = null);
 public sealed record RoadComponent(DefinitionReference Definition, int Edges);
-public sealed record AccessoryComponent(DefinitionReference Definition, int Direction = 0);
+// Direction: pole axis, or a DummyCar's sprite index (0 N–S, 1 E–W). Color is
+// a DummyCar's colour variation and 0 for every other accessory.
+public sealed record AccessoryComponent(DefinitionReference Definition, int Direction = 0, int Color = 0);
 // Fleet car reference, not a second whole-voxel owner. Trusted P4 fixtures keep
 // their separate explicit-handler contract until a canonical FleetGraph is used.
 public sealed record CarComponent(DefinitionReference Definition, long TrainId, long CarId);

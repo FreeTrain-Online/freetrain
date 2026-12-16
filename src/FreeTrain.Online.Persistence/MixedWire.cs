@@ -78,7 +78,8 @@ public static class MixedWire
                 v.Traffic is not {} t ? null : new(t.Rail is not {} r ? null : new(Read(r.Definition)!,r.Pattern,r.Variant,
                     r.TerrainBackup is {} b ? new(b.NE,b.SE,b.SW,b.NW) : null,r.Direction,r.ControllerId),
                     t.Road is {} road ? new(Read(road.Definition)!,road.Edges) : null,
-                    t.Accessory is {} accessory ? new(Read(accessory.Definition)!,accessory.Direction) : null,
+                    t.Accessory is {} accessory ? new(Read(accessory.Definition)!,accessory.Direction,
+                        w.Profile.Resolve(accessory.Definition).Handler == RailwayHandler.DummyCar ? accessory.Color : null) : null,
                     t.Car is {} car ? new(Read(car.Definition)!,car.TrainId,car.CarId) : null,Read(t.Platform)),
                 Read(v.Definition),v.Sprite,v.DrawGroundBelow,v.DrawGroundAbove,v.SupportedOwnerId,v.Construction is {} site ? new(site.State,site.Ground,site.NeedsDoor) : null)).ToArray(),
             w.Slopes.OrderBy(s => s.EntityId).Select(s => new SlopeOwnerRead(s.EntityId,s.Climb.Index)).ToArray(),
@@ -112,9 +113,16 @@ public static class MixedWire
             v.Traffic is not {} t ? null : new(t.Rail is {} r ? new(Restore(r.Definition)!,r.Pattern,r.Variant,
                 r.TerrainBackup is {} b ? new QuarterCorners(b.NE,b.SE,b.SW,b.NW) : null,r.Direction,r.ControllerId) : null,
                 t.Road is {} road ? new(Restore(road.Definition)!,road.Edges) : null,
-                t.Accessory is {} accessory ? new(Restore(accessory.Definition)!,accessory.Direction) : null,
+                t.Accessory is {} accessory ? Accessory(accessory) : null,
                 t.Car is {} car ? new(Restore(car.Definition)!,car.TrainId,car.CarId) : null,Restore(t.Platform)),
             Restore(v.Definition),v.Sprite,v.DrawGroundBelow,v.DrawGroundAbove,v.SupportedOwnerId,v.Construction is {} site ? new(site.State,site.Ground,site.NeedsDoor) : null));
+        // A colour is carried exactly by DummyCar accessories.
+        AccessoryComponent Accessory(AccessoryComponentRead a)
+        {
+            var definition = Restore(a.Definition)!;
+            return (profile.Resolve(definition).Handler == RailwayHandler.DummyCar) == (a.Color != null)
+                ? new(definition, a.Direction, a.Color ?? 0) : throw new ArgumentException("Invalid accessory colour.");
+        }
         static ImmutableArray<Location> Locations(PositionRead[] list) => list.Length<=ProtocolIdentity.MaximumRailwayVoxels ? list.Select(p=>new Location(p.X,p.Y,p.Z)).ToImmutableArray() : throw new ArgumentException("Speed-limit list limit.");
         var spatial = TerrainWire.Spatial(data.NextEntityId,railwayEntities);
         var world = new MixedWorld(profile,terrain,spatial with { Entities = terrain.Spatial.Entities.AddRange(spatial.Entities) },voxels,

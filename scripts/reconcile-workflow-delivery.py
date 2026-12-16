@@ -1874,10 +1874,13 @@ def build_inspectors(review):
               for name in ('lib/game-ui.ts', 'MapView.svelte', 'App.svelte', 'style.css', 'LandValueInspection.svelte', 'TrackControls.svelte')}
     if "panel('core/world/development/LandValueInspectorPlugin.cs', 'menuLandValue', 'landValue')" not in source['lib/game-ui.ts']:
         raise ValueError('View → Land value inspection no longer opens its panel')
-    # P9-03-A14: アクセサリ and 自動車 fold into Road construction, which holds the disclosure.
-    if ("tool(['core/framework/MainWindow.cs#road', 'plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs',\n"
-            "      'plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs'], 'roadTask', 'road')") not in source['lib/game-ui.ts']:
-        raise ValueError('The RoadAccessory/DummyCars items no longer fold into Road construction')
+    # P9-03-A14: アクセサリ folds into Road construction, which holds the disclosure.
+    # STRETCH-ROAD-CARS (16 Dec 2026): 自動車 opens the Cars task, as DummyCars opens its form.
+    if ("tool(['core/framework/MainWindow.cs#road', 'plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs'], 'roadTask', 'road')"
+            not in source['lib/game-ui.ts']):
+        raise ValueError('The RoadAccessory item no longer folds into Road construction')
+    if "tool('plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs', 'roadCarTask', 'car')" not in source['lib/game-ui.ts']:
+        raise ValueError('Road → 自動車 no longer opens the Cars task')
     if "{#if infrastructure==='road'}<RoadExtensions locale={view.locale}/>{/if}" not in source['TrackControls.svelte']:
         raise ValueError('Road construction no longer shows the extensions disclosure')
     if 'event.button === 2' not in source['MapView.svelte'] or "tool === 'inspect' && !landProbe" not in source['MapView.svelte']:
@@ -1890,8 +1893,8 @@ def build_inspectors(review):
         raise ValueError('The land value probe must pick ground and stay page state')
     profile = json.loads((ROOT / UI / 'generated/city-profile.json').read_bytes())
     extensions = {e['sourceType']: len(e['definitions']) for e in profile['roadExtensions']}
-    if extensions != {'roadAccessory': 0, 'DummyCar': 0}:
-        raise ValueError(f'Road extension catalogs are no longer empty: {extensions}')
+    if extensions['roadAccessory'] != 0 or extensions['DummyCar'] < 1:
+        raise ValueError(f'Road extension catalogs changed: {extensions}')
     return {
         'title': step['title'],
         'status': 'delivered',
@@ -2138,7 +2141,8 @@ def build_diagnostics(review):
         raise ValueError('A rejected upload is no longer explained')
     manifests = read(UI + 'generated/plugin-manifests.json')
     catalog = json.loads((ROOT / 'src/FreeTrain.Online.Content/bundled-v2.json').read_bytes())
-    if (len(manifests['plugins']), len(manifests['excluded'])) != (catalog['counts']['manifests'], catalog['counts']['excluded']) or \
+    # The pinned ExAV manifests plus the port-original plugins (STRETCH-ROAD-CARS).
+    if (len(manifests['plugins']), len(manifests['excluded'])) != (catalog['counts']['manifests'] + catalog['original']['counts']['plugins'], catalog['counts']['excluded']) or \
             sorted(p['id'] for p in manifests['plugins'] if p['id'] not in {e['id'] for e in manifests['excluded']}) != sorted(catalog['pluginOrder']):
         raise ValueError('Plugin manifests differ from the bundled catalog')
     return {

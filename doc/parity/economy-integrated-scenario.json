@@ -25,10 +25,10 @@
   "doc/parity/economy-stock-traces.json": "71adcadba09a12354c60c85d8084e5454f983d48b11d863f2b437ce835c726a6",
   "doc/parity/economy-stadium-traces.json": "78fd290da25e54f8332b1fd1d5075623ccce6f8d926901b63dff7539891cc985",
   "doc/parity/economy-bank-decisions.json": "978aa2e126bc6af384de0843dd61b7318de7063b48988392d2f8435c0e34113d",
-  "doc/parity/registered-contributions.json": "898d50ff0898ea9cbac2bf0fb960f6825467d108425187f1d853bea1c10b187d",
+  "doc/parity/registered-contributions.json": "447d19f9f6ab8b6d80f8dd54e0926357de33000711ed61df1488d40572286d29",
   "doc/parity/economy-review.json": "2c37da39b69e4fea961dee40a842dd6f4ca3da782e72b86c3da4db3b2262dff2",
-  "doc/parity/economy-balance-sheet.json": "6f6be82e12200c072231510866cfb09a43b785dc42d86e5fd6622bd9e092d0ba",
-  "src/FreeTrain.Online.Content/bundled-v2.json": "0d444d7e85fc1f941e8595aa29dc4eb6a86cc88c71017057ab07a249aa65f86f"
+  "doc/parity/economy-balance-sheet.json": "ac57324ecda3a25c82ccdc52d911f2022f15b386ea75b22c1a8ef976cdf28e8b",
+  "src/FreeTrain.Online.Content/bundled-v2.json": "cf7bfe58e363f1081e4038c34b9367dd8bbdd20e07cdf9b9605fdbaf4fe59bcb"
  },
  "model": "scripts/economy-integrated-scenario.py: the P8-14 market (opened at the first minute, seeded from day 1) with StockData trades; the P8-11 decided bank, cross-checked by the P8-02 bank_trace; the P8-18 season with the source C# remainder before the world start; SubsidiaryCompany repricing, time-length reschedule and Next(10) listing; P8-22 genre rows and P8-01 source bookings for the six report periods; P8-21 balance-sheet quantities; no production imports",
  "rows": "entries [at, operation, revenue, expenditure] in journal order (economy operations only); listings [at, company, listed|delisted]; stockEvents [at, frequency, next day]; games [at, game, opponent, audience, home, away]; population [at, Base, Entering]; milestones observed after the actions of their minute",
@@ -12016,5 +12016,5 @@
    "SoccerTeam"
   ]
  },
- "sha256": "a03ffe4ed7c501102932b753148e8d3b1154b4137b3b6d8527bffd4a73325d8c"
+ "sha256": "c9a550702b0c9b6a0c08e46d0175504cf2aa7e09ff86c92b3aa081e1629c61d8"
 }

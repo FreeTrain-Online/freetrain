@@ -34,7 +34,9 @@ Deno.test('city buildings and ground cover nest their source groups; counts are 
  for(const category of catalogCategories.map(c=>c.id)){
   const node=catalogNodePath(en,category).at(-1)!;
   assert.equal(node.count,catalogItems(category,'en',catalog).length,category);
-  if(!['city','ground'].includes(category))assert.equal(node.children.length,0,category);
+  if(!['city','ground','car'].includes(category))assert.equal(node.children.length,0,category);
+  // STRETCH-ROAD-CARS: one node per vehicle, each holding its four declared types.
+  if(category==='car')assert.deepEqual(node.children.map(c=>c.count),[4,4,4,4,4,4,4],category);
  }
  // P7-12's XML <group> values in source order; the 49 ungrouped buildings are one "Not specified" node.
  const groups=city(ja).children;

@@ -283,6 +283,11 @@
       "id": "system",
       "homepage": "http://www.kohsuke.org/freetrain/",
       "version": ""
+    },
+    {
+      "id": "freetrain.online.road.cars",
+      "homepage": "https://github.com/FreeTrain-Online/freetrain",
+      "version": ""
     }
   ],
   "excluded": [

@@ -6,7 +6,7 @@ import {waitForExact} from './assertions.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 // P8-24 uses the committed P8-12 bank world (BankCounterWindowTests: Thu Y4-03-06 16:58, open; loans 2 and 4,
 // deposits 1 and 3). The clock never advances: no step, no timing, only commands, receipts and peers.
-const baseline=readFileSync('tests/fixtures/bank-v14.json');
+const baseline=readFileSync('tests/fixtures/bank-v15.json');
 const contentVersion='mixed-railway-content-1',E10='10000000000',E11='100000000000';
 const money=(v:string|bigint)=>{const n=BigInt(v);return `${n<0n?'-':''}¥${(n<0n?-n:n).toLocaleString('en-US')}`;};
 const download=async(p:Page)=>(await (await p.request.get('/api/saves/download')).json()).mixed;

@@ -80,7 +80,7 @@ Deno.test('the tool strip groups special rails and the stadium; signals, poles a
   // With the three train buttons (P9-03-A12), 14 buttons in all.
   const held = toolStrip.flatMap(b => b.members);
   if (new Set(held).size !== held.length) fail('A task sits under two strip buttons');
-  same(tools.map(t => t.id).filter(id => !held.includes(id)), ['speed', 'pole', 'signal'], 'menu-only tasks');
+  same(tools.map(t => t.id).filter(id => !held.includes(id)), ['speed', 'pole', 'car', 'signal'], 'menu-only tasks');
   const special = toolStrip.find(b => b.id === 'specialRail')!;
   same([...special.members].sort(), specialRails.map(r => r.tool).sort(), 'Special rails holds the catalog category');
   for (const tool of special.members) if (toolCategory(tool) !== 'specialRail') fail(`${tool} is not a special rail`);
@@ -119,8 +119,7 @@ Deno.test('folded source items share one item that opens their task or panel as 
     [['{533F5EF1-2E97-46aa-A231-49BB0D2A724D}', 'menuItem_trainTracking'], 'panel', 'trains'],
     [['menuItem_Platform', 'menuItem_stationPassageway'], 'tool', 'station'],
     [['#0', '#1', '#2'].map(i => 'plugins/SpeedLimit/MenuContributionImpl.cs' + i), 'tool', 'speed'],
-    [['core/framework/MainWindow.cs#road', 'plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs',
-      'plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs'], 'tool', 'road'],
+    [['core/framework/MainWindow.cs#road', 'plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs'], 'tool', 'road'],
     [['plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs', 'plugins/jp.co.tripod.chiname.lib.halfvoxel/MenuContributionImpl.cs',
       'plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs'], 'tool', 'city'],
     [['menuItem_terrain', 'plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs',

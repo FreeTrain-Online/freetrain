@@ -159,7 +159,7 @@ public static class NormalRailwayConstruction
             var candidate=world.Replace(world.Revision,terrain,new(nextId,entities.Values.OrderBy(e=>e.Id).ToImmutableArray()),voxels.Values,world.Slopes, city: world.City?.ReclaimFenceHosts(reclaimed.Keys));
             return new(topology,candidate,booking,reclaimed.Values,removed,elected,losses);
         }
-        catch (InvalidOperationException e) when (e.Message == "unavailableCrossingBinding") { return Reject(e.Message); }
+        catch (InvalidOperationException e) when (e.Message is "unavailableCrossingBinding" or "roadCarCrossing") { return Reject(e.Message); }
         catch (OverflowException) { return Reject("constructionOverflow"); }
     }
 

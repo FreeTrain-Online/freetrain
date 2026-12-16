@@ -6,7 +6,7 @@ namespace FreeTrain.Online.Contracts;
 
 public static class ProtocolIdentity
 {
-    public const int Version = 18;
+    public const int Version = 19;
     public const int MaximumDeltaBytes = 16 * 1024 * 1024;
     public const int MaximumStateBytes = 256 * 1024 * 1024;
     public const int StateChunkBytes = 48 * 1024;
@@ -353,7 +353,11 @@ public sealed record RailwayQuery(long ExpectedWorldEpoch, long ExpectedGeometry
     PositionRead From, PositionRead To, string Action, string Routing, string Infrastructure = "normal", string TunnelRouting = "exact", string SignalType = "{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}", int SignalDirection = 0, string PoleType = "{DDF7F835-8100-45fd-8AE7-EC498796D387}", string StationaryType = "", string Speed = "low", bool SpeedSlope = false, int SpeedClimb = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PositionRead[]? Via = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? ExpectedMinute = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefinitionRead? RoadDefinition = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefinitionRead? RoadDefinition = null,
+    // Infrastructure "car" (Protocol 19, STRETCH-ROAD-CARS): the DummyCar
+    // contribution and colour variation to place; both null for removal.
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CarType = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? CarColor = null);
 public sealed record EditRailwayCommand(RailwayQuery Query) : CommandPayload;
 public sealed record RoadPatternRead(DefinitionRead Definition, int Mask);
 public sealed record RailwayRouteCellRead(PositionRead Position, int? BeforePattern, int? AfterPattern, bool ProtectedByCar,
@@ -380,7 +384,9 @@ public sealed record CornersRead(int NE, int SE, int SW, int NW);
 public sealed record RailComponentRead(DefinitionRead Definition, int Pattern, int Variant, CornersRead? TerrainBackup,
     int Direction, long? ControllerId);
 public sealed record RoadComponentRead(DefinitionRead Definition, int Edges);
-public sealed record AccessoryComponentRead(DefinitionRead Definition, int Direction);
+// Color: present exactly for a DummyCar accessory (Save 15, STRETCH-ROAD-CARS).
+public sealed record AccessoryComponentRead(DefinitionRead Definition, int Direction,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Color = null);
 public sealed record CarComponentRead(DefinitionRead Definition, long TrainId, long CarId);
 public sealed record TrafficRead(RailComponentRead? Rail, RoadComponentRead? Road, AccessoryComponentRead? Accessory,
     CarComponentRead? Car, DefinitionRead? Platform);

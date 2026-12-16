@@ -13,7 +13,7 @@ import type {ReadState} from '../src/lib/session-client.ts';
 
 // P8-17: EconomyPersistenceTests' world carries a real completed stadium (host
 // 5) with its special listener, as StadiumStructure's constructor leaves it.
-const raw=JSON.parse(await Deno.readTextFile(new URL('./fixtures/economy-v14.json.before.json',import.meta.url)));
+const raw=JSON.parse(await Deno.readTextFile(new URL('./fixtures/economy-v15.json.before.json',import.meta.url)));
 const fresh=()=>snapshotRead(parseMessageValue(structuredClone(raw)) as Snapshot) as Snapshot&ReadState;
 const catalog=variableCityArt(JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog);
 

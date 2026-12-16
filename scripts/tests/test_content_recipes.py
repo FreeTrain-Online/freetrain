@@ -54,6 +54,15 @@ class LoaderVectors(unittest.TestCase):
         for value in ('1.5','NaN','1e3',str(2**63)):
             with self.assertRaises(ValueError):integer(value)
 
+    def test_color_mapped_uses_the_system_factory_name(self):
+        # system/plugin.xml registers spriteFactory:colorMapped; DummyCar
+        # variations hold it under <colorVariation>, an empty one is identity.
+        node=lambda name:dict(tag='colorVariation',attributes={},text='',children=[dict(tag='spriteType',attributes=dict(name=name),text='',
+            children=[dict(tag='map',attributes={'from':'255,0,0','to':'1,2,3'},text='',children=[])])])
+        self.assertEqual(dict(kind='color-map',maps=[dict(source=[255,0,0],target=[1,2,3])]),effect(node('colorMapped')))
+        self.assertEqual(dict(kind='simple'),effect(dict(tag='colorVariation',attributes={},text='',children=[])))
+        with self.assertRaisesRegex(ValueError,'Unsupported sprite factory'):effect(node('colorMap'))
+
 
 class CompleteRecipes(unittest.TestCase):
     @classmethod
@@ -130,7 +139,8 @@ class CompleteRecipes(unittest.TestCase):
                 if mode in a:self.assertTrue(a[mode]['url'].startswith(expected),a['path'])
             for derivative in a.get('derivatives',[]):
                 self.assertTrue(derivative['image']['url'].startswith(expected))
-        self.assertEqual(54,len(c['pluginMetadata']))
+        # 54 pinned ExAV plugins plus the port-original road-car set.
+        self.assertEqual(55,len(c['pluginMetadata']))
         for m in c['pluginMetadata']:
             metadata=json.loads(self.artifacts[m['url'][len(bundled.URL):]])
             self.assertEqual(m['pluginId'],metadata['plugin']['id'])

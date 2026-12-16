@@ -10,7 +10,9 @@ Deno.test('server and browser prepared catalogs have the same exact bytes and di
   assert(await sha(server) === hash && await sha(browser) === hash);
   const catalog = JSON.parse(new TextDecoder().decode(browser));
   assert(catalog.source.revision === '883cf7d81cf49db25ff38cd3a25d0f140afe31a0');
-  assert(catalog.packId === 'exav-stable-bundled' && catalog.contributions.length === 448);
+  // 448 pinned ExAV declarations plus the port-original road-car plugin's 29 (STRETCH-ROAD-CARS).
+  assert(catalog.packId === 'exav-stable-bundled' && catalog.contributions.length === 448 + 29);
+  assert(catalog.counts.contributions === 448 && catalog.original.counts.contributions === 29);
   assert(catalog.contributions.every((d: {status: string}) => d.status === 'prepared; gameplay-unavailable'));
 });
 
@@ -23,12 +25,12 @@ Deno.test('prepared resources keep their hashes, native dimensions and retained 
       assert(descriptor.url.startsWith('/content/bundled-v2/') && descriptor.url.includes('/media/') && !descriptor.url.includes('..'));
       const bytes = await file(`web/public${descriptor.url}`);
       assert(await sha(bytes) === descriptor.sha256 && bytes.length === descriptor.bytes, asset.path);
-      if (asset.mediaType === 'bmp') {
+      if (asset.mediaType === 'bmp' || asset.origin === 'original-plugin') {
         const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
         assert(header.getUint32(16) === asset.width && header.getUint32(20) === asset.height, asset.path);
       }
     }
   }
   assert(catalog.assets.filter((a: {status: string}) => a.status === 'retained-midi').length === 3);
-  assert(catalog.pictures.filter((p: {status: string}) => p.status === 'prepared-picture').length === 159);
+  assert(catalog.pictures.filter((p: {status: string}) => p.status === 'prepared-picture').length === 159 + 1);
 });

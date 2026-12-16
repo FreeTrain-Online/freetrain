@@ -42,6 +42,33 @@ def bmp(bits=24, top_down=False):
 
 
 class BitmapConversion(unittest.TestCase):
+    def test_png_masters_decode_every_filter_to_rgb(self):
+        rows = [[(255, 0, 255), (10, 20, 30), (200, 100, 50)], [(1, 2, 3), (250, 251, 252), (0, 0, 0)],
+                [(9, 9, 9), (128, 64, 32), (255, 0, 255)], [(7, 8, 9), (70, 80, 90), (17, 18, 19)],
+                [(60, 50, 40), (30, 20, 10), (5, 6, 7)]]
+        def paeth(a, b, c):
+            p = a + b - c; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+            return a if pa <= pb and pa <= pc else b if pb <= pc else c
+        raw, previous = b'', bytes(9)
+        for kind, row in enumerate(rows):
+            line = bytes(v for p in row for v in p)
+            encoded = bytes((line[i] - [0, line[i-3] if i >= 3 else 0, previous[i],
+                             ((line[i-3] if i >= 3 else 0) + previous[i]) // 2,
+                             paeth(line[i-3] if i >= 3 else 0, previous[i], previous[i-3] if i >= 3 else 0)][kind]) & 255
+                            for i in range(9))
+            raw += bytes((kind,)) + encoded; previous = line
+        def chunk(kind, data):
+            return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+        def encode(interlace=0):
+            return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 3, 5, 8, 2, 0, 0, interlace))
+                    + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))
+        data = encode()
+        self.assertEqual((3, 5, [p for row in rows for p in row]), bitmap.decode_png(data))
+        with self.assertRaisesRegex(ValueError, 'Corrupt'):
+            bitmap.decode_png(data[:-5] + b'xxxxx')
+        with self.assertRaisesRegex(ValueError, 'Unsupported'):
+            bitmap.decode_png(encode(interlace=1))
+
     def test_indexed_padding_odd_nibble_and_both_scan_orders_have_literal_pixels(self):
         for bits in (4, 8, 24):
             for top_down in (False, True):
@@ -91,6 +118,38 @@ class PreparedInputs(unittest.TestCase):
             for mode in ('day', 'night', 'native'):
                 if mode in item:
                     self.assertEqual(item[mode]['sha256'], hashlib.sha256(self.artifacts[item[mode]['url'][len(bundled.URL):]]).hexdigest())
+
+    def test_original_road_cars_are_counted_apart_and_compile_every_colour_and_axis(self):
+        original = self.catalog['original']
+        self.assertEqual(dict(plugins=1, contributions=29, pictures=1, assets=1), original['counts'])
+        self.assertTrue(all(f['generator'] == 'scripts/road-cars-art.py' for f in original['files']))
+        cars = [r for r in self.catalog['renderRecipes'] if r['handler'] == 'dummy-car']
+        self.assertEqual(28, len(cars))
+        for recipe in cars:
+            self.assertEqual(8, recipe['fields']['colors'])
+            self.assertEqual({(c, a) for c in range(8) for a in range(2)},
+                             {(f['selector']['color'], f['selector']['axis']) for f in recipe['frames']})
+            self.assertTrue(all(f['status'] == 'ready' and f['stage'] == 40 for f in recipe['frames']))
+            # Identity first (authored red), then colorMapped variations.
+            self.assertEqual('simple', recipe['frames'][0]['effect']['kind'])
+            self.assertEqual('color-map', recipe['frames'][2]['effect']['kind'])
+        asset = next(a for a in self.catalog['assets'] if a['path'].startswith('original/'))
+        self.assertEqual(('LGPL-2.1-or-later', 'original-plugin', 'png'), (asset['license'], asset['origin'], asset['mediaType']))
+        self.assertEqual(['jp.co.tripod.chiname.lib'], next(p for p in self.catalog['plugins'] if p['id'] == 'freetrain.online.road.cars')['dependencies'])
+
+    def test_original_inputs_reject_extra_files_and_entities(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / 'original'; shutil.copytree(bundled.ORIGINAL, root)
+            review = json.loads((bundled.INPUT / 'review.json').read_bytes())
+            bundled.load_original(review, root)
+            extra = root / 'plugins/freetrain.online.road.cars/spare.png'; extra.write_bytes(b'x')
+            with self.assertRaisesRegex(ValueError, 'Unexpected/missing original'):
+                bundled.load_original(review, root)
+            extra.unlink()
+            manifest = root / 'plugins/freetrain.online.road.cars/plugin.xml'
+            manifest.write_bytes(b'<!DOCTYPE plug-in [<!ENTITY a "b">]>' + manifest.read_bytes().split(b'?>', 1)[1])
+            with self.assertRaisesRegex(ValueError, 'expanded'):
+                bundled.load_original(review, root)
 
     def test_catalog_and_all_generated_outputs_match_and_have_no_machine_paths(self):
         bundled.write_outputs(self.artifacts, check=True)
@@ -192,7 +251,7 @@ class PreparedInputs(unittest.TestCase):
     def test_minimal_default_build_has_no_git_doc_core_plugins_or_sibling_checkout(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            for source in ('content/bundled-v2', 'web/public/content/bundled-v2'):
+            for source in ('content/bundled-v2', 'content/original', 'web/public/content/bundled-v2'):
                 shutil.copytree(bundled.ROOT / source, root / source)
             paths = [Path('scripts/prepare-bundled-content.py'), Path('scripts/content_bitmap.py'), Path('scripts/content_recipes.py'),
                      Path('scripts/content_stock_market.py'),

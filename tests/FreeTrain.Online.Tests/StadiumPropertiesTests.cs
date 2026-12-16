@@ -181,6 +181,6 @@ public class StadiumPropertiesTests
         if (Environment.GetEnvironmentVariable("FREETRAIN_STADIUM_PROPERTIES_OUTPUT") is { } path)
             foreach (var (suffix, b) in files) File.WriteAllBytes(path + suffix, b);
         foreach (var (suffix, b) in files)
-            Assert.Equal(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Stadium/stadium-properties-v14.json" + suffix)), b);
+            Assert.Equal(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Stadium/stadium-properties-v15.json" + suffix)), b);
     }
 }

@@ -997,7 +997,10 @@ public static class NetworkEndpoints
             edit.Query.ExpectedWorldEpoch >= 0 && edit.Query.ExpectedGeometryRevision >= 0 &&
             edit.Query.ExpectedContentVersion is "terrain-content-1" or "mixed-railway-content-1" &&
             edit.Query.Action is "lay" or "remove" && edit.Query.Routing is "closest" or "source" or "alternate" &&
-            edit.Query.Infrastructure is "normal" or "bridge" or "girder" or "tunnel" or "garage" or "signal" or "pole" or "stationary" or "speed" or "road" &&
+            edit.Query.Infrastructure is "normal" or "bridge" or "girder" or "tunnel" or "garage" or "signal" or "pole" or "stationary" or "speed" or "road" or "car" &&
+            (edit.Query.Infrastructure == "car" && edit.Query.Action == "lay"
+                ? edit.Query.CarType is {Length: > 0 and <= 512} && edit.Query.CarColor is >= 0 and < 256
+                : edit.Query.CarType == null && edit.Query.CarColor == null) &&
             (edit.Query.Infrastructure == "road"
                 ? edit.Query.Routing == "source" && edit.Query.ExpectedMinute >= 0 &&
                     (edit.Query.Action == "lay" ? edit.Query.RoadDefinition is {PackId.Length: > 0 and <= 512, ContributionId.Length: > 0 and <= 512, RecipeId.Length: > 0 and <= 512}

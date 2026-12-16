@@ -9,7 +9,7 @@ import {menuBar,menuBarOf} from '../../src/lib/game-ui.ts';
 // shares and trains) so every railway, city and economy destination is live.
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8'))) as Record<string,string>[];
 const delivery=JSON.parse(readFileSync('../doc/parity/workflow-delivery.json','utf8')).slices['P9-03'];
-const save=readFileSync('tests/fixtures/bank-v14.json');
+const save=readFileSync('tests/fixtures/bank-v15.json');
 const groups=['file','view','rail','road','construction','settings','help'];
 const headings=['menuFile','view','menuRail','menuRoad','menuConstruction','settings','help'];
 const heading=(group:string)=>headings[groups.indexOf(group)];
@@ -171,7 +171,7 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
   await expect(page.getByLabel(en.speedSection,{exact:true})).toBeVisible();await expect(page.getByLabel(en.railAction,{exact:true})).toBeVisible();
   await closeCard(page);
   await choose(page,en,'plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs');
-  await expect(page.getByTestId('road-extensions')).toBeVisible();
+  await expect(page.getByRole('region',{name:en.roadCarTask})).toBeVisible();
   await closeCard(page);
   await choose(page,en,'plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs');
   await expect(pressed(page)).toHaveAttribute('data-tools','city stadium');

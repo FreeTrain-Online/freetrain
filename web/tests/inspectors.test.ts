@@ -20,14 +20,16 @@ Deno.test('View → Land value inspection opens its own panel, as ExAV opens the
   same([messages.en.menuLandValue, messages.ja.menuLandValue], ['Land value inspection', '地価の検査'], 'source caption');
 });
 
-// P9-03-A14 (owner direction 9 December): the two items fold into Road construction, whose task card holds the disclosure.
-Deno.test('Road → Accessories and Cars fold into Road construction, which holds the empty extensions disclosure', () => {
-  for (const source of [ACCESSORY, CARS]) {
-    const item = menuItem(source) ?? fail('Road extension item missing: ' + source);
-    same(item.target, { kind: 'tool', tool: 'road' }, source);
-    same(item.sources[0], 'core/framework/MainWindow.cs#road', source);
-  }
-  same(roadExtensions.map(e => [e.sourceType, e.count]), [['roadAccessory', 0], ['DummyCar', 0]], 'bundled catalogs stay empty');
+// P9-03-A14 (owner direction 9 December): Accessories folds into Road construction, whose task card holds the disclosure.
+// STRETCH-ROAD-CARS: Cars opens its own task, as DummyCars opens its ControllerForm.
+Deno.test('Road → Accessories folds into Road construction; Road → Cars opens the Cars task', () => {
+  const accessory = menuItem(ACCESSORY) ?? fail('Road extension item missing: ' + ACCESSORY);
+  same(accessory.target, { kind: 'tool', tool: 'road' }, ACCESSORY);
+  same(accessory.sources[0], 'core/framework/MainWindow.cs#road', ACCESSORY);
+  const cars = menuItem(CARS) ?? fail('Road extension item missing: ' + CARS);
+  same(cars.target, { kind: 'tool', tool: 'car' }, CARS);
+  same(cars.sources, [CARS], CARS);
+  same(roadExtensions.map(e => [e.sourceType, e.count]), [['roadAccessory', 0], ['DummyCar', 28]], 'road extension catalogs');
 });
 
 Deno.test('the land value panel and the inspector use reviewed English and Japanese wording', () => {

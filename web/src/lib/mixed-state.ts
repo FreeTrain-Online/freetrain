@@ -192,7 +192,12 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
     if(!c.road||!rail||rail.length!==2||rail[0]%2!==0||(rail[0]+4)%8!==rail[1])return false;
     const perpendicular=rail[0]%4===0?68:17;
     if((c.road.edges&perpendicular)!==perpendicular)return false;
-   }else if(h!=='pole'||c.accessory.direction>1)return false;
+    if(c.accessory.color!==undefined)return false;
+   }else if(h==='dummycar'){
+    // STRETCH-ROAD-CARS: a coloured DummyCar always stands on a road.
+    const colors=binding(c.accessory.definition)?.colors??0,color=c.accessory.color;
+    if(!c.road||c.accessory.direction>1||color===undefined||color===null||!Number.isInteger(color)||color<0||color>=colors)return false;
+   }else if(h!=='pole'||c.accessory.direction>1||c.accessory.color!==undefined)return false;
   }
  }
  if(!validMixedAccounts(read)||!validFleet(read)||!validStations(read)||!validMixedQueue(read)||!validCity(read)||!validEconomy(read))return false;

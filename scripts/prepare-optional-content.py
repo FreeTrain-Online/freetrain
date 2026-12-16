@@ -324,7 +324,10 @@ def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalo
         for v in picture.get('variants',[]):
             for mode in ('day','night'):
                 path = v[mode]['path']
-                if path not in shared_files: shared_files[path] = b.checked_read(bundled_input, 'source/'+path)
+                if path not in shared_files:
+                    # Port-original plugin art sits beside the pinned bundled input.
+                    shared_files[path] = (b.checked_read(Path(bundled_input).parent / 'original', path.removeprefix('original/'))
+                                          if path.startswith('original/') else b.checked_read(bundled_input, 'source/'+path))
     try:
         compiled = Compiler(combined).run()
     except (ValueError, KeyError, IndexError, TypeError) as e:

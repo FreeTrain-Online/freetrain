@@ -8,7 +8,7 @@ const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.jso
 // production saves from StadiumServiceTests: one minute before game 1's +1 h
 // audience phase, and one minute before game 2's pre-rise departure.
 const record=JSON.parse(readFileSync('../doc/parity/economy-stadium-service.json','utf8'));
-const fixtures=[readFileSync('tests/fixtures/stadium-service-v14.json'),readFileSync('tests/fixtures/stadium-service-v14.json.game2.json')];
+const fixtures=[readFileSync('tests/fixtures/stadium-service-v15.json'),readFileSync('tests/fixtures/stadium-service-v15.json.game2.json')];
 const MonthDays=[31,28,31,30,31,30,31,31,30,31,30,31];
 const minute=(at:string)=>{const [y,m,d,h,mm]=at.slice(1).split(/[- :]/).map(Number);return (y-1)*525600+(MonthDays.slice(0,m-1).reduce((a,b)=>a+b,0)+d-1)*1440+h*60+mm;};
 // deno-lint-ignore no-explicit-any

@@ -36,7 +36,7 @@ public static class PoleRailwayConstruction
             var losses=traffic!.Accessory is {} old?new[]{new RailwayComponentLoss(p,old)}:[];
             return new(Topology(),candidate,ConstructionBooking.None,[],[],[],losses,RailwayHandler.Pole);
         }
-        catch(InvalidOperationException e) when(e.Message=="unavailableCrossingBinding"){return Reject(e.Message);}
+        catch(InvalidOperationException e) when(e.Message is "unavailableCrossingBinding" or "roadCarCrossing"){return Reject(e.Message);}
         catch(OverflowException){return Reject("constructionOverflow");}
     }
     public static MixedConstructionState Apply(MixedConstructionState state,RailwayConstructionPlan plan,GameTime time)

@@ -37,6 +37,55 @@ def decode(data):
     return width, height, pixels
 
 
+def decode_png(data):
+    """Canonical PNG masters of port-original plugins: 8-bit RGB/RGBA, not interlaced.
+
+    Returns RGB pixels like decode(); colour keying stays the top-left-pixel rule.
+    """
+    if data[:8] != b'\x89PNG\r\n\x1a\n':
+        raise ValueError('Invalid PNG signature')
+    pos, header, idat = 8, None, b''
+    while pos + 8 <= len(data):
+        length, kind = struct.unpack_from('>I4s', data, pos)
+        body = data[pos+8:pos+8+length]
+        if len(body) != length or zlib.crc32(kind + body) != struct.unpack_from('>I', data, pos+8+length)[0]:
+            raise ValueError('Corrupt PNG chunk')
+        if kind == b'IHDR':
+            header = struct.unpack('>IIBBBBB', body)
+        elif kind == b'IDAT':
+            idat += body
+        elif kind == b'IEND':
+            break
+        pos += 12 + length
+    if header is None:
+        raise ValueError('Missing PNG header')
+    width, height, depth, colour, compression, filtering, interlace = header
+    if depth != 8 or colour not in (2, 6) or compression or filtering or interlace or not 0 < width <= 4096 \
+            or not 0 < height <= 4096 or width * height > 4_194_304:
+        raise ValueError('Unsupported PNG layout')
+    channels = 3 if colour == 2 else 4
+    stride = width * channels
+    raw = zlib.decompress(idat)
+    if len(raw) != height * (stride + 1):
+        raise ValueError('Truncated PNG pixels')
+    previous, pixels = bytearray(stride), []
+    for y in range(height):
+        kind, line = raw[y*(stride+1)], bytearray(raw[y*(stride+1)+1:(y+1)*(stride+1)])
+        for i in range(stride):
+            left = line[i-channels] if i >= channels else 0
+            up, corner = previous[i], previous[i-channels] if i >= channels else 0
+            if kind == 1: line[i] = (line[i] + left) & 255
+            elif kind == 2: line[i] = (line[i] + up) & 255
+            elif kind == 3: line[i] = (line[i] + (left + up) // 2) & 255
+            elif kind == 4:
+                p = left + up - corner; pa, pb, pc = abs(p-left), abs(p-up), abs(p-corner)
+                line[i] = (line[i] + (left if pa <= pb and pa <= pc else up if pb <= pc else corner)) & 255
+            elif kind != 0: raise ValueError('Invalid PNG filter')
+        pixels.extend(tuple(line[x*channels:x*channels+3]) for x in range(width))
+        previous = line
+    return width, height, pixels
+
+
 def night_color(rgb):
     return {(8, 0, 0): (255, 8, 8), (0, 8, 0): (252, 243, 148),
             (0, 0, 8): (255, 227, 99)}.get(rgb, tuple(v // 4 for v in rgb))

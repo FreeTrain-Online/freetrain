@@ -246,7 +246,7 @@ test('a peer branch retains the existing road style and redraws partial removal 
 });
 
 for(const locale of ['en','ja'] as const)
-test(`P7-24 ${locale} road accessory and car pickers show empty catalogs without controls`,async({page,sessions})=>{
+test(`P7-24 ${locale} road accessories stay empty and list the installed cars`,async({page,sessions})=>{
  const t=strings(locale), keyboard=locale==='ja';
  if(keyboard)await page.setViewportSize({width:430,height:860});
  await page.addInitScript(l=>localStorage.setItem('freetrain-online.locale',l),locale);
@@ -260,21 +260,73 @@ test(`P7-24 ${locale} road accessory and car pickers show empty catalogs without
  const card=page.getByRole('region',{name:t.roadTask});
  await expect(card).toBeVisible();
  const extensions=card.getByTestId('road-extensions');
- await expect(extensions).not.toHaveAttribute('open','');
  if(keyboard){await extensions.locator('summary').focus();await page.keyboard.press('Enter');}
  else await extensions.locator('summary').click();
  await expect(extensions).toHaveAttribute('open','');
  await expect(extensions.locator('dt')).toHaveText([t.roadAccessories,t.roadCars]);
  await expect(extensions.getByTestId('road-extension-roadAccessory')).toHaveText(t.roadExtensionNone);
- await expect(extensions.getByTestId('road-extension-DummyCar')).toHaveText(t.roadExtensionNone);
+ await expect(extensions.getByTestId('road-extension-DummyCar')).toHaveText('28');
  await expect(extensions.locator('.hint')).toHaveText(t.roadExtensionHelp);
  await expect(extensions.locator('button,select,input,a,[tabindex]')).toHaveCount(0);
- // Road construction remains the card's only command; nothing advertises placement of an extension.
- await expect(card.getByRole('button',{name:new RegExp(`${t.roadAccessories}|${t.roadCars}`)})).toHaveCount(0);
- await expect(card.getByTestId('catalog-selection')).toHaveText(`${t.roadStyle}: ${t.roadDh}`);
- await extensions.scrollIntoViewIfNeeded();
- await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/road-extensions-${locale}.png`});
  await assertSaveBytes(await bytes(page),initial,{phase:'road extension disclosure',peer:'owner'});
+});
+
+// STRETCH-ROAD-CARS: DummyCars' 自動車 form with the owner-approved adaptations.
+test('cars place with their colour on a road, ghost on hover, refuse a crossing and remove',async({page,sessions})=>{
+ test.setTimeout(120000);
+ const t=strings('en');
+ const owner=await sessions.observe(page,'owner');
+ await page.goto('/');await ready(page);await owner.ready();
+ await sessions.replaceSave(owner,readFileSync(browserFixture('ricefield')),'flat car seed');
+ await ready(page);
+ // An east-west road from (14,12) to (17,12).
+ await button(page,t.roadTask).click();
+ await mapPick(page,worldPoint(14,12),'tap');await mapPick(page,worldPoint(17,12),'tap');
+ await expect(button(page,t.confirmRoad)).toBeEnabled();
+ expect((await owner.actionReceipt(()=>button(page,t.confirmRoad).click())).type).toBe('accepted');
+ // Road → Cars opens the Cars task; the shortcut is P.
+ await canvas(page).focus();await page.keyboard.press('p');
+ const card=page.getByRole('region',{name:t.roadCarTask});
+ await expect(card).toBeVisible();
+ await expect(card.getByTestId('catalog-selection')).toHaveText(`${t.roadCarType}: Sedan (facing right)`);
+ const colours=card.getByTestId('road-car-color');
+ await expect(colours).toHaveCount(8);
+ await colours.nth(4).click();
+ await expect(colours.nth(4)).toHaveAttribute('aria-pressed','true');
+ await expect(card.getByTestId('road-car-preview')).toBeVisible();
+ // A hover off the road is refused and draws no ghost; on the road the car follows the pointer.
+ await mapPick(page,worldPoint(15,14),'hover');
+ await expect(page.getByTestId('rail-status')).toHaveText(t.roadCarTarget);
+ await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','0');
+ const before=await bytes(page);
+ await mapPick(page,worldPoint(15,12),'hover');
+ await expect(page.getByTestId('rail-status')).toHaveText(t.railLegal);
+ await expect(page.getByTestId('rail-cost')).toContainText(`${t.cornerCost}: 0`);
+ await expect(canvas(page)).toHaveAttribute('data-road-ghost-cells','1');
+ await assertSaveBytes(await bytes(page),before,{phase:'car hover',peer:'owner'});
+ expect((await owner.actionReceipt(()=>mapPick(page,worldPoint(15,12)))).type).toBe('accepted');
+ const placed=await sessions.checkpoint(owner,'car placed');
+ const voxel=placed.mixed!.voxels.find(v=>v.position.x===15&&v.position.y===12)!;
+ await assertCanonicalState([voxel.traffic!.accessory!.direction,voxel.traffic!.accessory!.color],[1,4],{phase:'car accessory',peer:'owner'});
+ // The inspector names the type and colour.
+ await button(page,t.inspectTool).click();
+ await mapPick(page,worldPoint(15,12,16.5,2.5));
+ await expect(page.getByTestId('railway-component')).toHaveText(`${t.roadCarTask}: Sedan (facing right) · Colour 5`);
+ // Track across the road under the car would make a crossing: refused.
+ await closePanel(page);await canvas(page).focus();await page.keyboard.press('t');
+ await mapPick(page,worldPoint(15,10),'tap');await mapPick(page,worldPoint(15,14),'tap');
+ await expect(page.getByTestId('rail-status')).toHaveText(t.roadCarCrossing);
+ await page.keyboard.press('Escape');
+ // Remove takes the car only.
+ await canvas(page).focus();await page.keyboard.press('p');
+ await page.getByLabel(t.roadAction,{exact:true}).selectOption('remove');
+ await mapPick(page,worldPoint(15,12),'hover');
+ await expect(page.getByTestId('rail-status')).toHaveText(t.railLegal);
+ expect((await owner.actionReceipt(()=>mapPick(page,worldPoint(15,12)))).type).toBe('accepted');
+ const removed=await sessions.checkpoint(owner,'car removed');
+ const after=removed.mixed!.voxels.find(v=>v.position.x===15&&v.position.y===12)!;
+ await assertCanonicalState([after.traffic!.accessory,after.traffic!.road!.edges],[null,voxel.traffic!.road!.edges],{phase:'car removed',peer:'owner'});
+ await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/road-cars-en.png`});
 });
 
 test('Shift-click road nodes snap each leg, turn 90 degrees and a plain click builds one road',async({page,sessions})=>{

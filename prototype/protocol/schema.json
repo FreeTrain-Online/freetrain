@@ -1698,7 +1698,7 @@
           "const": "join"
         },
         "protocolVersion": {
-          "const": 18
+          "const": 19
         },
         "contentVersion": {
           "type": "string",
@@ -2565,7 +2565,7 @@
           "const": "sessionOffer"
         },
         "protocolVersion": {
-          "const": 18
+          "const": 19
         },
         "contentVersion": {
           "type": "string",
@@ -3241,6 +3241,12 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 7
+        },
+        "color": {
+          "description": "A DummyCar accessory's colour variation; present exactly for DummyCar accessories (Save 15).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
         }
       },
       "required": [
@@ -3743,7 +3749,8 @@
             "pole",
             "stationary",
             "speed",
-            "road"
+            "road",
+            "car"
           ],
           "default": "normal"
         },
@@ -3775,6 +3782,18 @@
         },
         "roadDefinition": {
           "$ref": "#/$defs/Definition"
+        },
+        "carType": {
+          "description": "Infrastructure car, action lay: the DummyCar contribution ID (STRETCH-ROAD-CARS). Absent otherwise.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "carColor": {
+          "description": "Infrastructure car, action lay: the colour variation index. Absent otherwise.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
         },
         "expectedMinute": {
           "$ref": "#/$defs/Counter"

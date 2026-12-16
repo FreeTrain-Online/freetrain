@@ -12,7 +12,7 @@ const months=[31,28,31,30,31,30,31,31,30,31,30,31];
 const minute=(at:string)=>{const [y,m,d,h,mm]=at.slice(1).split(/[- :]/).map(Number);return (y-1)*525600+(months.slice(0,m-1).reduce((a,b)=>a+b,0)+d-1)*1440+h*60+mm;};
 // The committed mixed world (Save 14), paused at a chosen minute.
 function world(at:string){
- const save=JSON.parse(readFileSync('../prototype/protocol/saves/mixed-v14.json','utf8'));
+ const save=JSON.parse(readFileSync('../prototype/protocol/saves/mixed-v15.json','utf8'));
  save.clock={absoluteMinute:String(minute(at)),nextOrder:'0',pending:[]};save.paused=true;
  return Buffer.from(JSON.stringify(save));
 }

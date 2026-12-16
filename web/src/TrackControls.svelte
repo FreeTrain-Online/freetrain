@@ -15,8 +15,10 @@
   import { roadStyles } from './lib/road-art.ts';
   import RoadStyleDetails from './RoadStyleDetails.svelte';
   import RoadExtensions from './RoadExtensions.svelte';
+  import { roadCars, roadCar, roadCarTitle, roadCarColorLabel, clampRoadCarColor, roadCarQuery, swatchCss } from './lib/road-cars.ts';
+  import { catalogPreview } from './lib/catalog-preview.ts';
   let {model,view,picked,level=$bindable(1),infrastructure='normal',onpreview,onpoints,onreveal,oncatalog,heightCut}:
-    {model:ShellModel;view:ShellState;picked?:Position;level?:number;infrastructure?:'road'|'normal'|'bridge'|'girder'|'tunnel'|'garage'|'signal'|'pole'|'stationary'|'speed';onpreview:(p?:RailwayPreview)=>void;onpoints:(p:{position:Position;label:string}[])=>void;onreveal:()=>void;oncatalog:(category:CatalogCategory)=>void;heightCut:number}=$props();
+    {model:ShellModel;view:ShellState;picked?:Position;level?:number;infrastructure?:'road'|'car'|'normal'|'bridge'|'girder'|'tunnel'|'garage'|'signal'|'pole'|'stationary'|'speed';onpreview:(p?:RailwayPreview)=>void;onpoints:(p:{position:Position;label:string}[])=>void;onreveal:()=>void;oncatalog:(category:CatalogCategory)=>void;heightCut:number}=$props();
   const text=$derived(messages[view.locale]);
   const speedLabels={low:'speedLow',medium:'speedMedium',fast:'speedFast'} as const;
   const speedOptions=['low','medium','fast'] as const;
@@ -27,14 +29,21 @@
   const speedType=$derived(speedTypes.find(s=>s.id===view.catalogSelections.speed)??speedTypes[0]);
   const speed=$derived(speedType.speed);
   let speedSlope=$state(false),speedClimb=$state<0|2|4|6>(0);
-  const pointTool=$derived(infrastructure==='speed'&&speedSlope||infrastructure==='stationary'||infrastructure==='signal'||infrastructure==='pole');
-  const wording=$derived(infrastructure==='road' ? {task:'roadTask',description:'roadHelp',help:'roadHelp',rules:'roadRules',removal:'roadRemovalHelp',confirm:'confirmRoad'} as const : infrastructure==='speed' ? {task:'speedTask',description:'speedDescription',help:'speedHelp',rules:'speedRules',removal:'speedRemovalHelp',confirm:'confirmSpeed'} as const : infrastructure==='stationary' ? {task:'stationaryTask',description:'stationaryDescription',help:'stationaryHelp',rules:'stationaryRules',removal:'stationaryRemovalHelp',confirm:'confirmStationary'} as const : infrastructure==='pole' ? {task:'poleTask',description:'poleDescription',help:'poleHelp',rules:'poleRules',removal:'poleRemovalHelp',confirm:'confirmPole'} as const : infrastructure==='signal' ? {task:'signalTask',description:'signalDescription',help:'signalHelp',rules:'signalRules',removal:'signalRemovalHelp',confirm:'confirmSignal'} as const : infrastructure==='garage' ? {task:'garageTask',description:'garageDescription',help:'garageHelp',rules:'garageRules',removal:'garageRemovalHelp',confirm:'confirmGarage'} as const : infrastructure==='tunnel' ? {task:'tunnelTask',description:'tunnelDescription',help:'tunnelHelp',rules:'tunnelRules',removal:'tunnelRemovalHelp',confirm:'confirmTunnel'} as const : infrastructure==='girder' ? {task:'girderTask',description:'girderDescription',help:'girderHelp',rules:'girderRules',removal:'girderRemovalHelp',confirm:'confirmGirder'} as const : infrastructure==='bridge' ? {task:'bridgeTask',description:'bridgeDescription',help:'bridgeHelp',rules:'bridgeRules',removal:'bridgeRemovalHelp',confirm:'confirmBridge'} as const : {task:'trackTask',description:'bridgeDescription',help:'railHelp',rules:'railHeuristicHelp',removal:'railRemovalHelp',confirm:'confirmTrack'} as const);
+  const pointTool=$derived(infrastructure==='speed'&&speedSlope||infrastructure==='stationary'||infrastructure==='signal'||infrastructure==='pole'||infrastructure==='car');
+  const wording=$derived(infrastructure==='road' ? {task:'roadTask',description:'roadHelp',help:'roadHelp',rules:'roadRules',removal:'roadRemovalHelp',confirm:'confirmRoad'} as const : infrastructure==='car' ? {task:'roadCarTask',description:'roadCarDescription',help:'roadCarHelp',rules:'roadCarRules',removal:'roadCarRemovalHelp',confirm:'confirmRoadCar'} as const : infrastructure==='speed' ? {task:'speedTask',description:'speedDescription',help:'speedHelp',rules:'speedRules',removal:'speedRemovalHelp',confirm:'confirmSpeed'} as const : infrastructure==='stationary' ? {task:'stationaryTask',description:'stationaryDescription',help:'stationaryHelp',rules:'stationaryRules',removal:'stationaryRemovalHelp',confirm:'confirmStationary'} as const : infrastructure==='pole' ? {task:'poleTask',description:'poleDescription',help:'poleHelp',rules:'poleRules',removal:'poleRemovalHelp',confirm:'confirmPole'} as const : infrastructure==='signal' ? {task:'signalTask',description:'signalDescription',help:'signalHelp',rules:'signalRules',removal:'signalRemovalHelp',confirm:'confirmSignal'} as const : infrastructure==='garage' ? {task:'garageTask',description:'garageDescription',help:'garageHelp',rules:'garageRules',removal:'garageRemovalHelp',confirm:'confirmGarage'} as const : infrastructure==='tunnel' ? {task:'tunnelTask',description:'tunnelDescription',help:'tunnelHelp',rules:'tunnelRules',removal:'tunnelRemovalHelp',confirm:'confirmTunnel'} as const : infrastructure==='girder' ? {task:'girderTask',description:'girderDescription',help:'girderHelp',rules:'girderRules',removal:'girderRemovalHelp',confirm:'confirmGirder'} as const : infrastructure==='bridge' ? {task:'bridgeTask',description:'bridgeDescription',help:'bridgeHelp',rules:'bridgeRules',removal:'bridgeRemovalHelp',confirm:'confirmBridge'} as const : {task:'trackTask',description:'bridgeDescription',help:'railHelp',rules:'railHeuristicHelp',removal:'railRemovalHelp',confirm:'confirmTrack'} as const);
   const stationaryType=$derived(view.catalogSelections.stationary);
   const stationary=$derived(stationaryTypes.find(t=>t.id===stationaryType)!);
   const signalType=$derived(view.catalogSelections.signal as SignalType);
   const pole=$derived(poleTypes.find(p=>p.id===view.catalogSelections.pole)??poleTypes[0]);
   const poleType=$derived(pole.id as NonNullable<RailwayQuery['poleType']>);
   const signalDirection=$derived(view.signalDirection);
+  // STRETCH-ROAD-CARS: ControllerForm's type list (the catalog) and colour index.
+  const car=$derived(roadCar(view.catalogSelections.car)??roadCars[0]);
+  let carColor=$state(0);
+  // Adaptation: ExAV's onTypeChanged sets currentColor past the end, which
+  // getSprites wraps to 0 while the selector keeps its old index. The colour
+  // shown is the colour placed: keep it, or clamp it to the new type.
+  $effect(()=>{const c=car;untrack(()=>{carColor=clampRoadCarColor(c,carColor);});});
   let action=$state<'lay'|'remove'>('lay');
   const layingTrack=$derived(infrastructure==='normal'&&action==='lay');
   const removingTrack=$derived(infrastructure==='normal'&&action==='remove');
@@ -57,8 +66,8 @@
   const roadStyle=$derived(road.definition.contributionId);
   const roadDefinition=$derived(road.definition);
   const specialRailId=$derived(specialRails.find(r=>r.tool===infrastructure)?.id);
-  const catalogCategory=$derived<CatalogCategory|undefined>(infrastructure==='road'?'road':infrastructure==='speed'?'speed':infrastructure==='pole'?'pole':infrastructure==='signal'?'signal':infrastructure==='stationary'?'stationary':infrastructure==='normal'?undefined:'specialRail');
-  const levelLabel=$derived(infrastructure==='road'?text.roadLevel:text.buildLevel);
+  const catalogCategory=$derived<CatalogCategory|undefined>(infrastructure==='road'?'road':infrastructure==='car'?'car':infrastructure==='speed'?'speed':infrastructure==='pole'?'pole':infrastructure==='signal'?'signal':infrastructure==='stationary'?'stationary':infrastructure==='normal'?undefined:'specialRail');
+  const levelLabel=$derived(infrastructure==='road'||infrastructure==='car'?text.roadLevel:text.buildLevel);
   let routing=$state<'closest'|'source'|'alternate'>('closest');
   let ax=$state(0),ay=$state(0),bx=$state(0),by=$state(0);
   let via=$state<Position[]>([]),hovering=$state(false);
@@ -88,7 +97,7 @@
   export function usesSlopePick(){return infrastructure==='speed'&&speedSlope&&action==='remove';}
   export function isRemoving(){return action==='remove';}
   export function usesAutomaticPick(){return autoLevel&&(point==='from'||(infrastructure==='girder'||infrastructure==='tunnel')&&action==='lay');}
-  function startLevel(position:Position){if(infrastructure==='stationary'&&view.read?.terrain){const space=new WorldSpace(view.read.map.width,view.read.map.height,view.read.map.levels);if(!space.containsHorizontal(position))return;const s=space.storage(position);return view.read.terrain.cells[s.v*space.horizontalSize+s.h].ground;}return view.read?railwayStartLevel(view.read,position,heightCut,infrastructure==='girder'&&action==='lay'?1:0,infrastructure==='speed'?'traffic':infrastructure==='road'?'road':'rail'):undefined;}
+  function startLevel(position:Position){if(infrastructure==='stationary'&&view.read?.terrain){const space=new WorldSpace(view.read.map.width,view.read.map.height,view.read.map.levels);if(!space.containsHorizontal(position))return;const s=space.storage(position);return view.read.terrain.cells[s.v*space.horizontalSize+s.h].ground;}return view.read?railwayStartLevel(view.read,position,heightCut,infrastructure==='girder'&&action==='lay'?1:0,infrastructure==='speed'?'traffic':infrastructure==='road'||infrastructure==='car'?'road':'rail'):undefined;}
   function editLevel(){const refresh=result!==undefined||status==='checking';edit();if((infrastructure==='girder'||infrastructure==='tunnel')&&hasA&&hasB&&refresh)void check();}
   function detectCoordinateLevel(){
     if(autoLevel&&autoCoordinates&&view.read){
@@ -110,7 +119,7 @@
     if(pointTool){bx=ax;by=ay;}
     hasA=true;if(!live){hasB=true;hovering=false;}points();
     const routeVia=via.at(-1)?.x===bx&&via.at(-1)?.y===by?via.slice(0,-1):via;
-    const query:RailwayQuery={expectedWorldEpoch:read.worldEpoch,expectedMinute:read.tick,expectedGeometryRevision:revision,expectedContentVersion:read.contentVersion as RailwayQuery['expectedContentVersion'],from:{x:ax,y:ay,z:level},to:{x:bx,y:by,z:level},action,routing:infrastructure==='road'?'source':routing,infrastructure,...(infrastructure==='road'&&action==='lay'?{roadDefinition}:{}),...(multiNode&&routeVia.length?{via:routeVia.map(p=>({...p,z:level})) as RailwayQuery['via']}:{}),...(infrastructure==='speed'?{speed,speedSlope,speedClimb}:{}),...(infrastructure==='signal'?{signalType,signalDirection}:{}),...(infrastructure==='pole'?{poleType}:{}),...(infrastructure==='stationary'?{stationaryType}:{}),...(infrastructure==='tunnel'&&action==='lay'?{tunnelRouting:autoLevel?'portals-auto' as const:'portals' as const}:{})};
+    const query:RailwayQuery={expectedWorldEpoch:read.worldEpoch,expectedMinute:read.tick,expectedGeometryRevision:revision,expectedContentVersion:read.contentVersion as RailwayQuery['expectedContentVersion'],from:{x:ax,y:ay,z:level},to:{x:bx,y:by,z:level},action,routing:infrastructure==='road'?'source':routing,infrastructure,...(infrastructure==='road'&&action==='lay'?{roadDefinition}:{}),...(multiNode&&routeVia.length?{via:routeVia.map(p=>({...p,z:level})) as RailwayQuery['via']}:{}),...(infrastructure==='speed'?{speed,speedSlope,speedClimb}:{}),...(infrastructure==='signal'?{signalType,signalDirection}:{}),...(infrastructure==='pole'?{poleType}:{}),...(infrastructure==='car'&&action==='lay'&&car?roadCarQuery(car,carColor):{}),...(infrastructure==='stationary'?{stationaryType}:{}),...(infrastructure==='tunnel'&&action==='lay'?{tunnelRouting:autoLevel?'portals-auto' as const:'portals' as const}:{})};
     const id=version;fence=constructionFence(read);status='checking';request=new AbortController();
     try{
       const preview=await model.previewRailway(query,request.signal);
@@ -210,7 +219,7 @@
   });
   // Changing the catalog variant or direction invalidates an outstanding quote,
   // while keeping the chosen map point ready for the next preview.
-  $effect(()=>{void stationaryType;void signalType;void signalDirection;void poleType;void speed;void roadStyle;untrack(edit);});
+  $effect(()=>{void stationaryType;void signalType;void signalDirection;void poleType;void speed;void roadStyle;void car;void carColor;untrack(edit);});
   $effect(()=>()=>{clearTimeout(hoverTimer);version++;request?.abort();onpreview();onpoints([]);});
 </script>
 <section class="tool-card track-task" use:primaryAction aria-label={text[wording.task]}>
@@ -237,6 +246,15 @@
       {#if speedSlope}<label>{text.slopeDirection}<select aria-label={text.slopeDirection} bind:value={speedClimb} disabled={view.pending} onchange={edit}>{#each signalDirections as d}<option value={d.value}>{text[d.label]}</option>{/each}</select></label>{/if}
       <p data-testid="speed-membership">{text.speedMembership}: {result ? result.cells.map(c=>`${c.position.x}, ${c.position.y}, ${c.position.z}: ${speedNames(c.position)}`).join(' · ') : text.speedMembershipHint}</p>
     {/if}
+    {#if infrastructure==='car'&&action==='lay'}
+      {#if car}
+        <p data-testid="catalog-selection">{text.roadCarType}: {roadCarTitle(car,view.locale)}</p><button type="button" disabled={view.pending} onclick={()=>oncatalog('car')}>{text.chooseFromCatalog}</button><ObjectProvenance id={car.reference.contributionId} locale={view.locale}/>
+        <fieldset class="car-colors" disabled={view.pending}><legend>{text.roadCarColors}</legend>
+          {#each car.swatches as swatch,i (i)}<button type="button" class="swatch" data-testid="road-car-color" aria-label={roadCarColorLabel(i,view.locale)} title={roadCarColorLabel(i,view.locale)} aria-pressed={carColor===i} style:--swatch={swatchCss(swatch)} onclick={()=>{carColor=i;}}></button>{/each}
+        </fieldset>
+        {#await catalogPreview(car.reference.contributionId,undefined,undefined,undefined,undefined,carColor) then src}<img class="car-preview" data-testid="road-car-preview" src={src} alt={`${roadCarTitle(car,view.locale)} · ${roadCarColorLabel(carColor,view.locale)}`}/>{:catch}{/await}
+      {:else}<p data-testid="catalog-selection">{text.roadCarType}: {text.roadExtensionNone}</p>{/if}
+    {/if}
     {#if infrastructure==='pole'&&action==='lay'}<p data-testid="catalog-selection">{text.poleType}: {text[pole.label]}</p><button type="button" disabled={view.pending} onclick={()=>oncatalog('pole')}>{text.chooseFromCatalog}</button><ObjectProvenance id={pole.id} locale={view.locale}/>{/if}
     {#if catalogCategory==='specialRail'}<button type="button" disabled={view.pending} onclick={()=>oncatalog('specialRail')}>{text.chooseFromCatalog}</button>{#if specialRailId}<ObjectProvenance id={specialRailId} locale={view.locale}/>{/if}{/if}
     {#if infrastructure==='signal'}
@@ -244,7 +262,7 @@
       <p data-testid="signal-direction">{text.signalDirection}: {text[signalDirections.find(d=>d.value===signalDirection)!.label]}</p>
     {/if}
     <div class="form-actions">
-      <label>{text[infrastructure==='road'?'roadAction':'railAction']}<select aria-label={text[infrastructure==='road'?'roadAction':'railAction']} value={action} disabled={view.pending} onchange={event=>changeAction(event.currentTarget.value)}><option value="lay">{text[infrastructure==='speed'?'speedAdd':infrastructure==='stationary'?'stationaryPlace':'railLay']}</option><option value="remove">{text.railRemove}</option></select></label>
+      <label>{text[infrastructure==='road'||infrastructure==='car'?'roadAction':'railAction']}<select aria-label={text[infrastructure==='road'||infrastructure==='car'?'roadAction':'railAction']} value={action} disabled={view.pending||infrastructure==='car'&&!roadCars.length} onchange={event=>changeAction(event.currentTarget.value)}><option value="lay">{text[infrastructure==='speed'?'speedAdd':infrastructure==='stationary'?'stationaryPlace':infrastructure==='car'?'roadCarPlace':'railLay']}</option><option value="remove">{text.railRemove}</option></select></label>
       <label>{levelLabel}<input aria-label={levelLabel} type="number" min="0" max={(view.read?.map.levels??1)-1} step="1" bind:value={level} disabled={view.pending} oninput={event=>{autoLevel=false;level=event.currentTarget.valueAsNumber;editLevel();}}/></label>
     </div>
     <label><input type="checkbox" aria-label={text.railAutoLevel} bind:checked={autoLevel} disabled={view.pending} onchange={event=>changeLevelMode(event.currentTarget.checked)}/>{text.railAutoLevel}</label>
@@ -272,10 +290,10 @@
   {/if}
   {#if level>heightCut}<button onclick={onreveal}>{text.revealPreview}</button>{/if}
   {#if infrastructure==='road'}<RoadExtensions locale={view.locale}/>{/if}
-  <details><summary>{text.railRoutingHelp}</summary>{#if !removingTrack}<p class="hint">{text[wording.rules]}</p>{/if}<p class="hint">{text[infrastructure==='road'?'roadCutHelp':'railCutHelp']}</p></details>
+  <details><summary>{text.railRoutingHelp}</summary>{#if !removingTrack}<p class="hint">{text[wording.rules]}</p>{/if}<p class="hint">{text[infrastructure==='road'||infrastructure==='car'?'roadCutHelp':'railCutHelp']}</p></details>
   {#if !['idle','waiting','accepted'].includes(view.feedback)}<p role="status">{text[view.feedback]}</p>{/if}
   <div class="track-confirm">
     {#if result}<p data-testid="rail-cost">{text.cornerCost}: {BigInt(result.cost).toLocaleString(view.locale)} · {text.railCells}: {result.cells.length}{#if infrastructure!=='road'} · {text.railPiers}: {result.addedPiers.length}{/if} · {text.railLosses}: {result.losses.length}</p>{/if}
-  <div class="form-actions"><button class="primary" disabled={blocked||hovering||!hasB||status!=='ready'||!result?.legal} onclick={commit}>{text[wording.confirm]}</button><button disabled={view.pending||(!hasA&&!hasB&&!result)} onclick={cancelDraft}>{text.cancelPreview}</button></div>
+  <div class="form-actions"><button class="primary" disabled={blocked||hovering||!hasB||status!=='ready'||!result?.legal||infrastructure==='car'&&!roadCars.length} onclick={commit}>{text[wording.confirm]}</button><button disabled={view.pending||(!hasA&&!hasB&&!result)} onclick={cancelDraft}>{text.cancelPreview}</button></div>
   </div>
 </section>

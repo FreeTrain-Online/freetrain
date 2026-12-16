@@ -29,8 +29,9 @@ class RegisteredContributionTests(unittest.TestCase):
     def test_checked_record(self):
         result = rrc.validate(deepcopy(self.record))
         self.assertEqual(result['contributions'], 483)
-        self.assertEqual(result['byClosure'], {'empty-extension': 4, 'owner-excluded': 2,
-                                               'owner-removed': 1, 'runtime': 357, 'support': 119})
+        # STRETCH-ROAD-CARS: the DummyCar menu moves from empty-extension to runtime.
+        self.assertEqual(result['byClosure'], {'empty-extension': 3, 'owner-excluded': 2,
+                                               'owner-removed': 1, 'runtime': 358, 'support': 119})
         self.assertEqual(result['byBinding']['doc/parity/bgm-delivery.json'], 3)
 
     def test_exceptions_name_their_owner_decisions(self):

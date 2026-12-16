@@ -35,7 +35,7 @@ test('P9-12 EN station click and right click, city right click, Owner label, lan
   test.setTimeout(150000);
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)));
   await page.goto('/'); await ready(page);
-  await upload(page, 'tests/fixtures/city-v14.json');
+  await upload(page, 'tests/fixtures/city-v15.json');
   const initial = await save(page), s = await state(page);
   // An unowned building: its long ownership value squeezed the label column in P7.
   const station = s.mixed.stationGraph.buildings[0], building = s.mixed.city.structures.find((b: { owned: boolean }) => !b.owned);
@@ -112,18 +112,20 @@ test('P9-12 EN station click and right click, city right click, Owner label, lan
   await expect(canvas).toHaveAttribute('data-land-value-map', '');
   await expect(canvas).toHaveAttribute('data-presentation', 'ready');
 
-  // Road → Accessories / Cars fold into Road construction (P9-03-A14), whose card holds the accessories and cars disclosure.
-  for (const source of [ACCESSORY, CARS]) {
-    await openMenu(page, 'road');
-    await page.locator(`#game-menu button[data-menu-source~="${source}"]`).click();
-    const disclosure = page.getByTestId('road-extensions');
-    await expect(disclosure).toBeVisible();
-    await disclosure.locator('summary').click(); await expect(disclosure).toHaveAttribute('open', '');
-    await expect(disclosure.getByTestId('road-extension-roadAccessory')).toHaveText(en.roadExtensionNone);
-    await expect(disclosure.getByTestId('road-extension-DummyCar')).toHaveText(en.roadExtensionNone);
-    await expect(disclosure.getByRole('button')).toHaveCount(0);
-    await disclosure.locator('summary').click(); await expect(disclosure).not.toHaveAttribute('open', '');
-  }
+  // Road → Accessories folds into Road construction (P9-03-A14), whose card holds the disclosure;
+  // Road → Cars opens the Cars task (STRETCH-ROAD-CARS).
+  await openMenu(page, 'road');
+  await page.locator(`#game-menu button[data-menu-source~="${ACCESSORY}"]`).click();
+  const disclosure = page.getByTestId('road-extensions');
+  await expect(disclosure).toBeVisible();
+  await disclosure.locator('summary').click(); await expect(disclosure).toHaveAttribute('open', '');
+  await expect(disclosure.getByTestId('road-extension-roadAccessory')).toHaveText(en.roadExtensionNone);
+  await expect(disclosure.getByTestId('road-extension-DummyCar')).toHaveText('28');
+  await expect(disclosure.getByRole('button')).toHaveCount(0);
+  await disclosure.locator('summary').click(); await expect(disclosure).not.toHaveAttribute('open', '');
+  await openMenu(page, 'road');
+  await page.locator(`#game-menu button[data-menu-source~="${CARS}"]`).click();
+  await expect(page.getByRole('region', { name: en.roadCarTask })).toBeVisible();
   await assertExact(await save(page), initial, 'inspection never changes the save');
   expect(errors).toEqual([]);
 });
@@ -132,7 +134,7 @@ test('P9-12 JA 430 px touch Observer land value by tap and a platform right clic
   test.setTimeout(150000);
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)));
   await page.goto('/'); await ready(page);
-  await upload(page, 'tests/fixtures/city-v14.json');
+  await upload(page, 'tests/fixtures/city-v15.json');
   const initial = await save(page);
   const context = await browser.newContext({ baseURL, viewport: { width: 430, height: 860 }, isMobile: true, hasTouch: true }), peer = await context.newPage();
   peer.on('pageerror', e => errors.push(String(e)));
@@ -164,7 +166,7 @@ test('P9-12 JA 430 px touch Observer land value by tap and a platform right clic
   await assertExact(await save(page), initial, 'land value inspection never changes the save');
 
   // Platform.onRightClick is empty and the platform voxels return false: a right click on a platform opens nothing.
-  await upload(page, 'tests/fixtures/station-controller-v14.json');
+  await upload(page, 'tests/fixtures/station-controller-v15.json');
   const stations = await save(page), platform = (await state(page)).mixed.stationGraph.platforms[0];
   const at = await pickStationObject(page, platform, en, false);
   await expect(page.getByTestId('platform-identity')).toContainText(platform.id);

@@ -6,6 +6,7 @@ import { crossingCatalog, crossingId } from '../src/lib/crossing-art.ts';
 import { RailwayRenderPlan } from '../src/lib/railway-renderer.ts';
 import { roadMask, roadPreviewLayers, roadStyleMetadata, roadStyles } from '../src/lib/road-art.ts';
 import { roadExtensions } from '../src/lib/road-extensions.ts';
+import { clampRoadCarColor, roadCarAxis, roadCarColorLabel, roadCarModel, roadCarPreviewLayers, roadCarTitle, roadCars } from '../src/lib/road-cars.ts';
 import { messages } from '../src/lib/localization.ts';
 import { TerrainScene } from '../src/lib/terrain-renderer.ts';
 import { validSnapshot } from '../src/lib/world-identity.ts';
@@ -152,16 +153,101 @@ Deno.test('crossing art maps both source axes to rear and front Traffic passes',
   }
 });
 
-Deno.test('P7-24 road accessory and dummy-car pickers expose the registered empty catalogs only', () => {
-  // The browser catalog only reads factory and menu registrations; the renderer has no road-extension art binding.
+Deno.test('P7-24 road accessories stay empty; STRETCH-ROAD-CARS binds the original car set', () => {
   assert.deepEqual(roadExtensions, [
     { sourceType: 'roadAccessory', count: 0, label: 'roadAccessories' },
-    { sourceType: 'DummyCar', count: 0, label: 'roadCars' },
+    { sourceType: 'DummyCar', count: 28, label: 'roadCars' },
   ]);
   const declared = (catalog.contributions ?? []).filter(c => c.type === 'roadAccessory' || c.type === 'DummyCar');
-  assert.deepEqual(declared, []);
-  assert.equal(catalog.renderRecipes.some(r => /accessory|dummy/i.test(r.handler)), false);
+  assert.equal(declared.length, 28);
+  assert(declared.every(c => c.type === 'DummyCar' && c.pluginId === 'freetrain.online.road.cars'));
+  const recipes = catalog.renderRecipes.filter(r => r.handler === 'dummy-car');
+  assert.equal(recipes.length, 28);
+  assert(!catalog.renderRecipes.some(r => /accessory/i.test(r.handler)));
+  assert.deepEqual(roadCars.map(c => c.reference.contributionId), declared.map(c => c.id));
+  for (const car of roadCars) {
+    assert.equal(car.colors, 8);
+    assert(car.original);
+    assert.deepEqual(car.swatches[0], [255, 0, 0]);
+  }
   for (const locale of ['en', 'ja'] as const)
-    for (const key of ['roadExtensions', 'roadAccessories', 'roadCars', 'roadExtensionNone', 'roadExtensionHelp'] as const)
+    for (const key of ['roadExtensions', 'roadAccessories', 'roadCars', 'roadExtensionNone', 'roadExtensionHelp', 'roadCarTask', 'roadCarHelp'] as const)
       assert.ok(messages[locale][key].trim());
+});
+
+Deno.test('road car axis follows straight roads and dead ends, else the source north bit', () => {
+  // Independent table of DummyCarContribution.create with the dead-end adaptation.
+  const cases: [number, 0 | 1][] = [[1, 0], [16, 0], [17, 0], [4, 1], [64, 1], [68, 1], [1 | 4 | 64, 0], [4 | 16 | 64, 1], [85, 0], [1 | 4, 0], [16 | 4, 1]];
+  for (const [edges, axis] of cases) assert.equal(roadCarAxis(edges), axis, String(edges));
+});
+
+Deno.test('road cars name the source type, translate the original set and clamp colours per type', () => {
+  const [front, back, frontOther, backOther] = roadCars;
+  assert.deepEqual([front, back, frontOther, backOther].map(c => roadCarTitle(c, 'ja')), ['セダン(前)', 'セダン(後)', 'セダン(前)*', 'セダン(後)*']);
+  assert.deepEqual([front, back, frontOther, backOther].map(c => roadCarTitle(c, 'en')),
+    ['Sedan (facing right)', 'Sedan (facing left)', 'Sedan (facing right, other lane)', 'Sedan (facing left, other lane)']);
+  assert.equal(roadCarModel(roadCars.at(-1)!, 'en'), 'City bus');
+  assert.equal(roadCarColorLabel(7, 'en'), 'Colour 8');
+  assert.equal(clampRoadCarColor(front, 7), 7);
+  assert.equal(clampRoadCarColor({ ...front, colors: 4 }, 7), 0);
+  assert.equal(clampRoadCarColor(undefined, 3), 0);
+  const optional = { ...front, original: false, name: 'ワゴン車*(前)' };
+  assert.equal(roadCarTitle(optional, 'en'), 'ワゴン車*(前)');
+});
+
+Deno.test('a road car draws its colour and axis after the rail pass and picks by its own alpha', async () => {
+  const world = cityScene(1, 1), owner = addRail(world, 0, 0);
+  const voxel = world.mixed!.voxels[0];
+  voxel.traffic!.rail = null;
+  voxel.traffic!.road = { definition: a3, edges: 4 | 64 };
+  const car = roadCars[6];
+  voxel.traffic!.accessory = { definition: car.reference, direction: roadCarAxis(4 | 64), color: 5 };
+  assert(validSnapshot(world));
+  const plan = new RailwayRenderPlan(world, catalog, day);
+  const ops = plan.operations(0, 31, 0, true, 2);
+  assert.deepEqual(ops.map(op => op.target.kind === 'railway' && op.target.component), ['road', 'accessory']);
+  const op = ops[1];
+  assert('layer' in op);
+  assert.deepEqual(op.layer.frame.selector, { color: 5, axis: 1 });
+  assert.equal(op.layer.frame.stage, 40);
+  assert.equal(op.layer.frame.effect?.kind, 'color-map');
+  // A colour past the type's variations, a car without a road or a pole colour is invalid.
+  voxel.traffic!.accessory = { definition: car.reference, direction: 1, color: 8 };
+  assert(!validSnapshot(structuredClone(world)));
+  const bare = structuredClone(world);
+  bare.mixed!.voxels[0].traffic!.accessory = { definition: car.reference, direction: 1 };
+  assert(!validSnapshot(bare));
+  voxel.traffic!.accessory = { definition: car.reference, direction: 1, color: 2 };
+  const full = await TerrainScene.prepare(world, catalog, images, day, 31);
+  const drawn = full.operations.find(o => o.target.kind === 'railway' && o.target.component === 'accessory');
+  assert(drawn && 'layer' in drawn);
+  const { frame } = drawn.layer, mask = catalog.masks[frame.masks!['spring/day']];
+  let hits = 0;
+  for (const [dy, row] of mask.entries()) for (const [dx, opacity] of Array.from(row).entries()) {
+    if (opacity !== '1') continue;
+    const point = { x: dx + .5, y: -32 - frame.anchor![1] + dy + .5 };
+    const picked = full.pick(point, view);
+    assert.equal(picked?.id, owner);
+    if (picked?.kind === 'railway' && picked.component === 'accessory') hits++;
+  }
+  assert(hits > 0);
+});
+
+Deno.test('the car ghost uses the quoted type, colour and road axis; removal and illegal quotes draw none', () => {
+  const world = cityScene(1, 1);
+  addRail(world, 0, 0);
+  const voxel = world.mixed!.voxels[0];
+  voxel.traffic!.rail = null;
+  voxel.traffic!.road = { definition: a3, edges: 1 | 16 };
+  const car = roadCars[3];
+  const query = { expectedWorldEpoch: world.worldEpoch, expectedGeometryRevision: '1', expectedContentVersion: 'mixed-railway-content-1', from: voxel.position, to: voxel.position,
+    routing: 'source', infrastructure: 'car', action: 'lay', carType: car.reference.contributionId, carColor: 4 } as unknown as RailwayPreview['query'];
+  const preview = { query, legal: true, reason: null, cost: '0', reverseBend: false, cells: [], addedPiers: [], losses: [] } as unknown as RailwayPreview;
+  const [layer] = roadCarPreviewLayers(catalog, preview, world, Math.trunc((world.map.height - 1) / 2), 31);
+  assert.deepEqual(layer.frame.selector, { color: 4, axis: 0 });
+  assert.deepEqual(roadCarPreviewLayers(catalog, { ...preview, legal: false }, world, 0, 31), []);
+  assert.deepEqual(roadCarPreviewLayers(catalog, { ...preview, query: { ...query, action: 'remove' } }, world, 0, 31), []);
+  assert.deepEqual(roadCarPreviewLayers(catalog, preview, world, 0, voxel.position.z - 1), []);
+  const layers = catalogPreviewLayers(catalog, car.reference.contributionId, undefined, undefined, undefined, 6);
+  assert.deepEqual(layers.map(l => l.frame.selector), [{ color: 6, axis: 0 }]);
 });

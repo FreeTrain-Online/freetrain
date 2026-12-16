@@ -1,0 +1,70 @@
+// STRETCH-ROAD-CARS: ExAV jp.co.tripod.chiname.lib DummyCars (DummyCarContribution,
+// ControllerForm, ControllerImpl). Original authors, LGPL-2.1-or-later.
+import type { Definition, RailwayPreview, RailwayQuery } from '../generated/contracts.ts';
+import { instantiate, traversal, type Layer, type RenderCatalog } from './content-recipes.ts';
+import type { ReadState } from './session-client.ts';
+import cars from '../generated/road-cars.json' with { type: 'json' };
+import { messages, type Locale } from './localization.ts';
+
+export interface RoadCar { reference: Definition; pluginId: string; original: boolean; name: string; colors: number; swatches: (number[] | null)[] }
+export const roadCars: readonly RoadCar[] = cars;
+export const roadCar = (id: string | undefined) => roadCars.find(c => c.reference.contributionId === id);
+
+// The bundled original set names its models in the source style: <model>(前|後) and
+// * for the other lane. Optional sets keep their own names.
+const models = {
+  'セダン': 'roadCarSedan', '軽自動車': 'roadCarKei', 'ワゴン車': 'roadCarWagon', '1BOX車': 'roadCarMinivan',
+  '軽トラック': 'roadCarPickup', 'トラック': 'roadCarTruck', '路線バス': 'roadCarBus',
+} as const;
+function parts(car: RoadCar) {
+  const m = /^(.*)\((前|後)\)(\*?)$/u.exec(car.name);
+  return m ? { model: m[1], front: m[2] === '前', otherLane: m[3] === '*' } : undefined;
+}
+/** The source vehicle name a declared type belongs to: its name without (前)/(後)/*. */
+export const roadCarSourceModel = (car: RoadCar) => parts(car)?.model ?? car.name;
+/** The catalog group (vehicle) of a declared type. */
+export function roadCarModel(car: RoadCar, locale: Locale): string {
+  const p = parts(car), key = p && car.original ? models[p.model as keyof typeof models] : undefined;
+  return key ? messages[locale][key] : p?.model ?? car.name;
+}
+/** The type's own name: the source text in Japanese, a translation of the original set in English. */
+export function roadCarTitle(car: RoadCar, locale: Locale): string {
+  const p = parts(car), text = messages[locale];
+  if (locale === 'ja' || !p || !car.original) return car.name;
+  const where = [text[p.front ? 'roadCarFront' : 'roadCarBack'], ...(p.otherLane ? [text.roadCarOtherLane] : [])].join(', ');
+  return `${roadCarModel(car, locale)} (${where})`;
+}
+export const roadCarColorLabel = (color: number, locale: Locale) =>
+  messages[locale].roadCarColor.replace('{index}', (color + 1).toLocaleString(locale));
+export const swatchCss = (rgb: number[] | null) => rgb ? `rgb(${rgb.join(' ')})` : 'transparent';
+
+// DummyCarContribution.create: sprite 0 for a road with a north edge, else 1.
+// Adaptation (STRETCH-ROAD-CARS): straight roads and dead ends use their own
+// axis; junctions keep the north-bit rule. Mirrors DummyCarConstruction.Axis.
+export function roadCarAxis(edges: number): 0 | 1 {
+  const north = (edges & 1) !== 0, east = (edges & 4) !== 0, south = (edges & 16) !== 0, west = (edges & 64) !== 0;
+  if ((north || south) && !east && !west) return 0;
+  if ((east || west) && !north && !south) return 1;
+  return north ? 0 : 1;
+}
+
+/** ControllerForm's colour index after a type change, clamped to that type.
+ * Adaptation: ExAV sets currentColor = colorVariations and getSprites wraps it
+ * to 0, so a type change placed colour 0 while the selector kept its index. */
+export const clampRoadCarColor = (car: RoadCar | undefined, color: number) =>
+  car && color >= 0 && color < car.colors ? color : 0;
+
+export const roadCarQuery = (car: RoadCar, color: number): Pick<RailwayQuery, 'carType' | 'carColor'> =>
+  ({ carType: car.reference.contributionId, carColor: clampRoadCarColor(car, color) });
+
+/** ControllerImpl.drawVoxel: the chosen sprite, translucent, where a placement quote is legal. */
+export function roadCarPreviewLayers(catalog: RenderCatalog, preview: RailwayPreview, read: ReadState, centerX: number, cut: number): Layer[] {
+  if (!preview.legal || preview.query.infrastructure !== 'car' || preview.query.action !== 'lay') return [];
+  const { x, y, z } = preview.query.from;
+  if (z > cut) return [];
+  const recipe = catalog.renderRecipes.find(r => r.id === preview.query.carType && r.handler === 'dummy-car');
+  const road = read.mixed?.voxels.find(v => v.position.x === x && v.position.y === y && v.position.z === z)?.traffic?.road;
+  if (!recipe || !road) return [];
+  return traversal(instantiate(recipe, 'road-car-preview', [x - centerX, y, z],
+    { selectors: { color: preview.query.carColor ?? 0, axis: roadCarAxis(road.edges) } }));
+}

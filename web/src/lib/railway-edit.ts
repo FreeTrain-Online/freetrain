@@ -6,7 +6,7 @@ import type { Position } from '../generated/contracts.ts';
 
 export const railwayRevision = (read?: ReadState) => read?.mixed?.geometryRevision ?? read?.terrain?.geometryRevision;
 export const railwayFence = (read?: ReadState) => `${read?.worldEpoch}/${railwayRevision(read)}/${read?.contentVersion}`;
-export const railwayQueryKey = (q: RailwayQuery) => JSON.stringify([q.expectedWorldEpoch,q.expectedMinute,q.expectedGeometryRevision,q.expectedContentVersion,q.action,q.routing,q.infrastructure??'normal',q.tunnelRouting??'exact',q.signalType??'{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}',q.signalDirection??0,q.poleType??'{DDF7F835-8100-45fd-8AE7-EC498796D387}',q.stationaryType??'',q.speed??'low',q.speedSlope??false,q.speedClimb??0,q.from.x,q.from.y,q.from.z,q.to.x,q.to.y,q.to.z,q.via?.map(p=>[p.x,p.y,p.z])??[],q.roadDefinition&&[q.roadDefinition.packId,q.roadDefinition.contributionId,q.roadDefinition.recipeId]]);
+export const railwayQueryKey = (q: RailwayQuery) => JSON.stringify([q.expectedWorldEpoch,q.expectedMinute,q.expectedGeometryRevision,q.expectedContentVersion,q.action,q.routing,q.infrastructure??'normal',q.tunnelRouting??'exact',q.signalType??'{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}',q.signalDirection??0,q.poleType??'{DDF7F835-8100-45fd-8AE7-EC498796D387}',q.stationaryType??'',q.speed??'low',q.speedSlope??false,q.speedClimb??0,q.from.x,q.from.y,q.from.z,q.to.x,q.to.y,q.to.z,q.via?.map(p=>[p.x,p.y,p.z])??[],q.roadDefinition&&[q.roadDefinition.packId,q.roadDefinition.contributionId,q.roadDefinition.recipeId],q.carType??null,q.carColor??null]);
 
 // Keyboard XY already identifies a column. Match the map's rail-or-ground
 // policy within that column, respecting a cut into otherwise higher ground.
@@ -38,7 +38,7 @@ export const slopeQueryKey = (q:import('../generated/contracts.ts').SlopeQuery) 
 
 export const railwayReasons = {
   unavailableRoadBinding:'roadBinding',
-  speedLimitTraffic:'speedLimitTraffic',speedLimitOverlap:'speedLimitOverlap',stationaryNotFound:'stationaryNotFound',stationaryGround:'stationaryGround',poleNotFound:'poleNotFound',poleTarget:'poleTarget',signalNotFound:'signalNotFound',signalTarget:'signalTarget',invalidInput:'geometryFailed',nonCardinalSlope:'slopeCardinal',notSlope:'slopeNotFound',slopeDirectionMismatch:'slopeMismatch',occupiedCar:'railCar',unavailableSlopeBinding:'railBinding',staleRevision:'railStale',
+  speedLimitTraffic:'speedLimitTraffic',speedLimitOverlap:'speedLimitOverlap',stationaryNotFound:'stationaryNotFound',stationaryGround:'stationaryGround',poleNotFound:'poleNotFound',poleTarget:'poleTarget',carNotFound:'roadCarNotFound',carTarget:'roadCarTarget',accessoryOccupied:'roadCarOccupied',roadCarCrossing:'roadCarCrossing',signalNotFound:'signalNotFound',signalTarget:'signalTarget',invalidInput:'geometryFailed',nonCardinalSlope:'slopeCardinal',notSlope:'slopeNotFound',slopeDirectionMismatch:'slopeMismatch',occupiedCar:'railCar',unavailableSlopeBinding:'railBinding',staleRevision:'railStale',
   garageGroundRequired:'garageGroundRequired',garageDependency:'garageDependency',tunnelMountainRequired:'tunnelMountainRequired',tunnelComponentDependency:'tunnelComponentDependency',girderAboveGround:'girderAboveGround',samePoint:'railSamePoint',roadReversal:'roadReversal',noncoplanar:'railNoncoplanar',routeWorkLimit:'railWorkLimit',outside:'outsideMap',
   unusableStart:'railStart',underwater:'railUnderwater',obstacle:'railObstacle',carOccupied:'railCar',
   existingMiddleRail:'railMiddle',cannotAttach:'railAttach',invalidRailPattern:'railPattern',

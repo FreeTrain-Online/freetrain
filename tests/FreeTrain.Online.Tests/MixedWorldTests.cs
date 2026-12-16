@@ -48,7 +48,7 @@ public class MixedWorldTests
     [Fact]
     public void Bundled_registration_is_exact_and_does_not_admit_prepared_unimplemented_content()
     {
-        Assert.Equal(214,Profile.Bindings.Length);
+        Assert.Equal(214+28,Profile.Bindings.Length); // + 28 STRETCH-ROAD-CARS DummyCar bindings
         Assert.Equal(Ref("{F4380415-A2F2-41d8-8FCD-ED25A470A84D}"), Assert.Single(Profile.Bindings.Where(b => b.Handler == RailwayHandler.Crossing)).Reference);
         Assert.Equal(54,Profile.Bindings.Count(b => b.Handler == RailwayHandler.Stationary));
         Assert.Equal(67,Profile.Bindings.Count(b => b.Handler == RailwayHandler.ConstructionArt));

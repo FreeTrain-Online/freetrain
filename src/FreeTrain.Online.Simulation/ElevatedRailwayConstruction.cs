@@ -122,7 +122,7 @@ internal static class ElevatedRailwayConstruction
             var candidate=world.Replace(world.Revision,world.Terrain,new(nextId,entities.Values.OrderBy(e=>e.Id).ToImmutableArray()),voxels.Values,world.Slopes);
             return new(Topology(),candidate,booking,[],removed,elected,losses);
         }
-        catch (InvalidOperationException e) when(e.Message=="unavailableCrossingBinding") { return Reject(e.Message); }
+        catch (InvalidOperationException e) when(e.Message is "unavailableCrossingBinding" or "roadCarCrossing") { return Reject(e.Message); }
         catch (OverflowException) { return Reject("constructionOverflow"); }
     }
 

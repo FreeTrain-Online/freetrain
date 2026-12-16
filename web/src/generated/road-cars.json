@@ -1,0 +1,1486 @@
+[
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{A0DBA150-FC4E-5E1D-861C-2D0C47CB0DBC}",
+      "recipeId": "{A0DBA150-FC4E-5E1D-861C-2D0C47CB0DBC}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "セダン(前)",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{1A428342-CD44-58E5-B589-6746C7BB3B60}",
+      "recipeId": "{1A428342-CD44-58E5-B589-6746C7BB3B60}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "セダン(後)",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{843FA32C-40F7-5751-ACF9-CCB3EC406283}",
+      "recipeId": "{843FA32C-40F7-5751-ACF9-CCB3EC406283}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "セダン(前)*",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{47BF70AE-6BF3-51DE-A157-2100A3C4A43B}",
+      "recipeId": "{47BF70AE-6BF3-51DE-A157-2100A3C4A43B}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "セダン(後)*",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{BB815780-81F5-560C-B69D-A106683BE098}",
+      "recipeId": "{BB815780-81F5-560C-B69D-A106683BE098}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "軽自動車(前)",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{F3761CC5-7387-598E-9AC8-EEC98337FBC1}",
+      "recipeId": "{F3761CC5-7387-598E-9AC8-EEC98337FBC1}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "軽自動車(後)",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{F4C89DC9-F0A2-5253-991F-53331CF76310}",
+      "recipeId": "{F4C89DC9-F0A2-5253-991F-53331CF76310}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "軽自動車(前)*",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{48E3C5F6-C83A-5497-AEDA-081CC11C28D9}",
+      "recipeId": "{48E3C5F6-C83A-5497-AEDA-081CC11C28D9}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "軽自動車(後)*",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{A7A8B907-607C-5261-A3AA-2E27094E5994}",
+      "recipeId": "{A7A8B907-607C-5261-A3AA-2E27094E5994}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "ワゴン車(前)",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{D1F80AC6-C15F-5294-8BEB-6CD420DF82B8}",
+      "recipeId": "{D1F80AC6-C15F-5294-8BEB-6CD420DF82B8}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "ワゴン車(後)",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{002FDA1A-B70F-5E5E-970E-E4DFC8B0DC35}",
+      "recipeId": "{002FDA1A-B70F-5E5E-970E-E4DFC8B0DC35}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "ワゴン車(前)*",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{E26D9EB8-914C-5B6A-AEC0-BD35D57C7414}",
+      "recipeId": "{E26D9EB8-914C-5B6A-AEC0-BD35D57C7414}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "ワゴン車(後)*",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{0A073655-7B46-5E1A-95EC-C0B698EC0ACB}",
+      "recipeId": "{0A073655-7B46-5E1A-95EC-C0B698EC0ACB}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "1BOX車(前)",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{AFE12D66-9B54-5791-AF62-70F52CF7CAA6}",
+      "recipeId": "{AFE12D66-9B54-5791-AF62-70F52CF7CAA6}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "1BOX車(後)",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{E7DD035F-8112-5939-857E-45C884B2289F}",
+      "recipeId": "{E7DD035F-8112-5939-857E-45C884B2289F}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "1BOX車(前)*",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{02A43C66-7871-5A06-8E1D-B9BB34CBFBC5}",
+      "recipeId": "{02A43C66-7871-5A06-8E1D-B9BB34CBFBC5}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "1BOX車(後)*",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{2B3759BF-0363-50AF-BBC9-AAE03420F741}",
+      "recipeId": "{2B3759BF-0363-50AF-BBC9-AAE03420F741}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "軽トラック(前)",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{18E0EBE3-0FD2-50CB-9191-F51A7B225E8D}",
+      "recipeId": "{18E0EBE3-0FD2-50CB-9191-F51A7B225E8D}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "軽トラック(後)",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{E1A815EF-E14B-502C-927A-E2A7DF5FD7D8}",
+      "recipeId": "{E1A815EF-E14B-502C-927A-E2A7DF5FD7D8}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "軽トラック(前)*",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{205F76BD-6450-569E-8F47-C23D7C7BF4E1}",
+      "recipeId": "{205F76BD-6450-569E-8F47-C23D7C7BF4E1}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "軽トラック(後)*",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{1144F1AC-D395-5E25-A30C-9384668CFDD3}",
+      "recipeId": "{1144F1AC-D395-5E25-A30C-9384668CFDD3}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "トラック(前)",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{E9188F8F-4118-5D10-9E10-3A7F0915FA54}",
+      "recipeId": "{E9188F8F-4118-5D10-9E10-3A7F0915FA54}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "トラック(後)",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{946FC308-0438-53AC-ACDA-88702C37FD4F}",
+      "recipeId": "{946FC308-0438-53AC-ACDA-88702C37FD4F}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "トラック(前)*",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{7980CB06-0A75-5300-9EE8-BA2ABF1C7D27}",
+      "recipeId": "{7980CB06-0A75-5300-9EE8-BA2ABF1C7D27}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "トラック(後)*",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{C7582C4B-FD25-5B02-98B0-E77C1B919490}",
+      "recipeId": "{C7582C4B-FD25-5B02-98B0-E77C1B919490}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "路線バス(前)",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{8F8E24AB-5774-5EAE-BC1E-0FC825FAA967}",
+      "recipeId": "{8F8E24AB-5774-5EAE-BC1E-0FC825FAA967}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "路線バス(後)",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{407B5C63-91EC-53E2-A61A-5E1BB97E7C2A}",
+      "recipeId": "{407B5C63-91EC-53E2-A61A-5E1BB97E7C2A}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "路線バス(前)*",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  },
+  {
+    "reference": {
+      "packId": "exav-stable-bundled",
+      "contributionId": "{5CB3C3E7-2194-524E-8434-53692630C72D}",
+      "recipeId": "{5CB3C3E7-2194-524E-8434-53692630C72D}"
+    },
+    "pluginId": "freetrain.online.road.cars",
+    "original": true,
+    "name": "路線バス(後)*",
+    "colors": 8,
+    "swatches": [
+      [
+        255,
+        0,
+        0
+      ],
+      [
+        194,
+        190,
+        182
+      ],
+      [
+        134,
+        136,
+        142
+      ],
+      [
+        44,
+        44,
+        50
+      ],
+      [
+        22,
+        36,
+        136
+      ],
+      [
+        88,
+        164,
+        196
+      ],
+      [
+        60,
+        140,
+        80
+      ],
+      [
+        230,
+        200,
+        30
+      ]
+    ]
+  }
+]

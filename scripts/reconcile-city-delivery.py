@@ -299,9 +299,16 @@ def contributions(source, profile, content_keys):
         elif identity in roads:
             result.update(delivery='runtime-bound', registration='road', recipeId=identity)
         elif identity in extensions:
-            assert extensions[identity]['definitions'] == [], 'Road extension definitions appeared; review P7-24 boundary'
-            result.update(delivery='reviewed-empty', registration=extensions[identity]['sourceType'],
-                          note='Empty bundled extension menu; no instances, moving cars or bus routing claimed.')
+            extension = extensions[identity]
+            if extension['sourceType'] == 'DummyCar':
+                # STRETCH-ROAD-CARS: the port-original car set binds the Traffic accessory slot.
+                assert extension['definitions'], 'Road car definitions missing; review STRETCH-ROAD-CARS'
+                result.update(delivery='runtime-bound', registration='DummyCar', definitions=len(extension['definitions']),
+                              note='Port-original parked cars (STRETCH-ROAD-CARS); stationary accessories, no moving cars or bus routing.')
+            else:
+                assert extension['definitions'] == [], 'Road extension definitions appeared; review P7-24 boundary'
+                result.update(delivery='reviewed-empty', registration=extension['sourceType'],
+                              note='Empty bundled extension menu; no instances, moving cars or bus routing claimed.')
         else:
             assert identity in SPECIAL, f'Unbound city contribution {identity}'
             operation, delivery, note = SPECIAL[identity]

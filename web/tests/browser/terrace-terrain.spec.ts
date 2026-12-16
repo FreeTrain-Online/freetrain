@@ -3,7 +3,7 @@ import { expect,test,type Page } from './fixtures.ts';
 import { canonicalState,closePanel,openPanel,ready } from './browser-helpers.ts';
 // Touch keeps tap, review and Confirm; a mouse click applies a terrace change at once.
 test.use({hasTouch:true});
-const compat='protocolVersion=18&contentVersion=terrain-content-1';
+const compat='protocolVersion=19&contentVersion=terrain-content-1';
 const state=canonicalState;
 const save=async(page:Page)=>(await page.request.get('/api/saves/download')).body();
 async function replace(page:Page,bytes:Buffer){const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:bytes})).ok()).toBe(true);}

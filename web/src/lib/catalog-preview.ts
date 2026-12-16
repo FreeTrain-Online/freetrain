@@ -39,7 +39,7 @@ export async function formationPreview(ids: readonly string[], light: PreviewLig
 }
 
 /** Use the same executable crop corrections and selected stack/half as the map. */
-export function catalogPreviewLayers(content:RenderCatalog,id:string,direction?:SignalDirection,choice?:CityCatalogChoice,roadPattern?:number) {
+export function catalogPreviewLayers(content:RenderCatalog,id:string,direction?:SignalDirection,choice?:CityCatalogChoice,roadPattern?:number,carColor?:number) {
   // SpeedLimit icons are plugin pictures, not recipes; draw the map's own frame (P9-10).
   const speed=(Object.keys(speedIcons) as (keyof typeof speedIcons)[]).find(s=>speedIcons[s].id===id);
   if(speed)return [{entityId:id,recipeId:id,position:[0,0,0] as [number,number,number],frame:speedLimitFrame(speed)}];
@@ -47,6 +47,8 @@ export function catalogPreviewLayers(content:RenderCatalog,id:string,direction?:
   const recipe=content.renderRecipes.find(recipe=>recipe.id===id);
   if(!recipe)throw new Error('Catalog preview unavailable');
   if(recipe.handler==='road')return roadCatalogLayers(recipe,roadPattern??0);
+  // DummyCarContribution.createPreview: the N–S sprite in the chosen colour.
+  if(recipe.handler==='dummy-car')return traversal(instantiate(recipe,id,[0,0,0],{selectors:{color:carColor??0,axis:0}}));
   if(recipe.handler==='fence'){
     const layers=[];
     for(let i=0;i<=3;i++)layers.push(
@@ -75,13 +77,13 @@ export function catalogPreviewLayers(content:RenderCatalog,id:string,direction?:
   if(!layers.length||layers.some(layer=>layer.frame.status!=='ready'))throw new Error('Catalog preview unavailable');
   return layers;
 }
-export function catalogPreview(id: string, direction?: SignalDirection, choice?:CityCatalogChoice, roadPattern?:number, light: PreviewLight = spring): Promise<string> {
-  const key = JSON.stringify([id, direction ?? 0,choice,roadPattern,light.season,light.night]);
+export function catalogPreview(id: string, direction?: SignalDirection, choice?:CityCatalogChoice, roadPattern?:number, light: PreviewLight = spring, carColor?: number): Promise<string> {
+  const key = JSON.stringify([id, direction ?? 0,choice,roadPattern,light.season,light.night,carColor]);
   let pending = previews.get(key);
   if (!pending) {
     pending = (async () => {
       const base = staticGroundArt(await bundledCatalog());
-      const layers = catalogPreviewLayers(base,id,direction,choice,roadPattern);
+      const layers = catalogPreviewLayers(base,id,direction,choice,roadPattern,carColor);
       const content = speedLimitCatalog(base);
       const bounds = layers.map(({ position: [x, y, z], frame }) => ({
         x: 16 * (x + y) - frame.anchor![0], y: 8 * (y - x) - 16 * z - frame.anchor![1],

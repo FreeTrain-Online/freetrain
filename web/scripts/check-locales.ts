@@ -76,12 +76,18 @@ export async function checkLocales() {
   const sourceIndex = JSON.parse(await Deno.readTextFile(new URL('../../content/bundled-v2/source-index.json', import.meta.url)));
   if (pluginBundle.packId !== 'exav-stable-bundled' || pluginBundle.sourceRevision !== review.source.revision || pluginBundle.sourceLocale !== 'ja')
     throw new Error('Plugin localization source changed');
-  if (JSON.stringify(Object.keys(pluginBundle.entries).sort()) !== JSON.stringify(review.plugins.map((plugin: {id:string}) => plugin.id).sort()))
+  // Port-original plugins (STRETCH-ROAD-CARS) are bound to the prepared catalog's own file hashes.
+  const prepared = JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json', import.meta.url)));
+  const originals = prepared.plugins.filter((plugin: {path:string}) => plugin.path.startsWith('original/'));
+  const plugins = [...review.plugins, ...originals];
+  if (JSON.stringify(Object.keys(pluginBundle.entries).sort()) !== JSON.stringify(plugins.map((plugin: {id:string}) => plugin.id).sort()))
     throw new Error('Plugin translation coverage changed');
   const japaneseScript = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
-  for (const plugin of review.plugins) {
+  for (const plugin of plugins) {
     const entry = pluginBundle.entries[plugin.id];
-    const file = sourceIndex.files.find((file: {path:string}) => file.path === plugin.path);
+    const file = plugin.path.startsWith('original/')
+      ? { sourceSha256: prepared.original.files.find((file: {path:string}) => file.path === plugin.path)?.sha256 }
+      : sourceIndex.files.find((file: {path:string}) => file.path === plugin.path);
     if (entry.sourcePath !== plugin.path || entry.sourceSha256 !== file?.sourceSha256)
       throw new Error(`Stale plugin translation source: ${plugin.id}`);
     for (const field of ['title', 'author'] as const) {

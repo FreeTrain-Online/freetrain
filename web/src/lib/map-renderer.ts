@@ -1,3 +1,4 @@
+import { roadCarPreviewLayers } from './road-cars.ts';
 import {variableCityArt} from './variable-city-art.ts';
 import {passageGhost} from './passage-edit.ts';
 import {widePlatformGhost} from './wide-platform-edit.ts';
@@ -291,13 +292,14 @@ export class MapRenderer {
         ctx.restore();
       }
       const rail=options.railPreview;
-      const road=rail?.legal&&rail.query.infrastructure==='road'?rail:undefined;
+      const road=rail?.legal&&(rail.query.infrastructure==='road'||rail.query.infrastructure==='car'&&rail.query.action==='lay')?rail:undefined;
       const roadKey=road&&this.renderCatalog?JSON.stringify([read.worldEpoch,road,variant,options.heightCut,water]):'';
       if(roadKey!==this.roadGhostKey){
         this.roadGhostKey=roadKey;this.roadGhost=undefined;
         const catalog=this.renderCatalog;
         if(roadKey&&road&&catalog)void Promise.resolve().then(()=>{
-          const layers=roadPreviewLayers(catalog,road,Math.trunc((read.map.height-1)/2),options.heightCut,water);
+          const centerX=Math.trunc((read.map.height-1)/2);
+          const layers=road.query.infrastructure==='car'?roadCarPreviewLayers(catalog,road,read,centerX,options.heightCut):roadPreviewLayers(catalog,road,centerX,options.heightCut,water);
           return this.terrainCache.ready(catalog,layers,variant);
         }).then(ready=>{
           if(this.roadGhostKey===roadKey){this.roadGhost=ready;this.invalidate();}

@@ -1465,9 +1465,10 @@
       "owner": "P7-24/P9",
       "sourceSha256": "2f6e6ab06bd097f7aa15af8c33e4107d27cd32f8b599693273f8392829b10417",
       "historicalDisposition": "empty-bundled-extension-menu",
-      "delivery": "reviewed-empty",
+      "delivery": "runtime-bound",
       "registration": "DummyCar",
-      "note": "Empty bundled extension menu; no instances, moving cars or bus routing claimed."
+      "definitions": 28,
+      "note": "Port-original parked cars (STRETCH-ROAD-CARS); stationary accessories, no moving cars or bus routing."
     },
     {
       "id": "{A5AD425E-BE10-4470-C477-204D881878E5}-0",

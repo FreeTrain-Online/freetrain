@@ -13270,6 +13270,1314 @@
         "sha256": "c94f00ef106d34acd43f3c1ea6cf4424d269673a5d06a59455cbe3c703deb634",
         "bytes": 28728
       }
+    },
+    {
+      "path": "original/plugins/freetrain.online.road.cars/cars.png",
+      "pluginId": "freetrain.online.road.cars",
+      "namespace": "freetrain.online.road.cars",
+      "sourceSha256": "815d3edf1b426d1227c776de33f0515919d49253bab4ec7d99df11ad5530b5c9",
+      "mediaType": "png",
+      "reachability": "original-plugin",
+      "notices": [
+        {
+          "path": "trunk/doc/COPYING.txt",
+          "sha256": "49b07772b218bd3837383e6af3761166ea68914ed00fe0312ab561715a35ed5d"
+        }
+      ],
+      "author": "FreeTrain Online contributors←C477@2両目",
+      "credits": [
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:0:{5D0E3F0C-8C55-5B0E-9A4E-2C1A7E6D3B10}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:1:{A0DBA150-FC4E-5E1D-861C-2D0C47CB0DBC}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:2:{1A428342-CD44-58E5-B589-6746C7BB3B60}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:3:{843FA32C-40F7-5751-ACF9-CCB3EC406283}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:4:{47BF70AE-6BF3-51DE-A157-2100A3C4A43B}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:5:{BB815780-81F5-560C-B69D-A106683BE098}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:6:{F3761CC5-7387-598E-9AC8-EEC98337FBC1}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:7:{F4C89DC9-F0A2-5253-991F-53331CF76310}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:8:{48E3C5F6-C83A-5497-AEDA-081CC11C28D9}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:9:{A7A8B907-607C-5261-A3AA-2E27094E5994}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:10:{D1F80AC6-C15F-5294-8BEB-6CD420DF82B8}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:11:{002FDA1A-B70F-5E5E-970E-E4DFC8B0DC35}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:12:{E26D9EB8-914C-5B6A-AEC0-BD35D57C7414}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:13:{0A073655-7B46-5E1A-95EC-C0B698EC0ACB}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:14:{AFE12D66-9B54-5791-AF62-70F52CF7CAA6}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:15:{E7DD035F-8112-5939-857E-45C884B2289F}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:16:{02A43C66-7871-5A06-8E1D-B9BB34CBFBC5}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:17:{2B3759BF-0363-50AF-BBC9-AAE03420F741}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:18:{18E0EBE3-0FD2-50CB-9191-F51A7B225E8D}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:19:{E1A815EF-E14B-502C-927A-E2A7DF5FD7D8}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:20:{205F76BD-6450-569E-8F47-C23D7C7BF4E1}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:21:{1144F1AC-D395-5E25-A30C-9384668CFDD3}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:22:{E9188F8F-4118-5D10-9E10-3A7F0915FA54}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:23:{946FC308-0438-53AC-ACDA-88702C37FD4F}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:24:{7980CB06-0A75-5300-9EE8-BA2ABF1C7D27}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:25:{C7582C4B-FD25-5B02-98B0-E77C1B919490}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:26:{8F8E24AB-5774-5EAE-BC1E-0FC825FAA967}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:27:{407B5C63-91EC-53E2-A61A-5E1BB97E7C2A}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        },
+        {
+          "coverageId": "original:contribution:freetrain.online.road.cars:28:{5CB3C3E7-2194-524E-8434-53692630C72D}",
+          "author": "FreeTrain Online contributors←C477@2両目"
+        }
+      ],
+      "attribution": {
+        "declaredPluginAuthor": "FreeTrain Online contributors←C477@2両目",
+        "directContributionCredits": [
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:0:{5D0E3F0C-8C55-5B0E-9A4E-2C1A7E6D3B10}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:1:{A0DBA150-FC4E-5E1D-861C-2D0C47CB0DBC}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:2:{1A428342-CD44-58E5-B589-6746C7BB3B60}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:3:{843FA32C-40F7-5751-ACF9-CCB3EC406283}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:4:{47BF70AE-6BF3-51DE-A157-2100A3C4A43B}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:5:{BB815780-81F5-560C-B69D-A106683BE098}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:6:{F3761CC5-7387-598E-9AC8-EEC98337FBC1}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:7:{F4C89DC9-F0A2-5253-991F-53331CF76310}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:8:{48E3C5F6-C83A-5497-AEDA-081CC11C28D9}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:9:{A7A8B907-607C-5261-A3AA-2E27094E5994}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:10:{D1F80AC6-C15F-5294-8BEB-6CD420DF82B8}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:11:{002FDA1A-B70F-5E5E-970E-E4DFC8B0DC35}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:12:{E26D9EB8-914C-5B6A-AEC0-BD35D57C7414}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:13:{0A073655-7B46-5E1A-95EC-C0B698EC0ACB}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:14:{AFE12D66-9B54-5791-AF62-70F52CF7CAA6}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:15:{E7DD035F-8112-5939-857E-45C884B2289F}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:16:{02A43C66-7871-5A06-8E1D-B9BB34CBFBC5}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:17:{2B3759BF-0363-50AF-BBC9-AAE03420F741}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:18:{18E0EBE3-0FD2-50CB-9191-F51A7B225E8D}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:19:{E1A815EF-E14B-502C-927A-E2A7DF5FD7D8}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:20:{205F76BD-6450-569E-8F47-C23D7C7BF4E1}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:21:{1144F1AC-D395-5E25-A30C-9384668CFDD3}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:22:{E9188F8F-4118-5D10-9E10-3A7F0915FA54}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:23:{946FC308-0438-53AC-ACDA-88702C37FD4F}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:24:{7980CB06-0A75-5300-9EE8-BA2ABF1C7D27}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:25:{C7582C4B-FD25-5B02-98B0-E77C1B919490}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:26:{8F8E24AB-5774-5EAE-BC1E-0FC825FAA967}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:27:{407B5C63-91EC-53E2-A61A-5E1BB97E7C2A}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          },
+          {
+            "coverageId": "original:contribution:freetrain.online.road.cars:28:{5CB3C3E7-2194-524E-8434-53692630C72D}",
+            "author": "FreeTrain Online contributors←C477@2両目"
+          }
+        ],
+        "individualImageAuthorStatus": "not independently verified; preserve declared evidence"
+      },
+      "width": 256,
+      "height": 168,
+      "status": "converted-surface",
+      "day": {
+        "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.day.6106940a2ee2026c72440367574077d3aad841e1b7ea0c53e3c167cfb4b46441.png",
+        "sha256": "6106940a2ee2026c72440367574077d3aad841e1b7ea0c53e3c167cfb4b46441",
+        "bytes": 4877
+      },
+      "night": {
+        "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.night.30f22865d939f8f25d14ed92f7cff6ffa95234fc3dcad914efde13f6febbc422.png",
+        "sha256": "30f22865d939f8f25d14ed92f7cff6ffa95234fc3dcad914efde13f6febbc422",
+        "bytes": 4862
+      },
+      "license": "LGPL-2.1-or-later",
+      "origin": "original-plugin",
+      "derivatives": [
+        {
+          "image": {
+            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-864ba8d2601ec1bd.89bfcae39461620fa4c2c094eee22ed5f4ee60aaddfc2fd8443327f96e1c474e.png",
+            "sha256": "89bfcae39461620fa4c2c094eee22ed5f4ee60aaddfc2fd8443327f96e1c474e",
+            "bytes": 4876
+          },
+          "effect": {
+            "kind": "color-map",
+            "maps": [
+              {
+                "source": [
+                  137,
+                  0,
+                  0
+                ],
+                "target": [
+                  96,
+                  94,
+                  90
+                ]
+              },
+              {
+                "source": [
+                  209,
+                  0,
+                  0
+                ],
+                "target": [
+                  156,
+                  152,
+                  146
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  0,
+                  0
+                ],
+                "target": [
+                  194,
+                  190,
+                  182
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  151,
+                  151
+                ],
+                "target": [
+                  252,
+                  252,
+                  248
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  96,
+                  96
+                ],
+                "target": [
+                  236,
+                  234,
+                  228
+                ]
+              }
+            ]
+          },
+          "treatment": "authored",
+          "light": "day"
+        },
+        {
+          "image": {
+            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-e31b3afddf7d1bb0.0240dab51e35823fc25154cb17350b1d22f8603051887ca851e8fd5b2f55f2db.png",
+            "sha256": "0240dab51e35823fc25154cb17350b1d22f8603051887ca851e8fd5b2f55f2db",
+            "bytes": 4863
+          },
+          "effect": {
+            "kind": "color-map",
+            "maps": [
+              {
+                "source": [
+                  137,
+                  0,
+                  0
+                ],
+                "target": [
+                  96,
+                  94,
+                  90
+                ]
+              },
+              {
+                "source": [
+                  209,
+                  0,
+                  0
+                ],
+                "target": [
+                  156,
+                  152,
+                  146
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  0,
+                  0
+                ],
+                "target": [
+                  194,
+                  190,
+                  182
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  151,
+                  151
+                ],
+                "target": [
+                  252,
+                  252,
+                  248
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  96,
+                  96
+                ],
+                "target": [
+                  236,
+                  234,
+                  228
+                ]
+              }
+            ]
+          },
+          "treatment": "automatic-night-rgb888-v1",
+          "light": "night"
+        },
+        {
+          "image": {
+            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-84ed7477a2762edc.c0f8ce6bff66be28b342e785fa5df63c271fe604f13bc4fcc66843b20801598f.png",
+            "sha256": "c0f8ce6bff66be28b342e785fa5df63c271fe604f13bc4fcc66843b20801598f",
+            "bytes": 4871
+          },
+          "effect": {
+            "kind": "color-map",
+            "maps": [
+              {
+                "source": [
+                  137,
+                  0,
+                  0
+                ],
+                "target": [
+                  70,
+                  72,
+                  76
+                ]
+              },
+              {
+                "source": [
+                  209,
+                  0,
+                  0
+                ],
+                "target": [
+                  110,
+                  112,
+                  118
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  0,
+                  0
+                ],
+                "target": [
+                  134,
+                  136,
+                  142
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  151,
+                  151
+                ],
+                "target": [
+                  204,
+                  206,
+                  210
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  96,
+                  96
+                ],
+                "target": [
+                  174,
+                  176,
+                  182
+                ]
+              }
+            ]
+          },
+          "treatment": "authored",
+          "light": "day"
+        },
+        {
+          "image": {
+            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-bb83f235b4fdbe62.ee4394bb603487f418096ce8338ffdd3d7b470f4969bfe70ecc3eb3f38f25530.png",
+            "sha256": "ee4394bb603487f418096ce8338ffdd3d7b470f4969bfe70ecc3eb3f38f25530",
+            "bytes": 4819
+          },
+          "effect": {
+            "kind": "color-map",
+            "maps": [
+              {
+                "source": [
+                  137,
+                  0,
+                  0
+                ],
+                "target": [
+                  70,
+                  72,
+                  76
+                ]
+              },
+              {
+                "source": [
+                  209,
+                  0,
+                  0
+                ],
+                "target": [
+                  110,
+                  112,
+                  118
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  0,
+                  0
+                ],
+                "target": [
+                  134,
+                  136,
+                  142
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  151,
+                  151
+                ],
+                "target": [
+                  204,
+                  206,
+                  210
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  96,
+                  96
+                ],
+                "target": [
+                  174,
+                  176,
+                  182
+                ]
+              }
+            ]
+          },
+          "treatment": "automatic-night-rgb888-v1",
+          "light": "night"
+        },
+        {
+          "image": {
+            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-db949cdc47a95740.9955b9091dab91ae512b0a62dbdc21821db7055cf5479303093cc559de05e379.png",
+            "sha256": "9955b9091dab91ae512b0a62dbdc21821db7055cf5479303093cc559de05e379",
+            "bytes": 4870
+          },
+          "effect": {
+            "kind": "color-map",
+            "maps": [
+              {
+                "source": [
+                  137,
+                  0,
+                  0
+                ],
+                "target": [
+                  6,
+                  6,
+                  8
+                ]
+              },
+              {
+                "source": [
+                  209,
+                  0,
+                  0
+                ],
+                "target": [
+                  26,
+                  26,
+                  30
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  0,
+                  0
+                ],
+                "target": [
+                  44,
+                  44,
+                  50
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  151,
+                  151
+                ],
+                "target": [
+                  118,
+                  118,
+                  126
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  96,
+                  96
+                ],
+                "target": [
+                  86,
+                  86,
+                  94
+                ]
+              }
+            ]
+          },
+          "treatment": "authored",
+          "light": "day"
+        },
+        {
+          "image": {
+            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-88803899e899c581.0ee97308c63e4654fae4496dce087e4eb283b85e76dae28a7e9748f838ab57c5.png",
+            "sha256": "0ee97308c63e4654fae4496dce087e4eb283b85e76dae28a7e9748f838ab57c5",
+            "bytes": 4850
+          },
+          "effect": {
+            "kind": "color-map",
+            "maps": [
+              {
+                "source": [
+                  137,
+                  0,
+                  0
+                ],
+                "target": [
+                  6,
+                  6,
+                  8
+                ]
+              },
+              {
+                "source": [
+                  209,
+                  0,
+                  0
+                ],
+                "target": [
+                  26,
+                  26,
+                  30
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  0,
+                  0
+                ],
+                "target": [
+                  44,
+                  44,
+                  50
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  151,
+                  151
+                ],
+                "target": [
+                  118,
+                  118,
+                  126
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  96,
+                  96
+                ],
+                "target": [
+                  86,
+                  86,
+                  94
+                ]
+              }
+            ]
+          },
+          "treatment": "automatic-night-rgb888-v1",
+          "light": "night"
+        },
+        {
+          "image": {
+            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-640aca939bb69f57.39c81a11fbcff22f371fe69efc08370c33028076311681449199c0e7716b4e7a.png",
+            "sha256": "39c81a11fbcff22f371fe69efc08370c33028076311681449199c0e7716b4e7a",
+            "bytes": 4873
+          },
+          "effect": {
+            "kind": "color-map",
+            "maps": [
+              {
+                "source": [
+                  137,
+                  0,
+                  0
+                ],
+                "target": [
+                  6,
+                  10,
+                  44
+                ]
+              },
+              {
+                "source": [
+                  209,
+                  0,
+                  0
+                ],
+                "target": [
+                  16,
+                  26,
+                  100
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  0,
+                  0
+                ],
+                "target": [
+                  22,
+                  36,
+                  136
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  151,
+                  151
+                ],
+                "target": [
+                  96,
+                  110,
+                  170
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  96,
+                  96
+                ],
+                "target": [
+                  56,
+                  72,
+                  150
+                ]
+              }
+            ]
+          },
+          "treatment": "authored",
+          "light": "day"
+        },
+        {
+          "image": {
+            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-2253e51c6969951d.fb0a16298ac0f712aee89fc4e39505a969b2386daa35bbcb704a99c40dd42bb5.png",
+            "sha256": "fb0a16298ac0f712aee89fc4e39505a969b2386daa35bbcb704a99c40dd42bb5",
+            "bytes": 4856
+          },
+          "effect": {
+            "kind": "color-map",
+            "maps": [
+              {
+                "source": [
+                  137,
+                  0,
+                  0
+                ],
+                "target": [
+                  6,
+                  10,
+                  44
+                ]
+              },
+              {
+                "source": [
+                  209,
+                  0,
+                  0
+                ],
+                "target": [
+                  16,
+                  26,
+                  100
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  0,
+                  0
+                ],
+                "target": [
+                  22,
+                  36,
+                  136
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  151,
+                  151
+                ],
+                "target": [
+                  96,
+                  110,
+                  170
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  96,
+                  96
+                ],
+                "target": [
+                  56,
+                  72,
+                  150
+                ]
+              }
+            ]
+          },
+          "treatment": "automatic-night-rgb888-v1",
+          "light": "night"
+        },
+        {
+          "image": {
+            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-1c17dc411f5803da.9825b39d7113930a0355dacd4e658dfd2feea5efbe7a27ad10e1c5ef4a11d967.png",
+            "sha256": "9825b39d7113930a0355dacd4e658dfd2feea5efbe7a27ad10e1c5ef4a11d967",
+            "bytes": 4872
+          },
+          "effect": {
+            "kind": "color-map",
+            "maps": [
+              {
+                "source": [
+                  137,
+                  0,
+                  0
+                ],
+                "target": [
+                  30,
+                  74,
+                  92
+                ]
+              },
+              {
+                "source": [
+                  209,
+                  0,
+                  0
+                ],
+                "target": [
+                  62,
+                  128,
+                  156
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  0,
+                  0
+                ],
+                "target": [
+                  88,
+                  164,
+                  196
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  151,
+                  151
+                ],
+                "target": [
+                  210,
+                  236,
+                  244
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  96,
+                  96
+                ],
+                "target": [
+                  160,
+                  210,
+                  228
+                ]
+              }
+            ]
+          },
+          "treatment": "authored",
+          "light": "day"
+        },
+        {
+          "image": {
+            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-d9c8383faf625188.39b77cf95af896221295699fd491c482aea9dc4347a6d1388a51406400ccf5cb.png",
+            "sha256": "39b77cf95af896221295699fd491c482aea9dc4347a6d1388a51406400ccf5cb",
+            "bytes": 4852
+          },
+          "effect": {
+            "kind": "color-map",
+            "maps": [
+              {
+                "source": [
+                  137,
+                  0,
+                  0
+                ],
+                "target": [
+                  30,
+                  74,
+                  92
+                ]
+              },
+              {
+                "source": [
+                  209,
+                  0,
+                  0
+                ],
+                "target": [
+                  62,
+                  128,
+                  156
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  0,
+                  0
+                ],
+                "target": [
+                  88,
+                  164,
+                  196
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  151,
+                  151
+                ],
+                "target": [
+                  210,
+                  236,
+                  244
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  96,
+                  96
+                ],
+                "target": [
+                  160,
+                  210,
+                  228
+                ]
+              }
+            ]
+          },
+          "treatment": "automatic-night-rgb888-v1",
+          "light": "night"
+        },
+        {
+          "image": {
+            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-f68cba3da61c25dc.6b12b0462a54382eeed700223bfed7a3cad5f914104cb56fed87dc828b4ae787.png",
+            "sha256": "6b12b0462a54382eeed700223bfed7a3cad5f914104cb56fed87dc828b4ae787",
+            "bytes": 4874
+          },
+          "effect": {
+            "kind": "color-map",
+            "maps": [
+              {
+                "source": [
+                  137,
+                  0,
+                  0
+                ],
+                "target": [
+                  28,
+                  70,
+                  40
+                ]
+              },
+              {
+                "source": [
+                  209,
+                  0,
+                  0
+                ],
+                "target": [
+                  46,
+                  112,
+                  64
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  0,
+                  0
+                ],
+                "target": [
+                  60,
+                  140,
+                  80
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  151,
+                  151
+                ],
+                "target": [
+                  170,
+                  214,
+                  178
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  96,
+                  96
+                ],
+                "target": [
+                  120,
+                  190,
+                  136
+                ]
+              }
+            ]
+          },
+          "treatment": "authored",
+          "light": "day"
+        },
+        {
+          "image": {
+            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-b25ef91546a90cdc.ba4d65300821c658e220fef3611c9e6cd616fb509e34bf2d0b9195ffca36ff76.png",
+            "sha256": "ba4d65300821c658e220fef3611c9e6cd616fb509e34bf2d0b9195ffca36ff76",
+            "bytes": 4856
+          },
+          "effect": {
+            "kind": "color-map",
+            "maps": [
+              {
+                "source": [
+                  137,
+                  0,
+                  0
+                ],
+                "target": [
+                  28,
+                  70,
+                  40
+                ]
+              },
+              {
+                "source": [
+                  209,
+                  0,
+                  0
+                ],
+                "target": [
+                  46,
+                  112,
+                  64
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  0,
+                  0
+                ],
+                "target": [
+                  60,
+                  140,
+                  80
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  151,
+                  151
+                ],
+                "target": [
+                  170,
+                  214,
+                  178
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  96,
+                  96
+                ],
+                "target": [
+                  120,
+                  190,
+                  136
+                ]
+              }
+            ]
+          },
+          "treatment": "automatic-night-rgb888-v1",
+          "light": "night"
+        },
+        {
+          "image": {
+            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-a5af042a0a80ecd2.5d0390a0c8b0b0ccb77971fbb54b3f2b9e3038cdf63f23f9d97ff4714ddb64ef.png",
+            "sha256": "5d0390a0c8b0b0ccb77971fbb54b3f2b9e3038cdf63f23f9d97ff4714ddb64ef",
+            "bytes": 4885
+          },
+          "effect": {
+            "kind": "color-map",
+            "maps": [
+              {
+                "source": [
+                  137,
+                  0,
+                  0
+                ],
+                "target": [
+                  120,
+                  96,
+                  0
+                ]
+              },
+              {
+                "source": [
+                  209,
+                  0,
+                  0
+                ],
+                "target": [
+                  190,
+                  160,
+                  10
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  0,
+                  0
+                ],
+                "target": [
+                  230,
+                  200,
+                  30
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  151,
+                  151
+                ],
+                "target": [
+                  255,
+                  246,
+                  170
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  96,
+                  96
+                ],
+                "target": [
+                  250,
+                  228,
+                  96
+                ]
+              }
+            ]
+          },
+          "treatment": "authored",
+          "light": "day"
+        },
+        {
+          "image": {
+            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-eecee4648baefe8b.1a6617bdd75abb2d991368a3ebf90219e72c1fe2f55e4e7e91bf93b2c4705c41.png",
+            "sha256": "1a6617bdd75abb2d991368a3ebf90219e72c1fe2f55e4e7e91bf93b2c4705c41",
+            "bytes": 4862
+          },
+          "effect": {
+            "kind": "color-map",
+            "maps": [
+              {
+                "source": [
+                  137,
+                  0,
+                  0
+                ],
+                "target": [
+                  120,
+                  96,
+                  0
+                ]
+              },
+              {
+                "source": [
+                  209,
+                  0,
+                  0
+                ],
+                "target": [
+                  190,
+                  160,
+                  10
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  0,
+                  0
+                ],
+                "target": [
+                  230,
+                  200,
+                  30
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  151,
+                  151
+                ],
+                "target": [
+                  255,
+                  246,
+                  170
+                ]
+              },
+              {
+                "source": [
+                  255,
+                  96,
+                  96
+                ],
+                "target": [
+                  250,
+                  228,
+                  96
+                ]
+              }
+            ]
+          },
+          "treatment": "automatic-night-rgb888-v1",
+          "light": "night"
+        }
+      ]
     }
   ],
   "plugins": [
@@ -13302,6 +14610,26 @@
       "author": "foobar"
     },
     {
+      "id": "jp.co.tripod.chiname.lib",
+      "path": "trunk/plugins/jp.co.tripod.chiname.lib/plugin.xml",
+      "dependencies": [
+        "system"
+      ],
+      "scope": "in-scope",
+      "title": "横断歩道",
+      "author": "C477@2両目"
+    },
+    {
+      "id": "freetrain.online.road.cars",
+      "path": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "dependencies": [
+        "jp.co.tripod.chiname.lib"
+      ],
+      "scope": "in-scope",
+      "title": "自動車",
+      "author": "FreeTrain Online contributors←C477@2両目"
+    },
+    {
       "id": "jp.co.tripod.chiname.financial.bank",
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.bank/plugin.xml",
       "dependencies": [
@@ -13319,16 +14647,6 @@
       ],
       "scope": "in-scope",
       "title": "株取引モジュール",
-      "author": "C477@2両目"
-    },
-    {
-      "id": "jp.co.tripod.chiname.lib",
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib/plugin.xml",
-      "dependencies": [
-        "system"
-      ],
-      "scope": "in-scope",
-      "title": "横断歩道",
       "author": "C477@2両目"
     },
     {
@@ -13832,6 +15150,16 @@
       "sha256": "ed88dfb5a18fb087b5c5f046ae542589821932998d256f1a6c469000e883a5cd"
     },
     {
+      "pluginId": "jp.co.tripod.chiname.lib",
+      "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib/metadata.json",
+      "sha256": "f7c54729cd2fd3de087fc2bf4e6dd65270b471904ca37762eddf3147842aefb3"
+    },
+    {
+      "pluginId": "freetrain.online.road.cars",
+      "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/metadata.json",
+      "sha256": "e56c7dccca553f0392d1f7ab0d08dd99e7a75350cba6a6c7d6d56033b52f72ca"
+    },
+    {
       "pluginId": "jp.co.tripod.chiname.financial.bank",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.financial.bank/metadata.json",
       "sha256": "5e444ac80c62054cedf3e34ff5ba0709c940fdecb584bf1a11c3e6eaf20cfcbd"
@@ -13840,11 +15168,6 @@
       "pluginId": "jp.co.tripod.chiname.financial.stockmarket",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.financial.stockmarket/metadata.json",
       "sha256": "146cc2a0502da4b6a3851dbd0af3b9d604603ad3253dbf2757496a6df069f915"
-    },
-    {
-      "pluginId": "jp.co.tripod.chiname.lib",
-      "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib/metadata.json",
-      "sha256": "f7c54729cd2fd3de087fc2bf4e6dd65270b471904ca37762eddf3147842aefb3"
     },
     {
       "pluginId": "jp.co.tripod.chiname.lib.fence",
@@ -14353,6 +15676,192 @@
       "coverageId": "exav-883cf7d-trunk:contribution:foobarbazer.Mountain2:0:{67F02513-0FAE-49ec-8821-B1B90928B053}"
     },
     {
+      "id": "{3773CA2C-11B5-4DCC-C477-2296E9EBEBA7}",
+      "pluginId": "jp.co.tripod.chiname.lib",
+      "sourcePath": "trunk/plugins/jp.co.tripod.chiname.lib/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.lib:1:{3773CA2C-11B5-4DCC-C477-2296E9EBEBA7}"
+    },
+    {
+      "id": "{BFC035E9-8B0E-41D6-C477-72F99D820290}",
+      "pluginId": "jp.co.tripod.chiname.lib",
+      "sourcePath": "trunk/plugins/jp.co.tripod.chiname.lib/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.lib:3:{BFC035E9-8B0E-41D6-C477-72F99D820290}"
+    },
+    {
+      "id": "{5D0E3F0C-8C55-5B0E-9A4E-2C1A7E6D3B10}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:0:{5D0E3F0C-8C55-5B0E-9A4E-2C1A7E6D3B10}"
+    },
+    {
+      "id": "{A0DBA150-FC4E-5E1D-861C-2D0C47CB0DBC}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:1:{A0DBA150-FC4E-5E1D-861C-2D0C47CB0DBC}"
+    },
+    {
+      "id": "{1A428342-CD44-58E5-B589-6746C7BB3B60}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:2:{1A428342-CD44-58E5-B589-6746C7BB3B60}"
+    },
+    {
+      "id": "{843FA32C-40F7-5751-ACF9-CCB3EC406283}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:3:{843FA32C-40F7-5751-ACF9-CCB3EC406283}"
+    },
+    {
+      "id": "{47BF70AE-6BF3-51DE-A157-2100A3C4A43B}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:4:{47BF70AE-6BF3-51DE-A157-2100A3C4A43B}"
+    },
+    {
+      "id": "{BB815780-81F5-560C-B69D-A106683BE098}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:5:{BB815780-81F5-560C-B69D-A106683BE098}"
+    },
+    {
+      "id": "{F3761CC5-7387-598E-9AC8-EEC98337FBC1}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:6:{F3761CC5-7387-598E-9AC8-EEC98337FBC1}"
+    },
+    {
+      "id": "{F4C89DC9-F0A2-5253-991F-53331CF76310}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:7:{F4C89DC9-F0A2-5253-991F-53331CF76310}"
+    },
+    {
+      "id": "{48E3C5F6-C83A-5497-AEDA-081CC11C28D9}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:8:{48E3C5F6-C83A-5497-AEDA-081CC11C28D9}"
+    },
+    {
+      "id": "{A7A8B907-607C-5261-A3AA-2E27094E5994}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:9:{A7A8B907-607C-5261-A3AA-2E27094E5994}"
+    },
+    {
+      "id": "{D1F80AC6-C15F-5294-8BEB-6CD420DF82B8}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:10:{D1F80AC6-C15F-5294-8BEB-6CD420DF82B8}"
+    },
+    {
+      "id": "{002FDA1A-B70F-5E5E-970E-E4DFC8B0DC35}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:11:{002FDA1A-B70F-5E5E-970E-E4DFC8B0DC35}"
+    },
+    {
+      "id": "{E26D9EB8-914C-5B6A-AEC0-BD35D57C7414}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:12:{E26D9EB8-914C-5B6A-AEC0-BD35D57C7414}"
+    },
+    {
+      "id": "{0A073655-7B46-5E1A-95EC-C0B698EC0ACB}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:13:{0A073655-7B46-5E1A-95EC-C0B698EC0ACB}"
+    },
+    {
+      "id": "{AFE12D66-9B54-5791-AF62-70F52CF7CAA6}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:14:{AFE12D66-9B54-5791-AF62-70F52CF7CAA6}"
+    },
+    {
+      "id": "{E7DD035F-8112-5939-857E-45C884B2289F}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:15:{E7DD035F-8112-5939-857E-45C884B2289F}"
+    },
+    {
+      "id": "{02A43C66-7871-5A06-8E1D-B9BB34CBFBC5}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:16:{02A43C66-7871-5A06-8E1D-B9BB34CBFBC5}"
+    },
+    {
+      "id": "{2B3759BF-0363-50AF-BBC9-AAE03420F741}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:17:{2B3759BF-0363-50AF-BBC9-AAE03420F741}"
+    },
+    {
+      "id": "{18E0EBE3-0FD2-50CB-9191-F51A7B225E8D}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:18:{18E0EBE3-0FD2-50CB-9191-F51A7B225E8D}"
+    },
+    {
+      "id": "{E1A815EF-E14B-502C-927A-E2A7DF5FD7D8}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:19:{E1A815EF-E14B-502C-927A-E2A7DF5FD7D8}"
+    },
+    {
+      "id": "{205F76BD-6450-569E-8F47-C23D7C7BF4E1}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:20:{205F76BD-6450-569E-8F47-C23D7C7BF4E1}"
+    },
+    {
+      "id": "{1144F1AC-D395-5E25-A30C-9384668CFDD3}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:21:{1144F1AC-D395-5E25-A30C-9384668CFDD3}"
+    },
+    {
+      "id": "{E9188F8F-4118-5D10-9E10-3A7F0915FA54}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:22:{E9188F8F-4118-5D10-9E10-3A7F0915FA54}"
+    },
+    {
+      "id": "{946FC308-0438-53AC-ACDA-88702C37FD4F}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:23:{946FC308-0438-53AC-ACDA-88702C37FD4F}"
+    },
+    {
+      "id": "{7980CB06-0A75-5300-9EE8-BA2ABF1C7D27}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:24:{7980CB06-0A75-5300-9EE8-BA2ABF1C7D27}"
+    },
+    {
+      "id": "{C7582C4B-FD25-5B02-98B0-E77C1B919490}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:25:{C7582C4B-FD25-5B02-98B0-E77C1B919490}"
+    },
+    {
+      "id": "{8F8E24AB-5774-5EAE-BC1E-0FC825FAA967}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:26:{8F8E24AB-5774-5EAE-BC1E-0FC825FAA967}"
+    },
+    {
+      "id": "{407B5C63-91EC-53E2-A61A-5E1BB97E7C2A}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:27:{407B5C63-91EC-53E2-A61A-5E1BB97E7C2A}"
+    },
+    {
+      "id": "{5CB3C3E7-2194-524E-8434-53692630C72D}",
+      "pluginId": "freetrain.online.road.cars",
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "coverageId": "original:contribution:freetrain.online.road.cars:28:{5CB3C3E7-2194-524E-8434-53692630C72D}"
+    },
+    {
       "id": "{8254AA45-A93B-4989-C477-3D3BD31F7A8D}",
       "pluginId": "jp.co.tripod.chiname.financial.bank",
       "sourcePath": "trunk/plugins/jp.co.tripod.chiname.financial.bank/plugin.xml",
@@ -14375,18 +15884,6 @@
       "pluginId": "jp.co.tripod.chiname.financial.stockmarket",
       "sourcePath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/plugin.xml",
       "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.financial.stockmarket:1:{7DA77890-54E8-43EB-C477-F9B7C7F6F31C}"
-    },
-    {
-      "id": "{3773CA2C-11B5-4DCC-C477-2296E9EBEBA7}",
-      "pluginId": "jp.co.tripod.chiname.lib",
-      "sourcePath": "trunk/plugins/jp.co.tripod.chiname.lib/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.lib:1:{3773CA2C-11B5-4DCC-C477-2296E9EBEBA7}"
-    },
-    {
-      "id": "{BFC035E9-8B0E-41D6-C477-72F99D820290}",
-      "pluginId": "jp.co.tripod.chiname.lib",
-      "sourcePath": "trunk/plugins/jp.co.tripod.chiname.lib/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.lib:3:{BFC035E9-8B0E-41D6-C477-72F99D820290}"
     },
     {
       "id": "{01E8916B-4691-4618-C477-92F80E6AE3EF}",
@@ -16798,5 +18295,37 @@
       "sha256": "dd114e3638919b896a24b281eac0ff426ceef41be9d07047a3c57f3237ca9b8b",
       "url": "/content/bundled-v2/notices/readme_ftexav.txt"
     }
-  ]
+  ],
+  "original": {
+    "policy": "Port-original content authored for FreeTrain Online; not part of the pinned ExAV source.",
+    "plugins": [
+      {
+        "id": "freetrain.online.road.cars",
+        "generator": "scripts/road-cars-art.py",
+        "author": "FreeTrain Online contributors←C477@2両目",
+        "license": "LGPL-2.1-or-later",
+        "notice": "trunk/doc/COPYING.txt"
+      }
+    ],
+    "files": [
+      {
+        "path": "original/plugins/freetrain.online.road.cars/plugin.xml",
+        "sha256": "45edd2f73b7d4cae57b6561022790147b4c151bb6da9195d6887ba670e655b26",
+        "bytes": 76967,
+        "generator": "scripts/road-cars-art.py"
+      },
+      {
+        "path": "original/plugins/freetrain.online.road.cars/cars.png",
+        "sha256": "815d3edf1b426d1227c776de33f0515919d49253bab4ec7d99df11ad5530b5c9",
+        "bytes": 4650,
+        "generator": "scripts/road-cars-art.py"
+      }
+    ],
+    "counts": {
+      "plugins": 1,
+      "contributions": 29,
+      "pictures": 1,
+      "assets": 1
+    }
+  }
 }

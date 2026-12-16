@@ -1,5 +1,5 @@
 import type { messages } from './localization.ts';
-export type Tool = 'land' | 'city' | 'stadium' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road';
+export type Tool = 'land' | 'city' | 'stadium' | 'station' | 'inspect' | 'build' | 'remove' | 'terrain' | 'slope' | 'bridge' | 'girder' | 'tunnel' | 'garage' | 'signal' | 'pole' | 'stationary' | 'speed' | 'road' | 'car';
 export const panels = {
   newWorld: 'newWorld', inspector: 'selectionInspector', catalog: 'buildings', fleet: 'fleet', saves: 'saves', view: 'display',
   stations: 'stationList', trains: 'trainInformation', landValue: 'menuLandValue', settings: 'gameOptions', sound: 'soundAndMusic', development: 'developmentSettings', accounts: 'accountSummary', balance: 'balanceSheet', market: 'subsidiaryMarket', bank: 'bankCounter', bankbook: 'bankbook', shares: 'sharesMarket', holdings: 'sharesHoldings', session: 'session', help: 'playersManual',
@@ -29,6 +29,8 @@ export const registry = {
   inspect: { kind: 'tool', tool: 'inspect', labelKey: 'inspectTool', icon: 'pointer', availability: 'live' },
   rail: { kind: 'tool', tool: 'build', labelKey: 'buildTool', icon: 'rail', availability: 'mutation' },
   road: { kind: 'tool', tool: 'road', labelKey: 'roadTask', icon: 'rail', availability: 'mutation' },
+  // STRETCH-ROAD-CARS: ExAV's 自動車 form (DummyCars ControllerForm).
+  car: { kind: 'tool', tool: 'car', labelKey: 'roadCarTask', icon: 'rail', availability: 'mutation' },
   terrain: { kind: 'tool', tool: 'terrain', labelKey: 'terrainTool', icon: 'pointer', availability: 'mutation' },
   station: { kind: 'tool', tool: 'station', labelKey: 'stationTask', icon: 'rail', availability: 'mutation' },
   stationary: { kind: 'tool', tool: 'stationary', labelKey: 'stationaryTask', icon: 'rail', availability: 'mutation' },
@@ -231,6 +233,7 @@ export const tools = [
   { id: 'stationary', shortcut: 'A', label: registry.stationary.labelKey, icon: 'accessory' },
   { id: 'speed', shortcut: 'L', label: registry.speed.labelKey, icon: '◴' },
   { id: 'pole', shortcut: 'E', label: registry.pole.labelKey, icon: 'pole' },
+  { id: 'car', shortcut: 'P', label: registry.car.labelKey, icon: '🚗' },
   { id: 'signal', shortcut: 'F', label: registry.signal.labelKey, icon: '🚦' },
   { id: 'garage', shortcut: 'H', label: registry.garage.labelKey, icon: 'garage' },
   { id: 'tunnel', shortcut: 'U', label: registry.tunnel.labelKey, icon: 'tunnel' },
@@ -273,7 +276,7 @@ export function stripTool(button: StripButton, specialRail: Tool | undefined): T
 }
 
 // Tasks that exist only in a world carrying the railway/city layers.
-const railwayTools: readonly Tool[] = ['land','city','stadium','station','road','slope','bridge','girder','tunnel','garage','signal','pole','stationary','speed'];
+const railwayTools: readonly Tool[] = ['land','city','stadium','station','road','car','slope','bridge','girder','tunnel','garage','signal','pole','stationary','speed'];
 // One availability rule for the tool strip, the letter shortcuts and the Game menu.
 export function toolAvailability(id: Tool, world: { railway: boolean; terrain: boolean; reference: boolean }, blocked: boolean): 'hidden' | 'disabled' | 'enabled' {
   if (railwayTools.includes(id) && !world.railway) return 'hidden';
@@ -372,9 +375,10 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     tool('core/world/rail/TunnelRail.cs', 'tunnelTask', 'tunnel'),
   ] },
   { id: 'road', labelKey: 'menuRoad', items: [
-    // アクセサリ and 自動車 (decorative parked cars) are Road construction's accessories and cars disclosure (P9-12).
-    tool(['core/framework/MainWindow.cs#road', 'plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs',
-      'plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs'], 'roadTask', 'road'),
+    // アクセサリ is Road construction's road accessories disclosure (P9-12).
+    tool(['core/framework/MainWindow.cs#road', 'plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs'], 'roadTask', 'road'),
+    // 自動車(&A)... opens the Cars task (STRETCH-ROAD-CARS), as DummyCars opens its ControllerForm.
+    tool('plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs', 'roadCarTask', 'car'),
   ] },
   { id: 'construction', labelKey: 'menuConstruction', items: [
     // Half-voxel buildings and the soccer stadium are City buildings catalog categories.
@@ -427,7 +431,7 @@ export const menuBarOf = (group: MenuGroupId) => menuBar.find(entry => entry.gro
 export const toolbarMenu = {
   build: 'menuItem_RailRoadConstruction', slope: 'menuItem_SlopeRailRoad', station: 'menuItem_Platform',
   stationary: 'menuItem_railStationary', terrain: 'menuItem_terrain', city: 'plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs',
-  remove: 'port:bulldoze', road: 'core/framework/MainWindow.cs#road', bridge: 'core/world/rail/BridgeRail.cs',
+  remove: 'port:bulldoze', road: 'core/framework/MainWindow.cs#road', car: 'plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs', bridge: 'core/world/rail/BridgeRail.cs',
   girder: 'core/world/rail/StealSupportedRailContributionImpl.cs', tunnel: 'core/world/rail/TunnelRail.cs',
   garage: 'plugins/org.kohsuke.freetrain.rail.garage/src/TrainGarage.cs', signal: 'plugins/org.kohsuke.freetrain.rail.signal/src/MenuContributionImpl.cs',
   pole: 'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs', speed: 'plugins/SpeedLimit/MenuContributionImpl.cs#0',

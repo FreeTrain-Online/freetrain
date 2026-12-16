@@ -676,6 +676,18 @@
         "original": "川口耕介",
         "text": "Kohsuke Kawaguchi"
       }
+    },
+    "freetrain.online.road.cars": {
+      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
+      "sourceSha256": "45edd2f73b7d4cae57b6561022790147b4c151bb6da9195d6887ba670e655b26",
+      "title": {
+        "original": "自動車",
+        "text": "Cars"
+      },
+      "author": {
+        "original": "FreeTrain Online contributors←C477@2両目",
+        "text": "FreeTrain Online contributors ← C477@2-ryome"
+      }
     }
   }
 }

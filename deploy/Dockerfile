@@ -10,6 +10,7 @@ COPY scripts/prepare-bundled-content.py scripts/content_bitmap.py scripts/conten
 COPY scripts/variable-city-art.py scripts/static-ground-art.py scripts/
 COPY prototype/ prototype/
 COPY content/bundled-v2/ content/bundled-v2/
+COPY content/original/ content/original/
 COPY content/localization/ content/localization/
 COPY doc/notices/StbImageSharp/ doc/notices/StbImageSharp/
 COPY src/FreeTrain.Online.Content/reference-spatial.json src/FreeTrain.Online.Content/
@@ -23,6 +24,7 @@ COPY eng/ eng/
 COPY src/ src/
 COPY scripts/prepare-optional-content.py scripts/prepare-bundled-content.py scripts/content_bitmap.py scripts/content_xml.py scripts/content_recipes.py scripts/content_stock_market.py scripts/
 COPY content/bundled-v2/ content/bundled-v2/
+COPY content/original/ content/original/
 COPY doc/notices/StbImageSharp/ doc/notices/StbImageSharp/
 RUN dotnet restore src/FreeTrain.Online.Server/FreeTrain.Online.Server.csproj --locked-mode \
  && dotnet publish src/FreeTrain.Online.Server/FreeTrain.Online.Server.csproj -c Release --no-restore -p:UseAppHost=false -o /release

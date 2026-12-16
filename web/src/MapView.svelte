@@ -232,7 +232,7 @@
     else if(tool==='stadium'&&stadiumControls?.cancelDraft()) {}
     else if(tool==='station'&&stationControls?.cancelDraft()) { /* Clear the quote first. */ }
     else if(railway&&tool==='remove'&&removeControls?.cancelDraft()) { /* First Escape clears the object. */ }
-    else if(railway&&(tool==='road'||tool==='build'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='signal'||tool==='garage')&&railControls?.cancelDraft()) { /* First Escape clears the route. */ }
+    else if(railway&&(tool==='road'||tool==='build'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='car'||tool==='signal'||tool==='garage')&&railControls?.cancelDraft()) { /* First Escape clears the route. */ }
     else if(tool==='terrain'&&painter.state.active){painter.stop();}
     else if(tool==='terrain'&&cornerControls?.cancelDraft()) { /* First Escape clears the review. */ }
     else if (selectedPosition) cancelDraft();
@@ -289,7 +289,7 @@
     if (entry && entry.tool === tool) void tick().then(() => enterEntry(entry));
     // A small world must remain reachable above the narrow tool sheet. Shift
     // only when opening the task; previews/confirmations preserve the camera.
-    if(narrow&&railway&&(tool==='land'||tool==='city'||tool==='stadium'||tool==='station'||tool==='road'||tool==='build'||tool==='remove'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='signal'||tool==='garage')){
+    if(narrow&&railway&&(tool==='land'||tool==='city'||tool==='stadium'||tool==='station'||tool==='road'||tool==='build'||tool==='remove'||tool==='slope'||tool==='bridge'||tool==='girder'||tool==='tunnel'||tool==='speed'||tool==='stationary'||tool==='pole'||tool==='car'||tool==='signal'||tool==='garage')){
       const active=tool;
       void tick().then(()=>{
         const card=document.querySelector('.track-task');
@@ -341,9 +341,9 @@
   // Each task decides whether it acts on click now (anchor set when needed):
   // when it does not, the click picks as for touch (lib/placement-hover.ts).
   type MousePlacement={hoverPlacement(target?:any):void;placeAt(target:any):boolean};
-  const railTools=['road','build','slope','bridge','girder','tunnel','speed','stationary','pole','signal','garage'];
+  const railTools=['road','car','build','slope','bridge','girder','tunnel','speed','stationary','pole','signal','garage'];
   // Two-point TrackControls tasks: the B end follows the pointer once A is set.
-  const lineTool=()=>railTools.includes(tool)&&tool!=='slope';
+  const lineTool=()=>railTools.includes(tool)&&tool!=='slope'&&tool!=='car';
   function placementControls():MousePlacement|undefined{
     if(tool==='city')return cityControls;
     if(tool==='stadium')return stadiumControls;
@@ -394,7 +394,7 @@
   }
   function railTarget(p:{x:number;y:number}){
     const normalStart=tool==='build'&&railControls?.usesAutomaticPick()&&view.read?.terrain;
-    return normalStart?pickRailwayLocation(view.read!,{x:(p.x-width/2)/camera.zoom+camera.x,y:(p.y-height/2)/camera.zoom+camera.y},heightCut,{kind:'railOrGround'}):railControls?.usesAutomaticPick()?renderer?.pickLocation(p,{kind:tool==='slope'||tool==='speed'&&railControls?.usesSlopePick?.()?'slopeOrGround':tool==='speed'?'trafficOrGround':tool==='road'?'roadOrGround':tool==='stationary'?(railControls?.isRemoving?.()?'stationaryOrGround':'ground'):'railOrGround'}):tileAt(p,railLevel,camera,width,height,space);
+    return normalStart?pickRailwayLocation(view.read!,{x:(p.x-width/2)/camera.zoom+camera.x,y:(p.y-height/2)/camera.zoom+camera.y},heightCut,{kind:'railOrGround'}):railControls?.usesAutomaticPick()?renderer?.pickLocation(p,{kind:tool==='slope'||tool==='speed'&&railControls?.usesSlopePick?.()?'slopeOrGround':tool==='speed'?'trafficOrGround':tool==='road'||tool==='car'?'roadOrGround':tool==='stationary'?(railControls?.isRemoving?.()?'stationaryOrGround':'ground'):'railOrGround'}):tileAt(p,railLevel,camera,width,height,space);
   }
   function paintTarget(event:PointerEvent):PaintTarget|undefined {
     const p=point(event),read=view.read;if(!read?.terrain||p.x<0||p.y<0||p.x>=width||p.y>=height)return;
@@ -768,8 +768,8 @@
   {#if railway && tool==='station' && !panel}
     {#key cornerGeneration}<StationControls {oncatalog} {onpassage} onframe={framePlatform} bind:this={stationControls} onplatformpreview={p=>{platformPreview=p;dirty=true;}} {model} {view} picked={stationPicked} bind:level={railLevel} {heightCut} onpreview={p=>{stationPreview=p;dirty=true;}} onpick={()=>{stationPicked=undefined;focusMap();}} onreveal={()=>{heightCut=view.read!.map.levels-1;}}/>{/key}
   {/if}
-  {#if railway && (tool === 'build' || tool === 'road' || tool === 'bridge' || tool === 'girder' || tool === 'tunnel' || tool === 'speed' || tool === 'stationary' || tool === 'pole' || tool === 'signal' || tool === 'garage') && !panel}
-    {#key cornerGeneration}<TrackControls {oncatalog} infrastructure={tool==='road'?'road':tool==='speed'?'speed':tool==='stationary'?'stationary':tool==='pole'?'pole':tool==='signal'?'signal':tool==='garage'?'garage':tool==='tunnel'?'tunnel':tool==='girder'?'girder':tool==='bridge'?'bridge':'normal'} bind:this={railControls} {model} {view} picked={railPicked} bind:level={railLevel} {heightCut} onpreview={p=>{railPreview=p;dirty=true;}} onpoints={p=>{railPoints=p;dirty=true;}} onreveal={()=>{heightCut=railLevel;}}/>{/key}
+  {#if railway && (tool === 'build' || tool === 'road' || tool === 'car' || tool === 'bridge' || tool === 'girder' || tool === 'tunnel' || tool === 'speed' || tool === 'stationary' || tool === 'pole' || tool === 'signal' || tool === 'garage') && !panel}
+    {#key cornerGeneration}<TrackControls {oncatalog} infrastructure={tool==='road'?'road':tool==='car'?'car':tool==='speed'?'speed':tool==='stationary'?'stationary':tool==='pole'?'pole':tool==='signal'?'signal':tool==='garage'?'garage':tool==='tunnel'?'tunnel':tool==='girder'?'girder':tool==='bridge'?'bridge':'normal'} bind:this={railControls} {model} {view} picked={railPicked} bind:level={railLevel} {heightCut} onpreview={p=>{railPreview=p;dirty=true;}} onpoints={p=>{railPoints=p;dirty=true;}} onreveal={()=>{heightCut=railLevel;}}/>{/key}
   {/if}
   {#if !railway && tool !== 'inspect' && tool !== 'terrain' && !panel}
     <section class="tool-card" use:primaryAction aria-label={reference ? text.spatialTarget : text[tool === 'build' ? 'buildTool' : 'removeTool']}>

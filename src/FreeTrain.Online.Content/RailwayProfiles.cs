@@ -67,6 +67,14 @@ public static class RailwayProfiles
                 int.Parse(fields.GetProperty("height").GetString()!, System.Globalization.CultureInfo.InvariantCulture),
                 long.Parse(fields.GetProperty("price").GetString()!, System.Globalization.CultureInfo.InvariantCulture)) };
         }
+        // STRETCH-ROAD-CARS: each DummyCar declaration (DummyCarContribution)
+        // binds the shared Traffic accessory slot with its colour-variation count.
+        foreach (var definition in catalog.Definitions.Where(d => d.Type == "DummyCar"))
+        {
+            Add(definition.Id, RailwayHandler.DummyCar, recipeHandler: "dummy-car");
+            var colors = catalog.FindRenderRecipe(catalog.PackId, definition.Id)!.Data.GetProperty("fields").GetProperty("colors").GetInt32();
+            bindings[^1] = bindings[^1] with { Colors = colors };
+        }
         var stock = catalog == PreparedContentCatalog.Bundled ? RollingStockCatalog.Bundled : RollingStockCatalog.Build(catalog);
         return new(terrain, bindings, stock.FleetProfile, StationProfiles.Build(catalog,terrain),CityProfiles.Build(catalog,terrain),
             StockMarketProfiles.Build(catalog.StockMarket));

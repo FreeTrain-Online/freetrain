@@ -153,6 +153,9 @@ export class RailwayRenderPlan {
           const state=trainAt(v)?2+crossingFlash(read.tick):
             ports.some(port=>trainAt(this.voxels.get(key(move(v.position,port)))))?1:0;
           add(definition,'accessory',{axis:ports[0]%4/2,state});
+        }else if(binding(definition).handler==='dummycar'){
+          // DummyCar.drawAfter: sprites[color,index], after the rail/car pass.
+          add(definition,'accessory',{axis:c.accessory.direction,color:c.accessory.color??0});
         }else add(definition,'accessory',{axis:c.accessory.direction});
       }
       if(c.rail) {

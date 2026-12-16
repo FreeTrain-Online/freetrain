@@ -54,9 +54,10 @@ public sealed record CityRoadDefinition(DefinitionReference Reference, string St
         return (edges&1) | (edges&4)>>1 | (edges&16)>>2 | (edges&64)>>3;
     }
 }
-// RoadAccessory/DummyCar factory plus its temporary Roads menu. Stable bundled
-// content declares no instances; Traffic accessories still admit only poles and
-// crossings, so a definition here would need its own reviewed binding first.
+// RoadAccessory/DummyCar factory plus its temporary Roads menu. Stable ExAV
+// declares no instances. DummyCar definitions (the port-original car set,
+// STRETCH-ROAD-CARS) bind the Traffic accessory slot; a road accessory would
+// still need its own reviewed binding first.
 public sealed record CityRoadExtension(string SourceType, string FactoryId, DefinitionReference Menu,
     ImmutableArray<DefinitionReference> Definitions);
 public sealed record CityGroundDefinition(DefinitionReference Reference, string Handler, long Price,
@@ -115,8 +116,11 @@ public sealed class CityProfile
                 e.Menu == null || !refs.Contains(e.Menu) || source[e.Menu].SourceType!="menu") ||
             RoadExtensions.Select(e=>e.SourceType).Distinct().Count()!=RoadExtensions.Length)
             throw new ArgumentException("Invalid road extension registration.");
-        if(RoadExtensions.Any(e=>!e.Definitions.IsDefaultOrEmpty))
+        if(RoadExtensions.Any(e=>e.SourceType!="DummyCar" && !e.Definitions.IsDefaultOrEmpty))
             throw new ArgumentException("Road extension definitions lack an implemented binding.");
+        if(RoadExtensions.Any(e=>e.Definitions.IsDefault || e.Definitions.Any(d=>d==null || !Packs.Any(p=>p.Id==d.PackId)) ||
+                e.Definitions.Distinct().Count()!=e.Definitions.Length))
+            throw new ArgumentException("Invalid road extension definitions.");
         foreach(var d in Ground)
             if(d.Handler=="random-land" ? d.Selections.IsDefaultOrEmpty || d.Selections.Any(r=>!Ground.Any(g=>g.Reference==r && g.Handler=="land-0d"))
                 : !d.Selections.IsDefaultOrEmpty) throw new ArgumentException("Invalid static land selection.");

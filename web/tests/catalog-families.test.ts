@@ -15,7 +15,7 @@ const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bund
 const families=['platform','passage','speed','pole','specialRail','road','ground','fence','structure'] as const satisfies readonly CatalogCategory[];
 
 Deno.test('every family is a localized catalog category with the same identities in EN and JA',()=>{
- assert.deepEqual(catalogCategories.map(c=>c.id),['station','platform','passage','stationary','signal','speed','pole','specialRail','road','city','ground','fence','structure']);
+ assert.deepEqual(catalogCategories.map(c=>c.id),['station','platform','passage','stationary','signal','speed','pole','specialRail','road','car','city','ground','fence','structure']);
  assert.deepEqual(Object.keys(emptyCatalogQueries()).sort(),catalogCategories.map(c=>c.id).sort());
  const counts:Record<string,number>={};
  for(const category of families){

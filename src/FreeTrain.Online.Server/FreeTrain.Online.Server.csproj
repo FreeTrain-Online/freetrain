@@ -14,6 +14,8 @@
     <Content Include="../../scripts/prepare-optional-content.py;../../scripts/prepare-bundled-content.py;../../scripts/content_bitmap.py;../../scripts/content_xml.py;../../scripts/content_recipes.py;../../scripts/content_stock_market.py" Link="PluginPreparation/scripts/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../FreeTrain.Online.Content/bundled-v2.json" Link="PluginPreparation/bundled-v2.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../content/bundled-v2/source/**/*.bmp" Link="PluginPreparation/bundled-v2/source/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Port-original plugin art (STRETCH-ROAD-CARS), read beside bundled-v2 by prepare-optional-content.py. -->
+    <Content Include="../../content/original/**/*.png" Link="PluginPreparation/original/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="../../doc/notices/StbImageSharp/*.txt" Link="Notices/StbImageSharp/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

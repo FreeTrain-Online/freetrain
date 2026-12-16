@@ -62,6 +62,23 @@ const stationary=catalog.contributions.filter(c=>c.type==='railStationary').map(
   return {id:c.id,pluginId:c.pluginId,groupJa:group,groupEn:groups[group],variant,...type};
 });
 for(const r of catalog.renderRecipes.filter(r=>r.id.startsWith('system:construction/')))add(r.id,'constructionart');
+// STRETCH-ROAD-CARS: DummyCar declarations bind the Traffic accessory slot.
+// RailwayProfiles.Build adds them after stationary types, in catalog order.
+const dummyCars=catalog.contributions.filter(c=>c.type==='DummyCar').map(c=>{
+  const recipe=catalog.renderRecipes.find(r=>r.id===c.id);
+  if(recipe?.handler!=='dummy-car'||recipe.status!=='ready'||recipe.frames.some(f=>f.status!=='ready'))throw new Error('Unavailable dummy car recipe: '+c.id);
+  // A swatch per colour: the authored body colour (255,0,0) after its map.
+  const swatches=Array.from({length:recipe.fields.colors},(_,color)=>{
+    const effect=recipe.frames.find(f=>f.selector.color===color).effect;
+    const map=effect.kind==='color-map'?effect.maps.find(m=>m.source.join()==='255,0,0'):undefined;
+    return effect.kind==='simple'?[255,0,0]:map?.target??null;
+  });
+  railway.bindings.push({reference:definition(c.id),handler:'dummycar',variant:-1,colors:recipe.fields.colors});
+  // original: a port-original plugin (content/original), whose names the client translates.
+  return {reference:definition(c.id),pluginId:c.pluginId,original:catalog.original.plugins.some(p=>p.id===c.pluginId),name:recipe.fields.name,colors:recipe.fields.colors,swatches};
+});
+const roadCarsOutput=new URL('../src/generated/road-cars.json',import.meta.url),roadCarsJson=JSON.stringify(dummyCars,null,2)+'\n';
+if(process.argv.includes('--check')){if(await readFile(roadCarsOutput,'utf8')!==roadCarsJson)throw new Error('Generated road cars are stale.');}else await writeFile(roadCarsOutput,roadCarsJson);
 const stationaryOutput=new URL('../src/generated/stationary-types.json',import.meta.url),stationaryJson=JSON.stringify(stationary,null,2)+'\n';
 if(process.argv.includes('--check')){if(await readFile(stationaryOutput,'utf8')!==stationaryJson)throw new Error('Generated stationary types are stale.');}else await writeFile(stationaryOutput,stationaryJson);
 const railwayOutput=new URL('../src/generated/railway-profile.json',import.meta.url),railwayJson=JSON.stringify(railway,null,2)+'\n';
@@ -170,14 +187,15 @@ const city={requiredPacks:terrain.requiredPacks,propertyDefinition:definition('s
   return {reference:definition(c.id),handler:r.handler,selections:r.handler==='random-land'?r.fields.lands.map(id=>definition(id)):[],price:String(child(e,'price')?.text??'0'),gridX:grid[0],gridY:grid[1],
    population:child(e,'population')?popNode(child(e,'population')):null,computerCannotBuild:!!child(e,'computerCannotBuild'),remover:c.implementation.name.endsWith('FenceRemover')};
  }),roads:cityContributions.filter(c=>c.type==='road').map(c=>definition(c.id)),
- // RoadAccessory/DummyCar factories and temporary Roads menus; CityProfiles fails closed on instances.
+ // RoadAccessory/DummyCar factories and temporary Roads menus; CityProfiles fails closed on road accessory instances.
  roadExtensions:[['roadAccessory','freetrain.world.road.accessory'],['DummyCar','freetrain.world.road.dummycar']].map(([type,ns])=>{
   const factory=catalog.factories.filter(c=>c.type==='contribution'&&child(c.declaration,'name')?.text===type&&
    child(c.declaration,'implementation')?.attributes.name===`${ns}.${type==='roadAccessory'?'RoadAccessory':'DummyCar'}Contribution`);
   const menu=catalog.contributions.filter(c=>c.type==='menu'&&child(c.declaration,'class')?.attributes.name===`${ns}.MenuContributionImpl`);
   const definitions=catalog.contributions.filter(c=>c.type===type).map(c=>definition(c.id));
   if(factory.length!==1||menu.length!==1)throw new Error('Road extension registration changed: '+type);
-  if(definitions.length)throw new Error('Road extension definitions lack an implemented binding: '+type);
+  // DummyCar instances bind the accessory slot (STRETCH-ROAD-CARS); road accessories still lack a binding.
+  if(definitions.length&&type!=='DummyCar')throw new Error('Road extension definitions lack an implemented binding: '+type);
   return {sourceType:type,factoryId:factory[0].id,menu:definition(menu[0].id),definitions};
  })};
 const cityOutput=new URL('../src/generated/city-profile.json',import.meta.url),cityJson=JSON.stringify(city,null,2)+'\n';
@@ -260,6 +278,15 @@ for(const p of bundledReview.plugins){
  // root.SelectSingleNode: only the manifest's own children, never a contribution's <author> or <name>.
  const xml=bytes.toString('utf8').replace(/<contribution\b[\s\S]*?<\/contribution>/g,''),title=element(xml,'title'),homepage=element(xml,'homepage');
  if(title!==p.title||(element(xml,'author')??'')!==p.author||homepage===undefined)throw new Error('Plugin manifest metadata changed: '+p.path);
+ manifestRows.push({id:p.id,homepage,version:element(xml,'version')??''});
+}
+// Port-original plugins (content/original) are checked against the catalog's own file hashes.
+for(const p of catalog.plugins.filter(p=>p.path.startsWith('original/'))){
+ const record=catalog.original.files.find(f=>f.path===p.path);
+ const bytes=await readFile(new URL('../../content/'+p.path,import.meta.url));
+ if(!record||createHash('sha256').update(bytes).digest('hex')!==record.sha256)throw new Error('Original manifest differs from the catalog: '+p.path);
+ const xml=bytes.toString('utf8').replace(/<contribution\b[\s\S]*?<\/contribution>/g,''),homepage=element(xml,'homepage');
+ if(element(xml,'title')!==p.title||(element(xml,'author')??'')!==p.author||homepage===undefined)throw new Error('Plugin manifest metadata changed: '+p.path);
  manifestRows.push({id:p.id,homepage,version:element(xml,'version')??''});
 }
 const excludedPlugins=[...new Set(catalog.excluded.map(e=>e.pluginId))].map(id=>{

@@ -1,6 +1,6 @@
 import {stockMarket,stockMarketText,businessTypeName,companyName,businessTypeOf,stockMarketAvailable} from '../src/lib/stock-market-catalog.ts';
 import {sha256} from '../src/lib/content-recipes.ts';
-import mixed from '../../prototype/protocol/saves/mixed-v14.json' with {type:'json'};
+import mixed from '../../prototype/protocol/saves/mixed-v15.json' with {type:'json'};
 import assert from 'node:assert/strict';
 const assertEquals=assert.deepEqual;
 

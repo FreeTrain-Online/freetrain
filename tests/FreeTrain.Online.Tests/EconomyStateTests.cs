@@ -17,7 +17,7 @@ public class EconomyStateTests
     static readonly long Half = long.MaxValue / 2 + 1;
     static CityProfile Profile => RailwayProfiles.Bundled.City!;
     static JsonDocument Fixtures() => JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Spatial/economy-fixtures.json")));
-    static MixedSessionState Mixed() => SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v14.json")),
+    static MixedSessionState Mixed() => SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v15.json")),
         TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!;
     static ScheduledAction A(long order, long due, string handler, long interval = 0) => new(order,order,due,handler,interval);
 
@@ -66,7 +66,7 @@ public class EconomyStateTests
         var bytes=SaveCodec.Write(state);
         var baseline=JsonNode.Parse(bytes)!["mixed"]!["accounts"]!["baseline"]!["history"]!.AsArray();
         Assert.Equal(Enum.GetValues<AccountGenre>().Select(g=>g.SourceId()),baseline.Select(h=>h!["genre"]!.GetValue<string>()));
-        Assert.Equal(14,JsonNode.Parse(bytes)!["saveVersion"]!.GetValue<int>());
+        Assert.Equal(SaveCodec.Version,JsonNode.Parse(bytes)!["saveVersion"]!.GetValue<int>());
         var reopened=SaveCodec.ReadWorld(bytes,TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!.Construction.Accounts;
         Assert.True(compacted.Baseline.Same(reopened.Baseline!));Assert.Equal(bytes,SaveCodec.Write(SaveCodec.ReadWorld(bytes,TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!));
         Assert.True(accounts.HistoryAt(s.Clock.Time).Same(reopened.HistoryAt(s.Clock.Time)));

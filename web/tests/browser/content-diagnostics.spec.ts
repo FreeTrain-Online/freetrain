@@ -113,7 +113,7 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
 
   // A save needing content this server lacks: explained against the installed content, nothing replaced.
   await openPanel(page, 'saves');
-  const city = JSON.parse(readFileSync('tests/fixtures/city-v14.json', 'utf8'));
+  const city = JSON.parse(readFileSync('tests/fixtures/city-v15.json', 'utf8'));
   const missing = { ...city, requiredPacks: [...city.requiredPacks, { id: 'fixture-x', version: '3', catalogHash: 'a'.repeat(64) }] };
   const input = page.locator('.save-controls input[type="file"]');
   // Disabled until the panel knows whether loading is available.

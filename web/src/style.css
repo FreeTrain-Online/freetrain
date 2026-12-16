@@ -83,6 +83,12 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .land-value-legend { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 4px 12px; font-variant-numeric: tabular-nums; }
 .land-value-legend li { display: flex; align-items: center; gap: 6px; }
 .land-value-legend .swatch { width: 16px; height: 12px; flex: none; border: 1px solid rgb(0 0 0 / .25); }
+/* STRETCH-ROAD-CARS: the Cars task's colour variations (DummyCars ControllerForm colour index). */
+.car-colors { display: flex; flex-wrap: wrap; gap: 4px; border: 0; padding: 0; margin: 4px 0; }
+.car-colors legend { padding: 0; margin-block-end: 2px; }
+.car-colors .swatch { background: var(--swatch); box-shadow: none; padding: 0; }
+.car-colors .swatch[aria-pressed="true"] { outline: 2px solid var(--focus); outline-offset: 2px; }
+.car-preview { display: block; width: 96px; height: 80px; image-rendering: pixelated; }
 .catalog { display: grid; gap: 4px; list-style: none; padding: 2px; margin: 0; }
 .catalog button { width: 100%; text-align: start; display: flex; align-items: center; gap: 8px; }
 .catalog strong, .catalog small { display: block; }

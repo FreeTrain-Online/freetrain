@@ -1,4 +1,20 @@
-# Wire protocol 18
+# Wire protocol 19
+
+STRETCH-ROAD-CARS makes **Protocol 19 and Save 15 current**. ExAV's DummyCar
+contribution binds the shared Traffic accessory slot: an `AccessoryComponent` gains
+`color`, present exactly for a DummyCar (its colour variation; `direction` is its
+sprite axis, 0 N–S and 1 E–W). The bundled catalog adds the port-original road-car
+plugin (28 DummyCar types with eight colours each), so worlds name the new catalog
+`acf534f4…`. A `RailwayQuery` with `infrastructure` `car` places (`lay`, with the
+DummyCar `carType` and `carColor`) or removes (`remove`, neither field) the car at one
+road voxel; both are free. Its rejections are `carTarget` (no road), `carNotFound`
+and `accessoryOccupied` (a crossing, pole or road accessory holds the slot). Removing
+a voxel's road also removes its car, as an `accessory` loss. Protocol 18 clients
+receive HTTP 426; Save 14 files are refused as `incompatibleSave` and kept under
+`historical/save-v14`. Canonical Save 15 uses `save-v15.schema.json` and
+`saves/*-v15.json`. See [road extensions](../../doc/web-parity-road-extensions.md).
+
+## Protocol 18 (P9-04 to STRETCH-ROAD-CARS)
 
 P9-04 makes **Protocol 18 current**; Save 14 is unchanged. `PlaybackRate` admits `8`,
 ExAV's 最高速 (Fastest) as the fixed 8× preset of P9-D004, beside 0.125/0.25 (viewing
@@ -181,7 +197,7 @@ Protocols 1 and 2 are rejected with HTTP 426; deploy matching static and server 
 Online prototype Save 1 is unsupported. The current schema and generated types
 contain no Save 1 model. Historical data is kept only under `historical/save-v1`
 and the archived implementation. The runtime rejects unsupported input with
-`incompatibleSave`. Canonical Save 13 uses `save-v13.schema.json` and `saves/reference-v13.json`; the codec additionally validates topology, clock ranges, bound scheduler actions and the complete versioned random bank. Only the current format is supported during parity iteration; Saves 1/2/3/4/5/6/7/8/9/10/11/12 return `incompatibleSave` without conversion. Retired schemas and rejection fixtures live under `historical/save-v1`, `historical/save-v2` `historical/save-v3` and `historical/save-v4`. Prototype writes remain unavailable. See the
+`incompatibleSave`. Canonical Save 15 uses `save-v15.schema.json` and `saves/reference-v15.json`; the codec additionally validates topology, clock ranges, bound scheduler actions and the complete versioned random bank. Only the current format is supported during parity iteration; Saves 1/2/3/4/5/6/7/8/9/10/11/12/13/14 return `incompatibleSave` without conversion. Retired schemas and rejection fixtures live under `historical/save-v1`, `historical/save-v2` `historical/save-v3` and `historical/save-v4`. Prototype writes remain unavailable. See the
 [owner-directed policy](../../doc/web-parity-runtime-policy.md).
 
 Run from the repo root:

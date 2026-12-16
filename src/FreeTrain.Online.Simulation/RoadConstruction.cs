@@ -209,7 +209,7 @@ public static class RoadConstruction
                 removal ? "roadRemoval" : "roadBuild", roadNotifications: notifications);
             return new(source, candidate, cells.MoveToImmutable(), losses.ToImmutable(), cost);
         }
-        catch (InvalidOperationException e) when (e.Message == "unavailableCrossingBinding") { return Reject(e.Message); }
+        catch (InvalidOperationException e) when (e.Message is "unavailableCrossingBinding" or "roadCarCrossing") { return Reject(e.Message); }
         catch (OverflowException) { return Reject("constructionOverflow"); }
     }
 

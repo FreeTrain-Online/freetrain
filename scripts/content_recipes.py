@@ -55,10 +55,12 @@ def effect(node):
     identity = 'spriteFactory:' + factory['attributes']['name']
     if identity == 'spriteFactory:default':
         return dict(kind='simple')
-    if identity not in ('spriteFactory:colorMap', 'spriteFactory:hueTransform'):
+    # system/plugin.xml registers spriteFactory:colorMapped (ColorMappedSprite).
+    # No pinned bundled declaration uses it; port-original road cars do.
+    if identity not in ('spriteFactory:colorMapped', 'spriteFactory:hueTransform'):
         raise ValueError('Unsupported sprite factory: ' + str(identity))
     maps = children(factory, 'map')
-    if identity == 'spriteFactory:colorMap':
+    if identity == 'spriteFactory:colorMapped':
         return dict(kind='color-map', maps=[dict(source=color(m['attributes']['from']), target=color(m['attributes']['to'])) for m in maps])
     targets = [None, None, None]
     for m in maps:
@@ -335,6 +337,18 @@ class Compiler:
         elif t=='railSignal':
             handler='signal'; onleft=text(e,'side').strip()=='left'
             for i in range(4): self.add(str(i),self.picture(e),[i*32,0,32,24],[0,8],stage=40 if ((i not in (0,3)) if onleft else (i in (0,3))) else 10,settings=effect(e),direction=i*2)
+        elif t=='DummyCar':
+            # DummyCarContribution: one sprite pair per colorVariation; [c,0] at
+            # origin for a road with a north edge, [c,1] at origin+32 otherwise.
+            # Size 32x(16+offset), drawn at pt-(0,offset), only in drawAfter.
+            handler='dummy-car'; spr=child(e,'sprite'); p=self.picture(spr)
+            ox,oy=pair(spr['attributes']['origin']); off=integer(spr['attributes']['offset'],0,256)
+            variations=children(child(spr,'variations'),'colorVariation')
+            if not variations: raise ValueError('DummyCar without colour variations: '+d['id'])
+            for c,variation in enumerate(variations):
+                for axis in range(2):
+                    self.add(f'{c}/{axis}',p,[ox+axis*32,oy,32,16+off],[0,off],stage=40,settings=effect(variation),color=c,axis=axis)
+            fields['colors']=len(variations); fields['name']=text(e,'name')
         elif t=='road':
             handler='road'; p=self.picture(e); pic=child(e,'picture')
             locations=[(2,4),(1,4),(1,1),(1,3),(0,1),(2,0),(0,2),(2,3),(2,1),(0,0),(0,3),(1,0),(2,2),(1,2),(0,4)]

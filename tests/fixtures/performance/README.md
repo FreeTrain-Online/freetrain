@@ -133,6 +133,11 @@ To refresh expectations deliberately:
 4. Rerun the focused tests and the full C# suite. Include the reason for the
    refresh and the state-comparison evidence in the change description.
 
+The pins were refreshed for STRETCH-ROAD-CARS (16 December 2026): the bundled
+catalog gained the original road-car plugin and saves became Save 15. Substituting
+the previous catalog identity and `"saveVersion":14` reproduced all nine previous
+initial/final hash pairs, so only the header bytes changed.
+
 The pins were refreshed for commit `99c67d5a`'s bitmap alpha correction.
 Replacing only its new catalog identity with the preceding identity reproduced
 all 18 previous save hashes; the behavior and retention checks also passed.

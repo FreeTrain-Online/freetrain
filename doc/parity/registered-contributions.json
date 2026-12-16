@@ -26,7 +26,7 @@
   },
   {
    "path": "doc/parity/city-delivery.json",
-   "sha256": "96de1757d43aca134b3c167a6b3fcc2e440a6bcc10bf8e9df6e8253dae3df5fe"
+   "sha256": "8508db971f1cc11c12814a3d080045dfbb9e2fd0545f79017aab77605e013ee2"
   },
   {
    "path": "doc/parity/economy-review.json",
@@ -34,7 +34,7 @@
   },
   {
    "path": "doc/parity/bgm-delivery.json",
-   "sha256": "0e4d369ed6d3a38d3bad2af3e333f90cb8751ee620843035fa676382f0912bea"
+   "sha256": "1df3954dfa51893dfefd35eba238edcd4ac4f24f3fafd92dd2916703ceccdfcf"
   }
  ],
  "closureKinds": {
@@ -2396,8 +2396,8 @@
   ],
   "p8Owner": "doc/parity/economy-review.json sourceBookings (P8-09..P8-20)",
   "scenario": {
-   "save": "web/tests/fixtures/registered-bookings-v14.json",
-   "sha256": "346d9eee25eb9e6f8d0b38ec0f0a1dfd259229cb6be6b688cd23cb851bb39d8e",
+   "save": "web/tests/fixtures/registered-bookings-v15.json",
+   "sha256": "13ed20744a0959bc15fc0a27feebb6ff5392e8d7da6ab4f3bf8b55b6c9cb8a62",
    "minute": 4800,
    "producer": "tests/FreeTrain.Online.Tests/RegisteredBookingTests.cs CityWorld (FREETRAIN_REGISTERED_BOOKINGS_OUTPUT)",
    "report": {
@@ -2502,10 +2502,10 @@
  "counts": {
   "contributions": 483,
   "byClosure": {
-   "empty-extension": 4,
+   "empty-extension": 3,
    "owner-excluded": 2,
    "owner-removed": 1,
-   "runtime": 357,
+   "runtime": 358,
    "support": 119
   },
   "byBinding": {
