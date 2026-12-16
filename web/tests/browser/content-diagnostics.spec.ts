@@ -36,8 +36,8 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   await expect(bundled.getByRole('link')).toHaveCount(0);
   await expect(plugins.getByTestId('content-base-only')).toHaveText(en.pluginsBaseOnly);
   const table = plugins.getByTestId('plugin-list');
-  await expect(table.locator('tbody tr')).toHaveCount(54);
-  await expect(plugins.locator('#plugin-list-title')).toHaveText(en.pluginsListHeading.replace('{count}', '54'));
+  await expect(table.locator('tbody tr')).toHaveCount(55);
+  await expect(plugins.locator('#plugin-list-title')).toHaveText(en.pluginsListHeading.replace('{count}', '55'));
   // At open, column 0 ascending (ListViewItemComparer installed by the constructor).
   const collate = new Intl.Collator('en').compare;
   const titles = await column(plugins, 'title');
@@ -67,8 +67,8 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   const about = page.getByRole('dialog', { name: en.menuAbout });
   const identity = about.getByTestId('about-identity');
   const line = (label: string) => identity.locator('div', { has: page.locator('dt', { hasText: new RegExp(`^${label}$`) }) }).locator('dd');
-  await expect(line(en.aboutProtocol)).toHaveText('18');
-  await expect(line(en.aboutSaveFormat)).toHaveText('14');
+  await expect(line(en.aboutProtocol)).toHaveText('19');
+  await expect(line(en.aboutSaveFormat)).toHaveText('15');
   await expect(line(en.aboutWorldRules)).toHaveText(`${s.ruleset} · ${s.contentVersion}`);
   for (const pack of s.requiredPacks) await expect(line(en.aboutRequiredContent)).toContainText(`${pack.id} ${pack.version} (${pack.catalogHash})`);
   await expect(line(en.aboutBundledContent)).toContainText(bundledHash);
@@ -103,7 +103,8 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
     await opener.click();
     const nested = page.getByRole('dialog', { name: label, exact: true });
     await expect(nested).toBeFocused();
-    await expect(nested.locator('a[href*="github.com"]')).toHaveCount(0);
+    // The project's own repository is linked from About's lineage only; third-party credits (libOPNMIDI, BGM) may link theirs.
+    await expect(nested.locator('a[href*="github.com/FreeTrain-Online"]')).toHaveCount(0);
     await page.keyboard.press('Escape'); await expect(nested).toBeHidden();
     await expect(about).toBeVisible(); await expect(opener).toBeFocused();
   }
@@ -132,7 +133,7 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   await expect(input).toBeEnabled();
   await input.setInputFiles({ name: 'older.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...city, saveVersion: 12 })) });
   await expect(diagnosis).toHaveAttribute('data-verdict', 'format');
-  await expect(diagnosis.getByTestId('save-diagnosis-verdict')).toHaveText(en.saveDiagnosisFormatOlder.replace('{save}', '12').replace('{current}', '14'));
+  await expect(diagnosis.getByTestId('save-diagnosis-verdict')).toHaveText(en.saveDiagnosisFormatOlder.replace('{save}', '12').replace('{current}', '15'));
   await assertExact(await save(page), initial, 'diagnostics never change the save');
   expect(errors).toEqual([]);
 });
@@ -152,7 +153,7 @@ test('P9-13 JA 430 px touch Observer: installed plugins and About in Japanese wi
     await expect(peer.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]')).toHaveText(ja.menuInstalledPlugins);
     await peer.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]').tap();
     const plugins = peer.getByRole('dialog', { name: ja.installedPluginsTitle });
-    await expect(plugins.locator('tbody tr')).toHaveCount(54);
+    await expect(plugins.locator('tbody tr')).toHaveCount(55);
     await expect(plugins.locator('thead th[data-column="title"]')).toHaveText(/名前/);
     await expect(plugins.locator('tr[data-plugin="SpeedLimit"] [data-column="title"]')).toHaveText('速度制限モジュール');
     await plugins.locator('thead th[data-column="author"] button').tap();

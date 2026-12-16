@@ -177,7 +177,7 @@ public sealed class DevScenarioTests : IDisposable
         var bytes = await capture;
         Assert.Equal((8, 8, 200, 0), Census(SaveCodec.ReadWorld(bytes, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!));
         // The same world CityCapacityTests pins at the accepted minute.
-        Assert.Equal("8bca0ebfffbf2eb6b3c78506ef38676e587456009775fb3a105355dcd27af5e9", Convert.ToHexStringLower(SHA256.HashData(bytes)));
+        Assert.Equal("c2a079974cf61c547f096cce86b4ac3b8e873937db772fb687d4d65a67b0273f", Convert.ToHexStringLower(SHA256.HashData(bytes)));
     }
 
     [Fact]

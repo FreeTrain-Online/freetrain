@@ -109,8 +109,9 @@
     {/if}
   </li>
 {/snippet}
+<!-- P9-19: the tree region exists only while open, so the toggle names it only then (aria-controls must resolve). -->
 <div class="catalog-tree-field">
-  <button type="button" bind:this={toggleButton} class="catalog-tree-toggle" data-catalog-selected={selected} aria-expanded={open} aria-controls="catalog-tree" onclick={() => { open = !open; }}>
+  <button type="button" bind:this={toggleButton} class="catalog-tree-toggle" data-catalog-selected={selected} aria-expanded={open} aria-controls={open ? 'catalog-tree' : undefined} onclick={() => { open = !open; }}>
     <span>{text.catalogCategory}</span>
     <strong data-testid="catalog-tree-path">{path.map(n => n.label).join(' › ')}</strong>
   </button>

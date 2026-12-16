@@ -87,6 +87,9 @@ suite (owner policy). The other P9 specs keep their P9-03–17 runs.
 
 ## Open items and owners
 
+**P9-19 update (16 December 2026):** the four P9-19 items below are closed, and BGM is delivered (BGM-01–06). See the
+[P9 acceptance](web-parity-p9-acceptance.md).
+
 | Item | Owner |
 | --- | --- |
 | P9-HELP-05: refresh the save, import and recovery chapters and accept every chapter against P10 behavior | P10 (P9-HELP-05) |

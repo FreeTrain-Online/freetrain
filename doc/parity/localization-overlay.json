@@ -5666,10 +5666,10 @@
       ],
       "match": "adapted",
       "en": [
-        "Pick two endpoints or enter coordinates. Endpoints are normalized at the first Z. Raise/Excavate visit shared corners before the far edges; Repair includes both endpoints. At most 64 selected cells. Ctrl on the second pick chooses Repair; Shift selects the half-height upper profile. Review changes, losses and skipped sites, then Confirm once. A failed cell is skipped; valid sites publish together."
+        "Pick two endpoints on the map. Endpoints are normalized at the first Z. Raise/Excavate visit shared corners before the far edges; Repair includes both endpoints. At most 64 selected cells. Ctrl on the second pick chooses Repair; Shift selects the half-height upper profile. Changes, losses and skipped sites are listed before they apply. A failed cell is skipped; valid sites publish together."
       ],
       "ja": [
-        "始点と終点を選ぶか座標を入力します。両端は始点の Z で正規化されます。隆起・掘削は終端の手前までの共有隅を操作し、修復は両端を含みます。選択は最大64セルです。終点選択時の Ctrl で修復、Shift で半分の高さの隆起になります。変更・損失・スキップ地点を確認し、一度だけ確定してください。失敗したセルはスキップし、有効な地点をまとめて反映します。"
+        "マップで始点と終点を選びます。両端は始点の Z で正規化されます。隆起・掘削は終端の手前までの共有隅を操作し、修復は両端を含みます。選択は最大64セルです。終点選択時の Ctrl で修復、Shift で半分の高さの隆起になります。変更・損失・スキップ地点は反映前に一覧表示します。失敗したセルはスキップし、有効な地点をまとめて反映します。"
       ]
     },
     {
@@ -5684,10 +5684,10 @@
       ],
       "match": "adapted",
       "en": [
-        "Pick two endpoints or enter coordinates. Endpoints are normalized at the first Z. Raise/Excavate visit shared corners before the far edges; Repair includes both endpoints. At most 64 selected cells. Ctrl on the second pick chooses Repair; Shift selects the half-height upper profile. Review changes, losses and skipped sites, then Confirm once. A failed cell is skipped; valid sites publish together."
+        "Pick two endpoints on the map. Endpoints are normalized at the first Z. Raise/Excavate visit shared corners before the far edges; Repair includes both endpoints. At most 64 selected cells. Ctrl on the second pick chooses Repair; Shift selects the half-height upper profile. Changes, losses and skipped sites are listed before they apply. A failed cell is skipped; valid sites publish together."
       ],
       "ja": [
-        "始点と終点を選ぶか座標を入力します。両端は始点の Z で正規化されます。隆起・掘削は終端の手前までの共有隅を操作し、修復は両端を含みます。選択は最大64セルです。終点選択時の Ctrl で修復、Shift で半分の高さの隆起になります。変更・損失・スキップ地点を確認し、一度だけ確定してください。失敗したセルはスキップし、有効な地点をまとめて反映します。"
+        "マップで始点と終点を選びます。両端は始点の Z で正規化されます。隆起・掘削は終端の手前までの共有隅を操作し、修復は両端を含みます。選択は最大64セルです。終点選択時の Ctrl で修復、Shift で半分の高さの隆起になります。変更・損失・スキップ地点は反映前に一覧表示します。失敗したセルはスキップし、有効な地点をまとめて反映します。"
       ]
     },
     {
@@ -5702,10 +5702,10 @@
       ],
       "match": "adapted",
       "en": [
-        "Pick two endpoints or enter coordinates. Endpoints are normalized at the first Z. Raise/Excavate visit shared corners before the far edges; Repair includes both endpoints. At most 64 selected cells. Ctrl on the second pick chooses Repair; Shift selects the half-height upper profile. Review changes, losses and skipped sites, then Confirm once. A failed cell is skipped; valid sites publish together."
+        "Pick two endpoints on the map. Endpoints are normalized at the first Z. Raise/Excavate visit shared corners before the far edges; Repair includes both endpoints. At most 64 selected cells. Ctrl on the second pick chooses Repair; Shift selects the half-height upper profile. Changes, losses and skipped sites are listed before they apply. A failed cell is skipped; valid sites publish together."
       ],
       "ja": [
-        "始点と終点を選ぶか座標を入力します。両端は始点の Z で正規化されます。隆起・掘削は終端の手前までの共有隅を操作し、修復は両端を含みます。選択は最大64セルです。終点選択時の Ctrl で修復、Shift で半分の高さの隆起になります。変更・損失・スキップ地点を確認し、一度だけ確定してください。失敗したセルはスキップし、有効な地点をまとめて反映します。"
+        "マップで始点と終点を選びます。両端は始点の Z で正規化されます。隆起・掘削は終端の手前までの共有隅を操作し、修復は両端を含みます。選択は最大64セルです。終点選択時の Ctrl で修復、Shift で半分の高さの隆起になります。変更・損失・スキップ地点は反映前に一覧表示します。失敗したセルはスキップし、有効な地点をまとめて反映します。"
       ]
     },
     {
@@ -5720,10 +5720,10 @@
       ],
       "match": "adapted",
       "en": [
-        "Pick two endpoints or enter coordinates. Endpoints are normalized at the first Z. Raise/Excavate visit shared corners before the far edges; Repair includes both endpoints. At most 64 selected cells. Ctrl on the second pick chooses Repair; Shift selects the half-height upper profile. Review changes, losses and skipped sites, then Confirm once. A failed cell is skipped; valid sites publish together."
+        "Pick two endpoints on the map. Endpoints are normalized at the first Z. Raise/Excavate visit shared corners before the far edges; Repair includes both endpoints. At most 64 selected cells. Ctrl on the second pick chooses Repair; Shift selects the half-height upper profile. Changes, losses and skipped sites are listed before they apply. A failed cell is skipped; valid sites publish together."
       ],
       "ja": [
-        "始点と終点を選ぶか座標を入力します。両端は始点の Z で正規化されます。隆起・掘削は終端の手前までの共有隅を操作し、修復は両端を含みます。選択は最大64セルです。終点選択時の Ctrl で修復、Shift で半分の高さの隆起になります。変更・損失・スキップ地点を確認し、一度だけ確定してください。失敗したセルはスキップし、有効な地点をまとめて反映します。"
+        "マップで始点と終点を選びます。両端は始点の Z で正規化されます。隆起・掘削は終端の手前までの共有隅を操作し、修復は両端を含みます。選択は最大64セルです。終点選択時の Ctrl で修復、Shift で半分の高さの隆起になります。変更・損失・スキップ地点は反映前に一覧表示します。失敗したセルはスキップし、有効な地点をまとめて反映します。"
       ]
     },
     {

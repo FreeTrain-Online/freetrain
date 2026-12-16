@@ -137,7 +137,7 @@ Deno.test('attribution matches about.html, readme_ftexav.txt and the shipped not
 
 Deno.test('the delivery record binds every P9-13 action, row and text', () => {
   same([record.counts.residue, record.counts.closure, record.counts.consumerTexts, record.counts.bundledPlugins, record.counts.manifests, record.counts.excludedPlugins],
-    [21, 1, 133, 54, 56, 2], 'denominators');
+    [21, 1, 133, 55, 57, 2], 'denominators');
   same(record.adaptations.map(a => a.id), Array.from({ length: 8 }, (_, i) => `P9-13-A0${i + 1}`), 'adaptations');
   same(record.findings.map(f => f.id), ['P9-13-F001', 'P9-13-F002'], 'findings');
   same(record.rows.filter(r => r.status === 'closed').map(r => r.id).sort(), ['DEV-P27', 'MAN-D05', 'MAN-E14', 'MAN-O11', 'MAN-O15'], 'closed rows');

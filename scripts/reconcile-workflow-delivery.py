@@ -191,7 +191,7 @@ ADAPTATIONS = [
              'one long menu was too long, and seven launchers needed 1200 px.'},
     {'id': 'P9-03-A10', 'topic': 'Settings section (owner direction 7 December)',
      'source': 'View → 発展パラメータ調整 sits in the View menu; the View panel is a port addition.',
-     'port': 'Game → Settings holds Settings, View and City growth; View keeps the source order of its remaining items.'},
+     'port': 'Game → Settings holds Game options, Display, Music & sound and City growth parameters, in that order (owner direction 15 December 2026); View keeps the source order of its remaining items.'},
     {'id': 'P9-03-A11', 'topic': 'Tool strip follows the ExAV toolbar (owner direction 8 December, option C)',
      'source': 'The toolbar holds 線路, 勾配, 駅, 鉄道アクセサリ, the three train buttons, 整地, 建物総合 and 撤去. 鉄橋, ガード高架, トンネル and 機関庫 are Rail items '
                'served by one SpecialPurposeRailController; 信号, 架線柱 and 速度制限 are menu-only plugins; the stadium is a Construction item.',
@@ -222,7 +222,7 @@ ADAPTATIONS = [
              '(one map view per page, P9-D007); Ctrl+M still focuses the map. Installed plugins sits under Help.'},
     {'id': 'P9-03-A08', 'topic': 'Bank and securities icons (P9-D018)',
      'source': 'bank_icon.bmp (32×32) and SEC_icon.bmp (64×16) are embedded but never loaded (P9-F012).',
-     'port': 'Shown after the labels of View → Bank counter (24×24 CSS from 32×32) and View → Stock market (64×16, native) as decorative images (alt=""), so every label keeps one start edge. Kept as an experiment; the owner confirms the look (P9-D018).'},
+     'port': 'Shown after the labels of View → Bank counter (24×24 CSS from 32×32) and View → Stock market (64×16, native) as decorative images (alt=""), so every label keeps one start edge. The owner approved the look on 16 December 2026 (P9-D018, OWNER-MENU-ICONS-2026-12-16, P9-19).'},
 ]
 
 # Rows the step closes or narrows. Remaining work stays with its named step.
@@ -276,8 +276,9 @@ MENU_ORDER = {
                      'menuItem_landProperty', 'port:bulldoze'],
     # Owner direction 15 December 2026: 音楽 (BGM) and the 効果音 submenu with its あり/なし pair (P9-09) are one
     # item opening the Music & sound panel.
-    'settings': ['menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect', 'menuItem_option',
-                 'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs', 'port:view', POLE + '#hide',
+    # Owner direction 15 December 2026: Game options, Display, Music & sound, City growth parameters.
+    'settings': ['menuItem_option', 'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs', 'port:view', POLE + '#hide',
+                 'menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect',
                  'core/world/development/DevelopConfigurePlugin.cs'],
     # Credits and License open from About (in the game and the connect dialog), not from their own items.
     'help': ['menuItem_onlineHelp', 'menuItem_listPlugins', 'menuItem_About', 'port:optional-credits'],
@@ -2242,7 +2243,7 @@ SETTINGS_OPTION_NOTES = {
     'colorvalueTrainNames': 'RGB kept; the zero alpha byte is corrected to opaque (P9-14-F001).',
     'bunkruptMessageFlag': 'Owner direction 8 December (P8-08): every rescue always reaches the news ticker, so the check box is gone.',
     'liquidPlusAtBunkrupt': 'Settings → Bankruptcy: a shared world rule, Owner applies, others read it (P8-08).',
-    'devParams': 'Game → Settings → City growth keeps the eleven values per world (Owner applies); Save/Load settings use this '
+    'devParams': 'Game → Settings → City growth parameters keeps the eleven values per world (Owner applies); Save/Load settings use this '
                  'browser\'s preset (P7-28).',
     'nightSpriteMode': 'World-serialized in ExAV; local by owner direction (OWNER-APPEARANCE-2026-12-06, P9-D003).',
 }
@@ -2269,6 +2270,9 @@ SETTINGS_STORAGE = {
     'freetrain-online.accounts.days.v1': ('own', None, 'AccountSummary.svelte', 'Report genres (P8); accountGenresSaveFailed'),
     'freetrain-online.accounts.months.v1': ('own', None, 'AccountSummary.svelte', 'Report genres (P8); accountGenresSaveFailed'),
     'freetrain.developmentPreset.v1': ('own', None, 'DevelopmentSettings.svelte', 'Development preset (P7-28); developmentPresetFailed'),
+    'freetrain-online.dev.v1': ('developer', None, 'lib/dev-mode.ts',
+                                'Developer flag that shows typed coordinates and Preview/Check in construction dialogs '
+                                '(owner direction 15 December 2026); read only, set by hand or by the browser fixtures, not an option'),
     'freetrain.world.rail.tattc.': ('data', None, 'lib/fleet-rule-nrbf.ts', 'Fleet rule file type name, not an option'),
     'freetrain-online-save.json': ('data', None, 'SaveControls.svelte', 'Download file name, not storage'),
 }
@@ -2451,7 +2455,7 @@ def build_settings(review, fixtures):
     registry = sources['lib/game-ui.ts']
     for entry in ("'poles-visible': { kind: 'switch', labelKey: 'showPoles', icon: 'switch', destination: 'view', availability: 'local' }",
                   "'speed-limits-visible': { kind: 'switch', labelKey: 'showSpeedLimits', icon: 'switch', destination: 'view', availability: 'local' }",
-                  "panel(['menuItem_option', 'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs'], 'settings', 'settings')"):
+                  "panel(['menuItem_option', 'plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs'], 'gameOptions', 'settings')"):
         if entry not in registry:
             raise ValueError('Registry entry changed: ' + entry)
     return {
@@ -2637,9 +2641,9 @@ def build():
             'shortcuts': [{'keys': 'Control+Q', 'source': 'menuQuit', 'destination': 'Leave game', 'adaptation': 'P9-03-A01'},
                           {'keys': 'Control+M', 'source': 'MenuItem_OpenMap', 'destination': 'focus the map view (no menu item, P9-03-A14)', 'decision': 'P9-D007'}],
             'icons': [{'file': 'web/public/assets/menu-bank.png', 'source': 'content/bundled-v2/source/trunk/' + 'plugins/jp.co.tripod.chiname.financial.bank/bank_icon.bmp',
-                       'menu': 'plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs', 'kept': True, 'ownerReview': 'requested'},
+                       'menu': 'plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs', 'kept': True, 'ownerReview': 'approved 2026-12-16 (OWNER-MENU-ICONS-2026-12-16)'},
                       {'file': 'web/public/assets/menu-securities.png', 'source': 'content/bundled-v2/source/trunk/' + 'plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.bmp',
-                       'menu': 'plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs', 'kept': True, 'ownerReview': 'requested'}],
+                       'menu': 'plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs', 'kept': True, 'ownerReview': 'approved 2026-12-16 (OWNER-MENU-ICONS-2026-12-16)'}],
             'rows': [{'id': k, 'status': v[0], 'remaining': v[1], 'evidence': v[2]} for k, v in ROWS.items()],
             'texts': [{'path': t['path'], 'count': t['count'], 'disposition': TEXTS, 'step': t['step']} for t in texts_step],
             'witnesses': {k: {'destination': v[0], 'files': v[1]} for k, v in DESTINATIONS.items()},

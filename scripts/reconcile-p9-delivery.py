@@ -113,18 +113,34 @@ OPEN_ITEMS = [
     {'item': 'Historical import, MRU and additional recovery paths (MAN-A21, MAN-E13, MAN-M01, MAN-O10)', 'owner': 'P10'},
     {'item': 'Operator and authoring documents for stable ids, pack errors and compatibility limits (DEV-A08)',
      'owner': 'P10/P11'},
-    {'item': 'Owner look at the bank and securities menu icons (P9-D018, ownerReview "requested")', 'owner': 'P9-19 (owner)'},
-    {'item': 'P9-16 automated accessibility check per panel family; the focused audit covered menus, panels, About '
-             'and EN/JA narrow touch only', 'owner': 'P9-19'},
-    {'item': 'P9-15 observation: at 360 px, View → Building catalog toggled the catalog closed after the 1280 px pass',
-     'owner': 'P9-19'},
-    {'item': 'P9-14 recorded failure: train-information colour-template checkpoint expects day pixels at night',
-     'owner': 'P9-19'},
     {'item': 'Real devices and other browser engines (P9-16/P9-17 exit criteria)', 'owner': 'UX3'},
     {'item': 'UI performance budgets and Fastest (8×) beyond the P9-04 empirical gate', 'owner': 'P11'},
     {'item': 'Weather overlay', 'owner': 'STRETCH-WEATHER'},
-    {'item': 'BGM playback', 'owner': 'BGM-01–06 (owner decision 15 December 2026; reverses OWNER-AUDIO-2026-10-27)'},
     {'item': 'Legacy WAV/BMP effect and icon sources', 'owner': 'POST-ASSETS'},
+]
+
+# Items P9-18 left open that P9-19 closes: its four P9-19 items, and BGM, which BGM-01–06 delivered (doc/web-parity-p9-acceptance.md).
+CLOSED_BY_P9_19 = [
+    {'item': 'BGM playback (BGM-01–06)',
+     'resolution': 'Delivered by BGM-01–06 under OWNER-BGM-2026-12-15, which reverses OWNER-AUDIO-2026-10-27; the owner listened '
+                   'in Chrome, Firefox and Safari (BGM-05). doc/parity/bgm-delivery.json binds it.'},
+    {'item': 'Owner look at the bank and securities menu icons (P9-D018)',
+     'resolution': 'The owner approved the look as shown on 16 December 2026 (OWNER-MENU-ICONS-2026-12-16); ownerReview is '
+                   'recorded in the P9-03 delivery record.'},
+    {'item': 'P9-16 automated accessibility check per panel family',
+     'resolution': 'localization-closure.spec.ts checks every surface (18 menu panels, the inspector, 17 task cards, the catalog '
+                   'from a task and from View, the manual, About, Credits, License and Installed plugins) in EN and JA at 1280 '
+                   'and 360 px: named controls, dialogs, images and regions, resolvable ARIA and label references, unique ids, '
+                   'no positive tabindex and focus inside a modal dialog. Its first run found the category-tree toggle naming '
+                   'a closed region in aria-controls (P9-19-F006, fixed in CatalogTree.svelte); EN and JA then pass.'},
+    {'item': 'P9-15 observation: at 360 px, View → Building catalog toggled the catalog closed after the 1280 px pass',
+     'resolution': 'Not reproduced at the reviewed base: localization-closure.spec.ts opens the catalog from View → Building '
+                   'catalog at 1280 and then 360 px, in EN and JA, after the tasks have opened and closed it, and it shows '
+                   'each time; a second choice closes it. The spec now keeps that path.'},
+    {'item': 'P9-14 recorded failure: train-information colour-template checkpoint expects day pixels at night',
+     'resolution': 'Test assumption, not a product fault: the fixture clock is at 01:40 and Day and night follows the clock by '
+                   'default since P9-05, so the map draws night shades. The test now pins Always day; night shades keep their '
+                   'own test.'},
 ]
 
 FINDINGS = [
@@ -339,6 +355,7 @@ def icons(delivery):
     result = []
     for icon in delivery['slices']['P9-03']['icons']:
         assert exists(icon['file']) and exists(icon['source']), f"Menu icon missing: {icon['file']}"
+        assert icon['ownerReview'].startswith('approved'), f"Menu icon look not approved: {icon['file']}"
         result.append({'file': icon['file'], 'kept': icon['kept'], 'ownerReview': icon['ownerReview']})
     return result
 
@@ -417,6 +434,7 @@ def reconcile():
         'witnesses': WITNESSES,
         'findings': FINDINGS,
         'openItems': OPEN_ITEMS,
+        'closedByP9_19': CLOSED_BY_P9_19,
     }
     record['counts'] = {
         'actions': action_record['total'], 'p9Actions': action_record['p9'],

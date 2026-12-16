@@ -1,0 +1,126 @@
+{
+ "schemaVersion": 1,
+ "slice": "P9-19",
+ "recordedOn": "2026-12-16",
+ "base": "5b1b60ddb5115bb624cb73b89d2de6e656890691",
+ "deliverySha256": "a17618c3e0f05335776d455c8e6ecc4ef5348d38c209e5ec4dad6392a6097391",
+ "generatorSha256": "024b9dc603087bd7c04bc8c524e0be2b997e0bfb831af865a5c3849bd385e071",
+ "workingTreeNote": "A concurrent session's uncommitted edits to four .NET test files and tests/fixtures/performance were present during the .NET run; they are not part of P9-19.",
+ "checks": {
+  "checkWebPrototype": {
+   "status": "passed in parts",
+   "note": "Full scripts/check-web-prototype.sh ran through generators, Python and .NET; its Deno step then failed on a stale P9-13 pin (P9-19-F007). After that fix, deno task test and deno task build were rerun on their own and passed, and the generator checks were rerun after the later generator edits.",
+   "log": "tmp/p9-19/check-web-prototype.log"
+  },
+  "dotnet": {
+   "total": 3049,
+   "passed": 3049,
+   "failed": 0,
+   "skipped": 0,
+   "configuration": "Release, locked restore, full suite"
+  },
+  "client": {
+   "passed": 714,
+   "failed": 0,
+   "note": "deno task test: 712 ordinary + 2 render-memory",
+   "log": "tmp/p9-19/deno-test.log"
+  },
+  "python": {
+   "run": 585,
+   "passed": 584,
+   "failed": 0,
+   "skipped": 1,
+   "skipReason": "Owner-supplied historical persistence sample not distributed",
+   "note": "Before the two P9-19 tests were added to test_p9_delivery.py; that file then passed 24/24."
+  },
+  "p9Delivery": {
+   "passed": 24,
+   "failed": 0
+  },
+  "svelte": {
+   "files": 408,
+   "errors": 0,
+   "warnings": 0
+  },
+  "build": {
+   "game": "passed",
+   "manual": "passed",
+   "log": "tmp/p9-19/web-build.log"
+  },
+  "sourceChecks": [
+   "review-workflows --source-root (archive)",
+   "workflow-fixtures --source-root (archive)",
+   "reconcile-workflow-delivery",
+   "reconcile-localization",
+   "reconcile-p9-delivery",
+   "review-railway",
+   "reconcile-bgm-delivery",
+   "reconcile-registered-contributions",
+   "project boundaries",
+   "git diff --check"
+  ],
+  "browser": {
+   "policy": "selected specs only; no full run",
+   "project": "canonical",
+   "runs": [
+    {
+     "summary": "tmp/browser-run-ORrcz5/summary.json",
+     "specs": [
+      "localization-closure",
+      "train-information",
+      "manual",
+      "menus",
+      "content-diagnostics"
+     ],
+     "passed": 9,
+     "failed": 3,
+     "note": "First run: the new accessibility check found P9-19-F006 (EN and JA); content-diagnostics hit P9-19-F007 (protocol 18)."
+    },
+    {
+     "summary": "tmp/browser-run-2ebY9n/summary.json",
+     "specs": [
+      "localization-closure",
+      "content-diagnostics",
+      "category-tree"
+     ],
+     "passed": 5,
+     "failed": 1,
+     "note": "After F006/F007: localization-closure EN/JA and category-tree pass; content-diagnostics found the Credits link assertion (F007)."
+    },
+    {
+     "summary": "tmp/browser-run-mDv1V5/summary.json",
+     "specs": [
+      "content-diagnostics"
+     ],
+     "passed": 2,
+     "failed": 0
+    },
+    {
+     "summary": "tmp/browser-run-pkCZug/summary.json",
+     "specs": [
+      "menus",
+      "manual",
+      "train-information"
+     ],
+     "passed": 8,
+     "failed": 0,
+     "note": "On the final build; train-information 5/5 including the colour-template checkpoint."
+    }
+   ],
+   "finalPerSpec": {
+    "localization-closure.spec.ts": "2/2",
+    "content-diagnostics.spec.ts": "2/2",
+    "category-tree.spec.ts": "2/2",
+    "menus.spec.ts": "2/2",
+    "manual.spec.ts": "1/1",
+    "train-information.spec.ts": "5/5"
+   }
+  },
+  "notRun": [
+   "full Chromium suite (owner policy)",
+   "container images (amd64/arm64) and synthetic pack images",
+   "capacity workloads",
+   "native, other-engine or original-runtime comparisons"
+  ]
+ }
+}

@@ -139,6 +139,11 @@ View → Building catalog left it closed (the item toggles the catalog). The cau
 spec opens the catalog with its Signals task instead, and P9-16 (keyboard, touch and narrow layout) owns
 the follow-up.
 
+**P9-19 update (16 December 2026).** The observation is not reproduced at `5b1b60dd`. The spec now also
+opens the catalog from View → Building catalog at 1280 and then 360 px, in both languages, after the tasks have
+opened and closed it; it shows each time and a second choice closes it. The spec also checks every surface for
+accessibility and now covers Music & sound and the manual dialog ([P9 acceptance](web-parity-p9-acceptance.md)).
+
 ## Rows
 
 | Row | Status | Evidence |

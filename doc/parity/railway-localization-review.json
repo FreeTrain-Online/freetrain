@@ -329,10 +329,10 @@
         ],
         "wording": {
           "en": {
-            "railHelp": "Pick A, then B on the map, or enter X/Y coordinates. The start level is detected automatically. Enter a level to override it, then preview, review and confirm."
+            "railHelp": "Pick A, then B on the map. The start level is detected automatically; enter a level before picking to override it."
           },
           "ja": {
-            "railHelp": "地図で A、B の順に選ぶか X/Y 座標を入力します。始点の高さは自動検出します。高さを入力すると手動指定になります。プレビューの内容を確認して確定します。"
+            "railHelp": "地図で A、B の順に選びます。始点の高さは自動検出します。選ぶ前に高さを入力すると手動指定になります。"
           }
         },
         "review": "Source meaning retained in the bilingual construction task, preview or corrective feedback. Native modal errors and window titles use the browser task surface."
@@ -1237,10 +1237,10 @@
         ],
         "wording": {
           "en": {
-            "speedHelp": "Choose a level range using two map points or XY coordinates. For slopes, choose the lower base and climb direction; four traffic positions are selected."
+            "speedHelp": "Choose a level range using two map points. For slopes, choose the lower base and climb direction; four traffic positions are selected."
           },
           "ja": {
-            "speedHelp": "マップの2点またはXY座標で同じ高さの区間を選びます。勾配区間では下端と上り方向を指定し、4か所を選択します。"
+            "speedHelp": "マップの2点で同じ高さの区間を選びます。勾配区間では下端と上り方向を指定し、4か所を選択します。"
           }
         },
         "review": "Source meaning retained in the bilingual construction task, preview or corrective feedback. Native modal errors and window titles use the browser task surface."
@@ -2693,7 +2693,7 @@
     "internal persistence keys",
     "numeric formats/defaults"
   ],
-  "reviewSha256": "2b90060cbc70fbd192d46d94d9af6d3fa904beb10ee9c316fcee47bf16248fe2",
+  "reviewSha256": "49ad07f1517e6e1f3e9c44f45233248cd3d5cf62c102b28339c89710917624e9",
   "delivery": {
     "slice": "P4-22",
     "status": "all-78-dispositions-reviewed",

@@ -394,8 +394,9 @@ class WorkflowDeliveryTests(unittest.TestCase):
         self.assertEqual((sounds['construction-decoration'], sounds['construction-complete'], sounds['placement-reverse'], sounds['purchase-ok']),
                          (None, 'construction.wav', None, 'vehiclePurchase.wav'))
         menu = next(g for g in self.build()['slices']['P9-03']['menu'] if g['group'] == 'settings')
-        # ExAV 設定: 音楽 (Music, BGM 15 December 2026) first, then the 効果音 switch.
-        self.assertEqual([s['source'] for s in menu['sources']][:4], ['menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect'])
+        # 音楽 (Music, BGM 15 December 2026) and the 効果音 switch are one Music & sound item, after Game options and
+        # Display (owner direction 15 December 2026).
+        self.assertEqual([s['source'] for s in menu['sources']][4:8], ['menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect'])
 
     def test_unbound_sound_action_is_rejected(self):
         rules = [r for r in delivery.SOUND_RULES if r[1] != 'repeat']
@@ -460,7 +461,7 @@ class WorkflowDeliveryTests(unittest.TestCase):
 
     def test_catalog_record_is_current(self):
         slice_ = self.build()['slices']['P9-10']
-        self.assertEqual((slice_['counts']['residue'], slice_['counts']['closure'], slice_['counts']['categories']), (0, 37, 13))
+        self.assertEqual((slice_['counts']['residue'], slice_['counts']['closure'], slice_['counts']['categories']), (0, 37, 14))
         self.assertEqual(len({a['id'] for a in slice_['actions']}), 37)
         self.assertEqual(len(slice_['families']), 11)
         self.assertEqual({r['id']: (r['status'], r['remaining']) for r in slice_['rows']},
@@ -561,7 +562,7 @@ class WorkflowDeliveryTests(unittest.TestCase):
                          {k: ('closed', []) for k in ('MAN-A13', 'MAN-A20', 'MAN-E03', 'MAN-W10', 'DEV-A07')})
         self.assertEqual([a['id'] for a in slice_['adaptations']], [f'P9-12-A{i:02d}' for i in range(1, 7)])
         self.assertEqual([f['id'] for f in slice_['findings']], ['P9-12-F001', 'P9-12-F002'])
-        self.assertEqual(slice_['roadExtensions'], {'roadAccessory': 0, 'DummyCar': 0})
+        self.assertEqual(slice_['roadExtensions'], {'roadAccessory': 0, 'DummyCar': 28})
         self.assertEqual(sum(t['count'] for t in slice_['texts']), 16)
 
     def test_unbound_inspector_action_is_rejected(self):
@@ -605,7 +606,7 @@ class WorkflowDeliveryTests(unittest.TestCase):
         self.assertEqual({a['binding'] for a in slice_['actions']}, set(delivery.DIAGNOSTICS_DESTINATIONS))
         self.assertEqual([a['id'] for a in slice_['adaptations']], [f'P9-13-A{i:02d}' for i in range(1, 9)])
         self.assertEqual([f['id'] for f in slice_['findings']], ['P9-13-F001', 'P9-13-F002'])
-        self.assertEqual((slice_['counts']['bundledPlugins'], slice_['counts']['manifests'], slice_['counts']['excludedPlugins'], slice_['saveFormat']), (54, 56, 2, 14))
+        self.assertEqual((slice_['counts']['bundledPlugins'], slice_['counts']['manifests'], slice_['counts']['excludedPlugins'], slice_['saveFormat']), (55, 57, 2, 15))
         self.assertEqual([e['since'] for e in slice_['lineage']], [2002, 2005, 2008])
         self.assertEqual(sum(t['count'] for t in slice_['texts']), 133)
 

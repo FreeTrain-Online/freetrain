@@ -103,7 +103,7 @@
           "id": "P9-03-A08",
           "topic": "Bank and securities icons (P9-D018)",
           "source": "bank_icon.bmp (32×32) and SEC_icon.bmp (64×16) are embedded but never loaded (P9-F012).",
-          "port": "Shown after the labels of View → Bank counter (24×24 CSS from 32×32) and View → Stock market (64×16, native) as decorative images (alt=\"\"), so every label keeps one start edge. Kept as an experiment; the owner confirms the look (P9-D018)."
+          "port": "Shown after the labels of View → Bank counter (24×24 CSS from 32×32) and View → Stock market (64×16, native) as decorative images (alt=\"\"), so every label keeps one start edge. The owner approved the look on 16 December 2026 (P9-D018, OWNER-MENU-ICONS-2026-12-16, P9-19)."
         }
       ],
       "menu": [
@@ -638,14 +638,14 @@
           "source": "content/bundled-v2/source/trunk/plugins/jp.co.tripod.chiname.financial.bank/bank_icon.bmp",
           "menu": "plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs",
           "kept": true,
-          "ownerReview": "requested"
+          "ownerReview": "approved 2026-12-16 (OWNER-MENU-ICONS-2026-12-16)"
         },
         {
           "file": "web/public/assets/menu-securities.png",
           "source": "content/bundled-v2/source/trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.bmp",
           "menu": "plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs",
           "kept": true,
-          "ownerReview": "requested"
+          "ownerReview": "approved 2026-12-16 (OWNER-MENU-ICONS-2026-12-16)"
         }
       ],
       "rows": [
@@ -1875,7 +1875,7 @@
             "verdict": "8× held"
           },
           {
-            "world": "moving-fleet-v15.json",
+            "world": "moving-fleet-v14.json",
             "saveSha256": "3954375fb936dc182de3568f7a647c79f288d74c1caf3770ba38ea22f3f7dee7",
             "achievedRate": 7.968,
             "achievedShare": 0.996,
@@ -1885,7 +1885,7 @@
             "verdict": "8× held"
           },
           {
-            "world": "stadium-service-v15.json",
+            "world": "stadium-service-v14.json",
             "saveSha256": "44243f4c8cd958796c839cbea11e698467d2f3661fec3433e021156203f532a8",
             "achievedRate": 7.967,
             "achievedShare": 0.996,
@@ -1895,7 +1895,7 @@
             "verdict": "8× held"
           },
           {
-            "world": "registered-bookings-v15.json",
+            "world": "registered-bookings-v14.json",
             "saveSha256": "346d9eee25eb9e6f8d0b38ec0f0a1dfd259229cb6be6b688cd23cb851bb39d8e",
             "achievedRate": 7.971,
             "achievedShare": 0.996,
@@ -4212,7 +4212,7 @@
         "closure": 37,
         "rows": 3,
         "selectorFamilies": 11,
-        "categories": 13
+        "categories": 14
       },
       "decisions": [],
       "families": [
@@ -4999,7 +4999,7 @@
       },
       "roadExtensions": {
         "roadAccessory": 0,
-        "DummyCar": 0
+        "DummyCar": 28
       },
       "adaptations": [
         {
@@ -5459,8 +5459,8 @@
         "closure": 1,
         "rows": 13,
         "consumerTexts": 133,
-        "bundledPlugins": 54,
-        "manifests": 56,
+        "bundledPlugins": 55,
+        "manifests": 57,
         "excludedPlugins": 2
       },
       "decisions": [
@@ -6032,7 +6032,7 @@
         "rows": 2,
         "options": 17,
         "configDialogActions": 31,
-        "storageKeys": 19
+        "storageKeys": 20
       },
       "decisions": [
         "P9-D005",
@@ -6539,6 +6539,13 @@
           "id": null,
           "file": "web/src/DevelopmentSettings.svelte",
           "purpose": "Development preset (P7-28); developmentPresetFailed"
+        },
+        {
+          "key": "freetrain-online.dev.v1",
+          "panel": "developer",
+          "id": null,
+          "file": "web/src/lib/dev-mode.ts",
+          "purpose": "Developer flag that shows typed coordinates and Preview/Check in construction dialogs (owner direction 15 December 2026); read only, set by hand or by the browser fixtures, not an option"
         },
         {
           "key": "freetrain.world.rail.tattc.",

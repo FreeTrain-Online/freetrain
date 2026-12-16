@@ -173,6 +173,19 @@ class P9DeliveryTests(unittest.TestCase):
         self.assertTrue(all(item['owner'] for item in record['openItems']))
         self.assertTrue(all(r['status'] in ('closed', 'closed-for-P9') for r in record['rows']['residue']))
 
+    def test_menu_icon_needs_owner_approval(self):
+        delivery_record = cached(delivery.DELIVERY)
+        delivery_record['slices']['P9-03']['icons'][0]['ownerReview'] = 'requested'
+        self.overrides[delivery.DELIVERY] = delivery_record
+        with self.assertRaisesRegex(AssertionError, 'Menu icon look not approved'):
+            self.reconcile()
+
+    def test_p9_19_items_closed_with_a_resolution(self):
+        record = self.reconcile()
+        self.assertFalse(any('P9-19' in item['owner'] for item in record['openItems']))
+        self.assertEqual(len(record['closedByP9_19']), 5)
+        self.assertTrue(all(item['resolution'] for item in record['closedByP9_19']))
+
 
 if __name__ == '__main__':
     unittest.main()

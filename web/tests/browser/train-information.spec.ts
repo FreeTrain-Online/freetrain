@@ -47,7 +47,11 @@ for(const locale of ['en','ja'] as const)test(`${locale} information, local labe
  await expect(canvas).toHaveAttribute('data-following-train','');await ready(page,locale);await openPanel(page,'trains',locale);await expect(selector).toHaveValue('');await openPanel(page,'view',locale);await expect(page.getByLabel(text.trainNamesVisible,{exact:true})).toBeChecked();expect(errors).toEqual([]);
 });
 test('color templates, exact XML, retained drafts, shared apply, observer and checkpoint',async({page,browser,baseURL,worldServer,sessions})=>{
- test.setTimeout(90000);const owner=await sessions.observe(page,'owner');const initial=await setup(page);await openPanel(page,'settings');const editor=page.locator('.train-color-controls'),template=editor.getByLabel(en.trainColorTemplate,{exact:true});
+ test.setTimeout(90000);
+ // The fixture's clock is at 01:40, and Day and night follows the clock by default (P9-05), so the map would draw the
+ // night shades. This test looks for the applied day colour on the map; night shades have their own test below.
+ await page.addInitScript(()=>{try{localStorage.setItem('freetrain-online.appearance.v1','{"dayNight":"alwaysDay","season":"followCalendar"}');}catch{/* opaque origin */}});
+ const owner=await sessions.observe(page,'owner');const initial=await setup(page);await openPanel(page,'settings');const editor=page.locator('.train-color-controls'),template=editor.getByLabel(en.trainColorTemplate,{exact:true});
  await expect(template.locator('option')).toHaveCount(7);const saved=await(await page.request.get('/api/saves/download')).body();
  for(const option of await template.locator('option').evaluateAll(nodes=>nodes.map(n=>(n as HTMLOptionElement).value))){await template.selectOption(option);await expect(editor.getByRole('img',{name:en.trainColorDay,exact:true})).toBeVisible();await expect(editor.getByRole('img',{name:en.trainColorNight,exact:true})).toBeVisible();}
  await editor.getByLabel(en.trainColorBody,{exact:true}).fill('#a1b2c3');await expect(editor.getByLabel(en.trainColorXML,{exact:true})).toHaveValue(/base="161,178,195"/);
