@@ -23,7 +23,7 @@
     {
       "id": "exav-stable-bundled",
       "version": "2",
-      "catalogHash": "cf7bfe58e363f1081e4038c34b9367dd8bbdd20e07cdf9b9605fdbaf4fe59bcb"
+      "catalogHash": "ca5ba93b6e1f993f26efdf27dad37597326554bf1aa6accc035da2a674203828"
     }
   ],
   "entities": [],
@@ -205,7 +205,7 @@
           "definition": {
             "packId": "exav-stable-bundled",
             "version": "2",
-            "catalogHash": "cf7bfe58e363f1081e4038c34b9367dd8bbdd20e07cdf9b9605fdbaf4fe59bcb",
+            "catalogHash": "ca5ba93b6e1f993f26efdf27dad37597326554bf1aa6accc035da2a674203828",
             "contributionId": "{3983B298-ADB1-4905-94E5-03B7AAE5A221}"
           },
           "groupId": "16",
@@ -318,7 +318,7 @@
           "provider": {
             "packId": "exav-stable-bundled",
             "version": "2",
-            "catalogHash": "cf7bfe58e363f1081e4038c34b9367dd8bbdd20e07cdf9b9605fdbaf4fe59bcb",
+            "catalogHash": "ca5ba93b6e1f993f26efdf27dad37597326554bf1aa6accc035da2a674203828",
             "contributionId": "{94B1F62C-E9B0-4669-80E8-6C65D803DFE5}"
           },
           "harbors": [

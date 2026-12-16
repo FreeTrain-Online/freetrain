@@ -6,8 +6,9 @@ DummyCar grammar (jp.co.tripod.chiname.lib DummyCarContribution), each declared
 four times like the optional jp.co.tripod.chiname.road.cars set: (前)/(後)
 heading and * for the other lane. Every type has the same eight colour
 variations. The body uses the source key ramp so colorMapped recolours it;
-glass, wheels, cargo boxes and the bus's upper body keep fixed colours. No real
-livery, operator or brand is depicted.
+glass, wheels, cargo boxes, the bus's upper body and the lamps (white
+headlights, red tail lights) keep fixed colours. No real livery, operator or
+brand is depicted.
 
 Owner decision 16 December 2026: the title and author follow the heritage of
 C477's jp.co.tripod.chiname.road.cars set (title 自動車, ExAV's own label for
@@ -41,39 +42,65 @@ GLASS = dict(top=(120, 140, 168), left=(52, 64, 88), right=(36, 44, 64))
 CHASSIS = dict(top=(40, 40, 40), left=(28, 28, 28), right=(18, 18, 18))
 CREAM = dict(top=(244, 244, 236), left=(214, 214, 206), right=(176, 176, 170))
 CARGO = dict(top=(206, 206, 210), left=(172, 172, 178), right=(136, 136, 142))
+WINDSHIELD = dict(top=(168, 190, 214), left=(86, 108, 140), right=(70, 90, 120))
+# Lamps stay outside the key ramp, so colour variations never recolour them.
+HEADLIGHT = dict(top=(255, 255, 240), left=(255, 255, 240), right=(236, 236, 220))
+TAIL = dict(top=(224, 24, 40), left=(224, 24, 40), right=(184, 16, 32))
 BED = dict(top=(96, 90, 80), left=(70, 66, 60), right=(54, 50, 46))
 
 # Boxes: (along0, along1, across0, across1, z0, z1, material). Along is in
 # voxel units with the front at +along; z is in pixels.
+def lamps(front, back, half, head, tail):
+    """White headlights on the front face and red tail lights on the rear one.
+
+    Each lamp sits at a corner and stands just proud of its face, so the depth
+    test draws it over the body; head and tail are (z0, z1) bands.
+    """
+    corners = ((-half, -half + .06), (half - .06, half))
+    return ([(front - .02, front + .01, a, b, *head, HEADLIGHT) for a, b in corners]
+            + [(back - .01, back + .02, a, b, *tail, TAIL) for a, b in corners])
+
 def sedan():
     return [(-.36, .36, -.17, .17, 0, 1.5, CHASSIS), (-.36, .36, -.17, .17, 1.5, 4, BODY),
-            (-.16, .14, -.15, .15, 4, 6.5, GLASS), (-.15, .13, -.13, .13, 6.5, 7, ROOF)]
+            (-.16, .14, -.15, .15, 4, 6.5, GLASS), (-.15, .13, -.13, .13, 6.5, 7, ROOF),
+            *lamps(.36, -.36, .17, (2.5, 3.5), (2.5, 3.5))]
 
 def kei():
     return [(-.26, .26, -.15, .15, 0, 1.5, CHASSIS), (-.26, .26, -.15, .15, 1.5, 4, BODY),
-            (-.16, .17, -.14, .14, 4, 7.5, GLASS), (-.15, .16, -.13, .13, 7.5, 8, ROOF)]
+            (-.16, .17, -.14, .14, 4, 7.5, GLASS), (-.15, .16, -.13, .13, 7.5, 8, ROOF),
+            *lamps(.26, -.26, .15, (2.5, 3.5), (2.5, 3.5))]
 
 def wagon():
     return [(-.36, .36, -.17, .17, 0, 1.5, CHASSIS), (-.36, .36, -.17, .17, 1.5, 4, BODY),
-            (-.34, .14, -.15, .15, 4, 6.5, GLASS), (-.33, .13, -.13, .13, 6.5, 7, ROOF)]
+            (-.34, .14, -.15, .15, 4, 6.5, GLASS), (-.33, .13, -.13, .13, 6.5, 7, ROOF),
+            *lamps(.36, -.36, .17, (2.5, 3.5), (2.5, 3.5))]
 
 def minivan():
     return [(-.34, .34, -.17, .17, 0, 1.5, CHASSIS), (-.34, .34, -.17, .17, 1.5, 5, BODY),
-            (-.33, .32, -.16, .16, 5, 8, GLASS), (-.33, .31, -.15, .15, 8, 9, ROOF)]
+            (-.33, .32, -.16, .16, 5, 8, GLASS), (-.33, .31, -.15, .15, 8, 9, ROOF),
+            *lamps(.34, -.34, .17, (2.5, 3.5), (3, 4))]
 
 def pickup():
     return [(-.36, .36, -.16, .16, 0, 1.5, CHASSIS), (.08, .36, -.16, .16, 1.5, 4, BODY),
             (.10, .30, -.15, .15, 4, 7, GLASS), (.10, .29, -.14, .14, 7, 7.5, ROOF),
-            (-.36, .06, -.16, .16, 1.5, 3, BED), (-.36, .06, -.16, .16, 3, 3.5, CREAM)]
+            (-.36, .06, -.16, .16, 1.5, 3, BED), (-.36, .06, -.16, .16, 3, 3.5, CREAM),
+            *lamps(.36, -.36, .16, (2.5, 3.5), (2, 3))]
 
 def box_truck():
     return [(-.44, .44, -.18, .18, 0, 2, CHASSIS), (.20, .44, -.18, .18, 2, 5, BODY),
             (.22, .40, -.17, .17, 5, 9, GLASS), (.22, .39, -.16, .16, 9, 9.5, ROOF),
-            (-.44, .18, -.18, .18, 2, 12, CARGO)]
+            (-.44, .18, -.18, .18, 2, 12, CARGO),
+            *lamps(.44, -.44, .18, (2.5, 3.5), (3, 4))]
 
 def bus():
-    return [(-.46, .46, -.18, .18, 0, 2, CHASSIS), (-.46, .46, -.18, .18, 2, 6, BODY),
-            (-.46, .46, -.18, .18, 6, 10, GLASS), (-.46, .46, -.18, .18, 10, 13, CREAM)]
+    # Kept close to the minivan's height. The front carries a tall windshield
+    # above the headlights; the rear is a cream panel with a small window, so
+    # the heading reads at a glance from either end.
+    return [(-.46, .46, -.18, .18, 0, 1.5, CHASSIS), (-.46, .38, -.18, .18, 1.5, 4, BODY),
+            (.38, .46, -.18, .18, 1.5, 3.5, BODY), (.38, .46, -.18, .18, 3.5, 7.5, WINDSHIELD),
+            (-.38, .36, -.18, .18, 4, 7.5, GLASS), (.36, .38, -.18, .18, 4, 7.5, BODY),
+            (-.46, -.38, -.18, .18, 4, 7.5, CREAM), (-.47, -.44, -.11, .11, 5, 7, GLASS),
+            (-.46, .46, -.18, .18, 7.5, 9.5, CREAM), *lamps(.46, -.46, .18, (2, 3), (2, 3))]
 
 # (key, Japanese source-style name, English name, model). Each sprite offset is
 # the smallest multiple of 4 that keeps every variant inside its cell.

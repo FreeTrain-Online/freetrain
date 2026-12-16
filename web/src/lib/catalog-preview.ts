@@ -6,6 +6,7 @@ import type { SignalDirection } from './building-catalog.ts';
 import {fenceLayer} from './fence-edit.ts';
 import {roadCatalogLayers} from './road-art.ts';
 import {speedIcons,speedLimitCatalog,speedLimitFrame} from './speed-limit-display.ts';
+import {roadCarCardColor} from './road-cars.ts';
 
 const cache = new RecipeImageCache();
 const previews = new Map<string, Promise<string>>();
@@ -47,8 +48,9 @@ export function catalogPreviewLayers(content:RenderCatalog,id:string,direction?:
   const recipe=content.renderRecipes.find(recipe=>recipe.id===id);
   if(!recipe)throw new Error('Catalog preview unavailable');
   if(recipe.handler==='road')return roadCatalogLayers(recipe,roadPattern??0);
-  // DummyCarContribution.createPreview: the N–S sprite in the chosen colour.
-  if(recipe.handler==='dummy-car')return traversal(instantiate(recipe,id,[0,0,0],{selectors:{color:carColor??0,axis:0}}));
+  // DummyCarContribution.createPreview: the N–S sprite in the chosen colour; a
+  // catalog card, which has no chosen colour, uses roadCarCardColor.
+  if(recipe.handler==='dummy-car')return traversal(instantiate(recipe,id,[0,0,0],{selectors:{color:carColor??roadCarCardColor(id),axis:0}}));
   if(recipe.handler==='fence'){
     const layers=[];
     for(let i=0;i<=3;i++)layers.push(

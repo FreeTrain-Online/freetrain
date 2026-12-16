@@ -36,6 +36,16 @@ export function roadCarTitle(car: RoadCar, locale: Locale): string {
 }
 export const roadCarColorLabel = (color: number, locale: Locale) =>
   messages[locale].roadCarColor.replace('{index}', (color + 1).toLocaleString(locale));
+/** Colour a catalog card draws a type in. Cards show the bundled original set in
+ * silver, its third variation (COLOURS in scripts/road-cars-art.py), where the
+ * red tail lights stand out; the authored red hides them. Other sets keep colour 0.
+ * The Cars panel's own preview still draws the chosen colour, as ExAV's
+ * DummyCarContribution.createPreview draws currentColor. */
+export const ORIGINAL_CARD_COLOR = 2;
+export function roadCarCardColor(id: string): number {
+  const car = roadCar(id);
+  return car?.original && car.colors > ORIGINAL_CARD_COLOR ? ORIGINAL_CARD_COLOR : 0;
+}
 export const swatchCss = (rgb: number[] | null) => rgb ? `rgb(${rgb.join(' ')})` : 'transparent';
 
 // DummyCarContribution.create: sprite 0 for a road with a north edge, else 1.

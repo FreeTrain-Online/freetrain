@@ -133,6 +133,13 @@ To refresh expectations deliberately:
 4. Rerun the focused tests and the full C# suite. Include the reason for the
    refresh and the state-comparison evidence in the change description.
 
+The pins were refreshed again on 16 December 2026 when the road-car sprite sheet
+was redrawn (a lower city bus with a distinct windshield and rear, and head and
+tail lights on every vehicle; `cars.png` only). With a disposable diagnostic patch
+reporting the previous catalog identity, all nine initial/final hash pairs here
+and the other pinned-save tests (city construction branch, city and economy
+capacity, startup scenario) reproduced their previous values.
+
 The pins were refreshed again on 16 December 2026 when the original road-car
 plugin was retitled 自動車 and credited to C477@2両目 (title, author and a
 heritage comment in its manifest only). With a disposable diagnostic patch

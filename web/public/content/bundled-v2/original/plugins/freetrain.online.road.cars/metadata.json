@@ -24,8 +24,8 @@
     },
     {
       "path": "original/plugins/freetrain.online.road.cars/cars.png",
-      "sha256": "815d3edf1b426d1227c776de33f0515919d49253bab4ec7d99df11ad5530b5c9",
-      "bytes": 4650,
+      "sha256": "73743b3b0cfc4563725bf93f3067961e5405eaf84dec1eeb4dcf4e4f0489fbc1",
+      "bytes": 5482,
       "generator": "scripts/road-cars-art.py"
     }
   ],

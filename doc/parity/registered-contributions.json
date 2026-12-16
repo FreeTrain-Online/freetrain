@@ -34,7 +34,7 @@
   },
   {
    "path": "doc/parity/bgm-delivery.json",
-   "sha256": "1df3954dfa51893dfefd35eba238edcd4ac4f24f3fafd92dd2916703ceccdfcf"
+   "sha256": "251914502bb2d337b287b48cfeef916c26701dd17a1e40029b5ac99745b2c0a3"
   }
  ],
  "closureKinds": {
@@ -2397,7 +2397,7 @@
   "p8Owner": "doc/parity/economy-review.json sourceBookings (P8-09..P8-20)",
   "scenario": {
    "save": "web/tests/fixtures/registered-bookings-v15.json",
-   "sha256": "13ed20744a0959bc15fc0a27feebb6ff5392e8d7da6ab4f3bf8b55b6c9cb8a62",
+   "sha256": "ec9618961937db90215fb7890c1c250731c562ae261961753da9717ffd4f508c",
    "minute": 4800,
    "producer": "tests/FreeTrain.Online.Tests/RegisteredBookingTests.cs CityWorld (FREETRAIN_REGISTERED_BOOKINGS_OUTPUT)",
    "report": {

@@ -6,7 +6,7 @@ import { crossingCatalog, crossingId } from '../src/lib/crossing-art.ts';
 import { RailwayRenderPlan } from '../src/lib/railway-renderer.ts';
 import { roadMask, roadPreviewLayers, roadStyleMetadata, roadStyles } from '../src/lib/road-art.ts';
 import { roadExtensions } from '../src/lib/road-extensions.ts';
-import { clampRoadCarColor, roadCarAxis, roadCarColorLabel, roadCarModel, roadCarPreviewLayers, roadCarTitle, roadCars } from '../src/lib/road-cars.ts';
+import { clampRoadCarColor, roadCarAxis, roadCarCardColor, roadCarColorLabel, roadCarModel, roadCarPreviewLayers, roadCarTitle, roadCars } from '../src/lib/road-cars.ts';
 import { messages } from '../src/lib/localization.ts';
 import { TerrainScene } from '../src/lib/terrain-renderer.ts';
 import { validSnapshot } from '../src/lib/world-identity.ts';
@@ -250,4 +250,15 @@ Deno.test('the car ghost uses the quoted type, colour and road axis; removal and
   assert.deepEqual(roadCarPreviewLayers(catalog, preview, world, 0, voxel.position.z - 1), []);
   const layers = catalogPreviewLayers(catalog, car.reference.contributionId, undefined, undefined, undefined, 6);
   assert.deepEqual(layers.map(l => l.frame.selector), [{ color: 6, axis: 0 }]);
+});
+
+Deno.test('catalog cards draw the original cars in silver, where the tail lights show; the chosen colour still wins', () => {
+  for (const car of roadCars) {
+    const id = car.reference.contributionId;
+    assert.equal(roadCarCardColor(id), 2, car.name);
+    assert.deepEqual(car.swatches[2], [134, 136, 142], car.name);
+    assert.deepEqual(catalogPreviewLayers(catalog, id).map(l => l.frame.selector), [{ color: 2, axis: 0 }]);
+    assert.deepEqual(catalogPreviewLayers(catalog, id, undefined, undefined, undefined, 0).map(l => l.frame.selector), [{ color: 0, axis: 0 }]);
+  }
+  assert.equal(roadCarCardColor('{00000000-0000-0000-0000-000000000000}'), 0);
 });
