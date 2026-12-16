@@ -175,8 +175,8 @@ so those checks always run; the 0.4 and 0.6.2 cities stay untracked in `tmp/`. T
 real BinaryFormatter and SoapFormatter: structs inline and boxed, a hidden inherited field,
 an ISerializable `SetType` reference helper, jagged, rectangular, sparse and base64 arrays,
 Hashtable, cycles, NaN and ±infinity, char, decimal, `ulong.MaxValue`, DateTime and TimeSpan.
-These are controlled evidence for record and SOAP handling. The types are not ExAV's, and
-P10-02a builds ExAV-shaped shadow types.
+These are controlled evidence for record and SOAP handling. The types are not ExAV's. The
+ExAV-shaped Mono fixtures once planned for P10-02a were dropped (D7 amendment).
 
 `LegacySaveReaderTests` has 52 cases:
 - both fixtures decode, and the SOAP graph matches the binary one;
@@ -208,9 +208,10 @@ header of `generate.cs`. No browser spec applies (no UI change).
 
 ## Left for later steps
 
-- **P10-02a:** synthetic stable `.ftgd` fixtures written by a byte-exact round-trip NRBF
-  writer (owner decision, 16 December: no Mono shadow-type fixtures; SOAP is covered by the
-  owner's real `.ftgt`). The real `.ftgt` confirms that .NET Framework 2.0, like Mono, writes
+- **P10-02a / P10-07a:** P10-02a delivered the byte-exact round-trip NRBF writer
+  ([writer](web-parity-legacy-import-writer.md)). Synthetic stable `.ftgd` fixtures written
+  through it follow in P10-07a, after the importer (owner decisions, 16 December: no Mono
+  shadow-type fixtures; SOAP is covered by the owner's real `.ftgt`). The real `.ftgt` confirms that .NET Framework 2.0, like Mono, writes
   Station's hidden inherited `type` field twice under the one element name `<type>`.
 - **P10-03:** profile detection, the `.ftgd3`, FreeTrain Ex and original-FreeTrain rejections,
   and typing untyped SOAP scalars from declared field types.

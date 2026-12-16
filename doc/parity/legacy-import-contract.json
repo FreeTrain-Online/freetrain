@@ -93,9 +93,10 @@
       "decidedBy": "owner",
       "decidedOn": "2026-12-16",
       "title": "Stable runtime samples are a stretch goal",
-      "decision": "Real stable 2.1.1.12 samples become STRETCH-STABLE-SAVES. P10 covers the stable and SOAP profiles with labelled synthetic fixtures built with the local Mono 6.14 BinaryFormatter and SoapFormatter. Amended by the owner the same day, after the owner made a real 2.1.1.12 world saved as both .ftgd and .ftgt: the Mono shadow-type fixtures are dropped. The SOAP profile is covered by the real .ftgt; families that the real samples lack get synthetic stable .ftgd fixtures written by a test-only NRBF writer that first reproduces every real binary sample byte for byte. STRETCH-STABLE-SAVES stays open for those families.",
+      "decision": "Real stable 2.1.1.12 samples become STRETCH-STABLE-SAVES. P10 covers the stable and SOAP profiles with labelled synthetic fixtures built with the local Mono 6.14 BinaryFormatter and SoapFormatter. Amended by the owner the same day, after the owner made a real 2.1.1.12 world saved as both .ftgd and .ftgt: the Mono shadow-type fixtures are dropped. The SOAP profile is covered by the real .ftgt; families that the real samples lack get synthetic stable .ftgd fixtures written by a test-only NRBF writer that first reproduces every real binary sample byte for byte. STRETCH-STABLE-SAVES stays open for those families. Sequenced by the owner the same day, after P10-02a delivered the writer: the port-world exporter (tier 2) moves to P10-07a, after the importer exists, so that its fixtures are checked through the importer as they are made and it reuses the P10-05 identity index.",
       "owners": [
         "P10-02a",
+        "P10-07a",
         "P10-13"
       ]
     }
@@ -1078,5 +1079,5 @@
       "rule": "An omitted construction site drops its voxels, its clock timers and its completion; no structure is created."
     }
   ],
-  "reviewSha256": "9271ab2d1af74af3a2393cbe7061562587a2151372cf2e4e160a2ed301cbebdd"
+  "reviewSha256": "4a86de3a76e1bc23044c49850623f3bdd89711b2bf792b6164d7a6ab56e43e27"
 }

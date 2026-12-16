@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "slice": "P10-01",
-  "contractSha256": "9271ab2d1af74af3a2393cbe7061562587a2151372cf2e4e160a2ed301cbebdd",
+  "contractSha256": "4a86de3a76e1bc23044c49850623f3bdd89711b2bf792b6164d7a6ab56e43e27",
   "status": "offline-structural-measurement; base-only resolution; no conversion",
   "catalogs": {
     "bundled": "src/FreeTrain.Online.Content/bundled-v2.json",

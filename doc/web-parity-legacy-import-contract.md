@@ -57,7 +57,7 @@ the terrain and every object that resolves. The original file is never modified.
 | D4 | Current-format saves with missing packs or contributions use the same analyse → confirm → partial-load path. Retired formats stay rejected. | P10-08, P10-09 |
 | D5 | No retained save format or migrations until after the porting project (POST-SAVES). | P10-11 |
 | D6 | In scope: ExAV 0.4, 0.6.x and stable 2.1.1.12, as `.ftgd` or `.ftgt` in the `UC` wrapper. `.ftgd3` and FreeTrain Ex saves are rejected precisely. Original FreeTrain moves to STRETCH-OG-SAVES. **Amended the same day after IMPORT-F04:** BZ-wrapped files move to STRETCH-OG-SAVES too, and P10 rejects a `BZ` header with a message naming it. | P10-02, P10-03 |
-| D7 | Real stable samples are STRETCH-STABLE-SAVES. Stable and SOAP profiles use labelled synthetic fixtures built with Mono 6.14. **Amended the same day after the owner's real 2.1.1.12 samples:** the Mono fixtures are dropped; the real `.ftgt` covers SOAP, and a byte-exact round-trip NRBF writer makes stable `.ftgd` fixtures for the families the samples lack. | P10-02a, P10-13 |
+| D7 | Real stable samples are STRETCH-STABLE-SAVES. Stable and SOAP profiles use labelled synthetic fixtures built with Mono 6.14. **Amended the same day after the owner's real 2.1.1.12 samples:** the Mono fixtures are dropped; the real `.ftgt` covers SOAP, and a byte-exact round-trip NRBF writer makes stable `.ftgd` fixtures for the families the samples lack. **Sequenced the same day after P10-02a delivered the writer:** the port-world exporter moves to P10-07a, after the importer its gate needs. | P10-02a, P10-07a, P10-13 |
 
 ## Source findings
 
@@ -113,8 +113,8 @@ contribution reference in a sample to belong to a family, so an unlisted holder 
 fails the check.
 
 The family rows cover what the samples contain. Stable-only holders (other
-structure kinds, fences, stadium, other road styles) are added by P10-04 when P10-02a
-fixtures exercise them; the coverage check enforces that.
+structure kinds, fences, stadium, other road styles) are added by P10-04, and by P10-07a when its
+synthetic fixtures exercise them; the coverage check enforces that.
 
 **Construction sites (added 16 December 2026).** The owner's 2.1.1.12 buildings sample
 (`tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgd`, with its SOAP twin
@@ -151,7 +151,9 @@ stand-in formatters as SOAP evidence. P10-02a keeps two tiers. A test-only NRBF 
 must first reproduce every real binary sample (0.4, 0.6.2, 2.1.1.12) byte for byte. A
 port-world exporter then writes stable `.ftgd` fixtures through it for the families the
 real samples lack, with layouts copied from those samples. No synthetic `.ftgt` is made.
-STRETCH-STABLE-SAVES stays open for the missing families. The Mono-written P10-02 reader
+STRETCH-STABLE-SAVES stays open for the missing families. P10-02a delivered the writer
+([round-trip NRBF writer](web-parity-legacy-import-writer.md)); the owner then moved the
+exporter to P10-07a, after the importer. The Mono-written P10-02 reader
 fixtures in `tests/fixtures/legacy-reader/` stay as they are.
 
 ## Verification and reproduction

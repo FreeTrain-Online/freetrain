@@ -37,7 +37,7 @@ FALLBACK = 'OWNER-IMPORT-FALLBACK-2026-12-16'
 ROLE_COUNTS = {'writer': 9, 'callback': 7, 'repair': 2}
 ROLES = set(ROLE_COUNTS) | {'load-path', 'object-reference', 'resolution'}
 OUTCOMES = {'keep', 'omit', 'substitute-default-bell'}
-OWNERS = {f'P10-{i:02}' for i in range(1, 16)} | {'P10-02a'}
+OWNERS = {f'P10-{i:02}' for i in range(1, 16)} | {'P10-02a', 'P10-07a'}
 REFERENCE = 'freetrain.framework.plugin.Contribution+ReferenceImpl'
 # Owner samples are identified by hash; the path is only where to look for them.
 KNOWN_SAMPLES = {

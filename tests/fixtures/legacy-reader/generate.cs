@@ -1,7 +1,7 @@
 // P10-02 reader fixtures: one small object graph written by Mono 6.14's real BinaryFormatter
 // and SoapFormatter in ExAV's save layout ("UC", a one-element BGM array, then the world).
 // Controlled evidence for the inert reader's record and SOAP handling; the types are NOT
-// ExAV's (P10-02a builds ExAV-shaped shadow types). Regenerate:
+// ExAV's (the ExAV-shaped shadow types once planned for P10-02a were dropped). Regenerate:
 //   mcs -r:System.Runtime.Serialization.Formatters.Soap.dll generate.cs -out:/tmp/generate.exe
 //   mono /tmp/generate.exe .
 using System;

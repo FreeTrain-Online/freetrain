@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "slice": "P10-02a",
+  "writer": "scripts/parity_nrbf_writer.py",
+  "status": "test-only lossless NRBF codec; every real binary sample re-encodes byte for byte",
+  "samples": [
+    {
+      "label": "exav-0.4",
+      "localPath": "tmp/000-001-sample-save/データ０１.ftgd",
+      "sampleSha256": "35b24fae1b40e5004ca46e9968dd34f3da61d5e6009f8ea1b4f60d256a7b9313",
+      "sampleBytes": 23584925,
+      "roundTrip": "byte-exact",
+      "reencodedSha256": "35b24fae1b40e5004ca46e9968dd34f3da61d5e6009f8ea1b4f60d256a7b9313",
+      "trailingBytes": 0,
+      "recordKinds": {
+        "ArrayRecord15": 31,
+        "ArrayRecord16": 728,
+        "ArrayRecord7": 6070,
+        "Boxed": 151,
+        "ClassRecord1": 25122,
+        "ClassRecord4": 315,
+        "ClassRecord5": 129,
+        "Library": 11,
+        "Null": 1202205,
+        "NullRun256": 5919,
+        "Ref": 47796,
+        "StringRecord": 972
+      }
+    },
+    {
+      "label": "exav-0.6.2",
+      "localPath": "tmp/チョココロネB400x600x16.ftgd",
+      "sampleSha256": "8991dbba1b2f73c14eb921e3dcb4a69d2bce26e45d81c5e318bc19c20e061263",
+      "sampleBytes": 10119231,
+      "roundTrip": "byte-exact",
+      "reencodedSha256": "8991dbba1b2f73c14eb921e3dcb4a69d2bce26e45d81c5e318bc19c20e061263",
+      "trailingBytes": 0,
+      "recordKinds": {
+        "ArrayRecord15": 2,
+        "ArrayRecord16": 183,
+        "ArrayRecord7": 66067,
+        "Boxed": 10,
+        "ClassRecord1": 128357,
+        "ClassRecord4": 28,
+        "ClassRecord5": 54,
+        "Library": 4,
+        "Null": 531777,
+        "NullRun256": 61509,
+        "Ref": 194900,
+        "StringRecord": 388
+      }
+    },
+    {
+      "label": "exav-2.1.1.12",
+      "localPath": "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd",
+      "sampleSha256": "1465fdca1a29773356307e6bea503cb4eab88fc11a5ab4e96838f0f16da00c55",
+      "sampleBytes": 446412,
+      "roundTrip": "byte-exact",
+      "reencodedSha256": "1465fdca1a29773356307e6bea503cb4eab88fc11a5ab4e96838f0f16da00c55",
+      "trailingBytes": 0,
+      "recordKinds": {
+        "ArrayRecord15": 6,
+        "ArrayRecord16": 200,
+        "ArrayRecord7": 206,
+        "Boxed": 19,
+        "ClassRecord1": 5879,
+        "ClassRecord4": 53,
+        "ClassRecord5": 78,
+        "Library": 4,
+        "Null": 5045,
+        "NullRun256": 180,
+        "Ref": 7115,
+        "StringRecord": 429
+      }
+    },
+    {
+      "label": "exav-2.1.1.12-buildings",
+      "localPath": "tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgd",
+      "sampleSha256": "15da9b28bb00055359ffaff54177716614b94b1f18f4dc0af54117cfed81b9fd",
+      "sampleBytes": 501051,
+      "roundTrip": "byte-exact",
+      "reencodedSha256": "15da9b28bb00055359ffaff54177716614b94b1f18f4dc0af54117cfed81b9fd",
+      "trailingBytes": 0,
+      "recordKinds": {
+        "ArrayRecord15": 156,
+        "ArrayRecord16": 206,
+        "ArrayRecord7": 408,
+        "Boxed": 72,
+        "ClassRecord1": 6730,
+        "ClassRecord4": 115,
+        "ClassRecord5": 90,
+        "Library": 5,
+        "Null": 5829,
+        "NullRun256": 370,
+        "Ref": 9178,
+        "StringRecord": 520
+      }
+    }
+  ],
+  "layoutComparison": {
+    "baseline": "exav-0.4",
+    "stable": [
+      "exav-2.1.1.12",
+      "exav-2.1.1.12-buildings"
+    ],
+    "sharedTypes": 90,
+    "identical": 76,
+    "differing": [
+      {
+        "type": "System.DelegateSerializationHolder",
+        "kind": "runtime-type",
+        "explanation": "target0 names the class of the first delegate target written (SubsidiaryCompany in 0.4, FatPlatform in stable)",
+        "members": [
+          {
+            "name": "target0",
+            "baseline": [
+              4,
+              "freetrain.world.subsidiaries.SubsidiaryCompany"
+            ],
+            "stable": [
+              4,
+              "freetrain.world.rail.FatPlatform"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "freetrain.finance.stock.Economy",
+        "kind": "field",
+        "explanation": "stable adds repeatHandlerMajorUpdateEvent and repeatHandlerMinorUpdateEvent (0.4 and 0.6 lack the repeat handles)",
+        "added": [
+          "repeatHandlerMajorUpdateEvent",
+          "repeatHandlerMinorUpdateEvent"
+        ],
+        "removed": [],
+        "renamedOrReordered": false
+      },
+      {
+        "type": "freetrain.world.World+StationCollection",
+        "kind": "field",
+        "explanation": "stable drops the OnStationConstruction event field",
+        "added": [],
+        "removed": [
+          "OnStationConstruction"
+        ],
+        "renamedOrReordered": false
+      },
+      {
+        "type": "freetrain.world.accounting.TransactionHistory",
+        "kind": "field",
+        "explanation": "stable adds yesterday, lastmonth, lastyear, dayAgo and monthAgo (the [OnDeserialized] repair defaults them)",
+        "added": [
+          "yesterday",
+          "lastmonth",
+          "lastyear",
+          "dayAgo",
+          "monthAgo"
+        ],
+        "removed": [],
+        "renamedOrReordered": false
+      },
+      {
+        "type": "freetrain.world.accounting.TransactionHistory+Recorder",
+        "kind": "field",
+        "explanation": "stable adds _yesterdayTotal, _lastmonthTotal, _lastyearTotal, _dayAgoTotal and _monthAgoTotal",
+        "added": [
+          "_yesterdayTotal",
+          "_lastmonthTotal",
+          "_lastyearTotal",
+          "_dayAgoTotal",
+          "_monthAgoTotal"
+        ],
+        "removed": [],
+        "renamedOrReordered": false
+      },
+      {
+        "type": "freetrain.world.rail.FatPlatform",
+        "kind": "field",
+        "explanation": "stable adds the inherited Platform+repeatHandler",
+        "added": [
+          "Platform+repeatHandler"
+        ],
+        "removed": [],
+        "renamedOrReordered": false
+      },
+      {
+        "type": "freetrain.world.rail.Station",
+        "kind": "field",
+        "explanation": "stable adds repeatHandler1, repeatHandler24, repeatHandler1just, repeatHandler24just and speciallisteners; drops OnStationChanged",
+        "added": [
+          "repeatHandler1",
+          "repeatHandler24",
+          "repeatHandler1just",
+          "repeatHandler24just",
+          "speciallisteners"
+        ],
+        "removed": [
+          "OnStationChanged"
+        ],
+        "renamedOrReordered": false
+      },
+      {
+        "type": "freetrain.world.rail.Train",
+        "kind": "field",
+        "explanation": "stable adds boughtThisTrain",
+        "added": [
+          "boughtThisTrain"
+        ],
+        "removed": [],
+        "renamedOrReordered": false
+      },
+      {
+        "type": "freetrain.world.rail.TrainGroup",
+        "kind": "runtime-type",
+        "explanation": "controller is a DelegationTrainControllerImpl reference in 0.4 and null in stable, so stable records the declared TrainController",
+        "members": [
+          {
+            "name": "controller",
+            "baseline": [
+              4,
+              "freetrain.world.rail.DelegationTrainControllerImpl+ReferenceImpl"
+            ],
+            "stable": [
+              4,
+              "freetrain.world.rail.TrainController"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "freetrain.world.rail.TransportLog",
+        "kind": "field",
+        "explanation": "lastweek is renamed lastweekperday",
+        "added": [
+          "lastweekperday"
+        ],
+        "removed": [
+          "lastweek"
+        ],
+        "renamedOrReordered": false
+      },
+      {
+        "type": "freetrain.world.structs.ConstructionSite",
+        "kind": "runtime-type",
+        "explanation": "completionHandler is null in 0.4 (declared EventHandler) and a delegate in stable (DelegateSerializationHolder)",
+        "members": [
+          {
+            "name": "completionHandler",
+            "baseline": [
+              3,
+              "System.EventHandler"
+            ],
+            "stable": [
+              3,
+              "System.DelegateSerializationHolder"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "freetrain.world.structs.PThreeDimStructure+VoxelImpl",
+        "kind": "runtime-type",
+        "explanation": "owner names the first structure written (Station in 0.4, Commercial in stable)",
+        "members": [
+          {
+            "name": "owner",
+            "baseline": [
+              4,
+              "freetrain.world.rail.Station"
+            ],
+            "stable": [
+              4,
+              "freetrain.world.structs.Commercial"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "freetrain.world.structs.StationListenerImpl",
+        "kind": "field",
+        "explanation": "stable adds XYSize and ZSize",
+        "added": [
+          "XYSize",
+          "ZSize"
+        ],
+        "removed": [],
+        "renamedOrReordered": false
+      },
+      {
+        "type": "freetrain.world.terrain.MountainVoxel",
+        "kind": "field",
+        "explanation": "treePrice widens from Int32 to Int64 (pinned stable source: private long treePrice)",
+        "members": [
+          {
+            "name": "treePrice",
+            "baseline": [
+              0,
+              8
+            ],
+            "stable": [
+              0,
+              9
+            ]
+          }
+        ]
+      }
+    ],
+    "baselineOnly": [
+      "System.Drawing.Point",
+      "System.Drawing.Size",
+      "freetrain.contributions.road.AbstractRoadContributionImpl+RoadImpl",
+      "freetrain.framework.graphics.Picture+ReferenceImpl",
+      "freetrain.framework.graphics.SimpleSprite",
+      "freetrain.world.CarState+Outside",
+      "freetrain.world.Cube",
+      "freetrain.world.development.SearchPlan",
+      "freetrain.world.development.SearchPlan+Phase",
+      "freetrain.world.land.StaticLandVoxel",
+      "freetrain.world.land.creek.eikichiya.CreekVoxel",
+      "freetrain.world.land.creek.eikichiya.Dir",
+      "freetrain.world.rail.BridgePierVoxel+DefaultImpl",
+      "freetrain.world.rail.BridgeRailContributionImpl+BridgeRail",
+      "freetrain.world.rail.JunctionRailRoad",
+      "freetrain.world.rail.JunctionRoute",
+      "freetrain.world.rail.RailStationaryStructure",
+      "freetrain.world.rail.RailStationaryStructure+StationaryVoxel",
+      "freetrain.world.rail.SlopeEntity",
+      "freetrain.world.rail.SlopeRailRoad",
+      "freetrain.world.rail.SlopeRailRoad+SlopeFillerVoxel",
+      "freetrain.world.rail.SlopeRailRoad+SlopeSupportVoxel",
+      "freetrain.world.rail.StealSupportedRailContributionImpl+RailImpl",
+      "freetrain.world.rail.ThinPlatform",
+      "freetrain.world.rail.ThinPlatform+PassagewayPlatform",
+      "freetrain.world.rail.ThinPlatform+PlainPlatform+ReferenceImpl",
+      "freetrain.world.rail.ThinPlatform+RailRoadImpl",
+      "freetrain.world.rail.ThinPlatform+StairPlatform",
+      "freetrain.world.rail.TunnelRailContributionImpl+TunnelRail",
+      "freetrain.world.rail.garage.TrainGarageContributionImpl+GarageRail",
+      "freetrain.world.rail.pole.ElectricPole",
+      "freetrain.world.rail.signal.SignalRailRoad",
+      "freetrain.world.rail.tattc.AdvJunctionRule",
+      "freetrain.world.rail.tattc.AdvStationRule",
+      "freetrain.world.rail.tattc.AdvancedStationHandler",
+      "freetrain.world.rail.tattc.AdvancedStationHandler+RuleCollection",
+      "freetrain.world.rail.tattc.FixedDurationStationHandler",
+      "freetrain.world.rail.tattc.Junction",
+      "freetrain.world.rail.tattc.Junction+RuleCollection",
+      "freetrain.world.rail.tattc.PassStationHandler",
+      "freetrain.world.rail.tattc.StationAction",
+      "freetrain.world.rail.tattc.TATTrainController",
+      "freetrain.world.road.MajorRoadType",
+      "freetrain.world.road.RoadPattern",
+      "freetrain.world.road.RoadStyle",
+      "freetrain.world.road.SidewalkType",
+      "freetrain.world.terrain.terrace.TerraceVoxel"
+    ],
+    "stableOnly": [
+      "freetrain.framework.plugin.generic.MultiSelectorController+CompletionHandler",
+      "freetrain.world.accounting.TransactionHistory+DayAgoTransactionSummary",
+      "freetrain.world.accounting.TransactionHistory+LastMonthTransactionSummary",
+      "freetrain.world.accounting.TransactionHistory+LastYearTransactionSummary",
+      "freetrain.world.accounting.TransactionHistory+MonthAgoTransactionSummary",
+      "freetrain.world.accounting.TransactionHistory+YesterdayTransactionSummary",
+      "freetrain.world.rail.SpeedLimit",
+      "freetrain.world.rail.Station+SpecialListenerSet"
+    ]
+  }
+}
