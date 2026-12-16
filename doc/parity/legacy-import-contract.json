@@ -1,0 +1,1037 @@
+{
+  "schemaVersion": 1,
+  "slice": "P10-01",
+  "reviewedOn": "2026-12-16",
+  "status": "source-contract-specified",
+  "runtimeStatus": "unimplemented",
+  "authority": {
+    "sourceId": "exav-883cf7d-trunk",
+    "revision": "883cf7d81cf49db25ff38cd3a25d0f140afe31a0",
+    "subtree": "trunk",
+    "engineVersion": "2.1.1.12",
+    "pluginFamily": "V2"
+  },
+  "ownerDirection": {
+    "id": "OWNER-IMPORT-FALLBACK-2026-12-16",
+    "decidedBy": "owner",
+    "decidedOn": "2026-12-16",
+    "classification": "port-addition",
+    "exavBehavior": "Contribution+ReferenceImpl.GetRealObject throws SerializationException on the first contribution ID that PluginManager.getContribution does not know. The whole load aborts and names only that ID.",
+    "portBehavior": "Import never fails only because plugins or assets are missing. It analyses first, lists every unmatched plugin, and after the Owner confirms it builds a world with the terrain and every object that resolves against the installed lineup. The original file is never modified.",
+    "pins": [
+      "contribution-writer",
+      "contribution-lookup"
+    ]
+  },
+  "decisions": [
+    {
+      "id": "OWNER-IMPORT-D1",
+      "decidedBy": "owner",
+      "decidedOn": "2026-12-16",
+      "title": "Fallback depth: omit every unmatched object",
+      "decision": "Every object whose contribution does not resolve is omitted. The one stand-in is the departure bell: an unknown bell becomes the bundled default bell {9B087AEA-6E9C-48cd-A1F3-1B774500752E} and is reported as substituted. Track is not plugin content and is always kept; an omitted signal or electric pole removes only the signal or pole and leaves plain track.",
+      "owners": [
+        "P10-05",
+        "P10-06"
+      ]
+    },
+    {
+      "id": "OWNER-IMPORT-D2",
+      "decidedBy": "owner",
+      "decidedOn": "2026-12-16",
+      "title": "Metadata-only legacy identity index",
+      "decision": "The default build ships an index from contribution IDs, including generated-ID forms, to plugin directory, title, author and origin suite. Sources: bundled, V2 non-free (450 manifests), historical PluginsExtra (228) and V1 (436). Naming non-free plugins is approved. No art or other content.",
+      "owners": [
+        "P10-05"
+      ]
+    },
+    {
+      "id": "OWNER-IMPORT-D3",
+      "decidedBy": "owner",
+      "decidedOn": "2026-12-16",
+      "title": "The report is not persisted",
+      "decision": "After import a popup shows the report as plain text in a read-only textarea for copying. No download, no save-format change, no Installed plugins entry.",
+      "owners": [
+        "P10-07",
+        "P10-09"
+      ]
+    },
+    {
+      "id": "OWNER-IMPORT-D4",
+      "decidedBy": "owner",
+      "decidedOn": "2026-12-16",
+      "title": "Modern saves use the same partial-load path",
+      "decision": "A current-format save that needs an optional pack or contribution the server lacks is analysed, its missing list shown, the Owner confirms, and what resolves is loaded. Retired save formats are still rejected.",
+      "owners": [
+        "P10-08",
+        "P10-09"
+      ]
+    },
+    {
+      "id": "OWNER-IMPORT-D5",
+      "decidedBy": "owner",
+      "decidedOn": "2026-12-16",
+      "title": "No retained save format yet",
+      "decision": "The current-format-only policy continues through parity. Format retention and a migration chain wait until the porting project ends (POST-SAVES).",
+      "owners": [
+        "P10-11"
+      ]
+    },
+    {
+      "id": "OWNER-IMPORT-D6",
+      "decidedBy": "owner",
+      "decidedOn": "2026-12-16",
+      "title": "Profiles in scope",
+      "decision": "ExAV 0.4, 0.6.x and stable 2.1.1.12, as .ftgd (binary) or .ftgt (SOAP) in the UC wrapper. ALPHA3 .ftgd3 and FreeTrain Ex saves are rejected with a precise message. Original FreeTrain saves move to STRETCH-OG-SAVES. Amended by the owner the same day after IMPORT-F04: BZ-wrapped files also move to STRETCH-OG-SAVES, and P10 rejects a BZ header with a precise message naming it.",
+      "owners": [
+        "P10-02",
+        "P10-03"
+      ]
+    },
+    {
+      "id": "OWNER-IMPORT-D7",
+      "decidedBy": "owner",
+      "decidedOn": "2026-12-16",
+      "title": "Stable runtime samples are a stretch goal",
+      "decision": "Real stable 2.1.1.12 samples become STRETCH-STABLE-SAVES. P10 covers the stable and SOAP profiles with labelled synthetic fixtures built with the local Mono 6.14 BinaryFormatter and SoapFormatter.",
+      "owners": [
+        "P10-02a",
+        "P10-13"
+      ]
+    }
+  ],
+  "sourcePins": [
+    {
+      "id": "load-game-dialog",
+      "role": "load-path",
+      "path": "core/framework/MainWindow.cs",
+      "symbol": "MainWindow.loadGame()",
+      "lines": [
+        1263,
+        1281
+      ],
+      "anchors": [
+        "saveIfNecessary()",
+        "loadGame( getFormatter(file), file.OpenRead() );",
+        "mruMenu.addFile(file);"
+      ],
+      "review": "Open asks to save the current game, then loads the chosen file. loadGame(FileInfo) adds the file to the MRU list after the inner load returns, including when it failed.",
+      "sha256": "9e65046d7c1c8407662b810b99b255074f18ac2246b6f8f7166cea650e0004b2",
+      "excerptSha256": "5d01f82e184974f9949b34b04a81b35ba64f11a834d6f54adde13b7f2110462d"
+    },
+    {
+      "id": "get-formatter",
+      "role": "load-path",
+      "path": "core/framework/MainWindow.cs",
+      "symbol": "MainWindow.getFormatter",
+      "lines": [
+        1283,
+        1291
+      ],
+      "anchors": [
+        "fi.Extension.Equals(\".ftgd\")",
+        "BinaryFormatter()",
+        "SoapFormatter()"
+      ],
+      "review": "The formatter is chosen by a case-sensitive extension test: exactly \".ftgd\" is binary, every other extension is SOAP.",
+      "sha256": "9e65046d7c1c8407662b810b99b255074f18ac2246b6f8f7166cea650e0004b2",
+      "excerptSha256": "bc9ad8f94b5b855e6c2da5a26dd2ba325acd8e4a0ab13d70973fa086886e6600"
+    },
+    {
+      "id": "load-game-stream",
+      "role": "load-path",
+      "path": "core/framework/MainWindow.cs",
+      "symbol": "MainWindow.loadGame(IFormatter, Stream)",
+      "lines": [
+        1294,
+        1314
+      ],
+      "anchors": [
+        "if( b1=='B' && b2=='Z' ) {",
+        "#region YZ_20081119_DELETED",
+        "//\tstream = new BZip2InputStream(stream);",
+        "setWorld( World.load(f,stream) );",
+        "ErrorMessageBox.show(this,\"ロードエラー\",e);"
+      ],
+      "review": "Two header bytes are consumed. 'BZ' is recognised but its decompressor is commented out, so a BZ file reaches the formatter still compressed. The world is replaced only after both graphs deserialize; any exception shows the load-error box and keeps the current world.",
+      "sha256": "9e65046d7c1c8407662b810b99b255074f18ac2246b6f8f7166cea650e0004b2",
+      "excerptSha256": "6559a7fd9f079c065bfa70fcf652506f6dfa9134e1d5acd302a1b703d3208312"
+    },
+    {
+      "id": "save-game",
+      "role": "load-path",
+      "path": "core/framework/MainWindow.cs",
+      "symbol": "MainWindow.saveGame(FileInfo)",
+      "lines": [
+        1248,
+        1259
+      ],
+      "anchors": [
+        "file.OpenWrite();",
+        "stream.WriteByte((byte)'U');",
+        "stream.WriteByte((byte)'C');",
+        "//\t\t\tstream.WriteByte((byte)'B');"
+      ],
+      "review": "The writer emits 'UC' and the two graphs. BZ and GZip output are commented out. File.OpenWrite does not truncate, so saving over a longer file leaves its old tail after the new graphs.",
+      "sha256": "9e65046d7c1c8407662b810b99b255074f18ac2246b6f8f7166cea650e0004b2",
+      "excerptSha256": "192d45f20fc8f291a441dfb1fff938c2d3805f9bd227cbd94f06465d8f1aedc7"
+    },
+    {
+      "id": "world-load",
+      "role": "load-path",
+      "path": "core/world/World.cs",
+      "symbol": "World.load / World.save",
+      "lines": [
+        645,
+        663
+      ],
+      "anchors": [
+        "f.Binder = new PluginSerializationBinder();",
+        "Core.bgmManager.currentBGM = ((BGMContribution[])f.Deserialize(stream))[0];",
+        "return (World)f.Deserialize(stream);",
+        "new BGMContribution[]{Core.bgmManager.currentBGM}"
+      ],
+      "review": "A file is two formatter graphs: a one-element BGMContribution array (the current BGM, possibly null) and the World. Loading installs the plugin binder and sets the current BGM as a side effect.",
+      "sha256": "2d446eddb4c3ceee24334b3ffe29e8f227ac4bec96f781eed6ff2fb2293ee0d2",
+      "excerptSha256": "efbbf12d10dbc8f989551e274149a74c156cd639f06fc12809db8ebeb031cf6d"
+    },
+    {
+      "id": "binder",
+      "role": "load-path",
+      "path": "core/framework/plugin/PluginSerializationBinder.cs",
+      "symbol": "PluginSerializationBinder.BindToType",
+      "lines": [
+        12,
+        33
+      ],
+      "anchors": [
+        "t = Type.GetType(typeName);",
+        "foreach( Contribution cont in Core.plugins.publicContributions ) {",
+        "t = asm.GetType(typeName);",
+        "return null;"
+      ],
+      "review": "The supplied assembly name is ignored. The type name is tried in the loaded core, then in each assembly that owns a public contribution. Not found returns null and the formatter fails.",
+      "sha256": "dac95cfaf85c6b7e1c02aa1fa23f4b668372cef904651b6d191000bb99ea0177",
+      "excerptSha256": "2d42cd607c409cf1b57d2e2849e30e52da63f621db3a1e0dd0e5405ba582eb9c"
+    },
+    {
+      "id": "contribution-lookup",
+      "role": "resolution",
+      "path": "core/framework/plugin/PluginManager.cs",
+      "symbol": "PluginManager.getContribution",
+      "lines": [
+        484,
+        489
+      ],
+      "anchors": [
+        "public Contribution getContribution( string id ) {",
+        "return (Contribution)contributionMap[id];"
+      ],
+      "review": "A plain map lookup by exact ID; unknown IDs give null. No aliasing or generated-ID normalization.",
+      "sha256": "a5b7951d8929307560bd41e8b7f21715f9825c5842006a39b2f77f27b54b2f30",
+      "excerptSha256": "6974b275e471a1d1bd5aa1619d13b9aca89e1f7f5a5758c844f311c07483a05f"
+    },
+    {
+      "id": "picture-lookup",
+      "role": "resolution",
+      "path": "core/framework/graphics/PictureManager.cs",
+      "symbol": "PictureManager.get",
+      "lines": [
+        38,
+        43
+      ],
+      "anchors": [
+        "public static Picture get( string id ) {",
+        "throw new GraphicsException(\"unable to find picture of \"+id);"
+      ],
+      "review": "An unknown picture ID throws GraphicsException and aborts the load.",
+      "sha256": "7d02b98ba2afb261f2946f69dc674259351735f38fdb9e002c036348435c0662",
+      "excerptSha256": "0309f2c3c41ca180801673e77f059573ad063fad60614af3dd9118004c2acd7a"
+    },
+    {
+      "id": "contribution-writer",
+      "role": "writer",
+      "path": "core/framework/plugin/Contribution.cs",
+      "symbol": "Contribution.GetObjectData + ReferenceImpl",
+      "lines": [
+        124,
+        141
+      ],
+      "anchors": [
+        "public virtual void GetObjectData( SerializationInfo info, StreamingContext context) {",
+        "info.AddValue(\"id\",id);",
+        "object o = Core.plugins.getContribution(id);",
+        "throw new SerializationException("
+      ],
+      "review": "Every contribution is written by reference as its ID string. Reading resolves the ID through the plugin manager and throws on the first unknown ID.",
+      "sha256": "caa7bba70deaf8ef3fcaf3a86c4a630a4c420aa267657e5b65eb4e28051a2e93",
+      "excerptSha256": "6779e52e72e5b57e00879f95720edc17b7d389a4b67eb73a470914045f88bd82"
+    },
+    {
+      "id": "picture-writer",
+      "role": "writer",
+      "path": "core/framework/graphics/Picture.cs",
+      "symbol": "Picture.GetObjectData + ReferenceImpl",
+      "lines": [
+        192,
+        203
+      ],
+      "anchors": [
+        "public void GetObjectData( SerializationInfo info, StreamingContext context) {",
+        "info.AddValue(\"id\",id);",
+        "return PictureManager.get(id);"
+      ],
+      "review": "Pictures are written by ID and resolved through PictureManager.get.",
+      "sha256": "0e800db191ac4b167c5f1e2fcb69d361658555b8ada8506e77f5521fe69a8d9c",
+      "excerptSha256": "b775023e886840a63cd5dde7bd290dcc0d425dc8a14f3c91656d7080664abb54"
+    },
+    {
+      "id": "direction-writer",
+      "role": "writer",
+      "path": "core/world/Direction.cs",
+      "symbol": "Direction.GetObjectData + ReferenceImpl",
+      "lines": [
+        154,
+        165
+      ],
+      "anchors": [
+        "info.AddValue(\"index\",index);",
+        "return Direction.get(index);"
+      ],
+      "review": "Directions are singletons written by index 0-7.",
+      "sha256": "53bc4122b0df7c8c5f4909cc2982f1474354c4ab91efe049f2c316510069ec96",
+      "excerptSha256": "41df2d17bc50cbdfd190507baa964310af89ce6c75a467b066b93b813b634983"
+    },
+    {
+      "id": "rail-pattern-writer",
+      "role": "writer",
+      "path": "core/world/rail/RailPattern.cs",
+      "symbol": "RailPattern.GetObjectData + ReferenceImpl",
+      "lines": [
+        293,
+        314
+      ],
+      "anchors": [
+        "info.AddValue(\"id\",id);",
+        "foreach( RailPattern rp in singlePatterns )",
+        "foreach( RailPattern rp in slopeUGPatterns )",
+        "Debug.Assert(false);",
+        "return null;"
+      ],
+      "review": "Rail patterns are engine singletons written by numeric ID and searched in the single, junction, slope and underground-slope tables. An unknown ID returns null after a debug assertion.",
+      "sha256": "f7e54db7291c3b2a1e31b766bf0afc1351bc6298b02e959b217a6f234ef5ef2a",
+      "excerptSha256": "7a0726d76a50261a5fadb141ab96e6eb398255d93a51aa59e7ce04d9b3f0e77a"
+    },
+    {
+      "id": "simple-controller-writer",
+      "role": "writer",
+      "path": "core/world/rail/SimpleTrainControllerImpl.cs",
+      "symbol": "SimpleTrainControllerImpl.GetObjectData + ReferenceImpl",
+      "lines": [
+        51,
+        59
+      ],
+      "anchors": [
+        "info.SetType(typeof(ReferenceImpl));",
+        "return theInstance;"
+      ],
+      "review": "Singleton controller written as a type marker.",
+      "sha256": "436ef3578c8f972175572970701d388f2e17fa8b1e14f78180e1bc9961aaafbc",
+      "excerptSha256": "13fe902622fb70e0344b3da245c33083cf2f78ef08b98d051e34450b9dbc94dc"
+    },
+    {
+      "id": "delegation-controller-writer",
+      "role": "writer",
+      "path": "core/world/rail/DelegationTrainControllerImpl.cs",
+      "symbol": "DelegationTrainControllerImpl.GetObjectData + ReferenceImpl",
+      "lines": [
+        57,
+        65
+      ],
+      "anchors": [
+        "info.SetType(typeof(ReferenceImpl));",
+        "return theInstance;"
+      ],
+      "review": "Singleton default controller written as a type marker.",
+      "sha256": "8f092209729a8b885660a9610e18f05e1654bf6cb537dbfa5d17727d31db0e9f",
+      "excerptSha256": "13fe902622fb70e0344b3da245c33083cf2f78ef08b98d051e34450b9dbc94dc"
+    },
+    {
+      "id": "plain-platform-writer",
+      "role": "writer",
+      "path": "core/world/rail/ThinPlatform.cs",
+      "symbol": "ThinPlatform+PlainPlatform.GetObjectData + ReferenceImpl",
+      "lines": [
+        264,
+        270
+      ],
+      "anchors": [
+        "public void GetObjectData( SerializationInfo info, StreamingContext context) {",
+        "public object GetRealObject(StreamingContext context) { return plainPlatform; }"
+      ],
+      "review": "The plain thin-platform outlook is a singleton written as a type marker.",
+      "sha256": "e21e713eb3e5697c2722fdbef3c1daf048a023398992bdd741aef4cc1b54f412",
+      "excerptSha256": "f40bf9976f32194cf145f1737733b968f7b4fea69173fad1a0d54b73626bf09b"
+    },
+    {
+      "id": "population-writer",
+      "role": "writer",
+      "path": "core/contributions/population/PersistentPopulation.cs",
+      "symbol": "PersistentPopulation.GetObjectData + SerializationHelper",
+      "lines": [
+        56,
+        71
+      ],
+      "anchors": [
+        "info.SetType(typeof(SerializationHelper));",
+        "info.AddValue(\"reference\",resolver);",
+        "return reference;"
+      ],
+      "review": "A persistent population is written as its resolver, which for structures is StructureContribution+PopulationReferenceImpl (the owning contribution ID).",
+      "sha256": "44c2f42d55fd31edbb937ba8c221efebd31eaf2f5bed65335b7e02d0a5c8b9aa",
+      "excerptSha256": "2bb36cce87e32adcd5388d8ebafcdd9f1bb63575918ab958e8bbf63085bbb791"
+    },
+    {
+      "id": "temp-bgm-writer",
+      "role": "writer",
+      "path": "core/framework/BGMManager.cs",
+      "symbol": "BGMManager+TempBGMContribution.GetObjectData + ReferenceImpl",
+      "lines": [
+        129,
+        139
+      ],
+      "anchors": [
+        "info.AddValue(\"fileName\",fileName);",
+        "return new TempBGMContribution(fileName);"
+      ],
+      "review": "A BGM chosen from the local file system is written as its file name and recreated from that path on load.",
+      "sha256": "33edb1399a7c695e5022aecc0dcc9b9d80d4df2d60a191125282853986f4ef90",
+      "excerptSha256": "78814f9d85ab079e1ef55d3209a896b132884cd983782a4243f190fbd066334e"
+    },
+    {
+      "id": "unplaced-car-reference",
+      "role": "object-reference",
+      "path": "core/world/CarState.cs",
+      "symbol": "CarState+Unplaced.GetRealObject",
+      "lines": [
+        73,
+        79
+      ],
+      "anchors": [
+        "public class Unplaced : CarState, IObjectReference",
+        "return theInstance;"
+      ],
+      "review": "Singleton car state without a custom writer.",
+      "sha256": "c68ad252be432207df5f59b551b5dced074fc80d07ea9cd526e30f5c3787999e",
+      "excerptSha256": "68404a5a7d994b8662b963f9bb73297f55eac297078e5333ddbae87c8dc50374"
+    },
+    {
+      "id": "null-sprite-reference",
+      "role": "object-reference",
+      "path": "core/framework/graphics/NullSprite.cs",
+      "symbol": "NullSprite.GetRealObject",
+      "lines": [
+        12,
+        28
+      ],
+      "anchors": [
+        "public class NullSprite : Sprite, IObjectReference",
+        "return theInstance;"
+      ],
+      "review": "Singleton empty sprite without a custom writer.",
+      "sha256": "7d9c8ea05f7c28160ab692154283c762702e1fb4dd4e5e83658046b63a94d99d",
+      "excerptSha256": "7cc1320a708b32f95d3ea14c7b7ceba87bfec8ae33da88fee2bb9dc30d3102f5"
+    },
+    {
+      "id": "population-reference",
+      "role": "object-reference",
+      "path": "core/contributions/common/StructureContribution.cs",
+      "symbol": "StructureContribution+PopulationReferenceImpl.GetRealObject",
+      "lines": [
+        155,
+        161
+      ],
+      "anchors": [
+        "internal sealed class PopulationReferenceImpl : IObjectReference {",
+        "return ((StructureContribution)PluginManager.theInstance.getContribution(id)).population;"
+      ],
+      "review": "Resolves a structure's population through its contribution ID without a null check: an unknown ID fails with NullReferenceException instead of the contribution message.",
+      "sha256": "215c5e2732eb95076116dda6302a2749947d8144bcea5144b2ca336a5b3547db",
+      "excerptSha256": "d7b92ddce26a5462d92120a7f4de08d6f3661dfee20238230f888888261e67cf"
+    },
+    {
+      "id": "world-callback",
+      "role": "callback",
+      "path": "core/world/World.cs",
+      "symbol": "World.OnDeserialization",
+      "lines": [
+        640,
+        643
+      ],
+      "anchors": [
+        "public void OnDeserialization( object sender ) {",
+        "voxelOutlookListeners = new ArrayList();"
+      ],
+      "review": "Recreates the non-serialized voxel outlook listener list.",
+      "sha256": "2d446eddb4c3ceee24334b3ffe29e8f227ac4bec96f781eed6ff2fb2293ee0d2",
+      "excerptSha256": "ce0279ac8ec354cb152108247ba955fb5f3d93d469b58eeaa7622e3eecc96470"
+    },
+    {
+      "id": "station-callback",
+      "role": "callback",
+      "path": "core/world/rail/Station.cs",
+      "symbol": "Station.OnDeserialization",
+      "lines": [
+        490,
+        492
+      ],
+      "anchors": [
+        "public void OnDeserialization(object sender) {",
+        "stationChangeListeners = new StationChangeListener();"
+      ],
+      "review": "Recreates the non-serialized station change listener set.",
+      "sha256": "583af2748ca5ebdbaa1a850010d5bea09cad7f74eef353177385a96ef172c1fb",
+      "excerptSha256": "877f87854fabdec1c85cd7b3fc0c5d00ecdb527bc02ab3e06aa9b4b8acde4538"
+    },
+    {
+      "id": "train-callback",
+      "role": "callback",
+      "path": "core/world/rail/Train.cs",
+      "symbol": "Train.OnDeserialization",
+      "lines": [
+        72,
+        74
+      ],
+      "anchors": [
+        "public void OnDeserialization( object sender ) {",
+        "calcNextTrainCarState = new CalcNextTrainCarState(this);"
+      ],
+      "review": "Recreates the train's car-state calculator.",
+      "sha256": "0130739ef685f252a8e1cd639fcf6d0908d3e3da6ef028e0418f3cb72cdfd404",
+      "excerptSha256": "573c1bb3b1685b173a08e08779ecc9837f1b319ac6a363ebabe8d0b060000aa4"
+    },
+    {
+      "id": "crossing-callback",
+      "role": "callback",
+      "path": "core/world/RRCrossing.cs",
+      "symbol": "RRCrossing.OnDeserialization",
+      "lines": [
+        107,
+        110
+      ],
+      "anchors": [
+        "public void OnDeserialization( object sender ) {",
+        "TrafficVoxel.onRailRoadChanged += new TrafficVoxelHandler(onRailRoadChanged);"
+      ],
+      "review": "Re-subscribes the crossing to the static rail-change event.",
+      "sha256": "26f519860e47eac9fcef7b49afbcb5a63594cfdf195b563e26caaecec9073207",
+      "excerptSha256": "51524fdda3a4ca958ea088f4f3eca43944c064904bcb4098ae6d19ad36f0fb2c"
+    },
+    {
+      "id": "fat-platform-callback",
+      "role": "callback",
+      "path": "core/world/rail/FatPlatform.cs",
+      "symbol": "FatPlatform+FatPlatformVoxel.OnDeserialization",
+      "lines": [
+        246,
+        249
+      ],
+      "anchors": [
+        "public void OnDeserialization(object sender) {",
+        "sprite = getSprite(owner.direction);"
+      ],
+      "review": "Recomputes the non-serialized platform sprite from its direction.",
+      "sha256": "a5e8943923a567f9a69bd80c11aa356e01955a7e115b5b5de6c04ab1cc578b74",
+      "excerptSha256": "0f3a44e1e5c52dd1aaa6b3b2a944a720f7cce56e139faba2d77fa305c8faeaaa"
+    },
+    {
+      "id": "structure-voxel-callback",
+      "role": "callback",
+      "path": "core/world/structs/PThreeDimStructure.cs",
+      "symbol": "PThreeDimStructure+VoxelImpl.OnDeserialization",
+      "lines": [
+        84,
+        91
+      ],
+      "anchors": [
+        "public void OnDeserialization(object sender) {",
+        "sprite = o.type.getSprite( location - o.baseLocation );"
+      ],
+      "review": "Recomputes each structure voxel's sprite from the owning contribution.",
+      "sha256": "128d7b082620e5035aae34853131ef19ab4caf7283ebb7ddba7e941f6e2942a5",
+      "excerptSha256": "5dd74e34fea19ebe02168c7f202674ea4abb05f63a52ba9565bf17387c943306"
+    },
+    {
+      "id": "subsidiary-market-callback",
+      "role": "callback",
+      "path": "core/world/subsidiaries/SubsidiaryMarket.cs",
+      "symbol": "SubsidiaryMarket.OnDeserialization",
+      "lines": [
+        19,
+        21
+      ],
+      "anchors": [
+        "public void OnDeserialization(object sender) {",
+        "volatileEvents = new Events();"
+      ],
+      "review": "Recreates the market's non-serialized event set.",
+      "sha256": "1a36ec39e8762ebb5e27b79acd4e100389bf2129e3d0c729087f7dfe41ae376d",
+      "excerptSha256": "6783b4786e3b376e21bc35f63331185496df6c030227cd5733aff1c934711dc5"
+    },
+    {
+      "id": "recorder-repair",
+      "role": "repair",
+      "path": "core/world/accounting/TransactionHistory.cs",
+      "symbol": "TransactionHistory+Recorder.OnDeserializedMethod",
+      "lines": [
+        85,
+        90
+      ],
+      "anchors": [
+        "[OnDeserialized()]",
+        "if (_dayAgoTotal == null) _dayAgoTotal = new long[32];",
+        "if (_monthAgoTotal == null) _monthAgoTotal = new long[13];"
+      ],
+      "review": "Older saves lack the per-day and per-month history arrays; they are created empty (32 and 13 entries).",
+      "sha256": "c713d556e5ba0faf54862698a7a11fe3efdf52629b805dc3a34fec7b4025ebdb",
+      "excerptSha256": "855098d03e6b75a50cc60faf1555d2cccf4b8c97c26c5321a2f2d79134ef0d03"
+    },
+    {
+      "id": "history-repair",
+      "role": "repair",
+      "path": "core/world/accounting/TransactionHistory.cs",
+      "symbol": "TransactionHistory.OnDeserializedMethod",
+      "lines": [
+        227,
+        241
+      ],
+      "anchors": [
+        "[OnDeserialized()]",
+        "yesterday\t= new YesterdayTransactionSummary(this);",
+        "monthAgo\t= new MonthAgoTransactionSummary(this);"
+      ],
+      "review": "Older saves lack five summary views (yesterday, last month, last year, day-ago, month-ago); missing ones are created.",
+      "sha256": "c713d556e5ba0faf54862698a7a11fe3efdf52629b805dc3a34fec7b4025ebdb",
+      "excerptSha256": "3065fdb873141cca8cc5b46fe244b19b0b06391088a4978dbc239b6b155392e8"
+    }
+  ],
+  "findings": [
+    {
+      "id": "IMPORT-F01",
+      "pins": [
+        "contribution-writer",
+        "contribution-lookup"
+      ],
+      "owner": "P10-05",
+      "fact": "ExAV aborts on the first unknown contribution ID and names only that one.",
+      "consequence": "Partial import with a complete missing list is the recorded port addition OWNER-IMPORT-FALLBACK-2026-12-16; resolution must visit every reference before reporting."
+    },
+    {
+      "id": "IMPORT-F02",
+      "pins": [
+        "binder"
+      ],
+      "owner": "P10-03",
+      "fact": "The binder ignores assembly names and versions; ExAV loads any save whose type names exist in the core or a plugin assembly.",
+      "consequence": "Profile detection uses layout signatures plus the FreeTrain.Core version (0.4.*, 0.6.*, 2.1.1.12), never exact plugin assembly versions."
+    },
+    {
+      "id": "IMPORT-F03",
+      "pins": [
+        "get-formatter"
+      ],
+      "owner": "P10-03",
+      "fact": "Only an exact, case-sensitive \".ftgd\" selects the binary formatter; \".FTGD\" or any other name is parsed as SOAP and fails.",
+      "consequence": "The port chooses binary or SOAP from the content (an NRBF header or an XML SOAP envelope after the wrapper), using the extension only to label the profile. Obvious-bug adaptation under the port fidelity policy; the code records the ExAV behaviour in a comment."
+    },
+    {
+      "id": "IMPORT-F04",
+      "pins": [
+        "load-game-stream",
+        "save-game"
+      ],
+      "owner": "P10-02",
+      "fact": "Stable ExAV recognises a 'BZ' header but its decompressor is commented out (YZ_20081119_DELETED), and the writer emits 'UC' only. Release1.0, Beta2.0.2.11, Beta2.2.0.1 and ALPHA3 in the archive match. The samples' core builds 0.4.3255 (29 November 2008) and 0.6.3326 (8 February 2009) postdate the removal. The FreeTrain Ex-era tree still reads BZ.",
+      "consequence": "No in-scope ExAV profile writes or loads BZ. Owner decision (D6 amendment): BZ decompression moves to STRETCH-OG-SAVES; the P10-02 reader rejects a BZ header with a precise message naming that goal and decompresses nothing."
+    },
+    {
+      "id": "IMPORT-F05",
+      "pins": [
+        "save-game",
+        "load-game-stream"
+      ],
+      "owner": "P10-02",
+      "fact": "File.OpenWrite does not truncate. Re-saving over a longer file leaves stale bytes after the second graph, and ExAV's loader stops after two graphs without looking at them.",
+      "consequence": "The production reader accepts trailing bytes after the second root and reports their count, as ExAV does. The P0 review reader (parity_nrbf.py) rejects them with trailingBytes and is not changed by this step."
+    },
+    {
+      "id": "IMPORT-F06",
+      "pins": [
+        "world-load",
+        "temp-bgm-writer"
+      ],
+      "owner": "P10-04",
+      "fact": "The first graph is the current BGM (a contribution reference, a temporary file-system BGM written by path, or null).",
+      "consequence": "The importer reads and drops it: BGM is a per-browser choice. A file-system BGM path is never opened."
+    },
+    {
+      "id": "IMPORT-F07",
+      "pins": [
+        "load-game-dialog",
+        "load-game-stream"
+      ],
+      "owner": "P10-08",
+      "fact": "ExAV replaces the world only after both graphs deserialize, and keeps the current world on any error. It adds the file to the MRU list even when the load failed.",
+      "consequence": "Import replaces atomically after confirmation and leaves the running world unchanged on failure or cancel. The MRU behaviour is a P10-09 disposition, not a port requirement."
+    },
+    {
+      "id": "IMPORT-F08",
+      "pins": [
+        "picture-lookup",
+        "population-reference",
+        "rail-pattern-writer"
+      ],
+      "owner": "P10-04",
+      "fact": "The other reference helpers fail differently from contributions: unknown pictures throw, an unknown structure contribution fails inside the population helper with NullReferenceException, and an unknown rail pattern ID yields null.",
+      "consequence": "The importer maps these by value (picture ID, owning structure contribution, pattern ID, direction index) and never produces a null pattern. Population follows its structure's outcome; an unknown rail pattern ID is a structural error reported with its byte offset."
+    },
+    {
+      "id": "IMPORT-F09",
+      "pins": [
+        "world-callback",
+        "station-callback",
+        "train-callback",
+        "crossing-callback",
+        "fat-platform-callback",
+        "structure-voxel-callback",
+        "subsidiary-market-callback"
+      ],
+      "owner": "P10-04",
+      "fact": "The seven callbacks only rebuild runtime state that is not serialized: listener lists, event sets, the car-state calculator, a static event subscription and sprites.",
+      "consequence": "The importer runs no callback. The modern model derives the equivalent state from imported data."
+    },
+    {
+      "id": "IMPORT-F10",
+      "pins": [
+        "recorder-repair",
+        "history-repair"
+      ],
+      "owner": "P10-03",
+      "fact": "The two [OnDeserialized] repairs default accounting state that older saves lack: two history arrays (32 and 13 entries) and five summary views.",
+      "consequence": "The 0.4 and 0.6 layout adapters supply the same defaults: empty arrays of those lengths, and summaries derived from the recorders."
+    }
+  ],
+  "families": [
+    {
+      "id": "terrain",
+      "identity": "clr-type",
+      "clrTypes": [
+        "freetrain.world.terrain.MountainVoxel",
+        "freetrain.world.terrain.terrace.TerraceVoxel"
+      ],
+      "outcome": "keep",
+      "decisions": [
+        "OWNER-IMPORT-FALLBACK-2026-12-16"
+      ],
+      "owner": "P10-04",
+      "exavResolution": "CLR type bound by PluginSerializationBinder; no contribution reference. The ground array and water level are World fields.",
+      "portRule": "Always imported, with the ground array and water level."
+    },
+    {
+      "id": "track",
+      "identity": "clr-type",
+      "clrTypes": [
+        "freetrain.world.rail.SingleRailRoad",
+        "freetrain.world.rail.JunctionRailRoad",
+        "freetrain.world.rail.SlopeRailRoad",
+        "freetrain.world.rail.BridgeRailContributionImpl+BridgeRail",
+        "freetrain.world.rail.TunnelRailContributionImpl+TunnelRail",
+        "freetrain.world.rail.StealSupportedRailContributionImpl+RailImpl",
+        "freetrain.world.rail.garage.TrainGarageContributionImpl+GarageRail",
+        "freetrain.world.rail.BridgePierVoxel+DefaultImpl"
+      ],
+      "outcome": "keep",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-04",
+      "exavResolution": "CLR type and RailPattern ID; no contribution reference in either sample.",
+      "portRule": "Always kept. Track is not plugin content (owner-confirmed with D1)."
+    },
+    {
+      "id": "platforms",
+      "identity": "clr-type",
+      "clrTypes": [
+        "freetrain.world.rail.ThinPlatform",
+        "freetrain.world.rail.FatPlatform"
+      ],
+      "outcome": "keep",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-04",
+      "exavResolution": "CLR type; only the departure bell is a contribution.",
+      "portRule": "Always kept, including when the host station is omitted."
+    },
+    {
+      "id": "departure-bells",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.rail.ThinPlatform",
+          "member": "bellSound"
+        },
+        {
+          "type": "freetrain.world.rail.FatPlatform",
+          "member": "bellSound"
+        }
+      ],
+      "outcome": "substitute-default-bell",
+      "substitute": "{9B087AEA-6E9C-48cd-A1F3-1B774500752E}",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-05",
+      "exavResolution": "Contribution reference; unknown aborts the load.",
+      "portRule": "Unknown bell becomes the bundled default bell and is reported as substituted. The only stand-in in D1."
+    },
+    {
+      "id": "stations",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.rail.Station",
+          "member": "type"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "exavResolution": "Contribution reference in two inherited slots (Station.type, Structure.type).",
+      "portRule": "Omitted. Its platforms stay; listeners lose the station."
+    },
+    {
+      "id": "signals",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.rail.signal.SignalRailRoad",
+          "member": "type"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "exavResolution": "Contribution reference on a special-purpose rail road.",
+      "portRule": "The signal is omitted and plain track stays in its voxel."
+    },
+    {
+      "id": "electric-poles",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.rail.pole.ElectricPole",
+          "member": "contrib"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "exavResolution": "Contribution reference on a rail accessory.",
+      "portRule": "The pole is omitted and the track stays."
+    },
+    {
+      "id": "trains",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.rail.Train",
+          "member": "type"
+        }
+      ],
+      "children": {
+        "type": "freetrain.world.rail.Train+TrainCar",
+        "parent": "parent",
+        "member": "type"
+      },
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "exavResolution": "Train and each car hold contribution references.",
+      "portRule": "If the train type or any car type is unknown, the whole train is omitted from groups, controllers, TAT rules and the clock queue."
+    },
+    {
+      "id": "roads",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.contributions.road.AbstractRoadContributionImpl+RoadImpl",
+          "member": "contribution"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "exavResolution": "Contribution reference per road voxel.",
+      "portRule": "Omitted; the voxel becomes bare ground with its ownership preserved."
+    },
+    {
+      "id": "static-land",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.land.StaticLandVoxel",
+          "member": "contrib"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "exavResolution": "Contribution reference per land voxel.",
+      "portRule": "Omitted; bare ground with ownership and fence preserved."
+    },
+    {
+      "id": "creeks",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.land.creek.eikichiya.CreekVoxel",
+          "member": "contrib"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "exavResolution": "Contribution reference per creek voxel.",
+      "portRule": "Omitted; bare ground with ownership preserved."
+    },
+    {
+      "id": "rail-side-structures",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.rail.RailStationaryStructure",
+          "member": "type"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "exavResolution": "Contribution reference per structure.",
+      "portRule": "Omitted with its voxels."
+    },
+    {
+      "id": "commercial-structures",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.structs.Commercial",
+          "member": "type"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "exavResolution": "Contribution reference in two inherited slots; population resolves through the same ID.",
+      "portRule": "Omitted with its population, subsidiary, construction and timers."
+    },
+    {
+      "id": "account-genre-history",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.World",
+          "member": "otherObjects",
+          "via": "Hashtable.Keys"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-04",
+      "exavResolution": "World.otherObjects is keyed by strings and, for an accounting genre, by the genre contribution; the value is its TransactionHistory.",
+      "portRule": "An entry whose genre is unknown is omitted with its history and reported; string-keyed entries follow the P8 economy handoff."
+    }
+  ],
+  "cascades": [
+    {
+      "id": "station-listeners",
+      "dependsOn": [
+        "stations"
+      ],
+      "owner": "P10-06",
+      "rule": "Listeners of an omitted station drop it; listeners themselves stay with their land or structure."
+    },
+    {
+      "id": "structure-dependants",
+      "dependsOn": [
+        "commercial-structures",
+        "rail-side-structures"
+      ],
+      "owner": "P10-06",
+      "rule": "Population, subsidiary company, construction site and timers of an omitted structure are dropped."
+    },
+    {
+      "id": "fleet-dependants",
+      "dependsOn": [
+        "trains"
+      ],
+      "owner": "P10-06",
+      "rule": "An omitted train leaves its group, controller assignment, TAT rules and clock entries."
+    },
+    {
+      "id": "land-ownership",
+      "dependsOn": [
+        "roads",
+        "static-land",
+        "creeks"
+      ],
+      "owner": "P10-06",
+      "rule": "Ownership (and fences on land) survive the omission of the voxel's content."
+    },
+    {
+      "id": "dropped-state",
+      "dependsOn": [],
+      "owner": "P10-04",
+      "rule": "currentBGM and GlobalViewOptions are read and dropped; P9 state (growth switch, parked cars, colour-test settings) takes its defaults."
+    },
+    {
+      "id": "unknown-placed-type",
+      "dependsOn": [],
+      "owner": "P10-04",
+      "rule": "A placed object whose CLR type the port does not know (unported plugin code) is omitted and reported, not a failure."
+    },
+    {
+      "id": "unknown-root-type",
+      "dependsOn": [],
+      "owner": "P10-03",
+      "rule": "An unknown root-level CLR type still blocks conversion with its byte offset (master plan section 7, refined by the owner direction)."
+    },
+    {
+      "id": "revalidation",
+      "dependsOn": [],
+      "owner": "P10-06",
+      "rule": "Every kept object is revalidated against modern footprint, occupancy and geometry rules; a bundled ID whose 0.4 definition no longer fits becomes an incompatible definition."
+    }
+  ],
+  "reviewSha256": "7c36f21def469ca24ebe52d031f957ebe019baa24cd5f2f8e5540c5e679c780c"
+}

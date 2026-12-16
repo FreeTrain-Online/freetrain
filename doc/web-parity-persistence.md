@@ -219,7 +219,9 @@ Stable ExAV warns that `.ftgt` may become unreadable after upgrades. Its writer
 compression lines and BZ reader decompression call are commented out; the BZ
 branch consumes the header without decompression. Older original-FreeTrain did
 decompress. Bounded BZ support is an explicit older-profile compatibility addition
-(`EXAV-SAVE-007`), not stable loader parity. The legacy loader consumes
+(`EXAV-SAVE-007`), not stable loader parity. On 16 December 2026 the owner moved it
+to STRETCH-OG-SAVES ([P10-01 D6 amendment](web-parity-legacy-import-contract.md#d6-amendment-bz-moves-to-stretch-og-saves));
+P10 rejects a `BZ` header precisely. The legacy loader consumes
 two bytes even for an unrecognized header. The portable design requires an
 explicit recognized wrapper and rejects ambiguity instead of reproducing that
 permissive header behavior (`SAVE-001`).
@@ -227,7 +229,8 @@ permissive header behavior (`SAVE-001`).
 SOAP uses two sequential formatter documents, not one XML World document.
 P10 needs bounded document/envelope handling, encoded array/type metadata,
 `id`/`href` relationships and per-root identity scopes; DTD/external resolution
-must be disabled. BZ support needs both compressed and expanded byte limits.
+must be disabled. BZ support (STRETCH-OG-SAVES) needs both compressed and expanded
+byte limits.
 No actual `.ftgt` example has been supplied or found in the pinned base tree or
 local sample directory. Source-defined/hand-authored fixtures must be labeled
 controlled evidence; they do not close representative-runtime compatibility.
@@ -380,7 +383,7 @@ string/16 MiB total string bytes, 256 members per class, rank at most 8,
 20,000,000 elements per array/40,000,000 total, depth 100, exactly two roots
 and no trailing bytes. These are explicit offline inspection budgets, not
 supported gameplay limits or a hardened service memory budget. P10 still needs
-typed graph/domain validation, profile mappings, bounded BZ/SOAP readers and
+typed graph/domain validation, profile mappings, bounded SOAP readers (BZ: STRETCH-OG-SAVES) and
 reviewed original-runtime continuation. Default generation/tests require no
 owner sample or extra suite; the sample assertion skips when absent.
 
@@ -388,7 +391,7 @@ owner sample or extra suite; the sample assertion skips when absent.
 
 | ID | Disposition and owner |
 | --- | --- |
-| `SAVE-001` | Portable reader recognizes wrappers explicitly rather than consuming arbitrary leading bytes. P10 tests recognized UC/BZ and rejects ambiguity. |
+| `SAVE-001` | Portable reader recognizes wrappers explicitly rather than consuming arbitrary leading bytes. P10 tests recognized UC, a precise BZ rejection (decompression: STRETCH-OG-SAVES) and rejects ambiguity. |
 | `SAVE-002` | Replace assembly-name-ignoring binder/object activation with explicit inert mappings. P10 rejects unknown signatures and reachable types. |
 | `SAVE-003` | Older ExAV profiles differ from stable layouts; two new-sample and 12 older-sample layout differences require explicit mappings, not inferred defaults or silent drops. P10. |
 | `SAVE-004` | Static randomness, nonserialized handlers and derived state can leave legacy continuation underdetermined. P1/P10 must declare reconstruction/mismatch limits and obtain runtime evidence. |
@@ -419,6 +422,6 @@ python3 scripts/review-exav-persistence.py --source-root ../freetrain-exav-archi
   --sample 'tmp/チョココロネB400x600x16.ftgd' \
   --sample-report tmp/parity-p0/exav-062-sample-review.json --check
 python3 scripts/review-exav-persistence.py --source-root ../freetrain-exav-archive \
-  --sample 'tmp/000-001-sample-save/recovered/データ０１.ftgd' \
+  --sample 'tmp/000-001-sample-save/データ０１.ftgd' \
   --sample-report tmp/parity-p0/exav-04-sample-review.json --check
 ```

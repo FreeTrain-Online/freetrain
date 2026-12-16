@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 1,
+  "slice": "P10-01",
+  "contractSha256": "7c36f21def469ca24ebe52d031f957ebe019baa24cd5f2f8e5540c5e679c780c",
+  "status": "offline-structural-measurement; base-only resolution; no conversion",
+  "catalogs": {
+    "bundled": "src/FreeTrain.Online.Content/bundled-v2.json",
+    "optional": "doc/parity/exav-optional-review.json",
+    "optionalRevision": "c8ec62e47a7f5089b666e57072164a0e14934466"
+  },
+  "samples": [
+    {
+      "label": "exav-0.4",
+      "localPath": "tmp/000-001-sample-save/データ０１.ftgd",
+      "sampleSha256": "35b24fae1b40e5004ca46e9968dd34f3da61d5e6009f8ea1b4f60d256a7b9313",
+      "sampleBytes": 23584925,
+      "coreAssembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+      "assemblies": [
+        "Bank",
+        "FreeTrain.Core",
+        "FreeTrain.Creek.Eikichiya",
+        "FreeTrain.ElectricPole",
+        "FreeTrain.RailSignal",
+        "FreeTrain.TATTrainController",
+        "FreeTrain.Terrace",
+        "FreeTrain.TrainGarage",
+        "StockMarket",
+        "System.Drawing"
+      ],
+      "world": {
+        "size": {
+          "x": 1500,
+          "y": 1090,
+          "z": 45
+        },
+        "waterLevel": 11,
+        "objects": 33366
+      },
+      "contributionIds": {
+        "total": 150,
+        "bundled": 11,
+        "optionalExact": 135,
+        "optionalGenerated": 3,
+        "unknown": 1,
+        "unknownIds": [
+          "{556E9EC4-5751-43DA-8F08-A1484E233811}"
+        ]
+      },
+      "families": [
+        {
+          "family": "terrain",
+          "instances": {
+            "freetrain.world.terrain.MountainVoxel": 1470,
+            "freetrain.world.terrain.terrace.TerraceVoxel": 1
+          }
+        },
+        {
+          "family": "track",
+          "instances": {
+            "freetrain.world.rail.SingleRailRoad": 2426,
+            "freetrain.world.rail.JunctionRailRoad": 90,
+            "freetrain.world.rail.SlopeRailRoad": 52,
+            "freetrain.world.rail.BridgeRailContributionImpl+BridgeRail": 40,
+            "freetrain.world.rail.TunnelRailContributionImpl+TunnelRail": 5,
+            "freetrain.world.rail.StealSupportedRailContributionImpl+RailImpl": 28,
+            "freetrain.world.rail.garage.TrainGarageContributionImpl+GarageRail": 12,
+            "freetrain.world.rail.BridgePierVoxel+DefaultImpl": 101
+          }
+        },
+        {
+          "family": "platforms",
+          "instances": {
+            "freetrain.world.rail.ThinPlatform": 48,
+            "freetrain.world.rail.FatPlatform": 1
+          }
+        },
+        {
+          "family": "departure-bells",
+          "instances": 49,
+          "kept": 49,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "stations",
+          "instances": 25,
+          "kept": 3,
+          "omitted": 22,
+          "substituted": 0,
+          "omittedBy": {
+            "jp.big.ayase.freetrain.station": 1,
+            "jp.co.tripod.chiname.station.bridge_small": 2,
+            "jp.co.tripod.chiname.station.cargo_reused": 1,
+            "jp.co.tripod.chiname.station.depart": 2,
+            "jp.co.tripod.chiname.station.shop": 2,
+            "jp.co.tripod.chiname.station.wooden": 2,
+            "jp.ne.seikyou.Go-Ro.stationary": 4,
+            "org.kohsuke.freetrain.ekisya1": 1,
+            "org.kohsuke.freetrain.station.eki1": 2,
+            "suzukams.jp.ne.aaacafe.f2.station": 3,
+            "tkz.jp.or.plala.station": 2
+          }
+        },
+        {
+          "family": "signals",
+          "instances": 11,
+          "kept": 3,
+          "omitted": 8,
+          "substituted": 0,
+          "omittedBy": {
+            "org.kohsuke.freetrain.rail.signal2": 8
+          }
+        },
+        {
+          "family": "electric-poles",
+          "instances": 44,
+          "kept": 0,
+          "omitted": 44,
+          "substituted": 0,
+          "omittedBy": {
+            "FT.plugin.mu05": 18,
+            "jp.big.ayase.freetrain.station.option": 17,
+            "jp.co.tripod.suzukams.hima.stationary": 1,
+            "jp.ne.seikyou.Go-Ro.stationary": 4,
+            "jp.popkmart.heuer.freetrain.rail": 4
+          }
+        },
+        {
+          "family": "trains",
+          "instances": 31,
+          "kept": 0,
+          "omitted": 31,
+          "substituted": 0,
+          "omittedBy": {
+            "E217": 16,
+            "jp.co.infoseek.hp.efa-typoon.train1": 7,
+            "jp.dion.kei_s.freetrain.train": 1,
+            "jp.ne.seikyou.Go-Ro.trains": 2,
+            "org.kohsuke.freetrain.trains.qra": 1,
+            "shikashika.freetrain.trains.jrf": 4
+          },
+          "children": {
+            "type": "freetrain.world.rail.Train+TrainCar",
+            "instances": 290,
+            "kept": 0,
+            "omitted": 290
+          }
+        },
+        {
+          "family": "roads",
+          "instances": 88,
+          "kept": 0,
+          "omitted": 88,
+          "substituted": 0,
+          "omittedBy": {
+            "inf.umebox.freetrain.road": 76,
+            "jp.co.tripod.suzukams.hima.road": 12
+          }
+        },
+        {
+          "family": "static-land",
+          "instances": 432,
+          "kept": 92,
+          "omitted": 340,
+          "substituted": 0,
+          "omittedBy": {
+            "jp.big.ayase.freetrain.land.containers": 178,
+            "jp.co.infoseek.hp.t-tomonori.land1": 162
+          }
+        },
+        {
+          "family": "creeks",
+          "instances": 36,
+          "kept": 36,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "rail-side-structures",
+          "instances": 217,
+          "kept": 2,
+          "omitted": 215,
+          "substituted": 0,
+          "omittedBy": {
+            "jp.big.ayase.freetrain.stationary.light": 2,
+            "jp.big.ayase.freetrain.stationary.rail": 38,
+            "jp.co.tripod.chiname.stationary.causeway": 68,
+            "jp.co.tripod.suzukams.hima.stationary": 93,
+            "org.kohsuke.freetrain.foku": 6,
+            "org.kohsuke.freetrain.station.eki2": 6,
+            "unknown:{556E9EC4-5751-43DA-8F08-A1484E233811}": 2
+          }
+        },
+        {
+          "family": "commercial-structures",
+          "instances": 23,
+          "kept": 0,
+          "omitted": 23,
+          "substituted": 0,
+          "omittedBy": {
+            "finito-web.freetrain.g_structure.standard": 23
+          }
+        },
+        {
+          "family": "account-genre-history",
+          "instances": 1,
+          "kept": 1,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        }
+      ]
+    },
+    {
+      "label": "exav-0.6.2",
+      "localPath": "tmp/チョココロネB400x600x16.ftgd",
+      "sampleSha256": "8991dbba1b2f73c14eb921e3dcb4a69d2bce26e45d81c5e318bc19c20e061263",
+      "sampleBytes": 10119231,
+      "coreAssembly": "FreeTrain.Core, Version=0.6.3326.40211, Culture=neutral, PublicKeyToken=null",
+      "assemblies": [
+        "Bank",
+        "FreeTrain.Core",
+        "StockMarket"
+      ],
+      "world": {
+        "size": {
+          "x": 400,
+          "y": 600,
+          "z": 16
+        },
+        "waterLevel": 4,
+        "objects": 195078
+      },
+      "contributionIds": {
+        "total": 7,
+        "bundled": 7,
+        "optionalExact": 0,
+        "optionalGenerated": 0,
+        "unknown": 0,
+        "unknownIds": []
+      },
+      "families": [
+        {
+          "family": "terrain",
+          "instances": {
+            "freetrain.world.terrain.MountainVoxel": 61501
+          }
+        },
+        {
+          "family": "track",
+          "instances": {}
+        },
+        {
+          "family": "platforms",
+          "instances": {}
+        },
+        {
+          "family": "departure-bells",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "stations",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "signals",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "electric-poles",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "trains",
+          "instances": 3,
+          "kept": 3,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {},
+          "children": {
+            "type": "freetrain.world.rail.Train+TrainCar",
+            "instances": 15,
+            "kept": 15,
+            "omitted": 0
+          }
+        },
+        {
+          "family": "roads",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "static-land",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "creeks",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "rail-side-structures",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "commercial-structures",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "account-genre-history",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        }
+      ]
+    }
+  ]
+}

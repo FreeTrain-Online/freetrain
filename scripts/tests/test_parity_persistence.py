@@ -198,7 +198,7 @@ class PersistenceInventory(unittest.TestCase):
         self.assertEqual({f'SAVE-{i:03}' for i in range(1, 7)}, {d['id'] for d in plan['differences']})
 
     def test_optional_owner_sample_matches_its_local_report_without_becoming_a_ci_dependency(self):
-        sample = review.ROOT / 'tmp/000-001-sample-save/recovered/データ０１.ftgd'
+        sample = review.ROOT / 'tmp/000-001-sample-save/データ０１.ftgd'
         report = review.ROOT / 'tmp/parity-p0/p0-05-sample-review.json'
         if not sample.is_file() or not report.is_file():
             self.skipTest('Owner-supplied historical sample not distributed with base source')
