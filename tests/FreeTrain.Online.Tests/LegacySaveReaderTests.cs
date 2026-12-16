@@ -49,7 +49,7 @@ public sealed class LegacySaveReaderTests(ITestOutputHelper output)
     {
         var root = RepositoryRoot();
         var samples = Record().GetProperty("samples").EnumerateArray().ToArray();
-        Assert.Equal(2, samples.Length);
+        Assert.Equal(4, samples.Length);
         foreach (var sample in samples)
         {
             var path = Path.Combine(root, sample.GetProperty("localPath").GetString()!);
@@ -521,6 +521,176 @@ public sealed class LegacySaveReaderTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void SoapRootWithoutIdTakesIdOne()
+    {
+        // .NET Framework 2.0 writes ExAV's BGM graph root without an id (the owner's 2.1.1.12
+        // .ftgt sample); Mono writes id="ref-1". Only the root may omit it.
+        const string bgm = "<SOAP-ENC:Array SOAP-ENC:arrayType=\"a1:BGMContribution[1]\">\r\n</SOAP-ENC:Array>";
+        var data = Encoding.UTF8.GetBytes("UC" + Envelope(bgm) + "\r\n" + Envelope("<a1:World id=\"ref-1\"/>") + "\r\n");
+        var document = LegacySaveReader.Read(data);
+        Assert.Equal(1, document.Bgm.RootId);
+        var array = Assert.IsType<LegacyArray>(document.Bgm.Root);
+        Assert.Equal(new[] { 1 }, array.Lengths);
+        Assert.Empty(array.Values);
+        Assert.Equal(0, document.TrailingBytes);
+    }
+
+    [Fact]
+    public void SoapBooleanArrayItemsAcceptDotNetSpelling()
+    {
+        // .NET Framework 2.0 writes boolean array items as "True"/"False", Mono and xsd as
+        // "true"/"false"/"1"/"0". Other spellings stay invalid.
+        var document = LegacySaveReader.Read(Soap(
+            "<SOAP-ENC:Array id=\"ref-1\" SOAP-ENC:arrayType=\"xsd:boolean[6]\"><item>False</item><item>True</item>" +
+            "<item>false</item><item>true</item><item>0</item><item>1</item></SOAP-ENC:Array>"));
+        Assert.Equal(new byte[] { 0, 1, 0, 1, 0, 1 }, Assert.IsType<LegacyArray>(document.World.Root).PrimitiveData);
+        var error = Rejects(Soap("<SOAP-ENC:Array id=\"ref-1\" SOAP-ENC:arrayType=\"xsd:boolean[1]\"><item>TRUE</item></SOAP-ENC:Array>"));
+        Assert.Equal("invalidSoapPrimitive", error.Code);
+    }
+
+    [Fact]
+    public void OwnerSoapSampleEqualsItsBinaryPair()
+    {
+        // The owner saved one ExAV 2.1.1.12 world as .ftgd and as .ftgt. Both decode to the same
+        // graph once the SOAP encodings are normalized: structs inline without a type, enums
+        // as member names, floats as text, and type-name strings written once per use where
+        // NRBF shares one string. Only the World members the owner changed may differ.
+        var root = RepositoryRoot();
+        var record = Record();
+        var binaries = record.GetProperty("samples").EnumerateArray().ToDictionary(s => s.GetProperty("sampleSha256").GetString()!);
+        var soapSamples = record.GetProperty("soapSamples").EnumerateArray().ToArray();
+        Assert.NotEmpty(soapSamples);
+        foreach (var sample in soapSamples)
+        {
+            var soapPath = Path.Combine(root, sample.GetProperty("localPath").GetString()!);
+            var pair = binaries[sample.GetProperty("pairedBinarySha256").GetString()!];
+            var binaryPath = Path.Combine(root, pair.GetProperty("localPath").GetString()!);
+            if (!File.Exists(soapPath) || !File.Exists(binaryPath))
+            {
+                output.WriteLine($"skipped: sample absent: {soapPath} or {binaryPath}");
+                continue;
+            }
+            var raw = File.ReadAllBytes(soapPath);
+            Assert.Equal(sample.GetProperty("sampleSha256").GetString(), Convert.ToHexStringLower(SHA256.HashData(raw)));
+            var started = System.Diagnostics.Stopwatch.StartNew();
+            var soap = LegacySaveReader.Read(raw);
+            output.WriteLine($"{sample.GetProperty("label").GetString()}: {started.ElapsedMilliseconds} ms");
+            Assert.Equal(LegacySaveEncoding.Soap, soap.Encoding);
+            Assert.Equal(0, soap.TrailingBytes);
+            var binary = LegacySaveReader.Read(File.ReadAllBytes(binaryPath));
+            Assert.Equal(binary.World.Libraries.Values.Order(), soap.World.Libraries.Values.Order());
+            Assert.Empty(GraphDifferences(binary.Bgm, soap.Bgm));
+            var expected = sample.GetProperty("worldMemberDifferences").EnumerateArray().Select(e => "World." + e.GetString()).ToArray();
+            var differences = GraphDifferences(binary.World, soap.World);
+            output.WriteLine(string.Join("\n", differences.Take(20)));
+            Assert.Equal(expected, differences);
+        }
+    }
+
+    /// <summary>Paths where a binary graph and a SOAP graph of the same objects disagree, after
+    /// the SoapFormatter encodings are normalized. Every binary object must map to exactly one
+    /// SOAP object, except strings (NRBF shares equal type-name strings).</summary>
+    private static List<string> GraphDifferences(LegacyGraph binary, LegacyGraph soap)
+    {
+        var differences = new List<string>();
+        var mapped = new Dictionary<int, int>();
+        var pending = new Stack<(LegacyValue Binary, LegacyValue Soap, string Path)>();
+        pending.Push((LegacyValue.Reference(binary.RootId), LegacyValue.Reference(soap.RootId), binary.Root is LegacyClass ? "World" : "Bgm"));
+        while (pending.Count > 0)
+        {
+            var (x, y, path) = pending.Pop();
+            if (x.IsNull || y.IsNull)
+            {
+                if (x.IsNull != y.IsNull) differences.Add(path);
+                continue;
+            }
+            if (x.Kind == LegacyValueKind.Reference && y.Kind == LegacyValueKind.Reference)
+            {
+                var bx = binary.Objects[x.ReferenceId];
+                var sy = soap.Objects[y.ReferenceId];
+                if (mapped.TryGetValue(x.ReferenceId, out var seen))
+                {
+                    if (seen != y.ReferenceId && !(bx is LegacyString s1 && sy is LegacyString s2 && s1.Value == s2.Value)) differences.Add(path);
+                    continue;
+                }
+                mapped[x.ReferenceId] = y.ReferenceId;
+                switch (bx, sy)
+                {
+                    case (LegacyString s1, LegacyString s2):
+                        if (s1.Value != s2.Value) differences.Add(path);
+                        break;
+                    case (LegacyClass c1, LegacyClass c2):
+                        // An inline struct has no type name: its type is the declared one.
+                        if ((c2.TypeName != "" && (c1.TypeName != c2.TypeName || Library(binary, c1.LibraryId) != Library(soap, c2.LibraryId))) ||
+                            !c1.Members.Select(m => m.Name).SequenceEqual(c2.Members.Select(m => m.Name)))
+                        {
+                            differences.Add(path);
+                            break;
+                        }
+                        for (var i = 0; i < c1.Members.Count; i++)
+                            pending.Push((c1.Members[i].Value, c2.Members[i].Value, path + "." + c1.Members[i].Name));
+                        break;
+                    case (LegacyArray a1, LegacyArray a2):
+                        // Library IDs are numbered per encoding; compare library names.
+                        if (!a1.Lengths.SequenceEqual(a2.Lengths) || a1.ElementType != a2.ElementType ||
+                            a1.ElementInfo with { LibraryId = null } != a2.ElementInfo with { LibraryId = null } ||
+                            Library(binary, a1.ElementInfo.LibraryId) != Library(soap, a2.ElementInfo.LibraryId) ||
+                            !(a1.PrimitiveData ?? []).AsSpan().SequenceEqual(a2.PrimitiveData ?? []))
+                        {
+                            differences.Add(path);
+                            break;
+                        }
+                        foreach (var key in a1.Values.Keys.Union(a2.Values.Keys))
+                            pending.Push((a1.Values.GetValueOrDefault(key), a2.Values.GetValueOrDefault(key), $"{path}[{key}]"));
+                        break;
+                    default:
+                        differences.Add(path);
+                        break;
+                }
+                continue;
+            }
+            if (x.Kind == LegacyValueKind.Reference && y.Kind == LegacyValueKind.Text)
+            {
+                // A boxed enum (NRBF class with value__) is written as its member name; mapping
+                // names to values needs the declared enum, which is P10-03's.
+                var node = binary.Objects[x.ReferenceId];
+                if (!(node is LegacyClass { Members: [{ Name: "value__" }] } && y.PrimitiveType == LegacyPrimitiveType.None && y.Text!.Length > 0) &&
+                    !(node is LegacyString s && s.Value == y.Text))
+                    differences.Add(path);
+                continue;
+            }
+            if (x.Kind != LegacyValueKind.Primitive || y.Kind is not (LegacyValueKind.Primitive or LegacyValueKind.Text) || !SameScalar(x, y))
+                differences.Add(path);
+        }
+        // Every object is compared: all but strings and boxed enums (compared as text) are mapped.
+        var unmapped = binary.Objects.Where(o => !mapped.ContainsKey(o.Key) &&
+            o.Value is not (LegacyString or LegacyClass { Members: [{ Name: "value__" }] })).Select(o => $"unmapped @{o.Key}");
+        return differences.Concat(unmapped).Order(StringComparer.Ordinal).ToList();
+    }
+
+    private static string? Library(LegacyGraph graph, int? id) => id is null ? null : graph.Libraries[id.Value];
+
+    /// <summary>A typed NRBF primitive against SOAP text (untyped, so read as the NRBF type).</summary>
+    private static bool SameScalar(LegacyValue binary, LegacyValue soap)
+    {
+        if (soap.Kind == LegacyValueKind.Primitive) return binary.Equals(soap);
+        var text = soap.Text!;
+        var c = System.Globalization.CultureInfo.InvariantCulture;
+        return binary.PrimitiveType switch
+        {
+            LegacyPrimitiveType.Boolean => System.Xml.XmlConvert.ToBoolean(text) == (binary.Bits == 1),
+            LegacyPrimitiveType.Single => BitConverter.SingleToInt32Bits(System.Xml.XmlConvert.ToSingle(text)) == (int)binary.Bits,
+            LegacyPrimitiveType.Double => BitConverter.DoubleToInt64Bits(System.Xml.XmlConvert.ToDouble(text)) == (long)binary.Bits,
+            LegacyPrimitiveType.Byte or LegacyPrimitiveType.UInt16 or LegacyPrimitiveType.UInt32 or LegacyPrimitiveType.UInt64 =>
+                ulong.Parse(text, c) == binary.Bits,
+            LegacyPrimitiveType.SByte or LegacyPrimitiveType.Int16 or LegacyPrimitiveType.Int32 or LegacyPrimitiveType.Int64 =>
+                long.Parse(text, c) == binary.Int64,
+            LegacyPrimitiveType.Char or LegacyPrimitiveType.Decimal => binary.Text == text,
+            _ => false,
+        };
+    }
+
+    [Fact]
     public void SoapTrailingBytesAreReported()
     {
         var document = LegacySaveReader.Read(Soap("<a1:World id=\"ref-1\"/>", tail: "\r\n</SOAP-ENV:Body>stale"));
@@ -532,7 +702,7 @@ public sealed class LegacySaveReaderTests(ITestOutputHelper output)
     [InlineData("<!DOCTYPE x [<!ENTITY a \"aaaaaaaaaa\"><!ENTITY b \"&a;&a;&a;&a;\">]>", "<a1:World id=\"ref-1\"><n>&b;</n></a1:World>", "invalidXml")]
     [InlineData("", "<a1:World id=\"ref-1\"><n href=\"#ref-9\"/></a1:World>", "danglingObjectReference")]
     [InlineData("", "<a1:World id=\"ref-1\"/><a1:Other id=\"ref-1\"/>", "duplicateOrZeroObjectId")]
-    [InlineData("", "<a1:World/>", "invalidSoapId")]
+    [InlineData("", "<a1:World id=\"ref-1\"/><a1:Other/>", "invalidSoapId")]
     [InlineData("", "<a1:World id=\"ref-1\"><n href=\"ref-2\"/></a1:World>", "invalidSoapId")]
     [InlineData("", "<x:World id=\"ref-1\" xmlns:x=\"urn:other\"/>", "unsupportedSoapType")]
     [InlineData("", "<a1:World id=\"ref-1\"><n xsi:type=\"xsd:QName\">a</n></a1:World>", "unsupportedSoapType")]

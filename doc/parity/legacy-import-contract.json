@@ -93,7 +93,7 @@
       "decidedBy": "owner",
       "decidedOn": "2026-12-16",
       "title": "Stable runtime samples are a stretch goal",
-      "decision": "Real stable 2.1.1.12 samples become STRETCH-STABLE-SAVES. P10 covers the stable and SOAP profiles with labelled synthetic fixtures built with the local Mono 6.14 BinaryFormatter and SoapFormatter.",
+      "decision": "Real stable 2.1.1.12 samples become STRETCH-STABLE-SAVES. P10 covers the stable and SOAP profiles with labelled synthetic fixtures built with the local Mono 6.14 BinaryFormatter and SoapFormatter. Amended by the owner the same day, after the owner made a real 2.1.1.12 world saved as both .ftgd and .ftgt: the Mono shadow-type fixtures are dropped. The SOAP profile is covered by the real .ftgt; families that the real samples lack get synthetic stable .ftgd fixtures written by a test-only NRBF writer that first reproduces every real binary sample byte for byte. STRETCH-STABLE-SAVES stays open for those families.",
       "owners": [
         "P10-02a",
         "P10-13"
@@ -954,6 +954,43 @@
       "portRule": "Omitted with its population, subsidiary, construction and timers."
     },
     {
+      "id": "construction-sites",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.contributions.common.FixedSizeStructurePlacementController+CompletionHandler",
+          "member": "contribution"
+        },
+        {
+          "type": "freetrain.controllers.structs.FixedSizeStructController+CompletionHandler",
+          "member": "contribution"
+        },
+        {
+          "type": "freetrain.controllers.structs.VarHeightBuildingController+CompletionHandler",
+          "member": "contribution"
+        },
+        {
+          "type": "freetrain.world.development.CommercialStructurePlan",
+          "member": "contrib"
+        },
+        {
+          "type": "freetrain.world.development.VarHeightBuildingPlan",
+          "member": "contrib"
+        },
+        {
+          "type": "freetrain.framework.plugin.generic.MultiSelectorController+CompletionHandler",
+          "member": "contribution"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "exavResolution": "ConstructionSite.completionHandler is an EventHandler delegate whose target holds the structure to build: the CompletionHandler of the three core placement controllers and of ContribEx MultiSelectorController, or the CommercialStructurePlan/VarHeightBuildingPlan of city development (the six ConstructionSite creators in the pinned tree). The target is a contribution reference, so a missing plugin aborts the load like any other.",
+      "portRule": "A site whose target is unresolved is omitted with its voxels and clock timers; the ground stays bare. A resolved site continues as a construction in progress."
+    },
+    {
       "id": "account-genre-history",
       "identity": "contribution-slot",
       "slots": [
@@ -1031,7 +1068,15 @@
       "dependsOn": [],
       "owner": "P10-06",
       "rule": "Every kept object is revalidated against modern footprint, occupancy and geometry rules; a bundled ID whose 0.4 definition no longer fits becomes an incompatible definition."
+    },
+    {
+      "id": "construction-site-dependants",
+      "dependsOn": [
+        "construction-sites"
+      ],
+      "owner": "P10-06",
+      "rule": "An omitted construction site drops its voxels, its clock timers and its completion; no structure is created."
     }
   ],
-  "reviewSha256": "7c36f21def469ca24ebe52d031f957ebe019baa24cd5f2f8e5540c5e679c780c"
+  "reviewSha256": "9271ab2d1af74af3a2393cbe7061562587a2151372cf2e4e160a2ed301cbebdd"
 }

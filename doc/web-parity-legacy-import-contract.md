@@ -57,7 +57,7 @@ the terrain and every object that resolves. The original file is never modified.
 | D4 | Current-format saves with missing packs or contributions use the same analyse → confirm → partial-load path. Retired formats stay rejected. | P10-08, P10-09 |
 | D5 | No retained save format or migrations until after the porting project (POST-SAVES). | P10-11 |
 | D6 | In scope: ExAV 0.4, 0.6.x and stable 2.1.1.12, as `.ftgd` or `.ftgt` in the `UC` wrapper. `.ftgd3` and FreeTrain Ex saves are rejected precisely. Original FreeTrain moves to STRETCH-OG-SAVES. **Amended the same day after IMPORT-F04:** BZ-wrapped files move to STRETCH-OG-SAVES too, and P10 rejects a `BZ` header with a message naming it. | P10-02, P10-03 |
-| D7 | Real stable samples are STRETCH-STABLE-SAVES. Stable and SOAP profiles use labelled synthetic fixtures built with Mono 6.14. | P10-02a, P10-13 |
+| D7 | Real stable samples are STRETCH-STABLE-SAVES. Stable and SOAP profiles use labelled synthetic fixtures built with Mono 6.14. **Amended the same day after the owner's real 2.1.1.12 samples:** the Mono fixtures are dropped; the real `.ftgt` covers SOAP, and a byte-exact round-trip NRBF writer makes stable `.ftgd` fixtures for the families the samples lack. | P10-02a, P10-13 |
 
 ## Source findings
 
@@ -95,6 +95,7 @@ unplaced trains with 15 cars, all bundled.
 | Creeks | Contribution | Omitted; bare ground, ownership preserved. | 36 kept |
 | Rail-side structures | Contribution | Omitted with their voxels. | 2 kept, 215 omitted (2 of them the unknown ID) |
 | Commercial structures | Contribution (two inherited slots) | Omitted with population, subsidiary, construction and timers. | 23 omitted (generated `GenericStructure` IDs) |
+| Construction sites | Contribution held by the site's completion target (six ExAV holder types) | A site whose target is unresolved is omitted with its voxels and timers; bare ground. | none (added 16 December for the 2.1.1.12 buildings sample: 2 omitted) |
 | Accounting genre history | `World.otherObjects` key | An unknown genre key is omitted with its history; string keys follow the P8 economy handoff. | 1 kept |
 
 Cascades and other rules, recorded in the contract: station listeners, structure
@@ -111,9 +112,24 @@ classification against the independent P0-08 save bindings in
 contribution reference in a sample to belong to a family, so an unlisted holder type
 fails the check.
 
-The family rows cover what the two samples contain. Stable-only holders (other
+The family rows cover what the samples contain. Stable-only holders (other
 structure kinds, fences, stadium, other road styles) are added by P10-04 when P10-02a
 fixtures exercise them; the coverage check enforces that.
+
+**Construction sites (added 16 December 2026).** The owner's 2.1.1.12 buildings sample
+(`tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgd`, with its SOAP twin
+`exav-2.1.1.12-buildings.ftgt`) holds two sites placed with
+ContribEx's `MultiSelectorController`. In ExAV, `ConstructionSite.completionHandler` is an
+`EventHandler` delegate whose target holds the structure to build as a contribution
+reference. The pinned tree has six `ConstructionSite` creators, so the family claims all six
+target types: the `CompletionHandler` of `FixedSizeStructurePlacementController`,
+`FixedSizeStructController`, `VarHeightBuildingController` and `MultiSelectorController`, and
+the city's `CommercialStructurePlan` and `VarHeightBuildingPlan`. A missing target plugin
+aborts the ExAV load like any other. Under D1, the port omits the site with its voxels and
+timers (cascade `construction-site-dependants`). Base-only, this sample keeps everything
+from the basic 2.1.1.12 world and omits 5 commercial structures and 2 construction sites.
+All 7 references resolve to optional V2 plugins through generated `-0:0` IDs, which
+confirms the stable generated-ID form.
 
 ## D6 amendment: BZ moves to STRETCH-OG-SAVES
 
@@ -122,6 +138,21 @@ and Ex-era code did. On 16 December 2026 the owner moved BZ decompression to
 STRETCH-OG-SAVES, which already covers original FreeTrain saves. Until that goal is
 done, P10 rejects a `BZ` header with a precise message naming it, and decompresses
 nothing.
+
+## D7 amendment: real stable samples replace the Mono fixtures
+
+On 16 December 2026 the owner ran ExAV 2.1.1.12 on Windows XP and saved one basic world
+as both `test1.ftgd` and `test2.ftgt`, committed as
+`tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd` and `.ftgt` (terrain, track, two stations with
+platforms, the starter trains, economy, stock market and bank). The P10-02 reader decodes
+the `.ftgt` to the same graph as the `.ftgd`, except for the world name. The owner then
+dropped the Mono shadow-type fixtures: real .NET Framework 2.0 output replaces Mono's
+stand-in formatters as SOAP evidence. P10-02a keeps two tiers. A test-only NRBF writer
+must first reproduce every real binary sample (0.4, 0.6.2, 2.1.1.12) byte for byte. A
+port-world exporter then writes stable `.ftgd` fixtures through it for the families the
+real samples lack, with layouts copied from those samples. No synthetic `.ftgt` is made.
+STRETCH-STABLE-SAVES stays open for the missing families. The Mono-written P10-02 reader
+fixtures in `tests/fixtures/legacy-reader/` stay as they are.
 
 ## Verification and reproduction
 
@@ -133,8 +164,13 @@ python3 -m unittest scripts/tests/test_legacy_import_review.py -v
 
 Without `--check`, the script refreshes the computed pin hashes (with
 `--source-root`), the contract digest and the measurement of every sample it finds.
-Samples are looked up at `tmp/000-001-sample-save/データ０１.ftgd` and
-`tmp/チョココロネB400x600x16.ftgd`, identified by SHA-256, and skipped when absent.
+Samples are looked up at `tmp/000-001-sample-save/データ０１.ftgd`,
+`tmp/チョココロネB400x600x16.ftgd`, `tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd` and
+`exav-2.1.1.12-buildings.ftgd` (the owner's ExAV 2.1.1.12 saves, added and committed
+16 December 2026), identified by SHA-256,
+and skipped when absent. The two `tmp/` samples are third-party cities and stay untracked. The
+2.1.1.12 SOAP save of the same world, `exav-2.1.1.12.ftgt` beside it, has no Python reader. The P10-02 C# reader checks it against
+`test1.ftgd`.
 Contribution IDs are classified against `src/FreeTrain.Online.Content/bundled-v2.json`
 and the committed metadata-only review of `freetrain-online-plugins-nonfree`
 (`c8ec62e4…`), so no plugin checkout is needed. Bundled catalog changes do not break

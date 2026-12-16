@@ -14,8 +14,9 @@ namespace FreeTrain.Online.Persistence.Legacy;
 /// reference, a CLR namespace URI a library. A value written inline without <c>xsi:type</c>
 /// (a struct field) becomes a class with an empty type name and a negative ID, as NRBF gives
 /// value types negative IDs. Scalars without a type stay text for the layout adapters
-/// (P10-03), which know the declared field types. No ExAV SOAP sample exists (D7): the format
-/// follows SoapFormatter output (Mono 6.14, see tests/fixtures/legacy-reader).</para></summary>
+/// (P10-03), which know the declared field types. The format follows SoapFormatter output from
+/// Mono 6.14 (tests/fixtures/legacy-reader) and from .NET Framework 2.0 (the owner's ExAV
+/// 2.1.1.12 .ftgt, which decodes to the same graph as its .ftgd pair).</para></summary>
 internal sealed class LegacySoapReader
 {
     private const string EnvelopeNs = "http://schemas.xmlsoap.org/soap/envelope/";
@@ -128,7 +129,7 @@ internal sealed class LegacySoapReader
                 SkipLayout();
                 while (reader.NodeType == XmlNodeType.Element)
                 {
-                    var id = TopLevel();
+                    var id = TopLevel(root == 0);
                     if (root == 0) root = id;
                     SkipLayout();
                 }
@@ -271,11 +272,13 @@ internal sealed class LegacySoapReader
         return Resolve(ns, colon < 0 ? qualified : qualified[(colon + 1)..]);
     }
 
-    /// <summary>A top-level object in the Body; returns its ID.</summary>
-    private int TopLevel()
+    /// <summary>A top-level object in the Body; returns its ID. <paramref name="first"/> marks the
+    /// graph root, which .NET Framework 2.0 may write without an id (the ExAV 2.1.1.12 sample's
+    /// BGM array); it then takes ID 1, the root ID both formatters otherwise assign.</summary>
+    private int TopLevel(bool first)
     {
         Count();
-        var id = Id() ?? 0;
+        var id = Id() ?? (first ? 1 : 0);
         if (id == 0) Fail("invalidSoapId", "top-level element without id");
         if (reader.NamespaceURI == EncodingNs && reader.LocalName == "Array")
         {
@@ -453,7 +456,9 @@ internal sealed class LegacySoapReader
 
     private static ulong Bits(LegacyPrimitiveType type, string text) => type switch
     {
-        LegacyPrimitiveType.Boolean => XmlConvert.ToBoolean(text) ? 1UL : 0UL,
+        // .NET Framework 2.0 writes xsd:boolean[] items with Boolean.ToString() ("True"/"False";
+        // ConstructionSite voxels' connection arrays in the owner's 2.1.1.12 .ftgt), members as xsd.
+        LegacyPrimitiveType.Boolean => text switch { "True" => 1UL, "False" => 0UL, _ => XmlConvert.ToBoolean(text) ? 1UL : 0UL },
         LegacyPrimitiveType.Byte => XmlConvert.ToByte(text),
         LegacyPrimitiveType.SByte => (byte)XmlConvert.ToSByte(text),
         LegacyPrimitiveType.Int16 => (ushort)XmlConvert.ToInt16(text),
@@ -522,12 +527,17 @@ internal sealed class LegacySoapReader
                 Fail("lengthLimit", arrayType);
         var elementName = arrayType[..open];
         SoapType element;
-        if (elementName.EndsWith(']'))
+        var jagged = elementName.EndsWith(']');
+        if (jagged)
         {
-            // Jagged: the elements are themselves arrays.
-            var inner = ResolveQualified(elementName[..elementName.IndexOf('[')]);
-            var nested = elementName.IndexOf('[') != elementName.LastIndexOf('[');
-            element = nested || inner.Kind is LegacyBinaryType.Class or LegacyBinaryType.SystemClass or LegacyBinaryType.Object
+            // Jagged: the elements are themselves arrays. NRBF names an array of class arrays
+            // by its element array type ("freetrain.world.Voxel[,]" in the library), so do the same.
+            var bracket = elementName.IndexOf('[');
+            var inner = ResolveQualified(elementName[..bracket]);
+            var nested = bracket != elementName.LastIndexOf('[');
+            element = inner.Kind is LegacyBinaryType.Class or LegacyBinaryType.SystemClass
+                ? new(inner.Kind, LegacyPrimitiveType.None, inner.Name + elementName[bracket..], inner.Library)
+                : nested || inner.Kind == LegacyBinaryType.Object
                 ? new(LegacyBinaryType.ObjectArray, LegacyPrimitiveType.None, null, null)
                 : inner.Kind == LegacyBinaryType.String ? new(LegacyBinaryType.StringArray, LegacyPrimitiveType.None, null, null)
                 : new(LegacyBinaryType.PrimitiveArray, inner.Primitive, null, null);
@@ -561,7 +571,7 @@ internal sealed class LegacySoapReader
                 var index = position is null ? next : Flatten(Indices(position, lengths.Length, "invalidSoapArrayIndex"), lengths);
                 if (index >= count) Fail("invalidSoapArrayIndex");
                 // Items of a typed array may omit xsi:type; object and jagged items may not.
-                var value = Member(depth + 1, element.Kind is LegacyBinaryType.Primitive or LegacyBinaryType.String
+                var value = Member(depth + 1, !jagged && element.Kind is LegacyBinaryType.Primitive or LegacyBinaryType.String
                     or LegacyBinaryType.Class or LegacyBinaryType.SystemClass ? element : null);
                 if (raw is not null)
                 {

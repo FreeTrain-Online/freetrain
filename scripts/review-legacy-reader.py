@@ -12,6 +12,8 @@ graph, so the two readers agree on every decoded value, not only on counts. Larg
 arrays are compared by byte count and SHA-256, as parity_nrbf keeps them.
 
 Samples are found by SHA-256 at their recorded tmp/ paths and skipped when absent.
+SoapFormatter samples have no Python reader: the record names each with the binary sample of
+the same world, which the C# test compares it with.
 """
 import argparse
 import hashlib
@@ -29,6 +31,7 @@ _spec = importlib.util.spec_from_file_location('legacy_import_review', Path(__fi
 _review = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_review)
 KNOWN_SAMPLES = _review.KNOWN_SAMPLES
+SOAP_SAMPLES = _review.SOAP_SAMPLES
 LIMITS = ('file_bytes', 'objects', 'records', 'string_bytes', 'total_string_bytes', 'members',
           'array_elements', 'total_array_elements', 'depth')
 
@@ -134,6 +137,13 @@ def validate(document):
                 raise ValueError(f'{s["label"]} exceeds {name}')
     if document['samples'] and document.get('budgets') != budgets(document['samples']):
         raise ValueError('Budget table drift')
+    soap = document.get('soapSamples', [])
+    if [s['sampleSha256'] for s in soap] != list(SOAP_SAMPLES):
+        raise ValueError('SOAP sample set drift (re-run without --check)')
+    for s in soap:
+        if {k: v for k, v in s.items() if k not in ('sampleSha256', 'sampleBytes')} != SOAP_SAMPLES[s['sampleSha256']] or \
+                s['pairedBinarySha256'] not in {b['sampleSha256'] for b in document['samples']}:
+            raise ValueError('SOAP sample record drift: ' + s['label'])
 
 
 def main():
@@ -156,12 +166,27 @@ def main():
             raise ValueError('Reader record drift: ' + label)
         committed[sha] = result
         measured += 1
+    soap = {s['sampleSha256']: s for s in document.get('soapSamples', [])}
+    for sha, entry in SOAP_SAMPLES.items():
+        path = ROOT / entry['localPath']
+        if not path.is_file():
+            print(f'skipped: sample absent: {path}')
+            continue
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != sha:
+            raise ValueError(f'Sample at {entry["localPath"]} is not the reviewed {entry["label"]} sample')
+        result = dict(sampleSha256=sha, sampleBytes=len(raw), **entry)
+        if args.check and soap.get(sha) != result:
+            raise ValueError('Reader record drift: ' + entry['label'])
+        soap[sha] = result
+        measured += 1
     if not args.check:
         samples = [committed[h] for h in KNOWN_SAMPLES if h in committed]
         document = dict(schemaVersion=1, slice='P10-02',
                         status='structural summaries from scripts/parity_nrbf.py; the C# production reader must match',
                         canonicalForm='scripts/review-legacy-reader.py canonical()', limits=limits(),
-                        budgets=budgets(samples), samples=samples)
+                        budgets=budgets(samples), samples=samples,
+                        soapSamples=[soap.get(h) or dict(sampleSha256=h, sampleBytes=None, **e) for h, e in SOAP_SAMPLES.items()])
         RECORD.write_text(json.dumps(document, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     validate(document)
     print(json.dumps(dict(samples=len(document['samples']), measured=measured)))

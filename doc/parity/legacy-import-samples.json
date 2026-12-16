@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "slice": "P10-01",
-  "contractSha256": "7c36f21def469ca24ebe52d031f957ebe019baa24cd5f2f8e5540c5e679c780c",
+  "contractSha256": "9271ab2d1af74af3a2393cbe7061562587a2151372cf2e4e160a2ed301cbebdd",
   "status": "offline-structural-measurement; base-only resolution; no conversion",
   "catalogs": {
     "bundled": "src/FreeTrain.Online.Content/bundled-v2.json",
@@ -204,6 +204,14 @@
           }
         },
         {
+          "family": "construction-sites",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
           "family": "account-genre-history",
           "instances": 1,
           "kept": 1,
@@ -343,9 +351,328 @@
           "omittedBy": {}
         },
         {
+          "family": "construction-sites",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
           "family": "account-genre-history",
           "instances": 0,
           "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        }
+      ]
+    },
+    {
+      "label": "exav-2.1.1.12",
+      "localPath": "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd",
+      "sampleSha256": "1465fdca1a29773356307e6bea503cb4eab88fc11a5ab4e96838f0f16da00c55",
+      "sampleBytes": 446412,
+      "coreAssembly": "FreeTrain.Core, Version=2.1.1.12, Culture=neutral, PublicKeyToken=null",
+      "assemblies": [
+        "Bank",
+        "FreeTrain.Core",
+        "StockMarket"
+      ],
+      "world": {
+        "size": {
+          "x": 127,
+          "y": 127,
+          "z": 12
+        },
+        "waterLevel": 2,
+        "objects": 6850
+      },
+      "contributionIds": {
+        "total": 10,
+        "bundled": 10,
+        "optionalExact": 0,
+        "optionalGenerated": 0,
+        "unknown": 0,
+        "unknownIds": []
+      },
+      "families": [
+        {
+          "family": "terrain",
+          "instances": {
+            "freetrain.world.terrain.MountainVoxel": 88
+          }
+        },
+        {
+          "family": "track",
+          "instances": {
+            "freetrain.world.rail.SingleRailRoad": 61
+          }
+        },
+        {
+          "family": "platforms",
+          "instances": {
+            "freetrain.world.rail.FatPlatform": 2
+          }
+        },
+        {
+          "family": "departure-bells",
+          "instances": 2,
+          "kept": 2,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "stations",
+          "instances": 2,
+          "kept": 2,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "signals",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "electric-poles",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "trains",
+          "instances": 4,
+          "kept": 4,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {},
+          "children": {
+            "type": "freetrain.world.rail.Train+TrainCar",
+            "instances": 18,
+            "kept": 18,
+            "omitted": 0
+          }
+        },
+        {
+          "family": "roads",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "static-land",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "creeks",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "rail-side-structures",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "commercial-structures",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "construction-sites",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "account-genre-history",
+          "instances": 1,
+          "kept": 1,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        }
+      ]
+    },
+    {
+      "label": "exav-2.1.1.12-buildings",
+      "localPath": "tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgd",
+      "sampleSha256": "15da9b28bb00055359ffaff54177716614b94b1f18f4dc0af54117cfed81b9fd",
+      "sampleBytes": 501051,
+      "coreAssembly": "FreeTrain.Core, Version=2.1.1.12, Culture=neutral, PublicKeyToken=null",
+      "assemblies": [
+        "Bank",
+        "FreeTrain.ContribEx",
+        "FreeTrain.Core",
+        "StockMarket"
+      ],
+      "world": {
+        "size": {
+          "x": 127,
+          "y": 127,
+          "z": 12
+        },
+        "waterLevel": 2,
+        "objects": 8224
+      },
+      "contributionIds": {
+        "total": 18,
+        "bundled": 11,
+        "optionalExact": 0,
+        "optionalGenerated": 7,
+        "unknown": 0,
+        "unknownIds": []
+      },
+      "families": [
+        {
+          "family": "terrain",
+          "instances": {
+            "freetrain.world.terrain.MountainVoxel": 88
+          }
+        },
+        {
+          "family": "track",
+          "instances": {
+            "freetrain.world.rail.SingleRailRoad": 61
+          }
+        },
+        {
+          "family": "platforms",
+          "instances": {
+            "freetrain.world.rail.FatPlatform": 2
+          }
+        },
+        {
+          "family": "departure-bells",
+          "instances": 2,
+          "kept": 2,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "stations",
+          "instances": 2,
+          "kept": 2,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "signals",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "electric-poles",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "trains",
+          "instances": 4,
+          "kept": 4,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {},
+          "children": {
+            "type": "freetrain.world.rail.Train+TrainCar",
+            "instances": 18,
+            "kept": 18,
+            "omitted": 0
+          }
+        },
+        {
+          "family": "roads",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "static-land",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "creeks",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "rail-side-structures",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "commercial-structures",
+          "instances": 5,
+          "kept": 0,
+          "omitted": 5,
+          "substituted": 0,
+          "omittedBy": {
+            "jp.co.tripod.chiname.aircrafts.jumbojet": 1,
+            "jp.ne.seikyou.Go-Ro.structure.GenericStructure": 1,
+            "toaru_nomiyagai": 2,
+            "toraru_matibiru_c": 1
+          }
+        },
+        {
+          "family": "construction-sites",
+          "instances": 2,
+          "kept": 0,
+          "omitted": 2,
+          "substituted": 0,
+          "omittedBy": {
+            "hinisu.baseballstadium": 1,
+            "jp.ne.seikyou.Go-Ro.structure.GenericStructure": 1
+          }
+        },
+        {
+          "family": "account-genre-history",
+          "instances": 2,
+          "kept": 2,
           "omitted": 0,
           "substituted": 0,
           "omittedBy": {}

@@ -44,9 +44,41 @@ and rejected there (`trailingBytes`), as P10-01 IMPORT-F05 decided.
 
 ## SOAP
 
-No ExAV `.ftgt` sample exists (D7). The SOAP reader follows SoapFormatter output as produced
-by Mono 6.14 for the reader fixture (below). P10-02a's ExAV-shaped Mono fixtures will exercise
-it further.
+The reader was first written against SoapFormatter output from Mono 6.14 (the reader fixture
+below), because no ExAV `.ftgt` existed (D7). On 16 December 2026 the owner saved one ExAV
+2.1.1.12 world on Windows XP (.NET Framework 2.0) as both `.ftgd` and `.ftgt`. The
+real `.ftgt` showed two differences from Mono. A second pair saved later that evening (the
+same world with buildings and construction sites) showed a third. All three are now handled:
+
+- **The BGM root array has no `id`.** .NET writes
+  `<SOAP-ENC:Array SOAP-ENC:arrayType="a1:BGMContribution[1]">` with no `id`, where Mono writes
+  `id="ref-1"`. The graph root may omit its `id` and then takes ID 1, the root ID that both
+  formatters otherwise assign. Any other top-level element without an `id` is still
+  `invalidSoapId`.
+- **Jagged arrays of classes keep their element array type.** NRBF names the elements of
+  `Voxel[,][]` as the class `freetrain.world.Voxel[,]`. The SOAP reader now reads the same name
+  from `arrayType` instead of a bare `ObjectArray`.
+- **Boolean array items are spelled `True`/`False`.** .NET writes `xsd:boolean[]` items with
+  `Boolean.ToString()`, for example the `bool[] connection` of each construction-site voxel
+  (146 arrays in the buildings `.ftgt`). Members stay XSD `true`/`false`. The reader accepts
+  exactly `True` and `False` besides the XSD forms; `TRUE` is still `invalidSoapPrimitive`.
+  Other primitive arrays (`double[]` and so on) have no real-sample evidence yet.
+
+After these fixes, each `.ftgt` decodes to the same graph as its `.ftgd`, except where the
+encodings differ by design. Those differences are left to the P10-03 adapters:
+
+| Value | Binary (NRBF) | SOAP |
+| --- | --- | --- |
+| Struct (`Location`, `TimeLength`, `DataRange`, `Distance`) | Class record with its type | Inline class with an empty type name and a negative ID (339 in the sample) |
+| Boxed enum (`Train+State`, `TargetType`, …) | Class with one `value__` member | Untyped text holding the **member name**, such as `TARGET` (65 in the sample). Mapping it to a number needs the ExAV enum declaration |
+| `float` / `double` | IEEE-754 bits | Text: `0.72`, or 17 significant digits; parses to the same bits |
+| Repeated type and assembly name strings in delegate and reflection holders | One shared string object | One string per use (31 in the sample) |
+| Library IDs | NRBF library record IDs | Numbered by first appearance; compare by name |
+
+`OwnerSoapSampleEqualsItsBinaryPair` walks both graphs from the root under these rules. It
+requires every non-string, non-enum object to map to exactly one SOAP object, and the only
+difference to be `World.name` (the names the owner typed: `test1`/`test2` and
+`test3`/`test4`).
 
 - The file is `UC` followed by two concatenated `SOAP-ENV:Envelope` documents. Each is cut at
   its `</SOAP-ENV:Envelope>` closing tag, which cannot occur inside well-formed character
@@ -76,15 +108,15 @@ The defaults equal `parity_nrbf.Limits`. `DefaultLimitsEqualTheReviewReader` and
 `review-legacy-reader.py --check` both compare them with
 [the reader record](parity/legacy-import-reader.json).
 
-| Limit | Default | 0.4 sample | 0.6.2 sample | Highest use |
-| --- | --- | --- | --- | --- |
-| File bytes | 64 MiB | 23,584,925 | 10,119,231 | 35% |
-| Records | 2,000,000 | 1,289,451 | 983,281 | 64% |
-| Objects | 500,000 | 33,367 | 195,079 | 39% |
-| String bytes, total (each string at most 1 MiB) | 16 MiB | 223,028 | 1,403,489 | 8% |
-| Array elements, total (each array at most 20,000,000) | 40,000,000 | 7,771,047 | 1,568,419 | 19% |
-| Members per class / depth / rank | 256 / 100 / 8 | | | |
-| SOAP primitive bytes expanded from sparse XML | 64 MiB | — | — | |
+| Limit | Default | 0.4 sample | 0.6.2 sample | 2.1.1.12 sample (`.ftgd`) | Highest use |
+| --- | --- | --- | --- | --- | --- |
+| File bytes | 64 MiB | 23,584,925 | 10,119,231 | 446,412 (`.ftgt`: 3,164,643) | 35% |
+| Records | 2,000,000 | 1,289,451 | 983,281 | 19,216 | 64% |
+| Objects | 500,000 | 33,367 | 195,079 | 6,851 | 39% |
+| String bytes, total (each string at most 1 MiB) | 16 MiB | 223,028 | 1,403,489 | 30,827 | 8% |
+| Array elements, total (each array at most 20,000,000) | 40,000,000 | 7,771,047 | 1,568,419 | 75,940 | 19% |
+| Members per class / depth / rank | 256 / 100 / 8 | | | | |
+| SOAP primitive bytes expanded from sparse XML | 64 MiB | — | — | | |
 
 The 0.4 sample's records are mostly 1.2 million single `ObjectNull` records in its
 1500×1090 voxel arrays, so the record limit is the one closest to its budget. A larger
@@ -92,8 +124,8 @@ stable world could reach it. The limits are kept as they are because they are Do
 bounds, not gameplay limits; P10-12 publishes the upload limits.
 
 In C#, the 0.4 sample decodes in about 0.12 s with 33 MiB allocated and the 0.6.2 sample in
-about 0.25 s with 95 MiB (195,078 objects), on the development machine (Debug and Release test runs agree,
-16 December 2026). The service bounds and memory budget for uploads are P10-08/P10-12, with
+about 0.25 s with 95 MiB (195,078 objects), and the 2.1.1.12 `.ftgt` in about 0.12 s, on the
+development machine (Debug and Release test runs agree, 16 December 2026). The service bounds and memory budget for uploads are P10-08/P10-12, with
 P11 performance review.
 
 ## Inertness
@@ -131,9 +163,10 @@ library counts, type counts and a SHA-256 of a canonical text of the whole graph
 canonical text has one line per library, layout field, object and member. Strings are
 length-prefixed by UTF-8 bytes, floats are IEEE-754 double hex, and large primitive arrays
 are given as byte count plus SHA-256. `OwnerSamplesMatchTheReviewReaderSummary` computes the same
-text from the C# graph. Both samples match byte for byte, so the two readers agree on every
-decoded value, not only on counts. Samples are found by SHA-256 at their `tmp/` paths and
-skipped when absent. The record then still pins the limits and the budget table.
+text from the C# graph. All four binary samples (0.4, 0.6.2 and the two 2.1.1.12 saves) match byte for byte, so the two readers agree on every
+decoded value, not only on counts. Samples are found by SHA-256 at their recorded paths and
+skipped when absent. The owner's 2.1.1.12 saves are committed in `tests/fixtures/legacy-samples/`,
+so those checks always run; the 0.4 and 0.6.2 cities stay untracked in `tmp/`. The record then still pins the limits and the budget table.
 
 ## Fixtures and tests
 
@@ -145,7 +178,7 @@ Hashtable, cycles, NaN and ±infinity, char, decimal, `ulong.MaxValue`, DateTime
 These are controlled evidence for record and SOAP handling. The types are not ExAV's, and
 P10-02a builds ExAV-shaped shadow types.
 
-`LegacySaveReaderTests` has 49 cases:
+`LegacySaveReaderTests` has 52 cases:
 - both fixtures decode, and the SOAP graph matches the binary one;
 - every truncation of three inputs is a precise rejection;
 - 3,000 seeded random corruptions give either a graph or a `LegacySaveFormatException`
@@ -157,7 +190,9 @@ P10-02a builds ExAV-shaped shadow types.
 - 18 hostile or malformed SOAP inputs (DTD, external entity, entity bomb, dangling `href`,
   bad IDs, unknown types, bad primitives, array bounds), SOAP structure errors and SOAP
   budgets;
-- the sample cross-check and the metadata inertness scan.
+- the sample cross-check, the SOAP root without an `id`, .NET's `True`/`False` boolean
+  items, each of the owner's `.ftgt` saves against its `.ftgd` pair, and the metadata
+  inertness scan.
 
 ## Verification
 
@@ -173,9 +208,10 @@ header of `generate.cs`. No browser spec applies (no UI change).
 
 ## Left for later steps
 
-- **P10-02a:** ExAV-shaped Mono fixtures for the stable 2.1.1.12 and SOAP profiles, which also
-  exercise SOAP on real ExAV layouts (Mono writes the hidden inherited `type` field twice
-  under one name; .NET Framework's naming is unconfirmed).
+- **P10-02a:** synthetic stable `.ftgd` fixtures written by a byte-exact round-trip NRBF
+  writer (owner decision, 16 December: no Mono shadow-type fixtures; SOAP is covered by the
+  owner's real `.ftgt`). The real `.ftgt` confirms that .NET Framework 2.0, like Mono, writes
+  Station's hidden inherited `type` field twice under the one element name `<type>`.
 - **P10-03:** profile detection, the `.ftgd3`, FreeTrain Ex and original-FreeTrain rejections,
   and typing untyped SOAP scalars from declared field types.
 - **P10-04:** mapping DateTime and TimeSpan, the BGM graph (dropped, IMPORT-F06) and unknown
