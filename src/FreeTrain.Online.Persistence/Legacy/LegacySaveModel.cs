@@ -72,8 +72,14 @@ public enum LegacyValueKind : byte
     /// TimeSpan, are kept as <see cref="LegacyValue.Text"/>.</summary>
     Primitive,
     /// <summary>SOAP only: scalar text whose type is the declared member type (untyped), or a
-    /// string without an object ID (<see cref="LegacyValue.PrimitiveType"/> String).</summary>
+    /// string without an object ID (<see cref="LegacyValue.PrimitiveType"/> String). In an
+    /// adapted world (P10-03) every string is this inline form.</summary>
     Text,
+    /// <summary>Adapted worlds only (P10-03): an enum value. <see cref="LegacyValue.PrimitiveType"/>
+    /// is the underlying type, <see cref="LegacyValue.Bits"/> the value and
+    /// <see cref="LegacyValue.EnumType"/> the CLR enum name. NRBF writes an enum as a class with
+    /// one <c>value__</c> member, SOAP as its member name.</summary>
+    Enum,
 }
 
 public readonly struct LegacyValue : IEquatable<LegacyValue>
@@ -92,6 +98,13 @@ public readonly struct LegacyValue : IEquatable<LegacyValue>
     public static LegacyValue PrimitiveText(LegacyPrimitiveType type, string text) => new(LegacyValueKind.Primitive, type, 0, 0, text);
     public static LegacyValue Untyped(string text) => new(LegacyValueKind.Text, LegacyPrimitiveType.None, 0, 0, text);
     public static LegacyValue InlineString(string text) => new(LegacyValueKind.Text, LegacyPrimitiveType.String, 0, 0, text);
+    public static LegacyValue Enum(string type, LegacyPrimitiveType underlying, ulong bits) => new(LegacyValueKind.Enum, underlying, 0, bits, type);
+
+    /// <summary>The CLR enum name of an <see cref="LegacyValueKind.Enum"/> value; otherwise null.</summary>
+    public string? EnumType => Kind == LegacyValueKind.Enum ? Text : null;
+    /// <summary>The text of an inline string (<see cref="LegacyValueKind.Text"/> with
+    /// <see cref="LegacyPrimitiveType.String"/>); otherwise null.</summary>
+    public string? String => Kind == LegacyValueKind.Text && PrimitiveType == LegacyPrimitiveType.String ? Text : null;
 
     public bool IsNull => Kind == LegacyValueKind.Null;
     public long Int64 => PrimitiveType switch
@@ -111,6 +124,7 @@ public readonly struct LegacyValue : IEquatable<LegacyValue>
         LegacyValueKind.Null => "null",
         LegacyValueKind.Reference => "@" + ReferenceId,
         LegacyValueKind.Text => PrimitiveType == LegacyPrimitiveType.String ? $"\"{Text}\"" : $"'{Text}'",
+        LegacyValueKind.Enum => $"{Text}:{Int64}",
         _ => Text ?? $"{PrimitiveType}:{Bits}",
     };
 }

@@ -1,0 +1,2718 @@
+{
+ "schemaVersion": 1,
+ "slice": "P10-03",
+ "generatedBy": "scripts/review-legacy-profiles.py",
+ "sourceRevision": "883cf7d81cf49db25ff38cd3a25d0f140afe31a0",
+ "profiles": [
+  {
+   "id": "exav-0.4",
+   "core": "0.4.*"
+  },
+  {
+   "id": "exav-0.6",
+   "core": "0.6.*"
+  },
+  {
+   "id": "exav-2.1.1.12",
+   "core": "2.1.1.12"
+  }
+ ],
+ "stable": "exav-2.1.1.12",
+ "layouts": {
+  "System.Collections.ArrayList": {
+   "assembly": null,
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["_items", "object[]"],
+      ["_size", "p", 8],
+      ["_version", "p", 8]
+     ]
+    }
+   ]
+  },
+  "System.Collections.Comparer": {
+   "assembly": null,
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["CompareInfo", "class", "System.Globalization.CompareInfo"]
+     ]
+    }
+   ]
+  },
+  "System.Collections.Hashtable": {
+   "assembly": null,
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["LoadFactor", "p", 11],
+      ["Version", "p", 8],
+      ["Comparer", "class", "System.Collections.IComparer"],
+      ["HashCodeProvider", "class", "System.Collections.IHashCodeProvider"],
+      ["HashSize", "p", 8],
+      ["Keys", "object[]"],
+      ["Values", "object[]"]
+     ]
+    }
+   ]
+  },
+  "System.Collections.SortedList": {
+   "assembly": null,
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["keys", "object[]"],
+      ["values", "object[]"],
+      ["_size", "p", 8],
+      ["version", "p", 8],
+      ["comparer", "class", "System.Collections.Comparer"],
+      ["keyList", "class", "System.Collections.SortedList+KeyList"],
+      ["valueList", "class", "System.Collections.SortedList+ValueList"]
+     ]
+    }
+   ]
+  },
+  "System.DelegateSerializationHolder+DelegateEntry": {
+   "assembly": null,
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["type", "string"],
+      ["assembly", "string"],
+      ["target", "object"],
+      ["targetTypeAssembly", "string"],
+      ["targetTypeName", "string"],
+      ["methodName", "string"],
+      ["delegateEntry", "class", "System.DelegateSerializationHolder+DelegateEntry"]
+     ]
+    }
+   ]
+  },
+  "System.Drawing.Point": {
+   "assembly": "System.Drawing",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["x", "p", 8],
+      ["y", "p", 8]
+     ]
+    }
+   ]
+  },
+  "System.Drawing.Size": {
+   "assembly": "System.Drawing",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["width", "p", 8],
+      ["height", "p", 8]
+     ]
+    }
+   ]
+  },
+  "System.Globalization.CompareInfo": {
+   "assembly": null,
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["win32LCID", "p", 8],
+      ["culture", "p", 8],
+      ["m_name", "string"]
+     ]
+    }
+   ]
+  },
+  "System.Reflection.MemberInfoSerializationHolder": {
+   "assembly": null,
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["Name", "string"],
+      ["AssemblyName", "string"],
+      ["ClassName", "string"],
+      ["Signature", "string"],
+      ["MemberType", "p", 8],
+      ["GenericArguments", "class", "System.Type[]"]
+     ]
+    }
+   ]
+  },
+  "freetrain.contributions.common.StructureContribution+PopulationReferenceImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["id", "string"]
+     ]
+    }
+   ]
+  },
+  "freetrain.contributions.population.PersistentPopulation+SerializationHelper": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["reference", "class", "freetrain.contributions.common.StructureContribution+PopulationReferenceImpl"]
+     ]
+    }
+   ]
+  },
+  "freetrain.contributions.road.AbstractRoadContributionImpl+RoadImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["contribution", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["_style", "class", "freetrain.world.road.RoadStyle"],
+      ["voxel", "class", "freetrain.world.TrafficVoxel"],
+      ["Road+_style", "class", "freetrain.world.road.RoadStyle"],
+      ["Road+_pattern", "class", "freetrain.world.road.RoadPattern"]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.ArrayedEffect": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["array", "class", "System.Collections.ArrayList"],
+      ["_id", "string"],
+      ["Effect+_id", "string"],
+      ["EventElement+_id", "string"]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.BranchedTable": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["hash", "class", "System.Collections.Hashtable"],
+      ["weight_total", "p", 8],
+      ["_type", "class", "freetrain.finance.stock.RandTableType"],
+      ["RandomTable+_type", "class", "freetrain.finance.stock.RandTableType"]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.BranchedTable+_Item": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["weight", "p", 8],
+      ["obj", "object"]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.BusinessType": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["_name", "string"],
+      ["_trend", "class", "freetrain.finance.stock.Trend"],
+      ["id", "string"],
+      ["_acc_fixed", "p", 6],
+      ["_mkt_scale", "p", 9],
+      ["_cycle", "p", 8],
+      ["_amp", "p", 8],
+      ["_depend", "p", 8],
+      ["_progress", "p", 8],
+      ["weightBrand", "p", 8],
+      ["weightMarketing", "p", 8],
+      ["weightQuality", "p", 8],
+      ["weightTotal", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.BusinessTypes": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["hash", "class", "System.Collections.Hashtable"]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.Company": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["id", "string"],
+      ["_name", "string"],
+      ["_type", "string"],
+      ["stockData", "class", "freetrain.finance.stock.StockData"],
+      ["_trend", "class", "freetrain.finance.stock.Trend"],
+      ["_capital", "p", 9],
+      ["_salesIdeal", "p", 9],
+      ["_brand", "p", 8],
+      ["_marketing", "p", 8],
+      ["_quality", "p", 8],
+      ["_rationality", "p", 8],
+      ["_development", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.DataRange": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["max", "p", 9],
+      ["min", "p", 9]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.EconomicalEvent": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["frequency", "p", 8],
+      ["follows", "class", "freetrain.finance.stock.ArrayedAction"],
+      ["array", "class", "System.Collections.ArrayList"],
+      ["msgLatest", "string"],
+      ["_id", "string"],
+      ["ArrayedAction+array", "class", "System.Collections.ArrayList"],
+      ["ArrayedAction+msgLatest", "string"],
+      ["ArrayedAction+_id", "string"],
+      ["Action+msgLatest", "string"],
+      ["Action+_id", "string"],
+      ["EventElement+_id", "string"]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.Economy": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6"],
+     "evidence": "sample",
+     "members": [
+      ["_events", "class", "freetrain.finance.stock.EventManager"],
+      ["_businessTypes", "class", "freetrain.finance.stock.BusinessTypes"],
+      ["_companies", "class", "freetrain.finance.stock.ListedCompanies"],
+      ["businessTrend", "class", "freetrain.finance.stock.Trend"],
+      ["MajorUpdateEvent", "class", "System.DelegateSerializationHolder"],
+      ["MinorUpdateEvent", "class", "System.DelegateSerializationHolder"],
+      ["phase1", "p", 8],
+      ["phase2", "p", 8]
+     ]
+    },
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["_events", "class", "freetrain.finance.stock.EventManager"],
+      ["_businessTypes", "class", "freetrain.finance.stock.BusinessTypes"],
+      ["_companies", "class", "freetrain.finance.stock.ListedCompanies"],
+      ["businessTrend", "class", "freetrain.finance.stock.Trend"],
+      ["MajorUpdateEvent", "class", "System.DelegateSerializationHolder"],
+      ["MinorUpdateEvent", "class", "System.DelegateSerializationHolder"],
+      ["repeatHandlerMajorUpdateEvent", "class", "System.DelegateSerializationHolder"],
+      ["repeatHandlerMinorUpdateEvent", "class", "System.DelegateSerializationHolder"],
+      ["phase1", "p", 8],
+      ["phase2", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.EffectedField": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["value__", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.EventManager": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["array", "class", "System.Collections.ArrayList[]"],
+      ["nextX_Day", "p[]", 9]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.ForEachTable": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["target", "class", "freetrain.finance.stock.TargetType"],
+      ["_type", "class", "freetrain.finance.stock.RandTableType"],
+      ["RandomTable+_type", "class", "freetrain.finance.stock.RandTableType"]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.ListedCompanies": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["hash", "class", "System.Collections.Hashtable"]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.RandTableType": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["value__", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.RandomEffect": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["table", "class", "freetrain.finance.stock.BranchedTable"],
+      ["_id", "string"],
+      ["Effect+_id", "string"],
+      ["EventElement+_id", "string"]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.RandomEx": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["Random+inext", "p", 8],
+      ["Random+inextp", "p", 8],
+      ["Random+SeedArray", "p[]", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.RandomTarget": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["table", "class", "freetrain.finance.stock.ForEachTable"],
+      ["latestTarget", "class", "*"],
+      ["_id", "string"],
+      ["Target+_id", "string"],
+      ["EventElement+_id", "string"]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.SingleAction": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["target", "class", "freetrain.finance.stock.SingleTarget"],
+      ["effect", "class", "freetrain.finance.stock.SingleEffect"],
+      ["msgTempl", "string"],
+      ["msgLatest", "string"],
+      ["_id", "string"],
+      ["Action+msgLatest", "string"],
+      ["Action+_id", "string"],
+      ["EventElement+_id", "string"]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.SingleEffect": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["field", "class", "freetrain.finance.stock.EffectedField"],
+      ["byRatio", "p", 1],
+      ["mValue", "p", 6],
+      ["dispersion", "p", 6],
+      ["days", "p", 8],
+      ["_id", "string"],
+      ["Effect+_id", "string"],
+      ["EventElement+_id", "string"]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.SingleTarget": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["type", "class", "freetrain.finance.stock.TargetType"],
+      ["rid", "string"],
+      ["_id", "string"],
+      ["Target+_id", "string"],
+      ["EventElement+_id", "string"]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.StockCompanyModule": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": []
+    }
+   ]
+  },
+  "freetrain.finance.stock.StockData": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["moneySpend", "p", 9],
+      ["_numTotal", "p", 8],
+      ["_numInMarket", "p", 8],
+      ["_numOwn", "p", 8],
+      ["_dividendU", "p", 6],
+      ["_currentPriceU", "p", 8],
+      ["sp_today", "class", "freetrain.finance.stock.StockPrice"],
+      ["log", "class", "freetrain.finance.stock.StockPriceLogger"]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.StockPrice": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["_low", "p", 8],
+      ["_high", "p", 8],
+      ["_start", "p", 8],
+      ["_end", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.StockPriceLogger": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["dayly", "class", "System.Collections.ArrayList"],
+      ["daylyRange", "class", "freetrain.finance.stock.DataRange"],
+      ["monthly", "class", "System.Collections.ArrayList"],
+      ["monthlyRange", "class", "freetrain.finance.stock.DataRange"],
+      ["_datacounts", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.TargetType": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["value__", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.finance.stock.Trend": {
+   "assembly": "StockMarket",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["currentLevel", "p", 8],
+      ["turningLevel", "p", 8],
+      ["targetLevel", "p", 8],
+      ["attenuation", "p", 6],
+      ["velocity", "p", 6],
+      ["acceleration", "p", 6],
+      ["_steps", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.framework.graphics.Picture+ReferenceImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["id", "string"]
+     ]
+    }
+   ]
+  },
+  "freetrain.framework.graphics.SimpleSprite": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["picture", "class", "freetrain.framework.graphics.Picture+ReferenceImpl"],
+      ["_offset", "class", "System.Drawing.Point"],
+      ["origin", "class", "System.Drawing.Point"],
+      ["_size", "class", "System.Drawing.Size"]
+     ]
+    }
+   ]
+  },
+  "freetrain.framework.plugin.Contribution+ReferenceImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["id", "string"]
+     ]
+    }
+   ]
+  },
+  "freetrain.framework.plugin.generic.MultiSelectorController+CompletionHandler": {
+   "assembly": "FreeTrain.ContribEx",
+   "variants": [
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["contribution", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["loc", "class", "freetrain.world.Location"],
+      ["height", "p", 8],
+      ["owned", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.util.PriorityQueue": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["core", "class", "System.Collections.SortedList"],
+      ["comparer", "class", "System.Collections.Comparer"],
+      ["valueComparer", "class", "freetrain.util.PriorityQueue+ValueComparer"],
+      ["idGen", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.util.PriorityQueue+Entry": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["priority", "object"],
+      ["value", "class", "System.DelegateSerializationHolder"],
+      ["id", "p", 8],
+      ["comparar", "class", "System.Collections.Comparer"]
+     ]
+    }
+   ]
+  },
+  "freetrain.util.Set": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["core", "class", "System.Collections.Hashtable"]
+     ]
+    }
+   ]
+  },
+  "freetrain.views.GlobalViewOptions": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["_nightSpriteMode", "class", "freetrain.views.NightSpriteMode"]
+     ]
+    }
+   ]
+  },
+  "freetrain.views.NightSpriteMode": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["value__", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.views.bank.BankModule": {
+   "assembly": "Bank",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["debts", "class", "freetrain.util.Set"],
+      ["deposits", "class", "freetrain.util.Set"],
+      ["_totalDebt", "p", 9],
+      ["_totalDeposit", "p", 9]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.CarState+Inside": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["direction", "class", "freetrain.world.Direction+ReferenceImpl"],
+      ["location", "class", "freetrain.world.Location"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.CarState+Outside": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["timeLeft", "p", 8],
+      ["direction", "class", "freetrain.world.Direction+ReferenceImpl"],
+      ["location", "class", "freetrain.world.Location"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.CarState+Unplaced": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": []
+    }
+   ]
+  },
+  "freetrain.world.Clock": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["queue", "class", "freetrain.util.PriorityQueue"],
+      ["currentTime", "p", 9],
+      ["Time+currentTime", "p", 9]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.Clock+RepeatedTimer": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["clock", "class", "freetrain.world.Clock"],
+      ["handler", "class", "System.DelegateSerializationHolder"],
+      ["interval", "class", "freetrain.world.TimeLength"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.Cube": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["corner", "class", "freetrain.world.Location"],
+      ["sx", "p", 8],
+      ["sy", "p", 8],
+      ["sz", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.Direction+ReferenceImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["index", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.Distance": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["x", "p", 8],
+      ["y", "p", 8],
+      ["z", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.Location": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["x", "p", 8],
+      ["y", "p", 8],
+      ["z", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.SparseVoxelArray": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["H", "p", 8],
+      ["V", "p", 8],
+      ["Z", "p", 8],
+      ["index", "class", "freetrain.world.Voxel[,][,,]"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.TimeLength": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["totalMinutes", "p", 9]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.TrafficVoxel": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["_car", "class", "freetrain.world.Car"],
+      ["_railRoad", "class", "freetrain.world.rail.SingleRailRoad"],
+      ["_road", "class", "freetrain.world.road.Road"],
+      ["_accessory", "class", "freetrain.world.TrafficVoxel+Accessory"],
+      ["onCarChanged", "class", "freetrain.world.TrafficVoxelHandler"],
+      ["onEntityRemoved", "class", "System.EventHandler"],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.World": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["size", "class", "freetrain.world.Distance"],
+      ["devalgo", "class", "freetrain.world.development.DevelopmentAlgorithm"],
+      ["name", "string"],
+      ["clock", "class", "freetrain.world.Clock"],
+      ["voxels", "class", "freetrain.world.SparseVoxelArray"],
+      ["groundLevels", "class", "System.Byte[,]"],
+      ["waterLevel", "p", 2],
+      ["account", "class", "freetrain.world.accounting.AccountManager"],
+      ["landValue", "class", "freetrain.world.development.LandValue"],
+      ["viewOptions", "class", "freetrain.views.GlobalViewOptions"],
+      ["otherObjects", "class", "System.Collections.Hashtable"],
+      ["onVoxelChanged", "class", "System.DelegateSerializationHolder"],
+      ["rootTrainGroup", "class", "freetrain.world.rail.TrainGroup"],
+      ["trainControllers", "class", "freetrain.world.World+TrainControllerCollection"],
+      ["stations", "class", "freetrain.world.World+StationCollection"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.World+StationCollection": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["OnStationConstruction", "class", "System.EventHandler"],
+      ["CollectionBase+list", "class", "System.Collections.ArrayList"]
+     ]
+    },
+    {
+     "profiles": ["exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["CollectionBase+list", "class", "System.Collections.ArrayList"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.World+TrainControllerCollection": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["CollectionBase+list", "class", "System.Collections.ArrayList"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.accounting.AccountManager": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["debts", "class", "freetrain.util.Set"],
+      ["_liquidAssets", "p", 9],
+      ["_totalDebts", "p", 9]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.accounting.TransactionHistory": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["sales", "class", "freetrain.world.accounting.TransactionHistory+Recorder"],
+      ["expenditures", "class", "freetrain.world.accounting.TransactionHistory+Recorder"],
+      ["day", "class", "freetrain.world.accounting.TransactionHistory+DayTransactionSummary"],
+      ["month", "class", "freetrain.world.accounting.TransactionHistory+MonthTransactionSummary"],
+      ["year", "class", "freetrain.world.accounting.TransactionHistory+YearTransactionSummary"]
+     ]
+    },
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["sales", "class", "freetrain.world.accounting.TransactionHistory+Recorder"],
+      ["expenditures", "class", "freetrain.world.accounting.TransactionHistory+Recorder"],
+      ["day", "class", "freetrain.world.accounting.TransactionHistory+DayTransactionSummary"],
+      ["month", "class", "freetrain.world.accounting.TransactionHistory+MonthTransactionSummary"],
+      ["year", "class", "freetrain.world.accounting.TransactionHistory+YearTransactionSummary"],
+      ["yesterday", "class", "freetrain.world.accounting.TransactionHistory+YesterdayTransactionSummary"],
+      ["lastmonth", "class", "freetrain.world.accounting.TransactionHistory+LastMonthTransactionSummary"],
+      ["lastyear", "class", "freetrain.world.accounting.TransactionHistory+LastYearTransactionSummary"],
+      ["dayAgo", "class", "freetrain.world.accounting.TransactionHistory+DayAgoTransactionSummary"],
+      ["monthAgo", "class", "freetrain.world.accounting.TransactionHistory+MonthAgoTransactionSummary"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.accounting.TransactionHistory+DayAgoTransactionSummary": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["history", "class", "freetrain.world.accounting.TransactionHistory"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.accounting.TransactionHistory+DayTransactionSummary": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["history", "class", "freetrain.world.accounting.TransactionHistory"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.accounting.TransactionHistory+LastMonthTransactionSummary": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["history", "class", "freetrain.world.accounting.TransactionHistory"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.accounting.TransactionHistory+LastYearTransactionSummary": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["history", "class", "freetrain.world.accounting.TransactionHistory"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.accounting.TransactionHistory+MonthAgoTransactionSummary": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["history", "class", "freetrain.world.accounting.TransactionHistory"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.accounting.TransactionHistory+MonthTransactionSummary": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["history", "class", "freetrain.world.accounting.TransactionHistory"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.accounting.TransactionHistory+Recorder": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["_dayTotal", "p", 9],
+      ["_monthTotal", "p", 9],
+      ["_yearTotal", "p", 9],
+      ["clock", "class", "freetrain.world.Clock"]
+     ]
+    },
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["_dayTotal", "p", 9],
+      ["_monthTotal", "p", 9],
+      ["_yearTotal", "p", 9],
+      ["_yesterdayTotal", "p", 9],
+      ["_lastmonthTotal", "p", 9],
+      ["_lastyearTotal", "p", 9],
+      ["_dayAgoTotal", "p[]", 9],
+      ["_monthAgoTotal", "p[]", 9],
+      ["clock", "class", "freetrain.world.Clock"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.accounting.TransactionHistory+YearTransactionSummary": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["history", "class", "freetrain.world.accounting.TransactionHistory"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.accounting.TransactionHistory+YesterdayTransactionSummary": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["history", "class", "freetrain.world.accounting.TransactionHistory"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.development.DevelopmentAlgorithm": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["ULVs", "class", "System.Collections.Hashtable"],
+      ["stationPlans", "class", "System.Collections.Hashtable"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.development.LandValue": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["q", "class", "System.Single[,]"],
+      ["back", "class", "System.Single[,]"],
+      ["rho", "class", "System.Single[,]"],
+      ["H", "p", 8],
+      ["V", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.development.SearchPlan": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["target", "class", "freetrain.world.rail.Station"],
+      ["dev", "class", "freetrain.world.development.DevelopmentAlgorithm"],
+      ["strength", "p", 6],
+      ["vie", "p", 8],
+      ["phase", "class", "freetrain.world.development.SearchPlan+Phase"],
+      ["work", "p[]", 8],
+      ["scaning", "class", "freetrain.world.Location"],
+      ["finalPrice", "p", 8],
+      ["plan", "class", "freetrain.world.development.Plan"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.development.SearchPlan+Phase": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["value__", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.land.StaticLandVoxel": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["stationListener", "class", "freetrain.world.structs.StationListenerImpl"],
+      ["contrib", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["owned", "p", 1],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["LandVoxel+owned", "p", 1],
+      ["LandVoxel+onEntityRemoved", "class", "System.EventHandler"],
+      ["LandVoxel+fence", "class", "freetrain.world.Fence[]"],
+      ["LandVoxel+showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.land.creek.eikichiya.CreekVoxel": {
+   "assembly": "FreeTrain.Creek.Eikichiya",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["contrib", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["dir", "class", "freetrain.world.land.creek.eikichiya.Dir"],
+      ["sprite", "class", "freetrain.framework.graphics.SimpleSprite"],
+      ["owned", "p", 1],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["LandVoxel+owned", "p", 1],
+      ["LandVoxel+onEntityRemoved", "class", "System.EventHandler"],
+      ["LandVoxel+fence", "class", "freetrain.world.Fence[]"],
+      ["LandVoxel+showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.land.creek.eikichiya.Dir": {
+   "assembly": "FreeTrain.Creek.Eikichiya",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["value__", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.BridgePierVoxel+DefaultImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["owner", "class", "freetrain.world.TrafficVoxel"],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["BridgePierVoxel+owner", "class", "freetrain.world.TrafficVoxel"],
+      ["BridgePierVoxel+fence", "class", "freetrain.world.Fence[]"],
+      ["BridgePierVoxel+showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.BridgeRailContributionImpl+BridgeRail": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["pictureIndex", "p", 2],
+      ["voxel", "class", "freetrain.world.TrafficVoxel"],
+      ["pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["SpecialPurposeRailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["RailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.DelegationTrainControllerImpl+ReferenceImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": []
+    }
+   ]
+  },
+  "freetrain.world.rail.FatPlatform": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["voxels", "class", "freetrain.world.rail.FatPlatform+FatPlatformVoxel[]"],
+      ["lanes", "class", "freetrain.world.rail.YardRailRoad[][]"],
+      ["name", "string"],
+      ["location", "class", "freetrain.world.Location"],
+      ["direction", "class", "freetrain.world.Direction+ReferenceImpl"],
+      ["length", "p", 8],
+      ["bellSound", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["Platform+_host", "class", "freetrain.world.rail.PlatformHost"],
+      ["Platform+nodes", "class", "freetrain.util.Set"],
+      ["Platform+onEntityRemoved", "class", "System.EventHandler"]
+     ]
+    },
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["voxels", "class", "freetrain.world.rail.FatPlatform+FatPlatformVoxel[]"],
+      ["lanes", "class", "freetrain.world.rail.YardRailRoad[][]"],
+      ["name", "string"],
+      ["location", "class", "freetrain.world.Location"],
+      ["direction", "class", "freetrain.world.Direction+ReferenceImpl"],
+      ["length", "p", 8],
+      ["bellSound", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["Platform+_host", "class", "freetrain.world.rail.Station"],
+      ["Platform+repeatHandler", "class", "System.DelegateSerializationHolder"],
+      ["Platform+nodes", "class", "freetrain.util.Set"],
+      ["Platform+onEntityRemoved", "class", "System.EventHandler"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.FatPlatform+FatPlatformVoxel": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["owner", "class", "freetrain.world.rail.FatPlatform"],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.FatPlatform+RailRoadImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["owner", "class", "freetrain.world.rail.FatPlatform"],
+      ["index", "p", 8],
+      ["voxel", "class", "freetrain.world.TrafficVoxel"],
+      ["pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["YardRailRoad+index", "p", 8],
+      ["YardRailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["SpecialPurposeRailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["RailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.JunctionRailRoad": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["voxel", "class", "freetrain.world.TrafficVoxel"],
+      ["pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["RailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.JunctionRoute": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["value__", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.RailPattern+ReferenceImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["id", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.RailStationaryStructure": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["baseLocation", "class", "freetrain.world.Location"],
+      ["PThreeDimStructure+onEntityRemoved", "class", "System.EventHandler"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.RailStationaryStructure+StationaryVoxel": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["owner", "class", "freetrain.world.rail.RailStationaryStructure"],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["VoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["VoxelImpl+showFence", "p", 1],
+      ["StructureVoxel+fence", "class", "freetrain.world.Fence[]"],
+      ["StructureVoxel+showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.SimpleTrainControllerImpl+ReferenceImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": []
+    }
+   ]
+  },
+  "freetrain.world.rail.SingleRailRoad": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["voxel", "class", "freetrain.world.TrafficVoxel"],
+      ["pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["RailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.SlopeEntity": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["cube", "class", "freetrain.world.Cube"],
+      ["onEntityRemoved", "class", "System.EventHandler"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.SlopeRailRoad": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["entity", "class", "freetrain.world.rail.SlopeEntity"],
+      ["voxel", "class", "freetrain.world.TrafficVoxel"],
+      ["pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["RailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.SlopeRailRoad+SlopeFillerVoxel": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["drawSurfaceAbove", "p", 1],
+      ["drawSurfaceBelow", "p", 1],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["EmptyVoxel+_entity", "class", "freetrain.world.rail.SlopeEntity"],
+      ["EmptyVoxel+fence", "class", "freetrain.world.Fence[]"],
+      ["EmptyVoxel+showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.SlopeRailRoad+SlopeSupportVoxel": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["drawSurfaceAbove", "p", 1],
+      ["drawSurfaceBelow", "p", 1],
+      ["sprite", "class", "freetrain.framework.graphics.SimpleSprite"],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["EmptyVoxel+_entity", "class", "freetrain.world.rail.SlopeEntity"],
+      ["EmptyVoxel+fence", "class", "freetrain.world.Fence[]"],
+      ["EmptyVoxel+showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.SpeedLimit": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["lowSpeedLimit", "class", "System.Collections.ArrayList"],
+      ["mediumSpeedLimit", "class", "System.Collections.ArrayList"],
+      ["fastSpeedLimit", "class", "System.Collections.ArrayList"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.Station": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["_name", "string"],
+      ["OnStationChanged", "class", "System.EventHandler"],
+      ["nodes", "class", "freetrain.util.Set"],
+      ["listeners", "class", "freetrain.world.rail.Station+ListenerSet"],
+      ["gonePassengers", "p", 8],
+      ["accumulatedUnloadedPassengers", "p", 8],
+      ["accumulatedLoadedPassengers", "p", 8],
+      ["trains", "class", "freetrain.world.rail.TransportLog"],
+      ["import", "class", "freetrain.world.rail.TransportLog"],
+      ["export", "class", "freetrain.world.rail.TransportLog"],
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["baseLocation", "class", "freetrain.world.Location"],
+      ["PThreeDimStructure+onEntityRemoved", "class", "System.DelegateSerializationHolder"]
+     ]
+    },
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["_name", "string"],
+      ["repeatHandler1", "class", "freetrain.world.ClockHandler"],
+      ["repeatHandler24", "class", "freetrain.world.ClockHandler"],
+      ["repeatHandler1just", "class", "System.DelegateSerializationHolder"],
+      ["repeatHandler24just", "class", "System.DelegateSerializationHolder"],
+      ["nodes", "class", "freetrain.util.Set"],
+      ["listeners", "class", "freetrain.world.rail.Station+ListenerSet"],
+      ["speciallisteners", "class", "freetrain.world.rail.Station+SpecialListenerSet"],
+      ["gonePassengers", "p", 8],
+      ["accumulatedUnloadedPassengers", "p", 8],
+      ["accumulatedLoadedPassengers", "p", 8],
+      ["trains", "class", "freetrain.world.rail.TransportLog"],
+      ["import", "class", "freetrain.world.rail.TransportLog"],
+      ["export", "class", "freetrain.world.rail.TransportLog"],
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["baseLocation", "class", "freetrain.world.Location"],
+      ["PThreeDimStructure+onEntityRemoved", "class", "System.EventHandler"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.Station+ListenerSet": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["core", "class", "freetrain.util.Set"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.Station+SpecialListenerSet": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["core", "class", "freetrain.util.Set"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.StealSupportedRailContributionImpl+RailImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["voxel", "class", "freetrain.world.TrafficVoxel"],
+      ["pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["SpecialPurposeRailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["RailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.ThinPlatform": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["name", "string"],
+      ["location", "class", "freetrain.world.Location"],
+      ["direction", "class", "freetrain.world.Direction+ReferenceImpl"],
+      ["length", "p", 8],
+      ["bellSound", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["Platform+_host", "class", "freetrain.world.rail.Station"],
+      ["Platform+nodes", "class", "freetrain.util.Set"],
+      ["Platform+onEntityRemoved", "class", "System.EventHandler"]
+     ]
+    },
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "source-derived",
+     "members": [
+      ["name", "string"],
+      ["location", "class", "freetrain.world.Location"],
+      ["direction", "class", "freetrain.world.Direction+ReferenceImpl"],
+      ["length", "p", 8],
+      ["bellSound", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["Platform+_host", "class", "freetrain.world.rail.Station"],
+      ["Platform+repeatHandler", "class", "*"],
+      ["Platform+nodes", "class", "freetrain.util.Set"],
+      ["Platform+onEntityRemoved", "class", "System.EventHandler"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.ThinPlatform+PassagewayPlatform": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["hasBridge", "p", 1]
+     ]
+    },
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "source-derived",
+     "members": [
+      ["hasBridge", "p", 1],
+      ["passagewayRailType", "class", "freetrain.world.rail.ThinPlatform+PassagewayRailType"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.ThinPlatform+PlainPlatform+ReferenceImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": []
+    }
+   ]
+  },
+  "freetrain.world.rail.ThinPlatform+RailRoadImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["_outlook", "class", "freetrain.world.rail.ThinPlatform+PlainPlatform+ReferenceImpl"],
+      ["_hasRoof", "p", 1],
+      ["owner", "class", "freetrain.world.rail.ThinPlatform"],
+      ["index", "p", 8],
+      ["voxel", "class", "freetrain.world.TrafficVoxel"],
+      ["pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["YardRailRoad+index", "p", 8],
+      ["YardRailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["SpecialPurposeRailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["RailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.ThinPlatform+StairPlatform": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["upward", "p", 1]
+     ]
+    },
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "source-derived",
+     "members": [
+      ["upward", "p", 1],
+      ["passagewayRailType", "class", "freetrain.world.rail.ThinPlatform+PassagewayRailType"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.Train": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6"],
+     "evidence": "sample",
+     "members": [
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["cars", "class", "freetrain.world.rail.Train+TrainCar[]"],
+      ["__state", "class", "freetrain.world.rail.Train+State"],
+      ["persistentStateListeners", "class", "freetrain.world.rail.TrainHandler"],
+      ["stopCallCount", "p", 8],
+      ["moveCount", "p", 8],
+      ["_forwarding", "p", 1],
+      ["isReversed", "p", 1],
+      ["_passenger", "p", 8],
+      ["passengerSourceState", "class", "freetrain.world.CarState+Placed"],
+      ["name", "string"],
+      ["controller", "class", "*"],
+      ["TrainItem+_ownerGroup", "class", "freetrain.world.rail.TrainGroup"]
+     ]
+    },
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["boughtThisTrain", "class", "freetrain.world.Time"],
+      ["cars", "class", "freetrain.world.rail.Train+TrainCar[]"],
+      ["__state", "class", "freetrain.world.rail.Train+State"],
+      ["persistentStateListeners", "class", "freetrain.world.rail.TrainHandler"],
+      ["stopCallCount", "p", 8],
+      ["moveCount", "p", 8],
+      ["_forwarding", "p", 1],
+      ["isReversed", "p", 1],
+      ["_passenger", "p", 8],
+      ["passengerSourceState", "class", "freetrain.world.CarState+Placed"],
+      ["name", "string"],
+      ["controller", "class", "freetrain.world.rail.SimpleTrainControllerImpl+ReferenceImpl"],
+      ["TrainItem+_ownerGroup", "class", "freetrain.world.rail.TrainGroup"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.Train+State": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["value__", "p", 2]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.Train+TrainCar": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["parent", "class", "freetrain.world.rail.Train"],
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["index", "p", 8],
+      ["Car+_state", "class", "*"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.TrainGroup": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["items", "class", "freetrain.world.rail.TrainGroup+TrainCollection"],
+      ["name", "string"],
+      ["controller", "class", "*"],
+      ["TrainItem+_ownerGroup", "class", "freetrain.world.rail.TrainGroup"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.TrainGroup+TrainCollection": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["CollectionBase+list", "class", "System.Collections.ArrayList"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.TransportLog": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["today", "p", 8],
+      ["yesterday", "p", 8],
+      ["thisweek", "p", 6],
+      ["lastweek", "p", 6]
+     ]
+    },
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["today", "p", 8],
+      ["yesterday", "p", 8],
+      ["thisweek", "p", 6],
+      ["lastweekperday", "p", 6]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.TunnelRailContributionImpl+TunnelRail": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["heights", "p[]", 2],
+      ["sOrW", "class", "freetrain.world.Direction+ReferenceImpl"],
+      ["pictureIndex", "p", 2],
+      ["voxel", "class", "freetrain.world.TrafficVoxel"],
+      ["pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["SpecialPurposeRailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["RailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.garage.TrainGarageContributionImpl+GarageRail": {
+   "assembly": "FreeTrain.TrainGarage",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["pictureIndex", "p", 2],
+      ["voxel", "class", "freetrain.world.TrafficVoxel"],
+      ["pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["SpecialPurposeRailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["RailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.pole.ElectricPole": {
+   "assembly": "FreeTrain.ElectricPole",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["index", "p", 2],
+      ["contrib", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.signal.SignalRailRoad": {
+   "assembly": "FreeTrain.RailSignal",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["direction", "class", "freetrain.world.Direction+ReferenceImpl"],
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["voxel", "class", "freetrain.world.TrafficVoxel"],
+      ["pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["SpecialPurposeRailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"],
+      ["RailRoad+pattern", "class", "freetrain.world.rail.RailPattern+ReferenceImpl"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.tattc.AdvJunctionRule": {
+   "assembly": "FreeTrain.TATTrainController",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["route", "class", "freetrain.world.rail.JunctionRoute"],
+      ["month", "p", 10],
+      ["day", "p", 10],
+      ["dayOfWeek", "p", 10],
+      ["hour", "p", 10],
+      ["minutes", "p", 10]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.tattc.AdvStationRule": {
+   "assembly": "FreeTrain.TATTrainController",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["action", "class", "freetrain.world.rail.tattc.StationAction"],
+      ["month", "p", 10],
+      ["day", "p", 10],
+      ["dayOfWeek", "p", 10],
+      ["hour", "p", 10],
+      ["minutes", "p", 10]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.tattc.AdvancedStationHandler": {
+   "assembly": "FreeTrain.TATTrainController",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["rules", "class", "freetrain.world.rail.tattc.AdvancedStationHandler+RuleCollection"],
+      ["MIN_STOP_TIME", "class", "freetrain.world.TimeLength"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.tattc.AdvancedStationHandler+RuleCollection": {
+   "assembly": "FreeTrain.TATTrainController",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["CollectionBase+list", "class", "System.Collections.ArrayList"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.tattc.FixedDurationStationHandler": {
+   "assembly": "FreeTrain.TATTrainController",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["duration", "class", "freetrain.world.TimeLength"],
+      ["turnAround", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.tattc.Junction": {
+   "assembly": "FreeTrain.TATTrainController",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["location", "class", "freetrain.world.Location"],
+      ["defaultRoute", "class", "freetrain.world.rail.JunctionRoute"],
+      ["advancedRules", "class", "freetrain.world.rail.tattc.Junction+RuleCollection"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.tattc.Junction+RuleCollection": {
+   "assembly": "FreeTrain.TATTrainController",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["CollectionBase+list", "class", "System.Collections.ArrayList"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.tattc.PassStationHandler": {
+   "assembly": "FreeTrain.TATTrainController",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": []
+    }
+   ]
+  },
+  "freetrain.world.rail.tattc.StationAction": {
+   "assembly": "FreeTrain.TATTrainController",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["value__", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.rail.tattc.TATTrainController": {
+   "assembly": "FreeTrain.TATTrainController",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["junctions", "class", "System.Collections.Hashtable"],
+      ["stations", "class", "System.Collections.Hashtable"],
+      ["name", "string"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.road.MajorRoadType": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["value__", "p", 2]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.road.RoadPattern": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["dirs", "p", 2]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.road.RoadStyle": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["Type", "class", "freetrain.world.road.MajorRoadType"],
+      ["Sidewalk", "class", "freetrain.world.road.SidewalkType"],
+      ["_lanes", "p", 2],
+      ["_option", "p", 2]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.road.SidewalkType": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["value__", "p", 2]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.structs.Commercial": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["subsidiary", "class", "freetrain.world.subsidiaries.SubsidiaryCompany"],
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["baseLocation", "class", "freetrain.world.Location"],
+      ["PopulatedStructure+stationListener", "class", "freetrain.world.structs.StationListenerImpl"],
+      ["PThreeDimStructure+onEntityRemoved", "class", "System.DelegateSerializationHolder"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.structs.ConstructionSite": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["completionHandler", "class", "*"],
+      ["voxels", "class", "freetrain.world.structs.ConstructionSite+VoxelImpl[,,]"],
+      ["baseLoc", "class", "freetrain.world.Location"],
+      ["uncompletedVoxels", "p", 8],
+      ["onEntityRemoved", "class", "System.EventHandler"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.structs.ConstructionSite+VoxelImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["connection", "p[]", 1],
+      ["state", "class", "freetrain.world.structs.ConstructionSite+VoxelImpl+State"],
+      ["ground", "class", "freetrain.world.structs.ConstructionSite+VoxelImpl+Ground"],
+      ["needsDoor", "p", 1],
+      ["owner", "class", "freetrain.world.structs.ConstructionSite"],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["StructureVoxel+fence", "class", "freetrain.world.Fence[]"],
+      ["StructureVoxel+showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.structs.ConstructionSite+VoxelImpl+Ground": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["value__", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.structs.ConstructionSite+VoxelImpl+State": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["value__", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.structs.PThreeDimStructure+VoxelImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["owner", "class", "*"],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["StructureVoxel+fence", "class", "freetrain.world.Fence[]"],
+      ["StructureVoxel+showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.structs.StationListenerImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["stations", "class", "System.Collections.ArrayList"],
+      ["location", "class", "freetrain.world.Location"],
+      ["population", "class", "freetrain.contributions.population.PersistentPopulation+SerializationHelper"]
+     ]
+    },
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["stations", "class", "System.Collections.ArrayList"],
+      ["location", "class", "freetrain.world.Location"],
+      ["population", "class", "freetrain.contributions.population.PersistentPopulation+SerializationHelper"],
+      ["XYSize", "p", 8],
+      ["ZSize", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.subsidiaries.SubsidiaryCompany": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["_isOwned", "p", 1],
+      ["price", "p", 9],
+      ["totalLandValue", "p", 9],
+      ["owner", "class", "freetrain.world.structs.Commercial"],
+      ["onPriceChanged", "class", "System.EventHandler"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.subsidiaries.SubsidiaryMarket": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["onSale", "class", "freetrain.util.Set"],
+      ["persistentEvents", "class", "freetrain.world.subsidiaries.SubsidiaryMarket+Events"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.subsidiaries.SubsidiaryMarket+Events": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["onAdded", "class", "freetrain.world.subsidiaries.SubsidiaryMarketListener"],
+      ["onRemoved", "class", "freetrain.world.subsidiaries.SubsidiaryMarketListener"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.terrain.MountainVoxel": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-0.4", "exav-0.6"],
+     "evidence": "sample",
+     "members": [
+      ["patterns", "class", "freetrain.framework.graphics.Sprite[]"],
+      ["ground", "class", "freetrain.framework.graphics.Sprite"],
+      ["indices", "p[]", 2],
+      ["treePrice", "p", 8],
+      ["heightData", "p", 7],
+      ["owned", "p", 1],
+      ["onEntityRemoved", "class", "System.EventHandler"],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    },
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["patterns", "class", "freetrain.framework.graphics.Sprite[]"],
+      ["ground", "class", "freetrain.framework.graphics.Sprite"],
+      ["indices", "p[]", 2],
+      ["treePrice", "p", 9],
+      ["heightData", "p", 7],
+      ["owned", "p", 1],
+      ["onEntityRemoved", "class", "System.EventHandler"],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.terrain.terrace.TerraceVoxel": {
+   "assembly": "FreeTrain.Terrace",
+   "variants": [
+    {
+     "profiles": ["exav-0.4"],
+     "evidence": "sample",
+     "members": [
+      ["heights", "p[]", 2],
+      ["onEntityRemoved", "class", "System.EventHandler"],
+      ["fence", "class", "freetrain.world.Fence[]"],
+      ["showFence", "p", 1],
+      ["AbstractVoxelImpl+fence", "class", "freetrain.world.Fence[]"],
+      ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
+      ["AbstractVoxelImpl+showFence", "p", 1],
+      ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  }
+ },
+ "variableLayouts": {
+  "System.DelegateSerializationHolder": {
+   "fixed": [
+    ["Delegate", "class", "System.DelegateSerializationHolder+DelegateEntry"]
+   ],
+   "repeated": [
+    ["target{i}", "class", "*"],
+    ["method{i}", "class", "System.Reflection.MemberInfoSerializationHolder"]
+   ]
+  }
+ },
+ "enums": {
+  "freetrain.finance.stock.EffectedField": {
+   "underlying": 8,
+   "flags": false,
+   "members": [
+    ["unknwon", 0],
+    ["trend", 1],
+    ["marketscale", 2],
+    ["capital", 3],
+    ["sales", 4],
+    ["brand", 5],
+    ["marketing", 6],
+    ["quality", 7],
+    ["rationality", 8],
+    ["development", 9],
+    ["stocktotal", 10],
+    ["stockshare", 11]
+   ]
+  },
+  "freetrain.finance.stock.RandTableType": {
+   "underlying": 8,
+   "flags": false,
+   "members": [
+    ["UNKNOWN", 0],
+    ["TARGET", 1],
+    ["EFFECT", 2],
+    ["ACTION", 3]
+   ]
+  },
+  "freetrain.finance.stock.TargetType": {
+   "underlying": 8,
+   "flags": false,
+   "members": [
+    ["ECONOMY", 0],
+    ["BUSINESS", 1],
+    ["COMPANY", 2]
+   ]
+  },
+  "freetrain.views.NightSpriteMode": {
+   "underlying": 8,
+   "flags": false,
+   "members": [
+    ["AlignClock", 0],
+    ["AlwaysDay", 1],
+    ["AlwaysNight", 2]
+   ]
+  },
+  "freetrain.world.development.SearchPlan+Phase": {
+   "underlying": 8,
+   "flags": false,
+   "members": [
+    ["Start", 0],
+    ["SelectStruct1", 1],
+    ["SelectStruct2", 2],
+    ["FitPlace", 3],
+    ["Build", 4],
+    ["End", 5]
+   ]
+  },
+  "freetrain.world.land.creek.eikichiya.Dir": {
+   "underlying": 8,
+   "flags": false,
+   "members": [
+    ["N", 8],
+    ["E", 4],
+    ["S", 2],
+    ["W", 1]
+   ]
+  },
+  "freetrain.world.rail.JunctionRoute": {
+   "underlying": 8,
+   "flags": false,
+   "members": [
+    ["Straight", 0],
+    ["Curve", 1]
+   ]
+  },
+  "freetrain.world.rail.ThinPlatform+PassagewayRailType": {
+   "underlying": 8,
+   "flags": false,
+   "members": [
+    ["pwrtConcrete", 0],
+    ["pwrtWoodenBrown", 1],
+    ["pwrtWoodenGreen", 2]
+   ]
+  },
+  "freetrain.world.rail.Train+State": {
+   "underlying": 2,
+   "flags": false,
+   "members": [
+    ["Unplaced", 0],
+    ["Moving", 1],
+    ["StoppingAtStation", 2],
+    ["StoppingAtSignal", 3],
+    ["EmergencyStopping", 4]
+   ]
+  },
+  "freetrain.world.rail.tattc.StationAction": {
+   "underlying": 8,
+   "flags": false,
+   "members": [
+    ["pass", 0],
+    ["stop", 1],
+    ["go", 2],
+    ["reverse", 3],
+    ["forwarding", 4],
+    ["rforwarding", 5],
+    ["reverse2", 6],
+    ["rforwarding2", 7]
+   ]
+  },
+  "freetrain.world.road.MajorRoadType": {
+   "underlying": 2,
+   "flags": false,
+   "members": [
+    ["unknown", 0],
+    ["footpath", 1],
+    ["street", 2],
+    ["highway", 3],
+    ["railballast", 4]
+   ]
+  },
+  "freetrain.world.road.SidewalkType": {
+   "underlying": 2,
+   "flags": false,
+   "members": [
+    ["none", 0],
+    ["shoulder", 1],
+    ["pavement", 2]
+   ]
+  },
+  "freetrain.world.structs.ConstructionSite+VoxelImpl+Ground": {
+   "underlying": 8,
+   "flags": false,
+   "members": [
+    ["ground", 0],
+    ["woods", 1],
+    ["steel", 2],
+    ["hole", 3],
+    ["machine1", 4],
+    ["machine2", 5],
+    ["machine3", 6]
+   ]
+  },
+  "freetrain.world.structs.ConstructionSite+VoxelImpl+State": {
+   "underlying": 8,
+   "flags": false,
+   "members": [
+    ["empty", 0],
+    ["bone1", 1],
+    ["bone2", 2],
+    ["bone3", 3],
+    ["walled", 4],
+    ["abandoned", 5]
+   ]
+  }
+ },
+ "rootTypes": {
+  "world": "freetrain.world.World",
+  "bgmElement": "freetrain.contributions.sound.BGMContribution",
+  "worldMembers": {
+   "account": ["freetrain.world.accounting.AccountManager"],
+   "clock": ["freetrain.world.Clock"],
+   "devalgo": ["freetrain.world.development.DevelopmentAlgorithm"],
+   "groundLevels": ["array"],
+   "landValue": ["freetrain.world.development.LandValue"],
+   "name": ["string"],
+   "onVoxelChanged": ["System.DelegateSerializationHolder"],
+   "otherObjects": ["System.Collections.Hashtable"],
+   "rootTrainGroup": ["freetrain.world.rail.TrainGroup"],
+   "size": ["freetrain.world.Distance"],
+   "stations": ["freetrain.world.World+StationCollection"],
+   "trainControllers": ["freetrain.world.World+TrainControllerCollection"],
+   "viewOptions": ["freetrain.views.GlobalViewOptions"],
+   "voxels": ["freetrain.world.SparseVoxelArray"],
+   "waterLevel": ["primitive"]
+  },
+  "otherObjectsKeys": ["freetrain.framework.plugin.Contribution+ReferenceImpl", "string"],
+  "otherObjectsValues": ["freetrain.finance.stock.Economy", "freetrain.finance.stock.RandomEx", "freetrain.finance.stock.StockCompanyModule", "freetrain.views.bank.BankModule", "freetrain.world.accounting.TransactionHistory", "freetrain.world.development.LandValue", "freetrain.world.rail.SpeedLimit", "freetrain.world.subsidiaries.SubsidiaryMarket"]
+ },
+ "adapterRules": {
+  "freetrain.finance.stock.Economy": [
+   {
+    "member": "repeatHandlerMajorUpdateEvent",
+    "rule": "default"
+   },
+   {
+    "member": "repeatHandlerMinorUpdateEvent",
+    "rule": "default"
+   }
+  ],
+  "freetrain.world.World+StationCollection": [
+   {
+    "member": "OnStationConstruction",
+    "rule": "drop"
+   }
+  ],
+  "freetrain.world.accounting.TransactionHistory": [
+   {
+    "member": "yesterday",
+    "rule": "repair"
+   },
+   {
+    "member": "lastmonth",
+    "rule": "repair"
+   },
+   {
+    "member": "lastyear",
+    "rule": "repair"
+   },
+   {
+    "member": "dayAgo",
+    "rule": "repair"
+   },
+   {
+    "member": "monthAgo",
+    "rule": "repair"
+   }
+  ],
+  "freetrain.world.accounting.TransactionHistory+Recorder": [
+   {
+    "member": "_yesterdayTotal",
+    "rule": "default"
+   },
+   {
+    "member": "_lastmonthTotal",
+    "rule": "default"
+   },
+   {
+    "member": "_lastyearTotal",
+    "rule": "default"
+   },
+   {
+    "member": "_dayAgoTotal",
+    "rule": "repair"
+   },
+   {
+    "member": "_monthAgoTotal",
+    "rule": "repair"
+   }
+  ],
+  "freetrain.world.rail.FatPlatform": [
+   {
+    "member": "Platform+repeatHandler",
+    "rule": "default"
+   }
+  ],
+  "freetrain.world.rail.Station": [
+   {
+    "member": "repeatHandler1",
+    "rule": "default"
+   },
+   {
+    "member": "repeatHandler24",
+    "rule": "default"
+   },
+   {
+    "member": "repeatHandler1just",
+    "rule": "default"
+   },
+   {
+    "member": "repeatHandler24just",
+    "rule": "default"
+   },
+   {
+    "member": "speciallisteners",
+    "rule": "default"
+   },
+   {
+    "member": "OnStationChanged",
+    "rule": "drop"
+   }
+  ],
+  "freetrain.world.rail.ThinPlatform": [
+   {
+    "member": "Platform+repeatHandler",
+    "rule": "default"
+   }
+  ],
+  "freetrain.world.rail.ThinPlatform+PassagewayPlatform": [
+   {
+    "member": "passagewayRailType",
+    "rule": "default"
+   }
+  ],
+  "freetrain.world.rail.ThinPlatform+StairPlatform": [
+   {
+    "member": "passagewayRailType",
+    "rule": "default"
+   }
+  ],
+  "freetrain.world.rail.Train": [
+   {
+    "member": "boughtThisTrain",
+    "rule": "default"
+   }
+  ],
+  "freetrain.world.rail.TransportLog": [
+   {
+    "member": "lastweek",
+    "rule": "drop"
+   },
+   {
+    "member": "lastweekperday",
+    "rule": "default"
+   }
+  ],
+  "freetrain.world.structs.StationListenerImpl": [
+   {
+    "member": "XYSize",
+    "rule": "default"
+   },
+   {
+    "member": "ZSize",
+    "rule": "default"
+   }
+  ],
+  "freetrain.world.terrain.MountainVoxel": [
+   {
+    "member": "treePrice",
+    "rule": "widen"
+   }
+  ]
+ }
+}

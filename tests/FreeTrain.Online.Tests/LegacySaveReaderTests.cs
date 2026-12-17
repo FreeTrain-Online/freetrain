@@ -536,6 +536,24 @@ public sealed class LegacySaveReaderTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void SoapTypedEnumTextKeepsTheNrbfShape()
+    {
+        // A typed element holding text is an enum (a boxed enum, or an item of an enum array).
+        // NRBF writes a class with one value__ member; the reader keeps that shape with the
+        // member name as text, which the P10-03 adapters map to its value.
+        var document = LegacySaveReader.Read(Soap(
+            "<a1:World id=\"ref-1\"><state xsi:type=\"a1:Train_x002B_State\">Moving</state><dirs href=\"#ref-2\"/></a1:World>" +
+            "<SOAP-ENC:Array id=\"ref-2\" SOAP-ENC:arrayType=\"a1:Dir[2]\"><item>N</item><item>W</item></SOAP-ENC:Array>"));
+        var world = Assert.IsType<LegacyClass>(document.World.Root);
+        var state = Assert.IsType<LegacyClass>(document.World.Objects[Member(world, "state").ReferenceId]);
+        Assert.Equal("freetrain.world.Train+State", state.TypeName);
+        Assert.Equal(LegacyValue.Untyped("Moving"), Assert.Single(state.Members, m => m.Name == "value__").Value);
+        var dirs = Assert.IsType<LegacyArray>(document.World.Objects[2]);
+        Assert.Equal(["N", "W"], dirs.Values.OrderBy(p => p.Key).Select(p =>
+            ((LegacyClass)document.World.Objects[p.Value.ReferenceId]).Members.Single().Value.Text));
+    }
+
+    [Fact]
     public void SoapBooleanArrayItemsAcceptDotNetSpelling()
     {
         // .NET Framework 2.0 writes boolean array items as "True"/"False", Mono and xsd as

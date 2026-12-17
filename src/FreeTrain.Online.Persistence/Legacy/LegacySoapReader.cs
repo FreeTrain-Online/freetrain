@@ -310,6 +310,24 @@ internal sealed class LegacySoapReader
             return;
         }
         reader.Read();
+        if (reader.NodeType is XmlNodeType.Text or XmlNodeType.CDATA)
+        {
+            // A typed element holding text is an enum: SoapFormatter writes its member name where
+            // NRBF writes a class with one value__ member. Keep the NRBF shape; the P10-03
+            // adapters map the name to its value from the pinned enum declaration.
+            var text = new StringBuilder();
+            while (reader.NodeType is XmlNodeType.Text or XmlNodeType.CDATA or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace)
+            {
+                text.Append(reader.Value);
+                if (text.Length > limits.StringBytes) Fail("stringLimit");
+                reader.Read();
+            }
+            if (reader.NodeType != XmlNodeType.EndElement) Fail("unexpectedSoapContent", reader.Name);
+            reader.Read();
+            CountString(text.ToString());
+            Add(id, new LegacyClass(type, library, [new("value__", LegacyValue.Untyped(text.ToString()))], documentOffset, line, column));
+            return;
+        }
         SkipLayout();
         ClassBody(id, type, library, depth, line, column);
     }
@@ -434,9 +452,18 @@ internal sealed class LegacySoapReader
 
     private LegacyValue Primitive(LegacyPrimitiveType type, string text)
     {
+        if (!TryParsePrimitive(type, text, out var value))
+            Fail("invalidSoapPrimitive", $"{type} '{(text.Length > 40 ? text[..40] : text)}'");
+        return value;
+    }
+
+    /// <summary>Parses SOAP scalar text as <paramref name="type"/>: xsi-typed values here, and
+    /// untyped member text in the P10-03 adapters, which know the declared member type.</summary>
+    internal static bool TryParsePrimitive(LegacyPrimitiveType type, string text, out LegacyValue value)
+    {
         try
         {
-            return type switch
+            value = type switch
             {
                 LegacyPrimitiveType.Char when text.Length == 1 => LegacyValue.PrimitiveText(type, text),
                 LegacyPrimitiveType.Char => throw new FormatException(),
@@ -446,11 +473,12 @@ internal sealed class LegacySoapReader
                 LegacyPrimitiveType.DateTime or LegacyPrimitiveType.TimeSpan => LegacyValue.PrimitiveText(type, text),
                 _ => LegacyValue.Primitive(type, Bits(type, text)),
             };
+            return true;
         }
         catch (Exception error) when (error is FormatException or OverflowException)
         {
-            Fail("invalidSoapPrimitive", $"{type} '{(text.Length > 40 ? text[..40] : text)}'");
-            throw;
+            value = default;
+            return false;
         }
     }
 

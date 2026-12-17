@@ -1,0 +1,537 @@
+{
+ "schemaVersion": 1,
+ "slice": "P10-03",
+ "reviewedOn": "2026-12-16",
+ "status": "profile detection and layout adapters; no typed mapping, resolution or import flow yet",
+ "runtimeTable": {
+  "path": "src/FreeTrain.Online.Persistence/Legacy/legacy-profiles.json",
+  "sha256": "cfee7e9d68dd08385ff85c003de9077a2cfd3f188d920cbe5c09edf853b20410"
+ },
+ "profiles": [
+  {
+   "id": "exav-0.4",
+   "core": "0.4.*",
+   "samples": [
+    {
+     "label": "exav-0.4",
+     "sampleSha256": "35b24fae1b40e5004ca46e9968dd34f3da61d5e6009f8ea1b4f60d256a7b9313",
+     "coreVersion": "0.4.3255.7465"
+    }
+   ],
+   "types": 136,
+   "signatureTypes": ["freetrain.finance.stock.Economy", "freetrain.world.World+StationCollection", "freetrain.world.accounting.TransactionHistory", "freetrain.world.accounting.TransactionHistory+Recorder", "freetrain.world.rail.FatPlatform", "freetrain.world.rail.Station", "freetrain.world.rail.ThinPlatform", "freetrain.world.rail.ThinPlatform+PassagewayPlatform", "freetrain.world.rail.ThinPlatform+StairPlatform", "freetrain.world.rail.Train", "freetrain.world.rail.TransportLog", "freetrain.world.structs.StationListenerImpl", "freetrain.world.terrain.MountainVoxel"]
+  },
+  {
+   "id": "exav-0.6",
+   "core": "0.6.*",
+   "samples": [
+    {
+     "label": "exav-0.6.2",
+     "sampleSha256": "8991dbba1b2f73c14eb921e3dcb4a69d2bce26e45d81c5e318bc19c20e061263",
+     "coreVersion": "0.6.3326.40211"
+    }
+   ],
+   "types": 61,
+   "signatureTypes": ["freetrain.finance.stock.Economy", "freetrain.world.rail.Train", "freetrain.world.terrain.MountainVoxel"]
+  },
+  {
+   "id": "exav-2.1.1.12",
+   "core": "2.1.1.12",
+   "samples": [
+    {
+     "label": "exav-2.1.1.12",
+     "sampleSha256": "1465fdca1a29773356307e6bea503cb4eab88fc11a5ab4e96838f0f16da00c55",
+     "coreVersion": "2.1.1.12"
+    },
+    {
+     "label": "exav-2.1.1.12-buildings",
+     "sampleSha256": "15da9b28bb00055359ffaff54177716614b94b1f18f4dc0af54117cfed81b9fd",
+     "coreVersion": "2.1.1.12"
+    }
+   ],
+   "types": 100,
+   "signatureTypes": [],
+   "evidence": "FreeTrain.Core 2.1.1.12, StockMarket 0.5.3942.32433, Bank 1.0.3942.32433 (owner baseline; plugin builds are not a profile key)"
+  }
+ ],
+ "typeCount": 144,
+ "variantTypes": 13,
+ "adapters": [
+  {
+   "type": "freetrain.finance.stock.Economy",
+   "fromProfiles": ["exav-0.4", "exav-0.6"],
+   "toEvidence": "sample",
+   "rules": [
+    {
+     "member": "repeatHandlerMajorUpdateEvent",
+     "rule": "default"
+    },
+    {
+     "member": "repeatHandlerMinorUpdateEvent",
+     "rule": "default"
+    }
+   ]
+  },
+  {
+   "type": "freetrain.world.World+StationCollection",
+   "fromProfiles": ["exav-0.4"],
+   "toEvidence": "sample",
+   "rules": [
+    {
+     "member": "OnStationConstruction",
+     "rule": "drop"
+    }
+   ]
+  },
+  {
+   "type": "freetrain.world.accounting.TransactionHistory",
+   "fromProfiles": ["exav-0.4"],
+   "toEvidence": "sample",
+   "rules": [
+    {
+     "member": "yesterday",
+     "rule": "repair"
+    },
+    {
+     "member": "lastmonth",
+     "rule": "repair"
+    },
+    {
+     "member": "lastyear",
+     "rule": "repair"
+    },
+    {
+     "member": "dayAgo",
+     "rule": "repair"
+    },
+    {
+     "member": "monthAgo",
+     "rule": "repair"
+    }
+   ]
+  },
+  {
+   "type": "freetrain.world.accounting.TransactionHistory+Recorder",
+   "fromProfiles": ["exav-0.4"],
+   "toEvidence": "sample",
+   "rules": [
+    {
+     "member": "_yesterdayTotal",
+     "rule": "default"
+    },
+    {
+     "member": "_lastmonthTotal",
+     "rule": "default"
+    },
+    {
+     "member": "_lastyearTotal",
+     "rule": "default"
+    },
+    {
+     "member": "_dayAgoTotal",
+     "rule": "repair"
+    },
+    {
+     "member": "_monthAgoTotal",
+     "rule": "repair"
+    }
+   ]
+  },
+  {
+   "type": "freetrain.world.rail.FatPlatform",
+   "fromProfiles": ["exav-0.4"],
+   "toEvidence": "sample",
+   "rules": [
+    {
+     "member": "Platform+repeatHandler",
+     "rule": "default"
+    }
+   ]
+  },
+  {
+   "type": "freetrain.world.rail.Station",
+   "fromProfiles": ["exav-0.4"],
+   "toEvidence": "sample",
+   "rules": [
+    {
+     "member": "repeatHandler1",
+     "rule": "default"
+    },
+    {
+     "member": "repeatHandler24",
+     "rule": "default"
+    },
+    {
+     "member": "repeatHandler1just",
+     "rule": "default"
+    },
+    {
+     "member": "repeatHandler24just",
+     "rule": "default"
+    },
+    {
+     "member": "speciallisteners",
+     "rule": "default"
+    },
+    {
+     "member": "OnStationChanged",
+     "rule": "drop"
+    }
+   ]
+  },
+  {
+   "type": "freetrain.world.rail.ThinPlatform",
+   "fromProfiles": ["exav-0.4"],
+   "toEvidence": "source-derived",
+   "rules": [
+    {
+     "member": "Platform+repeatHandler",
+     "rule": "default"
+    }
+   ]
+  },
+  {
+   "type": "freetrain.world.rail.ThinPlatform+PassagewayPlatform",
+   "fromProfiles": ["exav-0.4"],
+   "toEvidence": "source-derived",
+   "rules": [
+    {
+     "member": "passagewayRailType",
+     "rule": "default"
+    }
+   ]
+  },
+  {
+   "type": "freetrain.world.rail.ThinPlatform+StairPlatform",
+   "fromProfiles": ["exav-0.4"],
+   "toEvidence": "source-derived",
+   "rules": [
+    {
+     "member": "passagewayRailType",
+     "rule": "default"
+    }
+   ]
+  },
+  {
+   "type": "freetrain.world.rail.Train",
+   "fromProfiles": ["exav-0.4", "exav-0.6"],
+   "toEvidence": "sample",
+   "rules": [
+    {
+     "member": "boughtThisTrain",
+     "rule": "default"
+    }
+   ]
+  },
+  {
+   "type": "freetrain.world.rail.TransportLog",
+   "fromProfiles": ["exav-0.4"],
+   "toEvidence": "sample",
+   "rules": [
+    {
+     "member": "lastweek",
+     "rule": "drop"
+    },
+    {
+     "member": "lastweekperday",
+     "rule": "default"
+    }
+   ]
+  },
+  {
+   "type": "freetrain.world.structs.StationListenerImpl",
+   "fromProfiles": ["exav-0.4"],
+   "toEvidence": "sample",
+   "rules": [
+    {
+     "member": "XYSize",
+     "rule": "default"
+    },
+    {
+     "member": "ZSize",
+     "rule": "default"
+    }
+   ]
+  },
+  {
+   "type": "freetrain.world.terrain.MountainVoxel",
+   "fromProfiles": ["exav-0.4", "exav-0.6"],
+   "toEvidence": "sample",
+   "rules": [
+    {
+     "member": "treePrice",
+     "rule": "widen"
+    }
+   ]
+  }
+ ],
+ "sourcePins": {
+  "enums": {
+   "freetrain.finance.stock.EffectedField": {
+    "path": "plugins/jp.co.tripod.chiname.financial.stockmarket/EconomicalEvent.cs",
+    "lines": [15, 29],
+    "sha256": "541c202d243daad35f2f17afb2bd1225290b59913f4a3767e206f65d7cabde81",
+    "excerptSha256": "4039bf98fdbf180b8a4711d12dbeddb00012d0162af8a8f5c46fd8de8b77aeff",
+    "underlying": 8,
+    "flags": false,
+    "members": [
+     ["unknwon", 0],
+     ["trend", 1],
+     ["marketscale", 2],
+     ["capital", 3],
+     ["sales", 4],
+     ["brand", 5],
+     ["marketing", 6],
+     ["quality", 7],
+     ["rationality", 8],
+     ["development", 9],
+     ["stocktotal", 10],
+     ["stockshare", 11]
+    ]
+   },
+   "freetrain.finance.stock.RandTableType": {
+    "path": "plugins/jp.co.tripod.chiname.financial.stockmarket/EconomicalEvent.cs",
+    "lines": [14, 14],
+    "sha256": "541c202d243daad35f2f17afb2bd1225290b59913f4a3767e206f65d7cabde81",
+    "excerptSha256": "7530246f9a1c52d30a778a1ef8cbfa343716a06a8edb37c48853ff22e1cdfcf0",
+    "underlying": 8,
+    "flags": false,
+    "members": [
+     ["UNKNOWN", 0],
+     ["TARGET", 1],
+     ["EFFECT", 2],
+     ["ACTION", 3]
+    ]
+   },
+   "freetrain.finance.stock.TargetType": {
+    "path": "plugins/jp.co.tripod.chiname.financial.stockmarket/EconomicalEvent.cs",
+    "lines": [13, 13],
+    "sha256": "541c202d243daad35f2f17afb2bd1225290b59913f4a3767e206f65d7cabde81",
+    "excerptSha256": "3f001848b3276ea5f19881068c0b1057cdc74527f1dd3a0736ef7bd078849748",
+    "underlying": 8,
+    "flags": false,
+    "members": [
+     ["ECONOMY", 0],
+     ["BUSINESS", 1],
+     ["COMPANY", 2]
+    ]
+   },
+   "freetrain.views.NightSpriteMode": {
+    "path": "core/views/GlobalViewOptions.cs",
+    "lines": [10, 10],
+    "sha256": "c9604d943e07c8bc7ea825a4d1bf727f90f44eba6b8b0ffbdd00572a4c79ca99",
+    "excerptSha256": "bb483fcc9efb2149d9243a268cb04cfbd7d4e08c141736e69f17132fd37d0ca2",
+    "underlying": 8,
+    "flags": false,
+    "members": [
+     ["AlignClock", 0],
+     ["AlwaysDay", 1],
+     ["AlwaysNight", 2]
+    ]
+   },
+   "freetrain.world.development.SearchPlan+Phase": {
+    "path": "core/world/development/DevelopmentAlgorithm.cs",
+    "lines": [160, 160],
+    "sha256": "98c38e82547c344f74dedaee54f6c822333e669c8c04e381eba532751b9e8cd1",
+    "excerptSha256": "9fbbdae738c923ba0e626b797bb19cdf5988badd09206f6a491017ccbc91a7e1",
+    "underlying": 8,
+    "flags": false,
+    "members": [
+     ["Start", 0],
+     ["SelectStruct1", 1],
+     ["SelectStruct2", 2],
+     ["FitPlace", 3],
+     ["Build", 4],
+     ["End", 5]
+    ]
+   },
+   "freetrain.world.land.creek.eikichiya.Dir": {
+    "path": "plugins/org.kohsuke.freetrain.land.creek.eikichiya/src/CreekBuilder.cs",
+    "lines": [17, 22],
+    "sha256": "11899a310810c3d2da68e820cdd5b67934e67da09b457fb1df60e11a61bdba60",
+    "excerptSha256": "092da802cc212b4b2a5a990ba049bd90496544ea8051a0300bf61c90f4040798",
+    "underlying": 8,
+    "flags": false,
+    "members": [
+     ["N", 8],
+     ["E", 4],
+     ["S", 2],
+     ["W", 1]
+    ]
+   },
+   "freetrain.world.rail.JunctionRoute": {
+    "path": "core/world/rail/TrainController.cs",
+    "lines": [8, 10],
+    "sha256": "769ac432c72c813b372321c41d6ab0351218670f06545184cb53b170db96d36e",
+    "excerptSha256": "53ee9246cee9dfd3fa16ecda613b87fc8c18ed68d39895d2f4a3c8669d203cd5",
+    "underlying": 8,
+    "flags": false,
+    "members": [
+     ["Straight", 0],
+     ["Curve", 1]
+    ]
+   },
+   "freetrain.world.rail.ThinPlatform+PassagewayRailType": {
+    "path": "core/world/rail/ThinPlatform.cs",
+    "lines": [236, 236],
+    "sha256": "e21e713eb3e5697c2722fdbef3c1daf048a023398992bdd741aef4cc1b54f412",
+    "excerptSha256": "cbf1ccdfc7470bbb344352472d48d3f5d458c1c73e4210e59e7f734e07db1950",
+    "underlying": 8,
+    "flags": false,
+    "members": [
+     ["pwrtConcrete", 0],
+     ["pwrtWoodenBrown", 1],
+     ["pwrtWoodenGreen", 2]
+    ]
+   },
+   "freetrain.world.rail.Train+State": {
+    "path": "core/world/rail/Train.cs",
+    "lines": [198, 204],
+    "sha256": "0130739ef685f252a8e1cd639fcf6d0908d3e3da6ef028e0418f3cb72cdfd404",
+    "excerptSha256": "16afc3bd6164da11fd477c8f1dbb1389172c98730ce5992084b8b153260a93c4",
+    "underlying": 2,
+    "flags": false,
+    "members": [
+     ["Unplaced", 0],
+     ["Moving", 1],
+     ["StoppingAtStation", 2],
+     ["StoppingAtSignal", 3],
+     ["EmergencyStopping", 4]
+    ]
+   },
+   "freetrain.world.rail.tattc.StationAction": {
+    "path": "plugins/org.kohsuke.freetrain.tc.tat/src/AdvancedStationHandler.cs",
+    "lines": [254, 263],
+    "sha256": "0534a69e85abd3b6032b6c6d7979c8065dd1f2ad5c7760a1e581af3aeb858d04",
+    "excerptSha256": "e6ecd503db6ab9b31cdbd35bd93d774454209a1a2cc04b646a8004ffbc5ef53b",
+    "underlying": 8,
+    "flags": false,
+    "members": [
+     ["pass", 0],
+     ["stop", 1],
+     ["go", 2],
+     ["reverse", 3],
+     ["forwarding", 4],
+     ["rforwarding", 5],
+     ["reverse2", 6],
+     ["rforwarding2", 7]
+    ]
+   },
+   "freetrain.world.road.MajorRoadType": {
+    "path": "core/world/road/RoadStyle.cs",
+    "lines": [11, 11],
+    "sha256": "8a19df4867ded441862ef5ba7e13d19e44f9f445df861f3b0d56c1134049d9a2",
+    "excerptSha256": "96f00792eb60bf9537a9e0e2608325722dd0a773e35df29ab5ee6ab6651283a4",
+    "underlying": 2,
+    "flags": false,
+    "members": [
+     ["unknown", 0],
+     ["footpath", 1],
+     ["street", 2],
+     ["highway", 3],
+     ["railballast", 4]
+    ]
+   },
+   "freetrain.world.road.SidewalkType": {
+    "path": "core/world/road/RoadStyle.cs",
+    "lines": [12, 12],
+    "sha256": "8a19df4867ded441862ef5ba7e13d19e44f9f445df861f3b0d56c1134049d9a2",
+    "excerptSha256": "97d1b49d7443f6bd004040007289fbcbc7c0a6a1e84bc59d3e4af00494a228e6",
+    "underlying": 2,
+    "flags": false,
+    "members": [
+     ["none", 0],
+     ["shoulder", 1],
+     ["pavement", 2]
+    ]
+   },
+   "freetrain.world.structs.ConstructionSite+VoxelImpl+Ground": {
+    "path": "core/world/structs/ConstructionSite.cs",
+    "lines": [155, 157],
+    "sha256": "01ca68c326b92a636a2993df016b549afec2a2bb4ee1b1a36d2cb50f1a88fab8",
+    "excerptSha256": "ec97014a478f30574c7f20f662ac11d6a705f1221ab0e8b1eee6035eb872d4ad",
+    "underlying": 8,
+    "flags": false,
+    "members": [
+     ["ground", 0],
+     ["woods", 1],
+     ["steel", 2],
+     ["hole", 3],
+     ["machine1", 4],
+     ["machine2", 5],
+     ["machine3", 6]
+    ]
+   },
+   "freetrain.world.structs.ConstructionSite+VoxelImpl+State": {
+    "path": "core/world/structs/ConstructionSite.cs",
+    "lines": [141, 143],
+    "sha256": "01ca68c326b92a636a2993df016b549afec2a2bb4ee1b1a36d2cb50f1a88fab8",
+    "excerptSha256": "7d605ca36e94113094db575b344a0452f891e84155274802168d445a594cd403",
+    "underlying": 8,
+    "flags": false,
+    "members": [
+     ["empty", 0],
+     ["bone1", 1],
+     ["bone2", 2],
+     ["bone3", 3],
+     ["walled", 4],
+     ["abandoned", 5]
+    ]
+   }
+  },
+  "otherObjects": [
+   {
+    "path": "core/world/accounting/AccountGenre.cs",
+    "sha256": "8a6792ceaed54c4fcfc8d62af9373584f7d1aa61cdf7a41eb0e3e95eca7852ad",
+    "types": ["freetrain.world.accounting.TransactionHistory"]
+   },
+   {
+    "path": "core/world/development/LandValue.cs",
+    "sha256": "c9a5d7a1c0637c96554e00778ec666dfa490e3cd951d91a3a88b36d34df1bf25",
+    "types": ["freetrain.world.development.LandValue"]
+   },
+   {
+    "path": "core/world/rail/SpeedLimit.cs",
+    "sha256": "9136d1a9716debe1fc4fe84d6cf7c0b619d8120612e1c9d96b21d8904b9c92dd",
+    "types": ["freetrain.world.rail.SpeedLimit"]
+   },
+   {
+    "path": "core/world/subsidiaries/SubsidiaryMarket.cs",
+    "sha256": "1a36ec39e8762ebb5e27b79acd4e100389bf2129e3d0c729087f7dfe41ae376d",
+    "types": ["freetrain.world.subsidiaries.SubsidiaryMarket"]
+   },
+   {
+    "path": "plugins/jp.co.tripod.chiname.financial.bank/BankModule.cs",
+    "sha256": "21c5726fe206d1159420791ff40c5e1757b3a68a5483e48a7133c6521e96ad52",
+    "types": ["freetrain.views.bank.BankModule"]
+   },
+   {
+    "path": "plugins/jp.co.tripod.chiname.financial.stockmarket/Economy.cs",
+    "sha256": "6f2515d24abf44609c3c9b0d62ed22a55143f7f1279bb8ee7249a7354bdd4727",
+    "types": ["freetrain.finance.stock.Economy", "freetrain.finance.stock.RandomEx"]
+   },
+   {
+    "path": "plugins/jp.co.tripod.chiname.financial.stockmarket/StockCompanyModule.cs",
+    "sha256": "aebfeecde9f9a7a3e4562d3d050a04a1233daf0f3a54dcf60c071edfd757eadd",
+    "types": ["freetrain.finance.stock.StockCompanyModule"]
+   }
+  ],
+  "sourceDerived": {
+   "freetrain.world.rail.ThinPlatform": {
+    "path": "core/world/rail/Platform.cs",
+    "sha256": "cfb81d8b8af5835ce8fecf9fda4001216edac31de3bf8c646e87fdd3aab98b57",
+    "anchor": "private ClockHandler repeatHandler=null;"
+   },
+   "freetrain.world.rail.ThinPlatform+PassagewayPlatform": {
+    "path": "core/world/rail/ThinPlatform.cs",
+    "sha256": "e21e713eb3e5697c2722fdbef3c1daf048a023398992bdd741aef4cc1b54f412",
+    "anchor": "public PassagewayRailType passagewayRailType = PassagewayRailType.pwrtConcrete;"
+   },
+   "freetrain.world.rail.ThinPlatform+StairPlatform": {
+    "path": "core/world/rail/ThinPlatform.cs",
+    "sha256": "e21e713eb3e5697c2722fdbef3c1daf048a023398992bdd741aef4cc1b54f412",
+    "anchor": "public PassagewayRailType passagewayRailType = PassagewayRailType.pwrtConcrete;"
+   }
+  }
+ }
+}

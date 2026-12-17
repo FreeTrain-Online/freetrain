@@ -98,6 +98,9 @@ difference to be `World.name` (the names the owner typed: `test1`/`test2` and
   per-item `SOAP-ENC:position`, items omitted at the end (Mono omits trailing nulls), and
   base64 byte arrays. Primitive arrays become the same little-endian bytes as NRBF. On the
   Mono fixture, `byte[]` and `int[2,3]` decode to identical bytes from both formatters.
+- A typed element holding text (a boxed enum, or an item of an enum array) becomes a class
+  with one `value__` member holding the text, the shape NRBF gives a boxed enum (added by
+  P10-03; the owner's samples have none, so a reader unit test covers it).
 - The model does not hold boxed primitives with their own ID, so a top-level `<xsd:int id=…>`
   is rejected (`unsupportedSoapBoxedPrimitive`). SoapFormatter does not write one for
   ExAV's field types.
@@ -178,7 +181,7 @@ Hashtable, cycles, NaN and ±infinity, char, decimal, `ulong.MaxValue`, DateTime
 These are controlled evidence for record and SOAP handling. The types are not ExAV's. The
 ExAV-shaped Mono fixtures once planned for P10-02a were dropped (D7 amendment).
 
-`LegacySaveReaderTests` has 52 cases:
+`LegacySaveReaderTests` has 53 cases:
 - both fixtures decode, and the SOAP graph matches the binary one;
 - every truncation of three inputs is a precise rejection;
 - 3,000 seeded random corruptions give either a graph or a `LegacySaveFormatException`
@@ -191,7 +194,7 @@ ExAV-shaped Mono fixtures once planned for P10-02a were dropped (D7 amendment).
   bad IDs, unknown types, bad primitives, array bounds), SOAP structure errors and SOAP
   budgets;
 - the sample cross-check, the SOAP root without an `id`, .NET's `True`/`False` boolean
-  items, each of the owner's `.ftgt` saves against its `.ftgd` pair, and the metadata
+  items, typed enum text (P10-03), each of the owner's `.ftgt` saves against its `.ftgd` pair, and the metadata
   inertness scan.
 
 ## Verification
@@ -213,8 +216,9 @@ header of `generate.cs`. No browser spec applies (no UI change).
   through it follow in P10-07a, after the importer (owner decisions, 16 December: no Mono
   shadow-type fixtures; SOAP is covered by the owner's real `.ftgt`). The real `.ftgt` confirms that .NET Framework 2.0, like Mono, writes
   Station's hidden inherited `type` field twice under the one element name `<type>`.
-- **P10-03:** profile detection, the `.ftgd3`, FreeTrain Ex and original-FreeTrain rejections,
-  and typing untyped SOAP scalars from declared field types.
+- **P10-03 (delivered 16 December 2026):** [profile detection and layout adapters](web-parity-legacy-import-profiles.md):
+  the `.ftgd3`, FreeTrain Ex and original-FreeTrain rejections, and typing untyped SOAP scalars
+  from the reviewed layouts.
 - **P10-04:** mapping DateTime and TimeSpan, the BGM graph (dropped, IMPORT-F06) and unknown
   rail patterns (a structural error, IMPORT-F08).
 - **P10-08 / P10-12:** upload limits and the service memory budget.
