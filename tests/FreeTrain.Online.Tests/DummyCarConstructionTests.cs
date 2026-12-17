@@ -146,6 +146,7 @@ public class DummyCarConstructionTests
         Assert.Contains("\"color\":6", text);
         var restored = SaveCodec.ReadWorld(bytes, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!;
         Assert.Equal(crossed.World.At(p)!.Traffic, restored.World.At(p)!.Traffic);
+        Assert.Equal(bytes, SaveCodec.Write(restored));
         var tampered = text.Replace("\"color\":6", "\"color\":8");
         Assert.ThrowsAny<Exception>(() => SaveCodec.ReadWorld(System.Text.Encoding.UTF8.GetBytes(tampered), TerrainProfiles.Resolve, RailwayProfiles.Resolve));
     }

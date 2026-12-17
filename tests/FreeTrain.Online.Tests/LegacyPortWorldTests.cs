@@ -25,8 +25,11 @@ public sealed class LegacyPortWorldTests
 
     [Theory]
     [InlineData("tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd")]
+    [InlineData("tests/fixtures/legacy-samples/exav-2.1.1.12.ftgt")]
     [InlineData("tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgd")]
+    [InlineData("tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgt")]
     [InlineData("tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgd")]
+    [InlineData("tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgt")]
     [InlineData("tests/fixtures/legacy-synthetic/exav-2.1.1.12-synthetic-port.ftgd")]
     [InlineData("tests/fixtures/legacy-synthetic/exav-2.1.1.12-synthetic-missing.ftgd")]
     public void ConvertedWorldPassesAdmissionAndIsDeterministic(string path)
@@ -39,7 +42,10 @@ public sealed class LegacyPortWorldTests
         var first = LegacyPortWorldBuilder.Build(analysis.Plan, catalog, RailwayProfiles.Bundled, analysis.Report.Source.Sha256);
         var second = LegacyPortWorldBuilder.Build(analysis.Plan, catalog, RailwayProfiles.Bundled, analysis.Report.Source.Sha256);
         Assert.Equal(first.Save, second.Save);
-        Assert.NotNull(LegacyPortWorldBuilder.Admit(first.Save, RailwayProfiles.Bundled));
+        using var document = JsonDocument.Parse(first.Save);
+        Assert.Equal(SaveCodec.Version, document.RootElement.GetProperty("saveVersion").GetInt32());
+        var reopened = LegacyPortWorldBuilder.Admit(first.Save, RailwayProfiles.Bundled);
+        Assert.Equal(first.Save, SaveCodec.Write(reopened));
     }
 
     [Fact]

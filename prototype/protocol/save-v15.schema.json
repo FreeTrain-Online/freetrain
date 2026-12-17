@@ -2955,6 +2955,10 @@
         },
         "bareConductivity": {
           "type": "number"
+        },
+        "growthEnabled": {
+          "type": "boolean",
+          "description": "False pauses automatic city development. Absent means enabled. Saves write this field only when false."
         }
       }
     },

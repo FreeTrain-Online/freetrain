@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from './fixtures.ts';
 import { canonicalState, openPanel, ready } from './browser-helpers.ts';
+import { assertExact } from './assertions.ts';
 
 test('legacy file analyses, cancels, then imports and shows a selectable report', async ({ page }) => {
   await page.goto('/'); await ready(page);
@@ -28,6 +29,23 @@ test('legacy file analyses, cancels, then imports and shows a selectable report'
   await expect.poll(async () => (await canonicalState(page)).worldEpoch).not.toBe(before.worldEpoch);
   await report.getByRole('button', { name: 'Close' }).click();
   await ready(page);
+
+  const imported = await canonicalState(page);
+  const download = await page.request.get('/api/saves/download');
+  expect(download.ok()).toBe(true);
+  const saved = await download.body();
+  await openPanel(page, 'saves');
+  await expect(input).toBeEnabled();
+  await input.setInputFiles({ name: 'imported.json', mimeType: 'application/json', buffer: saved });
+  const replacement = page.getByRole('dialog', { name: 'Replace the current game with this save?' });
+  const upload = page.waitForResponse(response => response.url().includes('/api/saves/upload?'));
+  await replacement.getByRole('button', { name: 'Confirm load', exact: true }).click();
+  expect((await upload).ok()).toBe(true);
+  await expect.poll(async () => (await canonicalState(page)).worldEpoch).not.toBe(imported.worldEpoch);
+  await ready(page);
+  const reopened = await page.request.get('/api/saves/download');
+  expect(reopened.ok()).toBe(true);
+  await assertExact(await reopened.body(), saved, 'imported world retains its exact save bytes after reopening');
 });
 
 test('Japanese narrow import preview and Observer authority', async ({ browser }) => {

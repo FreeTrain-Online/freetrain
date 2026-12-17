@@ -18,8 +18,8 @@ test('prototype and relabelled saves are rejected; writing is unavailable and wo
   await expect(page.getByRole('button',{name:'Save slot',exact:true})).toBeDisabled();
   await expect(page.getByRole('button',{name:'Download save',exact:true})).toBeDisabled();
   const fixture=JSON.parse(await readFile('../prototype/protocol/historical/save-v1/save-reference.json','utf8'));
-  for(const version of [1,2,999]){
-    const buffer=Buffer.from(JSON.stringify({...fixture,saveVersion:version}));
+  const lastRetired=await readFile('../prototype/protocol/historical/save-v14/reference-v14.json');
+  for(const buffer of [lastRetired,...[1,2,999].map(version=>Buffer.from(JSON.stringify({...fixture,saveVersion:version})))]){
     await expect(page.getByLabel('Upload save',{exact:true})).toBeEnabled();
     await page.getByLabel('Upload save',{exact:true}).setInputFiles({name:'unsupported.json',mimeType:'application/json',buffer});
     await expect(page.getByTestId('save-feedback')).toContainText('Prototype saves cannot be loaded');
