@@ -95,21 +95,45 @@
         "Ref": 9178,
         "StringRecord": 520
       }
+    },
+    {
+      "label": "exav-2.1.1.12-stadium",
+      "localPath": "tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgd",
+      "sampleSha256": "1435123a358f137ec8eb168b3f8e462d5dbba9f732326773825c019b1cc4a983",
+      "sampleBytes": 505844,
+      "roundTrip": "byte-exact",
+      "reencodedSha256": "1435123a358f137ec8eb168b3f8e462d5dbba9f732326773825c019b1cc4a983",
+      "trailingBytes": 0,
+      "recordKinds": {
+        "ArrayRecord15": 20,
+        "ArrayRecord16": 211,
+        "ArrayRecord7": 540,
+        "Boxed": 42,
+        "ClassRecord1": 6732,
+        "ClassRecord4": 96,
+        "ClassRecord5": 100,
+        "Library": 5,
+        "Null": 5950,
+        "NullRun256": 500,
+        "Ref": 9392,
+        "StringRecord": 528
+      }
     }
   ],
   "layoutComparison": {
     "baseline": "exav-0.4",
     "stable": [
       "exav-2.1.1.12",
-      "exav-2.1.1.12-buildings"
+      "exav-2.1.1.12-buildings",
+      "exav-2.1.1.12-stadium"
     ],
-    "sharedTypes": 90,
-    "identical": 76,
+    "sharedTypes": 93,
+    "identical": 78,
     "differing": [
       {
         "type": "System.DelegateSerializationHolder",
         "kind": "runtime-type",
-        "explanation": "target0 names the class of the first delegate target written (SubsidiaryCompany in 0.4, FatPlatform in stable)",
+        "explanation": "target0 names the class of the first delegate target written (SubsidiaryCompany in 0.4; FatPlatform, or StadiumStructure in the stadium sample, in stable)",
         "members": [
           {
             "name": "target0",
@@ -119,7 +143,7 @@
             ],
             "stable": [
               4,
-              "freetrain.world.rail.FatPlatform"
+              "freetrain.world.soccerstadium.StadiumStructure"
             ]
           }
         ]
@@ -172,6 +196,35 @@
         ],
         "removed": [],
         "renamedOrReordered": false
+      },
+      {
+        "type": "freetrain.world.development.SearchPlan",
+        "kind": "field",
+        "explanation": "finalPrice widens from Int32 to Int64 (pinned stable source: private long finalPrice; measured in the stadium sample)",
+        "members": [
+          {
+            "name": "finalPrice",
+            "baseline": [
+              0,
+              8
+            ],
+            "stable": [
+              0,
+              9
+            ]
+          },
+          {
+            "name": "plan",
+            "baseline": [
+              4,
+              "freetrain.world.development.Plan"
+            ],
+            "stable": [
+              4,
+              "freetrain.world.development.CommercialStructurePlan"
+            ]
+          }
+        ]
       },
       {
         "type": "freetrain.world.rail.FatPlatform",
@@ -312,9 +365,6 @@
       "freetrain.framework.graphics.Picture+ReferenceImpl",
       "freetrain.framework.graphics.SimpleSprite",
       "freetrain.world.CarState+Outside",
-      "freetrain.world.Cube",
-      "freetrain.world.development.SearchPlan",
-      "freetrain.world.development.SearchPlan+Phase",
       "freetrain.world.land.StaticLandVoxel",
       "freetrain.world.land.creek.eikichiya.CreekVoxel",
       "freetrain.world.land.creek.eikichiya.Dir",
@@ -356,13 +406,21 @@
     ],
     "stableOnly": [
       "freetrain.framework.plugin.generic.MultiSelectorController+CompletionHandler",
+      "freetrain.world.Time",
       "freetrain.world.accounting.TransactionHistory+DayAgoTransactionSummary",
       "freetrain.world.accounting.TransactionHistory+LastMonthTransactionSummary",
       "freetrain.world.accounting.TransactionHistory+LastYearTransactionSummary",
       "freetrain.world.accounting.TransactionHistory+MonthAgoTransactionSummary",
       "freetrain.world.accounting.TransactionHistory+YesterdayTransactionSummary",
+      "freetrain.world.development.CommercialStructurePlan",
+      "freetrain.world.development.ULV",
       "freetrain.world.rail.SpeedLimit",
-      "freetrain.world.rail.Station+SpecialListenerSet"
+      "freetrain.world.rail.Station+SpecialListenerSet",
+      "freetrain.world.soccerstadium.Game",
+      "freetrain.world.soccerstadium.OpponentTeam",
+      "freetrain.world.soccerstadium.PopulationImpl",
+      "freetrain.world.soccerstadium.StadiumStructure",
+      "freetrain.world.structs.SpecialStationListenerImpl"
     ]
   }
 }

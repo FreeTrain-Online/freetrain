@@ -189,7 +189,7 @@ Without `--check`, the script refreshes the computed pin hashes (with
 Samples are looked up at `tmp/000-001-sample-save/データ０１.ftgd`,
 `tmp/チョココロネB400x600x16.ftgd`, `tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd` and
 `exav-2.1.1.12-buildings.ftgd` (the owner's ExAV 2.1.1.12 saves, added and committed
-16 December 2026), identified by SHA-256,
+16 December 2026) and `exav-2.1.1.12-stadium.ftgd` (17 December), identified by SHA-256,
 and skipped when absent. The two `tmp/` samples are third-party cities and stay untracked. The
 2.1.1.12 SOAP save of the same world, `exav-2.1.1.12.ftgt` beside it, has no Python reader. The P10-02 C# reader checks it against
 `test1.ftgd`.

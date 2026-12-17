@@ -475,6 +475,46 @@
       }
     },
     {
+      "sample": "tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgd",
+      "sampleSha256": "1435123a358f137ec8eb168b3f8e462d5dbba9f732326773825c019b1cc4a983",
+      "valid": true,
+      "removed": {
+        "ClockEntry/Cascade/clock-targets": 12,
+        "ConstructionSite/Unresolved/construction-sites": 4,
+        "Listener/Cascade/structure-dependants": 6,
+        "Structure/Unresolved/commercial-structures": 8,
+        "Subsidiary/Cascade/structure-dependants": 8,
+        "Voxel/Cascade/owner-voxels": 192
+      },
+      "adjusted": {
+        "PlanCleared": 2
+      },
+      "substituted": 0,
+      "incompatible": 0,
+      "unreviewed": 0,
+      "kept": {
+        "voxels": 291,
+        "traffic": 71,
+        "signals": 0,
+        "roads": 0,
+        "accessories": 0,
+        "land": 0,
+        "landProperty": 0,
+        "fenceHosts": 0,
+        "stations": 2,
+        "platforms": 2,
+        "listeners": 1,
+        "structures": 1,
+        "sites": 0,
+        "subsidiaries": 0,
+        "trains": 4,
+        "cars": 18,
+        "clockEntries": 30,
+        "repeatedTimers": 23,
+        "references": 32
+      }
+    },
+    {
       "sample": "tmp/000-001-sample-save/データ０１.ftgd",
       "sampleSha256": "35b24fae1b40e5004ca46e9968dd34f3da61d5e6009f8ea1b4f60d256a7b9313",
       "valid": true,

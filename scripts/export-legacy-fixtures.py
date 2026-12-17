@@ -47,6 +47,8 @@ LAYOUTS_04 = FIXTURES / 'layouts-exav-0.4.json'
 RECORD = ROOT / 'doc/parity/legacy-import-fixtures.json'
 BASE = 'tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd'
 BUILDINGS = 'tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgd'
+# The owner's first real stadium (17 December): measures the stadium classes P10-07a derived from source.
+STADIUM = 'tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgd'
 SPECS = ('exav-2.1.1.12-synthetic-port', 'exav-2.1.1.12-synthetic-missing')
 
 _spec = importlib.util.spec_from_file_location('legacy_import_review', Path(__file__).with_name('review-legacy-import.py'))
@@ -71,7 +73,7 @@ NEUTRAL = ', Culture=neutral, PublicKeyToken=null'
 CORE = 'FreeTrain.Core, Version=2.1.1.12' + NEUTRAL
 # The stable samples' `x.y.*` plugins (Bank 1.0.3942.32433, StockMarket 0.5.3942.32433) share one
 # build stamp. A synthetic stable plugin takes its pinned AssemblyVersion's major.minor with that
-# stamp, a fixed version as declared, or 0.0.0.0 without AssemblyInfo (as FreeTrain.ContribEx in the
+# stamp, a fixed version as declared or measured, or 0.0.0.0 without AssemblyInfo (as FreeTrain.ContribEx in the
 # buildings sample). Pinned: trunk/plugins/<dir>/*.csproj AssemblyName and AssemblyInfo.cs.
 STABLE_STAMP = '3942.32433'
 PLUGIN_VERSIONS = {
@@ -83,7 +85,8 @@ PLUGIN_VERSIONS = {
     'FreeTrain.Forest': ('org.kohsuke.freetrain.land.forest', '1.0.*'),
     'FreeTrain.RiceField': ('org.kohsuke.freetrain.land.ricefield', '1.0.*'),
     'FreeTrain.VinylHouse': ('org.kohsuke.freetrain.land.477', '1.0.*'),
-    'FreeTrain.SoccerStadium': ('org.kohsuke.freetrain.soccerStadium', '1.0.*'),
+    # Measured in the owner's stadium sample (17 December): its build stamp is one above the others.
+    'FreeTrain.SoccerStadium': ('org.kohsuke.freetrain.soccerStadium', '1.0.3942.32434'),
     'FreeTrain.Terrace': ('org.kohsuke.freetrain.terrain.terrace', '1.0.*'),
     'FreeTrain.TrainGarage': ('org.kohsuke.freetrain.rail.garage', '1.0.*'),
     'HalfVoxelStructure': ('jp.co.tripod.chiname.lib.halfvoxel', '0.5.*'),
@@ -212,34 +215,15 @@ SOURCE_DERIVED = {
     'freetrain.world.structs.hv.ContributionReference': (plugin_asm('HalfVoxelStructure'), [
         ('contrib', CONTRIBUTION), ('patternIdx', P(8)), ('colorIdx', P(8)), ('hilightIdx', P(8)),
         ('placeSide', C('freetrain.world.structs.hv.PlaceSide', plugin_asm('HalfVoxelStructure'))), ('frontface', DIRECTION)]),
-    # plugins/org.kohsuke.freetrain.soccerStadium/src/StadiumStructure.cs (+ PThreeDimStructure)
-    'freetrain.world.soccerstadium.StadiumStructure': (plugin_asm('FreeTrain.SoccerStadium'), [
-        ('_strength', P(8)), ('_popularity', P(8)), ('stadiumName', S()), ('teamName', S()), ('_maches', P(8)), ('_wins', P(8)),
-        ('_draws', P(8)), ('futureGames', C('System.Collections.IList')), ('pastGames', C('System.Collections.IList')),
-        ('specialstationListener', C('freetrain.world.structs.SpecialStationListenerImpl', CORE)),
-        ('_population', C('freetrain.world.soccerstadium.PopulationImpl', plugin_asm('FreeTrain.SoccerStadium'))),
-        ('capacity', P(8)), ('repeatHandler', CLOCK_HANDLER), ('type', CONTRIBUTION), ('baseLocation', LOCATION),
-        ('PThreeDimStructure+onEntityRemoved', EVENT)]),
-    # core/world/rail/SpecialStationListenerImpl.cs
-    'freetrain.world.structs.SpecialStationListenerImpl': (CORE, [
-        ('stations', C('System.Collections.ArrayList')), ('location', LOCATION),
-        ('population', C('freetrain.contributions.population.Population', CORE))]),
-    # plugins/org.kohsuke.freetrain.soccerStadium/src/PopulationImpl.cs, Game.cs, OpponentTeam.cs
-    'freetrain.world.soccerstadium.PopulationImpl': (plugin_asm('FreeTrain.SoccerStadium'), [('_populs', P(8)), ('_enters', P(8)), ('_baseP', P(8))]),
-    'freetrain.world.soccerstadium.Game': (plugin_asm('FreeTrain.SoccerStadium'), [
-        ('opponent', C('freetrain.world.soccerstadium.OpponentTeam', plugin_asm('FreeTrain.SoccerStadium'))),
-        ('date', C('freetrain.world.Time', CORE)),
-        ('stadium', C('freetrain.world.soccerstadium.StadiumStructure', plugin_asm('FreeTrain.SoccerStadium'))),
-        ('_score', S()), ('_audience', P(8)), ('_returingAudience', P(8))]),
-    'freetrain.world.soccerstadium.OpponentTeam': (plugin_asm('FreeTrain.SoccerStadium'), [('name', S()), ('strength', P(8)), ('popularity', P(8))]),
-    # core/world/Time.cs
-    'freetrain.world.Time': (CORE, [('currentTime', P(9))]),
+    # The stadium classes (StadiumStructure, SpecialStationListenerImpl, PopulationImpl, Game,
+    # OpponentTeam, Time) and ULV were derived here until the owner's stadium sample measured them
+    # (17 December): same members in the same order as derived; only first-instance runtime types
+    # and the real plugin build stamp (3942.32434) differ, so the fixtures now take the real layouts.
     # core/world/accounting/Debt.cs
     'freetrain.world.accounting.Debt': (CORE, [('amount', P(9)), ('due', C('freetrain.world.Time', CORE)), ('genre', CONTRIBUTION)]),
     # core/world/development/LandPlan.cs, Plan.cs, ULV.cs; core/world/SIZE.cs
     'freetrain.world.development.LandPlan': (CORE, [('contrib', CONTRIBUTION), ('loc', LOCATION), ('size', C('freetrain.world.SIZE', CORE)),
                                                     ('ulv', C('freetrain.world.development.ULV', CORE))]),
-    'freetrain.world.development.ULV': (CORE, [('landValue', P(9)), ('entityValue', P(9))]),
     'freetrain.world.SIZE': (CORE, [('x', P(8)), ('y', P(8))]),
     # core/contributions/common/FixedSizeStructureController.cs
     'freetrain.contributions.common.FixedSizeStructurePlacementController+CompletionHandler': (CORE, [
@@ -260,10 +244,9 @@ LIBRARY_DERIVED = {
 # From the pinned source field declarations (checked with --source-root).
 # 0.4-sample layouts that the pinned stable source declares differently (found by --source-root,
 # which compares every 0.4-only layout with the stable source): written as stable declares them.
-SOURCE_ADJUSTED = {
-    # DevelopmentAlgorithm.cs 175: private long finalPrice (Int32 in the 0.4 city).
-    ('freetrain.world.development.SearchPlan', 'finalPrice'): (PRIMITIVE, 9),
-}
+# The SearchPlan (DevelopmentAlgorithm.cs 175: private long finalPrice, Int32 in the 0.4 city) was
+# the one entry until the owner's stadium sample measured the stable SearchPlan (17 December).
+SOURCE_ADJUSTED = {}
 DECLARED = {
     ('freetrain.world.land.StaticLandVoxel', 'stationListener'): LISTENER[2],
     ('freetrain.world.TrafficVoxel', '_railRoad'): C('freetrain.world.rail.RailRoad', CORE)[2],
@@ -1082,7 +1065,8 @@ def export(spec, layouts04):
     """Write one fixture: (bytes, class evidence used)."""
     _, base = load_graphs(spec['base'])
     _, buildings = load_graphs(BUILDINGS)
-    templates = Templates([('exav-2.1.1.12', base), ('exav-2.1.1.12-buildings', buildings)], layouts04)
+    _, stadium = load_graphs(STADIUM)
+    templates = Templates([('exav-2.1.1.12', base), ('exav-2.1.1.12-buildings', buildings), ('exav-2.1.1.12-stadium', stadium)], layouts04)
     w = World(base, templates)
     w.root['name'] = StrNode(spec['worldName'])
     builder = Builder(w)
@@ -1122,7 +1106,7 @@ def main():
         if args.check and r['sampleSha256'] in gate:
             require(gate[r['sampleSha256']] == r, 'Re-serialize gate drift: ' + r['label'])
         gate[r['sampleSha256']] = r
-    require({r['label'] for r in gate.values()} >= {'exav-2.1.1.12', 'exav-2.1.1.12-buildings'}, 'Stable samples missing from the gate')
+    require({r['label'] for r in gate.values()} >= {'exav-2.1.1.12', 'exav-2.1.1.12-buildings', 'exav-2.1.1.12-stadium'}, 'Stable samples missing from the gate')
 
     # The committed 0.4 layouts equal the 0.4 sample's, when present.
     layouts_doc = json.loads(LAYOUTS_04.read_text(encoding='utf-8'))
@@ -1130,7 +1114,11 @@ def main():
     if g04 is not None:
         _, base = load_graphs(BASE)
         _, buildings = load_graphs(BUILDINGS)
-        measured = extract_04_layouts(g04, stable_class_names(base, buildings))
+        _, stadium = load_graphs(STADIUM)
+        measured = extract_04_layouts(g04, stable_class_names(base, buildings, stadium))
+        if not args.check and measured != layouts_doc['layouts']:
+            layouts_doc['layouts'] = measured
+            LAYOUTS_04.write_text(json.dumps(layouts_doc, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
         require(measured == layouts_doc['layouts'], 'layouts-exav-0.4.json differs from the 0.4 sample (regenerate)')
     else:
         print('skipped: 0.4 layouts not re-measured (sample absent); using the committed extract')

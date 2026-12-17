@@ -7,11 +7,10 @@ stable 2.1.1.12 layout with explicit adapters, and types SoapFormatter text from
 member types. This script writes the data it needs:
 
 - the class layouts of every in-scope profile, measured from the real samples (0.4, 0.6.2 and
-  the owner's two 2.1.1.12 saves), grouped into variants. Member class names that differ
-  between samples (NRBF records the first instance's runtime type) become '*'. Four stable
-  layouts no sample holds (ThinPlatform and its stair and passageway outlooks, and the
-  development SearchPlan, P10-07a) are derived from the 0.4 layout and the pinned source, and
-  labelled source-derived;
+  the owner's 2.1.1.12 saves), grouped into variants. Member class names that differ
+  between samples (NRBF records the first instance's runtime type) become '*'. Three stable
+  layouts no sample holds (ThinPlatform and its stair and passageway outlooks) are derived from
+  the 0.4 layout and the pinned source, and labelled source-derived;
 - the declarations of every enum those layouts use, read from the pinned ExAV source, so
   SOAP member names (TARGET, trend) map to their values;
 - the root-level types: the World members' instance types and the eight types ExAV stores in
@@ -51,7 +50,7 @@ STABLE = 'exav-2.1.1.12'
 PROFILES = {
     'exav-0.4': ('0.4.*', ('exav-0.4',)),
     'exav-0.6': ('0.6.*', ('exav-0.6.2',)),
-    STABLE: ('2.1.1.12', ('exav-2.1.1.12', 'exav-2.1.1.12-buildings')),
+    STABLE: ('2.1.1.12', ('exav-2.1.1.12', 'exav-2.1.1.12-buildings', 'exav-2.1.1.12-stadium')),
 }
 STABLE_EVIDENCE = 'FreeTrain.Core 2.1.1.12, StockMarket 0.5.3942.32433, Bank 1.0.3942.32433 (owner baseline; plugin builds are not a profile key)'
 
@@ -105,11 +104,9 @@ SOURCE_DERIVED = {
     'freetrain.world.rail.ThinPlatform+PassagewayPlatform': dict(
         after='hasBridge', member=['passagewayRailType', 'class', 'freetrain.world.rail.ThinPlatform+PassagewayRailType'],
         source='core/world/rail/ThinPlatform.cs', anchor='public PassagewayRailType passagewayRailType = PassagewayRailType.pwrtConcrete;'),
-    # P10-07a (FIXTURE-F03): no stable sample holds a development search plan; the pinned stable
-    # source declares finalPrice as long (Int64 in NRBF), where the 0.4 city wrote Int32.
-    'freetrain.world.development.SearchPlan': dict(
-        replace=['finalPrice', 'p', 9],
-        source='core/world/development/DevelopmentAlgorithm.cs', anchor='private long finalPrice;'),
+    # P10-07a (FIXTURE-F03) derived the stable SearchPlan here (finalPrice long, where the 0.4
+    # city wrote Int32). The owner's stadium sample (17 December) measures it: same members and
+    # order, finalPrice Int64. The widen adapter rule above stays.
 }
 
 # CLR enum name → (pinned source file, declared simple name).

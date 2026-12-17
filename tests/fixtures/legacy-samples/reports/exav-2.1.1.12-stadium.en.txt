@@ -1,0 +1,90 @@
+FreeTrain Online import report (ExAV save)
+
+File: exav-2.1.1.12-stadium.ftgd (505,844 bytes)
+SHA-256: 1435123a358f137ec8eb168b3f8e462d5dbba9f732326773825c019b1cc4a983
+Format: ExAV 2.1.1.12 (FreeTrain.Core 2.1.1.12), binary
+World: test5, 127 × 127 × 12, water level 2
+
+Summary
+  Plugin IDs: 23; imported 13, omitted 10, incompatible 0, substituted 0
+  Plugin references: 52; 32 found, 32 kept in the imported world
+  Kept: track voxels 71, stations 2, platforms 2, trains 4, cars 18, buildings and structures 1
+  Removed (missing or incompatible plugin): buildings and structures 8, construction sites 4
+  Removed with them: voxels 192, population sources 6, subsidiaries 8, scheduled events 12
+
+Plugins not imported (7)
+Counts include every object of the save that uses the plugin, also those listed under "Other removals".
+
+1. 建物総合コンバート　ては (gs.convert.org.kohsuke.freetrain.structure.teha)
+   Author: りおりお
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011)
+   Omitted (not installed) — Buildings: 1 instance
+     ID: {F5B4222A-3EA0-4F98-BECD-1F32B5E64932}-gs-0:0
+     At (74,40,2)
+
+2. 野球場 (hinisu.baseballstadium)
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011)
+   Omitted (not installed) — Buildings: 1 instance
+     ID: {hinisu-build-baseballstadium-1-126BC73B58B}-0:0
+     At (51,22,2)
+
+3. ジャンボ機 (jp.co.tripod.chiname.aircrafts.jumbojet)
+   Author: C477@2両目
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Buildings: 1 instance
+     ID: {596DBDBE-FC80-413A-C477-94D33698BC6D}-00-0:0
+     At (55,37,2)
+
+4. 建物 (FreeTrain-想作館)の建物総合対応 (jp.ne.seikyou.Go-Ro.structure.GenericStructure)
+   Author: haru
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Buildings: 2 instances
+     ID: {taiyo-GenericStructure-C000-000a-4C8B212Dharu}-0:0, {tokeidai-GenericStructure-C000-0000-4C8B212Dharu}-0:0
+     At (48,35,2), (47,43,2)
+
+5. 水車小屋 (suisha.Hermes)
+   Author: Hermes
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Omitted (not installed) — Construction sites: 4 instances
+     ID: {1CDCD81D-8368-4CBC-HERM-0F1FDBD1E998}-0:0, {1CDCD81D-8368-4CBC-HERM-0F1FDBD1E998}-0:1 ×3
+     At (52,30,2), (59,14,2), (34,29,2), …
+
+6. 横丁飲み屋（４方向） (toaru_nomiyagai)
+   Author: toaru
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011)
+   Omitted (not installed) — Buildings: 2 instances
+     ID: {toaru-building-nomiya-gs01-E7D95B0D8FCE-1}-0:0, {toaru-building-nomiya-gs01-E7D95B0D8FCE-5}-0:0
+     At (54,18,2), (46,25,2)
+
+7. 町ビルC (toraru_matibiru_c)
+   Author: toaru
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011)
+   Omitted (not installed) — Buildings: 1 instance
+     ID: {DB92672A-6A4E-4D89-833B-1DB58720B897}-0:0
+     At (58,17,2)
+
+Adjusted
+  Development plans that search again: 2
+
+Not imported (not world content)
+  Background music: none
+  View options (day and night display)
+  Event subscriptions, rebuilt by the game: 2
+
+Defaults for state ExAV does not save
+  City growth: enabled
+  Train colour test: off
+
+Limits on continuing the ExAV world
+  SAVE-004-QUEUE: Scheduled events keep their time and order; each is mapped to the game's own handler, never run as ExAV code.
+  SAVE-004-HANDLES: Repeating timers continue at their saved interval; none is registered twice.
+  SAVE-004-STATIONS: Stations from ExAV 0.4 keep their 0.4 hourly and daily timing, as stable ExAV does.
+  SAVE-004-RANDOM: Only the stock market's random state is saved; other random events start from a new seed.
+  SAVE-004-DERIVED: State ExAV rebuilds on load (cars on voxels, rail nodes, event subscriptions, sprites) is rebuilt by the game.
+  SAVE-004-PURCHASE: Trains with no saved purchase time keep none.

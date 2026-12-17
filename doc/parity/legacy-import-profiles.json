@@ -5,7 +5,7 @@
  "status": "profile detection and layout adapters; no typed mapping, resolution or import flow yet",
  "runtimeTable": {
   "path": "src/FreeTrain.Online.Persistence/Legacy/legacy-profiles.json",
-  "sha256": "727ca9ea18af6f9999b1ff4a6a6303a3a79d51236f3f07bd88494c66a0d18080"
+  "sha256": "c2465fd02c454c924cbe017b36514126d9adfb2c00e44ea0c457c16f3065785c"
  },
  "profiles": [
   {
@@ -47,14 +47,19 @@
      "label": "exav-2.1.1.12-buildings",
      "sampleSha256": "15da9b28bb00055359ffaff54177716614b94b1f18f4dc0af54117cfed81b9fd",
      "coreVersion": "2.1.1.12"
+    },
+    {
+     "label": "exav-2.1.1.12-stadium",
+     "sampleSha256": "1435123a358f137ec8eb168b3f8e462d5dbba9f732326773825c019b1cc4a983",
+     "coreVersion": "2.1.1.12"
     }
    ],
-   "types": 101,
+   "types": 111,
    "signatureTypes": [],
    "evidence": "FreeTrain.Core 2.1.1.12, StockMarket 0.5.3942.32433, Bank 1.0.3942.32433 (owner baseline; plugin builds are not a profile key)"
   }
  ],
- "typeCount": 144,
+ "typeCount": 152,
  "variantTypes": 14,
  "adapters": [
   {
@@ -140,7 +145,7 @@
   {
    "type": "freetrain.world.development.SearchPlan",
    "fromProfiles": ["exav-0.4"],
-   "toEvidence": "source-derived",
+   "toEvidence": "sample",
    "rules": [
     {
      "member": "finalPrice",
@@ -528,11 +533,6 @@
    }
   ],
   "sourceDerived": {
-   "freetrain.world.development.SearchPlan": {
-    "path": "core/world/development/DevelopmentAlgorithm.cs",
-    "sha256": "98c38e82547c344f74dedaee54f6c822333e669c8c04e381eba532751b9e8cd1",
-    "anchor": "private long finalPrice;"
-   },
    "freetrain.world.rail.ThinPlatform": {
     "path": "core/world/rail/Platform.cs",
     "sha256": "cfb81d8b8af5835ce8fecf9fda4001216edac31de3bf8c646e87fdd3aab98b57",

@@ -129,8 +129,9 @@ A placed object of a type the port does not know is an **omission**, not a failu
 handler, search plan or construction site whose completion target is not one of the six ExAV
 creators. Each omission has its source ID, type, place and location. The samples have none.
 
-**Source-derived types** are the 32 mapped types that no sample holds (31 in P10-04, plus
-`SpecialStationListenerImpl` from P10-07a). The record names each
+**Source-derived types** are the 28 mapped types that no sample holds (31 in P10-04, plus
+`SpecialStationListenerImpl` from P10-07a; the owner's stadium sample, P10-08, measured `StadiumStructure`, `Game`,
+`SpecialStationListenerImpl` and `CommercialStructurePlan`). The record names each
 one's pinned source file. The mapper reads them by the source's field names. If an object's
 members are different, it is omitted as `UnexpectedLayout`. A sample-measured type with a
 member problem is a structural error instead.

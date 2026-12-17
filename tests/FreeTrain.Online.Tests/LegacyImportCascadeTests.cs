@@ -16,6 +16,9 @@ public sealed class LegacyImportCascadeTests(ITestOutputHelper output)
     private const string StableSoap = "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgt";
     private const string Buildings = "tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgd";
     private const string BuildingsSoap = "tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgt";
+    // The owner's first real stadium (17 December): the buildings world grown further, with a bundled SoccerStadium.
+    private const string Stadium = "tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgd";
+    private const string StadiumSoap = "tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgt";
     // Third-party cities, untracked (doc/parity/legacy-import-samples.json); skipped when absent.
     private const string Exav04 = "tmp/000-001-sample-save/データ０１.ftgd";
     private const string Exav062 = "tmp/チョココロネB400x600x16.ftgd";
@@ -50,7 +53,7 @@ public sealed class LegacyImportCascadeTests(ITestOutputHelper output)
 
     private IEnumerable<(string Path, LegacyWorldModel Model)> Samples()
     {
-        foreach (var path in new[] { Stable, Buildings, Exav04, Exav062 })
+        foreach (var path in new[] { Stable, Buildings, Stadium, Exav04, Exav062 })
         {
             var full = Path.Combine(RepositoryRoot(), path);
             if (File.Exists(full)) yield return (path, Model(path));
@@ -427,7 +430,7 @@ public sealed class LegacyImportCascadeTests(ITestOutputHelper output)
     [Fact]
     public void PlansAreDeterministicAndEqualAcrossEncodings()
     {
-        foreach (var (binary, soap) in new[] { (Stable, StableSoap), (Buildings, BuildingsSoap) })
+        foreach (var (binary, soap) in new[] { (Stable, StableSoap), (Buildings, BuildingsSoap), (Stadium, StadiumSoap) })
         {
             var a = Plan(Model(binary));
             Assert.Equal(a.CanonicalBytes(), Plan(Model(binary)).CanonicalBytes());

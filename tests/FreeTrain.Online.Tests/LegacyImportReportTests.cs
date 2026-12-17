@@ -19,6 +19,9 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
     private const string StableSoap = "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgt";
     private const string Buildings = "tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgd";
     private const string BuildingsSoap = "tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgt";
+    // The owner's first real stadium (17 December): the buildings world grown further, with a bundled SoccerStadium.
+    private const string Stadium = "tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgd";
+    private const string StadiumSoap = "tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgt";
     private const string Golden = "tests/fixtures/legacy-samples/reports";
     // Third-party cities, untracked (doc/parity/legacy-import-samples.json); skipped when absent.
     private const string Exav04 = "tmp/000-001-sample-save/データ０１.ftgd";
@@ -73,7 +76,7 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
 
     private IEnumerable<(string Path, LegacyImportAnalysis Analysis)> Samples()
     {
-        foreach (var path in new[] { Stable, Buildings, Exav04, Exav062 })
+        foreach (var path in new[] { Stable, Buildings, Stadium, Exav04, Exav062 })
         {
             if (File.Exists(Path.Combine(RepositoryRoot(), path))) yield return (path, Analyse(path));
             else output.WriteLine($"skipped: sample absent: {path}");
@@ -221,6 +224,31 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
 
         // The SOAP twin gives the same report apart from its source and name.
         var soap = Analyse(BuildingsSoap).Report;
+        Assert.Equal(JsonSerializer.Serialize(report.Plugins), JsonSerializer.Serialize(soap.Plugins));
+        Assert.Equal(JsonSerializer.Serialize(report.Totals), JsonSerializer.Serialize(soap.Totals));
+        Assert.Equal(report.Removed, soap.Removed);
+        Assert.Equal(report.Dependants, soap.Dependants);
+    }
+
+    [Fact]
+    public void StadiumSampleMatchesTheGoldenReport()
+    {
+        // The owner's real stadium save, base-only: the bundled SoccerStadium is kept; only optional V2
+        // buildings (8, including the hinisu baseball stadium) and construction sites (4) are omitted.
+        var report = Analyse(Stadium).Report;
+        Assert.Equal(File.ReadAllText(Path.Combine(RepositoryRoot(), Golden, "exav-2.1.1.12-stadium.en.txt")), report.ToText());
+        Assert.Equal(File.ReadAllText(Path.Combine(RepositoryRoot(), Golden, "exav-2.1.1.12-stadium.ja.txt")), report.ToText(japanese: true));
+        Assert.True(report.Valid);
+        Assert.Empty(report.Unreviewed);
+        Assert.All(report.Plugins, p => Assert.Equal("v2", p.Suite));
+        Assert.DoesNotContain(report.Plugins, p => p.Directory?.Contains("soccerStadium", StringComparison.OrdinalIgnoreCase) == true);
+        var entries = report.Plugins.SelectMany(p => p.Entries).ToArray();
+        Assert.All(entries, e => Assert.Equal(LegacyReportOutcome.Omitted, e.Outcome));
+        Assert.Equal(8, entries.Where(e => e.Family == "commercial-structures").Sum(e => e.Instances));
+        Assert.Equal(4, entries.Where(e => e.Family == "construction-sites").Sum(e => e.Instances));
+        Assert.Contains(report.Kept, k => k.Key == "structures" && k.Count == 1);
+
+        var soap = Analyse(StadiumSoap).Report;
         Assert.Equal(JsonSerializer.Serialize(report.Plugins), JsonSerializer.Serialize(soap.Plugins));
         Assert.Equal(JsonSerializer.Serialize(report.Totals), JsonSerializer.Serialize(soap.Totals));
         Assert.Equal(report.Removed, soap.Removed);

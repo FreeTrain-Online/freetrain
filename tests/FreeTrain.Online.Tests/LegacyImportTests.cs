@@ -14,6 +14,9 @@ public sealed class LegacyImportTests(ITestOutputHelper output)
     private const string StableSoap = "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgt";
     private const string Buildings = "tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgd";
     private const string BuildingsSoap = "tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgt";
+    // The owner's first real stadium (17 December): the buildings world grown further, with a bundled SoccerStadium.
+    private const string Stadium = "tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgd";
+    private const string StadiumSoap = "tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgt";
     // Third-party cities, untracked (doc/parity/legacy-import-samples.json); skipped when absent.
     private const string Exav04 = "tmp/000-001-sample-save/データ０１.ftgd";
     private const string Exav062 = "tmp/チョココロネB400x600x16.ftgd";
@@ -100,7 +103,7 @@ public sealed class LegacyImportTests(ITestOutputHelper output)
                 lifted++;
             }
         }
-        // 13 reviewed in P10-03, plus the 0.4 SearchPlan → source-derived stable variant (P10-07a FIXTURE-F03).
+        // 13 reviewed in P10-03, plus the 0.4 SearchPlan → stable SearchPlan (P10-07a FIXTURE-F03; measured by the stadium sample).
         Assert.Equal(14, lifted);
         // Repairs have their targets: the summary views and the recorder arrays.
         foreach (var type in LegacyLayoutAdapters.HistorySummaries.Values)
@@ -112,7 +115,7 @@ public sealed class LegacyImportTests(ITestOutputHelper output)
     [Fact]
     public void StableSamplesNeedNoLayoutAdapter()
     {
-        foreach (var path in new[] { Stable, Buildings, StableSoap, BuildingsSoap })
+        foreach (var path in new[] { Stable, Buildings, Stadium, StableSoap, BuildingsSoap, StadiumSoap })
         {
             var world = LegacyImport.Read(Sample(path), Path.GetFileName(path));
             Assert.Equal(LegacyProfileId.Exav21112, world.Profile.Id);
@@ -141,9 +144,9 @@ public sealed class LegacyImportTests(ITestOutputHelper output)
     [Fact]
     public void BinaryAndSoapSavesOfOneWorldAdaptToEqualWorlds()
     {
-        // The P10-03 gate: test1.ftgd and test2.ftgt (and the buildings pair) are one world saved
+        // The P10-03 gate: test1.ftgd and test2.ftgt (and the buildings and stadium pairs) are one world saved
         // in both encodings; adapted, they differ only in the name the owner typed.
-        foreach (var (binaryPath, soapPath, names) in new[] { (Stable, StableSoap, ("test1", "test2")), (Buildings, BuildingsSoap, ("test3", "test4")) })
+        foreach (var (binaryPath, soapPath, names) in new[] { (Stable, StableSoap, ("test1", "test2")), (Buildings, BuildingsSoap, ("test3", "test4")), (Stadium, StadiumSoap, ("test5", "test6")) })
         {
             var binary = LegacyImport.Read(Sample(binaryPath));
             var soap = LegacyImport.Read(Sample(soapPath));
@@ -160,7 +163,7 @@ public sealed class LegacyImportTests(ITestOutputHelper output)
             Assert.Equal(binary.World.Libraries, soap.World.Libraries);
             // SOAP typed every untyped scalar and struct from the reviewed layouts.
             Assert.True(soap.Normalization.SoapScalarsTyped > 0);
-            Assert.True(soap.Normalization.SoapStructsTyped >= 339 || binaryPath == Buildings);
+            Assert.True(soap.Normalization.SoapStructsTyped >= 339 || binaryPath != Stable);
             output.WriteLine($"{soapPath}: {soap.Normalization}; {a.Count} objects");
         }
     }

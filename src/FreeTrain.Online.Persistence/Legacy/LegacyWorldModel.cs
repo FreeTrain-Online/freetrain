@@ -211,7 +211,7 @@ public sealed record LegacyHalfVoxelPart(int SourceId, string? Contribution, int
 public sealed record LegacyStadiumGame(int SourceId, int StadiumId, string? OpponentName, int OpponentStrength, int OpponentPopularity,
     LegacyTime Date, string? Score, int Audience, int ReturningAudience);
 
-/// <summary>The soccer stadium's own state (source-derived: no sample holds a stadium).</summary>
+/// <summary>The soccer stadium's own state (source-derived in P10-07a; measured by the owner's stadium sample, P10-08).</summary>
 public sealed record LegacyStadiumState(string? StadiumName, string? TeamName, int Strength, int Popularity, int Matches, int Wins, int Draws,
     int Capacity, IReadOnlyList<int> FutureGameIds, IReadOnlyList<int> PastGameIds, int? PopulationId, int? SpecialListenerId, LegacyTimerHandle? RepeatHandle)
 {

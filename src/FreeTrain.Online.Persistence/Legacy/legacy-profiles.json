@@ -824,7 +824,7 @@
    "assembly": "FreeTrain.Core",
    "variants": [
     {
-     "profiles": ["exav-0.4"],
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
      "evidence": "sample",
      "members": [
       ["corner", "class", "freetrain.world.Location"],
@@ -886,6 +886,18 @@
       ["V", "p", 8],
       ["Z", "p", 8],
       ["index", "class", "freetrain.world.Voxel[,][,,]"]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.Time": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["currentTime", "p", 9]
      ]
     }
    ]
@@ -1155,6 +1167,20 @@
     }
    ]
   },
+  "freetrain.world.development.CommercialStructurePlan": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["contrib", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["loc", "class", "freetrain.world.Location"],
+      ["ulv", "class", "freetrain.world.development.ULV"]
+     ]
+    }
+   ]
+  },
   "freetrain.world.development.DevelopmentAlgorithm": {
    "assembly": "FreeTrain.Core",
    "variants": [
@@ -1204,7 +1230,7 @@
     },
     {
      "profiles": ["exav-2.1.1.12"],
-     "evidence": "source-derived",
+     "evidence": "sample",
      "members": [
       ["target", "class", "freetrain.world.rail.Station"],
       ["dev", "class", "freetrain.world.development.DevelopmentAlgorithm"],
@@ -1214,7 +1240,7 @@
       ["work", "p[]", 8],
       ["scaning", "class", "freetrain.world.Location"],
       ["finalPrice", "p", 9],
-      ["plan", "class", "freetrain.world.development.Plan"]
+      ["plan", "class", "freetrain.world.development.CommercialStructurePlan"]
      ]
     }
    ]
@@ -1223,10 +1249,23 @@
    "assembly": "FreeTrain.Core",
    "variants": [
     {
-     "profiles": ["exav-0.4"],
+     "profiles": ["exav-0.4", "exav-2.1.1.12"],
      "evidence": "sample",
      "members": [
       ["value__", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.development.ULV": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["landValue", "p", 9],
+      ["entityValue", "p", 9]
      ]
     }
    ]
@@ -1643,7 +1682,7 @@
       ["export", "class", "freetrain.world.rail.TransportLog"],
       ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
       ["baseLocation", "class", "freetrain.world.Location"],
-      ["PThreeDimStructure+onEntityRemoved", "class", "System.EventHandler"]
+      ["PThreeDimStructure+onEntityRemoved", "class", "*"]
      ]
     }
    ]
@@ -2164,6 +2203,78 @@
     }
    ]
   },
+  "freetrain.world.soccerstadium.Game": {
+   "assembly": "FreeTrain.SoccerStadium",
+   "variants": [
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["opponent", "class", "freetrain.world.soccerstadium.OpponentTeam"],
+      ["date", "class", "freetrain.world.Time"],
+      ["stadium", "class", "freetrain.world.soccerstadium.StadiumStructure"],
+      ["_score", "string"],
+      ["_audience", "p", 8],
+      ["_returingAudience", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.soccerstadium.OpponentTeam": {
+   "assembly": "FreeTrain.SoccerStadium",
+   "variants": [
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["name", "string"],
+      ["strength", "p", 8],
+      ["popularity", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.soccerstadium.PopulationImpl": {
+   "assembly": "FreeTrain.SoccerStadium",
+   "variants": [
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["_populs", "p", 8],
+      ["_enters", "p", 8],
+      ["_baseP", "p", 8]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.soccerstadium.StadiumStructure": {
+   "assembly": "FreeTrain.SoccerStadium",
+   "variants": [
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["_strength", "p", 8],
+      ["_popularity", "p", 8],
+      ["stadiumName", "string"],
+      ["teamName", "string"],
+      ["_maches", "p", 8],
+      ["_wins", "p", 8],
+      ["_draws", "p", 8],
+      ["futureGames", "class", "System.Collections.ArrayList"],
+      ["pastGames", "class", "System.Collections.ArrayList"],
+      ["specialstationListener", "class", "freetrain.world.structs.SpecialStationListenerImpl"],
+      ["_population", "class", "freetrain.world.soccerstadium.PopulationImpl"],
+      ["capacity", "p", 8],
+      ["repeatHandler", "class", "System.DelegateSerializationHolder"],
+      ["type", "class", "freetrain.framework.plugin.Contribution+ReferenceImpl"],
+      ["baseLocation", "class", "freetrain.world.Location"],
+      ["PThreeDimStructure+onEntityRemoved", "class", "System.EventHandler"]
+     ]
+    }
+   ]
+  },
   "freetrain.world.structs.Commercial": {
    "assembly": "FreeTrain.Core",
    "variants": [
@@ -2261,6 +2372,20 @@
       ["AbstractVoxelImpl+loc", "class", "freetrain.world.Location"],
       ["AbstractVoxelImpl+showFence", "p", 1],
       ["Voxel+showFence", "p", 1]
+     ]
+    }
+   ]
+  },
+  "freetrain.world.structs.SpecialStationListenerImpl": {
+   "assembly": "FreeTrain.Core",
+   "variants": [
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "sample",
+     "members": [
+      ["stations", "class", "System.Collections.ArrayList"],
+      ["location", "class", "freetrain.world.Location"],
+      ["population", "class", "freetrain.world.soccerstadium.PopulationImpl"]
      ]
     }
    ]

@@ -379,6 +379,132 @@
         "defaultBell": 0,
         "omitted": 0
       }
+    },
+    {
+      "label": "exav-2.1.1.12-stadium",
+      "sampleSha256": "1435123a358f137ec8eb168b3f8e462d5dbba9f732326773825c019b1cc4a983",
+      "ids": 23,
+      "populationIds": 6,
+      "firstSuite": {
+        "bundled": 13,
+        "v2": 10
+      },
+      "unknownIds": [],
+      "generatedForm": [
+        {
+          "id": "{1CDCD81D-8368-4CBC-HERM-0F1FDBD1E998}-0:0",
+          "parent": "{1CDCD81D-8368-4CBC-HERM-0F1FDBD1E998}",
+          "color": 0,
+          "sprite": 0,
+          "suites": [
+            "v2"
+          ]
+        },
+        {
+          "id": "{1CDCD81D-8368-4CBC-HERM-0F1FDBD1E998}-0:1",
+          "parent": "{1CDCD81D-8368-4CBC-HERM-0F1FDBD1E998}",
+          "color": 0,
+          "sprite": 1,
+          "suites": [
+            "v2"
+          ]
+        },
+        {
+          "id": "{596DBDBE-FC80-413A-C477-94D33698BC6D}-00-0:0",
+          "parent": "{596DBDBE-FC80-413A-C477-94D33698BC6D}-00",
+          "color": 0,
+          "sprite": 0,
+          "suites": [
+            "v2",
+            "v1",
+            "extra"
+          ]
+        },
+        {
+          "id": "{DB92672A-6A4E-4D89-833B-1DB58720B897}-0:0",
+          "parent": "{DB92672A-6A4E-4D89-833B-1DB58720B897}",
+          "color": 0,
+          "sprite": 0,
+          "suites": [
+            "v2",
+            "v1"
+          ]
+        },
+        {
+          "id": "{F5B4222A-3EA0-4F98-BECD-1F32B5E64932}-gs-0:0",
+          "parent": "{F5B4222A-3EA0-4F98-BECD-1F32B5E64932}-gs",
+          "color": 0,
+          "sprite": 0,
+          "suites": [
+            "v2",
+            "v1"
+          ]
+        },
+        {
+          "id": "{hinisu-build-baseballstadium-1-126BC73B58B}-0:0",
+          "parent": "{hinisu-build-baseballstadium-1-126BC73B58B}",
+          "color": 0,
+          "sprite": 0,
+          "suites": [
+            "v2",
+            "v1"
+          ]
+        },
+        {
+          "id": "{taiyo-GenericStructure-C000-000a-4C8B212Dharu}-0:0",
+          "parent": "{taiyo-GenericStructure-C000-000a-4C8B212Dharu}",
+          "color": 0,
+          "sprite": 0,
+          "suites": [
+            "v2",
+            "v1",
+            "extra"
+          ]
+        },
+        {
+          "id": "{toaru-building-nomiya-gs01-E7D95B0D8FCE-1}-0:0",
+          "parent": "{toaru-building-nomiya-gs01-E7D95B0D8FCE-1}",
+          "color": 0,
+          "sprite": 0,
+          "suites": [
+            "v2",
+            "v1"
+          ]
+        },
+        {
+          "id": "{toaru-building-nomiya-gs01-E7D95B0D8FCE-5}-0:0",
+          "parent": "{toaru-building-nomiya-gs01-E7D95B0D8FCE-5}",
+          "color": 0,
+          "sprite": 0,
+          "suites": [
+            "v2",
+            "v1"
+          ]
+        },
+        {
+          "id": "{tokeidai-GenericStructure-C000-0000-4C8B212Dharu}-0:0",
+          "parent": "{tokeidai-GenericStructure-C000-0000-4C8B212Dharu}",
+          "color": 0,
+          "sprite": 0,
+          "suites": [
+            "v2",
+            "v1",
+            "extra"
+          ]
+        }
+      ],
+      "baseOnly": {
+        "exact": 13,
+        "generated": 0,
+        "defaultBell": 0,
+        "omitted": 10
+      },
+      "withV2": {
+        "exact": 13,
+        "generated": 10,
+        "defaultBell": 0,
+        "omitted": 0
+      }
     }
   ]
 }

@@ -29,12 +29,18 @@
       "sampleSha256": "15da9b28bb00055359ffaff54177716614b94b1f18f4dc0af54117cfed81b9fd",
       "sampleBytes": 501051,
       "reserialized": "byte-exact"
+    },
+    {
+      "label": "exav-2.1.1.12-stadium",
+      "sampleSha256": "1435123a358f137ec8eb168b3f8e462d5dbba9f732326773825c019b1cc4a983",
+      "sampleBytes": 505844,
+      "reserialized": "byte-exact"
     }
   ],
   "layouts04": {
     "path": "tests/fixtures/legacy-synthetic/layouts-exav-0.4.json",
-    "sha256": "4bb397fc9214597dd979f0fabd13e81a517aae8c768f24ca5e205b8aa6f0c077",
-    "classes": 47
+    "sha256": "11aeccfa7954c151bc15898851c6f8b9de1bc6ba1bc5a8604bb8077a776ff42a",
+    "classes": 44
   },
   "assemblies": {
     "core": "FreeTrain.Core, Version=2.1.1.12, Culture=neutral, PublicKeyToken=null",
@@ -48,7 +54,7 @@
       "FreeTrain.ManualTrainController": "FreeTrain.ManualTrainController, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
       "FreeTrain.RailSignal": "FreeTrain.RailSignal, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
       "FreeTrain.RiceField": "FreeTrain.RiceField, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
-      "FreeTrain.SoccerStadium": "FreeTrain.SoccerStadium, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
+      "FreeTrain.SoccerStadium": "FreeTrain.SoccerStadium, Version=1.0.3942.32434, Culture=neutral, PublicKeyToken=null",
       "FreeTrain.TATTrainController": "FreeTrain.TATTrainController, Version=2.0.3942.32433, Culture=neutral, PublicKeyToken=null",
       "FreeTrain.Terrace": "FreeTrain.Terrace, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
       "FreeTrain.TrainGarage": "FreeTrain.TrainGarage, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
@@ -120,7 +126,7 @@
       "specSha256": "f9398212262aee1e3b987501c4655be445889a3b4782a50597804e215b034aaa",
       "fixture": "tests/fixtures/legacy-synthetic/exav-2.1.1.12-synthetic-port.ftgd",
       "bytes": 490613,
-      "sha256": "59bb15c11ed6a4627550ce589e82e5a9f94e0fabafe0b9c4b03b02cd2f03b1eb",
+      "sha256": "dbf9440121f21d075625debef09e24e82cb14e9def5869f3dce2950b22f9f701",
       "base": "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd",
       "objects": 18,
       "kinds": [
@@ -151,14 +157,9 @@
         "freetrain.contributions.road.AbstractRoadContributionImpl+RoadImpl": "exav-0.4-sample",
         "freetrain.framework.graphics.Picture+ReferenceImpl": "exav-0.4-sample",
         "freetrain.framework.graphics.SimpleSprite": "exav-0.4-sample",
-        "freetrain.world.Cube": "exav-0.4-sample",
         "freetrain.world.SIZE": "source-derived",
-        "freetrain.world.Time": "source-derived",
         "freetrain.world.accounting.Debt": "source-derived",
         "freetrain.world.development.LandPlan": "source-derived",
-        "freetrain.world.development.SearchPlan": "exav-0.4-sample, source-adjusted",
-        "freetrain.world.development.SearchPlan+Phase": "exav-0.4-sample",
-        "freetrain.world.development.ULV": "source-derived",
         "freetrain.world.land.LandPropertyVoxel": "source-derived",
         "freetrain.world.land.StaticLandVoxel": "exav-0.4-sample",
         "freetrain.world.land.creek.eikichiya.CreekVoxel": "exav-0.4-sample",
@@ -182,11 +183,6 @@
         "freetrain.world.road.RoadStyle": "exav-0.4-sample",
         "freetrain.world.road.SidewalkType": "exav-0.4-sample",
         "freetrain.world.road.dummycar.DummyCar": "source-derived",
-        "freetrain.world.soccerstadium.Game": "source-derived",
-        "freetrain.world.soccerstadium.OpponentTeam": "source-derived",
-        "freetrain.world.soccerstadium.PopulationImpl": "source-derived",
-        "freetrain.world.soccerstadium.StadiumStructure": "source-derived",
-        "freetrain.world.structs.SpecialStationListenerImpl": "source-derived",
         "freetrain.world.structs.VarHeightBuilding": "source-derived",
         "freetrain.world.structs.VarHeightBuilding+VoxelImpl": "source-derived",
         "freetrain.world.structs.hv.ContributionReference": "source-derived",
@@ -221,14 +217,9 @@
       "classes": {
         "freetrain.contributions.common.FixedSizeStructurePlacementController+CompletionHandler": "source-derived",
         "freetrain.contributions.road.AbstractRoadContributionImpl+RoadImpl": "exav-0.4-sample",
-        "freetrain.world.Cube": "exav-0.4-sample",
         "freetrain.world.SIZE": "source-derived",
-        "freetrain.world.Time": "source-derived",
         "freetrain.world.accounting.Debt": "source-derived",
         "freetrain.world.development.LandPlan": "source-derived",
-        "freetrain.world.development.SearchPlan": "exav-0.4-sample, source-adjusted",
-        "freetrain.world.development.SearchPlan+Phase": "exav-0.4-sample",
-        "freetrain.world.development.ULV": "source-derived",
         "freetrain.world.land.StaticLandVoxel": "exav-0.4-sample",
         "freetrain.world.rail.manualtc.ManualTrainController": "source-derived",
         "freetrain.world.rail.pole.ElectricPole": "exav-0.4-sample",

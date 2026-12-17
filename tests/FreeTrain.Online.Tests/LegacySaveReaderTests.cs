@@ -49,7 +49,7 @@ public sealed class LegacySaveReaderTests(ITestOutputHelper output)
     {
         var root = RepositoryRoot();
         var samples = Record().GetProperty("samples").EnumerateArray().ToArray();
-        Assert.Equal(4, samples.Length);
+        Assert.Equal(5, samples.Length);
         foreach (var sample in samples)
         {
             var path = Path.Combine(root, sample.GetProperty("localPath").GetString()!);

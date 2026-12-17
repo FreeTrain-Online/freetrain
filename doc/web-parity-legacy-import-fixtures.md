@@ -54,10 +54,10 @@ copied from a stable sample:
 
 | Evidence | Classes | Source |
 | --- | --- | --- |
-| stable sample | everything the owner's two 2.1.1.12 saves hold (`Commercial`, `ConstructionSite`, clock, delegates, …) | the first-instance layout in the sample |
-| 0.4 sample | 25 of the 47 World-graph classes only the 0.4 city holds (signals, poles, roads, static land, creeks, rail-side structures, TAT, …) | the committed [layout extract](../tests/fixtures/legacy-synthetic/layouts-exav-0.4.json); `--check` re-measures it when the sample is present. `--source-root` requires the stable source to declare the same members in the same order, with the same primitive types |
-| 0.4 sample, source-adjusted | `SearchPlan` | `finalPrice` written as Int64, the stable declaration (FIXTURE-F03) |
-| source-derived | 23 classes no sample holds: `StadiumStructure`, `Game`, `OpponentTeam`, `PopulationImpl`, `SpecialStationListenerImpl`, `VarHeightBuilding` and its `VoxelImpl`, `HVStructure`, `HalfDividedVoxel`, `ContributionReference`, `ForestVoxel`, `RiceFieldVoxel`, `VinylHouseVoxel`, `LandPropertyVoxel`, `DummyCar`, `RoadAccessory`, `ManualTrainController`, `Debt`, `LandPlan`, `ULV`, `SIZE`, `Time`, the placement controller's `CompletionHandler`; and the enum `PlaceSide` | members in BinaryFormatter order from the pinned source (`scripts/parity_exav_fields.py`, FIXTURE-F02); `--source-root` checks names, order, primitive and declared types |
+| stable sample | everything the owner's 2.1.1.12 saves hold (`Commercial`, `ConstructionSite`, clock, delegates, …; since 17 December also the stadium classes, `Time`, `ULV`, `SearchPlan`, `CommercialStructurePlan` and `Cube` from the stadium sample) | the first-instance layout in the sample |
+| 0.4 sample | 23 of the 44 World-graph classes only the 0.4 city holds (25 of 47 at P10-07a, before the stadium sample measured `Cube`, `SearchPlan` and `SearchPlan+Phase`) (signals, poles, roads, static land, creeks, rail-side structures, TAT, …) | the committed [layout extract](../tests/fixtures/legacy-synthetic/layouts-exav-0.4.json); `--check` re-measures it when the sample is present. `--source-root` requires the stable source to declare the same members in the same order, with the same primitive types |
+| 0.4 sample, source-adjusted | none since 17 December (was `SearchPlan`, now measured by the stadium sample) | `finalPrice` written as Int64, the stable declaration (FIXTURE-F03) |
+| source-derived | 16 classes no sample holds (23 at P10-07a; the stadium sample measured `StadiumStructure`, `Game`, `OpponentTeam`, `PopulationImpl`, `SpecialStationListenerImpl`, `ULV` and `Time`, with the derived members and order): `VarHeightBuilding` and its `VoxelImpl`, `HVStructure`, `HalfDividedVoxel`, `ContributionReference`, `ForestVoxel`, `RiceFieldVoxel`, `VinylHouseVoxel`, `LandPropertyVoxel`, `DummyCar`, `RoadAccessory`, `ManualTrainController`, `Debt`, `LandPlan`, `SIZE`, the placement controller's `CompletionHandler`; and the enum `PlaceSide` | members in BinaryFormatter order from the pinned source (`scripts/parity_exav_fields.py`, FIXTURE-F02); `--source-root` checks names, order, primitive and declared types |
 | library-derived | `System.Drawing.Color` (the variable-height building's `Color.Gray`) | .NET Framework 2.0 field order: `name`, `value`, `knownColor`, `state` |
 | synthetic unknown type | `freetrain.world.structs.SyntheticUnportedVoxel` | the missing fixture's deliberate unported code type |
 
@@ -119,7 +119,8 @@ Both fixtures' EN/JA reports are golden text:
 | commercial structures, construction sites | buildings sample (V2, omitted) | kept with bundled content, and omitted |
 | departure bells | default bell in every sample | substituted |
 | trains | bundled in every sample; V2 in 0.4 | V2 train omitted |
-| land property, var-height buildings, half-voxel structures, stadiums, plugin land, parked cars, fences, land plans, account-genre instruments (`Debt`) | none (source-derived) | kept; parked car, fence, land plan and debt also omitted |
+| stadiums | stadium sample (bundled, kept), since 17 December | kept |
+| land property, var-height buildings, half-voxel structures, plugin land, parked cars, fences, land plans, account-genre instruments (`Debt`) | none (source-derived) | kept; parked car, fence, land plan and debt also omitted |
 | road accessories, manual train controllers | none | omitted / incompatible (the port binds neither) |
 | TAT controllers (not a contribution family) | 0.4 (6 controllers, 67 junctions) | kept with three station-handler kinds |
 
@@ -176,7 +177,8 @@ Not covered by a fixture:
   fixture layouts would replace `NoStableLayout` and the source-derived variants. They do not: a fixture layout is
   a copy of 0.4 or source evidence, so promoting it would hide the importer's "unmeasured" signal. Only real stable
   samples (STRETCH-STABLE-SAVES) can replace that evidence. The one change is `SearchPlan`, where the source proves
-  a stable variant (F03).
+  a stable variant (F03). The owner's stadium sample (17 December) is such a real sample: the stadium classes,
+  `Time`, `ULV` and `SearchPlan` are now measured, confirming the derived members and order.
 - **FIXTURE-F09 — identity-keyed tables.** Some Hashtables are keyed by object identity, and their CLR bucket
   order is not reproducible: station listener sets, the subsidiary market, `AccountManager.debts`, development
   `stationPlans` and `ULVs`. The fixtures never extend a non-empty one. New listeners reach no station, new

@@ -1014,6 +1014,251 @@
           "omittedBy": {}
         }
       ]
+    },
+    {
+      "label": "exav-2.1.1.12-stadium",
+      "localPath": "tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgd",
+      "sampleSha256": "1435123a358f137ec8eb168b3f8e462d5dbba9f732326773825c019b1cc4a983",
+      "sampleBytes": 505844,
+      "coreAssembly": "FreeTrain.Core, Version=2.1.1.12, Culture=neutral, PublicKeyToken=null",
+      "assemblies": [
+        "Bank",
+        "FreeTrain.Core",
+        "FreeTrain.SoccerStadium",
+        "StockMarket"
+      ],
+      "world": {
+        "size": {
+          "x": 127,
+          "y": 127,
+          "z": 12
+        },
+        "waterLevel": 2,
+        "objects": 8226
+      },
+      "contributionIds": {
+        "total": 23,
+        "bundled": 13,
+        "optionalExact": 0,
+        "optionalGenerated": 10,
+        "unknown": 0,
+        "unknownIds": []
+      },
+      "families": [
+        {
+          "family": "terrain",
+          "instances": {
+            "freetrain.world.terrain.MountainVoxel": 88
+          }
+        },
+        {
+          "family": "track",
+          "instances": {
+            "freetrain.world.rail.SingleRailRoad": 61
+          }
+        },
+        {
+          "family": "platforms",
+          "instances": {
+            "freetrain.world.rail.FatPlatform": 2
+          }
+        },
+        {
+          "family": "departure-bells",
+          "instances": 2,
+          "kept": 2,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "stations",
+          "instances": 2,
+          "kept": 2,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "signals",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "electric-poles",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "trains",
+          "instances": 4,
+          "kept": 4,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {},
+          "children": {
+            "type": "freetrain.world.rail.Train+TrainCar",
+            "instances": 18,
+            "kept": 18,
+            "omitted": 0
+          }
+        },
+        {
+          "family": "roads",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "static-land",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "creeks",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "rail-side-structures",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "commercial-structures",
+          "instances": 8,
+          "kept": 0,
+          "omitted": 8,
+          "substituted": 0,
+          "omittedBy": {
+            "gs.convert.org.kohsuke.freetrain.structure.teha": 1,
+            "hinisu.baseballstadium": 1,
+            "jp.co.tripod.chiname.aircrafts.jumbojet": 1,
+            "jp.ne.seikyou.Go-Ro.structure.GenericStructure": 2,
+            "toaru_nomiyagai": 2,
+            "toraru_matibiru_c": 1
+          }
+        },
+        {
+          "family": "construction-sites",
+          "instances": 4,
+          "kept": 0,
+          "omitted": 4,
+          "substituted": 0,
+          "omittedBy": {
+            "suisha.Hermes": 4
+          }
+        },
+        {
+          "family": "account-genre-history",
+          "instances": 3,
+          "kept": 3,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "land-property",
+          "instances": {}
+        },
+        {
+          "family": "var-height-buildings",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "half-voxel-structures",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "stadiums",
+          "instances": 1,
+          "kept": 1,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "plugin-land",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "parked-cars",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "road-accessories",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "fences",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "land-plans",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "account-genre-instruments",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "manual-train-controllers",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        }
+      ]
     }
   ]
 }

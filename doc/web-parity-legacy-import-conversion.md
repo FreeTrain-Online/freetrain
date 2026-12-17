@@ -37,7 +37,7 @@ The requests are `POST /api/saves/partial/analyse` and `/confirm`. They take the
 
 For offline inspection, run the server executable with `--import-legacy IN --report OUT.json [--save OUT] [--timings]`. The report is written in the P10-07 canonical JSON form; `--save` also writes the admitted Save 15 bytes; `--timings` prints each phase's wall time, the working set and the bytes allocated to stderr.
 
-The synthetic port fixture has two half-voxel palette indices that its bundled render definition lacks. Conversion selects the first rendered colour and writes an `UnrepresentedState` note. Stadium game payloads now carry opponent identity, date, score, audience, return audience, list membership and pending callbacks into the port's stadium state. The saved population levels and stadium clock phase are carried too. The fixture covers an upcoming game, a played game before audience return and a played game partway through return. Two source opponents share the same strength and popularity; import distinguishes them by their saved names. Unknown names fall back to attributes with a conversion note. ExAV's future-list removal bug is resolved by the port's played state and callbacks, as described in `StadiumState`. Real owner saves with stadiums are still needed to verify the source-derived layouts before P10-08 closes.
+The synthetic port fixture has two half-voxel palette indices that its bundled render definition lacks. Conversion selects the first rendered colour and writes an `UnrepresentedState` note. Stadium game payloads now carry opponent identity, date, score, audience, return audience, list membership and pending callbacks into the port's stadium state. The saved population levels and stadium clock phase are carried too. The fixture covers an upcoming game, a played game before audience return and a played game partway through return. Two source opponents share the same strength and popularity; import distinguishes them by their saved names. Unknown names fall back to attributes with a conversion note. ExAV's future-list removal bug is resolved by the port's played state and callbacks, as described in `StadiumState`. The owner's real stadium save confirms the layouts (see below).
 
 ## Measured budgets (local Mac, Release build, 17 December 2026)
 
@@ -63,4 +63,27 @@ The recorded P10-08 budget is the 0.4 city in under 10 s and under 1 GiB of resi
 - C#: a cancelled final load keeps the world.
 - Browser: four `legacy-import.spec.ts` tests and five persistence tests pass.
 
-Still open: validating the source-derived stadium layouts against a real owner stadium save.
+**Real stadium save (17 December).** The owner's ExAV 2.1.1.12 save with a built SoccerStadium is committed as
+`tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgd` (`1435123a…a983`, 505,844 bytes, `test5`) with its SOAP twin
+`exav-2.1.1.12-stadium.ftgt` (`9f9e777a…f0da`, 3,619,785 bytes, `test6`). It is the buildings world grown further.
+It adds the stadium "Muff" (team "Dark Murloc", capacity 40,000), four upcoming games and one played game (0–1,
+28,020 spectators, timeout pending), plus more V2 buildings and four construction sites (水車小屋).
+- **Layouts.** The real members of `StadiumStructure`, `SpecialStationListenerImpl`, `PopulationImpl`, `Game`,
+  `OpponentTeam`, `Time` and `ULV` have the same names and order as the source-derived layouts. Two kinds of
+  difference remain, and the importer reads neither:
+  - first-instance runtime types (`ArrayList` for `IList`, the delegate holder for `ClockHandler`, `PopulationImpl`
+    for `Population`);
+  - the plugin build stamp, which is `FreeTrain.SoccerStadium 1.0.3942.32434`, one above the other plugins.
+- **SearchPlan.** The sample also holds a stable `SearchPlan` and `CommercialStructurePlan`. `finalPrice` is Int64,
+  as FIXTURE-F03 derived. The profile table now measures all of these, and the stadium classes, `SearchPlan` and
+  `CommercialStructurePlan` leave the source-derived lists. The P10-07a exporter takes their real layouts, and the
+  synthetic port fixture changes only in the SoccerStadium version string.
+- **Migration.** `LegacyPortWorldTests` checks the import against values read from the raw graph:
+  - names, levels and record;
+  - population 10/10;
+  - opponents by name;
+  - every play and timeout callback, against the source clock entry;
+  - the decay and new-year timers.
+  It also checks that both encodings give equal economies. A live continuation plays game 1 at minute 150900,
+  runs its 1 h and 3 h audience returns, and reopens to equal bytes. A golden report shows the base-only import:
+  the bundled stadium is kept, and 8 V2 buildings (among them the 野球場 plugin) and 4 construction sites are omitted.

@@ -57,6 +57,11 @@ KNOWN_SAMPLES = {
     # structures and two ContribEx (MultiSelectorController) construction sites.
     '15da9b28bb00055359ffaff54177716614b94b1f18f4dc0af54117cfed81b9fd':
         ('exav-2.1.1.12-buildings', 'tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgd'),
+    # The buildings world grown further, 17 December 2026: a bundled SoccerStadium with its
+    # special listener, population, played and upcoming games and season timers (the first real
+    # stadium; P10-07a's stadium layouts were source-derived), more V2 structures and sites.
+    '1435123a358f137ec8eb168b3f8e462d5dbba9f732326773825c019b1cc4a983':
+        ('exav-2.1.1.12-stadium', 'tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgd'),
 }
 # SoapFormatter saves have no Python reader; the C# reader checks each against the binary
 # save of the same world (LegacySaveReaderTests). worldMemberDifferences lists the World
@@ -69,6 +74,10 @@ SOAP_SAMPLES = {
     '01b16ad6f754e34ce95622cb6d4a00c886f80f57175cbf0e9a5f4e60a099b52e': dict(
         label='exav-2.1.1.12-buildings-soap', localPath='tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgt',
         pairedBinarySha256='15da9b28bb00055359ffaff54177716614b94b1f18f4dc0af54117cfed81b9fd',
+        worldMemberDifferences=['name']),
+    '9f9e777a8288354812099a326d5726357774d8f9301f30beb1c648370283f0da': dict(
+        label='exav-2.1.1.12-stadium-soap', localPath='tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgt',
+        pairedBinarySha256='1435123a358f137ec8eb168b3f8e462d5dbba9f732326773825c019b1cc4a983',
         worldMemberDifferences=['name']),
 }
 

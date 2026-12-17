@@ -348,6 +348,69 @@
       }
     },
     {
+      "sample": "tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgd",
+      "sampleSha256": "1435123a358f137ec8eb168b3f8e462d5dbba9f732326773825c019b1cc4a983",
+      "profile": "exav-2.1.1.12",
+      "totals": {
+        "References": 52,
+        "ResolvedReferences": 32,
+        "KeptReferences": 32,
+        "Ids": 23,
+        "IdsImported": 13,
+        "IdsOmitted": 10,
+        "IdsIncompatible": 0,
+        "IdsSubstituted": 0
+      },
+      "plugins": 7,
+      "unknownPlugins": 0,
+      "pluginsBySuite": {
+        "v2": 7
+      },
+      "entries": {
+        "Omitted/commercial-structures": {
+          "ids": 8,
+          "instances": 8
+        },
+        "Omitted/construction-sites": {
+          "ids": 2,
+          "instances": 4
+        }
+      },
+      "kept": {
+        "track": 71,
+        "signals": 0,
+        "stations": 2,
+        "platforms": 2,
+        "trains": 4,
+        "cars": 18,
+        "roads": 0,
+        "land": 0,
+        "structures": 1,
+        "sites": 0
+      },
+      "removed": {
+        "Structure": 8,
+        "ConstructionSite": 4
+      },
+      "dependants": {
+        "Voxel": 192,
+        "Listener": 6,
+        "Subsidiary": 8,
+        "ClockEntry": 12
+      },
+      "otherRemovals": {},
+      "adjustments": {
+        "PlanCleared": 2
+      },
+      "partial": true,
+      "valid": true,
+      "digest": "933b5de02569b9ad873f22711daa3961cbc889bd92d28e4b51528829fea995b5",
+      "textSha256": {
+        "en": "a1693c27c6c6315238f20767dfdf506630c1dddc911c6097be984ee4e6f81e5e",
+        "ja": "3fcfe74e7f686be1f12b7581bfdd9f1ac323f44d569a65df77032cfa0759ebb0"
+      }
+    },
+    {
       "sample": "tmp/000-001-sample-save/データ０１.ftgd",
       "sampleSha256": "35b24fae1b40e5004ca46e9968dd34f3da61d5e6009f8ea1b4f60d256a7b9313",
       "profile": "exav-0.4",

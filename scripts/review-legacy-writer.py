@@ -33,7 +33,7 @@ _spec.loader.exec_module(_review)
 KNOWN_SAMPLES = _review.KNOWN_SAMPLES
 
 BASELINE_04 = 'exav-0.4'
-STABLE = ('exav-2.1.1.12', 'exav-2.1.1.12-buildings')
+STABLE = ('exav-2.1.1.12', 'exav-2.1.1.12-buildings', 'exav-2.1.1.12-stadium')
 
 # Reviewed explanations of every type whose layout differs between the 0.4 sample and the
 # stable samples. 'field' rows change the stable layout itself; 'runtime-type' rows only show
@@ -42,7 +42,7 @@ STABLE = ('exav-2.1.1.12', 'exav-2.1.1.12-buildings')
 # own first instance.
 LAYOUT_DIFFERENCES = {
     'System.DelegateSerializationHolder': ('runtime-type',
-        'target0 names the class of the first delegate target written (SubsidiaryCompany in 0.4, FatPlatform in stable)'),
+        'target0 names the class of the first delegate target written (SubsidiaryCompany in 0.4; FatPlatform, or StadiumStructure in the stadium sample, in stable)'),
     'freetrain.finance.stock.Economy': ('field',
         'stable adds repeatHandlerMajorUpdateEvent and repeatHandlerMinorUpdateEvent (0.4 and 0.6 lack the repeat handles)'),
     'freetrain.world.World+StationCollection': ('field', 'stable drops the OnStationConstruction event field'),
@@ -64,6 +64,8 @@ LAYOUT_DIFFERENCES = {
     'freetrain.world.structs.StationListenerImpl': ('field', 'stable adds XYSize and ZSize'),
     'freetrain.world.terrain.MountainVoxel': ('field',
         'treePrice widens from Int32 to Int64 (pinned stable source: private long treePrice)'),
+    'freetrain.world.development.SearchPlan': ('field',
+        'finalPrice widens from Int32 to Int64 (pinned stable source: private long finalPrice; measured in the stadium sample)'),
 }
 
 
