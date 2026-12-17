@@ -1,0 +1,39 @@
+{
+  "id": "exav-2.1.1.12-synthetic-port",
+  "title": "Port world with bundled content in every family the stable samples lack",
+  "base": "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd",
+  "worldName": "synthetic-port",
+  "note": "Every object uses bundled content the port binds, so the import keeps the whole world. Coordinates are free ground (level 2) of the owner's 2.1.1.12 world; track objects use its existing loop.",
+  "objects": [
+    {"kind": "signal", "family": "signals", "at": [47, 27, 2], "contribution": "{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}", "direction": 4, "expect": "kept"},
+    {"kind": "electric-pole", "family": "electric-poles", "at": [47, 28, 2], "contribution": "{DDF7F835-8100-45fd-8AE7-EC498796D387}", "index": 0, "expect": "kept"},
+    {"kind": "rail-side-structure", "family": "rail-side-structures", "at": [48, 27, 2], "size": [1, 1, 1], "contribution": "{98619BD4-46C3-4B91-85FE-11147914F2A5}-A", "expect": "kept"},
+    {"kind": "road", "family": "roads", "cells": [[80, 50, 2], [80, 51, 2], [80, 52, 2]], "contribution": "{7254CD19-38B1-42DB-84E3-88F9A5C88E42}", "style": [2, 1, 2, 0],
+     "parkedCar": {"family": "parked-cars", "cell": 1, "contribution": "{A0DBA150-FC4E-5E1D-861C-2D0C47CB0DBC}", "index": 0, "color": 3}, "expect": "kept"},
+    {"kind": "static-land", "family": "static-land", "at": [84, 50, 2], "contribution": "{168C94A9-1D5B-4160-BBD8-21C830DCB752}-2,0", "owned": true,
+     "fences": ["{3C004934-9F91-46C1-C477-CA3AD090FC3A}-0", null, null, null], "expect": "kept"},
+    {"kind": "creek", "family": "creeks", "at": [85, 50, 2], "contribution": "{25AA2C3E-2014-4134-A4FB-DAD90FDBC758}", "dir": 5, "owned": true, "expect": "kept"},
+    {"kind": "forest", "family": "plugin-land", "at": [86, 50, 2], "contribution": "{FBD0CD06-016A-4037-AB15-02040218CBAA}", "owned": true,
+     "patterns": [4, 2, 0, 12, 6, 1, 20, 3, 2], "expect": "kept"},
+    {"kind": "rice-field", "family": "plugin-land", "at": [87, 50, 2], "contribution": "{8EBBA0C5-30E1-41DE-9968-019EB816BC34}", "owned": true, "xIndex": 0, "yIndex": 1, "expect": "kept"},
+    {"kind": "vinyl-house", "family": "plugin-land", "at": [88, 50, 2], "contribution": "{66B81CAD-8B41-416C-8624-137C2D8110F2}", "owned": true, "index": 1, "expect": "kept"},
+    {"kind": "land-property", "family": "land-property", "at": [89, 50, 2], "fences": [null, "{3C004934-9F91-46C1-C477-CA3AD090FC3A}-0", null, null], "expect": "kept"},
+    {"kind": "commercial", "family": "commercial-structures", "at": [84, 54, 2], "size": [1, 1, 1], "contribution": "{BC43CE38-601A-42c7-992A-6049CCD29B94}", "price": 1200000, "expect": "kept"},
+    {"kind": "var-height-building", "family": "var-height-buildings", "at": [86, 54, 2], "size": [1, 1], "height": 3, "contribution": "{1F81CA6C-4D44-418B-A242-A9E4104648D3}", "price": 2400000, "expect": "kept"},
+    {"kind": "half-voxel-structure", "family": "half-voxel-structures", "at": [88, 54, 2], "price": 800000,
+     "fore": {"contribution": "{A5AD425E-BE10-4470-C477-204D881878E5}-0", "side": 0, "front": 4, "pattern": 0, "color": 1, "highlight": 0},
+     "back": {"contribution": "{A5AD425E-BE10-4470-C477-204D881878E5}-1", "side": 1, "front": 4, "pattern": 0, "color": 2, "highlight": 0}, "expect": "kept"},
+    {"kind": "construction-site", "family": "construction-sites", "at": [90, 54, 2], "size": [1, 1, 1], "contribution": "{27D6D0C0-2B1A-4494-9257-14C208168075}", "firstClock": 37, "expect": "kept"},
+    {"kind": "stadium", "family": "stadiums", "at": [80, 60, 2], "size": [10, 6, 2], "contribution": "{0EB17496-838E-43c8-941F-896EAF9396AF}", "capacity": 40000,
+     "name": "Synthetic Stadium", "team": "Synthetic FC", "newYearIn": 172800, "gameIn": 8040, "expect": "kept"},
+    {"kind": "land-plan", "family": "land-plans", "station": "ST 1", "at": [92, 50, 2], "size": [2, 2], "contribution": "{168C94A9-1D5B-4160-BBD8-21C830DCB752}-1,0",
+     "landValue": 12000, "entityValue": 0, "strength": 0.5, "vie": 3, "work": [0, 1, 0, 0], "finalPrice": 48000, "expect": "kept"},
+    {"kind": "debt", "family": "account-genre-instruments", "amount": 5000000, "genre": "{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}", "dueIn": 43200, "expect": "kept"},
+    {"kind": "tat-controller", "family": "tat-controllers", "name": "TAT synthetic", "trains": ["TR1"],
+     "stations": [
+       {"at": [47, 32, 2], "handler": "fixed-duration", "minutes": 5, "turnAround": false},
+       {"at": [63, 18, 2], "handler": "advanced", "minimumStop": 2, "rules": [{"value": 1, "hour": 8}, {"value": 2, "dayOfWeek": 5}]},
+       {"at": [47, 33, 2], "handler": "pass"}
+     ], "expect": "kept"}
+  ]
+}

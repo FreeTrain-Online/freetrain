@@ -8,9 +8,10 @@ member types. This script writes the data it needs:
 
 - the class layouts of every in-scope profile, measured from the real samples (0.4, 0.6.2 and
   the owner's two 2.1.1.12 saves), grouped into variants. Member class names that differ
-  between samples (NRBF records the first instance's runtime type) become '*'. Three stable
-  layouts no sample holds (ThinPlatform and its stair and passageway outlooks) are derived
-  from the 0.4 layout and the pinned source, and labelled source-derived;
+  between samples (NRBF records the first instance's runtime type) become '*'. Four stable
+  layouts no sample holds (ThinPlatform and its stair and passageway outlooks, and the
+  development SearchPlan, P10-07a) are derived from the 0.4 layout and the pinned source, and
+  labelled source-derived;
 - the declarations of every enum those layouts use, read from the pinned ExAV source, so
   SOAP member names (TARGET, trend) map to their values;
 - the root-level types: the World members' instance types and the eight types ExAV stores in
@@ -87,6 +88,8 @@ ADAPTER_RULES = {
     'freetrain.world.rail.TransportLog': [('lastweek', 'drop'), ('lastweekperday', 'default')],
     'freetrain.world.structs.StationListenerImpl': [('XYSize', 'default'), ('ZSize', 'default')],
     'freetrain.world.terrain.MountainVoxel': [('treePrice', 'widen')],
+    # P10-07a (FIXTURE-F03): the 0.4 city writes finalPrice as Int32; stable declares long.
+    'freetrain.world.development.SearchPlan': [('finalPrice', 'widen')],
 }
 
 # Stable layouts no sample holds, derived from the 0.4 layout and the pinned source.
@@ -102,6 +105,11 @@ SOURCE_DERIVED = {
     'freetrain.world.rail.ThinPlatform+PassagewayPlatform': dict(
         after='hasBridge', member=['passagewayRailType', 'class', 'freetrain.world.rail.ThinPlatform+PassagewayRailType'],
         source='core/world/rail/ThinPlatform.cs', anchor='public PassagewayRailType passagewayRailType = PassagewayRailType.pwrtConcrete;'),
+    # P10-07a (FIXTURE-F03): no stable sample holds a development search plan; the pinned stable
+    # source declares finalPrice as long (Int64 in NRBF), where the 0.4 city wrote Int32.
+    'freetrain.world.development.SearchPlan': dict(
+        replace=['finalPrice', 'p', 9],
+        source='core/world/development/DevelopmentAlgorithm.cs', anchor='private long finalPrice;'),
 }
 
 # CLR enum name → (pinned source file, declared simple name).
@@ -278,9 +286,14 @@ def combine(per_profile):
         require(not any(STABLE in v['profiles'] for v in entry['variants']), 'stable sample now holds ' + name)
         base = next(v for v in entry['variants'] if 'exav-0.4' in v['profiles'])
         names = [m[0] for m in base['members']]
-        require(rule['after'] in names, 'source-derived anchor member missing: ' + name)
         members = [list(m) for m in base['members']]
-        members.insert(names.index(rule['after']) + 1, list(rule['member']))
+        if 'replace' in rule:
+            # A member the stable source declares with another primitive type (a widening).
+            require(rule['replace'][0] in names, 'source-derived replaced member missing: ' + name)
+            members[names.index(rule['replace'][0])] = list(rule['replace'])
+        else:
+            require(rule['after'] in names, 'source-derived anchor member missing: ' + name)
+            members.insert(names.index(rule['after']) + 1, list(rule['member']))
         entry['variants'].append(dict(profiles=[STABLE], evidence='source-derived', members=members))
     return {n: types[n] for n in sorted(types)}
 

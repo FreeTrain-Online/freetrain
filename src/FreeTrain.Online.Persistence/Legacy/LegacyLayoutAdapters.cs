@@ -50,6 +50,8 @@ internal static class LegacyLayoutAdapters
         ["freetrain.world.structs.StationListenerImpl"] = [("XYSize", Rule.Default), ("ZSize", Rule.Default)],
         // 0.4, 0.6: Int32 → Int64; reflection widens the value on load.
         ["freetrain.world.terrain.MountainVoxel"] = [("treePrice", Rule.Widen)],
+        // P10-07a (FIXTURE-F03): the 0.4 city's Int32 finalPrice; the stable source declares long.
+        ["freetrain.world.development.SearchPlan"] = [("finalPrice", Rule.Widen)],
     };
 
     /// <summary>The summary view each repaired TransactionHistory member holds.</summary>

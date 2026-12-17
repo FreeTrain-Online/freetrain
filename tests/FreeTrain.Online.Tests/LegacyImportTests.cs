@@ -100,7 +100,8 @@ public sealed class LegacyImportTests(ITestOutputHelper output)
                 lifted++;
             }
         }
-        Assert.Equal(13, lifted);
+        // 13 reviewed in P10-03, plus the 0.4 SearchPlan → source-derived stable variant (P10-07a FIXTURE-F03).
+        Assert.Equal(14, lifted);
         // Repairs have their targets: the summary views and the recorder arrays.
         foreach (var type in LegacyLayoutAdapters.HistorySummaries.Values)
             Assert.Equal("history", Assert.Single(LegacyProfileTable.Default.Layouts[type].Stable!.Members).Name);

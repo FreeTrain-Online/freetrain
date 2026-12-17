@@ -190,7 +190,12 @@ public enum LegacyListenerReach
 /// its population resolves through (IMPORT-F08). <see cref="XYSize"/> and <see cref="ZSize"/> are
 /// as written; <see cref="Reach"/> says how the port takes them.</summary>
 public sealed record LegacyStationListener(int SourceId, int? HolderId, LegacyLocation Location, IReadOnlyList<int> StationIds,
-    string? Population, int XYSize, int ZSize, LegacyListenerReach Reach);
+    string? Population, int XYSize, int ZSize, LegacyListenerReach Reach)
+{
+    /// <summary>A <c>SpecialStationListenerImpl</c> (a stadium's, P10-07a FIXTURE-F05): no reach sizes (0 here), and its
+    /// population is the holder's own <c>Population</c> object, not a contribution (<see cref="Population"/> is null).</summary>
+    public bool Special { get; init; }
+}
 
 // ------------------------------------------------------------------------------------------------ structures
 

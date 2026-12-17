@@ -15,3 +15,7 @@ tests/fixtures/legacy-reader/mono-graph.* -text
 tests/fixtures/legacy-samples/* -text
 # P10-07 golden import reports: compared as exact text.
 tests/fixtures/legacy-samples/reports/*.txt text eol=lf
+# P10-07a synthetic stable saves (binary) and their golden report text.
+tests/fixtures/legacy-synthetic/*.ftgd -text
+tests/fixtures/legacy-synthetic/reports/*.txt text eol=lf
+tests/fixtures/legacy-synthetic/*.json text eol=lf

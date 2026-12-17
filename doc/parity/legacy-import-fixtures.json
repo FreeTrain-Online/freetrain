@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "slice": "P10-07a",
+  "exporter": "scripts/export-legacy-fixtures.py",
+  "graph": "scripts/parity_nrbf_graph.py",
+  "codec": "scripts/parity_nrbf_writer.py",
+  "status": "controlled evidence; does not close STRETCH-STABLE-SAVES",
+  "reserializeGate": [
+    {
+      "label": "exav-0.4",
+      "sampleSha256": "35b24fae1b40e5004ca46e9968dd34f3da61d5e6009f8ea1b4f60d256a7b9313",
+      "sampleBytes": 23584925,
+      "reserialized": "byte-exact"
+    },
+    {
+      "label": "exav-0.6.2",
+      "sampleSha256": "8991dbba1b2f73c14eb921e3dcb4a69d2bce26e45d81c5e318bc19c20e061263",
+      "sampleBytes": 10119231,
+      "reserialized": "byte-exact"
+    },
+    {
+      "label": "exav-2.1.1.12",
+      "sampleSha256": "1465fdca1a29773356307e6bea503cb4eab88fc11a5ab4e96838f0f16da00c55",
+      "sampleBytes": 446412,
+      "reserialized": "byte-exact"
+    },
+    {
+      "label": "exav-2.1.1.12-buildings",
+      "sampleSha256": "15da9b28bb00055359ffaff54177716614b94b1f18f4dc0af54117cfed81b9fd",
+      "sampleBytes": 501051,
+      "reserialized": "byte-exact"
+    }
+  ],
+  "layouts04": {
+    "path": "tests/fixtures/legacy-synthetic/layouts-exav-0.4.json",
+    "sha256": "4bb397fc9214597dd979f0fabd13e81a517aae8c768f24ca5e205b8aa6f0c077",
+    "classes": 47
+  },
+  "assemblies": {
+    "core": "FreeTrain.Core, Version=2.1.1.12, Culture=neutral, PublicKeyToken=null",
+    "stamp": "3942.32433",
+    "plugins": {
+      "Bank": "Bank, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
+      "DummyCars": "DummyCars, Version=0.5.3942.32433, Culture=neutral, PublicKeyToken=null",
+      "FreeTrain.Creek.Eikichiya": "FreeTrain.Creek.Eikichiya, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
+      "FreeTrain.ElectricPole": "FreeTrain.ElectricPole, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
+      "FreeTrain.Forest": "FreeTrain.Forest, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
+      "FreeTrain.ManualTrainController": "FreeTrain.ManualTrainController, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
+      "FreeTrain.RailSignal": "FreeTrain.RailSignal, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
+      "FreeTrain.RiceField": "FreeTrain.RiceField, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
+      "FreeTrain.SoccerStadium": "FreeTrain.SoccerStadium, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
+      "FreeTrain.TATTrainController": "FreeTrain.TATTrainController, Version=2.0.3942.32433, Culture=neutral, PublicKeyToken=null",
+      "FreeTrain.Terrace": "FreeTrain.Terrace, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
+      "FreeTrain.TrainGarage": "FreeTrain.TrainGarage, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
+      "FreeTrain.VinylHouse": "FreeTrain.VinylHouse, Version=1.0.3942.32433, Culture=neutral, PublicKeyToken=null",
+      "HalfVoxelStructure": "HalfVoxelStructure, Version=0.5.3942.32433, Culture=neutral, PublicKeyToken=null",
+      "RoadAccessory": "RoadAccessory, Version=0.5.3942.32433, Culture=neutral, PublicKeyToken=null",
+      "StockMarket": "StockMarket, Version=0.5.3942.32433, Culture=neutral, PublicKeyToken=null"
+    }
+  },
+  "limits": [
+    "Controlled evidence: a port world written as an ExAV 2.1.1.12 save by a test-only exporter, not by ExAV. It does not close STRETCH-STABLE-SAVES.",
+    "Layouts of classes in the owner's stable samples are copied from them; classes only the 0.4 city holds keep their 0.4 layout (no reviewed 0.4 → stable difference applies to them); classes no sample holds follow the pinned source in BinaryFormatter order, which reflection order matched for every sample-measured type checked.",
+    "Member types follow the first instance written (runtime type, or the declared type when null), as the CLR writes them.",
+    "Plugin assembly versions are synthetic (pinned major.minor with the stable samples' build stamp); the importer identifies the profile by layout signatures and FreeTrain.Core 2.1.1.12, never by plugin versions.",
+    "Hashtables keyed by Location are written in emulated .NET 2.0 bucket order; tables keyed by object identity (station listener sets, the subsidiary market) are not extended: new listeners reach no station and new subsidiaries are owned.",
+    "Objects are placed where the base world is empty; the base world keeps every object, timer and random state it had."
+  ],
+  "findings": [
+    {
+      "id": "FIXTURE-F01",
+      "finding": "Lifting every real binary sample to an object graph and writing it in the CLR ObjectWriter's order gives back its bytes exactly (0.4 city 1,289,451 records, 0.6.2, both 2.1.1.12 saves, the Mono fixture).",
+      "consequence": "Fixtures carry the CLR's IDs, record order, libraries and metadata reuse for their graphs."
+    },
+    {
+      "id": "FIXTURE-F02",
+      "finding": ".NET 2.0 GetSerializableMembers applied to the pinned source reproduces the member list of all 86 sample-measured types with a source declaration.",
+      "consequence": "Source-derived layouts follow the source in BinaryFormatter order; --source-root re-checks them."
+    },
+    {
+      "id": "FIXTURE-F03",
+      "finding": "SearchPlan.finalPrice is Int32 in the 0.4 city and long in the stable source; P10-03 rejected a stable SearchPlan as unknownLayout.",
+      "consequence": "Fixed: source-derived stable SearchPlan variant and a reviewed widen rule (14 adapters)."
+    },
+    {
+      "id": "FIXTURE-F04",
+      "finding": "Game.onGameDate, StadiumStructure.onNewYear, the stadium's repeated onClock and Debt.onDue are unreviewed clock handlers.",
+      "consequence": "Kept and reported as unreviewed code; handed to P10-08."
+    },
+    {
+      "id": "FIXTURE-F05",
+      "finding": "The P10-04 mapper did not read SpecialStationListenerImpl; the cascade silently cleared every kept stadium's special listener.",
+      "consequence": "Fixed: special listeners are model listeners (Special) held by their stadium; 32 source-derived types."
+    },
+    {
+      "id": "FIXTURE-F06",
+      "finding": "No indexed optional suite holds a departure bell.",
+      "consequence": "The missing-bell case uses a synthetic unknown ID, as do one land ID, the accounting genre and the code type."
+    },
+    {
+      "id": "FIXTURE-F07",
+      "finding": "Bundled {1CEA6341-…} is the fence remover; revalidation refuses it in a fence slot.",
+      "consequence": "Fixtures use the placeable {3C004934-…}-0."
+    },
+    {
+      "id": "FIXTURE-F08",
+      "finding": "Fixture layouts copy 0.4 or source evidence.",
+      "consequence": "They do not replace NoStableLayout or source-derived evidence in the profile table; only real stable samples can."
+    },
+    {
+      "id": "FIXTURE-F09",
+      "finding": "Hashtables keyed by object identity have no reproducible bucket order.",
+      "consequence": "Fixtures never extend a non-empty one: listeners reach no station, subsidiaries are owned, the debt and search plan go into empty tables."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "exav-2.1.1.12-synthetic-port",
+      "spec": "tests/fixtures/legacy-synthetic/exav-2.1.1.12-synthetic-port.spec.json",
+      "specSha256": "e9b2080367c6b98455553ead915ebcf4f83b6151e6e206409563ae86e6802e51",
+      "fixture": "tests/fixtures/legacy-synthetic/exav-2.1.1.12-synthetic-port.ftgd",
+      "bytes": 486663,
+      "sha256": "7f36dfe181fb31ac8a01076d4a0f661022fab6691b4d985c21c5e794bc02f6a7",
+      "base": "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd",
+      "objects": 18,
+      "kinds": [
+        "commercial",
+        "construction-site",
+        "creek",
+        "debt",
+        "electric-pole",
+        "forest",
+        "half-voxel-structure",
+        "land-plan",
+        "land-property",
+        "rail-side-structure",
+        "rice-field",
+        "road",
+        "signal",
+        "stadium",
+        "static-land",
+        "tat-controller",
+        "var-height-building",
+        "vinyl-house"
+      ],
+      "classes": {
+        "System.Drawing.Color": "library-derived",
+        "System.Drawing.Point": "exav-0.4-sample",
+        "System.Drawing.Size": "exav-0.4-sample",
+        "freetrain.contributions.common.FixedSizeStructurePlacementController+CompletionHandler": "source-derived",
+        "freetrain.contributions.road.AbstractRoadContributionImpl+RoadImpl": "exav-0.4-sample",
+        "freetrain.framework.graphics.Picture+ReferenceImpl": "exav-0.4-sample",
+        "freetrain.framework.graphics.SimpleSprite": "exav-0.4-sample",
+        "freetrain.world.Cube": "exav-0.4-sample",
+        "freetrain.world.SIZE": "source-derived",
+        "freetrain.world.Time": "source-derived",
+        "freetrain.world.accounting.Debt": "source-derived",
+        "freetrain.world.development.LandPlan": "source-derived",
+        "freetrain.world.development.SearchPlan": "exav-0.4-sample, source-adjusted",
+        "freetrain.world.development.SearchPlan+Phase": "exav-0.4-sample",
+        "freetrain.world.development.ULV": "source-derived",
+        "freetrain.world.land.LandPropertyVoxel": "source-derived",
+        "freetrain.world.land.StaticLandVoxel": "exav-0.4-sample",
+        "freetrain.world.land.creek.eikichiya.CreekVoxel": "exav-0.4-sample",
+        "freetrain.world.land.creek.eikichiya.Dir": "exav-0.4-sample",
+        "freetrain.world.land.forest.ForestVoxel": "source-derived",
+        "freetrain.world.land.rice.RiceFieldVoxel": "source-derived",
+        "freetrain.world.land.vinylhouse.VinylHouseVoxel": "source-derived",
+        "freetrain.world.rail.RailStationaryStructure": "exav-0.4-sample",
+        "freetrain.world.rail.RailStationaryStructure+StationaryVoxel": "exav-0.4-sample",
+        "freetrain.world.rail.pole.ElectricPole": "exav-0.4-sample",
+        "freetrain.world.rail.signal.SignalRailRoad": "exav-0.4-sample",
+        "freetrain.world.rail.tattc.AdvStationRule": "exav-0.4-sample",
+        "freetrain.world.rail.tattc.AdvancedStationHandler": "exav-0.4-sample",
+        "freetrain.world.rail.tattc.AdvancedStationHandler+RuleCollection": "exav-0.4-sample",
+        "freetrain.world.rail.tattc.FixedDurationStationHandler": "exav-0.4-sample",
+        "freetrain.world.rail.tattc.PassStationHandler": "exav-0.4-sample",
+        "freetrain.world.rail.tattc.StationAction": "exav-0.4-sample",
+        "freetrain.world.rail.tattc.TATTrainController": "exav-0.4-sample",
+        "freetrain.world.road.MajorRoadType": "exav-0.4-sample",
+        "freetrain.world.road.RoadPattern": "exav-0.4-sample",
+        "freetrain.world.road.RoadStyle": "exav-0.4-sample",
+        "freetrain.world.road.SidewalkType": "exav-0.4-sample",
+        "freetrain.world.road.dummycar.DummyCar": "source-derived",
+        "freetrain.world.soccerstadium.Game": "source-derived",
+        "freetrain.world.soccerstadium.OpponentTeam": "source-derived",
+        "freetrain.world.soccerstadium.PopulationImpl": "source-derived",
+        "freetrain.world.soccerstadium.StadiumStructure": "source-derived",
+        "freetrain.world.structs.SpecialStationListenerImpl": "source-derived",
+        "freetrain.world.structs.VarHeightBuilding": "source-derived",
+        "freetrain.world.structs.VarHeightBuilding+VoxelImpl": "source-derived",
+        "freetrain.world.structs.hv.ContributionReference": "source-derived",
+        "freetrain.world.structs.hv.HVStructure": "source-derived",
+        "freetrain.world.structs.hv.HalfDividedVoxel": "source-derived",
+        "freetrain.world.structs.hv.PlaceSide": "source-derived-enum"
+      }
+    },
+    {
+      "id": "exav-2.1.1.12-synthetic-missing",
+      "spec": "tests/fixtures/legacy-synthetic/exav-2.1.1.12-synthetic-missing.spec.json",
+      "specSha256": "99473d3b8f2b51dc794a856b508d150d101a2d883eaa80eab520575d5e5e6c35",
+      "fixture": "tests/fixtures/legacy-synthetic/exav-2.1.1.12-synthetic-missing.ftgd",
+      "bytes": 459408,
+      "sha256": "1fecfa0524f513835f93ffa60f51a4c43de8984ca18769d2e5ecb7530ede35c0",
+      "base": "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd",
+      "objects": 15,
+      "kinds": [
+        "bell",
+        "commercial",
+        "construction-site",
+        "debt",
+        "electric-pole",
+        "land-plan",
+        "manual-controller",
+        "road",
+        "signal",
+        "static-land",
+        "train",
+        "unknown-voxel"
+      ],
+      "classes": {
+        "freetrain.contributions.common.FixedSizeStructurePlacementController+CompletionHandler": "source-derived",
+        "freetrain.contributions.road.AbstractRoadContributionImpl+RoadImpl": "exav-0.4-sample",
+        "freetrain.world.Cube": "exav-0.4-sample",
+        "freetrain.world.SIZE": "source-derived",
+        "freetrain.world.Time": "source-derived",
+        "freetrain.world.accounting.Debt": "source-derived",
+        "freetrain.world.development.LandPlan": "source-derived",
+        "freetrain.world.development.SearchPlan": "exav-0.4-sample, source-adjusted",
+        "freetrain.world.development.SearchPlan+Phase": "exav-0.4-sample",
+        "freetrain.world.development.ULV": "source-derived",
+        "freetrain.world.land.StaticLandVoxel": "exav-0.4-sample",
+        "freetrain.world.rail.manualtc.ManualTrainController": "source-derived",
+        "freetrain.world.rail.pole.ElectricPole": "exav-0.4-sample",
+        "freetrain.world.rail.signal.SignalRailRoad": "exav-0.4-sample",
+        "freetrain.world.road.MajorRoadType": "exav-0.4-sample",
+        "freetrain.world.road.RoadPattern": "exav-0.4-sample",
+        "freetrain.world.road.RoadStyle": "exav-0.4-sample",
+        "freetrain.world.road.SidewalkType": "exav-0.4-sample",
+        "freetrain.world.road.accessory.RoadAccessory": "source-derived",
+        "freetrain.world.road.dummycar.DummyCar": "source-derived",
+        "freetrain.world.structs.SyntheticUnportedVoxel": "synthetic-unknown-type"
+      }
+    }
+  ]
+}

@@ -205,7 +205,8 @@ No browser spec applies (no UI change).
   - convert the plan into the port's world: terrain from the ground array and mountain voxels,
     then track, stations, city, fleet and economy;
   - convert the (h, v) ground-level and land-value arrays;
-  - map the reviewed clock handlers to port callbacks;
+  - map the reviewed clock handlers to port callbacks, and review or report the stadium and debt
+    handlers the P10-07a fixtures keep (FIXTURE-F04);
   - recompute the bank totals (CASCADE-F04);
   - run the port's own admission (`SaveCodec.ReadWorld`, `MixedWire.ValidateAdmission`) on the
     result, with deterministic Save 15 bytes.
@@ -214,3 +215,7 @@ No browser spec applies (no UI change).
 - **P10-07 (delivered 17 December, [report](web-parity-legacy-import-report.md)):** report removals, adjustments, substitutions and incompatible definitions per plugin
   (from `Contribution` and the D2 index), with detached objects, unreviewed handlers and the
   kept-versus-resolved counts (CASCADE-F06).
+- **P10-07a (delivered 17 December, [synthetic fixtures](web-parity-legacy-import-fixtures.md)):** a stable port world
+  with bundled content in every stable-only family imports whole. The missing-plugin fixture gives the expected
+  removals, adjustments and substitution. Its plans are byte-deterministic. A stadium's special listener is now a
+  model listener, kept or removed with its stadium; before, the cascade cleared it silently (FIXTURE-F05).

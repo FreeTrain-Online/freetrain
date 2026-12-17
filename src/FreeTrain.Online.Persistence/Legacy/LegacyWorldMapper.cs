@@ -117,6 +117,7 @@ public static class LegacyWorldMapper
     private const string TrainGroup = Rail + "TrainGroup";
     private const string ConstructionSite = Structs + "ConstructionSite";
     private const string Listener = Structs + "StationListenerImpl";
+    private const string SpecialListener = Structs + "SpecialStationListenerImpl";
     private const string Subsidiary = "freetrain.world.subsidiaries.SubsidiaryCompany";
     private const string Contribution = "freetrain.framework.plugin.Contribution+ReferenceImpl";
     private const string RepeatedTimer = "freetrain.world.Clock+RepeatedTimer";
@@ -226,7 +227,7 @@ public static class LegacyWorldMapper
     /// <summary>Every placed-object and root type the mapper reads.</summary>
     public static IReadOnlyList<string> MappedTypes() => VoxelTypes.Keys.Concat(RailTypes.Keys).Concat(AccessoryTypes.Keys).Concat(StructureTypes.Keys)
         .Concat(CompletionTypes).Concat(PlanTypes).Concat(TatHandlerTypes.Keys).Concat(ContributionSlots.Keys.Select(k => k.Type))
-        .Concat([RoadImpl, ThinPlatform, FatPlatform, Station, Train, TrainCar, TrainGroup, ConstructionSite, Listener, Subsidiary, Tat, Manual,
+        .Concat([RoadImpl, ThinPlatform, FatPlatform, Station, Train, TrainCar, TrainGroup, ConstructionSite, Listener, SpecialListener, Subsidiary, Tat, Manual,
             "freetrain.world.accounting.Debt", "freetrain.views.bank.DebtEx", "freetrain.views.bank.FixedDeposit",
             "freetrain.world.soccerstadium.Game"])
         .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
@@ -682,6 +683,17 @@ public static class LegacyWorldMapper
             // The adapters default 0.4's missing reach sizes to 0 (PROFILE-F04).
             var defaulted = world.Adaptations.Any(a => a.Kind == LegacyAdaptationKind.MemberDefaulted && a.TypeName == Listener && a.Member == "XYSize");
             var result = new List<LegacyStationListener>();
+            foreach (var (id, c) in OfType(SpecialListener))
+            {
+                // P10-07a FIXTURE-F05: a stadium's special listener (SpecialStationListenerImpl: stations,
+                // location, population). Its population is the stadium's PopulationImpl, not a contribution.
+                Guard(id, c, "SpecialStationListenerImpl", null, () =>
+                {
+                    var stations = ListItems(Object(c, "stations")).Where(s => s.Kind == LegacyValueKind.Reference).Select(s => s.ReferenceId).ToArray();
+                    result.Add(new(id, listenerHolders.TryGetValue(id, out var holder) ? holder : null, Location(c, "location"), stations, null, 0, 0,
+                        LegacyListenerReach.AsWritten) { Special = true });
+                });
+            }
             foreach (var (id, c) in OfType(Listener))
             {
                 var stations = ListItems(Object(c, "stations")).Where(s => s.Kind == LegacyValueKind.Reference).Select(s => s.ReferenceId).ToArray();
@@ -698,7 +710,7 @@ public static class LegacyWorldMapper
                 var reach = defaulted && xy == 0 && z == 0 ? listenerReach.GetValueOrDefault(id, LegacyListenerReach.LandDefault) : LegacyListenerReach.AsWritten;
                 result.Add(new(id, listenerHolders.TryGetValue(id, out var holder) ? holder : null, Location(c, "location"), stations, population, xy, z, reach));
             }
-            return result;
+            return result.OrderBy(l => l.SourceId).ToList();
         }
 
         // -------------------------------------------------------------------------------- structures
@@ -733,7 +745,7 @@ public static class LegacyWorldMapper
                     {
                         LegacyStructureKind.VarHeightBuilding => structure with { Height = (int)Long(c, "height") },
                         LegacyStructureKind.HalfVoxel => structure with { Fore = HalfPart(c, "fore", id), Back = HalfPart(c, "back", id) },
-                        LegacyStructureKind.Stadium => structure with { Stadium = Stadium(c) },
+                        LegacyStructureKind.Stadium => structure with { Stadium = Stadium(c, id) },
                         _ => structure,
                     };
                     result.Add(structure);
@@ -750,9 +762,10 @@ public static class LegacyWorldMapper
                 (int)Long(part, "placeSide"), Direction(part, "frontface"));
         }
 
-        private LegacyStadiumState Stadium(LegacyClass c)
+        private LegacyStadiumState Stadium(LegacyClass c, int id)
         {
             var listener = Ref(c, "specialstationListener", optional: true);
+            if (listener is int l) Hold(l, id, LegacyListenerReach.AsWritten);
             return new(String(c, "stadiumName"), String(c, "teamName"), (int)Long(c, "_strength"), (int)Long(c, "_popularity"), (int)Long(c, "_maches"),
                 (int)Long(c, "_wins"), (int)Long(c, "_draws"), (int)Long(c, "capacity"), RefList(c, "futureGames"), RefList(c, "pastGames"),
                 Ref(c, "_population", optional: true), listener, Handle(c, "repeatHandler"));

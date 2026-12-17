@@ -129,7 +129,8 @@ A placed object of a type the port does not know is an **omission**, not a failu
 handler, search plan or construction site whose completion target is not one of the six ExAV
 creators. Each omission has its source ID, type, place and location. The samples have none.
 
-**Source-derived types** are the 31 mapped types that no sample holds. The record names each
+**Source-derived types** are the 32 mapped types that no sample holds (31 in P10-04, plus
+`SpecialStationListenerImpl` from P10-07a). The record names each
 one's pinned source file. The mapper reads them by the source's field names. If an object's
 members are different, it is omitted as `UnexpectedLayout`. A sample-measured type with a
 member problem is a structural error instead.
@@ -216,5 +217,8 @@ No browser spec applies (no UI change).
   converting the (h, v) arrays move to port-world construction in P10-08 (owner decision).
 - **P10-07 (delivered 17 December, [report](web-parity-legacy-import-report.md)):** report omissions, detached objects,
   unreviewed handlers, dropped state and continuation limits.
-- **P10-07a:** fixtures for the source-derived types; their measured layouts replace the
-  source-derived evidence.
+- **P10-07a (delivered 17 December, [synthetic fixtures](web-parity-legacy-import-fixtures.md)):** stable
+  fixtures exercise 23 source-derived classes. Their layouts stay source-derived evidence (FIXTURE-F08).
+  P10-07a amended the model: a stadium's `SpecialStationListenerImpl` is now a listener
+  (`LegacyStationListener.Special`) held by its stadium. Before, the cascade silently cleared it
+  (FIXTURE-F05).

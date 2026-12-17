@@ -1,0 +1,32 @@
+{
+  "id": "exav-2.1.1.12-synthetic-missing",
+  "title": "Deliberate missing-plugin and unknown-code cases on the owner's 2.1.1.12 world",
+  "base": "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd",
+  "worldName": "synthetic-missing",
+  "note": "Optional IDs are real V2 contributions from doc/parity/exav-optional-review.json; no indexed optional suite holds a departure bell, so the bell, one land and one accounting genre ID are synthetic unknown IDs (the port books only bundled genres). The unknown voxel type is synthetic (an unported plugin's code type).",
+  "objects": [
+    {"kind": "train", "family": "trains", "name": "V2 train", "contribution": "{CyberExpress1703d-E233-Keiyo}",
+     "cars": ["{CyberExpress1703d-E233-Keiyo}-h", "{CyberExpress1703d-E233-Keiyo}-m", "{CyberExpress1703d-E233-Keiyo}-t"], "expect": "omitted"},
+    {"kind": "road", "family": "roads", "cells": [[80, 50, 2], [80, 51, 2]], "contribution": "{1D9E6967-3BDF-4A26-89B0-52179C499E03}-A", "style": [2, 1, 2, 0],
+     "parkedCar": {"family": "parked-cars", "cell": 0, "contribution": "{A0DBA150-FC4E-5E1D-861C-2D0C47CB0DBC}", "index": 1, "color": 2, "expect": "cascade"},
+     "expect": "omitted"},
+    {"kind": "road", "family": "roads", "cells": [[82, 50, 2], [82, 51, 2]], "contribution": "{7254CD19-38B1-42DB-84E3-88F9A5C88E42}", "style": [2, 1, 2, 0],
+     "accessory": {"family": "road-accessories", "cell": 1, "contribution": "{HEUER-1001-SN-RA-1101}", "index": 0, "expect": "omitted"}, "expect": "kept"},
+    {"kind": "land-plan", "family": "land-plans", "station": "ST 2", "at": [92, 50, 2], "size": [1, 1], "contribution": "{LAND1103-8058-11D7-BB78-0090FE1AB959}",
+     "landValue": 9000, "entityValue": 0, "strength": 0.25, "vie": 2, "work": [1, 0, 0, 0], "finalPrice": 36000, "expect": "omitted"},
+    {"kind": "debt", "family": "account-genre-instruments", "amount": 3000000, "genre": "{SYNTHETIC-GENRE-0000-P10-07A-000000000003}", "dueIn": 21600, "expect": "omitted"},
+    {"kind": "bell", "family": "departure-bells", "at": [61, 17, 2], "contribution": "{SYNTHETIC-BELL-0000-P10-07A-000000000001}", "expect": "substituted"},
+    {"kind": "signal", "family": "signals", "at": [47, 27, 2], "contribution": "{D73E8459-D03E-4080-8147-CC76CD851C29}", "direction": 4, "expect": "plain-track"},
+    {"kind": "electric-pole", "family": "electric-poles", "at": [47, 28, 2], "contribution": "{umafsu27-1532-8315-mu05-plugins00101-front}-1", "index": 0, "expect": "omitted"},
+    {"kind": "commercial", "family": "commercial-structures", "at": [84, 54, 2], "size": [1, 1, 1], "contribution": "{TennisCourt-commercial-C000-000a-B690FE5A-狼月}", "price": 900000, "expect": "omitted"},
+    {"kind": "construction-site", "family": "construction-sites", "at": [86, 54, 2], "size": [1, 1, 1], "contribution": "{TennisCourt-commercial-C000-000b-B690FE5A-狼月}", "firstClock": 41, "expect": "omitted"},
+    {"kind": "static-land", "family": "static-land", "at": [84, 50, 2], "contribution": "{LAND1101-8058-11D7-BB78-0090FE1AB959}", "owned": true, "expect": "owned-bare-ground"},
+    {"kind": "static-land", "family": "static-land", "at": [85, 50, 2], "contribution": "{SYNTHETIC-LAND-0000-P10-07A-000000000002}", "owned": false,
+     "fences": ["{3C004934-9F91-46C1-C477-CA3AD090FC3A}-0", null, null, null], "expect": "fence-host"},
+    {"kind": "static-land", "family": "fences", "at": [86, 50, 2], "contribution": "{168C94A9-1D5B-4160-BBD8-21C830DCB752}-2,0", "owned": true,
+     "fences": [null, null, "{LAND1102-8058-11D7-BB78-0090FE1AB959}", null], "expect": "fence-cleared"},
+    {"kind": "manual-controller", "family": "manual-train-controllers", "name": "Manual synthetic", "contribution": "{5567FE11-FC2C-4a1d-836F-722EF9DC957C}",
+     "trains": ["TR1"], "expect": "incompatible"},
+    {"kind": "unknown-voxel", "family": "unknown-placed-type", "at": [90, 60, 2], "type": "freetrain.world.structs.SyntheticUnportedVoxel", "expect": "omitted"}
+  ]
+}

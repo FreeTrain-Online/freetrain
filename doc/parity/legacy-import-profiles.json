@@ -5,7 +5,7 @@
  "status": "profile detection and layout adapters; no typed mapping, resolution or import flow yet",
  "runtimeTable": {
   "path": "src/FreeTrain.Online.Persistence/Legacy/legacy-profiles.json",
-  "sha256": "cfee7e9d68dd08385ff85c003de9077a2cfd3f188d920cbe5c09edf853b20410"
+  "sha256": "727ca9ea18af6f9999b1ff4a6a6303a3a79d51236f3f07bd88494c66a0d18080"
  },
  "profiles": [
   {
@@ -19,7 +19,7 @@
     }
    ],
    "types": 136,
-   "signatureTypes": ["freetrain.finance.stock.Economy", "freetrain.world.World+StationCollection", "freetrain.world.accounting.TransactionHistory", "freetrain.world.accounting.TransactionHistory+Recorder", "freetrain.world.rail.FatPlatform", "freetrain.world.rail.Station", "freetrain.world.rail.ThinPlatform", "freetrain.world.rail.ThinPlatform+PassagewayPlatform", "freetrain.world.rail.ThinPlatform+StairPlatform", "freetrain.world.rail.Train", "freetrain.world.rail.TransportLog", "freetrain.world.structs.StationListenerImpl", "freetrain.world.terrain.MountainVoxel"]
+   "signatureTypes": ["freetrain.finance.stock.Economy", "freetrain.world.World+StationCollection", "freetrain.world.accounting.TransactionHistory", "freetrain.world.accounting.TransactionHistory+Recorder", "freetrain.world.development.SearchPlan", "freetrain.world.rail.FatPlatform", "freetrain.world.rail.Station", "freetrain.world.rail.ThinPlatform", "freetrain.world.rail.ThinPlatform+PassagewayPlatform", "freetrain.world.rail.ThinPlatform+StairPlatform", "freetrain.world.rail.Train", "freetrain.world.rail.TransportLog", "freetrain.world.structs.StationListenerImpl", "freetrain.world.terrain.MountainVoxel"]
   },
   {
    "id": "exav-0.6",
@@ -49,13 +49,13 @@
      "coreVersion": "2.1.1.12"
     }
    ],
-   "types": 100,
+   "types": 101,
    "signatureTypes": [],
    "evidence": "FreeTrain.Core 2.1.1.12, StockMarket 0.5.3942.32433, Bank 1.0.3942.32433 (owner baseline; plugin builds are not a profile key)"
   }
  ],
  "typeCount": 144,
- "variantTypes": 13,
+ "variantTypes": 14,
  "adapters": [
   {
    "type": "freetrain.finance.stock.Economy",
@@ -134,6 +134,17 @@
     {
      "member": "_monthAgoTotal",
      "rule": "repair"
+    }
+   ]
+  },
+  {
+   "type": "freetrain.world.development.SearchPlan",
+   "fromProfiles": ["exav-0.4"],
+   "toEvidence": "source-derived",
+   "rules": [
+    {
+     "member": "finalPrice",
+     "rule": "widen"
     }
    ]
   },
@@ -517,6 +528,11 @@
    }
   ],
   "sourceDerived": {
+   "freetrain.world.development.SearchPlan": {
+    "path": "core/world/development/DevelopmentAlgorithm.cs",
+    "sha256": "98c38e82547c344f74dedaee54f6c822333e669c8c04e381eba532751b9e8cd1",
+    "anchor": "private long finalPrice;"
+   },
    "freetrain.world.rail.ThinPlatform": {
     "path": "core/world/rail/Platform.cs",
     "sha256": "cfb81d8b8af5835ce8fecf9fda4001216edac31de3bf8c646e87fdd3aab98b57",

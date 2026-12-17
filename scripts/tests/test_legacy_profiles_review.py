@@ -81,13 +81,18 @@ class Layouts(unittest.TestCase):
 
     def test_source_derived_variants_extend_the_04_layout(self):
         per_profile = {p: {} for p in review.PROFILES}
-        per_profile['exav-0.4'] = {name: ('FreeTrain.Core', [m(rule['after'], 'p', 1)]) for name, rule in review.SOURCE_DERIVED.items()}
+
+        def base(rule):
+            # An inserted member follows its anchor; a replaced one (P10-07a SearchPlan) is the 0.4 Int32 member.
+            return [m(rule['after'], 'p', 1)] if 'after' in rule else [m(rule['replace'][0], 'p', 8)]
+        per_profile['exav-0.4'] = {name: ('FreeTrain.Core', base(rule)) for name, rule in review.SOURCE_DERIVED.items()}
         layouts = review.combine(per_profile)
         for name, rule in review.SOURCE_DERIVED.items():
             derived = layouts[name]['variants'][-1]
             self.assertEqual(derived['evidence'], 'source-derived')
             self.assertEqual(derived['profiles'], [review.STABLE])
-            self.assertEqual(derived['members'], [m(rule['after'], 'p', 1), rule['member']])
+            expected = [m(rule['after'], 'p', 1), rule['member']] if 'after' in rule else [list(rule['replace'])]
+            self.assertEqual(derived['members'], expected)
 
 
 class CommittedTable(unittest.TestCase):
@@ -113,7 +118,8 @@ class CommittedTable(unittest.TestCase):
     def test_profiles_adapters_and_root_types(self):
         self.assertEqual([p['id'] for p in self.runtime['profiles']], ['exav-0.4', 'exav-0.6', 'exav-2.1.1.12'])
         profiles = {p['id']: p for p in self.record['profiles']}
-        self.assertEqual(len(profiles['exav-0.4']['signatureTypes']), 13)
+        # 13 reviewed in P10-03, plus SearchPlan (P10-07a FIXTURE-F03: finalPrice Int32 in 0.4, Int64 in stable).
+        self.assertEqual(len(profiles['exav-0.4']['signatureTypes']), 14)
         self.assertEqual(profiles['exav-0.6']['signatureTypes'],
                          ['freetrain.finance.stock.Economy', 'freetrain.world.rail.Train', 'freetrain.world.terrain.MountainVoxel'])
         self.assertEqual(set(self.runtime['adapterRules']), set(review.ADAPTER_RULES))

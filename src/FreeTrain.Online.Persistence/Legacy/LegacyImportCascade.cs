@@ -445,7 +445,7 @@ public static class LegacyImportCascade
                 if (s.ListenerId is int l)
                     Remove(l, LegacyObjectKind.Listener, "freetrain.world.structs.StationListenerImpl", LegacyRemovalReason.Cascade, "structure-dependants", s.BaseLocation, cause: s.SourceId);
                 if (s.Stadium?.SpecialListenerId is int sl)
-                    Remove(sl, LegacyObjectKind.Listener, "freetrain.world.structs.StationListenerImpl", LegacyRemovalReason.Cascade, "structure-dependants", s.BaseLocation, cause: s.SourceId);
+                    Remove(sl, LegacyObjectKind.Listener, "freetrain.world.structs.SpecialStationListenerImpl", LegacyRemovalReason.Cascade, "structure-dependants", s.BaseLocation, cause: s.SourceId);
             }
             return kept;
         }
@@ -834,8 +834,8 @@ public static class LegacyImportCascade
                 if (removed.Contains(l.SourceId)) continue;
                 if (l.HolderId is int holder && (removed.Contains(holder) || bareGround.Contains(holder) || fenceHosted.Contains(holder)))
                 {
-                    Remove(l.SourceId, LegacyObjectKind.Listener, "freetrain.world.structs.StationListenerImpl", LegacyRemovalReason.Cascade,
-                        "structure-dependants", l.Location, cause: holder);
+                    Remove(l.SourceId, LegacyObjectKind.Listener, l.Special ? "freetrain.world.structs.SpecialStationListenerImpl" : "freetrain.world.structs.StationListenerImpl",
+                        LegacyRemovalReason.Cascade, "structure-dependants", l.Location, cause: holder);
                     continue;
                 }
                 // RESOLVE-F06: population follows its structure; an unresolved one leaves nothing to send.

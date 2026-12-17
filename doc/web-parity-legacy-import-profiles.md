@@ -128,26 +128,30 @@ longer declares.
 | `TransportLog` | ✓ | | drop `lastweek`; `lastweekperday`: 0.0. Not a rename: `lastweekperday` is a log-scaled daily figure that the next weekly update recomputes. | 75 |
 | `StationListenerImpl` | ✓ | | `XYSize`, `ZSize`: 0 (readonly reach sizes) | 273 |
 | `MountainVoxel` | ✓ | ✓ | widen `treePrice` Int32 → Int64, as reflection widens on load | 1,470 (0.6.2: 61,501) |
+| `SearchPlan` | ✓ | | widen `finalPrice` Int32 → Int64 (P10-07a FIXTURE-F03: the stable source declares `long`) | 22 |
 
 Adapted objects take the stable member order. Objects created by a repair get IDs above every
 source ID, plus the owner's offset. Both the generator and `LegacyLayoutAdapters.Verify` check
 that the rules of each type equal the difference between its two variants exactly. A test also
 compares the C# list with the generated table.
 
-**Source-derived stable layouts.** No sample holds a stable `ThinPlatform`, `StairPlatform` or
-`PassagewayPlatform`. Their stable variants are the 0.4 layout plus the pinned source field:
+**Source-derived stable layouts.** No sample holds a stable `ThinPlatform`, `StairPlatform`,
+`PassagewayPlatform` or development `SearchPlan`. Their stable variants are the 0.4 layout,
+changed as the pinned source declares:
 
 - `Platform+repeatHandler` goes after `Platform+_host`. `Platform.cs` declares it there, and
   the stable sample's `FatPlatform` layout places it there.
 - `passagewayRailType` goes after the outlook's own field.
+- `SearchPlan.finalPrice` is Int64 (`private long finalPrice;`, `DevelopmentAlgorithm.cs`).
+  Added by P10-07a (FIXTURE-F03): without it, a real stable save holding a search plan was
+  rejected as `unknownLayout`.
 
 These variants are labelled `source-derived`.
 
 Types with no stable layout at all are kept as written and logged as `NoStableLayout`. In the
 0.4 city these are 38 types, including TAT, roads, static land, creeks, signals, poles and the
-slope, bridge, tunnel and garage track classes. This is the rule P10-07a uses for its
-fixtures; a stable layout replaces the 0.4 layout as soon as a sample or a fixture provides
-one.
+slope, bridge, tunnel and garage track classes. A real stable sample would replace a 0.4 layout.
+A P10-07a fixture does not, because its layouts copy 0.4 or source evidence (FIXTURE-F08).
 
 ## SOAP normalization
 
@@ -214,7 +218,7 @@ dotnet test tests/FreeTrain.Online.Tests --filter "FullyQualifiedName~LegacyImpo
 script rewrites the runtime table and the record. `LegacyImportTests` has 21 cases:
 
 - the table against its record, and the C# rules against the table;
-- exact rules for all 13 variant pairs;
+- exact rules for all 14 variant pairs (13 in P10-03, `SearchPlan` added by P10-07a);
 - the four stable saves with no adapter;
 - the binary/SOAP gate for both pairs, and SOAP enum values;
 - determinism, and the file extension as a label only (IMPORT-F03);
@@ -232,5 +236,7 @@ committed samples with strings of the same length. No browser spec applies (no U
   holds a DateTime or TimeSpan; the model has none.
 - **P10-05 to P10-07:** resolution, the omission cascade and the report. The report includes the
   profile, the adaptations and any `UnmeasuredLayout` entries.
-- **P10-07a:** stable layouts from port-world fixtures replace `NoStableLayout` and the three
-  source-derived variants where a fixture holds the type.
+- **P10-07a (delivered 17 December, [synthetic fixtures](web-parity-legacy-import-fixtures.md)):** the
+  fixtures read as stable binary saves. Their 0.4-only and source-derived classes are reported as
+  `UnmeasuredLayout`/`NoStableLayout` and `UnknownType`. Fixture layouts do not replace that evidence
+  (FIXTURE-F08). The one table change is the source-derived stable `SearchPlan` (FIXTURE-F03).

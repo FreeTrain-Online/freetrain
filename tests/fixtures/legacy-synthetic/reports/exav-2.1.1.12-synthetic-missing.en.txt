@@ -1,0 +1,134 @@
+FreeTrain Online import report (ExAV save)
+
+File: exav-2.1.1.12-synthetic-missing.ftgd (459,408 bytes)
+SHA-256: 1fecfa0524f513835f93ffa60f51a4c43de8984ca18769d2e5ecb7530ede35c0
+Format: ExAV 2.1.1.12 (FreeTrain.Core 2.1.1.12), binary
+World: synthetic-missing, 127 × 127 × 12, water level 2
+
+Summary
+  Plugin IDs: 31; imported 14, omitted 15, incompatible 1, substituted 1
+  Plugin references: 52; 35 found, 33 kept in the imported world
+  Kept: track voxels 71, stations 2, platforms 2, trains 4, cars 18, road voxels 2, land voxels 1
+  Removed (missing or incompatible plugin): signals 1, roads 2, track and road accessories 2, land 2, fences 1, buildings and structures 1, construction sites 1, trains 1, controllers 1, debts 1, development plans 1
+  Removed with them: voxels 2, track and road accessories 1, population sources 1, subsidiaries 1, scheduled events 2
+
+Plugins not imported (11)
+Counts include every object of the save that uses the plugin, also those listed under "Other removals".
+
+1. 手動運転ダイヤグラム (org.kohsuke.freetrain.tc.manual)
+   Author: 川口耕介
+   Plugin set: ExAV 2.1.1.12 bundled plugins
+   Incompatible definition — Manual controllers: 1 instance
+     ID: {5567FE11-FC2C-4a1d-836F-722EF9DC957C}
+     Installed in: exav-stable-bundled
+     Reason: no port manual train controller binding
+
+2. 京葉線233系＋209系500番代 (1703d.E233_keiyo)
+   Author: いっちー
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011)
+   Omitted (not installed) — Trains and cars: 4 instances
+     ID: {CyberExpress1703d-E233-Keiyo}, {CyberExpress1703d-E233-Keiyo}-h, {CyberExpress1703d-E233-Keiyo}-m, {CyberExpress1703d-E233-Keiyo}-t
+
+3. テニスコート (BluePhoenix.B690FE5A.TennisCourt)
+   Author: 狼月楼夜さん
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Buildings: 1 instance
+     ID: {TennisCourt-commercial-C000-000a-B690FE5A-狼月}
+     At (84,54,2)
+   Omitted (not installed) — Construction sites: 1 instance
+     ID: {TennisCourt-commercial-C000-000b-B690FE5A-狼月}
+     At (86,54,2)
+
+4. 駅の屋根 (FT.plugin.mu05)
+   Author: ムー05
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Electric poles: 1 instance
+     ID: {umafsu27-1532-8315-mu05-plugins00101-front}-1
+     At (47,28,2)
+
+5. レール型道路プラグイン (FreeTrain.mono.roed.plgin.shino)
+   Author: しの
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Roads: 2 instances
+     ID: {1D9E6967-3BDF-4A26-89B0-52179C499E03}-A
+     At (80,50,2), (80,51,2)
+
+6. 河川構造物 (finito-web.freetrain.consignment)
+   Author: 狼月楼夜＆HEUER
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Fences: 1 instance
+     ID: {LAND1102-8058-11D7-BB78-0090FE1AB959}
+     At (86,50,2)
+   Omitted (not installed) — Development land plans: 1 instance
+     ID: {LAND1103-8058-11D7-BB78-0090FE1AB959}
+     At (92,50,2)
+   Omitted (not installed) — Land: 1 instance
+     ID: {LAND1101-8058-11D7-BB78-0090FE1AB959}
+     At (84,50,2)
+
+7. FreeTrainExAVer用建物総合(道路) (finito-web.freetrain.g_structure.road)
+   Author: HEUER
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011)
+   Omitted (not installed) — Road accessories: 1 instance
+     ID: {HEUER-1001-SN-RA-1101}
+     At (82,51,2)
+
+8. 鉄道用信号機 (jp.dion.kei_s.freetrain.rail.signal)
+   Author: Kei
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Signals: 1 instance
+     ID: {D73E8459-D03E-4080-8147-CC76CD851C29}
+     At (47,27,2)
+
+9. unknown plugin {SYNTHETIC-BELL-0000-P10-07A-000000000001}
+   In no known plugin set.
+   Substituted — Departure bells: 1 instance
+     ID: {SYNTHETIC-BELL-0000-P10-07A-000000000001}
+     At (61,17,2)
+     Replaced by the default bell: システム (system)
+
+10. unknown plugin {SYNTHETIC-GENRE-0000-P10-07A-000000000003}
+   In no known plugin set.
+   Omitted (not installed) — Debts, loans and deposits: 1 instance
+     ID: {SYNTHETIC-GENRE-0000-P10-07A-000000000003}
+
+11. unknown plugin {SYNTHETIC-LAND-0000-P10-07A-000000000002}
+   In no known plugin set.
+   Omitted (not installed) — Land: 1 instance
+     ID: {SYNTHETIC-LAND-0000-P10-07A-000000000002}
+     At (85,50,2)
+
+Other removals
+  Objects of unknown plugin code: placed objects 1
+    freetrain.world.structs.SyntheticUnportedVoxel
+
+Adjusted
+  Signals replaced by plain track: 1
+  Roads and land left as owned bare ground: 3
+  Unowned ground keeping only its fences: 1
+  Trains or groups given the default controller: 1
+  Development plans that search again: 1
+
+Not imported (not world content)
+  Background music: none
+  View options (day and night display)
+  Event subscriptions, rebuilt by the game: 2
+
+Defaults for state ExAV does not save
+  City growth: enabled
+  Train colour test: off
+
+Limits on continuing the ExAV world
+  SAVE-004-QUEUE: Scheduled events keep their time and order; each is mapped to the game's own handler, never run as ExAV code.
+  SAVE-004-HANDLES: Repeating timers continue at their saved interval; none is registered twice.
+  SAVE-004-STATIONS: Stations from ExAV 0.4 keep their 0.4 hourly and daily timing, as stable ExAV does.
+  SAVE-004-RANDOM: Only the stock market's random state is saved; other random events start from a new seed.
+  SAVE-004-DERIVED: State ExAV rebuilds on load (cars on voxels, rail nodes, event subscriptions, sprites) is rebuilt by the game.
+  SAVE-004-PURCHASE: Trains with no saved purchase time keep none.

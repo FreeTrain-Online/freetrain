@@ -6,13 +6,13 @@ the original bytes exactly. This proves that the writer encodes records the way 
 BinaryFormatter does, before it is used to write new saves. It is never part of the service:
 the server only reads legacy saves (P10-02).
 
-Tier 2, the exporter that writes a port world as a synthetic stable `.ftgd`, moves to
-**P10-07a** (owner decision, 16 December 2026; recorded in OWNER-IMPORT-D7). Its gate is
-"port world → synthetic save → import gives an equal world plus the expected report". That
-gate needs the P10-03 to P10-07 importer. The exporter is also the inverse of the P10-04
-mapping and needs the P10-05 identity index, so it is built after them and checked through the
-importer as each fixture is made. No synthetic fixture exists yet. Protocol 19, Save 15,
-content identity and the shipped EN/JA text are unchanged.
+Tier 2, the exporter that writes a port world as a synthetic stable `.ftgd`, moved to
+**P10-07a** (owner decision, 16 December 2026; recorded in OWNER-IMPORT-D7), after the importer
+its gate needs. **Delivered 17 December 2026:** [synthetic stable fixtures](web-parity-legacy-import-fixtures.md).
+`scripts/parity_nrbf_graph.py` lifts a decoded save into an object graph and writes a graph back
+the way the CLR's `ObjectWriter` does: object IDs, record order, libraries and metadata reuse.
+Every real binary sample re-serializes from its graph byte for byte (FIXTURE-F01). Protocol 19,
+Save 15, content identity and the shipped EN/JA text are unchanged.
 
 ## The codec
 
@@ -82,14 +82,17 @@ difference fails the check until it is reviewed.
 first instance, and records a member's type from that instance: its runtime type, or the
 declared type when the value is null. For example, `TrainGroup.controller` is a
 `DelegationTrainControllerImpl` reference in the 0.4 sample but null in the stable one. A
-fixture's layout therefore depends on its own first instance. P10-07a must reproduce this
-rule rather than copy one sample's member types.
+fixture's layout therefore depends on its own first instance. P10-07a reproduces this
+rule: the graph writer takes a class's member types from its first instance written, and the
+declared type for a null value.
 
 Every family that the stable samples lack has a real 0.4 layout: TAT controllers and rules,
 roads, static land, creeks, junctions, slopes, bridges and piers, tunnels, steel-supported
 rail, garages, thin platforms, signals, electric poles, rail-side structures, terraces and
-development search plans. The stadium appears in neither sample, so P10-07a will take its layout from the
-pinned ExAV source and label it source-derived.
+development search plans. The stadium appears in neither sample, so P10-07a takes its layout from the
+pinned ExAV source and labels it source-derived. P10-07a also compared these 0.4 layouts with the stable
+source. One more difference showed up there: the development `SearchPlan.finalPrice` is Int64 in stable
+(FIXTURE-F03).
 
 ## Verification
 

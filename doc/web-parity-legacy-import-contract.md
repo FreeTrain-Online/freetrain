@@ -114,7 +114,8 @@ fails the check.
 
 The family rows above cover what the samples contain. Stable-only holders are added by
 P10-04 (below), and by P10-07a when its synthetic fixtures exercise them; the coverage check
-enforces that.
+enforces that. P10-07a ([synthetic fixtures](web-parity-legacy-import-fixtures.md)) exercises every
+stable-only family except bank loans and deposits. It adds no holder type.
 
 **Construction sites (added 16 December 2026).** The owner's 2.1.1.12 buildings sample
 (`tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgd`, with its SOAP twin

@@ -1201,6 +1201,21 @@
       ["finalPrice", "p", 8],
       ["plan", "class", "freetrain.world.development.Plan"]
      ]
+    },
+    {
+     "profiles": ["exav-2.1.1.12"],
+     "evidence": "source-derived",
+     "members": [
+      ["target", "class", "freetrain.world.rail.Station"],
+      ["dev", "class", "freetrain.world.development.DevelopmentAlgorithm"],
+      ["strength", "p", 6],
+      ["vie", "p", 8],
+      ["phase", "class", "freetrain.world.development.SearchPlan+Phase"],
+      ["work", "p[]", 8],
+      ["scaning", "class", "freetrain.world.Location"],
+      ["finalPrice", "p", 9],
+      ["plan", "class", "freetrain.world.development.Plan"]
+     ]
     }
    ]
   },
@@ -2630,6 +2645,12 @@
    {
     "member": "_monthAgoTotal",
     "rule": "repair"
+   }
+  ],
+  "freetrain.world.development.SearchPlan": [
+   {
+    "member": "finalPrice",
+    "rule": "widen"
    }
   ],
   "freetrain.world.rail.FatPlatform": [

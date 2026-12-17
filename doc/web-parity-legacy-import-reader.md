@@ -212,9 +212,9 @@ header of `generate.cs`. No browser spec applies (no UI change).
 ## Left for later steps
 
 - **P10-02a / P10-07a:** P10-02a delivered the byte-exact round-trip NRBF writer
-  ([writer](web-parity-legacy-import-writer.md)). Synthetic stable `.ftgd` fixtures written
-  through it follow in P10-07a, after the importer (owner decisions, 16 December: no Mono
-  shadow-type fixtures; SOAP is covered by the owner's real `.ftgt`). The real `.ftgt` confirms that .NET Framework 2.0, like Mono, writes
+  ([writer](web-parity-legacy-import-writer.md)). P10-07a delivered synthetic stable `.ftgd` fixtures
+  written through it, which the C# reader reads ([fixtures](web-parity-legacy-import-fixtures.md);
+  owner decisions, 16 December: no Mono shadow-type fixtures; SOAP is covered by the owner's real `.ftgt`). The real `.ftgt` confirms that .NET Framework 2.0, like Mono, writes
   Station's hidden inherited `type` field twice under the one element name `<type>`.
 - **P10-03 (delivered 16 December 2026):** [profile detection and layout adapters](web-parity-legacy-import-profiles.md):
   the `.ftgd3`, FreeTrain Ex and original-FreeTrain rejections, and typing untyped SOAP scalars

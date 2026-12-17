@@ -1,0 +1,1745 @@
+{
+ "schemaVersion": 1,
+ "slice": "P10-07a",
+ "source": "tmp/000-001-sample-save/データ０１.ftgd",
+ "sourceSha256": "35b24fae1b40e5004ca46e9968dd34f3da61d5e6009f8ea1b4f60d256a7b9313",
+ "note": "First-instance class layouts of the World-graph classes only the ExAV 0.4 sample holds (0.4 assembly names); declared: the declared type of a class-typed member whose first-instance value was null. Regenerated and checked by scripts/export-legacy-fixtures.py when the sample is present.",
+ "layouts": [
+  {
+   "name": "System.Drawing.Point",
+   "assembly": "System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+   "members": [
+    "x",
+    "y"
+   ],
+   "types": [
+    0,
+    0
+   ],
+   "extras": [
+    8,
+    8
+   ],
+   "declared": [
+    null,
+    null
+   ]
+  },
+  {
+   "name": "System.Drawing.Size",
+   "assembly": "System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+   "members": [
+    "width",
+    "height"
+   ],
+   "types": [
+    0,
+    0
+   ],
+   "extras": [
+    8,
+    8
+   ],
+   "declared": [
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.contributions.road.AbstractRoadContributionImpl+RoadImpl",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "contribution",
+    "_style",
+    "voxel",
+    "Road+_style",
+    "Road+_pattern"
+   ],
+   "types": [
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "extras": [
+    [
+     "freetrain.framework.plugin.Contribution+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.road.RoadStyle",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.TrafficVoxel",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.road.RoadStyle",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.road.RoadPattern",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ]
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.framework.graphics.Picture+ReferenceImpl",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "id"
+   ],
+   "types": [
+    1
+   ],
+   "extras": [
+    null
+   ],
+   "declared": [
+    null
+   ]
+  },
+  {
+   "name": "freetrain.framework.graphics.SimpleSprite",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "picture",
+    "_offset",
+    "origin",
+    "_size"
+   ],
+   "types": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "extras": [
+    [
+     "freetrain.framework.graphics.Picture+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "System.Drawing.Point",
+     "System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+    ],
+    [
+     "System.Drawing.Point",
+     "System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+    ],
+    [
+     "System.Drawing.Size",
+     "System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+    ]
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.CarState+Outside",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "timeLeft",
+    "direction",
+    "location"
+   ],
+   "types": [
+    0,
+    4,
+    4
+   ],
+   "extras": [
+    8,
+    [
+     "freetrain.world.Direction+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.Location",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ]
+   ],
+   "declared": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.Cube",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "corner",
+    "sx",
+    "sy",
+    "sz"
+   ],
+   "types": [
+    4,
+    0,
+    0,
+    0
+   ],
+   "extras": [
+    [
+     "freetrain.world.Location",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    8,
+    8,
+    8
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.development.SearchPlan",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "target",
+    "dev",
+    "strength",
+    "vie",
+    "phase",
+    "work",
+    "scaning",
+    "finalPrice",
+    "plan"
+   ],
+   "types": [
+    4,
+    4,
+    0,
+    0,
+    4,
+    7,
+    4,
+    0,
+    4
+   ],
+   "extras": [
+    [
+     "freetrain.world.rail.Station",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.development.DevelopmentAlgorithm",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    6,
+    8,
+    [
+     "freetrain.world.development.SearchPlan+Phase",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    8,
+    [
+     "freetrain.world.Location",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    8,
+    [
+     "freetrain.world.development.Plan",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ]
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+     4,
+     [
+      "freetrain.world.development.Plan",
+      "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "freetrain.world.development.SearchPlan+Phase",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "value__"
+   ],
+   "types": [
+    0
+   ],
+   "extras": [
+    8
+   ],
+   "declared": [
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.land.StaticLandVoxel",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "stationListener",
+    "contrib",
+    "owned",
+    "fence",
+    "showFence",
+    "LandVoxel+owned",
+    "LandVoxel+onEntityRemoved",
+    "LandVoxel+fence",
+    "LandVoxel+showFence",
+    "AbstractVoxelImpl+fence",
+    "AbstractVoxelImpl+loc",
+    "AbstractVoxelImpl+showFence",
+    "Voxel+showFence"
+   ],
+   "types": [
+    4,
+    4,
+    0,
+    4,
+    0,
+    0,
+    3,
+    4,
+    0,
+    4,
+    4,
+    0,
+    0
+   ],
+   "extras": [
+    [
+     "freetrain.world.structs.StationListenerImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.framework.plugin.Contribution+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    1,
+    "System.EventHandler",
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.Location",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    1
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+     3,
+     "System.EventHandler"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.land.creek.eikichiya.CreekVoxel",
+   "assembly": "FreeTrain.Creek.Eikichiya, Version=1.0.3255.7472, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "contrib",
+    "dir",
+    "sprite",
+    "owned",
+    "fence",
+    "showFence",
+    "LandVoxel+owned",
+    "LandVoxel+onEntityRemoved",
+    "LandVoxel+fence",
+    "LandVoxel+showFence",
+    "AbstractVoxelImpl+fence",
+    "AbstractVoxelImpl+loc",
+    "AbstractVoxelImpl+showFence",
+    "Voxel+showFence"
+   ],
+   "types": [
+    4,
+    4,
+    4,
+    0,
+    4,
+    0,
+    0,
+    3,
+    4,
+    0,
+    4,
+    4,
+    0,
+    0
+   ],
+   "extras": [
+    [
+     "freetrain.framework.plugin.Contribution+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.land.creek.eikichiya.Dir",
+     "FreeTrain.Creek.Eikichiya, Version=1.0.3255.7472, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.framework.graphics.SimpleSprite",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    1,
+    "System.EventHandler",
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.Location",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    1
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+     3,
+     "System.EventHandler"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.land.creek.eikichiya.Dir",
+   "assembly": "FreeTrain.Creek.Eikichiya, Version=1.0.3255.7472, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "value__"
+   ],
+   "types": [
+    0
+   ],
+   "extras": [
+    8
+   ],
+   "declared": [
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.BridgePierVoxel+DefaultImpl",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "owner",
+    "fence",
+    "showFence",
+    "BridgePierVoxel+owner",
+    "BridgePierVoxel+fence",
+    "BridgePierVoxel+showFence",
+    "AbstractVoxelImpl+fence",
+    "AbstractVoxelImpl+loc",
+    "AbstractVoxelImpl+showFence",
+    "Voxel+showFence"
+   ],
+   "types": [
+    4,
+    4,
+    0,
+    4,
+    4,
+    0,
+    4,
+    4,
+    0,
+    0
+   ],
+   "extras": [
+    [
+     "freetrain.world.TrafficVoxel",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    [
+     "freetrain.world.TrafficVoxel",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.Location",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    1
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.BridgeRailContributionImpl+BridgeRail",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "pictureIndex",
+    "voxel",
+    "pattern",
+    "SpecialPurposeRailRoad+pattern",
+    "RailRoad+pattern"
+   ],
+   "types": [
+    0,
+    4,
+    4,
+    4,
+    4
+   ],
+   "extras": [
+    2,
+    [
+     "freetrain.world.TrafficVoxel",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ]
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.JunctionRailRoad",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "voxel",
+    "pattern",
+    "RailRoad+pattern"
+   ],
+   "types": [
+    4,
+    4,
+    4
+   ],
+   "extras": [
+    [
+     "freetrain.world.TrafficVoxel",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ]
+   ],
+   "declared": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.JunctionRoute",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "value__"
+   ],
+   "types": [
+    0
+   ],
+   "extras": [
+    8
+   ],
+   "declared": [
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.RailStationaryStructure",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "type",
+    "baseLocation",
+    "PThreeDimStructure+onEntityRemoved"
+   ],
+   "types": [
+    4,
+    4,
+    3
+   ],
+   "extras": [
+    [
+     "freetrain.framework.plugin.Contribution+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.Location",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    "System.EventHandler"
+   ],
+   "declared": [
+    null,
+    null,
+    [
+     3,
+     "System.EventHandler"
+    ]
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.RailStationaryStructure+StationaryVoxel",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "owner",
+    "fence",
+    "showFence",
+    "VoxelImpl+fence",
+    "VoxelImpl+showFence",
+    "StructureVoxel+fence",
+    "StructureVoxel+showFence",
+    "AbstractVoxelImpl+fence",
+    "AbstractVoxelImpl+loc",
+    "AbstractVoxelImpl+showFence",
+    "Voxel+showFence"
+   ],
+   "types": [
+    4,
+    4,
+    0,
+    4,
+    0,
+    4,
+    0,
+    4,
+    4,
+    0,
+    0
+   ],
+   "extras": [
+    [
+     "freetrain.world.rail.RailStationaryStructure",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.Location",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    1
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.SlopeEntity",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "cube",
+    "onEntityRemoved"
+   ],
+   "types": [
+    4,
+    3
+   ],
+   "extras": [
+    [
+     "freetrain.world.Cube",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    "System.EventHandler"
+   ],
+   "declared": [
+    null,
+    [
+     3,
+     "System.EventHandler"
+    ]
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.SlopeRailRoad",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "entity",
+    "voxel",
+    "pattern",
+    "RailRoad+pattern"
+   ],
+   "types": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "extras": [
+    [
+     "freetrain.world.rail.SlopeEntity",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.TrafficVoxel",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ]
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.SlopeRailRoad+SlopeFillerVoxel",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "drawSurfaceAbove",
+    "drawSurfaceBelow",
+    "fence",
+    "showFence",
+    "EmptyVoxel+_entity",
+    "EmptyVoxel+fence",
+    "EmptyVoxel+showFence",
+    "AbstractVoxelImpl+fence",
+    "AbstractVoxelImpl+loc",
+    "AbstractVoxelImpl+showFence",
+    "Voxel+showFence"
+   ],
+   "types": [
+    0,
+    0,
+    4,
+    0,
+    4,
+    4,
+    0,
+    4,
+    4,
+    0,
+    0
+   ],
+   "extras": [
+    1,
+    1,
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    [
+     "freetrain.world.rail.SlopeEntity",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.Location",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    1
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.SlopeRailRoad+SlopeSupportVoxel",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "drawSurfaceAbove",
+    "drawSurfaceBelow",
+    "sprite",
+    "fence",
+    "showFence",
+    "EmptyVoxel+_entity",
+    "EmptyVoxel+fence",
+    "EmptyVoxel+showFence",
+    "AbstractVoxelImpl+fence",
+    "AbstractVoxelImpl+loc",
+    "AbstractVoxelImpl+showFence",
+    "Voxel+showFence"
+   ],
+   "types": [
+    0,
+    0,
+    4,
+    4,
+    0,
+    4,
+    4,
+    0,
+    4,
+    4,
+    0,
+    0
+   ],
+   "extras": [
+    1,
+    1,
+    [
+     "freetrain.framework.graphics.SimpleSprite",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    [
+     "freetrain.world.rail.SlopeEntity",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.Location",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    1
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.StealSupportedRailContributionImpl+RailImpl",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "voxel",
+    "pattern",
+    "SpecialPurposeRailRoad+pattern",
+    "RailRoad+pattern"
+   ],
+   "types": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "extras": [
+    [
+     "freetrain.world.TrafficVoxel",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ]
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.ThinPlatform",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "name",
+    "location",
+    "direction",
+    "length",
+    "bellSound",
+    "Platform+_host",
+    "Platform+nodes",
+    "Platform+onEntityRemoved"
+   ],
+   "types": [
+    1,
+    4,
+    4,
+    0,
+    4,
+    4,
+    4,
+    3
+   ],
+   "extras": [
+    null,
+    [
+     "freetrain.world.Location",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.Direction+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    8,
+    [
+     "freetrain.framework.plugin.Contribution+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.Station",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.util.Set",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    "System.EventHandler"
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+     3,
+     "System.EventHandler"
+    ]
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.ThinPlatform+PassagewayPlatform",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "hasBridge"
+   ],
+   "types": [
+    0
+   ],
+   "extras": [
+    1
+   ],
+   "declared": [
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.ThinPlatform+PlainPlatform+ReferenceImpl",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [],
+   "types": [],
+   "extras": [],
+   "declared": []
+  },
+  {
+   "name": "freetrain.world.rail.ThinPlatform+RailRoadImpl",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "_outlook",
+    "_hasRoof",
+    "owner",
+    "index",
+    "voxel",
+    "pattern",
+    "YardRailRoad+index",
+    "YardRailRoad+pattern",
+    "SpecialPurposeRailRoad+pattern",
+    "RailRoad+pattern"
+   ],
+   "types": [
+    4,
+    0,
+    4,
+    0,
+    4,
+    4,
+    0,
+    4,
+    4,
+    4
+   ],
+   "extras": [
+    [
+     "freetrain.world.rail.ThinPlatform+PlainPlatform+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    [
+     "freetrain.world.rail.ThinPlatform",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    8,
+    [
+     "freetrain.world.TrafficVoxel",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    8,
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ]
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.ThinPlatform+StairPlatform",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "upward"
+   ],
+   "types": [
+    0
+   ],
+   "extras": [
+    1
+   ],
+   "declared": [
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.TunnelRailContributionImpl+TunnelRail",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "heights",
+    "sOrW",
+    "pictureIndex",
+    "voxel",
+    "pattern",
+    "SpecialPurposeRailRoad+pattern",
+    "RailRoad+pattern"
+   ],
+   "types": [
+    7,
+    4,
+    0,
+    4,
+    4,
+    4,
+    4
+   ],
+   "extras": [
+    2,
+    [
+     "freetrain.world.Direction+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    2,
+    [
+     "freetrain.world.TrafficVoxel",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ]
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.garage.TrainGarageContributionImpl+GarageRail",
+   "assembly": "FreeTrain.TrainGarage, Version=1.0.3255.7471, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "pictureIndex",
+    "voxel",
+    "pattern",
+    "SpecialPurposeRailRoad+pattern",
+    "RailRoad+pattern"
+   ],
+   "types": [
+    0,
+    4,
+    4,
+    4,
+    4
+   ],
+   "extras": [
+    2,
+    [
+     "freetrain.world.TrafficVoxel",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ]
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.pole.ElectricPole",
+   "assembly": "FreeTrain.ElectricPole, Version=1.0.3255.7468, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "index",
+    "contrib"
+   ],
+   "types": [
+    0,
+    4
+   ],
+   "extras": [
+    2,
+    [
+     "freetrain.framework.plugin.Contribution+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ]
+   ],
+   "declared": [
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.signal.SignalRailRoad",
+   "assembly": "FreeTrain.RailSignal, Version=1.0.3255.7471, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "direction",
+    "type",
+    "voxel",
+    "pattern",
+    "SpecialPurposeRailRoad+pattern",
+    "RailRoad+pattern"
+   ],
+   "types": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "extras": [
+    [
+     "freetrain.world.Direction+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.framework.plugin.Contribution+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.TrafficVoxel",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.RailPattern+ReferenceImpl",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ]
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.tattc.AdvJunctionRule",
+   "assembly": "FreeTrain.TATTrainController, Version=1.0.3255.7469, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "route",
+    "month",
+    "day",
+    "dayOfWeek",
+    "hour",
+    "minutes"
+   ],
+   "types": [
+    4,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "extras": [
+    [
+     "freetrain.world.rail.JunctionRoute",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.tattc.AdvStationRule",
+   "assembly": "FreeTrain.TATTrainController, Version=1.0.3255.7469, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "action",
+    "month",
+    "day",
+    "dayOfWeek",
+    "hour",
+    "minutes"
+   ],
+   "types": [
+    4,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "extras": [
+    [
+     "freetrain.world.rail.tattc.StationAction",
+     "FreeTrain.TATTrainController, Version=1.0.3255.7469, Culture=neutral, PublicKeyToken=null"
+    ],
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.tattc.AdvancedStationHandler",
+   "assembly": "FreeTrain.TATTrainController, Version=1.0.3255.7469, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "rules",
+    "MIN_STOP_TIME"
+   ],
+   "types": [
+    4,
+    4
+   ],
+   "extras": [
+    [
+     "freetrain.world.rail.tattc.AdvancedStationHandler+RuleCollection",
+     "FreeTrain.TATTrainController, Version=1.0.3255.7469, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.TimeLength",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ]
+   ],
+   "declared": [
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.tattc.AdvancedStationHandler+RuleCollection",
+   "assembly": "FreeTrain.TATTrainController, Version=1.0.3255.7469, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "CollectionBase+list"
+   ],
+   "types": [
+    3
+   ],
+   "extras": [
+    "System.Collections.ArrayList"
+   ],
+   "declared": [
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.tattc.FixedDurationStationHandler",
+   "assembly": "FreeTrain.TATTrainController, Version=1.0.3255.7469, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "duration",
+    "turnAround"
+   ],
+   "types": [
+    4,
+    0
+   ],
+   "extras": [
+    [
+     "freetrain.world.TimeLength",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1
+   ],
+   "declared": [
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.tattc.Junction",
+   "assembly": "FreeTrain.TATTrainController, Version=1.0.3255.7469, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "location",
+    "defaultRoute",
+    "advancedRules"
+   ],
+   "types": [
+    4,
+    4,
+    4
+   ],
+   "extras": [
+    [
+     "freetrain.world.Location",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.JunctionRoute",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.rail.tattc.Junction+RuleCollection",
+     "FreeTrain.TATTrainController, Version=1.0.3255.7469, Culture=neutral, PublicKeyToken=null"
+    ]
+   ],
+   "declared": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.tattc.Junction+RuleCollection",
+   "assembly": "FreeTrain.TATTrainController, Version=1.0.3255.7469, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "CollectionBase+list"
+   ],
+   "types": [
+    3
+   ],
+   "extras": [
+    "System.Collections.ArrayList"
+   ],
+   "declared": [
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.tattc.PassStationHandler",
+   "assembly": "FreeTrain.TATTrainController, Version=1.0.3255.7469, Culture=neutral, PublicKeyToken=null",
+   "members": [],
+   "types": [],
+   "extras": [],
+   "declared": []
+  },
+  {
+   "name": "freetrain.world.rail.tattc.StationAction",
+   "assembly": "FreeTrain.TATTrainController, Version=1.0.3255.7469, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "value__"
+   ],
+   "types": [
+    0
+   ],
+   "extras": [
+    8
+   ],
+   "declared": [
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.rail.tattc.TATTrainController",
+   "assembly": "FreeTrain.TATTrainController, Version=1.0.3255.7469, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "junctions",
+    "stations",
+    "name"
+   ],
+   "types": [
+    3,
+    3,
+    1
+   ],
+   "extras": [
+    "System.Collections.Hashtable",
+    "System.Collections.Hashtable",
+    null
+   ],
+   "declared": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.road.MajorRoadType",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "value__"
+   ],
+   "types": [
+    0
+   ],
+   "extras": [
+    2
+   ],
+   "declared": [
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.road.RoadPattern",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "dirs"
+   ],
+   "types": [
+    0
+   ],
+   "extras": [
+    2
+   ],
+   "declared": [
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.road.RoadStyle",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "Type",
+    "Sidewalk",
+    "_lanes",
+    "_option"
+   ],
+   "types": [
+    4,
+    4,
+    0,
+    0
+   ],
+   "extras": [
+    [
+     "freetrain.world.road.MajorRoadType",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.road.SidewalkType",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    2,
+    2
+   ],
+   "declared": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.road.SidewalkType",
+   "assembly": "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "value__"
+   ],
+   "types": [
+    0
+   ],
+   "extras": [
+    2
+   ],
+   "declared": [
+    null
+   ]
+  },
+  {
+   "name": "freetrain.world.terrain.terrace.TerraceVoxel",
+   "assembly": "FreeTrain.Terrace, Version=1.0.3255.7469, Culture=neutral, PublicKeyToken=null",
+   "members": [
+    "heights",
+    "onEntityRemoved",
+    "fence",
+    "showFence",
+    "AbstractVoxelImpl+fence",
+    "AbstractVoxelImpl+loc",
+    "AbstractVoxelImpl+showFence",
+    "Voxel+showFence"
+   ],
+   "types": [
+    7,
+    3,
+    4,
+    0,
+    4,
+    4,
+    0,
+    0
+   ],
+   "extras": [
+    2,
+    "System.EventHandler",
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    [
+     "freetrain.world.Fence[]",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    [
+     "freetrain.world.Location",
+     "FreeTrain.Core, Version=0.4.3255.7465, Culture=neutral, PublicKeyToken=null"
+    ],
+    1,
+    1
+   ],
+   "declared": [
+    null,
+    [
+     3,
+     "System.EventHandler"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  }
+ ]
+}
