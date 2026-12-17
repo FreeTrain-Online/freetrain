@@ -113,6 +113,7 @@ test('P10-12 imported ExAV 0.4 city survives a server crash and restores from a 
   await test.step('Restore the earlier download through the upload dialog', async () => {
     const before = await owner.ready();
     await openPanel(page, 'saves');
+    await expect(input).toBeEnabled();
     await input.setInputFiles({ name: 'city-backup.json', mimeType: 'application/json', buffer: backup });
     const dialog = page.getByRole('dialog', { name: 'Replace the current game with this save?' });
     await dialog.getByRole('button', { name: 'Confirm load', exact: true }).click({ timeout: 30_000 });
@@ -217,7 +218,9 @@ test('a current save written with another catalog revision is analysed and loade
   const hash = JSON.parse(text).requiredPacks[0].catalogHash as string;
   const old = Buffer.from(text.replaceAll(hash, '0'.repeat(63) + '1'));
   await openPanel(page, 'saves');
-  await page.getByLabel('Upload save', { exact: true }).setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: old });
+  const input = page.getByLabel('Upload save', { exact: true });
+  await expect(input).toBeEnabled();
+  await input.setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: old });
   const dialog = page.getByRole('dialog', { name: 'Load this save with changed content?' });
   await expect(dialog).toContainText('old.json');
   await expect(dialog.getByRole('listitem').filter({ hasText: 'None' })).toBeVisible();

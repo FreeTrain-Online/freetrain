@@ -42,8 +42,6 @@ test('map clock shortcuts toggle on Space press and step on N without disrupting
   await page.keyboard.press('Space');await page.keyboard.press('n');await page.keyboard.press('Tab');
   expect(commands).toHaveLength(count);
   await page.getByRole('button',{name:'Reset draft',exact:true}).click();
-  await openPanel(page,'help');
-  await expect(page.locator('.primary-panel')).toContainText('press N to advance a single step while paused');
 });
 
 test('source sprites pick real buildings and station; camera, cut and display effects stay local',async({page})=>{
@@ -185,16 +183,19 @@ test('epoch snapshot fixture discards old geometry and restores initial framing'
   const replaceWorld=await worldReplacementFixture(page);
   await page.goto('/'); await ready(page);
   await waitForMapDraw(page);
-  const homeZoom = await page.locator('canvas').evaluate(el => Math.min(1.5, Math.max(.5, el.getBoundingClientRect().width / 850)).toFixed(3));
-  const homeCamera = await page.locator('canvas').getAttribute('data-camera');
+  const canvas = page.locator('canvas');
+  const homeZoom = (await canvas.getAttribute('data-zoom'))!;
+  const homeCamera = (await canvas.getAttribute('data-camera'))!;
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  await expect(canvas).not.toHaveAttribute('data-zoom', homeZoom);
   await page.getByRole('button', { name: 'Build track', exact: true }).click(); await clickTile(page, { x: 37, y: 16, z: 1 });
   await expect(page.getByTestId('preview-position')).toHaveText('37, 16, 1');
   const next=await replaceWorld();
-  await expect(page.locator('canvas')).toHaveAttribute('data-world-epoch',next.worldEpoch);
+  await expect(canvas).toHaveAttribute('data-world-epoch',next.worldEpoch);
   await expect(page.getByRole('button', { name: 'Inspect', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.tool-card')).toHaveCount(0); await expect(page.locator('canvas')).toHaveAttribute('data-zoom', homeZoom!);
-  await expect(page.locator('canvas')).toHaveAttribute('data-camera', homeCamera!);
+  await expect(page.locator('.tool-card')).toHaveCount(0);
+  await expect(canvas).toHaveAttribute('data-zoom', homeZoom);
+  await expect(canvas).toHaveAttribute('data-camera', homeCamera);
 });
 
 test('DPR, resize, pan and zoom preserve backing size, camera and sprite picking', async ({ browser }) => {

@@ -30,7 +30,7 @@
   },
   {
    "path": "web/src/lib/bgm.ts",
-   "sha256": "68ef27ac5200cae66a0a3819d160164594426b51a896e0c571c78afc84d1f0f9"
+   "sha256": "a8928df4fb975f2ff9367f43ca7db32b4b56899d6939ace008884eef6461c746"
   },
   {
    "path": "web/src/MusicControls.svelte",
@@ -163,7 +163,7 @@
   {
    "id": "BGM-03",
    "status": "delivered",
-   "evidence": "The client binds the catalog bgm contributions to recordings of the exact prepared MIDI bytes, with localized names and romanized composers; NOTICE.txt and the Credits dialog carry the composer, rendering and bank (MIT) credits; this record closes the registered contributions."
+   "evidence": "The client binds the catalog bgm contributions to recordings of the exact prepared MIDI bytes. Music & sound shows localized titles and composer names. NOTICE.txt carries the composer and rendering credits, and License includes the libOPNMIDI notice and bank attribution."
   },
   {
    "id": "BGM-04",
@@ -234,7 +234,7 @@
   "web/src/MusicControls.svelte",
   "web/src/App.svelte",
   "web/src/lib/game-ui.ts",
-  "web/src/CreditsDialog.svelte",
+  "web/src/LicenseDialog.svelte",
   "web/public/assets/bgm/NOTICE.txt"
  ],
  "witnesses": [

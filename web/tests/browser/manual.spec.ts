@@ -40,6 +40,9 @@ test('P10-14 stand-alone manual chapters and links work at desktop and phone wid
             expect(chapters[target], link).toBeDefined();
             if (url.hash) expect(['#content', ...chapters[target].map(id => `#${id}`)], link).toContain(url.hash);
           }
+          if (chapter === 'interface' && locale === 'en') {
+            await expect(page.locator('#controls')).toContainText('N advances one step while paused');
+          }
           if (chapter === 'saves') {
             await expect(page.locator('#save')).toContainText('256 MiB');
             await expect(page.locator('#import')).toContainText('64 MiB');

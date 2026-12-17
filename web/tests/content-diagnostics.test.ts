@@ -135,8 +135,9 @@ Deno.test('attribution matches about.html, readme_ftexav.txt and the shipped not
   for (const entry of Deno.readDirSync(new URL('doc/notices/', root)))
     if (entry.isDirectory && !license.includes(`doc/notices/${entry.name}/`)) fail('Third-party notice not in License: ' + entry.name);
   const credits = read('web/src/CreditsDialog.svelte');
-  // Credits names the same original author and homepage as about.html.
-  if (!credits.includes(lineage[0].url) || !messages.en.originalAuthorName.includes('Kawaguchi')) fail('Credits');
+  // Credits names the author in both languages. The browser test checks the homepage in About's lineage.
+  if (!credits.includes('{text.originalAuthorName}')) fail('Original author in Credits');
+  same([messages.en.originalAuthorName, messages.ja.originalAuthorName], [lineage[0].holder, '川口耕介'], 'Original author names');
 });
 
 Deno.test('the delivery record binds every P9-13 action, row and text', () => {

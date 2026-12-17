@@ -40,7 +40,7 @@ DECISION = {
                 'recordings and the render script; keep the MIDI files; do not vendor libOPNMIDI or commit masters.',
 }
 PRODUCTION = ['web/src/lib/bgm.ts', 'web/src/MusicControls.svelte', 'web/src/App.svelte', 'web/src/lib/game-ui.ts',
-              'web/src/CreditsDialog.svelte', 'web/public/assets/bgm/NOTICE.txt']
+              'web/src/LicenseDialog.svelte', 'web/public/assets/bgm/NOTICE.txt']
 WITNESSES = ['web/tests/bgm.test.ts', 'web/tests/browser/music.spec.ts', 'scripts/render-bgm.py']
 DOCS = ['doc/web-audio-policy.md']
 # Hashed inputs: what the bindings below are derived from. Broad UI files (App.svelte, game-ui.ts) are
@@ -53,8 +53,8 @@ STEPS = [
     {'id': 'BGM-02', 'status': 'delivered', 'evidence': 'scripts/render-bgm.py --render rebuilds the recordings from a '
      'pinned libOPNMIDI checkout and rewrites the pins and NOTICE.txt; --check verifies them.'},
     {'id': 'BGM-03', 'status': 'delivered', 'evidence': 'The client binds the catalog bgm contributions to recordings of '
-     'the exact prepared MIDI bytes, with localized names and romanized composers; NOTICE.txt and the Credits dialog '
-     'carry the composer, rendering and bank (MIT) credits; this record closes the registered contributions.'},
+     'the exact prepared MIDI bytes. Music & sound shows localized titles and composer names. NOTICE.txt carries the '
+     'composer and rendering credits, and License includes the libOPNMIDI notice and bank attribution.'},
     {'id': 'BGM-04', 'status': 'delivered', 'evidence': 'Game → Settings → Music & sound (owner direction 15 December 2026): '
      'None, Ambient and Choose track over the three tracks, volume, local persistence, gesture gating, gapless loop, '
      'hidden/not-live pause, failure and retry, EN/JA.'},
