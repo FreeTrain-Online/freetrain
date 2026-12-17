@@ -8,6 +8,8 @@ import { readFileSync } from 'node:fs';
 import { assertExact } from './assertions.ts';
 import { expect, test, type Page } from './fixtures.ts';
 import { canonicalState as state, openMenu, openPanel, ready } from './browser-helpers.ts';
+import { panMapBy } from './map-picking.ts';
+import { browserFixture } from './generated-fixtures.ts';
 
 const [en, ja] = ['en', 'ja'].map(l => JSON.parse(readFileSync(`src/locales/${l}/app.json`, 'utf8')));
 const catalog = JSON.parse(readFileSync('../src/FreeTrain.Online.Content/bundled-v2.json', 'utf8'));
@@ -182,5 +184,59 @@ test('P9-13 JA 430 px touch Observer: installed plugins and About in Japanese wi
     await peer.keyboard.press('Escape'); await expect(about).toBeHidden();
   } finally { await context.close(); }
   await assertExact(await save(page), initial, 'an Observer\'s diagnostics never change the save');
+  expect(errors).toEqual([]);
+});
+
+// P10-10 (owner direction 17 December): when this browser lacks a picture for an object the server has a plugin
+// for, the object draws as a red X across each of its voxels; the map still loads and Installed plugins lists the
+// failure. The forest fixture's planted world shows a cedar forest; failing the forest plugin's media affects only it.
+const redPixels = (p: Page) => p.locator('canvas.world-canvas').evaluate((canvas: HTMLCanvasElement) => {
+  const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
+  let count = 0; for (let i = 0; i < data.length; i += 4) if (data[i] > 200 && data[i + 1] < 40 && data[i + 2] < 40) count++;
+  return count;
+});
+test('P10-10 EN: a missing forest picture draws red X placeholders, keeps the map and is listed in Installed plugins', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)));
+  await page.goto('/'); await ready(page);
+  const { worldEpoch } = await state(page);
+  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch=' + worldEpoch, { data: readFileSync(browserFixture('forest') + '.planted') })).ok()).toBe(true);
+  const planted = (await state(page)).terrain.occupants.map((o: any) => o.forest?.definition.recipeId).filter(Boolean);
+  expect(planted.length).toBeGreaterThan(0);
+  await page.route('**/plugins/org.kohsuke.freetrain.land.forest/media/**', route => route.fulfill({ status: 404, body: '' }));
+  await page.reload(); await ready(page);
+  const canvas = page.locator('canvas.world-canvas');
+  await expect(canvas).toHaveAttribute('data-assets', 'ready');
+  // Centre the planted forest (cells 14–15, 12–13; this map's centre column is 15).
+  const forestPoint = await canvas.evaluate((el, w) => { const r = el.getBoundingClientRect(), [x, y] = el.dataset.camera!.split(',').map(Number), z = Number(el.dataset.zoom);
+    return { x: r.x + r.width / 2 + (w.x - x) * z, y: r.y + r.height / 2 + (w.y - y) * z, cx: r.x + r.width / 2, cy: r.y + r.height / 2 }; }, { x: 16 * (15 - 15 + 13), y: 8 * (13 - 0) - 16 });
+  await panMapBy(page, { x: forestPoint.x - forestPoint.cx, y: forestPoint.y - forestPoint.cy });
+  await expect.poll(() => redPixels(page), { message: 'red X placeholders are drawn' }).toBeGreaterThan(100);
+  await page.screenshot({ path: evidence('missing-assets-en-placeholders.png') });
+  const initial = await save(page);
+  await openMenu(page, 'help');
+  await page.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]').click();
+  const plugins = page.getByRole('dialog', { name: en.installedPluginsTitle });
+  const missing = plugins.getByTestId('missing-assets');
+  await expect(missing).toBeVisible();
+  await expect(missing).toContainText(en.pluginsMissingHint);
+  const rows = missing.locator('tbody tr');
+  // The planted forest is listed; other rows are forest-plugin art the page also tried (tool and catalog thumbnails).
+  const listed = await rows.evaluateAll(r => r.map(e => [e.getAttribute('data-missing'), e.getAttribute('data-plugin')]));
+  expect(listed.map(([id]) => id)).toEqual(expect.arrayContaining([...new Set(planted)]));
+  expect(new Set(listed.map(([, plugin]) => plugin))).toEqual(new Set(['org.kohsuke.freetrain.land.forest']));
+  for (const row of await rows.all()) {
+    await expect(row).toHaveAttribute('data-kind', 'picture'); await expect(row).toHaveAttribute('data-reason', 'unavailable');
+    await expect(row).toContainText(en.pluginsMissingPicture); await expect(row).toContainText('exav-stable-bundled');
+    await expect(row).toContainText(en.pluginsMissing_unavailable); await expect(row).toContainText(/\.bmp\.day\.[0-9a-f]{64}\.png/);
+  }
+  await page.screenshot({ path: evidence('missing-assets-en-plugins.png') });
+  await page.keyboard.press('Escape'); await expect(plugins).toBeHidden();
+  // The world is untouched: the forest stays in the save for other browsers and later reloads.
+  await assertExact(await save(page), initial, 'a missing picture never changes the save');
+  // Once the file is served again, a reload draws the real trees and no placeholder.
+  await page.unrouteAll(); await page.reload(); await ready(page);
+  await expect(canvas).toHaveAttribute('data-assets', 'ready');
+  await expect.poll(() => redPixels(page)).toBe(0);
   expect(errors).toEqual([]);
 });

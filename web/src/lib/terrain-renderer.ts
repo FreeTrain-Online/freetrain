@@ -8,7 +8,7 @@ import { terrainLookup, terrainChangedColumns } from './terrain-state.ts';
 // TerraceVoxel.draw and ColorMap. Original authors; LGPL-2.1-or-later.
 import type { Position, TerrainOccupant } from '../generated/contracts.ts';
 import { WorldSpace, move, type Point } from './map-geometry.ts';
-import { RecipeImageCache, RasterCache, creekArtConnection, pixelPhase, type RenderCatalog, type Layer, type Variant, type ReadyScene, type View } from './content-recipes.ts';
+import { RecipeImageCache, RasterCache, creekArtConnection, pixelPhase, placeholderBounds, type RenderCatalog, type Layer, type Variant, type ReadyScene, type View } from './content-recipes.ts';
 import { isTerrainWorld, isMixedWorld, validSnapshot } from './world-identity.ts';
 import { RailwayRenderPlan, pickRailwayLocation, type RailwayTarget, type RailwayPickPolicy } from './railway-renderer.ts';
 import paletteData from './terrain-palettes.json' with { type: 'json' };
@@ -504,6 +504,12 @@ export class TerrainScene {
     if('layer' in op) {
       const l=op.layer,[x,y,z]=l.position,[ax,ay]=l.frame.anchor!,[,,w,h]=l.frame.rectangle!;
       const left=16*(x+y)-ax,top=8*(y-x)-16*z-ay;b={left,top,right:left+w,bottom:top+h};
+      if(this.ready.lacksArt(l)) {
+        // P10-10: the placeholder covers the whole voxel even where the missing sprite would not.
+        const px=16*(x+y),py=8*(y-x)-16*z;
+        b={left:Math.min(b.left,px+placeholderBounds.left),top:Math.min(b.top,py+placeholderBounds.top),
+          right:Math.max(b.right,px+placeholderBounds.right),bottom:Math.max(b.bottom,py+placeholderBounds.bottom)};
+      }
     }else {
       let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
       for(const p of op.points){left=Math.min(left,p.x);top=Math.min(top,p.y);right=Math.max(right,p.x);bottom=Math.max(bottom,p.y);}
@@ -566,7 +572,7 @@ export class TerrainScene {
     return this.paintOperations(ctx,view,width,height,this.operations,clips);
   }
   paintOperations(ctx:CanvasRenderingContext2D,view:View,width:number,height:number,operations:readonly Operation[],clips?:Bounds[]):number {
-    let drawn=0;
+    let drawn=0;const placeholders=new Set<string>();
     ctx.imageSmoothingEnabled=false;
     for(const op of operations) {
       const b=this.operationBounds(op),left=view.x+b.left*view.zoom,top=view.y+b.top*view.zoom,right=view.x+b.right*view.zoom,bottom=view.y+b.bottom*view.zoom;
@@ -574,6 +580,8 @@ export class TerrainScene {
       drawn++;
       if(clips&&!clips.some(c=>right>=c.left&&bottom>=c.top&&left<=c.right&&top<=c.bottom))continue;
       if('layer' in op) {
+        // P10-10: art missing in this browser draws as a red X across the voxel, outside terrain clips.
+        if(this.ready.lacksArt(op.layer)){this.ready.paintPlaceholder(ctx,view,op.layer,placeholders);continue;}
         if(op.terrainMasks&&this.paintMaskedSprite(ctx,view,op))continue;
         if(op.terrainMasks){ctx.save();this.clipTerrain(ctx,op,(x,y)=>({x:view.x+x*view.zoom,y:view.y+y*view.zoom}),width,height);}
         this.ready.paintNormal(ctx,view,op.layer,op.target.kind!=='train');

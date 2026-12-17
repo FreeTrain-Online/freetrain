@@ -193,3 +193,25 @@ Deno.test('variable crop accommodation is bounded, provenance-checked and preser
  const broken=structuredClone(raw),recipe=broken.renderRecipes.find(r=>r.id===s.mixed!.city!.structures[0].definition.recipeId)!;recipe.frames=recipe.frames.filter(f=>!f.key.startsWith('top/'));
  assert.throws(()=>new CityRenderPlan(s,broken,day));
 });
+Deno.test('P10-10: a building whose picture fails to load draws red X placeholders, stays pickable and the rest of the world draws',async()=>{
+ const {missingAssets,MediaLoadError}=await import('../src/lib/missing-assets.ts');
+ const {placeholderColor}=await import('../src/lib/content-recipes.ts');
+ for(const [w,h] of [[40,60],[200,100]] as const){
+  missingAssets.clear();
+  const s=cityScene(w,h),d=fixedDefinitions[0],b=addCity(s,d,10,22),recipe=catalog.renderRecipes.find(r=>r.id===d.reference.recipeId)!;
+  const broken=new Set(recipe.frames.filter(f=>f.status!=='invisible').flatMap(f=>[f.surfaceSet!,f.baseSurfaceSet!]).map(id=>catalog.surfaceSets[id]['spring/day'].image.url));
+  const cache=new RecipeImageCache(async media=>{if(broken.has(media.url))throw new MediaLoadError('decode','corrupt');const x=Object.values(catalog.surfaceSets).flatMap(Object.values).find(x=>x.image.url===media.url)!;return {image:{} as CanvasImageSource,width:x.width,height:x.height};});
+  const scene=await TerrainScene.prepare(s,catalog,cache,day,31);
+  const draws:unknown[]=[],strokes:string[]=[];
+  const ctx=new Proxy({drawImage:(...a:unknown[])=>draws.push(a),strokeStyle:'',stroke(){strokes.push(String(this.strokeStyle));}},{get:(t,k)=>Reflect.get(t,k)??(()=>{})}) as unknown as CanvasRenderingContext2D;
+  const operations=[...scene.viewportOperations({x:0,y:0,zoom:1},4000,4000)].flat();
+  const art=operations.filter(o=>o.target.kind==='building'&&'layer' in o);assert(art.length>0,'The building still has render operations');
+  scene.paintOperations(ctx,{x:0,y:0,zoom:1},1e6,1e6,art);
+  assert.equal(draws.length,0,'The missing art is never drawn');
+  const voxels=new Set(art.map(o=>'layer' in o?o.layer.position.join():''));
+  assert.equal(strokes.length,voxels.size,'One red X per occupied voxel');assert(strokes.every(c=>c===placeholderColor));
+  for(const o of art){assert('layer' in o);const [x,y,z]=o.layer.position;assert.equal(scene.pickOperations({x:16*(x+y)+16,y:8*(y-x)-16*z},view,art)?.id,b.id);}
+  assert(missingAssets.list.length>0&&missingAssets.list.every(e=>e.contributionId===recipe.id&&e.reason==='decode'&&e.kind==='picture'));
+ }
+ missingAssets.clear();
+});

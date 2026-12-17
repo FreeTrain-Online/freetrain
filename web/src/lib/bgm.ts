@@ -23,6 +23,8 @@
 // - Ambient chooses a random piece and loops it for a randomly chosen 2, 3 or 4 minutes, finishing the
 //   current loop period before resting. The next piece differs from the last. Choose track loops indefinitely.
 import { sha256, type RenderCatalog } from './content-recipes.ts';
+import { failureReason, MediaLoadError, missingAssets } from './missing-assets.ts';
+import { bundledPackId } from './object-provenance.ts';
 import { bundledLocalization, contentText } from './content-localization.ts';
 import { matchLocale } from './locale-matching.ts';
 
@@ -115,9 +117,9 @@ export interface MusicPlayerOptions {
   timers?: MusicTimers;
 }
 async function fetchTrack(track: MusicTrack, signal: AbortSignal): Promise<ArrayBuffer> {
-  const response = await fetch(track.url, { signal }); if (!response.ok) throw new Error('Music unavailable');
+  const response = await fetch(track.url, { signal }); if (!response.ok) throw new MediaLoadError('unavailable', 'Music unavailable');
   const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.length !== track.bytes || await sha256(bytes) !== track.sha256) throw new Error('Music hash mismatch');
+  if (bytes.length !== track.bytes || await sha256(bytes) !== track.sha256) throw new MediaLoadError('mismatch', 'Music hash mismatch');
   return bytes.buffer;
 }
 
@@ -191,10 +193,18 @@ export function createMusicPlayer(options: MusicPlayerOptions = {}) {
       if (!data) {
         buffer = undefined;
         const controller = abort = new AbortController();
-        const bytes = await load(track, controller.signal);
+        try {
+          const bytes = await load(track, controller.signal);
+          if (generationAtStart !== generation) return;
+          data = await ctx.decodeAudioData(bytes);
+        } catch (error) {
+          // P10-10: the track stays silent (status "failed") and Installed plugins lists it. A cancelled load is not missing.
+          if (generationAtStart === generation && !controller.signal.aborted)
+            missingAssets.report({ kind: 'sound', packId: bundledPackId, contributionId: track.id, url: track.url, reason: failureReason(error) });
+          throw error;
+        }
         if (generationAtStart !== generation) return;
-        data = await ctx.decodeAudioData(bytes);
-        if (generationAtStart !== generation) return;
+        missingAssets.loaded(track.url);
         buffer = { id: track.id, data };
       }
       const node = ctx.createBufferSource(), region = loopRegion(track);

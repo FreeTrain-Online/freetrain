@@ -9,10 +9,14 @@
   import { bundledIdentity, bundledManifests, bundledPluginRows, initialPluginSort, loadPackCatalog, nextPluginSort,
     packPluginRows, pluginColumns, sortPlugins, type BundledCatalogPlugins, type PluginColumn, type PluginRow } from './lib/content-diagnostics.ts';
   import type { PluginPack } from './lib/optional-content.ts';
+  import { missingAssets, type MissingAsset } from './lib/missing-assets.ts';
   let { locale, packs, onclose }: { locale: Locale; packs: readonly PluginPack[]; onclose: () => void } = $props();
   const text = $derived(messages[locale]);
   let bundled = $state<BundledCatalogPlugins>(), optional = $state<{ pack: PluginPack; rows: PluginRow[] }[]>([]);
   let failed = $state(false), sort = $state(initialPluginSort);
+  // P10-10: media this page could not load. Their objects draw as a red X placeholder; sounds are silent.
+  let missing = $state<readonly MissingAsset[]>([]);
+  $effect(() => missingAssets.subscribe(entries => { missing = entries; }));
   $effect(() => {
     const controller = new AbortController(), selected = packs;
     failed = false;
@@ -82,6 +86,33 @@
       </div>
     {/if}
   </section>
+  {#if missing.length}
+    <section aria-labelledby="missing-assets-title" data-testid="missing-assets">
+      <h3 id="missing-assets-title">{text.pluginsMissingHeading.replace('{count}', missing.length.toLocaleString(locale))}</h3>
+      <p class="hint">{text.pluginsMissingHint}</p>
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="missing-assets-title">
+        <table>
+          <thead><tr>
+            <th scope="col">{text.pluginsMissingKind}</th><th scope="col">{text.pluginColumnSet}</th><th scope="col">{text.pluginColumnId}</th>
+            <th scope="col">{text.pluginsMissingContribution}</th><th scope="col">{text.pluginsMissingFile}</th><th scope="col">{text.pluginsMissingReason}</th>
+          </tr></thead>
+          <tbody>
+            {#each missing as entry (entry.kind + entry.packId + entry.contributionId + entry.url)}
+              <tr data-missing={entry.contributionId} data-plugin={entry.pluginId} data-kind={entry.kind} data-reason={entry.reason}>
+                <td>{entry.kind === 'picture' ? text.pluginsMissingPicture : text.pluginsMissingSound}</td>
+                <td>{entry.packId === 'core' ? text.pluginsMissingCore : entry.packId}</td>
+                <td>{entry.pluginId ? (rows.find(row => row.id === entry.pluginId)?.title ?? entry.pluginId) : ''}</td>
+                <th scope="row">{entry.contributionId}</th>
+                <td class="file">{entry.url.slice(entry.url.lastIndexOf('/') + 1)}</td>
+                <td>{text[`pluginsMissing_${entry.reason}`]}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {/if}
   {#snippet actions()}
     <button class="primary" onclick={onclose}>{text.messageOk}</button>
   {/snippet}
@@ -94,6 +125,8 @@
   .content-set dd { flex: 1 1 0; margin: 0; min-width: 0; text-align: end; }
   .hash { font-family: ui-monospace, monospace; font-size: .85em; overflow-wrap: anywhere; }
   .table-scroll { overflow: auto; max-height: 50vh; border: 1px solid var(--border); }
+  [data-testid='missing-assets'] .table-scroll { max-height: 25vh; }
+  .file { font-family: ui-monospace, monospace; font-size: .85em; }
   table { border-collapse: collapse; width: 100%; }
   th, td { padding: .15rem .4rem; text-align: start; white-space: nowrap; vertical-align: top; }
   thead th { position: sticky; top: 0; background: var(--ui-window-background); }

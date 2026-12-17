@@ -1,6 +1,7 @@
 // ExAV ColorConfigDialog / ColoredTrainCarImpl. Original authors, LGPL-2.1-or-later.
 import type {FleetColorTest} from '../generated/contracts.ts';
-import {type RenderCatalog,type Recipe,RecipeImageCache,runtimeSurfaces} from './content-recipes.ts';
+import {type RenderCatalog,type Recipe,RecipeImageCache,missingArtRecipes,runtimeSurfaces} from './content-recipes.ts';
+import {failureReason,missingAssets} from './missing-assets.ts';
 export const colorTestCarId='{6E5E12DD-69CB-4DF2-B4F0-2BCDA703CBB0}';
 export const defaultTrainColors:FleetColorTest={revision:'0',template:{packId:'exav-stable-bundled',contributionId:'{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1',recipeId:'{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1'},body:'#ff0000',line1:'#0000ff',line2:'#00ff00',line3:'#ffff00'};
 export const rgb=(hex:string)=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
@@ -42,7 +43,12 @@ export class TrainColorCatalog {
   const surfaces={...c.surfaceSets},masks={...c.masks},images=new Map(),frames=original.frames.map(f=>({...f,pictureId:picture.id,masks:{...f.masks}}));
   const colors=[config.body,config.line1,config.line2,config.line3];
   for(const variant of picture.variants)for(const light of ['day','night'] as const){
-   const key=`${variant.season}/${light}`,media=variant[light].image,raw=await this.cache.get(media);
+   const key=`${variant.season}/${light}`,media=variant[light].image;
+   let raw;try{raw=await this.cache.get(media);}catch(error){
+    // P10-10: a missing template draws the colour-test car as the missing-art placeholder, never as the uncoloured car.
+    missingAssets.report({kind:'picture',packId:c.packId,pluginId:c.contributions?.find(d=>d.id===picture.id)?.pluginId,contributionId:picture.id,url:media.url,reason:failureReason(error)});
+    return {...c,[missingArtRecipes]:new Set([...(c[missingArtRecipes]??[]),original.id])};
+   }
    const canvas=new OffscreenCanvas(raw.width,raw.height),ctx=canvas.getContext('2d')!;ctx.drawImage(raw.image,0,0);
    const data=ctx.getImageData(0,0,raw.width,raw.height);recolorPixels(data.data,colors,light==='night');ctx.putImageData(data,0,0);
    const surface=`local-color-test/${key}`;surfaces[surface]={[key]:{image:media,width:raw.width,height:raw.height,sourcePath:variant[light].path}};

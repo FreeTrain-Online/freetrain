@@ -26,6 +26,7 @@
 import type { CommandPayload, Position } from '../generated/contracts.ts';
 import type { ReadState } from './session-client.ts';
 import { sha256 } from './content-recipes.ts';
+import { failureReason, MediaLoadError, missingAssets } from './missing-assets.ts';
 
 // Owner direction 15 December 2026: a local effects volume beside the music's (ExAV had none), default full,
 // for the three effects and the departure bells, with the music slider's squared curve.
@@ -198,9 +199,9 @@ export function createWebAudioOutput(options: {
   const available = !!options.context || typeof globalThis.AudioContext === 'function';
   const hidden = options.hidden ?? (() => document.hidden);
   const load = options.load ?? (async (clip: EffectClip) => {
-    const response = await fetch(clip.url); if (!response.ok) throw new Error('Effect sound unavailable');
+    const response = await fetch(clip.url); if (!response.ok) throw new MediaLoadError('unavailable', 'Effect sound unavailable');
     const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.length !== clip.bytes || await sha256(bytes) !== clip.sha256) throw new Error('Effect sound hash mismatch');
+    if (bytes.length !== clip.bytes || await sha256(bytes) !== clip.sha256) throw new MediaLoadError('mismatch', 'Effect sound hash mismatch');
     return bytes.buffer;
   });
   let context: AudioContext | undefined, gain: GainNode | undefined, enabled = false, loading: Promise<void> | undefined, failed = false;
@@ -223,9 +224,15 @@ export function createWebAudioOutput(options: {
       } catch { context = undefined; gain = undefined; enabled = false; failed = true; return false; }
       void context.resume().catch(() => { failed = true; });
       const current = context;
+      // P10-10: each clip loads on its own; a failed one plays as silence and Installed plugins lists it.
       loading ??= Promise.all((Object.keys(effectClips) as EffectId[]).map(async id => {
-        const buffer = await current.decodeAudioData(await load(effectClips[id]));
-        if (context === current) buffers.set(id, buffer);
+        try {
+          const buffer = await current.decodeAudioData(await load(effectClips[id]));
+          if (context === current) { buffers.set(id, buffer); missingAssets.loaded(effectClips[id].url); }
+        } catch (error) {
+          if (context === current) missingAssets.report({ kind: 'sound', packId: 'core', contributionId: id, url: effectClips[id].url, reason: failureReason(error) });
+          throw error;
+        }
       })).then(() => {}, () => { failed = true; loading = undefined; });
       return true;
     },

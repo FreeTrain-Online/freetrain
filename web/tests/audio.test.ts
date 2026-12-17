@@ -115,3 +115,24 @@ Deno.test('departure envelopes validate exact counters, epoch, ordinal, selected
     {effectOrdinal:-1},{effectOrdinal:4096},{bell:{packId:'x',contributionId:'y'}},{location:{x:1.5,y:15,z:2}},
     {eventId:'invented'}, {trainId:'9223372036854775808'}])assert.throws(()=>parseMessage(JSON.stringify({...departure(),...patch})));
 });
+
+Deno.test('P10-10: a departure bell that fails verification or decoding is silent and listed, and sound stays on', async () => {
+  const { missingAssets, MediaLoadError } = await import('../src/lib/missing-assets.ts');
+  missingAssets.clear();
+  let reject: Error | undefined;
+  const urls: string[] = [];
+  const media = { src: '', currentTime: 0, preload: '', play() { urls.push(this.src); return reject && this.src === '/bell.wav' ? Promise.reject(reject) : Promise.resolve(); }, pause() {} };
+  let verify: Error | undefined;
+  const audio = createBrowserAudio(() => media as unknown as HTMLAudioElement, () => false, () => true,
+    async () => ({ url: '/bell.wav', bytes: 1, sha256: 'x', pluginId: 'bells' }), async () => { if (verify) throw verify; });
+  await audio.enable();
+  verify = new MediaLoadError('mismatch', 'hash');
+  await audio.event(departure('20'), '1');
+  assert.deepEqual(urls, ['/assets/station.wav']);
+  assert.deepEqual(missingAssets.list.map(e => [e.kind, e.contributionId, e.pluginId, e.url, e.reason]), [['sound', 'selected', 'bells', '/bell.wav', 'mismatch']]);
+  verify = undefined; reject = new DOMException('unsupported', 'NotSupportedError'); missingAssets.clear();
+  await audio.event(departure('21'), '1');
+  assert.equal(audio.enabled, true, 'a broken bell does not switch sound off');
+  assert.deepEqual(missingAssets.list.map(e => e.reason), ['decode']);
+  missingAssets.clear(); audio.dispose();
+});

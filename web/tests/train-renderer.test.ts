@@ -124,6 +124,12 @@ Deno.test('offscreen and height-cut cars preflight exact recipes/variants and im
  const missing=structuredClone(catalog),recipe=missing.renderRecipes.find(r=>r.id===id)!;
  for(const f of recipe.frames)delete f.masks!['spring/day'];
  await assert.rejects(()=>TerrainScene.prepare(s,missing,cache(),day,1),/Car variant unavailable/);
+ // P10-10 (owner direction, 17 December): an image failure never fails the world; the car draws as the red X placeholder.
+ const {missingAssets}=await import('../src/lib/missing-assets.ts');missingAssets.clear();
  const broken=new RecipeImageCache(()=>Promise.reject(new Error('missing sheet')));
- await assert.rejects(()=>TerrainScene.prepare(s,catalog,broken,day,5),/missing sheet/);assert.equal(JSON.stringify(s),before);
+ const scene=await TerrainScene.prepare(s,catalog,broken,day,5);assert.equal(JSON.stringify(s),before);
+ const ops=[...scene.viewportOperations({x:0,y:0,zoom:1},8000,8000)].flat(),cars=ops.filter(o=>o.target.kind==='train'&&'layer' in o);
+ assert(cars.length>0);const draws:unknown[]=[];let strokes=0;
+ scene.paintOperations(new Proxy({drawImage:(...a:unknown[])=>draws.push(a),stroke:()=>{strokes++;}},{get:(t,k)=>Reflect.get(t,k)??(()=>{})}) as unknown as CanvasRenderingContext2D,{x:0,y:0,zoom:1},1e6,1e6,cars);
+ assert.equal(draws.length,0);assert(strokes>0,'Placeholders are drawn');assert(missingAssets.list.some(e=>e.contributionId===id&&e.kind==='picture'));missingAssets.clear();
 });

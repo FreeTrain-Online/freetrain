@@ -1,4 +1,5 @@
-import { RecipeImageCache, RasterCache, instantiate, traversal, composeTrain, validateCatalog, halfBlend, type RenderCatalog, type Recipe } from '../src/lib/content-recipes.ts';
+import { RecipeImageCache, RasterCache, instantiate, traversal, composeTrain, validateCatalog, halfBlend, missingArtRecipes, placeholderColor, type RenderCatalog, type Recipe } from '../src/lib/content-recipes.ts';
+import { MediaLoadError, missingAssets } from '../src/lib/missing-assets.ts';
 import { objectOrigin } from '../src/lib/object-provenance.ts';
 import { catalogItems } from '../src/lib/building-catalog.ts';
 import stationaryTypes from '../src/generated/stationary-types.json' with { type: 'json' };
@@ -89,6 +90,62 @@ Deno.test('asset readiness deduplicates concurrent decodes and evicts failures f
   await Promise.all([cache.get(media),cache.get(media)]);assert(attempts===2);
 });
 
+/** A 2D context stub recording sprite draws and the strokes' style and segment ends. */
+function recordingContext() {
+  const sprites:unknown[][]=[],strokes:{style:string;points:[number,number][]}[]=[];let points:[number,number][]=[];
+  const ctx={imageSmoothingEnabled:true,strokeStyle:'',lineWidth:1,lineJoin:'',lineCap:'',drawImage:(...args:unknown[])=>sprites.push(args),
+    save(){},restore(){},beginPath(){points=[];},closePath(){},moveTo(x:number,y:number){points.push([x,y]);},lineTo(x:number,y:number){points.push([x,y]);},
+    stroke(){strokes.push({style:String(ctx.strokeStyle),points});}};
+  return {ctx:ctx as unknown as CanvasRenderingContext2D,sprites,strokes};
+}
+Deno.test('P10-10: missing media draws a red X placeholder per object voxel, stays pickable and is reported once',async()=>{
+  missingAssets.clear();
+  const variant={season:'spring',night:false} as const,key='spring/day',view={x:0,y:0,zoom:1};
+  const road=byHandler('road'),fence=byHandler('fence');
+  const roadLayers=instantiate(road,'road-1',[0,0,0]),fenceLayers=instantiate(fence,'fence-1',[1,0,0]);
+  const broken=roadLayers[0].frame.surfaceSet!,brokenUrl=c.surfaceSets[broken][key].image.url;
+  assert(fenceLayers.every(l=>l.frame.surfaceSet!==broken&&l.frame.baseSurfaceSet!==broken),'Fixture recipes share no surface');
+  const requests:string[]=[];
+  const cache=new RecipeImageCache(async media=>{
+    requests.push(media.url);
+    if(media.url===brokenUrl)throw new MediaLoadError('unavailable','404');
+    const b=Object.values(c.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;
+    return {image:{} as CanvasImageSource,width:b.width,height:b.height};
+  });
+  const road2=instantiate(road,'road-2',[2,0,0]),layers=[...roadLayers,...road2,...fenceLayers];
+  const scene=await cache.ready(c,layers,variant);
+  assert(scene.layers===layers,'Every layer is kept');
+  assert(scene.placeholders.has(road.id)&&scene.lacksArt(roadLayers[0])&&!scene.lacksArt(fenceLayers[0]));
+  // The road's art is never drawn; each road voxel gets one red X however many frames it has, and the fence draws normally.
+  const drawn=recordingContext();
+  scene.draw(drawn.ctx,view,{kind:'normal'},traversal(layers));
+  equal(drawn.sprites.length,fenceLayers.length);
+  equal(drawn.strokes.length,new Set([...roadLayers,...road2].map(l=>l.entityId+l.position.join())).size);
+  assert(drawn.strokes.every(s=>s.style===placeholderColor));
+  // A voxel's hexagon (16,-16)…(0,-8) from its projected point, then the X's two diagonals through the voxel centre (16,0).
+  const [x,y,z]=roadLayers[0].position,ox=16*(x+y),oy=8*(y-x)-16*z;
+  const expected=[[16,-16],[32,-8],[32,8],[16,16],[0,8],[0,-8],[0,-8],[32,8],[32,-8],[0,8]].map(([px,py])=>[ox+px,oy+py]);
+  assert(drawn.strokes.some(s=>JSON.stringify(s.points)===JSON.stringify(expected)),'The voxel outline and X');
+  const single=recordingContext();scene.paintNormal(single.ctx,view,roadLayers[0]);equal([single.sprites.length,single.strokes.length],[0,1]);
+  // The placeholder picks like the object: inside the voxel's hexagon, not outside it.
+  equal(scene.pick(ox+16,oy,view,traversal(roadLayers))?.entityId,'road-1');
+  assert(!scene.pick(ox+1,oy-15,view,traversal([roadLayers[0]])));
+  equal(missingAssets.list,[{kind:'picture',packId:c.packId,pluginId:road.pluginId,contributionId:road.id,url:brokenUrl,reason:'unavailable'}]);
+  // Scenes are prepared per publication: the failure is remembered, not refetched.
+  const count=requests.filter(u=>u===brokenUrl).length;
+  await cache.ready(c,layers,variant);equal(requests.filter(u=>u===brokenUrl).length,count);
+  // A derived catalog can name a recipe it cannot draw (the colour-test car without its template).
+  const derived={...c,[missingArtRecipes]:new Set([fence.id])};
+  assert((await cache.ready(derived,fenceLayers,variant)).lacksArt(fenceLayers[0]));
+  // An extent that differs from the catalog is a mismatch, also a placeholder.
+  missingAssets.clear();
+  const wrong=new RecipeImageCache(async()=>({image:{} as CanvasImageSource,width:1,height:1}));
+  assert((await wrong.ready(c,fenceLayers,variant)).lacksArt(fenceLayers[0]));
+  assert(missingAssets.list.length>0&&missingAssets.list.every(e=>e.reason==='mismatch'&&e.contributionId===fence.id));
+  // A new cache (new world or catalog) retries, and a success clears the entry.
+  const healed=new RecipeImageCache(async media=>{const b=Object.values(c.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;return {image:{} as CanvasImageSource,width:b.width,height:b.height};});
+  assert(!(await healed.ready(c,fenceLayers,variant)).lacksArt(fenceLayers[0]));equal(missingAssets.list,[]);
+});
 function withCanvases(run:(canvases:{width:number;height:number}[])=>Promise<void>|void) {
   const descriptor=Object.getOwnPropertyDescriptor(globalThis,'OffscreenCanvas'),canvases:{width:number;height:number}[]=[];
   const context=()=>{let scale=1;return new Proxy({setTransform:(a:number)=>{scale=a;},getTransform:()=>({a:scale})},{get:(t,k)=>Reflect.get(t,k)??(()=>{})}) as unknown as CanvasRenderingContext2D;};

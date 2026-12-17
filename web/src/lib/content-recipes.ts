@@ -1,4 +1,5 @@
 /** Stable content rendering independent of gameplay/profile activation. */
+import { failureReason, MediaLoadError, missingAssets } from './missing-assets.ts';
 export type Vec3 = [number, number, number];
 export interface Media { url: string; sha256: string; bytes: number }
 export interface Frame {
@@ -13,8 +14,11 @@ export interface Recipe {
 }
 export interface Binding { image: Media; width: number; height: number; sourcePath: string }
 export const runtimeSurfaces=Symbol('runtimeSurfaces');
+/** Recipes a derived catalog already knows it cannot draw (P10-10); every scene draws them as placeholders. */
+export const missingArtRecipes=Symbol('missingArtRecipes');
 export interface RenderCatalog {
   [runtimeSurfaces]?:Map<string,SpriteImage>;
+  [missingArtRecipes]?:ReadonlySet<string>;
   pictures?:{id:string;variants:{season:string;day:{image:Media;path:string};night:{image:Media;path:string}}[]}[];
   schemaVersion: number; packId: string; version: string;
   source: { revision: string };
@@ -76,12 +80,13 @@ export interface SpriteImage { image: CanvasImageSource; width:number; height:nu
 export type Decoder = (media:Media)=>Promise<SpriteImage>;
 async function browserDecode(media:Media):Promise<SpriteImage> {
   safeMedia(media);
-  const response=await fetch(media.url); if(!response.ok) throw new Error('Bundled image unavailable: '+media.url);
+  const response=await fetch(media.url); if(!response.ok) throw new MediaLoadError('unavailable','Bundled image unavailable: '+media.url);
   const bytes=new Uint8Array(await response.arrayBuffer());
-  if(bytes.length!==media.bytes || await sha256(bytes)!==media.sha256) throw new Error('Bundled image hash mismatch');
+  if(bytes.length!==media.bytes || await sha256(bytes)!==media.sha256) throw new MediaLoadError('mismatch','Bundled image hash mismatch');
   const url=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
   try {
-    const image=new Image(); image.src=url; await image.decode();
+    const image=new Image(); image.src=url;
+    try { await image.decode(); } catch { throw new MediaLoadError('decode','Bundled image decode failed: '+media.url); }
     return {image,width:image.naturalWidth,height:image.naturalHeight};
   } finally { URL.revokeObjectURL(url); }
 }
@@ -106,10 +111,20 @@ export class RasterCache {
     this.rasters.set(key,{image,bytes});this.bytes+=bytes;return image;
   }
 }
-/** Concurrent requests share a decode; failed loads can be retried. Owned by a
- * catalog consumer, so a replaced world/catalog cannot reuse stale readiness. */
+/** Concurrent requests share a decode; failed get() loads can be retried. Owned by a
+ * catalog consumer, so a replaced world/catalog cannot reuse stale readiness.
+ *
+ * P10-10: ready() never fails a scene for missing media. When a surface cannot be
+ * loaded, every recipe (contribution) that uses it is drawn as a placeholder, a red
+ * X across each voxel the object occupies (owner direction, 17 December). The
+ * object stays pickable, and the failure is reported to missingAssets for
+ * Help → Installed plugins. ExAV throws from the first draw instead
+ * (BitmapSurfaceLoader.load, see missing-assets.ts). The failure is remembered for
+ * this cache's lifetime, so scenes prepared per publication do not refetch it; a
+ * new world or catalog makes a new cache and retries. */
 export class RecipeImageCache {
   private pending=new Map<string,Promise<SpriteImage>>();
+  private missing=new Map<string,unknown>();
   /** Scaled sprite crops at subpixel phases, shared by every ReadyScene made
    * here. Each publication prepares a new scene; sharing keeps the crops it
    * would otherwise rasterize again on its first frames. Keys carry image
@@ -120,7 +135,7 @@ export class RecipeImageCache {
     safeMedia(media); const key=media.url+'#'+media.sha256;
     let promise=this.pending.get(key);
     if(!promise) {
-      promise=this.decode(media).catch(error=>{this.pending.delete(key);throw error;});
+      promise=this.decode(media).then(image=>{missingAssets.loaded(media.url);return image;},error=>{this.pending.delete(key);throw error;});
       this.pending.set(key,promise);
     }
     return promise;
@@ -135,12 +150,34 @@ export class RecipeImageCache {
       surfaces.add(frame.surfaceSet!);
       if(frame.baseSurfaceSet!==undefined)surfaces.add(frame.baseSurfaceSet);
     }
+    const failed=new Map<string,unknown>();
     await Promise.all([...surfaces].map(async id=>{
-      const binding=catalog.surfaceSets[id][key], loaded=catalog[runtimeSurfaces]?.get(`${id}/${key}`)??await this.get(binding.image);
-      if(loaded.width!==binding.width || loaded.height!==binding.height) throw new Error('Bundled image extent mismatch');
-      images.set(id,loaded);
+      const binding=catalog.surfaceSets[id][key], runtime=catalog[runtimeSurfaces]?.get(`${id}/${key}`);
+      const mediaKey=binding.image.url+'#'+binding.image.sha256;
+      if(!runtime&&this.missing.has(mediaKey)){failed.set(id,this.missing.get(mediaKey));return;}
+      try {
+        const loaded=runtime??await this.get(binding.image);
+        if(loaded.width!==binding.width || loaded.height!==binding.height) throw new MediaLoadError('mismatch','Bundled image extent mismatch');
+        images.set(id,loaded);
+      } catch(error) {
+        if(!runtime)this.missing.set(mediaKey,error);
+        failed.set(id,error);
+      }
     }));
-    return new ReadyScene(catalog,layers,variant,images,this.crops);
+    const placeholders=new Set(catalog[missingArtRecipes]);
+    if(failed.size) {
+      const recipes=new Map(catalog.renderRecipes.map(r=>[r.id,r]));
+      for(const {frame,recipeId} of layers) {
+        if(frame.status==='invisible'||!frame.masks?.[key])continue;
+        for(const id of new Set([frame.surfaceSet!,frame.baseSurfaceSet!])) {
+          if(!failed.has(id))continue;
+          placeholders.add(recipeId);
+          missingAssets.report({kind:'picture',packId:catalog.packId,pluginId:recipes.get(recipeId)?.pluginId,contributionId:recipeId,
+            url:catalog.surfaceSets[id][key].image.url,reason:failureReason(failed.get(id))});
+        }
+      }
+    }
+    return new ReadyScene(catalog,layers,variant,images,this.crops,placeholders);
   }
 }
 export interface RecipeOptions { height?:number; angle?:number; slope?:number; selectors?:Record<string,number|boolean> }
@@ -211,10 +248,39 @@ export function pixelPhase(p:number):[whole:number,phase:number] {
   const whole=Math.floor(p+1e-7);return [whole,Math.max(0,Math.round((p-whole)*1e7)/1e7)];
 }
 const imageIds=new WeakMap<object,number>();let nextImageId=0;
+/** P10-10 placeholder for art the browser lacks: the outline of the voxel's projected cube with a red X
+ * across it. A layer at (x,y,z) projects to 16(x+y), 8(y−x)−16z, and its ground diamond is centred 16,8
+ * from there, so the cube spans 32×32 starting 16 px above that point. */
+export const placeholderColor='#e00000';
+const placeholderOutline:readonly (readonly [number,number])[]=[[16,-16],[32,-8],[32,8],[16,16],[0,8],[0,-8]];
+/** The placeholder's extent relative to the layer's projected point. */
+export const placeholderBounds={left:0,top:-16,right:32,bottom:16};
+function voxelOrigin(l:Layer,view:View) {
+  const [x,y,z]=l.position;return {x:view.x+16*(x+y)*view.zoom,y:view.y+(8*(y-x)-16*z)*view.zoom};
+}
 export class ReadyScene {
   private normalImages=new Map<string,CanvasImageSource>();
   private frameKeys=new WeakMap<object,string>();
-  constructor(private catalog:RenderCatalog, readonly layers:readonly Layer[], readonly variant:Variant, private images:Map<string,SpriteImage>,private crops=new RasterCache()) {}
+  constructor(private catalog:RenderCatalog, readonly layers:readonly Layer[], readonly variant:Variant, private images:Map<string,SpriteImage>,private crops=new RasterCache(),
+    /** Recipes whose media failed (P10-10): their layers draw and pick as placeholders. */
+    readonly placeholders:ReadonlySet<string>=new Set()) {}
+  /** True when the layer's art is missing in this browser and it draws as a placeholder. */
+  lacksArt(l:Layer):boolean {return this.placeholders.size>0&&this.placeholders.has(l.recipeId);}
+  /** Draws the placeholder for a layer's voxel. With `seen`, an object's voxel is drawn once per pass,
+   * however many frames it has there. */
+  paintPlaceholder(ctx:CanvasRenderingContext2D,view:View,l:Layer,seen?:Set<string>) {
+    if(seen){const key=l.entityId+'|'+l.position.join(',');if(seen.has(key))return;seen.add(key);}
+    const o=voxelOrigin(l,view),at=([px,py]:readonly [number,number]):[number,number]=>[o.x+px*view.zoom,o.y+py*view.zoom];
+    ctx.save();ctx.strokeStyle=placeholderColor;ctx.lineWidth=Math.max(1,1.5*view.zoom);ctx.lineJoin='round';ctx.lineCap='round';
+    ctx.beginPath();placeholderOutline.forEach((p,i)=>i?ctx.lineTo(...at(p)):ctx.moveTo(...at(p)));ctx.closePath();
+    ctx.moveTo(...at([0,-8]));ctx.lineTo(...at([32,8]));ctx.moveTo(...at([32,-8]));ctx.lineTo(...at([0,8]));
+    ctx.stroke();ctx.restore();
+  }
+  /** Hit test inside the placeholder's hexagon. */
+  private hitsPlaceholder(x:number,y:number,view:View,l:Layer):boolean {
+    const o=voxelOrigin(l,view),px=(x-o.x)/view.zoom,py=(y-o.y)/view.zoom;
+    return px>=0&&px<=32&&Math.abs(py)<=8+(16-Math.abs(px-16))/2;
+  }
   private normalImage(id:string):CanvasImageSource {
     let image=this.normalImages.get(id);
     if(!image){image=this.images.get(id)?.image;if(!image)throw new Error('Scene assets not ready');this.normalImages.set(id,image);}
@@ -238,6 +304,7 @@ export class ReadyScene {
     paint.imageSmoothingEnabled=false;paint.drawImage(this.normalImage(l.frame.surfaceSet!),sx,sy,w,h,fx,fy,w*scale,h*scale);
   }
   paintNormal(ctx:CanvasRenderingContext2D,view:View,l:Layer,pixelStable=false) {
+    if(this.lacksArt(l)){this.paintPlaceholder(ctx,view,l);return;}
     const f=l.frame,image=this.normalImage(f.surfaceSet!);
     const [x,y,z]=l.position,[ax,ay]=f.anchor!,[sx,sy,w,h]=f.rectangle!;
     const left=view.x+(16*(x+y)-ax)*view.zoom,top=view.y+(8*(y-x)-16*z-ay)*view.zoom;
@@ -254,9 +321,10 @@ export class ReadyScene {
   }
   draw(ctx:CanvasRenderingContext2D,view:View, effect:DrawEffect={kind:'normal'}, ordered=traversal(this.layers,view.heightCut)) {
     if(!Number.isFinite(view.zoom)||view.zoom<=0) throw new Error('Invalid sprite zoom');
-    const key=variantKey(this.variant); ctx.imageSmoothingEnabled=false;
+    const key=variantKey(this.variant), seen=new Set<string>(); ctx.imageSmoothingEnabled=false;
     for(const l of ordered) {
       const f=l.frame; if(!f.masks?.[key]) continue;
+      if(this.lacksArt(l)){this.paintPlaceholder(ctx,view,l,seen);continue;}
       const [sx,sy,w,h]=f.rectangle!,p=placement(l,view), binding=this.catalog.surfaceSets[effect.kind==='normal'?f.surfaceSet!:(f.baseSurfaceSet??f.surfaceSet!)][key];
       const image=this.images.get(effect.kind==='normal'?f.surfaceSet!:(f.baseSurfaceSet??f.surfaceSet!)); if(!image) throw new Error('Scene assets not ready');
       if(effect.kind==='normal') {
@@ -284,6 +352,7 @@ export class ReadyScene {
     const key=variantKey(this.variant);
     for(let i=ordered.length-1;i>=0;i--) {
       const l=ordered[i],f=l.frame,mask=f.masks?.[key]; if(!mask) continue;
+      if(this.lacksArt(l)){if(this.hitsPlaceholder(x,y,view,l))return l;continue;}
       const p=placement(l,view),ix=Math.floor((x-p.x)/view.zoom),iy=Math.floor((y-p.y)/view.zoom);
       if(ix>=0 && iy>=0 && this.catalog.masks[mask][iy]?.[ix]==='1') return l;
     }

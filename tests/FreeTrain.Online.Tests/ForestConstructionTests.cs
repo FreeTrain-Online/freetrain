@@ -149,6 +149,7 @@ public class ForestConstructionTests
         var removed=Apply(after,StaticGroundConstruction.Preview(Capture(after),P,new(15,13,2),"removeCover",null));Reopen(removed);
         var path=Environment.GetEnvironmentVariable("FREETRAIN_FOREST_OUTPUT");if(path==null)return;
         File.WriteAllBytes(path,SaveCodec.Write(s));var options=WireJson.CreateOptions();
+        File.WriteAllBytes(path+".planted",SaveCodec.Write(after)); // P10-10: a world with a visible forest.
         void Write(string suffix,WireMessage value)=>File.WriteAllText(path+suffix,JsonSerializer.Serialize(value,options));
         Write(".before.json",before);Write(".snapshot.json",MixedWire.Snapshot(after,1));Write(".delta.json",StateDifference.Between(before,MixedWire.Snapshot(after,1)));
         Write(".removed.json",MixedWire.Snapshot(removed,1));Write(".removed.delta.json",StateDifference.Between(MixedWire.Snapshot(after,1),MixedWire.Snapshot(removed,1)));

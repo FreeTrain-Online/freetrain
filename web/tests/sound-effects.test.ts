@@ -245,3 +245,16 @@ Deno.test('the served effect files are the pinned ExAV bytes', async () => {
     assert.deepEqual([bytes.length, digest], [clip.bytes, clip.sha256], id);
   }
 });
+
+Deno.test('P10-10: a missing effect clip is silent and listed while the other clips still play', async () => {
+  const { missingAssets, MediaLoadError } = await import('../src/lib/missing-assets.ts');
+  missingAssets.clear();
+  const context = new FakeContext();
+  const output = createWebAudioOutput({ context: () => context as unknown as AudioContext, hidden: () => false,
+    load: async clip => { if (clip.url === effectClips.train.url) throw new MediaLoadError('unavailable', '404'); return new ArrayBuffer(clip.bytes); } });
+  output.enable(); await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(output.play('train', 0), null, 'the missing clip plays as silence');
+  assert.notEqual(output.play('construction', 0), null, 'the others still play');
+  assert.deepEqual(missingAssets.list, [{ kind: 'sound', packId: 'core', contributionId: 'train', url: effectClips.train.url, reason: 'unavailable' }]);
+  output.dispose(); missingAssets.clear();
+});
