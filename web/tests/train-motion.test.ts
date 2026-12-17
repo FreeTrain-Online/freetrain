@@ -34,6 +34,26 @@ Deno.test('committed coalesced moves replay each car at native duration through 
  assert.deepEqual(player.sample(10+3*duration+trainMotionBufferMs),[]);assert.deepEqual(player.sample(10000),[]);assert.equal(JSON.stringify(b),bytes);
  }
 });
+Deno.test('completed train poses cover a retained scene until its replacement is ready',()=>{
+ const player=new TrainMotionPlayer(),a=initial();a.playbackRate=1;
+ const b=advance(a);player.update(a,0);player.update(b,10);
+ const held=player.sample(310,true);
+ assert.equal(held.length,3);assert(held.every(car=>car.progress===1));
+ assert(!player.hasActiveTravel,'a held pose should not schedule animation frames');
+ assert.deepEqual(player.sample(1000,true),held,'finished cars disappeared while the raster was stale');
+ const stop=structuredClone(b);
+ stop.trainMotion={sequence:'2',reset:false,steps:[{...b.trainMotion!.steps[0],sequence:'2',cars:[]}]};
+ const stopped=new TrainMotionPlayer();stopped.update(a,0);stopped.update(b,10);stopped.sample(310,true);
+ stopped.update(stop,320);assert.deepEqual(stopped.sample(321,true),held,'a nonmoving step exposed the old raster');
+ const c=advance(b);player.update(c,1010);
+ const moving=player.sample(1011,true);
+ assert.equal(moving.length,3);assert.deepEqual(moving[0].from,held[0].to);
+ assert.deepEqual(player.sample(10000,false),[],'finished cars remained after the new raster settled');
+ assert.deepEqual(player.sample(10001,true),[],'settled cars were restored after release');
+ const withdrawn=structuredClone(b);withdrawn.mixed!.fleet!.trains=[];
+ const other=new TrainMotionPlayer();other.update(a,0);other.update(b,10);other.sample(310,true);
+ other.update(withdrawn,320);assert.deepEqual(other.sample(321,true),[],'withdrawn cars remained over the raster');
+});
 Deno.test('Fast uses committed poses, clears queued animation, and resumes smoothing after returning to Normal',()=>{
  const player=new TrainMotionPlayer(),a=initial();a.playbackRate=1;
  player.update(a,0);const b=advance(a);player.update(b,10);assert.equal(player.sample(20).length,3);

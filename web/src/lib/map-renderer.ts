@@ -6,7 +6,7 @@ import {thinPlatformGhost} from './thin-platform-edit.ts';
 import {fixedCityDefinitions} from './fixed-city-edit.ts';
 import {stationDefinitions} from './station-building-edit.ts';
 import {TrainColorCatalog} from './train-colors.ts';
-import { TrainMotionPlayer } from './train-motion.ts';
+import { TrainMotionPlayer, type MovingCar } from './train-motion.ts';
 import { TrainCompositor } from './train-compositor.ts';
 import { crossingFlash, isCrossing } from './crossing-art.ts';
 import { terrainCornerPoint } from './terrain-edit.ts';
@@ -50,6 +50,7 @@ export class MapRenderer {
   private visualKey='';
   private visualRevision=0;
   private motion=new TrainMotionPlayer();
+  private lastMoving=new Map<string,MovingCar>();
   private compositor=new TrainCompositor();
   private renderCatalog?:RenderCatalog;
   private stationGhostKey='';
@@ -59,7 +60,7 @@ export class MapRenderer {
   private roadGhostKey='';
   private roadGhost?:Awaited<ReturnType<RecipeImageCache['ready']>>;
   private motionPainted=false;
-  resetTrainMotion() {this.motion.reset();this.motionPainted=false;}
+  resetTrainMotion() {this.motion.reset();this.lastMoving.clear();this.motionPainted=false;}
   resumeTrainMotion(now:number) {this.motion.resume(now);this.motionPainted=false;}
   private items: Item[]=[];
   private hits: { item: Item; x: number; y: number }[]=[];
@@ -81,6 +82,7 @@ export class MapRenderer {
   private terrainView?:{x:number;y:number;zoom:number};
   constructor(private canvas: HTMLCanvasElement, private images: Map<string, HTMLImageElement>,private invalidate=()=>{}) {}
   setRead(read: ReadState) {
+    if(this.read&&this.read.worldEpoch!==read.worldEpoch)this.lastMoving.clear();
     this.motion.update(read,performance.now());
     this.read=read;
     const closedCrossing=read.mixed?.voxels.some(v=>{
@@ -172,7 +174,8 @@ export class MapRenderer {
       this.needsFrame=progressive?.pending??false;
       // The previous scene stays usable while replacement assets/raster work
       // finish. Expose completion separately from retained-buffer readiness.
-      this.canvas.dataset.presentation=this.terrainPreparedKey===key&&(progressive?progressive.settled:true)?'ready':'pending';
+      const presentationReady=this.terrainPreparedKey===key&&(progressive?progressive.settled:true);
+      this.canvas.dataset.presentation=presentationReady?'ready':'pending';
       if(this.canvas.dataset.presentation==='ready')this.canvas.dataset.renderRevision=read.revision;
       this.canvas.dataset.refinement=progressive?.pending?'pending':'ready';
       this.canvas.dataset.terrainUpdate=progressive?.updateKind??'full';
@@ -184,8 +187,16 @@ export class MapRenderer {
       if(this.demoRailway){this.canvas.dataset.demoLoop=String(demoLoop.length);this.canvas.dataset.demoTrain=JSON.stringify(demoCar(options.demoTime!,0));}
       this.motion.setEnabled(options.smoothTrains!==false);
       // The heatmap hides trains with every other structure.
-      const moving=landValues?[]:this.motion.sample(options.motionTime??performance.now());
-      this.needsFrame ||= moving.length>0;
+      // A completed route still covers its old raster car until the matching
+      // scene is visible. Otherwise the old car flashes back when the queue drains.
+      const sampled=landValues?[]:this.motion.sample(options.motionTime??performance.now(),!presentationReady);
+      const moving=[...sampled];
+      if(!presentationReady&&!landValues&&!read.paused&&(read.playbackRate??1)<=1&&options.smoothTrains!==false) {
+        const present=new Set(sampled.map(car=>car.carId));
+        const inside=new Set(read.mixed?.fleet?.trains.flatMap(train=>train.cars.filter(car=>car.state.kind==='inside').map(car=>car.id)));
+        for(const [id,car] of this.lastMoving)if(!present.has(id)&&inside.has(id))moving.push(car);
+      }
+      this.needsFrame ||= !landValues&&this.motion.hasActiveTravel;
       const completed=this.terrainViewport?.presentation??{scene:this.terrainScene,operations:this.terrainScene.operations};
       this.motionPainted=false;
       if(this.renderCatalog&&moving.length) {
@@ -193,6 +204,7 @@ export class MapRenderer {
         this.motionPainted=stats.cars>0;
         this.canvas.dataset.movingCars=String(stats.cars);this.canvas.dataset.motionOperations=String(stats.operations);
       }else {this.canvas.dataset.movingCars='0';this.canvas.dataset.motionOperations='0';}
+      this.lastMoving=new Map((this.motionPainted?moving:[]).map(car=>[car.carId,car]));
       this.canvas.dataset.trainMotion=this.motionPainted?'smooth':'discrete';
       this.canvas.dataset.trainMotionPhase=this.motionPainted?(this.motion.buffering?'buffering':'playing'):'discrete';
       this.canvas.dataset.trainMotionPose=this.motionPainted&&moving[0]?JSON.stringify(this.compositor.position(moving[0].carId)):'';

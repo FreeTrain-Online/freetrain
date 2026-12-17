@@ -26,14 +26,16 @@ export class TrainMotionPlayer {
   private read?:ReadState;
   private sequence=0n;
   private queues=new Map<string,Travel[]>();
+  private finished=new Map<string,Step>();
   private enabled=true;
   private clockSamples:{minute:bigint;time:number}[]=[];
   private wallMinute=50;
   private deliveryJitter=0;
   private startup?:{since:number;lastPublication:number;measured:boolean;publications?:number;held?:Map<string,HeldTravel>};
   get buffering() {return !!this.startup;}
+  get hasActiveTravel() {return this.queues.size>0;}
   reset() {
-    this.queues.clear();this.sequence=BigInt(this.read?.trainMotion?.sequence??'0');
+    this.queues.clear();this.finished.clear();this.sequence=BigInt(this.read?.trainMotion?.sequence??'0');
     this.clockSamples=[];this.deliveryJitter=0;this.wallMinute=50/(this.read?.playbackRate??1);this.startup=undefined;
   }
   resume(now:number) {
@@ -124,6 +126,7 @@ export class TrainMotionPlayer {
         ?Math.max(-native*.1,Math.min(native*.25,(buffer-(start-now))*.25)):0;
       const duration=native+correction;
       queue.push({step,start,end:start+duration});this.queues.set(step.trainId,queue);
+      this.finished.delete(step.trainId);
     }
     this.sequence=sequence;
     // A reversal, withdrawal, unsupported step or placement can follow the last
@@ -132,9 +135,14 @@ export class TrainMotionPlayer {
       const last=queue.at(-1)!.step,train=trains.get(id);
       if(!train||!last.cars.every(c=>train.cars.some(p=>p.id===c.carId&&p.state.kind==='inside'&&p.state.location&&same(p.state.location,c.to.position)&&p.state.heading===c.to.heading)&&train.isReversed===c.to.reversed))this.queues.delete(id);
     }
+    for(const [id,step] of this.finished) {
+      const train=trains.get(id);
+      if(!train||!step.cars.every(c=>train.cars.some(p=>p.id===c.carId&&p.state.kind==='inside'&&p.state.location&&same(p.state.location,c.to.position)&&p.state.heading===c.to.heading)&&train.isReversed===c.to.reversed))this.finished.delete(id);
+    }
   }
-  sample(now:number):MovingCar[] {
+  sample(now:number,holdFinished=false):MovingCar[] {
     const result:MovingCar[]=[];
+    if(!holdFinished)this.finished.clear();
     if(this.startup) {
       const elapsed=now-this.startup.since;
       const filled=this.startup.publications===undefined||this.startup.publications>=2;
@@ -165,11 +173,16 @@ export class TrainMotionPlayer {
       }
     }
     for(const [id,queue] of this.queues) {
-      while(queue.length&&now>=queue[0].end)queue.shift();
+      while(queue.length&&now>=queue[0].end) {
+        const step=queue.shift()!.step;
+        if(!queue.length&&holdFinished)this.finished.set(id,step);
+      }
       if(!queue.length){this.queues.delete(id);continue;}
       const {step,start,end}=queue[0],progress=Math.max(0,Math.min(1,(now-start)/(end-start)));
       for(const c of step.cars)result.push({trainId:id,carId:c.carId,from:c.from,to:c.to,progress});
     }
+    for(const [trainId,step] of this.finished)for(const car of step.cars)
+      result.push({trainId,carId:car.carId,from:car.from,to:car.to,progress:1});
     return result;
   }
 }
