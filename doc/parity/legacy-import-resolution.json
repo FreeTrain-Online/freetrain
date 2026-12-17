@@ -1,0 +1,384 @@
+{
+  "schemaVersion": 1,
+  "slice": "P10-05",
+  "reviewedOn": "2026-12-17",
+  "status": "Delivered at resolution scope: identity index shipped, resolver has no caller yet (P10-08).",
+  "decisions": [
+    "OWNER-IMPORT-D1",
+    "OWNER-IMPORT-D2",
+    "OWNER-IMPORT-FALLBACK-2026-12-16"
+  ],
+  "tiers": [
+    {
+      "id": "exact",
+      "rule": "The ID is registered by the bundled catalog or an installed pack (contributions and factories)."
+    },
+    {
+      "id": "generated",
+      "rule": "The ID has the form {parent}-{color}:{sprite}, the parent is an installed GenericStructure and color < its colors and sprite < its sprite nodes: the child GenericStructureContribution.loadSprites registers. Prepared optional packs list only the parent."
+    },
+    {
+      "id": "defaultBell",
+      "rule": "departure-bells only (D1): an unresolved bell becomes the bundled default bell.",
+      "target": "{9B087AEA-6E9C-48cd-A1F3-1B774500752E}"
+    },
+    {
+      "id": "omitted",
+      "rule": "Anything else; P10-06 applies the family cascade."
+    }
+  ],
+  "generatedIdRule": {
+    "format": "{parent}-{color}:{sprite}",
+    "sourcePins": [
+      {
+        "tree": "trunk",
+        "blob": "41950c828428e36d71acc733cebc334d7450bd76",
+        "line": 216
+      },
+      {
+        "tree": "Release1.0/trunk",
+        "blob": "bd8057da85a60971be3d48979d9f2691a8e2c3dc",
+        "line": 216
+      },
+      {
+        "tree": "Beta2.0.2.11/trunk",
+        "blob": "bd8057da85a60971be3d48979d9f2691a8e2c3dc",
+        "line": 216
+      },
+      {
+        "tree": "Beta2.0.2.11/ALPHA3/trunk",
+        "blob": "bd8057da85a60971be3d48979d9f2691a8e2c3dc",
+        "line": 216
+      },
+      {
+        "tree": "Beta2.2.0.1/trunk",
+        "blob": "41950c828428e36d71acc733cebc334d7450bd76",
+        "line": 216
+      },
+      {
+        "tree": "ALPHA3/trunk",
+        "blob": "dd035d37f9f2f540b0102668ca072d57fd64236c",
+        "line": 216
+      }
+    ],
+    "profiles": [
+      {
+        "profile": "stable 2.1.1.12",
+        "evidence": "source (trunk) and the owner buildings sample: 7 generated-form IDs, all within their V2 recipe"
+      },
+      {
+        "profile": "0.6.x",
+        "evidence": "no generated-form ID in the 0.6.2 sample; no 0.6 source. The rule is identical in every archive tree from Release1.0 (1.0.1.0) to ALPHA3 (3.1.1.4)."
+      },
+      {
+        "profile": "0.4",
+        "evidence": "no 0.4 source; the 0.4 sample's 3 generated-form IDs are all within the stable recipe of their V2 and PluginsExtra parents, so 0.4 generation matches stable for every observed ID."
+      }
+    ]
+  },
+  "explicitAliases": [],
+  "suites": [
+    {
+      "id": "bundled",
+      "english": "ExAV 2.1.1.12 bundled plugins",
+      "japanese": "ExAV 2.1.1.12 同梱プラグイン",
+      "source": {
+        "catalog": "src/FreeTrain.Online.Content/bundled-v2.json",
+        "revision": "883cf7d81cf49db25ff38cd3a25d0f140afe31a0"
+      },
+      "plugins": 57,
+      "explicitIds": 512,
+      "generators": 1,
+      "generatedIds": 1
+    },
+    {
+      "id": "v2",
+      "english": "Additional plugin set V2 (26 September 2012)",
+      "japanese": "追加プラグインセット V2（2012年9月26日版）",
+      "source": {
+        "review": "doc/parity/exav-optional-review.json",
+        "revision": "c8ec62e47a7f5089b666e57072164a0e14934466",
+        "packageVersion": "2.1.0.10",
+        "packageDate": "2012-09-26"
+      },
+      "plugins": 450,
+      "explicitIds": 11470,
+      "generators": 1318,
+      "generatedIds": 23273
+    },
+    {
+      "id": "v1",
+      "english": "Additional plugin set V1 (6 August 2011)",
+      "japanese": "追加プラグインセット V1（2011年8月6日版）",
+      "source": {
+        "fileSetSha256": "6c0962509cfe215b2bf9280dbae85890370a493aa6424af3dd848d76f9d51813",
+        "files": 443
+      },
+      "plugins": 436,
+      "explicitIds": 11420,
+      "generators": 1300,
+      "generatedIds": 23238
+    },
+    {
+      "id": "extra",
+      "english": "PluginsExtra (historical set)",
+      "japanese": "PluginsExtra（旧プラグインセット）",
+      "source": {
+        "ledger": "doc/parity/historical/extra-suite-ledger.json",
+        "revision": "6886a0fa74245e621cf627bb045b70598ec30760"
+      },
+      "plugins": 228,
+      "explicitIds": 6216,
+      "generators": 646,
+      "generatedIds": 6610
+    }
+  ],
+  "overlaps": {
+    "v1OnlyExplicit": 0,
+    "v2OnlyExplicitVsV1": 50,
+    "extraOnlyExplicit": 82,
+    "extraOnlyGenerated": 277,
+    "bundledInOptional": 0
+  },
+  "findings": [
+    {
+      "id": "RESOLVE-F01",
+      "finding": "The plan's alias examples -2,0 and -f0 are explicit manifest IDs, not generated forms (V2 declares 510 IDs ending -N,N and 13 ending -fN). They resolve in the exact tier."
+    },
+    {
+      "id": "RESOLVE-F02",
+      "finding": "The pinned tree has two contribution-ID generators: GenericStructure children ({parent}-{color}:{sprite}, the same line in all six archive trees) and the owner-excluded A4 BGM factory ({id}-{fileName}). BGM is read and dropped (IMPORT-F06), so only the first is resolved."
+    },
+    {
+      "id": "RESOLVE-F03",
+      "finding": "The bundled catalog registers its one generated child (null-contrib-0:0) as a contribution; prepared optional packs list only GenericStructure parents (prepare-optional-content.py checks the children for collisions only). The generated tier resolves a child through its installed parent's recipe."
+    },
+    {
+      "id": "RESOLVE-F04",
+      "finding": "No explicit alias is reviewed. V1 is a strict subset of V2 by explicit ID (V2 adds 50). 82 PluginsExtra IDs are absent from V2; some share a plugin and ordinal with a different V2 ID, which is no evidence of an equal definition. Under D1 they are omitted unless a pack registers them, and the index still names them."
+    },
+    {
+      "id": "RESOLVE-F05",
+      "finding": "{556E9EC4-5751-43DA-8F08-A1484E233811} (0.4 sample, 2 rail-side structures) is in no suite: the report names it \"unknown plugin\" with the ID."
+    },
+    {
+      "id": "RESOLVE-F06",
+      "finding": "A station listener's population (StructureContribution+PopulationReferenceImpl) holds a structure contribution ID outside the Contribution references. In every sample it equals a contribution reference; it is resolved in the same tiers (no bell) and follows its structure (IMPORT-F08)."
+    }
+  ],
+  "index": {
+    "path": "src/FreeTrain.Online.Persistence/Legacy/legacy-identity-index.json",
+    "sha256": "6af632a01f9625d96a1f46f73f0a18058e86e6efcd5760fd8095d5894f30207b",
+    "bytes": 930628,
+    "plugins": 1171,
+    "ids": 12064,
+    "generators": 1442
+  },
+  "samples": [
+    {
+      "label": "exav-0.4",
+      "sampleSha256": "35b24fae1b40e5004ca46e9968dd34f3da61d5e6009f8ea1b4f60d256a7b9313",
+      "ids": 150,
+      "populationIds": 12,
+      "firstSuite": {
+        "bundled": 11,
+        "unknown": 1,
+        "v2": 138
+      },
+      "unknownIds": [
+        "{556E9EC4-5751-43DA-8F08-A1484E233811}"
+      ],
+      "generatedForm": [
+        {
+          "id": "{HEUER-0002-BUTURYU-STRUCTURE-0002}-0:1",
+          "parent": "{HEUER-0002-BUTURYU-STRUCTURE-0002}",
+          "color": 0,
+          "sprite": 1,
+          "suites": [
+            "v2",
+            "v1",
+            "extra"
+          ]
+        },
+        {
+          "id": "{HEUER-0010-BRIDGEPIER-STRUCTURE-0014}-0:1",
+          "parent": "{HEUER-0010-BRIDGEPIER-STRUCTURE-0014}",
+          "color": 0,
+          "sprite": 1,
+          "suites": [
+            "v2",
+            "v1",
+            "extra"
+          ]
+        },
+        {
+          "id": "{HEUER-0010-BRIDGEPIER-STRUCTURE-0016}-0:1",
+          "parent": "{HEUER-0010-BRIDGEPIER-STRUCTURE-0016}",
+          "color": 0,
+          "sprite": 1,
+          "suites": [
+            "v2",
+            "v1",
+            "extra"
+          ]
+        }
+      ],
+      "baseOnly": {
+        "exact": 11,
+        "generated": 0,
+        "defaultBell": 0,
+        "omitted": 139
+      },
+      "withV2": {
+        "exact": 146,
+        "generated": 3,
+        "defaultBell": 0,
+        "omitted": 1
+      }
+    },
+    {
+      "label": "exav-0.6.2",
+      "sampleSha256": "8991dbba1b2f73c14eb921e3dcb4a69d2bce26e45d81c5e318bc19c20e061263",
+      "ids": 7,
+      "populationIds": 0,
+      "firstSuite": {
+        "bundled": 7
+      },
+      "unknownIds": [],
+      "generatedForm": [],
+      "baseOnly": {
+        "exact": 7,
+        "generated": 0,
+        "defaultBell": 0,
+        "omitted": 0
+      },
+      "withV2": {
+        "exact": 7,
+        "generated": 0,
+        "defaultBell": 0,
+        "omitted": 0
+      }
+    },
+    {
+      "label": "exav-2.1.1.12",
+      "sampleSha256": "1465fdca1a29773356307e6bea503cb4eab88fc11a5ab4e96838f0f16da00c55",
+      "ids": 10,
+      "populationIds": 0,
+      "firstSuite": {
+        "bundled": 10
+      },
+      "unknownIds": [],
+      "generatedForm": [],
+      "baseOnly": {
+        "exact": 10,
+        "generated": 0,
+        "defaultBell": 0,
+        "omitted": 0
+      },
+      "withV2": {
+        "exact": 10,
+        "generated": 0,
+        "defaultBell": 0,
+        "omitted": 0
+      }
+    },
+    {
+      "label": "exav-2.1.1.12-buildings",
+      "sampleSha256": "15da9b28bb00055359ffaff54177716614b94b1f18f4dc0af54117cfed81b9fd",
+      "ids": 18,
+      "populationIds": 4,
+      "firstSuite": {
+        "bundled": 11,
+        "v2": 7
+      },
+      "unknownIds": [],
+      "generatedForm": [
+        {
+          "id": "{596DBDBE-FC80-413A-C477-94D33698BC6D}-00-0:0",
+          "parent": "{596DBDBE-FC80-413A-C477-94D33698BC6D}-00",
+          "color": 0,
+          "sprite": 0,
+          "suites": [
+            "v2",
+            "v1",
+            "extra"
+          ]
+        },
+        {
+          "id": "{DB92672A-6A4E-4D89-833B-1DB58720B897}-0:0",
+          "parent": "{DB92672A-6A4E-4D89-833B-1DB58720B897}",
+          "color": 0,
+          "sprite": 0,
+          "suites": [
+            "v2",
+            "v1"
+          ]
+        },
+        {
+          "id": "{hinisu-build-baseballstadium-1-126BC73B58B}-0:0",
+          "parent": "{hinisu-build-baseballstadium-1-126BC73B58B}",
+          "color": 0,
+          "sprite": 0,
+          "suites": [
+            "v2",
+            "v1"
+          ]
+        },
+        {
+          "id": "{taiyo-GenericStructure-C000-000a-4C8B212Dharu}-0:0",
+          "parent": "{taiyo-GenericStructure-C000-000a-4C8B212Dharu}",
+          "color": 0,
+          "sprite": 0,
+          "suites": [
+            "v2",
+            "v1",
+            "extra"
+          ]
+        },
+        {
+          "id": "{toaru-building-nomiya-gs01-E7D95B0D8FCE-1}-0:0",
+          "parent": "{toaru-building-nomiya-gs01-E7D95B0D8FCE-1}",
+          "color": 0,
+          "sprite": 0,
+          "suites": [
+            "v2",
+            "v1"
+          ]
+        },
+        {
+          "id": "{toaru-building-nomiya-gs01-E7D95B0D8FCE-5}-0:0",
+          "parent": "{toaru-building-nomiya-gs01-E7D95B0D8FCE-5}",
+          "color": 0,
+          "sprite": 0,
+          "suites": [
+            "v2",
+            "v1"
+          ]
+        },
+        {
+          "id": "{tokeidai-GenericStructure-C000-0000-4C8B212Dharu}-0:0",
+          "parent": "{tokeidai-GenericStructure-C000-0000-4C8B212Dharu}",
+          "color": 0,
+          "sprite": 0,
+          "suites": [
+            "v2",
+            "v1",
+            "extra"
+          ]
+        }
+      ],
+      "baseOnly": {
+        "exact": 11,
+        "generated": 0,
+        "defaultBell": 0,
+        "omitted": 7
+      },
+      "withV2": {
+        "exact": 11,
+        "generated": 7,
+        "defaultBell": 0,
+        "omitted": 0
+      }
+    }
+  ]
+}

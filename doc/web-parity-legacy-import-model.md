@@ -202,8 +202,8 @@ No browser spec applies (no UI change).
 
 ## Left for later steps
 
-- **P10-05:** resolve `Contributions` in tiers, including the listeners' population IDs, and
-  build the D2 identity index.
+- **P10-05 (delivered 17 December, [resolution](web-parity-legacy-import-resolution.md)):** resolve
+  `Contributions` in tiers, including the listeners' population IDs, and build the D2 identity index.
 - **P10-06:**
   - the omission cascade per family, including the new families;
   - dropping the MODEL-F08 detached objects;
