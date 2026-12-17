@@ -63,7 +63,7 @@ never pauses shared time and keeps nothing between visits.
 - ExAV's copyright lines, each shown once: FreeTrain (Kohsuke Kawaguchi et al, 2002-) with its homepage,
   FreeTrainEx (C477 et al, 2005-) and FreeTrainEx-Av (FreeTrainEx Aver Project et al, 2008-), then
   FreeTrain Online's own line (https://github.com/FreeTrain-Online/freetrain). The FreeTrainEx and
-  FreeTrainEx-Av homepages on sourceforge.jp no longer resolve, so they are not linked;
+  FreeTrainEx-Av homepages on sourceforge.jp no longer resolve, so they are shown as plain text, not links;
 - the LGPL 2.1 notice (free software, no warranty), in English in both languages. The notice's Free
   Software Foundation postal address is left out;
 - **Credits** and **License** buttons, which open those dialogs over About. They have no menu items of

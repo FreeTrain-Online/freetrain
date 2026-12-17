@@ -203,5 +203,5 @@ export const chapters: Record<Locale, Chapter[]> = {
 
 export const attribution = {
   en: 'Adapted from the historical FreeTrain manual and later online manuals. The game’s About, Credits and License views list contributors and bundled notices.',
-  ja: '歴史的な FreeTrain マニュアルと後年のオンラインマニュアルを参考に改稿しました。貢献者と付属コンテンツの告知はゲーム内の「このゲームについて」「クレジット」「ライセンス」にあります。',
+  ja: '歴史的な FreeTrain マニュアルと後年のオンラインマニュアルを参考に改稿しました。貢献者と付属コンテンツの告知はゲーム内の「このゲームについて」「貢献者」「法的条項」にあります。',
 };

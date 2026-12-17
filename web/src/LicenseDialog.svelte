@@ -3,6 +3,7 @@
   import { messages, type Locale } from './lib/localization.ts';
   import licenseText from '../../content/bundled-v2/source/trunk/doc/COPYING.txt?raw';
   import stbImageSharpLicense from '../../doc/notices/StbImageSharp/LICENSE.txt?raw';
+  import libOpnMidiNotice from '../../doc/notices/libOPNMIDI/NOTICE.txt?raw';
   let { locale, onclose }: { locale: Locale; onclose: () => void } = $props();
   const text = $derived(messages[locale]);
 </script>
@@ -14,6 +15,8 @@
   <pre class="license-text" tabindex="0" role="region" aria-label="GNU Lesser General Public License 2.1">{licenseText}</pre>
   <hr />
   <pre class="license-text">{stbImageSharpLicense}</pre>
+  <hr />
+  <pre class="license-text">{libOpnMidiNotice}</pre>
   {#snippet actions()}
     <button class="primary" onclick={onclose}>{text.closeDialog}</button>
   {/snippet}

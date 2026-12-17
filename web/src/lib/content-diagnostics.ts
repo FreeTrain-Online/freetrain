@@ -79,10 +79,15 @@ export const lineage = [
   { product: 'FreeTrainEx', holder: 'C477', since: 2005, url: 'http://sourceforge.jp/projects/freetrain/' },
   { product: 'FreeTrainEx-Av', holder: 'FreeTrainEx Aver Project', since: 2008, url: 'http://sourceforge.jp/projects/freetrain-exav/' },
 ] as const;
-// Adapted: about.html's sourceforge.jp homepages for FreeTrainEx and FreeTrainEx-Av no longer resolve, so About names
-// those lines without a link. The lineage above keeps them as recorded in about.html.
+// Adapted: about.html's sourceforge.jp homepages for FreeTrainEx and FreeTrainEx-Av no longer resolve, so About shows
+// them as plain text, not links. The lineage above keeps them as recorded in about.html.
 export const deadHomepages: ReadonlySet<string> = new Set(['http://sourceforge.jp/projects/freetrain/', 'http://sourceforge.jp/projects/freetrain-exav/']);
 export const portLineage = { holder: 'Daniel Markstedt', since: 2026, url: 'https://github.com/FreeTrain-Online/freetrain' } as const;
+// about.html floats FTicon.gif, FTEXicon.gif and FTEXAVicon.gif beside the three lines; scripts/about-icons.py serves
+// them as PNG. FreeTrain Online's line carries the port's own icon.
+export const lineageIcons: Readonly<Record<(typeof lineage)[number]['product'], string>> = {
+  FreeTrain: '/assets/about-freetrain.png', FreeTrainEx: '/assets/about-freetrain-ex.png', 'FreeTrainEx-Av': '/assets/about-freetrain-exav.png' };
+export const portIcon = '/assets/FTOicon.png';
 export const bundledIdentity: Pack = terrain.requiredPacks[0];
 export interface AboutIdentity {
   app: string; build: string; protocol: number; saveFormat: number;

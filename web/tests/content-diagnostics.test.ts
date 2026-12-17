@@ -4,7 +4,7 @@ import { menuGroups, registry } from '../src/lib/game-ui.ts';
 import { messages } from '../src/lib/localization.ts';
 import { saveFormatVersion } from '../src/lib/app-identity.ts';
 import { aboutLines, bundledIdentity, deadHomepages, bundledPluginRows, diagnoseSave, excludedPlugins, initialPluginSort, installedPacks, lineage,
-  nextPluginSort, packPluginRows, portLineage, readSaveIdentity, sortPlugins, type AboutLabels, type PluginRow } from '../src/lib/content-diagnostics.ts';
+  lineageIcons, nextPluginSort, packPluginRows, portIcon, portLineage, readSaveIdentity, sortPlugins, type AboutLabels, type PluginRow } from '../src/lib/content-diagnostics.ts';
 import { sha256 } from '../src/lib/content-recipes.ts';
 import catalog from '../../src/FreeTrain.Online.Content/bundled-v2.json' with { type: 'json' };
 import delivery from '../../doc/parity/workflow-delivery.json' with { type: 'json' };
@@ -110,6 +110,10 @@ Deno.test('attribution matches about.html, readme_ftexav.txt and the shipped not
     .map(m => ({ product: m[1], holder: m[2], since: Number(m[3]), url: m[4] }));
   same(lineage, fromHtml, 'About lineage');
   same(record.lineage, fromHtml, 'recorded lineage');
+  // Each line's icon is about.html's GIF for it, served as PNG by scripts/about-icons.py; FreeTrain Online's is the port's own.
+  same([...html.matchAll(/<img src="([^"]+)"/g)].map(m => m[1]), ['FTicon.gif', 'FTEXicon.gif', 'FTEXAVicon.gif'], 'about.html icons');
+  same(lineage.map(l => lineageIcons[l.product]), ['/assets/about-freetrain.png', '/assets/about-freetrain-ex.png', '/assets/about-freetrain-exav.png'], 'lineage icons');
+  for (const icon of [...Object.values(lineageIcons), portIcon]) Deno.statSync(new URL('web/public' + icon, root));
   const license = read('web/src/LicenseDialog.svelte'), readme = new TextDecoder('shift_jis').decode(Deno.readFileSync(new URL('content/bundled-v2/source/trunk/doc/readme_ftexav.txt', root)));
   // Each copyright line is shown once, in About's lineage; readme_ftexav.txt's holders and years are among them.
   const squash = (s: string) => s.replace(/[ -]/g, '').toLowerCase();

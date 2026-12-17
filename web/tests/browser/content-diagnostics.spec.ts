@@ -83,8 +83,11 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
     const link = lineage.locator(`p[data-product="${product}"] a`);
     await expect(link).toHaveAttribute('href', url); await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   }
-  // The FreeTrainEx and FreeTrainEx-Av homepages no longer resolve and are not linked.
-  for (const product of ['FreeTrainEx', 'FreeTrainEx-Av']) await expect(lineage.locator(`p[data-product="${product}"] a`)).toHaveCount(0);
+  // The FreeTrainEx and FreeTrainEx-Av homepages no longer resolve: shown as plain text, not linked.
+  for (const [product, url] of [['FreeTrainEx', 'http://sourceforge.jp/projects/freetrain/'], ['FreeTrainEx-Av', 'http://sourceforge.jp/projects/freetrain-exav/']]) {
+    await expect(lineage.locator(`p[data-product="${product}"] a`)).toHaveCount(0);
+    await expect(lineage.locator(`p[data-product="${product}"]`)).toContainText(url);
+  }
   await expect(lineage.locator('a[href^="mailto:"]')).toHaveCount(0);
   await expect(lineage).toContainText('© Copyright by Kohsuke Kawaguchi et al, 2002-');
   // The readme's preamble precedes the copyright lines, then the LGPL notice; each copyright line appears once.
@@ -103,14 +106,14 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
     await opener.click();
     const nested = page.getByRole('dialog', { name: label, exact: true });
     await expect(nested).toBeFocused();
-    // The project's own repository is linked from About's lineage only; third-party credits (libOPNMIDI, BGM) may link theirs.
+    // The project's own repository is linked from About's lineage only; third-party notices may link theirs.
     await expect(nested.locator('a[href*="github.com/FreeTrain-Online"]')).toHaveCount(0);
     await page.keyboard.press('Escape'); await expect(nested).toBeHidden();
     await expect(about).toBeVisible(); await expect(opener).toBeFocused();
   }
   await expect(page.getByRole('dialog', { name: en.license, exact: true })).toHaveCount(0);
   await page.screenshot({ path: evidence('content-diagnostics-en-about.png') });
-  await about.getByRole('button', { name: en.messageOk }).click(); await expect(about).toBeHidden();
+  await about.getByRole('button', { name: en.closeDialog, exact: true }).click(); await expect(about).toBeHidden();
 
   // A save needing content this server lacks: explained against the installed content, nothing replaced.
   await openPanel(page, 'saves');

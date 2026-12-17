@@ -1943,7 +1943,7 @@ DIAGNOSTICS_DESTINATIONS = {
     'about-holders': ('about.html mailto: links on the three copyright holders → the holder names, without mail links (P9-13-A05)',
                       DIAG_CORE + [UI + 'AboutDialog.svelte', ABOUT_HTML]),
     'about-links': ('about.html homepage links (kohsuke.org, sourceforge.jp freetrain and freetrain-exav; <base target="_blank">) → kohsuke.org '
-                    'as a link opening a new tab; the two dead sourceforge.jp homepages are not linked (P9-13-A05/A06)', DIAG_CORE + [UI + 'AboutDialog.svelte', ABOUT_HTML]),
+                    'as a link opening a new tab; the two dead sourceforge.jp homepages are plain text, not links (P9-13-A05/A06)', DIAG_CORE + [UI + 'AboutDialog.svelte', ABOUT_HTML]),
     'about-library': ('about.html Magic UI Library link (the native docking/menu library) → not shown: the port does not use it; its '
                       'third-party notices are in License (P9-13-A05)', DIAG_CORE + [UI + 'AboutDialog.svelte', UI + 'LicenseDialog.svelte']),
     'links': ('UrlLinkLabel.OnLinkClicked (Process.Start on the link URL) → credit, license, About and notice links open in a new tab '
@@ -2001,10 +2001,11 @@ DIAGNOSTICS_ADAPTATIONS = [
      'source': 'Three copyright lines (FreeTrain, FreeTrainEx, FreeTrainEx-Av) with mailto links on the holders and homepage links, a '
                'free-software sentence naming the Magic UI Library, three product icons, and onselect cancelling text selection.',
      'port': 'The three lines keep their holders and years, and FreeTrain\'s homepage; the FreeTrainEx and FreeTrainEx-Av homepages on '
-             'sourceforge.jp no longer resolve and are not shown. Each copyright line appears once, between the readme\'s LGPL preamble and '
+             'sourceforge.jp no longer resolve and are shown as plain text, not links. Each copyright line appears once, between the readme\'s LGPL preamble and '
              'notice; the notice\'s Free Software Foundation postal address is dropped. The holders\' '
              'historical mail addresses are not linked. The Magic UI sentence is dropped because the port does not use that library; its '
-             'own third-party notices are in License. The icons are not shown. The text is selectable.'},
+             'own third-party notices are in License. The three icons are shown beside their lines, converted to PNG, and FreeTrain Online\'s line '
+             'carries the port\'s own icon. The text is selectable.'},
     {'id': 'P9-13-A06', 'topic': 'Links',
      'source': 'UrlLinkLabel.OnLinkClicked and about.html\'s <base target="_blank"> open links in the default browser.',
      'port': 'Credit, license, About and notice links open a new tab with rel="noopener noreferrer"; the game keeps running.'},
@@ -2666,6 +2667,9 @@ def main(argv=None):
     icons = subprocess.run([sys.executable, '-I', str(ROOT / 'scripts/menu-icons.py'), '--check'], capture_output=True, text=True)
     if icons.returncode:
         raise SystemExit(icons.stderr.strip() or icons.stdout.strip())
+    about_icons = subprocess.run([sys.executable, '-I', str(ROOT / 'scripts/about-icons.py'), '--check'], capture_output=True, text=True)
+    if about_icons.returncode:
+        raise SystemExit(about_icons.stderr.strip() or about_icons.stdout.strip())
     sounds = subprocess.run([sys.executable, '-I', str(ROOT / 'scripts/effect-sounds.py'), '--check'], capture_output=True, text=True)
     if sounds.returncode:
         raise SystemExit(sounds.stderr.strip() or sounds.stdout.strip())

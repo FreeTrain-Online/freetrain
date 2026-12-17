@@ -221,7 +221,7 @@ for (const locale of ['en', 'ja'] as const) {
         await check(page, nested, locale, width, family, issues);
         await page.keyboard.press('Escape'); await expect(nested).toBeHidden();
       }
-      await about.getByRole('button', { name: t.messageOk }).click(); await expect(about).toBeHidden();
+      await about.getByRole('button', { name: t.closeDialog, exact: true }).click(); await expect(about).toBeHidden();
       await openMenu(page, 'help');
       await page.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]').click();
       const plugins = page.getByRole('dialog', { name: t.installedPluginsTitle });
