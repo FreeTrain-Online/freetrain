@@ -860,7 +860,26 @@ class Builder:
                      stadium=s, _score=None, _audience=0, _returingAudience=10)
         clock.one_shot(o['gameIn'], game, 'onGameDate')
         s['futureGames'] = w.new_array_list([game])
-        s['pastGames'] = w.new_array_list([])
+        played = []
+        for old in o.get('playedGames', []):
+            date = clock.now - old['minutesAgo']
+            audience = old['audience']
+            returned = audience // 3 if old['minutesAgo'] >= 60 else 10
+            old_opponent = w.new('freetrain.world.soccerstadium.OpponentTeam', name=StrNode(old['opponentName']),
+                                 strength=old['opponentStrength'], popularity=old['opponentPopularity'])
+            played_game = w.new('freetrain.world.soccerstadium.Game', opponent=old_opponent,
+                                date=w.new('freetrain.world.Time', currentTime=date), stadium=s,
+                                _score=StrNode(old['score']), _audience=audience, _returingAudience=returned)
+            clock.one_shot(28 * 1440 - old['minutesAgo'], played_game, 'onTimeout')
+            if old['minutesAgo'] < 60:
+                clock.one_shot(60 - old['minutesAgo'], played_game, 'onStartAudienceReturn')
+                population['_enters'] = audience // 3
+            else:
+                population['_populs'] = returned
+                population['_enters'] = 10
+            clock.one_shot(3 * 60 - old['minutesAgo'], played_game, 'onEndAudienceReturn')
+            played.append(played_game)
+        s['pastGames'] = w.new_array_list(played)
         self.structure_voxels('freetrain.world.structs.PThreeDimStructure+VoxelImpl', s, base, o['size'], o.get('fences'))
 
     # ------------------------------------------------------------ fleet
@@ -1038,8 +1057,8 @@ FINDINGS = [
          consequence='Source-derived layouts follow the source in BinaryFormatter order; --source-root re-checks them.'),
     dict(id='FIXTURE-F03', finding='SearchPlan.finalPrice is Int32 in the 0.4 city and long in the stable source; P10-03 rejected a stable SearchPlan as unknownLayout.',
          consequence='Fixed: source-derived stable SearchPlan variant and a reviewed widen rule (14 adapters).'),
-    dict(id='FIXTURE-F04', finding='Game.onGameDate, StadiumStructure.onNewYear, the stadium\'s repeated onClock and Debt.onDue are unreviewed clock handlers.',
-         consequence='Kept and reported as unreviewed code; handed to P10-08.'),
+    dict(id='FIXTURE-F04', finding='At the P10-07a handoff, Game.onGameDate, StadiumStructure.onNewYear, the stadium\'s repeated onClock and Debt.onDue were unreviewed clock handlers.',
+         consequence='P10-08 maps stadium game and season handlers; Debt.onDue remains reported as unreviewed code.'),
     dict(id='FIXTURE-F05', finding='The P10-04 mapper did not read SpecialStationListenerImpl; the cascade silently cleared every kept stadium\'s special listener.',
          consequence='Fixed: special listeners are model listeners (Special) held by their stadium; 32 source-derived types.'),
     dict(id='FIXTURE-F06', finding='No indexed optional suite holds a departure bell.',

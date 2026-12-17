@@ -131,6 +131,9 @@ public sealed record LegacyLandVoxel(int SourceId, LegacyLocation Location, Lega
     public int? CreekDirection { get; init; }
     public IReadOnlyList<byte>? ForestPatterns { get; init; }
     public int? VinylHouseIndex { get; init; }
+    /// <summary>Rice field: <c>RiceFieldVoxel.xIndex</c>/<c>yIndex</c> (P10-08 amendment).</summary>
+    public int? RiceX { get; init; }
+    public int? RiceY { get; init; }
 }
 
 /// <summary>Owned land without content (<c>LandPropertyVoxel</c>).</summary>
@@ -204,9 +207,18 @@ public enum LegacyStructureKind { RailStationary, Commercial, VarHeightBuilding,
 /// <summary>One half of a half-voxel structure (<c>freetrain.world.structs.hv.ContributionReference</c>).</summary>
 public sealed record LegacyHalfVoxelPart(int SourceId, string? Contribution, int PatternIndex, int ColorIndex, int HighlightIndex, int PlaceSide, LegacyDirection FrontFace);
 
+/// <summary>A serialized soccer game, including games retained only by a pending clock callback.</summary>
+public sealed record LegacyStadiumGame(int SourceId, int StadiumId, string? OpponentName, int OpponentStrength, int OpponentPopularity,
+    LegacyTime Date, string? Score, int Audience, int ReturningAudience);
+
 /// <summary>The soccer stadium's own state (source-derived: no sample holds a stadium).</summary>
 public sealed record LegacyStadiumState(string? StadiumName, string? TeamName, int Strength, int Popularity, int Matches, int Wins, int Draws,
-    int Capacity, IReadOnlyList<int> FutureGameIds, IReadOnlyList<int> PastGameIds, int? PopulationId, int? SpecialListenerId, LegacyTimerHandle? RepeatHandle);
+    int Capacity, IReadOnlyList<int> FutureGameIds, IReadOnlyList<int> PastGameIds, int? PopulationId, int? SpecialListenerId, LegacyTimerHandle? RepeatHandle)
+{
+    public IReadOnlyList<LegacyStadiumGame> Games { get; init; } = [];
+    public int Base { get; init; } = 10;
+    public int Entering { get; init; } = 10;
+}
 
 public sealed record LegacyStructure(int SourceId, LegacyStructureKind Kind, string TypeName, string? Contribution, LegacyLocation BaseLocation,
     IReadOnlyList<int> VoxelIds)
@@ -227,9 +239,15 @@ public sealed record LegacyStructure(int SourceId, LegacyStructureKind Kind, str
 /// site completes (the six ExAV creators), or none (a 0.4 site has a null handler).</summary>
 public sealed record LegacyCompletion(int TargetId, string TargetType, string Method, string? Contribution, LegacyLocation? Location, int? Height, bool? Owned);
 
+/// <summary>One placed construction voxel's progress (<c>ConstructionSite+VoxelImpl</c>): state (empty,
+/// bone 1–3, walled, abandoned = 0–5), ground art (0–6) and whether its fence has a door.</summary>
+public sealed record LegacySiteCell(int VoxelId, int State, int Ground, bool NeedsDoor);
+
 public sealed record LegacyConstructionSite(int SourceId, LegacyLocation BaseLocation, LegacyLocation Size, int UncompletedVoxels,
     LegacyCompletion? Completion, IReadOnlyList<int> VoxelIds)
 {
+    /// <summary>The placed voxels' progress, in <see cref="VoxelIds"/> order (P10-08 amendment).</summary>
+    public IReadOnlyList<LegacySiteCell> Cells { get; init; } = [];
     /// <summary>None of its voxels is in the world (MODEL-F08).</summary>
     public bool Detached => VoxelIds.Count == 0;
 }
@@ -367,7 +385,11 @@ public sealed record LegacyStockData(long MoneySpend, int Total, int InMarket, i
 public sealed record LegacyCompany(int SourceId, string Id, string Name, string BusinessType, LegacyStockData Stock, LegacyTrend Trend, long Capital,
     long SalesIdeal, int Brand, int Marketing, int Quality, int Rationality, int Development);
 
-public sealed record LegacyBusinessType(int SourceId, string Id, string Name, LegacyTrend Trend);
+public sealed record LegacyBusinessType(int SourceId, string Id, string Name, LegacyTrend Trend)
+{
+    /// <summary><c>BusinessType._mkt_scale</c>: saved, and changed by market events (P10-08 amendment).</summary>
+    public long MarketScale { get; init; }
+}
 
 /// <summary><c>System.Random</c>'s state as <c>RandomEx</c> saves it (<c>otherObjects[key+"rand"]</c>).</summary>
 public sealed record LegacyRandomState(int SourceId, int Next, int NextP, IReadOnlyList<int> Seeds);
@@ -377,7 +399,12 @@ public sealed record LegacyRandomState(int SourceId, int Next, int NextP, IReadO
 /// a pending-event queue; their root is kept by ID for P10-06.</summary>
 public sealed record LegacyStockMarket(int SourceId, int? EventsId, LegacyTrend BusinessTrend, int Phase1, int Phase2,
     IReadOnlyList<LegacyCompany> Companies, IReadOnlyList<LegacyBusinessType> BusinessTypes, LegacyRandomState? Random,
-    LegacyTimerHandle? MajorHandle, LegacyTimerHandle? MinorHandle, int? ModuleId);
+    LegacyTimerHandle? MajorHandle, LegacyTimerHandle? MinorHandle, int? ModuleId)
+{
+    /// <summary><c>EventManager.nextX_Day</c>: the day each of the eight event frequencies fires next
+    /// (P10-08 amendment; empty when the events root is absent).</summary>
+    public IReadOnlyList<long> NextEventDays { get; init; } = [];
+}
 
 public sealed record LegacySpeedLimit(int SourceId, IReadOnlyList<LegacyLocation> Low, IReadOnlyList<LegacyLocation> Medium, IReadOnlyList<LegacyLocation> Fast);
 

@@ -10,6 +10,31 @@ using Xunit;
 [Collection("World creation")]
 public class WorldCreationHttpTests
 {
+    [Fact]
+    public async Task Legacy_analysis_is_read_only_and_confirmation_replaces_once()
+    {
+        await using var server = await NetworkTests.Harness.Start(canonical: true);
+        var before = await server.Bootstrap();
+        var original = await server.Http.GetByteArrayAsync("/api/saves/download");
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "FreeTrain.Online.slnx"))) root = root.Parent;
+        Assert.NotNull(root);
+        var legacy = await File.ReadAllBytesAsync(Path.Combine(root.FullName, "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd"));
+        var path = $"/api/saves/legacy/analyse?expectedWorldEpoch={before.WorldEpoch}&fileName=sample.ftgd";
+        var analysed = await server.Http.PostAsync(path, new ByteArrayContent(legacy));
+        Assert.Equal(HttpStatusCode.OK, analysed.StatusCode);
+        using var report = JsonDocument.Parse(await analysed.Content.ReadAsStringAsync());
+        var digest = report.RootElement.GetProperty("digest").GetString();
+        Assert.Equal(original, await server.Http.GetByteArrayAsync("/api/saves/download"));
+        var confirm = $"/api/saves/legacy/confirm?expectedWorldEpoch={before.WorldEpoch}&digest=";
+        Assert.Equal(HttpStatusCode.Conflict, (await server.Http.PostAsync(confirm + "wrong", new ByteArrayContent(legacy))).StatusCode);
+        Assert.Equal(original, await server.Http.GetByteArrayAsync("/api/saves/download"));
+        var applied = await server.Http.PostAsync(confirm + digest, new ByteArrayContent(legacy));
+        Assert.Equal(HttpStatusCode.OK, applied.StatusCode);
+        Assert.Equal(before.WorldEpoch + 1, (await server.Bootstrap()).WorldEpoch);
+        Assert.NotEqual(original, await server.Http.GetByteArrayAsync("/api/saves/download"));
+        Assert.Equal(HttpStatusCode.Conflict, (await server.Http.PostAsync(confirm + digest, new ByteArrayContent(legacy))).StatusCode);
+    }
     static Task<HttpResponseMessage> Post(HttpClient http, string path, object data) => http.PostAsync(path,
         new StringContent(JsonSerializer.Serialize(data, NetworkSession.Json), Encoding.UTF8, "application/json"));
     static async Task<EmptyCandidateRead> Candidate(HttpResponseMessage response)

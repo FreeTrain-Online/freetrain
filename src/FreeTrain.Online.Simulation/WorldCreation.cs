@@ -39,12 +39,19 @@ public sealed record HeightmapInput(string Sha256, string MediaType, long Encode
 [JsonDerivedType(typeof(EmptyWorldRequest), "empty")]
 [JsonDerivedType(typeof(HeightmapWorldRequest), "heightmap")]
 [JsonDerivedType(typeof(GeneratedWorldRequest), "generated")]
+[JsonDerivedType(typeof(ImportedWorldRequest), "imported")]
 public abstract record WorldCreationRequest(string Profile, string Name, WorldDimensions Dimensions, int WaterLevel);
 public sealed record EmptyWorldRequest(string Profile, string Name, WorldDimensions Dimensions, int WaterLevel)
     : WorldCreationRequest(Profile, Name, Dimensions, WaterLevel);
 public sealed record HeightmapWorldRequest(string Profile, string Name, WorldDimensions Dimensions, int WaterLevel, HeightmapInput Image)
     : WorldCreationRequest(Profile, Name, Dimensions, WaterLevel);
 public sealed record GeneratedWorldRequest(string Profile, string Name, WorldDimensions Dimensions, int WaterLevel, GeneratedOptions Options)
+    : WorldCreationRequest(Profile, Name, Dimensions, WaterLevel);
+// P10-08: a world converted from a legacy ExAV save. A description, never a recipe: it
+// names the source profile (exav-0.4, exav-0.6, exav-2.1.1.12) and the SHA-256 of the
+// file. No creation job accepts it; only the legacy importer writes it.
+public sealed record ImportedWorldRequest(string Profile, string Name, WorldDimensions Dimensions, int WaterLevel,
+    string SourceProfile, string SourceSha256)
     : WorldCreationRequest(Profile, Name, Dimensions, WaterLevel);
 
 public sealed record CreationIssue(string Code, string Field);
@@ -122,6 +129,11 @@ public static class WorldCreationProfile
             if (image.Provider is { } provider) Require(ValidBinding(provider), "content-binding", "image.provider");
         }
         else if (request is GeneratedWorldRequest generated) ValidateGenerated(generated, issues);
+        else if (request is ImportedWorldRequest imported)
+        {
+            Require(imported.SourceProfile is { Length: > 0 and <= 64 } && !imported.SourceProfile.Any(char.IsControl), "source-profile", "sourceProfile");
+            Require(IsHash(imported.SourceSha256), "digest", "sourceSha256");
+        }
         else Require(request is EmptyWorldRequest, "source", "source");
         if (issues.Count > 0) return issues.ToImmutable();
         var budget = EstimateValidated(request);

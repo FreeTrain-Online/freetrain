@@ -24,6 +24,19 @@ Deno.test('bounded state assembly permits out-of-order chunks and publishes only
   assert(await a.accept(chunks[0])===undefined);
   equal(await a.accept(chunks[2]),original);assert(!a.pending);
 });
+Deno.test('packed imported terrain passes the wire schema and expands on snapshot',async()=>{
+  const {original,packed}=await fixture();
+  const request=JSON.parse(packed.provenance.requestJson);
+  const imported={...packed,provenance:{...packed.provenance,source:'imported',requestJson:JSON.stringify({...request,source:'imported',SourceProfile:'exav-2.1.1.12',SourceSha256:'0'.repeat(64)})}};
+  const message={...original,entities:[],terrain:undefined};
+  const data=new TextEncoder().encode(JSON.stringify({message,packedTerrain:imported}));
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),n=>n.toString(16).padStart(2,'0')).join('');
+  const count=Math.ceil(data.length/stateChunkBytes),assembly=new StateAssembler();
+  let result;
+  for(let index=0;index<count;index++)result=await assembly.accept({type:'stateChunk',transferId:'b'.repeat(32),worldEpoch:original.worldEpoch,revision:original.revision,
+    index,count,totalBytes:data.length,sha256:hash,data:btoa(String.fromCharCode(...data.slice(index*stateChunkBytes,(index+1)*stateChunkBytes)))});
+  equal(result,{...original,terrain:{...original.terrain,provenance:imported.provenance}});
+});
 Deno.test('metadata-only session offers are unambiguous protocol messages',async()=>{
   const identity=await snapshot();
   const offer={type:'sessionOffer',protocolVersion: 19,contentVersion:'terrain-content-1',serverIncarnation:'test',sessionId:'reference-spatial',participantId:'owner',role:'owner',worldEpoch:'1',ruleset:'terrain-state-1',requiredPacks:identity.requiredPacks};

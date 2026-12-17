@@ -13,11 +13,11 @@ namespace FreeTrain.Online.Persistence.Legacy;
 public sealed class LegacyPortDefinitions
 {
     private readonly Dictionary<(string Pack, string Id), StationDefinition> stations = new();
-    private readonly HashSet<(string Pack, string Id)> bells = new();
+    private readonly Dictionary<(string Pack, string Id), StationBell> bells = new();
     private readonly Dictionary<(string Pack, string Id), RailwayBinding> rails = new();
     private readonly Dictionary<(string Pack, string Id), CityStructureDefinition> structures = new();
     private readonly Dictionary<(string Pack, string Id), CityGroundDefinition> ground = new();
-    private readonly HashSet<(string Pack, string Id)> roads = new();
+    private readonly Dictionary<(string Pack, string Id), CityRoadDefinition> roads = new();
     private readonly HashSet<(string Pack, string Id)> fenceRemovers = new();
     private readonly Dictionary<(string Pack, string Id), StockTrain> trains = new();
     private readonly HashSet<string> genres = Enum.GetValues<AccountGenre>().Select(g => g.SourceId()).ToHashSet(StringComparer.Ordinal);
@@ -35,13 +35,13 @@ public sealed class LegacyPortDefinitions
         if (profile.Stations is { } s)
         {
             foreach (var station in s.Definitions) d.stations.TryAdd(Key(station.Reference), station);
-            foreach (var bell in s.Bells) d.bells.Add(Key(bell.Reference));
+            foreach (var bell in s.Bells) d.bells.TryAdd(Key(bell.Reference), bell);
         }
         if (profile.City is { } c)
         {
             foreach (var structure in c.Structures) d.structures.TryAdd(Key(structure.Reference), structure);
             foreach (var g in c.Ground) d.ground.TryAdd(Key(g.Reference), g);
-            foreach (var r in c.Roads) d.roads.Add(Key(r.Reference));
+            foreach (var r in c.Roads) d.roads.TryAdd(Key(r.Reference), r);
             foreach (var b in c.Bindings.Where(b => b.Implementation.EndsWith("FenceRemover", StringComparison.Ordinal))) d.fenceRemovers.Add(Key(b.Reference));
         }
         if (profile.FleetProfile is { } f)
@@ -58,17 +58,21 @@ public sealed class LegacyPortDefinitions
         r.PackId is not null && (set.Contains((r.PackId, r.Id)) || r.TargetId is not null && set.Contains((r.PackId, r.TargetId)));
 
     public StationDefinition? Station(LegacyResolvedId r) => Find(stations, r);
-    public bool Bell(LegacyResolvedId r) => Has(bells, r);
+    public bool Bell(LegacyResolvedId r) => BellDefinition(r) is not null;
+    /// <summary>The bound departure bell (P10-08 port-world construction).</summary>
+    public StationBell? BellDefinition(LegacyResolvedId r) => Find(bells, r);
     public RailwayBinding? Rail(LegacyResolvedId r, RailwayHandler handler) => Find(rails, r) is { } b && b.Handler == handler ? b : null;
     public CityStructureDefinition? Structure(LegacyResolvedId r) => Find(structures, r);
     public CityGroundDefinition? Ground(LegacyResolvedId r) => Find(ground, r);
     /// <summary>A placeable fence: a "fence" ground definition that is not the remover tool (as CityState
     /// validates fence decorations).</summary>
     public bool Fence(LegacyResolvedId r) => Ground(r) is { Handler: "fence" } && !Has(fenceRemovers, r);
-    public bool Road(LegacyResolvedId r) => Has(roads, r);
+    public bool Road(LegacyResolvedId r) => RoadDefinition(r) is not null;
+    /// <summary>The bound road style (P10-08 port-world construction).</summary>
+    public CityRoadDefinition? RoadDefinition(LegacyResolvedId r) => Find(roads, r);
     public StockTrain? Train(LegacyResolvedId r) => Find(trains, r);
     /// <summary>An accounting genre the port books under (<see cref="AccountGenres"/>).</summary>
     public bool Genre(LegacyResolvedId r) => r.TargetId is { } id && genres.Contains(id);
     /// <summary>The bundled default departure bell, if the port binds it (D1's one stand-in).</summary>
-    public bool DefaultBell => Packs.Any(p => bells.Contains((p, LegacyContributionResolver.DefaultBellId)));
+    public bool DefaultBell => Packs.Any(p => bells.ContainsKey((p, LegacyContributionResolver.DefaultBellId)));
 }

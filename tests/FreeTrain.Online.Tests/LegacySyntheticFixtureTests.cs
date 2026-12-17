@@ -429,15 +429,19 @@ public sealed class LegacySyntheticFixtureTests
         {
             var st = s.Stadium!;
             Assert.Equal((o.GetProperty("name").GetString(), o.GetProperty("team").GetString(), o.GetProperty("capacity").GetInt32()), (st.StadiumName, st.TeamName, st.Capacity));
-            Assert.Equal((1, 0), (st.FutureGameIds.Count, st.PastGameIds.Count));
+            Assert.Equal((1, 2), (st.FutureGameIds.Count, st.PastGameIds.Count));
+            Assert.Equal(3, st.Games.Count);
+            Assert.Equal((3000, 2000), (st.Base, st.Entering));
+            Assert.Contains(st.Games, g => g.Score == "2-1" && g.Audience == 9000 && g.ReturningAudience == 3000);
+            Assert.Contains(st.Games, g => g.Score == "1-1" && g.Audience == 6000 && g.ReturningAudience == 10);
+            Assert.Contains(st.Games, g => g.OpponentName == "小宮アルジャジーラ" && g.OpponentStrength == 30);
+            Assert.Contains(st.Games, g => g.OpponentName == "ガンバレ太阪" && g.OpponentPopularity == 50);
             var timer = Assert.Single(w.Clock.RepeatedTimers, t => t.SourceId == st.RepeatHandle!.RepeatedTimerId);
             Assert.Equal((30L * 1440, "onClock"), (timer.IntervalMinutes, timer.Handler.Method));
             // FIXTURE-F05: the stadium's SpecialStationListenerImpl is a kept listener held by the stadium.
             var special = Assert.Single(w.Listeners, l => l.SourceId == st.SpecialListenerId);
             Assert.Equal((true, (int?)s.SourceId, At(o)), (special.Special, special.HolderId, special.Location));
-            // The stadium's one-shots are kept and reported as unreviewed code (FIXTURE-F04).
-            Assert.Contains(a.Plan.Unreviewed, e => e.Handler.Method == "onGameDate");
-            Assert.Contains(a.Plan.Unreviewed, e => e.Handler.Method == "onNewYear");
+            Assert.DoesNotContain(a.Plan.Unreviewed, e => e.Handler.Method is "onGameDate" or "onNewYear" or "onTimeout" or "onEndAudienceReturn");
         }
     }
 

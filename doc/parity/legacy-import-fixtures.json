@@ -84,8 +84,8 @@
     },
     {
       "id": "FIXTURE-F04",
-      "finding": "Game.onGameDate, StadiumStructure.onNewYear, the stadium's repeated onClock and Debt.onDue are unreviewed clock handlers.",
-      "consequence": "Kept and reported as unreviewed code; handed to P10-08."
+      "finding": "At the P10-07a handoff, Game.onGameDate, StadiumStructure.onNewYear, the stadium's repeated onClock and Debt.onDue were unreviewed clock handlers.",
+      "consequence": "P10-08 maps stadium game and season handlers; Debt.onDue remains reported as unreviewed code."
     },
     {
       "id": "FIXTURE-F05",
@@ -117,10 +117,10 @@
     {
       "id": "exav-2.1.1.12-synthetic-port",
       "spec": "tests/fixtures/legacy-synthetic/exav-2.1.1.12-synthetic-port.spec.json",
-      "specSha256": "e9b2080367c6b98455553ead915ebcf4f83b6151e6e206409563ae86e6802e51",
+      "specSha256": "f9398212262aee1e3b987501c4655be445889a3b4782a50597804e215b034aaa",
       "fixture": "tests/fixtures/legacy-synthetic/exav-2.1.1.12-synthetic-port.ftgd",
-      "bytes": 486663,
-      "sha256": "7f36dfe181fb31ac8a01076d4a0f661022fab6691b4d985c21c5e794bc02f6a7",
+      "bytes": 490613,
+      "sha256": "59bb15c11ed6a4627550ce589e82e5a9f94e0fabafe0b9c4b03b02cd2f03b1eb",
       "base": "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd",
       "objects": 18,
       "kinds": [

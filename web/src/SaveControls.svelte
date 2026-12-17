@@ -1,16 +1,60 @@
 <script lang="ts">
   import DecisionModal from './DecisionModal.svelte';
   import { messages, type Locale } from './lib/localization.ts';
-  import { downloadSave, listSaveSlots, saveStatus, saveRequest, SaveError, type SaveFeedback, type SaveSlot } from './lib/save-transfer.ts';
+  import { downloadSave, legacyRequest, listSaveSlots, saveStatus, saveRequest, SaveError, type LegacyAnalysis, type SaveFeedback, type SaveSlot } from './lib/save-transfer.ts';
   import { diagnoseSave, readSaveIdentity, type Pack, type SaveDiagnosis, type SaveIdentity } from './lib/content-diagnostics.ts';
   import { saveFormatVersion } from './lib/app-identity.ts';
-  let { locale, epoch, disabled, onbusy, onmodal, installed, slot = $bindable('slot1') }: { locale: Locale; epoch?: string; disabled: boolean; onbusy: (busy: boolean) => void; onmodal: () => void; installed: readonly Pack[]; slot?: string } = $props();
+  let { locale, epoch, disabled, onbusy, onmodal, onreport, ondrophandled, installed, droppedFile, slot = $bindable('slot1') }: { locale: Locale; epoch?: string; disabled: boolean; onbusy: (busy: boolean) => void; onmodal: () => void; onreport: (text: string) => void; ondrophandled: () => void; installed: readonly Pack[]; droppedFile?: File; slot?: string } = $props();
   const text = $derived(messages[locale]);
+  const countNames: Record<string, [string, string]> = {
+    track:['track voxels','線路ボクセル'], signals:['signals','信号'], stations:['stations','駅'], platforms:['platforms','ホーム'],
+    trains:['trains','列車'], cars:['cars','車両'], roads:['road voxels','道路ボクセル'], land:['land voxels','土地ボクセル'],
+    structures:['buildings and structures','建物・構造物'], sites:['construction sites','建設現場'],
+    PlacedObject:['placed objects','配置済みオブジェクト'], Voxel:['voxels','ボクセル'], DerivedVoxel:['derived voxels','派生ボクセル'],
+    Signal:['signals','信号'], Road:['roads','道路'], Accessory:['accessories','付属物'], Land:['land','土地'], Fence:['fences','柵'],
+    Bell:['bells','発車ベル'], Station:['stations','駅'], Platform:['platforms','ホーム'], Listener:['listeners','通知先'],
+    Structure:['structures','構造物'], ConstructionSite:['construction sites','建設現場'], Subsidiary:['subsidiaries','子会社'],
+    Train:['trains','列車'], TrainController:['train controllers','列車制御器'], TransactionHistory:['transaction histories','取引履歴'],
+    Debt:['debts','負債'], BankInstrument:['bank instruments','銀行商品'], SearchPlan:['search plans','探索計画'],
+    DevelopmentPlan:['development plans','開発計画'], ClockEntry:['clock entries','予定イベント'], RepeatedTimer:['repeating timers','定期タイマー'],
+  };
+  const countName = (key: string) => countNames[key]?.[locale === 'ja' ? 1 : 0] ?? key;
   let feedback = $state<SaveFeedback>('idle');
   let busy = $state(false);
   let slots = $state<SaveSlot[]>([]);
   let savingAvailable=$state(false),loadingAvailable=$state(false),availabilityKnown=$state(false);
   let startupError=$state<SaveFeedback|null>(null);
+  let legacy = $state<{ file: File; analysis: LegacyAnalysis }>();
+  let legacyEpoch = $state<string>();
+  let handledDrop: File | undefined;
+  $effect(() => { if (droppedFile && droppedFile !== handledDrop) { const file = droppedFile; handledDrop = file; ondrophandled(); void chooseFile(file); } });
+  $effect(() => { if (legacy && (disabled || epoch !== legacyEpoch)) { legacy = undefined; feedback = 'staleEpoch'; } });
+  async function chooseFile(file: File) {
+    legacy = undefined; upload = undefined;
+    if (/\.(ftgd|ftgt)$/i.test(file.name)) {
+      if (busy || disabled || !epoch) return;
+      const captured = epoch;
+      busy = true; onbusy(true); feedback = 'saving'; diagnosis = undefined;
+      try {
+        const analysis = await legacyRequest('analyse', file, captured, locale);
+        if (epoch !== captured || disabled) { feedback = 'staleEpoch'; return; }
+        legacyEpoch = captured; legacy = { file, analysis }; feedback = 'idle'; onmodal();
+      } catch (error) { feedback = error instanceof SaveError ? error.code : 'saveFailed'; }
+      finally { busy = false; onbusy(false); }
+      return;
+    }
+    upload = file; checkOrConfirm();
+  }
+  async function importLegacy() {
+    if (!legacy || busy || disabled || epoch !== legacyEpoch) return;
+    const candidate = legacy;
+    busy = true; onbusy(true); feedback = 'saving';
+    try {
+      const result = await legacyRequest('confirm', candidate.file, legacyEpoch!, locale, candidate.analysis.digest);
+      legacy = undefined; onreport(result.text); feedback = 'loaded'; await refresh(); onmodal();
+    } catch (error) { legacy = undefined; feedback = error instanceof SaveError ? error.code : 'saveFailed'; }
+    finally { busy = false; onbusy(false); }
+  }
 
   // P9-13 (MAN-A21/O10): a rejected upload is explained against this server's content before anything is
   // replaced; nothing is imported or converted. Cleared by the next save action.
@@ -59,15 +103,27 @@
   {#if startupError}<p data-testid="startup-save-error" role="alert">{text[startupError]}</p>{/if}
   <div class="form-actions" aria-describedby="saves-help">
     <label>{text.saveSlot}<select aria-label={text.saveSlot} bind:value={slot} disabled={busy || disabled} onchange={() => { confirmLoad = false; upload = undefined; }}>
-      {#each ['slot1','slot2','slot3','checkpoint'] as id}<option value={id}>{id === 'checkpoint' ? text.checkpoint : `${text.saveSlot} ${id.slice(-1)}`}{slots.find(item => item.id === id)?.exists ? '' : ` (${text.emptySlot})`}</option>{/each}
+      {#each slots.length ? slots : ['slot1','slot2','slot3','checkpoint'].map(id => ({ id, exists: false })) as item}<option value={item.id}>{item.id === 'checkpoint' ? text.checkpoint : `${text.saveSlot} ${item.id.slice(-1)}`}{item.exists ? '' : ` (${text.emptySlot})`}</option>{/each}
     </select></label>
     <button class="primary" disabled={busy || disabled || !savingAvailable || slot === 'checkpoint'} onclick={() => act(() => saveRequest(`${slot}/save`, epoch!), 'saved')}>{text.saveGame}</button>
     <button disabled={busy || disabled || !selected?.exists} onclick={() => { upload = undefined; checkOrConfirm(); }}>{text.loadGame}</button>
     <button disabled={busy || disabled || !savingAvailable} onclick={() => act(downloadSave, 'saved')}>{text.downloadSave}</button>
-    <label class="field">{text.uploadSave}<input type="file" accept=".json,application/json" disabled={busy || disabled || !availabilityKnown} onchange={event => {
-      upload = event.currentTarget.files?.[0]; if (upload) checkOrConfirm(); event.currentTarget.value = '';
+    <label class="field">{text.uploadSave}<input type="file" accept=".json,.ftgd,.ftgt,application/json" disabled={busy || disabled || !availabilityKnown} onchange={event => {
+      const file = event.currentTarget.files?.[0]; if (file) void chooseFile(file); event.currentTarget.value = '';
     }} /></label>
   </div>
+  {#if legacy}
+    <DecisionModal title={text.legacyImportTitle} oncancel={() => { legacy = undefined; }}>
+      <p>{legacy.file.name}</p>
+      <p>{text.legacyImportWarning}</p>
+      <div class="legacy-counts"><h3>{text.legacyKept}</h3><ul>{#each legacy.analysis.kept as item}<li>{countName(item.key)}: {item.count}</li>{/each}</ul></div>
+      <div class="legacy-counts"><h3>{text.legacyOmitted}</h3><ul>{#each legacy.analysis.removed as item}<li>{countName(item.key)}: {item.count}</li>{/each}</ul></div>
+      {#snippet actions()}
+        <button class="primary" disabled={busy || disabled || epoch !== legacyEpoch} onclick={importLegacy}>{text.legacyImport}</button>
+        <button onclick={() => { legacy = undefined; }}>{text.cancel}</button>
+      {/snippet}
+    </DecisionModal>
+  {/if}
   {#if confirmLoad}
     <DecisionModal title={text.replaceWorld} oncancel={cancel}>
       <p>{text.sharedReplacement}</p><p>{upload?.name ?? (slot === 'checkpoint' ? text.checkpoint : `${text.saveSlot} ${slot.slice(-1)}`)}</p>
@@ -113,4 +169,7 @@
   .save-diagnosis dd { flex: 1 1 0; margin: 0; min-width: 0; overflow-wrap: anywhere; text-align: end; }
   .save-diagnosis-packs { margin: 4px 0; padding-inline-start: 1.2em; overflow-wrap: anywhere; }
   .hash { font-family: ui-monospace, monospace; font-size: .85em; }
+  .legacy-counts { max-height: 18vh; overflow: auto; }
+  .legacy-counts h3 { margin: 0; }
+  .legacy-counts ul { margin-block: 4px; }
 </style>

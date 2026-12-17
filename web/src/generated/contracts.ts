@@ -548,7 +548,7 @@ export interface Terrain {
 }
 export interface TerrainProvenance {
   profile: "terrain-generation-1";
-  source: "empty" | "heightmap" | "generated";
+  source: "empty" | "heightmap" | "generated" | "imported";
   requestHash: string;
   requestJson: string;
 }

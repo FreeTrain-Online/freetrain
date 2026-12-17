@@ -119,6 +119,7 @@ export const browserSpecs = {
     'fleet-deployment.spec.ts',
     'fleet-trading.spec.ts',
     'fleet-persistence.spec.ts',
+    'legacy-import.spec.ts',
     'train-rendering.spec.ts',
   ],
   'startup': [

@@ -214,6 +214,17 @@
   let menuTop = $state(0);
   let scheme = $state<Scheme>(initialScheme());
   let savedSlot = $state('slot1');
+  let legacyReport = $state<string>();
+  let droppedSave = $state<File>();
+  function dragSave(event: DragEvent) {
+    if (event.dataTransfer?.types.includes('Files') && view.role === 'owner') event.preventDefault();
+  }
+  function dropSave(event: DragEvent) {
+    const file = event.dataTransfer?.files[0];
+    if (!file || view.role !== 'owner' || !/\.(ftgd|ftgt|json)$/i.test(file.name)) return;
+    event.preventDefault(); droppedSave = file;
+    if (panel !== 'saves') openPanel('saves');
+  }
   let navigation = $state<(() => void) | undefined>();
   let previousEpoch: string | undefined;
   const text = $derived(messages[view.locale]);
@@ -609,7 +620,7 @@
 </script>
 
 <svelte:head><title>{appName}</title></svelte:head>
-<svelte:window onkeydown={key}/>
+<svelte:window onkeydown={key} ondragover={dragSave} ondrop={dropSave}/>
 <div class="app-shell" class:gated={!live} data-shell="svelte">
   {#if live}
     <div class="command-bar" role="toolbar" aria-label={text.game} aria-describedby="mutation-help" use:toolbar>
@@ -806,7 +817,7 @@
           <EmptyWorldControls contentIdentity={JSON.stringify([view.participantId,enabledContentHash])} locale={view.locale} epoch={read?.worldEpoch} revision={read?.revision} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner' || !reference} onbusy={value => { saveBusy = value; }} onmodal={() => map.resetInteraction()}/>
           <DevScenarioControls locale={view.locale} epoch={read?.worldEpoch} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner'} onmodal={() => map.resetInteraction()}/>
         {:else if panel === 'saves'}
-          <SaveControls bind:slot={savedSlot} onmodal={() => map.resetInteraction()} locale={view.locale} epoch={read?.worldEpoch} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner'} onbusy={value => { saveBusy = value; }} installed={installedPacks(enabledPacks)}/>
+          <SaveControls bind:slot={savedSlot} droppedFile={droppedSave} ondrophandled={() => { droppedSave = undefined; }} onreport={value => { legacyReport = value; }} onmodal={() => map.resetInteraction()} locale={view.locale} epoch={read?.worldEpoch} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner'} onbusy={value => { saveBusy = value; }} installed={installedPacks(enabledPacks)}/>
         {:else if panel === 'settings'}
           {#if preferenceWriteFailed('settings')}<p role="alert" data-testid="preferences-save-failed">{text.preferencesSaveFailed}</p>{/if}
           <SchemeSelect locale={view.locale} {scheme} onchange={value => { scheme = value; }}/>
@@ -857,6 +868,12 @@
       </PanelFrame>{/key}
     {/if}
   </main>
+  {#if legacyReport}
+    <DecisionModal title={text.legacyReportTitle} oncancel={() => { legacyReport = undefined; }} wide>
+      <textarea class="legacy-report" readonly aria-label={text.legacyReportTitle} value={legacyReport} onfocus={event => event.currentTarget.select()}></textarea>
+      {#snippet actions()}<button onclick={() => { legacyReport = undefined; }}>{text.close}</button>{/snippet}
+    </DecisionModal>
+  {/if}
   {#if live && navigation}
     <DecisionModal leftAligned={fleetDirty} title={text[platformDirty?'platformDirtyTitle':stadiumDirty?'stadiumDirtyTitle':fleetDirty?'stockDirtyTitle':'dirtyTitle']} oncancel={() => { navigation = undefined; }}>
       <p>{text[platformDirty?'platformDirtyHint':stadiumDirty?'stadiumDirtyHint':fleetDirty?'stockDirtyHint':'dirtyHint']}</p><p>{platformDirty?platformDraft:stadiumDirty?stadiumDraft:fleetDirty?fleetDraft:view.draft}</p>

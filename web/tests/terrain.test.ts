@@ -67,6 +67,7 @@ Deno.test('terrain wire and save schemas accept server fixtures including zero o
   for(const patch of [{saveVersion:5},{packedTerrain:undefined},{revision:1},{requiredPacks:[]},{map:{...fixture.map,width:2049}}])assert(!validate({...fixture,...patch}));
   const empty={...fixture,spatial:{nextEntityId:'7',entities:[]},packedTerrain:{...fixture.packedTerrain,occupantCount:0,occupants:'',definitions:[],cells:btoa(String.fromCharCode(...Array(9).fill(1))) }};
   assert(validate(empty));
+  assert(validate({...fixture,packedTerrain:{...fixture.packedTerrain,provenance:{...fixture.packedTerrain.provenance,source:'imported'}}}));
 });
 Deno.test('terrain upserts keep realized forest edits and forbid reused identities or unversioned payload changes',async()=>{
   const before=await read();

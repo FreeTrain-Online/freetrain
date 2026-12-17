@@ -1,7 +1,7 @@
 FreeTrain Online import report (ExAV save)
 
-File: exav-2.1.1.12-synthetic-port.ftgd (486,663 bytes)
-SHA-256: 7f36dfe181fb31ac8a01076d4a0f661022fab6691b4d985c21c5e794bc02f6a7
+File: exav-2.1.1.12-synthetic-port.ftgd (490,613 bytes)
+SHA-256: 59bb15c11ed6a4627550ce589e82e5a9f94e0fabafe0b9c4b03b02cd2f03b1eb
 Format: ExAV 2.1.1.12 (FreeTrain.Core 2.1.1.12), binary
 World: synthetic-port, 127 × 127 × 12, water level 2
 
@@ -30,5 +30,3 @@ Limits on continuing the ExAV world
 
 Scheduled events of unreviewed code (kept, not run until reviewed)
   freetrain.world.accounting.Debt.onDue
-  freetrain.world.soccerstadium.Game.onGameDate
-  freetrain.world.soccerstadium.StadiumStructure.onNewYear

@@ -7,6 +7,8 @@ if (args.Length > 0 && args[0] == "--headless-trace")
     return HeadlessTrace.Run(args);
 if (args.Length == 1 && args[0] == "--headless-profile")
     return HeadlessProfile.Run();
+if (args.Length > 0 && args[0] == "--import-legacy")
+    return LegacyImportCommand.Run(args);
 
 // Explicit loopback-only historical UI regression harness. Normal service startup is canonical.
 var prototypeRegression = args.Contains("--prototype-regression-harness");

@@ -1,7 +1,7 @@
 FreeTrain Online 読み込みレポート（ExAV のセーブ）
 
-ファイル: exav-2.1.1.12-synthetic-port.ftgd（486,663 バイト）
-SHA-256: 7f36dfe181fb31ac8a01076d4a0f661022fab6691b4d985c21c5e794bc02f6a7
+ファイル: exav-2.1.1.12-synthetic-port.ftgd（490,613 バイト）
+SHA-256: 59bb15c11ed6a4627550ce589e82e5a9f94e0fabafe0b9c4b03b02cd2f03b1eb
 形式: ExAV 2.1.1.12（FreeTrain.Core 2.1.1.12）、バイナリ
 ワールド: synthetic-port、127 × 127 × 12、水位 2
 
@@ -30,5 +30,3 @@ ExAV のワールドを続けるうえでの制限
 
 未確認のプログラムの予定イベント（残しますが、確認されるまで実行しません）
   freetrain.world.accounting.Debt.onDue
-  freetrain.world.soccerstadium.Game.onGameDate
-  freetrain.world.soccerstadium.StadiumStructure.onNewYear

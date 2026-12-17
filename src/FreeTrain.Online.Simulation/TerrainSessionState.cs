@@ -9,7 +9,7 @@ namespace FreeTrain.Online.Simulation;
 public sealed record TerrainProvenance(string Profile, string Source, string RequestHash, string RequestJson)
 {
     public static TerrainProvenance From(WorldCreationRequest request) => new(request.Profile,
-        request switch { EmptyWorldRequest => "empty", HeightmapWorldRequest => "heightmap", GeneratedWorldRequest => "generated", _ => throw new ArgumentException() },
+        request switch { EmptyWorldRequest => "empty", HeightmapWorldRequest => "heightmap", GeneratedWorldRequest => "generated", ImportedWorldRequest => "imported", _ => throw new ArgumentException() },
         WorldCreationProfile.Fingerprint(request), JsonSerializer.Serialize(request));
     public void Validate(TerrainWorld world)
     {

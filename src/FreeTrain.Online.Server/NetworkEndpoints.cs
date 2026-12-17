@@ -8,6 +8,7 @@ using System.Text.Json;
 using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Content;
 using FreeTrain.Online.Persistence;
+using FreeTrain.Online.Persistence.Legacy;
 using FreeTrain.Online.Session;
 
 namespace FreeTrain.Online.Server;
@@ -721,6 +722,55 @@ public static class NetworkEndpoints
             }
             finally { saveInputs.Release(); }
         }));
+        // The confirmation request repeats the source bytes and their analysis digest. This keeps the
+        // dry run independent of the live world and prevents a stale or different file being applied.
+        async Task<byte[]> LegacyBody(HttpContext context)
+        {
+            if (context.Request.ContentLength is > 64 * 1024 * 1024) throw new InvalidDataException("saveTooLarge");
+            using var buffer = new MemoryStream();
+            var chunk = new byte[8192]; int count;
+            while ((count = await context.Request.Body.ReadAsync(chunk, context.RequestAborted)) > 0)
+            {
+                if (buffer.Length + count > 64 * 1024 * 1024) throw new InvalidDataException("saveTooLarge");
+                buffer.Write(chunk, 0, count);
+            }
+            return buffer.ToArray();
+        }
+        async Task<IResult> LegacyOperation(HttpContext context, bool confirm)
+        {
+            var participant = Identity(context);
+            if (participant == null) return Results.Unauthorized();
+            if (participant.Role != ParticipantRole.Owner) return Results.StatusCode(403);
+            if (!long.TryParse(context.Request.Query["expectedWorldEpoch"], out var epoch) || epoch < 0)
+                return Results.BadRequest(new { code = "invalidInput" });
+            if (!await saveInputs.WaitAsync(0)) return Results.Json(new { code = "queueFull" }, statusCode: 409);
+            try
+            {
+                if (session.WorldEpoch != epoch) throw new InvalidOperationException("staleEpoch");
+                var bytes = await LegacyBody(context);
+                var catalog = LegacyImportCommand.BundledCatalog();
+                var analysis = await Task.Run(() => LegacyImportAnalysis.Run(bytes, context.Request.Query["fileName"], catalog,
+                    LegacyPortDefinitions.FromProfile(RailwayProfiles.Bundled)), context.RequestAborted);
+                if (!analysis.Plan.Valid) throw new InvalidDataException("invalidImportPlan");
+                var digest = analysis.Report.Source.Sha256;
+                var japanese = context.Request.Query["locale"] == "ja";
+                if (!confirm) return Results.Json(new { report = analysis.Report, text = analysis.Report.ToText(japanese), digest,
+                    kept = analysis.Report.Kept, removed = analysis.Report.Removed, epoch });
+                if (context.Request.Query["digest"] != digest) return Results.Json(new { code = "staleCandidate" }, statusCode: 409);
+                var converted = await Task.Run(() => LegacyPortWorldBuilder.Build(analysis.Plan, catalog,
+                    RailwayProfiles.Bundled, digest, context.RequestAborted), context.RequestAborted);
+                context.RequestAborted.ThrowIfCancellationRequested();
+                await session.LoadSave(converted.Save, epoch, participant);
+                return Results.Json(new { status = "confirmed", report = analysis.Report, text = analysis.Report.ToText(japanese), notes = converted.Notes });
+            }
+            catch (OperationCanceledException) { return Results.Json(new { code = "cancelled" }, statusCode: 409); }
+            catch (InvalidOperationException ex) when (ex.Message == "staleEpoch") { return Results.Json(new { code = "staleEpoch" }, statusCode: 409); }
+            catch (Exception ex) when (ex is LegacySaveFormatException or LegacyConversionException or InvalidDataException or ArgumentException)
+            { return Results.Json(new { code = "invalidSave", detail = ex.Message }, statusCode: 400); }
+            finally { saveInputs.Release(); }
+        }
+        app.MapPost("/api/saves/legacy/analyse", async Task<IResult> (HttpContext context) => await LegacyOperation(context, false));
+        app.MapPost("/api/saves/legacy/confirm", async Task<IResult> (HttpContext context) => await LegacyOperation(context, true));
         app.MapPost("/api/saves/{id}/save", (HttpContext context, string id) => SaveOperation(context, async (epoch, participant) =>
         {
             if (session.Bootstrap().WorldEpoch != epoch) throw new InvalidOperationException("staleEpoch");

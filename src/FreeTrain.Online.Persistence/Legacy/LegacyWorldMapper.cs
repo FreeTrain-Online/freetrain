@@ -211,6 +211,7 @@ public static class LegacyWorldMapper
         [(Station, "clockHandlerDay")] = 1440,
         [(Station, "clockHandlerHourJust")] = 60,
         [(Station, "clockHandlerDayJust")] = 1440,
+        [("freetrain.world.soccerstadium.StadiumStructure", "onClock")] = 30 * 1440,
     };
 
     internal static readonly IReadOnlySet<(string Type, string Method)> ReviewedOneShots = new HashSet<(string, string)>
@@ -218,6 +219,11 @@ public static class LegacyWorldMapper
         (Train, "clockHandler"),
         (Structs + "ConstructionSite+VoxelImpl", "clockHandler"),
         (Subsidiary, "clockHandler"),
+        ("freetrain.world.soccerstadium.StadiumStructure", "onNewYear"),
+        ("freetrain.world.soccerstadium.Game", "onGameDate"),
+        ("freetrain.world.soccerstadium.Game", "onTimeout"),
+        ("freetrain.world.soccerstadium.Game", "onStartAudienceReturn"),
+        ("freetrain.world.soccerstadium.Game", "onEndAudienceReturn"),
     };
 
     /// <summary>Mapped types that no sample holds, read by the pinned source's field names.</summary>
@@ -292,6 +298,7 @@ public static class LegacyWorldMapper
         private readonly Dictionary<int, LegacyListenerReach> listenerReach = new();
 
         private Dictionary<string, List<int>>? byType;
+        private LegacyClock? parsedClock;
 
         /// <summary>Objects of a type in source ID order (positive IDs: inline structs are values).</summary>
         private IEnumerable<(int Id, LegacyClass Node)> OfType(string type) => OfTypes([type]);
@@ -352,6 +359,7 @@ public static class LegacyWorldMapper
                 });
             }
 
+            parsedClock = Clock(Object(root, "clock"));
             var stations = Stations(voxels);
             var platforms = Platforms(traffic, voxels);
             var structures = Structures(voxels);
@@ -373,7 +381,7 @@ public static class LegacyWorldMapper
                 Size = size,
                 WaterLevel = (int)Long(root, "waterLevel"),
                 GroundLevels = GroundLevels(root, size),
-                Clock = Clock(Object(root, "clock")),
+                Clock = parsedClock,
                 Voxels = voxels,
                 Mountains = mountains,
                 Terraces = terraces,
@@ -600,6 +608,8 @@ public static class LegacyWorldMapper
                 LegacyLandKind.Creek => voxel with { CreekDirection = (int)Long(c, "dir") },
                 LegacyLandKind.Forest => voxel with { ForestPatterns = Find(c, "patterns") is { Kind: LegacyValueKind.Reference } ? Bytes(c, "patterns") : null },
                 LegacyLandKind.VinylHouse => voxel with { VinylHouseIndex = (int)Long(c, "index") },
+                // P10-08 amendment: the sprite cell RiceFieldBuilder chose (RiceFieldVoxel.xIndex/yIndex).
+                LegacyLandKind.RiceField => voxel with { RiceX = (int)Long(c, "xIndex"), RiceY = (int)Long(c, "yIndex") },
                 _ => voxel,
             };
         }
@@ -766,9 +776,36 @@ public static class LegacyWorldMapper
         {
             var listener = Ref(c, "specialstationListener", optional: true);
             if (listener is int l) Hold(l, id, LegacyListenerReach.AsWritten);
+            var future = RefList(c, "futureGames");
+            var past = RefList(c, "pastGames");
+            var listed = future.Concat(past).ToHashSet();
+            var ids = future.Concat(past).Concat(parsedClock!.Entries
+                .Where(e => e.Handler.TargetType == "freetrain.world.soccerstadium.Game" && e.Handler.TargetId is not null)
+                .Select(e => e.Handler.TargetId!.Value)).Distinct().Order().ToArray();
+            var games = new List<LegacyStadiumGame>();
+            foreach (var gameId in ids)
+            {
+                if (!graph.Objects.TryGetValue(gameId, out var node) || node is not LegacyClass game ||
+                    game.TypeName != "freetrain.world.soccerstadium.Game")
+                    throw new MemberException(c, $"stadium game {gameId} is not a Game");
+                if (Ref(game, "stadium") != id)
+                {
+                    if (listed.Contains(gameId)) throw new MemberException(game, $"game {gameId} belongs to another stadium");
+                    continue;
+                }
+                var opponent = Object(game, "opponent");
+                games.Add(new(gameId, id, String(opponent, "name"), (int)Long(opponent, "strength"), (int)Long(opponent, "popularity"),
+                    new(Long(Object(game, "date"), "currentTime")), String(game, "_score"), (int)Long(game, "_audience"),
+                    (int)Long(game, "_returingAudience")));
+            }
+            var population = Object(c, "_population");
             return new(String(c, "stadiumName"), String(c, "teamName"), (int)Long(c, "_strength"), (int)Long(c, "_popularity"), (int)Long(c, "_maches"),
-                (int)Long(c, "_wins"), (int)Long(c, "_draws"), (int)Long(c, "capacity"), RefList(c, "futureGames"), RefList(c, "pastGames"),
-                Ref(c, "_population", optional: true), listener, Handle(c, "repeatHandler"));
+                (int)Long(c, "_wins"), (int)Long(c, "_draws"), (int)Long(c, "capacity"), future, past,
+                Ref(c, "_population", optional: true), listener, Handle(c, "repeatHandler"))
+            {
+                Games = games, Base = (int)Long(population, "_populs"),
+                Entering = (int)Long(population, "_enters"),
+            };
         }
 
         private int[] RefList(LegacyClass c, string member) => Object(c, member, optional: true) is { } list
@@ -801,7 +838,11 @@ public static class LegacyWorldMapper
                             Find(t, "height") is { } height ? (int)Long(height, t) : Find(t, "h") is { } hh ? (int)Long(hh, t) : null,
                             Find(t, "owned") is { } o ? Bool(o, t) : null);
                     }
-                    result.Add(new(id, baseLocation, size, (int)Long(c, "uncompletedVoxels"), completion, owned[id].Order().ToArray()));
+                    // P10-08 amendment: each placed voxel's progress (VoxelImpl.state 0–5, ground 0–6, needsDoor).
+                    var cells = owned[id].Order().Select(v => graph.Objects[v] is LegacyClass voxel
+                        ? new LegacySiteCell(v, (int)Long(voxel, "state"), (int)Long(voxel, "ground"), Bool(voxel, "needsDoor"))
+                        : throw new MemberException(c, "site voxel is not an object")).ToArray();
+                    result.Add(new(id, baseLocation, size, (int)Long(c, "uncompletedVoxels"), completion, owned[id].Order().ToArray()) { Cells = cells });
                 });
             }
             return result;
@@ -1154,11 +1195,15 @@ public static class LegacyWorldMapper
             foreach (var (_, value) in HashtableEntries(Object(Object(economy, "_businessTypes"), "hash")))
             {
                 var t = Class(value, economy);
-                types.Add(new(value.ReferenceId, String(t, "id") ?? "", String(t, "_name") ?? "", Trend(Object(t, "_trend"))));
+                types.Add(new(value.ReferenceId, String(t, "id") ?? "", String(t, "_name") ?? "", Trend(Object(t, "_trend")))
+                    { MarketScale = Long(t, "_mkt_scale") });
             }
+            // EventManager.nextX_Day (long[8]): the next firing day per event frequency (P10-08 amendment).
+            var events = Object(economy, "_events", optional: true);
             return new(id, Ref(economy, "_events"), Trend(Object(economy, "businessTrend")), (int)Long(economy, "phase1"), (int)Long(economy, "phase2"),
                 companies.OrderBy(c => c.SourceId).ToArray(), types.OrderBy(t => t.SourceId).ToArray(), random,
-                Handle(economy, "repeatHandlerMajorUpdateEvent"), Handle(economy, "repeatHandlerMinorUpdateEvent"), module);
+                Handle(economy, "repeatHandlerMajorUpdateEvent"), Handle(economy, "repeatHandlerMinorUpdateEvent"), module)
+            { NextEventDays = events is null ? [] : Longs(events, "nextX_Day") };
 
             static LegacyStockPrice Price(LegacyClass p) => new((int)Long(p, "_low"), (int)Long(p, "_high"), (int)Long(p, "_start"), (int)Long(p, "_end"));
         }

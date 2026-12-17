@@ -141,7 +141,9 @@ public sealed partial class NetworkSession
         finally { saveWorkers.Release(); }
     }
     public Task LoadSlot(string id, long epoch, ParticipantContext? participant = null) => LoadSave(storage?.Read(id) ?? throw new InvalidOperationException("unavailable"), epoch, participant);
-    public object[] SaveSlots() => SaveStorage.Slots.Select(id => (object)new { id, exists = storage?.Exists(id) == true }).ToArray();
+    public object[] SaveSlots() => SaveStorage.Slots.Select(id => new { id, updatedAt = storage?.UpdatedAt(id) })
+        .OrderByDescending(slot => slot.updatedAt).ThenBy(slot => Array.IndexOf(SaveStorage.Slots, slot.id))
+        .Select(slot => (object)new { slot.id, exists = slot.updatedAt.HasValue, slot.updatedAt }).ToArray();
     public void PrepareShutdown()
     {
         lock (gate)

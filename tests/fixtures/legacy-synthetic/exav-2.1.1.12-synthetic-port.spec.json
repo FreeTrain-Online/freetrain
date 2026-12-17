@@ -25,7 +25,11 @@
      "back": {"contribution": "{A5AD425E-BE10-4470-C477-204D881878E5}-1", "side": 1, "front": 4, "pattern": 0, "color": 2, "highlight": 0}, "expect": "kept"},
     {"kind": "construction-site", "family": "construction-sites", "at": [90, 54, 2], "size": [1, 1, 1], "contribution": "{27D6D0C0-2B1A-4494-9257-14C208168075}", "firstClock": 37, "expect": "kept"},
     {"kind": "stadium", "family": "stadiums", "at": [80, 60, 2], "size": [10, 6, 2], "contribution": "{0EB17496-838E-43c8-941F-896EAF9396AF}", "capacity": 40000,
-     "name": "Synthetic Stadium", "team": "Synthetic FC", "newYearIn": 172800, "gameIn": 8040, "expect": "kept"},
+     "name": "Synthetic Stadium", "team": "Synthetic FC", "newYearIn": 172800, "gameIn": 8040,
+     "playedGames": [
+       {"minutesAgo": 120, "audience": 9000, "score": "2-1", "opponentName": "小宮アルジャジーラ", "opponentStrength": 30, "opponentPopularity": 50},
+       {"minutesAgo": 30, "audience": 6000, "score": "1-1", "opponentName": "ガンバレ太阪", "opponentStrength": 30, "opponentPopularity": 50}
+     ], "expect": "kept"},
     {"kind": "land-plan", "family": "land-plans", "station": "ST 1", "at": [92, 50, 2], "size": [2, 2], "contribution": "{168C94A9-1D5B-4160-BBD8-21C830DCB752}-1,0",
      "landValue": 12000, "entityValue": 0, "strength": 0.5, "vie": 3, "work": [0, 1, 0, 0], "finalPrice": 48000, "expect": "kept"},
     {"kind": "debt", "family": "account-genre-instruments", "amount": 5000000, "genre": "{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}", "dueIn": 43200, "expect": "kept"},

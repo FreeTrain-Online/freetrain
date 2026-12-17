@@ -2416,7 +2416,8 @@
           "enum": [
             "empty",
             "heightmap",
-            "generated"
+            "generated",
+            "imported"
           ]
         },
         "requestHash": {
