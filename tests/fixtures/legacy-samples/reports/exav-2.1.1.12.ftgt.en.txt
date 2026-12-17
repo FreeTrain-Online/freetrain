@@ -1,0 +1,29 @@
+FreeTrain Online import report (ExAV save)
+
+File: exav-2.1.1.12.ftgt (3,164,643 bytes)
+SHA-256: 83652f43ad937c5a47312f8b0d693df514fb3217f32ffb990cea31ffb235d338
+Format: ExAV 2.1.1.12 (FreeTrain.Core 2.1.1.12), SOAP
+World: test2, 127 × 127 × 12, water level 2
+
+Summary
+  Plugin IDs: 10; imported 10, omitted 0, incompatible 0, substituted 0
+  Plugin references: 29; 29 found, 29 kept in the imported world
+  Kept: track voxels 71, stations 2, platforms 2, trains 4, cars 18
+  Every object of the save is imported.
+
+Not imported (not world content)
+  Background music: none
+  View options (day and night display)
+  Event subscriptions, rebuilt by the game: 2
+
+Defaults for state ExAV does not save
+  City growth: enabled
+  Train colour test: off
+
+Limits on continuing the ExAV world
+  SAVE-004-QUEUE: Scheduled events keep their time and order; each is mapped to the game's own handler, never run as ExAV code.
+  SAVE-004-HANDLES: Repeating timers continue at their saved interval; none is registered twice.
+  SAVE-004-STATIONS: Stations from ExAV 0.4 keep their 0.4 hourly and daily timing, as stable ExAV does.
+  SAVE-004-RANDOM: Only the stock market's random state is saved; other random events start from a new seed.
+  SAVE-004-DERIVED: State ExAV rebuilds on load (cars on voxels, rail nodes, event subscriptions, sprites) is rebuilt by the game.
+  SAVE-004-PURCHASE: Trains with no saved purchase time keep none.

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using FreeTrain.Online.Content;
 using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Persistence.Legacy;
@@ -9,7 +10,12 @@ namespace FreeTrain.Online.Tests;
 
 public sealed class LegacyPortWorldTests
 {
-    private static string Root()
+    private const string Stable = "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd";
+    private const string StableSoap = "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgt";
+    private const string Exav062 = "tmp/チョココロネB400x600x16.ftgd";
+    internal const string Exav04 = "tmp/000-001-sample-save/データ０１.ftgd";
+
+    internal static string Root()
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
             if (File.Exists(Path.Combine(dir.FullName, "FreeTrain.Online.slnx"))) return dir.FullName;
@@ -24,8 +30,8 @@ public sealed class LegacyPortWorldTests
     }
 
     [Theory]
-    [InlineData("tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd")]
-    [InlineData("tests/fixtures/legacy-samples/exav-2.1.1.12.ftgt")]
+    [InlineData(Stable)]
+    [InlineData(StableSoap)]
     [InlineData("tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgd")]
     [InlineData("tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgt")]
     [InlineData("tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgd")]
@@ -48,11 +54,86 @@ public sealed class LegacyPortWorldTests
         Assert.Equal(first.Save, SaveCodec.Write(reopened));
     }
 
-    [Fact]
-    public void AvailableOwnerSamplesPassAdmissionAndAreDeterministic()
+    [LegacySampleFact(Exav04)]
+    public void Exav04PassesAdmissionAndIsDeterministic() => ConvertedWorldPassesAdmissionAndIsDeterministic(Exav04);
+
+    [LegacySampleFact(Exav062)]
+    public void Exav062ImportsEveryObjectAndMatchesEveryGroundLevel()
     {
-        foreach (var path in new[] { "tmp/チョココロネB400x600x16.ftgd", "tmp/000-001-sample-save/データ０１.ftgd" })
-            if (File.Exists(Path.Combine(Root(), path))) ConvertedWorldPassesAdmissionAndIsDeterministic(path);
+        var (analysis, imported) = ImportSample(Exav062);
+        AssertWhole(analysis);
+
+        var source = LegacyImport.Read(File.ReadAllBytes(Path.Combine(Root(), Exav062)), Path.GetFileName(Exav062));
+        var groundId = source.WorldRoot.Values("groundLevels").Single().ReferenceId;
+        var ground = Assert.IsType<LegacyArray>(source.World.Objects[groundId]);
+        Assert.Equal([400, 600], ground.Lengths);
+        var terrain = imported.State!.World.Terrain;
+        Assert.Equal((400, 600, 16), (terrain.Space.HorizontalSize, terrain.Space.VerticalSize, terrain.Space.Levels));
+        var expected = ground.PrimitiveData!;
+        for (var v = 0; v < 600; v++)
+            for (var h = 0; h < 400; h++)
+                Assert.Equal(expected[h * 600 + v], terrain.Cell(h, v).Ground);
+
+        Assert.Equal(imported.Save, SaveCodec.Write(imported.State));
+    }
+
+    [Fact]
+    public void StableBinaryAndSoapImportWholeAndContinueEquallyForThreeDays()
+    {
+        var (binaryAnalysis, binary) = ImportSample(Stable);
+        var (soapAnalysis, soap) = ImportSample(StableSoap);
+        AssertWhole(binaryAnalysis);
+        AssertWhole(soapAnalysis);
+        var first = binary.State!;
+        var second = soap.State!;
+        AssertEquivalentSaves(binary.Save, soap.Save);
+        Assert.Equal(binary.Save, SaveCodec.Write(first));
+        Assert.Equal(soap.Save, SaveCodec.Write(second));
+
+        const int minutesPerDay = 24 * 60;
+        var start = first.Clock.Capture().AbsoluteMinute;
+        for (var day = 0; day < 3; day++)
+        {
+            for (var minute = 0; minute < minutesPerDay; minute++)
+            {
+                first.AdvanceOneMinute();
+                second.AdvanceOneMinute();
+            }
+            Assert.Equal(start + (day + 1) * minutesPerDay, first.Clock.Capture().AbsoluteMinute);
+            var binarySave = SaveCodec.Write(first);
+            var soapSave = SaveCodec.Write(second);
+            AssertEquivalentSaves(binarySave, soapSave);
+            second = LegacyPortWorldBuilder.Admit(soapSave, RailwayProfiles.Bundled);
+            Assert.Equal(soapSave, SaveCodec.Write(second));
+        }
+    }
+
+    private static void AssertWhole(LegacyImportAnalysis analysis)
+    {
+        Assert.False(analysis.Report.Partial);
+        Assert.Empty(analysis.Model.Omissions);
+        Assert.Empty(analysis.Report.Removed);
+        Assert.Empty(analysis.Report.Adjustments);
+        Assert.Empty(analysis.Report.Unreviewed);
+        Assert.Equal(analysis.Report.Totals.Ids, analysis.Report.Totals.IdsImported);
+    }
+
+    private static void AssertEquivalentSaves(byte[] binary, byte[] soap)
+    {
+        var first = JsonNode.Parse(binary)!;
+        var second = JsonNode.Parse(soap)!;
+        Assert.Equal("test1", first["packedTerrain"]!["name"]!.GetValue<string>());
+        Assert.Equal("test2", second["packedTerrain"]!["name"]!.GetValue<string>());
+        foreach (var save in new[] { first, second })
+        {
+            var terrain = save["packedTerrain"]!.AsObject();
+            terrain.Remove("name");
+            // The import request and its hash record each source file's name and SHA-256.
+            var provenance = terrain["provenance"]!.AsObject();
+            provenance.Remove("requestHash");
+            provenance.Remove("requestJson");
+        }
+        Assert.Equal(first.ToJsonString(), second.ToJsonString());
     }
 
     // ------------------------------------------------------------------ the owner's real stadium (P10-08)
@@ -215,5 +296,15 @@ public sealed class LegacyPortWorldTests
         Assert.NotNull(stadium.NewYearCallback);
         Assert.DoesNotContain(imported.Notes, n => n.Detail.StartsWith("stadium games:", StringComparison.Ordinal));
         Assert.Equal(imported.Save, LegacyPortWorldBuilder.Build(analysis.Plan, catalog, RailwayProfiles.Bundled, analysis.Report.Source.Sha256).Save);
+    }
+}
+
+// xUnit v2 needs the skip reason at discovery time for optional local files.
+public sealed class LegacySampleFactAttribute : FactAttribute
+{
+    public LegacySampleFactAttribute(string path)
+    {
+        if (!File.Exists(Path.Combine(LegacyPortWorldTests.Root(), path)))
+            Skip = $"Requires the local ExAV sample {path}";
     }
 }

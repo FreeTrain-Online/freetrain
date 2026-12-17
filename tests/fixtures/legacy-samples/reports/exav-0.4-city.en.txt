@@ -1,0 +1,332 @@
+FreeTrain Online import report (ExAV save)
+
+File: データ０１.ftgd (23,584,925 bytes)
+SHA-256: 35b24fae1b40e5004ca46e9968dd34f3da61d5e6009f8ea1b4f60d256a7b9313
+Format: ExAV 0.4 (FreeTrain.Core 0.4.3255.7465), binary
+World: データ０１, 1500 × 1090 × 45, water level 11
+
+Summary
+  Plugin IDs: 150; imported 11, omitted 139, incompatible 0, substituted 0
+  Plugin references: 1,295; 189 found, 177 kept in the imported world
+  Kept: track voxels 3,017, signals 3, stations 3, platforms 37, land voxels 128, buildings and structures 2
+  Removed (missing or incompatible plugin): signals 8, roads 88, track and road accessories 44, land 340, stations 20, buildings and structures 228, trains 31
+  Removed with them: voxels 396, population sources 181, subsidiaries 23, development searches 20, scheduled events 95, repeating timers 56
+
+Plugins not imported (36)
+Counts include every object of the save that uses the plugin, also those listed under "Other removals".
+
+1. E217系 (E217)
+   Author: いっちー
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Trains and cars: 192 instances
+     ID: {669D5BDE-23F1-43BD-AC36-B4B5A4-E217-W} ×16, {669D5BDE-23F1-43BD-AC36-B4B5A4-E217}-A ×16, {669D5BDE-23F1-43BD-AC36-B4B5A4-E217}-B ×16, {669D5BDE-23F1-43BD-AC36-B4B5A4-E217}-C ×112, {669D5BDE-23F1-43BD-AC36-B4B5A4-E217}-G ×32
+     At (244,465,11), (243,465,11), (245,465,11), …
+
+2. 駅の屋根 (FT.plugin.mu05)
+   Author: ムー05
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Electric poles: 18 instances
+     ID: {umafsu27-1532-8315-mu05-plugins00101-front}-1 ×9, {umafsu27-1532-8315-mu05-plugins00102-rear}-2 ×9
+     At (204,577,12), (203,577,12), (203,578,12), …
+
+3. FreeTrainExAVer用建物総合(建築) (finito-web.freetrain.g_structure.standard)
+   Author: HEUER
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Buildings: 23 instances
+     ID: {HEUER-0002-BUTURYU-STRUCTURE-0002}-0:1 ×3, {HEUER-0010-BRIDGEPIER-STRUCTURE-0014}-0:1 ×12, {HEUER-0010-BRIDGEPIER-STRUCTURE-0016}-0:1 ×8
+     At (203,610,11), (204,610,11), (203,614,11), …
+
+4. コンクリート (inf.umebox.freetrain.road)
+   Author: 名無し
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Roads: 76 instances
+     ID: {8DB8W0Q2-B695-4YD1-7694-9706FDF6FB8M}
+     At (340,635,11), (332,635,11), (334,635,11), …
+
+5. コンテナ (jp.big.ayase.freetrain.land.containers)
+   Author: 綾瀬ヒロ
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Land: 178 instances
+     ID: {FreeTrain-AYASE-Hiro-LandImpl-Containers}-9,2 ×29, {FreeTrain-AYASE-Hiro-LandImpl-Containers}-a,2 ×20, {FreeTrain-AYASE-Hiro-LandImpl-Containers}-b,2 ×15, {FreeTrain-AYASE-Hiro-LandImpl-Containers}-c,2 ×20, {FreeTrain-AYASE-Hiro-LandImpl-Containers}-d,2 ×16, {FreeTrain-AYASE-Hiro-LandImpl-Containers}-e,2 ×14, {FreeTrain-AYASE-Hiro-LandImpl-Containers}-f,2 ×23, {FreeTrain-AYASE-Hiro-LandImpl-Containers}-g,2 ×7, {FreeTrain-AYASE-Hiro-LandImpl-Containers}-h,2 ×34
+     At (336,639,11), (330,639,11), (329,639,11), …
+
+6. 駅舎プラグイン (jp.big.ayase.freetrain.station)
+   Author: 綾瀬ヒロ
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Stations: 1 instance
+     ID: {17EB538E-30DD-4473-9BFD-16ACACEDBFDD}
+     At (336,467,11)
+
+7. 架線柱 (jp.big.ayase.freetrain.station.option)
+   Author: 綾瀬ヒロ
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Electric poles: 17 instances
+     ID: {FreeTrain-AYASE-Hiro-RailStructureImpl-StationOption-01a} ×6, {FreeTrain-AYASE-Hiro-RailStructureImpl-StationOption-01b}, {FreeTrain-AYASE-Hiro-RailStructureImpl-StationOption-01c} ×4, {FreeTrain-AYASE-Hiro-RailStructureImpl-StationOption-01d}, {FreeTrain-AYASE-Hiro-RailStructureImpl-StationOption-01e} ×5
+     At (424,336,11), (424,338,11), (222,639,11), …
+
+8. 鉄道施設プラグイン (jp.big.ayase.freetrain.stationary.light)
+   Author: 綾瀬ヒロ
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Railway accessories: 2 instances
+     ID: {FreeTrain-AYASE-Hiro-RailStructureImpl-Light-2}
+     At (249,640,11), (242,642,11)
+
+9. 鉄道施設プラグイン (jp.big.ayase.freetrain.stationary.rail)
+   Author: 綾瀬ヒロ
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Railway accessories: 38 instances
+     ID: {450876F7-2A56-4187-90FB-E725B2058DA6}, {5A9F67BA-3696-4248-A6AA-FE2CFBA0C76F} ×15, {60EA6394-DDD7-4C97-822C-1B06458D42B4} ×10, {651EC2AB-72DC-4E7B-82BF-D5CCF104BE4C} ×2, {66D8CEFC-B0A5-44E9-BA8E-53F2986E3D8F} ×6, {90CD13F6-F9C7-4081-8A78-E210C221EEC1}, {988C4797-0124-478F-BB3D-34F1E1ACD2D5} ×3
+     At (531,16,11), (530,16,11), (532,19,11), …
+
+10. 車両セット　1号車 (jp.co.infoseek.hp.efa-typoon.train1)
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Trains and cars: 55 instances
+     ID: {57644AE6-7FFA-201A-8FE0-7567171D3CEF}-h ×4, {57644AE6-7FFA-201B-8FE0-7567171D3CEF}-m ×16, {57644AE6-7FFA-201C-8FE0-7567171D3CEF}-t ×4, {57644AE6-7FFA-351B-8FE0-7567171D3CEF}-m ×18, {57644AE6-7FFA-351C-8FE0-7567171D3CEF}-t ×3, {57644AE6-7FFA-351D-8FE0-7567171D3CEF}-f ×3, {57644AE6-7FFA-E351-8FE0-7567171D3CEF} ×3, {57644AE6-7FFA-K201-8FE0-7567171D3CEF} ×4
+     At (531,28,11), (531,29,11), (531,30,11), …
+
+11. 水 (jp.co.infoseek.hp.t-tomonori.land1)
+   Author: 竹内 智紀
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Land: 162 instances
+     ID: {tomonori-asfa-land-8D86-7FD3B9B26994} ×24, {tomonori-water-land-8D86-7FD3B9B26994} ×138
+     At (204,611,11), (198,611,11), (200,611,11), …
+
+12. 小さな橋上駅舎 (jp.co.tripod.chiname.station.bridge_small)
+   Author: C477@2両目
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Stations: 2 instances
+     ID: {754F536C-E367-4B9A-C477-A15D3C2E05BA}-0, {754F536C-E367-4B9A-C477-A15D3C2E05BA}-3
+     At (425,335,11), (422,335,11)
+
+13. 貨車改造駅舎 (jp.co.tripod.chiname.station.cargo_reused)
+   Author: C477@2両目
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Stations: 1 instance
+     ID: {66C569DC-6022-45D3-C477-595155F5AD3C}-b4
+     At (529,110,11)
+
+14. 赤煉瓦の駅舎 (jp.co.tripod.chiname.station.depart)
+   Author: C477@2両目
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Stations: 2 instances
+     ID: {032981FC-E1C3-4AFC-C477-4A3D92DC6AFA}-a0, {032981FC-E1C3-4AFC-C477-4A3D92DC6AFA}-a3
+     At (215,528,11), (519,34,11)
+
+15. 都市近郊の駅舎 (jp.co.tripod.chiname.station.shop)
+   Author: C477@2両目
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011)
+   Omitted (not installed) — Stations: 2 instances
+     ID: {A6771F32-1657-4F51-C477-406C8F6B2B27}-0a, {A6771F32-1657-4F51-C477-406C8F6B2B27}-2a
+     At (246,466,11), (246,463,11)
+
+16. 田舎の木造駅舎 (jp.co.tripod.chiname.station.wooden)
+   Author: C477@2両目
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Stations: 2 instances
+     ID: {230E8F56-F976-4061-C477-29817768760F}-b0, {230E8F56-F976-4061-C477-29817768760F}-f0
+     At (529,22,11), (492,174,11)
+
+17. 鉄道施設 (jp.co.tripod.chiname.stationary.causeway)
+   Author: C477@2両目
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Railway accessories: 68 instances
+     ID: {39F8B7DE-5105-4094-C477-71C2FF27E754} ×2, {39F8B7DE-5105-4094-C477-71C2FF27E754}-0,1 ×12, {39F8B7DE-5105-4094-C477-71C2FF27E754}-1,0 ×16, {39F8B7DE-5105-4094-C477-71C2FF27E754}-1,1 ×10, {39F8B7DE-5105-4094-C477-71C2FF27E754}-2,0 ×16, {39F8B7DE-5105-4094-C477-71C2FF27E754}-2,1 ×12
+     At (203,588,11), (204,588,11), (204,589,11), …
+
+18. 二車線道路 (jp.co.tripod.suzukams.hima.road)
+   Author: 暇
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Roads: 12 instances
+     ID: {9B8BE657-6A04-4969-9FF8-0C9A04F12D9F}-C
+     At (207,606,11), (209,606,11), (208,606,11), …
+
+19. 鉄道施設 (jp.co.tripod.suzukams.hima.stationary)
+   Author: 暇、綾瀬さんの架線柱
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Electric poles: 1 instance
+     ID: {200306011051-0003}
+     At (514,80,11)
+   Omitted (not installed) — Railway accessories: 93 instances
+     ID: {200306011157001}-A ×7, {200306011157001}-B ×6, {75639857-5DB5-4fdd-9868-A30BE982BB99}-B, {75639857-5DB5-4fdd-9868-A30BE982BB99}-C ×2, {75639857-5DB5-4fdd-9868-A30BE982BB99}-D ×2, {E02D2B53-B41A-4071-9A4B-D63D20E84534}-A ×75
+     At (203,554,11), (204,554,11), (204,555,11), …
+
+20. 旧日本国有鉄道 (jp.dion.kei_s.freetrain.train)
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Trains and cars: 3 instances
+     ID: {FreeTrain-N1K2J-KeiH-TrainHensei-DC0001}, {FreeTrain-N1K2J-KeiH-TrainImg-KIHA40}, {FreeTrain-N1K2J-KeiH-TrainImg-KIHA45-1-R}
+     At (215,531,11), (215,532,11), …
+
+21. 鉄道施設（FreeTrain-想作館） (jp.ne.seikyou.Go-Ro.stationary)
+   Author: haru
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Electric poles: 4 instances
+     ID: {electricPole_002-electricPole-C000-0000-4C8B212Dharu}
+     At (424,337,11), (423,337,11), (221,639,11), …
+   Omitted (not installed) — Stations: 4 instances
+     ID: {station_001-station-C001-000a-4C8B212Dharu}, {station_001-station-C002-000d-4C8B212Dharu}, {station_001-station-C004-000f-4C8B212Dharu}, {station_003-station-C001-000d-4C8B212Dharu}
+     At (337,462,11), (419,276,11), (220,638,11), …
+
+22. 車両（FreeTrain-想作館） (jp.ne.seikyou.Go-Ro.trains)
+   Author: haru
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Trains and cars: 18 instances
+     ID: {train-e257-0001-A95D-1570512E5210} ×2, {trainCar-e257-0001-A95D-1570512E5210}-1 ×2, {trainCar-e257-0001-A95D-1570512E5210}-2_6 ×4, {trainCar-e257-0001-A95D-1570512E5210}-3_7 ×4, {trainCar-e257-0001-A95D-1570512E5210}-4_8 ×2, {trainCar-e257-0001-A95D-1570512E5210}-5 ×2, {trainCar-e257-0001-A95D-1570512E5210}-9 ×2
+     At (476,275,11), (474,275,11), (473,275,11), …
+
+23. トンネル坑口 (jp.popkmart.heuer.freetrain.rail)
+   Author: HEUER
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Electric poles: 4 instances
+     ID: {RAIL0100-8058-11D7-BB78-0090FE1AB959}
+     At (530,35,11), (531,36,11), (530,36,11), …
+
+24. 架線柱 (org.kohsuke.freetrain.ekisya1)
+   Author: 花菱烈火
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Stations: 1 instance
+     ID: {s0000100-0001-2202-b400-12300000000B}
+     At (278,635,11)
+
+25. フォークリフト (org.kohsuke.freetrain.foku)
+   Author: 花菱烈火
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Railway accessories: 6 instances
+     ID: {474B8BFD-3000-1010-HRE-D0EA1049D201}, {474B8BFD-3000-1010-HRE-D0EA1049D202}, {474B8BFD-3000-1010-HRE-D0EA1049D203}, {474B8BFD-3000-1010-HRE-D0EA1049D204}, {474B8BFD-3000-1010-HRE-D0EA1049D205} ×2
+     At (330,640,11), (347,636,11), (346,636,11), …
+
+26. 鉄道用信号機 (org.kohsuke.freetrain.rail.signal2)
+   Author: 花菱さん
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Signals: 8 instances
+     ID: {6FA55843-E694-4140-A121-0A3D0C613B22}-r
+     At (215,498,11), (215,512,11), (449,291,12), …
+
+27. 駅舎プラグイン (org.kohsuke.freetrain.station.eki1)
+   Author: 花菱さん
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Stations: 2 instances
+     ID: {474B8BFD-2501-1010-8800-D0EA1049D28D}
+     At (203,576,11), (204,576,11)
+
+28. 高架下 (org.kohsuke.freetrain.station.eki2)
+   Author: 花菱烈火
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Railway accessories: 6 instances
+     ID: {474B8BFD-2503-1014-8800-D0EA1049D28D} ×2, {474B8BFD-3000-1010-8800-D0EA1049D28D}, {474B8BFD-3002-1010-8800-D0EA1049D28D}, {474B8BFD-3004-1010-8800-D0EA1049D28D}, {474B8BFD-3006-1010-8800-D0EA1049D28D}
+     At (203,578,11), (204,578,11), (203,583,11), …
+
+29. 車両ぷらぐいん (org.kohsuke.freetrain.trains.qra)
+   Author: qra_ra
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Trains and cars: 9 instances
+     ID: {007D31EE-F3A2-4CD6-A820-54200A6EF537}, {ADF87135-9F9C-007A-9B45-04F846A0479D}-h, {ADF87135-9F9C-007A-9B45-04F846A0479D}-m ×6, {ADF87135-9F9C-007A-9B45-04F846A0479D}-t
+     At (277,636,11), (279,636,11), (278,636,11), …
+
+30. 車輌(貨車:旧国鉄及びJR各社) (shikashika.freetrain.traincar.freight)
+   Author: しかしか
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Trains and cars: 32 instances
+     ID: {FreeTrain-Shika-FreightCar-TrainCar-koki100-12ft2-jr2}, {FreeTrain-Shika-FreightCar-TrainCar-koki100-12ft3-jr2} ×4, {FreeTrain-Shika-FreightCar-TrainCar-koki100-12ft4-jr1} ×2, {FreeTrain-Shika-FreightCar-TrainCar-koki100-12ft4-jr2}, {FreeTrain-Shika-FreightCar-TrainCar-koki100-12ft4-jr3} ×2, {FreeTrain-Shika-FreightCar-TrainCar-koki100-12ft5-jr1}, {FreeTrain-Shika-FreightCar-TrainCar-koki100-12ft5-jr3}, {FreeTrain-Shika-FreightCar-TrainCar-koki100-12ft5-jr4}, {FreeTrain-Shika-FreightCar-TrainCar-koki100-12ft5-jr5} ×3, {FreeTrain-Shika-FreightCar-TrainCar-koki101-12ft2-jr1}, {FreeTrain-Shika-FreightCar-TrainCar-koki101-12ft2-jr2-R}, {FreeTrain-Shika-FreightCar-TrainCar-koki101-12ft2-jr2}, {FreeTrain-Shika-FreightCar-TrainCar-koki101-12ft3-jr1}, {FreeTrain-Shika-FreightCar-TrainCar-koki101-12ft3-jr2-R}, {FreeTrain-Shika-FreightCar-TrainCar-koki101-12ft3-jr2}, {FreeTrain-Shika-FreightCar-TrainCar-koki101-12ft3-jr3t-R}, {FreeTrain-Shika-FreightCar-TrainCar-koki101-12ft3-jr3}, {FreeTrain-Shika-FreightCar-TrainCar-koki101-12ft4-jr1-R}, {FreeTrain-Shika-FreightCar-TrainCar-koki101-12ft4-jr2-R} ×2, {FreeTrain-Shika-FreightCar-TrainCar-koki101-12ft4-jr2t-R}, {FreeTrain-Shika-FreightCar-TrainCar-koki101-12ft4-jr2}, {FreeTrain-Shika-FreightCar-TrainCar-koki101-12ft5-jr1-R}, {FreeTrain-Shika-FreightCar-TrainCar-koki101-12ft5-jr1}, {FreeTrain-Shika-FreightCar-TrainCar-koki101-12ft5-jr2}
+     At (495,263,11), (495,264,11), (495,265,11), …
+
+31. 車輌(機関車:旧国鉄及びJR各社) (shikashika.freetrain.traincar.locomotive)
+   Author: しかしか
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Trains and cars: 4 instances
+     ID: {FreeTrain-Shika-DieselLocomotive-TrainCar-DF200-001}, {FreeTrain-Shika-DieselLocomotive-TrainCar-DF200-901}, {FreeTrain-Shika-ElectricLocomotive-TrainCar-EF200}, {FreeTrain-Shika-ElectricLocomotive-TrainCar-EF210-100}
+     At (490,271,11), (423,332,11), (330,638,11), …
+
+32. 車輌(客車:旧国鉄及びJR各社) (shikashika.freetrain.traincar.passenger)
+   Author: しかしか
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Trains and cars: 4 instances
+     ID: {FreeTrain-Shika-PassengerCar-TrainCar-mani30-R} ×2, {FreeTrain-Shika-PassengerCar-TrainCar-mani30} ×2
+     At (495,262,11), (423,333,11), (321,638,11), …
+
+33. 列車(JR貨物) (shikashika.freetrain.trains.jrf)
+   Author: しかしか
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Trains and cars: 4 instances
+     ID: {FreeTrain-Shika-RailroadTrain-DF200-001-Freight-Container-koki100-JRF}, {FreeTrain-Shika-RailroadTrain-DF200-901-Freight-Container-koki100-JRF}, {FreeTrain-Shika-RailroadTrain-EF200-Freight-Container-koki100-JRF}, {FreeTrain-Shika-RailroadTrain-EF210-100-Freight-Container-koki100-JRF}
+     At (490,271,11), (330,638,11), (423,332,11), …
+
+34. HIMA駅舎 (suzukams.jp.ne.aaacafe.f2.station)
+   Author: 暇
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Stations: 3 instances
+     ID: {0405292143}l3574341, {0405292143}u373241, {0405292143}w57341
+     At (493,259,11), (395,408,11), (395,411,11)
+
+35. 大型駅ビル (tkz.jp.or.plala.station)
+   Author: TKZ
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Stations: 2 instances
+     ID: {555F21B3-142D-40FD-B690-0C67B68BC32F}
+     At (208,529,11), (206,527,11)
+
+36. unknown plugin {556E9EC4-5751-43DA-8F08-A1484E233811}
+   In no known plugin set.
+   Omitted (not installed) — Railway accessories: 2 instances
+     ID: {556E9EC4-5751-43DA-8F08-A1484E233811}
+     At (338,467,11), (339,467,11)
+
+Other removals
+  Not in the world (kept alive only by old timers or the market): stations 2, platforms 12, buildings and structures 10, construction sites 1, scheduled events 1
+
+Adjusted
+  Signals replaced by plain track: 8
+  Roads and land left as owned bare ground: 399
+  Platforms left without a station: 31
+  ExAV 0.4 population reach taken from its builder: 92
+
+Not imported (not world content)
+  Background music: none
+  View options (day and night display)
+  Event subscriptions, rebuilt by the game: 2
+
+Defaults for state ExAV does not save
+  City growth: enabled
+  Train colour test: off
+
+Limits on continuing the ExAV world
+  SAVE-004-QUEUE: Scheduled events keep their time and order; each is mapped to the game's own handler, never run as ExAV code.
+  SAVE-004-HANDLES: Repeating timers continue at their saved interval; none is registered twice.
+  SAVE-004-STATIONS: Stations from ExAV 0.4 keep their 0.4 hourly and daily timing, as stable ExAV does.
+  SAVE-004-RANDOM: Only the stock market's random state is saved; other random events start from a new seed.
+  SAVE-004-DERIVED: State ExAV rebuilds on load (cars on voxels, rail nodes, event subscriptions, sprites) is rebuilt by the game.
+  SAVE-004-PURCHASE: Trains with no saved purchase time keep none.

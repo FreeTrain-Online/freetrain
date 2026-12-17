@@ -24,7 +24,7 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
     private const string StadiumSoap = "tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgt";
     private const string Golden = "tests/fixtures/legacy-samples/reports";
     // Third-party cities, untracked (doc/parity/legacy-import-samples.json); skipped when absent.
-    private const string Exav04 = "tmp/000-001-sample-save/データ０１.ftgd";
+    private const string Exav04 = LegacyPortWorldTests.Exav04;
     private const string Exav062 = "tmp/チョココロネB400x600x16.ftgd";
     private const string UnknownId = "{556E9EC4-5751-43DA-8F08-A1484E233811}";
     private const string DefaultBell = LegacyContributionResolver.DefaultBellId;
@@ -204,12 +204,24 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void StableBaselineMatchesGoldenReportsInBothFormats()
+    {
+        AssertGolden(Analyse(Stable).Report, "exav-2.1.1.12.ftgd");
+        AssertGolden(Analyse(StableSoap).Report, "exav-2.1.1.12.ftgt");
+    }
+
+    private static void AssertGolden(LegacyImportReport report, string name)
+    {
+        Assert.Equal(File.ReadAllText(Path.Combine(RepositoryRoot(), Golden, name + ".en.txt")), report.ToText());
+        Assert.Equal(File.ReadAllText(Path.Combine(RepositoryRoot(), Golden, name + ".ja.txt")), report.ToText(japanese: true));
+    }
+
+    [Fact]
     public void BuildingsSampleMatchesTheGoldenReport()
     {
         // The owner's real missing-plugin case: 5 V2 buildings and 2 construction sites, base-only.
         var report = Analyse(Buildings).Report;
-        Assert.Equal(File.ReadAllText(Path.Combine(RepositoryRoot(), Golden, "exav-2.1.1.12-buildings.en.txt")), report.ToText());
-        Assert.Equal(File.ReadAllText(Path.Combine(RepositoryRoot(), Golden, "exav-2.1.1.12-buildings.ja.txt")), report.ToText(japanese: true));
+        AssertGolden(report, "exav-2.1.1.12-buildings");
         Assert.All(report.Plugins, p => Assert.Equal("v2", p.Suite));
         var entries = report.Plugins.SelectMany(p => p.Entries).ToArray();
         Assert.All(entries, e => Assert.Equal(LegacyReportOutcome.Omitted, e.Outcome));
@@ -236,8 +248,7 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
         // The owner's real stadium save, base-only: the bundled SoccerStadium is kept; only optional V2
         // buildings (8, including the hinisu baseball stadium) and construction sites (4) are omitted.
         var report = Analyse(Stadium).Report;
-        Assert.Equal(File.ReadAllText(Path.Combine(RepositoryRoot(), Golden, "exav-2.1.1.12-stadium.en.txt")), report.ToText());
-        Assert.Equal(File.ReadAllText(Path.Combine(RepositoryRoot(), Golden, "exav-2.1.1.12-stadium.ja.txt")), report.ToText(japanese: true));
+        AssertGolden(report, "exav-2.1.1.12-stadium");
         Assert.True(report.Valid);
         Assert.Empty(report.Unreviewed);
         Assert.All(report.Plugins, p => Assert.Equal("v2", p.Suite));
@@ -255,14 +266,14 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
         Assert.Equal(report.Dependants, soap.Dependants);
     }
 
-    [Fact]
+    [LegacySampleFact(Exav04)]
     public void Exav04CityReportsEveryMissingPlugin()
     {
-        if (!File.Exists(Path.Combine(RepositoryRoot(), Exav04))) { output.WriteLine($"skipped: sample absent: {Exav04}"); return; }
         var analysis = Analyse(Exav04);
         var report = analysis.Report;
         Assert.True(report.Valid);
         Assert.True(report.Partial);
+        AssertGolden(report, "exav-0.4-city");
         // RESOLVE-F05: the one ID in no suite is its own "unknown plugin" group.
         var unknown = Assert.Single(report.Plugins, p => p.UnknownId is not null);
         Assert.Equal(UnknownId, unknown.UnknownId);

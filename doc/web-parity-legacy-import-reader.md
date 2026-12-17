@@ -222,3 +222,11 @@ header of `generate.cs`. No browser spec applies (no UI change).
 - **P10-04:** mapping DateTime and TimeSpan, the BGM graph (dropped, IMPORT-F06) and unknown
   rail patterns (a structural error, IMPORT-F08).
 - **P10-12:** [published upload and recovery limits](web-deployment.md#transfer-and-storage-limits).
+- **P10-13 automated sample acceptance:** the ExAV 0.6.2 terrain imports with zero
+  reported omissions and all 240,000 ground heights match the source array.
+  The ExAV 0.4 city matches the bundled-content EN/JA golden reports. The stable
+  binary and SOAP baseline imports have zero reported omissions, match their
+  EN/JA golden reports, and save and reopen byte for byte. They produce equivalent
+  worlds through three game days, accounting for the world name and per-file
+  import provenance. Owner comparison against ExAV remains pending.
+  [Golden reports](../tests/fixtures/legacy-samples/reports)

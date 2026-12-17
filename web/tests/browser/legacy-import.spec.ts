@@ -3,6 +3,41 @@ import { expect, test } from './fixtures.ts';
 import { canonicalState, closePanel, openPanel, ready } from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 
+const acceptanceSamples = [
+  { label: 'stable binary', path: '../tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd', size: [127, 127], partial: false },
+  { label: 'stable SOAP', path: '../tests/fixtures/legacy-samples/exav-2.1.1.12.ftgt', size: [127, 127], partial: false },
+  { label: 'ExAV 0.6.2', path: '../tmp/チョココロネB400x600x16.ftgd', size: [400, 600], partial: false },
+  { label: 'ExAV 0.4', path: '../tmp/000-001-sample-save/データ０１.ftgd', size: [1500, 1090], partial: true },
+];
+
+for (const { label, path, size: [width, height], partial } of acceptanceSamples) {
+  test(`P10-13 accepts and renders the ${label} sample`, async ({ page, sessions }, testInfo) => {
+    test.skip(!existsSync(path), `Requires the ExAV sample at ${path}`);
+    test.setTimeout(120_000);
+    const owner = await sessions.observe(page, 'owner');
+    await page.goto('/');
+    await ready(page);
+    const original = await owner.ready();
+    await openPanel(page, 'saves');
+    await page.getByLabel('Upload save', { exact: true }).setInputFiles(path);
+    const preview = page.getByRole('dialog', { name: 'Import this game?' });
+    await preview.getByRole('button', { name: 'Import', exact: true }).click({ timeout: 30_000 });
+
+    const report = page.getByRole('dialog', { name: 'Import report' });
+    const text = report.getByRole('textbox', { name: 'Import report' });
+    await expect(text).toHaveValue(partial ? /Plugins not imported \(36\)/ : /Every object of the save is imported\./, { timeout: 60_000 });
+    await report.getByRole('button', { name: 'Close', exact: true }).click();
+    const imported = await owner.publication({ worldEpoch: String(BigInt(original.worldEpoch) + 1n), revision: '0', tick: '0' });
+    expect(imported.paused).toBe(true);
+    await ready(page);
+
+    const download = await page.request.get('/api/saves/download');
+    expect(download.ok()).toBe(true);
+    expect(await download.json()).toMatchObject({ saveVersion: 15, map: { width, height } });
+    await testInfo.attach('imported world', { body: await page.screenshot(), contentType: 'image/png' });
+  });
+}
+
 test('P10-12 imported ExAV 0.4 city survives a server crash and restores from a downloaded backup', async ({ page, worldServer, sessions }) => {
   const sample = '../tmp/000-001-sample-save/データ０１.ftgd';
   test.skip(!existsSync(sample), 'Requires the local ExAV 0.4 owner sample');
