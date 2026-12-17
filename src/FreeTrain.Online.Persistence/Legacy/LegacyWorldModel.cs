@@ -136,6 +136,10 @@ public sealed record LegacyLandVoxel(int SourceId, LegacyLocation Location, Lega
 /// <summary>Owned land without content (<c>LandPropertyVoxel</c>).</summary>
 public sealed record LegacyLandPropertyVoxel(int SourceId, LegacyLocation Location, LegacyFences Fences);
 
+/// <summary>P10-06: unowned bare ground that keeps the fences of its omitted land content (the port's
+/// fence host). <see cref="SourceId"/> is the omitted voxel's.</summary>
+public sealed record LegacyFenceHost(int SourceId, LegacyLocation Location, LegacyFences Fences);
+
 // ------------------------------------------------------------------------------------------------ stations
 
 /// <summary>A station transport log; <c>lastweekperday</c> is the stable field (0.4's <c>lastweek</c>
@@ -144,9 +148,11 @@ public sealed record LegacyTransportLog(int Today, int Yesterday, double ThisWee
 
 public enum LegacyPlatformKind { Thin, Fat }
 
-/// <summary>A platform. <see cref="Detached"/>: none of its lanes or voxels is in the world (MODEL-F08).</summary>
+/// <summary>A platform. <see cref="Detached"/>: none of its lanes or voxels is in the world (MODEL-F08).
+/// <see cref="HostId"/> is <c>Platform._host</c>, a <c>PlatformHost</c>: a station or another platform
+/// (ExAV platforms form a host tree whose root is a station, CASCADE-F05).</summary>
 public sealed record LegacyPlatform(int SourceId, LegacyPlatformKind Kind, string TypeName, string Name, LegacyLocation Location,
-    LegacyDirection Direction, int Length, string? BellContribution, int? HostStationId, LegacyTimerHandle? RepeatHandle,
+    LegacyDirection Direction, int Length, string? BellContribution, int? HostId, LegacyTimerHandle? RepeatHandle,
     IReadOnlyList<int> LaneRailIds, IReadOnlyList<int> PlatformVoxelIds)
 {
     public bool Detached { get; init; }
@@ -315,7 +321,11 @@ public sealed record LegacyDevelopment(int SourceId, IReadOnlyList<LegacyUlv> Ul
 /// <summary>A <c>TransactionHistory.Recorder</c>: totals, and the day/month ring buffers (repaired
 /// to zero for 0.4 saves, IMPORT-F10).</summary>
 public sealed record LegacyRecorder(long Day, long Month, long Year, long Yesterday, long LastMonth, long LastYear,
-    IReadOnlyList<long> DayAgo, IReadOnlyList<long> MonthAgo);
+    IReadOnlyList<long> DayAgo, IReadOnlyList<long> MonthAgo)
+{
+    /// <summary>The recorder object: its daily <c>onClock</c> timer targets it (P10-06 drops the timer with its history).</summary>
+    public int SourceId { get; init; }
+}
 
 /// <summary>An accounting genre's history (<c>World.otherObjects</c>, keyed by the genre contribution).</summary>
 public sealed record LegacyTransactionHistory(int SourceId, string? Genre, LegacyRecorder Sales, LegacyRecorder Expenditures);
@@ -441,4 +451,7 @@ public sealed class LegacyWorldModel
     public required LegacyDroppedState Dropped { get; init; }
     public required LegacyPortDefaults Defaults { get; init; }
     public required IReadOnlyList<LegacyContinuationLimit> ContinuationLimits { get; init; }
+    /// <summary>P10-06: fences left on unowned bare ground after its land content was omitted (cascade
+    /// land-ownership). The port keeps them on a fence host. Empty in a mapped model.</summary>
+    public IReadOnlyList<LegacyFenceHost> FenceHosts { get; init; } = [];
 }

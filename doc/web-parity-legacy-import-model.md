@@ -204,13 +204,16 @@ No browser spec applies (no UI change).
 
 - **P10-05 (delivered 17 December, [resolution](web-parity-legacy-import-resolution.md)):** resolve
   `Contributions` in tiers, including the listeners' population IDs, and build the D2 identity index.
-- **P10-06:**
+- **P10-06 (delivered 17 December, [cascade](web-parity-legacy-import-cascade.md)):**
   - the omission cascade per family, including the new families;
   - dropping the MODEL-F08 detached objects;
   - the MODEL-F01 structure footprints and the MODEL-F05 completion;
-  - mapping reviewed clock handlers to port callbacks;
-  - converting the (h, v) arrays;
   - revalidation and the world invariant validator.
+
+  P10-06 amended the model: `LegacyPlatform.HostStationId` is now `HostId`, because a platform's
+  host can be another platform (CASCADE-F05). It also added `LegacyRecorder.SourceId` and
+  `LegacyWorldModel.FenceHosts`. Mapping the reviewed clock handlers to port callbacks and
+  converting the (h, v) arrays move to port-world construction in P10-08 (owner decision).
 - **P10-07:** report omissions, detached objects, unreviewed handlers, dropped state and continuation limits.
 - **P10-07a:** fixtures for the source-derived types; their measured layouts replace the
   source-derived evidence.

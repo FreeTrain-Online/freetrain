@@ -1,0 +1,566 @@
+{
+  "schemaVersion": 1,
+  "slice": "P10-06",
+  "reviewedOn": "2026-12-17",
+  "status": "delivered at cascade scope",
+  "authority": {
+    "repository": "freetrain-exav-archive",
+    "revision": "883cf7d81cf49db25ff38cd3a25d0f140afe31a0",
+    "tree": "trunk/"
+  },
+  "runtime": {
+    "entry": "FreeTrain.Online.Persistence.Legacy.LegacyImportCascade.Apply(LegacyWorldModel, LegacyResolution, LegacyPortDefinitions) -> LegacyImportPlan",
+    "validator": "FreeTrain.Online.Persistence.Legacy.LegacyWorldValidator.Validate(LegacyWorldModel)",
+    "definitions": "LegacyPortDefinitions.FromProfile(RailwayProfile): the trusted profile the import would load into (bundled in the default build)",
+    "callers": "none yet (P10-08 adds the server flow)",
+    "protocol": 19,
+    "save": 15
+  },
+  "contractCascades": [
+    "station-listeners",
+    "structure-dependants",
+    "fleet-dependants",
+    "land-ownership",
+    "construction-site-dependants",
+    "fence-slots",
+    "revalidation",
+    "unknown-placed-type"
+  ],
+  "rules": [
+    {
+      "id": "detached-objects",
+      "implements": [
+        "MODEL-F05",
+        "MODEL-F08"
+      ],
+      "rule": "A station, structure, platform or construction site with no voxel or lane in the world is dropped with its timers, market entries and listeners."
+    },
+    {
+      "id": "owner-voxels",
+      "implements": [
+        "stations",
+        "structure-dependants",
+        "construction-site-dependants"
+      ],
+      "rule": "The voxels of a removed station, structure, platform or site go; a pier or slope voxel goes when its rail or slope entity is no longer kept."
+    },
+    {
+      "id": "clock-targets",
+      "implements": [
+        "SAVE-004-QUEUE",
+        "SAVE-004-HANDLES"
+      ],
+      "rule": "A repeated timer or queue entry whose target was removed goes. Reviewed handlers need a kept target of their kind (train, site voxel, subsidiary, station, platform); a target never in the model is detached."
+    },
+    {
+      "id": "station-dependants",
+      "implements": [
+        "stations"
+      ],
+      "rule": "An omitted station's search plan goes; its platforms stay and lose the host (CASCADE-F05); its listeners lose it (station-listeners)."
+    },
+    {
+      "id": "population",
+      "implements": [
+        "RESOLVE-F06",
+        "IMPORT-F08"
+      ],
+      "rule": "A listener whose population ID is unresolved goes; a kept holder loses its listener."
+    },
+    {
+      "id": "controller-fallback",
+      "implements": [
+        "manual-train-controllers",
+        "unknown-placed-type"
+      ],
+      "rule": "A train or group whose controller was removed or unknown takes ExAV's constructor default (CASCADE-F02)."
+    }
+  ],
+  "reasons": [
+    {
+      "id": "Unresolved",
+      "text": "P10-05 omitted the reference (D1)."
+    },
+    {
+      "id": "Incompatible",
+      "text": "Installed, but the port does not bind the definition in this role or its footprint, height, formation or colour does not fit (revalidation)."
+    },
+    {
+      "id": "Detached",
+      "text": "Not in the world, only reachable from a timer or market (MODEL-F05, MODEL-F08)."
+    },
+    {
+      "id": "NoCompletion",
+      "text": "A placed construction site with a null completion (MODEL-F05): it could only remove its voxels."
+    },
+    {
+      "id": "UnknownPlacedType",
+      "text": "P10-04 omitted the object: a CLR type the port does not know."
+    },
+    {
+      "id": "UnexpectedLayout",
+      "text": "P10-04 omitted the object: a source-derived type with other members."
+    },
+    {
+      "id": "Cascade",
+      "text": "Removed because what it depended on was removed."
+    }
+  ],
+  "adjustments": [
+    {
+      "id": "PlainTrack",
+      "text": "An omitted signal leaves plain track (D1)."
+    },
+    {
+      "id": "OwnedBareGround",
+      "text": "Owned land or road content omitted: LandPropertyVoxel with its fences (land-ownership, CASCADE-F01)."
+    },
+    {
+      "id": "FenceHost",
+      "text": "Unowned land content omitted: its fences stay on a fence host (land-ownership)."
+    },
+    {
+      "id": "DefaultController",
+      "text": "A removed or unknown controller: Train -> simple, TrainGroup -> delegation (CASCADE-F02)."
+    },
+    {
+      "id": "HostCleared",
+      "text": "A platform whose host chain no longer reaches a kept station keeps no host (CASCADE-F05)."
+    },
+    {
+      "id": "StationsDropped",
+      "text": "A listener loses removed stations (station-listeners)."
+    },
+    {
+      "id": "ListenerCleared",
+      "text": "A kept land voxel or structure loses a removed listener."
+    },
+    {
+      "id": "PlanCleared",
+      "text": "A search plan's selected plan was dropped; development searches again (land-plans)."
+    },
+    {
+      "id": "ListenerReach",
+      "text": "A 0.4 listener takes its creator's reach (MODEL-F01, CASCADE-F03)."
+    },
+    {
+      "id": "BankTotalsStale",
+      "text": "Bank instruments were removed; the totals as written are recomputed by the port's bank (CASCADE-F04)."
+    }
+  ],
+  "revalidation": [
+    {
+      "family": "departure-bells",
+      "port": "StationProfile.Bells",
+      "check": "bound; otherwise the default bell when bound (substituted), else no bell"
+    },
+    {
+      "family": "stations",
+      "port": "StationProfile.Definitions",
+      "check": "the station's voxels fill SizeX x SizeY x Height at its base location"
+    },
+    {
+      "family": "signals",
+      "port": "RailwayBinding Signal",
+      "check": "bound; otherwise plain track"
+    },
+    {
+      "family": "electric-poles",
+      "port": "RailwayBinding Pole",
+      "check": "bound"
+    },
+    {
+      "family": "trains",
+      "port": "FleetProfile.Trains",
+      "check": "the train type is bound, the car count is a permitted length, and the cars are, in order, the type's formation"
+    },
+    {
+      "family": "roads",
+      "port": "CityProfile.Roads",
+      "check": "bound"
+    },
+    {
+      "family": "static-land",
+      "port": "CityProfile.Ground",
+      "check": "handler land-0d"
+    },
+    {
+      "family": "creeks",
+      "port": "CityProfile.Ground",
+      "check": "handler creek"
+    },
+    {
+      "family": "plugin-land",
+      "port": "CityProfile.Ground",
+      "check": "handler forest, rice or vinyl by voxel kind"
+    },
+    {
+      "family": "rail-side-structures",
+      "port": "RailwayBinding Stationary",
+      "check": "the voxels fill the binding's size at the base location"
+    },
+    {
+      "family": "commercial-structures",
+      "port": "CityStructureDefinition Fixed",
+      "check": "footprint SizeX x SizeY x MinimumHeight (both inherited slots)"
+    },
+    {
+      "family": "var-height-buildings",
+      "port": "CityStructureDefinition Variable",
+      "check": "height within the definition, footprint SizeX x SizeY x height"
+    },
+    {
+      "family": "half-voxel-structures",
+      "port": "CityStructureDefinition Half",
+      "check": "both halves bound; one voxel"
+    },
+    {
+      "family": "stadiums",
+      "port": "CityStructureDefinition Stadium",
+      "check": "footprint SizeX x SizeY x MinimumHeight"
+    },
+    {
+      "family": "construction-sites",
+      "port": "CityStructureDefinition Fixed or Variable",
+      "check": "the site's size is the definition's (height for variable-height)"
+    },
+    {
+      "family": "parked-cars",
+      "port": "RailwayBinding DummyCar",
+      "check": "bound, colour below the binding's colours"
+    },
+    {
+      "family": "road-accessories",
+      "port": "none",
+      "check": "no port binding yet (CityRoadExtension: DummyCar only): always incompatible (CASCADE-F08)"
+    },
+    {
+      "family": "fences",
+      "port": "CityProfile.Ground",
+      "check": "handler fence and not the FenceRemover tool"
+    },
+    {
+      "family": "land-plans",
+      "port": "CityProfile.Ground",
+      "check": "a land definition (not fence or terrain-tool)"
+    },
+    {
+      "family": "account-genre-history",
+      "port": "AccountGenres",
+      "check": "one of the five port genres"
+    },
+    {
+      "family": "account-genre-instruments",
+      "port": "AccountGenres",
+      "check": "one of the five port genres"
+    },
+    {
+      "family": "manual-train-controllers",
+      "port": "none",
+      "check": "the port has no manual controller kind (FleetControllerKind): always incompatible (CASCADE-F07)"
+    }
+  ],
+  "invariants": [
+    {
+      "code": "worldTooLarge",
+      "rule": "Size within WorldCreationProfile: H, V <= 2048, Z <= 64, H x V <= 1,700,000"
+    },
+    {
+      "code": "groundLevels",
+      "rule": "The ground array holds H x V entries"
+    },
+    {
+      "code": "duplicateVoxel",
+      "rule": "One voxel per ID and per location, fence hosts included"
+    },
+    {
+      "code": "voxelOutOfBounds",
+      "rule": "Non-negative coordinates, z below the world's levels"
+    },
+    {
+      "code": "unknownVoxel",
+      "rule": "No unknown voxel type left"
+    },
+    {
+      "code": "unindexedVoxel",
+      "rule": "Every typed voxel record has its index entry of its kind"
+    },
+    {
+      "code": "untypedVoxel",
+      "rule": "Every terrain, traffic, land, property, pier and slope index entry has its record"
+    },
+    {
+      "code": "emptyFenceHost",
+      "rule": "A fence host holds a fence"
+    },
+    {
+      "code": "emptyTrafficVoxel",
+      "rule": "A traffic voxel holds a rail, road or accessory"
+    },
+    {
+      "code": "danglingOwner",
+      "rule": "An owned voxel names a kept owner of its kind"
+    },
+    {
+      "code": "detachedObject",
+      "rule": "Kept stations, structures, sites and platforms are placed"
+    },
+    {
+      "code": "siteWithoutCompletion",
+      "rule": "A kept site has its completion"
+    },
+    {
+      "code": "hostChain",
+      "rule": "A platform's host chain ends at a kept station"
+    },
+    {
+      "code": "danglingReference",
+      "rule": "Lanes, hosts, listeners, holders, subsidiaries, markets, groups, controllers and search plans name kept objects"
+    },
+    {
+      "code": "listenerReach",
+      "rule": "A 0.4 listener's reach has been taken (MODEL-F01)"
+    },
+    {
+      "code": "emptyTrain",
+      "rule": "A kept train has cars"
+    },
+    {
+      "code": "clockOrder",
+      "rule": "The queue is in Entry.CompareTo order"
+    },
+    {
+      "code": "clockTarget",
+      "rule": "Entries and handles name kept timers; reviewed one-shots name kept targets"
+    },
+    {
+      "code": "omissionsLeft",
+      "rule": "No P10-04 omission is left in the world"
+    },
+    {
+      "code": "unresolvedReference",
+      "rule": "Every reference left resolves, or is the substituted default bell (checked by the cascade)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "CASCADE-F01",
+      "finding": "ExAV's TrafficVoxel is always owned (Traffic.cs:184); LandVoxel keeps its owned flag (LandVoxel.cs:24); LandPropertyVoxel is owned bare ground (LandPropertyVoxel.cs:25).",
+      "consequence": "An omitted road leaves owned bare ground; omitted land keeps its owned flag: owned -> LandPropertyVoxel, unowned -> its fences on a fence host (the port's CityFenceHost)."
+    },
+    {
+      "id": "CASCADE-F02",
+      "finding": "Deleting a controller leaves its trains pointing at it (TrainControllerDialog.cs:256, 'TODO: what will happen to trains'). The constructors default to SimpleTrainControllerImpl (Train.cs:37) and DelegationTrainControllerImpl (TrainGroup.cs:14).",
+      "consequence": "Obvious gap, adapted with a code comment: a removed or unknown controller falls back to those defaults (controller-fallback)."
+    },
+    {
+      "id": "CASCADE-F03",
+      "finding": "Listener reach by creator: PopulatedStructure passes (size.x x size.y, size.z) (PopulatedStructure.cs:21-22), VarHeightBuilding (X x Y, Z) (VarHeightBuilding.cs:41-42), HVStructure and land the two-argument constructor (HVStructure.cs:42, StaticLandVoxel.cs:20).",
+      "consequence": "MODEL-F01 applied: land and half-voxel (1, 1); other structures the kept box, which revalidation proved equals the definition. The 0.4 city's 92 kept listeners take (1, 1)."
+    },
+    {
+      "id": "CASCADE-F04",
+      "finding": "BankModule.recalcTotalAssets sums amountDue (corpus plus time-dependent interest) and iterates debts twice (BankModule.cs:114-125; ECON-D011/D035).",
+      "consequence": "P10-06 does not recompute the totals: removing an instrument marks them stale (BankTotalsStale) for the port's bank to recompute when the world is built. No sample has an instrument."
+    },
+    {
+      "id": "CASCADE-F05",
+      "finding": "A platform's host is a PlatformHost: a station or another platform (Platform.cs:16). The host setter disconnects every node of a removed host (onHostDisconnected) and only accepts a host whose chain reaches a station (Platform.cs:79-101). The 0.4 city has a platform hosted by a platform.",
+      "consequence": "P10-04's LegacyPlatform.HostStationId is renamed HostId. A kept platform keeps its host only if the chain of kept platforms reaches a kept station; the 0.4 city clears 31 hosts (30 under omitted stations, 1 under a platform whose station is omitted)."
+    },
+    {
+      "id": "CASCADE-F06",
+      "finding": "P10-05 counts 189 of the 0.4 city's 1,295 references as kept; 12 of them are the bells of MODEL-F08 detached platforms.",
+      "consequence": "The cascaded city holds 177 references. Resolved and kept are different counts for the report (P10-07)."
+    },
+    {
+      "id": "CASCADE-F07",
+      "finding": "The port's fleet has no manual controller kind (FleetControllerKind: simple, delegation, timetable); the manual controller plugin is in the obsolete prototype only.",
+      "consequence": "A resolved ExAV manual controller is incompatible; its trains and groups fall back (CASCADE-F02). No sample has one."
+    },
+    {
+      "id": "CASCADE-F08",
+      "finding": "The port binds no road accessory (CityRoadExtension definitions are DummyCar only); stable ExAV declares no instances.",
+      "consequence": "A road accessory is always incompatible. No sample has one."
+    }
+  ],
+  "handoffs": [
+    {
+      "to": "P10-08 (port-world construction, folded in by the owner 17 December)",
+      "items": [
+        "convert the plan to the port's world (terrain from the ground array and mountain voxels, track, stations, city, fleet, economy) and run its load admission (SaveCodec.ReadWorld, MixedWire.ValidateAdmission)",
+        "convert the (h, v) ground-level and land-value arrays",
+        "map reviewed clock handlers to port callbacks",
+        "recompute the bank totals (CASCADE-F04)",
+        "the Save 15 output bytes and their determinism"
+      ]
+    },
+    {
+      "to": "P10-07",
+      "items": [
+        "removals, adjustments, substitutions and incompatible definitions per plugin",
+        "detached objects and unreviewed handlers",
+        "kept vs resolved reference counts (CASCADE-F06)"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sample": "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd",
+      "sampleSha256": "1465fdca1a29773356307e6bea503cb4eab88fc11a5ab4e96838f0f16da00c55",
+      "valid": true,
+      "removed": {},
+      "adjusted": {},
+      "substituted": 0,
+      "incompatible": 0,
+      "unreviewed": 0,
+      "kept": {
+        "voxels": 171,
+        "traffic": 71,
+        "signals": 0,
+        "roads": 0,
+        "accessories": 0,
+        "land": 0,
+        "landProperty": 0,
+        "fenceHosts": 0,
+        "stations": 2,
+        "platforms": 2,
+        "listeners": 0,
+        "structures": 0,
+        "sites": 0,
+        "subsidiaries": 0,
+        "trains": 4,
+        "cars": 18,
+        "clockEntries": 19,
+        "repeatedTimers": 18,
+        "references": 29
+      }
+    },
+    {
+      "sample": "tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgd",
+      "sampleSha256": "15da9b28bb00055359ffaff54177716614b94b1f18f4dc0af54117cfed81b9fd",
+      "valid": true,
+      "removed": {
+        "ClockEntry/Cascade/clock-targets": 51,
+        "ConstructionSite/Unresolved/construction-sites": 2,
+        "Listener/Cascade/structure-dependants": 4,
+        "Structure/Unresolved/commercial-structures": 5,
+        "Subsidiary/Cascade/structure-dependants": 5,
+        "Voxel/Cascade/owner-voxels": 186
+      },
+      "adjusted": {},
+      "substituted": 0,
+      "incompatible": 0,
+      "unreviewed": 0,
+      "kept": {
+        "voxels": 171,
+        "traffic": 71,
+        "signals": 0,
+        "roads": 0,
+        "accessories": 0,
+        "land": 0,
+        "landProperty": 0,
+        "fenceHosts": 0,
+        "stations": 2,
+        "platforms": 2,
+        "listeners": 0,
+        "structures": 0,
+        "sites": 0,
+        "subsidiaries": 0,
+        "trains": 4,
+        "cars": 18,
+        "clockEntries": 21,
+        "repeatedTimers": 20,
+        "references": 30
+      }
+    },
+    {
+      "sample": "tmp/000-001-sample-save/データ０１.ftgd",
+      "sampleSha256": "35b24fae1b40e5004ca46e9968dd34f3da61d5e6009f8ea1b4f60d256a7b9313",
+      "valid": true,
+      "removed": {
+        "Accessory/Unresolved/electric-poles": 44,
+        "ClockEntry/Cascade/clock-targets": 95,
+        "ClockEntry/Detached/clock-targets": 1,
+        "ConstructionSite/Detached/detached-objects": 1,
+        "Land/Unresolved/static-land": 340,
+        "Listener/Cascade/land-ownership": 178,
+        "Listener/Cascade/structure-dependants": 3,
+        "Platform/Detached/detached-objects": 12,
+        "RepeatedTimer/Cascade/clock-targets": 56,
+        "Road/Unresolved/roads": 88,
+        "SearchPlan/Cascade/station-dependants": 20,
+        "Signal/Unresolved/signals": 8,
+        "Station/Detached/detached-objects": 2,
+        "Station/Unresolved/stations": 20,
+        "Structure/Detached/detached-objects": 10,
+        "Structure/Unresolved/commercial-structures": 13,
+        "Structure/Unresolved/rail-side-structures": 215,
+        "Subsidiary/Cascade/structure-dependants": 23,
+        "Train/Unresolved/trains": 31,
+        "Voxel/Cascade/owner-voxels": 396
+      },
+      "adjusted": {
+        "HostCleared": 31,
+        "ListenerReach": 92,
+        "OwnedBareGround": 399,
+        "PlainTrack": 8
+      },
+      "substituted": 0,
+      "incompatible": 0,
+      "unreviewed": 0,
+      "kept": {
+        "voxels": 5209,
+        "traffic": 3017,
+        "signals": 3,
+        "roads": 0,
+        "accessories": 0,
+        "land": 128,
+        "landProperty": 399,
+        "fenceHosts": 0,
+        "stations": 3,
+        "platforms": 37,
+        "listeners": 92,
+        "structures": 2,
+        "sites": 0,
+        "subsidiaries": 0,
+        "trains": 0,
+        "cars": 0,
+        "clockEntries": 55,
+        "repeatedTimers": 55,
+        "references": 177
+      }
+    },
+    {
+      "sample": "tmp/チョココロネB400x600x16.ftgd",
+      "sampleSha256": "8991dbba1b2f73c14eb921e3dcb4a69d2bce26e45d81c5e318bc19c20e061263",
+      "valid": true,
+      "removed": {},
+      "adjusted": {},
+      "substituted": 0,
+      "incompatible": 0,
+      "unreviewed": 0,
+      "kept": {
+        "voxels": 61501,
+        "traffic": 0,
+        "signals": 0,
+        "roads": 0,
+        "accessories": 0,
+        "land": 0,
+        "landProperty": 0,
+        "fenceHosts": 0,
+        "stations": 0,
+        "platforms": 0,
+        "listeners": 0,
+        "structures": 0,
+        "sites": 0,
+        "subsidiaries": 0,
+        "trains": 3,
+        "cars": 15,
+        "clockEntries": 10,
+        "repeatedTimers": 10,
+        "references": 18
+      }
+    }
+  ]
+}

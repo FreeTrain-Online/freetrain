@@ -1,0 +1,74 @@
+using FreeTrain.Online.Simulation;
+
+namespace FreeTrain.Online.Persistence.Legacy;
+
+// P10-06: the port definitions a kept legacy object is revalidated against (cascade
+// "revalidation"). P10-05 says an ID is installed; this says whether the port binds it in the role
+// the legacy holder needs, with the definition's footprint. Built from the trusted RailwayProfile
+// the import would load into (the bundled profile in the default build). Lookups are by pack and
+// contribution ID; a GenericStructure child is looked up by its own ID, then by its parent.
+// See doc/web-parity-legacy-import-cascade.md.
+
+/// <summary>The port bindings of one railway profile, by role, for P10-06 revalidation.</summary>
+public sealed class LegacyPortDefinitions
+{
+    private readonly Dictionary<(string Pack, string Id), StationDefinition> stations = new();
+    private readonly HashSet<(string Pack, string Id)> bells = new();
+    private readonly Dictionary<(string Pack, string Id), RailwayBinding> rails = new();
+    private readonly Dictionary<(string Pack, string Id), CityStructureDefinition> structures = new();
+    private readonly Dictionary<(string Pack, string Id), CityGroundDefinition> ground = new();
+    private readonly HashSet<(string Pack, string Id)> roads = new();
+    private readonly HashSet<(string Pack, string Id)> fenceRemovers = new();
+    private readonly Dictionary<(string Pack, string Id), StockTrain> trains = new();
+    private readonly HashSet<string> genres = Enum.GetValues<AccountGenre>().Select(g => g.SourceId()).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>The packs the profile holds.</summary>
+    public IReadOnlyList<string> Packs { get; }
+
+    private LegacyPortDefinitions(IReadOnlyList<string> packs) => Packs = packs;
+
+    public static LegacyPortDefinitions FromProfile(RailwayProfile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        var d = new LegacyPortDefinitions(profile.Terrain.Packs.Select(p => p.Id).ToArray());
+        foreach (var b in profile.Bindings) d.rails.TryAdd(Key(b.Reference), b);
+        if (profile.Stations is { } s)
+        {
+            foreach (var station in s.Definitions) d.stations.TryAdd(Key(station.Reference), station);
+            foreach (var bell in s.Bells) d.bells.Add(Key(bell.Reference));
+        }
+        if (profile.City is { } c)
+        {
+            foreach (var structure in c.Structures) d.structures.TryAdd(Key(structure.Reference), structure);
+            foreach (var g in c.Ground) d.ground.TryAdd(Key(g.Reference), g);
+            foreach (var r in c.Roads) d.roads.Add(Key(r.Reference));
+            foreach (var b in c.Bindings.Where(b => b.Implementation.EndsWith("FenceRemover", StringComparison.Ordinal))) d.fenceRemovers.Add(Key(b.Reference));
+        }
+        if (profile.FleetProfile is { } f)
+            foreach (var t in f.Trains) d.trains.TryAdd((t.Binding.PackId, t.Binding.ContributionId), t);
+        return d;
+    }
+
+    private static (string, string) Key(DefinitionReference r) => (r.PackId, r.ContributionId);
+
+    private static T? Find<T>(Dictionary<(string, string), T> map, LegacyResolvedId r) where T : class =>
+        r.PackId is null ? null : map.GetValueOrDefault((r.PackId, r.Id)) ?? (r.TargetId is null ? null : map.GetValueOrDefault((r.PackId, r.TargetId)));
+
+    private static bool Has(HashSet<(string, string)> set, LegacyResolvedId r) =>
+        r.PackId is not null && (set.Contains((r.PackId, r.Id)) || r.TargetId is not null && set.Contains((r.PackId, r.TargetId)));
+
+    public StationDefinition? Station(LegacyResolvedId r) => Find(stations, r);
+    public bool Bell(LegacyResolvedId r) => Has(bells, r);
+    public RailwayBinding? Rail(LegacyResolvedId r, RailwayHandler handler) => Find(rails, r) is { } b && b.Handler == handler ? b : null;
+    public CityStructureDefinition? Structure(LegacyResolvedId r) => Find(structures, r);
+    public CityGroundDefinition? Ground(LegacyResolvedId r) => Find(ground, r);
+    /// <summary>A placeable fence: a "fence" ground definition that is not the remover tool (as CityState
+    /// validates fence decorations).</summary>
+    public bool Fence(LegacyResolvedId r) => Ground(r) is { Handler: "fence" } && !Has(fenceRemovers, r);
+    public bool Road(LegacyResolvedId r) => Has(roads, r);
+    public StockTrain? Train(LegacyResolvedId r) => Find(trains, r);
+    /// <summary>An accounting genre the port books under (<see cref="AccountGenres"/>).</summary>
+    public bool Genre(LegacyResolvedId r) => r.TargetId is { } id && genres.Contains(id);
+    /// <summary>The bundled default departure bell, if the port binds it (D1's one stand-in).</summary>
+    public bool DefaultBell => Packs.Any(p => bells.Contains((p, LegacyContributionResolver.DefaultBellId)));
+}

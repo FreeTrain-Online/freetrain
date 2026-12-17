@@ -307,7 +307,7 @@ public sealed class LegacyWorldMapperTests(ITestOutputHelper output)
             Assert.Equal((LegacyPlatformKind.Fat, 5, "{9B087AEA-6E9C-48cd-A1F3-1B774500752E}"), (p.Kind, p.Length, p.BellContribution));
             Assert.Equal(5, p.LaneRailIds.Count);
             Assert.Equal(5, p.PlatformVoxelIds.Count);
-            Assert.Contains(p.HostStationId!.Value, m.Stations.Select(s => s.SourceId));
+            Assert.Contains(p.HostId!.Value, m.Stations.Select(s => s.SourceId));
             Assert.All(p.LaneRailIds, id => Assert.Contains(m.Traffic, t => t.Rail!.SourceId == id && t.Rail.PlatformId == p.SourceId));
         });
 

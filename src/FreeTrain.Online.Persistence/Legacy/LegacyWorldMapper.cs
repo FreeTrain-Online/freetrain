@@ -1062,7 +1062,8 @@ public static class LegacyWorldMapper
                     case "freetrain.world.accounting.TransactionHistory":
                         // Keyed by the genre contribution (account-genre-history).
                         var genre = ContributionValue(key, id, "freetrain.world.World", "otherObjects", "account-genre-history", table);
-                        histories.Add(new(id, genre, Recorder(Object(v, "sales")), Recorder(Object(v, "expenditures"))));
+                        histories.Add(new(id, genre, Recorder(Object(v, "sales")) with { SourceId = Ref(v, "sales")!.Value },
+                            Recorder(Object(v, "expenditures")) with { SourceId = Ref(v, "expenditures")!.Value }));
                         break;
                     case "freetrain.world.subsidiaries.SubsidiaryMarket":
                         markets.Add(new(id, key.String ?? "", SetMembers(Object(v, "onSale"))));
