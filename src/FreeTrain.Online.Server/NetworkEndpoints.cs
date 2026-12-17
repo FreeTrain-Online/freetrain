@@ -724,19 +724,22 @@ public static class NetworkEndpoints
         }));
         // The confirmation request repeats the source bytes and their analysis digest. This keeps the
         // dry run independent of the live world and prevents a stale or different file being applied.
-        async Task<byte[]> LegacyBody(HttpContext context)
+        // P10-08/09: with ?progress=1 the work streams its phases (ImportProgress); closing the request
+        // cancels it, up to the point where the final load hands the world to the host.
+        async Task<byte[]> ImportBody(HttpContext context, int maximum)
         {
-            if (context.Request.ContentLength is > 64 * 1024 * 1024) throw new InvalidDataException("saveTooLarge");
+            if (context.Request.ContentLength > maximum) throw new InvalidDataException("saveTooLarge");
             using var buffer = new MemoryStream();
-            var chunk = new byte[8192]; int count;
+            var chunk = new byte[81920]; int count;
             while ((count = await context.Request.Body.ReadAsync(chunk, context.RequestAborted)) > 0)
             {
-                if (buffer.Length + count > 64 * 1024 * 1024) throw new InvalidDataException("saveTooLarge");
+                if (buffer.Length + count > maximum) throw new InvalidDataException("saveTooLarge");
                 buffer.Write(chunk, 0, count);
             }
             return buffer.ToArray();
         }
-        async Task<IResult> LegacyOperation(HttpContext context, bool confirm)
+        async Task<IResult> ImportOperation(HttpContext context, bool confirm, string[] phases,
+            Func<byte[], long, ParticipantContext, ImportProgress, CancellationToken, Task<object>> work, Func<HttpContext, Task<byte[]>> input)
         {
             var participant = Identity(context);
             if (participant == null) return Results.Unauthorized();
@@ -746,31 +749,82 @@ public static class NetworkEndpoints
             if (!await saveInputs.WaitAsync(0)) return Results.Json(new { code = "queueFull" }, statusCode: 409);
             try
             {
-                if (session.WorldEpoch != epoch) throw new InvalidOperationException("staleEpoch");
-                var bytes = await LegacyBody(context);
-                var catalog = LegacyImportCommand.BundledCatalog();
-                var analysis = await Task.Run(() => LegacyImportAnalysis.Run(bytes, context.Request.Query["fileName"], catalog,
-                    LegacyPortDefinitions.FromProfile(RailwayProfiles.Bundled)), context.RequestAborted);
-                if (!analysis.Plan.Valid) throw new InvalidDataException("invalidImportPlan");
-                var digest = analysis.Report.Source.Sha256;
-                var japanese = context.Request.Query["locale"] == "ja";
-                if (!confirm) return Results.Json(new { report = analysis.Report, text = analysis.Report.ToText(japanese), digest,
-                    kept = analysis.Report.Kept, removed = analysis.Report.Removed, epoch });
-                if (context.Request.Query["digest"] != digest) return Results.Json(new { code = "staleCandidate" }, statusCode: 409);
-                var converted = await Task.Run(() => LegacyPortWorldBuilder.Build(analysis.Plan, catalog,
-                    RailwayProfiles.Bundled, digest, context.RequestAborted), context.RequestAborted);
-                context.RequestAborted.ThrowIfCancellationRequested();
-                await session.LoadSave(converted.Save, epoch, participant);
-                return Results.Json(new { status = "confirmed", report = analysis.Report, text = analysis.Report.ToText(japanese), notes = converted.Notes });
+                if (session.WorldEpoch != epoch) return Results.Json(new { code = "staleEpoch" }, statusCode: 409);
+                byte[] bytes;
+                try { bytes = await input(context); }
+                catch (InvalidDataException ex) when (ex.Message == "saveTooLarge") { return Results.Json(new { code = "saveTooLarge" }, statusCode: 413); }
+                catch (FileNotFoundException) { return Results.NotFound(new { code = "missingSave" }); }
+                catch (Exception ex) when (ex is InvalidOperationException or IOException) { return Results.Json(new { code = "saveFailed" }, statusCode: 503); }
+                if (confirm && context.Request.Query["digest"] != Convert.ToHexStringLower(SHA256.HashData(bytes)))
+                    return Results.Json(new { code = "staleCandidate" }, statusCode: 409);
+                var progress = new ImportProgress(context, phases);
+                await progress.Start();
+                try { return await progress.Finish(await work(bytes, epoch, participant, progress, context.RequestAborted)); }
+                catch (OperationCanceledException) { return await progress.Finish(new { code = "cancelled" }, 409); }
+                catch (UnauthorizedAccessException) { return await progress.Finish(new { code = "forbidden" }, 403); }
+                catch (InvalidOperationException ex) when (ex.Message == "staleEpoch") { return await progress.Finish(new { code = "staleEpoch" }, 409); }
+                catch (InvalidOperationException) { return await progress.Finish(new { code = "queueFull" }, 409); }
+                catch (InvalidDataException ex) when (ex.Message is "incompatibleSave" or "saveTooLarge")
+                { return await progress.Finish(new { code = ex.Message }, ex.Message == "saveTooLarge" ? 413 : 400); }
+                catch (Exception ex) when (ex is LegacySaveFormatException or LegacyConversionException or InvalidDataException or ArgumentException)
+                { return await progress.Finish(new { code = "invalidSave", detail = ex.Message }, 400); }
             }
-            catch (OperationCanceledException) { return Results.Json(new { code = "cancelled" }, statusCode: 409); }
-            catch (InvalidOperationException ex) when (ex.Message == "staleEpoch") { return Results.Json(new { code = "staleEpoch" }, statusCode: 409); }
-            catch (Exception ex) when (ex is LegacySaveFormatException or LegacyConversionException or InvalidDataException or ArgumentException)
-            { return Results.Json(new { code = "invalidSave", detail = ex.Message }, statusCode: 400); }
             finally { saveInputs.Release(); }
         }
-        app.MapPost("/api/saves/legacy/analyse", async Task<IResult> (HttpContext context) => await LegacyOperation(context, false));
-        app.MapPost("/api/saves/legacy/confirm", async Task<IResult> (HttpContext context) => await LegacyOperation(context, true));
+        Task<byte[]> LegacyInput(HttpContext context) => ImportBody(context, 64 * 1024 * 1024);
+        async Task<object> Legacy(HttpContext context, bool confirm, byte[] bytes, long epoch, ParticipantContext participant, ImportProgress progress, CancellationToken token)
+        {
+            var catalog = LegacyImportCommand.BundledCatalog();
+            var analysis = await Task.Run(() => LegacyImportAnalysis.Run(bytes, context.Request.Query["fileName"], catalog,
+                LegacyPortDefinitions.FromProfile(RailwayProfiles.Bundled), progress: progress.Report, cancellation: token), token);
+            if (!analysis.Plan.Valid) throw new InvalidDataException("invalidImportPlan");
+            var digest = analysis.Report.Source.Sha256;
+            var japanese = context.Request.Query["locale"] == "ja";
+            if (!confirm) return new { report = analysis.Report, text = analysis.Report.ToText(japanese), digest,
+                kept = analysis.Report.Kept, removed = analysis.Report.Removed, epoch, importable = true };
+            var converted = await Task.Run(() => LegacyPortWorldBuilder.Build(analysis.Plan, catalog,
+                RailwayProfiles.Bundled, digest, token, progress.Report, admit: false), token);
+            await session.LoadSave(converted.Save, epoch, participant, token, progress.Report);
+            return new { status = "confirmed", report = analysis.Report, text = analysis.Report.ToText(japanese), notes = converted.Notes };
+        }
+        app.MapPost("/api/saves/legacy/analyse", async Task<IResult> (HttpContext context) => await ImportOperation(context, false,
+            ImportProgress.LegacyAnalyse, (b, e, p, r, t) => Legacy(context, false, b, e, p, r, t), LegacyInput));
+        app.MapPost("/api/saves/legacy/confirm", async Task<IResult> (HttpContext context) => await ImportOperation(context, true,
+            ImportProgress.LegacyConfirm, (b, e, p, r, t) => Legacy(context, true, b, e, p, r, t), LegacyInput));
+        // P10-08 D4 (OWNER-IMPORT-D4, rebind + verify): a current-format save, uploaded or in a server slot
+        // (?slot=), whose packs differ from this server's. Analysis reports every reference checked by ID and
+        // runs the load admission as a dry run; confirmation loads the rebound bytes. Not a D4 case (format,
+        // ruleset, or matching packs): 400 incompatibleSave, as the plain load answers.
+        async Task<byte[]> PartialInput(HttpContext context) => context.Request.Query["slot"] is { Count: 1 } slot
+            ? session.ReadSlot(slot.ToString()) : await ImportBody(context, SaveCodec.MaximumBytes);
+        bool KnownContribution(string pack, string id) => PreparedContentCatalog.Bundled.FindDefinition(pack, id) != null ||
+            PreparedContentCatalog.Bundled.FindRenderRecipe(pack, id) != null;
+        async Task<object> Partial(HttpContext context, bool confirm, byte[] bytes, long epoch, ParticipantContext participant, ImportProgress progress, CancellationToken token)
+        {
+            progress.Report("scan");
+            var fileName = context.Request.Query["slot"].Count == 1 ? null : context.Request.Query["fileName"].ToString();
+            var analysis = await Task.Run(() => SaveRebind.Analyse(bytes, fileName, RailwayProfiles.Bundled.Terrain.Packs, KnownContribution, token), token);
+            var japanese = context.Request.Query["locale"] == "ja";
+            if (!confirm)
+            {
+                if (analysis.Rebound is { } candidate)
+                {
+                    progress.Report("verify");
+                    try { await session.ValidateSave(candidate, epoch, participant, token); }
+                    catch (InvalidDataException ex) when (ex.Message is "incompatibleSave" or "invalidSave" or "saveTooLarge")
+                    { analysis.AdmissionFailure = ex.Message + (ex.InnerException is { } inner ? ": " + inner.Message : ""); }
+                }
+                return new { text = analysis.ToText(japanese), digest = analysis.Sha256, kept = analysis.Kept, removed = analysis.Removed,
+                    epoch, importable = analysis.Importable, packs = analysis.Packs, missing = analysis.Missing };
+            }
+            if (analysis.Rebound is not { } rebound) throw new InvalidDataException("incompatibleSave");
+            await session.LoadSave(rebound, epoch, participant, token, progress.Report);
+            return new { status = "confirmed", text = analysis.ToText(japanese) };
+        }
+        app.MapPost("/api/saves/partial/analyse", async Task<IResult> (HttpContext context) => await ImportOperation(context, false,
+            ImportProgress.PartialAnalyse, (b, e, p, r, t) => Partial(context, false, b, e, p, r, t), PartialInput));
+        app.MapPost("/api/saves/partial/confirm", async Task<IResult> (HttpContext context) => await ImportOperation(context, true,
+            ImportProgress.PartialConfirm, (b, e, p, r, t) => Partial(context, true, b, e, p, r, t), PartialInput));
         app.MapPost("/api/saves/{id}/save", (HttpContext context, string id) => SaveOperation(context, async (epoch, participant) =>
         {
             if (session.Bootstrap().WorldEpoch != epoch) throw new InvalidOperationException("staleEpoch");

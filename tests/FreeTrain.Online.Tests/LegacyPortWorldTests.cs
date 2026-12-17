@@ -57,7 +57,7 @@ public sealed class LegacyPortWorldTests
         Assert.Equal(3, source.Games.Count);
         Assert.Equal((3000, 2000), (source.Base, source.Entering));
         var imported = LegacyPortWorldBuilder.Build(analysis.Plan, catalog, RailwayProfiles.Bundled, analysis.Report.Source.Sha256);
-        var stadium = Assert.Single(imported.State.World.Economy!.State.Stadiums);
+        var stadium = Assert.Single(imported.State!.World.Economy!.State.Stadiums);
         Assert.Equal((3000, 2000), (stadium.Base, stadium.Entering));
         Assert.Equal(3, stadium.Games.Length);
         var future = Assert.Single(stadium.Games, g => g.Result is null);

@@ -1,7 +1,7 @@
 <script lang="ts">
   import DecisionModal from './DecisionModal.svelte';
   import { messages, type Locale } from './lib/localization.ts';
-  import { downloadSave, legacyRequest, listSaveSlots, saveStatus, saveRequest, SaveError, type LegacyAnalysis, type SaveFeedback, type SaveSlot } from './lib/save-transfer.ts';
+  import { downloadSave, importRequest, listSaveSlots, saveStatus, saveRequest, SaveError, type ImportKind, type ImportProgress, type ImportSource, type LegacyAnalysis, type SaveFeedback, type SaveSlot } from './lib/save-transfer.ts';
   import { diagnoseSave, readSaveIdentity, type Pack, type SaveDiagnosis, type SaveIdentity } from './lib/content-diagnostics.ts';
   import { saveFormatVersion } from './lib/app-identity.ts';
   let { locale, epoch, disabled, onbusy, onmodal, onreport, ondrophandled, installed, droppedFile, slot = $bindable('slot1') }: { locale: Locale; epoch?: string; disabled: boolean; onbusy: (busy: boolean) => void; onmodal: () => void; onreport: (text: string) => void; ondrophandled: () => void; installed: readonly Pack[]; droppedFile?: File; slot?: string } = $props();
@@ -17,6 +17,8 @@
     Train:['trains','列車'], TrainController:['train controllers','列車制御器'], TransactionHistory:['transaction histories','取引履歴'],
     Debt:['debts','負債'], BankInstrument:['bank instruments','銀行商品'], SearchPlan:['search plans','探索計画'],
     DevelopmentPlan:['development plans','開発計画'], ClockEntry:['clock entries','予定イベント'], RepeatedTimer:['repeating timers','定期タイマー'],
+    // D4 (current-format saves): references outside the named families.
+    fleet:['fleet references','列車関連の参照'], city:['city references','街関連の参照'], definitions:['other references','その他の参照'],
   };
   const countName = (key: string) => countNames[key]?.[locale === 'ja' ? 1 : 0] ?? key;
   let feedback = $state<SaveFeedback>('idle');
@@ -24,35 +26,64 @@
   let slots = $state<SaveSlot[]>([]);
   let savingAvailable=$state(false),loadingAvailable=$state(false),availabilityKnown=$state(false);
   let startupError=$state<SaveFeedback|null>(null);
-  let legacy = $state<{ file: File; analysis: LegacyAnalysis }>();
+  // P10-08/09: one analyse → confirm flow for legacy ExAV files and (D4) current-format saves written with other
+  // content, uploaded or in a server slot. The analysis shows what is kept and omitted before anything is replaced.
+  let legacy = $state<{ kind: ImportKind; source: ImportSource; name: string; analysis: LegacyAnalysis }>();
   let legacyEpoch = $state<string>();
+  // The running request: its phase (upload, then the server's), and the abort that cancels it. Cancel is
+  // offered until the server reports "apply", when the replacement is already in the host's hands.
+  let importing = $state<{ title: string; progress?: ImportProgress; controller: AbortController }>();
   let handledDrop: File | undefined;
   $effect(() => { if (droppedFile && droppedFile !== handledDrop) { const file = droppedFile; handledDrop = file; ondrophandled(); void chooseFile(file); } });
   $effect(() => { if (legacy && (disabled || epoch !== legacyEpoch)) { legacy = undefined; feedback = 'staleEpoch'; } });
+  const slotName = (id: string) => id === 'checkpoint' ? text.checkpoint : `${text.saveSlot} ${id.slice(-1)}`;
+  async function track<T>(title: string, run: (options: { onprogress: (progress: ImportProgress) => void; signal: AbortSignal }) => Promise<T>) {
+    const controller = new AbortController();
+    importing = { title, controller }; onmodal();
+    try { return await run({ onprogress: progress => { if (importing?.controller === controller) importing = { ...importing, progress }; }, signal: controller.signal }); }
+    finally { if (importing?.controller === controller) importing = undefined; }
+  }
+  /** Analyse; true when a candidate (importable or not) is shown, false on a refusal the caller explains. */
+  async function analyse(kind: ImportKind, source: ImportSource, quiet = false) {
+    if (!epoch) return false;
+    const captured = epoch;
+    try {
+      const analysis = await track(text.importAnalysing, options => importRequest(kind, 'analyse', source, captured, locale, options));
+      if (epoch !== captured || disabled) { feedback = 'staleEpoch'; return true; }
+      legacyEpoch = captured; legacy = { kind, source, name: typeof source === 'string' ? slotName(source) : source.name, analysis }; feedback = 'idle'; onmodal();
+      return true;
+    } catch (error) {
+      const code = error instanceof SaveError ? error.code : 'saveFailed';
+      if (quiet && code === 'incompatibleSave') return false;
+      feedback = code; return true;
+    }
+  }
   async function chooseFile(file: File) {
     legacy = undefined; upload = undefined;
     if (/\.(ftgd|ftgt)$/i.test(file.name)) {
       if (busy || disabled || !epoch) return;
-      const captured = epoch;
       busy = true; onbusy(true); feedback = 'saving'; diagnosis = undefined;
-      try {
-        const analysis = await legacyRequest('analyse', file, captured, locale);
-        if (epoch !== captured || disabled) { feedback = 'staleEpoch'; return; }
-        legacyEpoch = captured; legacy = { file, analysis }; feedback = 'idle'; onmodal();
-      } catch (error) { feedback = error instanceof SaveError ? error.code : 'saveFailed'; }
-      finally { busy = false; onbusy(false); }
+      try { await analyse('legacy', file); } finally { busy = false; onbusy(false); }
       return;
     }
     upload = file; checkOrConfirm();
   }
   async function importLegacy() {
-    if (!legacy || busy || disabled || epoch !== legacyEpoch) return;
+    if (!legacy || busy || disabled || epoch !== legacyEpoch || !legacy.analysis.importable) return;
     const candidate = legacy;
+    legacy = undefined;
     busy = true; onbusy(true); feedback = 'saving';
     try {
-      const result = await legacyRequest('confirm', candidate.file, legacyEpoch!, locale, candidate.analysis.digest);
-      legacy = undefined; onreport(result.text); feedback = 'loaded'; await refresh(); onmodal();
-    } catch (error) { legacy = undefined; feedback = error instanceof SaveError ? error.code : 'saveFailed'; }
+      const result = await track(text.importRunning, options => importRequest(candidate.kind, 'confirm', candidate.source, legacyEpoch!, locale,
+        { ...options, digest: candidate.analysis.digest }));
+      onreport(result.text); feedback = 'loaded'; await refresh(); onmodal();
+    } catch (error) { feedback = error instanceof SaveError ? error.code : 'saveFailed'; }
+    finally { busy = false; onbusy(false); }
+  }
+  /** D4: a save the plain load refused as incompatible may only have been written with other content. */
+  async function analyseChanged(source: ImportSource) {
+    busy = true; onbusy(true); feedback = 'saving';
+    try { if (!await analyse('partial', source, true)) feedback = 'incompatibleSave'; }
     finally { busy = false; onbusy(false); }
   }
 
@@ -80,21 +111,24 @@
       void saveRequest('validate',capturedEpoch!,file).then(()=>{
         if(upload===file&&epoch===capturedEpoch&&!disabled){feedback='idle';confirm();}
         else feedback='staleEpoch';
-      }).catch(async error=>{feedback=error instanceof SaveError?error.code:'saveFailed';upload=undefined;if(feedback==='incompatibleSave')await explain(file);})
-        .finally(()=>{busy=false;onbusy(false);});
+      }).catch(async error=>{feedback=error instanceof SaveError?error.code:'saveFailed';upload=undefined;if(feedback==='incompatibleSave')await explain(file);return feedback;})
+        .finally(()=>{busy=false;onbusy(false);})
+        .then(result=>{if(result==='incompatibleSave'&&diagnosis?.result?.verdict==='content')return analyseChanged(file);});
     }
     else if(loadingAvailable)confirm();
-    else void act(()=>saveRequest(upload?'upload':`${slot}/load`,epoch!,upload),'loaded');
+    else void act(()=>saveRequest(upload?'upload':`${slot}/load`,epoch!,upload),'loaded',upload?undefined:slot);
   }
   const cancel = () => { confirmLoad = false; upload = undefined; };
   $effect(() => { if (epoch && !disabled) { void refresh(); } });
-  async function act(action: () => Promise<void>, outcome: SaveFeedback) {
+  async function act(action: () => Promise<void>, outcome: SaveFeedback, changedSlot?: string) {
     if (busy || disabled) return;
     const file = upload;
     busy = true; onbusy(true); feedback = 'saving'; confirmLoad = false; diagnosis = undefined;
     try { await action(); feedback = outcome; await refresh(); }
     catch (error) { feedback = error instanceof SaveError ? error.code : 'saveFailed'; if (feedback === 'incompatibleSave' && file) await explain(file); }
     finally { busy = false; onbusy(false); upload = undefined; }
+    // D4: a stored slot written before a content revision is analysed like an uploaded one.
+    if (feedback === 'incompatibleSave' && !file && changedSlot) await analyseChanged(changedSlot);
   }
 </script>
 <div class="save-controls">
@@ -113,22 +147,38 @@
     }} /></label>
   </div>
   {#if legacy}
-    <DecisionModal title={text.legacyImportTitle} oncancel={() => { legacy = undefined; }}>
-      <p>{legacy.file.name}</p>
-      <p>{text.legacyImportWarning}</p>
-      <div class="legacy-counts"><h3>{text.legacyKept}</h3><ul>{#each legacy.analysis.kept as item}<li>{countName(item.key)}: {item.count}</li>{/each}</ul></div>
-      <div class="legacy-counts"><h3>{text.legacyOmitted}</h3><ul>{#each legacy.analysis.removed as item}<li>{countName(item.key)}: {item.count}</li>{/each}</ul></div>
+    {@const candidate = legacy}
+    <DecisionModal title={candidate.kind === 'legacy' ? text.legacyImportTitle : text.changedContentTitle} oncancel={() => { legacy = undefined; }}>
+      <p>{candidate.name}</p>
+      {#if candidate.kind === 'partial'}<p>{text.changedContentHint}</p>{/if}
+      {#if candidate.analysis.importable}<p>{text.legacyImportWarning}</p>{:else}<p role="alert">{text.changedContentBlocked}</p>{/if}
+      <div class="legacy-counts"><h3>{text.legacyKept}</h3><ul>{#each candidate.analysis.kept as item}<li>{countName(item.key)}: {item.count}</li>{/each}</ul></div>
+      <div class="legacy-counts"><h3>{text.legacyOmitted}</h3><ul>{#each candidate.analysis.removed as item}<li>{countName(item.key)}: {item.count}</li>{:else}<li>{text.legacyNothingOmitted}</li>{/each}</ul></div>
       {#snippet actions()}
-        <button class="primary" disabled={busy || disabled || epoch !== legacyEpoch} onclick={importLegacy}>{text.legacyImport}</button>
+        {#if candidate.analysis.importable}
+          <button class="primary" disabled={busy || disabled || epoch !== legacyEpoch} onclick={importLegacy}>{candidate.kind === 'legacy' ? text.legacyImport : text.confirmLoad}</button>
+        {:else}
+          <button onclick={() => { legacy = undefined; onreport(candidate.analysis.text); }}>{text.legacyReportTitle}</button>
+        {/if}
         <button onclick={() => { legacy = undefined; }}>{text.cancel}</button>
       {/snippet}
+    </DecisionModal>
+  {/if}
+  {#if importing}
+    {@const current = importing}
+    {@const applying = current.progress?.phase === 'apply'}
+    <DecisionModal title={current.title} oncancel={() => { if (!applying) current.controller.abort(); }}>
+      <p aria-live="polite" data-testid="import-phase">{current.progress ? (text[`importPhase_${current.progress.phase}` as keyof typeof text] ?? current.progress.phase) : text.importStarting}{current.progress?.step ? ` (${text.importStep.replace('{step}', String(current.progress.step)).replace('{steps}', String(current.progress.steps))})` : ''}</p>
+      <progress class="import-progress" max="1" value={current.progress?.fraction ?? 0} aria-label={current.title}></progress>
+      <p class="hint">{applying ? text.importApplying : text.importCancelHint}</p>
+      {#snippet actions()}<button disabled={applying} onclick={() => current.controller.abort()}>{text.cancel}</button>{/snippet}
     </DecisionModal>
   {/if}
   {#if confirmLoad}
     <DecisionModal title={text.replaceWorld} oncancel={cancel}>
       <p>{text.sharedReplacement}</p><p>{upload?.name ?? (slot === 'checkpoint' ? text.checkpoint : `${text.saveSlot} ${slot.slice(-1)}`)}</p>
       {#snippet actions()}
-        <button class="primary" disabled={busy || disabled || epoch !== confirmationEpoch} onclick={() => act(() => saveRequest(upload ? 'upload' : `${slot}/load`, confirmationEpoch!, upload), 'loaded')}>{text.confirmLoad}</button>
+        <button class="primary" disabled={busy || disabled || epoch !== confirmationEpoch} onclick={() => act(() => saveRequest(upload ? 'upload' : `${slot}/load`, confirmationEpoch!, upload), 'loaded', upload ? undefined : slot)}>{text.confirmLoad}</button>
         <button onclick={cancel}>{text.cancel}</button>
       {/snippet}
     </DecisionModal>
@@ -172,4 +222,5 @@
   .legacy-counts { max-height: 18vh; overflow: auto; }
   .legacy-counts h3 { margin: 0; }
   .legacy-counts ul { margin-block: 4px; }
+  .import-progress { inline-size: 100%; block-size: 1rem; }
 </style>

@@ -267,12 +267,43 @@
         "type": "freetrain.world.rail.Station",
         "method": "clockHandlerHourJust",
         "intervalMinutes": 60
+      },
+      {
+        "type": "freetrain.world.soccerstadium.StadiumStructure",
+        "method": "onClock",
+        "intervalMinutes": 43200,
+        "reviewedIn": "P10-08 stadium review (synthetic stadium fixture; no real stadium sample yet)"
       }
     ],
     "oneShot": [
       {
         "type": "freetrain.world.rail.Train",
         "method": "clockHandler"
+      },
+      {
+        "type": "freetrain.world.soccerstadium.Game",
+        "method": "onEndAudienceReturn",
+        "reviewedIn": "P10-08 stadium review (synthetic stadium fixture; no real stadium sample yet)"
+      },
+      {
+        "type": "freetrain.world.soccerstadium.Game",
+        "method": "onGameDate",
+        "reviewedIn": "P10-08 stadium review (synthetic stadium fixture; no real stadium sample yet)"
+      },
+      {
+        "type": "freetrain.world.soccerstadium.Game",
+        "method": "onStartAudienceReturn",
+        "reviewedIn": "P10-08 stadium review (synthetic stadium fixture; no real stadium sample yet)"
+      },
+      {
+        "type": "freetrain.world.soccerstadium.Game",
+        "method": "onTimeout",
+        "reviewedIn": "P10-08 stadium review (synthetic stadium fixture; no real stadium sample yet)"
+      },
+      {
+        "type": "freetrain.world.soccerstadium.StadiumStructure",
+        "method": "onNewYear",
+        "reviewedIn": "P10-08 stadium review (synthetic stadium fixture; no real stadium sample yet)"
       },
       {
         "type": "freetrain.world.structs.ConstructionSite+VoxelImpl",

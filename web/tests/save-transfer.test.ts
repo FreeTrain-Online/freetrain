@@ -1,4 +1,4 @@
-import { downloadSave, saveRequest, SaveError } from '../src/lib/save-transfer.ts';
+import { downloadSave, importLines, saveRequest, SaveError } from '../src/lib/save-transfer.ts';
 function assert(value:unknown):asserts value {if(!value)throw new Error('Assertion failed');}
 async function rejects(action:()=>Promise<unknown>,code:string) {
   try {await action();throw new Error('Unsupported save accepted');}
@@ -21,4 +21,12 @@ Deno.test('oversized save input is rejected before a transfer begins',async()=>{
     await rejects(()=>saveRequest('upload','1',Object.defineProperty(new File(['x'],'large.json'),'size',{value:256*1024*1024+1})),'saveTooLarge');
     assert(calls===0);
   } finally {globalThis.fetch=original;}
+});
+Deno.test('import progress lines are taken only when complete, across partial responses',()=>{
+  const first=importLines('{"progress":{"phase":"read","fraction":0}}\n{"progress":{"ph',0);
+  assert(first.lines.length===1&&(first.lines[0].progress as {phase:string}).phase==='read');
+  const text='{"progress":{"phase":"read","fraction":0}}\n{"progress":{"phase":"map","fraction":0.1}}\n\n{"result":{"digest":"x"}}\n';
+  const rest=importLines(text,first.offset);
+  assert(rest.lines.length===2&&(rest.lines[0].progress as {phase:string}).phase==='map'&&(rest.lines[1].result as {digest:string}).digest==='x');
+  assert(rest.offset===text.length&&importLines(text,rest.offset).lines.length===0);
 });

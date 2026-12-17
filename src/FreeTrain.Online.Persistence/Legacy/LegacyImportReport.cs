@@ -574,14 +574,22 @@ public sealed record LegacyImportAnalysis(LegacyWorldModel Model, LegacyResoluti
     /// <param name="catalog">The bundled catalog and the enabled packs (what the import may resolve to).</param>
     /// <param name="definitions">The port definitions of the profile the import loads into.</param>
     /// <param name="installed">Packs installed on the server but not enabled for the world; named in the report.</param>
+    /// <param name="progress">Called with the phase name (read, map, resolve, cascade, report) as each phase starts.</param>
+    /// <param name="cancellation">Checked between phases; the analysis replaces nothing, so stopping is always safe.</param>
     public static LegacyImportAnalysis Run(byte[] data, string? fileName, LegacyContributionCatalog catalog, LegacyPortDefinitions definitions,
-        LegacyContributionCatalog? installed = null, LegacyIdentityIndex? index = null, LegacyReadLimits? limits = null)
+        LegacyContributionCatalog? installed = null, LegacyIdentityIndex? index = null, LegacyReadLimits? limits = null,
+        Action<string>? progress = null, CancellationToken cancellation = default)
     {
         ArgumentNullException.ThrowIfNull(data);
+        progress?.Invoke("read");
         var world = LegacyImport.Read(data, fileName, limits);
+        cancellation.ThrowIfCancellationRequested(); progress?.Invoke("map");
         var model = LegacyWorldMapper.Map(world);
+        cancellation.ThrowIfCancellationRequested(); progress?.Invoke("resolve");
         var resolution = LegacyContributionResolver.Resolve(model, catalog, index);
+        cancellation.ThrowIfCancellationRequested(); progress?.Invoke("cascade");
         var plan = LegacyImportCascade.Apply(model, resolution, definitions);
+        cancellation.ThrowIfCancellationRequested(); progress?.Invoke("report");
         var report = LegacyImportReport.Create(LegacyReportSource.From(data, fileName, world), model, resolution, plan, installed, index);
         return new(model, resolution, plan, report);
     }

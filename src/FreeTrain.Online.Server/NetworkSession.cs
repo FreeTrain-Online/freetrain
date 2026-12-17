@@ -89,11 +89,17 @@ public sealed partial class NetworkSession
         if (storage == null) return;
         await storage.Write(id, await CaptureSave(epoch, participant));
     }
-    public async Task LoadSave(ReadOnlyMemory<byte> document, long epoch, ParticipantContext? participant = null)
+    // P10-08: an import's final load reports its two phases ("load" decodes and admits, "apply" replaces the
+    // world on the host boundary) and stops on cancellation until the replacement is handed to the host. Once
+    // applied it completes: the world has already changed for every participant.
+    public async Task LoadSave(ReadOnlyMemory<byte> document, long epoch, ParticipantContext? participant = null,
+        CancellationToken cancellation = default, Action<string>? progress = null)
     {
         if (!await saveWorkers.WaitAsync(0)) throw new InvalidOperationException("saveFailed");
         try
         {
+            cancellation.ThrowIfCancellationRequested();
+            progress?.Invoke("load");
             SessionHost capturedHost;
             lock (gate)
             {
@@ -107,7 +113,9 @@ public sealed partial class NetworkSession
                 if (world.Mixed is {} mixed) _ = MixedWire.LiveSnapshot(mixed,1);
                 if (world.Terrain is { } terrain) _ = TerrainWire.Snapshot(terrain, 1);
                 return world;
-            });
+            }, cancellation);
+            cancellation.ThrowIfCancellationRequested();
+            progress?.Invoke("apply");
             Task<SnapshotMessage> loaded;
             lock (gate)
             {
@@ -123,7 +131,7 @@ public sealed partial class NetworkSession
         }
         finally { saveWorkers.Release(); }
     }
-    public async Task ValidateSave(ReadOnlyMemory<byte> document, long epoch, ParticipantContext participant)
+    public async Task ValidateSave(ReadOnlyMemory<byte> document, long epoch, ParticipantContext participant, CancellationToken cancellation = default)
     {
         if (!await saveWorkers.WaitAsync(0)) throw new InvalidOperationException("saveFailed");
         try
@@ -135,11 +143,13 @@ public sealed partial class NetworkSession
                 if (host.WorldEpoch != epoch) throw new InvalidOperationException("staleEpoch");
                 capturedHost = host;
             }
-            await Task.Run(() => capturedHost.PrepareSave(document));
+            await Task.Run(() => capturedHost.PrepareSave(document), cancellation);
             lock (gate) { if (host != capturedHost || host.WorldEpoch != epoch) throw new InvalidOperationException("staleEpoch"); }
         }
         finally { saveWorkers.Release(); }
     }
+    /// <summary>A stored slot's bytes, for the D4 analysis of a slot written against other content.</summary>
+    public byte[] ReadSlot(string id) => storage?.Read(id) ?? throw new InvalidOperationException("unavailable");
     public Task LoadSlot(string id, long epoch, ParticipantContext? participant = null) => LoadSave(storage?.Read(id) ?? throw new InvalidOperationException("unavailable"), epoch, participant);
     public object[] SaveSlots() => SaveStorage.Slots.Select(id => new { id, updatedAt = storage?.UpdatedAt(id) })
         .OrderByDescending(slot => slot.updatedAt).ThenBy(slot => Array.IndexOf(SaveStorage.Slots, slot.id))

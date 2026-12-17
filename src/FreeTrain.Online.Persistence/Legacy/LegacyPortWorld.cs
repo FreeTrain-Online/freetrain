@@ -45,7 +45,8 @@ public sealed record LegacyPortNote(LegacyPortNoteKind Kind, int? SourceId, Lega
 /// <summary>The converted world: the admitted session, its Save 15 bytes and the conversion notes.</summary>
 public sealed class LegacyPortWorld
 {
-    public required MixedSessionState State { get; init; }
+    /// <summary>The admitted session; null when the caller admits <see cref="Save"/> itself (the server's final load does).</summary>
+    public required MixedSessionState? State { get; init; }
     /// <summary>The Save 15 document <see cref="State"/> was admitted from.</summary>
     public required byte[] Save { get; init; }
     public required IReadOnlyList<LegacyPortNote> Notes { get; init; }
@@ -65,24 +66,27 @@ public static partial class LegacyPortWorldBuilder
     /// <param name="catalog">The catalog the plan was resolved against (P10-05).</param>
     /// <param name="profile">The trusted railway profile the world loads into.</param>
     /// <param name="sourceSha256">SHA-256 of the source file (provenance).</param>
+    /// <param name="progress">Called with the phase name (terrain, railway, stations, city, fleet, economy, encode, admit) as each starts.</param>
+    /// <param name="admit">False when the caller's own load admits the bytes (the server's LoadSave), which saves a second decode.</param>
     public static LegacyPortWorld Build(LegacyImportPlan plan, LegacyContributionCatalog catalog, RailwayProfile profile, string sourceSha256,
-        CancellationToken cancellation = default)
+        CancellationToken cancellation = default, Action<string>? progress = null, bool admit = true)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(profile);
         if (!plan.Valid) throw new LegacyConversionException($"The plan has {plan.Violations.Count} invariant violations.");
-        var builder = new Builder(plan.World, catalog, profile, sourceSha256, cancellation);
+        var builder = new Builder(plan.World, catalog, profile, sourceSha256, cancellation, progress);
         MixedSessionState session;
         try { session = builder.Build(); }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or OverflowException or KeyNotFoundException)
         { throw new LegacyConversionException("conversion: " + ex.Message, ex); }
         byte[] save;
-        MixedSessionState admitted;
+        MixedSessionState? admitted = null;
         try
         {
+            cancellation.ThrowIfCancellationRequested(); progress?.Invoke("encode");
             save = SaveCodec.Write(session);
-            admitted = Admit(save, profile);
+            if (admit) { cancellation.ThrowIfCancellationRequested(); progress?.Invoke("admit"); admitted = Admit(save, profile); }
         }
         catch (InvalidDataException ex) { throw new LegacyConversionException("admission: " + ex.Message + (ex.InnerException is { } i ? ": " + i.Message : ""), ex); }
         return new() { State = admitted, Save = save, Notes = builder.Notes, Identities = builder.Identities };
@@ -105,6 +109,7 @@ public static partial class LegacyPortWorldBuilder
         private readonly LegacyPortDefinitions definitions;
         private readonly string sourceSha256;
         private readonly CancellationToken cancellation;
+        private readonly Action<string>? progress;
         private readonly WorldSpace space;
         public readonly List<LegacyPortNote> Notes = [];
         public readonly Dictionary<int, long> Identities = [];
@@ -121,9 +126,10 @@ public static partial class LegacyPortWorldBuilder
         private readonly ILookup<int, LegacyClockEntry> oneShots;
         private readonly HashSet<int> consumed = [];
 
-        public Builder(LegacyWorldModel world, LegacyContributionCatalog catalog, RailwayProfile profile, string sourceSha256, CancellationToken cancellation)
+        public Builder(LegacyWorldModel world, LegacyContributionCatalog catalog, RailwayProfile profile, string sourceSha256, CancellationToken cancellation,
+            Action<string>? progress)
         {
-            w = world; this.catalog = catalog; this.profile = profile; this.sourceSha256 = sourceSha256; this.cancellation = cancellation;
+            w = world; this.catalog = catalog; this.profile = profile; this.sourceSha256 = sourceSha256; this.cancellation = cancellation; this.progress = progress;
             definitions = LegacyPortDefinitions.FromProfile(profile);
             space = new(w.Size.X, w.Size.Y, w.Size.Z);
             now = w.Clock.Current.Minutes;
@@ -228,15 +234,17 @@ public static partial class LegacyPortWorldBuilder
             var issues = WorldCreationProfile.Validate(request);
             if (!issues.IsEmpty) throw new ArgumentException("world header: " + string.Join(", ", issues.Select(i => i.Code)));
 
+            Phase("terrain");
             var terrain = Terrain(name);
-            cancellation.ThrowIfCancellationRequested();
+            Phase("railway");
             var railway = Railway(terrain);
-            cancellation.ThrowIfCancellationRequested();
+            Phase("stations");
             var stations = Stations(railway);
-            cancellation.ThrowIfCancellationRequested();
+            Phase("city");
             var city = City(terrain, railway, stations);
-            cancellation.ThrowIfCancellationRequested();
+            Phase("fleet");
             var fleet = Fleet(railway);
+            Phase("economy");
             var economy = Economy(city);
             var accounts = Accounts();
             DropUnmapped();
@@ -250,6 +258,8 @@ public static partial class LegacyPortWorldBuilder
             var construction = new MixedConstructionState(world, accounts);
             return new MixedSessionState(construction, TerrainProvenance.From(request), clock: clock, paused: true, random: Random(), revision: 1);
         }
+
+        private void Phase(string name) { cancellation.ThrowIfCancellationRequested(); progress?.Invoke(name); }
 
         // ------------------------------------------------------------------------------------ random
 
