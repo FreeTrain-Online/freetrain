@@ -1,5 +1,38 @@
+import { overviewColors } from './map-overview.ts';
+
 export type SaveFeedback = 'idle' | 'saving' | 'saved' | 'loaded' | 'invalidSave' | 'incompatibleSave' | 'savingUnavailable' | 'saveTooLarge' | 'missingSave' | 'saveFailed' | 'staleEpoch' | 'importCancelled';
-export interface SaveSlot { id: string; exists: boolean; updatedAt?: string | null }
+interface SaveThumbnail { width: number; height: number; pixels: string }
+export interface SavePreview {
+  name: string | null;
+  width: number;
+  height: number;
+  levels: number;
+  cash: string | null;
+  absoluteMinute: string | null;
+  trains: number | null;
+  stations: number | null;
+  thumbnail: SaveThumbnail | null;
+}
+export interface SaveSlot { id: string; exists: boolean; updatedAt?: string | null; preview?: SavePreview | null }
+
+export function saveThumbnailUrl({ width, height, pixels }: SaveThumbnail): string | undefined {
+  // The slot preview uses the same palette as the in-game minimap.
+  const palette = [overviewColors.low, overviewColors.high, overviewColors.water, overviewColors.road,
+    overviewColors.rail, overviewColors.building, overviewColors.station];
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (!context) return undefined;
+  const image = context.createImageData(width, height);
+  const tiles = atob(pixels);
+  for (let index = 0; index < tiles.length; index++) {
+    image.data.set(palette[tiles.charCodeAt(index)], index * 4);
+    image.data[index * 4 + 3] = 255;
+  }
+  context.putImageData(image, 0, 0);
+  return canvas.toDataURL();
+}
 export interface LegacyCount { key: string; count: number }
 export interface LegacyAnalysis { digest: string; epoch: number; kept: LegacyCount[]; removed: LegacyCount[]; text: string; importable: boolean }
 export class SaveError extends Error { constructor(readonly code: SaveFeedback) { super(code); } }

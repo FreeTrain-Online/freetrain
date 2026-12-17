@@ -69,7 +69,7 @@ test('responsive Japanese panels, scrolling, expansion and narrow Step stay usab
       const bounds = await fit(page), box = (await page.locator('.primary-panel').boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0); expect(box.y).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width); expect(box.y + box.height).toBeLessThanOrEqual(height);
-      await expect(page.getByRole('button', { name: 'パネルを閉じる', exact: true })).toBeInViewport();
+      await expect(page.getByRole('button', { name: '閉じる', exact: true })).toBeInViewport();
       if (width === 360) {
         const stage = (await page.locator('.map-stage').boundingBox())!;
         expect(box.height / stage.height).toBeLessThanOrEqual(.53);
@@ -116,7 +116,7 @@ test('coarse pointer targets, enlarged text and reduced visible height retain fi
     await page.setViewportSize({width:360,height:450}); await fit(page);
     for (const button of await page.locator('.command-bar button:visible').all()) await expect(button).toBeInViewport({ratio:1});
     await page.getByLabel('UI color scheme',{exact:true}).selectOption('plum');
-    await page.getByRole('button',{name:'Close panel',exact:true}).click();
+    await page.getByRole('button',{name:'Close',exact:true}).click();
     await openPanel(page,'session'); await page.getByRole('button',{name:'Leave game',exact:true}).click();
     await expect(page.getByRole('dialog',{name:appName,exact:true})).toBeVisible();
     const gateScheme = page.getByLabel('UI color scheme',{exact:true}); await gateScheme.focus();
@@ -145,7 +145,7 @@ test('live DPR and pinch viewport changes retain camera and reachable panels', a
   expect(dimensions.scale).toBeCloseTo(1.5); expect(dimensions.shell.height).toBeCloseTo(720,0);
   await cdp.send('Emulation.setPageScaleFactor',{pageScaleFactor:1}); await fit(page);
   await page.addStyleTag({content:'.app-shell { padding: 20px 12px 24px 16px; }'}); await settled(page);
-  await page.getByRole('button',{name:'Close panel',exact:true}).click();
+  await page.getByRole('button',{name:'Close',exact:true}).click();
   await clickSprite(page,{x:16,y:16,z:0},'pier'); await expect(page.getByTestId('selected-object')).toContainText('building-1');
   await writeFile(`${evidence}/viewport-emulation.json`,JSON.stringify({dimensions,note:'CDP DPR/pinch and CSS safe-inset simulation; not native desktop browser zoom or physical-device evidence.'},null,2));
 });

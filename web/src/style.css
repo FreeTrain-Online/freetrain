@@ -56,7 +56,7 @@ input[type="range"] { padding: 0; }
 .fleet-buttons { display: flex; flex-direction: column; flex-shrink: 0; }
 .fleet-buttons button + button { border-block-start-width: 0; }
 .primary-panel, .tool-card, .game-menu, .session-dialog { background: var(--ui-window-background); border: 1px solid var(--border); box-shadow: var(--shadow); }
-.primary-panel { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; width: min(var(--panel), calc(100% - var(--strip) - 16px)); max-height: calc(100% - 60px); display: flex; flex-direction: column; z-index: 30; }
+.primary-panel { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; width: min(var(--panel-width, var(--panel)), calc(100% - var(--strip) - 16px)); max-height: calc(100% - 60px); display: flex; flex-direction: column; z-index: 30; }
 .panel-title { display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 4px; color: #fff; background: var(--ui-title-bar); flex-shrink: 0; }
 .panel-title h2:focus { outline: 2px solid #fff; outline-offset: 2px; }
 .decision-dialog:focus, .session-dialog:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -200,7 +200,7 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
   .sheet-toggle { display: block; }
 }
 @media (max-height: 600px) {
-  .primary-panel { inset-block-start: 8px; inset-block-end: auto; width: min(352px, calc(100% - var(--strip) - 16px)); max-height: calc(100% - 16px); }
+  .primary-panel { inset-block-start: 8px; inset-block-end: auto; width: min(var(--panel-width, 352px), calc(100% - var(--strip) - 16px)); max-height: calc(100% - 16px); }
   .tool-card { max-height: calc(100% - 76px); }
 }
 @media (min-width: 640px) and (max-width: 1023px) {

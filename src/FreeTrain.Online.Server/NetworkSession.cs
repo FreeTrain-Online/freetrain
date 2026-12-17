@@ -151,9 +151,13 @@ public sealed partial class NetworkSession
     /// <summary>A stored slot's bytes, for the D4 analysis of a slot written against other content.</summary>
     public byte[] ReadSlot(string id) => storage?.Read(id) ?? throw new InvalidOperationException("unavailable");
     public Task LoadSlot(string id, long epoch, ParticipantContext? participant = null) => LoadSave(storage?.Read(id) ?? throw new InvalidOperationException("unavailable"), epoch, participant);
-    public object[] SaveSlots() => SaveStorage.Slots.Select(id => new { id, updatedAt = storage?.UpdatedAt(id) })
+    public object[] SaveSlots(bool includePreviews) => SaveStorage.Slots.Select(id =>
+        {
+            var (updatedAt, preview) = storage?.Describe(id, includePreviews) ?? default;
+            return new { id, exists = updatedAt.HasValue, updatedAt, preview };
+        })
         .OrderByDescending(slot => slot.updatedAt).ThenBy(slot => Array.IndexOf(SaveStorage.Slots, slot.id))
-        .Select(slot => (object)new { slot.id, exists = slot.updatedAt.HasValue, slot.updatedAt }).ToArray();
+        .ToArray();
     public void PrepareShutdown()
     {
         lock (gate)

@@ -49,9 +49,9 @@ for(const ja of [false,true])test(`P6-12 ${ja?'JA narrow touch':'EN desktop'} pl
   await applyDraft();await expect(page.getByTestId('confirmed-name')).toHaveText('Independent / 独立ホーム');await expect.poll(async()=>(await state(peer)).mixed.stationGraph.platforms[0].hostId).toBe(b);
   await assertExact((await state(page)).mixed.stationGraph.platforms[0].bell,profile.bells[2],"(await state(page)).mixed.stationGraph.platforms[0].bell");
   // Unapplied properties use the shared Keep/Discard/Apply navigation workflow.
-  await name().fill('Discard me');await page.getByRole('button',{name:label('Close panel','パネルを閉じる'),exact:true}).click();const dialog=page.locator('.decision-dialog');await expect(dialog).toBeVisible();
+  await name().fill('Discard me');await page.getByRole('button',{name:label('Close','閉じる'),exact:true}).click();const dialog=page.locator('.decision-dialog');await expect(dialog).toBeVisible();
   await dialog.getByRole('button',{name:label('Keep editing','編集を続ける'),exact:true}).click();await expect(name()).toHaveValue('Discard me');
-  await page.getByRole('button',{name:label('Close panel','パネルを閉じる'),exact:true}).click();await dialog.getByRole('button',{name:label('Discard draft','下書きを破棄'),exact:true}).click();await pick(page,slim,ja);await expect(name()).toHaveValue('Independent / 独立ホーム');
+  await page.getByRole('button',{name:label('Close','閉じる'),exact:true}).click();await dialog.getByRole('button',{name:label('Discard draft','下書きを破棄'),exact:true}).click();await pick(page,slim,ja);await expect(name()).toHaveValue('Independent / 独立ホーム');
   await name().fill('Applied on close / 適用');await closePanel(page);await expect(dialog).toBeVisible();await dialog.getByRole('button',{name:label('Apply properties','プロパティを適用'),exact:true}).click();await expect(dialog).toHaveCount(0);await expect(page.locator('.primary-panel')).toHaveCount(0);await pick(page,slim,ja);await expect(name()).toHaveValue('Applied on close / 適用');
   await host().selectOption('');await applyDraft();await expect(page.getByTestId('platform-disconnected')).toBeVisible();
   await host().selectOption(wide.id);await applyDraft();await expect(page.getByTestId('platform-resolved-station')).toContainText(a);

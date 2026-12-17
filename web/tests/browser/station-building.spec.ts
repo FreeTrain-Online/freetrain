@@ -118,11 +118,11 @@ for(const ja of [false,true])test(`playable station ${ja?'JA narrow touch':'EN d
   await page.locator('canvas.world-canvas').focus();await page.keyboard.press('i');await expect(page.getByRole('button',{name:ja?'確認':'Inspect',exact:true})).toHaveAttribute('aria-pressed','true');
   await pick(page,b,ja);await expect(page.getByTestId('confirmed-name')).toHaveText(b.name);
   const input=page.getByLabel(ja?'駅名':'Station name',{exact:true});await input.fill('Draft / 下書き');
-  await page.getByRole('button',{name:ja?'パネルを閉じる':'Close panel',exact:true}).click();const dialog=page.locator('.decision-dialog');await expect(dialog).toBeVisible();
+  await page.getByRole('button',{name:ja?'閉じる':'Close',exact:true}).click();const dialog=page.locator('.decision-dialog');await expect(dialog).toBeVisible();
   await dialog.getByRole('button',{name:ja?'編集を続ける':'Keep editing',exact:true}).click();await expect(input).toHaveValue('Draft / 下書き');
-  await page.getByRole('button',{name:ja?'パネルを閉じる':'Close panel',exact:true}).click();await dialog.getByRole('button',{name:ja?'下書きを破棄':'Discard draft',exact:true}).click();
+  await page.getByRole('button',{name:ja?'閉じる':'Close',exact:true}).click();await dialog.getByRole('button',{name:ja?'下書きを破棄':'Discard draft',exact:true}).click();
   await pick(page,b,ja);await expect(input).toHaveValue(b.name);await input.fill('Central / 中央駅');
-  await page.getByRole('button',{name:ja?'パネルを閉じる':'Close panel',exact:true}).click();await dialog.getByRole('button',{name:ja?'駅名を適用':'Apply name',exact:true}).click();await expect(dialog).toHaveCount(0);
+  await page.getByRole('button',{name:ja?'閉じる':'Close',exact:true}).click();await dialog.getByRole('button',{name:ja?'駅名を適用':'Apply name',exact:true}).click();await expect(dialog).toHaveCount(0);
   await expect.poll(async()=>(await state(peer)).mixed.stationGraph.buildings[0].name).toBe('Central / 中央駅');
   const saved=await bytes(page),s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:saved})).ok()).toBe(true);await ready(page,ja?'ja':'en');
   await assertExact(await bytes(page),saved,"await bytes(page)");await expect(page.locator('.primary-panel')).toHaveCount(0);

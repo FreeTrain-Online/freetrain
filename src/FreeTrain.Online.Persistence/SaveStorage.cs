@@ -6,6 +6,7 @@ public sealed class SaveStorage : IDisposable
     private readonly string directory;
     private readonly FileStream lease;
     private readonly SemaphoreSlim writes = new(1);
+    private readonly Dictionary<string, (DateTimeOffset UpdatedAt, SavePreview? Preview)> previews = new();
     public static readonly string[] Slots = ["checkpoint", "slot1", "slot2", "slot3"];
     public SaveStorage(string directory)
     {
@@ -17,6 +18,27 @@ public sealed class SaveStorage : IDisposable
         ? Path.Combine(directory, id + ".json") : throw new InvalidDataException("invalidSlot");
     public bool Exists(string id) => File.Exists(PathFor(id));
     public DateTimeOffset? UpdatedAt(string id) => File.Exists(PathFor(id)) ? File.GetLastWriteTimeUtc(PathFor(id)) : null;
+    public (DateTimeOffset? UpdatedAt, SavePreview? Preview) Describe(string id, bool includePreview)
+    {
+        if (!includePreview) return (UpdatedAt(id), null);
+        var path = PathFor(id);
+        lock (previews)
+        {
+            var updatedAt = UpdatedAt(id);
+            if (updatedAt is null) { previews.Remove(id); return (null, null); }
+            if (previews.TryGetValue(id, out var cached) && cached.UpdatedAt == updatedAt) return cached;
+            try
+            {
+                using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+                // The path can be replaced while the file is open. Date the preview using the same file.
+                updatedAt = File.GetLastWriteTimeUtc(file.SafeFileHandle);
+                var preview = SavePreview.Read(file);
+                previews[id] = (updatedAt.Value, preview);
+                return (updatedAt, preview);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return (updatedAt, null); }
+        }
+    }
     // Checkpoints are transient recovery data. Called during startup before writers run.
     public void DiscardCheckpoint() => File.Delete(PathFor("checkpoint"));
     // Bounded opaque input only. Reading a file does not make its format supported.
@@ -39,6 +61,7 @@ public sealed class SaveStorage : IDisposable
             await using (var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None,
                 4096, FileOptions.WriteThrough)) { await file.WriteAsync(bytes); file.Flush(flushToDisk: true); }
             File.Move(temporary, path, overwrite: true);
+            lock (previews) previews.Remove(id);
         }
         finally { if (File.Exists(temporary)) File.Delete(temporary); writes.Release(); }
     }

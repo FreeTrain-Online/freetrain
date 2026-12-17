@@ -10,7 +10,7 @@ test('dirty close traps focus, consumes Escape once, and supports Keep, Discard 
   await input.fill('UX2 編集中');
   // Escape in a native field retains the editor; Escape from the panel opens the decision.
   await page.keyboard.press('Escape'); await expect(page.locator('.decision-dialog')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Close panel', exact: true }).click();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Unsaved station name', exact: true });
   await expect(dialog).toBeVisible(); await page.locator('canvas').evaluate(el => (el as HTMLElement).focus());
   expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
@@ -18,7 +18,7 @@ test('dirty close traps focus, consumes Escape once, and supports Keep, Discard 
 
   await page.keyboard.press('Escape'); await expect(dialog).toHaveCount(0);
   await expect(input).toHaveValue('UX2 編集中'); await expect(page.locator('.primary-panel')).toBeVisible();
-  await page.getByRole('button', { name: 'Close panel', exact: true }).click();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
   await dialog.getByRole('button', { name: 'Keep editing', exact: true }).click(); await expect(input).toHaveValue('UX2 編集中');
   await openMenu(page, 'settings');
   await page.locator('#game-menu').getByRole('button', { name: 'Game options', exact: true }).click();
@@ -26,7 +26,7 @@ test('dirty close traps focus, consumes Escape once, and supports Keep, Discard 
   await dialog.getByRole('button', { name: 'Keep editing', exact: true }).click();
   await expect(page.locator('.primary-panel h2')).toBeFocused(); await expect(input).toHaveValue('UX2 編集中');
 
-  await page.getByRole('button', { name: 'Close panel', exact: true }).click();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
   await dialog.getByRole('button', { name: 'Discard draft', exact: true }).click();
   await expect(page.locator('.primary-panel')).toHaveCount(0); await expect(page.locator('canvas')).toBeFocused();
   await selectStation(page); await expect(input).toHaveValue(confirmed!);
@@ -55,7 +55,7 @@ test('dirty retarget keeps the original entity and stale revisions require Reset
     await expect(page.getByTestId('confirmed-name')).toHaveText('Remote revision');
     await expect(page.getByLabel('Station name', { exact: true })).toHaveValue('Original draft');
     await expect(page.getByRole('button', { name: 'Apply name', exact: true })).toBeDisabled();
-    await page.getByRole('button', { name: 'Close panel', exact: true }).click();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(dialog.getByRole('button', { name: 'Apply name', exact: true })).toBeDisabled();
     await dialog.getByRole('button', { name: 'Keep editing', exact: true }).click();
     await page.getByRole('button', { name: 'Reset draft', exact: true }).click();
@@ -78,7 +78,7 @@ test('disconnect cancels dirty decisions without replaying a name', async ({ pag
   await page.reload(); await ready(page); await selectStation(page);
   const before = (await bootstrap(page)).stations[0].name;
   await page.getByLabel('Station name', { exact: true }).fill('Interrupted draft');
-  await page.getByRole('button', { name: 'Close panel', exact: true }).click(); await expect(page.locator('.decision-dialog')).toContainText('Interrupted draft');
+  await page.getByRole('button', { name: 'Close', exact: true }).click(); await expect(page.locator('.decision-dialog')).toContainText('Interrupted draft');
   drop(); await expect(page.getByRole('heading', { name: 'Connection lost', exact: true })).toBeVisible();
   await expect(page.locator('.decision-dialog')).toHaveCount(0);
   offline = false; await ready(page); await selectStation(page);

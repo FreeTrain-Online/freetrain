@@ -37,7 +37,7 @@ test('informational dialogs and panels have one highlighted default and Return c
   for (const panel of ['help', 'catalog', 'view', 'settings', 'session']) {
     await openPanel(page, panel);
     const dialog = page.locator('.primary-panel');
-    await soleHighlight(dialog, 'Close panel');
+    await soleHighlight(dialog, 'Close');
     await expect(dialog.locator('h2')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(dialog).toHaveCount(0);
@@ -63,7 +63,7 @@ test('Return applies station edits and dirty decisions while composition and hel
   await expect(confirmed).toHaveText('Return station');
 
   await input.fill('Return decision');
-  await page.getByRole('button', { name: 'Close panel', exact: true }).click();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
   const decision = page.getByRole('dialog', { name: 'Unsaved station name', exact: true });
   await soleHighlight(decision, 'Apply name');
   await page.keyboard.press('Enter');
@@ -78,7 +78,7 @@ test('disabled defaults do not fall through and focused secondary controls keep 
   const input = page.getByLabel('Station name', { exact: true });
   const before = await page.getByTestId('confirmed-name').textContent();
   await input.fill('   ');
-  await page.getByRole('button', { name: 'Close panel', exact: true }).click();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
   const decision = page.locator('.decision-dialog');
   await expect(decision.locator('button.primary')).toBeDisabled();
   await page.keyboard.press('Enter');

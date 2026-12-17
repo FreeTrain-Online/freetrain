@@ -659,8 +659,8 @@ public static class NetworkEndpoints
             catch (OperationCanceledException) { return Results.Json(new { code = "creationFailed" }, statusCode: 408); }
         });
         // Save HTTP requests use the same trusted owner credential and host FIFO as socket commands.
-        app.MapGet("/api/saves", (HttpContext context) => Authorized(context)
-            ? Results.Ok(session.SaveSlots()) : Results.Unauthorized());
+        app.MapGet("/api/saves", (HttpContext context) => Identity(context) is { } participant
+            ? Results.Ok(session.SaveSlots(participant.Role == ParticipantRole.Owner)) : Results.Unauthorized());
         app.MapGet("/api/saves/status", (HttpContext context) => Authorized(context)
             ? Results.Ok(new { savingAvailable = session.SavingAvailable, loadingAvailable = session.SavingAvailable, startupError = session.StartupSaveError }) : Results.Unauthorized());
         app.MapGet("/api/saves/download", async (HttpContext context) =>

@@ -46,7 +46,7 @@ test('keyboard toolbars, native editing, Escape layers and deliberate map focus'
   // P9-16: Escape from a field reaches the panel layer, so a dirty draft asks before closing.
   await input.press('Escape'); await expect(page.locator('.decision-dialog')).toBeVisible(); await page.keyboard.press('Escape');
   await expect(page.locator('.decision-dialog')).toHaveCount(0);
-  await page.getByRole('button',{name:'Close panel',exact:true}).focus(); await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Close',exact:true}).focus(); await page.keyboard.press('Escape');
   await expect(page.locator('.decision-dialog')).toBeVisible(); await page.keyboard.press('Escape');
   await expect(input).toHaveValue('Editing'); await expect(page.locator('.primary-panel')).toBeVisible();
   await page.getByRole('button',{name:'Reset draft',exact:true}).click();

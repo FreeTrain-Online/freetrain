@@ -197,7 +197,7 @@ test(`${mode} DPR${dpr}: responsive zoom refinement, latest camera, picking and 
     const box=(await canvas.boundingBox())!;
     await page.mouse.click(box.x+box.width/2,box.y+box.height/2);await expect(page.getByTestId('selected-object')).toContainText('Terrain');
     const selected=await page.getByTestId('selected-object').textContent();
-    await page.getByRole('button',{name:'Close panel',exact:true}).click();
+    await page.getByRole('button',{name:'Close',exact:true}).click();
     // A fresh rebuild must produce the same settled image and pick at fixed scale.
     const before=await canvas.evaluate(c=>c.toDataURL());
     await page.setViewportSize({width:1882,height:1040});await waitForMapDraw(page,60000);await expect(canvas).toHaveAttribute('data-refinement','ready');

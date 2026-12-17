@@ -51,7 +51,7 @@ test('ignored checkpoint diagnostic has a readable Japanese error and disables w
     await page.goto('/');await ready(page,'ja');await openPanel(page,'saves','ja');
     await expect(page.getByTestId('startup-save-error')).toContainText(ja.incompatibleSave);
     await expect(page.getByTestId('saving-unavailable')).toHaveText(ja.savingUnavailable);
-    await expect(page.getByText(ja.loadHint,{exact:true})).toBeVisible();
+    await expect(page.getByText(ja.uploadSaveFormats,{exact:true})).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 
   } finally {await context.close();}
@@ -94,11 +94,31 @@ test('replacement modal blocks the game, cancels without changes and preserves s
   await openPanel(page, 'saves');
   await page.getByLabel('Slot', { exact: true }).selectOption('slot2');
   await expect(page.getByRole('button', { name: 'Save slot', exact: true })).toBeDisabled();
-  // Future supported-save modal lifecycle fixture; no prototype codec is enabled.
-  await page.route('**/api/saves',route=>route.fulfill({json:[{id:'slot2',exists:true}]}));
+  await page.route('**/api/saves', route => route.fulfill({ json: [
+    { id: 'slot1', exists: false },
+    { id: 'slot2', exists: true, updatedAt: '2026-12-17T10:00:00Z', preview: {
+      name: 'Harbour Junction', width: 128, height: 96, levels: 16, cash: '456789',
+      absoluteMinute: '600', trains: 4, stations: 2, thumbnail: { width: 2, height: 1, pixels: 'AAQ=' },
+    } },
+  ] }));
   await page.route('**/api/saves/status',route=>route.fulfill({json:{savingAvailable:false,loadingAvailable:true,startupError:null}}));
   await openPanel(page, 'settings'); await openPanel(page, 'saves');
-  await expect(page.getByLabel('Slot', { exact: true })).toHaveValue('slot2');
+  const slot = page.getByLabel('Slot', { exact: true });
+  await expect(slot).toHaveValue('slot2');
+  await expect(slot.locator('option:checked')).toHaveText('Harbour Junction');
+  const details = page.getByTestId('save-details');
+  await expect(details).toContainText('128 × 96 × 16');
+  await expect(details).toContainText('456,789');
+  await expect(details.getByRole('img', { name: 'Saved world minimap' })).toBeVisible();
+  for (const name of ['Save slot', 'Load slot', 'Download save']) {
+    const bounds = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
+    const selectBounds = (await slot.boundingBox())!;
+    expect(bounds.y + bounds.height / 2).toBeCloseTo(selectBounds.y + selectBounds.height / 2, 0);
+  }
+  await slot.selectOption('slot1');
+  await expect(details).toContainText('This slot is empty.');
+  await expect(details.getByRole('img')).toHaveCount(0);
+  await slot.selectOption('slot2');
   const before = await bootstrap(page), camera = await page.locator('canvas').getAttribute('data-camera');
   await page.getByRole('button', { name: 'Load slot', exact: true }).click();
   const dialog = page.locator('.decision-dialog'); await expect(dialog).toContainText('every participant');

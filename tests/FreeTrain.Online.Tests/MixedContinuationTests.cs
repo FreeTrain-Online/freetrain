@@ -187,6 +187,16 @@ public class MixedContinuationTests
                     Assert.True((await server.Http.PostAsync($"/api/saves/{slot}/save?expectedWorldEpoch=2",null)).IsSuccessStatusCode);
                     Assert.Equal(data,File.ReadAllBytes(Path.Combine(directory,slot+".json")));
                 }
+                using var slots = System.Text.Json.JsonDocument.Parse(await server.Http.GetStringAsync("/api/saves"));
+                var preview = slots.RootElement.EnumerateArray().Single(slot => slot.GetProperty("id").GetString() == "slot1").GetProperty("preview");
+                var savedWorld = Decode(data);
+                Assert.Equal(savedWorld.World.Terrain.Name, preview.GetProperty("name").GetString());
+                Assert.Equal(savedWorld.World.Terrain.Space.HorizontalSize, preview.GetProperty("width").GetInt32());
+                Assert.Equal(savedWorld.Construction.Accounts.Cash.ToString(System.Globalization.CultureInfo.InvariantCulture), preview.GetProperty("cash").GetString());
+                var thumbnail = preview.GetProperty("thumbnail");
+                var pixels = thumbnail.GetProperty("pixels").GetBytesFromBase64();
+                Assert.Equal(thumbnail.GetProperty("width").GetInt32() * thumbnail.GetProperty("height").GetInt32(), pixels.Length);
+                Assert.Contains((byte)4, pixels); // Rail in the saved world appears on the map.
                 var cookies=new CookieContainer();using var peer=new HttpClient(new HttpClientHandler{CookieContainer=cookies}){BaseAddress=server.Http.BaseAddress};
                 await peer.GetStringAsync("/api/bootstrap?protocolVersion=19&contentVersion=mixed-railway-content-1");
                 using var second=await server.Connect(cookies);var join=Assert.IsType<JoinMessage>(await NetworkTests.Read(second));

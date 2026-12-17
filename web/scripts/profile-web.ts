@@ -78,7 +78,7 @@ try {
       if(!document.querySelector('.primary-panel'))throw new Error('Panel did not open');
       return performance.now()-start;
     }));
-    await page.getByRole('button',{name:'Close panel',exact:true}).click();
+    await page.getByRole('button',{name:'Close',exact:true}).click();
   }
   const preserved=await page.locator('canvas').evaluate(el=>({same:el===(window as any).profileCanvas,camera:(el as HTMLElement).dataset.camera,zoom:(el as HTMLElement).dataset.zoom,decodes:(window as any).profileDecodes,bounds:el.getBoundingClientRect().toJSON()}));
   if(!preserved.same||JSON.stringify(original)!==JSON.stringify({camera:preserved.camera,zoom:preserved.zoom,decodes:preserved.decodes,bounds:preserved.bounds}))throw new Error('Panels changed canvas lifecycle/camera/bounds/decodes');

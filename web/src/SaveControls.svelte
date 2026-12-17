@@ -1,8 +1,10 @@
 <script lang="ts">
   import DecisionModal from './DecisionModal.svelte';
   import { messages, type Locale } from './lib/localization.ts';
-  import { downloadSave, importRequest, listSaveSlots, saveStatus, saveRequest, SaveError, type ImportKind, type ImportProgress, type ImportSource, type LegacyAnalysis, type SaveFeedback, type SaveSlot } from './lib/save-transfer.ts';
+  import { downloadSave, importRequest, listSaveSlots, saveThumbnailUrl, saveStatus, saveRequest, SaveError, type ImportKind, type ImportProgress, type ImportSource, type LegacyAnalysis, type SaveFeedback, type SaveSlot } from './lib/save-transfer.ts';
   import { diagnoseSave, readSaveIdentity, type Pack, type SaveDiagnosis, type SaveIdentity } from './lib/content-diagnostics.ts';
+  import { formatMoney } from './lib/account-report.ts';
+  import { formatGameTime } from './lib/game-time.ts';
   import { saveFormatVersion } from './lib/app-identity.ts';
   let { locale, epoch, disabled, onbusy, onmodal, onreport, ondrophandled, installed, droppedFile, slot = $bindable('slot1') }: { locale: Locale; epoch?: string; disabled: boolean; onbusy: (busy: boolean) => void; onmodal: () => void; onreport: (text: string) => void; ondrophandled: () => void; installed: readonly Pack[]; droppedFile?: File; slot?: string } = $props();
   const text = $derived(messages[locale]);
@@ -37,6 +39,12 @@
   $effect(() => { if (droppedFile && droppedFile !== handledDrop) { const file = droppedFile; handledDrop = file; ondrophandled(); void chooseFile(file); } });
   $effect(() => { if (legacy && (disabled || epoch !== legacyEpoch)) { legacy = undefined; feedback = 'staleEpoch'; } });
   const slotName = (id: string) => id === 'checkpoint' ? text.checkpoint : `${text.saveSlot} ${id.slice(-1)}`;
+  const defaultSlots: SaveSlot[] = ['checkpoint', 'slot1', 'slot2', 'slot3'].map(id => ({ id, exists: false }));
+  function slotLabel(item: SaveSlot) {
+    if (!item.exists) return `${slotName(item.id)} (${text.emptySlot})`;
+    if (item.id === 'checkpoint') return text.checkpoint;
+    return item.preview ? item.preview.name?.trim() || text.unnamedWorld : slotName(item.id);
+  }
   async function track<T>(title: string, run: (options: { onprogress: (progress: ImportProgress) => void; signal: AbortSignal }) => Promise<T>) {
     const controller = new AbortController();
     importing = { title, controller }; onmodal();
@@ -98,9 +106,24 @@
   let upload: File | undefined = $state();
   let confirmationEpoch = $state<string>();
   const selected = $derived(slots.find(item => item.id === slot));
-  const refresh = () => Promise.all([listSaveSlots(),saveStatus()]).then(([value,status]) => {
-    slots=value;availabilityKnown=true;savingAvailable=status.savingAvailable;loadingAvailable=status.loadingAvailable;startupError=status.startupError;
-  }).catch(() => { feedback = 'saveFailed'; });
+  const preview = $derived(selected?.preview);
+  const thumbnail = $derived(preview?.thumbnail ? saveThumbnailUrl(preview.thumbnail) : undefined);
+  const savedAt = $derived(selected?.updatedAt ? new Date(selected.updatedAt) : undefined);
+  let refreshSequence = 0;
+  async function refresh() {
+    const sequence = ++refreshSequence;
+    try {
+      const [value, status] = await Promise.all([listSaveSlots(), saveStatus()]);
+      if (sequence !== refreshSequence) return;
+      slots = value;
+      availabilityKnown = true;
+      savingAvailable = status.savingAvailable;
+      loadingAvailable = status.loadingAvailable;
+      startupError = status.startupError;
+    } catch {
+      if (sequence === refreshSequence) feedback = 'saveFailed';
+    }
+  }
   $effect(() => { if (confirmLoad && (disabled || epoch !== confirmationEpoch)) { feedback = epoch !== confirmationEpoch ? 'staleEpoch' : 'saveFailed'; confirmLoad = false; upload = undefined; } });
   function confirm() { confirmationEpoch = epoch; onmodal(); confirmLoad = true; }
   function checkOrConfirm() {
@@ -132,20 +155,51 @@
   }
 </script>
 <div class="save-controls">
-  <p class="hint">{text.loadHint}</p><p class="hint" id="saves-help">{text.savesHint}</p>
   {#if !savingAvailable}<p data-testid="saving-unavailable">{text.savingUnavailable}</p>{/if}
   {#if startupError}<p data-testid="startup-save-error" role="alert">{text[startupError]}</p>{/if}
-  <div class="form-actions" aria-describedby="saves-help">
-    <label>{text.saveSlot}<select aria-label={text.saveSlot} bind:value={slot} disabled={busy || disabled} onchange={() => { confirmLoad = false; upload = undefined; }}>
-      {#each slots.length ? slots : ['slot1','slot2','slot3','checkpoint'].map(id => ({ id, exists: false })) as item}<option value={item.id}>{item.id === 'checkpoint' ? text.checkpoint : `${text.saveSlot} ${item.id.slice(-1)}`}{item.exists ? '' : ` (${text.emptySlot})`}</option>{/each}
-    </select></label>
-    <button class="primary" disabled={busy || disabled || !savingAvailable || slot === 'checkpoint'} onclick={() => act(() => saveRequest(`${slot}/save`, epoch!), 'saved')}>{text.saveGame}</button>
-    <button disabled={busy || disabled || !selected?.exists} onclick={() => { upload = undefined; checkOrConfirm(); }}>{text.loadGame}</button>
-    <button disabled={busy || disabled || !savingAvailable} onclick={() => act(downloadSave, 'saved')}>{text.downloadSave}</button>
-    <label class="field">{text.uploadSave}<input type="file" accept=".json,.ftgd,.ftgt,application/json" disabled={busy || disabled || !availabilityKnown} onchange={event => {
-      const file = event.currentTarget.files?.[0]; if (file) void chooseFile(file); event.currentTarget.value = '';
-    }} /></label>
+  <label for="save-slot">{text.saveSlot}</label>
+  <div class="form-actions save-actions">
+    <select id="save-slot" bind:value={slot} disabled={busy || disabled} onchange={() => { confirmLoad = false; upload = undefined; }}>
+      {#each slots.length ? slots : defaultSlots as item (item.id)}
+        <option value={item.id} title={slotName(item.id)}>{slotLabel(item)}</option>
+      {/each}
+    </select>
+    <div class="form-actions slot-buttons">
+      <button class="primary" disabled={busy || disabled || !savingAvailable || slot === 'checkpoint'} onclick={() => act(() => saveRequest(`${slot}/save`, epoch!), 'saved')}>{text.saveGame}</button>
+      <button disabled={busy || disabled || !selected?.exists} onclick={() => { upload = undefined; checkOrConfirm(); }}>{text.loadGame}</button>
+      <button disabled={busy || disabled || !savingAvailable} onclick={() => act(downloadSave, 'saved')}>{text.downloadSave}</button>
+    </div>
   </div>
+  {#if availabilityKnown}
+    <section class="save-details" aria-labelledby="save-details-heading" data-testid="save-details">
+      <h3 id="save-details-heading">{text.saveDetails} · {slotName(slot)}</h3>
+      {#if selected?.exists}
+        <div class="save-preview">
+          {#if thumbnail}<img src={thumbnail} alt={text.saveMinimap} />{/if}
+          <dl class="details">
+            {#if preview}
+              <div><dt>{text.worldName}</dt><dd>{preview.name?.trim() || text.unnamedWorld}</dd></div>
+              <div><dt>{text.saveDimensions}</dt><dd>{preview.width} × {preview.height} × {preview.levels}</dd></div>
+              {#if preview.cash != null}<div><dt>{text.cash}</dt><dd>{formatMoney(preview.cash, locale)}</dd></div>{/if}
+              {#if preview.absoluteMinute != null}<div><dt>{text.time}</dt><dd>{formatGameTime(preview.absoluteMinute, locale, true)}</dd></div>{/if}
+              {#if preview.trains != null}<div><dt>{text.saveTrainCount}</dt><dd>{preview.trains.toLocaleString(locale)}</dd></div>{/if}
+              {#if preview.stations != null}<div><dt>{text.saveStationCount}</dt><dd>{preview.stations.toLocaleString(locale)}</dd></div>{/if}
+            {/if}
+            {#if savedAt && Number.isFinite(savedAt.getTime())}
+              <div><dt>{text.saveUpdatedAt}</dt><dd><time datetime={savedAt.toISOString()}>{savedAt.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}</time></dd></div>
+            {/if}
+          </dl>
+        </div>
+        {#if !preview}<p class="hint">{text.saveDetailsUnavailable}</p>{/if}
+      {:else}
+        <p class="hint">{text.saveSlotEmpty}</p>
+      {/if}
+    </section>
+  {/if}
+  <label class="field upload-field">{text.uploadSave}<input type="file" accept=".json,.ftgd,.ftgt,application/json" aria-describedby="upload-save-help" disabled={busy || disabled || !availabilityKnown} onchange={event => {
+    const file = event.currentTarget.files?.[0]; if (file) void chooseFile(file); event.currentTarget.value = '';
+  }} /></label>
+  <p class="hint" id="upload-save-help">{text.uploadSaveFormats}</p>
   {#if legacy}
     {@const candidate = legacy}
     <DecisionModal title={candidate.kind === 'legacy' ? text.legacyImportTitle : text.changedContentTitle} oncancel={() => { legacy = undefined; }}>
@@ -177,7 +231,7 @@
   {/if}
   {#if confirmLoad}
     <DecisionModal title={text.replaceWorld} oncancel={cancel}>
-      <p>{text.sharedReplacement}</p><p>{upload?.name ?? (slot === 'checkpoint' ? text.checkpoint : `${text.saveSlot} ${slot.slice(-1)}`)}</p>
+      <p>{text.sharedReplacement}</p><p>{upload?.name ?? (selected ? slotLabel(selected) : slotName(slot))}</p>
       {#snippet actions()}
         <button class="primary" disabled={busy || disabled || epoch !== confirmationEpoch} onclick={() => act(() => saveRequest(upload ? 'upload' : `${slot}/load`, confirmationEpoch!, upload), 'loaded', upload ? undefined : slot)}>{text.confirmLoad}</button>
         <button onclick={cancel}>{text.cancel}</button>
@@ -215,6 +269,22 @@
 </div>
 
 <style>
+  .save-actions { margin-block-start: 2px; gap: 6px; }
+  .save-actions select { flex: 1 1 160px; max-inline-size: 100%; text-overflow: ellipsis; }
+  .slot-buttons { flex: 0 0 auto; max-inline-size: 100%; }
+  .slot-buttons button { white-space: nowrap; }
+  .save-details { border-block: 1px solid var(--border); margin-block: 10px; padding-block: 8px; }
+  .save-details h3 { margin: 0 0 6px; }
+  .save-details p { margin: 0; }
+  .save-preview { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; }
+  .save-preview img { inline-size: 128px; block-size: 110px; object-fit: contain; object-position: center; image-rendering: pixelated; }
+  .save-preview dl { flex: 1 1 200px; margin: 0; }
+  .save-preview dt { flex-shrink: 0; max-inline-size: 45%; }
+  .save-preview dd { text-align: end; }
+  .upload-field { margin-block-end: 4px; }
+  #upload-save-help { margin-block-start: 0; }
+  [data-testid="save-feedback"]:empty { margin: 0; }
+
   .save-diagnosis h3 { margin-block: 8px 4px; }
   .save-diagnosis dt { flex: 0 0 auto; max-width: 40%; }
   .save-diagnosis dd { flex: 1 1 0; margin: 0; min-width: 0; overflow-wrap: anywhere; text-align: end; }
