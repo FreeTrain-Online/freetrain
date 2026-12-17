@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "slice": "P10-04",
+  "reviewedOn": "2026-12-17",
+  "status": "typed-model; no contribution resolution, omission cascade, revalidation or conversion (P10-05 to P10-08)",
+  "authority": {
+    "sourceId": "exav-883cf7d",
+    "revision": "883cf7d81cf49db25ff38cd3a25d0f140afe31a0",
+    "subtree": "trunk"
+  },
+  "runtime": {
+    "entryPoint": "FreeTrain.Online.Persistence.Legacy.LegacyWorldMapper.Map(LegacyWorld)",
+    "model": "src/FreeTrain.Online.Persistence/Legacy/LegacyWorldModel.cs",
+    "mapper": "src/FreeTrain.Online.Persistence/Legacy/LegacyWorldMapper.cs",
+    "tests": "tests/FreeTrain.Online.Tests/LegacyWorldMapperTests.cs"
+  },
+  "contract": {
+    "path": "doc/parity/legacy-import-contract.json",
+    "familiesAdded": [
+      "land-property",
+      "var-height-buildings",
+      "half-voxel-structures",
+      "stadiums",
+      "plugin-land",
+      "parked-cars",
+      "road-accessories",
+      "fences",
+      "land-plans",
+      "account-genre-instruments",
+      "manual-train-controllers"
+    ],
+    "trackTypesAdded": [
+      "freetrain.world.rail.BridgePierVoxel+SlopeNEImpl",
+      "freetrain.world.rail.BridgeRailContributionImpl+PierTop1Impl",
+      "freetrain.world.rail.BridgeRailContributionImpl+PierBody1Impl",
+      "freetrain.world.rail.BridgeRailContributionImpl+PierTop2Impl",
+      "freetrain.world.rail.BridgeRailContributionImpl+PierBody2Impl",
+      "freetrain.world.rail.PassagewayRail",
+      "freetrain.world.RRCrossing"
+    ],
+    "cascadeAdded": [
+      "fence-slots"
+    ]
+  },
+  "findings": [
+    {
+      "id": "MODEL-F01",
+      "title": "0.4 listener reach (PROFILE-F04)",
+      "decision": "adapted-obvious-defect",
+      "finding": "Stable ExAV loads a 0.4 StationListenerImpl with XYSize = ZSize = 0 (fields added without [OptionalField] or a load default); getPopulation then caps it at 10 people whatever the land value. 0.4 had no cap. The 273 listeners of the 0.4 city are affected.",
+      "rule": "The model keeps the sizes as written and marks the reach: land holders take (1, 1), the two-argument constructor every land creator calls; structure holders take the resolved contribution footprint, as PopulatedStructure and VarHeightBuilding pass it (applied after P10-05). Code comment at LegacyWorldMapper.Listeners.",
+      "sources": [
+        "core/world/rail/StationListenerImpl.cs",
+        "core/world/structs/PopulatedStructure.cs",
+        "core/world/structs/VarHeightBuilding.cs",
+        "core/world/land/StaticLandVoxel.cs"
+      ]
+    },
+    {
+      "id": "MODEL-F02",
+      "title": "Isometric storage",
+      "decision": "mapped",
+      "finding": "World.voxels (SparseVoxelArray) and World.groundLevels are indexed by isometric (h, v) from World.toHV, and LandValue by (h + 1, v + 1); none is indexed by (x, y).",
+      "rule": "Each voxel takes the (x, y, z) World.toXYZ gives for its index position, checked against its own loc (voxelLocationMismatch). groundLevels and LandValue are kept as written, (h, v)-indexed.",
+      "sources": [
+        "core/world/World.cs",
+        "core/world/SparseVoxelArray.cs",
+        "core/world/development/LandValue.cs"
+      ]
+    },
+    {
+      "id": "MODEL-F03",
+      "title": "0.4 station timers",
+      "decision": "recorded",
+      "finding": "0.4 stations load with null hour/day handles, and Station.clockHandlerHour migrates to the aligned handlers only when repeatHandler1 != null. Stable ExAV therefore keeps the 0.4 phase of the 25 queued clockHandlerHour/clockHandlerDay timers forever.",
+      "rule": "The model keeps the queued timers and null handles (continuation limit SAVE-004-STATIONS).",
+      "sources": [
+        "core/world/rail/Station.cs"
+      ]
+    },
+    {
+      "id": "MODEL-F04",
+      "title": "Two contribution slots",
+      "decision": "mapped",
+      "finding": "Station and Commercial carry their own type and the hidden inherited Structure.type; the samples hold equal IDs in both.",
+      "rule": "Both are kept and recorded under the family (slot \"type\" and \"Structure.type\"); P10-05 resolves both.",
+      "sources": [
+        "core/world/rail/Station.cs",
+        "core/world/structs/PThreeDimStructure.cs"
+      ]
+    },
+    {
+      "id": "MODEL-F05",
+      "title": "Construction site without a completion",
+      "decision": "handed-to-P10-06",
+      "finding": "The 0.4 city has a ConstructionSite whose completionHandler is null and whose one voxel is no longer in the world (detached, MODEL-F08); the voxel's clock one-shot is still queued. ConstructionSite.onFinished calls completionHandler(null, null) unguarded, so ExAV would throw NullReferenceException if the site completed.",
+      "rule": "The model keeps the site with Completion = null and Detached = true. P10-06 drops it with the other detached objects; a placed site without a completion would remove its voxels without building (the obvious-defect reading).",
+      "sources": [
+        "core/world/structs/ConstructionSite.cs"
+      ]
+    },
+    {
+      "id": "MODEL-F06",
+      "title": "Delegate target names",
+      "decision": "mapped",
+      "finding": "DelegateEntry.targetTypeName is the method's declaring type (Platform for a FatPlatform target), not the target object's type.",
+      "rule": "A handler is (target object ID, target type, declaring type, method); reviewed pairs are keyed by declaring type and method.",
+      "sources": [
+        "core/world/rail/Platform.cs"
+      ]
+    },
+    {
+      "id": "MODEL-F07",
+      "title": "Stable-only holders",
+      "decision": "contract-amended",
+      "finding": "The P10-01 families covered the holders the samples contain. The pinned tree has eleven more holder families (other structure kinds, plugin land, fences, road accessories and parked cars, land plans, account-genre instruments, the manual controller) and seven more kept track classes.",
+      "rule": "Added to the contract as source-derived families with their pinned source files; the mapper reads them by the source field names and omits an object whose members differ (UnexpectedLayout). P10-07a fixtures replace the evidence.",
+      "sources": [
+        "core/world/Voxel.cs"
+      ]
+    },
+    {
+      "id": "MODEL-F08",
+      "title": "Detached objects kept alive",
+      "decision": "handed-to-P10-06",
+      "finding": "The 0.4 city holds removed objects that are no longer in the voxel index but stay reachable: 12 platforms whose daily bell timers (Platform.onClockPerDay) are still queued, because 0.4 platforms had no repeat handle to unregister; 2 stations (not in World.stations); 10 commercial structures whose subsidiaries are still listed for sale in SubsidiaryMarket; and the construction site of MODEL-F05. ExAV keeps firing their timers and offers the subsidiaries.",
+      "rule": "Platforms, stations, structures and construction sites carry Detached (none of their voxels or lanes is in the world). P10-06 drops detached objects with their timers, market entries and listeners, and P10-07 reports them. The owner samples have none.",
+      "sources": [
+        "core/world/rail/Platform.cs",
+        "core/world/subsidiaries/SubsidiaryMarket.cs",
+        "core/world/World.cs"
+      ]
+    }
+  ],
+  "sourceDerivedTypes": [
+    "freetrain.contributions.common.FixedSizeStructurePlacementController+CompletionHandler",
+    "freetrain.controllers.structs.FixedSizeStructController+CompletionHandler",
+    "freetrain.controllers.structs.VarHeightBuildingController+CompletionHandler",
+    "freetrain.views.bank.DebtEx",
+    "freetrain.views.bank.FixedDeposit",
+    "freetrain.world.RRCrossing",
+    "freetrain.world.accounting.Debt",
+    "freetrain.world.development.CommercialStructurePlan",
+    "freetrain.world.development.LandPlan",
+    "freetrain.world.development.VarHeightBuildingPlan",
+    "freetrain.world.land.LandPropertyVoxel",
+    "freetrain.world.land.forest.ForestVoxel",
+    "freetrain.world.land.rice.RiceFieldVoxel",
+    "freetrain.world.land.vinylhouse.VinylHouseVoxel",
+    "freetrain.world.rail.BridgePierVoxel+SlopeNEImpl",
+    "freetrain.world.rail.BridgeRailContributionImpl+PierBody1Impl",
+    "freetrain.world.rail.BridgeRailContributionImpl+PierBody2Impl",
+    "freetrain.world.rail.BridgeRailContributionImpl+PierTop1Impl",
+    "freetrain.world.rail.BridgeRailContributionImpl+PierTop2Impl",
+    "freetrain.world.rail.PassagewayRail",
+    "freetrain.world.rail.manualtc.ManualTrainController",
+    "freetrain.world.rail.tattc.OnceADayStationHandler",
+    "freetrain.world.road.accessory.RoadAccessory",
+    "freetrain.world.road.dummycar.DummyCar",
+    "freetrain.world.soccerstadium.Game",
+    "freetrain.world.soccerstadium.StadiumStructure",
+    "freetrain.world.structs.VarHeightBuilding",
+    "freetrain.world.structs.VarHeightBuilding+VoxelImpl",
+    "freetrain.world.structs.hv.ContributionReference",
+    "freetrain.world.structs.hv.HVStructure",
+    "freetrain.world.structs.hv.HalfDividedVoxel"
+  ],
+  "sourceDerivedPaths": {
+    "freetrain.contributions.common.FixedSizeStructurePlacementController+CompletionHandler": "core/contributions/common/FixedSizeStructureController.cs",
+    "freetrain.controllers.structs.FixedSizeStructController+CompletionHandler": "core/controllers/structs/FixedSizeStructController.cs",
+    "freetrain.controllers.structs.VarHeightBuildingController+CompletionHandler": "core/controllers/structs/VarHeightBuildingController.cs",
+    "freetrain.views.bank.DebtEx": "plugins/jp.co.tripod.chiname.financial.bank/DebtEx.cs",
+    "freetrain.views.bank.FixedDeposit": "plugins/jp.co.tripod.chiname.financial.bank/FixedDeposit.cs",
+    "freetrain.world.RRCrossing": "core/world/RRCrossing.cs",
+    "freetrain.world.accounting.Debt": "core/world/accounting/Debt.cs",
+    "freetrain.world.development.CommercialStructurePlan": "core/world/development/CommercialStructurePlan.cs",
+    "freetrain.world.development.LandPlan": "core/world/development/LandPlan.cs",
+    "freetrain.world.development.VarHeightBuildingPlan": "core/world/development/VarHeightBuildingPlan.cs",
+    "freetrain.world.land.LandPropertyVoxel": "core/world/land/LandPropertyVoxel.cs",
+    "freetrain.world.land.forest.ForestVoxel": "plugins/org.kohsuke.freetrain.land.forest/src/ForestVoxel.cs",
+    "freetrain.world.land.rice.RiceFieldVoxel": "plugins/org.kohsuke.freetrain.land.ricefield/src/RiceFieldVoxel.cs",
+    "freetrain.world.land.vinylhouse.VinylHouseVoxel": "plugins/org.kohsuke.freetrain.land.477/src/VinylHouseVoxel.cs",
+    "freetrain.world.rail.BridgePierVoxel+SlopeNEImpl": "core/world/rail/BridgePierVoxel.cs",
+    "freetrain.world.rail.BridgeRailContributionImpl+PierBody1Impl": "core/world/rail/BridgeRail.cs",
+    "freetrain.world.rail.BridgeRailContributionImpl+PierBody2Impl": "core/world/rail/BridgeRail.cs",
+    "freetrain.world.rail.BridgeRailContributionImpl+PierTop1Impl": "core/world/rail/BridgeRail.cs",
+    "freetrain.world.rail.BridgeRailContributionImpl+PierTop2Impl": "core/world/rail/BridgeRail.cs",
+    "freetrain.world.rail.PassagewayRail": "core/world/rail/PassagewayRail.cs",
+    "freetrain.world.rail.manualtc.ManualTrainController": "plugins/org.kohsuke.freetrain.tc.manual/src/ManualTrainController.cs",
+    "freetrain.world.rail.tattc.OnceADayStationHandler": "plugins/org.kohsuke.freetrain.tc.tat/src/StationHandler.cs",
+    "freetrain.world.road.accessory.RoadAccessory": "plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/RoadAccessory.cs",
+    "freetrain.world.road.dummycar.DummyCar": "plugins/jp.co.tripod.chiname.lib/src/DummyCars/DummyCar.cs",
+    "freetrain.world.soccerstadium.Game": "plugins/org.kohsuke.freetrain.soccerStadium/src/Game.cs",
+    "freetrain.world.soccerstadium.StadiumStructure": "plugins/org.kohsuke.freetrain.soccerStadium/src/StadiumStructure.cs",
+    "freetrain.world.structs.VarHeightBuilding": "core/world/structs/VarHeightBuilding.cs",
+    "freetrain.world.structs.VarHeightBuilding+VoxelImpl": "core/world/structs/VarHeightBuilding.cs",
+    "freetrain.world.structs.hv.ContributionReference": "plugins/jp.co.tripod.chiname.lib.halfvoxel/HalfVoxelContribution.cs",
+    "freetrain.world.structs.hv.HVStructure": "plugins/jp.co.tripod.chiname.lib.halfvoxel/HVStructure.cs",
+    "freetrain.world.structs.hv.HalfDividedVoxel": "plugins/jp.co.tripod.chiname.lib.halfvoxel/HVStructure.cs"
+  },
+  "reviewedClockHandlers": {
+    "measuredIn": [
+      "exav-0.4",
+      "exav-0.6.2",
+      "exav-2.1.1.12",
+      "exav-2.1.1.12-buildings"
+    ],
+    "repeated": [
+      {
+        "type": "freetrain.finance.stock.Economy",
+        "method": "onMajorUpdate",
+        "intervalMinutes": 360
+      },
+      {
+        "type": "freetrain.finance.stock.Economy",
+        "method": "onMinorUpdate",
+        "intervalMinutes": 360
+      },
+      {
+        "type": "freetrain.finance.stock.StockCompanyModule",
+        "method": "statusClockHandler",
+        "intervalMinutes": 1440
+      },
+      {
+        "type": "freetrain.views.bank.BankModule",
+        "method": "statusClockHandler",
+        "intervalMinutes": 1440
+      },
+      {
+        "type": "freetrain.world.accounting.TransactionHistory+Recorder",
+        "method": "onClock",
+        "intervalMinutes": 1440
+      },
+      {
+        "type": "freetrain.world.development.DevelopmentAlgorithm",
+        "method": "handleClock",
+        "intervalMinutes": 60
+      },
+      {
+        "type": "freetrain.world.development.LandValue",
+        "method": "next",
+        "intervalMinutes": 600
+      },
+      {
+        "type": "freetrain.world.rail.Platform",
+        "method": "onClockPerDay",
+        "intervalMinutes": 1440
+      },
+      {
+        "type": "freetrain.world.rail.Station",
+        "method": "clockHandlerDay",
+        "intervalMinutes": 1440
+      },
+      {
+        "type": "freetrain.world.rail.Station",
+        "method": "clockHandlerDayJust",
+        "intervalMinutes": 1440
+      },
+      {
+        "type": "freetrain.world.rail.Station",
+        "method": "clockHandlerHour",
+        "intervalMinutes": 60
+      },
+      {
+        "type": "freetrain.world.rail.Station",
+        "method": "clockHandlerHourJust",
+        "intervalMinutes": 60
+      }
+    ],
+    "oneShot": [
+      {
+        "type": "freetrain.world.rail.Train",
+        "method": "clockHandler"
+      },
+      {
+        "type": "freetrain.world.structs.ConstructionSite+VoxelImpl",
+        "method": "clockHandler"
+      },
+      {
+        "type": "freetrain.world.subsidiaries.SubsidiaryCompany",
+        "method": "clockHandler"
+      }
+    ]
+  },
+  "continuationLimits": [
+    "SAVE-004-QUEUE",
+    "SAVE-004-HANDLES",
+    "SAVE-004-STATIONS",
+    "SAVE-004-RANDOM",
+    "SAVE-004-DERIVED",
+    "SAVE-004-PURCHASE"
+  ],
+  "railPatterns": {
+    "source": "core/world/rail/RailPattern.cs",
+    "single": [
+      0,
+      11
+    ],
+    "junction": [
+      12,
+      27
+    ],
+    "slope": [
+      28,
+      43
+    ],
+    "undergroundSlope": [
+      44,
+      59
+    ],
+    "unknown": "rejected as unknownRailPattern (IMPORT-F08)"
+  },
+  "droppedState": [
+    "currentBGM (graph 1; a temporary BGM file name is never opened)",
+    "GlobalViewOptions._nightSpriteMode",
+    "World.onVoxelChanged subscribers"
+  ],
+  "portDefaults": {
+    "growthEnabled": true,
+    "colorTestOverride": false,
+    "parkedCarColour": "read from DummyCar.color when present"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "slice": "P10-01",
-  "contractSha256": "4a86de3a76e1bc23044c49850623f3bdd89711b2bf792b6164d7a6ab56e43e27",
+  "contractSha256": "b5ad8acb8407fd12bd54260c02405a672076ef905dd1a8a9d22a87c1223f26eb",
   "status": "offline-structural-measurement; base-only resolution; no conversion",
   "catalogs": {
     "bundled": "src/FreeTrain.Online.Content/bundled-v2.json",
@@ -218,6 +218,90 @@
           "omitted": 0,
           "substituted": 0,
           "omittedBy": {}
+        },
+        {
+          "family": "land-property",
+          "instances": {}
+        },
+        {
+          "family": "var-height-buildings",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "half-voxel-structures",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "stadiums",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "plugin-land",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "parked-cars",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "road-accessories",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "fences",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "land-plans",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "account-genre-instruments",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "manual-train-controllers",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
         }
       ]
     },
@@ -360,6 +444,90 @@
         },
         {
           "family": "account-genre-history",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "land-property",
+          "instances": {}
+        },
+        {
+          "family": "var-height-buildings",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "half-voxel-structures",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "stadiums",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "plugin-land",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "parked-cars",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "road-accessories",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "fences",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "land-plans",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "account-genre-instruments",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "manual-train-controllers",
           "instances": 0,
           "kept": 0,
           "omitted": 0,
@@ -513,6 +681,90 @@
           "family": "account-genre-history",
           "instances": 1,
           "kept": 1,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "land-property",
+          "instances": {}
+        },
+        {
+          "family": "var-height-buildings",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "half-voxel-structures",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "stadiums",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "plugin-land",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "parked-cars",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "road-accessories",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "fences",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "land-plans",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "account-genre-instruments",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "manual-train-controllers",
+          "instances": 0,
+          "kept": 0,
           "omitted": 0,
           "substituted": 0,
           "omittedBy": {}
@@ -673,6 +925,90 @@
           "family": "account-genre-history",
           "instances": 2,
           "kept": 2,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "land-property",
+          "instances": {}
+        },
+        {
+          "family": "var-height-buildings",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "half-voxel-structures",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "stadiums",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "plugin-land",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "parked-cars",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "road-accessories",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "fences",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "land-plans",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "account-genre-instruments",
+          "instances": 0,
+          "kept": 0,
+          "omitted": 0,
+          "substituted": 0,
+          "omittedBy": {}
+        },
+        {
+          "family": "manual-train-controllers",
+          "instances": 0,
+          "kept": 0,
           "omitted": 0,
           "substituted": 0,
           "omittedBy": {}

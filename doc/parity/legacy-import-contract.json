@@ -749,7 +749,14 @@
         "freetrain.world.rail.TunnelRailContributionImpl+TunnelRail",
         "freetrain.world.rail.StealSupportedRailContributionImpl+RailImpl",
         "freetrain.world.rail.garage.TrainGarageContributionImpl+GarageRail",
-        "freetrain.world.rail.BridgePierVoxel+DefaultImpl"
+        "freetrain.world.rail.BridgePierVoxel+DefaultImpl",
+        "freetrain.world.rail.BridgePierVoxel+SlopeNEImpl",
+        "freetrain.world.rail.BridgeRailContributionImpl+PierTop1Impl",
+        "freetrain.world.rail.BridgeRailContributionImpl+PierBody1Impl",
+        "freetrain.world.rail.BridgeRailContributionImpl+PierTop2Impl",
+        "freetrain.world.rail.BridgeRailContributionImpl+PierBody2Impl",
+        "freetrain.world.rail.PassagewayRail",
+        "freetrain.world.RRCrossing"
       ],
       "outcome": "keep",
       "decisions": [
@@ -757,7 +764,7 @@
       ],
       "owner": "P10-04",
       "exavResolution": "CLR type and RailPattern ID; no contribution reference in either sample.",
-      "portRule": "Always kept. Track is not plugin content (owner-confirmed with D1)."
+      "portRule": "Always kept. Track is not plugin content (owner-confirmed with D1). P10-04 adds the stable-only pier, passageway and railroad-crossing classes (source-derived; the port derives crossings from track and road)."
     },
     {
       "id": "platforms",
@@ -1008,6 +1015,265 @@
       "owner": "P10-04",
       "exavResolution": "World.otherObjects is keyed by strings and, for an accounting genre, by the genre contribution; the value is its TransactionHistory.",
       "portRule": "An entry whose genre is unknown is omitted with its history and reported; string-keyed entries follow the P8 economy handoff."
+    },
+    {
+      "id": "land-property",
+      "identity": "clr-type",
+      "clrTypes": [
+        "freetrain.world.land.LandPropertyVoxel"
+      ],
+      "outcome": "keep",
+      "decisions": [
+        "OWNER-IMPORT-FALLBACK-2026-12-16"
+      ],
+      "owner": "P10-04",
+      "evidence": "source-derived",
+      "sourcePaths": [
+        "core/world/land/LandPropertyVoxel.cs"
+      ],
+      "addedBy": "P10-04",
+      "exavResolution": "CLR type: owned land without content; no contribution reference.",
+      "portRule": "Always kept: the voxel is owned bare ground."
+    },
+    {
+      "id": "var-height-buildings",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.structs.VarHeightBuilding",
+          "member": "type"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "evidence": "source-derived",
+      "sourcePaths": [
+        "core/world/structs/VarHeightBuilding.cs"
+      ],
+      "addedBy": "P10-04",
+      "exavResolution": "VarHeightBuilding.type is a VarHeightBuildingContribution reference; an unknown ID aborts the load.",
+      "portRule": "Omitted with its voxels, population, subsidiary and timers; bare ground."
+    },
+    {
+      "id": "half-voxel-structures",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.structs.hv.ContributionReference",
+          "member": "contrib"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "evidence": "source-derived",
+      "sourcePaths": [
+        "plugins/jp.co.tripod.chiname.lib.halfvoxel/HVStructure.cs",
+        "plugins/jp.co.tripod.chiname.lib.halfvoxel/HalfVoxelContribution.cs"
+      ],
+      "addedBy": "P10-04",
+      "exavResolution": "HVStructure holds its fore and back halves as ContributionReference objects, each with a HalfVoxelContribution reference.",
+      "portRule": "A structure with either half unresolved is omitted whole (no partial object, D1) with its voxels, subsidiary and listener."
+    },
+    {
+      "id": "stadiums",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.soccerstadium.StadiumStructure",
+          "member": "type"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "evidence": "source-derived",
+      "sourcePaths": [
+        "plugins/org.kohsuke.freetrain.soccerStadium/src/StadiumStructure.cs"
+      ],
+      "addedBy": "P10-04",
+      "exavResolution": "StadiumStructure inherits PThreeDimStructure.type, a FixedSizeStructureContribution reference.",
+      "portRule": "Omitted with its voxels, fixtures, timer and special station listener."
+    },
+    {
+      "id": "plugin-land",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.land.forest.ForestVoxel",
+          "member": "contrib"
+        },
+        {
+          "type": "freetrain.world.land.rice.RiceFieldVoxel",
+          "member": "contrib"
+        },
+        {
+          "type": "freetrain.world.land.vinylhouse.VinylHouseVoxel",
+          "member": "contrib"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "evidence": "source-derived",
+      "sourcePaths": [
+        "plugins/org.kohsuke.freetrain.land.forest/src/ForestVoxel.cs",
+        "plugins/org.kohsuke.freetrain.land.ricefield/src/RiceFieldVoxel.cs",
+        "plugins/org.kohsuke.freetrain.land.477/src/VinylHouseVoxel.cs"
+      ],
+      "addedBy": "P10-04",
+      "exavResolution": "Forest, rice-field and vinyl-house voxels hold their builder contribution.",
+      "portRule": "Omitted; bare ground with ownership and fences preserved, as for static land."
+    },
+    {
+      "id": "parked-cars",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.road.dummycar.DummyCar",
+          "member": "contrib"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "evidence": "source-derived",
+      "sourcePaths": [
+        "plugins/jp.co.tripod.chiname.lib/src/DummyCars/DummyCar.cs"
+      ],
+      "addedBy": "P10-04",
+      "exavResolution": "A DummyCar accessory holds its DummyCarContribution, sprite index and colour.",
+      "portRule": "The parked car is omitted; the road stays. A resolved car keeps its colour (Save 15)."
+    },
+    {
+      "id": "road-accessories",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.road.accessory.RoadAccessory",
+          "member": "contrib"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "evidence": "source-derived",
+      "sourcePaths": [
+        "plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/RoadAccessory.cs"
+      ],
+      "addedBy": "P10-04",
+      "exavResolution": "A RoadAccessory holds its RoadAccessoryContribution and sprite index.",
+      "portRule": "The accessory is omitted; the road stays."
+    },
+    {
+      "id": "fences",
+      "identity": "contribution-array",
+      "arrays": [
+        {
+          "elementType": "freetrain.world.Fence"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "evidence": "source-derived",
+      "sourcePaths": [
+        "core/world/Voxel.cs",
+        "plugins/jp.co.tripod.chiname.lib.fence/FenceBuilder.cs"
+      ],
+      "addedBy": "P10-04",
+      "exavResolution": "Every voxel has a Fence[4] (AbstractVoxelImpl.fence); a fence is a FenceBuilder contribution written as a reference.",
+      "portRule": "An unresolved fence clears its slot; the voxel and its other fences stay."
+    },
+    {
+      "id": "land-plans",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.development.LandPlan",
+          "member": "contrib"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "evidence": "source-derived",
+      "sourcePaths": [
+        "core/world/development/LandPlan.cs"
+      ],
+      "addedBy": "P10-04",
+      "exavResolution": "A development search plan (SearchPlan.plan) may hold a LandPlan with its land builder contribution.",
+      "portRule": "The plan is dropped; the station keeps its search plan and development searches again."
+    },
+    {
+      "id": "account-genre-instruments",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.accounting.Debt",
+          "member": "genre"
+        },
+        {
+          "type": "freetrain.views.bank.DebtEx",
+          "member": "genre"
+        },
+        {
+          "type": "freetrain.views.bank.FixedDeposit",
+          "member": "genre"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "evidence": "source-derived",
+      "sourcePaths": [
+        "core/world/accounting/Debt.cs",
+        "plugins/jp.co.tripod.chiname.financial.bank/FloatingAssets.cs"
+      ],
+      "addedBy": "P10-04",
+      "exavResolution": "Debts and bank instruments hold the AccountGenre they are booked under (bundled genres only in the pinned tree).",
+      "portRule": "An instrument whose genre is unresolved is omitted with its timers; the bank totals are recomputed from the kept instruments and the difference reported."
+    },
+    {
+      "id": "manual-train-controllers",
+      "identity": "contribution-slot",
+      "slots": [
+        {
+          "type": "freetrain.world.rail.manualtc.ManualTrainController",
+          "member": "parent"
+        }
+      ],
+      "outcome": "omit",
+      "decisions": [
+        "OWNER-IMPORT-D1"
+      ],
+      "owner": "P10-06",
+      "evidence": "source-derived",
+      "sourcePaths": [
+        "plugins/org.kohsuke.freetrain.tc.manual/src/ManualTrainController.cs"
+      ],
+      "addedBy": "P10-04",
+      "exavResolution": "A ManualTrainController in World.trainControllers holds its TrainControllerContribution (bundled tc.manual).",
+      "portRule": "Omitted with its assignments; P10-06 states the fallback of the trains and groups that used it."
     }
   ],
   "cascades": [
@@ -1023,7 +1289,10 @@
       "id": "structure-dependants",
       "dependsOn": [
         "commercial-structures",
-        "rail-side-structures"
+        "rail-side-structures",
+        "var-height-buildings",
+        "half-voxel-structures",
+        "stadiums"
       ],
       "owner": "P10-06",
       "rule": "Population, subsidiary company, construction site and timers of an omitted structure are dropped."
@@ -1041,7 +1310,8 @@
       "dependsOn": [
         "roads",
         "static-land",
-        "creeks"
+        "creeks",
+        "plugin-land"
       ],
       "owner": "P10-06",
       "rule": "Ownership (and fences on land) survive the omission of the voxel's content."
@@ -1077,7 +1347,15 @@
       ],
       "owner": "P10-06",
       "rule": "An omitted construction site drops its voxels, its clock timers and its completion; no structure is created."
+    },
+    {
+      "id": "fence-slots",
+      "dependsOn": [
+        "fences"
+      ],
+      "owner": "P10-06",
+      "rule": "An omitted fence clears its slot only; the voxel, its ownership and its other fences stay."
     }
   ],
-  "reviewSha256": "4a86de3a76e1bc23044c49850623f3bdd89711b2bf792b6164d7a6ab56e43e27"
+  "reviewSha256": "b5ad8acb8407fd12bd54260c02405a672076ef905dd1a8a9d22a87c1223f26eb"
 }

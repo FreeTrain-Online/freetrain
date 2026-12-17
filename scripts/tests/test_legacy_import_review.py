@@ -78,8 +78,12 @@ class ContractIntegrity(unittest.TestCase):
             (lambda c: next(f for f in c['families'] if f['id'] == 'trains').update(outcome='substitute-default-bell'),
              'one stand-in'),
             (lambda c: next(f for f in c['families'] if f['id'] == 'roads').update(outcome='keep'), 'CLR-type families'),
-            (lambda c: c['families'][-1]['slots'].append(dict(type='freetrain.world.rail.Station', member='type')),
+            (lambda c: next(f for f in c['families'] if f['id'] == 'roads')['slots'].append(dict(type='freetrain.world.rail.Station', member='type')),
              'two families'),
+            # P10-04: a source-derived family must name its pinned source files.
+            (lambda c: next(f for f in c['families'] if f['id'] == 'stadiums').pop('sourcePaths'), 'pinned source paths'),
+            (lambda c: next(f for f in c['families'] if f['id'] == 'fences').update(slots=[dict(type='x', member='y')]),
+             'contribution array'),
         ]
         for mutate, message in cases:
             c = contract()
@@ -135,6 +139,16 @@ class Measurement(unittest.TestCase):
         self.assertEqual((7, 3, 1, 1, 2), (ids['total'], ids['bundled'], ids['optionalExact'],
                                            ids['optionalGenerated'], ids['unknown']))
         self.assertEqual(dict(size=dict(x=4, y=5, z=6), waterLevel=2, objects=len(s.nodes)), result['world'])
+
+    def test_fence_arrays_are_a_family_of_their_own(self):
+        # P10-04: every reference in a Fence[] is one fences instance; null slots are not.
+        s = Streams()
+        fences = s.add(dict(kind='array', additional=dict(name='freetrain.world.Fence'),
+                            values={0: s.contribution('pack-fence'), 2: s.contribution('station')}))
+        s.obj('freetrain.world.terrain.MountainVoxel', fence=fences)
+        result = review.measure_streams(s.streams(s.world()), contract(), CATALOG)
+        fence = self.family(result, 'fences')
+        self.assertEqual((2, 1, 1), (fence['instances'], fence['kept'], fence['omitted']))
 
     def test_unclaimed_reference_and_binding_disagreement_fail(self):
         s = Streams()

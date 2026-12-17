@@ -37,6 +37,9 @@ FALLBACK = 'OWNER-IMPORT-FALLBACK-2026-12-16'
 ROLE_COUNTS = {'writer': 9, 'callback': 7, 'repair': 2}
 ROLES = set(ROLE_COUNTS) | {'load-path', 'object-reference', 'resolution'}
 OUTCOMES = {'keep', 'omit', 'substitute-default-bell'}
+IDENTITIES = {'clr-type', 'contribution-slot', 'contribution-array'}
+# P10-04 added the stable-only holders no sample contains, read from the pinned source.
+EVIDENCE = {'sample', 'source-derived'}
 OWNERS = {f'P10-{i:02}' for i in range(1, 16)} | {'P10-02a', 'P10-07a'}
 REFERENCE = 'freetrain.framework.plugin.Contribution+ReferenceImpl'
 # Owner samples are identified by hash; the path is only where to look for them.
@@ -139,11 +142,18 @@ def validate_contract(contract):
         require(f['outcome'] in OUTCOMES and f['owner'] in OWNERS and f['portRule'] and f['exavResolution'],
                 'Incomplete family: ' + f['id'])
         require(set(f['decisions']) <= DECISIONS | {FALLBACK} and f['decisions'], 'Family without decision: ' + f['id'])
-        require(bool(f.get('slots')) != bool(f.get('clrTypes')) and
-                (f['identity'] == 'clr-type') == bool(f.get('clrTypes')),
-                'Family must be identified by CLR type or by contribution slot: ' + f['id'])
+        require(f['identity'] in IDENTITIES and
+                sum(bool(f.get(k)) for k in ('slots', 'clrTypes', 'arrays')) == 1 and
+                (f['identity'] == 'clr-type') == bool(f.get('clrTypes')) and
+                (f['identity'] == 'contribution-array') == bool(f.get('arrays')),
+                'Family must be identified by CLR type, contribution slot or contribution array: ' + f['id'])
+        require(f.get('evidence', 'sample') in EVIDENCE and
+                (f.get('evidence') == 'source-derived') == bool(f.get('sourcePaths')),
+                'Source-derived family without pinned source paths: ' + f['id'])
         for s in f.get('slots', []):
             slots[(s['type'], s['member'], s.get('via'))] += 1
+        for a in f.get('arrays', []):
+            slots[(a['elementType'], '[]', None)] += 1
         require((f['outcome'] == 'keep') == (f['identity'] == 'clr-type'), 'Only CLR-type families are kept unconditionally: ' + f['id'])
     require(all(c == 1 for c in slots.values()), 'Contribution slot claimed by two families')
     require(families['departure-bells']['outcome'] == 'substitute-default-bell' and
@@ -262,7 +272,13 @@ def measure_streams(streams, contract, cat, sample_sha=None):
             families.append(row)
             continue
         instances = []  # (refs held by the instance, child count)
-        for s in f['slots']:
+        for a in f.get('arrays', []):
+            # Every reference in an array of this element type is one instance (one fence slot).
+            for n in nodes.values():
+                extra = n.get('additional') if n['kind'] == 'array' else None
+                if isinstance(extra, dict) and extra.get('name') == a['elementType']:
+                    instances.extend([contribution(v)] for v in n['values'].values() if contribution(v))
+        for s in f.get('slots', []):
             for i in by_type.get(s['type'], []):
                 if s.get('via') == 'Hashtable.Keys':
                     table = nodes[members(nodes[i], s['member'])[0]['ref']]

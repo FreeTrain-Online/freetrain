@@ -226,11 +226,10 @@ committed samples with strings of the same length. No browser spec applies (no U
 
 ## Left for later steps
 
-- **P10-04:** the typed model on top of `LegacyWorld.World`:
-  - families, clock queue and timers;
-  - dropping BGM and view options;
-  - unknown placed types (`UnknownType`, `NoStableLayout`), DateTime/TimeSpan;
-  - PROFILE-F04.
+- **P10-04 (delivered 17 December, [typed model](web-parity-legacy-import-model.md)):** the
+  typed model on top of `LegacyWorld.World`: families, clock queue and timers, dropped BGM and
+  view options, unknown placed types as omissions, and PROFILE-F04 (MODEL-F01). No sample
+  holds a DateTime or TimeSpan; the model has none.
 - **P10-05 to P10-07:** resolution, the omission cascade and the report. The report includes the
   profile, the adaptations and any `UnmeasuredLayout` entries.
 - **P10-07a:** stable layouts from port-world fixtures replace `NoStableLayout` and the three

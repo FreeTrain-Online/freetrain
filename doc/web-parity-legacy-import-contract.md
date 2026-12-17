@@ -112,9 +112,9 @@ classification against the independent P0-08 save bindings in
 contribution reference in a sample to belong to a family, so an unlisted holder type
 fails the check.
 
-The family rows cover what the samples contain. Stable-only holders (other
-structure kinds, fences, stadium, other road styles) are added by P10-04, and by P10-07a when its
-synthetic fixtures exercise them; the coverage check enforces that.
+The family rows above cover what the samples contain. Stable-only holders are added by
+P10-04 (below), and by P10-07a when its synthetic fixtures exercise them; the coverage check
+enforces that.
 
 **Construction sites (added 16 December 2026).** The owner's 2.1.1.12 buildings sample
 (`tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgd`, with its SOAP twin
@@ -130,6 +130,25 @@ timers (cascade `construction-site-dependants`). Base-only, this sample keeps ev
 from the basic 2.1.1.12 world and omits 5 commercial structures and 2 construction sites.
 All 7 references resolve to optional V2 plugins through generated `-0:0` IDs, which
 confirms the stable generated-ID form.
+
+## P10-04 amendment: stable-only holders (17 December 2026)
+
+The [P10-04 typed mapping](web-parity-legacy-import-model.md) reads every contribution slot of
+the pinned tree, so it added the holders no sample contains. They are added as
+**source-derived** families, each naming its pinned source files (`evidence`, `sourcePaths`,
+`addedBy`):
+
+- `var-height-buildings`, `half-voxel-structures` and `stadiums`;
+- `plugin-land` (forest, rice field, vinyl house);
+- `parked-cars` and `road-accessories`;
+- `fences`, with the new identity `contribution-array`: every element of a `Fence[]`;
+- `land-plans`, `account-genre-instruments` and `manual-train-controllers`;
+- the kept CLR-type family `land-property`.
+
+`track` gains the other pier classes, `PassagewayRail` and `RRCrossing`, and a `fence-slots`
+cascade is added. That makes 26 families and ten cascades. The four samples measure as before,
+with zero rows for the new families. The ExAV resolution and D1 rule of each are in the
+[model document](web-parity-legacy-import-model.md#contribution-references-and-the-contract-amendment).
 
 ## D6 amendment: BZ moves to STRETCH-OG-SAVES
 
