@@ -211,6 +211,6 @@ No browser spec applies (no UI change).
     result, with deterministic Save 15 bytes.
 
   P10-11 and P10-13 build on it.
-- **P10-07:** report removals, adjustments, substitutions and incompatible definitions per plugin
+- **P10-07 (delivered 17 December, [report](web-parity-legacy-import-report.md)):** report removals, adjustments, substitutions and incompatible definitions per plugin
   (from `Contribution` and the D2 index), with detached objects, unreviewed handlers and the
   kept-versus-resolved counts (CASCADE-F06).

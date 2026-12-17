@@ -1,0 +1,499 @@
+{
+  "schemaVersion": 1,
+  "slice": "P10-07",
+  "reviewedOn": "2026-12-17",
+  "status": "delivered at report scope",
+  "reportSchemaVersion": 1,
+  "sampleLocations": 3,
+  "decisions": [
+    "OWNER-IMPORT-D1",
+    "OWNER-IMPORT-D2",
+    "OWNER-IMPORT-D3",
+    "OWNER-IMPORT-FALLBACK-2026-12-16"
+  ],
+  "runtime": {
+    "entry": "FreeTrain.Online.Persistence.Legacy.LegacyImportReport.Create(LegacyReportSource, LegacyWorldModel, LegacyResolution, LegacyImportPlan, LegacyContributionCatalog? installed, LegacyIdentityIndex?) -> LegacyImportReport",
+    "pipeline": "LegacyImportAnalysis.Run(bytes, fileName, catalog, definitions, installed?) -> model, resolution, plan, report (P10-03 to P10-07; replaces nothing)",
+    "text": "LegacyImportReport.ToText(japanese): plain text for the read-only dialog (D3, P10-09)",
+    "json": "LegacyImportReport.CanonicalBytes(): CLI and tests only (D3); not persisted",
+    "callers": "none yet (P10-08 adds the analyse step and the CLI, P10-09 the dialog)",
+    "protocol": 19,
+    "save": 15
+  },
+  "outcomes": [
+    {
+      "id": "Omitted",
+      "source": "P10-05 tier Omitted, per reference; and bells the cascade cleared for want of a bound default bell",
+      "en": "Omitted (not installed)",
+      "ja": "省略（インストールされていない）"
+    },
+    {
+      "id": "Incompatible",
+      "source": "P10-06 LegacyImportPlan.Incompatible, except bells that were substituted",
+      "en": "Incompatible definition",
+      "ja": "定義が非互換"
+    },
+    {
+      "id": "Substituted",
+      "source": "P10-06 LegacyImportPlan.Substitutions (departure bells only, D1)",
+      "en": "Substituted",
+      "ja": "置き換え"
+    }
+  ],
+  "grouping": {
+    "plugin": "The first LegacyIdentityIndex.Find match (suite order bundled, V2, V1, PluginsExtra); its other suites are listed as alsoIn. An ID in no suite is its own group, named 'unknown plugin {id}' / '不明なプラグイン {id}' (RESOLVE-F05).",
+    "order": "Groups by suite order then directory (ordinal); unknown IDs last. Entries by outcome then family; IDs ordinal.",
+    "instances": "Distinct holders per (outcome, family, ID): a station with two slots is one instance; a car type counts cars, a train type trains.",
+    "locations": "Up to sampleLocations distinct locations of the entry's holders, in source ID order (trains: their first placed car; genres and controllers: none).",
+    "installedButDisabled": "An omitted ID that the 'installed' catalog (packs on the server not enabled for the world, supplied by P10-08) provides names that pack."
+  },
+  "families": [
+    {
+      "id": "account-genre-history",
+      "en": "Account histories",
+      "ja": "勘定科目の履歴"
+    },
+    {
+      "id": "account-genre-instruments",
+      "en": "Debts, loans and deposits",
+      "ja": "負債・借入金・預金"
+    },
+    {
+      "id": "commercial-structures",
+      "en": "Buildings",
+      "ja": "建物"
+    },
+    {
+      "id": "construction-sites",
+      "en": "Construction sites",
+      "ja": "建設現場"
+    },
+    {
+      "id": "creeks",
+      "en": "Creeks",
+      "ja": "小川"
+    },
+    {
+      "id": "departure-bells",
+      "en": "Departure bells",
+      "ja": "発車ベル"
+    },
+    {
+      "id": "electric-poles",
+      "en": "Electric poles",
+      "ja": "架線柱"
+    },
+    {
+      "id": "fences",
+      "en": "Fences",
+      "ja": "柵"
+    },
+    {
+      "id": "half-voxel-structures",
+      "en": "Half-voxel buildings",
+      "ja": "半ボクセル建築"
+    },
+    {
+      "id": "land-plans",
+      "en": "Development land plans",
+      "ja": "発展の土地計画"
+    },
+    {
+      "id": "manual-train-controllers",
+      "en": "Manual controllers",
+      "ja": "手動ダイヤグラム"
+    },
+    {
+      "id": "parked-cars",
+      "en": "Cars on roads",
+      "ja": "道路の自動車"
+    },
+    {
+      "id": "plugin-land",
+      "en": "Forests, ricefields and greenhouses",
+      "ja": "森林・水田・ビニールハウス"
+    },
+    {
+      "id": "population",
+      "en": "Population of buildings",
+      "ja": "建物の人口"
+    },
+    {
+      "id": "rail-side-structures",
+      "en": "Railway accessories",
+      "ja": "鉄道アクセサリ"
+    },
+    {
+      "id": "road-accessories",
+      "en": "Road accessories",
+      "ja": "道路アクセサリ"
+    },
+    {
+      "id": "roads",
+      "en": "Roads",
+      "ja": "道路"
+    },
+    {
+      "id": "signals",
+      "en": "Signals",
+      "ja": "信号"
+    },
+    {
+      "id": "stadiums",
+      "en": "Soccer stadiums",
+      "ja": "サッカースタジアム"
+    },
+    {
+      "id": "static-land",
+      "en": "Land",
+      "ja": "土地"
+    },
+    {
+      "id": "stations",
+      "en": "Stations",
+      "ja": "駅"
+    },
+    {
+      "id": "trains",
+      "en": "Trains and cars",
+      "ja": "列車と車両"
+    },
+    {
+      "id": "var-height-buildings",
+      "en": "Variable-height buildings",
+      "ja": "高さ可変の建物"
+    }
+  ],
+  "continuationLimits": [
+    {
+      "id": "SAVE-004-QUEUE"
+    },
+    {
+      "id": "SAVE-004-HANDLES"
+    },
+    {
+      "id": "SAVE-004-STATIONS"
+    },
+    {
+      "id": "SAVE-004-RANDOM"
+    },
+    {
+      "id": "SAVE-004-DERIVED"
+    },
+    {
+      "id": "SAVE-004-PURCHASE"
+    }
+  ],
+  "findings": [
+    {
+      "id": "REPORT-F01",
+      "finding": "Plugin entries count the save's holders, including holders P10-06 dropped as detached (MODEL-F05/F08). The 0.4 city's 22 omitted stations are 20 removed plus 2 detached; its 23 omitted commercial holders are 13 removed plus 10 detached.",
+      "consequence": "The plugin list says what the save referenced; 'Removed' counts what the cascade took from the world for a missing or incompatible plugin; detached objects are counted again under 'Other removals'. Both are stated in the text."
+    },
+    {
+      "id": "REPORT-F02",
+      "finding": "An installed bell the port does not bind is both a P10-06 incompatibility and a substitution (LegacyImportCascade Bell).",
+      "consequence": "It is reported once, as Substituted, with the detail 'installed, but the port binds no such bell'. Incompatible lists only holders that were removed."
+    },
+    {
+      "id": "REPORT-F03",
+      "finding": "The port has no 'installed but disabled' pack state yet. OptionalPluginRegistry loads every --plugin-dir pack, and every prepared optional catalog carries status 'prepared; not selected by a world profile' (P2-03 keeps them gameplay-unavailable).",
+      "consequence": "The report takes the installed-but-disabled set as an input (a LegacyContributionCatalog) and names it per omitted ID; P10-08 decides which packs the server passes as enabled (catalog) and which as installed. Tested with the V2 identity set as a hypothetical disabled pack."
+    },
+    {
+      "id": "REPORT-F04",
+      "finding": "Sample locations are the ExAV save's (x, y, z) voxel locations (World.toXYZ of the voxel index, checked against each voxel's loc, P10-04).",
+      "consequence": "They are the coordinates the imported world uses if P10-08 keeps ExAV's axes; P10-08 states the mapping when it converts the world."
+    },
+    {
+      "id": "REPORT-F05",
+      "finding": "A listener's population ID equals a contribution reference of its structure in every sample (RESOLVE-F06).",
+      "consequence": "An unresolved population is reported only when no omitted reference holds its ID, under the family 'population'; no sample has one."
+    }
+  ],
+  "handoffs": [
+    {
+      "to": "P10-08",
+      "items": [
+        "call LegacyImportAnalysis.Run in the owner-only analyse step; refuse confirmation when the report is not Valid",
+        "pass the enabled packs as the catalog and the installed but disabled ones as 'installed' (REPORT-F03)",
+        "the offline CLI --import-legacy IN --report OUT.json writes LegacyImportReport.CanonicalBytes()",
+        "D4: the same report shape for current-format saves with missing packs"
+      ]
+    },
+    {
+      "to": "P10-09",
+      "items": [
+        "the confirmation shows Kept / Removed counts and Partial; Import and Cancel",
+        "the post-import popup shows ToText(japanese) in a read-only, select-all textarea with Close (D3)"
+      ]
+    },
+    {
+      "to": "P10-13",
+      "items": [
+        "the 0.4 golden report: the record's textSha256 (EN/JA) and digest for the base-only import",
+        "owner review of the 2.1.1.12 reports against ExAV"
+      ]
+    },
+    {
+      "to": "P10-14",
+      "items": [
+        "manual: how to read the report (sections, outcomes, 'installed but disabled', locations)"
+      ]
+    }
+  ],
+  "exavComparison": "ExAV writes no report: Contribution+ReferenceImpl.GetRealObject (core/framework/plugin/Contribution.cs 131-140, pinned 883cf7d) throws SerializationException naming only the first missing contribution and aborts the load (IMPORT-F01). The complete, grouped report is the OWNER-IMPORT-FALLBACK port addition; D3 fixes its form (plain text in a read-only dialog, not persisted).",
+  "samples": [
+    {
+      "sample": "tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd",
+      "sampleSha256": "1465fdca1a29773356307e6bea503cb4eab88fc11a5ab4e96838f0f16da00c55",
+      "profile": "exav-2.1.1.12",
+      "totals": {
+        "References": 29,
+        "ResolvedReferences": 29,
+        "KeptReferences": 29,
+        "Ids": 10,
+        "IdsImported": 10,
+        "IdsOmitted": 0,
+        "IdsIncompatible": 0,
+        "IdsSubstituted": 0
+      },
+      "plugins": 0,
+      "unknownPlugins": 0,
+      "pluginsBySuite": {},
+      "entries": {},
+      "kept": {
+        "track": 71,
+        "signals": 0,
+        "stations": 2,
+        "platforms": 2,
+        "trains": 4,
+        "cars": 18,
+        "roads": 0,
+        "land": 0,
+        "structures": 0,
+        "sites": 0
+      },
+      "removed": {},
+      "dependants": {},
+      "otherRemovals": {},
+      "adjustments": {},
+      "partial": false,
+      "valid": true,
+      "digest": "3e760f91952b28f065bd65351061dffe8c7d9b86bde2cb99517e6dedf8b97404",
+      "textSha256": {
+        "en": "5753da6fb95f9adb4d9ef1982847719cd0b7cd1e0d81bed2b6abd0d993195227",
+        "ja": "0f922f33aa0c6816fcdba6645a706ed82f4d9c88307b27ff95e20d2441aa142d"
+      }
+    },
+    {
+      "sample": "tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgd",
+      "sampleSha256": "15da9b28bb00055359ffaff54177716614b94b1f18f4dc0af54117cfed81b9fd",
+      "profile": "exav-2.1.1.12",
+      "totals": {
+        "References": 42,
+        "ResolvedReferences": 30,
+        "KeptReferences": 30,
+        "Ids": 18,
+        "IdsImported": 11,
+        "IdsOmitted": 7,
+        "IdsIncompatible": 0,
+        "IdsSubstituted": 0
+      },
+      "plugins": 5,
+      "unknownPlugins": 0,
+      "pluginsBySuite": {
+        "v2": 5
+      },
+      "entries": {
+        "Omitted/commercial-structures": {
+          "ids": 5,
+          "instances": 5
+        },
+        "Omitted/construction-sites": {
+          "ids": 2,
+          "instances": 2
+        }
+      },
+      "kept": {
+        "track": 71,
+        "signals": 0,
+        "stations": 2,
+        "platforms": 2,
+        "trains": 4,
+        "cars": 18,
+        "roads": 0,
+        "land": 0,
+        "structures": 0,
+        "sites": 0
+      },
+      "removed": {
+        "Structure": 5,
+        "ConstructionSite": 2
+      },
+      "dependants": {
+        "Voxel": 186,
+        "Listener": 4,
+        "Subsidiary": 5,
+        "ClockEntry": 51
+      },
+      "otherRemovals": {},
+      "adjustments": {},
+      "partial": true,
+      "valid": true,
+      "digest": "a4ef060aa3dad8927bd067ce1d3ad6ae9c20ff0d877d5563bad758b8ba269275",
+      "textSha256": {
+        "en": "ad780bffbcae569b4fa10fbc3f29ff204735bb41dec3f6167051bb627d800ec5",
+        "ja": "bf40b57a3516c5d6203d17dbfd593e4c1a50ad2dfce7ac3c2009469239c5f79f"
+      }
+    },
+    {
+      "sample": "tmp/000-001-sample-save/データ０１.ftgd",
+      "sampleSha256": "35b24fae1b40e5004ca46e9968dd34f3da61d5e6009f8ea1b4f60d256a7b9313",
+      "profile": "exav-0.4",
+      "totals": {
+        "References": 1295,
+        "ResolvedReferences": 189,
+        "KeptReferences": 177,
+        "Ids": 150,
+        "IdsImported": 11,
+        "IdsOmitted": 139,
+        "IdsIncompatible": 0,
+        "IdsSubstituted": 0
+      },
+      "plugins": 36,
+      "unknownPlugins": 1,
+      "pluginsBySuite": {
+        "unknown": 1,
+        "v2": 35
+      },
+      "entries": {
+        "Omitted/commercial-structures": {
+          "ids": 3,
+          "instances": 23
+        },
+        "Omitted/electric-poles": {
+          "ids": 10,
+          "instances": 44
+        },
+        "Omitted/rail-side-structures": {
+          "ids": 31,
+          "instances": 215
+        },
+        "Omitted/roads": {
+          "ids": 2,
+          "instances": 88
+        },
+        "Omitted/signals": {
+          "ids": 1,
+          "instances": 8
+        },
+        "Omitted/static-land": {
+          "ids": 11,
+          "instances": 340
+        },
+        "Omitted/stations": {
+          "ids": 20,
+          "instances": 22
+        },
+        "Omitted/trains": {
+          "ids": 61,
+          "instances": 321
+        }
+      },
+      "kept": {
+        "track": 3017,
+        "signals": 3,
+        "stations": 3,
+        "platforms": 37,
+        "trains": 0,
+        "cars": 0,
+        "roads": 0,
+        "land": 128,
+        "structures": 2,
+        "sites": 0
+      },
+      "removed": {
+        "Signal": 8,
+        "Road": 88,
+        "Accessory": 44,
+        "Land": 340,
+        "Station": 20,
+        "Structure": 228,
+        "Train": 31
+      },
+      "dependants": {
+        "Voxel": 396,
+        "Listener": 181,
+        "Subsidiary": 23,
+        "SearchPlan": 20,
+        "ClockEntry": 95,
+        "RepeatedTimer": 56
+      },
+      "otherRemovals": {
+        "Detached": {
+          "Station": 2,
+          "Platform": 12,
+          "Structure": 10,
+          "ConstructionSite": 1,
+          "ClockEntry": 1
+        }
+      },
+      "adjustments": {
+        "PlainTrack": 8,
+        "OwnedBareGround": 399,
+        "HostCleared": 31,
+        "ListenerReach": 92
+      },
+      "partial": true,
+      "valid": true,
+      "digest": "c83bf7cc27f8dbb03e2d58f377a0a1110c4424a551045d77ae8502c06e6b34fd",
+      "textSha256": {
+        "en": "81292c90e1ae9390b0b34902ec3d4a776e9f53eac0b68f7ed2d81e58bf0bdb36",
+        "ja": "f6204eb8afc316783777503a7b1ade7cd35cc7cc4b885b899cb4acffbffff45e"
+      }
+    },
+    {
+      "sample": "tmp/チョココロネB400x600x16.ftgd",
+      "sampleSha256": "8991dbba1b2f73c14eb921e3dcb4a69d2bce26e45d81c5e318bc19c20e061263",
+      "profile": "exav-0.6",
+      "totals": {
+        "References": 18,
+        "ResolvedReferences": 18,
+        "KeptReferences": 18,
+        "Ids": 7,
+        "IdsImported": 7,
+        "IdsOmitted": 0,
+        "IdsIncompatible": 0,
+        "IdsSubstituted": 0
+      },
+      "plugins": 0,
+      "unknownPlugins": 0,
+      "pluginsBySuite": {},
+      "entries": {},
+      "kept": {
+        "track": 0,
+        "signals": 0,
+        "stations": 0,
+        "platforms": 0,
+        "trains": 3,
+        "cars": 15,
+        "roads": 0,
+        "land": 0,
+        "structures": 0,
+        "sites": 0
+      },
+      "removed": {},
+      "dependants": {},
+      "otherRemovals": {},
+      "adjustments": {},
+      "partial": false,
+      "valid": true,
+      "digest": "ce39762856e40badc48ab7c343942d888e5e0211318885ab6715af3a2592be7f",
+      "textSha256": {
+        "en": "0301741c0bb9640534ee56a986a37c20ce53a444aff5cc1388a4c5b961c905b4",
+        "ja": "5b81bf479c89532e0f423f538ca768fbf620278586c0c0e7790c8e12ca1e3380"
+      }
+    }
+  ]
+}

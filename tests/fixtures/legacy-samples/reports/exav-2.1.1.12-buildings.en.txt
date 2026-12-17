@@ -1,0 +1,75 @@
+FreeTrain Online import report (ExAV save)
+
+File: exav-2.1.1.12-buildings.ftgd (501,051 bytes)
+SHA-256: 15da9b28bb00055359ffaff54177716614b94b1f18f4dc0af54117cfed81b9fd
+Format: ExAV 2.1.1.12 (FreeTrain.Core 2.1.1.12), binary
+World: test3, 127 × 127 × 12, water level 2
+
+Summary
+  Plugin IDs: 18; imported 11, omitted 7, incompatible 0, substituted 0
+  Plugin references: 42; 30 found, 30 kept in the imported world
+  Kept: track voxels 71, stations 2, platforms 2, trains 4, cars 18
+  Removed (missing or incompatible plugin): buildings and structures 5, construction sites 2
+  Removed with them: voxels 186, population sources 4, subsidiaries 5, scheduled events 51
+
+Plugins not imported (5)
+Counts include every object of the save that uses the plugin, also those listed under "Other removals".
+
+1. 野球場 (hinisu.baseballstadium)
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011)
+   Omitted (not installed) — Construction sites: 1 instance
+     ID: {hinisu-build-baseballstadium-1-126BC73B58B}-0:0
+     At (51,22,2)
+
+2. ジャンボ機 (jp.co.tripod.chiname.aircrafts.jumbojet)
+   Author: C477@2両目
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Buildings: 1 instance
+     ID: {596DBDBE-FC80-413A-C477-94D33698BC6D}-00-0:0
+     At (55,37,2)
+
+3. 建物 (FreeTrain-想作館)の建物総合対応 (jp.ne.seikyou.Go-Ro.structure.GenericStructure)
+   Author: haru
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011), PluginsExtra (historical set)
+   Omitted (not installed) — Buildings: 1 instance
+     ID: {tokeidai-GenericStructure-C000-0000-4C8B212Dharu}-0:0
+     At (48,35,2)
+   Omitted (not installed) — Construction sites: 1 instance
+     ID: {taiyo-GenericStructure-C000-000a-4C8B212Dharu}-0:0
+     At (47,43,2)
+
+4. 横丁飲み屋（４方向） (toaru_nomiyagai)
+   Author: toaru
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011)
+   Omitted (not installed) — Buildings: 2 instances
+     ID: {toaru-building-nomiya-gs01-E7D95B0D8FCE-1}-0:0, {toaru-building-nomiya-gs01-E7D95B0D8FCE-5}-0:0
+     At (54,18,2), (46,25,2)
+
+5. 町ビルC (toraru_matibiru_c)
+   Author: toaru
+   Plugin set: Additional plugin set V2 (26 September 2012)
+   Also in: Additional plugin set V1 (6 August 2011)
+   Omitted (not installed) — Buildings: 1 instance
+     ID: {DB92672A-6A4E-4D89-833B-1DB58720B897}-0:0
+     At (58,17,2)
+
+Not imported (not world content)
+  Background music: none
+  View options (day and night display)
+  Event subscriptions, rebuilt by the game: 2
+
+Defaults for state ExAV does not save
+  City growth: enabled
+  Train colour test: off
+
+Limits on continuing the ExAV world
+  SAVE-004-QUEUE: Scheduled events keep their time and order; each is mapped to the game's own handler, never run as ExAV code.
+  SAVE-004-HANDLES: Repeating timers continue at their saved interval; none is registered twice.
+  SAVE-004-STATIONS: Stations from ExAV 0.4 keep their 0.4 hourly and daily timing, as stable ExAV does.
+  SAVE-004-RANDOM: Only the stock market's random state is saved; other random events start from a new seed.
+  SAVE-004-DERIVED: State ExAV rebuilds on load (cars on voxels, rail nodes, event subscriptions, sprites) is rebuilt by the game.
+  SAVE-004-PURCHASE: Trains with no saved purchase time keep none.

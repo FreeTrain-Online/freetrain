@@ -214,6 +214,7 @@ No browser spec applies (no UI change).
   host can be another platform (CASCADE-F05). It also added `LegacyRecorder.SourceId` and
   `LegacyWorldModel.FenceHosts`. Mapping the reviewed clock handlers to port callbacks and
   converting the (h, v) arrays move to port-world construction in P10-08 (owner decision).
-- **P10-07:** report omissions, detached objects, unreviewed handlers, dropped state and continuation limits.
+- **P10-07 (delivered 17 December, [report](web-parity-legacy-import-report.md)):** report omissions, detached objects,
+  unreviewed handlers, dropped state and continuation limits.
 - **P10-07a:** fixtures for the source-derived types; their measured layouts replace the
   source-derived evidence.

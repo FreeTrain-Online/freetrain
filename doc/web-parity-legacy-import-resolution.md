@@ -190,6 +190,6 @@ No browser spec applies (no UI change).
   cascade per family from these outcomes, the default bell in place of an unresolved bell, the
   MODEL-F01 structure footprints from the resolved contributions, and the revalidation of kept
   objects against the port's definitions.
-- **P10-07:** the report, grouped by plugin from `Ids` and the index. It also says when a plugin
+- **P10-07 (delivered 17 December, [report](web-parity-legacy-import-report.md)):** the report, grouped by plugin from `Ids` and the index. It also says when a plugin
   belongs to an optional set that is installed but disabled.
 - **P10-08:** building the catalog from the bundled catalog and the enabled packs in the server flow.

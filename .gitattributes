@@ -13,3 +13,5 @@ web/public/content/bundled-v2/provenance.json text eol=lf
 tests/fixtures/legacy-reader/mono-graph.* -text
 # Owner-made ExAV 2.1.1.12 saves (the .ftgt has CRLF); pinned by SHA-256.
 tests/fixtures/legacy-samples/* -text
+# P10-07 golden import reports: compared as exact text.
+tests/fixtures/legacy-samples/reports/*.txt text eol=lf
