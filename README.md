@@ -6,11 +6,11 @@ A web-based multiplayer version of FreeTrain, a train simulation game originally
 
 FreeTrain is a simulation game about building and managing a Japanese railway company. You build railways, stations, and trains, construct towns, and manage the balance sheet of your company. Invest in the stock market, take bank loans, and build a soccer stadium for your local hometown team. The game is played in real-time, with a day/night cycle and seasonal changes.
 
-We are forked from [FreeTrain English version](https://sourceforge.net/projects/freetrain/) while aiming for feature parity with the later [FreeTrain EX A-version](https://w.atwiki.jp/freetrain-exav/pages/13.html).
+We are forked from [FreeTrain SE](https://sourceforge.net/projects/freetrain/) while aiming for feature parity with [FreeTrain EX A-version](https://github.com/oscarcs/freetrain-exav-archive).
 
 The codebase is largely rewritten in modern C# and TypeScript. The server is built with .NET 10, while the client uses Svelte and Vite.
 
-FreeTrain Online is under heavy development with UI and gameplay evolving rapidly.
+FreeTrain Online is under heavy development with UI and gameplay evolving rapidly. It is optimized for Chrome, runs passably on Firefox and Safari.
 
 ## Features
 
@@ -24,15 +24,16 @@ FreeTrain Online is under heavy development with UI and gameplay evolving rapidl
 - Stations, platforms, and passengers.
 - Residential, commercial, and industrial buildings.
 - Soccer stadiums and a dynamic soccer league.
-- Bank loans and stock market.
+- Bank loans, stock market, land and building ownership.
 - Day/night cycle and seasonal changes.
 - Sound effects for construction, trains and train purchases.
+- BGM music recorded with the [libOPNMIDI](https://github.com/Wohlstand/libOPNMIDI) library and PC-98 instrument bank, for an authentic retro sound experience.
 - English and Japanese localizations.
 - Smoothly animated trains (new in FreeTrain Online).
 - Minimap overview of the world (new in FreeTrain Online).
 - Land value overlay (new in FreeTrain Online).
 - News ticker with a scrollable message history (new in FreeTrain Online).
-- Numerous bug fixes and quality-of-life improvements over FreeTrain EX Av.
+- Numerous bug fixes and quality-of-life improvements over FreeTrain EX A-version.
 
 ## Run locally
 
