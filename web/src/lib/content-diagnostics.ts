@@ -87,7 +87,7 @@ export const portLineage = { holder: 'Daniel Markstedt', since: 2026, url: 'http
 // them as PNG. FreeTrain Online's line carries the port's own icon.
 export const lineageIcons: Readonly<Record<(typeof lineage)[number]['product'], string>> = {
   FreeTrain: '/assets/about-freetrain.png', FreeTrainEx: '/assets/about-freetrain-ex.png', 'FreeTrainEx-Av': '/assets/about-freetrain-exav.png' };
-export const portIcon = '/assets/FTOicon.png';
+export const portIcon = '/assets/about-freetrain-ol.png';
 export const bundledIdentity: Pack = terrain.requiredPacks[0];
 export interface AboutIdentity {
   app: string; build: string; protocol: number; saveFormat: number;

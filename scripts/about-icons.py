@@ -3,7 +3,7 @@
 
 ExAV's About dialog (about.html) shows FTicon.gif, FTEXicon.gif and FTEXAVicon.gif beside the
 FreeTrain, FreeTrainEx and FreeTrainEx-Av copyright lines. The port shows them as PNG beside the
-same lines, with FreeTrain Online's own FTOicon.png on the fourth. Colours are copied unchanged.
+same lines, with FreeTrain Online's own about-freetrain-ol.png on the fourth. Colours are copied unchanged.
 FTEXicon.gif's Graphic Control Extension marks its white index transparent. Adapted: FTicon.gif and
 FTEXAVicon.gif have no transparent index, so they would show white squares behind the art. The port
 keys their pure white (255, 255, 255) the same way. In both icons every such pixel is background

@@ -15,7 +15,7 @@ Night variants use core/framework/graphics/ColorMap.cs palette rules.
 Sources, hashes and alpha masks: web/src/generated/sprites.json.
 Reproduce: deno task --cwd web import:content (Python 3 standard library).
 
-FTOicon.png: core/res/FTicon.gif, converted to PNG RGB with original pixels
+about-freetrain-ol.png: core/res/FTicon.gif, converted to PNG RGB with original pixels
 and alpha, modified for FreeTrain Online branding.
 
 freetrain-online-logo.svg: vector image traced by Daniel Markstedt from

@@ -13,8 +13,8 @@
       "sha256": "49b07772b218bd3837383e6af3761166ea68914ed00fe0312ab561715a35ed5d"
     },
     {
-      "path": "web/public/assets/FTOicon.png",
-      "sha256": "ffbd3c62ebd80d4038f3b5235cf1a7ba0de0bba128f6fa7be7b9278f0b0445aa"
+      "path": "web/public/assets/about-freetrain-ol.png",
+      "sha256": "12a5cec438ae75e5497a8ca052fcfaa04f40917644e8a45d1c898832688acd18"
     },
     {
       "path": "web/public/assets/freetrain-online-logo.svg",
@@ -22,7 +22,7 @@
     },
     {
       "path": "web/public/assets/NOTICE.txt",
-      "sha256": "fbe463d79f8a91396620d3093939488b83de4be3f438fe7e67bec857b70371b1"
+      "sha256": "88254c4d29e5a15da075eaa3a2010ff84afbd073f255976100eec3dfdd139d22"
     },
     {
       "path": "web/public/assets/condo-bottom-night.png",

@@ -84,7 +84,7 @@
   import { dayNightChoices, dayNightLabelKeys, loadAppearanceChoice } from './lib/appearance.ts';
   import ToolIcon from './ToolIcon.svelte';
   import { participantLabel } from './lib/participants.ts';
-  const icon = '/assets/FTOicon.png';
+  const icon = '/assets/about-freetrain-ol.png';
   // P9-D018: ExAV embeds these plugin bitmaps but never shows them (P9-F012).
   const bankIcon = '/assets/menu-bank.png', securitiesIcon = '/assets/menu-securities.png';
   const audio = createBrowserAudio(undefined, undefined, event => !!map?.departureVisible(event.location));
