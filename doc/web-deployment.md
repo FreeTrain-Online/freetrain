@@ -140,10 +140,11 @@ the container workflow; record host-specific validation separately.
 | `FreeTrainOnline__Network__<Property>` | Optional backend lifecycle/queue settings defined in [NetworkOptions](../src/FreeTrain.Online.Server/NetworkSession.cs) |
 
 `GET /health` is unauthenticated: 200 with `status: ok`, stage and protocol
-version after the service has initialized its checkpoint; 503 with
+version after the service has initialized its world. It returns 503 with
 `status: degraded` and `checkpointError: checkpointFailed` after an automatic
-write failure. A corrupt checkpoint or occupied save-directory lease prevents
-startup/listening and is left intact. The proxy can return 502 while the game
+write failure. An occupied save-directory lease prevents startup. If startup
+rejects a checkpoint, the server discards it, starts a fresh world and exposes
+the reason in the Saves panel and `/api/saves/status`. The proxy can return 502 while the game
 starts; readiness means the proxied health endpoint returns 200. Compose starts
 the dependencies but does not itself gate traffic on a healthcheck; monitor the
 endpoint and logs externally. A healthy process is not a substitute for a
@@ -154,13 +155,30 @@ not capacity guarantees. The game root filesystem is read-only, `/tmp` is
 temporary, and the save directory is the writable persistent mount. Only one
 process may own a save directory. Never run replicas against that directory.
 
-Protocol 3, content `reference-spatial-content-2`, and canonical save version 5 are independent
-compatibility identifiers. Update the service and its static client together;
+Protocol 19, the active world's content version, and canonical Save 15 are
+independent compatibility identifiers. Update the service and its static client together;
 incompatible bootstraps/sockets return 426. HTML and assets without content
 hashes revalidate; hashed Vite JS/CSS can be immutable. No service worker caches
 an obsolete client. Reload after an update. Restart invalidates credentials and
 command receipts; sign in again and review state before retrying an uncertain
 operation. Camera/layout preferences remain browser-local.
+
+## Transfer and storage limits
+
+| Operation | Limit |
+| --- | --- |
+| ExAV upload (`.ftgd` binary or `.ftgt` SOAP) | 64 MiB per file for analysis and confirmation. The reader also bounds object counts, array sizes and nesting. |
+| Save 15 JSON upload | 256 MiB per request for validation, confirmed upload or content rebind. |
+| Full live snapshot | 256 MiB serialized payload. Payloads over 256 KiB or with more than 4,096 terrain cells use 48 KiB raw chunks with a SHA-256 integrity check and a 30-second browser assembly window. The incremental delta limit is 16 MiB. |
+| Download or named slot | 256 MiB per Save 15 JSON document. The server provides three named slots. |
+| Automatic or explicit checkpoint | One rotating `checkpoint.json`, with the same 256 MiB per-file limit. The writer flushes a temporary file before replacing the previous checkpoint. Allow space for both copies during a write. |
+
+These are transfer and storage ceilings. Import, decompression of packed world
+data, and save validation also require working memory. The default Compose
+memory cap above is a separate constraint.
+See the [legacy reader limits](web-parity-legacy-import-reader.md),
+[wire limits](../src/FreeTrain.Online.Contracts/WireContracts.cs) and
+[save storage implementation](../src/FreeTrain.Online.Persistence/SaveStorage.cs).
 
 ## Back up and stop/redeploy
 
@@ -200,8 +218,9 @@ Do not use `docker compose down --volumes` for a real deployment.
 
 ## Restore and rollback
 
-Stop the writer before touching its files. Preserve a corrupt checkpoint for
-diagnosis; never overwrite the only backup. Restore into a fresh volume first:
+Stop the writer before touching its files. If you suspect checkpoint corruption,
+copy the file for diagnosis before the next start. Keep the original backup
+and restore a copy into a fresh volume:
 
 ```sh
 docker volume create freetrain-online_restored
@@ -211,13 +230,18 @@ docker run --rm --user 0 --entrypoint sh \
   freetrain-online:prototype -c 'cp /backup.json /data/saves/checkpoint.json && chown -R 1654:1654 /data/saves'
 ```
 
-Here `backup.json` is an independent downloaded Save v1 JSON file. For a full
+Here `backup.json` is an independent downloaded Save 15 JSON file. For a full
 volume archive, extract it into the empty volume instead, then set ownership.
 Set `FREETRAIN_ONLINE_SAVE_VOLUME=freetrain-online_restored` in `deploy/.env`, start the
 stack, require healthy startup, sign in, and confirm paused state, station name,
 cash, train and manual slots before retiring the old volume. If it fails, stop
 and retain both copies; inspect logs/version compatibility. A second writer
 must never start on the original directory during this exercise.
+
+To restore through the running game, sign in as Owner, open **Saves**, choose
+**Upload save**, and confirm replacement after validation. Corrupt or
+incompatible uploads leave the running world intact. The game opens the
+restored world paused.
 
 For code rollback, stop the game, select the retained prior image together with
 a compatible backup, then start and verify. Arbitrary backwards save migration

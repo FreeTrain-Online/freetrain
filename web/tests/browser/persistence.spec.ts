@@ -35,11 +35,16 @@ test('malformed and oversized data report errors without replacing the live worl
     await page.getByLabel('Upload save',{exact:true}).setInputFiles({name:'bad.json',mimeType:'application/json',buffer});
     await expect(page.getByTestId('save-feedback')).toContainText(message);await assertExact(await bootstrap(page),before,"await bootstrap(page)");
   }
-  const directory=mkdtempSync(join(tmpdir(),'freetrain-oversized-')),path=join(directory,'large.json');
+  const directory=mkdtempSync(join(tmpdir(),'freetrain-oversized-'));
   try{
-    writeFileSync(path,'x');truncateSync(path,256*1024*1024+1);
-    await page.getByLabel('Upload save',{exact:true}).setInputFiles(path);
-    await expect(page.getByTestId('save-feedback')).toContainText('256 MiB');await assertExact(await bootstrap(page),before,"await bootstrap(page)");
+    for (const [name, limit] of [['large.json', 256], ['large.ftgd', 64]] as const) {
+      const path = join(directory, name);
+      writeFileSync(path, 'x');
+      truncateSync(path, limit * 1024 * 1024 + 1);
+      await page.getByLabel('Upload save', { exact: true }).setInputFiles(path);
+      await expect(page.getByTestId('save-feedback')).toContainText(`${limit} MiB`);
+      await assertExact(await bootstrap(page), before, `live world after rejecting oversized ${name}`);
+    }
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 

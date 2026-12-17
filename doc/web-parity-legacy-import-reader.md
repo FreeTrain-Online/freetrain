@@ -123,13 +123,13 @@ The defaults equal `parity_nrbf.Limits`. `DefaultLimitsEqualTheReviewReader` and
 
 The 0.4 sample's records are mostly 1.2 million single `ObjectNull` records in its
 1500×1090 voxel arrays, so the record limit is the one closest to its budget. A larger
-stable world could reach it. The limits are kept as they are because they are DoS
-bounds, not gameplay limits; P10-12 publishes the upload limits.
+stable world could reach it. The reader bounds decoding work in addition to the
+[service upload limit](web-deployment.md#transfer-and-storage-limits).
 
 In C#, the 0.4 sample decodes in about 0.12 s with 33 MiB allocated and the 0.6.2 sample in
 about 0.25 s with 95 MiB (195,078 objects), and the 2.1.1.12 `.ftgt` in about 0.12 s, on the
-development machine (Debug and Release test runs agree, 16 December 2026). The service bounds and memory budget for uploads are P10-08/P10-12, with
-P11 performance review.
+development machine (Debug and Release test runs agree, 16 December 2026).
+P11 owns the deployment memory and performance review.
 
 ## Inertness
 
@@ -221,4 +221,4 @@ header of `generate.cs`. No browser spec applies (no UI change).
   from the reviewed layouts.
 - **P10-04:** mapping DateTime and TimeSpan, the BGM graph (dropped, IMPORT-F06) and unknown
   rail patterns (a structural error, IMPORT-F08).
-- **P10-08 / P10-12:** upload limits and the service memory budget.
+- **P10-12:** [published upload and recovery limits](web-deployment.md#transfer-and-storage-limits).

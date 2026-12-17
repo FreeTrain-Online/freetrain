@@ -1,7 +1,91 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from './fixtures.ts';
-import { canonicalState, openPanel, ready } from './browser-helpers.ts';
+import { canonicalState, closePanel, openPanel, ready } from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
+
+test('P10-12 imported ExAV 0.4 city survives a server crash and restores from a downloaded backup', async ({ page, worldServer, sessions }) => {
+  const sample = '../tmp/000-001-sample-save/データ０１.ftgd';
+  test.skip(!existsSync(sample), 'Requires the local ExAV 0.4 owner sample');
+  test.setTimeout(180_000);
+  const owner = await sessions.observe(page, 'owner');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const input = page.getByLabel('Upload save', { exact: true });
+  const capture = async () => {
+    const response = await page.request.get('/api/saves/download');
+    expect(response.ok()).toBe(true);
+    return response.body();
+  };
+  await page.goto('/');
+  await ready(page);
+  const original = await owner.ready();
+  const imported = await test.step('Import the 1500 × 1090 × 45 city with bundled content', async () => {
+    await openPanel(page, 'saves');
+    await input.setInputFiles(sample);
+    const dialog = page.getByRole('dialog', { name: 'Import this game?' });
+    await expect(dialog).toContainText('Kept', { timeout: 30_000 });
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    const report = page.getByRole('dialog', { name: 'Import report' });
+    await report.getByRole('button', { name: 'Close', exact: true }).click({ timeout: 60_000 });
+    const target = await owner.publication({ worldEpoch: String(BigInt(original.worldEpoch) + 1n), revision: '0', tick: '0' });
+    await ready(page);
+    return target;
+  });
+  const backupPath = await test.step('Download an independent Save 15 backup', async () => {
+    await openPanel(page, 'saves');
+    const download = page.waitForEvent('download');
+    await button('Download save').click();
+    return (await download).path();
+  });
+  const backup = readFileSync(backupPath);
+  const saved = JSON.parse(backup.toString('utf8'));
+  expect(saved.saveVersion).toBe(15);
+  expect(saved.map).toMatchObject({ width: 1500, height: 1090, levels: 45 });
+  expect(saved.mixed.voxels.length).toBeGreaterThan(2000);
+  expect(imported.paused).toBe(true);
+
+  await test.step('Reject corrupt and incompatible inputs with the imported city still live', async () => {
+    const retired = readFileSync('../prototype/protocol/historical/save-v14/reference-v14.json');
+    const rejected = [
+      { name: 'corrupt.json', buffer: backup.subarray(0, 100), message: 'Invalid save data' },
+      { name: 'corrupt.ftgd', buffer: Buffer.from('UC'), message: 'Invalid save data' },
+      { name: 'reference-v14.json', buffer: retired, message: 'This save format is not supported' },
+    ];
+    for (const { name, buffer, message } of rejected) {
+      await expect(input).toBeEnabled();
+      await input.setInputFiles({ name, mimeType: 'application/octet-stream', buffer });
+      await expect(page.getByTestId('save-feedback')).toContainText(message);
+      await expect(page.locator('.decision-dialog')).toHaveCount(0);
+      expect((await owner.ready()).worldEpoch).toBe(imported.worldEpoch);
+      await assertExact(await capture(), backup, `live city after rejecting ${name}`);
+    }
+    await closePanel(page);
+  });
+
+  const checkpointed = await test.step('Advance the city and persist its new minute to the checkpoint', async () => {
+    const target = await sessions.minute(owner, () => page.locator('.transport .step').click(), 'checkpoint minute');
+    const response = await page.request.post(`/api/saves/checkpoint/save?expectedWorldEpoch=${target.worldEpoch}`);
+    expect(response.ok()).toBe(true);
+    return capture();
+  });
+  await test.step('Kill the server and recover the checkpoint byte for byte', async () => {
+    const recovered = await sessions.restartCheckpoint(worldServer, [{ session: owner }], '0.4 crash recovery', true);
+    await ready(page);
+    expect(recovered.paused).toBe(true);
+    expect(BigInt(recovered.tick)).toBe(BigInt(imported.tick) + 1n);
+    await assertExact(await capture(), checkpointed, '0.4 city after crash recovery');
+  });
+
+  await test.step('Restore the earlier download through the upload dialog', async () => {
+    const before = await owner.ready();
+    await openPanel(page, 'saves');
+    await input.setInputFiles({ name: 'city-backup.json', mimeType: 'application/json', buffer: backup });
+    const dialog = page.getByRole('dialog', { name: 'Replace the current game with this save?' });
+    await dialog.getByRole('button', { name: 'Confirm load', exact: true }).click({ timeout: 30_000 });
+    await owner.publication({ worldEpoch: String(BigInt(before.worldEpoch) + 1n), revision: '0', tick: '0' });
+    await ready(page);
+    await assertExact(await capture(), backup, '0.4 city restored from download');
+  });
+});
 
 test('legacy file analyses, cancels, then imports and shows a selectable report', async ({ page }) => {
   await page.goto('/'); await ready(page);

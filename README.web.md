@@ -736,11 +736,11 @@ origins use `FreeTrainOnline__AllowedOrigins__0`; lifecycle and queue settings u
 `FreeTrainOnline__Network__<Property>`. See
 [NetworkOptions](src/FreeTrain.Online.Server/NetworkSession.cs) for defaults and limits.
 
-Save 10 checkpoints run every 30 seconds and at clean shutdown. A valid checkpoint
-restores the spatial world after restart; the server incarnation changes. Rejected
-startup checkpoints are reported and preserved, including through later automatic
-and shutdown attempts. Named slots and downloads remain available for the fresh
-canonical world. Uncertain command outcomes are never replayed across connections.
+Save 15 checkpoints run every 30 seconds by default and at clean shutdown. A valid
+checkpoint restores the paused world with a fresh server incarnation. If startup
+rejects a checkpoint, the server reports the error, discards the checkpoint and
+starts a fresh world. Named slots and automatic checkpointing remain available.
+Uncertain command outcomes are never replayed across connections.
 `web/dist/` contains the Svelte static artifact; production needs no frontend process.
 
 If using the workspace-local SDK installed during the first implementation,
@@ -810,24 +810,23 @@ shows the copyright lines and the LGPL notice. Its **Credits** button acknowledg
 original author and contributors, and the English version; its **License** button
 displays the full LGPL 2.1 text and the third-party notices.
 
-**Only canonical Save 10 is supported.** Protocol 8 also carries actual terrain,
-realized vegetation, authoring mode and creation provenance under the exact bundled
-terrain profile. Terrain save/load/restart, transport and browser rendering/picking
-are implemented, including [empty-world creation](doc/web-parity-empty-world.md). The application starts with generated terrain. Save/upload and outgoing terrain data have a 256 MiB limit.
+**Save 15 is the current canonical format.** The Saves panel also imports supported
+ExAV binary and SOAP files. Legacy uploads have a 64 MiB limit. Current save
+uploads, downloads, snapshots and checkpoints have a 256 MiB limit.
+See the [transfer and storage limits](doc/web-deployment.md#transfer-and-storage-limits).
 
 Save slot and Download save capture the validated H/V rail graph, stable entities/footprints and allocator, source-minute clock, paused state and all versioned random streams. Load/upload validates dimensions,
 unique occupied cells, source patterns and exact ruleset/content/pack identity.
 The synthetic reference profile additionally requires reciprocal loop connectivity
 and all eight headings; mixed railway state allows open and disconnected networks.
 All profile checks complete before replacing the world and advancing
-the epoch. Earlier formats, including Saves 1–9, return `incompatibleSave` without
-conversion; the current world and rejected files are preserved.
+the epoch. Uploading an earlier FreeTrain Online format (Saves 1–14) returns
+`incompatibleSave` and preserves the current world.
 
-`FreeTrainOnline__Saves__Directory` selects the save directory. An incompatible
-startup checkpoint produces a visible error and a fresh world; the rejected file
-is never overwritten. `/api/saves/status` reports availability and startup errors.
-See [the save contract](prototype/protocol/save-v10.schema.json) and
-[current policy](doc/web-parity-runtime-policy.md).
+`FreeTrainOnline__Saves__Directory` selects the save directory.
+`/api/saves/status` reports availability and startup errors.
+See the [Save 15 contract](prototype/protocol/save-v15.schema.json) and
+[recovery procedure](doc/web-deployment.md#restore-and-rollback).
 
 **Settings → Music & sound → Play sound effects** (on by default, kept per browser, with its own
 volume) plays committed canonical train departures and the construction, train and purchase

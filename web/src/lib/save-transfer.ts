@@ -1,6 +1,6 @@
 import { overviewColors } from './map-overview.ts';
 
-export type SaveFeedback = 'idle' | 'saving' | 'saved' | 'loaded' | 'invalidSave' | 'incompatibleSave' | 'savingUnavailable' | 'saveTooLarge' | 'missingSave' | 'saveFailed' | 'staleEpoch' | 'importCancelled';
+export type SaveFeedback = 'idle' | 'saving' | 'saved' | 'loaded' | 'invalidSave' | 'incompatibleSave' | 'savingUnavailable' | 'saveTooLarge' | 'legacySaveTooLarge' | 'missingSave' | 'saveFailed' | 'staleEpoch' | 'importCancelled';
 interface SaveThumbnail { width: number; height: number; pixels: string }
 export interface SavePreview {
   name: string | null;
@@ -46,7 +46,11 @@ export interface ImportProgress { phase: string; fraction: number; step?: number
 export type ImportSource = File | string;
 const importLimits: Record<ImportKind, number> = { legacy: 64 * 1024 * 1024, partial: 256 * 1024 * 1024 };
 const importCodes = new Set<SaveFeedback>(['staleEpoch', 'invalidSave', 'incompatibleSave', 'saveTooLarge', 'missingSave']);
-const importError = (code: unknown) => new SaveError(code === 'cancelled' ? 'importCancelled' : importCodes.has(code as SaveFeedback) ? code as SaveFeedback : 'saveFailed');
+function importError(kind: ImportKind, code: unknown): SaveError {
+  if (code === 'cancelled') return new SaveError('importCancelled');
+  if (kind === 'legacy' && code === 'saveTooLarge') return new SaveError('legacySaveTooLarge');
+  return new SaveError(importCodes.has(code as SaveFeedback) ? code as SaveFeedback : 'saveFailed');
+}
 /** Complete NDJSON lines from a growing response text, from a character offset; returns the lines and the next offset. */
 export function importLines(text: string, offset: number): { lines: Record<string, unknown>[]; offset: number } {
   const lines: Record<string, unknown>[] = [];
@@ -59,7 +63,7 @@ export function importLines(text: string, offset: number): { lines: Record<strin
 }
 export function importRequest(kind: ImportKind, action: 'analyse' | 'confirm', source: ImportSource, epoch: string, locale: string,
   options: { digest?: string; onprogress?: (progress: ImportProgress) => void; signal?: AbortSignal } = {}): Promise<LegacyAnalysis> {
-  if (typeof source !== 'string' && source.size > importLimits[kind]) return Promise.reject(new SaveError('saveTooLarge'));
+  if (typeof source !== 'string' && source.size > importLimits[kind]) return Promise.reject(importError(kind, 'saveTooLarge'));
   const query = new URLSearchParams({ expectedWorldEpoch: epoch, locale, progress: '1' });
   if (typeof source === 'string') query.set('slot', source); else query.set('fileName', source.name);
   if (options.digest) query.set('digest', options.digest);
@@ -72,7 +76,7 @@ export function importRequest(kind: ImportKind, action: 'analyse' | 'confirm', s
       for (const line of next.lines) {
         if (line.progress) options.onprogress?.(line.progress as ImportProgress);
         else if (line.result) result = line.result as LegacyAnalysis;
-        else if (line.error) failure = importError((line.error as { code?: unknown }).code);
+        else if (line.error) failure = importError(kind, (line.error as { code?: unknown }).code);
       }
     };
     request.open('POST', `/api/saves/${kind}/${action}?${query}`);
@@ -83,7 +87,7 @@ export function importRequest(kind: ImportKind, action: 'analyse' | 'confirm', s
       if (request.status !== 200) {
         let code: unknown;
         try { code = JSON.parse(request.responseText).code; } catch { /* no body */ }
-        reject(importError(code)); return;
+        reject(importError(kind, code)); return;
       }
       try { read(); } catch { reject(new SaveError('saveFailed')); return; }
       if (result) resolve(result); else reject(failure ?? new SaveError('saveFailed'));
