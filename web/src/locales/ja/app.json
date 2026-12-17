@@ -127,7 +127,7 @@
   "musicNone": "なし",
   "soundAndMusic": "音楽・効果音",
   "musicAmbient": "アンビエント",
-  "musicAmbientHint": "数分おきにランダムな曲を1回流す",
+  "musicAmbientHint": "ランダムな曲を2～4分間繰り返す",
   "musicChooseTrack": "曲を選ぶ",
   "soundEffectsEnabled": "効果音を鳴らす",
   "soundVolume": "効果音の音量",

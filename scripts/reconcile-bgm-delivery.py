@@ -83,9 +83,10 @@ ADAPTATIONS = [
     {'id': 'BGM-A06', 'topic': 'Ambient and one panel (owner direction 15 December 2026)',
      'source': '設定 → 音楽 lists なし and one checked item per track; 設定 → 効果音 is a separate submenu.',
      'port': 'One Music & sound panel holds both. Music is None, Ambient or Choose track (a drop-down with the '
-             'composer below). Ambient, a port addition after SimCity 2000, plays a random piece once (never the same '
-             'twice in a row, faded at its end); the next starts about three minutes (150–210 s) after the previous '
-             'one started and at least 30 s after it ended, counting only while the music could be heard.'},
+             'composer below). Ambient, a port addition after SimCity 2000, loops a random piece for 2, 3 or 4 '
+             'minutes, finishes the current loop period and fades out over its last two seconds. The next piece '
+             'differs from the last and starts 150–210 s after the previous start, or at least 30 s after it ends, '
+             'whichever is later; silence counts only while the music could be heard.'},
 ]
 ACCEPTANCE = {
     'date': '2026-12-15', 'by': 'project owner', 'browsers': ['Chrome', 'Firefox', 'Safari'],

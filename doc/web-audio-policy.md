@@ -122,10 +122,11 @@ Settings item. It carries ExAV's 音楽 and 効果音 items together (owner dire
   Choose track loops the track selected in a drop-down, and shows its composer below
   it. Choosing from the drop-down also selects Choose track. A choice applies at once
   and replaces the current track. None stops it.
-- **Ambient.** A port addition in the manner of SimCity 2000. A random piece plays
-  once through, not looped, and its last two seconds fade out. The next piece is
-  never the same one twice in a row. It starts 150–210 s after the previous one
-  started, and at least 30 s after it ended. The silence counts only while the music
+- **Ambient.** A port addition in the manner of SimCity 2000. A random piece loops
+  for a randomly chosen 2, 3 or 4 minutes, then finishes the current loop period;
+  its last two seconds fade out. The next piece is never the same one twice in a row.
+  It starts after at least 30 s of silence, or later if needed to reach a randomly
+  chosen 150–210 s from the previous start. The silence counts only while the music
   could be heard (tab visible, game view live). ExAV had no such mode.
 - **Volume.** A volume slider (default 70 %, squared to gain) balances the music
   against the effects. ExAV had no volume control.

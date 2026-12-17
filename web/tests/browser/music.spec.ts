@@ -1,6 +1,6 @@
 // BGM (owner decision 15 December 2026): Settings → Music & sound (owner direction 15 December 2026). A
 // Chromium witness of the None / Ambient / Choose track choice, gesture gating, gapless loop settings, Ambient's
-// single pass, the music and effects volumes, local persistence and EN/JA presentation. Started music sources
+// timed loop, the music and effects volumes, local persistence and EN/JA presentation. Started music sources
 // (any buffer over 10 s: effects and bells are short) are recorded with their loop settings; the served Opus
 // files are really fetched, hash-checked and decoded. It makes no audible-fidelity claim.
 import {readFileSync} from 'node:fs';
@@ -79,15 +79,16 @@ test('BGM: Music & sound offers None, Ambient and Choose track, local per browse
  const toshi=(await starts(page))[1];
  expect(+(toshi.loopEnd-toshi.loopStart).toFixed(3)).toBe(117.708);
 
- // Ambient: a random piece once through, one loop period from the loop start, then rest.
+ // Ambient: a random piece loops for a timed run, then finishes its current period.
  await page.getByTestId('music-mode-ambient').check();
  await expect.poll(async()=>(await starts(page)).length).toBe(3);
  await expect(status(page)).toHaveAttribute('data-state','playing');
  await expect(page.getByTestId('music-composer')).toHaveText(`${en.musicComposer}: 915`);
  const ambient=(await starts(page))[2];
- expect(ambient.loop).toBe(false);
+ expect(ambient.loop).toBe(true);
  expect(+ambient.offset.toFixed(4)).toBe(.1);
- expect(periods.map(v=>+v.toFixed(1))).toContain(+ambient.length!.toFixed(1));
+ expect(periods.map(v=>+v.toFixed(1))).toContain(+(ambient.loopEnd-ambient.loopStart).toFixed(1));
+ expect(ambient.length).toBeNull();
  expect(await stored(page)).toEqual({mode:'ambient',track:ids.toshi,volume:.4});
 
  // None stops; choosing from the drop-down chooses Choose track again.

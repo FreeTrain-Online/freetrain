@@ -20,11 +20,8 @@
 //   music; it resumes where it stopped. Music is independent of the Sound effects switch, as BGM and
 //   効果音 are separate in ExAV.
 // - A volume control (local, default 70 %) balances the music against the effects; ExAV had none.
-// - Owner direction 15 December 2026: Music offers None, Ambient and Choose track. Ambient is a port addition
-//   in the manner of SimCity 2000: one random piece plays once through (no loop), then silence; the next piece
-//   starts roughly three minutes after the previous one started, never sooner than ambientMinimumRestMs after
-//   it ended, and never the same piece twice in a row. The silence counts only while the music could be heard
-//   (tab visible, game view live). Choose track loops one piece as ExAV does.
+// - Ambient chooses a random piece and loops it for a randomly chosen 2, 3 or 4 minutes, finishing the
+//   current loop period before resting. The next piece differs from the last. Choose track loops indefinitely.
 import { sha256, type RenderCatalog } from './content-recipes.ts';
 import { bundledLocalization, contentText } from './content-localization.ts';
 import { matchLocale } from './locale-matching.ts';
@@ -101,8 +98,8 @@ export function musicCredit(item: BundledMusic, locale: string): string {
 
 /** `resting` is Ambient's silence between pieces. */
 export type MusicState = 'off' | 'waiting' | 'loading' | 'playing' | 'paused' | 'resting' | 'failed';
-// Ambient: a piece starts roughly every three minutes (start to start), with at least half a minute of silence
-// after one ends; a single pass ends with a short fade, since the recordings are cut to seamless loop periods.
+// Ambient rests at least half a minute after a run. Its final loop period fades at the end.
+export const ambientPlaybackMinutes = { min: 2, max: 4 };
 export const ambientIntervalMs = { min: 150_000, max: 210_000 };
 export const ambientMinimumRestMs = 30_000;
 export const ambientFadeSeconds = 2;
@@ -113,7 +110,7 @@ export interface MusicPlayerOptions {
   hidden?: () => boolean;
   load?: (track: MusicTrack, signal: AbortSignal) => Promise<ArrayBuffer>;
   onstate?: (state: MusicState) => void;
-  /** Ambient's piece choice and interval; Math.random by default. */
+  /** Ambient's piece, duration and interval choices; Math.random by default. */
   random?: () => number;
   timers?: MusicTimers;
 }
@@ -173,7 +170,7 @@ export function createMusicPlayer(options: MusicPlayerOptions = {}) {
     const pool = musicTracks.length > 1 ? musicTracks.filter(t => t !== last) : musicTracks;
     return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
   };
-  /** Ambient: the piece ended after `played` seconds; wait for the next. */
+  /** Ambient: the run ended after `played` seconds; wait for the next. */
   const ended = (played: number) => {
     stopSource(); buffer = undefined; current = undefined;
     const interval = ambientIntervalMs.min + random() * (ambientIntervalMs.max - ambientIntervalMs.min);
@@ -206,13 +203,18 @@ export function createMusicPlayer(options: MusicPlayerOptions = {}) {
         node.loop = true; node.loopStart = region.start; node.loopEnd = region.end;
         node.connect(out); node.start(0, region.start);
       } else {
-        // One pass of the loop period, faded out over its last seconds.
+        // Keep one source looping gaplessly. The audio clock pauses with the context, so the
+        // chosen duration counts only audible playback; stop at the next loop boundary.
         const length = region.end - region.start, at = ctx.currentTime, piece = ctx.createGain();
-        piece.gain.setValueAtTime(1, at + Math.max(0, length - ambientFadeSeconds));
-        piece.gain.linearRampToValueAtTime(0, at + length);
+        const minutes = ambientPlaybackMinutes.min + Math.floor(random() * (ambientPlaybackMinutes.max - ambientPlaybackMinutes.min + 1));
+        const played = Math.ceil(minutes * 60 / length) * length;
+        piece.gain.setValueAtTime(1, at + Math.max(0, played - ambientFadeSeconds));
+        piece.gain.linearRampToValueAtTime(0, at + played);
         piece.connect(out); node.connect(piece); fade = piece;
-        node.onended = () => { if (generationAtStart === generation && source === node) ended(length); };
-        node.start(at, region.start, length);
+        node.loop = true; node.loopStart = region.start; node.loopEnd = region.end;
+        node.onended = () => { if (generationAtStart === generation && source === node) ended(played); };
+        node.start(at, region.start);
+        node.stop(at + played);
         last = track;
       }
       source = node;

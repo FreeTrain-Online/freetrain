@@ -3,7 +3,7 @@
 // failure behavior.
 import assert from 'node:assert/strict';
 import {
-  ambientFadeSeconds, ambientIntervalMs, ambientMinimumRestMs, bundledMusic, createMusicPlayer, defaultMusicPreferences,
+  ambientFadeSeconds, ambientIntervalMs, ambientMinimumRestMs, ambientPlaybackMinutes, bundledMusic, createMusicPlayer, defaultMusicPreferences,
   loadMusicPreferences, loopRegion, musicCredit, musicGain, musicPreferencesKey, musicSampleRate, musicTitle, musicTracks,
   resolveMusicPreferences, saveMusicPreferences, type MusicState, type MusicTimers, type MusicTrack,
 } from '../src/lib/bgm.ts';
@@ -86,7 +86,7 @@ Deno.test('Settings → Music & sound is the third Settings item and holds 音�
 // A minimal Web Audio double: records sources, loop settings, gain and suspend/resume.
 function fakeAudio() {
   const log: string[] = [], created = { volume: false };
-  const sources: { loop: boolean; loopStart: number; loopEnd: number; offset?: number; duration?: number; stopped: boolean; buffer: unknown; onended: null | (() => void) }[] = [];
+  const sources: { loop: boolean; loopStart: number; loopEnd: number; offset?: number; duration?: number; stopAt?: number; stopped: boolean; buffer: unknown; onended: null | (() => void) }[] = [];
   let state: AudioContextState = 'suspended';
   const gain = { gain: { value: 1, setTargetAtTime(v: number) { this.value = v; } }, connect() {} };
   const fades: { at: number[]; ramps: [number, number][]; disconnected: boolean }[] = [];
@@ -105,10 +105,10 @@ function fakeAudio() {
     close: async () => { state = 'closed'; log.push('close'); },
     decodeAudioData: async (bytes: ArrayBuffer) => { log.push('decode'); return { length: bytes.byteLength } as unknown as AudioBuffer; },
     createBufferSource() {
-      const node = { buffer: null as unknown, loop: false, loopStart: 0, loopEnd: 0, offset: undefined as number | undefined, duration: undefined as number | undefined,
+      const node = { buffer: null as unknown, loop: false, loopStart: 0, loopEnd: 0, offset: undefined as number | undefined, duration: undefined as number | undefined, stopAt: undefined as number | undefined,
         stopped: false, onended: null as null | (() => void),
         connect() {}, disconnect() {}, start(_when: number, offset: number, duration?: number) { node.offset = offset; node.duration = duration; },
-        stop() { node.stopped = true; } };
+        stop(when?: number) { node.stopAt = when; node.stopped = true; } };
       sources.push(node); return node;
     },
   } as unknown as AudioContext;
@@ -204,28 +204,31 @@ function fakeTimers() {
   };
 }
 
-Deno.test('Ambient plays one random piece once with a fade, rests about three minutes and never repeats a piece', async () => {
+Deno.test('Ambient loops one random piece for an integer number of minutes, finishes its loop and rests', async () => {
   const audio = fakeAudio(), clock = fakeTimers(), loads: string[] = [];
-  const rolls = [0.99, 0.5, 0, 0.5, 0.5];
+  const rolls = [0.99, 0.5, 0.5, 0, 0.5, 0.5, 0.5];
   const player = createMusicPlayer({ context: () => audio.context, hidden: () => false, timers: clock.timers, random: () => rolls.shift() ?? 0,
     load: async (t: MusicTrack) => { loads.push(t.url); return new ArrayBuffer(8); } });
   player.choose('ambient'); assert.equal(player.state, 'waiting', 'nothing before a gesture');
   player.unlock(); await settle();
-  // 0.99 of three pieces: the last (都市), played once from the loop start for one period.
+  // 0.99 of three pieces: the last (都市); 0.5 chooses three minutes.
   assert.equal(player.state, 'playing'); assert.equal(player.track, toshi.id);
   const first = audio.sources[0], length = loopRegion(toshi).end - loopRegion(toshi).start;
-  assert.deepEqual([first.loop, first.offset, first.duration], [false, 0.1, length]);
-  assert.deepEqual(audio.fades[0].at, [1, length - ambientFadeSeconds]);
-  assert.deepEqual(audio.fades[0].ramps, [[0, length]]);
-  // The piece ends: silence, and the next start is due a drawn interval (0.5 → 180 s) after this one started.
+  const played = Math.ceil(3 * 60 / length) * length;
+  assert.deepEqual([first.loop, first.loopStart, first.loopEnd, first.offset, first.duration], [true, 0.1, loopRegion(toshi).end, 0.1, undefined]);
+  assert.equal(first.stopAt, played);
+  assert.deepEqual(audio.fades[0].at, [1, played - ambientFadeSeconds]);
+  assert.deepEqual(audio.fades[0].ramps, [[0, played]]);
+  // The run ends at the loop boundary, then rests at least 30 seconds.
   first.onended!();
   assert.equal(player.state, 'resting'); assert.equal(player.track, null); assert.equal(audio.fades[0].disconnected, true);
-  assert.equal(clock.left(), (ambientIntervalMs.min + ambientIntervalMs.max) / 2 - length * 1000);
+  assert.equal(clock.left(), Math.max(ambientMinimumRestMs, (ambientIntervalMs.min + ambientIntervalMs.max) / 2 - played * 1000));
   clock.advance(clock.left()!); await settle();
-  // 0 of the two pieces other than 都市: 開拓 (24 s), then at least the minimum rest after it.
+  // The next pick excludes 都市; 開拓 repeats until the chosen three minutes have elapsed.
   assert.equal(player.state, 'playing'); assert.equal(player.track, map.id);
+  assert.equal(audio.sources[1].stopAt, 192);
   audio.sources[1].onended!();
-  assert.equal(clock.left(), (ambientIntervalMs.min + ambientIntervalMs.max) / 2 - 24_000);
+  assert.equal(clock.left(), ambientMinimumRestMs);
   clock.advance(clock.left()!); await settle();
   // 0.5 of the two pieces other than 開拓: 都市 again (pieces may recur, never back to back).
   assert.equal(player.track, toshi.id);
@@ -237,18 +240,19 @@ Deno.test('Ambient plays one random piece once with a fade, rests about three mi
   player.dispose();
 });
 
-Deno.test('Ambient rests after a long piece, counts silence only while audible, and stops cleanly', async () => {
+Deno.test('Ambient chooses two minutes at the lower bound, holds rest while hidden, and stops cleanly', async () => {
   const audio = fakeAudio(), clock = fakeTimers();
   let hidden = false;
-  const rolls = [0.99, 0];
+  const rolls = [0.99, 0, 0];
   const player = createMusicPlayer({ context: () => audio.context, hidden: () => hidden, timers: clock.timers, random: () => rolls.shift() ?? 0,
     load: async () => new ArrayBuffer(8) });
   player.unlock(); player.choose('ambient'); await settle();
   assert.equal(player.track, toshi.id);
+  assert.equal(audio.sources[0].stopAt, Math.ceil(ambientPlaybackMinutes.min * 60 / (loopRegion(toshi).end - loopRegion(toshi).start)) * (loopRegion(toshi).end - loopRegion(toshi).start));
   audio.sources[0].onended!();
-  // The shortest interval (150 s) after the 117.7 s 都市 leaves 32.3 s, never less than the minimum rest.
+  // The shortest interval has elapsed during playback, leaving the minimum rest.
   const length = loopRegion(toshi).end - loopRegion(toshi).start, rest = clock.left()!;
-  assert.equal(rest, Math.max(ambientMinimumRestMs, ambientIntervalMs.min - length * 1000));
+  assert.equal(rest, Math.max(ambientMinimumRestMs, ambientIntervalMs.min - Math.ceil(120 / length) * length * 1000));
   assert.ok(rest >= ambientMinimumRestMs);
   clock.advance(10_000);
   hidden = true; player.visibility();
@@ -261,4 +265,18 @@ Deno.test('Ambient rests after a long piece, counts silence only while audible, 
   player.choose('none'); assert.equal(player.state, 'off'); assert.equal(clock.pending.size, 0, 'None cancels the next piece');
   player.choose('ambient'); await settle();
   player.dispose(); assert.equal(clock.pending.size, 0);
+});
+
+Deno.test('Ambient can choose four minutes and finishes exactly at a loop boundary', async () => {
+  const audio = fakeAudio(), clock = fakeTimers();
+  const rolls = [0, 0.999, 0];
+  const player = createMusicPlayer({ context: () => audio.context, hidden: () => false, timers: clock.timers,
+    random: () => rolls.shift() ?? 0, load: async () => new ArrayBuffer(8) });
+  player.unlock(); player.choose('ambient'); await settle();
+  assert.equal(player.track, map.id);
+  assert.equal(audio.sources[0].stopAt, ambientPlaybackMinutes.max * 60);
+  assert.equal(clock.pending.size, 0, 'rest starts only after the final loop has ended');
+  audio.sources[0].onended!();
+  assert.equal(player.state, 'resting'); assert.equal(clock.left(), ambientMinimumRestMs);
+  player.dispose();
 });

@@ -127,7 +127,7 @@
   "musicNone": "None",
   "soundAndMusic": "Music & sound",
   "musicAmbient": "Ambient",
-  "musicAmbientHint": "A random piece every few minutes",
+  "musicAmbientHint": "Repeat a random piece for 2–4 minutes",
   "musicChooseTrack": "Choose track",
   "soundEffectsEnabled": "Play sound effects",
   "soundVolume": "Sound effects volume",
