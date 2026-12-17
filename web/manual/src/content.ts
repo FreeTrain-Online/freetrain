@@ -72,18 +72,34 @@ export const chapters: Record<Locale, Chapter[]> = {
       { id: 'stadium', title: 'Stadium and events', body: ['A stadium can be built and managed as a city property. Events create passenger demand that a suitable station and train service can carry.', 'Inspect the stadium and station together when planning event traffic.'], links: ['stations'] },
     ] },
     { id: 'saves', title: 'Saves and multiplayer', intro: 'The world is shared during a session. Save and restore operations are controlled actions.', sections: [
-      { id: 'save', title: 'Save and restore', body: ['Game → Save and restore can download a save, check a file and restore a compatible world. Review the file’s format, rules and required content before replacing the current world.', 'An incompatible upload shows what it needs. Keep the original file and install or select matching content before trying again. Historical import and additional recovery paths are still being developed.'], links: ['troubleshooting'] },
+      { id: 'save', title: 'Save and restore', body: [
+        'As Owner, open Game → Save and restore. Choose a server slot and select Save slot, or select Download save to keep an independent copy. The slot details can show the date, minimap, dimensions, game time, cash and counts of trains and stations.',
+        'To reopen a server save, select its slot and choose Load slot. To reopen a local FreeTrain Online save, choose Upload save or drop the file onto the game window. Review the confirmation before replacing the shared world. It opens paused for everyone.',
+        'This release loads current-format Save 15 JSON files, up to 256 MiB. Keep a copy that matches your server version. Choose the file again when you return to a local save. Server slots are the in-game list of saved worlds.',
+      ], links: ['troubleshooting'] },
+      { id: 'import', title: 'Import a FreeTrain EX Av save', body: [
+        'The Owner can upload or drop a .ftgd or .ftgt file up to 64 MiB from ExAV 0.4, 0.6.x or stable 2.1.1.12 in the UC format. The importer uses the bundled gameplay definitions. BZ-compressed saves, .ftgd3, FreeTrain Ex and original FreeTrain saves are outside its coverage. Keep the original file.',
+        'The game checks the file and shows counts of what it can keep and what it will omit. Save a copy of the current world before replacing it. Select Import to proceed. Cancel or press Escape while processing to keep the current world. The progress dialog disables cancellation once replacement begins.',
+        'Terrain and track are retained. Objects that need unavailable definitions can be omitted, along with things that depend on them, such as a train using a missing vehicle type. A removed signal leaves plain track. A missing departure bell can become the bundled default bell. Desktop view settings and the selected desktop music are left out.',
+        'After import, copy the text from Import report before closing it. Start with the summary, then check Plugins not imported for names, content sets, IDs and instance counts. Look under Other removals and Adjusted for dependent changes and other adjustments, and read the continuation notes. A report that says every object was imported can still list defaults and differences, such as new random seeds outside the stock market. Download a new FreeTrain Online save to keep the imported world.',
+      ], links: ['troubleshooting'] },
+      { id: 'recovery', title: 'Recover a world', body: [
+        'After a server restart, check the map and game time. The server normally restores its last successful automatic checkpoint and opens paused. A crash can lose changes made since that checkpoint. If the checkpoint was rejected, tell the server operator and restore a named slot or a downloaded backup. The Automatic checkpoint entry in the slot list can be loaded when it is available.',
+        'If a current-format file or slot has different content, review Load this save with changed content?. The server matches the saved objects by ID and checks that the world can load. If a required ID is missing or validation fails, use the offered report to identify what the server needs. Restore compatible content or choose another backup. Changes are applied only after a successful check and confirmation.',
+        'A corrupt file or an unsupported save format is rejected before replacement. Keep the original backup and use a separate download for important milestones.',
+      ], links: ['troubleshooting'] },
       { id: 'roles', title: 'Share a session', body: ['The Owner manages the world and shared time. An Operator can make permitted changes; an Observer can inspect. The session view shows participants and connection state.', 'Map position, display appearance, language, music and sound settings are local. A shared world change is visible to other connected players.'], links: ['interface'] },
-      { id: 'reconnect', title: 'Reconnect safely', body: ['A temporary disconnect pauses your ability to issue commands. Wait for reconnection, then check the world and any unfinished preview before continuing.', 'A rejected restore does not replace the current world. For a persistent problem, use the error details and report information.'], links: ['troubleshooting'] },
+      { id: 'reconnect', title: 'Reconnect safely', body: ['A temporary disconnect pauses your ability to issue commands. Wait for reconnection, then check the world and any unfinished preview before continuing. For a persistent problem, use the error details and report information.'], links: ['troubleshooting'] },
     ] },
     { id: 'troubleshooting', title: 'Troubleshooting and glossary', intro: 'Start with the current message, the selected object and the session state.', sections: [
       { id: 'problems', title: 'Common checks', body: ['If construction is unavailable, inspect the preview and its reason, the selected content, land or track connection, and your session role.', 'If a save is rejected, compare its format, rules and required packs with the installed set. If a train does not stop, work through the station and timetable checks.'], links: ['saves', 'stations'] },
+      { id: 'media', title: 'Missing pictures or sounds', body: ['A red X on each voxel occupied by an object means this browser could not load its picture. You can still select the object. A sound that fails to load is silent.', 'Under Help in the Game menu, open Installed plugins. Check Missing pictures and sounds for the content set, plugin, contribution, file and reason. Reload the page to retry. The Import report lists objects omitted during ExAV import.'], links: ['saves'] },
       { id: 'report', title: 'Report a problem', body: ['Report problems on the FreeTrain Online issue tracker on GitHub. Search the existing issues first; if the problem is already there, add what you know to that issue.', [
         'Report one problem per issue.',
         'Try to make the problem happen again, then list the steps, what you expected and what happened instead.',
         'If an error message appeared, open its details and copy them into the issue. They include build and session information but no saved world.',
         'For drawing or layout problems, attach a screenshot.',
-        'Say which optional plugins are installed, and whether the problem still happens without them.',
+        'Include the relevant lines of the import report or missing-media list if available. Say which optional plugins are installed, and whether the problem still happens without them.',
       ]], external: { href: issueTracker, label: 'Open the issue tracker' }, links: ['interface'] },
       { id: 'terms', title: 'Terms', body: [[
         'Voxel: one cube of map space. Positions, lengths and distances are counted in voxels.',
@@ -168,18 +184,34 @@ export const chapters: Record<Locale, Chapter[]> = {
       { id: 'stadium', title: 'スタジアムと試合', body: ['スタジアムは都市の施設として建設・管理できます。試合では旅客需要が発生し、適切な駅と列車で運べます。', '試合の輸送を計画するときはスタジアムと駅の両方を調べてください。'], links: ['stations'] },
     ] },
     { id: 'saves', title: '保存とマルチプレイヤー', intro: 'セッション中のマップは共有されます。保存と復元は権限のある操作です。', sections: [
-      { id: 'save', title: '保存と復元', body: ['「ゲーム → 保存と復元」でセーブをダウンロードし、ファイルを検査して、互換性のあるマップを復元できます。置き換える前に形式、ルール、必要なコンテンツを確認してください。', '互換性のないファイルには必要な条件が表示されます。元のファイルを残し、一致するコンテンツを用意してから再試行してください。旧版の取り込みと追加の復旧経路は開発中です。'], links: ['troubleshooting'] },
+      { id: 'save', title: '保存と復元', body: [
+        'オーナーは「ゲーム → 保存と復元」を開きます。サーバーのスロットを選んで「スロットに保存」を押します。手元にも残すには「保存ファイルをダウンロード」を選びます。スロットの詳細では、保存日時、ミニマップ、サイズ、ゲーム内時刻、資金、列車数や駅数を確認できます。',
+        'サーバーのセーブを開くには、スロットを選んで「スロットを読込」を押します。手元の FreeTrain Online のセーブは「保存ファイルをアップロード」で選ぶか、ゲーム画面にドロップします。確認画面を確認してから共有マップを置き換えます。復元したマップは全員に対して一時停止の状態で開きます。',
+        'このリリースでは、現行の Save 15 形式の JSON ファイルを 256 MiB まで読み込めます。サーバーのバージョンに合ったバックアップを残してください。手元のファイルを開き直すときは、もう一度ファイルを選びます。ゲーム内で保存済みのマップを探すときは、サーバーのスロット一覧を使います。',
+      ], links: ['troubleshooting'] },
+      { id: 'import', title: 'FreeTrain EX Av のセーブを取り込む', body: [
+        'オーナーは ExAV 0.4、0.6.x、安定版 2.1.1.12 の UC 形式の .ftgd または .ftgt を、64 MiB までアップロードまたはドロップできます。取り込みにはゲーム同梱の定義を使います。BZ 圧縮セーブ、.ftgd3、FreeTrain Ex、初代 FreeTrain のセーブは対象外です。元のファイルは手元に残してください。',
+        'ファイルの確認後に、保持するものと省略するものの件数が表示されます。現在のマップを残すには先に保存し、内容を確認して「取り込む」を選びます。処理中は「キャンセル」か Escape で中止でき、置き換えが始まるとキャンセルできなくなります。',
+        '地形と線路は保持されます。必要な定義が見つからない物や、それに依存する物（対応する車種がない列車など）は省略されることがあります。信号機を省略した箇所には普通の線路が残ります。発車ベルが見つからなければ同梱の既定ベルに置き換わることがあります。デスクトップ版の表示設定と選択中の音楽は引き継がれません。',
+        '取り込み後は「取込レポート」を閉じる前に本文をコピーします。まず概要を読み、「読み込めなかったプラグイン」で名前、セット、ID、個数を確認します。「その他の削除」や「調整」で関連する変更を、継続動作に関する欄で取り込み後の違いを確認できます。すべての物を保持できた場合でも、既定値や、株式市場以外の乱数が新しく始まるといった違いが記載されることがあります。取り込んだマップを残すには、新しい FreeTrain Online のセーブをダウンロードします。',
+      ], links: ['troubleshooting'] },
+      { id: 'recovery', title: 'マップを復旧する', body: [
+        'サーバーの再起動後は、マップとゲーム内時刻を確認します。通常は最後に成功した自動保存から復元され、一時停止した状態で開きます。異常終了時は、その保存以降の変更が失われることがあります。自動保存が拒否された場合はサーバー管理者に知らせ、スロットかダウンロード済みのバックアップから復元してください。スロット一覧に「自動保存」があり、読み込み可能であれば選んで復元できます。',
+        '現行形式のファイルやスロットでも、内容が異なる場合は「コンテンツが変わったセーブを読み込む？」で確認します。サーバーは保存された物を ID で照合し、マップを読み込めるか検査します。必要な ID が見つからないか検査に失敗した場合は、表示できるレポートで原因を確認し、対応するコンテンツか別のバックアップを用意してください。検査に通り、読み込みを確定すると置き換わります。',
+        '破損したファイルや未対応の形式は、マップを置き換える前に拒否されます。元のバックアップを残し、節目ごとに別のファイルをダウンロードしておきます。',
+      ], links: ['troubleshooting'] },
       { id: 'roles', title: 'セッションを共有する', body: ['オーナーはマップと共有時間を管理します。オペレーターは許可された変更を行えます。オブザーバーは情報を調べられます。セッション画面で参加者と接続状態を確認できます。', '地図の位置、表示、言語、音楽と音の設定は各自のものです。共有マップへの変更は接続中の参加者にも表示されます。'], links: ['interface'] },
-      { id: 'reconnect', title: '安全に再接続する', body: ['一時的に接続が切れると操作できなくなります。再接続を待ち、続ける前にマップと未確定のプレビューを確認してください。', '拒否された復元では現在のマップは置き換わりません。問題が続く場合はエラー詳細と報告情報を使ってください。'], links: ['troubleshooting'] },
+      { id: 'reconnect', title: '安全に再接続する', body: ['一時的に接続が切れると操作できなくなります。再接続を待ち、続ける前にマップと未確定のプレビューを確認してください。問題が続く場合はエラー詳細と報告情報を使ってください。'], links: ['troubleshooting'] },
     ] },
     { id: 'troubleshooting', title: 'トラブル対応と用語', intro: 'まず現在のメッセージ、選択した対象、セッション状態を確認します。', sections: [
       { id: 'problems', title: 'よくある確認事項', body: ['建設できない場合はプレビューの理由、選択したコンテンツ、土地や線路の接続、自分の権限を確認します。', 'セーブが拒否された場合は形式、ルール、必要なパックを導入済みのものと比べます。列車が停車しない場合は駅とダイヤの確認手順をたどります。'], links: ['saves', 'stations'] },
+      { id: 'media', title: '画像や音が読み込めないとき', body: ['物が占める各ボクセルに赤い×印が出る場合、このブラウザーで画像が読み込めていません。その物は引き続き選択できます。読み込めない音は無音になります。', 'ゲームメニューの「ヘルプ」にある「プラグイン一覧」を開き、「読み込めなかった画像と音」でセット、プラグイン、コントリビューション、ファイル、原因を確認します。ページを再読み込みすると取得を再試行します。ExAV セーブの取り込みで省略された物は「取込レポート」で確認します。'], links: ['saves'] },
       { id: 'report', title: '問題を報告する', body: ['問題はGitHubにあるFreeTrain Onlineの課題管理（Issues）に報告してください。先に既存の課題を検索し、同じ問題があればその課題に情報を追加してください。', [
         '1件の報告には1つの問題だけを書いてください。',
         '問題をもう一度起こせるか試し、操作手順、期待した結果、実際に起きたことを書いてください。',
         'エラーメッセージが表示された場合は、その詳細を開いて報告にコピーしてください。ビルドとセッションの情報が含まれ、保存したマップは含まれません。',
         '表示や配置の問題にはスクリーンショットを添付してください。',
-        '導入している追加プラグインと、それを外しても問題が起きるかを書いてください。',
+        '取込レポートや読み込めなかった画像と音の一覧があれば、関係する行を添えてください。導入している追加プラグインと、それを外しても問題が起きるかを書いてください。',
       ]], external: { href: issueTracker, label: '課題管理を開く' }, links: ['interface'] },
       { id: 'terms', title: '用語', body: [[
         'ボクセル: マップ空間の立方体1つ分。位置、長さ、距離はボクセル単位で数えます。',

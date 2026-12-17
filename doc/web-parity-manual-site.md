@@ -55,9 +55,32 @@ Online contributors; the game's About/Credits/License retain detailed notices.
   exact paused world state. Latest result:
   `tmp/browser-run-6ZHY62/summary.json` (1 passed).
 
-## P10 boundary
+## P10-14 chapter review
 
-P10 historical import and additional recovery paths are still pending. The
-current save chapter explains the delivered format/rules/content rejection and
-atomic world replacement without promising the P10 importer. P9-HELP-05 remains
-open for a content refresh and acceptance pass after P10 behavior is delivered.
+The 17 December 2026 review checked all eight EN/JA chapter pairs against
+the delivered browser workflows and examined where each could lead players
+to expect a different result after import or restore.
+
+| Chapter | Review against delivered behavior |
+| --- | --- |
+| Interface and controls | Checked menu access, mouse and touch review gestures, shared clock authority and local display/audio preferences. The Help journey exercises keyboard navigation and focus return. [Menu delivery](web-parity-workflow-menus.md) |
+| Worlds and terrain | Checked Owner confirmation for world replacement, the link to backups and the distinction between editing the ground and changing the height cut. [Map view delivery](web-parity-workflow-map-view.md) |
+| Railway construction | Checked route, crossing and equipment guidance for installed definitions. Import guidance explains that rails are retained and an omitted signal leaves ordinary track. [Import cascade](web-parity-legacy-import-cascade.md) |
+| Stations and passengers | Checked platform connections, catchment and stop diagnostics. The import report covers affected stations, platform links, bells and dependent entries. [Station delivery](web-parity-station-delivery.md), [import report](web-parity-legacy-import-report.md) |
+| Trains and timetables | Checked placement, controllers, groups and rule files against the fleet workflow. The import section covers missing vehicle definitions and points readers to the continuation notes. [Train player guide](web-parity-fleet-manual.md), [import conversion](web-parity-legacy-import-conversion.md) |
+| City and economy | Checked the saved city-growth switch, parked cars, finance and stadium guidance. The import chapter explains omission and the difference between importing a legacy world and restoring a saved Online world. [City acceptance](web-parity-p7-acceptance.md), [economy acceptance](web-parity-p8-acceptance.md) |
+| Saves and multiplayer | Documents server slots, file upload and drop, confirmed replacement, ExAV formats and report sections, Save 15 changed-content checks, reconnect and checkpoint recovery. [Save compatibility guide](web-save-content-compatibility.md), [deployment recovery](web-deployment.md#restore-and-rollback) |
+| Troubleshooting and glossary | Explains how to locate a browser's missing-picture or sound diagnostics and which report details to copy when asking for help. [P10-10 browser coverage](../web/tests/browser/content-diagnostics.spec.ts) |
+
+The stand-alone check covers all sixteen chapter URLs at 1280 and 360 px,
+chapter and section targets, keyboard access, and retaining the current
+section when switching languages. The four iframe checks cover both
+languages at both widths, all chapter links, contextual help, the active
+section in the new-tab link, Escape, Close and focus return. They also
+compare the camera and exact paused session state before and after the
+dialog. [Focused manual browser cases](../web/tests/browser/manual.spec.ts)
+
+The local verification passed 93 selected C# tests and ten Chromium cases.
+The browser selection included ExAV import, the 0.4 city crash-and-restore
+journey, Save 15 rebinding and the missing-picture fallback. The local
+browser summary is `tmp/p10-14-browser/summary.json`.

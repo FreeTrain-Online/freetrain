@@ -739,6 +739,8 @@
         "ja": "保存とマルチプレイヤー",
         "sections": [
           "save",
+          "import",
+          "recovery",
           "roles",
           "reconnect"
         ]
@@ -749,6 +751,7 @@
         "ja": "トラブル対応と用語",
         "sections": [
           "problems",
+          "media",
           "report",
           "terms"
         ]
@@ -935,7 +938,7 @@
     "sounds": 3,
     "icons": 2,
     "chapters": 8,
-    "sections": 28,
+    "sections": 31,
     "openItems": 7
   }
 }

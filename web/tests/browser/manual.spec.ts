@@ -3,65 +3,127 @@ import { canonicalState, closePanel, localManual, openMenu, openPanel, ready } f
 import { renderedCamera } from './map-picking.ts';
 import { assertExact } from './assertions.ts';
 
-const chapters = ['interface', 'worlds', 'railway', 'stations', 'trains', 'city', 'saves', 'troubleshooting'];
+const manual = 'https://freetrain-online.github.io/freetrain/';
+const chapters = {
+  interface: ['map', 'controls', 'tasks', 'time'],
+  worlds: ['create', 'terrain', 'land'],
+  railway: ['track', 'limits', 'equipment', 'roads'],
+  stations: ['build', 'service', 'diagnose'],
+  trains: ['buy', 'rules', 'turning', 'groups'],
+  city: ['buildings', 'development', 'reports', 'stadium'],
+  saves: ['save', 'import', 'recovery', 'roles', 'reconnect'],
+  troubleshooting: ['problems', 'media', 'report', 'terms'],
+};
+const locales = ['en', 'ja'] as const;
+const widths = [1280, 360];
 
-test('P9-HELP stand-alone chapters and in-game Help preserve the world', async ({ page, browser, baseURL }) => {
+test('P10-14 stand-alone manual chapters and links work at desktop and phone widths', async ({ browser }) => {
   test.setTimeout(120_000);
-  const errors: string[] = [];
-  page.on('pageerror', error => errors.push(String(error)));
-  await localManual(page);
-  await page.goto('/'); await ready(page);
-  if (!await (await canonicalState(page)).paused) await page.locator('.clock-toggle').click();
-  const stateBefore = await canonicalState(page), cameraBefore = await renderedCamera(page);
-  await openMenu(page, 'help');
-  const launcher = page.locator('.menu-bar [data-menu-launcher="game"]');
-  await page.locator('#game-menu [data-menu-source~="menuItem_onlineHelp"]').click();
-  const dialog = page.locator('dialog.decision-dialog');
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toHaveAttribute('aria-label', 'Manual');
-  const frame = page.frameLocator('iframe[title="Manual"]');
-  await expect(frame.getByRole('heading', { name: 'Interface and controls' })).toBeVisible();
-  await frame.getByRole('link', { name: 'Stations and passengers' }).first().click();
-  await expect(frame.getByRole('heading', { name: 'Stations and passengers' })).toBeVisible();
-  await expect(dialog.getByRole('link', { name: 'Open in new tab' })).toHaveAttribute('href', /\/en\/stations\.html$/);
-  await frame.locator('body').press('Escape');
-  await expect(dialog).toHaveCount(0);
-  await expect(launcher).toBeFocused();
-  await openPanel(page, 'newWorld');
-  await openMenu(page, 'help');
-  await page.locator('#game-menu [data-menu-source~="menuItem_onlineHelp"]').click();
-  await expect(page.locator('iframe[title="Manual"]')).toHaveAttribute('src', /\/en\/worlds\.html#create$/);
-  await expect(page.frameLocator('iframe[title="Manual"]').getByRole('heading', { name: 'Worlds and terrain' })).toBeVisible();
-  await page.locator('dialog.decision-dialog').getByRole('button', { name: 'Close' }).click();
-  await expect(page.locator('#primary-panel')).toBeVisible();
-  await closePanel(page);
-  expect(await renderedCamera(page)).toEqual(cameraBefore);
-  await assertExact(await canonicalState(page), stateBefore, 'manual dialog leaves shared state unchanged');
-
-  const context = await browser.newContext({ baseURL, viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true });
-  try {
-    await context.addInitScript(() => localStorage.setItem('freetrain-online.locale', 'ja'));
-    const narrow = await context.newPage();
-    narrow.on('pageerror', error => errors.push(String(error)));
-    await localManual(narrow);
-    expect((await narrow.request.post('/api/access', { data: { secret: 'observer-test' } })).ok()).toBe(true);
-    await narrow.goto('/'); await ready(narrow, 'ja');
-    const narrowCamera = await renderedCamera(narrow);
-    await openMenu(narrow, 'help', true);
-    await narrow.locator('#game-menu [data-menu-source~="menuItem_onlineHelp"]').tap();
-    const jaDialog = narrow.locator('dialog.decision-dialog');
-    await expect(jaDialog).toBeVisible();
-    const jaFrame = narrow.frameLocator('iframe[title="マニュアル"]');
-    await expect(jaFrame.getByRole('heading', { name: '画面と操作' })).toBeVisible();
-    for (const id of chapters) {
-      await jaFrame.locator(`.chapters a[href$="/${id}.html"]`).click();
-      await expect(jaFrame.locator('main h1')).toBeVisible();
-      expect(await jaFrame.locator('body').evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(360);
-    }
-    await jaDialog.getByRole('button', { name: '閉じる' }).click();
-    await expect(jaDialog).toHaveCount(0);
-    await expect(narrow.locator('.game-launcher')).toBeFocused();
-    expect(await renderedCamera(narrow)).toEqual(narrowCamera);
-  } finally { await context.close(); }
-  expect(errors).toEqual([]);
+  for (const width of widths) {
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(String(error)));
+    await localManual(page);
+    try {
+      for (const locale of locales) {
+        for (const [chapter, sections] of Object.entries(chapters)) {
+          const response = await page.goto(`${manual}${locale}/${chapter}.html`);
+          expect(response?.ok()).toBe(true);
+          await expect(page.locator('html')).toHaveAttribute('lang', locale);
+          await expect(page.locator('main h1')).toBeVisible();
+          expect(await page.locator('main section').evaluateAll(nodes => nodes.map(node => node.id))).toEqual(sections);
+          expect(await page.locator('body').evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(width);
+          const links = await page.locator('a[href]').evaluateAll(nodes => nodes.map(node => (node as HTMLAnchorElement).href));
+          for (const link of links.filter(value => value.startsWith(manual))) {
+            const url = new URL(link);
+            const target = url.pathname.split('/').at(-1)?.replace(/\.html$/, '') as keyof typeof chapters;
+            expect(chapters[target], link).toBeDefined();
+            if (url.hash) expect(['#content', ...chapters[target].map(id => `#${id}`)], link).toContain(url.hash);
+          }
+          if (chapter === 'saves') {
+            await expect(page.locator('#save')).toContainText('256 MiB');
+            await expect(page.locator('#import')).toContainText('64 MiB');
+            await expect(page.locator('#import')).toContainText(locale === 'en' ? 'Import report' : '取込レポート');
+            await page.keyboard.press('Tab');
+            const skip = page.locator('.skip');
+            await expect(skip).toBeFocused();
+            await skip.press('Enter');
+            await expect(page.locator('main')).toBeFocused();
+            await page.locator('.sections a[href="#import"]').press('Enter');
+            await expect(page).toHaveURL(/\/saves\.html#import$/);
+            await expect(page.locator('#import')).toBeInViewport();
+            const other = locale === 'en' ? 'ja' : 'en';
+            await page.locator(`.language a[lang="${other}"]`).press('Enter');
+            await expect(page).toHaveURL(`${manual}${other}/saves.html#import`);
+            await expect(page.locator('#import')).toBeInViewport();
+          }
+        }
+      }
+      expect(errors).toEqual([]);
+    } finally { await page.close(); }
+  }
 });
+
+for (const locale of locales) {
+  for (const width of widths) {
+    test(`P10-14 ${locale} manual iframe preserves the map and session at ${width}px`, async ({ page, browser, baseURL }) => {
+      test.setTimeout(90_000);
+      const narrow = width === 360;
+      await page.goto('/');
+      await ready(page);
+      if (!await (await canonicalState(page)).paused) await page.locator('.clock-toggle').click();
+      const context = await browser.newContext({ baseURL, viewport: { width, height: 800 }, isMobile: narrow, hasTouch: narrow });
+      try {
+        await context.addInitScript(language => localStorage.setItem('freetrain-online.locale', language), locale);
+        const game = await context.newPage();
+        const errors: string[] = [];
+        game.on('pageerror', error => errors.push(String(error)));
+        await localManual(game);
+        if (narrow) expect((await game.request.post('/api/access', { data: { secret: 'observer-test' } })).ok()).toBe(true);
+        await game.goto('/');
+        await ready(game, locale);
+        const stateBefore = await canonicalState(game), cameraBefore = await renderedCamera(game);
+        const launcher = game.locator(narrow ? '.game-launcher' : '.menu-bar [data-menu-launcher="game"]');
+        const dialog = game.locator('dialog.decision-dialog');
+        const title = locale === 'en' ? 'Manual' : 'マニュアル';
+        const iframe = game.locator(`iframe[title="${title}"]`);
+        const frame = iframe.contentFrame();
+        const openHelp = async () => {
+          await openMenu(game, 'help', narrow);
+          await game.locator('#game-menu [data-menu-source~="menuItem_onlineHelp"]').click();
+          await expect(dialog).toHaveAttribute('aria-label', title);
+        };
+
+        await openHelp();
+        for (const id of Object.keys(chapters)) {
+          const chapterLink = frame.locator(`.chapters a[href$="/${id}.html"]`);
+          await chapterLink.click();
+          await expect(chapterLink).toHaveAttribute('aria-current', 'page');
+          await expect(frame.locator('main h1')).toBeVisible();
+          expect(await frame.locator('body').evaluate(body => body.scrollWidth <= innerWidth)).toBe(true);
+        }
+        await frame.locator('.chapters a[href$="/saves.html"]').click();
+        await frame.locator('.sections a[href="#recovery"]').press('Enter');
+        await expect(frame.locator('#recovery')).toBeInViewport();
+        await expect(dialog.locator('a[target="_blank"]')).toHaveAttribute('href', `${manual}${locale}/saves.html#recovery`);
+        await frame.locator('body').press('Escape');
+        await expect(dialog).toHaveCount(0);
+        await expect(launcher).toBeFocused();
+
+        await openPanel(game, narrow ? 'saves' : 'newWorld', locale);
+        await openHelp();
+        const destination = narrow ? 'saves.html#save' : 'worlds.html#create';
+        await expect(iframe).toHaveAttribute('src', `${manual}${locale}/${destination}`);
+        await expect(frame.locator('main h1')).toBeVisible();
+        await dialog.getByRole('button', { name: locale === 'en' ? 'Close' : '閉じる' }).click();
+        await expect(dialog).toHaveCount(0);
+        await expect(game.locator('#primary-panel')).toBeVisible();
+        await expect(launcher).toBeFocused();
+        await closePanel(game);
+        expect(await renderedCamera(game)).toEqual(cameraBefore);
+        await assertExact(await canonicalState(game), stateBefore, 'manual dialog leaves shared state unchanged');
+        expect(errors).toEqual([]);
+      } finally { await context.close(); }
+    });
+  }
+}

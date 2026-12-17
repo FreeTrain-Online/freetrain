@@ -810,13 +810,16 @@ shows the copyright lines and the LGPL notice. Its **Credits** button acknowledg
 original author and contributors, and the English version; its **License** button
 displays the full LGPL 2.1 text and the third-party notices.
 
-**Save 15 is the current canonical format.** The Saves panel also imports supported
-ExAV binary and SOAP files. Legacy uploads have a 64 MiB limit. Current save
-uploads, downloads, snapshots and checkpoints have a 256 MiB limit.
+**Save 15 is the current canonical format.** The Save and restore panel also imports
+supported ExAV binary and SOAP files. It previews what can be kept and shows an
+import report after replacement. Legacy uploads have a 64 MiB limit. Current
+save uploads, downloads, snapshots and checkpoints have a 256 MiB limit.
 See the [transfer and storage limits](doc/web-deployment.md#transfer-and-storage-limits).
 
 Save slot and Download save capture the validated H/V rail graph, stable entities/footprints and allocator, source-minute clock, paused state and all versioned random streams. Load/upload validates dimensions,
-unique occupied cells, source patterns and exact ruleset/content/pack identity.
+unique occupied cells, source patterns and ruleset/content/pack compatibility.
+When the catalog changes, a current-format save can be rebound if every
+referenced contribution resolves by ID and the rebound world passes validation.
 The synthetic reference profile additionally requires reciprocal loop connectivity
 and all eight headings; mixed railway state allows open and disconnected networks.
 All profile checks complete before replacing the world and advancing
@@ -825,8 +828,9 @@ the epoch. Uploading an earlier FreeTrain Online format (Saves 1–14) returns
 
 `FreeTrainOnline__Saves__Directory` selects the save directory.
 `/api/saves/status` reports availability and startup errors.
-See the [Save 15 contract](prototype/protocol/save-v15.schema.json) and
-[recovery procedure](doc/web-deployment.md#restore-and-rollback).
+See the [Save 15 contract](prototype/protocol/save-v15.schema.json),
+[recovery procedure](doc/web-deployment.md#restore-and-rollback) and
+[save compatibility and plugin authoring guide](doc/web-save-content-compatibility.md).
 
 **Settings → Music & sound → Play sound effects** (on by default, kept per browser, with its own
 volume) plays committed canonical train departures and the construction, train and purchase

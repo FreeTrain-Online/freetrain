@@ -5,6 +5,9 @@ gives every contribution reference of a [P10-04 model](web-parity-legacy-import-
 outcome against the installed catalog. The metadata-only identity index
 (OWNER-IMPORT-D2) names the plugin behind any ID, installed or not, for the report.
 
+For current operator and authoring instructions, see
+[save compatibility and plugin IDs](web-save-content-compatibility.md).
+
 Nothing is omitted, cascaded or converted yet: P10-06 applies the family cascades, P10-07
 writes the report, and P10-08 adds the server flow. Nothing calls the resolver yet. Protocol
 19, Save 15, content identity and the shipped EN/JA text are unchanged.

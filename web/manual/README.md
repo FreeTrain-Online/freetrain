@@ -42,6 +42,7 @@ publish the game app.
 The chapter outline follows the P9-HELP checklist and the delivered browser
 workflows. Historical Word chapters 2–4 and the later online manual inform the
 journeys, while the ExAV source review and completed browser behavior determine
-current wording. The old Windows, DLL and crash-workaround instructions are
-omitted. P10 historical import and further recovery will need a content refresh
-when delivered. Credits and license notices remain in the game's About views.
+current wording. The saves and troubleshooting chapters cover Save 15,
+ExAV import reports, checkpoint recovery and missing pictures or sounds.
+Credits and license notices remain in the game's About views. See the
+[chapter review and browser evidence](../../doc/web-parity-manual-site.md#p10-14-chapter-review).

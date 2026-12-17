@@ -239,9 +239,11 @@ and retain both copies; inspect logs/version compatibility. A second writer
 must never start on the original directory during this exercise.
 
 To restore through the running game, sign in as Owner, open **Saves**, choose
-**Upload save**, and confirm replacement after validation. Corrupt or
-incompatible uploads leave the running world intact. The game opens the
-restored world paused.
+**Upload save**, and confirm replacement after validation. If a Save 15 file
+was written against a different catalog, review the changed-content check before
+confirming. Missing referenced IDs or failed admission block the load. The game
+opens a restored world paused. For pack errors, ExAV reports and offline import,
+see the [save compatibility and plugin authoring guide](web-save-content-compatibility.md).
 
 For code rollback, stop the game, select the retained prior image together with
 a compatible backup, then start and verify. Arbitrary backwards save migration

@@ -8,6 +8,8 @@
   const chapter = list.find(item => item.id === requested) ?? list[0];
   const index = list.indexOf(chapter);
   const other: Locale = locale === 'en' ? 'ja' : 'en';
+  let anchor = $state(location.hash);
+  const updateAnchor = () => { anchor = location.hash; };
   const href = (language: Locale, id: string, anchor = '') => `${import.meta.env.BASE_URL}${language}/${id}.html${anchor}`;
   const labels = locale === 'en'
     ? { contents: 'Chapters', inChapter: 'On this page', related: 'Related chapters', previous: 'Previous', next: 'Next', home: 'Manual home', skip: 'Skip to content', language: 'Language' }
@@ -19,12 +21,13 @@
   <meta name="description" content={chapter.intro}/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
 </svelte:head>
+<svelte:window onhashchange={updateAnchor}/>
 <a class="skip" href="#content">{labels.skip}</a>
 <header class="site-header">
   <a class="brand" href={href(locale, 'interface')} aria-label={labels.home}><img class="brand-logo" src={logoUrl} width="72" height="54" alt=""/><span>FreeTrain <strong>Online</strong><small>{locale === 'en' ? 'Player manual' : 'プレイヤーマニュアル'}</small></span></a>
   <nav class="language" aria-label={labels.language}>
-    <a href={href('en', chapter.id, location.hash)} lang="en" aria-current={locale === 'en' ? 'page' : undefined}>English</a>
-    <a href={href('ja', chapter.id, location.hash)} lang="ja" aria-current={locale === 'ja' ? 'page' : undefined}>日本語</a>
+    <a href={href('en', chapter.id, anchor)} lang="en" aria-current={locale === 'en' ? 'page' : undefined}>English</a>
+    <a href={href('ja', chapter.id, anchor)} lang="ja" aria-current={locale === 'ja' ? 'page' : undefined}>日本語</a>
   </nav>
 </header>
 <div class="layout">
