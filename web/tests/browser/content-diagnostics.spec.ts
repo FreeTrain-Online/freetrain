@@ -117,25 +117,31 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   await page.screenshot({ path: evidence('content-diagnostics-en-about.png') });
   await about.getByRole('button', { name: en.closeDialog, exact: true }).click(); await expect(about).toBeHidden();
 
-  // A save needing content this server lacks: explained against the installed content, nothing replaced.
+  // A save needing content this server lacks. Since P10-09 (D4) a content mismatch is analysed by ID against the
+  // installed content before anything is replaced. One object comes from the absent pack, so loading is blocked.
   await openPanel(page, 'saves');
   const city = JSON.parse(readFileSync('tests/fixtures/city-v15.json', 'utf8'));
-  const missing = { ...city, requiredPacks: [...city.requiredPacks, { id: 'fixture-x', version: '3', catalogHash: 'a'.repeat(64) }] };
+  const missing = structuredClone(city);
+  missing.requiredPacks.push({ id: 'fixture-x', version: '3', catalogHash: 'a'.repeat(64) });
+  missing.spatial.entities[0].definition.packId = 'fixture-x';
   const input = page.locator('.save-controls input[type="file"]');
   // Disabled until the panel knows whether loading is available.
   await expect(input).toBeEnabled();
   await input.setInputFiles({ name: 'needs-fixture-x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(missing)) });
-  await expect(page.getByTestId('save-feedback')).toHaveText(en.incompatibleSave);
-  const diagnosis = page.getByTestId('save-diagnosis');
-  await expect(diagnosis).toHaveAttribute('data-verdict', 'content');
-  await expect(diagnosis.locator('li[data-pack="fixture-x"]')).toHaveAttribute('data-status', 'missing');
-  await expect(diagnosis.locator('li[data-pack="fixture-x"]')).toContainText(en.saveDiagnosisPackMissing);
-  await expect(diagnosis.locator('li[data-pack="exav-stable-bundled"]')).toHaveAttribute('data-status', 'installed');
-  await expect(diagnosis.getByTestId('save-diagnosis-verdict')).toHaveText(en.saveDiagnosisContent);
-  await expect(page.locator('dialog.decision-dialog')).toHaveCount(0);
+  const changed = page.getByRole('dialog', { name: en.changedContentTitle });
+  await expect(changed).toContainText('needs-fixture-x.json');
+  await expect(changed.getByRole('alert')).toHaveText(en.changedContentBlocked);
+  await expect(changed.getByRole('button', { name: en.confirmLoad, exact: true })).toHaveCount(0);
   await page.screenshot({ path: evidence('content-diagnostics-en-save.png') });
-  // An older save format: the format, not the content, is the reason.
+  // The report names the missing contribution and its pack.
+  await changed.getByRole('button', { name: en.legacyReportTitle, exact: true }).click();
+  const report = page.getByRole('dialog', { name: en.legacyReportTitle });
+  await expect(report.getByRole('textbox', { name: en.legacyReportTitle })).toHaveValue(/fixture-x[\s\S]*\{E1C41DF8-6C9B-465d-A798-2624551AC4FD\}/);
+  await page.keyboard.press('Escape'); await expect(report).toBeHidden();
+  await expect(page.getByTestId('save-feedback')).toHaveText('');
+  // An older save format: the format, not the content, is the reason; the save diagnosis explains it.
   await expect(input).toBeEnabled();
+  const diagnosis = page.getByTestId('save-diagnosis');
   await input.setInputFiles({ name: 'older.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...city, saveVersion: 12 })) });
   await expect(diagnosis).toHaveAttribute('data-verdict', 'format');
   await expect(diagnosis.getByTestId('save-diagnosis-verdict')).toHaveText(en.saveDiagnosisFormatOlder.replace('{save}', '12').replace('{current}', '15'));

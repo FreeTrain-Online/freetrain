@@ -158,7 +158,8 @@
         {#if candidate.analysis.importable}
           <button class="primary" disabled={busy || disabled || epoch !== legacyEpoch} onclick={importLegacy}>{candidate.kind === 'legacy' ? text.legacyImport : text.confirmLoad}</button>
         {:else}
-          <button onclick={() => { legacy = undefined; onreport(candidate.analysis.text); }}>{text.legacyReportTitle}</button>
+          <!-- Read the report first: {@const candidate} follows legacy, so it is undefined once legacy is cleared. -->
+          <button onclick={() => { const report = candidate.analysis.text; legacy = undefined; onreport(report); }}>{text.legacyReportTitle}</button>
         {/if}
         <button onclick={() => { legacy = undefined; }}>{text.cancel}</button>
       {/snippet}
