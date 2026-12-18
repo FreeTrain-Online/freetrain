@@ -233,6 +233,14 @@ def music_recordings(plugin_set, artifact, artifacts):
 
 
 def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalogs=()):
+    def bundled_source(path):
+        if Path(bundled_input).resolve() == b.INPUT.resolve():
+            if path.startswith('original/plugins/'):
+                return b.checked_read(b.PLUGINS, path.removeprefix('original/plugins/'))
+            return b.read_input('source/' + path)
+        if path.startswith('original/'):
+            return b.checked_read(Path(bundled_input).parent / 'original', path.removeprefix('original/'))
+        return b.checked_read(bundled_input, 'source/' + path)
     base_bytes = bundled_catalog.read_bytes()
     base = json.loads(base_bytes)
     references = [json.loads(p.read_bytes()) for p in reference_catalogs]
@@ -337,7 +345,7 @@ def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalo
         assets_by_path = {}
         def get_asset(path):
             if path not in assets_by_path:
-                raw = resource_files[path] if resource_files[path] is not None else b.checked_read(bundled_input,'source/'+path)
+                raw = resource_files[path] if resource_files[path] is not None else bundled_source(path)
                 w, h, pixels = b.prepared_bitmap(path, raw)
                 source_file='sources/'+path
                 artifacts[source_file]=raw
@@ -355,7 +363,7 @@ def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalo
                 try:
                     e = d['declaration']
                     path = resolve_optional(paths_by_case, str(PurePosixPath(d['sourcePath']).parent), child(e, 'image')['attributes']['href'])
-                    raw = resource_files[path] if resource_files[path] is not None else b.checked_read(bundled_input, 'source/'+path)
+                    raw = resource_files[path] if resource_files[path] is not None else bundled_source(path)
                     if not 0 < len(raw) <= 8*1024*1024: raise ValueError('fixed heightmap exceeds encoded limit')
                     # Retain encoded raster verbatim. Runtime verifies signatures, dimensions,
                     # animation and alpha; sprite color keys never apply to heightmaps.
@@ -413,8 +421,7 @@ def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalo
                 path = v[mode]['path']
                 if path not in shared_files:
                     # Port-original plugin art sits beside the pinned bundled input.
-                    shared_files[path] = (b.checked_read(Path(bundled_input).parent / 'original', path.removeprefix('original/'))
-                                          if path.startswith('original/') else b.checked_read(bundled_input, 'source/'+path))
+                    shared_files[path] = bundled_source(path)
     try:
         existing_recipes = [recipe for catalog in [base, *references] for recipe in catalog['renderRecipes']]
         compiled = Compiler(combined, inline_picture_ids=inline_picture_ids).run(declarations + generated, existing_recipes)

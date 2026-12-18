@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.Runtime.Serialization;
 using System.Windows.Forms;
 using System.Xml;
-using org.kohsuke.directdraw;
 using freetrain.controllers;
 using freetrain.contributions.population;
 using freetrain.contributions.land;
@@ -12,6 +11,7 @@ using freetrain.framework.graphics;
 using freetrain.framework.plugin;
 using freetrain.views;
 using freetrain.world;
+using freetrain.DirectXWrapper;
 
 namespace freetrain.contributions.fence
 {
@@ -263,7 +263,7 @@ namespace freetrain.contributions.fence
 			public virtual bool isSilentlyReclaimable { get { return true; } }
 			public bool isOwned { get { return true; } }
 
-			public int entityValue { get{ return 0; } }
+			public long entityValue { get{ return 0; } }
 
 			public void remove() 
 			{

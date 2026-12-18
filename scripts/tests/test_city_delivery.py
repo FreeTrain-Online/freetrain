@@ -91,14 +91,13 @@ class CityDeliveryTests(unittest.TestCase):
                 self.reconcile()
 
     def test_missing_reviewed_structure_text(self):
-        english = self.override('content/localization/exav-stable-bundled/en.json')['entries']
-        key = 'org.kohsuke.freetrain.structure.c477/{BC43CE38-601A-42c7-992A-6049CCD29B94}/name'
-        english[key]['status'] = 'pending'
+        english = self.catalog['localizations']['org.kohsuke.freetrain.structure.c477']['locales']['ja']
+        english.pop('{BC43CE38-601A-42c7-992A-6049CCD29B94}/name')
         with self.assertRaisesRegex(AssertionError, 'EN catalog text|Reviewed city wording'):
             self.reconcile()
 
     def test_missing_plugin_attribution(self):
-        self.override('content/localization/exav-stable-bundled/plugin-en.json')['entries'].pop('org.kohsuke.freetrain.land.forest')
+        self.catalog['localizations']['org.kohsuke.freetrain.land.forest']['locales']['ja'].pop('title')
         with self.assertRaisesRegex(AssertionError, 'plugin attribution'):
             self.reconcile()
 

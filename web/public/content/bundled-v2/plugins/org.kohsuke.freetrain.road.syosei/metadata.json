@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "道路",
-    "author": "鐘声さん"
+    "title": "Roads",
+    "author": "Syosei"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -19,10 +19,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.road.syosei/plugin.xml",
       "sourceSha256": "d78e335239b86a848d3506e9b55b748019e5537d66792ab7289f30447d765ab2",
-      "sha256": "a3d5f53d1202488adc320a9c124cfa83ce76001be829c56f11f4a43282643fe0",
-      "bytes": 711,
+      "sha256": "07eb4f4c6cd5a32e7089fe0e7aa4e8d1a6a673a8d47c96615675ca083d71c646",
+      "bytes": 932,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "9e36638ad93e62442e6407150f3ec246ab19f3a99fee8fca78bb00ee1e885d70"
+      "expandedSha256": "3c9fc8ed5a46c9282a193b703e523a963c72ce89fea56e6b181927de05b4534a"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.road.syosei/roads.bmp",

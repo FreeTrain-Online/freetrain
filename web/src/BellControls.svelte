@@ -3,7 +3,7 @@
   import { messages, type Locale } from './lib/localization.ts';
   import { loadRenderCatalog, sha256, type RenderCatalog } from './lib/content-recipes.ts';
   import { bundledBells, bellCredit, type BundledBell } from './lib/bundled-audio.ts';
-  import { bundledLocalization, contentText } from './lib/content-localization.ts';
+  import { contentText } from './lib/content-localization.ts';
   import { effectGain, loadSoundPreferences } from './lib/sound-effects.ts';
   // volume: the effects volume (owner direction 15 December 2026); where no panel passes it, the stored one.
   let { locale, selected=$bindable(), disabled=false, volume, onchange }: { locale: Locale; selected?:string; disabled?:boolean; volume?:number; onchange?:(id:string)=>void } = $props();
@@ -12,7 +12,7 @@
   let bell = $state(''), bellFailed = $state(false);
   let bellContext: AudioContext | undefined, bellGeneration = 0;
   let active = false;
-  const title = (item: BundledBell) => catalog ? contentText(bundledLocalization, catalog, item, 'name', item.name, locale) : item.name;
+  const title = (item: BundledBell) => catalog ? contentText(catalog, item, 'name', item.name, locale) : item.name;
   function stopBell() { bellGeneration++; if (bellContext) void bellContext.close(); bellContext = undefined; }
   async function previewBell() {
     stopBell(); bellFailed = false;

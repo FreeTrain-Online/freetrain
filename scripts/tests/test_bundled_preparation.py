@@ -146,18 +146,18 @@ class PreparedInputs(unittest.TestCase):
             self.assertEqual('color-map', recipe['frames'][2]['effect']['kind'])
         asset = next(a for a in self.catalog['assets'] if a['path'].startswith('original/'))
         self.assertEqual(('LGPL-2.1-or-later', 'original-plugin', 'png'), (asset['license'], asset['origin'], asset['mediaType']))
-        self.assertEqual(['jp.co.tripod.chiname.lib'], next(p for p in self.catalog['plugins'] if p['id'] == 'freetrain.online.road.cars')['dependencies'])
+        self.assertEqual(['jp.co.tripod.chiname.lib'], next(p for p in self.catalog['plugins'] if p['id'] == 'online.freetrain.road.cars')['dependencies'])
 
     def test_original_inputs_reject_extra_files_and_entities(self):
         with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder) / 'original'; shutil.copytree(bundled.ORIGINAL, root)
+            root = Path(folder) / 'original'; shutil.copytree(bundled.ORIGINAL / 'online.freetrain.road.cars', root / 'online.freetrain.road.cars')
             review = json.loads((bundled.INPUT / 'review.json').read_bytes())
             bundled.load_original(review, root)
-            extra = root / 'plugins/freetrain.online.road.cars/spare.png'; extra.write_bytes(b'x')
+            extra = root / 'online.freetrain.road.cars/spare.png'; extra.write_bytes(b'x')
             with self.assertRaisesRegex(ValueError, 'Unexpected/missing original'):
                 bundled.load_original(review, root)
             extra.unlink()
-            manifest = root / 'plugins/freetrain.online.road.cars/plugin.xml'
+            manifest = root / 'online.freetrain.road.cars/plugin.xml'
             manifest.write_bytes(b'<!DOCTYPE plug-in [<!ENTITY a "b">]>' + manifest.read_bytes().split(b'?>', 1)[1])
             with self.assertRaisesRegex(ValueError, 'expanded'):
                 bundled.load_original(review, root)
@@ -170,7 +170,7 @@ class PreparedInputs(unittest.TestCase):
 
     def test_yoshinoya_background_artifacts_are_transparent_in_day_and_night(self):
         path = 'trunk/plugins/org.kohsuke.freetrain.structure.eshi/yosinoya2.bmp'
-        raw = (bundled.INPUT / 'source' / path).read_bytes()
+        raw = bundled.read_input('source/' + path)
         width, height, original = bitmap.decode(raw)
         w, h, pixels = bundled.prepared_bitmap(path, raw)
         self.assertEqual((48, 41), (w, h))
@@ -193,7 +193,7 @@ class PreparedInputs(unittest.TestCase):
         for name, expected in [('EmptyChip.bmp', [(219, 195, 131), (255, 255, 255)]),
                                ('EmptyChip_n.bmp', [(55, 49, 33), (64, 64, 64)])]:
             path = 'trunk/core/res/' + name
-            raw = (bundled.INPUT / 'source' / path).read_bytes()
+            raw = bundled.read_input('source/' + path)
             width, height, original = bitmap.decode(raw)
             w, h, pixels = bundled.prepared_bitmap(path, raw)
             self.assertEqual((width, height), (w, h))
@@ -262,10 +262,11 @@ class PreparedInputs(unittest.TestCase):
     def test_minimal_default_build_has_no_git_doc_core_plugins_or_sibling_checkout(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            for source in ('content/bundled-v2', 'content/original', 'web/public/content/bundled-v2'):
+            for source in ('content/bundled-v2', 'plugins', 'web/public/content/bundled-v2'):
                 shutil.copytree(bundled.ROOT / source, root / source)
             paths = [Path('scripts/prepare-bundled-content.py'), Path('scripts/content_bitmap.py'), Path('scripts/content_recipes.py'),
-                     Path('scripts/content_stock_market.py'),
+                     Path('scripts/content_stock_market.py'), Path('scripts/plugin_localizations.py'),
+                     Path('scripts/invert_plugin_localizations.py'),
                      Path('prototype/content-artifacts.json'), Path('src/FreeTrain.Online.Content/bundled-v2.json'),
                      Path('src/FreeTrain.Online.Content/bundled-v2.sha256')]
             frozen = json.loads((bundled.ROOT / 'prototype/content-artifacts.json').read_text())

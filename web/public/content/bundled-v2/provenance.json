@@ -9,7 +9,7 @@
     "engineVersion": "2.1.1.12"
   },
   "attributionPolicy": "Plugin namespace and declared credits are source evidence; individual image authorship is unverified unless explicitly credited.",
-  "sourceIndexSha256": "9d16c0c3f598bcc326143c004519f9ae7bc0850186a4f2c1ba7583cda87ea8ff",
+  "sourceIndexSha256": "0fc974de5bf5aa0b8b0e7f13965af66b6950754e54beece878796091ead20bb1",
   "assets": [
     {
       "path": "trunk/core/res/Arrows.bmp",
@@ -13272,9 +13272,9 @@
       }
     },
     {
-      "path": "original/plugins/freetrain.online.road.cars/cars.png",
-      "pluginId": "freetrain.online.road.cars",
-      "namespace": "freetrain.online.road.cars",
+      "path": "original/plugins/online.freetrain.road.cars/cars.png",
+      "pluginId": "online.freetrain.road.cars",
+      "namespace": "online.freetrain.road.cars",
       "sourceSha256": "73743b3b0cfc4563725bf93f3067961e5405eaf84dec1eeb4dcf4e4f0489fbc1",
       "mediaType": "png",
       "reachability": "original-plugin",
@@ -13287,119 +13287,119 @@
       "author": "FreeTrain Online contributors←C477@2両目",
       "credits": [
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:0:{5D0E3F0C-8C55-5B0E-9A4E-2C1A7E6D3B10}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:0:{5D0E3F0C-8C55-5B0E-9A4E-2C1A7E6D3B10}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:1:{A0DBA150-FC4E-5E1D-861C-2D0C47CB0DBC}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:1:{A0DBA150-FC4E-5E1D-861C-2D0C47CB0DBC}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:2:{1A428342-CD44-58E5-B589-6746C7BB3B60}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:2:{1A428342-CD44-58E5-B589-6746C7BB3B60}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:3:{843FA32C-40F7-5751-ACF9-CCB3EC406283}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:3:{843FA32C-40F7-5751-ACF9-CCB3EC406283}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:4:{47BF70AE-6BF3-51DE-A157-2100A3C4A43B}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:4:{47BF70AE-6BF3-51DE-A157-2100A3C4A43B}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:5:{BB815780-81F5-560C-B69D-A106683BE098}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:5:{BB815780-81F5-560C-B69D-A106683BE098}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:6:{F3761CC5-7387-598E-9AC8-EEC98337FBC1}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:6:{F3761CC5-7387-598E-9AC8-EEC98337FBC1}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:7:{F4C89DC9-F0A2-5253-991F-53331CF76310}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:7:{F4C89DC9-F0A2-5253-991F-53331CF76310}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:8:{48E3C5F6-C83A-5497-AEDA-081CC11C28D9}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:8:{48E3C5F6-C83A-5497-AEDA-081CC11C28D9}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:9:{A7A8B907-607C-5261-A3AA-2E27094E5994}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:9:{A7A8B907-607C-5261-A3AA-2E27094E5994}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:10:{D1F80AC6-C15F-5294-8BEB-6CD420DF82B8}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:10:{D1F80AC6-C15F-5294-8BEB-6CD420DF82B8}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:11:{002FDA1A-B70F-5E5E-970E-E4DFC8B0DC35}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:11:{002FDA1A-B70F-5E5E-970E-E4DFC8B0DC35}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:12:{E26D9EB8-914C-5B6A-AEC0-BD35D57C7414}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:12:{E26D9EB8-914C-5B6A-AEC0-BD35D57C7414}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:13:{0A073655-7B46-5E1A-95EC-C0B698EC0ACB}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:13:{0A073655-7B46-5E1A-95EC-C0B698EC0ACB}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:14:{AFE12D66-9B54-5791-AF62-70F52CF7CAA6}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:14:{AFE12D66-9B54-5791-AF62-70F52CF7CAA6}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:15:{E7DD035F-8112-5939-857E-45C884B2289F}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:15:{E7DD035F-8112-5939-857E-45C884B2289F}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:16:{02A43C66-7871-5A06-8E1D-B9BB34CBFBC5}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:16:{02A43C66-7871-5A06-8E1D-B9BB34CBFBC5}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:17:{2B3759BF-0363-50AF-BBC9-AAE03420F741}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:17:{2B3759BF-0363-50AF-BBC9-AAE03420F741}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:18:{18E0EBE3-0FD2-50CB-9191-F51A7B225E8D}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:18:{18E0EBE3-0FD2-50CB-9191-F51A7B225E8D}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:19:{E1A815EF-E14B-502C-927A-E2A7DF5FD7D8}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:19:{E1A815EF-E14B-502C-927A-E2A7DF5FD7D8}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:20:{205F76BD-6450-569E-8F47-C23D7C7BF4E1}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:20:{205F76BD-6450-569E-8F47-C23D7C7BF4E1}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:21:{1144F1AC-D395-5E25-A30C-9384668CFDD3}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:21:{1144F1AC-D395-5E25-A30C-9384668CFDD3}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:22:{E9188F8F-4118-5D10-9E10-3A7F0915FA54}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:22:{E9188F8F-4118-5D10-9E10-3A7F0915FA54}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:23:{946FC308-0438-53AC-ACDA-88702C37FD4F}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:23:{946FC308-0438-53AC-ACDA-88702C37FD4F}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:24:{7980CB06-0A75-5300-9EE8-BA2ABF1C7D27}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:24:{7980CB06-0A75-5300-9EE8-BA2ABF1C7D27}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:25:{C7582C4B-FD25-5B02-98B0-E77C1B919490}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:25:{C7582C4B-FD25-5B02-98B0-E77C1B919490}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:26:{8F8E24AB-5774-5EAE-BC1E-0FC825FAA967}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:26:{8F8E24AB-5774-5EAE-BC1E-0FC825FAA967}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:27:{407B5C63-91EC-53E2-A61A-5E1BB97E7C2A}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:27:{407B5C63-91EC-53E2-A61A-5E1BB97E7C2A}",
           "author": "FreeTrain Online contributors←C477@2両目"
         },
         {
-          "coverageId": "original:contribution:freetrain.online.road.cars:28:{5CB3C3E7-2194-524E-8434-53692630C72D}",
+          "coverageId": "original:contribution:online.freetrain.road.cars:28:{5CB3C3E7-2194-524E-8434-53692630C72D}",
           "author": "FreeTrain Online contributors←C477@2両目"
         }
       ],
@@ -13407,119 +13407,119 @@
         "declaredPluginAuthor": "FreeTrain Online contributors←C477@2両目",
         "directContributionCredits": [
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:0:{5D0E3F0C-8C55-5B0E-9A4E-2C1A7E6D3B10}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:0:{5D0E3F0C-8C55-5B0E-9A4E-2C1A7E6D3B10}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:1:{A0DBA150-FC4E-5E1D-861C-2D0C47CB0DBC}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:1:{A0DBA150-FC4E-5E1D-861C-2D0C47CB0DBC}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:2:{1A428342-CD44-58E5-B589-6746C7BB3B60}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:2:{1A428342-CD44-58E5-B589-6746C7BB3B60}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:3:{843FA32C-40F7-5751-ACF9-CCB3EC406283}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:3:{843FA32C-40F7-5751-ACF9-CCB3EC406283}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:4:{47BF70AE-6BF3-51DE-A157-2100A3C4A43B}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:4:{47BF70AE-6BF3-51DE-A157-2100A3C4A43B}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:5:{BB815780-81F5-560C-B69D-A106683BE098}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:5:{BB815780-81F5-560C-B69D-A106683BE098}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:6:{F3761CC5-7387-598E-9AC8-EEC98337FBC1}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:6:{F3761CC5-7387-598E-9AC8-EEC98337FBC1}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:7:{F4C89DC9-F0A2-5253-991F-53331CF76310}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:7:{F4C89DC9-F0A2-5253-991F-53331CF76310}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:8:{48E3C5F6-C83A-5497-AEDA-081CC11C28D9}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:8:{48E3C5F6-C83A-5497-AEDA-081CC11C28D9}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:9:{A7A8B907-607C-5261-A3AA-2E27094E5994}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:9:{A7A8B907-607C-5261-A3AA-2E27094E5994}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:10:{D1F80AC6-C15F-5294-8BEB-6CD420DF82B8}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:10:{D1F80AC6-C15F-5294-8BEB-6CD420DF82B8}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:11:{002FDA1A-B70F-5E5E-970E-E4DFC8B0DC35}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:11:{002FDA1A-B70F-5E5E-970E-E4DFC8B0DC35}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:12:{E26D9EB8-914C-5B6A-AEC0-BD35D57C7414}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:12:{E26D9EB8-914C-5B6A-AEC0-BD35D57C7414}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:13:{0A073655-7B46-5E1A-95EC-C0B698EC0ACB}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:13:{0A073655-7B46-5E1A-95EC-C0B698EC0ACB}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:14:{AFE12D66-9B54-5791-AF62-70F52CF7CAA6}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:14:{AFE12D66-9B54-5791-AF62-70F52CF7CAA6}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:15:{E7DD035F-8112-5939-857E-45C884B2289F}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:15:{E7DD035F-8112-5939-857E-45C884B2289F}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:16:{02A43C66-7871-5A06-8E1D-B9BB34CBFBC5}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:16:{02A43C66-7871-5A06-8E1D-B9BB34CBFBC5}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:17:{2B3759BF-0363-50AF-BBC9-AAE03420F741}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:17:{2B3759BF-0363-50AF-BBC9-AAE03420F741}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:18:{18E0EBE3-0FD2-50CB-9191-F51A7B225E8D}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:18:{18E0EBE3-0FD2-50CB-9191-F51A7B225E8D}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:19:{E1A815EF-E14B-502C-927A-E2A7DF5FD7D8}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:19:{E1A815EF-E14B-502C-927A-E2A7DF5FD7D8}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:20:{205F76BD-6450-569E-8F47-C23D7C7BF4E1}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:20:{205F76BD-6450-569E-8F47-C23D7C7BF4E1}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:21:{1144F1AC-D395-5E25-A30C-9384668CFDD3}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:21:{1144F1AC-D395-5E25-A30C-9384668CFDD3}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:22:{E9188F8F-4118-5D10-9E10-3A7F0915FA54}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:22:{E9188F8F-4118-5D10-9E10-3A7F0915FA54}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:23:{946FC308-0438-53AC-ACDA-88702C37FD4F}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:23:{946FC308-0438-53AC-ACDA-88702C37FD4F}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:24:{7980CB06-0A75-5300-9EE8-BA2ABF1C7D27}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:24:{7980CB06-0A75-5300-9EE8-BA2ABF1C7D27}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:25:{C7582C4B-FD25-5B02-98B0-E77C1B919490}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:25:{C7582C4B-FD25-5B02-98B0-E77C1B919490}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:26:{8F8E24AB-5774-5EAE-BC1E-0FC825FAA967}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:26:{8F8E24AB-5774-5EAE-BC1E-0FC825FAA967}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:27:{407B5C63-91EC-53E2-A61A-5E1BB97E7C2A}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:27:{407B5C63-91EC-53E2-A61A-5E1BB97E7C2A}",
             "author": "FreeTrain Online contributors←C477@2両目"
           },
           {
-            "coverageId": "original:contribution:freetrain.online.road.cars:28:{5CB3C3E7-2194-524E-8434-53692630C72D}",
+            "coverageId": "original:contribution:online.freetrain.road.cars:28:{5CB3C3E7-2194-524E-8434-53692630C72D}",
             "author": "FreeTrain Online contributors←C477@2両目"
           }
         ],
@@ -13529,12 +13529,12 @@
       "height": 168,
       "status": "converted-surface",
       "day": {
-        "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.day.a89dbe7c097a41e3ee2dcbd0b69616b22a0454835e28e137d30bf43a95dc8064.png",
+        "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/media/cars.png.day.a89dbe7c097a41e3ee2dcbd0b69616b22a0454835e28e137d30bf43a95dc8064.png",
         "sha256": "a89dbe7c097a41e3ee2dcbd0b69616b22a0454835e28e137d30bf43a95dc8064",
         "bytes": 5780
       },
       "night": {
-        "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.night.2fda6556a70ed858cbb6a16a798feba8d8b9921a9da501f3989c955f3f3983c4.png",
+        "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/media/cars.png.night.2fda6556a70ed858cbb6a16a798feba8d8b9921a9da501f3989c955f3f3983c4.png",
         "sha256": "2fda6556a70ed858cbb6a16a798feba8d8b9921a9da501f3989c955f3f3983c4",
         "bytes": 5753
       },
@@ -13543,7 +13543,7 @@
       "derivatives": [
         {
           "image": {
-            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-864ba8d2601ec1bd.524de5cd6c918ed12564bba8e648cebbce1a5acab3950b99a5baa40b2433aaf4.png",
+            "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/media/cars.png.effect-864ba8d2601ec1bd.524de5cd6c918ed12564bba8e648cebbce1a5acab3950b99a5baa40b2433aaf4.png",
             "sha256": "524de5cd6c918ed12564bba8e648cebbce1a5acab3950b99a5baa40b2433aaf4",
             "bytes": 5775
           },
@@ -13617,7 +13617,7 @@
         },
         {
           "image": {
-            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-e31b3afddf7d1bb0.6e749bd0999afb1dac1e4ea8f4d06554350fe74e4ad4bcecbc2ca380749085e0.png",
+            "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/media/cars.png.effect-e31b3afddf7d1bb0.6e749bd0999afb1dac1e4ea8f4d06554350fe74e4ad4bcecbc2ca380749085e0.png",
             "sha256": "6e749bd0999afb1dac1e4ea8f4d06554350fe74e4ad4bcecbc2ca380749085e0",
             "bytes": 5755
           },
@@ -13691,7 +13691,7 @@
         },
         {
           "image": {
-            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-84ed7477a2762edc.6251bae72bbf4f43351dc4faaee060e7f4baae95574aa1496b9613124ab28353.png",
+            "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/media/cars.png.effect-84ed7477a2762edc.6251bae72bbf4f43351dc4faaee060e7f4baae95574aa1496b9613124ab28353.png",
             "sha256": "6251bae72bbf4f43351dc4faaee060e7f4baae95574aa1496b9613124ab28353",
             "bytes": 5771
           },
@@ -13765,7 +13765,7 @@
         },
         {
           "image": {
-            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-bb83f235b4fdbe62.5480ad887d5ed692ca1d3b3e1b53b5d43e71f4c157e3d4805bcb3be52db596d7.png",
+            "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/media/cars.png.effect-bb83f235b4fdbe62.5480ad887d5ed692ca1d3b3e1b53b5d43e71f4c157e3d4805bcb3be52db596d7.png",
             "sha256": "5480ad887d5ed692ca1d3b3e1b53b5d43e71f4c157e3d4805bcb3be52db596d7",
             "bytes": 5707
           },
@@ -13839,7 +13839,7 @@
         },
         {
           "image": {
-            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-db949cdc47a95740.c123a079c6ebc135458c9340257582c4b9e15d5bece9f3d0736fff2e022c6154.png",
+            "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/media/cars.png.effect-db949cdc47a95740.c123a079c6ebc135458c9340257582c4b9e15d5bece9f3d0736fff2e022c6154.png",
             "sha256": "c123a079c6ebc135458c9340257582c4b9e15d5bece9f3d0736fff2e022c6154",
             "bytes": 5764
           },
@@ -13913,7 +13913,7 @@
         },
         {
           "image": {
-            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-88803899e899c581.42d24c73860cff63df013e844b4cecaccd25dd0e61f67c682168f5b073efd8aa.png",
+            "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/media/cars.png.effect-88803899e899c581.42d24c73860cff63df013e844b4cecaccd25dd0e61f67c682168f5b073efd8aa.png",
             "sha256": "42d24c73860cff63df013e844b4cecaccd25dd0e61f67c682168f5b073efd8aa",
             "bytes": 5738
           },
@@ -13987,7 +13987,7 @@
         },
         {
           "image": {
-            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-640aca939bb69f57.8f98746c64734f2c476a4fd301f378c7458223ccbf28c0a284f08ccbf80b116d.png",
+            "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/media/cars.png.effect-640aca939bb69f57.8f98746c64734f2c476a4fd301f378c7458223ccbf28c0a284f08ccbf80b116d.png",
             "sha256": "8f98746c64734f2c476a4fd301f378c7458223ccbf28c0a284f08ccbf80b116d",
             "bytes": 5766
           },
@@ -14061,7 +14061,7 @@
         },
         {
           "image": {
-            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-2253e51c6969951d.401e3ca6b0efa2dcf08e5c29ef176d86c7f359c608197c7da49fb8b2aba3b3a9.png",
+            "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/media/cars.png.effect-2253e51c6969951d.401e3ca6b0efa2dcf08e5c29ef176d86c7f359c608197c7da49fb8b2aba3b3a9.png",
             "sha256": "401e3ca6b0efa2dcf08e5c29ef176d86c7f359c608197c7da49fb8b2aba3b3a9",
             "bytes": 5752
           },
@@ -14135,7 +14135,7 @@
         },
         {
           "image": {
-            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-1c17dc411f5803da.df6ce43bb2a25e10b3d3e1918b4a6ad4cc859244e784d56f7a8ddd22b1c05cc3.png",
+            "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/media/cars.png.effect-1c17dc411f5803da.df6ce43bb2a25e10b3d3e1918b4a6ad4cc859244e784d56f7a8ddd22b1c05cc3.png",
             "sha256": "df6ce43bb2a25e10b3d3e1918b4a6ad4cc859244e784d56f7a8ddd22b1c05cc3",
             "bytes": 5768
           },
@@ -14209,7 +14209,7 @@
         },
         {
           "image": {
-            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-d9c8383faf625188.0c12fbfcc72fa97dbd536c1b44e4cb05b5ff46702c0109596ad1eecefcd06b42.png",
+            "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/media/cars.png.effect-d9c8383faf625188.0c12fbfcc72fa97dbd536c1b44e4cb05b5ff46702c0109596ad1eecefcd06b42.png",
             "sha256": "0c12fbfcc72fa97dbd536c1b44e4cb05b5ff46702c0109596ad1eecefcd06b42",
             "bytes": 5738
           },
@@ -14283,7 +14283,7 @@
         },
         {
           "image": {
-            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-f68cba3da61c25dc.67120b1cc000dbe541e6515856fc57d3128739f545f71419cf024f6d55040328.png",
+            "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/media/cars.png.effect-f68cba3da61c25dc.67120b1cc000dbe541e6515856fc57d3128739f545f71419cf024f6d55040328.png",
             "sha256": "67120b1cc000dbe541e6515856fc57d3128739f545f71419cf024f6d55040328",
             "bytes": 5768
           },
@@ -14357,7 +14357,7 @@
         },
         {
           "image": {
-            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-b25ef91546a90cdc.955beef6ce8696f70c7c2899d8d652741f7c6e985f7b5b72278f9c2835fe171e.png",
+            "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/media/cars.png.effect-b25ef91546a90cdc.955beef6ce8696f70c7c2899d8d652741f7c6e985f7b5b72278f9c2835fe171e.png",
             "sha256": "955beef6ce8696f70c7c2899d8d652741f7c6e985f7b5b72278f9c2835fe171e",
             "bytes": 5742
           },
@@ -14431,7 +14431,7 @@
         },
         {
           "image": {
-            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-a5af042a0a80ecd2.866b112938419bf8f4510c4f37295582fda052d665140f54d6baabd9e80e5a2f.png",
+            "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/media/cars.png.effect-a5af042a0a80ecd2.866b112938419bf8f4510c4f37295582fda052d665140f54d6baabd9e80e5a2f.png",
             "sha256": "866b112938419bf8f4510c4f37295582fda052d665140f54d6baabd9e80e5a2f",
             "bytes": 5781
           },
@@ -14505,7 +14505,7 @@
         },
         {
           "image": {
-            "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/media/cars.png.effect-eecee4648baefe8b.d514f5a61d1be56d7c3c0349e70ecb93bf5c3730a3ddc3281aaad75cb5620d42.png",
+            "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/media/cars.png.effect-eecee4648baefe8b.d514f5a61d1be56d7c3c0349e70ecb93bf5c3730a3ddc3281aaad75cb5620d42.png",
             "sha256": "d514f5a61d1be56d7c3c0349e70ecb93bf5c3730a3ddc3281aaad75cb5620d42",
             "bytes": 5750
           },
@@ -14586,8 +14586,8 @@
       "path": "trunk/plugins/system/plugin.xml",
       "dependencies": [],
       "scope": "in-scope",
-      "title": "システム",
-      "author": "川口耕介"
+      "title": "System",
+      "author": "Kohsuke Kawaguchi"
     },
     {
       "id": "SpeedLimit",
@@ -14596,7 +14596,7 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "速度制限モジュール",
+      "title": "Speed Limit Module",
       "author": "nanashi"
     },
     {
@@ -14606,28 +14606,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "地形操作２",
+      "title": "Terrain Editing 2",
       "author": "foobar"
-    },
-    {
-      "id": "jp.co.tripod.chiname.lib",
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib/plugin.xml",
-      "dependencies": [
-        "system"
-      ],
-      "scope": "in-scope",
-      "title": "横断歩道",
-      "author": "C477@2両目"
-    },
-    {
-      "id": "freetrain.online.road.cars",
-      "path": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "dependencies": [
-        "jp.co.tripod.chiname.lib"
-      ],
-      "scope": "in-scope",
-      "title": "自動車",
-      "author": "FreeTrain Online contributors←C477@2両目"
     },
     {
       "id": "jp.co.tripod.chiname.financial.bank",
@@ -14636,8 +14616,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "銀行モジュール",
-      "author": "C477@2両目"
+      "title": "Banking Module",
+      "author": "C477@2-ryome"
     },
     {
       "id": "jp.co.tripod.chiname.financial.stockmarket",
@@ -14646,8 +14626,18 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "株取引モジュール",
-      "author": "C477@2両目"
+      "title": "Stock Trading Module",
+      "author": "C477@2-ryome"
+    },
+    {
+      "id": "jp.co.tripod.chiname.lib",
+      "path": "trunk/plugins/jp.co.tripod.chiname.lib/plugin.xml",
+      "dependencies": [
+        "system"
+      ],
+      "scope": "in-scope",
+      "title": "Pedestrian Crossings",
+      "author": "C477@2-ryome"
     },
     {
       "id": "jp.co.tripod.chiname.lib.fence",
@@ -14656,8 +14646,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "柵",
-      "author": "C477@2両目"
+      "title": "Fences",
+      "author": "C477@2-ryome"
     },
     {
       "id": "org.kohsuke.freetrain.structure.c477",
@@ -14666,8 +14656,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "建物セット",
-      "author": "C477@ニ両目"
+      "title": "Building Set",
+      "author": "C477@2-ryome"
     },
     {
       "id": "jp.co.tripod.chiname.lib.generic",
@@ -14677,8 +14667,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "汎用プラグイン",
-      "author": "C477@2両目"
+      "title": "Generic Plugin",
+      "author": "C477@2-ryome"
     },
     {
       "id": "jp.co.tripod.chiname.lib.halfvoxel",
@@ -14687,8 +14677,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "半ボクセル建築",
-      "author": "C477@2両目"
+      "title": "Half-voxel Structures",
+      "author": "C477@2-ryome"
     },
     {
       "id": "jp.co.tripod.chiname.structure.hv.oldhouse",
@@ -14698,8 +14688,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "半ボクセル住宅",
-      "author": "C477@2両目"
+      "title": "Half-voxel Houses",
+      "author": "C477@2-ryome"
     },
     {
       "id": "jp.sourceforge.freetrain-exav.plugin.tools.stationlist",
@@ -14708,8 +14698,18 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "駅一覧ウィンドウ",
+      "title": "Station List Window",
       "author": "FreeTrain Ex-AV Project"
+    },
+    {
+      "id": "online.freetrain.road.cars",
+      "path": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "dependencies": [
+        "jp.co.tripod.chiname.lib"
+      ],
+      "scope": "in-scope",
+      "title": "Cars",
+      "author": "FreeTrain Online contributors"
     },
     {
       "id": "org.kohsuke.freetrain.land.477",
@@ -14718,8 +14718,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "農家とビニールハウス",
-      "author": "477さん"
+      "title": "Farmhouses and Greenhouses",
+      "author": "477"
     },
     {
       "id": "org.kohsuke.freetrain.land.bulldoze",
@@ -14728,8 +14728,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "地表の整地",
-      "author": "川口耕介"
+      "title": "Ground Leveling",
+      "author": "Kohsuke Kawaguchi"
     },
     {
       "id": "org.kohsuke.freetrain.land.creek.eikichiya",
@@ -14738,8 +14738,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "小川",
-      "author": "永吉屋駅前店さん"
+      "title": "Creeks",
+      "author": "Nagayoshiya Ekimaeten"
     },
     {
       "id": "org.kohsuke.freetrain.land.farmland",
@@ -14748,8 +14748,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "田畑",
-      "author": "915さん"
+      "title": "Farmland",
+      "author": "915"
     },
     {
       "id": "org.kohsuke.freetrain.land.forest",
@@ -14759,8 +14759,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "森林",
-      "author": "477@２両目"
+      "title": "Forests",
+      "author": "477@2-ryome"
     },
     {
       "id": "org.kohsuke.freetrain.land.ricefield",
@@ -14769,8 +14769,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "水田",
-      "author": "477さん"
+      "title": "Rice Paddies",
+      "author": "477"
     },
     {
       "id": "org.kohsuke.freetrain.music",
@@ -14779,7 +14779,7 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "基本ＢＧＭセット",
+      "title": "Basic BGM Set",
       "author": ""
     },
     {
@@ -14789,8 +14789,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "発車ベルセット",
-      "author": "915さん"
+      "title": "Departure Bell Set",
+      "author": "915"
     },
     {
       "id": "org.kohsuke.freetrain.rail",
@@ -14799,8 +14799,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "鉄橋・トンネル",
-      "author": "477さん"
+      "title": "Railway Bridges and Tunnels",
+      "author": "477"
     },
     {
       "id": "org.kohsuke.freetrain.rail.electricPole",
@@ -14809,8 +14809,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "架線柱",
-      "author": "綾瀬さん＆川口耕介"
+      "title": "Catenary Poles",
+      "author": "Ayase & Kohsuke Kawaguchi"
     },
     {
       "id": "org.kohsuke.freetrain.rail.garage",
@@ -14819,8 +14819,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "機関庫",
-      "author": "477さん"
+      "title": "Locomotive Sheds",
+      "author": "477"
     },
     {
       "id": "org.kohsuke.freetrain.rail.signal",
@@ -14829,8 +14829,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "鉄道用信号機",
-      "author": "川口耕介"
+      "title": "Railway Signals",
+      "author": "Kohsuke Kawaguchi"
     },
     {
       "id": "org.kohsuke.freetrain.road.dh",
@@ -14839,7 +14839,7 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "二車線道路(15枚絵)",
+      "title": "Two-lane Roads (15 Sprites)",
       "author": "romulanWarbird"
     },
     {
@@ -14849,8 +14849,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "道路",
-      "author": "PC-9801FAさん"
+      "title": "Roads",
+      "author": "PC-9801FA"
     },
     {
       "id": "org.kohsuke.freetrain.road.syosei",
@@ -14859,8 +14859,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "道路",
-      "author": "鐘声さん"
+      "title": "Roads",
+      "author": "Syosei"
     },
     {
       "id": "org.kohsuke.freetrain.soccerStadium",
@@ -14869,8 +14869,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "サッカースタジアム",
-      "author": "プレミア好きさん＆川口耕介"
+      "title": "Soccer Stadium",
+      "author": "Premier Suki & Kohsuke Kawaguchi"
     },
     {
       "id": "org.kohsuke.freetrain.station",
@@ -14879,8 +14879,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "基本駅舎キット",
-      "author": "絵師見習い"
+      "title": "Basic Station Building Kit",
+      "author": "Eshiminarai"
     },
     {
       "id": "org.kohsuke.freetrain.station.qra",
@@ -14889,7 +14889,7 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "駅舎",
+      "title": "Station Buildings",
       "author": "qra_ra"
     },
     {
@@ -14899,8 +14899,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "無人駅",
-      "author": "ては(ヘボドッタ"
+      "title": "Unstaffed Stations",
+      "author": "Teha (Hebodotta"
     },
     {
       "id": "org.kohsuke.freetrain.stationary.ayase",
@@ -14909,8 +14909,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "もっともっと橋脚",
-      "author": "いっちー"
+      "title": "Even More Bridge Piers",
+      "author": "Icchi"
     },
     {
       "id": "org.kohsuke.freetrain.stationary.c915",
@@ -14919,8 +14919,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "レンガ橋脚",
-      "author": "915さん"
+      "title": "Brick Bridge Piers",
+      "author": "915"
     },
     {
       "id": "org.kohsuke.freetrain.stationary.hima",
@@ -14929,8 +14929,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "信号所",
-      "author": "暇さん"
+      "title": "Signal Boxes",
+      "author": "Hima"
     },
     {
       "id": "org.kohsuke.freetrain.structure.ayase",
@@ -14939,8 +14939,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "建物プラグイン",
-      "author": "綾瀬ヒロ"
+      "title": "Building Plugin",
+      "author": "Hiro Ayase"
     },
     {
       "id": "org.kohsuke.freetrain.structure.c915",
@@ -14949,8 +14949,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "お寺",
-      "author": "915さん"
+      "title": "Temples",
+      "author": "915"
     },
     {
       "id": "org.kohsuke.freetrain.structure.cozy",
@@ -14959,8 +14959,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "建物セット",
-      "author": "cozy@E.G.R.さん"
+      "title": "Building Set",
+      "author": "cozy@E.G.R."
     },
     {
       "id": "org.kohsuke.freetrain.structure.eshi",
@@ -14969,8 +14969,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "建物セット",
-      "author": "絵師見習いさん"
+      "title": "Building Set",
+      "author": "Eshiminarai"
     },
     {
       "id": "org.kohsuke.freetrain.structure.hima",
@@ -14979,8 +14979,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "建物セット",
-      "author": "暇さん"
+      "title": "Building Set",
+      "author": "Hima"
     },
     {
       "id": "org.kohsuke.freetrain.structure.ima",
@@ -14989,8 +14989,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "建物セット",
-      "author": "imaさん"
+      "title": "Building Set",
+      "author": "ima"
     },
     {
       "id": "org.kohsuke.freetrain.structure.miha",
@@ -14999,8 +14999,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "建物セット",
-      "author": "ミハさん"
+      "title": "Building Set",
+      "author": "Miha"
     },
     {
       "id": "org.kohsuke.freetrain.structure.nokto",
@@ -15009,8 +15009,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "建物セット",
-      "author": "noktoさん"
+      "title": "Building Set",
+      "author": "nokto"
     },
     {
       "id": "org.kohsuke.freetrain.structure.osakaCastle",
@@ -15019,8 +15019,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "大阪城",
-      "author": "477さん"
+      "title": "Osaka Castle",
+      "author": "477"
     },
     {
       "id": "org.kohsuke.freetrain.structure.others",
@@ -15029,8 +15029,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "建物セット",
-      "author": "その他の名無しさん"
+      "title": "Building Set",
+      "author": "Sonota no Nanashi"
     },
     {
       "id": "org.kohsuke.freetrain.structure.pcb",
@@ -15039,8 +15039,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "建物セット",
-      "author": "ばんかれさん"
+      "title": "Building Set",
+      "author": "Bankare"
     },
     {
       "id": "org.kohsuke.freetrain.structure.ryokounotomo",
@@ -15049,8 +15049,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "建物セット",
-      "author": "旅行の友さん"
+      "title": "Building Set",
+      "author": "Ryokounotomo"
     },
     {
       "id": "org.kohsuke.freetrain.structure.syousei",
@@ -15059,7 +15059,7 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "民家",
+      "title": "Houses",
       "author": "syousei"
     },
     {
@@ -15069,8 +15069,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "手動運転ダイヤグラム",
-      "author": "川口耕介"
+      "title": "Manual Operation Timetables",
+      "author": "Kohsuke Kawaguchi"
     },
     {
       "id": "org.kohsuke.freetrain.tc.tat",
@@ -15079,8 +15079,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "「Ａ列車で行こう」式ダイヤグラム設定",
-      "author": "川口耕介"
+      "title": "A-Train Style Timetable Settings",
+      "author": "Kohsuke Kawaguchi"
     },
     {
       "id": "org.kohsuke.freetrain.terrain.terrace",
@@ -15089,8 +15089,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "雛壇と切り通し",
-      "author": "477さん"
+      "title": "Terraces and Cuttings",
+      "author": "477"
     },
     {
       "id": "org.kohsuke.freetrain.tools.lvinspect",
@@ -15099,8 +15099,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "地価の検査ウィンドウ",
-      "author": "川口耕介"
+      "title": "Land Value Inspector Window",
+      "author": "Kohsuke Kawaguchi"
     },
     {
       "id": "org.kohsuke.freetrain.tools.terrainloader",
@@ -15109,8 +15109,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "地形ローダー",
-      "author": "川口耕介"
+      "title": "Terrain Loader",
+      "author": "Kohsuke Kawaguchi"
     },
     {
       "id": "org.kohsuke.freetrain.trains",
@@ -15119,8 +15119,8 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "基本車両キット",
-      "author": "477さん"
+      "title": "Basic Rolling Stock Kit",
+      "author": "477"
     },
     {
       "id": "org.kohsuke.freetrain.trains.colorTest",
@@ -15129,285 +15129,285 @@
         "system"
       ],
       "scope": "in-scope",
-      "title": "色試験列車",
-      "author": "川口耕介"
+      "title": "Color Test Train",
+      "author": "Kohsuke Kawaguchi"
     }
   ],
   "pluginMetadata": [
     {
       "pluginId": "system",
       "url": "/content/bundled-v2/plugins/system/metadata.json",
-      "sha256": "a8b4df16a88b7b53cfaebf804931d10f5e3f52c612191ede93324f3a27b8c282"
+      "sha256": "e1a5ea69aa945adcbcd26d599b0fe28f3d443809988fa644c1ccbbb01430a788"
     },
     {
       "pluginId": "SpeedLimit",
       "url": "/content/bundled-v2/plugins/SpeedLimit/metadata.json",
-      "sha256": "f9cd58c5b2b2ff297067427cb52dd98a013a5ce33c64e03c3b843966ebd55042"
+      "sha256": "b214f87822b46b05a0b7b21a3e1fad1ace8bd3761c263b3feb17fcfa6ae856f5"
     },
     {
       "pluginId": "foobarbazer.Mountain2",
       "url": "/content/bundled-v2/plugins/foobarbazer.Mountain2/metadata.json",
-      "sha256": "ed88dfb5a18fb087b5c5f046ae542589821932998d256f1a6c469000e883a5cd"
-    },
-    {
-      "pluginId": "jp.co.tripod.chiname.lib",
-      "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib/metadata.json",
-      "sha256": "f7c54729cd2fd3de087fc2bf4e6dd65270b471904ca37762eddf3147842aefb3"
-    },
-    {
-      "pluginId": "freetrain.online.road.cars",
-      "url": "/content/bundled-v2/original/plugins/freetrain.online.road.cars/metadata.json",
-      "sha256": "b2eb554ee7b339e37b42ccb2fc9b331c925496225a03718214a18a7ca3b18ed8"
+      "sha256": "9f1cdba0143d82677d1304b8f1aade65308b4e09ecd57671d157b9fafe4e3457"
     },
     {
       "pluginId": "jp.co.tripod.chiname.financial.bank",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.financial.bank/metadata.json",
-      "sha256": "5e444ac80c62054cedf3e34ff5ba0709c940fdecb584bf1a11c3e6eaf20cfcbd"
+      "sha256": "c1fc21522784fc816e2a51cdf10fbfd4e928d0a77a43f67ad105f4f9b30251cd"
     },
     {
       "pluginId": "jp.co.tripod.chiname.financial.stockmarket",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.financial.stockmarket/metadata.json",
-      "sha256": "146cc2a0502da4b6a3851dbd0af3b9d604603ad3253dbf2757496a6df069f915"
+      "sha256": "7614d2ea930b00846f2b0ac24b4be012ec5b218cfed032bf692952263fac80a8"
+    },
+    {
+      "pluginId": "jp.co.tripod.chiname.lib",
+      "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib/metadata.json",
+      "sha256": "7c9687d08fba8b9f63b32b33bd372ccd2629bc00f8d6d95bb46af52db7b60801"
     },
     {
       "pluginId": "jp.co.tripod.chiname.lib.fence",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.fence/metadata.json",
-      "sha256": "eaee4e4805134d373817d793e37affbe46459b4ef59975d500aea120ef239431"
+      "sha256": "71b355061101b5c4c78f06287c29d190dad4fc26bb7f348b2f8daf9f14a1035b"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.c477",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.c477/metadata.json",
-      "sha256": "67262dd2b93c4b113cb6ae8bcff0950b9541e5ed96da6652ba87b650ccf90c08"
+      "sha256": "9c0f15df57ec6f8a413e6b293a92cca72ef0997359dbeb973d9e3c69582abedc"
     },
     {
       "pluginId": "jp.co.tripod.chiname.lib.generic",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.generic/metadata.json",
-      "sha256": "f765352cbc6cebb90b1213ce40ab68ff3bea21e2f9c94a29eead0c8523f9e4cc"
+      "sha256": "70f7631b7db8d73b81ef9d4a66ecf93d14210ca010e44580eeb00944321ed241"
     },
     {
       "pluginId": "jp.co.tripod.chiname.lib.halfvoxel",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.halfvoxel/metadata.json",
-      "sha256": "930363f2723778fbeed554a8750998ee2295af1c33a09fa9f256c1a841a8f5d2"
+      "sha256": "c1a805ea5721d4897ed1bffda65b361fa7e05c68d1213c55d1ae1406359db74a"
     },
     {
       "pluginId": "jp.co.tripod.chiname.structure.hv.oldhouse",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.structure.hv.oldhouse/metadata.json",
-      "sha256": "3aebda5534c4c95caac352192e83ed070f468ed7c340d925ff30c60558db0604"
+      "sha256": "e6632e52f3fce1fba4fbe1525986f19c8724206008e2c5c0a527c2710fd6c854"
     },
     {
       "pluginId": "jp.sourceforge.freetrain-exav.plugin.tools.stationlist",
       "url": "/content/bundled-v2/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/metadata.json",
-      "sha256": "419511e3ebd79e6da7b8ec6357c5071c46981a1e4550478f6272252d6565a8e8"
+      "sha256": "9e13597bc6a49040fba27be693e11eeaba5ca1fd9c5f8bbafeffb94513d2b781"
+    },
+    {
+      "pluginId": "online.freetrain.road.cars",
+      "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/metadata.json",
+      "sha256": "1d01e9575f102c542d57a301dfea839574897a17fc78f6366c21368553b35b97"
     },
     {
       "pluginId": "org.kohsuke.freetrain.land.477",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.land.477/metadata.json",
-      "sha256": "d329a146b98d53c1aa02d004fe0269c87cc4b695df18d6dd949b84f6cdb755e4"
+      "sha256": "5da8bf69636111982d264f36fbfbba3e8d31cbed376fdaffad538ec5f88e2e80"
     },
     {
       "pluginId": "org.kohsuke.freetrain.land.bulldoze",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.land.bulldoze/metadata.json",
-      "sha256": "c071717d70808262bc7f542233d7a2911edb24806fcabc2a25516d84117dd5fb"
+      "sha256": "2bc26530bb50dc5cd53a64d29363381cb238dd9130b8d1635aa2792c38dcc22e"
     },
     {
       "pluginId": "org.kohsuke.freetrain.land.creek.eikichiya",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.land.creek.eikichiya/metadata.json",
-      "sha256": "bd2adb5a4c1603763148d98634224203a0375a0a3806f9535b79cac83ae61475"
+      "sha256": "e9217dea554101e2becd87c5be10201036b713c752ef824aec6d1bc649501a6c"
     },
     {
       "pluginId": "org.kohsuke.freetrain.land.farmland",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.land.farmland/metadata.json",
-      "sha256": "8b825e94be991006e880457b2ef4b3f5115c538988dd334c8730a1ae7c51ff47"
+      "sha256": "6dcb586239b5b733d1794a74e3481c5ac689b3e0dca38d6e02e8dcc9753960a1"
     },
     {
       "pluginId": "org.kohsuke.freetrain.land.forest",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.land.forest/metadata.json",
-      "sha256": "7b75014caa67edd92066f985738a8203693f7f0eefd5ee054232e0462f168551"
+      "sha256": "b3fc82bb4f65c199cad885e71d9497f23bb955a60a561e27a6c810a8210f1ce2"
     },
     {
       "pluginId": "org.kohsuke.freetrain.land.ricefield",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.land.ricefield/metadata.json",
-      "sha256": "357774368abf394b02f1cce6dd69d30ad77b1c7e442c2afc8713a71b347bd8b0"
+      "sha256": "1be2a3f25b677e4cad98994a36d5a0a74a36c49ae87fd0aa216cf7fd0a516d27"
     },
     {
       "pluginId": "org.kohsuke.freetrain.music",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.music/metadata.json",
-      "sha256": "a65a0f494d10c3425bc37b92625d3eefa5c8362c2f32ff1ebf704dbc37641ee0"
+      "sha256": "007cddf8544c21e41e963576bbbe85b1f237cbf6b1b885c429cfc1e7d3d5fd32"
     },
     {
       "pluginId": "org.kohsuke.freetrain.music.bell",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.music.bell/metadata.json",
-      "sha256": "24344795b1c226227f9992e5742bf388ee1a4bacbf8e78c98779ee6420df30f6"
+      "sha256": "b5423eda6003513f2d59a21308a23e4e0fc8bbac183298e2e0f9f974dd909045"
     },
     {
       "pluginId": "org.kohsuke.freetrain.rail",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.rail/metadata.json",
-      "sha256": "740f03cefa1190186c5d689a1037960b730e9befc345ceda33531d5353c1345e"
+      "sha256": "179c5963cc177e12f7aaddde559dd2c3287ffb58902024add43abf2e9efee87e"
     },
     {
       "pluginId": "org.kohsuke.freetrain.rail.electricPole",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.rail.electricPole/metadata.json",
-      "sha256": "c54db603c00a0a8ec62a8a2ff850bef4724511e75f2c41f4c62f66d9cee01ae4"
+      "sha256": "6bd53f1e6a844578468cd3b6c346442ee48fb6d6c13d8a54405aba2e6f772c35"
     },
     {
       "pluginId": "org.kohsuke.freetrain.rail.garage",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.rail.garage/metadata.json",
-      "sha256": "891d182f70e6ae3ae8075958c9aca9144bf207fc1bf39eb6efe41b32aead3649"
+      "sha256": "924d3ef24163f15c759940db1560314c8a71f1c89799e97cc7cd40c784fef90c"
     },
     {
       "pluginId": "org.kohsuke.freetrain.rail.signal",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.rail.signal/metadata.json",
-      "sha256": "6f631958fbaf2e8d811343f7dbb07dd9c5680d3246ea4100c631336f8e88269e"
+      "sha256": "e52b63a9fbf7daa90aaa7f009773ce612101c4ce4ca2afda1b103083ee725945"
     },
     {
       "pluginId": "org.kohsuke.freetrain.road.dh",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.road.dh/metadata.json",
-      "sha256": "448fa753b04816c37f6c9adb6de4f4adbbfd48fcf24929902f19aa42614cfbe7"
+      "sha256": "266a24d1f0e99cac082f3b6534f3350d08d1d5a4b686b7d6fa1c894358640a44"
     },
     {
       "pluginId": "org.kohsuke.freetrain.road.pc-9801fa",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.road.pc-9801fa/metadata.json",
-      "sha256": "4d5fd350339cac8c14f8d8dcb2e25e818cf82e70e5cf3e881908ba19d1b0f1fb"
+      "sha256": "b4378f35727ce9ec7ad2ca0b0769c06b06ed028ef8d0d89d0e148f34a8039a3b"
     },
     {
       "pluginId": "org.kohsuke.freetrain.road.syosei",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.road.syosei/metadata.json",
-      "sha256": "4beebbb94dea5daafeb7ce0a6fbb48ececda17b483d3d29ff24ffa1cf78f21a1"
+      "sha256": "d4550b709dd16dd504583a42a517f4a67701b2479463e098cd7f91969d0bf8d9"
     },
     {
       "pluginId": "org.kohsuke.freetrain.soccerStadium",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.soccerStadium/metadata.json",
-      "sha256": "e2cef27afcf0100fe3e59ba194af8e4c44aa4d21da1535e9ea8b58ba10c357a6"
+      "sha256": "8f84748d98f863b741447f7e184627691d629b44ca6e546f6628ecaf5e5ad7ae"
     },
     {
       "pluginId": "org.kohsuke.freetrain.station",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.station/metadata.json",
-      "sha256": "5fa06c043f00ef6ecb47eb46d71b7575da8b8290dd010d9a2d45cf4a142c4350"
+      "sha256": "95d30bc187d59df012626c81386ee05cd053dd5fb99bfd7de30cd591ffd588c4"
     },
     {
       "pluginId": "org.kohsuke.freetrain.station.qra",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.station.qra/metadata.json",
-      "sha256": "2f3fc556075e3b9a92942a1c2313c47401dfaa69f07b380108ba49481ead992d"
+      "sha256": "35fcc70cb95f32840add37d8e79c6697422454f50f5cd3e1eec5286f4cb97921"
     },
     {
       "pluginId": "org.kohsuke.freetrain.station.teha",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.station.teha/metadata.json",
-      "sha256": "09131bcaead5c1b5c174d044210c5d63504ea98281845fb398bdd9a8af8b4518"
+      "sha256": "51c7d45b43a872c1feb4df0b029a6036dc965e8c8092812e7c71278262a10615"
     },
     {
       "pluginId": "org.kohsuke.freetrain.stationary.ayase",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.stationary.ayase/metadata.json",
-      "sha256": "57c04ffcd5d146127268173549b7283b3f3de46b697ba8781b6eb469e7723c77"
+      "sha256": "9d3a5d1394ce7d3adf6821e785397647d09516876a43c3d74e72268020a7b383"
     },
     {
       "pluginId": "org.kohsuke.freetrain.stationary.c915",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.stationary.c915/metadata.json",
-      "sha256": "7868f473bdc4338c55c332e716ed32dd3a80cba241fe092cb70f8f8d85344d57"
+      "sha256": "c3db7b56b0a2f460f6e4bda8126846dff4f72d853f68e70e67c92bb4437a3cab"
     },
     {
       "pluginId": "org.kohsuke.freetrain.stationary.hima",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.stationary.hima/metadata.json",
-      "sha256": "598b59ef0bf88b12f0f6ad0642be2a0d2be254de5ddd223966a052a2030b56f0"
+      "sha256": "135c087867a23dc801b39c263be69cd2460a39759d1c44f85c723f03b7e976e0"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.ayase",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.ayase/metadata.json",
-      "sha256": "7ee1d251d6559a08681b2a11ef80afa507345f5c31f2c59e45a938160412d225"
+      "sha256": "f05880f6ad0c2d8ccb2cd1a8423770fc3ad0c4badf81f003434575d8c07af560"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.c915",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.c915/metadata.json",
-      "sha256": "806fb3725a2065d5027aab0f12aa1d0f94af3b1f75533fa7d419bf5d61ee0321"
+      "sha256": "57f351148204f9947cec85477dc8f24eb1ede146bdf3f833ba1073a0deb3e4d8"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.cozy",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.cozy/metadata.json",
-      "sha256": "b1bafbe94bd2d7fdce7d72a3f10bdff691ff4f4c8772c28b41ae6af33953e8e3"
+      "sha256": "2de4ae26f97a3a6e1c329e3178cafa5aeb8ff6b632ae391c0b52f5e7c57aa755"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.eshi",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.eshi/metadata.json",
-      "sha256": "b4c7bb450ba61271744516c1ea1032108983e7506a95e4d8ed79ba58534d2c32"
+      "sha256": "533815ae39a1d6d60404cbee8848168797603d09a417f55f8f272c205cb5338b"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.hima",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.hima/metadata.json",
-      "sha256": "34522202083d9e2d26a3a8d3aa86ceff2086b0d43b16c7a5fe17d7b1057eb0e8"
+      "sha256": "d737bf2f3542a7734ca9bcc16376bd3d7863af2596518071c3b0cc42d29aabdc"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.ima",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.ima/metadata.json",
-      "sha256": "1b534453e304518dcc44d038112cc03f48eed547d865745048a50a5849ea8add"
+      "sha256": "7dd5eebbb1c3bcdd48d6bb4920057bbc2dd473eddc97afa917f35fb7e41d4500"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.miha",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.miha/metadata.json",
-      "sha256": "7ae8697b35eea0cc9ea7717a4663361c6b72289a86251d73a868cc18ef16bc6e"
+      "sha256": "cc32900c146cb2850067859246682d1c6e73a5ffc12ccf992aac06303f339779"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.nokto",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.nokto/metadata.json",
-      "sha256": "818893bf1c505e1fcb284f1bb0de720f056c1d552f046ee83ccfe4e78eff4822"
+      "sha256": "280ee3f0b56d0b37b799f51b43bf9f9026970006fec8402cd70a8c688140ad73"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.osakaCastle",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.osakaCastle/metadata.json",
-      "sha256": "cfa6f186411b0b12a9887daa4050687cc0724528a386a5f37f4b59557716b582"
+      "sha256": "b718cc0650fae04aa1c90b3dabf4cb455c2c0b467e204870a146b41c1cebb5d0"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.others",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.others/metadata.json",
-      "sha256": "3906de0f0ef85d650c48a5b48bc43ef0eae6523bea21ce6b9a55b915c79c1126"
+      "sha256": "3d1a6231d1263ab7edd9cdab2a2028943bcaab776fe45d0013b10dc3be985451"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.pcb",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.pcb/metadata.json",
-      "sha256": "7568ead95b4a108d63993695232c46bdcf6bbdcd2349f04bd5e090d643e9d87f"
+      "sha256": "b4ce7305a94c65192db2386da07586c2d61e94b2900d32e4ecdfeb5a8f89aef2"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.ryokounotomo",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.ryokounotomo/metadata.json",
-      "sha256": "30e2cac3ed2a6465b910ed85f9f891c2bcab92692296c854d9e3821751f35b5b"
+      "sha256": "a05620e2b60b1e3e5890ebd94f0987354652ad225e0450abcdf1e9965d2b861b"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.syousei",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.syousei/metadata.json",
-      "sha256": "556905e8c535ec18b55393d048ec40a5c1ba1474c44a4277978af590b78b2013"
+      "sha256": "a689a3e9b57c21718639590e14141853d6a1cbfb578781429a44e16897d0d7ac"
     },
     {
       "pluginId": "org.kohsuke.freetrain.tc.manual",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.tc.manual/metadata.json",
-      "sha256": "131b75966eff8ca5edbb804d752390028dcb22450c066e256ad07d59aaa08897"
+      "sha256": "8493ae9043b44c3da16ed8c0ce184face4a17b6a355bc1e60595af11e9bfafdf"
     },
     {
       "pluginId": "org.kohsuke.freetrain.tc.tat",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.tc.tat/metadata.json",
-      "sha256": "b13e0b6cab4df78942627b0cd4e62eff8b56897b832ed0ac7b883ae355ac8549"
+      "sha256": "d6e3e6bcd3d55d89d6b49b7751d523419fa0aef243d1fdadeefd835ef352e4a8"
     },
     {
       "pluginId": "org.kohsuke.freetrain.terrain.terrace",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.terrain.terrace/metadata.json",
-      "sha256": "a1ace8d0f5005591e9c4f6ce00ede56d8053e7274d8c319d49db7384c8c66b56"
+      "sha256": "6b4224097d8840c17eb13f92674f1c9efddd6d5a84696eb8a73200f24ae486e2"
     },
     {
       "pluginId": "org.kohsuke.freetrain.tools.lvinspect",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.tools.lvinspect/metadata.json",
-      "sha256": "e1bc12606224aa20405b721973fafcbf0a32302ab2e04c96011c67e5bb75fd7c"
+      "sha256": "59403f7d97e4059bb1337c34d65a951faca3e0dc22a551d3b848c6e85d920f3d"
     },
     {
       "pluginId": "org.kohsuke.freetrain.tools.terrainloader",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.tools.terrainloader/metadata.json",
-      "sha256": "771646b72f67e5abd2e0078c89b36a58ecfb8d026c45c9ab607fa117c434d64f"
+      "sha256": "310540a8dba1dff0ba78c83e02005b37e855b60d6ae13c60a50c6ab71fea5ac4"
     },
     {
       "pluginId": "org.kohsuke.freetrain.trains",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.trains/metadata.json",
-      "sha256": "934a53a51bb4e1c8a49c2d4611c6b981cd16584e576b6f83ed9811667bb74573"
+      "sha256": "8d5b3973c52b397fb1e068050c761870af9a7bad62d5782a9a75194890c72c07"
     },
     {
       "pluginId": "org.kohsuke.freetrain.trains.colorTest",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.trains.colorTest/metadata.json",
-      "sha256": "7b74175cfd3021e13925473f8384437658a81a1e1a3dbaacd51e12582ac6d8ed"
+      "sha256": "611b45524c87de3aba20b9aa55f928982a01c8068bb0a17db98a87b1a0bfbfdd"
     }
   ],
   "contributions": [
@@ -15676,192 +15676,6 @@
       "coverageId": "exav-883cf7d-trunk:contribution:foobarbazer.Mountain2:0:{67F02513-0FAE-49ec-8821-B1B90928B053}"
     },
     {
-      "id": "{3773CA2C-11B5-4DCC-C477-2296E9EBEBA7}",
-      "pluginId": "jp.co.tripod.chiname.lib",
-      "sourcePath": "trunk/plugins/jp.co.tripod.chiname.lib/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.lib:1:{3773CA2C-11B5-4DCC-C477-2296E9EBEBA7}"
-    },
-    {
-      "id": "{BFC035E9-8B0E-41D6-C477-72F99D820290}",
-      "pluginId": "jp.co.tripod.chiname.lib",
-      "sourcePath": "trunk/plugins/jp.co.tripod.chiname.lib/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.lib:3:{BFC035E9-8B0E-41D6-C477-72F99D820290}"
-    },
-    {
-      "id": "{5D0E3F0C-8C55-5B0E-9A4E-2C1A7E6D3B10}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:0:{5D0E3F0C-8C55-5B0E-9A4E-2C1A7E6D3B10}"
-    },
-    {
-      "id": "{A0DBA150-FC4E-5E1D-861C-2D0C47CB0DBC}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:1:{A0DBA150-FC4E-5E1D-861C-2D0C47CB0DBC}"
-    },
-    {
-      "id": "{1A428342-CD44-58E5-B589-6746C7BB3B60}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:2:{1A428342-CD44-58E5-B589-6746C7BB3B60}"
-    },
-    {
-      "id": "{843FA32C-40F7-5751-ACF9-CCB3EC406283}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:3:{843FA32C-40F7-5751-ACF9-CCB3EC406283}"
-    },
-    {
-      "id": "{47BF70AE-6BF3-51DE-A157-2100A3C4A43B}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:4:{47BF70AE-6BF3-51DE-A157-2100A3C4A43B}"
-    },
-    {
-      "id": "{BB815780-81F5-560C-B69D-A106683BE098}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:5:{BB815780-81F5-560C-B69D-A106683BE098}"
-    },
-    {
-      "id": "{F3761CC5-7387-598E-9AC8-EEC98337FBC1}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:6:{F3761CC5-7387-598E-9AC8-EEC98337FBC1}"
-    },
-    {
-      "id": "{F4C89DC9-F0A2-5253-991F-53331CF76310}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:7:{F4C89DC9-F0A2-5253-991F-53331CF76310}"
-    },
-    {
-      "id": "{48E3C5F6-C83A-5497-AEDA-081CC11C28D9}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:8:{48E3C5F6-C83A-5497-AEDA-081CC11C28D9}"
-    },
-    {
-      "id": "{A7A8B907-607C-5261-A3AA-2E27094E5994}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:9:{A7A8B907-607C-5261-A3AA-2E27094E5994}"
-    },
-    {
-      "id": "{D1F80AC6-C15F-5294-8BEB-6CD420DF82B8}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:10:{D1F80AC6-C15F-5294-8BEB-6CD420DF82B8}"
-    },
-    {
-      "id": "{002FDA1A-B70F-5E5E-970E-E4DFC8B0DC35}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:11:{002FDA1A-B70F-5E5E-970E-E4DFC8B0DC35}"
-    },
-    {
-      "id": "{E26D9EB8-914C-5B6A-AEC0-BD35D57C7414}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:12:{E26D9EB8-914C-5B6A-AEC0-BD35D57C7414}"
-    },
-    {
-      "id": "{0A073655-7B46-5E1A-95EC-C0B698EC0ACB}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:13:{0A073655-7B46-5E1A-95EC-C0B698EC0ACB}"
-    },
-    {
-      "id": "{AFE12D66-9B54-5791-AF62-70F52CF7CAA6}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:14:{AFE12D66-9B54-5791-AF62-70F52CF7CAA6}"
-    },
-    {
-      "id": "{E7DD035F-8112-5939-857E-45C884B2289F}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:15:{E7DD035F-8112-5939-857E-45C884B2289F}"
-    },
-    {
-      "id": "{02A43C66-7871-5A06-8E1D-B9BB34CBFBC5}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:16:{02A43C66-7871-5A06-8E1D-B9BB34CBFBC5}"
-    },
-    {
-      "id": "{2B3759BF-0363-50AF-BBC9-AAE03420F741}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:17:{2B3759BF-0363-50AF-BBC9-AAE03420F741}"
-    },
-    {
-      "id": "{18E0EBE3-0FD2-50CB-9191-F51A7B225E8D}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:18:{18E0EBE3-0FD2-50CB-9191-F51A7B225E8D}"
-    },
-    {
-      "id": "{E1A815EF-E14B-502C-927A-E2A7DF5FD7D8}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:19:{E1A815EF-E14B-502C-927A-E2A7DF5FD7D8}"
-    },
-    {
-      "id": "{205F76BD-6450-569E-8F47-C23D7C7BF4E1}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:20:{205F76BD-6450-569E-8F47-C23D7C7BF4E1}"
-    },
-    {
-      "id": "{1144F1AC-D395-5E25-A30C-9384668CFDD3}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:21:{1144F1AC-D395-5E25-A30C-9384668CFDD3}"
-    },
-    {
-      "id": "{E9188F8F-4118-5D10-9E10-3A7F0915FA54}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:22:{E9188F8F-4118-5D10-9E10-3A7F0915FA54}"
-    },
-    {
-      "id": "{946FC308-0438-53AC-ACDA-88702C37FD4F}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:23:{946FC308-0438-53AC-ACDA-88702C37FD4F}"
-    },
-    {
-      "id": "{7980CB06-0A75-5300-9EE8-BA2ABF1C7D27}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:24:{7980CB06-0A75-5300-9EE8-BA2ABF1C7D27}"
-    },
-    {
-      "id": "{C7582C4B-FD25-5B02-98B0-E77C1B919490}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:25:{C7582C4B-FD25-5B02-98B0-E77C1B919490}"
-    },
-    {
-      "id": "{8F8E24AB-5774-5EAE-BC1E-0FC825FAA967}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:26:{8F8E24AB-5774-5EAE-BC1E-0FC825FAA967}"
-    },
-    {
-      "id": "{407B5C63-91EC-53E2-A61A-5E1BB97E7C2A}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:27:{407B5C63-91EC-53E2-A61A-5E1BB97E7C2A}"
-    },
-    {
-      "id": "{5CB3C3E7-2194-524E-8434-53692630C72D}",
-      "pluginId": "freetrain.online.road.cars",
-      "sourcePath": "original/plugins/freetrain.online.road.cars/plugin.xml",
-      "coverageId": "original:contribution:freetrain.online.road.cars:28:{5CB3C3E7-2194-524E-8434-53692630C72D}"
-    },
-    {
       "id": "{8254AA45-A93B-4989-C477-3D3BD31F7A8D}",
       "pluginId": "jp.co.tripod.chiname.financial.bank",
       "sourcePath": "trunk/plugins/jp.co.tripod.chiname.financial.bank/plugin.xml",
@@ -15884,6 +15698,18 @@
       "pluginId": "jp.co.tripod.chiname.financial.stockmarket",
       "sourcePath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/plugin.xml",
       "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.financial.stockmarket:1:{7DA77890-54E8-43EB-C477-F9B7C7F6F31C}"
+    },
+    {
+      "id": "{3773CA2C-11B5-4DCC-C477-2296E9EBEBA7}",
+      "pluginId": "jp.co.tripod.chiname.lib",
+      "sourcePath": "trunk/plugins/jp.co.tripod.chiname.lib/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.lib:1:{3773CA2C-11B5-4DCC-C477-2296E9EBEBA7}"
+    },
+    {
+      "id": "{BFC035E9-8B0E-41D6-C477-72F99D820290}",
+      "pluginId": "jp.co.tripod.chiname.lib",
+      "sourcePath": "trunk/plugins/jp.co.tripod.chiname.lib/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.lib:3:{BFC035E9-8B0E-41D6-C477-72F99D820290}"
     },
     {
       "id": "{01E8916B-4691-4618-C477-92F80E6AE3EF}",
@@ -16508,6 +16334,180 @@
       "pluginId": "jp.sourceforge.freetrain-exav.plugin.tools.stationlist",
       "sourcePath": "trunk/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/plugin.xml",
       "coverageId": "exav-883cf7d-trunk:contribution:jp.sourceforge.freetrain-exav.plugin.tools.stationlist:0:{6DC3BD54-6282-4522-A157-C4E15FFF21CE}"
+    },
+    {
+      "id": "{5D0E3F0C-8C55-5B0E-9A4E-2C1A7E6D3B10}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:0:{5D0E3F0C-8C55-5B0E-9A4E-2C1A7E6D3B10}"
+    },
+    {
+      "id": "{A0DBA150-FC4E-5E1D-861C-2D0C47CB0DBC}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:1:{A0DBA150-FC4E-5E1D-861C-2D0C47CB0DBC}"
+    },
+    {
+      "id": "{1A428342-CD44-58E5-B589-6746C7BB3B60}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:2:{1A428342-CD44-58E5-B589-6746C7BB3B60}"
+    },
+    {
+      "id": "{843FA32C-40F7-5751-ACF9-CCB3EC406283}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:3:{843FA32C-40F7-5751-ACF9-CCB3EC406283}"
+    },
+    {
+      "id": "{47BF70AE-6BF3-51DE-A157-2100A3C4A43B}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:4:{47BF70AE-6BF3-51DE-A157-2100A3C4A43B}"
+    },
+    {
+      "id": "{BB815780-81F5-560C-B69D-A106683BE098}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:5:{BB815780-81F5-560C-B69D-A106683BE098}"
+    },
+    {
+      "id": "{F3761CC5-7387-598E-9AC8-EEC98337FBC1}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:6:{F3761CC5-7387-598E-9AC8-EEC98337FBC1}"
+    },
+    {
+      "id": "{F4C89DC9-F0A2-5253-991F-53331CF76310}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:7:{F4C89DC9-F0A2-5253-991F-53331CF76310}"
+    },
+    {
+      "id": "{48E3C5F6-C83A-5497-AEDA-081CC11C28D9}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:8:{48E3C5F6-C83A-5497-AEDA-081CC11C28D9}"
+    },
+    {
+      "id": "{A7A8B907-607C-5261-A3AA-2E27094E5994}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:9:{A7A8B907-607C-5261-A3AA-2E27094E5994}"
+    },
+    {
+      "id": "{D1F80AC6-C15F-5294-8BEB-6CD420DF82B8}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:10:{D1F80AC6-C15F-5294-8BEB-6CD420DF82B8}"
+    },
+    {
+      "id": "{002FDA1A-B70F-5E5E-970E-E4DFC8B0DC35}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:11:{002FDA1A-B70F-5E5E-970E-E4DFC8B0DC35}"
+    },
+    {
+      "id": "{E26D9EB8-914C-5B6A-AEC0-BD35D57C7414}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:12:{E26D9EB8-914C-5B6A-AEC0-BD35D57C7414}"
+    },
+    {
+      "id": "{0A073655-7B46-5E1A-95EC-C0B698EC0ACB}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:13:{0A073655-7B46-5E1A-95EC-C0B698EC0ACB}"
+    },
+    {
+      "id": "{AFE12D66-9B54-5791-AF62-70F52CF7CAA6}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:14:{AFE12D66-9B54-5791-AF62-70F52CF7CAA6}"
+    },
+    {
+      "id": "{E7DD035F-8112-5939-857E-45C884B2289F}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:15:{E7DD035F-8112-5939-857E-45C884B2289F}"
+    },
+    {
+      "id": "{02A43C66-7871-5A06-8E1D-B9BB34CBFBC5}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:16:{02A43C66-7871-5A06-8E1D-B9BB34CBFBC5}"
+    },
+    {
+      "id": "{2B3759BF-0363-50AF-BBC9-AAE03420F741}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:17:{2B3759BF-0363-50AF-BBC9-AAE03420F741}"
+    },
+    {
+      "id": "{18E0EBE3-0FD2-50CB-9191-F51A7B225E8D}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:18:{18E0EBE3-0FD2-50CB-9191-F51A7B225E8D}"
+    },
+    {
+      "id": "{E1A815EF-E14B-502C-927A-E2A7DF5FD7D8}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:19:{E1A815EF-E14B-502C-927A-E2A7DF5FD7D8}"
+    },
+    {
+      "id": "{205F76BD-6450-569E-8F47-C23D7C7BF4E1}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:20:{205F76BD-6450-569E-8F47-C23D7C7BF4E1}"
+    },
+    {
+      "id": "{1144F1AC-D395-5E25-A30C-9384668CFDD3}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:21:{1144F1AC-D395-5E25-A30C-9384668CFDD3}"
+    },
+    {
+      "id": "{E9188F8F-4118-5D10-9E10-3A7F0915FA54}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:22:{E9188F8F-4118-5D10-9E10-3A7F0915FA54}"
+    },
+    {
+      "id": "{946FC308-0438-53AC-ACDA-88702C37FD4F}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:23:{946FC308-0438-53AC-ACDA-88702C37FD4F}"
+    },
+    {
+      "id": "{7980CB06-0A75-5300-9EE8-BA2ABF1C7D27}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:24:{7980CB06-0A75-5300-9EE8-BA2ABF1C7D27}"
+    },
+    {
+      "id": "{C7582C4B-FD25-5B02-98B0-E77C1B919490}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:25:{C7582C4B-FD25-5B02-98B0-E77C1B919490}"
+    },
+    {
+      "id": "{8F8E24AB-5774-5EAE-BC1E-0FC825FAA967}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:26:{8F8E24AB-5774-5EAE-BC1E-0FC825FAA967}"
+    },
+    {
+      "id": "{407B5C63-91EC-53E2-A61A-5E1BB97E7C2A}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:27:{407B5C63-91EC-53E2-A61A-5E1BB97E7C2A}"
+    },
+    {
+      "id": "{5CB3C3E7-2194-524E-8434-53692630C72D}",
+      "pluginId": "online.freetrain.road.cars",
+      "sourcePath": "original/plugins/online.freetrain.road.cars/plugin.xml",
+      "coverageId": "original:contribution:online.freetrain.road.cars:28:{5CB3C3E7-2194-524E-8434-53692630C72D}"
     },
     {
       "id": "{5981B3EA-5CCF-4DB2-94DC-B7EC854987D7}",
@@ -18300,7 +18300,7 @@
     "policy": "Port-original content authored for FreeTrain Online; not part of the pinned ExAV source.",
     "plugins": [
       {
-        "id": "freetrain.online.road.cars",
+        "id": "online.freetrain.road.cars",
         "generator": "scripts/road-cars-art.py",
         "author": "FreeTrain Online contributors←C477@2両目",
         "license": "LGPL-2.1-or-later",
@@ -18309,13 +18309,13 @@
     ],
     "files": [
       {
-        "path": "original/plugins/freetrain.online.road.cars/plugin.xml",
-        "sha256": "45edd2f73b7d4cae57b6561022790147b4c151bb6da9195d6887ba670e655b26",
-        "bytes": 76967,
+        "path": "original/plugins/online.freetrain.road.cars/plugin.xml",
+        "sha256": "f571101f556f0dea60b4a3a4927bf9c60d0dc6ce3c887639667b6c513b22bc8f",
+        "bytes": 81134,
         "generator": "scripts/road-cars-art.py"
       },
       {
-        "path": "original/plugins/freetrain.online.road.cars/cars.png",
+        "path": "original/plugins/online.freetrain.road.cars/cars.png",
         "sha256": "73743b3b0cfc4563725bf93f3067961e5405eaf84dec1eeb4dcf4e4f0489fbc1",
         "bytes": 5482,
         "generator": "scripts/road-cars-art.py"

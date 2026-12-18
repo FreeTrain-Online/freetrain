@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "建物セット",
-    "author": "C477@ニ両目"
+    "title": "Building Set",
+    "author": "C477@2-ryome"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -131,10 +131,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
       "sourceSha256": "ceeeec90a9cf0113dd309774800a252c3a49a3efd205856ccbaf238c97284db7",
-      "sha256": "392bcd64b4d851a12e567fab1601bcad46ac0b1c5c8a6f4dcc56a7951404be9d",
-      "bytes": 32591,
+      "sha256": "37ef44f87e3ef8e3b200d6429a1076912547e74bea009466faab629c932ce132",
+      "bytes": 39928,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "2750cadd1b3c0ca6f126cfa2a98915f40e48699e6fbb1fc519af574713ef3c84"
+      "expandedSha256": "ef36a73ff9cc0da5381b90c9b345d557a1cb0f2f5d6ee5a067d6ef5069f6ef8a"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.c477/store_m01.bmp",
@@ -201,13 +201,13 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "コンビニ",
+            "text": "Convenience store",
             "children": []
           },
           {
             "tag": "name",
             "attributes": {},
-            "text": "セブンイレブン",
+            "text": "7-Eleven",
             "children": []
           },
           {
@@ -320,7 +320,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "老舗百貨店",
+            "text": "Old-fashioned department store",
             "children": []
           },
           {
@@ -433,7 +433,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "分譲マンション",
+            "text": "Condominium",
             "children": []
           },
           {
@@ -546,7 +546,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "分譲住宅一戸建て",
+            "text": "Detached house",
             "children": []
           },
           {
@@ -723,7 +723,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "中層雑居オフィスビル",
+            "text": "Mid-rise mixed-use office building",
             "children": []
           },
           {
@@ -844,7 +844,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "中層雑居オフィスビル",
+            "text": "Mid-rise mixed-use office building",
             "children": []
           },
           {
@@ -965,7 +965,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "中層雑居オフィスビル",
+            "text": "Mid-rise mixed-use office building",
             "children": []
           },
           {
@@ -1086,7 +1086,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "中層雑居オフィスビル",
+            "text": "Mid-rise mixed-use office building",
             "children": []
           },
           {
@@ -1207,7 +1207,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "中層雑居オフィスビル",
+            "text": "Mid-rise mixed-use office building",
             "children": []
           },
           {
@@ -1328,7 +1328,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "中層雑居オフィスビル",
+            "text": "Mid-rise mixed-use office building",
             "children": []
           },
           {
@@ -1449,7 +1449,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "中層雑居オフィスビル",
+            "text": "Mid-rise mixed-use office building",
             "children": []
           },
           {
@@ -1570,7 +1570,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "中層雑居オフィスビル",
+            "text": "Mid-rise mixed-use office building",
             "children": []
           },
           {
@@ -1737,7 +1737,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(A)",
+            "text": "Office building (A)",
             "children": []
           },
           {
@@ -1943,7 +1943,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(A)",
+            "text": "Office building (A)",
             "children": []
           },
           {
@@ -2149,7 +2149,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(A)",
+            "text": "Office building (A)",
             "children": []
           },
           {
@@ -2355,7 +2355,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(A)",
+            "text": "Office building (A)",
             "children": []
           },
           {
@@ -2607,7 +2607,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(ヘリポート付)",
+            "text": "Office building with heliport",
             "children": []
           },
           {
@@ -2759,7 +2759,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(ヘリポート付)",
+            "text": "Office building with heliport",
             "children": []
           },
           {
@@ -2967,7 +2967,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "新宿三井ビル",
+            "text": "Shinjuku Mitsui Building",
             "children": []
           },
           {
@@ -3155,7 +3155,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "新宿三井ビル",
+            "text": "Shinjuku Mitsui Building",
             "children": []
           },
           {
@@ -3344,7 +3344,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "新宿三井ビル",
+            "text": "Shinjuku Mitsui Building",
             "children": []
           },
           {
@@ -3533,7 +3533,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "新宿三井ビル",
+            "text": "Shinjuku Mitsui Building",
             "children": []
           },
           {
@@ -3767,7 +3767,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "新宿住友ビル",
+            "text": "Shinjuku Sumitomo Building",
             "children": []
           },
           {
@@ -4009,7 +4009,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "新宿住友ビル",
+            "text": "Shinjuku Sumitomo Building",
             "children": []
           },
           {
@@ -4252,7 +4252,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "新宿住友ビル",
+            "text": "Shinjuku Sumitomo Building",
             "children": []
           },
           {
@@ -4494,7 +4494,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "新宿住友ビル",
+            "text": "Shinjuku Sumitomo Building",
             "children": []
           },
           {
@@ -4736,7 +4736,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "新宿住友ビル",
+            "text": "Shinjuku Sumitomo Building",
             "children": []
           },
           {
@@ -4978,7 +4978,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "新宿住友ビル",
+            "text": "Shinjuku Sumitomo Building",
             "children": []
           },
           {
@@ -5221,7 +5221,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "新宿住友ビル",
+            "text": "Shinjuku Sumitomo Building",
             "children": []
           },
           {
@@ -5463,7 +5463,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "新宿住友ビル",
+            "text": "Shinjuku Sumitomo Building",
             "children": []
           },
           {
@@ -5705,7 +5705,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "新宿住友ビル",
+            "text": "Shinjuku Sumitomo Building",
             "children": []
           },
           {
@@ -5947,7 +5947,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "新宿住友ビル",
+            "text": "Shinjuku Sumitomo Building",
             "children": []
           },
           {
@@ -6190,7 +6190,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "新宿住友ビル",
+            "text": "Shinjuku Sumitomo Building",
             "children": []
           },
           {
@@ -6432,7 +6432,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "新宿住友ビル",
+            "text": "Shinjuku Sumitomo Building",
             "children": []
           },
           {
@@ -6720,7 +6720,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "小規模雑居ビル",
+            "text": "Small mixed-use building",
             "children": []
           },
           {
@@ -6872,7 +6872,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "小規模雑居ビル",
+            "text": "Small mixed-use building",
             "children": []
           },
           {
@@ -7070,7 +7070,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "小規模雑居ビル",
+            "text": "Small mixed-use building",
             "children": []
           },
           {
@@ -7222,7 +7222,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "小規模雑居ビル",
+            "text": "Small mixed-use building",
             "children": []
           },
           {
@@ -7430,7 +7430,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "小規模雑居ビル",
+            "text": "Small mixed-use building",
             "children": []
           },
           {
@@ -7582,7 +7582,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "小規模雑居ビル",
+            "text": "Small mixed-use building",
             "children": []
           },
           {
@@ -7734,7 +7734,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(A)",
+            "text": "Office building (A)",
             "children": []
           },
           {
@@ -7940,7 +7940,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(A)",
+            "text": "Office building (A)",
             "children": []
           },
           {
@@ -8146,7 +8146,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(A)",
+            "text": "Office building (A)",
             "children": []
           },
           {
@@ -8352,7 +8352,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(A)",
+            "text": "Office building (A)",
             "children": []
           },
           {
@@ -8558,7 +8558,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(A)",
+            "text": "Office building (A)",
             "children": []
           },
           {
@@ -8764,7 +8764,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(A)",
+            "text": "Office building (A)",
             "children": []
           },
           {
@@ -8970,7 +8970,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(A)",
+            "text": "Office building (A)",
             "children": []
           },
           {
@@ -9176,7 +9176,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(A)",
+            "text": "Office building (A)",
             "children": []
           },
           {

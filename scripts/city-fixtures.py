@@ -499,7 +499,7 @@ def art(i, source_root=None):
         raw=subprocess.check_output(['git','-C',str(source_root),'show',
              read('city-review.json')['authority']['revision']+':trunk/'+i['path']])
     else:
-        path=ROOT/'content/bundled-v2/source/trunk'/i['path']
+        path=(ROOT/i['path'] if i['path'].startswith('plugins/') else ROOT/'content/bundled-v2/source/trunk'/i['path'])
         require(path.is_file(),'Missing pinned resource: '+i['path'])
         raw=path.read_bytes()
     require(hashlib.sha256(raw).hexdigest()==i['sourceSha256'],'Raw art hash drift')

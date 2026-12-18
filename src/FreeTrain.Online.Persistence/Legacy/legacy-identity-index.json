@@ -12,7 +12,7 @@
 "plugins": [
 ["bundled", "SpeedLimit", "速度制限モジュール", "nanashi"],
 ["bundled", "foobarbazer.Mountain2", "地形操作２", "foobar"],
-["bundled", "freetrain.online.road.cars", "自動車", "FreeTrain Online contributors←C477@2両目"],
+["bundled", "online.freetrain.road.cars", "自動車", "FreeTrain Online contributors←C477@2両目"],
 ["bundled", "jp.co.tripod.chiname.financial.bank", "銀行モジュール", "C477@2両目"],
 ["bundled", "jp.co.tripod.chiname.financial.stockmarket", "株取引モジュール", "C477@2両目"],
 ["bundled", "jp.co.tripod.chiname.lib", "横断歩道", "C477@2両目"],

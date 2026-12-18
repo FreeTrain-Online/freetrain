@@ -18,10 +18,10 @@ which bytes were used; it does not replace the plugin's source or credits.
 This change implements that recommendation:
 
 ```text
+plugins/org.kohsuke.freetrain.structure.c477/
+  plugin.xml
+  bldgVH01.bmp
 content/bundled-v2/
-  source/trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml
-  source/trunk/plugins/org.kohsuke.freetrain.structure.c477/bldgVH01.bmp
-  expanded/trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml
   source-index.json
   review.json
 web/public/content/bundled-v2/

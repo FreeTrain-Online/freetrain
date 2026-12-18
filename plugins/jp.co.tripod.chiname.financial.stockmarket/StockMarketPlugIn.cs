@@ -27,8 +27,7 @@ namespace freetrain.finance.stock
 
 		public override void mergeMenu( MainMenu containerMenu ) {
 			MenuItem item = new MenuItem();
-			item.Text = "Stock Market";
-			//! item.Text = "è¨¼åˆ¸ä¼šç¤¾";
+			item.Text = "ØŒ”‰ïĞ";
 			item.Click += new System.EventHandler(onClick);
 
 			containerMenu.MenuItems[1].MenuItems.Add(item);

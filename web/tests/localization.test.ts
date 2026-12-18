@@ -3,8 +3,8 @@ import { locales, resolveLocale, negotiateLocale, interpolate, pluralMessage } f
 import { matchLocale } from '../src/lib/locale-matching.ts';
 import { checkLocales, validateGlossary, validateMessages, type GlossaryTerm } from '../scripts/check-locales.ts';
 import glossary from '../src/locales/glossary.json' with { type: 'json' };
-import { bundledLocalization, contentText } from '../src/lib/content-localization.ts';
-import { bundledPluginLocalization, pluginText } from '../src/lib/plugin-localization.ts';
+import { contentText } from '../src/lib/content-localization.ts';
+import { pluginText } from '../src/lib/plugin-localization.ts';
 import { objectOrigin } from '../src/lib/object-provenance.ts';
 import type { RenderCatalog } from '../src/lib/content-recipes.ts';
 
@@ -48,30 +48,26 @@ Deno.test('plural rules accommodate languages with more categories than English'
   const forms={one:'one {count}',few:'few {count}',many:'many {count}',other:'other {count}'};
   assert.equal(pluralMessage('pl',forms,2),'few 2');assert.equal(pluralMessage('pl',forms,5),'many 5');
 });
-Deno.test('pack-local presentation falls back for missing languages, changed identities, source text and drafts', () => {
-  const entry = Object.values(bundledLocalization.entries).find(e => e.originalText === '開拓')!;
-  const pack = {packId:bundledLocalization.packId, source:{revision:bundledLocalization.sourceRevision}};
-  const target = {pluginId:entry.pluginId,id:entry.contributionId};
-  const translated = (locale:string, original=entry.originalText) => contentText(bundledLocalization,pack,target,'name',original,locale);
+Deno.test('embedded presentation falls back for missing languages and changed source text', async () => {
+  const catalog: RenderCatalog = JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json', import.meta.url)));
+  const target = {pluginId:'org.kohsuke.freetrain.music',id:'{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}'};
+  const translated = (locale:string, original='Pioneering') => contentText(catalog,target,'name',original,locale);
   assert.equal(translated('en-GB'), 'Pioneering');
-  assert.equal(translated('ja-JP'), '開拓'); assert.equal(translated('sv-SE'), '開拓');
-  assert.equal(translated('en','変更'), '変更');
-  assert.equal(contentText(bundledLocalization,{...pack,packId:'optional'},target,'name','開拓','en'), '開拓');
-  assert.equal(contentText(bundledLocalization,{...pack,source:{revision:'changed'}},target,'name','開拓','en'), '開拓');
-  const draft=structuredClone(bundledLocalization);
-  draft.locales.en.entries[`${target.pluginId}/${target.id}/name`].status='draft';
-  assert.equal(contentText(draft,pack,target,'name','開拓','en'),'開拓');
+  assert.equal(translated('ja-JP'), '開拓'); assert.equal(translated('sv-SE'), 'Pioneering');
+  assert.equal(translated('ja','Changed'), 'Changed');
+  const empty = {...catalog,localizations:{}};
+  assert.equal(contentText(empty,target,'name','Pioneering','ja'), 'Pioneering');
 });
 
-Deno.test('plugin titles and authors localize by owning plugin, retaining Japanese and Latin names', async () => {
+Deno.test('plugin titles and authors localize by owning plugin, retaining English and Latin names', async () => {
   const catalog: RenderCatalog = JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json', import.meta.url)));
   // The review also retains excluded plugins; every prepared plugin is covered.
   assert.ok(catalog.plugins!.length > 0);
   for (const plugin of catalog.plugins!) {
-    const entry = bundledPluginLocalization.entries[plugin.id];
     for (const field of ['title', 'author'] as const) {
-      assert.equal(pluginText(catalog, plugin, field, 'en-US'), entry[field].text);
-      for (const locale of ['ja', 'ja-JP', 'sv-SE', 'invalid_tag'])
+      const expected = catalog.localizations?.[plugin.id]?.locales.ja?.[field]?.text ?? plugin[field];
+      assert.equal(pluginText(catalog, plugin, field, 'ja-JP'), expected);
+      for (const locale of ['en', 'en-US', 'sv-SE', 'invalid_tag'])
         assert.equal(pluginText(catalog, plugin, field, locale), plugin[field]);
     }
   }
@@ -92,14 +88,13 @@ Deno.test('plugin titles and authors localize by owning plugin, retaining Japane
   assert.equal(objectOrigin(catalog, 'missing', 'en'), undefined);
 });
 
-Deno.test('plugin translations fall back on foreign packs, revision drift, unknown plugins and changed fields', () => {
-  const pack = {packId:bundledPluginLocalization.packId, source:{revision:bundledPluginLocalization.sourceRevision}};
-  const plugin = {id:'system', title:'システム', author:'川口耕介'};
-  assert.equal(pluginText(pack, plugin, 'title', 'en'), 'System');
-  assert.equal(pluginText({...pack, packId:'optional'}, plugin, 'title', 'en'), plugin.title);
-  assert.equal(pluginText({...pack, source:{revision:'changed'}}, plugin, 'title', 'en'), plugin.title);
-  assert.equal(pluginText(pack, {...plugin, id:'unknown'}, 'author', 'en'), plugin.author);
-  assert.equal(pluginText(pack, {...plugin, author:'別の作者'}, 'author', 'en'), '別の作者');
-  assert.equal(pluginText(pack, {...plugin, title:'変更'}, 'title', 'en'), '変更');
-  assert.equal(pluginText(pack, {...plugin, author:null}, 'author', 'en'), undefined);
+Deno.test('plugin translations fall back for unknown plugins and changed fields', async () => {
+  const pack: RenderCatalog = JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json', import.meta.url)));
+  const plugin = {id:'system', title:'System', author:'Kohsuke Kawaguchi'};
+  assert.equal(pluginText(pack, plugin, 'title', 'ja'), 'システム');
+  assert.equal(pluginText({...pack,localizations:{}}, plugin, 'title', 'ja'), plugin.title);
+  assert.equal(pluginText(pack, {...plugin, id:'unknown'}, 'author', 'ja'), plugin.author);
+  assert.equal(pluginText(pack, {...plugin, author:'Another author'}, 'author', 'ja'), 'Another author');
+  assert.equal(pluginText(pack, {...plugin, title:'Changed'}, 'title', 'ja'), 'Changed');
+  assert.equal(pluginText(pack, {...plugin, author:null}, 'author', 'ja'), undefined);
 });

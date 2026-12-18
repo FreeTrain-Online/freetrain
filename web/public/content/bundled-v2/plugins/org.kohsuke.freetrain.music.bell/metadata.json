@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "発車ベルセット",
-    "author": "915さん"
+    "title": "Departure Bell Set",
+    "author": "915"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -51,10 +51,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.music.bell/plugin.xml",
       "sourceSha256": "cffab0a0b64765cd0c9fdd842cad06ab6c68f6a598423793d2871e47b2df7bcb",
-      "sha256": "ce67a6c517b72ec9339db611fae5d9c4d25e2e2b68103db5e6636556409afe08",
-      "bytes": 849,
+      "sha256": "adb8ae8b90cc0dda948ae4e0c4c0698612e81c119e3be4e09a16969858ec5379",
+      "bytes": 1542,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "22ac62f2cdee9e5c349b00821402393ccd288f822ec0f39db380595a64117ad9"
+      "expandedSha256": "f9b083279602d30e2f408b4bebd7d63bda9a925797d8e176695caf45ae53bfab"
     }
   ],
   "contributions": [
@@ -89,7 +89,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "ピリリリ",
+            "text": "High trill",
             "children": []
           },
           {
@@ -141,7 +141,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "ポロロロ",
+            "text": "Chime",
             "children": []
           },
           {
@@ -193,7 +193,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "プー",
+            "text": "Low tone",
             "children": []
           },
           {
@@ -245,7 +245,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "ピー",
+            "text": "High tone",
             "children": []
           },
           {

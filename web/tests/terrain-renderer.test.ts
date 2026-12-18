@@ -663,7 +663,9 @@ Deno.test('all 18 exact forest treatments render overlays only on flat Mountains
 Deno.test('terrain palettes match every HSV entry and raw hash in the bundled pinned source',async()=>{
   const {default:copy}=await import('../src/lib/terrain-palettes.json',{with:{type:'json'}});
   const {sha256}=await import('../src/lib/content-recipes.ts');
-  const bytes=await Deno.readFile(new URL('../../content/bundled-v2/source/'+copy.source,import.meta.url));
+  const bytes=await Deno.readFile(new URL('../../'+(copy.source.startsWith('trunk/plugins/')
+    ? 'plugins/'+copy.source.slice('trunk/plugins/'.length)
+    : 'content/bundled-v2/source/'+copy.source),import.meta.url));
   equal(await sha256(bytes),copy.sha256);const xml=new TextDecoder().decode(bytes);
   for(const [season,colors] of Object.entries(copy.palettes)) {
     const body=new RegExp(`<${season}>([\\s\\S]*?)</${season}>`).exec(xml)![1];

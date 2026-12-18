@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "田畑",
-    "author": "915さん"
+    "title": "Farmland",
+    "author": "915"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -43,10 +43,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.farmland/plugin.xml",
       "sourceSha256": "d1752bcc5ebed01124cc801704907242c30814c1326f11f47396b1ed6fe3c66a",
-      "sha256": "6ebbaaee66697859462192237654cb071e3f58216de7bb9cb47e783b2878aadb",
-      "bytes": 7832,
+      "sha256": "dfdcfeaacf63ee09711593ffafcfb8d4e7f82700e9c77621623f50d2c7596ea5",
+      "bytes": 8053,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "08f140c759f3887ca64e7674f7a9652ed4d6133d15d158991c6be40720d58de1"
+      "expandedSha256": "e2fa2f80c2504eb19b17792f12f0fe8f40f283718b4d84dd40a26ecb24e64f70"
     }
   ],
   "contributions": [

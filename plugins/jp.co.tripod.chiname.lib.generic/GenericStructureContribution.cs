@@ -36,10 +36,10 @@ namespace freetrain.framework.plugin.generic
 		protected string _design;
 		public string design{ get { return _design;} }
 		/// <summary> unit price of this structure. equals to whole price for fixed height. </summary>
-		protected int _unitPrice;
-		public int unitPrice{ get { return _unitPrice;} }
-		public override int price { get { return _unitPrice; } }
-		protected int _areaPrice;
+		protected long _unitPrice;
+		public long unitPrice{ get { return _unitPrice;} }
+		public override long price { get { return _unitPrice; } }
+		protected double _areaPrice;
 		public override double pricePerArea { get { return _areaPrice; } }
 
 		/// <summary> size of this structur. </summary>
@@ -135,11 +135,10 @@ namespace freetrain.framework.plugin.generic
 			try {
 				_design = e.SelectSingleNode("design").InnerText;
 			} catch {
-                //! _design = "Ê®ôÊ∫ñ";
-                _design = "default";
+				_design = "ïWèÄ";
 			}
 			
-			_unitPrice = int.Parse( XmlUtil.selectSingleNode(e,"price").InnerText );
+			_unitPrice = long.Parse( XmlUtil.selectSingleNode(e,"price").InnerText );
 			_size = XmlUtil.parseSize( XmlUtil.selectSingleNode(e,"size").InnerText );
 			_areaPrice = _unitPrice/Math.Max(1,size.x*size.y);
 
@@ -275,7 +274,7 @@ namespace freetrain.framework.plugin.generic
 							dirTable[Direction.EAST.index]=refindex;
 							dirTable[Direction.WEST.index]=refindex;
 						}
-						else if(dirs[i].Equals("SOUTH"))
+						else if(dirs[i].Equals("SOURTH"))
 							dirTable[Direction.SOUTH.index]=refindex;
 						else if(dirs[i].Equals("EAST"))
 							dirTable[Direction.EAST.index]=refindex;

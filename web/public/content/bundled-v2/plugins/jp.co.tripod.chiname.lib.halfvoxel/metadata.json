@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "半ボクセル建築",
-    "author": "C477@2両目"
+    "title": "Half-voxel Structures",
+    "author": "C477@2-ryome"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -51,10 +51,10 @@
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.halfvoxel/plugin.xml",
       "sourceSha256": "82f5ddce73fd6e3776bf67d70131c3548ede280a71d4b2f43fe5a81aaa87e045",
-      "sha256": "3a6a0a75c0c20c242d9d074c0bb24642996c827cebbaea2ca2d65703a43ee87e",
-      "bytes": 1626,
+      "sha256": "926dbf029b56b1848af6bc8299d102ae56ce4747c19c95a27731f5dce4597a8d",
+      "bytes": 1891,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "b994453e185df847533db1f6322ffa1d925c13173ff101e52db15e006636b317"
+      "expandedSha256": "4b29d2bbf6f0a52f9422a4ad8d5fa21e0d9e005ea4179d622917d20adbd346b6"
     }
   ],
   "contributions": [

@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "建物セット",
-    "author": "絵師見習いさん"
+    "title": "Building Set",
+    "author": "Eshiminarai"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -19,10 +19,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.eshi/plugin.xml",
       "sourceSha256": "8358376cd0dac14754e72c6246280c26197a7fa11086fec3f4fb410fb57be9fd",
-      "sha256": "148033e50a827bc08c6f360d20e42b0ef091a6360b7f9b482a3afa021d8fed30",
-      "bytes": 1024,
+      "sha256": "15bcfe7e3bf09525975b4f28d0761f51991632c1e8dfb2061dd7aeabe6c7923d",
+      "bytes": 1501,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "8987344239ef0b4393df431cb688bfe033ce23bc5c6e6d01b328e6c588a18841"
+      "expandedSha256": "93d9ac4973328b9adba8a4c436d4fe02f642623ace1c2dccac78f94f78e8a7da"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.eshi/yoshinoya1.bmp",
@@ -73,7 +73,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "吉野家",
+            "text": "Yoshinoya",
             "children": []
           },
           {
@@ -176,7 +176,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "吉野家",
+            "text": "Yoshinoya",
             "children": []
           },
           {

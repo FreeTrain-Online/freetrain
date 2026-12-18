@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "無人駅",
-    "author": "ては(ヘボドッタ"
+    "title": "Unstaffed Stations",
+    "author": "Teha (Hebodotta"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -27,10 +27,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.station.teha/plugin.xml",
       "sourceSha256": "696ead0155c4105a7869861c65f5e11154d5690eb87d25018606d00eb48b757a",
-      "sha256": "4ef674ced5a4b027a598dd77776b3665818c1537d65ab1e069c064102f13e20b",
-      "bytes": 1441,
+      "sha256": "a22147e8e8467d70f1db3b98ca0beddde3a6bd8b8aca6b23650596d5155494b5",
+      "bytes": 2210,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "f94862d917dab31c9b01f77c79fdcdd7f42ad02a51104326fbb829cf319588a5"
+      "expandedSha256": "0187cbaa629a70b5d9f4c072e71caec03539db6b568e92d8bbaa0bacfd64dcd4"
     }
   ],
   "contributions": [
@@ -111,7 +111,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "無人駅",
+            "text": "Unstaffed station",
             "children": []
           },
           {
@@ -201,7 +201,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "無人駅",
+            "text": "Unstaffed station",
             "children": []
           },
           {
@@ -291,7 +291,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "無人駅",
+            "text": "Unstaffed station",
             "children": []
           },
           {
@@ -381,7 +381,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "無人駅",
+            "text": "Unstaffed station",
             "children": []
           },
           {

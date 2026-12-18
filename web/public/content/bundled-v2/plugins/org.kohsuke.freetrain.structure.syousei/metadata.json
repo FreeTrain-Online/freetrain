@@ -6,7 +6,7 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "民家",
+    "title": "Houses",
     "author": "syousei"
   },
   "source": {
@@ -27,10 +27,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.syousei/plugin.xml",
       "sourceSha256": "2542ca94bccd5fba75e9ae2be57d41c0713fd196c013af87cde628c6ec0a2ece",
-      "sha256": "6615486f09f7ff5c56573caab484e3de8529293569f048ac573f8219488ddf12",
-      "bytes": 580,
+      "sha256": "8834fecbf2a9d7d1341176a0201377398db9e15df073538a84b55c15b785934f",
+      "bytes": 865,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "f024379bdca18340b5c5ed29fb582562332f6ca894539f71795446f4ff3ffded"
+      "expandedSha256": "6384acdf6d91be7480aeb49a2ba06ec610e0dbcd58fbe6b13cf6a063bc9da6e6"
     }
   ],
   "contributions": [
@@ -65,7 +65,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "民家(小)",
+            "text": "Small house",
             "children": []
           },
           {

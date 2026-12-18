@@ -6,7 +6,7 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "速度制限モジュール",
+    "title": "Speed Limit Module",
     "author": "nanashi"
   },
   "source": {
@@ -75,10 +75,10 @@
     {
       "path": "trunk/plugins/SpeedLimit/plugin.xml",
       "sourceSha256": "065d8e62d98b00022d11f9d25e97cfc41e15fa17d4a65f4fb61da36e6d8f8e21",
-      "sha256": "cf68c854b7ca9e501eb580725fca5d963c617e295a3246385e72c9bf56f49a5a",
-      "bytes": 1190,
+      "sha256": "bc504b0c46b82c11f39c579067fadfb99b5de367b7e835f12efafb85fb994917",
+      "bytes": 1380,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "25106ec08383ffd450c1361ab80464f5a8e6d4c048de9e5c1e83c12efefc9e33"
+      "expandedSha256": "9d2256989267f825f1cafb25c8a929eaca76d9c64ae371980bc40c176ac17e18"
     }
   ],
   "contributions": [

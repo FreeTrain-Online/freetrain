@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "鉄橋・トンネル",
-    "author": "477さん"
+    "title": "Railway Bridges and Tunnels",
+    "author": "477"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -59,10 +59,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail/plugin.xml",
       "sourceSha256": "b9a826f058374f918047833b43253f5ffdd3863ddc20ebed927fdcf16abab913",
-      "sha256": "36eb30b848f4e8e31849fb3e47b3ce3b70e97571ffcd10adda99664040010351",
-      "bytes": 704,
+      "sha256": "ef44abc48a4d219259f38faa2a5e6b5870f2f5bac90fcce9a46866bfeccb61e0",
+      "bytes": 963,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "dc9a4862078abb359e192ba84813ce903dddcfe8a7932db4bee60ad2d97da9c5"
+      "expandedSha256": "c3caedfd325e409cf5b1036f41253aea5a94fc151617d81a37054beb72cf8f60"
     }
   ],
   "contributions": [

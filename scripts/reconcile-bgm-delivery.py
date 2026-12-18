@@ -41,15 +41,15 @@ DECISION = {
 }
 PRODUCTION = ['web/src/lib/bgm.ts', 'web/src/MusicControls.svelte', 'web/src/App.svelte', 'web/src/lib/game-ui.ts',
               'web/src/LicenseDialog.svelte', 'web/public/assets/bgm/NOTICE.txt',
-              'content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/soundfont-recordings.json']
+              'plugins/org.kohsuke.freetrain.music/soundfont-recordings.json']
 WITNESSES = ['web/tests/bgm.test.ts', 'web/tests/browser/music.spec.ts', 'scripts/render-bgm.py']
 DOCS = ['doc/web-audio-policy.md']
 # Hashed inputs: what the bindings below are derived from. Broad UI files (App.svelte, game-ui.ts) are
 # cited above but not hashed, so unrelated UI work does not stale this record.
 INPUTS = [ACTIONS, STATION, CATALOG, 'web/src/lib/bgm.ts', 'web/src/MusicControls.svelte', 'scripts/render-bgm.py',
           'scripts/bgm/render.cpp', 'web/public/assets/bgm/NOTICE.txt',
-          'content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/soundfont-recordings.json',
-          'content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/NOTICE.txt',
+          'plugins/org.kohsuke.freetrain.music/soundfont-recordings.json',
+          'plugins/org.kohsuke.freetrain.music/NOTICE.txt',
           'doc/notices/SoundFonts/NOTICE.txt', 'doc/notices/SoundFonts/MuseScore_General_License.md',
           'doc/notices/libOPNMIDI/NOTICE.txt']
 STEPS = [

@@ -87,7 +87,7 @@ class Draws:
 # --- Content ---------------------------------------------------------------------
 def content():
     types, companies, events = oracle.stock_data()   # hash-checked against the P8-01 review
-    raw = (ROOT / 'content/bundled-v2/source/trunk' / oracle.STOCK / 'companies.xml').read_bytes()
+    raw = (ROOT / oracle.STOCK / 'companies.xml').read_bytes()
     root = ET.fromstring(raw.decode('cp932').split('?>', 1)[1])
     capital = {c.get('id'): int(c.find('performance').get('capital')) for c in root.iter('company')}
     require([c['id'] for c in companies] == list(capital), 'Company order drift')

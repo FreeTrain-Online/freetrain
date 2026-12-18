@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "水田",
-    "author": "477さん"
+    "title": "Rice Paddies",
+    "author": "477"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -19,10 +19,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.ricefield/plugin.xml",
       "sourceSha256": "1133dd42377f73ab7bdcaad4cf7067f761acb460df2a547e60e7b0cd9d8d0c6d",
-      "sha256": "e347e70f1081ac1f1fc0256d41d5a351c9ace6b9f18707f868948452058358cc",
-      "bytes": 1410,
+      "sha256": "c436c6952f71b1601e1237066f7a76cfbd2a99e486a0137865a8b5475bf277aa",
+      "bytes": 1639,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "a45caac3c47af3f70f03e5bf4a50531c0ceebcabaf5779a5f638c9c5fa5cf06e"
+      "expandedSha256": "669de557d07ec17a7777ff994b1856d882dc247f8f0c7e28bc4e0cb9c08f8220"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.ricefield/ricefield_AUT.bmp",

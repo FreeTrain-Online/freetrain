@@ -7,6 +7,7 @@ import terrain from '../generated/terrain-profile.json' with { type: 'json' };
 import railway from '../generated/railway-profile.json' with { type: 'json' };
 import { pluginText } from './plugin-localization.ts';
 import { sha256 } from './content-recipes.ts';
+import type { RenderCatalog } from './content-recipes.ts';
 import type { PluginPack } from './optional-content.ts';
 
 export interface Pack { id: string; version: string; catalogHash: string }
@@ -33,6 +34,7 @@ export function sortPlugins(rows: readonly PluginRow[], sort: PluginSort, locale
 
 interface CatalogPlugin { id: string; title?: string; author: unknown; dependencies?: readonly string[]; homepage?: string }
 export interface BundledCatalogPlugins { packId: string; version: string; source: { revision: string }; plugins?: CatalogPlugin[]; pluginOrder?: string[];
+  localizations?: RenderCatalog['localizations'];
   notices?: { path: string; url: string; sha256: string }[] }
 const manifestOf = new Map(manifests.plugins.map(p => [p.id, p]));
 export const bundledManifests = manifests;
@@ -49,9 +51,8 @@ export function bundledPluginRows(catalog: BundledCatalogPlugins, locale: string
   });
 }
 /** Source plugins the owner left out of the bundled set (their manifests stay source evidence). */
-export function excludedPlugins(locale: string) {
-  const pack = { packId: manifests.packId, source: { revision: manifests.sourceRevision } };
-  return manifests.excluded.map(p => ({ id: p.id, title: pluginText(pack, p, 'title', locale) ?? p.title }));
+export function excludedPlugins(catalog: BundledCatalogPlugins, locale: string) {
+  return manifests.excluded.map(p => ({ id: p.id, title: pluginText(catalog, p, 'title', locale) ?? p.title }));
 }
 /** An optional pack's plugins from its verified catalog. Its text is shown as declared (no overlay). */
 export function packPluginRows(pack: Pick<PluginPack, 'id'>, catalog: { plugins?: CatalogPlugin[]; pluginOrder?: string[] }): PluginRow[] {

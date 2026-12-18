@@ -1568,7 +1568,7 @@
       "status": "delegated",
       "text": "Stock Trading Module",
       "owner": "P2",
-      "note": "Shipped through plugin-en.json; repeated here only for completeness."
+      "note": "Shipped through plugin.xml localizations; repeated here only for completeness."
     },
     "manifest/plugin-author": {
       "sourcePath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/plugin.xml",
@@ -1581,7 +1581,7 @@
       "status": "delegated",
       "text": null,
       "owner": "P2",
-      "note": "Attribution; romanization lives in plugin-en.json."
+      "note": "Attribution; romanization lives in plugin.xml localizations."
     }
   },
   "excluded": [

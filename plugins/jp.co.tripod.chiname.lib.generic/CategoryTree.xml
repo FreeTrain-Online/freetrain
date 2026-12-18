@@ -1,838 +1,835 @@
-<?xml version="1.0" encoding="utf-8" ?>
-<!--IDã¯éšå±¤ãŒä¸€ã¤æ·±ããªã‚‹ã”ã¨ã«äºŒæ¡å¢—ãˆã‚‹ã€‚æœ€å¾Œã®äºŒæ¡ä»¥å¤–ã¯è¦ªã®IDã«ä¸€è‡´ã•ã›ã‚‹ã“ã¨ã€‚-->
+<?xml version="1.0" encoding="Shift_JIS" ?>
+<!--ID‚ÍŠK‘w‚ªˆê‚Â[‚­‚È‚é‚²‚Æ‚É“ñŒ…‘‚¦‚éBÅŒã‚Ì“ñŒ…ˆÈŠO‚Íe‚ÌID‚Éˆê’v‚³‚¹‚é‚±‚ÆB-->
 <tree>
 	<category id="01">
 		<icon src="icons.bmp" index="1"/>
-    <name>Housing</name> <!--!ä½å®…-->
+		<name>Z‘î</name>
 		<category id="0101">
 			<icon src="icons_sp.bmp" index="0"/>
-			<name>Single Houses</name> <!--!ä¸€æˆ¸å»ºã¦-->			
+			<name>ˆêŒËŒš‚Ä</name>					
 		</category>
 		<category id="0102">
-			<name>Rental Housing</name>					
+			<name>’À‘İW‡Z‘î</name>					
 			<category id="010201">
-				<name>Rental Apartments</name> <!--!è³ƒè²¸ã‚¢ãƒ‘ãƒ¼ãƒˆ-->
+				<name>’À‘İƒAƒp[ƒg</name>					
 			</category>
 		</category>
 		<category id="0103">
-			<name>Dormitories</name> <!--!å¯®-->
+			<name>—¾</name>					
 			<category id="010301">
-				<name>Student Dormitories</name> <!--!å­¦ç”Ÿå¯®-->
+				<name>Šw¶—¾</name>					
 			</category>
 			<category id="010302">
-				<name>Employee Dormitories</name> <!--!ç¤¾å“¡å¯®-->			
+				<name>Ğˆõ—¾</name>					
 			</category>
 		</category>
 		<category id="0104">
-			<name>Condominium Apartments</name> <!--!åˆ†è­²é›†åˆä½å®…-->
+			<name>•ª÷W‡Z‘î</name>					
 			<icon src="icons_sp.bmp" index="1"/>
 			<category id="010401">
-				<name>Condominiums</name> <!--!åˆ†è­²ãƒãƒ³ã‚·ãƒ§ãƒ³-->
+				<name>•ª÷ƒ}ƒ“ƒVƒ‡ƒ“</name>					
 			</category>
 		</category>
 		
 	</category>
 	<category id="10">
 		<icon src="icons.bmp" index="2"/>
-		<name>Stores</name> <!--!åº—èˆ—-->
+		<name>“X•Ü</name>
 		<category id="1001">
-			<name>Private Convenience Stores</name> <!--!å€‹äººæ—¥ç”¨å“åº—-->
+			<name>ŒÂl“ú—p•i“X</name>					
 		</category>
 		<category id="1002">
-			<name>Private Specialty Stores</name> <!--!å€‹äººå°‚é–€åº—-->		
+			<name>ŒÂlê–å“X</name>					
 		</category>
 		<category id="1003">
-      <name>Other Retailing</name> <!--!ãã®ä»–å°å£²åº—-->
+			<name>‚»‚Ì‘¼¬”„“X</name>					
 			<category id="100301">
-				<name>Consumer Electronics Stores</name> <!--!å®¶é›»åº—-->		
+				<name>‰Æ“d“X</name>					
 			</category>
 			<category id="100302">
-				<name>Car Dealers</name> <!--!è‡ªå‹•è»Šè²©å£²åº—-->
-			</category>
-			<category id="100303">
-				<name>Gas Stations</name>
+				<name>©“®Ô”Ì”„“X</name>					
 			</category>
 		</category>
 		<category id="1010">
-			<name>Regional Convenience Chain Stores</name> <!--!åœ°åŸŸãƒã‚§ãƒ¼ãƒ³æ—¥ç”¨å“åº—-->			
+			<name>’nˆæƒ`ƒF[ƒ““ú—p•i“X</name>					
 			<category id="101001">
-				<name>Discount Shops</name> <!--!ãƒ‡ã‚£ã‚¹ã‚«ã‚¦ãƒ³ãƒˆã‚·ãƒ§ãƒƒãƒ—-->
+				<name>ƒfƒBƒXƒJƒEƒ“ƒgƒVƒ‡ƒbƒv</name>					
 			</category>
 			<category id="101002">
-				<name>Convenience Stores</name> <!--!ã‚³ãƒ³ãƒ“ãƒ‹-->
+				<name>ƒRƒ“ƒrƒj</name>					
 			</category>
 		</category>
 		<category id="1012">
-			<name>Specialty Chain Stores</name> <!--!ãƒã‚§ãƒ¼ãƒ³å°‚é–€åº—-->
+			<name>ƒ`ƒF[ƒ“ê–å“X</name>					
 		</category>
 		<category id="1020">
-			<name>Supermarkets</name> <!--!ã‚¹ãƒ¼ãƒ‘ãƒ¼-->	
+			<name>ƒX[ƒp[</name>					
 		</category>
 		<category id="1022">
-      <name>Department Stores</name> <!--!ãƒ‡ãƒ‘ãƒ¼ãƒˆ-->
-    </category>
+			<name>ƒfƒp[ƒg</name>					
+		</category>
 		<category id="1030">
-			<name>Urban Outlets</name> <!--!éƒ½å¸‚å‹é‡è²©åº—-->
+			<name>“ssŒ^—Ê”Ì“X</name>					
 		</category>
 		<category id="1031">
-			<name>Suburban Outlets</name> <!--!éƒŠå¤–å‹é‡è²©åº—-->	
+			<name>xŠOŒ^—Ê”Ì“X</name>					
 		</category>
 		<category id="1050">
-			<name>Shopping Malls</name> <!--!ã‚·ãƒ§ãƒƒãƒ”ãƒ³ã‚°ãƒ¢ãƒ¼ãƒ«-->			
+			<name>ƒVƒ‡ƒbƒsƒ“ƒOƒ‚[ƒ‹</name>					
 		</category>
 		<category id="1060">
-      <name>Tourist Retailing</name> <!--!æ—…å®¢å‘ã‘å°å£²åº—-->
-      <category id="106001">
-				<name>Souvenir Shops</name> <!--!åœŸç”£ç‰©å±‹-->
+			<name>—·‹qŒü‚¯¬”„“X</name>					
+			<category id="106001">
+				<name>“yY•¨‰®</name>
 			</category>
 		</category>
 		<category id="1070">
 			<icon src="icons_sp.bmp" index="20"/>
-			<name>Exhibition Halls</name> <!--!å±•ç¤ºå ´-->	
+			<name>“W¦ê</name>					
 		</category>
 		<category id="1080">
 			<icon src="icons_sp.bmp" index="20"/>
-			<name>Service Providers</name> <!--!ã‚µãƒ¼ãƒ“ã‚¹çª“å£-->
+			<name>ƒT[ƒrƒX‘‹Œû</name>					
 		</category>
 		<category id="1081">
 			<icon src="icons_sp.bmp" index="20"/>
-			<name>Regional Service Providers</name> <!--!åœ°åŸŸã‚µãƒ¼ãƒ“ã‚¹åº—-->
+			<name>’nˆæƒT[ƒrƒX“X</name>					
 		</category>
 	</category>
 	<category id="11">
 		<icon src="icons.bmp" index="3"/>
-		<name>Offices</name> <!--!ã‚ªãƒ•ã‚£ã‚¹-->
+		<name>ƒIƒtƒBƒX</name>
 		<category id="1101">
-			<name>Rental Offices</name> <!--!è²¸äº‹å‹™æ‰€-->
+			<name>‘İ––±Š</name>					
 		</category>
 		<category id="1102">
-			<name>Corporate Offices</name> <!--!ä¼æ¥­äº‹å‹™æ‰€-->
+			<name>Šé‹Æ––±Š</name>					
 		</category>
 		<category id="1103">
-			<name>Private Enterprise Offices</name> <!--!å€‹äººäº‹å‹™æ‰€-->
+			<name>ŒÂl––±Š</name>					
 		</category>
 		<category id="1110">
-			<name>Banks</name> <!--!éŠ€è¡Œ-->
+			<name>‹âs</name>					
 		</category>
 		<category id="1120">
-			<name>Business Services</name> <!--!å•†æ¥­å‘ã‘ã‚µãƒ¼ãƒ“ã‚¹-->
+			<name>¤‹ÆŒü‚¯ƒT[ƒrƒX</name>					
 		</category>
 		<category id="1170">
-			<name>Municipal Offices</name> <!--!å®˜å…¬åº-->
+			<name>Š¯Œö’¡</name>					
 		</category>
 		<category id="1190">
 			<icon src="icons_sp.bmp" index="2"/>
-			<name>Broadcasting &amp; Media</name> <!--!æ”¾é€ãƒ¡ãƒ‡ã‚£ã‚¢-->
+			<name>•ú‘—ƒƒfƒBƒA</name>					
 		</category>
 	</category>
 	<category id="20">
 		<icon src="icons.bmp" index="4"/>
-		<name>Research</name> <!--!ç ”ç©¶æ–½è¨­-->
-    <category id="2001">
-			<name>Corporate Research Facilities</name> <!--!ä¼æ¥­ä¸€èˆ¬ç ”ç©¶æ‰€-->
+		<name>Œ¤‹†{İ</name>
+		<category id="2001">
+			<name>Šé‹Æˆê”ÊŒ¤‹†Š</name>					
 		</category>
 		<category id="2009">
-			<name>Special Corporate Research Facilities</name> <!--!ä¼æ¥­ç‰¹æ®Šç ”ç©¶æ‰€-->
+			<name>Šé‹Æ“ÁêŒ¤‹†Š</name>					
 		</category>
 		<category id="2011">
-			<name>Public Research Facilities</name> <!--!å…¬ç«‹ä¸€èˆ¬ç ”ç©¶æ‰€-->
+			<name>Œö—§ˆê”ÊŒ¤‹†Š</name>					
 			<category id="201101">
-				<name>Industrial Examination Halls</name> <!--! å·¥æ¥­è©¦é¨“å ´-->
+				<name>H‹ÆŒ±ê</name>					
 			</category>
 		</category>
 		<category id="2014">
-			<name>Agricultural Examination Halls</name> <!--! è¾²æ—æ°´ç”£è©¦é¨“å ´-->
+			<name>”_—Ñ…YŒ±ê</name>					
 		</category>
 		<category id="2019">
-			<name>Special Public Research Facilities</name> <!--!å…¬ç«‹ç‰¹æ®Šç ”ç©¶æ‰€-->		
+			<name>Œö—§“ÁêŒ¤‹†Š</name>					
 		</category>
 		<category id="2030">
-			<name>Quantum Physics Research Facilities</name> <!--! é‡å­ç ”ç©¶æ‰€-->	
+			<name>—ÊqŒ¤‹†Š</name>					
 		</category>
 		<category id="2090">
-			<name>Observatories</name> <!--! è¦³æ¸¬æ‰€-->
+			<name>ŠÏ‘ªŠ</name>					
 			<category id="209001">
-				<name>Weather Observatories</name> <!--! æ°—è±¡è¦³æ¸¬æ‰€-->
+				<name>‹CÛŠÏ‘ªŠ</name>					
 			</category>
 			<category id="209002">
-				<name>Astronomical Observatories</name> <!--!å¤©ä½“è¦³æ¸¬æ‰€-->
+				<name>“V‘ÌŠÏ‘ªŠ</name>					
 			</category>
 		</category>
 	</category>
 	<category id="21">
 		<icon src="icons.bmp" index="5"/>
-		<name>Factories</name> <!--! å·¥å ´-->
+		<name>Hê</name>
 		<category id="2101">
-			<name>Factory Components</name> <!--! å·¥å ´ç”¨ãƒ‘ãƒ¼ãƒ„-->
+			<name>Hê—pƒp[ƒc</name>					
 		</category>
 		<category id="2102">
-			<name>Food Factories</name> <!--! é£Ÿå“å·¥å ´-->
+			<name>H•iHê</name>					
 		</category>
 		<category id="2106">
-			<name>General Manufacturing</name> <!--!ä¸€èˆ¬è£½å“å·¥å ´-->
+			<name>ˆê”Ê»•iHê</name>					
 			<category id="210601">
-				<name>Pharmaceutical Manufacturing</name> <!--! è£½è–¬å·¥å ´-->
+				<name>»–òHê</name>					
 			</category>
 		</category>
 		<category id="2112">
-			<name>Appliance Machine Shops</name> <!--! æ°‘ç”Ÿæ©Ÿæ¢°å·¥å ´-->
+			<name>–¯¶‹@ŠBHê</name>					
 			<category id="211201">
-				<name>Consumer Electronics Factories</name> <!--! å®¶é›»å·¥å ´-->
+				<name>‰Æ“dHê</name>					
 			</category>
 		</category>
 		<category id="2120">
-			<name>Car Factories</name> <!--! è‡ªå‹•è»Šå·¥å ´-->
+			<name>©“®ÔHê</name>					
 		</category>
 		<category id="2129">
-			<name>Shipyards</name> <!--!é€ èˆ¹æ‰€-->
+			<name>‘¢‘DŠ</name>					
 		</category>
 		<category id="2130">
-			<name>Industrial Machinery</name> <!--!å·¥æ¥­æ©Ÿæ¢°å·¥å ´-->
+			<name>H‹Æ‹@ŠBHê</name>					
 			<category id="213001">
-				<name>Small-Scale Factories</name> <!--! ç”ºå·¥å ´-->
+				<name>’¬Hê</name>					
 			</category>
 		</category>
 		<category id="2136">
-			<name>Precision Instrument Factories</name> <!--! ç²¾æ©Ÿå·¥å ´-->
+			<name>¸‹@Hê</name>					
 		</category>
 		<category id="2140">
-			<name>Raw Material Processing</name> <!--! è³‡æå·¥å ´-->
+			<name>‘ŞHê</name>					
 			<category id="214001">
-				<name>Iron Works</name> <!--! è£½é‰„æ‰€-->
+				<name>»“SŠ</name>					
 			</category>
 			<category id="214002">
-				<name>Sawmills</name> <!--! è£½ææ‰€-->
+				<name>»ŞŠ</name>					
 			</category>
 		</category>
 		<category id="2145">
-			<name>Light Industry Factories</name> <!--! è»½å·¥æ¥­å·¥å ´-->
+			<name>ŒyH‹ÆHê</name>					
 		</category>
 		<category id="2150">
-			<name>Chemical Plants</name> <!--! åŒ–å­¦å·¥å ´-->
+			<name>‰»ŠwHê</name>					
 			<category id="2151">
-				<name>Oil Refineries</name> <!--! è£½æ²¹æ‰€-->
+				<name>»–ûŠ</name>					
 			</category>
 		</category>
 		<category id="2170">
-			<name>High-Tech Industries</name> <!--!ãƒã‚¤ãƒ†ã‚¯å·¥å ´-->
+			<name>ƒnƒCƒeƒNHê</name>					
 			<category id="217002">
-				<name>Semiconductor Plants</name> <!--! åŠå°ä½“å·¥å ´-->
+				<name>”¼“±‘ÌHê</name>					
 			</category>
 			<category id="217004">
-				<name>Nanotech Plants</name> <!--!ãƒŠãƒãƒ†ã‚¯å·¥å ´-->
+				<name>ƒiƒmƒeƒNHê</name>					
 			</category>
 			<category id="217006">
-				<name>Biotech Plants</name> <!--!ãƒã‚¤ã‚ªå·¥å ´-->
+				<name>ƒoƒCƒIHê</name>					
 			</category>
 		</category>
 		<category id="2179">
-			<name>Other Industrial Manufacturing</name> <!--!ãã®ä»–å·¥æ¥­è£½å“å·¥å ´-->
+			<name>‚»‚Ì‘¼H‹Æ»•iHê</name>					
 		</category>
 		<category id="2180">
 			<icon src="icons_sp.bmp" index="3"/>
-			<name>Fuel Storage</name> <!--! ç‡ƒæ–™è²¯è”µæ‰€-->
+			<name>”R—¿’™‘ Š</name>					
 			<category id="218001">
-				<name>Oil Tanks</name> <!--!çŸ³æ²¹ã‚¿ãƒ³ã‚¯-->
+				<name>Î–ûƒ^ƒ“ƒN</name>					
 			</category>
 			<category id="218002">
-				<name>Gas Tanks</name> <!--! ã‚¬ã‚¹ã‚¿ãƒ³ã‚¯-->
+				<name>ƒKƒXƒ^ƒ“ƒN</name>					
 			</category>
 		</category>
 		<category id="2190">
 			<icon src="icons_sp.bmp" index="4"/>
-			<name>General Power Plants</name> <!--!ä¸€èˆ¬ç™ºé›»æ‰€-->
+			<name>ˆê”Ê”­“dŠ</name>					
 			<category id="219001">
-				<name>Thermal Power Plants</name> <!--!ç«åŠ›ç™ºé›»æ‰€-->	
+				<name>‰Î—Í”­“dŠ</name>					
 			</category>
 			<category id="219002">
-				<name>Solar Power Plants</name> <!--! å¤ªé™½å…‰ç™ºé›»æ‰€-->
+				<name>‘¾—zŒõ”­“dŠ</name>					
 			</category>
 			<category id="219003">
-				<name>Wind Farms</name> <!--!é¢¨åŠ›ç™ºé›»æ‰€-->
+				<name>•——Í”­“dŠ</name>					
 			</category>
 		</category>
 		<category id="2192">
 			<icon src="icons_sp.bmp" index="4"/>
-			<name>Nuclear Power Plants</name> <!--! åŸå­åŠ›ç™ºé›»æ‰€-->
+			<name>Œ´q—Í”­“dŠ</name>					
 		</category>
 		<category id="2194">
 			<icon src="icons_sp.bmp" index="4"/>
-			<name>Special Power Plants</name> <!--! ç‰¹æ®Šç™ºé›»æ‰€-->
+			<name>“Áê”­“dŠ</name>					
 			<category id="219401">
-				<name>Hydroelectric Power Stations</name> <!--! æ°´åŠ›ç™ºé›»æ‰€-->
+				<name>…—Í”­“dŠ</name>					
 			</category>
 			<category id="219402">
-				<name>Geothermal Power Plants</name> <!--!åœ°ç†±ç™ºé›»æ‰€-->
+				<name>’n”M”­“dŠ</name>					
 			</category>
 			<category id="219403">
-				<name>Tidal Power Plants</name> <!--! æ½®åŠ›ç™ºé›»æ‰€-->	
+				<name>’ª—Í”­“dŠ</name>					
 			</category>
 		</category>
 		<category id="2199">
 			<icon src="icons_sp.bmp" index="4"/>
-			<name>Other Power Facilities</name> <!--!ãã®ä»–é›»åŠ›é€šä¿¡æ–½è¨­-->
+			<name>‚»‚Ì‘¼“d—Í’ÊM{İ</name>					
 			<category id="219902">
-				<name>Substations</name> <!--!å¤‰é›»æ‰€-->
+				<name>•Ï“dŠ</name>					
 			</category>
 			<category id="219904">
-				<name>Pylons</name> <!--! é€é›»ç·šé‰„å¡”-->
+				<name>‘—“dü“S“ƒ</name>					
 			</category>
 		</category>
 	</category>
 	<category id="27">
 		<icon src="icons_sp.bmp" index="5"/>
-		<name>Air Traffic</name>					
+		<name>q‹ó‹@ŠÖ˜A{İ</name>					
 		<category id="2701">
 			<icon src="icons_sp.bmp" index="5"/>
-			<name>Airports</name> <!--! ç©ºæ¸¯-->
+			<name>‹ó`</name>					
 			<category id="270110">
 				<icon src="icons_sp.bmp" index="5"/>
-				<name>Cargo Terminals</name> <!--!è²¨ç‰©ã‚¿ãƒ¼ãƒŸãƒŠãƒ«-->
+				<name>‰İ•¨ƒ^[ƒ~ƒiƒ‹</name>					
 			</category>
 			<category id="270120">
 				<icon src="icons_sp.bmp" index="5"/>
-				<name>Passanger Terminals</name> <!--!æ—…å®¢ã‚¿ãƒ¼ãƒŸãƒŠãƒ«-->
+				<name>—·‹qƒ^[ƒ~ƒiƒ‹</name>					
 			</category>
 			<category id="270130">
 				<icon src="icons_sp.bmp" index="5"/>
-				<name>Air Traffic Control Units</name> <!--!ç®¡åˆ¶æŒ‡ä»¤æ–½è¨­-->
+				<name>ŠÇ§w—ß{İ</name>					
 			</category>
 			<category id="270170">
 				<icon src="icons_sp.bmp" index="5"/>
-				<name>Hangars</name> <!--! æ ¼ç´åº«-->
+				<name>Ši”[ŒÉ</name>					
 			</category>
 			<category id="270180">
 				<icon src="icons_sp.bmp" index="5"/>
-				<name>Runways</name> <!--! æ»‘èµ°è·¯-->
+				<name>ŠŠ‘–˜H</name>					
 			</category>
 			<category id="270190">
 				<icon src="icons_sp.bmp" index="5"/>
-				<name>Other Air Traffic Facilities</name> <!--!ãã®ä»–ç©ºæ¸¯è¨­å‚™-->
+				<name>‚»‚Ì‘¼‹ó`İ”õ</name>					
 			</category>
 		</category>
 	</category>
 	<category id="28">
 		<icon src="icons_sp.bmp" index="6"/>
-		<name>Shipping</name> <!--! èˆ¹èˆ¶é–¢é€£æ–½è¨­-->
+		<name>‘D”•ŠÖ˜A{İ</name>					
 		<category id="2801">
 			<icon src="icons_sp.bmp" index="6"/>
-			<name>Harbors</name> <!--! æ¸¯æ¹¾-->
+			<name>`˜p</name>	
 			<category id="280110">
 				<icon src="icons_sp.bmp" index="6"/>
-				<name>Cargo Piers</name> <!--! è²¨ç‰©åŸ é ­-->
+				<name>‰İ•¨•u“ª</name>					
 			</category>
 			<category id="280120">
 				<icon src="icons_sp.bmp" index="6"/>
-				<name>Passenger Piers</name> <!--! æ—…å®¢åŸ é ­-->
+				<name>—·‹q•u“ª</name>					
 			</category>
 			<category id="280190">
 				<icon src="icons_sp.bmp" index="6"/>
-				<name>Other Shipping Facilities</name> <!--! ãã®ä»–æ¸¯æ¹¾è¨­å‚™-->		
+				<name>‚»‚Ì‘¼`˜pİ”õ</name>					
 			</category>
 		</category>
 		<category id="2802">
 			<icon src="icons_sp.bmp" index="6"/>
-			<name>Docks</name> <!--! ãƒ‰ãƒƒã‚¯-->
+			<name>ƒhƒbƒN</name>					
 		</category>
 		<category id="2890">
 			<icon src="icons_sp.bmp" index="6"/>
-			<name>Lighthouses</name> <!--! ç¯å°-->
+			<name>“”‘ä</name>					
 		</category>
 	</category>
 	
 	<category id="29">
 		<icon src="icons.bmp" index="6"/>
-		<name>Distribution</name> <!--! ç‰©æµ-->
+		<name>•¨—¬</name>
 		<category id="2901">
-			<name>Warehouses</name> <!--! å€‰åº«-->
+			<name>‘qŒÉ</name>					
 		</category>
 		<category id="2904">
-			<name>Distribution Centers</name> <!--! é›†é…æ‰€-->
+			<name>W”zŠ</name>					
 		</category>
 	</category>
 	<category id="30">
 		<icon src="icons.bmp" index="7"/>
-		<name>Agriculture</name> <!--! é£Ÿæ–™ç”£åœ°-->
+		<name>H—¿Y’n</name>
 		<category id="3001">
 			<icon src="icons_sp.bmp" index="7"/>
-			<name>Farmland</name> <!--! é£Ÿæ–™è¾²å ´-->
+			<name>H—¿”_ê</name>					
 			<category id="300101">
-				<name>Paddy Fields</name> <!--! æ°´ç”°-->
+				<name>…“c</name>					
 			</category>
 			<category id="300102">
-				<name>Market Gardens</name> <!--! é‡èœç•‘-->
+				<name>–ìØ”¨</name>					
 			</category>
 			<category id="300104">
-				<name>Orchards</name> <!--! æœæ¨¹åœ’-->
+				<name>‰Ê÷‰€</name>					
 			</category>
 		</category>
 		<category id="3002">
-			<name>Livestock Farms</name> <!--! ç•œç”£å ´-->
+			<name>’{Yê</name>					
 		</category>
 		<category id="3010">
-			<name>Fishing Ports</name> <!--! æ¼æ¸¯-->
+			<name>‹™`</name>					
 		</category>
 		<category id="3012">
-			<name>Nurseries</name> <!--! é¤Šæ®–å ´-->
+			<name>—{Bê</name>					
 		</category>
 	</category>
 	<category id="31">
 		<icon src="icons.bmp" index="8"/>
-		<name>Raw Material</name> <!--! åŸææ–™ç”£åœ°-->
+		<name>Œ´Ş—¿Y’n</name>
 		<category id="3101">
 			<icon src="icons_sp.bmp" index="13"/>
-			<name>Natural Resources</name> <!--! å¤©ç„¶ç´ æç”£åœ°-->
+			<name>“V‘R‘fŞY’n</name>					
 			<category id="310101">
-				<name>Logging</name> <!--!ä¼æ¡å ´-->
+				<name>”°Ìê</name>					
 			</category>
 		</category>
 		<category id="3102">
 			<icon src="icons_sp.bmp" index="8"/>
-			<name>Farming</name> <!--! è¾²åœ’-->
+			<name>”_‰€</name>					
 		</category>
 		<category id="3103">
 			<icon src="icons_sp.bmp" index="8"/>
-			<name>Ranching</name> <!--! ä¸€èˆ¬ç‰§å ´-->
+			<name>ˆê”Ê–qê</name>					
 		</category>
 		<category id="3150">
-			<name>Mining</name> <!--! ä¸€èˆ¬é‰±å±±-->
+			<name>ˆê”ÊzR</name>					
 			<category id="315001">
-				<name>Coal Mines</name> <!--!ç‚­å‘-->
+				<name>’YB</name>					
 			</category>
 			<category id="315003">
-				<name>Quarries</name> <!--! æ¡çŸ³å ´-->
+				<name>ÌÎê</name>					
 			</category>
 			<category id="315080">
-				<name>Precious Metal Mines</name> <!--!è²´é‡‘å±é‰±å±±-->
+				<name>‹M‹à‘®zR</name>					
 			</category>
 		</category>
 		<category id="3170">
-			<name>Oil Fields</name> <!--! æ²¹ç”°-->
+			<name>–û“c</name>					
 		</category>
 	</category>
 	<category id="40">
 		<icon src="icons.bmp" index="9"/>
-		<name>Food &amp; Drink</name> <!--! é£²é£Ÿ-->
+		<name>ˆùH</name>
 		<category id="4001">
-			<name>Restaurants</name> <!--! ä¸€èˆ¬é£²é£Ÿåº—-->
+			<name>ˆê”ÊˆùH“X</name>					
 		</category>
 		<category id="4011">
-			<name>Chain Restaurants</name> <!--! ãƒã‚§ãƒ¼ãƒ³é£²é£Ÿåº—-->
+			<name>ƒ`ƒF[ƒ“ˆùH“X</name>					
 			<category id="401101">
-				<name>Fast Food</name> <!--! ãƒ•ã‚¡ãƒ¼ã‚¹ãƒˆãƒ•ãƒ¼ãƒ‰-->
+				<name>ƒtƒ@[ƒXƒgƒt[ƒh</name>					
 			</category>
 			<category id="401102">
-				<name>Family Restaurants</name> <!--! ãƒ•ã‚¡ãƒŸãƒ¬ã‚¹-->
+				<name>ƒtƒ@ƒ~ƒŒƒX</name>					
 			</category>
 		</category>
 		<category id="4070">
-			<name>High-Class Restaurants</name> <!--! é«˜ç´šé£²é£Ÿåº—-->
+			<name>‚‹‰ˆùH“X</name>					
 		</category>
 		<category id="4090">
-			<name>Famous Restaurants</name> <!--! æœ‰åé£²é£Ÿåº—-->
+			<name>—L–¼ˆùH“X</name>					
 		</category>
 	</category>
 	<category id="41">
 		<icon src="icons.bmp" index="10"/>
-		<name>Lodging</name> <!--! å®¿æ³Š-->
+		<name>h”‘</name>
 		<category id="4101">
-			<name>General Lodging</name> <!--! ä¸€èˆ¬å®¿æ³Šæ–½è¨­-->
+			<name>ˆê”Êh”‘{İ</name>					
 			<category id="410101">
-				<name>B&amp;B</name> <!--! æ°‘å®¿-->
+				<name>–¯h</name>					
 			</category>
 			<category id="410120">
-				<name>Inns</name> <!--! æ—…é¤¨-->
+				<name>—·ŠÙ</name>					
 			</category>
 			<category id="410140">
-				<name>Business Hotels</name> <!--! ãƒ“ã‚¸ãƒã‚¹ãƒ›ãƒ†ãƒ«-->
+				<name>ƒrƒWƒlƒXƒzƒeƒ‹</name>					
 			</category>
 			<category id="410150">
-				<name>Tourist Hotels</name> <!--! è¦³å…‰ãƒ›ãƒ†ãƒ«-->
+				<name>ŠÏŒõƒzƒeƒ‹</name>					
 			</category>
 		</category>
 		<category id="4110">
-			<name>Famous Hotels</name> <!--! æœ‰åå®¿æ³Šæ–½è¨­-->
+			<name>—L–¼h”‘{İ</name>					
 			<category id="411001">
-				<name>Luxury Hotels</name> <!--!é«˜ç´šãƒ›ãƒ†ãƒ«-->
+				<name>‚‹‰ƒzƒeƒ‹</name>					
 			</category>
 		</category>
 		<category id="4120">
-			<name>Special Lodging</name> <!--! ç‰¹æ®Šå®¿æ³Šæ–½è¨­-->
+			<name>“Áêh”‘{İ</name>					
 			<category id="412010">
-				<name>Hot Spring Resorts</name> <!--! æ¸©æ³‰æ—…é¤¨-->
+				<name>‰·ò—·ŠÙ</name>					
 			</category>
 			<category id="412020">
-				<name>Camp Sites</name> <!--!ã‚­ãƒ£ãƒ³ãƒ—å ´-->
+				<name>ƒLƒƒƒ“ƒvê</name>					
 			</category>
 		</category>
 		<category id="412090">
-			<name>Cottages</name> <!--! åˆ¥è˜-->
+			<name>•Ê‘‘</name>					
 		</category>
 	</category>
 	<category id="50">
 		<icon src="icons.bmp" index="11"/>
-		<name>Recreation</name> <!--! å¨¯æ¥½-->
+		<name>ŒâŠy</name>
 		<category id="5001">
 			<icon src="icons_sp.bmp" index="10"/>
-			<name>Amusement Centers</name> <!--! éŠæŠ€å ´-->
+			<name>—V‹Zê</name>					
 			<category id="500101">
-				<name>Game Arcades</name> <!--!ã‚²ãƒ¼ãƒ ã‚»ãƒ³ã‚¿ãƒ¼-->
+				<name>ƒQ[ƒ€ƒZƒ“ƒ^[</name>					
 			</category>
 		</category>
 		<category id="5008">
 			<icon src="icons_sp.bmp" index="10"/>
-			<name>Private Gambling</name> <!--! æ°‘å–¶è³­åšå ´-->
+			<name>–¯‰c“q”ê</name>					
 			<category id="500810">
-				<name>Pachinko Parlors</name> <!--!ãƒ‘ãƒãƒ³ã‚³åº—-->
+				<name>ƒpƒ`ƒ“ƒR“X</name>					
 			</category>
 			<category id="500820">
-				<name>Shogi Parlors</name> <!--! é›€è˜-->
+				<name>‘‘</name>					
 			</category>
 		</category>
 		<category id="5009">
 			<icon src="icons_sp.bmp" index="10"/>
-			<name>Public Gambling</name> <!--! å…¬å–¶è³­åšå ´-->
+			<name>Œö‰c“q”ê</name>					
 			<category id="500901">
-				<name>Horse Racing</name> <!--!ç«¶é¦¬å ´-->
+				<name>‹£”nê</name>					
 			</category>
 		</category>
 		<category id="5010">
 			<icon src="icons_sp.bmp" index="9"/>
-			<name>Sports Arenas</name> <!--!ã‚¹ãƒãƒ¼ãƒ„è¦³æˆ¦æ–½è¨­-->
+			<name>ƒXƒ|[ƒcŠÏí{İ</name>					
 			<category id="501001">
-				<name>Baseball Stadiums</name> <!--! ãƒ—ãƒ­é‡çƒå ´-->
+				<name>ƒvƒ–ì‹…ê</name>					
 			</category>
 			<category id="501002">
-				<name>Soccer Stadiums</name> <!--!ãƒ—ãƒ­ã‚µãƒƒã‚«ãƒ¼å ´-->
+				<name>ƒvƒƒTƒbƒJ[ê</name>					
 			</category>
 		</category>
 		<category id="5011">
 			<icon src="icons_sp.bmp" index="9"/>
-			<name>Sports Grounds</name> <!--!ã‚¹ãƒãƒ¼ãƒ„ç«¶æŠ€æ–½è¨­-->
+			<name>ƒXƒ|[ƒc‹£‹Z{İ</name>					
 			<category id="501101">
-				<name>Athletic Fields</name> <!--!é™¸ä¸Šç«¶æŠ€å ´-->
+				<name>—¤ã‹£‹Zê</name>					
 			</category>
 			<category id="501110">
-				<name>Tennis Courts</name> <!--! ãƒ†ãƒ‹ã‚¹ã‚³ãƒ¼ãƒˆ-->
+				<name>ƒeƒjƒXƒR[ƒg</name>					
 			</category>
 			<category id="501120">
-				<name>Ball Courts</name> <!--! ä¸€èˆ¬çƒæŠ€å ´-->
+				<name>ˆê”Ê‹…‹Zê</name>					
 			</category>
 		</category>
 		<category id="5012">
 			<icon src="icons_sp.bmp" index="9"/>
-			<name>Other Recreation Facilities</name> <!--!ä¸€èˆ¬ã‚¹ãƒãƒ¼ãƒ„éŠæŠ€æ–½è¨­-->
+			<name>ˆê”ÊƒXƒ|[ƒc—V‹Z{İ</name>					
 			<category id="501280">
-				<name>Outdoor Pools</name> <!--!å±‹å¤–ãƒ—ãƒ¼ãƒ«-->
+				<name>‰®ŠOƒv[ƒ‹</name>					
 			</category>
 		</category>
 		<category id="5018">
 			<icon src="icons_sp.bmp" index="9"/>
-			<name>Specific Recreation Facilities</name> <!--!ç‰¹å®šã‚¹ãƒãƒ¼ãƒ„éŠæŠ€æ–½è¨­-->
+			<name>“Á’èƒXƒ|[ƒc—V‹Z{İ</name>					
 			<category id="501810">
-				<name>Golf Courses</name> <!--!ã‚´ãƒ«ãƒ•å ´-->
+				<name>ƒSƒ‹ƒtê</name>					
 			</category>
 			<category id="501820">
-				<name>Skiing Grounds</name> <!--!ã‚¹ã‚­ãƒ¼å ´-->
+				<name>ƒXƒL[ê</name>					
 			</category>
 			<category id="501880">
 				<icon src="icons_sp.bmp" index="21"/>
-				<name>Marinas</name> <!--! ãƒãƒªãƒ¼ãƒŠ-->
+				<name>ƒ}ƒŠ[ƒi</name>					
 			</category>
 			<category id="501890">
 				<icon src="icons_sp.bmp" index="21"/>
-				<name>Outdoor Swimming</name> <!--!é‡å¤–éŠæ³³å ´-->
+				<name>–ìŠO—V‰jê</name>					
 			</category>
 		</category>
 		<category id="5020">
 			<icon src="icons_sp.bmp" index="11"/>
-			<name>Spectating</name> <!--! è¦³è¦§æ–½è¨­-->
+			<name>ŠÏ——{İ</name>					
 			<category id="502010">
-				<name>Theaters</name> <!--! åŠ‡å ´-->
+				<name>Œ€ê</name>					
 			</category>
 			<category id="502020">
-				<name>Cinemas</name> <!--! æ˜ ç”»é¤¨-->
+				<name>‰f‰æŠÙ</name>					
 			</category>
 		</category>
 		<category id="5021">
 			<icon src="icons_sp.bmp" index="12"/>
-			<name>Culture</name> <!--! æ•™é¤Šæ–½è¨­-->
+			<name>‹³—{{İ</name>					
 			<category id="502101">
-				<name>Art Museums</name> <!--! ç¾è¡“é¤¨-->
+				<name>”üpŠÙ</name>					
 			</category>
 			<category id="502111">
-				<name>Museums</name> <!--! åšç‰©é¤¨-->
+				<name>”•¨ŠÙ</name>					
 			</category>
 			<category id="502121">
-				<name>Historical Museums</name> <!--! æ­´å²è³‡æ–™é¤¨-->
+				<name>—ğj‘—¿ŠÙ</name>					
 			</category>
 			<category id="502131">
-				<name>Libraries</name> <!--! å›³æ›¸é¤¨-->
+				<name>}‘ŠÙ</name>					
 			</category>
 			<category id="502141">
-				<name>Zoos &amp; Botanical Gardens</name> <!--! å‹•æ¤ç‰©åœ’-->
+				<name>“®A•¨‰€</name>					
 			</category>
 			<category id="502150">
-				<name>Aquariums</name> <!--! æ°´æ—é¤¨-->
+				<name>…‘°ŠÙ</name>					
 			</category>
 		</category>
 		<category id="5030">
-			<name>Playgrounds</name> <!--! å…ç«¥å…¬åœ’-->
+			<name>™“¶Œö‰€</name>					
 		</category>
 		<category id="5031">
 			<icon src="icons_sp.bmp" index="15"/>
-			<name>Amusement Parks</name> <!--! éŠåœ’åœ°-->
+			<name>—V‰€’n</name>					
 		</category>
 		<category id="5032">
-			<name>Resorts</name> <!--!è¤‡åˆãƒ¬ã‚¸ãƒ£ãƒ¼æ–½è¨­-->
+			<name>•¡‡ƒŒƒWƒƒ[{İ</name>					
 			<category id="503201">
-				<name>Spa Resorts</name> <!--!ã‚¹ãƒ‘ãƒªã‚¾ãƒ¼ãƒˆ-->
+				<name>ƒXƒpƒŠƒ][ƒg</name>					
 			</category>
 		</category>
 		<category id="5035">
-			<name>Event Halls</name> <!--! ã‚¤ãƒ™ãƒ³ãƒˆä¼šå ´-->
+			<name>ƒCƒxƒ“ƒg‰ïê</name>					
 		</category>
 		<category id="5040">
 			<icon src="icons_sp.bmp" index="13"/>
-			<name>Parks</name> <!--! ç·‘åœ°-->
+			<name>—Î’n</name>					
 		</category>
 		<category id="5042">
 			<icon src="icons_sp.bmp" index="13"/>
-			<name>Nature Parks</name> <!--! è‡ªç„¶å…¬åœ’-->
+			<name>©‘RŒö‰€</name>					
 		</category>
 		<category id="5045">
 			<icon src="icons_sp.bmp" index="13"/>
-			<name>Harvest Sites</name> <!--! åç©«å ´-->
+			<name>ûŠnê</name>
 		</category>
 		<category id="5090">
 			<icon src="icons_sp.bmp" index="14"/>
-			<name>Bars</name> <!--! é…’å ´-->
+			<name>ğê</name>					
 		</category>
 		<category id="5091">
 			<icon src="icons_sp.bmp" index="14"/>
-			<name>Night Clubs</name> <!--! ãƒŠã‚¤ãƒˆã‚¯ãƒ©ãƒ–-->
+			<name>ƒiƒCƒgƒNƒ‰ƒu</name>					
 		</category>
 		<category id="5099">
 			<icon src="icons_sp.bmp" index="14"/>
-			<name>Red-Light District</name> <!--! æ€§é¢¨ä¿—-->
+			<name>«•—‘­</name>					
 		</category>
 	</category>
 	<category id="59">
 		<icon src="icons.bmp" index="12"/>
-		<name>Tourism</name> <!--! è¦³å…‰-->
+		<name>ŠÏŒõ</name>
 		<category id="5901">
-			<name>Historic Sites</name> <!--! å²è·¡-->
+			<name>jÕ</name>					
 			<category id="590101">
-				<name>Famous Temples</name> <!--! æœ‰åå¯ºç¤¾-->
+				<name>—L–¼›Ğ</name>					
 			</category>
 			<category id="590111">
-				<name>Castles</name> <!--! åŸéƒ­-->
+				<name>éŠs</name>					
 			</category>
 		</category>
 		<category id="5910">
 			<icon src="icons_sp.bmp" index="13"/>
-			<name>Beauty Spots</name> <!--! æ™¯å‹åœ°-->
+			<name>ŒiŸ’n</name>					
 			<category id="591001">
-				<name>National Parks</name> <!--! å›½å®šå…¬åœ’-->
+				<name>‘’èŒö‰€</name>					
 			</category>
 		</category>
 		<category id="5920">
-			<name>Natural Hot Springs</name> <!--! å¤©ç„¶æ¸©æ³‰-->
+			<name>“V‘R‰·ò</name>					
 		</category>
 		<category id="5980">
 			<icon src="icons_sp.bmp" index="16"/>
-			<name>Landmarks</name> <!--! ãƒ©ãƒ³ãƒ‰ãƒãƒ¼ã‚¯-->
+			<name>ƒ‰ƒ“ƒhƒ}[ƒN</name>					
 		</category>
 	</category>
 	<category id="70">
 		<icon src="icons.bmp" index="13"/>
-		<name>Public Facilities</name> <!--! å…¬å…±æ–½è¨­-->
+		<name>Œö‹¤{İ</name>
 		<category id="7001">
-			<name>Childcare</name> <!--! é¤Šè‚²æ–½è¨­-->
+			<name>—{ˆç{İ</name>					
 			<category id="700101">
-				<name>Day-Care Centers</name> <!--! ä¿è‚²åœ’-->
+				<name>•Ûˆç‰€</name>					
 			</category>
 			<category id="700104">
-				<name>Kindergartens</name> <!--! å¹¼ç¨šåœ’-->
+				<name>—c’t‰€</name>					
 			</category>
 		</category>
 		<category id="7002">
 			<icon src="icons_sp.bmp" index="17"/>
-			<name>Public Education</name> <!--! å…¬ç«‹æ•™è‚²æ–½è¨­-->
+			<name>Œö—§‹³ˆç{İ</name>					
 			<category id="700201">
-				<name>Public Elementary &amp; Middle Schools</name> <!--! å…¬ç«‹å°ä¸­å­¦æ ¡-->
+				<name>Œö—§¬’†ŠwZ</name>					
 			</category>
 			<category id="700210">
-				<name>Public High Schools</name> <!--! å…¬ç«‹é«˜æ ¡-->
+				<name>Œö—§‚Z</name>					
 			</category>
 			<category id="700240">
-				<name>Public Universities</name> <!--! å…¬ç«‹å¤§å­¦-->
+				<name>Œö—§‘åŠw</name>					
 			</category>
 			<category id="700270">
-				<name>Community Centers</name> <!--! å…¬ç«‹æ–‡åŒ–ã‚»ãƒ³ã‚¿ãƒ¼-->
+				<name>Œö—§•¶‰»ƒZƒ“ƒ^[</name>					
 			</category>
 		</category>
 		<category id="7004">
 			<icon src="icons_sp.bmp" index="17"/>
-			<name>Private Education</name> <!--! ç§ç«‹æ•™è‚²æ–½è¨­-->
+			<name>„—§‹³ˆç{İ</name>					
 			<category id="700401">
-				<name>Private Elementary &amp; Middle Schools</name> <!--! ç§ç«‹å°ä¸­å­¦æ ¡-->
+				<name>„—§¬’†ŠwZ</name>					
 			</category>
 			<category id="700410">
-				<name>Private High Schools</name> <!--! ç§ç«‹é«˜æ ¡-->
+				<name>„—§‚Z</name>					
 			</category>
 			<category id="700440">
-				<name>Private Universities</name> <!--! ç§ç«‹å¤§å­¦-->
+				<name>„—§‘åŠw</name>					
 			</category>
 			<category id="700470">
-				<name>Private Technical Colleges</name> <!--! ç§ç«‹å°‚é–€å­¦æ ¡-->
+				<name>„—§ê–åŠwZ</name>					
 			</category>
 			<category id="700490">
-				<name>Private Academies</name> <!--! å­¦ç¿’å¡¾-->
+				<name>ŠwKm</name>					
 			</category>
 		</category>
 		<category id="7020">
 			<icon src="icons_sp.bmp" index="18"/>
-			<name>Hospitals</name> <!--! ç—…é™¢-->
+			<name>•a‰@</name>					
 		</category>
 		<category id="7030">
-			<name>Assembly Halls</name> <!--! é›†ä¼šæ‰€-->
+			<name>W‰ïŠ</name>					
 		</category>
 		<category id="7040">
-			<name>Other Public Welfare Facilities</name> <!--! ãã®ä»–ç¦ç¥‰æ–½è¨­-->
+			<name>‚»‚Ì‘¼•Ÿƒ{İ</name>					
 		</category>
 		<category id="7045">
-			<name>Wedding Halls</name> <!--! çµå©šå¼å ´-->
+			<name>Œ‹¥®ê</name>					
 		</category>
 		<category id="7050">
-			<name>Religious Institutions</name> <!--! å®—æ•™æ–½è¨­-->
+			<name>@‹³{İ</name>					
 		</category>
 		<category id="7060">
-			<name>Public Offices</name> <!--! å½¹æ‰€-->
+			<name>–ğŠ</name>					
 		</category>
 		<category id="7065">
-			<name>Post Offices</name> <!--! éƒµä¾¿å±€-->
+			<name>—X•Ö‹Ç</name>					
 		</category>
 		<category id="7066">
-			<name>Police Stations</name> <!--! è­¦å¯Ÿç½²-->
+			<name>Œx@</name>					
 		</category>
 		<category id="7068">
-			<name>Fire Stations</name> <!--! æ¶ˆé˜²ç½²-->
+			<name>Á–h</name>					
 		</category>
 		<category id="7080">
-			<name>Waterworks</name> <!--! ä¸Šæ°´æ–½è¨­-->
+			<name>ã…{İ</name>					
 			<category id="708001">
-				<name>Filtration Plants</name> <!--! æµ„æ°´å ´-->
+				<name>ò…ê</name>					
 			</category>
 			<category id="708002">
-				<name>Water Towers</name> <!--! çµ¦æ°´å¡”-->
+				<name>‹‹…“ƒ</name>					
 			</category>
 		</category>
 	</category>
 	<category id="80">
 		<icon src="icons.bmp" index="14"/>
-		<name>Rail Accessories</name> <!--! é‰„é“ä»˜å±ç‰©-->
+		<name>“S“¹•t‘®•¨</name>
 		<category id="8001">
-			<name>General Rail Accessories</name> <!--! ä¸€èˆ¬é‰„é“ä»˜å±ç‰©-->
+			<name>ˆê”Ê“S“¹•t‘®•¨</name>					
 		</category>
 	</category>
 	<category id="81">
 		<icon src="icons.bmp" index="14"/>
-		<name>Road Accessories</name> <!--! é“è·¯é–¢é€£ç‰©-->
+		<name>“¹˜HŠÖ˜A•¨</name>
 		<category id="8101">
 			<icon src="icons_sp.bmp" index="19"/>
-			<name>Parking Areas</name> <!--! é§è»Šå ´-->
+			<name>’“Ôê</name>					
 		</category>
 		<category id="8102">
 			<icon src="icons_sp.bmp" index="19"/>
-			<name>Rest Areas</name> <!--! ãƒ‘ãƒ¼ã‚­ãƒ³ã‚°ã‚¨ãƒªã‚¢-->
+			<name>ƒp[ƒLƒ“ƒOƒGƒŠƒA</name>					
 		</category>
 		<category id="8110">
-			<name>Tollgates</name> <!--!æ–™é‡‘æ‰€-->
+			<name>—¿‹àŠ</name>					
 		</category>
 	</category>
 	<category id="82">
 		<icon src="icons.bmp" index="15"/>
-		<name>Public Works</name> <!--åœŸæœ¨-->
+		<name>“y–Ø</name>
 		<category id="8210">
-			<name>Flood Control Facilities</name> <!--! æ²»æ°´é˜²æ³¢è¨­å‚™-->
+			<name>¡…–h”gİ”õ</name>					
 		</category>
 		<category id="8230">
-			<name>Afforestation Facility</name> <!--! æ²»å±±è¨­å‚™-->
+			<name>¡Rİ”õ</name>					
 		</category>
 	</category>
 	<category id="85">
 		<icon src="icons_sp.bmp" index="13"/>
-		<name>Natural Features</name> <!--! è‡ªç„¶ç‰©-->
+		<name>©‘R•¨</name>
 		<category id="8510">
-			<name>Land</name> <!--! åœ°è¡¨-->
+			<name>’n•\</name>			
 			<category id="851010">
-				<name>Forest</name> <!--! æ£®æ—-->
+				<name>X—Ñ</name>			
 			</category>
 			<category id="851020">
-				<name>Grassland</name> <!--! è‰åŸ-->
+				<name>‘Œ´</name>			
 			</category>
 			<category id="851030">
-				<name>Barren Land</name> <!--! ä¸æ¯›åœ°-->
+				<name>•s–Ñ’n</name>			
 			</category>
 		</category>
 		<category id="8520">
 			<icon src="icons_sp.bmp" index="21"/>
-			<name>Shore</name> <!--! æ°´è¾º-->
+			<name>…•Ó</name>					
 			<category id="852010">
-				<name>Seashore</name> <!--! æµ·æµœ-->
+				<name>ŠC•l</name>					
 			</category>
 			<category id="852020">
-				<name>Rivers</name> <!--! æ²³å·-->
+				<name>‰Íì</name>					
 			</category>
 		</category>
 		<category id="8550">
-			<name>Natural Structures</name> <!--! è‡ªç„¶æ§‹é€ ç‰©-->
+			<name>©‘R\‘¢•¨</name>					
 		</category>
 	</category>
 	<category id="99">
 		<icon src="icons.bmp" index="16"/>
-		<name>Special</name> <!--! ç‰¹æ®Š-->
+		<name>“Áê</name>
 		<category id="9910">
-			<name>Military Facilities</name> <!--! è»äº‹æ–½è¨­-->
+			<name>ŒR–{İ</name>					
 		</category>
 		<category id="9920">
-			<name>Nuclear Facilities</name> <!--! æ ¸æ–½è¨­-->
+			<name>Šj{İ</name>					
 		</category>
 		<category id="9930">
-			<name>Sewage Disposal Plants</name> <!--! ä¸‹æ°´å‡¦ç†å ´-->
+			<name>‰º…ˆ—ê</name>					
 		</category>
 		<category id="9932">
-			<name>Waste Treatment</name> <!--! å‡¦ç†å‡¦åˆ†å ´-->
+			<name>ˆ—ˆ•ªê</name>					
 			<category id="993201">
-				<name>Waste Treatment Plants</name> <!--! å‡¦ç†å ´-->
+				<name>ƒSƒ~ˆ—ê</name>					
 			</category>
 			<category id="993202">
-				<name>Landfills</name> <!--!åŸ‹ã‚ç«‹ã¦åœ°-->
+				<name>–„‚ß—§‚Ä’n</name>					
 			</category>
 		</category>
 		<category id="9934">
-			<name>Industrial Waste Treatment Plants</name> <!--! ç”£æ¥­å»ƒæ£„ç‰©å‡¦ç†å ´-->
+			<name>Y‹Æ”pŠü•¨ˆ—ê</name>					
 		</category>
 		<category id="9940">
-			<name>Cemetaries</name> <!--!å¢“åœ°æ–å ´-->
+			<name>•æ’nÖê</name>					
 		</category>
 		<category id="9950">
-			<name>Prisons</name> <!--! åˆ‘å‹™æ‰€-->
+			<name>ŒY–±Š</name>					
 		</category>
 		<category id="9990">
-			<name>Liabilities</name> <!--! å¿Œé¿ç‰©ä»¶-->
+			<name>Šõ”ğ•¨Œ</name>					
 			<category id="999010">
-				<name>Cultist Religious Institutions</name> <!--! ã‚«ãƒ«ãƒˆå®—æ•™æ–½è¨­-->
+				<name>ƒJƒ‹ƒg@‹³{İ</name>					
 			</category>
 			<category id="999020">
-				<name>Mobster Headquarters</name> <!--! æš´åŠ›å›£äº‹å‹™æ‰€-->
+				<name>–\—Í’c––±Š</name>					
 			</category>
 			<category id="999040">
-				<name>Ruins</name> <!--! å»ƒå¢Ÿ-->
+				<name>”pšĞ</name>					
 			</category>
 			<category id="999050">
-				<name>Pollution</name> <!--! æ±šæŸ“åœ°åŒº-->
+				<name>‰˜õ’n‹æ</name>					
 			</category>
 		</category>
 	</category>

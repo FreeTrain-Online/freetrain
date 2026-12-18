@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "建物セット",
-    "author": "imaさん"
+    "title": "Building Set",
+    "author": "ima"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -27,10 +27,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.ima/plugin.xml",
       "sourceSha256": "eb3dc0c9cd7f29f737a88c0902b3319c98ff84f1c8f4c740c8a417f5b2efa1ec",
-      "sha256": "54c4040297b0b67dd09ddbf1af5e1b570f61b92d88b6296dbd478ad66b15c983",
-      "bytes": 596,
+      "sha256": "1f285561649111cd39991817985d2e89fcf1ae2986ec4aaf2bf2a39c5caa7290",
+      "bytes": 946,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "669c6dfb71fe33d826298b23df726b350128b64b16e15872c5f1ad141415d369"
+      "expandedSha256": "1c19e60c6e1e32c1130d064f2e4cde7b514abc1471472ce543286ed7e4ba002a"
     }
   ],
   "contributions": [
@@ -65,7 +65,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "マクドナルド",
+            "text": "McDonald’s",
             "children": []
           },
           {

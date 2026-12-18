@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "架線柱",
-    "author": "綾瀬さん＆川口耕介"
+    "title": "Catenary Poles",
+    "author": "Ayase & Kohsuke Kawaguchi"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -59,10 +59,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/plugin.xml",
       "sourceSha256": "7c5a72db5afbd94c8897664c24231ce6b02defeeac7901c161590d5f4d12db59",
-      "sha256": "a05b1c2f3fe541b85611122ad585109322d5cf86d1f7f9ff3a7356c938c4554e",
-      "bytes": 1502,
+      "sha256": "ed6af7ac5e5e6365e63496abb63913e0973f2231f843fe464a30143a60de0e61",
+      "bytes": 1787,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "fc968fb42454a095b33e57f60243c9b0cbed77f60250b3c35574f5ba13a54384"
+      "expandedSha256": "a9e6b54b8b5141eac1858122c244521bfa9253c11cb85255e3cc8c9dbd4df39e"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/src/ControllerForm.resx",

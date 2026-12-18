@@ -505,7 +505,7 @@ def stock_data(source_root=None):
         if source_root:
             raw = git(source_root, 'show', f"{read('economy-review.json')['authority']['revision']}:trunk/{path}")
         else:
-            raw = (ROOT / 'content/bundled-v2/source/trunk' / path).read_bytes()
+            raw = (ROOT / path if path.startswith('plugins/') else ROOT / 'content/bundled-v2/source/trunk' / path).read_bytes()
         require(hashlib.sha256(raw).hexdigest() == reviews[path]['sha256'], 'Stock data hash drift: ' + name)
         out[name] = ET.fromstring(raw.decode('cp932').split('?>', 1)[1])
     num = lambda e, k: int(e.get(k))

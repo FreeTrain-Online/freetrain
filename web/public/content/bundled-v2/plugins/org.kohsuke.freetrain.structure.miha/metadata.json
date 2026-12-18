@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "建物セット",
-    "author": "ミハさん"
+    "title": "Building Set",
+    "author": "Miha"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -51,10 +51,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.miha/plugin.xml",
       "sourceSha256": "29a7e8424ebac3c220fb7ac6642e8b078ea8f5fd886bb7a6a542801eba85650b",
-      "sha256": "213cd76ead8b65cb2014bb688d14995277536b0409ce3fe700638cf2e8ef4e45",
-      "bytes": 6597,
+      "sha256": "ef60bdcdd1986796270c8b90f3c857a271d6198be2bdb2b597ae72c8f47afdb9",
+      "bytes": 8279,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "3f74c40ff7170f9e97e0c6ee36302001f635147a948312d82c806695b1148f1d"
+      "expandedSha256": "029675b36a295e994b1cee4e92f3b0fdd7555e10c6132c5dc3ced0fbb26e8855"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.miha/saikaihatu.bmp",
@@ -97,7 +97,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "マクシスタワー",
+            "text": "Maxis Tower",
             "children": []
           },
           {
@@ -200,7 +200,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "八王子再開発ビル",
+            "text": "Hachioji Urban Renewal Building",
             "children": []
           },
           {
@@ -349,7 +349,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "マンション(小)",
+            "text": "Apartment building (small)",
             "children": []
           },
           {
@@ -501,7 +501,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "マンション(小)",
+            "text": "Apartment building (small)",
             "children": []
           },
           {
@@ -653,7 +653,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "マンション(小)",
+            "text": "Apartment building (small)",
             "children": []
           },
           {
@@ -805,7 +805,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "マンション(小)",
+            "text": "Apartment building (small)",
             "children": []
           },
           {
@@ -1003,7 +1003,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "マンション(中)",
+            "text": "Apartment building (medium)",
             "children": []
           },
           {
@@ -1155,7 +1155,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "マンション(中)",
+            "text": "Apartment building (medium)",
             "children": []
           },
           {
@@ -1353,7 +1353,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "マンション(大)",
+            "text": "Apartment building (large)",
             "children": []
           },
           {
@@ -1505,7 +1505,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "マンション(大)",
+            "text": "Apartment building (large)",
             "children": []
           },
           {

@@ -20,7 +20,7 @@ def check(path):
     cells=base64.b64decode(packed['cells'],validate=True);assert len(cells)==h*v and all(c<64 for c in cells)
     corners=array('H',[0])*(h*v);forest=bytearray(h*v);definitions=packed['definitions']
     palette={b['ContributionId'] for b in o['Forests']['Palette']}
-    manifest=ET.parse(ROOT/'content/bundled-v2/expanded/trunk/plugins/org.kohsuke.freetrain.land.forest/plugin.xml')
+    manifest=ET.parse(ROOT/'plugins/org.kohsuke.freetrain.land.forest/plugin.xml')
     species={c.attrib['id']:(int(c.findtext('density')),int(c.findtext('count'))) for c in manifest.findall('contribution') if c.find('density') is not None}
     occupants=base64.b64decode(packed['occupants'],validate=True);offset=0;counts=Counter();tree_count=0
     legal_positions={(x+y,((-x+y)>>1)+8) for x in range(16) for y in range(16)}

@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "建物セット",
-    "author": "ばんかれさん"
+    "title": "Building Set",
+    "author": "Bankare"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -35,10 +35,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.pcb/plugin.xml",
       "sourceSha256": "1cf00b6df9610ee53f3b2955942edcc65b8cbc183f28aa11652035d8965fb8d4",
-      "sha256": "f08e2df4d337b81afcbd2564b027b0437637418a9a62a729e4f2157efa6c7dc8",
-      "bytes": 931,
+      "sha256": "58efc25c144400894a43be2677766ff9f7d4284e96182bde460d84be19dfd610",
+      "bytes": 1316,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "962704f66fa93c00a6118de8acd24c56726d208f6d59ee57b68cd6a0f92b0560"
+      "expandedSha256": "0c0d4c12e76e9b166320b6e6b17e1c9fd85686fb7dc9c77349fe6b4e4aea5f6d"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.pcb/super.bmp",
@@ -127,7 +127,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "立体駐車場",
+            "text": "Multistory parking garage",
             "children": []
           },
           {

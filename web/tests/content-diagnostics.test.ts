@@ -47,7 +47,7 @@ Deno.test('the bundled set lists its 54 selected plugins and the original car se
   same(en.length, 55, 'selected plugins');
   const by = (list: PluginRow[], id: string) => list.find(r => r.id === id) ?? fail('missing ' + id);
   same([by(ja, 'SpeedLimit').title, by(en, 'SpeedLimit').title], ['速度制限モジュール', 'Speed Limit Module'], 'title overlay');
-  same([by(ja, 'freetrain.online.road.cars').title, by(en, 'freetrain.online.road.cars').title], ['自動車', 'Cars'], 'original plugin title');
+  same([by(ja, 'online.freetrain.road.cars').title, by(en, 'online.freetrain.road.cars').title], ['自動車', 'Cars'], 'original plugin title');
   same(by(en, 'jp.sourceforge.freetrain-exav.plugin.tools.stationlist').version, '1.0.0.0', 'the only declared version');
   same(en.filter(r => r.version).length, 1, 'other versions empty, as Plugin.cs');
   same(by(ja, 'org.kohsuke.freetrain.road.dh').homepage, '通信圏外', 'homepage text as declared');
@@ -55,7 +55,7 @@ Deno.test('the bundled set lists its 54 selected plugins and the original car se
   same(by(en, 'jp.co.tripod.chiname.lib.generic').dependencies, ['org.kohsuke.freetrain.structure.c477', 'system'], 'dependencies');
   same(by(en, 'system').dependencies, [], 'system has none');
   if (en.some(r => r.set !== bundledIdentity.id)) fail('set');
-  same(excludedPlugins('ja').map(p => p.id), ['org.kohsuke.freetrain.music.a4mem', 'org.kohsuke.freetrain.tools.dbgwnd'], 'excluded');
+  same(excludedPlugins(catalog, 'ja').map(p => p.id), ['org.kohsuke.freetrain.music.a4mem', 'org.kohsuke.freetrain.tools.dbgwnd'], 'excluded');
   same(packPluginRows({ id: 'fixture-one' }, { plugins: [{ id: 'x', title: 'X', author: 'A', homepage: 'h', dependencies: ['system'] }] }),
     [{ title: 'X', author: 'A', version: '', homepage: 'h', id: 'x', set: 'fixture-one', dependencies: ['system'] }], 'optional rows');
 });

@@ -6,7 +6,7 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "二車線道路(15枚絵)",
+    "title": "Two-lane Roads (15 Sprites)",
     "author": "romulanWarbird"
   },
   "source": {
@@ -19,10 +19,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.road.dh/plugin.xml",
       "sourceSha256": "d199c1f199cc1da8d80af213d9902611635ab2c28a385696dc8a5cfb3147cba3",
-      "sha256": "7b946d669def80cec66992474ef099f968a1c5fa5a16268ba78370eb9edd9f1c",
-      "bytes": 587,
+      "sha256": "8697c876a6a17d0041be3434acfd80216119a87e7037cc9f2505505c3b403f8e",
+      "bytes": 795,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "199bbb30d5ca726f4dcd6d9c559f79af11c7c869808268fb1ef31b2b793468f5"
+      "expandedSha256": "a9efc7c12fe1d732ce067041e14c416a5f0e8f1d1f1551949ce2bae37bd20a56"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.road.dh/road-2-15.bmp",

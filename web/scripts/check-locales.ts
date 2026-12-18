@@ -1,10 +1,7 @@
 import { locales } from '../src/lib/localization.ts';
 import { canonicalLocale } from '../src/lib/locale-matching.ts';
-import { bundledLocalization } from '../src/lib/content-localization.ts';
-import { sha256 } from '../src/lib/content-recipes.ts';
 import stockCatalog from '../src/generated/stock-catalog.json' with {type:'json'};
 import stockEnglish from '../../content/localization/exav-stable-bundled/stock-en.json' with {type:'json'};
-import { bundledPluginLocalization } from '../src/lib/plugin-localization.ts';
 import stockMarket from '../src/generated/stock-market.json' with {type:'json'};
 import marketEnglish from '../../content/localization/exav-stable-bundled/stock-market-en.json' with {type:'json'};
 
@@ -72,50 +69,44 @@ export async function checkLocales() {
   const glossary = JSON.parse(await Deno.readTextFile(new URL('../src/locales/glossary.json', import.meta.url)));
   validateGlossary(glossary.terms, locales.en.messages as Record<string, string>, locales.ja.messages as Record<string, string>);
   const review = JSON.parse(await Deno.readTextFile(new URL('../../content/bundled-v2/review.json', import.meta.url)));
-  const pluginBundle = bundledPluginLocalization;
-  const sourceIndex = JSON.parse(await Deno.readTextFile(new URL('../../content/bundled-v2/source-index.json', import.meta.url)));
-  if (pluginBundle.packId !== 'exav-stable-bundled' || pluginBundle.sourceRevision !== review.source.revision || pluginBundle.sourceLocale !== 'ja')
-    throw new Error('Plugin localization source changed');
-  // Port-original plugins (STRETCH-ROAD-CARS) are bound to the prepared catalog's own file hashes.
   const prepared = JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json', import.meta.url)));
   const originals = prepared.plugins.filter((plugin: {path:string}) => plugin.path.startsWith('original/'));
   const plugins = [...review.plugins, ...originals];
-  if (JSON.stringify(Object.keys(pluginBundle.entries).sort()) !== JSON.stringify(plugins.map((plugin: {id:string}) => plugin.id).sort()))
-    throw new Error('Plugin translation coverage changed');
+  const blocks = prepared.localizations as Record<string,{packId:string;sourceRevision:string;sourceLocale:string;locales:Record<string,Record<string,{source:string;text:string}>>}>;
+  if (JSON.stringify(Object.keys(blocks).sort()) !== JSON.stringify(plugins.map((plugin: {id:string}) => plugin.id).sort()))
+    throw new Error('Embedded plugin localization coverage changed');
+  const declarations = [...prepared.factories, ...prepared.contributions] as {id:string;pluginId:string;declaration:{children:{tag:string;text:string}[]}}[];
+  const preparedById = new Map((prepared.plugins as {id:string;title:string;author:string}[]).map(plugin => [plugin.id, plugin]));
+  const reviewedContent = JSON.parse(await Deno.readTextFile(new URL('../../content/localization/exav-stable-bundled/source.json', import.meta.url)));
+  const delivered = new Set<string>();
   const japaneseScript = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
   for (const plugin of plugins) {
-    const entry = pluginBundle.entries[plugin.id];
-    const file = plugin.path.startsWith('original/')
-      ? { sourceSha256: prepared.original.files.find((file: {path:string}) => file.path === plugin.path)?.sha256 }
-      : sourceIndex.files.find((file: {path:string}) => file.path === plugin.path);
-    if (entry.sourcePath !== plugin.path || entry.sourceSha256 !== file?.sourceSha256)
-      throw new Error(`Stale plugin translation source: ${plugin.id}`);
-    for (const field of ['title', 'author'] as const) {
-      const value = entry[field];
-      if (value.original !== plugin[field] || typeof value.text !== 'string' ||
-        (plugin[field].trim() ? !value.text.trim() : value.text !== '') || japaneseScript.test(value.text) ||
-        (field === 'author' && !japaneseScript.test(value.original) && value.text !== value.original))
-        throw new Error(`Invalid plugin translation: ${plugin.id}/${field}`);
-      if (JSON.stringify(parameters(value.text)) !== JSON.stringify(parameters(value.original)))
-        throw new Error(`Plugin parameters differ: ${plugin.id}/${field}`);
+    const block = blocks[plugin.id];
+    if (block.packId !== prepared.packId || block.sourceRevision !== prepared.source.revision || block.sourceLocale !== 'en' || !block.locales.ja)
+      throw new Error(`Invalid plugin locales: ${plugin.id}`);
+    for (const [id, entries] of Object.entries(block.locales)) {
+      if (canonicalLocale(id) !== id) throw new Error(`Invalid content locale: ${id}`);
+      for (const [key, entry] of Object.entries(entries)) {
+        const [contributionId, field] = key.includes('/') ? [key.slice(0,key.lastIndexOf('/')),key.slice(key.lastIndexOf('/')+1)] : ['',key];
+        const declaration = declarations.find(item => item.pluginId === plugin.id && item.id === contributionId)?.declaration;
+        const original = contributionId ? (declaration?.children.find(item => item.tag === field)?.text ?? entry.source)
+          : (preparedById.get(plugin.id)?.[field as 'title'|'author'] ?? entry.source);
+        if (typeof original !== 'string' || entry.source !== original || !entry.text.trim() ||
+          JSON.stringify(parameters(entry.text)) !== JSON.stringify(parameters(original)))
+          throw new Error(`Stale embedded translation: ${plugin.id}/${id}/${key}`);
+        if (id === 'ja' && !contributionId && japaneseScript.test(entry.source))
+          throw new Error(`Unreviewed English plugin text: ${plugin.id}/${key}`);
+        if (id === 'ja' && contributionId) {
+          const identity = `${plugin.id}/${key}`;
+          if (reviewedContent.entries[identity]?.originalText !== entry.text || reviewedContent.entries[identity]?.sourcePath !== plugin.path)
+            throw new Error(`Missing source review for ${identity}`);
+          delivered.add(identity);
+        }
+      }
     }
   }
-  if (bundledLocalization.packId !== 'exav-stable-bundled' || bundledLocalization.sourceRevision !== review.source.revision) throw new Error('Content localization source changed');
-  for (const [key, entry] of Object.entries(bundledLocalization.entries)) {
-    if (key !== `${entry.pluginId}/${entry.contributionId}/${entry.field}`) throw new Error(`Invalid content identity: ${key}`);
-    const row = review.translations.find((row: Record<string,string>) => row.path === entry.sourcePath && row.key === entry.sourceKey);
-    if (!row || row.sourceSha256 !== entry.sourceSha256 || row.originalText !== entry.originalText ||
-      row.originalTextSha256 !== entry.originalTextSha256 || await sha256(new TextEncoder().encode(entry.originalText)) !== entry.originalTextSha256)
-      throw new Error(`Stale content translation: ${key}`);
-  }
-  for (const [id, locale] of Object.entries(bundledLocalization.locales)) {
-    if (canonicalLocale(id) !== id) throw new Error(`Invalid content locale: ${id}`);
-    for (const [key, entry] of Object.entries(locale.entries)) {
-      const original = bundledLocalization.entries[key];
-      if (!original || !entry.text.trim() || !['reviewed-with-feature','draft'].includes(entry.status)) throw new Error(`Invalid content translation: ${id}/${key}`);
-      if (JSON.stringify(parameters(entry.text)) !== JSON.stringify(parameters(original.originalText))) throw new Error(`Content parameters differ: ${key}`);
-    }
-  }
-  console.log(`Localization checks passed: ${Object.keys(locales).length} UI locales, ${glossary.terms.length} glossary terms, ${Object.keys(bundledLocalization.entries).length} source-bound content strings, ${Object.keys(pluginBundle.entries).length} localized plugins`);
+  if (JSON.stringify([...delivered].sort()) !== JSON.stringify(Object.keys(reviewedContent.entries).sort()))
+    throw new Error(`Embedded content coverage changed: ${delivered.size}`);
+  console.log(`Localization checks passed: ${Object.keys(locales).length} UI locales, ${glossary.terms.length} glossary terms, ${delivered.size} embedded content strings, ${Object.keys(blocks).length} localized plugins`);
 }
 if (import.meta.main) await checkLocales();

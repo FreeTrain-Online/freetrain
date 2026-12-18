@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "レンガ橋脚",
-    "author": "915さん"
+    "title": "Brick Bridge Piers",
+    "author": "915"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -27,10 +27,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.stationary.c915/plugin.xml",
       "sourceSha256": "1a53d45e25704b8667ed02160e41fcd62f29f040b6d2ba8555c8c0beccd4e236",
-      "sha256": "ab22791e721bfd95d257847e64ff76bd6899fbaf4ae26fc2bccd4d45dc48c82e",
-      "bytes": 1789,
+      "sha256": "ca93010f2d2df1731c39e40e596530023af63b52e7f727c63184ffe8516dc7b2",
+      "bytes": 2278,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "7deab3798369c129c8d6bdfd218c01829f1200550121eab60800e84dba68f74b"
+      "expandedSha256": "7bd4a89e42ec127815ffa09df8cf627022bd1464b26b1f9f51b9c8cc9eb40043"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.stationary.c915/tokyoeki.bmp",
@@ -333,7 +333,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "東京駅",
+            "text": "Tokyo Station",
             "children": []
           },
           {
@@ -423,7 +423,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "東京駅",
+            "text": "Tokyo Station",
             "children": []
           },
           {

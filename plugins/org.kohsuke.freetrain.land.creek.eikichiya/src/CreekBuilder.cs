@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
 using System.Xml;
-using org.kohsuke.directdraw;
 using freetrain.controllers;
 using freetrain.contributions.land;
 using freetrain.framework.graphics;

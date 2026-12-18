@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "建物セット",
-    "author": "noktoさん"
+    "title": "Building Set",
+    "author": "nokto"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -43,10 +43,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.nokto/plugin.xml",
       "sourceSha256": "a9d98e841ac719d2a944fb6b2208736615af2cdc607c083d96bf3a79729c28a7",
-      "sha256": "77159125eaca6828811ee0cc2e064214d73ea9435326516e3dbe8c676c5f5a11",
-      "bytes": 1364,
+      "sha256": "89f8c6c8fd941adcd9a3c6f25528e0e4986e6dd8b08ec7a5515fe50fb4c81a2f",
+      "bytes": 2104,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "9052f63e29c3c9605eb2732a76071e247a8ccfc3aa7aea8ae07d326a8d2db8ea"
+      "expandedSha256": "fa2f6a98c2ae35195a3519134c5e720142a054f8711c298b540b794ba5344112"
     }
   ],
   "contributions": [
@@ -81,7 +81,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "ミラービル",
+            "text": "Mirror Building",
             "children": []
           },
           {
@@ -184,7 +184,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "ミラービル",
+            "text": "Mirror Building",
             "children": []
           },
           {
@@ -287,13 +287,13 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "工場",
+            "text": "Factory",
             "children": []
           },
           {
             "tag": "name",
             "attributes": {},
-            "text": "重工業系の工場",
+            "text": "Heavy industry factory",
             "children": []
           },
           {

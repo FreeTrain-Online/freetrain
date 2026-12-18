@@ -2,7 +2,7 @@ import type {Definition,Position,FixedCityQuery} from '../generated/contracts.ts
 import type {ReadState} from './session-client.ts';
 import type {RenderCatalog} from './content-recipes.ts';
 import {cityProfile} from './city-state.ts';
-import {contentText,bundledLocalization} from './content-localization.ts';
+import {contentText} from './content-localization.ts';
 import {railwayRevision} from './railway-edit.ts';
 export {stationBuildingFence as fixedCityFence} from './station-building-edit.ts';
 // Exact authored identities carry their own footprint and baked orientation.
@@ -24,7 +24,7 @@ export function fixedCityQuery(read:ReadState,position:Position,definition:Fixed
 }
 export function fixedCityCatalog(catalog:RenderCatalog,locale:string){return fixedCityDefinitions.filter(d=>!catalog.contributions!.find(c=>c.id===d.reference.contributionId)!.declaration.children.some(c=>c.tag==='playerCannotBuild')).map(d=>{
  const c=catalog.contributions!.find(c=>c.id===d.reference.contributionId)!;
- const localized=(tag:string)=>contentText(bundledLocalization,catalog,c,tag,c.declaration.children.find(c=>c.tag===tag)?.text??'',locale);
+ const localized=(tag:string)=>contentText(catalog,c,tag,c.declaration.children.find(c=>c.tag===tag)?.text??'',locale);
  const sourceGroup=c.declaration.children.find(c=>c.tag==='group')?.text??'',sourceSubgroup=c.declaration.children.find(c=>c.tag==='subgroup')?.text??'';
  return {...d,pluginId:c.pluginId,title:localized('name')||localized('group'),description:localized('description'),orientation:localized('type'),sourceGroup,sourceSubgroup,group:localized('group'),subgroup:localized('subgroup')};
 });}
@@ -32,7 +32,7 @@ export function fixedCityCatalog(catalog:RenderCatalog,locale:string){return fix
 // definition, including computer-only ones absent from the player catalog.
 export function cityDefinitionName(catalog:RenderCatalog,contributionId:string,locale:string):string|undefined{
  const c=catalog.contributions?.find(c=>c.id===contributionId);if(!c)return;
- const localized=(tag:string)=>contentText(bundledLocalization,catalog,c,tag,c.declaration.children.find(c=>c.tag===tag)?.text??'',locale);
+ const localized=(tag:string)=>contentText(catalog,c,tag,c.declaration.children.find(c=>c.tag===tag)?.text??'',locale);
  return localized('name')||localized('group')||undefined;
 }
 // Completion replaces the site identity. Follow only that one source lifecycle

@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "地価の検査ウィンドウ",
-    "author": "川口耕介"
+    "title": "Land Value Inspector Window",
+    "author": "Kohsuke Kawaguchi"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -19,10 +19,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tools.lvinspect/plugin.xml",
       "sourceSha256": "95a8ad070f9994f057c193b552e9c3ae4dbd636c88e01fe2889b3445f8ab590b",
-      "sha256": "d7b03a618396fc3a9540c30db1c0c8e1120da5d761a4832a41a7aa72440810b2",
-      "bytes": 368,
+      "sha256": "7e356d4dbc07f4d998fa41ecc3fc378c0183690615d3571d3ae9d2a5abe33298",
+      "bytes": 655,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "1a8ecb7c98406894fabcf7dd6a287bf06c40929832b5d85003cb32607f0d18f1"
+      "expandedSha256": "51c1e1e24fdeb7de909c5a08c2653f8fa53b623f1100639a9bf746301987df36"
     }
   ],
   "contributions": [

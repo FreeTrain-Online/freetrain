@@ -145,7 +145,7 @@ class EconomyDeliveryTests(unittest.TestCase):
             self.reconcile()
 
     def test_missing_plugin_attribution(self):
-        self.override(delivery.CONTENT + 'plugin-en.json')['entries'].pop('jp.co.tripod.chiname.financial.bank')
+        self.catalog['localizations']['jp.co.tripod.chiname.financial.bank']['locales']['ja'].pop('title')
         with self.assertRaisesRegex(AssertionError, 'plugin attribution'):
             self.reconcile()
 

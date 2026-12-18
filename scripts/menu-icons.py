@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import content_bitmap  # noqa: E402
 
-SOURCE = 'content/bundled-v2/source/trunk/'
+SOURCE = ''
 ICONS = (
     # (output, source, source sha256, width, height)
     ('menu-bank.png', SOURCE + 'plugins/jp.co.tripod.chiname.financial.bank/bank_icon.bmp',

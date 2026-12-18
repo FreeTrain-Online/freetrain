@@ -3,18 +3,18 @@ using System.Drawing;
 using System.Runtime.Serialization;
 using System.Windows.Forms;
 using System.Xml;
-using org.kohsuke.directdraw;
 using freetrain.controllers;
 using freetrain.contributions.population;
 using freetrain.contributions.land;
 using freetrain.framework.graphics;
 using freetrain.framework.plugin;
 using freetrain.views;
+using freetrain.world.accounting;
 
 namespace freetrain.world.land.rice
 {
 	/// <summary>
-	/// RiceFieldBuilder の概要の説明です。
+	/// RiceFieldBuilder 
 	/// </summary>
 	[Serializable]
 	public class RiceFieldBuilder : LandBuilderContribution
@@ -61,8 +61,10 @@ namespace freetrain.world.land.rice
 				for( int y=y1; y<=y2; y++ ) {
 					Location loc = new Location(x,y,z);
 
-					if( RiceFieldVoxel.canBeBuilt(loc) )
+                    if( RiceFieldVoxel.canBeBuilt(loc) ){
 						new RiceFieldVoxel( loc, this, getIndex(x1,x,x2), getIndex(y1,y,y2) ).isOwned =owned;
+                        if( owned ) AccountGenre.SUBSIDIARIES.spend( price );
+                    }
 				}
 			}
 		}

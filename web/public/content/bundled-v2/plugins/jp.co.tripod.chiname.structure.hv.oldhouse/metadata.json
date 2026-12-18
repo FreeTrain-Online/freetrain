@@ -7,8 +7,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "半ボクセル住宅",
-    "author": "C477@2両目"
+    "title": "Half-voxel Houses",
+    "author": "C477@2-ryome"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -28,10 +28,10 @@
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.structure.hv.oldhouse/plugin.xml",
       "sourceSha256": "f0adca830f29e967d5fa2bc3bea33ebc415f897f620ea1227904fae45204989b",
-      "sha256": "bf275b8dd9b9fcb7e6c83ac592fa1a475d861c3ad9ab24bf1ba09fcbcf0678b3",
-      "bytes": 5702,
+      "sha256": "019067c44e359e5b3340330a8ebf07bb841b1b7d738194a14de73d13048b9732",
+      "bytes": 9239,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "f1e59c05d7a1f0303a9e326c575efbed199a34194521625b21d57238bf3ca421"
+      "expandedSha256": "05452da9aa80f0db6f371a87122a5cf33bc15a7feb9de281cf41f747bc5d0a02"
     }
   ],
   "contributions": [
@@ -112,19 +112,19 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "半ボクセル建築",
+            "text": "Half-voxel buildings",
             "children": []
           },
           {
             "tag": "subgroup",
             "attributes": {},
-            "text": "古い民家",
+            "text": "Old houses",
             "children": []
           },
           {
             "tag": "name",
             "attributes": {},
-            "text": "切妻二階建てA",
+            "text": "Two-story gabled house A",
             "children": []
           },
           {
@@ -257,19 +257,19 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "半ボクセル建築",
+            "text": "Half-voxel buildings",
             "children": []
           },
           {
             "tag": "subgroup",
             "attributes": {},
-            "text": "古い民家",
+            "text": "Old houses",
             "children": []
           },
           {
             "tag": "name",
             "attributes": {},
-            "text": "切妻二階建てB",
+            "text": "Two-story gabled house B",
             "children": []
           },
           {
@@ -402,19 +402,19 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "半ボクセル建築",
+            "text": "Half-voxel buildings",
             "children": []
           },
           {
             "tag": "subgroup",
             "attributes": {},
-            "text": "古い民家",
+            "text": "Old houses",
             "children": []
           },
           {
             "tag": "name",
             "attributes": {},
-            "text": "切妻二階建てC",
+            "text": "Two-story gabled house C",
             "children": []
           },
           {
@@ -547,19 +547,19 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "半ボクセル建築",
+            "text": "Half-voxel buildings",
             "children": []
           },
           {
             "tag": "subgroup",
             "attributes": {},
-            "text": "古い民家",
+            "text": "Old houses",
             "children": []
           },
           {
             "tag": "name",
             "attributes": {},
-            "text": "切妻二階建てD",
+            "text": "Two-story gabled house D",
             "children": []
           },
           {
@@ -692,19 +692,19 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "半ボクセル建築",
+            "text": "Half-voxel buildings",
             "children": []
           },
           {
             "tag": "subgroup",
             "attributes": {},
-            "text": "古い民家",
+            "text": "Old houses",
             "children": []
           },
           {
             "tag": "name",
             "attributes": {},
-            "text": "切妻二階建てE",
+            "text": "Two-story gabled house E",
             "children": []
           },
           {
@@ -837,19 +837,19 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "半ボクセル建築",
+            "text": "Half-voxel buildings",
             "children": []
           },
           {
             "tag": "subgroup",
             "attributes": {},
-            "text": "古い民家",
+            "text": "Old houses",
             "children": []
           },
           {
             "tag": "name",
             "attributes": {},
-            "text": "切妻二階建てF",
+            "text": "Two-story gabled house F",
             "children": []
           },
           {
@@ -982,19 +982,19 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "半ボクセル建築",
+            "text": "Half-voxel buildings",
             "children": []
           },
           {
             "tag": "subgroup",
             "attributes": {},
-            "text": "古い民家",
+            "text": "Old houses",
             "children": []
           },
           {
             "tag": "name",
             "attributes": {},
-            "text": "切妻二階建てG",
+            "text": "Two-story gabled house G",
             "children": []
           },
           {
@@ -1127,19 +1127,19 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "半ボクセル建築",
+            "text": "Half-voxel buildings",
             "children": []
           },
           {
             "tag": "subgroup",
             "attributes": {},
-            "text": "古い民家",
+            "text": "Old houses",
             "children": []
           },
           {
             "tag": "name",
             "attributes": {},
-            "text": "切妻二階建てH",
+            "text": "Two-story gabled house H",
             "children": []
           },
           {

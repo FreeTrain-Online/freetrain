@@ -1,17 +1,19 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version='1.0' encoding='utf-8'?>
 <plug-in>
 	<title>A4 Memorial Pack BGM</title>
-	<!--!<title>Ａ４メモリアルパックＢＧＭ</title>-->
 	<author>Kohsuke Kawaguchi</author>
-	<!--!<author>川口耕介</author>-->
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 	<description>
-		Loads BGM from installed A4 Memorial Pack
+		インストールされているＡ４メモリアルパックの音楽を流用します
 	</description>
-		<!--!インストールされているＡ４メモリアルパックの音楽を流用します-->
 	
 	<contribution type="bgmFactory" id="{28BCAA46-42C1-4da0-BD7B-348CBAA9DB9F}">
-		<class name="freetrain.plugin.a4membgm.FactoryImpl"
-		  codebase="bin/Debug/FreeTrain.A4MemBGM.dll" />
+		<class name="freetrain.plugin.a4membgm.FactoryImpl" codebase="bin/FreeTrain.A4MemBGM.dll" />
 	</contribution>
+  <localizations schemaVersion="1" sourceLocale="en">
+    <locale lang="ja">
+      <text field="title" source="A4 Memorial Pack BGM">Ａ４メモリアルパックＢＧＭ</text>
+      <text field="author" source="Kohsuke Kawaguchi">川口耕介</text>
+    </locale>
+  </localizations>
 </plug-in>

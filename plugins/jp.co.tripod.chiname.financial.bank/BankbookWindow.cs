@@ -1,4 +1,4 @@
-ï»¿using System;
+using System;
 using System.Drawing;
 using System.Collections;
 using System.ComponentModel;
@@ -9,7 +9,7 @@ using freetrain.world.accounting;
 namespace freetrain.views.bank
 {
 	/// <summary>
-	/// BankCounterForm ã®æ¦‚è¦ã®èª¬æ˜ã§ã™ã€‚
+	/// BankCounterForm ‚ÌŠT—v‚Ìà–¾‚Å‚·B
 	/// </summary>
 	public class BankbookWindow : Form
 	{
@@ -21,7 +21,7 @@ namespace freetrain.views.bank
 		private System.Windows.Forms.ListView list_loan;
 		private System.Windows.Forms.ListView list_cancel;
 		/// <summary>
-		/// å¿…è¦ãªãƒ‡ã‚¶ã‚¤ãƒŠå¤‰æ•°ã§ã™ã€‚
+		/// •K—v‚ÈƒfƒUƒCƒi•Ï”‚Å‚·B
 		/// </summary>
 		#endregion
 		private System.ComponentModel.Container components = null;
@@ -57,22 +57,19 @@ namespace freetrain.views.bank
 			switch( BankModule.theInstance.status ) 
 			{
 				case BankStatus.HOLIDAY:
-					tl_status.Text = "Holiday";
-					//! tl_status.Text = "ä¼‘æ—¥";
+					tl_status.Text = "‹x“ú";
 					break;
 				case BankStatus.OPEN:
-					tl_status.Text = "Open";
-					//! tl_status.Text = "å–¶æ¥­";
+					tl_status.Text = "‰c‹Æ";
 					break;
 				case BankStatus.CLOSE:
-					tl_status.Text = "Closed";
-					//! tl_status.Text = "é–‰åº—";
+					tl_status.Text = "•Â“X";
 					break;
 			}
 		}
 
 		/// <summary>
-		/// ä½¿ç”¨ã•ã‚Œã¦ã„ã‚‹ãƒªã‚½ãƒ¼ã‚¹ã«å¾Œå‡¦ç†ã‚’å®Ÿè¡Œã—ã¾ã™ã€‚
+		/// g—p‚³‚ê‚Ä‚¢‚éƒŠƒ\[ƒX‚ÉŒãˆ—‚ğÀs‚µ‚Ü‚·B
 		/// </summary>
 		protected override void Dispose( bool disposing )
 		{
@@ -92,8 +89,8 @@ namespace freetrain.views.bank
 
 		#region Windows Form Designer generated code
 		/// <summary>
-		/// ãƒ‡ã‚¶ã‚¤ãƒŠ ã‚µãƒãƒ¼ãƒˆã«å¿…è¦ãªãƒ¡ã‚½ãƒƒãƒ‰ã§ã™ã€‚ã“ã®ãƒ¡ã‚½ãƒƒãƒ‰ã®å†…å®¹ã‚’
-		/// ã‚³ãƒ¼ãƒ‰ ã‚¨ãƒ‡ã‚£ã‚¿ã§å¤‰æ›´ã—ãªã„ã§ãã ã•ã„ã€‚
+		/// ƒfƒUƒCƒi ƒTƒ|[ƒg‚É•K—v‚Èƒƒ\ƒbƒh‚Å‚·B‚±‚Ìƒƒ\ƒbƒh‚Ì“à—e‚ğ
+		/// ƒR[ƒh ƒGƒfƒBƒ^‚Å•ÏX‚µ‚È‚¢‚Å‚­‚¾‚³‚¢B
 		/// </summary>
 		private void InitializeComponent()
 		{
@@ -111,29 +108,27 @@ namespace freetrain.views.bank
 			// 
 			// cb_status
 			// 
-			this.cb_status.AccessibleDescription = "Bring up the teller";
-			//! this.cb_status.AccessibleDescription = "çª“å£å‘¼ã³å‡ºã—";
-			this.cb_status.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+			this.cb_status.AccessibleDescription = "‘‹ŒûŒÄ‚Ño‚µ";
+			this.cb_status.Anchor = (System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right);
 			this.cb_status.Appearance = System.Windows.Forms.Appearance.Button;
 			this.cb_status.BackColor = System.Drawing.SystemColors.Control;
-			this.cb_status.Location = new System.Drawing.Point(373, 1);
+			this.cb_status.Location = new System.Drawing.Point(400, 1);
 			this.cb_status.Name = "cb_status";
-			this.cb_status.Size = new System.Drawing.Size(95, 23);
+			this.cb_status.Size = new System.Drawing.Size(64, 21);
 			this.cb_status.TabIndex = 2;
-			this.cb_status.Text = "Bank Teller";
-			//! this.cb_status.Text = "éŠ€è¡Œçª“å£";
+			this.cb_status.Text = "‹âs‘‹Œû";
 			this.cb_status.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
-			this.cb_status.UseVisualStyleBackColor = false;
 			this.cb_status.CheckedChanged += new System.EventHandler(this.cb_status_CheckedChanged);
 			// 
 			// tabControl1
 			// 
-			this.tabControl1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
-				| System.Windows.Forms.AnchorStyles.Left)
-				| System.Windows.Forms.AnchorStyles.Right)));
-			this.tabControl1.Controls.Add(this.pgLoan);
-			this.tabControl1.Controls.Add(this.pgDeposit);
-			this.tabControl1.Location = new System.Drawing.Point(0, 7);
+			this.tabControl1.Anchor = (((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+				| System.Windows.Forms.AnchorStyles.Left) 
+				| System.Windows.Forms.AnchorStyles.Right);
+			this.tabControl1.Controls.AddRange(new System.Windows.Forms.Control[] {
+																					  this.pgLoan,
+																					  this.pgDeposit});
+			this.tabControl1.Location = new System.Drawing.Point(0, 6);
 			this.tabControl1.Name = "tabControl1";
 			this.tabControl1.SelectedIndex = 0;
 			this.tabControl1.Size = new System.Drawing.Size(472, 120);
@@ -141,13 +136,13 @@ namespace freetrain.views.bank
 			// 
 			// pgLoan
 			// 
-			this.pgLoan.Controls.Add(this.list_loan);
-			this.pgLoan.Location = new System.Drawing.Point(4, 22);
+			this.pgLoan.Controls.AddRange(new System.Windows.Forms.Control[] {
+																				 this.list_loan});
+			this.pgLoan.Location = new System.Drawing.Point(4, 21);
 			this.pgLoan.Name = "pgLoan";
-			this.pgLoan.Size = new System.Drawing.Size(464, 94);
+			this.pgLoan.Size = new System.Drawing.Size(464, 95);
 			this.pgLoan.TabIndex = 0;
-			this.pgLoan.Text = "Loan";
-			//! this.pgLoan.Text = "å€Ÿå…¥é‡‘";
+			this.pgLoan.Text = "Ø“ü‹à";
 			// 
 			// list_loan
 			// 
@@ -155,22 +150,20 @@ namespace freetrain.views.bank
 			this.list_loan.FullRowSelect = true;
 			this.list_loan.GridLines = true;
 			this.list_loan.HideSelection = false;
-			this.list_loan.Location = new System.Drawing.Point(0, 0);
 			this.list_loan.Name = "list_loan";
-			this.list_loan.Size = new System.Drawing.Size(464, 94);
+			this.list_loan.Size = new System.Drawing.Size(464, 95);
 			this.list_loan.TabIndex = 10;
-			this.list_loan.UseCompatibleStateImageBehavior = false;
 			this.list_loan.View = System.Windows.Forms.View.Details;
 			// 
 			// pgDeposit
 			// 
-			this.pgDeposit.Controls.Add(this.list_cancel);
-			this.pgDeposit.Location = new System.Drawing.Point(4, 22);
+			this.pgDeposit.Controls.AddRange(new System.Windows.Forms.Control[] {
+																					this.list_cancel});
+			this.pgDeposit.Location = new System.Drawing.Point(4, 21);
 			this.pgDeposit.Name = "pgDeposit";
-			this.pgDeposit.Size = new System.Drawing.Size(464, 104);
+			this.pgDeposit.Size = new System.Drawing.Size(464, 95);
 			this.pgDeposit.TabIndex = 1;
-			this.pgDeposit.Text = "Time deposit";
-			//! this.pgDeposit.Text = "å®šæœŸé é‡‘";
+			this.pgDeposit.Text = "’èŠú—a‹à";
 			// 
 			// list_cancel
 			// 
@@ -178,36 +171,33 @@ namespace freetrain.views.bank
 			this.list_cancel.FullRowSelect = true;
 			this.list_cancel.GridLines = true;
 			this.list_cancel.HideSelection = false;
-			this.list_cancel.Location = new System.Drawing.Point(0, 0);
 			this.list_cancel.Name = "list_cancel";
-			this.list_cancel.Size = new System.Drawing.Size(464, 104);
+			this.list_cancel.Size = new System.Drawing.Size(464, 95);
 			this.list_cancel.TabIndex = 27;
-			this.list_cancel.UseCompatibleStateImageBehavior = false;
 			this.list_cancel.View = System.Windows.Forms.View.Details;
 			// 
 			// tl_status
 			// 
-			this.tl_status.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+			this.tl_status.Anchor = (System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right);
 			this.tl_status.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
-			this.tl_status.Location = new System.Drawing.Point(304, 1);
+			this.tl_status.Location = new System.Drawing.Point(352, 0);
 			this.tl_status.Name = "tl_status";
-			this.tl_status.Size = new System.Drawing.Size(63, 23);
+			this.tl_status.Size = new System.Drawing.Size(40, 22);
 			this.tl_status.TabIndex = 4;
-			this.tl_status.Text = "Open";
-			//! this.tl_status.Text = "å–¶æ¥­";
+			this.tl_status.Text = "‰c‹Æ";
 			this.tl_status.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
 			// 
 			// BankbookWindow
 			// 
-			this.AutoScaleBaseSize = new System.Drawing.Size(5, 13);
+			this.AutoScaleBaseSize = new System.Drawing.Size(5, 12);
 			this.ClientSize = new System.Drawing.Size(472, 125);
-			this.Controls.Add(this.tl_status);
-			this.Controls.Add(this.cb_status);
-			this.Controls.Add(this.tabControl1);
-			this.MinimumSize = new System.Drawing.Size(248, 113);
+			this.Controls.AddRange(new System.Windows.Forms.Control[] {
+																		  this.tl_status,
+																		  this.cb_status,
+																		  this.tabControl1});
+			this.MinimumSize = new System.Drawing.Size(248, 104);
 			this.Name = "BankbookWindow";
-			this.Text = "Bankbook";
-			//! this.Text = "è² å‚µã¨é é‡‘";
+			this.Text = "•‰Â‚Æ—a‹à";
 			this.tabControl1.ResumeLayout(false);
 			this.pgLoan.ResumeLayout(false);
 			this.pgDeposit.ResumeLayout(false);

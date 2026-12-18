@@ -6,7 +6,7 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "地形操作２",
+    "title": "Terrain Editing 2",
     "author": "foobar"
   },
   "source": {
@@ -19,10 +19,10 @@
     {
       "path": "trunk/plugins/foobarbazer.Mountain2/plugin.xml",
       "sourceSha256": "1c0e98394951472b44cd553049061a6c38c01704c950c3df69bd18257a35e77f",
-      "sha256": "62329bc2edefba85cc4dcecda0ae7d432f72eff70d599b8d98cd7147b14ac430",
-      "bytes": 375,
+      "sha256": "d9a33f5ff7143a1f9c5a02d593cf6d5cf9872ba0bd5c8b6d7448690e9bceba3d",
+      "bytes": 563,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "2f6c64dce8fa954d680b384d4650a897cf44dda9f365eb9344fdcb9d1a4be2e8"
+      "expandedSha256": "6ac661b072beda2f49bc51ef2968556cdbbc2b6a0dff625ecb880e88a0218213"
     },
     {
       "path": "trunk/plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs",

@@ -264,26 +264,23 @@ if(process.argv.includes('--check')){
 
 // P9-13: PluginListDialog shows each plugin's <homepage> and <version>, which the catalog does not carry.
 // Read them from the pinned manifests as Plugin.cs does (InnerText; a missing <version> is ""), each
-// manifest checked against the source index, plus the owner-excluded plugins' source titles.
+// manifests are maintained inputs; --check compares the generated browser data.
 const bundledReview=JSON.parse(await readFile(new URL('../../content/bundled-v2/review.json',import.meta.url),'utf8'));
-const sourceIndex=JSON.parse(await readFile(new URL('../../content/bundled-v2/source-index.json',import.meta.url),'utf8'));
-const indexed=new Map(sourceIndex.files.map(f=>[f.path,f.sha256]));
 const xmlText=text=>text.replace(/<[^>]*>/g,'').replace(/&(lt|gt|amp|quot|apos|#\d+|#x[0-9a-f]+);/gi,(_,e)=>
  ({lt:'<',gt:'>',amp:'&',quot:'"',apos:"'"})[e.toLowerCase()]??String.fromCodePoint(e[1].toLowerCase()==='x'?parseInt(e.slice(2),16):Number(e.slice(1))));
-const element=(xml,tag)=>{const m=xml.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`));return m?xmlText(m[1]):undefined;};
+const element=(xml,tag)=>{const m=xml.match(new RegExp(`<${tag}(?:\\s*/>|>([\\s\\S]*?)</${tag}>)`));return m?xmlText(m[1]??''):undefined;};
 const manifestRows=[];
 for(const p of bundledReview.plugins){
- const bytes=await readFile(new URL('../../content/bundled-v2/source/'+p.path,import.meta.url));
- if(createHash('sha256').update(bytes).digest('hex')!==indexed.get(p.path))throw new Error('Plugin manifest differs from the source index: '+p.path);
+ const bytes=await readFile(new URL('../../plugins/'+p.id+'/plugin.xml',import.meta.url));
  // root.SelectSingleNode: only the manifest's own children, never a contribution's <author> or <name>.
  const xml=bytes.toString('utf8').replace(/<contribution\b[\s\S]*?<\/contribution>/g,''),title=element(xml,'title'),homepage=element(xml,'homepage');
- if(title!==p.title||(element(xml,'author')??'')!==p.author||homepage===undefined)throw new Error('Plugin manifest metadata changed: '+p.path);
+ if(!title||homepage===undefined)throw new Error('Plugin manifest metadata changed: '+p.path);
  manifestRows.push({id:p.id,homepage,version:element(xml,'version')??''});
 }
-// Port-original plugins (content/original) are checked against the catalog's own file hashes.
+// Port-original plugins are checked against the catalog's own file hashes.
 for(const p of catalog.plugins.filter(p=>p.path.startsWith('original/'))){
  const record=catalog.original.files.find(f=>f.path===p.path);
- const bytes=await readFile(new URL('../../content/'+p.path,import.meta.url));
+ const bytes=await readFile(new URL('../../plugins/'+p.id+'/plugin.xml',import.meta.url));
  if(!record||createHash('sha256').update(bytes).digest('hex')!==record.sha256)throw new Error('Original manifest differs from the catalog: '+p.path);
  const xml=bytes.toString('utf8').replace(/<contribution\b[\s\S]*?<\/contribution>/g,''),homepage=element(xml,'homepage');
  if(element(xml,'title')!==p.title||(element(xml,'author')??'')!==p.author||homepage===undefined)throw new Error('Plugin manifest metadata changed: '+p.path);

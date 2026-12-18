@@ -5,6 +5,9 @@ import hashlib
 import json
 import re
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from plugin_localizations import catalog_views
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'doc/parity/city-delivery.json'
@@ -413,8 +416,7 @@ def reconcile(catalog, profile, english, japanese):
     locale = read('doc/parity/city-localization-review.json')
     fixtures = read('doc/parity/city-fixtures.json')
     content = read('content/localization/exav-stable-bundled/source.json')
-    english_content = read('content/localization/exav-stable-bundled/en.json')
-    plugin_notes = read('content/localization/exav-stable-bundled/plugin-en.json')['entries']
+    english_content, plugin_notes = catalog_views(catalog)
     assert set(BINDINGS) == {x['id'] for x in source['operations']}, 'Operation closure'
     assert profile['requiredPacks'][0]['catalogHash'] == sha('src/FreeTrain.Online.Content/bundled-v2.json'), \
         'City profile was generated from a different catalog'
@@ -481,8 +483,7 @@ def reconcile(catalog, profile, english, japanese):
                                     'web/src/generated/land-property-art.json', 'web/src/generated/crossing-art.json',
                                     'web/src/locales/en/app.json', 'web/src/locales/ja/app.json',
                                     'content/localization/exav-stable-bundled/source.json',
-                                    'content/localization/exav-stable-bundled/en.json',
-                                    'content/localization/exav-stable-bundled/plugin-en.json')],
+                                    'content/bundled-v2/source-index.json')],
         bindings={k: list(v) for k, v in BINDINGS.items()}, integration=list(INTEGRATION),
         featureLabels=keys_by_id,
         operations=[dict(id=x['id'], historicalOwner=x['owner'], requirements=x['requirements'],

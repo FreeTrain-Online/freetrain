@@ -14,6 +14,9 @@ import hashlib
 import json
 import re
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from plugin_localizations import catalog_views
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'doc/parity/economy-delivery.json'
@@ -414,7 +417,7 @@ def reconcile(catalog, english, japanese):
     registered = read('doc/parity/registered-contributions.json')
     stock = read(CONTENT + 'stock-market-en.json')
     stadium = read(CONTENT + 'stadium-en.json')
-    plugin_notes = read(CONTENT + 'plugin-en.json')['entries']
+    _, plugin_notes = catalog_views(catalog)
     contract = text('doc/web-parity-economy-contract.md')
     assert set(BINDINGS) == {x['id'] for x in review['operations']}, 'Operation closure'
     files = bound_files()
@@ -436,7 +439,7 @@ def reconcile(catalog, english, japanese):
         schemaVersion=1, slice='P8-27', authority=review['authority'],
         inputs=['doc/parity/economy-review.json', 'doc/parity/economy-localization-review.json', 'doc/parity/economy-fixtures.json',
                 'doc/parity/registered-contributions.json', CONTENT + 'stock-market-en.json', CONTENT + 'stadium-en.json',
-                CONTENT + 'plugin-en.json', 'web/src/locales/en/app.json', 'web/src/locales/ja/app.json',
+                'content/bundled-v2/source-index.json', 'web/src/locales/en/app.json', 'web/src/locales/ja/app.json',
                 'src/FreeTrain.Online.Content/bundled-v2.json'],
         bindings={k: list(v) for k, v in BINDINGS.items()}, integration=list(INTEGRATION),
         operations=[dict(id=x['id'], historicalOwner=x['owner'], requirements=x['requirements'],

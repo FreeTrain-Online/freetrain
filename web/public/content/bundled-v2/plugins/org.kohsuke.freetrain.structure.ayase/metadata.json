@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "建物プラグイン",
-    "author": "綾瀬ヒロ"
+    "title": "Building Plugin",
+    "author": "Hiro Ayase"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -35,10 +35,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.ayase/plugin.xml",
       "sourceSha256": "a017e135cc7c6a9178d70e50c7913ff33d1af353b0a8e2e3e9ccc1cd7fcf68a0",
-      "sha256": "0840dc554558b5f7cd8f168aed075d14c2d229af4043bd36af5875aefddb8db0",
-      "bytes": 4635,
+      "sha256": "55343879a7bb24c08fc3d3c87e96626e3edf1c38a89499d3cc7200c96c10f48a",
+      "bytes": 6576,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "18e02cb0f23e7ca33dbd1324d6d921da8c2c15d75cbfcfdc43c8e0e6af8eb9f8"
+      "expandedSha256": "83210c83b78b074b4abf7cd32f33070fc0a463e2ab9f192403bbcc61411f71fb"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.ayase/sohko.bmp",
@@ -225,7 +225,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "港湾施設(コンテナ埠頭)",
+            "text": "Port facilities (container terminal)",
             "children": []
           },
           {
@@ -313,7 +313,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "港湾施設(コンテナ埠頭)",
+            "text": "Port facilities (container terminal)",
             "children": []
           },
           {
@@ -401,7 +401,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "港湾施設(鉄道桟橋)",
+            "text": "Port facilities (railway pier)",
             "children": []
           },
           {
@@ -489,7 +489,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "港湾施設(鉄道桟橋)",
+            "text": "Port facilities (railway pier)",
             "children": []
           },
           {
@@ -577,7 +577,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "港湾施設(客船埠頭)",
+            "text": "Port facilities (passenger terminal)",
             "children": []
           },
           {
@@ -665,7 +665,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "港湾施設(客船埠頭)",
+            "text": "Port facilities (passenger terminal)",
             "children": []
           },
           {
@@ -753,7 +753,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "倉庫",
+            "text": "Warehouse",
             "children": []
           },
           {
@@ -835,7 +835,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "倉庫",
+            "text": "Warehouse",
             "children": []
           },
           {
@@ -917,7 +917,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "倉庫",
+            "text": "Warehouse",
             "children": []
           },
           {
@@ -999,7 +999,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "倉庫",
+            "text": "Warehouse",
             "children": []
           },
           {
@@ -1081,7 +1081,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "倉庫",
+            "text": "Warehouse",
             "children": []
           },
           {
@@ -1163,7 +1163,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "倉庫",
+            "text": "Warehouse",
             "children": []
           },
           {

@@ -1,15 +1,17 @@
+// 2009.05.10 Yz “¯ˆêƒ{ƒNƒZƒ‹“à‚É—ñÔ‚ª‚ ‚éê‡A‹@ŠÖŒÉ‚ğ“P‹•s‰Â”\‚É•ÏX 
+// 2010.05.10 riorio Add cost compute
 using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Xml;
-using org.kohsuke.directdraw;
 using freetrain.contributions.rail;
 using freetrain.framework;
 using freetrain.framework.graphics;
 using freetrain.framework.plugin;
 using freetrain.util;
 using freetrain.world.terrain;
+using freetrain.world.accounting;
 
 namespace freetrain.world.rail.garage
 {
@@ -56,7 +58,11 @@ namespace freetrain.world.rail.garage
 			/// Replace this garage by a normal rail road
 			/// </summary>
 			internal void remove() {
-				new SingleRailRoad( voxel, RailPattern.get(dir1,dir2));
+                if (this.voxel.car != null) {                                   // “¯ˆêƒ{ƒNƒZƒ‹“à‚É—ñÔ‚ª‚¢‚éê‡
+                    return;                                                     // “P‹•s‰Â‚Ì‚½‚ßAˆ—I—¹
+                }            
+                
+                new SingleRailRoad( voxel, RailPattern.get(dir1,dir2));
 			}
 
 
@@ -109,47 +115,73 @@ namespace freetrain.world.rail.garage
 
 
 
-
-
 		public override void build( Location here, Location to ) {
 			Debug.Assert( canBeBuilt(here,to) );
 
 			Direction d = here.getDirectionTo(to);
+            long cost = 0;
 
 			while(true) {
 				new GarageRail( TrafficVoxel.getOrCreate(here), d );
+                cost += GARAGERAILROAD_CONSTRUCTION_UNIT_COST;
 
-				if( here==to )	return;
+				if( here==to )	break;
 				here = here.toward(to);
 			}
+            AccountGenre.RAIL_SERVICE.spend( cost );
 		}
-
-
-
-
 
 
 		public override void remove( Location here, Location to ) {
 			if( here==to )	return;
 
 			Direction d = here.getDirectionTo(to);
+            long cost = 0;
 
 			for( ; here!=to; here = here.toward(to) ) {
 				GarageRail grr = RailRoad.get(here) as GarageRail;
-				if( grr!=null && grr.hasRail(d) )
+                if( grr!=null && grr.hasRail(d) ){
 					grr.remove();	// destroy it
+                    cost += GARAGERAILROAD_DESTRUCTION_UNIT_COST;
+                }
+
+            AccountGenre.RAIL_SERVICE.spend( cost );
 			}
+		}
+/*
+		public override long calcCostOfBuild( Location here, Location to ) {
+			if( here == to ) return 0;
+
+			Direction d = here.getDirectionTo(to);
+            long cost = 0;
+
+			while(true) {
+				if( here==to )	break;
+				here = here.toward(to);
+                cost += GARAGERAILROAD_CONSTRUCTION_UNIT_COST;
+			}
+            return cost;
 		}
 
 
+		public override long calcCostOfRemove( Location here, Location to ) {
+			if( here==to )	return 0;
 
+			Direction d = here.getDirectionTo(to);
+            long cost = 0;
 
+			for( ; here!=to; here = here.toward(to) ) {
+                    cost += GARAGERAILROAD_DESTRUCTION_UNIT_COST;
+                }
 
-		public override string name { get { return "Train Garage"; } }
-		//! public override string name { get { return "æ©Ÿé–¢åº«"; } }
+            return cost;
+			
+		}
+*/
 
-		public override string oneLineDescription { get { return "A facility to store, maintain, and service trains. Simply a decoration."; } }
-		//! public override string oneLineDescription { get { return "åˆ—è»Šã‚’ä¿ç®¡ãƒ»æ•´å‚™ãƒ»ç‚¹æ¤œã™ã‚‹æ–½è¨­ã€‚ãŸã ã®é£¾ã‚Š"; } }
+		public override string name { get { return "‹@ŠÖŒÉ"; } }
+
+		public override string oneLineDescription { get { return "—ñÔ‚ğ•ÛŠÇE®”õE“_ŒŸ‚·‚é{İB‚½‚¾‚Ìü‚è"; } }
 	
 		public override Bitmap previewBitmap {
 			get {
@@ -165,5 +197,10 @@ namespace freetrain.world.rail.garage
 				}
 			}
 		}
-	}
+
+		private const int GARAGERAILROAD_DESTRUCTION_UNIT_COST  = 200000;
+		private const int GARAGERAILROAD_CONSTRUCTION_UNIT_COST = 6500000;
+
+
+    }
 }

@@ -3,13 +3,13 @@ using System.Drawing;
 using System.Runtime.Serialization;
 using System.Windows.Forms;
 using System.Xml;
-using org.kohsuke.directdraw;
 using freetrain.contributions.land;
 using freetrain.contributions.population;
 using freetrain.controllers;
 using freetrain.framework.graphics;
 using freetrain.framework.plugin;
 using freetrain.views;
+using freetrain.world.accounting;
 
 namespace freetrain.world.land.vinylhouse
 {
@@ -48,9 +48,11 @@ namespace freetrain.world.land.vinylhouse
 			for( int x=x1; x<=x2; x++ ) {
 				for( int y=y1; y<=y2; y++ ) {
 					Location loc = new Location(x,y,z);
-					if( VinylHouseVoxel.canBeBuilt(loc) )
+                    if( VinylHouseVoxel.canBeBuilt(loc) ){
 						new VinylHouseVoxel( loc, this,
 							getSpriteIndex(x,y,x1,y1,x2,y2) ).isOwned =owned;
+                            if( owned ) AccountGenre.SUBSIDIARIES.spend( price );
+                    }
 				}
 			}
 		}

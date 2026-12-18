@@ -9,6 +9,7 @@ using freetrain.framework.plugin.graphics;
 using freetrain.framework.graphics;
 using freetrain.world;
 using freetrain.world.structs;
+using freetrain.world.accounting;
 using freetrain.controllers;
 using freetrain.contributions.structs;
 
@@ -17,7 +18,7 @@ namespace freetrain.world.structs.hv
 	public enum PlaceSide : int {Fore,Back};
 	public enum SideStored : int {None,Fore,Back,Both};
 	/// <summary>
-	/// Class1 ã®æ¦‚è¦ã®èª¬æ˜Žã§ã™ã€‚
+	/// Class1 ‚ÌŠT—v‚Ìà–¾‚Å‚·B
 	/// </summary>
 	[Serializable]
 	public class HalfVoxelContribution : StructureContribution
@@ -36,7 +37,7 @@ namespace freetrain.world.structs.hv
 			/// <exception cref="XmlException">If the parsing fails</exception>
 		public HalfVoxelContribution( XmlElement e ):base(e)
 		{			
-			_price = int.Parse( XmlUtil.selectSingleNode(e,"price").InnerText );			
+			_price = long.Parse( XmlUtil.selectSingleNode(e,"price").InnerText );			
 			height = int.Parse( XmlUtil.selectSingleNode(e,"height").InnerText );
 			subgroup = XmlUtil.selectSingleNode(e,"subgroup").InnerText;
 			XmlElement spr = (XmlElement)XmlUtil.selectSingleNode(e,"sprite");
@@ -233,8 +234,8 @@ namespace freetrain.world.structs.hv
 
 		internal SpriteSet[] sprites;
 		internal SpriteSet[] hilights;
-		protected readonly int _price;
-		public override int price {	get { return _price; } }
+		protected readonly long _price;
+		public override long price {	get { return _price; } }
 		public override double pricePerArea { get { return _price<<1; } }
 
 		public readonly int height;
@@ -288,13 +289,14 @@ namespace freetrain.world.structs.hv
 		{
 			ContributionReference reffer = new ContributionReference(this,currentColor,currentHighlight,front,side);
 			HalfDividedVoxel v = World.world[baseLoc] as HalfDividedVoxel;
-			if(v==null)
+            if(v==null){
+                AccountGenre.SUBSIDIARIES.spend( price );
 				return new HVStructure( reffer, baseLoc );
+            }
 			else
 			{
 				if(!v.owner.add(reffer))
-					MainWindow.showError("Not enough space or no fit");
-					//! MainWindow.showError("è¨­ç½®ã‚¹ãƒšãƒ¼ã‚¹ãŒç„¡ã„ã‹ã€ä¸€è‡´ã—ã¾ã›ã‚“");
+					MainWindow.showError("Ý’uƒXƒy[ƒX‚ª–³‚¢‚©Aˆê’v‚µ‚Ü‚¹‚ñ");
 				return v.owner;
 			}
 		}
@@ -375,7 +377,7 @@ namespace freetrain.world.structs.hv
 		{
 			get{ return contrib.height; }
 		}
-		public virtual int price
+		public virtual long price
 		{
 			get{ return contrib.price; }
 		}
@@ -396,7 +398,7 @@ namespace freetrain.world.structs.hv
 		public override Sprite getSprite(){ return null; }
 
 		public override int height{get{ return 0; }}
-		public override int price{get{ return 0; }}
+		public override long price{get{ return 0; }}
 		public override Population population{get{ return null; }}
 	}
 	#endregion
@@ -436,6 +438,7 @@ namespace freetrain.world.structs.hv
 		}
 
 		private Sprite[] sprites;
+
 	}
 	#endregion
 }

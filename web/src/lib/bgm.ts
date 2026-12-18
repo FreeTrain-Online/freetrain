@@ -25,7 +25,7 @@
 import { sha256, type RenderCatalog } from './content-recipes.ts';
 import { failureReason, MediaLoadError, missingAssets } from './missing-assets.ts';
 import { bundledPackId } from './object-provenance.ts';
-import { bundledLocalization, contentText } from './content-localization.ts';
+import { contentText } from './content-localization.ts';
 import { matchLocale } from './locale-matching.ts';
 
 export interface MusicTrack {
@@ -112,7 +112,7 @@ function catalogMusic(catalog: RenderCatalog, tracks: readonly MusicTrack[]): Bu
   });
 }
 export function musicTitle(catalog: RenderCatalog, item: BundledMusic, locale: string): string {
-  return contentText(bundledLocalization, catalog, item, 'name', item.name, locale);
+  return contentText(catalog, item, 'name', item.name, locale);
 }
 // The romanizations of the About credits (originalContributorNames); Japanese keeps the declared text.
 const romanizedComposers: Record<string, string> = { '後援者Ａさん': 'Kouensya A', '915さん': '915' };

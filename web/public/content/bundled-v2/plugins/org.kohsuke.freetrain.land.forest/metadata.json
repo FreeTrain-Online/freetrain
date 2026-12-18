@@ -7,8 +7,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "森林",
-    "author": "477@２両目"
+    "title": "Forests",
+    "author": "477@2-ryome"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -52,10 +52,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/plugin.xml",
       "sourceSha256": "4db81eec5fb32b5d0363b39834a381fd3d3b73f81bf659243da42111bf9a07ae",
-      "sha256": "237b8850cf0314d08a1b985bb7d3401ed96110cf7f504c9fd745f58a632aa9ea",
-      "bytes": 12279,
+      "sha256": "19ed87582e49b1ec05a6765a3dafb80022f3f5ff5449a87dd1d6009bab4f2a68",
+      "bytes": 12514,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "e8923ed862030057c8cfee7e73992426544db6f9081c4c6313f685ba56ba214e"
+      "expandedSha256": "7aa24d6a77079e60017f903120c591e08991c06159fef90b7aff49ed86c7cee8"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/src/ForestBuilder.cs",

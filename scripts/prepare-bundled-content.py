@@ -5,6 +5,7 @@
 never reads dirty archive working files or discovers an optional/sibling pack.
 """
 import argparse
+import copy
 from functools import lru_cache
 import hashlib
 import html
@@ -18,9 +19,12 @@ import xml.etree.ElementTree as ET
 from content_bitmap import decode, decode_png, surface, png
 from content_recipes import Compiler, transform_pixel
 import content_stock_market
+import plugin_localizations
+import invert_plugin_localizations
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUT = ROOT / 'content/bundled-v2'
+PLUGINS = ROOT / 'plugins'
 # Port-generated BGM recordings sit beside their source MIDI files. They are
 # checked by render-bgm.py and are not part of the frozen ExAV source inventory.
 BGM_OVERLAYS = {'source/trunk/plugins/org.kohsuke.freetrain.music/' + name for name in
@@ -28,8 +32,8 @@ BGM_OVERLAYS = {'source/trunk/plugins/org.kohsuke.freetrain.music/' + name for n
 # Port-original plugins (STRETCH-ROAD-CARS): canonical PNG masters and expanded
 # UTF-8 manifests authored for this project, not ExAV archive blobs. They share
 # the bundled pack and recipe compiler; their provenance is recorded separately.
-ORIGINAL = ROOT / 'content/original'
-ORIGINAL_PLUGINS = {'freetrain.online.road.cars': dict(
+ORIGINAL = PLUGINS
+ORIGINAL_PLUGINS = {'online.freetrain.road.cars': dict(
     dependencies=['jp.co.tripod.chiname.lib'], generator='scripts/road-cars-art.py',
     author='FreeTrain Online contributors←C477@2両目', license='LGPL-2.1-or-later', notice='trunk/doc/COPYING.txt')}
 # Factory implementations an original declaration may name by its type.
@@ -61,6 +65,24 @@ def checked_read(root, path):
     path = safe_path(path)
     target = root / path
     if not target.resolve().is_relative_to(root.resolve()) or target.is_symlink():
+        raise ValueError('Content path escapes input root: ' + path)
+    return target.read_bytes()
+
+
+def input_path(path, root=INPUT):
+    """Map stable ExAV inventory paths to the maintained plugin layout."""
+    if path.startswith('source/trunk/plugins/'):
+        _, _, _, plugin, *relative = path.split('/')
+        if not relative:
+            raise ValueError('Missing plugin file: ' + path)
+        return PLUGINS.joinpath(plugin, *relative)
+    return root / path
+
+
+def read_input(path, root=INPUT):
+    target = input_path(safe_path(path), root)
+    base = PLUGINS if path.startswith('source/trunk/plugins/') else root
+    if not target.resolve().is_relative_to(base.resolve()) or target.is_symlink():
         raise ValueError('Content path escapes input root: ' + path)
     return target.read_bytes()
 
@@ -145,17 +167,20 @@ def refresh(source_root, check=False):
             text = raw.decode('cp932' if re.search(br'encoding=[\'"](?:Shift_JIS|CP932)', raw, re.I) else 'utf-8-sig')
             text = re.sub(r'(<\?xml[^>]*encoding=)[\'"][^\'"]+[\'"]', r'\1"utf-8"', text, count=1)
             data, normalization = text.encode('utf-8'), 'EXAV-ENC-001'
+            maintained = input_path('source/' + path)
+            block = re.search(br'(?ms)^  <localizations\b.*?^  </localizations>\r?\n',
+                              maintained.read_bytes()) if maintained.exists() else None
             parsed = inventory.manifest(data)[0]
-            expected = [r['declaration'] for r in review['recipes']
-                        if r['coverageId'] in next(m['declarations'] for m in review['manifests'] if m['baselinePath'] == path)]
-            if [xml_tree(n) for n in parsed.findall('contribution')] != expected:
-                raise ValueError('Normalized manifest differs from reviewed declarations: ' + path)
-            # Normal builds parse expanded inert XML, never DTDs/entities/codebases.
-            payload['expanded/' + path] = ET.tostring(parsed, encoding='utf-8', xml_declaration=True) + b'\n'
-        payload['source/' + path] = data
+            expanded = ET.tostring(parsed, encoding='utf-8', xml_declaration=True) + b'\n'
+            if block:
+                data = invert_plugin_localizations.apply_english_source(data, block.group())
+                expanded = invert_plugin_localizations.apply_english_source(expanded, block.group())
+            payload['source/' + path] = expanded
+        else:
+            payload['source/' + path] = data
         records.append(dict(path=path, sourceSha256=digest(raw), sha256=digest(data), bytes=len(data),
                             normalization=normalization,
-                            expandedSha256=digest(payload['expanded/' + path]) if path.endswith('/plugin.xml') else None))
+                            expandedSha256=digest(expanded) if path.endswith('/plugin.xml') else None))
     selected = dict(source=review['source'], sourceId=review['sourceId'],
                     reviewSha256=digest(review_bytes), ledgerSha256=digest(ledger_bytes),
                     plugins=[dict(id=p['pluginId'], path=p['baselinePath'], dependencies=p['dependencies'],
@@ -174,20 +199,23 @@ def refresh(source_root, check=False):
     payload['review.json'], payload['source-index.json'] = review_data, dump(index)
     expected_paths = set(payload)
     actual_paths = {p.relative_to(INPUT).as_posix() for p in INPUT.rglob('*') if p.is_file()}
+    plugin_ids = {r['path'].split('/')[2] for r in records if r['path'].startswith('trunk/plugins/')}
+    actual_paths.update('source/trunk/plugins/' + p.relative_to(PLUGINS).as_posix()
+                        for p in PLUGINS.rglob('*') if p.is_file() and p.relative_to(PLUGINS).parts[0] in plugin_ids)
     # Validate everything before publishing; --check is fully read-only.
     if check:
         if actual_paths - BGM_OVERLAYS != expected_paths:
             raise ValueError('Pinned source input set drift')
         for path, data in payload.items():
-            if checked_read(INPUT, path) != data:
+            if read_input(path) != data:
                 raise ValueError('Pinned source input drift: ' + path)
     else:
         for path, data in payload.items():
-            target = INPUT / path
+            target = input_path(path)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
         for path in actual_paths - expected_paths - BGM_OVERLAYS:
-            (INPUT / path).unlink()
+            input_path(path).unlink()
 
 
 def load_inputs(root=INPUT):
@@ -204,21 +232,23 @@ def load_inputs(root=INPUT):
     unique(index['files'], 'path', 'source path')
     for record in index['files']:
         path = safe_path(record['path'])
-        raw = checked_read(root, 'source/' + path)
-        if len(raw) != record['bytes'] or digest(raw) != record['sha256']:
+        raw = read_input('source/' + path, root)
+        if record['expandedSha256'] is not None:
+            # The pinned hashes are audit evidence. The maintained manifest is
+            # the editable input; generated-output checks catch catalog drift.
+            if len(raw) > 32 * 1024 * 1024 or b'<!DOCTYPE' in raw or b'<!ENTITY' in raw:
+                raise ValueError('Unsafe maintained manifest: ' + path)
+        elif len(raw) != record['bytes'] or digest(raw) != record['sha256']:
             raise ValueError('Prepared source drift: ' + path)
         files[path] = raw
         expected.add('source/' + path)
-        if record['expandedSha256'] is not None:
-            expanded = checked_read(root, 'expanded/' + path)
-            if digest(expanded) != record['expandedSha256'] or b'<!DOCTYPE' in expanded or b'<!ENTITY' in expanded:
-                raise ValueError('Expanded manifest drift: ' + path)
-            if [xml_tree(n) for n in ET.fromstring(expanded).findall('contribution')] != [
-                    r['declaration'] for r in review['recipes'] if r['pluginId'] == next(
-                        p['id'] for p in review['plugins'] if p['path'] == path)]:
-                raise ValueError('Prepared declaration drift: ' + path)
-            expected.add('expanded/' + path)
     actual = {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}
+    bundled_ids = {r['path'].split('/')[2] for r in index['files'] if r['path'].startswith('trunk/plugins/')}
+    for plugin in bundled_ids:
+        for file in (PLUGINS / plugin).rglob('*'):
+            if file.is_file():
+                name = file.relative_to(PLUGINS / plugin).as_posix()
+                actual.add('source/trunk/plugins/' + plugin + '/' + name)
     if actual - BGM_OVERLAYS != expected:
         raise ValueError('Unexpected/missing bundled source inputs: ' + str(sorted(actual ^ expected)))
     return index, review, files, digest(index_data)
@@ -233,7 +263,7 @@ def load_original(review, root=ORIGINAL):
     for identity, meta in sorted(ORIGINAL_PLUGINS.items()):
         directory = 'original/plugins/' + identity
         manifest_path = directory + '/plugin.xml'
-        raw = checked_read(root, 'plugins/' + identity + '/plugin.xml')
+        raw = checked_read(root, identity + '/plugin.xml')
         if b'<!DOCTYPE' in raw or b'<!ENTITY' in raw:
             raise ValueError('Original manifests must be expanded: ' + manifest_path)
         node = ET.fromstring(raw)
@@ -241,7 +271,7 @@ def load_original(review, root=ORIGINAL):
             raise ValueError('Original manifest identity drift: ' + manifest_path)
         files[manifest_path] = raw
         records.append(dict(path=manifest_path, sha256=digest(raw), bytes=len(raw), generator=meta['generator']))
-        expected.add('plugins/' + identity + '/plugin.xml')
+        expected.add(identity + '/plugin.xml')
         plugins.append(dict(id=identity, path=manifest_path, dependencies=meta['dependencies'], scope='in-scope',
                             title=node.findtext('title'), author=node.findtext('author')))
         credits = []
@@ -265,9 +295,9 @@ def load_original(review, root=ORIGINAL):
             path = directory + '/' + relative
             if path in files:
                 continue
-            raw = checked_read(root, 'plugins/' + identity + '/' + relative)
+            raw = checked_read(root, identity + '/' + relative)
             files[path] = raw
-            expected.add('plugins/' + identity + '/' + relative)
+            expected.add(identity + '/' + relative)
             records.append(dict(path=path, sha256=digest(raw), bytes=len(raw), generator=meta['generator']))
             if meta['notice'] not in notices:
                 raise ValueError('Unknown original notice: ' + meta['notice'])
@@ -275,7 +305,8 @@ def load_original(review, root=ORIGINAL):
                                mediaType='png', scope='in-scope', declaredPluginAuthor=meta['author'],
                                directContributionCredits=credits, notices=[notices[meta['notice']]],
                                reachability='original-plugin', license=meta['license']))
-    actual = {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()} if root.exists() else set()
+    actual = {p.relative_to(root).as_posix() for identity in ORIGINAL_PLUGINS
+              for p in (root / identity).rglob('*') if p.is_file()} if root.exists() else set()
     if actual != expected:
         raise ValueError('Unexpected/missing original inputs: ' + str(sorted(actual ^ expected)))
     merged = dict(review, plugins=review['plugins'] + plugins, recipes=review['recipes'] + recipes,
@@ -487,6 +518,14 @@ def prepare(root=INPUT, original_root=ORIGINAL):
     plugins = [p for p in review['plugins'] if p['scope'] == 'in-scope']
     order = plugin_order(plugins)
     by_plugin = unique(plugins, 'id', 'plugin')
+    localizations = {}
+    for plugin in review['plugins']:
+        manifest = ET.fromstring(files[plugin['path']])
+        entry = plugin_localizations.read(manifest, plugin['path'])
+        if entry:
+            entry['packId'] = PACK
+            entry['sourceRevision'] = index['source']['revision']
+            localizations[plugin['id']] = entry
     recipes = unique(review['recipes'], 'coverageId', 'declaration coverage')
     artifacts, assets = {}, []
     def artifact(data, extension, source_path, treatment):
@@ -554,6 +593,24 @@ def prepare(root=INPUT, original_root=ORIGINAL):
     for row in review['aliases']:
         if row['target'] not in definitions_by_id:
             raise ValueError('Unresolved selection/reversal: ' + row['target'])
+    # Prepared presentation fields use the English manifest source.
+    for plugin_id, block in localizations.items():
+        plugin = by_plugin.get(plugin_id)
+        if plugin is None:
+            continue
+        entries = block['locales'].get('ja', {})
+        for field in ('title', 'author'):
+            if field in entries:
+                plugin[field] = entries[field]['source']
+    for declaration in factories + definitions:
+        if 'declaration' not in declaration:
+            continue
+        declaration['declaration'] = copy.deepcopy(declaration['declaration'])
+        entries = localizations.get(declaration['pluginId'], {}).get('locales', {}).get('ja', {})
+        for child in declaration['declaration']['children']:
+            entry = entries.get(f"{declaration['id']}/{child['tag']}")
+            if entry:
+                child['text'] = entry['source']
     pictures = {}
     for row in review['pictures']:
         record = dict(id=row['pictureId'], owner=row['owner'], source=row['source'])
@@ -612,7 +669,8 @@ def prepare(root=INPUT, original_root=ORIGINAL):
     diagnostics.extend(dict(code='source-project-gap', phase='P2/P9', **r) for r in review['resourceDiagnostics'])
     catalog = dict(schemaVersion=2, packId=PACK, version='2', source=index['source'], sourceIndexSha256=index_hash,
                    status='prepared; not selected by a world profile', pluginOrder=order,
-                   plugins=[by_plugin[p] for p in order], factories=factories, contributions=definitions,
+                   plugins=[by_plugin[p] for p in order], localizations=localizations,
+                   factories=factories, contributions=definitions,
                    pictures=list(pictures.values()), selections=review['aliases'], assets=assets, notices=notices,
                    excluded=excluded, diagnostics=diagnostics,
                    counts=dict(manifests=pinned['plugins'], selectedPlugins=len(plugins) - len(original_ids),

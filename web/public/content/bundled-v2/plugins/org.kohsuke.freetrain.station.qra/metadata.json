@@ -6,7 +6,7 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "駅舎",
+    "title": "Station Buildings",
     "author": "qra_ra"
   },
   "source": {
@@ -35,10 +35,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.station.qra/plugin.xml",
       "sourceSha256": "c921493cd8d9670306d2cba0aad326d330180be0231051ec3ce82022cd1368e3",
-      "sha256": "2e00cb1e742d5e66900a512233ffd99f757f8aadd91ec151271ce7d6061b878f",
-      "bytes": 8151,
+      "sha256": "c237cf3f96fc0826d75558edd4ad6628a1305fa4d01bfd312ffa2b3571a346eb",
+      "bytes": 15157,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "0b0de5abc4253f3f56583b2d0678432b3b51f0f3c84198c7794b6ba826068b58"
+      "expandedSha256": "7144e41bfecac0a14469e4d2aa50e5f2e21bf6bea121e0514b7856678e006c7a"
     }
   ],
   "contributions": [
@@ -129,7 +129,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（入口側）L",
+            "text": "Ground-level station building 1 (entrance side) L",
             "children": []
           },
           {
@@ -141,7 +141,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -252,7 +252,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（入口側）R",
+            "text": "Ground-level station building 1 (entrance side) R",
             "children": []
           },
           {
@@ -264,7 +264,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -375,7 +375,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（改札口側）L",
+            "text": "Ground-level station building 1 (ticket-gate side) L",
             "children": []
           },
           {
@@ -387,7 +387,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -498,7 +498,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（改札口側）R",
+            "text": "Ground-level station building 1 (ticket-gate side) R",
             "children": []
           },
           {
@@ -510,7 +510,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -621,7 +621,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（入口側）L",
+            "text": "Ground-level station building 1 (entrance side) L",
             "children": []
           },
           {
@@ -633,7 +633,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -744,7 +744,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（入口側）R",
+            "text": "Ground-level station building 1 (entrance side) R",
             "children": []
           },
           {
@@ -756,7 +756,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -867,7 +867,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（改札口側）L",
+            "text": "Ground-level station building 1 (ticket-gate side) L",
             "children": []
           },
           {
@@ -879,7 +879,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -990,7 +990,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（改札口側）R",
+            "text": "Ground-level station building 1 (ticket-gate side) R",
             "children": []
           },
           {
@@ -1002,7 +1002,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -1113,7 +1113,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（入口側）L",
+            "text": "Ground-level station building 1 (entrance side) L",
             "children": []
           },
           {
@@ -1125,7 +1125,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -1236,7 +1236,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（入口側）R",
+            "text": "Ground-level station building 1 (entrance side) R",
             "children": []
           },
           {
@@ -1248,7 +1248,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -1359,7 +1359,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（改札口側）L",
+            "text": "Ground-level station building 1 (ticket-gate side) L",
             "children": []
           },
           {
@@ -1371,7 +1371,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -1482,7 +1482,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（改札口側）R",
+            "text": "Ground-level station building 1 (ticket-gate side) R",
             "children": []
           },
           {
@@ -1494,7 +1494,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -1605,7 +1605,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（入口側）L",
+            "text": "Ground-level station building 1 (entrance side) L",
             "children": []
           },
           {
@@ -1617,7 +1617,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -1728,7 +1728,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（入口側）R",
+            "text": "Ground-level station building 1 (entrance side) R",
             "children": []
           },
           {
@@ -1740,7 +1740,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -1851,7 +1851,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（改札口側）L",
+            "text": "Ground-level station building 1 (ticket-gate side) L",
             "children": []
           },
           {
@@ -1863,7 +1863,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -1974,7 +1974,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（改札口側）R",
+            "text": "Ground-level station building 1 (ticket-gate side) R",
             "children": []
           },
           {
@@ -1986,7 +1986,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -2097,7 +2097,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（入口側）L",
+            "text": "Ground-level station building 1 (entrance side) L",
             "children": []
           },
           {
@@ -2109,7 +2109,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -2220,7 +2220,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（入口側）R",
+            "text": "Ground-level station building 1 (entrance side) R",
             "children": []
           },
           {
@@ -2232,7 +2232,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -2343,7 +2343,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（改札口側）L",
+            "text": "Ground-level station building 1 (ticket-gate side) L",
             "children": []
           },
           {
@@ -2355,7 +2355,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {
@@ -2466,7 +2466,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "地上駅舎1（改札口側）R",
+            "text": "Ground-level station building 1 (ticket-gate side) R",
             "children": []
           },
           {
@@ -2478,7 +2478,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "地上駅舎1",
+            "text": "Ground-level station building 1",
             "children": []
           },
           {

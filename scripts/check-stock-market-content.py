@@ -18,7 +18,6 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 CATALOGS = (ROOT / 'src/FreeTrain.Online.Content/bundled-v2.json', ROOT / 'web/public/content/bundled-v2/catalog.json')
 OVERLAY = ROOT / 'content/localization/exav-stable-bundled/stock-market-en.json'
-PLUGIN_EN = ROOT / 'content/localization/exav-stable-bundled/plugin-en.json'
 DIRECTORY = 'trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/'
 EXPECTED_COUNTS = dict(businessTypes=39, companies=71, events=9)
 CLASSIFICATIONS = {'catalog-presentation', 'fictional-proper-noun', 'source-debug-message', 'message-composition',
@@ -152,8 +151,10 @@ def check_overlay(market):
         elif e['status'] in ('wording-reviewed', 'not-presented'):
             require(isinstance(text, str) and text.strip() and not JAPANESE.search(text), 'Missing/unreviewed English: ' + key)
             require(text.count('%target%') == e['original'].count('%target%'), 'Placeholder drift: ' + key)
-    require(entries['manifest/plugin-title']['text'] ==
-            json.loads(PLUGIN_EN.read_text())['entries'][market['pluginId']]['title']['text'], 'Delegated plugin title drift')
+    title = market['pluginId']
+    catalog = json.loads(CATALOGS[0].read_text())
+    translated = catalog['localizations'][title]['locales']['en']['title']['text']
+    require(entries['manifest/plugin-title']['text'] == translated, 'Delegated plugin title drift')
     # Company names are romanized proper nouns (ECON-T007); business types are translated (ECON-T009).
     require(all(entries[f"company/{c['id']}/name"]['status'] == 'wording-reviewed' and
                 entries[f"company/{c['id']}/name"]['classification'] == 'fictional-proper-noun' and

@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "雛壇と切り通し",
-    "author": "477さん"
+    "title": "Terraces and Cuttings",
+    "author": "477"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -27,10 +27,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.terrain.terrace/plugin.xml",
       "sourceSha256": "a4b7523f0b0b080ae2f7df3714552640554f525b821b1579c0f55b5d6250ec89",
-      "sha256": "7cfbb57e17767b9acc799520f15e05dce4eae6668332f24faa43d25ca0f2b60e",
-      "bytes": 412,
+      "sha256": "437bd948726709e2381296c0fe406bc38614a7693774c16afa70243d77de8da6",
+      "bytes": 659,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "c9939a9a9ee0da976a9b65d76e33096235d87fbbeb552468464a25ed7e368b4a"
+      "expandedSha256": "c2f11a9575b867a0d5ac4c2c7c828cadb98a71596f9ac265a5fad7068c44fd82"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs",

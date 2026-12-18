@@ -39,7 +39,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/'
+SOURCE = 'plugins/org.kohsuke.freetrain.music/'
 OUT = ROOT / 'web/public/assets/bgm'
 STOCK_PLUGIN = ROOT / SOURCE
 STOCK_SOUNDFONTS = STOCK_PLUGIN / 'soundfont-recordings.json'

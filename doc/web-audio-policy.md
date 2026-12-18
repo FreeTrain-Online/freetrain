@@ -4,7 +4,7 @@
 selected FluidR3 GM for 開拓 (`map.mid`) and MuseScore General for 都市 (`TOSHI.mid`).
 新興住宅地 (`S_JUTAKU.mid`) keeps its OPNA recording. The two selected SoundFont
 recordings are canonical beside their MIDI files in
-`content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/`.
+`plugins/org.kohsuke.freetrain.music/`.
 `web/public/assets/bgm/` contains relative links to those recordings so Vite
 serves them at the existing URLs and copies the audio into the built site. The plugin's
 `soundfont-recordings.json` records provenance for all three recordings, including

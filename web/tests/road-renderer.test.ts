@@ -160,7 +160,7 @@ Deno.test('P7-24 road accessories stay empty; STRETCH-ROAD-CARS binds the origin
   ]);
   const declared = (catalog.contributions ?? []).filter(c => c.type === 'roadAccessory' || c.type === 'DummyCar');
   assert.equal(declared.length, 28);
-  assert(declared.every(c => c.type === 'DummyCar' && c.pluginId === 'freetrain.online.road.cars'));
+  assert(declared.every(c => c.type === 'DummyCar' && c.pluginId === 'online.freetrain.road.cars'));
   const recipes = catalog.renderRecipes.filter(r => r.handler === 'dummy-car');
   assert.equal(recipes.length, 28);
   assert(!catalog.renderRecipes.some(r => /accessory/i.test(r.handler)));

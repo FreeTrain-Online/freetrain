@@ -1,18 +1,21 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Terrain Modification</title>
-	<!--!<title>地表の整地</title>-->
+	<title>Ground Leveling</title>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 	<author>Kohsuke Kawaguchi</author>
-	<!--!<author>川口耕介</author>-->
 	
 	
 	
 	<contribution type="land" id="{AE43E6DB-39F0-49FE-BE18-EE3FAC248FDE}">
-		<group>Bulldozer</group>
-		<!--!<group>ブルドーザー</group>-->
+		<group>ブルドーザー</group>
 		<class name="freetrain.contributions.land.Bulldozer" />
 		<price>0</price>
 		<computerCannotBuild />
 	</contribution>
+  <localizations schemaVersion="1" sourceLocale="en">
+    <locale lang="ja">
+      <text field="title" source="Ground Leveling">地表の整地</text>
+      <text field="author" source="Kohsuke Kawaguchi">川口耕介</text>
+    </locale>
+  </localizations>
 </plug-in>

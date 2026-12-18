@@ -510,7 +510,7 @@ public class RoadConstructionTests
         Assert.DoesNotContain(catalog.Definitions, d => d.Type == "roadAccessory");
         // STRETCH-ROAD-CARS: the port-original set supplies every DummyCar.
         Assert.Equal(28, city.RoadExtensions[1].Definitions.Length);
-        Assert.All(catalog.Definitions.Where(d => d.Type == "DummyCar"), d => Assert.Equal("freetrain.online.road.cars", d.PluginId));
+        Assert.All(catalog.Definitions.Where(d => d.Type == "DummyCar"), d => Assert.Equal("online.freetrain.road.cars", d.PluginId));
 
         // A declared instance or changed registration fails closed instead of becoming an inert control.
         var instance = new PreparedDefinition("{test-road-accessory}", "jp.co.tripod.chiname.lib", "roadAccessory",

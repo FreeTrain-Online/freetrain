@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "もっともっと橋脚",
-    "author": "いっちー"
+    "title": "Even More Bridge Piers",
+    "author": "Icchi"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -59,10 +59,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.stationary.ayase/plugin.xml",
       "sourceSha256": "2943d974d219f92f5d6678e9ba99765e5991b05cc7c9d0fc1689715b8f3aaa87",
-      "sha256": "72d991cb2f6293ee1fd9c6eab1f93630215ac86ceede24ad0968730a4427803e",
-      "bytes": 16817,
+      "sha256": "9ed2b2a1b081829e6b9cf39c5b48e2e2dcfe26df2ece66f90ea79a3ccbaa32ef",
+      "bytes": 17070,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "7e4b5a8542da8752864031731be17da12fe28f147a467b433afce4a133ba0f41"
+      "expandedSha256": "32c77fa274a50677f23379db535248fb583526d3b87f14426d0740d790847b4b"
     }
   ],
   "contributions": [

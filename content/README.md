@@ -1,17 +1,21 @@
 # Canonical bundled build inputs
 
-`bundled-v2/` is the checked-in preparation input for stable FreeTrain ExAV
+`bundled-v2/` holds the review and source index for stable FreeTrain ExAV
 2.1.1.12 / V2, archive commit
 `883cf7d81cf49db25ff38cd3a25d0f140afe31a0`, subtree `trunk/`.
 It contains bundled content only. Optional non-free sets belong in separate
 input/output roots and are never discovered by the default preparation command.
 
-`source-index.json` records every original Git-blob SHA-256 and prepared-byte
-SHA-256. The 468 selected files include all 56 manifests, 238 loose media files,
+`source-index.json` records every original Git-blob SHA-256 and the prepared
+manifest SHA-256 separately. These hashes are historical audit evidence; normal
+builds take each maintained `plugin.xml` as input and check generated outputs.
+The 468 selected files include all 56 manifests, 238 loose media files,
 reviewed auxiliary resources and four notices. Manifest encoding is normalized
-to UTF-8 under EXAV-ENC-001; all expanded declarations compare exactly with P0's
-review. `expanded/` holds inert entity-expanded UTF-8 XML for normal builds.
-`source/` retains manifest entities and other source bytes, including inert
+to UTF-8 and expanded under EXAV-ENC-001; all declarations compare exactly with P0's
+review. Each bundled plugin lives at `../plugins/<id>/` with one inert,
+expanded UTF-8 `plugin.xml`. Original Git-blob hashes remain in the index;
+original manifest bytes can be checked against the pinned ExAV archive commit.
+`source/` retains non-plugin source bytes, including inert
 desktop `.resx` resources for future review. Selected C# and native source files are inert hashed recipe evidence; none is compiled or activated by preparation. No legacy DLL is loaded.
 
 `review.json` selects the recipes, qualified implementation bindings, source
@@ -19,7 +23,7 @@ exclusions, picture registrations, dependencies, translations and diagnostics
 from `doc/parity/exav-content-review.json` and `exav-ledger.json`. Their hashes
 remain in that snapshot. It preserves Japanese source text and English donor
 candidates without substituting unreviewed translations. Neither the archive's
-dirty working files nor this repository's historical `core/` and `plugins/`
+dirty working files nor this repository's historical `core/` and `attic/plugins/`
 trees supply canonical build data.
 Scoped Git attributes preserve exact source/notice bytes across checkouts.
 
@@ -50,7 +54,7 @@ The suburban Yoshinoya sheet (`yosinoya2.bmp`) has a scoped preparation correcti
 11 stray near-magenta background pixels become the exact transparency key before
 day/night conversion. The asset's `adaptation` records this change; pinned source
 bytes and hashes remain intact.
-Unknown, missing, conflicting or changed inputs fail preparation. Stale generated
+Unknown, missing or conflicting inputs fail preparation. Stale generated
 files are rejected by `--check` and removed only within the dedicated bundled
 output root during generation.
 

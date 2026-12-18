@@ -8,15 +8,14 @@ using freetrain.util.command;
 namespace freetrain.framework.plugin.generic
 {
 	/// <summary>
-	/// Adds "signal" menu to the main window
+	/// Adds "GenericStructure" menu to the main window
 	/// </summary>
 	public class MenuContributionImpl : MenuContribution
 	{
 		public MenuContributionImpl( XmlElement e ) : base(e) {}
 
 		public override void mergeMenu( MainMenu containerMenu ) {
-            //! MenuItem item = new MenuItem("å»ºç‰©ç·åˆ(&S)...");
-			MenuItem item = new MenuItem("&Structure Type Tree...");
+			MenuItem item = new MenuItem("Œš•¨‘‡(&S)...");
 			item.Click += new System.EventHandler(onClick);
 
 			containerMenu.MenuItems[4].MenuItems.Add(0,item);

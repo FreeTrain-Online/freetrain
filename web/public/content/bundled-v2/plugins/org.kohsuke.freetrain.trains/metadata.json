@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "基本車両キット",
-    "author": "477さん"
+    "title": "Basic Rolling Stock Kit",
+    "author": "477"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -59,10 +59,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.trains/plugin.xml",
       "sourceSha256": "c8fd247c224b318eeff5310aaac7f2c6d2ca8f0077327613068d249460b0b738",
-      "sha256": "738cb8353052f5d349ef14aba4748d9cd6c128f507fe71b2957b8c4670bef42f",
-      "bytes": 5150,
+      "sha256": "45796c3a7c76c189fe088a836667b565460bae42afcfa0063c3a69f95566e7df",
+      "bytes": 5401,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "f09fa6e5d362744b683860761a28a4096f3af75c3b9ebe0fa6e9280924fe7f57"
+      "expandedSha256": "8d31592a3cb318f9f7073690438be3eb555928feeef35c8df5a8a76e2dbdb03f"
     }
   ],
   "contributions": [

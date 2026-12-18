@@ -1,33 +1,37 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <plug-in>
 	<title>Departure Bell Set</title>
-	<!--!<title>発車ベルセット</title>-->
 	<author>915</author>
-	<!--!<author>915さん</author>-->
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 	
 	<contribution type="trainDepartureBell" id="{607AA03D-4203-459E-A835-F4067A32E4B6}">
-		<name>Bell 1</name>
-		<!--!<name>ピリリリ</name>-->
+		<name>High trill</name>
 		<sound href="bell1.wav" />
 	</contribution>
 	
 	<contribution type="trainDepartureBell" id="{96B8B6EC-1793-445D-98B3-7F9330438CF9}">
-		<name>Bell 2</name>
-		<!--!<name>ポロロロ</name>-->
+		<name>Chime</name>
 		<sound href="bell2.wav" />
 	</contribution>
 	
 	<contribution type="trainDepartureBell" id="{3528F039-4F73-4592-BE7A-624877DB135A}">
-		<name>Bell 3</name>
-		<!--!<name>プー</name>-->
+		<name>Low tone</name>
 		<sound href="eidan1.wav" />
 	</contribution>
 	
 	<contribution type="trainDepartureBell" id="{FC3471E1-D104-4C31-9055-FC3B5B83B97F}">
-		<name>Bell 4</name>
-		<!--!<name>ピー</name>-->
+		<name>High tone</name>
 		<sound href="eidan2.wav" />
 	</contribution>
 	
+  <localizations schemaVersion="1" sourceLocale="en">
+    <locale lang="ja">
+      <text field="title" source="Departure Bell Set">発車ベルセット</text>
+      <text field="author" source="915">915さん</text>
+      <text contribution="{607AA03D-4203-459E-A835-F4067A32E4B6}" field="name" source="High trill">ピリリリ</text>
+      <text contribution="{96B8B6EC-1793-445D-98B3-7F9330438CF9}" field="name" source="Chime">ポロロロ</text>
+      <text contribution="{3528F039-4F73-4592-BE7A-624877DB135A}" field="name" source="Low tone">プー</text>
+      <text contribution="{FC3471E1-D104-4C31-9055-FC3B5B83B97F}" field="name" source="High tone">ピー</text>
+    </locale>
+  </localizations>
 </plug-in>

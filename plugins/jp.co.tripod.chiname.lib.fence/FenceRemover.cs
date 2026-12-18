@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.Runtime.Serialization;
 using System.Windows.Forms;
 using System.Xml;
-using org.kohsuke.directdraw;
 using freetrain.controllers;
 using freetrain.contributions.population;
 using freetrain.contributions.land;

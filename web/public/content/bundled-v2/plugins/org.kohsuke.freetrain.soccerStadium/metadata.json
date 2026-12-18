@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "サッカースタジアム",
-    "author": "プレミア好きさん＆川口耕介"
+    "title": "Soccer Stadium",
+    "author": "Premier Suki & Kohsuke Kawaguchi"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -19,10 +19,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/plugin.xml",
       "sourceSha256": "de6108fd34b1c19ca810ebea5eb883815a62cb9678fccc421781e8683eceeaa1",
-      "sha256": "ba6e992c310a6ced3f052dcd055b64912722d1e374ecb1fd9461c100d3a1a06f",
-      "bytes": 1559,
+      "sha256": "d2ec85bb09bda39cea60a92580750a64b49bfa90b00fb2c727e214d97d327343",
+      "bytes": 1983,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "5070fe553d97a1a3b69ca0254d610d722e1451f83a9020c438bbb2b1c836d1fb"
+      "expandedSha256": "c33a829c4da5e5a81fc45923b904ba238b01a1e130db36ff979ee0d68ac7ebf8"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs",
@@ -155,7 +155,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "サッカースタジアム",
+            "text": "Soccer stadium",
             "children": []
           },
           {

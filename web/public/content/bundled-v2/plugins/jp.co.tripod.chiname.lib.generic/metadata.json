@@ -7,8 +7,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "汎用プラグイン",
-    "author": "C477@2両目"
+    "title": "Generic Plugin",
+    "author": "C477@2-ryome"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -100,10 +100,10 @@
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/plugin.xml",
       "sourceSha256": "a8c452a9ad8c92148babaaaba74207d153831101df5ca67a471b08816322a513",
-      "sha256": "ed26daa8c516cb55ec7ab8d2ef382066da70ff12328d375a6206b830414a1bb3",
-      "bytes": 2384,
+      "sha256": "cb801beeb68801878dbe3ec5bfaa8492116b2b8f278a6102770d5dbae09c4a81",
+      "bytes": 2635,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "caee3b584252544fbfcb80399446d04ea20f8c4956af054d16414b2d1ecdd930"
+      "expandedSha256": "80cf8ca1a3a477d1fa515ea88ac1e3fa908285e339c478fcb44e0cdfc5956bf8"
     }
   ],
   "contributions": [

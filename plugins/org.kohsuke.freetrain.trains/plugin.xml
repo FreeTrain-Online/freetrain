@@ -1,60 +1,67 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Standard Train Kit</title>
-	<author>C477</author>
+	<title>Basic Rolling Stock Kit</title>
+	<author>477</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 	
 	
 	
 	
-	<!-- Default Body for FT Series -->
+	
 	<contribution type="trainCar" id="{9EE438DE-B766-4b37-A474-9CE6EE73FE75}">
 		<class name="freetrain.contributions.train.SymTrainCarImpl" />
 		<sprite origin="0,0">
 			<picture src="train.bmp" />
 		</sprite>
-		<capacity>100</capacity>
+		<capacity>132</capacity>
+		<seatedcapacity>66</seatedcapacity>
 	</contribution>
 	
 	<contribution type="train" id="{F3604C61-D0D5-4c9c-ADD6-405610FA6250}">
-		<name>FT1 Series</name>
-		<price>1800</price>
+		<name>ＦＴ１型</name>
+		<price>30000000</price>
 		<speed>fast</speed>
-		<author>Kohsuke Kawaguchi</author>
+		<author>川口耕介</author>
 		<type>FT</type>
 		<company>FreeTrain</company>
-		<description>This is a fictional train</description>
-		
+		<description>架空の列車です</description>
+		<fare>400</fare>
+		<amenity>100</amenity>
+
 		<composition>
-			<body carRef="{9EE438DE-B766-4b37-A474-9CE6EE73FE75}"/>
+			<body carRef="{9EE438DE-B766-4b37-A474-9CE6EE73FE75}" />
 		</composition>
 	</contribution>
 	
 	<contribution type="train" id="{2C6F6C72-FA4B-4941-84C1-57553C8A5C2A}">
-		<name>FT2 Series</name>
-		<price>1000</price>
+		<name>ＦＴ２型</name>
+		<price>28000000</price>
 		<speed>medium</speed>
-		<author>Kohsuke Kawaguchi</author>
+		<author>川口耕介</author>
 		<type>FT</type>
 		<company>FreeTrain</company>
-		<description>This is a fictional train</description>
+		<description>架空の列車です</description>
+		<fare>400</fare>
+		<amenity>100</amenity>
 		
 		<composition>
-			<body carRef="{9EE438DE-B766-4b37-A474-9CE6EE73FE75}"/>
+			<body carRef="{9EE438DE-B766-4b37-A474-9CE6EE73FE75}" />
 		</composition>
 	</contribution>
 	
 	<contribution type="train" id="{F7134C8E-6B63-4780-AF16-90D33131CD07}">
-		<name>FT3 Series</name>
-		<price>500</price>
+		<name>ＦＴ３型</name>
+		<price>25000000</price>
 		<speed>slow</speed>
-		<author>Kohsuke Kawaguchi</author>
+		<author>川口耕介</author>
 		<type>FT</type>
 		<company>FreeTrain</company>
-		<description>This is a fictional train</description>
+		<description>架空の列車です</description>
+		<fare>400</fare>
+		<amenity>100</amenity>
 		
 		<composition>
-			<body carRef="{9EE438DE-B766-4b37-A474-9CE6EE73FE75}"/>
+			<body carRef="{9EE438DE-B766-4b37-A474-9CE6EE73FE75}" />
 		</composition>
 	</contribution>
 	
@@ -62,46 +69,50 @@
 	
 	
 	
-	<!-- 485 Series Head -->
+	
 	<contribution type="trainCar" id="{3983B298-ADB1-4905-94E5-03B7AAE5A221}-h">
 		<class name="freetrain.contributions.train.AsymTrainCarImpl" />
 		<sprite origin="0,0">
 			<picture src="train485a.bmp" />
 		</sprite>
 		<capacity>65</capacity>
+		<seatedcapacity>65</seatedcapacity>
 	</contribution>
 	
-	<!-- 485 Series Body -->
+	
 	<contribution type="trainCar" id="{3983B298-ADB1-4905-94E5-03B7AAE5A221}-m">
 		<class name="freetrain.contributions.train.SymTrainCarImpl" />
 		<sprite origin="0,0">
 			<picture src="train485b.bmp" />
 		</sprite>
 		<capacity>70</capacity>
+		<seatedcapacity>70</seatedcapacity>
 	</contribution>
 	
-	<!-- 485 Series Tail -->
+	
 	<contribution type="trainCar" id="{3983B298-ADB1-4905-94E5-03B7AAE5A221}-t">
 		<class name="freetrain.contributions.train.ReverseTrainCarImpl" />
-		<base carRef="{3983B298-ADB1-4905-94E5-03B7AAE5A221}-h"/>
+		<base carRef="{3983B298-ADB1-4905-94E5-03B7AAE5A221}-h" />
 	</contribution>
 	
 	<contribution type="train" id="{3983B298-ADB1-4905-94E5-03B7AAE5A221}">
-		<name>Raicho</name>
-		<price>1</price>
+		<name>雷鳥</name>
+		<price>50000000</price>
 		<speed>fast</speed>
-		<author>C477</author>
-		<type>485 Series</type>
-		<company>JR West</company>
-		<description>Developed and manufactured by Japanese National Railways, 485 Series was put into use in large scale between 1968 and 1979.
-Unlike other variants, the 485 Series "Raicho" still uses the original black rollsigns from the JNR era.</description>
+		<author>477</author>
+		<type>485系</type>
+		<company>JR東日本</company>
+		<description>説明募集中</description>
+		<fare>750</fare>
+		<amenity>120</amenity>
+		<triprange>long</triprange>
 		
 		<composition>
-			<!-- If the engine is identical to the other cars, head can be abbreviated -->
-			<head carRef="{3983B298-ADB1-4905-94E5-03B7AAE5A221}-h"/>
-			<body carRef="{3983B298-ADB1-4905-94E5-03B7AAE5A221}-m"/>
-			<!-- If the tail is identical to the other cars, head can be abbreviated -->
-			<tail carRef="{3983B298-ADB1-4905-94E5-03B7AAE5A221}-t"/>
+			
+			<head carRef="{3983B298-ADB1-4905-94E5-03B7AAE5A221}-h" />
+			<body carRef="{3983B298-ADB1-4905-94E5-03B7AAE5A221}-m" />
+			
+			<tail carRef="{3983B298-ADB1-4905-94E5-03B7AAE5A221}-t" />
 		</composition>
 	</contribution>
 	
@@ -113,45 +124,55 @@ Unlike other variants, the 485 Series "Raicho" still uses the original black rol
 	
 	
 	
-	<!-- E3 Series Head -->
+	
 	<contribution type="trainCar" id="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}-h">
 		<class name="freetrain.contributions.train.AsymTrainCarImpl" />
 		<sprite origin="0,0">
 			<picture src="trainE3a.bmp" />
 		</sprite>
 		<capacity>56</capacity>
+		<seatedcapacity>56</seatedcapacity>
 	</contribution>
 	
-	<!-- E3 Series Body -->
+	
 	<contribution type="trainCar" id="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}-m">
 		<class name="freetrain.contributions.train.SymTrainCarImpl" />
 		<sprite origin="0,0">
 			<picture src="trainE3b.bmp" />
 		</sprite>
 		<capacity>64</capacity>
+		<seatedcapacity>64</seatedcapacity>
 	</contribution>
 	
-	<!-- E3 Series Tail -->
+	
 	<contribution type="trainCar" id="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}-t">
 		<class name="freetrain.contributions.train.ReverseTrainCarImpl" />
-		<base carRef="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}-h"/>
+		<base carRef="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}-h" />
 	</contribution>
 	
 	<contribution type="train" id="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}">
-		<name>Komachi</name>
-		<price>100</price>
+		<name>こまち</name>
+		<price>70000000</price>
 		<speed>superb</speed>
-		<author>C477</author>
-		<type>E3 Series</type>
-		<company>JR East</company>
-		<description>Komachi is the limited express service running on Akita Shinkansen, also the line's sole service.
-The service is named after the famous waka poet Ono-no-Komachi, who is believed to have been born in the area of Akita Prefecture</description>
+		<author>477</author>
+		<type>E3系</type>
+		<company>JR東日本</company>
+		<description>説明募集中</description>
+		<fare>1000</fare>
+		<amenity>140</amenity>
+		<triprange>long</triprange>
 		
 		<composition>
-			<head carRef="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}-h"/>
-			<body carRef="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}-m"/>
-			<tail carRef="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}-t"/>
+			<head carRef="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}-h" />
+			<body carRef="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}-m" />
+			<tail carRef="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}-t" />
 		</composition>
 	</contribution>
 	
+  <localizations schemaVersion="1" sourceLocale="en">
+    <locale lang="ja">
+      <text field="title" source="Basic Rolling Stock Kit">基本車両キット</text>
+      <text field="author" source="477">477さん</text>
+    </locale>
+  </localizations>
 </plug-in>

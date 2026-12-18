@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "「Ａ列車で行こう」式ダイヤグラム設定",
-    "author": "川口耕介"
+    "title": "A-Train Style Timetable Settings",
+    "author": "Kohsuke Kawaguchi"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -19,10 +19,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tc.tat/plugin.xml",
       "sourceSha256": "00ebd3e0235cb3e947d4202d62a89868919a5b3a44292305ec1ba878463023f7",
-      "sha256": "36efae6112c60362c1a0394a683908e6c04d31ddf4d2611505fa21eb4c0dfd9e",
-      "bytes": 454,
+      "sha256": "f72f72485a4ad4fe6e222bd23f8efaba2a8a5f72df91abb02aed947365d6fd21",
+      "bytes": 751,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "d1016fa81463e544e8c1a669634f28c1b6f2e9076aeca872c0a29a34d7827194"
+      "expandedSha256": "5b86535ec05f5343ce466d4c8c8fa9d316a2ee10a2486d80011a438676085dae"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tc.tat/res/Curve.gif",

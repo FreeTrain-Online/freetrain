@@ -28,15 +28,15 @@
   },
   {
    "path": "doc/parity/station-delivery.json",
-   "sha256": "dc62585fff847b1c85719fba8bd2366c75ad5b5b52dc37e859af5af4280451a2"
+   "sha256": "bb773db9fa73f94b27f39530c02c5fd211983f16013fe39a45e1b8d9f11a6205"
   },
   {
    "path": "web/public/content/bundled-v2/catalog.json",
-   "sha256": "ca5ba93b6e1f993f26efdf27dad37597326554bf1aa6accc035da2a674203828"
+   "sha256": "99c296779ee8327b9fe4ab83fa03c44d66a2d27fa907965582398321c7a93c63"
   },
   {
    "path": "web/src/lib/bgm.ts",
-   "sha256": "9d2f8b0ff91da79a95b0949e8650db1b886d32c285dfb9d955551a5188d6f4c1"
+   "sha256": "38e2e8d7c6947ce943dd678c8acbc55468f9cc42af912f8db8c7b194ab353b3e"
   },
   {
    "path": "web/src/MusicControls.svelte",
@@ -44,7 +44,7 @@
   },
   {
    "path": "scripts/render-bgm.py",
-   "sha256": "d4f2bdf734d92f7e099118a63eb95f160fb92653ee4e52747f9b230bf5163a39"
+   "sha256": "aa74ab1edf7825c9de8923d0149c359d5c3db9852be24312e76199b016379c01"
   },
   {
    "path": "scripts/bgm/render.cpp",
@@ -55,11 +55,11 @@
    "sha256": "a20f3c448eb3a179a76cd00c5735fe0f9c35b1797d7f27c0aa15f12c41677b1b"
   },
   {
-   "path": "content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/soundfont-recordings.json",
+   "path": "plugins/org.kohsuke.freetrain.music/soundfont-recordings.json",
    "sha256": "ed14856a6d41bf08d026552b39140658948311490931116f67266c59ceeb47a4"
   },
   {
-   "path": "content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/NOTICE.txt",
+   "path": "plugins/org.kohsuke.freetrain.music/NOTICE.txt",
    "sha256": "c106587e5f6deb0baa9f2d3f2b6eadf2a2087441485d43fd06217e9d4b33be16"
   },
   {
@@ -92,7 +92,7 @@
    "id": "{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}",
    "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.music:0:{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}",
    "type": "bgm",
-   "name": "開拓",
+   "name": "Pioneering",
    "author": "後援者Ａさん",
    "delivery": "runtime-bound",
    "supersedes": {
@@ -100,13 +100,13 @@
     "delivery": "deferred-P2-audio"
    },
    "source": {
-    "path": "content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/map.mid",
+    "path": "plugins/org.kohsuke.freetrain.music/map.mid",
     "bytes": 3100,
     "sha256": "ec8835dc1ca6d561f3089bff3399ebd448db48a96d190ffe066e6faf76217fd3"
    },
    "recording": {
     "path": "web/public/assets/bgm/map.opus",
-    "canonicalPath": "content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/map.opus",
+    "canonicalPath": "plugins/org.kohsuke.freetrain.music/map.opus",
     "bank": "FluidR3_GM.sf2",
     "url": "/assets/bgm/map.opus",
     "bytes": 330558,
@@ -122,7 +122,7 @@
    "id": "{32A3B9EB-8E86-4F4A-A314-891115B97A9F}",
    "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.music:1:{32A3B9EB-8E86-4F4A-A314-891115B97A9F}",
    "type": "bgm",
-   "name": "新興住宅地",
+   "name": "New residential area",
    "author": "915さん",
    "delivery": "runtime-bound",
    "supersedes": {
@@ -130,13 +130,13 @@
     "delivery": "deferred-P2-audio"
    },
    "source": {
-    "path": "content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/S_JUTAKU.mid",
+    "path": "plugins/org.kohsuke.freetrain.music/S_JUTAKU.mid",
     "bytes": 20084,
     "sha256": "4b242a0cbebcd84090e60045559b9b12c00b9b5545bb41cd54a01816713e8b09"
    },
    "recording": {
     "path": "web/public/assets/bgm/S_JUTAKU.opus",
-    "canonicalPath": "content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/S_JUTAKU.opus",
+    "canonicalPath": "plugins/org.kohsuke.freetrain.music/S_JUTAKU.opus",
     "bank": "fm_banks/necopn_gm.wopn",
     "url": "/assets/bgm/S_JUTAKU.opus",
     "bytes": 1817470,
@@ -152,7 +152,7 @@
    "id": "{4435A2E7-8B1D-4342-BA93-F2750EF48C41}",
    "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.music:2:{4435A2E7-8B1D-4342-BA93-F2750EF48C41}",
    "type": "bgm",
-   "name": "都市",
+   "name": "City",
    "author": "915さん",
    "delivery": "runtime-bound",
    "supersedes": {
@@ -160,13 +160,13 @@
     "delivery": "deferred-P2-audio"
    },
    "source": {
-    "path": "content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/TOSHI.mid",
+    "path": "plugins/org.kohsuke.freetrain.music/TOSHI.mid",
     "bytes": 22400,
     "sha256": "918260dcf41baf840b159730207a7f89b03371e71cbc3a230f8e875f437f2002"
    },
    "recording": {
     "path": "web/public/assets/bgm/TOSHI.opus",
-    "canonicalPath": "content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/TOSHI.opus",
+    "canonicalPath": "plugins/org.kohsuke.freetrain.music/TOSHI.opus",
     "bank": "MuseScore_General.sf3",
     "url": "/assets/bgm/TOSHI.opus",
     "bytes": 1391517,
@@ -266,7 +266,7 @@
   "web/src/lib/game-ui.ts",
   "web/src/LicenseDialog.svelte",
   "web/public/assets/bgm/NOTICE.txt",
-  "content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/soundfont-recordings.json"
+  "plugins/org.kohsuke.freetrain.music/soundfont-recordings.json"
  ],
  "witnesses": [
   "web/tests/bgm.test.ts",

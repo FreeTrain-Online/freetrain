@@ -18,8 +18,7 @@ namespace freetrain.world.rail.cttrain
 
 		public override void mergeMenu( MainMenu containerMenu ) {
 			MenuItem item = new MenuItem();
-			item.Text = "Color Test Train Settings";
-			//! item.Text = "è©¦é¨“åˆ—è»Šã®è‰²è¨­å®š";
+			item.Text = "Œ±—ñÔ‚ÌFİ’è";
 			item.Click += new System.EventHandler(onClick);
 
 			containerMenu.MenuItems[1].MenuItems.Add(item);

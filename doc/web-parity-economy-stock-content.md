@@ -87,7 +87,7 @@ equals the prepared field.
 | 71 company names | fictional proper nouns | Romanized, with company types translated (ECON-T007), e.g. 大製建設 Daisei Construction, 五菱重工業 Itsuhishi Heavy Industries, 日参自動車 Hizan Automotive. |
 | 9 event descriptions, 経済/と/など | source Debug message and its `%target%` composition | Wording recorded; not presented until the owner approves a news design (ECON-T008). |
 | その他, 無効 | unreachable fallbacks | Not presented: preparation rejects the unknown ids that would surface them. |
-| Holdings window/menu name, contribution name, plugin title/author | manifest | 保有株式一覧 "Stock holdings" for P8-16; the title and author are delegated to `plugin-en.json`. |
+| Holdings window/menu name, contribution name, plugin title/author | manifest | 保有株式一覧 "Stock holdings" for P8-16; the title and author are localized in the plugin manifest. |
 
 New meaning decisions:
 

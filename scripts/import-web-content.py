@@ -78,10 +78,10 @@ def main():
         night = [(*lights.get(p[:3], tuple(v//4 for v in p[:3])),p[3]) for p in rgba]
         write(OUT/(name+'-night.png'),png(w,h,night))
         sprites[name] = dict(image='/assets/'+image, nightImage='/assets/'+name+'-night.png', width=w,height=h,offset=offset,mask=mask)
-        source = str(path.relative_to(ROOT))
+        source = str(path.relative_to(ROOT)).removeprefix('attic/')
         if not any(s['path'] == source for s in sources): sources.append(dict(path=source,sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
-    ayase = ROOT/'plugins/org.kohsuke.freetrain.structure.ayase'
-    miha = ROOT/'plugins/org.kohsuke.freetrain.structure.miha'
+    ayase = ROOT/'attic/plugins/org.kohsuke.freetrain.structure.ayase'
+    miha = ROOT/'attic/plugins/org.kohsuke.freetrain.structure.miha'
     a = manifest(ayase/'plugin.xml'); m = manifest(miha/'plugin.xml')
     pier = a['{B32B765C-C74C-4BD9-84C6-E75A3E6DFC27}']
     condo = m['{C7536844-7CD0-49e0-8982-2819F5792B32}']
@@ -91,7 +91,7 @@ def main():
             picture = contributions[part.find('picture').get('ref')].find('picture')
             x,y = map(int,part.get('origin').split(',')); offset=int(part.get('offset'))
             crop(name if name=='pier' else name+'-'+part.tag,resolve(folder,picture.get('src')),x,y,32,offset+16,offset)
-    train = ROOT/'plugins/org.kohsuke.freetrain.trains'
+    train = ROOT/'attic/plugins/org.kohsuke.freetrain.trains'
     manifest(train/'plugin.xml')
     for d, index in [('north',0),('east',4),('south',0),('west',4)]:
         crop('train-'+d,resolve(train,'train.bmp'),index*32,0,32,32,9)

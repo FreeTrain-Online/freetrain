@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "株取引モジュール",
-    "author": "C477@2両目"
+    "title": "Stock Trading Module",
+    "author": "C477@2-ryome"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -99,10 +99,10 @@
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/plugin.xml",
       "sourceSha256": "0c82a06dfd47d2554a3b275527311c9445cbf9a924e5cf50ac79e7acc73d2310",
-      "sha256": "7e323c1870ee2f999c409bf62ea0dacc90c1bdec507622eefa3d91517ff890ac",
-      "bytes": 1008,
+      "sha256": "d01cd818fa21124796d96c860221002e217cd96d0d4d43bfb741f9aebf2510fc",
+      "bytes": 1271,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "c75c6f761b47525a6b160744069d1de36d8e5eaffb0ada958e7fe3ef1011beaa"
+      "expandedSha256": "9276a11d1c3754bc3e310c2e5577271df712c0cec8967c1ef8eef0230aa4048f"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/sample.xml",

@@ -1,7 +1,7 @@
 import type {Position,StationBuildingQuery} from '../generated/contracts.ts';
 import type {ReadState} from './session-client.ts';
 import type {RenderCatalog} from './content-recipes.ts';
-import {contentText,bundledLocalization} from './content-localization.ts';
+import {contentText} from './content-localization.ts';
 import {railwayRevision} from './railway-edit.ts';
 import {constructionFence} from './quote-validity.ts';
 import profile from '../generated/station-profile.json' with {type:'json'};
@@ -24,7 +24,7 @@ export function stationBuildingQuery(read:ReadState,position:Position,definition
 export function stationCatalog(catalog:RenderCatalog,locale:string){return stationDefinitions.map(d=>{
  const contribution=catalog.contributions!.find(c=>c.id===d.reference.contributionId)!;
  const field=(tag:string)=>contribution.declaration.children.find(c=>c.tag===tag)?.text??'';
- const localized=(tag:string)=>contentText(bundledLocalization,catalog,contribution,tag,field(tag),locale);
+ const localized=(tag:string)=>contentText(catalog,contribution,tag,field(tag),locale);
  const recipe=catalog.renderRecipes.find(r=>r.id===d.reference.recipeId)!;
  return {...d,pluginId:contribution.pluginId,familyId:field('group')||field('name'),familyTitle:localized('group')||localized('name'),title:localized('name')||localized('group'),description:localized('description'),orientation:localized('type'),price:String(recipe.fields.price),upkeep:String(recipe.fields.operationCost)};
 });}

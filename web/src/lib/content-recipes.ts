@@ -25,6 +25,7 @@ export interface RenderCatalog {
   renderRecipes: Recipe[];
   musicTracks?: (Media & {id: string; sourceSha256: string; periodFrames: number; marginFrames: number})[];
   plugins?: {id:string;title?:string;author:unknown}[];
+  localizations?: Record<string, {packId:string;sourceRevision:string;sourceLocale:string;locales:Record<string,Record<string,{source:string;text:string}>>}>;
   assets?: {path:string;author:unknown;credits:unknown;notices:unknown;mediaType?:string;native?:Media}[];
   contributions?: {id:string;pluginId:string;type:string;sourcePath:string;declaration:{children:{tag:string;text:string;attributes:Record<string,string>}[]}}[];
   surfaceSets: Record<string,Record<string,Binding>>;

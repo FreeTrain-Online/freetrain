@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "鉄道用信号機",
-    "author": "川口耕介"
+    "title": "Railway Signals",
+    "author": "Kohsuke Kawaguchi"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -35,10 +35,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail.signal/plugin.xml",
       "sourceSha256": "26dcce64ae4fea28a4709189f640fbac2dc1d5e6162e4adbf0c6ef67eef25904",
-      "sha256": "626ca2e64ceefbfcf36fe7cf6babd98f94659ea22a88a7907f8ef58c741fa560",
-      "bytes": 1247,
+      "sha256": "b48e9f5ed39aa2231b5baf2123b31ffe44b6bb1fbf466f172c1f74f1463b2bbd",
+      "bytes": 1510,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "b521536a377b3a2e9dc91f8b0d6a626ee9beedbb01df6b0eebf28dbafbc59161"
+      "expandedSha256": "193ca79f1a9366023dc9198eaae8a98d3ca4f6587fa98050eb48a505c8a36a98"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail.signal/src/MenuContributionImpl.cs",

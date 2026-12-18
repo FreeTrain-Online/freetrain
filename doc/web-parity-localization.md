@@ -1,4 +1,4 @@
-# Localization structure — P2, 27 October 2026
+# Localization structure — P2, updated 18 December 2026
 
 The web client now separates application text, formatting rules and pack-owned
 content translations. English and Japanese use the same registration path as a
@@ -12,12 +12,12 @@ web/src/locales/
 web/src/lib/
   localization.ts          # typed language registry, negotiation, interpolation
   locale-matching.ts      # shared BCP 47 parent lookup
-  content-localization.ts # pack/source-bound presentation lookup
+  content-localization.ts # prepared-manifest presentation lookup
 web/src/LanguageSelect.svelte
 content/localization/exav-stable-bundled/
-  source.json             # source identity, Japanese text/hash, donor and comparison
-  en.json                 # reviewed English wording and review status
-  plugin-en.json          # source-bound plugin titles and romanized authors
+  source.json             # historical source-text review ledger (not runtime translations)
+plugins/*/plugin.xml
+  <localizations>         # reviewed plugin and contribution wording
 web/scripts/check-locales.ts
 ```
 
@@ -27,7 +27,7 @@ web/scripts/check-locales.ts
    `pt-BR` or `zh-Hant`. Copy and translate `app.json` and `gallery.json`.
    Preserve keys and named parameters; translate complete messages. Keep credits,
    identifiers and user-authored station/train names intact. Plugin titles and
-   author romanizations belong to the pack-owned metadata table described below.
+   author romanizations belong to each owning plugin manifest.
 2. Supply `formats.json`: seven weekdays starting on Sunday, a `gameTime`
    template and `frameCount` plural forms. Use the plural categories needed by
    that language (`zero`, `one`, `two`, `few`, `many`, `other`); `other` is required.
@@ -83,23 +83,37 @@ namespace, contribution ID, recipe parameter or save/world identity. Bind a cont
 translation to pack ID + plugin ID + contribution ID + field. `source.json` records
 the ExAV revision, exact manifest path/key and SHA-256, original Japanese text/hash,
 English donor where present and the inventory's comparison classification.
-`en.json` stores wording and `reviewed-with-feature` or `draft` status under that
-identity. Japanese comes directly from the retained source text; it is not a
-second manually synchronized copy.
+Reviewed wording now lives in each plugin's `<localizations>` block. English is
+the manifest source text and Japanese is the embedded translation.
 
-For another content language, add a sibling locale JSON and register it in
-`bundledLocalization.locales`. A content locale may be partial: an absent/draft
-entry falls back to the source text. A changed pack, source revision or original
-text also falls back. Build checks bind each source entry to the maintained
-translation inventory and reject stale manifest/text hashes, unknown identities,
-empty strings or changed parameters. A source update requires a wording review;
-do not just refresh hashes to make a translation pass. Exact carryovers, changed
-meanings and newly translated strings retain their donor/comparison records.
+For another content language, add a `<locale lang="...">` under that plugin's
+`<localizations>`. Entries may be partial: an absent entry falls back to the source
+text. Each `<text>` carries the exact source field, and preparation rejects stale
+source text, unknown contribution IDs, duplicate targets and empty translations.
+The prepared catalog contains the validated entries and is covered by its content
+hash. The historical `source.json` ledger retains donor/comparison review evidence;
+it is not loaded by the browser. A source update requires a wording review.
+
+```xml
+<localizations schemaVersion="1" sourceLocale="en">
+  <locale lang="ja">
+    <text field="title" source="Basic BGM Set">基本ＢＧＭセット</text>
+    <text contribution="{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}"
+          field="name" source="Pioneering">開拓</text>
+  </locale>
+</localizations>
+```
+
+The original fields remain in the same manifest. A `<text>` without
+`contribution` addresses the plugin; one with it addresses that direct
+contribution. The pinned ExAV revision and source ledger describe the historical
+inputs; `source-index.json` hashes the maintained manifests including these
+presentation blocks.
 
 The P2 content ledger retains the three music names from the feasibility
 experiment and the six departure-bell names used by the current preview controls.
-[Music playback is deferred](web-audio-policy.md); its retained translations do
-not imply a player. It is **not** an approval of all 977 bundled
+Music now plays through the [rendered BGM workflow](web-audio-policy.md). The
+retained translations are **not** an approval of all 977 bundled
 XML candidates or later gameplay names/help. Those continue with their implementing
 P3–P9 slices and final P11 reconciliation. Retained source authors and notices
 remain literal attribution; plugin presentation can use the romanizations below.
@@ -109,27 +123,27 @@ and `doc/parity/exav-content-rules.json` when adding feature vocabulary.
 
 ## Plugin names and authors
 
-`content/localization/exav-stable-bundled/plugin-en.json` supplies English titles
-and author romanizations for all 56 plugins in the pinned review (54 are prepared
-for the game). Japanese displays the original catalog strings. Latin-only author
+Each bundled `plugin.xml` now supplies its English title and author romanization
+in `<localizations>` (57 plugins including the port-original car plugin and the two
+excluded source plugins). Japanese displays the original catalog strings. Latin-only author
 names stay identical in both languages; mixed-script handles are romanized only
-in English using the spellings in the table. An empty author remains
+in English using the spellings in the manifest. An empty author remains
 unspecified. Historical English manifests inform established spellings, but their
 changed credits are not substituted for the ExAV author (for example, `いっちー`
 is `Icchi`, not the historical pier plugin's different author).
 
-`pluginText` binds each field to pack ID, source revision, plugin ID and exact
-original text. Regional tags use the shared locale matcher; unknown languages,
-plugins or changed source fields fall back to the original. Build checks require
-full review coverage, matching manifest paths/hashes and original fields, English
-wording without Japanese script, and unchanged Latin-only authors. Edit this
-table when reviewing plugin metadata; do not edit the generated catalogs.
+`pluginText` looks up each field in the owning catalog's embedded entries and
+requires the exact original text. Regional tags use the shared locale matcher;
+unknown languages, plugins or changed source fields fall back to the original.
+Edit the owning `plugin.xml` when reviewing metadata; preparation regenerates the
+catalog and its hashes.
 
 `ObjectProvenance` resolves the contribution's owning plugin, including generated
 recipes, and updates titles and authors when the UI language changes. This covers
 catalog cards, construction details and inspected objects. The developer gallery
 continues to show literal source attribution as evidence. Translation does not
-change plugin IDs, gameplay bindings, saved worlds or the prepared catalog hash.
+change plugin IDs, gameplay bindings or saved worlds. It changes the prepared
+catalog hash.
 
 Departure-bell **Audio credits** reuse the same author romanizations when the
 retained audio credit exactly matches its owning plugin's author. For example,
@@ -142,7 +156,7 @@ metadata never replaces a different audio credit.
 
 Builds now run `check:locales`. Client tests cover missing/unknown keys, parameters,
 regional/script fallback, ordered browser preferences, plural categories beyond
-English, source drift, distribution boundaries and draft fallback. Browser tests
+English, source drift, distribution boundaries and missing-entry fallback. Browser tests
 cover English/Japanese audio controls, a 360-pixel Japanese screen, gallery language
 switch/reload, preserved canvas/selection and localized optional credits. Adding
 another language requires its own linguistic/layout review; a matching key set

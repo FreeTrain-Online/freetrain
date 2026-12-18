@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "横断歩道",
-    "author": "C477@2両目"
+    "title": "Pedestrian Crossings",
+    "author": "C477@2-ryome"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -19,10 +19,10 @@
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib/plugin.xml",
       "sourceSha256": "2f6e6ab06bd097f7aa15af8c33e4107d27cd32f8b599693273f8392829b10417",
-      "sha256": "58b1d98c934c5471983283f0808004cc042af9df6c89216cb7a7fefa766af9b7",
-      "bytes": 1284,
+      "sha256": "e2cf643f34a6a18a35e254018776614349204c5350d2417dda9d48be73ff6e97",
+      "bytes": 1547,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "78e5417e527161f539d386b0385dc83b037a2fc25af70f58e89e81799aabbf47"
+      "expandedSha256": "81123b373a1f9acce688d927d58ee1aff2a88010bb7345403ae43dc8f6bdccc0"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib/src/DummyCars/ControllerForm.resx",

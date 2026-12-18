@@ -1629,7 +1629,7 @@ TREE_ROWS = {
 def category_taxonomy():
     """Re-derive the P9-11-A02/F001 facts from the prepared source and catalog."""
     import xml.etree.ElementTree as ET
-    raw = (ROOT / 'content/bundled-v2/source/trunk/plugins/jp.co.tripod.chiname.lib.generic/CategoryTree.xml').read_bytes()
+    raw = (ROOT / 'plugins/jp.co.tripod.chiname.lib.generic/CategoryTree.xml').read_bytes()
     tree = ET.fromstring(raw.decode('cp932').split('?>', 1)[1])
     levels, nested = {}, {}
 
@@ -2641,9 +2641,9 @@ def build():
             'toolbar': toolbar,
             'shortcuts': [{'keys': 'Control+Q', 'source': 'menuQuit', 'destination': 'Leave game', 'adaptation': 'P9-03-A01'},
                           {'keys': 'Control+M', 'source': 'MenuItem_OpenMap', 'destination': 'focus the map view (no menu item, P9-03-A14)', 'decision': 'P9-D007'}],
-            'icons': [{'file': 'web/public/assets/menu-bank.png', 'source': 'content/bundled-v2/source/trunk/' + 'plugins/jp.co.tripod.chiname.financial.bank/bank_icon.bmp',
+            'icons': [{'file': 'web/public/assets/menu-bank.png', 'source': 'plugins/jp.co.tripod.chiname.financial.bank/bank_icon.bmp',
                        'menu': 'plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs', 'kept': True, 'ownerReview': 'approved 2026-12-16 (OWNER-MENU-ICONS-2026-12-16)'},
-                      {'file': 'web/public/assets/menu-securities.png', 'source': 'content/bundled-v2/source/trunk/' + 'plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.bmp',
+                      {'file': 'web/public/assets/menu-securities.png', 'source': 'plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.bmp',
                        'menu': 'plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs', 'kept': True, 'ownerReview': 'approved 2026-12-16 (OWNER-MENU-ICONS-2026-12-16)'}],
             'rows': [{'id': k, 'status': v[0], 'remaining': v[1], 'evidence': v[2]} for k, v in ROWS.items()],
             'texts': [{'path': t['path'], 'count': t['count'], 'disposition': TEXTS, 'step': t['step']} for t in texts_step],

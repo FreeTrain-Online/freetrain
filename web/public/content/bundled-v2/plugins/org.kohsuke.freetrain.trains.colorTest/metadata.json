@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "色試験列車",
-    "author": "川口耕介"
+    "title": "Color Test Train",
+    "author": "Kohsuke Kawaguchi"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -19,10 +19,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.trains.colorTest/plugin.xml",
       "sourceSha256": "c707b9d5ccac1a049e9d6c3b3094034cb45cd2dc0e153da267b786e9c463a583",
-      "sha256": "ca0cd1611077957fc05aa58293691407347236b744ce4508fa80b8e3ff1d62f5",
-      "bytes": 1136,
+      "sha256": "0fd11afb80fcd2fc4185a10cb86726dc4dcac80576b4bd816f9762f4fca59faf",
+      "bytes": 1401,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "fceb42540139c8e7103ae959301cf8261275735924a82b07500f1147a59eec5f"
+      "expandedSha256": "10295798bafe2acbe19cc3cca9b7e4bd732da9deecb218f4e0c45f0f5dd1fda4"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs",

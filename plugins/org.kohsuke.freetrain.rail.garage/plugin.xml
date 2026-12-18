@@ -1,13 +1,16 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Train Garage</title>
-	<!--!<title>機関庫</title>-->
-	<author>C477</author>
-	<!--!<author>477さん</author>-->
+	<title>Locomotive Sheds</title>
+	<author>477</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 	
 	<contribution type="specialRail" id="{93481807-D998-46d7-B1BE-CB2B5D086D67}">
-		<class name="freetrain.world.rail.garage.TrainGarageContributionImpl"
-			codebase="bin/Debug/FreeTrain.TrainGarage.dll" />
+		<class name="freetrain.world.rail.garage.TrainGarageContributionImpl" codebase="bin/FreeTrain.TrainGarage.dll" />
 	</contribution>
+  <localizations schemaVersion="1" sourceLocale="en">
+    <locale lang="ja">
+      <text field="title" source="Locomotive Sheds">機関庫</text>
+      <text field="author" source="477">477さん</text>
+    </locale>
+  </localizations>
 </plug-in>

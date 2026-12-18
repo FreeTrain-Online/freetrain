@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "建物セット",
-    "author": "cozy@E.G.R.さん"
+    "title": "Building Set",
+    "author": "cozy@E.G.R."
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -35,10 +35,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.cozy/plugin.xml",
       "sourceSha256": "33a6b56d7764c08a56b50b2be1e286d1811839c8606e7b9c78d2ee64e328c4d1",
-      "sha256": "919198a6ada81a1215b4ea5b56c0536d7f6f04ffeedf2ce3f93fbf0b36d43132",
-      "bytes": 1059,
+      "sha256": "1ebdbe30a08d45eb19673bc220791193a7256ac4d9d4b3f307c85d7af042e159",
+      "bytes": 1674,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "c3a0adcad5d3d8af859b3e8887657fbe21a9ded358c07e95a4e7aa12391b185c"
+      "expandedSha256": "97065a5f7def96b3cdd42987df88bc6dd5cca1d35cbb76c35083825928434dcc"
     }
   ],
   "contributions": [
@@ -73,13 +73,13 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "コンビニ",
+            "text": "Convenience store",
             "children": []
           },
           {
             "tag": "name",
             "attributes": {},
-            "text": "ファミリーマート",
+            "text": "FamilyMart",
             "children": []
           },
           {
@@ -182,7 +182,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "ヤマダ電機",
+            "text": "Yamada Denki",
             "children": []
           },
           {

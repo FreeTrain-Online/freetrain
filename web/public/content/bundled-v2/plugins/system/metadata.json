@@ -4,8 +4,8 @@
     "path": "trunk/plugins/system/plugin.xml",
     "dependencies": [],
     "scope": "in-scope",
-    "title": "システム",
-    "author": "川口耕介"
+    "title": "System",
+    "author": "Kohsuke Kawaguchi"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -113,10 +113,10 @@
     {
       "path": "trunk/plugins/system/plugin.xml",
       "sourceSha256": "1e60b42e39ef1e04df283ee2d2bd8d764bc942495bc843416e3ae299c8e69298",
-      "sha256": "d6055b03b63ab70b7cda9c2e612145d511384f21c870e5e37391b381ff2aaa38",
-      "bytes": 19470,
+      "sha256": "eb2e6ecd15d923fc269cfcbffc941123c70c25bc66a7358c89ff6ddb1affa4c7",
+      "bytes": 19933,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "3dc3143b7535c1b49ae9309f326e675f114071e4e1807af1213e814a480479f2"
+      "expandedSha256": "5265a9af3687f2c7cb6d79b897ebffd740452d391e5cbcf56658ed50d00ff37f"
     },
     {
       "path": "trunk/plugins/system/renraku02.bmp",
@@ -1481,7 +1481,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "プルルル",
+            "text": "Trill",
             "children": []
           },
           {
@@ -1533,7 +1533,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "無音",
+            "text": "Silence",
             "children": []
           },
           {

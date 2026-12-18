@@ -1,9 +1,9 @@
+// 2008.09.06 YZ Fixed VS2008 Warning
 using System;
 using System.Drawing;
 using System.Runtime.Serialization;
 using System.Windows.Forms;
 using System.Xml;
-using org.kohsuke.directdraw;
 using freetrain.contributions.population;
 using freetrain.contributions.land;
 using freetrain.controllers;
@@ -69,8 +69,11 @@ namespace freetrain.world.land.forest
 
 		private static readonly Random rnd = new Random();
 
-		private static new bool canBeBuilt(Location loc,ControlMode cm) 
-		{
+#region YZ_20080906_MODIFIED
+//		private static new bool canBeBuilt(Location loc,ControlMode cm) 
+		private static bool canBeBuilt(Location loc, ControlMode cm)
+#endregion
+        {
 			if( World.world.getGroundLevel(loc) != loc.z ) 
 			{
 				return false;

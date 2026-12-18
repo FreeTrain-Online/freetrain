@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "柵",
-    "author": "C477@2両目"
+    "title": "Fences",
+    "author": "C477@2-ryome"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -147,10 +147,10 @@
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/plugin.xml",
       "sourceSha256": "8f416d4808455372b3a7b608ce59379a10756507aeccf14aafb47f4a3fa25017",
-      "sha256": "cc0e436cfe297f37c3306b1d4ae21273e6b05e2a9ff15920d9faa133e29ff2ab",
-      "bytes": 11995,
+      "sha256": "19dafd11e891ddfdfdaea0cdbe95b8b4ff71b392c2d808078c3dc2ae1ca48988",
+      "bytes": 12230,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "2a7ceda785be638e8f14c6ba403e765a07f3bdfa903ad61a675219187724c8e9"
+      "expandedSha256": "23456e25ec8ee9937c78acd146952d099dc5ace87a0d0ca2238bdb5a495dc81d"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/wall0.bmp",

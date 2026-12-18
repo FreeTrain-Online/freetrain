@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "お寺",
-    "author": "915さん"
+    "title": "Temples",
+    "author": "915"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -99,10 +99,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.c915/plugin.xml",
       "sourceSha256": "1e934d9f841a14ea7b9cbde3fe7b30137a3a537a8f121af7db4435fdded5cd5c",
-      "sha256": "66d85bbfbc3ae6848c0fd3686c14de797ee68816b02e7f36aaed6c1cd9d4e46f",
-      "bytes": 11093,
+      "sha256": "2a5cd688ae81714bca6918f9944ef9832807e67b66824f4c11d03b55d30e5c4b",
+      "bytes": 13717,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "a114dc17727aec61126a524f73b976c2f759d5b6f11317b2a43b9ff15a0049a0"
+      "expandedSha256": "87848816908ec081ec319bbca3d9341caf2e9a392c757dada57224af0c1bb171"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.c915/tera.bmp",
@@ -145,7 +145,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "お寺",
+            "text": "Temple",
             "children": []
           },
           {
@@ -294,7 +294,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "民家(小)",
+            "text": "Small house",
             "children": []
           },
           {
@@ -397,7 +397,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "民家(小)",
+            "text": "Small house",
             "children": []
           },
           {
@@ -500,7 +500,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "民家(小)",
+            "text": "Small house",
             "children": []
           },
           {
@@ -603,7 +603,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "民家(小)",
+            "text": "Small house",
             "children": []
           },
           {
@@ -706,7 +706,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "民家(小)",
+            "text": "Small house",
             "children": []
           },
           {
@@ -809,7 +809,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "民家(小)",
+            "text": "Small house",
             "children": []
           },
           {
@@ -912,7 +912,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "民家(小)",
+            "text": "Small house",
             "children": []
           },
           {
@@ -1015,7 +1015,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "民家(小)",
+            "text": "Small house",
             "children": []
           },
           {
@@ -1164,7 +1164,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(B)",
+            "text": "Office building (B)",
             "children": []
           },
           {
@@ -1362,7 +1362,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(B)",
+            "text": "Office building (B)",
             "children": []
           },
           {
@@ -1560,7 +1560,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(B)",
+            "text": "Office building (B)",
             "children": []
           },
           {
@@ -1758,7 +1758,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(B)",
+            "text": "Office building (B)",
             "children": []
           },
           {
@@ -1956,7 +1956,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(B)",
+            "text": "Office building (B)",
             "children": []
           },
           {
@@ -2154,7 +2154,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(B)",
+            "text": "Office building (B)",
             "children": []
           },
           {
@@ -2352,7 +2352,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(B)",
+            "text": "Office building (B)",
             "children": []
           },
           {
@@ -2550,7 +2550,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(2x2)",
+            "text": "Office building (2×2)",
             "children": []
           },
           {
@@ -2748,7 +2748,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(2x2)",
+            "text": "Office building (2×2)",
             "children": []
           },
           {
@@ -2900,7 +2900,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "貸しビル(2x2)",
+            "text": "Office building (2×2)",
             "children": []
           },
           {

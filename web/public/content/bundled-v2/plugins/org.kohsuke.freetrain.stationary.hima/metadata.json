@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "信号所",
-    "author": "暇さん"
+    "title": "Signal Boxes",
+    "author": "Hima"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -27,10 +27,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.stationary.hima/plugin.xml",
       "sourceSha256": "0c03edb55dcd7844b90ddb32d6dfbce3fac5e4ae8bf759cb6e39b7677f6ac5d7",
-      "sha256": "490cb8b86fea1af562a0353d5c61dd99972951eb4aad84c03603fb30380d9364",
-      "bytes": 940,
+      "sha256": "36ccfc84b85624fd0cd3d13de4d3c7eff8fbf0a9952a7250afd1fd604f5440ff",
+      "bytes": 1171,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "3dfd582e41249d2999eebfae1cdc4c67d95568312356c2cead9e5d6373b22f31"
+      "expandedSha256": "983a4cdd15e81017c118239e236f628a02ed7a8cd7ebdeff4ee5eb904376fd7f"
     }
   ],
   "contributions": [

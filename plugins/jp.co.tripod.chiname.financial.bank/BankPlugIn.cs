@@ -22,8 +22,7 @@ namespace freetrain.views.bank
 
 		public override void mergeMenu( MainMenu containerMenu ) {
 			MenuItem item = new MenuItem();
-			item.Text = "Bank Teller";
-			//! item.Text = "éŠ€è¡Œ";
+			item.Text = "‹âs";
 			item.Click += new System.EventHandler(onClick);
 
 			containerMenu.MenuItems[1].MenuItems.Add(item);

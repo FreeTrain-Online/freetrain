@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "機関庫",
-    "author": "477さん"
+    "title": "Locomotive Sheds",
+    "author": "477"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -27,10 +27,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail.garage/plugin.xml",
       "sourceSha256": "428cb1eac8be7bf51e742c342396e4d65908e2db611d2e2ea186f2f0d28b22fa",
-      "sha256": "2f334f984386de4a527717d497634a889ed207bab608586d767dd7144dd33f01",
-      "bytes": 399,
+      "sha256": "b8d770d96b69781defe3f62c325f5cc21ca7a315025fb3cfee7ad188dcc8d396",
+      "bytes": 636,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "fe78e1e4cc8292acd3dc54db88826674fe8e085936f4c88f016c919f90cda9c6"
+      "expandedSha256": "9a7159a87fd29cdca0bfd52f39cba02966f221ffdadabce9950e5bc2c87af8df"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail.garage/src/TrainGarage.cs",

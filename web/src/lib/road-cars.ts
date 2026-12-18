@@ -10,29 +10,32 @@ export interface RoadCar { reference: Definition; pluginId: string; original: bo
 export const roadCars: readonly RoadCar[] = cars;
 export const roadCar = (id: string | undefined) => roadCars.find(c => c.reference.contributionId === id);
 
-// The bundled original set names its models in the source style: <model>(前|後) and
-// * for the other lane. Optional sets keep their own names.
+// The bundled set uses English source names; its Japanese display names are
+// declared in the plugin's localization block. Optional sets keep their names.
 const models = {
-  'セダン': 'roadCarSedan', '軽自動車': 'roadCarKei', 'ワゴン車': 'roadCarWagon', '1BOX車': 'roadCarMinivan',
-  '軽トラック': 'roadCarPickup', 'トラック': 'roadCarTruck', '路線バス': 'roadCarBus',
+  Sedan: 'roadCarSedan', 'Kei car': 'roadCarKei', 'Station wagon': 'roadCarWagon', Minivan: 'roadCarMinivan',
+  'Pickup truck': 'roadCarPickup', 'Box truck': 'roadCarTruck', 'City bus': 'roadCarBus',
 } as const;
 function parts(car: RoadCar) {
+  if (car.original) {
+    const m = /^(.*) \(facing (right|left)(, other lane)?\)$/.exec(car.name);
+    return m ? { model: m[1], front: m[2] === 'right', otherLane: !!m[3] } : undefined;
+  }
   const m = /^(.*)\((前|後)\)(\*?)$/u.exec(car.name);
   return m ? { model: m[1], front: m[2] === '前', otherLane: m[3] === '*' } : undefined;
 }
-/** The source vehicle name a declared type belongs to: its name without (前)/(後)/*. */
+/** The source vehicle name a declared type belongs to. */
 export const roadCarSourceModel = (car: RoadCar) => parts(car)?.model ?? car.name;
 /** The catalog group (vehicle) of a declared type. */
 export function roadCarModel(car: RoadCar, locale: Locale): string {
   const p = parts(car), key = p && car.original ? models[p.model as keyof typeof models] : undefined;
   return key ? messages[locale][key] : p?.model ?? car.name;
 }
-/** The type's own name: the source text in Japanese, a translation of the original set in English. */
+/** The type's own name in the requested language. */
 export function roadCarTitle(car: RoadCar, locale: Locale): string {
-  const p = parts(car), text = messages[locale];
-  if (locale === 'ja' || !p || !car.original) return car.name;
-  const where = [text[p.front ? 'roadCarFront' : 'roadCarBack'], ...(p.otherLane ? [text.roadCarOtherLane] : [])].join(', ');
-  return `${roadCarModel(car, locale)} (${where})`;
+  const p = parts(car);
+  if (locale !== 'ja' || !p || !car.original) return car.name;
+  return `${roadCarModel(car, locale)}(${p.front ? '前' : '後'})${p.otherLane ? '*' : ''}`;
 }
 export const roadCarColorLabel = (color: number, locale: Locale) =>
   messages[locale].roadCarColor.replace('{index}', (color + 1).toLocaleString(locale));

@@ -18,7 +18,7 @@ logic come from C477's DummyCar; the sprites are novel for this project. The
 manifest carries the same note as an XML comment.
 
 The PNG master and the expanded UTF-8 plugin.xml are canonical inputs under
-content/original/. This script reproduces them byte for byte; --check fails on
+plugins/online.freetrain.road.cars/. This script reproduces them byte for byte; --check fails on
 drift. Standard library only.
 """
 import argparse
@@ -29,8 +29,8 @@ import uuid
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-PLUGIN = 'freetrain.online.road.cars'
-OUTPUT = ROOT / 'content/original/plugins' / PLUGIN
+PLUGIN = 'online.freetrain.road.cars'
+OUTPUT = ROOT / 'plugins' / PLUGIN
 KEY = (255, 0, 255)
 
 # Source key ramp, as in the optional set's colour entities: dark edge, side,

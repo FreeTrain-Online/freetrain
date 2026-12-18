@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "農家とビニールハウス",
-    "author": "477さん"
+    "title": "Farmhouses and Greenhouses",
+    "author": "477"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -83,10 +83,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.477/plugin.xml",
       "sourceSha256": "ce1d5320499b7fcee8fa60f5b5c019afcd4f9726561c86e3c103f212a859217b",
-      "sha256": "cfe4bcdd5f31ad6bc4b69ce17ae4c1b7dc48734da3c89fe2118f2ae88107ebc1",
-      "bytes": 6200,
+      "sha256": "65e274bf8aeffc4f6577e53e91603f8233d9f70d8e50e9fc9d839b59ee768507",
+      "bytes": 7997,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "8d2fe44e9ff62de8aab53a08e536f9c8bafa54e2aa82d905edd705634bd2c8d0"
+      "expandedSha256": "4eec1f4758bdc5fed81e10cb9cd78cec2113b001732ee71b282b3008b3722901"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.477/src/VinylHouseBuilder.cs",
@@ -427,7 +427,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "農家(大)",
+            "text": "Large farmhouse",
             "children": []
           },
           {
@@ -530,7 +530,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "農家(大)",
+            "text": "Large farmhouse",
             "children": []
           },
           {
@@ -689,7 +689,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "農家(大)",
+            "text": "Large farmhouse",
             "children": []
           },
           {
@@ -792,7 +792,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "農家(大)",
+            "text": "Large farmhouse",
             "children": []
           },
           {
@@ -951,7 +951,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "農家(中)",
+            "text": "Medium farmhouse",
             "children": []
           },
           {
@@ -1054,7 +1054,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "農家(中)",
+            "text": "Medium farmhouse",
             "children": []
           },
           {
@@ -1157,7 +1157,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "農家(中)",
+            "text": "Medium farmhouse",
             "children": []
           },
           {
@@ -1260,7 +1260,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "農家(中)",
+            "text": "Medium farmhouse",
             "children": []
           },
           {
@@ -1419,7 +1419,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "農家(中)",
+            "text": "Medium farmhouse",
             "children": []
           },
           {
@@ -1522,7 +1522,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "農家(中)",
+            "text": "Medium farmhouse",
             "children": []
           },
           {
@@ -1625,7 +1625,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "農家(中)",
+            "text": "Medium farmhouse",
             "children": []
           },
           {
@@ -1728,7 +1728,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "農家(中)",
+            "text": "Medium farmhouse",
             "children": []
           },
           {

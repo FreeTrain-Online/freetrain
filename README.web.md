@@ -787,7 +787,7 @@ variant masks. Gameplay registrations remain separate. Generated media preserve
 metadata. Open `/content-gallery.html` for read-only recipe/variant inspection.
 See [P2-02 attribution, rendering and acceptance limits](doc/web-parity-recipes.md).
 
-Default builds and Docker need no archive checkout, historical `core/`/`plugins/`
+Default builds and Docker need no archive checkout, historical `core/`/`attic/plugins/`
 trees or optional repository. To refresh or verify the source bundle explicitly:
 
 ```sh

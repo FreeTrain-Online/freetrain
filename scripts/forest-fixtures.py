@@ -92,7 +92,7 @@ def realize(row, coverage, clustering, starting, palette):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');args=parser.parse_args()
-    manifest=ET.parse(ROOT/'content/bundled-v2/expanded/trunk/plugins/org.kohsuke.freetrain.land.forest/plugin.xml')
+    manifest=ET.parse(ROOT/'plugins/org.kohsuke.freetrain.land.forest/plugin.xml')
     definitions=[(c.attrib['id'],int(c.findtext('density')),int(c.findtext('count'))) for c in manifest.findall('contribution') if c.find('density') is not None]
     rows=[]
     cases=[(0,0,50,0,0,False),(0,15,0,64,0,False),(0,70,100,64,1,False),(42,35,50,0,2,False),(-2147483648,90,100,16,0,False),(2147483647,90,0,0,0,False),(0,35,50,16,0,True),(42,70,100,0,2,True),(0,35,50,200,0,True)]

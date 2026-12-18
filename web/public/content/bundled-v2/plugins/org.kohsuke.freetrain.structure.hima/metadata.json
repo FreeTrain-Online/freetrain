@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "建物セット",
-    "author": "暇さん"
+    "title": "Building Set",
+    "author": "Hima"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -27,10 +27,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.hima/plugin.xml",
       "sourceSha256": "d70a42c2607a3f150fd23beac59ca2edcf40eec3e0a3f991b43e6c98c21ac000",
-      "sha256": "499ab428d9ab4d91ebb5d15264e370d4af0b85820abf47193b634f3c02cc184e",
-      "bytes": 2085,
+      "sha256": "c0571f37b26bc02d2ffd430459630d462c389fd611c29531985eb901440a0c1a",
+      "bytes": 2820,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "525fed4bc78e562574373aada70bf51a3cd023ea158b7ede1c62bd5c87007ad5"
+      "expandedSha256": "2b43bcf970714e69f01d89b0877a6ff4697675107ec5d02463f22efa215d1ba1"
     }
   ],
   "contributions": [
@@ -111,7 +111,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "一戸建て",
+            "text": "Detached house",
             "children": []
           },
           {
@@ -214,7 +214,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "一戸建て",
+            "text": "Detached house",
             "children": []
           },
           {
@@ -317,7 +317,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "一戸建て",
+            "text": "Detached house",
             "children": []
           },
           {
@@ -420,7 +420,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "一戸建て",
+            "text": "Detached house",
             "children": []
           },
           {

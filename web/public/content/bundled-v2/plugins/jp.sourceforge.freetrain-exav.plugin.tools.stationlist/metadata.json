@@ -6,7 +6,7 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "駅一覧ウィンドウ",
+    "title": "Station List Window",
     "author": "FreeTrain Ex-AV Project"
   },
   "source": {
@@ -43,10 +43,10 @@
     {
       "path": "trunk/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/plugin.xml",
       "sourceSha256": "9de5c5596b9e1256a1a83dcaefa16d7947587fa86985b7a7eaa388ee480e46bb",
-      "sha256": "26da487d6ae68dbfd8a8929cfc8335672c5428e6c393d4780bd19c5f55c945fa",
-      "bytes": 532,
+      "sha256": "b9446aeba282b493de18d25310dc457354f3a7d5757b07fc303b38d7636d486f",
+      "bytes": 724,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "c593efa60fd880a6940d1e1e1afc977d6f3adf196c07259d430526f37a9c5cfe"
+      "expandedSha256": "0d2ccccba87ef434b31feec429eeb9b1baa2adfbf9ee041e82ddb51ac7f16850"
     },
     {
       "path": "trunk/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/src/StationList.cs",

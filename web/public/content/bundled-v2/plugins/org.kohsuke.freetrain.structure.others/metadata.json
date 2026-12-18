@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "建物セット",
-    "author": "その他の名無しさん"
+    "title": "Building Set",
+    "author": "Sonota no Nanashi"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -27,10 +27,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.others/plugin.xml",
       "sourceSha256": "021c2d677d403b1c6bb16e50a6705211dae5fa4b4abe53f6fab80a1ab700c79f",
-      "sha256": "01af5755e299557412cea19a59af30b5ced2f230bb6e7c68fd7282fc89b9e271",
-      "bytes": 1043,
+      "sha256": "9318fb434b249f50e66be113a7dbd5e9395bf4e192b0d78ff7d60eb30d889ca4",
+      "bytes": 1574,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "78e6e1c536ef6a2074b8b1df615b100f34063bdaac3fbbd82e482b601cb9c68e"
+      "expandedSha256": "4e3cf77ae12df771c47b79e3ba70b2fb3d70f728ca0d2764c256082dc64ee406"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.others/store_h.bmp",
@@ -73,7 +73,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "ほっかほっか亭",
+            "text": "Hokka Hokka Tei",
             "children": []
           },
           {
@@ -176,7 +176,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "高級マンション",
+            "text": "Luxury apartment building",
             "children": []
           },
           {

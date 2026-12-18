@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "地形ローダー",
-    "author": "川口耕介"
+    "title": "Terrain Loader",
+    "author": "Kohsuke Kawaguchi"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -19,10 +19,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tools.terrainloader/plugin.xml",
       "sourceSha256": "8c178a8194a04bd7036c0ee08fa177b4d835983aa6ec78b8a2d3decbb48d5554",
-      "sha256": "28b94b995c055e3395f8aef2333445600e7a1cddb5f1d74778c2c304e1b40bd1",
-      "bytes": 995,
+      "sha256": "0df3f018812dead0af02a6c78907a900db81be53cdcf7063216c6cabc5cdde9b",
+      "bytes": 1256,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "1d7f9ab46a0e22a28df54f35480b03827d33a9523766f71bf7db05a9e955d372"
+      "expandedSha256": "7a4ac0741f67b485a761a52f7a507abe8e595e2e1d59d0abe4423d7e6fe7d75c"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tools.terrainloader/src/LoadDialog.resx",

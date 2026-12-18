@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "銀行モジュール",
-    "author": "C477@2両目"
+    "title": "Banking Module",
+    "author": "C477@2-ryome"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -59,10 +59,10 @@
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.bank/plugin.xml",
       "sourceSha256": "030b5933dcd014da7027457250f48def08598fe2d65bc43584f6ad6f60612d81",
-      "sha256": "433ad73b543b83bdf122959b5f5c528fc34487189bf8e00da723b57cec5676c3",
-      "bytes": 802,
+      "sha256": "341697578f219eb0c13161d30e590bd6a809569d271a7662b4e3ee8dafeabc31",
+      "bytes": 1053,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "24c9d92947803cb7cf8b84d61d6719fdde9e151528349f5553e174482c699aae"
+      "expandedSha256": "77561e3d002d5c38d140efbab59846eb122bc2ca4b7aa7e096d05f28ce4e5d51"
     }
   ],
   "contributions": [

@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "小川",
-    "author": "永吉屋駅前店さん"
+    "title": "Creeks",
+    "author": "Nagayoshiya Ekimaeten"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -35,10 +35,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.creek.eikichiya/plugin.xml",
       "sourceSha256": "4da3cc34fb32024f1c0fc95355cbd5b6f0db8e2d09078ef46c6d3586dfe1ad3f",
-      "sha256": "9082a95155c95fac82762207186b5be8b1afc8e2196e1c4ad255287827168ec1",
-      "bytes": 595,
+      "sha256": "d879b473e365b010a7e3bec49dd5f07f22f862371273bb04b526c802d589c196",
+      "bytes": 848,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "25ab634331ae325a31fe48b7e1d287a1f81e51b043d46051b9a074b24d6a2f83"
+      "expandedSha256": "491c4698c778099c5c5bb84dd69e9d768acad7ea814c47d1926142838cf6210d"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.creek.eikichiya/src/CreekBuilder.cs",

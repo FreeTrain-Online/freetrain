@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "建物セット",
-    "author": "旅行の友さん"
+    "title": "Building Set",
+    "author": "Ryokounotomo"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -19,10 +19,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.ryokounotomo/plugin.xml",
       "sourceSha256": "c371af91b6a11c1eba7d82eca6efd59f62f2959cf87a6672a47a5e9005b2c680",
-      "sha256": "d0f2dc5698b08e926c886e455e14915012b952d6b09c006ba6eaeb68b2dd5f34",
-      "bytes": 911,
+      "sha256": "a9113ba153d50880408c82fdc15a394d7f09dd34639293493859f395c2bcfeaf",
+      "bytes": 1382,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "14ac97cd69dc0397f745569436ed7c77671b7a7c65f4baafc538d3e4d07575d7"
+      "expandedSha256": "1032f7dbc8e9281842fc9ebf883c1d479c2aec4c459a8e61f7828dd3ce46e14d"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.ryokounotomo/s_c-kouen01x.bmp",
@@ -73,7 +73,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "分譲マンション",
+            "text": "Condominium",
             "children": []
           },
           {
@@ -176,7 +176,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "公園",
+            "text": "Park",
             "children": []
           },
           {

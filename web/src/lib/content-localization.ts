@@ -1,28 +1,18 @@
-import source from '../../../content/localization/exav-stable-bundled/source.json' with { type: 'json' };
-import en from '../../../content/localization/exav-stable-bundled/en.json' with { type: 'json' };
+import type { RenderCatalog } from './content-recipes.ts';
 import { matchLocale } from './locale-matching.ts';
 
-export interface ContentTextSource {
-  pluginId: string; contributionId: string; field: string; sourcePath: string;
-  sourceKey: string; sourceSha256: string; originalText: string; originalTextSha256: string;
+/** Use only text embedded in the owning plugin's prepared manifest. */
+export function localizedPluginField(catalog: Pick<RenderCatalog,'localizations'|'packId'|'source'>, pluginId: string, key: string,
+  original: string, locale: string): string {
+  const block = catalog.localizations?.[pluginId];
+  if (!block || block.packId !== catalog.packId || block.sourceRevision !== catalog.source.revision) return original;
+  const language = matchLocale(locale, [block.sourceLocale, ...Object.keys(block.locales)]);
+  if (!language || language === block.sourceLocale) return original;
+  const entry = block.locales[language]?.[key];
+  return entry?.source === original && entry.text.trim() ? entry.text : original;
 }
-export interface ContentTranslation { text: string; status: string }
-export interface ContentLocalization {
-  packId: string; sourceRevision: string; sourceLocale: string;
-  entries: Record<string, ContentTextSource>;
-  locales: Record<string, { entries: Record<string, ContentTranslation> }>;
-}
-export const bundledLocalization: ContentLocalization = { ...source, locales: { en } };
 
-/** Bind presentation to pack, plugin, stable contribution and field. A changed
- * source cannot acquire an old translation. Missing/unreviewed text uses the source. */
-export function contentText(bundle: ContentLocalization, pack: { packId: string; source: { revision: string } },
-  target: { pluginId: string; id: string }, field: string, original: string, locale: string): string {
-  if (pack.packId !== bundle.packId || pack.source.revision !== bundle.sourceRevision) return original;
-  const key = `${target.pluginId}/${target.id}/${field}`, entry = bundle.entries[key];
-  if (!entry || entry.originalText !== original) return original;
-  const language = matchLocale(locale, [bundle.sourceLocale, ...Object.keys(bundle.locales)]);
-  if (!language || language === bundle.sourceLocale) return original;
-  const translated = bundle.locales[language]?.entries[key];
-  return translated?.status === 'reviewed-with-feature' && translated.text.trim() ? translated.text : original;
+export function contentText(catalog: RenderCatalog, target: {pluginId:string;id:string},
+  field: string, original: string, locale: string): string {
+  return localizedPluginField(catalog, target.pluginId, `${target.id}/${field}`, original, locale);
 }

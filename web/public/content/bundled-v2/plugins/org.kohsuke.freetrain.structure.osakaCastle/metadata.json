@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "大阪城",
-    "author": "477さん"
+    "title": "Osaka Castle",
+    "author": "477"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -35,10 +35,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.osakaCastle/plugin.xml",
       "sourceSha256": "68b6a2d7f209122ce6b00c4654a2681af70af66ad15864f5264d563d5fb8d53c",
-      "sha256": "fb7b453a338ada6ace3029287c1fc7236d7315cd7740e1d085a38adc8d271f38",
-      "bytes": 1102,
+      "sha256": "8b8c0bc8953ae23babd75be4a349c0dfccb189d7c84d556852c91e3907f32f79",
+      "bytes": 1821,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "2af17344c8e4d42f5eb9c0a1f7c83f37c4772c5aa6ffa70e2b74f0a368922c55"
+      "expandedSha256": "ec725aa2591826565867cc0f76c95a74724dc533a0decec9a20b6f17205544e4"
     }
   ],
   "contributions": [
@@ -129,13 +129,13 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "大阪城",
+            "text": "Osaka Castle",
             "children": []
           },
           {
             "tag": "name",
             "attributes": {},
-            "text": "天守閣1",
+            "text": "Castle keep 1",
             "children": []
           },
           {
@@ -223,13 +223,13 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "大阪城",
+            "text": "Osaka Castle",
             "children": []
           },
           {
             "tag": "name",
             "attributes": {},
-            "text": "天守閣2",
+            "text": "Castle keep 2",
             "children": []
           },
           {

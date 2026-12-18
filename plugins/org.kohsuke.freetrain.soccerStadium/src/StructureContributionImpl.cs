@@ -3,6 +3,7 @@ using System.Xml;
 using freetrain.contributions.common;
 using freetrain.contributions.structs;
 using freetrain.world.structs;
+using freetrain.framework.plugin;
 
 namespace freetrain.world.soccerstadium
 {
@@ -15,12 +16,17 @@ namespace freetrain.world.soccerstadium
 		// contains stadium contribution alone
 		internal static readonly StructureGroupGroup groupGroup = new StructureGroupGroup();
 
-		public StructureContributionImpl( XmlElement e ) : base(e) {}
+		public StructureContributionImpl( XmlElement e ) : base(e)
+        {
+          this.capacity = int.Parse(XmlUtil.selectSingleNode(e, "capacity").InnerText); 
+        }
 
 		protected override StructureGroup getGroup( string name ) {
 			return groupGroup[name];
 		}
 
+        public int capacity;
+      
 		public override Structure create( WorldLocator wLoc, bool initiallyOwned ) {
 			return new StadiumStructure(this,wLoc);
 		}

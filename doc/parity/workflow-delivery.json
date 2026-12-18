@@ -635,14 +635,14 @@
       "icons": [
         {
           "file": "web/public/assets/menu-bank.png",
-          "source": "content/bundled-v2/source/trunk/plugins/jp.co.tripod.chiname.financial.bank/bank_icon.bmp",
+          "source": "plugins/jp.co.tripod.chiname.financial.bank/bank_icon.bmp",
           "menu": "plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs",
           "kept": true,
           "ownerReview": "approved 2026-12-16 (OWNER-MENU-ICONS-2026-12-16)"
         },
         {
           "file": "web/public/assets/menu-securities.png",
-          "source": "content/bundled-v2/source/trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.bmp",
+          "source": "plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.bmp",
           "menu": "plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs",
           "kept": true,
           "ownerReview": "approved 2026-12-16 (OWNER-MENU-ICONS-2026-12-16)"

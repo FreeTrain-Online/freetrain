@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "基本駅舎キット",
-    "author": "絵師見習い"
+    "title": "Basic Station Building Kit",
+    "author": "Eshiminarai"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -83,10 +83,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.station/plugin.xml",
       "sourceSha256": "8bed5ba74dd61308cbf6ddd1054c52b6f94fb7f164c865ffe19c5621b3c4311f",
-      "sha256": "774bae2246982a6e048c1f533f2e1e3b62e9b3487d264f9ae96d30ead798516c",
-      "bytes": 3005,
+      "sha256": "459fd181b99ebd20ecb81ce6a8f064cf0ac1e674cd82697c9b5da8edf317881f",
+      "bytes": 5757,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "38ed805a9ee7e270d1859701d66135c1819173dce3a87cdd6c95aeaa43d418d7"
+      "expandedSha256": "e6e506a0fa0bec1d875e9292c6189d9a15da77e708f8890900f10e98310eec0c"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.station/terminal1.bmp",
@@ -129,13 +129,13 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "ローカル駅舎1(L)",
+            "text": "Local station building1(L)",
             "children": []
           },
           {
             "tag": "group",
             "attributes": {},
-            "text": "ローカル駅舎",
+            "text": "Local station building",
             "children": []
           },
           {
@@ -225,13 +225,13 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "ローカル駅舎1(R)",
+            "text": "Local station building1(R)",
             "children": []
           },
           {
             "tag": "group",
             "attributes": {},
-            "text": "ローカル駅舎",
+            "text": "Local station building",
             "children": []
           },
           {
@@ -321,13 +321,13 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "ローカル駅舎2(L)",
+            "text": "Local station building2(L)",
             "children": []
           },
           {
             "tag": "group",
             "attributes": {},
-            "text": "ローカル駅舎",
+            "text": "Local station building",
             "children": []
           },
           {
@@ -417,13 +417,13 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "ローカル駅舎2(R)",
+            "text": "Local station building2(R)",
             "children": []
           },
           {
             "tag": "group",
             "attributes": {},
-            "text": "ローカル駅舎",
+            "text": "Local station building",
             "children": []
           },
           {
@@ -513,13 +513,13 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "都会型駅舎(L)",
+            "text": "Urban station building(L)",
             "children": []
           },
           {
             "tag": "group",
             "attributes": {},
-            "text": "都会型駅舎",
+            "text": "Urban station building",
             "children": []
           },
           {
@@ -609,13 +609,13 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "都会型駅舎(R)",
+            "text": "Urban station building(R)",
             "children": []
           },
           {
             "tag": "group",
             "attributes": {},
-            "text": "都会型駅舎",
+            "text": "Urban station building",
             "children": []
           },
           {
@@ -705,7 +705,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "高架下駅舎(L)",
+            "text": "Under-viaduct station building(L)",
             "children": []
           },
           {
@@ -717,7 +717,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "高架下駅舎",
+            "text": "Under-viaduct station building",
             "children": []
           },
           {
@@ -801,7 +801,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "高架下駅舎(R)",
+            "text": "Under-viaduct station building(R)",
             "children": []
           },
           {
@@ -813,7 +813,7 @@
           {
             "tag": "group",
             "attributes": {},
-            "text": "高架下駅舎",
+            "text": "Under-viaduct station building",
             "children": []
           },
           {
@@ -897,7 +897,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "函館駅",
+            "text": "Hakodate Station",
             "children": []
           },
           {

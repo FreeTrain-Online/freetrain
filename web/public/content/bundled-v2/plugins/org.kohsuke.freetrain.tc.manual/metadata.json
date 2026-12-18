@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "手動運転ダイヤグラム",
-    "author": "川口耕介"
+    "title": "Manual Operation Timetables",
+    "author": "Kohsuke Kawaguchi"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -19,10 +19,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tc.manual/plugin.xml",
       "sourceSha256": "8f92e919cf886dca61d5ff8cd212caa00162e50832dfb03010510868a6db26ad",
-      "sha256": "e115bfe959406b99420510daddeb2a62968ebf99c570b77be3eeb459bb0907aa",
-      "bytes": 442,
+      "sha256": "b1ec621c517dac4c4779fa22750849672f0533ea16afffec0d45326727fcaea7",
+      "bytes": 729,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "97340ca8053bad6d69b26522e0c96a79c00a964504b2ac40a0de3d8fa1956e32"
+      "expandedSha256": "6831d4494cf6e8a9f4a87677b3fd7834159ebf805c99b85f52044bd75ec0705e"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tc.manual/src/ContributionImpl.cs",

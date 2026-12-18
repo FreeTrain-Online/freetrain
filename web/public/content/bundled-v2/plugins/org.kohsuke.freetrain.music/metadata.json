@@ -6,7 +6,7 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "基本ＢＧＭセット",
+    "title": "Basic BGM Set",
     "author": ""
   },
   "source": {
@@ -43,10 +43,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.music/plugin.xml",
       "sourceSha256": "e15e3884b779d896212a8431f4c47d9607974e63956914c91cf2d226841d1348",
-      "sha256": "46c5718b4c1610de106ed26544ed1731b9c68f03862eabb4a215327ba93a932e",
-      "bytes": 698,
+      "sha256": "e1fbc08abda884316b3073ad034688f2c96a2c4886192e910525c0d376e4f1d2",
+      "bytes": 1237,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "d5acf239e3aa63469c1dcb79df479db09b283aed774cb380b8e3fe1124e03fe6"
+      "expandedSha256": "b73570fcd8afda605f0c986c779d2115b1933ae10647ab1fd24c3bfbfc59f9c7"
     }
   ],
   "contributions": [
@@ -81,7 +81,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "開拓",
+            "text": "Pioneering",
             "children": []
           },
           {
@@ -137,7 +137,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "新興住宅地",
+            "text": "New residential area",
             "children": []
           },
           {
@@ -193,7 +193,7 @@
           {
             "tag": "name",
             "attributes": {},
-            "text": "都市",
+            "text": "City",
             "children": []
           },
           {

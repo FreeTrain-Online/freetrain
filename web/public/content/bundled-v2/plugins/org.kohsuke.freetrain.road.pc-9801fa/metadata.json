@@ -6,8 +6,8 @@
       "system"
     ],
     "scope": "in-scope",
-    "title": "道路",
-    "author": "PC-9801FAさん"
+    "title": "Roads",
+    "author": "PC-9801FA"
   },
   "source": {
     "repository": "freetrain-exav-archive",
@@ -35,10 +35,10 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.road.pc-9801fa/plugin.xml",
       "sourceSha256": "32560d1f51b7edfd60ca15f5d8e5bef8ccccf6376a482ed12499dfce42997a5b",
-      "sha256": "955a53a260bd4b5a402a3b12b86b66c77bdb25d10200d6394032c0fde2702cec",
-      "bytes": 573,
+      "sha256": "7466d1d597eb6406c96f2375f238be6aaf4db5a19f952e58d97debb657f6f23e",
+      "bytes": 800,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "7d8da28b5b1854b61f367db44e33314fd99f90f7636b902d8245cb599f7f99db"
+      "expandedSha256": "d95cbb1a0740b960058fc52d3d4a9588f85a717280ac536b6f0152614c9b2d87"
     }
   ],
   "contributions": [

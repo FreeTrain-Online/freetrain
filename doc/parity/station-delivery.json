@@ -16,7 +16,7 @@
     "web/src/locales/en/app.json",
     "web/src/locales/ja/app.json",
     "content/localization/exav-stable-bundled/source.json",
-    "content/localization/exav-stable-bundled/en.json"
+    "content/bundled-v2/source-index.json"
   ],
   "bindings": {
     "station-building": [
