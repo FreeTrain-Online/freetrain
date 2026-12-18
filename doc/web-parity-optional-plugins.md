@@ -1,3 +1,7 @@
+**P12-01 source metadata — 18 December 2026.** The canonical checkout is now
+`AdditionalPluginSet`. Its pack ID remains `exav-additional-v2-nonfree`.
+See the [current source pins, metadata and permission evidence](web-parity-plugin-suite-sources.md).
+
 **P2-03 implementation — 27 October 2026:** the [directory loader, shared preparation,
 authoritative pack negotiation and localized per-set credits](web-parity-plugin-startup.md)
 now run with source and prepared synthetic sets. The canonical non-free repo owns
@@ -149,7 +153,7 @@ in today's prototype:
 
 ```sh
 dotnet run --project src/FreeTrain.Online.Server -- \
-  --plugin-dir /path/to/freetrain-online-plugins-nonfree
+  --plugin-dir /path/to/AdditionalPluginSet
 # Repeat --plugin-dir for another compatible plugin-set root.
 ```
 
@@ -222,21 +226,19 @@ must prove that non-free content does not enter default artifacts.
 ```sh
 python3 scripts/review-exav-optional.py \
   --source-root /path/to/freetrain-exav-archive \
-  --optional-root /path/to/freetrain-online-plugins-nonfree
+  --optional-root /path/to/AdditionalPluginSet
 python3 scripts/review-exav-optional.py \
   --source-root /path/to/freetrain-exav-archive \
-  --optional-root /path/to/freetrain-online-plugins-nonfree --check
+  --optional-root /path/to/AdditionalPluginSet --check
 python3 -m unittest discover -s scripts/tests
 git diff --check
 ```
 
-Only the separate optional metadata review is written; no source repository,
-historical ledger, bundled ledger or runtime asset is changed. Checks read the
-configured Git objects, ignoring dirty files and requiring both explicit roots.
-Default Python tests use checked-in evidence and synthetic XML/graphs without
-discovering siblings. Source/specification closure does not imply a loadable pack,
-permission clearance for every derivative, rendered fidelity, implemented credits
-or successful startup/join/save continuation. Those acceptance cases are
+The generator writes `doc/parity/exav-optional-review.json` in FreeTrain from
+the pinned Git objects in both explicit roots. FreeTrain’s legacy checks use
+that checked-in inventory and can run without the optional checkout.
+Pack loading, derivative permissions, rendered fidelity, credits, and
+startup/join/save continuation have their own acceptance cases
 **OPT-AC-01–05** in the maintained rules. P0-09 integration is now recorded [separately](web-parity-exav-integration.md). Next: the
 existing UX handoff before affected gameplay implementation.
 
