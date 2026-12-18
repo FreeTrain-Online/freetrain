@@ -8,16 +8,18 @@
   import { messages, type Locale } from './lib/localization.ts';
   import { loadRenderCatalog, type RenderCatalog } from './lib/content-recipes.ts';
   import { bundledMusic, musicCredit, musicTitle, type BundledMusic, type MusicMode, type MusicPreferences, type MusicState } from './lib/bgm.ts';
-  let { locale, preferences, status, available, onchoose, onvolume, onretry }: {
+  let { locale, preferences, status, available, packMusic, onchoose, onvolume, onretry }: {
     locale: Locale; preferences: MusicPreferences; status: MusicState; available: boolean;
+    packMusic: BundledMusic[];
     onchoose: (mode: MusicMode, track: string) => void; onvolume: (value: number) => void; onretry: () => void;
   } = $props();
   const text = $derived(messages[locale]);
-  let catalog = $state<RenderCatalog>(), tracks = $state<BundledMusic[]>([]), failed = $state(false);
+  let catalog = $state<RenderCatalog>(), bundledTracks = $state<BundledMusic[]>([]), failed = $state(false);
+  const tracks = $derived([...bundledTracks, ...packMusic]);
   let active = false;
   function load() {
     failed = false;
-    loadRenderCatalog().then(value => { if (active) { catalog = value; tracks = bundledMusic(value); } })
+    loadRenderCatalog().then(value => { if (active) { catalog = value; bundledTracks = bundledMusic(value); } })
       .catch(() => { if (active) failed = true; });
   }
   onMount(() => { active = true; load(); return () => { active = false; }; });

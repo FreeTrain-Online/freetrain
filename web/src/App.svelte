@@ -68,7 +68,7 @@
   import ErrorDetails from './ErrorDetails.svelte';
   import MessageSettings from './MessageSettings.svelte';
   import { createEffectTriggers, createWebAudioOutput, effectGain, loadSoundPreferences, saveSoundPreferences } from './lib/sound-effects.ts';
-  import { createMusicPlayer, loadMusicPreferences, saveMusicPreferences, type MusicMode, type MusicState } from './lib/bgm.ts';
+  import { createMusicPlayer, loadMusicPreferences, musicTracks, resolveMusicPreferences, saveMusicPreferences, type BundledMusic, type MusicMode, type MusicState } from './lib/bgm.ts';
   import { dismissMessage, emptyMessages, errorDetails, errorReport, isRejection, loadMessagePreferences, clearAnnouncement, postMessage, repeatsLatest, saveMessagePreferences, tickerLine, visibleBoxes, type Message, type MessageInput, type MessageState } from './lib/messages.ts';
   import { buildIdentity, saveFormatVersion } from './lib/app-identity.ts';
   import type { Locale, Messages } from './lib/localization.ts';
@@ -107,8 +107,10 @@
   // independent of the sound-effect switch. Remembered music starts at the first click or key press and plays
   // only while the game view is live and the tab visible (lib/bgm.ts).
   let musicState = $state<MusicState>('off');
-  const music = createMusicPlayer({ onstate: value => { musicState = value; } });
-  const storedMusic = loadMusicPreferences();
+  let packMusic = $state.raw<BundledMusic[]>([]);
+  const availableMusic = () => [...musicTracks, ...packMusic.map(item => item.track)];
+  const music = createMusicPlayer({ tracks: availableMusic, onstate: value => { musicState = value; } });
+  const storedMusic = loadMusicPreferences(undefined, null);
   let musicPreferences = $state(storedMusic);
   music.setVolume(storedMusic.volume); music.choose(storedMusic.mode, storedMusic.track);
   $effect(() => { recordPreferenceWrite('music', 'sound', saveMusicPreferences($state.snapshot(musicPreferences))); });
@@ -130,7 +132,14 @@
   }
   let enabledContentHash = $state('');
   let enabledPacks = $state<PluginPack[]>([]), optionalCredits = $state<PluginPack>();
-  const model = createShellModel(() => createRemoteSessionClient((event, epoch) => { void audio.event(event, epoch).then(() => { if (soundStarted && !audio.enabled) soundStarted = false; }); }, content => { enabledPacks = content.packs; enabledContentHash = content.setHash; }), initialLocale());
+  const model = createShellModel(() => createRemoteSessionClient((event, epoch) => { void audio.event(event, epoch).then(() => { if (soundStarted && !audio.enabled) soundStarted = false; }); }, content => {
+    enabledPacks = content.packs;
+    enabledContentHash = content.setHash;
+    packMusic = content.music;
+    const preferences = resolveMusicPreferences(musicPreferences, availableMusic());
+    if (preferences.track !== musicPreferences.track) musicPreferences = preferences;
+    music.choose(preferences.mode, preferences.track);
+  }), initialLocale());
   const dispose = () => { model.dispose(); audio.dispose(); effects.reset(); effectOutput.dispose(); music.dispose(); };
   // The model publishes replacement states containing validated immutable reads.
   // Preserve their identity for validation and incremental rendering caches.
@@ -828,7 +837,7 @@
           <TrainColorControls {model} {view} bind:draft={colorDraft}/>
         {:else if panel === 'sound'}
           {#if preferenceWriteFailed('sound')}<p role="alert" data-testid="preferences-save-failed">{text.preferencesSaveFailed}</p>{/if}
-          <MusicControls locale={view.locale} preferences={musicPreferences} status={musicState} available={music.available}
+          <MusicControls locale={view.locale} preferences={musicPreferences} status={musicState} available={music.available} {packMusic}
             onchoose={chooseMusic} onvolume={setMusicVolume} onretry={() => { music.unlock(); music.retry(); }}/>
           <SoundEffectControls locale={view.locale} preferences={soundPreferences} available={soundAvailable}
             onswitch={setSoundEffects} onvolume={setSoundVolume}/>

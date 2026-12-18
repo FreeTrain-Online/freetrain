@@ -1,6 +1,7 @@
 import { IncompatibleWorldError } from './world-identity.ts';
 import { matchLocale } from './locale-matching.ts';
 import { sha256, validateCatalog, type RenderCatalog } from './content-recipes.ts';
+import { optionalMusic, type BundledMusic } from './bgm.ts';
 
 export interface PluginCredit { button: string; title: string; text: string }
 export interface PluginPack {
@@ -9,7 +10,7 @@ export interface PluginPack {
   credits: { defaultLocale: string; locales: Record<string,PluginCredit> };
   notices: { path: string; url: string; sha256: string }[];
 }
-export interface EnabledContent { setHash: string; packs: PluginPack[] }
+export interface EnabledContent { setHash: string; packs: PluginPack[]; music: BundledMusic[] }
 export const creditFor = (pack: PluginPack, locale: string): PluginCredit => pack.credits.locales[matchLocale(locale,Object.keys(pack.credits.locales)) ?? pack.credits.defaultLocale];
 
 /** The server's bootstrap pins the complete selected set. The browser cannot add local packs. */
@@ -19,7 +20,7 @@ export async function loadEnabledContent(expectedHash: string, signal: AbortSign
   const content:EnabledContent = await response.json();
   if(!/^[0-9a-f]{64}$/.test(expectedHash) || content.setHash!==expectedHash || !Array.isArray(content.packs)) throw new IncompatibleWorldError('Enabled content changed');
   const ids=new Set<string>();
-  await Promise.all(content.packs.map(async pack=>{
+  const music = await Promise.all(content.packs.map(async pack=>{
     if(!/^[a-z0-9][a-z0-9._-]{0,95}$/.test(pack.id) || ids.has(pack.id) || !/^[0-9a-f]{64}$/.test(pack.hash) || !/^[0-9a-f]{64}$/.test(pack.catalogHash) ||
        !new RegExp(`^/api/content/${pack.id.replaceAll('.', '\\.')}/[0-9a-f]{64}/catalog\\.json$`).test(pack.catalogUrl) || /[?#%\\]|(^|\/)\.\.?($|\/)/.test(pack.catalogUrl))
       throw new IncompatibleWorldError('Invalid enabled pack');
@@ -35,6 +36,7 @@ export async function loadEnabledContent(expectedHash: string, signal: AbortSign
     const catalog:RenderCatalog=JSON.parse(new TextDecoder().decode(bytes));
     validateCatalog(catalog,pack,content.packs.map(p=>p.catalogUrl.slice(0,-'catalog.json'.length)));
     for(const notice of pack.notices) if(!notice.url.startsWith(pack.catalogUrl.slice(0,-'catalog.json'.length)) || /[?#%\\]|(^|\/)\.\.?($|\/)/.test(notice.url)) throw new Error('Invalid plugin notice');
+    return optionalMusic(catalog, pack.catalogUrl.slice(0, -'catalog.json'.length));
   }));
-  return content;
+  return { setHash: content.setHash, packs: content.packs, music: music.flat() };
 }

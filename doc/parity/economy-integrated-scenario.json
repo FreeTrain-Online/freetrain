@@ -25,7 +25,7 @@
   "doc/parity/economy-stock-traces.json": "71adcadba09a12354c60c85d8084e5454f983d48b11d863f2b437ce835c726a6",
   "doc/parity/economy-stadium-traces.json": "78fd290da25e54f8332b1fd1d5075623ccce6f8d926901b63dff7539891cc985",
   "doc/parity/economy-bank-decisions.json": "978aa2e126bc6af384de0843dd61b7318de7063b48988392d2f8435c0e34113d",
-  "doc/parity/registered-contributions.json": "72eae1145b4b5b99a35b1356eaca05ff279c7d01357c6a72fa19e2b560ee9ca3",
+  "doc/parity/registered-contributions.json": "338aee3583cbb005bbd4c4ded13e9a024067b280a8e54c9b054d87ba7bd799fc",
   "doc/parity/economy-review.json": "2c37da39b69e4fea961dee40a842dd6f4ca3da782e72b86c3da4db3b2262dff2",
   "doc/parity/economy-balance-sheet.json": "c38fd1e14b9f893f44d488b9aaed5e6e9c648158d8373be6878e480cff79a94e",
   "src/FreeTrain.Online.Content/bundled-v2.json": "ca5ba93b6e1f993f26efdf27dad37597326554bf1aa6accc035da2a674203828"
@@ -12016,5 +12016,5 @@
    "SoccerTeam"
   ]
  },
- "sha256": "4ae5008473e357f0f3b0a1f3bf69478f70e9d20ec22f20201e9aa8e302dd6236"
+ "sha256": "5e0d45a843e0e827347abe0b9aa6c22758928e3c6f157cfc1ee426260f6acbb3"
 }

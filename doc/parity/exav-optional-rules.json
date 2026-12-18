@@ -10,6 +10,10 @@
     "packageDate": "2012-09-26"
   },
   "normalizedRevision": "55ac13e7d292b1d003cf6f97a63be1675d7202f4",
+  "workingTreeBitmapRepairs": [
+    "plugins/FreeTrain.structure.piugin.6.shino/3x3buil 001.bmp",
+    "plugins/FreeTrain.structure.piugin.6.shino/3x3buil 002.bmp"
+  ],
   "bundledSource": {
     "repository": "freetrain-exav-archive",
     "revision": "883cf7d81cf49db25ff38cd3a25d0f140afe31a0",

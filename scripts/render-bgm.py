@@ -1,24 +1,21 @@
 #!/usr/bin/env python3
-"""BGM: the three ExAV org.kohsuke.freetrain.music compositions as PC-98 OPNA recordings.
+"""BGM: verify the bundled recordings and render optional OPNA recordings.
 
-The browser plays pre-rendered Ogg Opus loops of the bundled General MIDI files, emulating the
-NEC PC-98's YM2608 (OPNA) FM chip (owner decision 15 December 2026; doc/web-audio-policy.md).
-The MIDI files stay the source; the Opus files under web/public/assets/bgm/ are committed and
-pinned in web/src/lib/bgm.ts. libOPNMIDI is not vendored: re-rendering needs a checkout of it.
+The bundled set now uses FluidR3 GM for map.mid, OPNA for S_JUTAKU.mid, and MuseScore
+General for TOSHI.mid. The MIDI files stay the source. The chosen SoundFont recordings
+are canonical in the plugin directory and linked from web/public/assets/bgm/. The
+OPNA renderer remains available for AdditionalPluginSet recordings.
 
   python3 scripts/render-bgm.py --check
-      Standard library only. Fails when a source MIDI file, a served Opus file or a pin in
-      web/src/lib/bgm.ts drifts from the others. Run by CI-style checks; renders nothing.
+      Standard library only. Checks MIDI files, selected plugin recordings, served files,
+      provenance, browser links, and web/src/lib/bgm.ts pins.
 
-  python3 scripts/render-bgm.py --render --libopnmidi PATH [--core lle|ymfm] [--work DIR]
-      Re-render every track and rewrite the Opus files and the pins in bgm.ts. Needs:
+  python3 scripts/render-bgm.py --render --libopnmidi PATH --additional-plugin-set DIR --output-dir DIR
+      Render the AdditionalPluginSet OPNA tracks. Needs:
       - a libOPNMIDI checkout at PATH, at commit LIBOPNMIDI_COMMIT (other commits are refused
         unless --any-commit), built with cmake (done here into DIR/build);
       - cmake and a C++14 compiler; ffmpeg with libopus.
-      The default core, Nuked OPNA-LLE, renders about 10x slower than real time (roughly
-      20 minutes for all three tracks, run in parallel). --core ymfm is the owner-approved
-      fast fallback. Encoder output can differ between ffmpeg/libopus versions, so a re-render
-      may change the Opus hashes; the pins and NOTICE.txt are rewritten to match.
+      --core ymfm is the fast fallback. Encoder output can differ between ffmpeg/libopus versions.
 
 Pipeline per track (each step is recorded in NOTICE.txt):
   1. scripts/bgm/render.cpp: render the MIDI once with the sequencer loop off, three emulated
@@ -32,8 +29,10 @@ Pipeline per track (each step is recorded in NOTICE.txt):
 import argparse
 import concurrent.futures
 import hashlib
+import json
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -42,6 +41,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/'
 OUT = ROOT / 'web/public/assets/bgm'
+STOCK_PLUGIN = ROOT / SOURCE
+STOCK_SOUNDFONTS = STOCK_PLUGIN / 'soundfont-recordings.json'
 MODULE = ROOT / 'web/src/lib/bgm.ts'
 RENDERER = ROOT / 'scripts/bgm/render.cpp'
 
@@ -70,6 +71,17 @@ TRACKS = (
      '918260dcf41baf840b159730207a7f89b03371e71cbc3a230f8e875f437f2002', 416667, 48, 13560,
      'loop at the last End-of-Track (tick 13560), keeping the silence after the final hit'),
 )
+ADDITIONAL_PLUGIN = 'plugins/jp.ne.seikyou.Go-Ro.BGM'
+# Periods integrate each MIDI tempo map to the latest End-of-Track, then
+# round once at 48 kHz. The renderer's last channel event can be earlier.
+ADDITIONAL_TRACKS = (
+    (('{445_FT-bgm-C000-0000-4C8B212Dharu}', '445_FT.mid', 47785,
+      '3de29f6624b45b1ba1ccf46eecb51bf57267f48a2d66820378a96a7aac5e0ed5', 0, 480, 159750,
+      'VALLEY TRAIN'), 9518745),
+    (('{473_FT-bgm-C000-0000-4C8B212Dharu}', '473_FT.mid', 53613,
+      '09e524a9630c3ba8a9c567834ca58196ee251d3627df0c2ec50819b947ecd60d', 0, 480, 140620,
+      '摩天楼'), 10166754),
+)
 PIN = re.compile(r"(?m)^  \{ id: '(?P<id>[^']+)', url: '(?P<url>[^']+)', bytes: (?P<bytes>\d+), sha256: '(?P<sha>[0-9a-f]{64})',"
                  r" periodFrames: (?P<period>\d+), marginFrames: (?P<margin>\d+), sourceSha256: '(?P<src>[0-9a-f]{64})' \},$")
 
@@ -81,6 +93,67 @@ def opus_name(midi):
 def period_frames(uspq, division, ticks):
     # Same arithmetic as render.cpp: llround(ticks * uspq / 1e6 / division * RATE).
     return int(ticks * (uspq / 1e6) / division * RATE + 0.5)
+
+
+def midi_loop_timing(raw):
+    """Integrate a format 0/1 MIDI tempo map through the latest End-of-Track."""
+    header, size, format_number, tracks, division = struct.unpack_from('>4sIHHH', raw)
+    if header != b'MThd' or size != 6 or format_number not in (0, 1) or not 0 < division < 32768:
+        raise ValueError('Expected format 0/1 MIDI with ticks per quarter')
+    offset, end_tick = 8 + size, 0
+    tempos = {}
+    for _ in range(tracks):
+        chunk, length = struct.unpack_from('>4sI', raw, offset)
+        if chunk != b'MTrk' or offset + 8 + length > len(raw):
+            raise ValueError('Invalid MIDI track')
+        data = iter(raw[offset + 8:offset + 8 + length])
+        offset += 8 + length
+
+        def quantity():
+            value = 0
+            for _ in range(4):
+                byte = next(data)
+                value = (value << 7) | (byte & 127)
+                if byte < 128:
+                    return value
+            raise ValueError('Invalid MIDI variable length quantity')
+
+        tick, running = 0, None
+        while True:
+            tick += quantity()
+            event = next(data)
+            if event == 255:
+                kind = next(data)
+                payload = bytes(next(data) for _ in range(quantity()))
+                if kind == 47:
+                    if payload or next(data, None) is not None:
+                        raise ValueError('Invalid MIDI End-of-Track')
+                    end_tick = max(end_tick, tick)
+                    break
+                if kind == 81:
+                    tempo = int.from_bytes(payload, 'big')
+                    if len(payload) != 3 or not tempo:
+                        raise ValueError('Invalid MIDI tempo')
+                    # The last event at a tick controls the following interval.
+                    tempos[tick] = tempo
+            elif event in (240, 247):
+                for _ in range(quantity()):
+                    next(data)
+            else:
+                if 128 <= event < 240:
+                    running = event
+                    next(data)
+                if running is None or event >= 240:
+                    raise ValueError('Invalid MIDI channel event')
+                if running >> 4 not in (12, 13):
+                    next(data)
+    numerator, previous, tempo = 0, 0, 500000
+    for tick, new_tempo in sorted(tempos.items()):
+        numerator += (tick - previous) * tempo
+        previous, tempo = tick, new_tempo
+    numerator += (end_tick - previous) * tempo
+    denominator = division * 1000000
+    return division, end_tick, (numerator * RATE + denominator // 2) // denominator
 
 
 def pins():
@@ -102,12 +175,45 @@ def check():
             raise SystemExit(f'bgm.ts pins the wrong file or source for {midi}')
         if int(pin['period']) != period_frames(uspq, division, ticks) or int(pin['margin']) != MARGIN:
             raise SystemExit(f'bgm.ts loop frames drift for {midi}')
-        opus = (OUT / name).read_bytes()
+        served = OUT / name
+        if not served.is_symlink() or served.resolve() != (STOCK_PLUGIN / name).resolve():
+            raise SystemExit('BGM browser path must link to the canonical recording: ' + name)
+        opus = served.read_bytes()
         if len(opus) != int(pin['bytes']) or hashlib.sha256(opus).hexdigest() != pin['sha']:
             raise SystemExit('BGM drift: ' + str((OUT / name).relative_to(ROOT)))
         if opus[:4] != b'OggS' or b'OpusHead' not in opus[:64]:
             raise SystemExit('Not Ogg Opus: ' + name)
         print(f"{name}: {len(opus)} bytes sha256 {pin['sha']} period {pin['period']} frames, source {midi}")
+    selected = json.loads(STOCK_SOUNDFONTS.read_text(encoding='utf-8'))
+    expected_banks = {
+        'map.mid': ('FluidR3_GM.sf2', '2ae766ab5c5deb6f7fffacd6316ec9f3699998cce821df3163e7b10a78a64066'),
+        'TOSHI.mid': ('MuseScore_General.sf3', '5b85b6c2c61d10b2b91cddd41efcce7b25cd31c8271d511c73afafbef20b6fa3'),
+    }
+    if (selected.get('soundfontSettings') != {'renderer': 'FluidSynth 2.6.4', 'reverb': True,
+                                               'chorus': True, 'renderGain': 0.2} or
+            selected.get('sampleRate') != RATE or
+            selected.get('opusBitrate') != OPUS_BITRATE or
+            {row['source']: (row['bank'], row['bankSha256']) for row in selected['tracks']
+             if row['source'] in expected_banks} != expected_banks):
+        raise SystemExit('Bundled SoundFont provenance differs from the selected banks')
+    if {row['source'] for row in selected['tracks']} != {track[1] for track in TRACKS}:
+        raise SystemExit('Bundled recording provenance must cover all three tracks')
+    for row in selected['tracks']:
+        pin = pinned[row['id']]
+        recording = STOCK_PLUGIN / row['recording']
+        data = recording.read_bytes()
+        if (row['recording'] != opus_name(row['source']) or
+                row['sourceBytes'] != (STOCK_PLUGIN / row['source']).stat().st_size or
+                row['sourceSha256'] != pin['src'] or row['periodFrames'] != int(pin['period']) or
+                row['marginFrames'] != int(pin['margin']) or
+                row['bytes'] != len(data) or row['sha256'] != hashlib.sha256(data).hexdigest() or
+                data != (OUT / row['recording']).read_bytes()):
+            raise SystemExit('Bundled recording drift: ' + row['recording'])
+        if row['source'] == 'S_JUTAKU.mid' and (
+                row['renderer'] != 'libOPNMIDI' or row['libopnmidiCommit'] != LIBOPNMIDI_COMMIT or
+                row['core'] != CORES['lle'][1] or row['chips'] != CHIPS or
+                row['bank'] != BANK or row['bankSha256'] != BANK_SHA256):
+            raise SystemExit('Bundled OPNA provenance differs from the selected renderer and bank')
 
 
 def run(*args, **kw):
@@ -133,21 +239,24 @@ def build(libopnmidi, work):
     return renderer
 
 
-def render_track(renderer, bank, core, work, track):
+def render_track(renderer, bank, core, work, track, source=ROOT / SOURCE, output=OUT, loop_frames=None):
     cid, midi, size, digest, uspq, division, ticks, _ = track
     wav = work / (midi + '.wav')
     env = {'USPQ': str(uspq), 'DIV': str(division), 'PATH': '/usr/bin:/bin'}
-    log = run(renderer, bank, CORES[core][0], CHIPS, RATE, ticks, TAIL_S, ROOT / SOURCE / midi, wav, env=env).stdout
+    if loop_frames is not None:
+        env['PERIOD_FRAMES'] = str(loop_frames)
+    log = run(renderer, bank, CORES[core][0], CHIPS, RATE, 0 if loop_frames is not None else ticks,
+              TAIL_S, source / midi, wav, env=env).stdout
     lufs, _ = loudness(wav)
     gain = TARGET_LUFS - lufs
-    period = period_frames(uspq, division, ticks)
+    period = loop_frames if loop_frames is not None else period_frames(uspq, division, ticks)
     flac = work / (midi + '.flac')
     run('ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', wav, '-af', f'volume={gain:.2f}dB',
         '-c:a', 'flac', '-sample_fmt', 's32', '-bits_per_raw_sample', '24', flac)
     _, peak = loudness(flac)
     graph = (f'[0]asplit=3[x][y][z];[x]atrim=start_sample={period - MARGIN},asetpts=N/SR/TB[a];'
              f'[y]asetpts=N/SR/TB[b];[z]atrim=end_sample={MARGIN},asetpts=N/SR/TB[c];[a][b][c]concat=n=3:v=0:a=1[o]')
-    opus = OUT / opus_name(midi)
+    opus = output / opus_name(midi)
     run('ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', flac, '-filter_complex', graph, '-map', '[o]',
         '-c:a', 'libopus', '-b:a', OPUS_BITRATE, '-vbr', 'on', '-application', 'audio', '-map_metadata', '-1',
         '-fflags', '+bitexact', '-flags:a', '+bitexact', opus)
@@ -209,6 +318,9 @@ def write_notice(results, core, versions):
 
 
 def render(args):
+    if not args.additional_plugin_set:
+        raise SystemExit('Bundled SoundFont selections are committed in the music plugin; '
+                         '--render is for --additional-plugin-set only')
     libopnmidi = Path(args.libopnmidi).resolve()
     commit = run('git', '-C', libopnmidi, 'rev-parse', 'HEAD').stdout.strip()
     if commit != LIBOPNMIDI_COMMIT and not args.any_commit:
@@ -221,18 +333,45 @@ def render(args):
             raise SystemExit('Missing tool: ' + tool)
     work = Path(args.work) if args.work else Path(tempfile.mkdtemp(prefix='freetrain-bgm-'))
     work.mkdir(parents=True, exist_ok=True)
+    additional = args.additional_plugin_set
+    source = additional.resolve() / ADDITIONAL_PLUGIN if additional else ROOT / SOURCE
+    output = args.output_dir.resolve() if additional else OUT
+    tracks = ADDITIONAL_TRACKS if additional else [(track, None) for track in TRACKS]
+    if additional and output.is_relative_to(ROOT):
+        raise SystemExit('AdditionalPluginSet audio output must be outside the FreeTrain repository')
+    for (_, midi, size, digest, _, division, ticks, _), loop_frames in tracks:
+        raw = (source / midi).read_bytes()
+        if len(raw) != size or hashlib.sha256(raw).hexdigest() != digest:
+            raise SystemExit('MIDI differs from pinned input: ' + str(source / midi))
+        if loop_frames is not None and midi_loop_timing(raw) != (division, ticks, loop_frames):
+            raise SystemExit('MIDI tempo map differs from pinned loop timing: ' + str(source / midi))
     print('building libOPNMIDI and the renderer in', work, flush=True)
     renderer = build(libopnmidi, work)
-    OUT.mkdir(parents=True, exist_ok=True)
-    print(f'rendering {len(TRACKS)} tracks with {CORES[args.core][1]} (the LLE core takes about 20 minutes)', flush=True)
-    with concurrent.futures.ThreadPoolExecutor(len(TRACKS)) as pool:
-        results = list(pool.map(lambda t: render_track(renderer, bank, args.core, work, t), TRACKS))
+    output.mkdir(parents=True, exist_ok=True)
+    print(f'rendering {len(tracks)} tracks with {CORES[args.core][1]}', flush=True)
+    with concurrent.futures.ThreadPoolExecutor(len(tracks)) as pool:
+        results = list(pool.map(lambda item: render_track(renderer, bank, args.core, work, item[0],
+                                                        source, output, item[1]), tracks))
     versions = run('ffmpeg', '-version').stdout.splitlines()[0]
-    write_pins(results)
-    write_notice(results, args.core, versions.split(' Copyright')[0])
+    if additional:
+        provenance = dict(libopnmidiCommit=commit, core=CORES[args.core][1], bank=BANK, bankSha256=BANK_SHA256,
+                          chips=CHIPS, sampleRate=RATE, tailSeconds=TAIL_S, opusBitrate=OPUS_BITRATE,
+                          targetLufs=TARGET_LUFS, ffmpeg=versions.split(' Copyright')[0], tracks=[])
+        for result in results:
+            identity, midi, size, digest, _, division, ticks, title = result['track']
+            provenance['tracks'].append(dict(id=identity, name=title, author='haru', source=midi, sourceBytes=size,
+                sourceSha256=digest, endOfTrackTicks=ticks, ticksPerQuarter=division, recording=opus_name(midi),
+                periodFrames=result['period'], marginFrames=MARGIN, sha256=result['sha'], bytes=result['bytes'],
+                renderLog=result['log'], gainDb=round(result['gain'], 2), truePeakDb=result['peak']))
+        (output / 'opna-recordings.json').write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + '\n',
+                                                    encoding='utf-8')
+    else:
+        write_pins(results)
+        write_notice(results, args.core, versions.split(' Copyright')[0])
     for r in results:
         print(f"{opus_name(r['track'][1])}: {r['log']}\n  {r['bytes']} bytes sha256 {r['sha']}")
-    check()
+    if not additional:
+        check()
 
 
 def main(argv):
@@ -243,7 +382,11 @@ def main(argv):
     parser.add_argument('--core', choices=sorted(CORES), default='lle')
     parser.add_argument('--work')
     parser.add_argument('--any-commit', action='store_true')
+    parser.add_argument('--additional-plugin-set', type=Path)
+    parser.add_argument('--output-dir', type=Path, help='External destination for AdditionalPluginSet recordings')
     args = parser.parse_args(argv)
+    if bool(args.additional_plugin_set) != bool(args.output_dir) or args.additional_plugin_set and not args.render:
+        parser.error('--additional-plugin-set and --output-dir must be used together with --render')
     if args.render:
         if not args.libopnmidi:
             parser.error('--render needs --libopnmidi PATH')

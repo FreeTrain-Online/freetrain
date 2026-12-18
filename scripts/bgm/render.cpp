@@ -9,7 +9,8 @@
 // loop (ExAV's DirectShow EC_COMPLETE rewind) sounds like from the second pass on.
 // <period-ticks> is the loop length in MIDI ticks (0 = the sequencer's song length);
 // it is converted with the file's single tempo, passed as <us-per-quarter>/<division>
-// through the environment variables USPQ and DIV.
+// through the environment variables USPQ and DIV. PERIOD_FRAMES supplies the
+// integrated tempo-map duration for files with multiple tempo changes.
 #include <opnmidi.h>
 #include <cstdio>
 #include <cstdlib>
@@ -49,7 +50,13 @@ int main(int argc, char **argv) {
         if (!uspq || !div) { std::fprintf(stderr, "USPQ and DIV are required with period-ticks\n"); return 2; }
         period = periodTicks * (std::atof(uspq) / 1e6) / std::atof(div);
     }
-    const long periodFrames = (long)std::llround(period * rate);
+    const char *explicitFrames = std::getenv("PERIOD_FRAMES");
+    const long periodFrames = explicitFrames ? std::atol(explicitFrames) : (long)std::llround(period * rate);
+    if (periodFrames <= 0) {
+        std::fprintf(stderr, "loop period must be positive\n");
+        return 2;
+    }
+    if (explicitFrames) period = (double)periodFrames / rate;
     const long total = (long)std::llround((std::max(songLen, period) + tail) * rate);
     std::fprintf(stdout, "emulator=%s chips=%d obtained=%d song=%.6f s period=%.6f s (%ld frames)\n",
                  opn2_chipEmulatorName(d), chips, opn2_getNumChipsObtained(d), songLen, period, periodFrames);

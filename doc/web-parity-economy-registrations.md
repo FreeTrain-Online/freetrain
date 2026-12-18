@@ -77,7 +77,7 @@ The four named cases in the plan:
 | P9 colour test | Delivered by P5-25: Settings ▸ Color-test train settings, with world-local apply, previews and XML copy/export. Only the final action-map and help-chapter entries remain, and they are not gameplay. | P5-25 runtime; P9 for help |
 | Debug window | `org.kohsuke.freetrain.tools.dbgwnd` docking content is excluded. Ordinary diagnostics stay in scope. | OWNER-EXCLUSIONS-P0 |
 | Manual driving | The manual controller is removed. Its identity stays in the records, and commands, leases and controls are rejected. | OWNER-MANUAL-2026-11-07 (P5-17) |
-| BGM | Delivered 15 December 2026: Settings ▸ Music plays the three bundled tracks as rendered PC-98 OPNA recordings, with None (Silence) and a local volume. Departure bells are delivered. The 27 October deferral (OWNER-AUDIO-2026-10-27) is reversed. | OWNER-BGM-2026-12-15 ([audio policy](web-audio-policy.md), [BGM delivery](parity/bgm-delivery.json)) |
+| BGM | Delivered 15 December 2026: Settings ▸ Music plays the three bundled tracks as rendered recordings (FluidR3 GM, OPNA, and MuseScore General), with None (Silence) and a local volume. Departure bells are delivered. The 27 October deferral (OWNER-AUDIO-2026-10-27) is reversed. | OWNER-BGM-2026-12-15 ([audio policy](web-audio-policy.md), [BGM delivery](parity/bgm-delivery.json)) |
 
 The four engine registrations are also closed. The Simple controller and group
 delegation are runtime; delegation's historical import goes to P10. The A4 local

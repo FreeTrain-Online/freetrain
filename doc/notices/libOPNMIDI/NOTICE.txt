@@ -3,8 +3,8 @@ Copyright (c) 2017-2026 Vitaly Novichkov "Wohlstand" <admin@wohlnet.ru>
 Contributors: Joel Yliluoma (original ADLMIDI), Jean Pierre Cimalando.
 https://github.com/Wohlstand/libOPNMIDI/tree/a3bfab259e8a1af61279015f25792e9b5ae911cc
 
-The three background music tracks are recordings of the original FreeTrain
-General MIDI files, rendered once with libOPNMIDI on an emulated YM2608 (OPNA)
+The 新興住宅地 (S_JUTAKU.mid) background music track is a recording of the original FreeTrain
+General MIDI file, rendered once with libOPNMIDI on an emulated YM2608 (OPNA)
 using the Nuked OPNA-LLE core (YM2608-LLE, Copyright (C) 2023-2024 nukeykt)
 and the necopn_gm instrument bank. No libOPNMIDI code or bank data is included
 in FreeTrain Online; only the resulting audio recordings are distributed.

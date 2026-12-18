@@ -93,12 +93,13 @@ The signal type has stable bundled source; this does not prove binary equality.
 needs a specified portable adapter or an explicit scope decision in P2/P9.
 Map capture is not automatically covered by the debug/video exclusions.
 
-The remaining **27 missing image edges affect 26 declarations**; examples include
-the shino `3x3buil` filenames, `kiha55b.bmp`, two fence families' sheets,
-red-brick station images and shikashika amusement/road images. Another **36 file
-edges resolve only by case folding**. Both pins retain these diagnostics. P2
-must record exact portable path mappings or reviewed repairs before accepting
-the affected recipes; there are no guessed substitutions in this review.
+The pinned revisions have **27 missing image edges across 26 declarations**,
+including `kiha55b.bmp`, two fence families' sheets, red-brick station images
+and shikashika amusement/road images. Another **36 file edges resolve only by
+case folding**. The AdditionalPluginSet working tree resolves two of the pinned
+image gaps by using ASCII spaces in the Shino filenames `3x3buil 001.bmp` and
+`3x3buil 002.bmp` and their manifest references. P2 must record exact portable
+path mappings or reviewed repairs before accepting the affected recipes.
 
 The six SYSTEM entities in the E233/Keiyo and Keisei AE manifests resolve only
 through an exact path allowlist to pinned local XML bytes. Other external,

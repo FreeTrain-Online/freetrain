@@ -9,7 +9,7 @@ def decode(data):
     offset, header = struct.unpack_from('<II', data, 10)
     width, signed_height, planes, bits, compression = struct.unpack_from('<iiHHI', data, 18)
     if (header < 40 or 14 + header > len(data) or planes != 1 or compression != 0
-            or bits not in (4, 8, 24) or not 0 < width <= 4096 or not 0 < abs(signed_height) <= 4096
+            or bits not in (4, 8, 16, 24, 32) or not 0 < width <= 4096 or not 0 < abs(signed_height) <= 4096
             or width * abs(signed_height) > 4_194_304):
         raise ValueError('Unsupported BMP layout')
     height = abs(signed_height)
@@ -17,7 +17,7 @@ def decode(data):
     if offset < 14 + header or offset + stride * height > len(data):
         raise ValueError('Truncated BMP pixels')
     palette = []
-    if bits != 24:
+    if bits <= 8:
         count = struct.unpack_from('<I', data, 46)[0] or 1 << bits
         if not 0 < count <= 1 << bits or 14 + header + count * 4 > offset:
             raise ValueError('Invalid BMP palette')
@@ -26,8 +26,14 @@ def decode(data):
     for y in range(height):
         row = offset + (y if signed_height < 0 else height - 1 - y) * stride
         for x in range(width):
-            if bits == 24:
-                rgb = tuple(data[row+x*3:row+x*3+3][::-1])
+            if bits >= 24:
+                # BI_RGB stores BGR with a reserved fourth byte in 32-bit files.
+                pixel = row + x * (bits // 8)
+                rgb = tuple(data[pixel:pixel+3][::-1])
+            elif bits == 16:
+                packed = struct.unpack_from('<H', data, row + x * 2)[0]
+                channels = [(packed >> shift) & 31 for shift in (10, 5, 0)]
+                rgb = tuple((channel << 3) | (channel >> 2) for channel in channels)
             else:
                 index = data[row+x] if bits == 8 else (data[row+x//2] >> (4 if x % 2 == 0 else 0)) & 15
                 if index >= len(palette):
@@ -38,7 +44,7 @@ def decode(data):
 
 
 def decode_png(data):
-    """Canonical PNG masters of port-original plugins: 8-bit RGB/RGBA, not interlaced.
+    """Portable sprite PNGs: 8-bit RGB/RGBA, not interlaced.
 
     Returns RGB pixels like decode(); colour keying stays the top-left-pixel rule.
     """
@@ -48,7 +54,7 @@ def decode_png(data):
     while pos + 8 <= len(data):
         length, kind = struct.unpack_from('>I4s', data, pos)
         body = data[pos+8:pos+8+length]
-        if len(body) != length or zlib.crc32(kind + body) != struct.unpack_from('>I', data, pos+8+length)[0]:
+        if pos + 12 + length > len(data) or zlib.crc32(kind + body) != struct.unpack_from('>I', data, pos+8+length)[0]:
             raise ValueError('Corrupt PNG chunk')
         if kind == b'IHDR':
             header = struct.unpack('>IIBBBBB', body)
@@ -65,9 +71,14 @@ def decode_png(data):
         raise ValueError('Unsupported PNG layout')
     channels = 3 if colour == 2 else 4
     stride = width * channels
-    raw = zlib.decompress(idat)
-    if len(raw) != height * (stride + 1):
-        raise ValueError('Truncated PNG pixels')
+    expected = height * (stride + 1)
+    decoder = zlib.decompressobj()
+    try:
+        raw = decoder.decompress(idat, expected + 1)
+    except zlib.error as error:
+        raise ValueError('Invalid PNG pixels') from error
+    if len(raw) != expected or not decoder.eof:
+        raise ValueError('Invalid PNG pixel extent')
     previous, pixels = bytearray(stride), []
     for y in range(height):
         kind, line = raw[y*(stride+1)], bytearray(raw[y*(stride+1)+1:(y+1)*(stride+1)])

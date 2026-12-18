@@ -24,6 +24,14 @@ def text(node, tag, default=None):
     return value['text'] if value else default
 
 
+def first_text(node, tag):
+    # These legacy scalar readers use XmlNode.SelectSingleNode.
+    found = next((c for c in node['children'] if c['tag'] == tag), None)
+    if found is None:
+        raise ValueError('Missing ' + tag)
+    return found['text']
+
+
 def integer(value, minimum=-(2**31), maximum=2**31-1):
     if not re.fullmatch(r'[+-]?\d+', str(value).strip()):
         raise ValueError('Invalid source integer: ' + str(value))
@@ -155,9 +163,31 @@ def slices(node, dimensions, mode):
 STADIUM_STRUCTURE = 'freetrain.world.soccerstadium.StructureContributionImpl'
 
 
+def generic_variants(node):
+    colors = [n for n in node['children'] if n['tag'] in ('spriteType', 'colorVariation')]
+    sprites = [n for n in node['children'] if n['tag'] in ('picture', 'sprite', 'pictures', 'sprites')]
+    return colors or [None], sprites
+
+
+def generic_directions(sprites):
+    names = {'NORTH': 0, 'EAST': 2, 'SOUTH': 4, 'WEST': 6}
+    aliases = {}
+    fallback = len(sprites)
+    for index, sprite in enumerate(sprites):
+        directions = children(sprite, 'direction')
+        if not directions and fallback == len(sprites):
+            fallback = index
+        for direction in directions:
+            for name in direction['attributes']['front'].upper().split('|'):
+                for code in names.values() if name == 'ALL' else [names[name]] if name in names else []:
+                    aliases[code] = index
+    return [aliases.get(code, fallback) for code in range(8)]
+
+
 class Compiler:
-    def __init__(self, catalog):
+    def __init__(self, catalog, inline_picture_ids=None):
         self.catalog = catalog
+        self.inline_picture_ids = inline_picture_ids or {}
         self.pictures = {p['id']:p for p in catalog['pictures']}
         self.definitions = {d['id']:d for d in catalog['contributions']}
         self.assets = {a['path']:a for a in catalog['assets']}
@@ -165,8 +195,8 @@ class Compiler:
         self.frames = []
 
     def picture(self, node):
-        p = child(node,'picture')
-        identity = p['attributes'].get('ref', self.current['id'])
+        p = node if node['tag'] == 'picture' else child(node, 'picture')
+        identity = p['attributes'].get('ref', self.inline_picture_ids.get(id(p), self.current['id']))
         if identity not in self.pictures:
             raise ValueError('Unresolved recipe picture: ' + identity)
         return identity
@@ -191,11 +221,14 @@ class Compiler:
             record['invalidVariants'] = failures
         self.frames.append(record)
 
-    def load(self, key, node, dimensions, mode, z=0):
+    def load(self, key, node, dimensions, mode, z=0, variation=None):
         loader = node['attributes'].get('loader', 'default')
         if loader != 'default':
             raise ValueError('Unsupported sprite loader: ' + loader)
-        picture, settings = self.picture(node), effect(node)
+        picture = self.picture(node)
+        if variation and not children(node, variation['tag']):
+            node = dict(node, children=[*node['children'], variation])
+        settings = effect(node)
         for i,r in enumerate(slices(node,dimensions,mode)):
             cell = r['cell']; cell[2] += z
             if r.get('invisible'):
@@ -203,18 +236,57 @@ class Compiler:
             else:
                 self.add(key+f'/{i}',picture,r['rectangle'],r['anchor'],cell,settings=settings)
 
+    def compile_generic_primitive(self, definition):
+        parent = self.definitions[definition['generatedFrom']]
+        self.current = parent
+        node = parent['declaration']
+        colors, sprites = generic_variants(node)
+        sprite = sprites[definition['directionIndex']]
+        variation = colors[definition['colorIndex']]
+        size = pair(first_text(node, 'size'))
+        if sprite['attributes'].get('opposite') == 'true':
+            size.reverse()
+        price = integer(text(node, 'price'), -(2**63), 2**63 - 1)
+        height = child(node, 'maxHeight', False) or child(node, 'height')
+        maximum = integer(height['text'], 1, 256)
+        fields = dict(size=size, price=str(price))
+        if sprite['tag'] in ('pictures', 'sprites'):
+            handler = 'variable-height'
+            minimum = integer(text(node, 'minHeight', '2'), 1, maximum)
+            middle = child(sprite, 'middle')
+            fields.update(minHeight=str(minimum), maxHeight=str(maximum),
+                          topCount=len(children(sprite, 'top')), bottomCount=len(children(sprite, 'bottom')),
+                          overlay=middle['attributes'].get('overlay') == 'true')
+            for tag in ('top', 'bottom'):
+                for i, part in enumerate(children(sprite, tag)):
+                    self.load(f'{tag}/{i}', part, [*size, size[0] * 8], '2d', variation=variation)
+            self.load('middle', middle, [*size, size[0] * 8], '2d', variation=variation)
+        else:
+            handler = 'fixed-3d'
+            fields['height'] = str(maximum)
+            self.load('voxel', sprite, [*size, maximum], '3d', variation=variation)
+        return dict(id=definition['id'], pluginId=definition['pluginId'], sourcePath=definition['sourcePath'],
+                    handler=handler, fields=fields, frames=self.frames,
+                    status='source-diagnostic' if any(f['status'] == 'invalid-source-crop' for f in self.frames) else 'ready')
+
     def compile(self, d):
         self.current, self.frames = d, []
         if 'declaration' not in d:
+            if d.get('genericPrimitive'):
+                return self.compile_generic_primitive(d)
             # The only bundled generated primitive has a zero footprint.
             return dict(id=d['id'], pluginId=d['pluginId'], handler='empty-generated-primitive', frames=[], fields={}, status='ready')
         e=d['declaration']; a=e['attributes']; t=d['type']; name=d['implementation']['name'].split('.')[-1]
         fields={}
+        if t == 'train':
+            fields['price'] = str(integer(first_text(e, 'price')))
         for key in ('price','operationCost','capacity','seatedcapacity','fare','amenity','height','minHeight','maxHeight','density','count'):
-            v=child(e,key,False)
-            if v:
-                fields[key] = str(integer(v['text'], -(2**63) if key=='price' and t!='train' else -(2**31),
-                                          2**63-1 if key=='price' and t!='train' else 2**31-1))
+            if key in fields:
+                continue
+            node = child(e, key, False)
+            if node:
+                fields[key] = str(integer(node['text'], -(2**63) if key == 'price' else -(2**31),
+                                          2**63-1 if key == 'price' else 2**31-1))
         handler='metadata'
         # The soccer stadium's anonymous StructureContributionImpl is a
         # FixedSizeStructureContribution: the same 3D sprite loader as
@@ -232,6 +304,10 @@ class Compiler:
             self.load('middle',child(pics,'middle'),[*size,16],'2d')
         elif t=='GenericStructure':
             handler='generated-parent'
+            if 'ordinal' in d:
+                colors, sprites = generic_variants(e)
+                fields['colors'] = len(colors)
+                fields['directionSelections'] = generic_directions(sprites)
         elif t=='HalfVoxelStructure':
             handler='half-voxel'; spr=child(e,'sprite'); p=self.picture(spr); h=integer(text(e,'height'),0,256)
             offsets=[(0,-8),(-8,-8),(0,-8),(-8,-8),(-8,-4),(0,-4),(-8,-4),(0,-4)]
@@ -298,7 +374,7 @@ class Compiler:
             for target in targets:
                 if target not in self.definitions or self.definitions[target]['type']!='trainCar':
                     raise ValueError('Invalid train car reference: '+target)
-            speed=text(e,'speed').lower(); fields['minutesPerVoxel']={'slow':4,'medium':3,'fast':2,'superb':1}.get(speed)
+            speed=first_text(e,'speed').lower(); fields['minutesPerVoxel']={'slow':4,'medium':3,'fast':2,'superb':1}.get(speed)
             if fields['minutesPerVoxel'] is None: fields['minutesPerVoxel']=integer(speed)
             fields['effectiveAmenity']=max(50,min(200,int(fields['amenity'])))
             fields['triprange']={'short':0,'middle':1,'long':2}.get(text(e,'triprange','short').lower(),0)
@@ -314,7 +390,7 @@ class Compiler:
             for i,tag in enumerate(('left_back','right_back','right_front','left_front')):
                 self.add(str(i),p,[*pair(text(pic,tag)),32,32],[0,off],stage=0 if i<2 else 40,direction=i*2,settings=effect(e))
         elif name=='ForestBuilder':
-            handler='forest'; w,h=pair(text(e,'size')); count=integer(text(e,'count'),1,256); w//=count
+            handler='forest'; w,h=pair(first_text(e,'size')); count=integer(text(e,'count'),1,256); w//=count
             for i in range(count): self.add(f'tree/{i}',self.picture(e),[i*w,0,w,h],[w//2,h],settings=effect(e),pattern=i)
             ground=child(e,'ground',False)
             if ground:
@@ -330,8 +406,11 @@ class Compiler:
         elif name in ('XVinylHouseBuilder','YVinylHouseBuilder'):
             handler='vinyl'; pic=child(e,'picture'); x=integer(pic['attributes']['offset']); fields['axis']='x' if name[0]=='X' else 'y'
             for i in range(3): self.add(str(i),self.picture(e),[x,i*24,32,24],[0,8],settings=effect(e),index=i)
-        elif t=='electricPole':
-            handler='electric-pole'; spr=child(e,'sprite')
+        elif t in ('electricPole', 'roadAccessory'):
+            # Both source loaders lay out the E/W and N/S frames behind
+            # traffic first, then the foreground pair.
+            handler = 'electric-pole' if t == 'electricPole' else 'road-accessory'
+            spr = child(e, 'sprite')
             for y in range(2):
                 for x in range(2): self.add(f'{x}/{y}',self.picture(spr),[(y*2+x)*32,0,32,32],[0,16],stage=40 if y else 10,settings=effect(spr),axis=x,foreground=bool(y))
         elif t=='railSignal':
@@ -384,9 +463,11 @@ class Compiler:
         return dict(id=d['id'],pluginId=d['pluginId'],sourcePath=d['sourcePath'],handler=handler,frames=self.frames,fields=fields,
                     status='source-diagnostic' if any(f['status']=='invalid-source-crop' for f in self.frames) else 'ready')
 
-    def run(self):
-        recipes=[self.compile(d) for d in self.catalog['contributions']]
-        byid={r['id']:r for r in recipes}
+    def run(self, definitions=None, existing_recipes=()):
+        if definitions is None:
+            definitions = self.catalog['contributions']
+        recipes = [self.compile(d) for d in definitions]
+        byid = {r['id']: r for r in [*existing_recipes, *recipes]}
         for r in recipes:
             if r['handler']=='reverse-train-car':
                 base=byid[r['fields']['base']]

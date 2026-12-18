@@ -15,6 +15,12 @@
   "revision": "883cf7d81cf49db25ff38cd3a25d0f140afe31a0",
   "subtree": "trunk"
  },
+ "currentSelection": {
+  "selectedOn": "2026-12-18",
+  "map.mid": "FluidR3 GM",
+  "S_JUTAKU.mid": "OPNA retained",
+  "TOSHI.mid": "MuseScore General"
+ },
  "inputs": [
   {
    "path": "doc/parity/exav-action-review.json",
@@ -30,33 +36,51 @@
   },
   {
    "path": "web/src/lib/bgm.ts",
-   "sha256": "a8928df4fb975f2ff9367f43ca7db32b4b56899d6939ace008884eef6461c746"
+   "sha256": "9d2f8b0ff91da79a95b0949e8650db1b886d32c285dfb9d955551a5188d6f4c1"
   },
   {
    "path": "web/src/MusicControls.svelte",
-   "sha256": "b6c422f11cec5249e849662fd17e98868f79c0002b5652fcb4b5bac856fcf2a7"
+   "sha256": "426b9ebc8102bd8ef0d825d8a24e1a0f2700f937d1a210884a77a5a72d698fc5"
   },
   {
    "path": "scripts/render-bgm.py",
-   "sha256": "1c782215f8372287cd9c92bff215dea7e9ffc5c3d1fd4ac1baf6692588e8b554"
+   "sha256": "d4f2bdf734d92f7e099118a63eb95f160fb92653ee4e52747f9b230bf5163a39"
   },
   {
    "path": "scripts/bgm/render.cpp",
-   "sha256": "05d916ce3126cf1f2caf67728c54e621a485a3ee9144792cf8aa9a5bec06c634"
+   "sha256": "fa8cf07e98ae3b51332b88a84cbf56e00d1ff2a9b681c594fa096c02a69f9afa"
   },
   {
    "path": "web/public/assets/bgm/NOTICE.txt",
-   "sha256": "2bbadaf538dd15d521ebd423d5fbd94e870bd21b5a0f41b3b12d02a682b081c1"
+   "sha256": "a20f3c448eb3a179a76cd00c5735fe0f9c35b1797d7f27c0aa15f12c41677b1b"
+  },
+  {
+   "path": "content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/soundfont-recordings.json",
+   "sha256": "ed14856a6d41bf08d026552b39140658948311490931116f67266c59ceeb47a4"
+  },
+  {
+   "path": "content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/NOTICE.txt",
+   "sha256": "c106587e5f6deb0baa9f2d3f2b6eadf2a2087441485d43fd06217e9d4b33be16"
+  },
+  {
+   "path": "doc/notices/SoundFonts/NOTICE.txt",
+   "sha256": "8abb1ea5b6a2af20bfd28e1218f8aa0db6dd93c3eb1a9885c51a1b16b52c6669"
+  },
+  {
+   "path": "doc/notices/SoundFonts/MuseScore_General_License.md",
+   "sha256": "0a00a2abaf78bab53fb56412781b6d9f2ad4896d60b116b5ce31f4afda7c7c86"
+  },
+  {
+   "path": "doc/notices/libOPNMIDI/NOTICE.txt",
+   "sha256": "69127ae7a67361c889c094045fb60e56abf37675275e836f9a04ae25274de5e7"
   }
  ],
  "rendering": {
-  "library": "libOPNMIDI",
-  "commit": "a3bfab259e8a1af61279015f25792e9b5ae911cc",
-  "bank": "fm_banks/necopn_gm.wopn",
-  "bankSha256": "24506154ba52c833a31a4a64c5c115a5d2cf0692d65e369b5c39b594dedcdd59",
-  "core": "Nuked OPNA-LLE (YM2608)",
-  "fallbackCore": "ymfm OPNA (YM2608)",
-  "chips": 3,
+  "selectedBanks": {
+   "map.mid": "FluidR3 GM",
+   "S_JUTAKU.mid": "necopn_gm OPNA",
+   "TOSHI.mid": "MuseScore General"
+  },
   "sampleRate": 48000,
   "loudnessLufs": -23,
   "opusBitrate": "96k",
@@ -82,9 +106,11 @@
    },
    "recording": {
     "path": "web/public/assets/bgm/map.opus",
+    "canonicalPath": "content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/map.opus",
+    "bank": "FluidR3_GM.sf2",
     "url": "/assets/bgm/map.opus",
-    "bytes": 285753,
-    "sha256": "5c8919a63328a23ad1bd1d716ea093144a653245caa68b4f50d12f3e106fd8ac",
+    "bytes": 330558,
+    "sha256": "07114fac49558eae6fe9c07d782e0d976173923afffb495a98dfce8dbde592a5",
     "sampleRate": 48000,
     "periodFrames": 1152000,
     "marginFrames": 4800,
@@ -110,6 +136,8 @@
    },
    "recording": {
     "path": "web/public/assets/bgm/S_JUTAKU.opus",
+    "canonicalPath": "content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/S_JUTAKU.opus",
+    "bank": "fm_banks/necopn_gm.wopn",
     "url": "/assets/bgm/S_JUTAKU.opus",
     "bytes": 1817470,
     "sha256": "0d15d703f004ed003f1f02da183980c923e2e1a4474a810e0e3a0939d784ed48",
@@ -138,9 +166,11 @@
    },
    "recording": {
     "path": "web/public/assets/bgm/TOSHI.opus",
+    "canonicalPath": "content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/TOSHI.opus",
+    "bank": "MuseScore_General.sf3",
     "url": "/assets/bgm/TOSHI.opus",
-    "bytes": 1628145,
-    "sha256": "5c2d5ea9c1f3e4e0393168886e02365d1e9a9641547e8d655ab07295d063fa28",
+    "bytes": 1391517,
+    "sha256": "18c34435d2337a68b874ad1803962af19c7403f0b6d5a3d21d90307529750736",
     "sampleRate": 48000,
     "periodFrames": 5650005,
     "marginFrames": 4800,
@@ -158,12 +188,12 @@
   {
    "id": "BGM-02",
    "status": "delivered",
-   "evidence": "scripts/render-bgm.py --render rebuilds the recordings from a pinned libOPNMIDI checkout and rewrites the pins and NOTICE.txt; --check verifies them."
+   "evidence": "scripts/render-bgm.py --check verifies the MIDI sources, canonical plugin recordings, browser links, pins and recording provenance."
   },
   {
    "id": "BGM-03",
    "status": "delivered",
-   "evidence": "The client binds the catalog bgm contributions to recordings of the exact prepared MIDI bytes. Music & sound shows localized titles and composer names. NOTICE.txt carries the composer and rendering credits, and License includes the libOPNMIDI notice and bank attribution."
+   "evidence": "The client binds the catalog bgm contributions to recordings of the exact prepared MIDI bytes. Music & sound shows localized titles and composer names. NOTICE.txt carries the composer and rendering credits, and License includes OPNA and SoundFont bank notices."
   },
   {
    "id": "BGM-04",
@@ -186,7 +216,7 @@
    "id": "BGM-A01",
    "topic": "Recordings instead of MIDI playback",
    "source": "DirectShow plays the MIDI file through the system synthesizer.",
-   "port": "Offline renders on an emulated YM2608 with the necopn_gm bank (NECOPN.DRV), served as Ogg Opus."
+   "port": "Offline renders: FluidR3 GM for 開拓, OPNA for 新興住宅地, and MuseScore General for 都市, served as Ogg Opus."
   },
   {
    "id": "BGM-A02",
@@ -235,7 +265,8 @@
   "web/src/App.svelte",
   "web/src/lib/game-ui.ts",
   "web/src/LicenseDialog.svelte",
-  "web/public/assets/bgm/NOTICE.txt"
+  "web/public/assets/bgm/NOTICE.txt",
+  "content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/soundfont-recordings.json"
  ],
  "witnesses": [
   "web/tests/bgm.test.ts",

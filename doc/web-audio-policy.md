@@ -1,5 +1,18 @@
 # Web audio scope and BGM project
 
+**Current bundled recordings — 18 December 2026:** after listening comparisons, the owner
+selected FluidR3 GM for 開拓 (`map.mid`) and MuseScore General for 都市 (`TOSHI.mid`).
+新興住宅地 (`S_JUTAKU.mid`) keeps its OPNA recording. The two selected SoundFont
+recordings are canonical beside their MIDI files in
+`content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/`.
+`web/public/assets/bgm/` contains relative links to those recordings so Vite
+serves them at the existing URLs and copies the audio into the built site. The plugin's
+`soundfont-recordings.json` records provenance for all three recordings, including
+the retained OPNA track. Its `NOTICE.txt` and the browser notice record credits and
+licenses. `scripts/render-bgm.py --check` checks the canonical files, links and
+playback pins. All three original
+MIDI compositions and contribution identities are retained.
+
 **Owner decision — 15 December 2026 (OWNER-BGM-2026-12-15), delivered the same day:** the 27 October deferral below is reversed.
 BGM returns to scope as pre-rendered recordings of the three bundled ExAV MIDI
 compositions, played through Web Audio. Runtime MIDI synthesis stays removed.
@@ -34,6 +47,10 @@ nothing is replayed ([sound effects](web-parity-workflow-sound.md)). BGM was sti
 Since 15 December 2026 the switch and an effects volume sit in the Music & sound panel.
 
 ## Rendered OPNA BGM — 15 December 2026
+
+**Historical all-OPNA render:** this section records the original delivery.
+Since 18 December, its OPNA output is retained only for 新興住宅地. 開拓 and 都市
+use the SoundFont recordings described above.
 
 **ExAV behavior.** `BGMManager` offers a silence entry and one menu entry per
 `bgm` contribution. Choosing a track stops the current one and plays the new one.
@@ -91,28 +108,38 @@ and 馬頭猫. The bank recreates NEC's NECOPN.DRV General MIDI driver for Windo
   every prototype file, with zero alignment lag against the FLAC master.
 
 **What is committed.** The source MIDI files stay in the bundled content. The three
-Ogg Opus recordings are committed under `web/public/assets/bgm/`, with `NOTICE.txt`,
-and pinned in `web/src/lib/bgm.ts`. Lossless masters are not committed, because the
-pinned pipeline can regenerate them. libOPNMIDI is not vendored.
+Ogg Opus recordings are committed once, beside their MIDI files in the music plugin.
+Relative links under `web/public/assets/bgm/` expose them to the browser alongside
+`NOTICE.txt`; `web/src/lib/bgm.ts` pins their hashes. Lossless masters and synthesizer libraries are not
+committed.
 
 **Check and re-render.** `python3 scripts/render-bgm.py --check` uses the standard
-library only. It fails when a source MIDI file, a served recording or a pin drifts.
-To re-render:
+library only. It fails when a source MIDI file, a canonical recording,
+a browser link, provenance or a pin drifts. The former command that re-rendered all three
+bundled tracks through OPNA is disabled so it cannot overwrite the selected
+SoundFont recordings. The libOPNMIDI render path remains available for
+AdditionalPluginSet below.
+
+### AdditionalPluginSet recordings
+
+The same renderer integrates the tempo map of each of haru's two MIDI files
+through its last End-of-Track. Both use 480 ticks per quarter. The loop periods
+are 9,518,745 frames for VALLEY TRAIN and 10,166,754 frames for 摩天楼 at 48 kHz.
+The Opus files use the same 4,800-frame margins as the bundled tracks.
 
 ```sh
-git clone https://github.com/Wohlstand/libOPNMIDI.git /path/to/libOPNMIDI
-git -C /path/to/libOPNMIDI checkout a3bfab259e8a1af61279015f25792e9b5ae911cc
-python3 scripts/render-bgm.py --render --libopnmidi /path/to/libOPNMIDI        # Nuked OPNA-LLE
-python3 scripts/render-bgm.py --render --libopnmidi /path/to/libOPNMIDI --core ymfm
+python3 scripts/render-bgm.py --render --libopnmidi /path/to/libOPNMIDI \
+  --additional-plugin-set /path/to/AdditionalPluginSet \
+  --output-dir /path/to/staging
 ```
 
-`--render` needs cmake, a C++14 compiler and ffmpeg with libopus. It builds libOPNMIDI
-and `scripts/bgm/render.cpp` in a temporary directory (or `--work DIR`), renders all
-three tracks in parallel, and rewrites the Opus files, the pins and `NOTICE.txt`. The
-LLE core runs at about a tenth of real time, so a full render takes roughly 20
-minutes; ymfm takes seconds. Other libOPNMIDI commits are refused unless
-`--any-commit` is given. A different ffmpeg or libopus can change the Opus bytes, so
-review the diff and listen before committing.
+The command writes two Opus files and `opna-recordings.json` in the external
+output directory. Place all three alongside their MIDI sources in
+`plugins/jp.ne.seikyou.Go-Ro.BGM/` in AdditionalPluginSet. Optional preparation
+checks each contribution's ID, source path, title, composer, byte lengths,
+hashes and loop bounds. It carries the recordings and their provenance into the
+prepared pack. Music & sound reads tracks from the enabled catalog and plays them
+through the same player as bundled music.
 
 **Player (BGM-04).** Game → Settings → **Music & sound** (音楽・効果音) is the first
 Settings item. It carries ExAV's 音楽 and 効果音 items together (owner direction

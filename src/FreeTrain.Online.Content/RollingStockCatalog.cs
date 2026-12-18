@@ -242,11 +242,13 @@ public sealed class RollingStockCatalog
                         break;
                     default: throw new ArgumentException("Unsupported train implementation: " + i.Definition.Implementation);
                 }
-                var speed = Text(e, "speed").ToLowerInvariant();
+                // AbstractTrainContributionImpl uses SelectSingleNode for
+                // its scalar fields, including when a later value differs.
+                var speed = FirstText(e, "speed").ToLowerInvariant();
                 var minutes = speed switch { "slow" => 4, "medium" => 3, "fast" => 2, "superb" => 1, _ => Number(speed) };
                 var range = OptionalText(e, "triprange")?.ToLowerInvariant() switch { "middle" => 1, "long" => 2, _ => 0 };
-                trainList.Add(new(Binding(i), new(Text(e, "company"), Text(e, "type"), Text(e, "name"), Text(e, "author"), Text(e, "description")),
-                    Number(e, "price"), minutes, Number(e, "fare"), Number(e, "amenity"), range, head, body, tail, patterns));
+                trainList.Add(new(Binding(i), new(FirstText(e, "company"), FirstText(e, "type"), FirstText(e, "name"), FirstText(e, "author"), FirstText(e, "description")),
+                    Number(FirstText(e, "price")), minutes, Number(FirstText(e, "fare")), Number(FirstText(e, "amenity")), range, head, body, tail, patterns));
             }
             catch (Exception e) when (Invalid(e)) { Diagnose(i, e); }
         Trains = trainList.ToImmutableArray(); Cars = carMap.Values.ToImmutableArray(); Templates = templateList.ToImmutableArray();
@@ -262,7 +264,9 @@ public sealed class RollingStockCatalog
         ?? throw new ArgumentException("Missing stock attribute: " + key);
     private static string Text(JsonElement e, string tag) => Child(e, tag).GetProperty("text").GetString()
         ?? throw new ArgumentException("Missing stock text: " + tag);
-    private static string? OptionalText(JsonElement e, string tag) => Children(e, tag).SingleOrDefault() is { ValueKind: JsonValueKind.Object } c ? c.GetProperty("text").GetString() : null;
+    private static string FirstText(JsonElement e, string tag) => OptionalText(e, tag)
+        ?? throw new ArgumentException("Missing stock text: " + tag);
+    private static string? OptionalText(JsonElement e, string tag) => Children(e, tag).FirstOrDefault() is { ValueKind: JsonValueKind.Object } c ? c.GetProperty("text").GetString() : null;
     private static int Number(JsonElement e, string tag) => Number(Text(e, tag));
     private static int Number(string value) => int.Parse(value, NumberStyles.Integer, CultureInfo.InvariantCulture);
 }

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Prepare explicit external plugin sets. Never writes bundled or web build inputs."""
 import argparse
+from collections import defaultdict
 import importlib.util
 import json
 from pathlib import Path, PurePosixPath
@@ -15,11 +16,14 @@ import xml.etree.ElementTree as ET
 spec = importlib.util.spec_from_file_location('bundled_preparation', Path(__file__).with_name('prepare-bundled-content.py'))
 b = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(b)
-from content_bitmap import decode, surface, png
-from content_recipes import Compiler, child, children, text
+from content_bitmap import surface, png
+from content_recipes import Compiler, child, children, generic_variants, text
 
 ID = re.compile(r'[a-z0-9][a-z0-9._-]{0,95}\Z')
 XML_LIMIT = 8 * 1024 * 1024
+RAIL_SIGNAL = 'freetrain.world.rail.signal.RailSignalContribution'
+MAP_CAPTURE = 'freetrain.tools.capture.MenuContributionImpl'
+MAP_CAPTURE_ID = '{66C11D9F-0784-4C53-8FD5-9659BD44C2E1}'
 
 
 def parse_xml(raw, owner):
@@ -144,15 +148,13 @@ def inline_pictures(declaration):
     visit(declaration)
     return result
 
-def resolve_optional(files,directory,reference):
+def resolve_optional(paths_by_case, directory, reference):
     reference=reference.replace('\\','/')
     if not reference or ':' in reference or reference.startswith('/'):
         raise ValueError('Unsafe optional resource reference: '+reference)
     path=posixpath.normpath(posixpath.join(directory,reference))
     b.safe_path(path) # Parent steps may stay inside the set, never escape it.
-    matches=[p for p in files if p.casefold()==path.casefold()]
-    if not matches:
-        matches=[p for p in files if p.casefold()==('trunk/'+path).casefold()]
+    matches = paths_by_case.get(path.casefold()) or paths_by_case.get(('trunk/' + path).casefold(), [])
     if len(matches)!=1: raise ValueError('Missing/ambiguous resource: '+path)
     return matches[0]
 
@@ -165,6 +167,69 @@ def register(rows, key, label):
             raise ValueError(f'Duplicate {label} {identity}: {previous.get("sourcePath", previous.get("path", "bundled"))} and {row.get("sourcePath", row.get("path", "bundled"))}')
         result[identity] = row
     return result
+
+
+def generated_registrations(declarations):
+    for declaration in declarations:
+        if declaration['type'] != 'GenericStructure':
+            continue
+        colors, sprites = generic_variants(declaration['declaration'])
+        for color in range(len(colors)):
+            for sprite in range(len(sprites)):
+                yield dict(id=f'{declaration["id"]}-{color}:{sprite}', sourcePath=declaration['sourcePath'],
+                           ordinal=declaration['ordinal'], pluginId=declaration['pluginId'], type='generatedStructure',
+                           generatedFrom=declaration['id'], colorIndex=color, directionIndex=sprite,
+                           genericPrimitive=True, status=declaration['status'])
+
+
+def portable_implementation(declaration, factory):
+    node = declaration['declaration']
+    kind = declaration['type']
+    if kind == 'train':
+        # TrainContributionFactory and PluginUtil select the first direct class.
+        classes = children(node, 'class')
+        return classes[0]['attributes']['name'] if classes else 'freetrain.contributions.train.ParamTrainImpl'
+    if kind == 'railSignal':
+        # RailSignalContributionFactory.load constructs this type directly.
+        return RAIL_SIGNAL
+    factory_class = child(factory['declaration'], 'class')['attributes']['name']
+    binding = (child(node, 'class', False) if factory_class.endswith('.DynamicContributionFactory')
+               else child(factory['declaration'], 'implementation', False))
+    return binding['attributes']['name'] if binding else None
+
+
+def music_recordings(plugin_set, artifact, artifacts):
+    songs = {d['id']: d for d in plugin_set['contributions'] if d['type'] == 'bgm'}
+    recordings = []
+    for path, raw in sorted(plugin_set['files'].items()):
+        if PurePosixPath(path).name != 'opna-recordings.json':
+            continue
+        directory = PurePosixPath(path).parent
+        metadata = json.loads(raw)
+        if metadata['sampleRate'] != 48000:
+            raise ValueError(f'{path}: expected 48 kHz music metadata')
+        for row in metadata['tracks']:
+            song = songs.pop(row['id'])
+            declaration = song['declaration']
+            source, recording = (b.safe_path(row[key]) for key in ('source', 'recording'))
+            if (directory != PurePosixPath(song['sourcePath']).parent or
+                source != text(declaration, 'href').strip() or
+                row['name'] != text(declaration, 'name') or row['author'] != text(declaration, 'author')):
+                raise ValueError(f'{path}: recording does not match BGM declaration {row["id"]}')
+            source_raw = plugin_set['files'][str(directory / source)]
+            recording_path = str(directory / recording)
+            audio = plugin_set['files'][recording_path]
+            if (len(source_raw) != row['sourceBytes'] or b.digest(source_raw) != row['sourceSha256'] or
+                len(audio) != row['bytes'] or b.digest(audio) != row['sha256'] or
+                not audio.startswith(b'OggS') or b'OpusHead' not in audio[:64]):
+                raise ValueError(f'{path}: invalid recording or source bytes for {row["id"]}')
+            period, margin = (row[key] for key in ('periodFrames', 'marginFrames'))
+            if type(period) is not int or type(margin) is not int or not 0 < margin < period or period + 2 * margin > 2**31 - 1:
+                raise ValueError(f'{path}: invalid loop bounds for {row["id"]}')
+            recordings.append(dict(id=row['id'], sourceSha256=row['sourceSha256'], periodFrames=period,
+                                   marginFrames=margin, **artifact(audio, 'opus', recording_path, 'music')))
+        artifacts['sources/' + path] = raw
+    return recordings
 
 
 def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalogs=()):
@@ -182,7 +247,10 @@ def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalo
     order = b.plugin_order(all_plugins)
     existing = base['contributions'] + base['factories'] + [d for r in references for d in r['contributions'] + r['factories']]
     declarations = [d for s in sets for d in s['contributions']]
-    register(existing + declarations, 'id', 'contribution ID')
+    for plugin_set in sets:
+        plugin_set['generated'] = list(generated_registrations(plugin_set['contributions']))
+    generated = [d for s in sets for d in s['generated']]
+    all_definitions = register(existing + declarations + generated, 'id', 'contribution/generated ID')
     # Exact portable implementations are registered by bundled factories, never by loading DLLs.
     factories = {text(d['declaration'], 'name'): d for d in base['factories']}
     allowed_classes = {d['implementation']['name'] for d in base['contributions'] + base['factories'] if 'implementation' in d}
@@ -190,7 +258,15 @@ def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalo
                            for n in children(d['declaration'], 'implementation'))
     # P5-03 exact source-reviewed stock adapters; these never activate pack DLLs.
     allowed_classes.update({'freetrain.contributions.train.PatternTrainImpl',
-                            'freetrain.contributions.train.ColoredTrainCarImpl'})
+                            'freetrain.contributions.train.ColoredTrainCarImpl', RAIL_SIGNAL})
+    for plugin_set in sets:
+        if plugin_set['id'] != 'exav-additional-v2-nonfree':
+            continue
+        for d in plugin_set['contributions']:
+            if (d['id'], d['pluginId'], d['type']) != (MAP_CAPTURE_ID, 'jp.geocities.freetrain_ft.mapCapture', 'menu'):
+                continue
+            if child(d['declaration'], 'class')['attributes']['name'] == MAP_CAPTURE:
+                d['diagnostic'] = 'excluded-windows-map-capture'
     errors = []
     for d in declarations:
         try:
@@ -199,23 +275,25 @@ def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalo
             factory = factories.get(d['type'])
             if not factory:
                 raise ValueError('unregistered contribution type: ' + d['type'])
-            fixed = child(factory['declaration'], 'implementation', False)
-            factory_class = child(factory['declaration'], 'class')['attributes']['name']
-            binding = (child(d['declaration'], 'class', False) if factory_class.endswith('.DynamicContributionFactory') else fixed)
-            if d['type'] == 'train': binding = child(d['declaration'],'class',False) or dict(attributes=dict(name='freetrain.contributions.train.ParamTrainImpl'))
-            if not binding or binding['attributes']['name'] not in allowed_classes:
+            binding = portable_implementation(d, factory)
+            if binding not in allowed_classes and d.get('diagnostic') != 'excluded-windows-map-capture':
                 raise ValueError('unported qualified implementation: ' + str(binding))
-            d['implementation'] = dict(name=binding['attributes']['name'])
+            d['implementation'] = dict(name=binding)
             if d['type'] == 'GenericStructure':
-                raise ValueError('nonempty GenericStructure generated recipes require a portable adapter')
+                _, sprites = generic_variants(d['declaration'])
+                families = {s['tag'] in ('pictures', 'sprites') for s in sprites}
+                if len(families) > 1:
+                    raise ValueError('mixed fixed and variable-height GenericStructure sprites')
         except (ValueError, KeyError) as e:
             errors.append(f'{d["sourcePath"]}#{d["ordinal"]} ({d["id"]}): {e}')
     # Resource/reference validation precedes output or cache reuse.
-    all_definitions = register(existing + declarations, 'id', 'contribution ID')
+    picture_ids = {p['id'] for catalog in [base, *references] for p in catalog['pictures']}
+    picture_ids.update(d['id'] for d in declarations if inline_pictures(d['declaration']))
     for d in declarations:
         def refs(node):
             for key in ('ref', 'carRef'):
-                if key in node['attributes'] and node['attributes'][key] not in all_definitions:
+                registry = picture_ids if node['tag'] == 'picture' and key == 'ref' else all_definitions
+                if key in node['attributes'] and node['attributes'][key] not in registry:
                     errors.append(f'{d["sourcePath"]} ({d["id"]}): unresolved {key}: {node["attributes"][key]}')
             for n in node['children']: refs(n)
         refs(d['declaration'])
@@ -229,19 +307,17 @@ def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalo
     resource_files={a['path']:None for a in base['assets']}
     resource_files.update(reference_files)
     resource_files.update({p:data for s in sets for p,data in s['files'].items()})
-    generated=[]
+    paths_by_case = defaultdict(list)
+    for path in resource_files:
+        paths_by_case[path.casefold()].append(path)
+    variants_by_node = {}
     for d in declarations:
-        if d['type']=='GenericStructure':
-            node=d['declaration']
-            colors=children(node,'spriteType')+children(node,'colorVariation')
-            sprites=[c for c in node['children'] if c['tag'] in ('picture','sprite','pictures','sprites')]
-            for color_index in range(max(1,len(colors))):
-                for direction_index in range(len(sprites)):
-                    generated.append(dict(id=f'{d["id"]}-{color_index}:{direction_index}',sourcePath=d['sourcePath']))
         for picture_node in inline_pictures(d['declaration']):
-            try: b.picture_variants(picture_node,str(PurePosixPath(d['sourcePath']).parent),resource_files,resolve_optional)
-            except (ValueError,KeyError) as e: errors.append(f'{d["sourcePath"]} ({d["id"]}): {e}')
-    register(existing+declarations+generated,'id','contribution/generated ID')
+            try:
+                variants_by_node[id(picture_node)] = b.picture_variants(
+                    picture_node, str(PurePosixPath(d['sourcePath']).parent), paths_by_case, resolve_optional)
+            except (ValueError, KeyError) as e:
+                errors.append(f'{d["sourcePath"]} ({d["id"]}): {e}')
     if errors:
         raise ValueError('Optional content validation failed (no packs published):\n'+'\n'.join(sorted(set(errors))))
     converter = b.digest(b''.join(Path(__file__).with_name(p).read_bytes() for p in
@@ -250,6 +326,7 @@ def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalo
     context_hash = b.digest(b.dump(dict(converter=converter, bundled=b.digest(base_bytes), sources=source_hashes,
                                       references=[b.digest(p.read_bytes()) for p in reference_catalogs])))
     completed = []
+    inline_picture_ids = {}
     for s in sets:
         prefix = '/api/content/' + s['id'] + '/' + context_hash + '/'
         artifacts, assets, pictures, fixed_maps = {}, [], [], []
@@ -261,11 +338,12 @@ def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalo
         def get_asset(path):
             if path not in assets_by_path:
                 raw = resource_files[path] if resource_files[path] is not None else b.checked_read(bundled_input,'source/'+path)
-                w,h,pixels = decode(raw)
+                w, h, pixels = b.prepared_bitmap(path, raw)
                 source_file='sources/'+path
                 artifacts[source_file]=raw
                 plugin_id=PurePosixPath(path).parts[2 if path.startswith('trunk/') else 1]
-                a = dict(path=path,pluginId=plugin_id,mediaType='bmp',sourceSha256=b.digest(raw),sourceFile=source_file,width=w,height=h,
+                media_type = 'png' if raw.startswith(b'\x89PNG\r\n\x1a\n') else 'bmp'
+                a = dict(path=path,pluginId=plugin_id,mediaType=media_type,sourceSha256=b.digest(raw),sourceFile=source_file,width=w,height=h,
                          author=next((p['author'] for p in base_plugins + [p for other in sets for p in other['plugins']] if p['id']==plugin_id),''),
                          attributionStatus='declared plugin author; individual image authorship not independently verified',
                          day=artifact(png(w,h,surface(pixels)),'png',path,'day'),
@@ -276,7 +354,7 @@ def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalo
             if d['type'] == 'terrainOnlyNewGame':
                 try:
                     e = d['declaration']
-                    path = resolve_optional(resource_files, str(PurePosixPath(d['sourcePath']).parent), child(e, 'image')['attributes']['href'])
+                    path = resolve_optional(paths_by_case, str(PurePosixPath(d['sourcePath']).parent), child(e, 'image')['attributes']['href'])
                     raw = resource_files[path] if resource_files[path] is not None else b.checked_read(bundled_input, 'source/'+path)
                     if not 0 < len(raw) <= 8*1024*1024: raise ValueError('fixed heightmap exceeds encoded limit')
                     # Retain encoded raster verbatim. Runtime verifies signatures, dimensions,
@@ -290,16 +368,22 @@ def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalo
                         waterLevel=water,image=artifact(raw, PurePosixPath(path).suffix.lstrip('.'),path,'heightmap')))
                 except (ValueError, KeyError) as e:
                     errors.append(f'{d["sourcePath"]} ({d["id"]}): {e}')
-            inline=inline_pictures(d['declaration'])
-            if not inline: continue
+            picture_ids_for_variants = {}
             try:
-                if any(node!=inline[0] for node in inline[1:]): raise ValueError('multiple distinct inline pictures require a portable picture binding')
-                variants = b.picture_variants(inline[0], str(PurePosixPath(d['sourcePath']).parent), resource_files,resolve_optional)
-                for v in variants:
-                    for mode in ('day','night'):
-                        value = v[mode]; a = get_asset(value['path'])
-                        value['image'] = a['night' if value['treatment']=='automatic-night-rgb888-v1' else 'day']
-                pictures.append(dict(id=d['id'],status='prepared-picture',variants=variants))
+                for node in inline_pictures(d['declaration']):
+                    variants = variants_by_node[id(node)]
+                    key = b.dump(variants)
+                    if key not in picture_ids_for_variants:
+                        index = len(picture_ids_for_variants)
+                        picture_id = d['id'] if index == 0 else f'{d["id"]}:picture/{index}'
+                        picture_ids_for_variants[key] = picture_id
+                        for variant in variants:
+                            for mode in ('day', 'night'):
+                                value = variant[mode]
+                                asset = get_asset(value['path'])
+                                value['image'] = asset['night' if value['treatment'] == 'automatic-night-rgb888-v1' else 'day']
+                        pictures.append(dict(id=picture_id, status='prepared-picture', variants=variants))
+                    inline_picture_ids[id(node)] = picture_ids_for_variants[key]
             except (ValueError, KeyError) as e:
                 errors.append(f'{d["sourcePath"]} ({d["id"]}): {e}')
         for path,raw in sorted(s['files'].items()):
@@ -309,11 +393,14 @@ def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalo
                     status='retained-audio; playback-adapter-pending',native=artifact(raw,extension,path,'native')))
         catalog = dict(schemaVersion=2,packId=s['id'],version=s['version'],source=dict(revision=s['sourceRevision'],profile=s['profile']),
                        status='prepared; not selected by a world profile',plugins=s['plugins'],pluginOrder=[p for p in order if p in {r['id'] for r in s['plugins']}],
-                       contributions=s['contributions'],factories=[],pictures=pictures,selections=[],assets=assets, **({'fixedHeightmaps':fixed_maps} if fixed_maps else {}))
+                       contributions=s['contributions'] + s['generated'],factories=[],pictures=pictures,selections=[],assets=assets, **({'fixedHeightmaps':fixed_maps} if fixed_maps else {}))
+        music = music_recordings(s, artifact, artifacts)
+        if music:
+            catalog['musicTracks'] = music
         s['catalog'], s['artifacts'] = catalog, artifacts
     if errors:
         raise ValueError('Optional content validation failed (no packs published):\n'+'\n'.join(sorted(set(errors))))
-    combined = dict(contributions=base['contributions'] + [d for r in references for d in r['contributions']] + declarations,
+    combined = dict(contributions=base['contributions'] + [d for r in references for d in r['contributions']] + declarations + generated,
                     pictures=base['pictures'] + [p for r in references for p in r['pictures']] + [p for s in sets for p in s['catalog']['pictures']],
                     assets=base['assets'] + [a for r in references for a in r['assets']] + [a for s in sets for a in s['catalog']['assets']])
     register(combined['pictures'],'id','picture ID')
@@ -329,7 +416,8 @@ def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalo
                     shared_files[path] = (b.checked_read(Path(bundled_input).parent / 'original', path.removeprefix('original/'))
                                           if path.startswith('original/') else b.checked_read(bundled_input, 'source/'+path))
     try:
-        compiled = Compiler(combined).run()
+        existing_recipes = [recipe for catalog in [base, *references] for recipe in catalog['renderRecipes']]
+        compiled = Compiler(combined, inline_picture_ids=inline_picture_ids).run(declarations + generated, existing_recipes)
     except (ValueError, KeyError, IndexError, TypeError) as e:
         raise ValueError('Optional recipe validation failed: '+str(e)) from e
     for s in sets:
@@ -340,7 +428,8 @@ def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalo
             name=str(PurePosixPath(source_path).parent)+'/media/'+PurePosixPath(source_path).name+'.'+treatment+'.'+b.digest(data)+'.'+extension
             artifacts[name]=data
             return dict(url=prefix+name,sha256=b.digest(data),bytes=len(data))
-        recipes=[r for r in compiled if r['id'] in {d['id'] for d in s['contributions']}]
+        contribution_ids = {d['id'] for d in catalog['contributions']}
+        recipes = [r for r in compiled if r['id'] in contribution_ids]
         try:
             surfaces_catalog = dict(combined, renderRecipes=recipes)
             b.render_surfaces(surfaces_catalog,shared_files,artifact)

@@ -34,7 +34,7 @@
   },
   {
    "path": "doc/parity/bgm-delivery.json",
-   "sha256": "6c6ad7537da34c37f01988535d8dcffe566a016957e40eb3c8a98df713baf77c"
+   "sha256": "44ea9546db3eeee3484dc042e4b268ec5a6866d36af368154eeacfcb38738a03"
   }
  ],
  "closureKinds": {
@@ -101,7 +101,7 @@
    "decidedOn": "2026-12-15",
    "decidedBy": "project owner",
    "disposition": "runtime",
-   "decision": "Reverses OWNER-AUDIO-2026-10-27: the three bundled bgm contributions play as pre-rendered PC-98 OPNA recordings from Settings → Music, with a local choice and volume. Runtime MIDI synthesis stays removed; A4 and user-file music stay excluded.",
+   "decision": "Reverses OWNER-AUDIO-2026-10-27: the three bundled bgm contributions play as pre-rendered recordings from Settings → Music, with a local choice and volume. The current banks are FluidR3 GM for 開拓, OPNA for 新興住宅地, and MuseScore General for 都市. Runtime MIDI synthesis stays removed; A4 and user-file music stay excluded.",
    "references": [
     "doc/web-audio-policy.md",
     "doc/parity/bgm-delivery.json"

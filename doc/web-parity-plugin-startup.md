@@ -120,7 +120,10 @@ optional buttons. Rich text and arbitrary plugin HTML/code are never rendered.
 
 ## Full-suite conversion boundary
 
-Fresh startup validation enumerates the canonical **450 immediate-child manifests**,
+The [P12-02 AdditionalPluginSet conversion record](web-parity-additional-plugin-set.md)
+has the current resource diagnostics, identity comparison and recipe evidence.
+
+The original P2 startup validation enumerated the canonical **450 immediate-child manifests**,
 **11,470 declarations** and generated identity space, preserving the two nested
 copies as source-only. It fails before producing a cache. Current preflight reports
 **1,318 GenericStructure adapter requirements, 640 other implementation requirements,

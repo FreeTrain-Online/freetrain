@@ -147,6 +147,13 @@ public sealed class OptionalPluginRegistry
             }
             else if (node.ValueKind == JsonValueKind.Array) foreach (var value in node.EnumerateArray()) Media(value);
         }
+        var pictureIds = PreparedContentCatalog.Bundled.Pictures.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var catalog in catalogs)
+        foreach (var picture in catalog.GetProperty("pictures").EnumerateArray())
+        {
+            var pictureId = picture.GetProperty("id").GetString()!;
+            if (!pictureIds.Add(pictureId)) throw new InvalidDataException($"Picture collision {pictureId}.");
+        }
         foreach (var catalog in catalogs)
         {
             Media(catalog);
@@ -156,7 +163,9 @@ public sealed class OptionalPluginRegistry
                 {
                     if (node.TryGetProperty("attributes", out var attributes))
                         foreach (var key in new[] { "ref", "carRef" })
-                            if (attributes.TryGetProperty(key, out var reference) && !ids.ContainsKey(reference.GetString()!))
+                            if (attributes.TryGetProperty(key, out var reference) &&
+                                !(key == "ref" && node.GetProperty("tag").GetString() == "picture"
+                                    ? pictureIds.Contains(reference.GetString()!) : ids.ContainsKey(reference.GetString()!)))
                                 throw new InvalidDataException($"Unresolved optional {key}: {reference.GetString()}.");
                     foreach (var property in node.EnumerateObject()) Reference(property.Value);
                 }

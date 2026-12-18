@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BGM delivery record: the three bundled ExAV bgm contributions as rendered PC-98 OPNA recordings.
+"""BGM delivery record: the three bundled ExAV bgm contributions as rendered recordings.
 
 Owner decision OWNER-BGM-2026-12-15 reversed the BGM deferral (OWNER-AUDIO-2026-10-27). This record
 binds each in-scope bgm contribution of the P0-03 review to its source MIDI file, its committed Ogg Opus
@@ -40,21 +40,26 @@ DECISION = {
                 'recordings and the render script; keep the MIDI files; do not vendor libOPNMIDI or commit masters.',
 }
 PRODUCTION = ['web/src/lib/bgm.ts', 'web/src/MusicControls.svelte', 'web/src/App.svelte', 'web/src/lib/game-ui.ts',
-              'web/src/LicenseDialog.svelte', 'web/public/assets/bgm/NOTICE.txt']
+              'web/src/LicenseDialog.svelte', 'web/public/assets/bgm/NOTICE.txt',
+              'content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/soundfont-recordings.json']
 WITNESSES = ['web/tests/bgm.test.ts', 'web/tests/browser/music.spec.ts', 'scripts/render-bgm.py']
 DOCS = ['doc/web-audio-policy.md']
 # Hashed inputs: what the bindings below are derived from. Broad UI files (App.svelte, game-ui.ts) are
 # cited above but not hashed, so unrelated UI work does not stale this record.
 INPUTS = [ACTIONS, STATION, CATALOG, 'web/src/lib/bgm.ts', 'web/src/MusicControls.svelte', 'scripts/render-bgm.py',
-          'scripts/bgm/render.cpp', 'web/public/assets/bgm/NOTICE.txt']
+          'scripts/bgm/render.cpp', 'web/public/assets/bgm/NOTICE.txt',
+          'content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/soundfont-recordings.json',
+          'content/bundled-v2/source/trunk/plugins/org.kohsuke.freetrain.music/NOTICE.txt',
+          'doc/notices/SoundFonts/NOTICE.txt', 'doc/notices/SoundFonts/MuseScore_General_License.md',
+          'doc/notices/libOPNMIDI/NOTICE.txt']
 STEPS = [
     {'id': 'BGM-01', 'status': 'delivered', 'evidence': 'Prototype renders through Neko Project II Kai, ymfm and Nuked '
      'OPNA-LLE; owner listening chose Nuked OPNA-LLE with ymfm as the fallback.'},
-    {'id': 'BGM-02', 'status': 'delivered', 'evidence': 'scripts/render-bgm.py --render rebuilds the recordings from a '
-     'pinned libOPNMIDI checkout and rewrites the pins and NOTICE.txt; --check verifies them.'},
+    {'id': 'BGM-02', 'status': 'delivered', 'evidence': 'scripts/render-bgm.py --check verifies the MIDI sources, '
+     'canonical plugin recordings, browser links, pins and recording provenance.'},
     {'id': 'BGM-03', 'status': 'delivered', 'evidence': 'The client binds the catalog bgm contributions to recordings of '
      'the exact prepared MIDI bytes. Music & sound shows localized titles and composer names. NOTICE.txt carries the '
-     'composer and rendering credits, and License includes the libOPNMIDI notice and bank attribution.'},
+     'composer and rendering credits, and License includes OPNA and SoundFont bank notices.'},
     {'id': 'BGM-04', 'status': 'delivered', 'evidence': 'Game → Settings → Music & sound (owner direction 15 December 2026): '
      'None, Ambient and Choose track over the three tracks, volume, local persistence, gesture gating, gapless loop, '
      'hidden/not-live pause, failure and retry, EN/JA.'},
@@ -66,7 +71,7 @@ STEPS = [
 ADAPTATIONS = [
     {'id': 'BGM-A01', 'topic': 'Recordings instead of MIDI playback',
      'source': 'DirectShow plays the MIDI file through the system synthesizer.',
-     'port': 'Offline renders on an emulated YM2608 with the necopn_gm bank (NECOPN.DRV), served as Ogg Opus.'},
+     'port': 'Offline renders: FluidR3 GM for 開拓, OPNA for 新興住宅地, and MuseScore General for 都市, served as Ogg Opus.'},
     {'id': 'BGM-A02', 'topic': 'Loop period',
      'source': 'At EC_COMPLETE the player rewinds the whole file, i.e. at the last End-of-Track.',
      'port': 'One period per recording, looped gaplessly with loopStart/loopEnd inside 100 ms margins; 開拓 is squared '
@@ -113,6 +118,7 @@ def build():
         raise SystemExit('bgm-delivery: in-scope bgm contributions differ from the rendered tracks')
     station = {c['coverageId']: c['delivery'] for c in read(STATION)['contributions']}
     catalog = {c['id']: c for c in read(CATALOG)['contributions'] if c['type'] == 'bgm'}
+    selected = {row['source']: row for row in json.loads(render_bgm.STOCK_SOUNDFONTS.read_text())['tracks']}
     contributions = []
     for cid, midi, size, digest, uspq, division, ticks, note in render_bgm.TRACKS:
         c, pin = reviewed[cid], pins[cid]
@@ -127,14 +133,16 @@ def build():
             'author': declaration['author'], 'delivery': 'runtime-bound',
             'supersedes': {'record': STATION, 'delivery': 'deferred-P2-audio'},
             'source': {'path': render_bgm.SOURCE + midi, 'bytes': size, 'sha256': digest},
-            'recording': {'path': 'web/public/assets/bgm/' + name, 'url': pin['url'], 'bytes': int(pin['bytes']),
+            'recording': {'path': 'web/public/assets/bgm/' + name,
+                          'canonicalPath': str((render_bgm.STOCK_PLUGIN / name).relative_to(ROOT)),
+                          'bank': selected[midi]['bank'],
+                          'url': pin['url'], 'bytes': int(pin['bytes']),
                           'sha256': pin['sha'], 'sampleRate': render_bgm.RATE, 'periodFrames': int(pin['period']),
                           'marginFrames': int(pin['margin']), 'loopTicks': ticks},
             'loop': note,
         })
-    rendering = {'library': 'libOPNMIDI', 'commit': render_bgm.LIBOPNMIDI_COMMIT, 'bank': render_bgm.BANK,
-                 'bankSha256': render_bgm.BANK_SHA256, 'core': render_bgm.CORES['lle'][1],
-                 'fallbackCore': render_bgm.CORES['ymfm'][1], 'chips': render_bgm.CHIPS, 'sampleRate': render_bgm.RATE,
+    rendering = {'selectedBanks': {'map.mid': 'FluidR3 GM', 'S_JUTAKU.mid': 'necopn_gm OPNA',
+                                   'TOSHI.mid': 'MuseScore General'}, 'sampleRate': render_bgm.RATE,
                  'loudnessLufs': render_bgm.TARGET_LUFS, 'opusBitrate': render_bgm.OPUS_BITRATE,
                  'marginFrames': render_bgm.MARGIN, 'vendored': False}
     for path in PRODUCTION + WITNESSES + DOCS:
@@ -143,6 +151,8 @@ def build():
     return {
         'schemaVersion': 1, 'slice': 'BGM', 'status': 'delivered', 'deliveredOn': '2026-12-15',
         'decision': DECISION, 'authority': read('doc/parity/registered-contributions.json')['authority'],
+        'currentSelection': {'selectedOn': '2026-12-18', 'map.mid': 'FluidR3 GM',
+                             'S_JUTAKU.mid': 'OPNA retained', 'TOSHI.mid': 'MuseScore General'},
         'inputs': [{'path': p, 'sha256': sha(p)} for p in INPUTS],
         'rendering': rendering, 'contributions': contributions, 'steps': STEPS, 'adaptations': ADAPTATIONS,
         'acceptance': ACCEPTANCE, 'production': PRODUCTION, 'witnesses': WITNESSES, 'docs': DOCS,

@@ -1,0 +1,17 @@
+SoundFont banks used for FreeTrain Online background music
+
+FluidR3 GM SoundFont by Frank Wen, copyright 2000-2002, 2008.
+Source: https://ftp.osuosl.org/pub/musescore/soundfont/fluid-soundfont.tar.gz
+Used for 開拓 (map.mid); bank file FluidR3 GM2-2.SF2.
+
+MuseScore General SoundFont, adaptation by S. Christian Collins, copyright 2018-2019;
+based on FluidR3Mono by Michael Cowgill, copyright 2014-2017, and FluidR3 by Frank Wen.
+Temple Blocks by Ethan Winer, copyright 2002; Drumline Cymbals by Michael Schorsch,
+copyright 2016. Source: https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/
+Used for 都市 (TOSHI.mid); bank file MuseScore_General.sf3.
+
+Both banks are MIT licensed. The accompanying MuseScore_General_License.md is the
+published license and acknowledgements; it includes FluidR3's original MIT
+permission notice. The SoundFont banks are not bundled in FreeTrain Online.
+The rendered audio uses their instrument samples. FluidSynth 2.6.4 (LGPL 2.1
+or later) was used offline; no FluidSynth code is included in the recordings.

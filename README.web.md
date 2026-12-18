@@ -2,7 +2,7 @@
 
 **Parked cars — 16 December:** [Road accessories and cars](doc/web-parity-road-extensions.md#stretch-road-cars-delivery). **Road → Cars** (自動車, shortcut P) places decorative parked cars, trucks and buses on roads, free, from a new bundled original set: seven vehicles, each facing either way in either lane, in eight colours. Choose a type in the catalog and a colour, then point at a road. Remove takes only cars; removing a road removes its cars; track or road that would make a level crossing under a car is refused. Cars never move. This is **Protocol 19 and Save 15**: older clients get HTTP 426, Save 14 files are refused, and the bundled catalog hash changed.
 
-**Music & sound — 15 December:** [Audio policy](doc/web-audio-policy.md#rendered-opna-bgm--15-december-2026). **Game → Settings → Music & sound** (音楽・効果音) now holds every audio setting in one panel. **Music** is None, **Ambient** or **Choose track**. Ambient repeats a random piece for 2, 3 or 4 minutes, finishes the current pass, then rests before choosing another. Choose track loops the track picked in a drop-down and shows its composer. A music volume slider follows. **Sound effects** has the on/off switch that used to be in the Game menu, a new volume slider for the effects and departure bells, and the departure bell preview that used to be in Settings. Everything is kept per browser.
+**Music & sound — 15 December:** [Audio policy](doc/web-audio-policy.md). **Game → Settings → Music & sound** (音楽・効果音) now holds every audio setting in one panel. **Music** is None, **Ambient** or **Choose track**. Ambient repeats a random piece for 2, 3 or 4 minutes, finishes the current pass, then rests before choosing another. Choose track loops the track picked in a drop-down and shows its composer. A music volume slider follows. **Sound effects** has the on/off switch that used to be in the Game menu, a new volume slider for the effects and departure bells, and the departure bell preview that used to be in Settings. Everything is kept per browser.
 
 **P9-HELP player manual — 13 December:** [Manual site delivery](doc/web-parity-manual-site.md). The English/Japanese player manual is a small, phone-friendly site built separately from the game. **Game → Help** opens it in a dialog; a new-tab link opens the current chapter directly. The [manual README](web/manual/README.md) lists its components, build command and GitHub Pages setup. The first edition uses general task instructions and one schematic, with no UI screenshots. P10 historical import and recovery instructions remain to be added when those workflows are delivered.
 
@@ -440,8 +440,8 @@ Keep LGPL bundled content separate from the non-LGPL V2 additional set, canonica
 uses explicit repeatable `--plugin-dir` arguments and adds a localized credits button
 for each enabled set, with credits supplied by XML in that separate repository.
 See [the implemented loading/credits interface and source diagnostics](doc/web-parity-plugin-startup.md).
-Full canonical V2 adapter/resource repairs and historical-suite acceptance remain
-postponed in the separate repository.
+The [P12-02 conversion record](doc/web-parity-additional-plugin-set.md) tracks
+the current AdditionalPluginSet recipes, source repairs and full-pack blockers.
 
 ## Prerequisites and checks
 

@@ -23,6 +23,7 @@ export interface RenderCatalog {
   schemaVersion: number; packId: string; version: string;
   source: { revision: string };
   renderRecipes: Recipe[];
+  musicTracks?: (Media & {id: string; sourceSha256: string; periodFrames: number; marginFrames: number})[];
   plugins?: {id:string;title?:string;author:unknown}[];
   assets?: {path:string;author:unknown;credits:unknown;notices:unknown;mediaType?:string;native?:Media}[];
   contributions?: {id:string;pluginId:string;type:string;sourcePath:string;declaration:{children:{tag:string;text:string;attributes:Record<string,string>}[]}}[];
@@ -209,7 +210,8 @@ export function instantiate(recipe:Recipe, entityId:string, position:Vec3, optio
   }
   const defaults:Record<string,Record<string,number|boolean>>={
     road:{connections:1},fence:{direction:0},forest:{pattern:0},creek:{connections:0},rice:{x:0,y:0},
-    vinyl:{index:1},signal:{direction:0},'electric-pole':{axis:0},'half-voxel':{direction:0,side:0,color:0},'special-rail':{index:0},
+    vinyl:{index:1},signal:{direction:0},'electric-pole':{axis:0},'road-accessory':{axis:0},
+    'half-voxel':{direction:0,side:0,color:0},'special-rail':{index:0},
   };
   const selectors={...defaults[recipe.handler],...options.selectors};
   if(recipe.handler==='creek')selectors.connections=creekArtConnection(Number(selectors.connections));

@@ -27,5 +27,36 @@ Deno.test('descriptor drift, stale catalog bytes, foreign URLs and duplicate ide
 Deno.test('base-only descriptor exposes no optional credits or catalog requests',async()=>{
   const original=globalThis.fetch;let calls=0;
   globalThis.fetch=async()=>{calls++;return new Response(JSON.stringify({setHash:hex,packs:[]}));};
-  try{const c=await loadEnabledContent(hex,new AbortController().signal);assert(c.packs.length===0&&calls===1);}finally{globalThis.fetch=original;}
+  try{const c=await loadEnabledContent(hex,new AbortController().signal);assert(c.packs.length===0&&c.music.length===0&&calls===1);}finally{globalThis.fetch=original;}
+});
+
+Deno.test('optional music is admitted with its catalog and exact MIDI recording binding', async () => {
+  const mediaRoot = url.slice(0, -'catalog.json'.length);
+  const source = {url: mediaRoot + 'source.mid', bytes: 42, sha256: hex};
+  const recording = {id: 'song', url: mediaRoot + 'song.opus', bytes: 200, sha256: hex,
+    sourceSha256: source.sha256, periodFrames: 48000, marginFrames: 4800};
+  const contribution = {id: 'song', pluginId: 'music', type: 'bgm', sourcePath: 'plugins/music/plugin.xml',
+    declaration: {children: [{tag: 'name', text: 'Song'}, {tag: 'author', text: 'Author'}, {tag: 'href', text: 'source.mid'}]}};
+  for (const change of ['none', 'foreign', 'source'] as const) {
+    const audio = {...recording};
+    if (change === 'foreign') audio.url = '/api/content/foreign/' + hex + '/song.opus';
+    if (change === 'source') audio.sourceSha256 = 'b'.repeat(64);
+    const fixture = {...catalog, contributions: [contribution], musicTracks: [audio],
+      assets: [{path: 'plugins/music/source.mid', native: source}]};
+    const data = new TextEncoder().encode(JSON.stringify(fixture));
+    const p = {...await pack(), catalogHash: await sha256(data)};
+    const original = globalThis.fetch;
+    globalThis.fetch = async input => new Response(String(input) === '/api/content'
+      ? JSON.stringify({setHash: hex, packs: [p]}) : data);
+    try {
+      const result = await loadEnabledContent(hex, new AbortController().signal).catch(() => undefined);
+      if (change === 'none') {
+        assert(result?.music.length === 1);
+        assert(result.music[0].name === 'Song' && result.music[0].author === 'Author');
+        assert(result.music[0].track.packId === p.id && result.music[0].track.url === recording.url);
+      } else {
+        assert(result === undefined);
+      }
+    } finally { globalThis.fetch = original; }
+  }
 });

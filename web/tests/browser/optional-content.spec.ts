@@ -47,7 +47,8 @@ test('installed plugins and About name the enabled optional sets',async({page})=
     const set=dialog.locator(`[data-testid="content-set-optional"][data-pack="${pack.id}"]`);
     await expect(set).toContainText(`${pack.id} ${pack.version}`);await expect(set).toContainText(pack.catalogHash);await expect(set).toContainText('synthetic-v2');
   }
-  await expect(dialog.locator('tbody tr')).toHaveCount(56);
+  const bundled = await (await page.request.get('/content/bundled-v2/catalog.json')).json();
+  await expect(dialog.locator('tbody tr')).toHaveCount(bundled.plugins.length + 2);
   const one=dialog.locator('tr[data-plugin="synthetic-one"]'),two=dialog.locator('tr[data-plugin="synthetic-two"]');
   await expect(one.locator('[data-column="set"]')).toHaveText('fixture-one');await expect(one.locator('[data-column="author"]')).toHaveText('Fixture author');
   await expect(two.locator('[data-column="set"]')).toHaveText('fixture-two');await expect(two.locator('[data-column="dependencies"]')).toHaveText('synthetic-one, system');

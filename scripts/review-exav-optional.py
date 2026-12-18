@@ -344,6 +344,19 @@ def build(tree, normalized, base, rules):
                   types=dict(sorted(collections.Counter(r['type'] for r in recipes).items())))
     if counts != rules['expectedCounts'] and rules['expectedCounts']:
         raise ValueError('Optional denominator/diagnostic drift: ' + json.dumps(counts))
+    # Keep the resolution diagnostics tied to the pinned Git trees.
+    for target in rules['workingTreeBitmapRepairs']:
+        folder, reference = posixpath.split(target)
+        original_reference = reference.replace(' ', '\u3000')
+        matches = [edge for edge in file_edges
+                   if edge['owner'].startswith(f'{folder}/plugin.xml#')
+                   and edge['element'] == 'picture' and edge['attribute'] == 'src'
+                   and edge['reference'] == original_reference and edge['resolution'] == 'missing']
+        if len(matches) != 1:
+            raise ValueError('Expected one pinned picture gap for working-tree repair: ' + target)
+        edge = matches[0]
+        edge.update(reference=reference, workingTreeTarget=target,
+                    disposition='pinned source-file gap; repaired in AdditionalPluginSet working tree')
     return dict(schemaVersion=1, packId=rules['packId'], status='P0-08 source inventory/specification; runtime unverified',
                 metadataOnly=True, source=rules['source'], bundledSource=rules['bundledSource'],
                 fileSetSha256=inv.digest(inv.dump(files)), rulesSha256=inv.digest(RULES.read_bytes()),

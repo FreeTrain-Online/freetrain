@@ -64,7 +64,7 @@ public static class PluginStartup
             var data = registry.ReadFile(url);
             if (data == null) return Results.NotFound();
             context.Response.Headers.CacheControl = "no-cache";
-            var type = registry.ContentType(url) ?? (Path.GetExtension(url) switch { ".png" => "image/png", ".json" => "application/json", _ => "application/octet-stream" });
+            var type = registry.ContentType(url) ?? (Path.GetExtension(url) switch { ".png" => "image/png", ".json" => "application/json", ".opus" => "audio/ogg", _ => "application/octet-stream" });
             return Results.Bytes(data, type);
         });
     }

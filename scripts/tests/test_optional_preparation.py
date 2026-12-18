@@ -133,6 +133,70 @@ class OptionalPreparation(unittest.TestCase):
         midi=next(a for a in catalog['assets'] if a['mediaType']=='mid')
         self.assertEqual('retained-audio; playback-adapter-pending',midi['status'])
         self.assertEqual(midi['sourceSha256'],optional.b.digest((output/midi['native']['url'].split('/',5)[-1]).read_bytes()))
+
+    def test_multiple_inline_pictures_keep_distinct_recipe_bindings(self):
+        root = fixture(self.root)
+        path = root / 'plugins/synthetic-one/plugin.xml'
+        (path.parent / 'other.bmp').write_bytes(optional.png(3, 2, [(7, 8, 9, 255)] * 6))
+        building = '''<contribution type="varHeightBuilding" id="fixture-building">
+          <size>1,1</size><minHeight>2</minHeight><maxHeight>4</maxHeight><pictures>
+            <top origin="0,0"><picture src="sheet.bmp"/></top>
+            <bottom origin="0,0"><picture src="sheet.bmp"/></bottom>
+            <middle origin="0,0"><picture src="other.bmp"/></middle>
+          </pictures></contribution>'''
+        path.write_text(path.read_text().replace('</plug-in>', building + '</plug-in>'))
+        catalog = json.loads((Path(self.prepare([root])[0]) / 'catalog.json').read_bytes())
+        frames = next(recipe['frames'] for recipe in catalog['renderRecipes'] if recipe['id'] == 'fixture-building')
+        self.assertEqual(['fixture-building', 'fixture-building', 'fixture-building:picture/1'],
+                         [frame['pictureId'] for frame in frames])
+        asset = next(asset for asset in catalog['assets'] if asset['path'].endswith('/other.bmp'))
+        self.assertEqual('png', asset['mediaType'])
+
+    def test_music_recording_binds_to_manifest_and_verified_source(self):
+        root = fixture(self.root)
+        path = root / 'plugins/synthetic-one/plugin.xml'
+        song = '''<contribution type="bgm" id="fixture-song">
+          <name>Fixture song</name><author>Fixture author</author><href>source.mid</href></contribution>'''
+        path.write_text(path.read_text().replace('</plug-in>', song + '</plug-in>'))
+        midi, opus = b'Test MIDI bytes', b'OggS OpusHead test fixture'
+        (path.parent / 'source.mid').write_bytes(midi)
+        (path.parent / 'recording.opus').write_bytes(opus)
+        track = dict(id='fixture-song', name='Fixture song', author='Fixture author',
+                     source='source.mid', sourceSha256=optional.b.digest(midi), sourceBytes=len(midi),
+                     recording='recording.opus', sha256=optional.b.digest(opus), bytes=len(opus),
+                     periodFrames=48000, marginFrames=4800)
+        metadata = path.parent / 'opna-recordings.json'
+        metadata.write_text(json.dumps(dict(sampleRate=48000, tracks=[track])))
+        output = Path(self.prepare([root])[0])
+        catalog = json.loads((output / 'catalog.json').read_bytes())
+        prepared, = catalog['musicTracks']
+        self.assertEqual(track['sourceSha256'], prepared['sourceSha256'])
+        self.assertEqual(opus, (output / prepared['url'].split('/', 5)[-1]).read_bytes())
+        self.assertEqual(metadata.read_bytes(), (output / 'sources/plugins/synthetic-one/opna-recordings.json').read_bytes())
+        (path.parent / 'source.mid').write_bytes(b'changed source')
+        with self.assertRaisesRegex(ValueError, 'invalid recording or source bytes'):
+            self.prepare([root])
+
+    def test_generic_structure_generates_color_and_direction_children(self):
+        root = fixture(self.root)
+        path = root / 'plugins/synthetic-one/plugin.xml'
+        building = '''<contribution type="GenericStructure" id="fixture-generic">
+          <name>Fixture structure</name><size>1,2</size><height>1</height><price>100</price>
+          <spriteType name="default"/><spriteType name="hueTransform"><map from="r" to="2,3,4"/></spriteType>
+          <sprite origin="0,0"><picture ref="fixture-one-picture"/></sprite>
+          <sprite origin="0,0" opposite="true"><picture ref="fixture-one-picture"/><direction front="SOUTH"/></sprite>
+        </contribution>'''
+        path.write_text(path.read_text().replace('</plug-in>', building + '</plug-in>'))
+        catalog = json.loads((Path(self.prepare([root])[0]) / 'catalog.json').read_bytes())
+        recipes = {recipe['id']: recipe for recipe in catalog['renderRecipes']}
+        variants = [d for d in catalog['contributions'] if d.get('generatedFrom')]
+        self.assertEqual(['fixture-generic-0:0', 'fixture-generic-0:1', 'fixture-generic-1:0', 'fixture-generic-1:1'],
+                         [d['id'] for d in variants])
+        self.assertEqual([0, 0, 0, 0, 1, 0, 0, 0], recipes['fixture-generic']['fields']['directionSelections'])
+        turned = recipes['fixture-generic-1:1']
+        self.assertEqual([2, 1], turned['fields']['size'])
+        self.assertEqual(dict(kind='hue', targets=[[2, 3, 4], None, None]), turned['frames'][0]['effect'])
+
     def test_credits_paths_symlinks_and_core_output_are_rejected(self):
         for problem in ('credits','path','symlink','output'):
             with self.subTest(problem=problem),tempfile.TemporaryDirectory() as td:

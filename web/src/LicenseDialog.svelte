@@ -4,6 +4,8 @@
   import licenseText from '../../content/bundled-v2/source/trunk/doc/COPYING.txt?raw';
   import stbImageSharpLicense from '../../doc/notices/StbImageSharp/LICENSE.txt?raw';
   import libOpnMidiNotice from '../../doc/notices/libOPNMIDI/NOTICE.txt?raw';
+  import soundFontNotice from '../../doc/notices/SoundFonts/NOTICE.txt?raw';
+  import soundFontLicense from '../../doc/notices/SoundFonts/MuseScore_General_License.md?raw';
   let { locale, onclose }: { locale: Locale; onclose: () => void } = $props();
   const text = $derived(messages[locale]);
 </script>
@@ -17,6 +19,10 @@
   <pre class="license-text">{stbImageSharpLicense}</pre>
   <hr />
   <pre class="license-text">{libOpnMidiNotice}</pre>
+  <hr />
+  <pre class="license-text">{soundFontNotice}</pre>
+  <hr />
+  <pre class="license-text">{soundFontLicense}</pre>
   {#snippet actions()}
     <button class="primary" onclick={onclose}>{text.closeDialog}</button>
   {/snippet}

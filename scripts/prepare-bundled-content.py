@@ -5,6 +5,7 @@
 never reads dirty archive working files or discovers an optional/sibling pack.
 """
 import argparse
+from functools import lru_cache
 import hashlib
 import html
 import importlib.util
@@ -20,6 +21,10 @@ import content_stock_market
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUT = ROOT / 'content/bundled-v2'
+# Port-generated BGM recordings sit beside their source MIDI files. They are
+# checked by render-bgm.py and are not part of the frozen ExAV source inventory.
+BGM_OVERLAYS = {'source/trunk/plugins/org.kohsuke.freetrain.music/' + name for name in
+                ('map.opus', 'S_JUTAKU.opus', 'TOSHI.opus', 'NOTICE.txt', 'soundfont-recordings.json')}
 # Port-original plugins (STRETCH-ROAD-CARS): canonical PNG masters and expanded
 # UTF-8 manifests authored for this project, not ExAV archive blobs. They share
 # the bundled pack and recipe compiler; their provenance is recorded separately.
@@ -171,7 +176,7 @@ def refresh(source_root, check=False):
     actual_paths = {p.relative_to(INPUT).as_posix() for p in INPUT.rglob('*') if p.is_file()}
     # Validate everything before publishing; --check is fully read-only.
     if check:
-        if actual_paths != expected_paths:
+        if actual_paths - BGM_OVERLAYS != expected_paths:
             raise ValueError('Pinned source input set drift')
         for path, data in payload.items():
             if checked_read(INPUT, path) != data:
@@ -181,7 +186,7 @@ def refresh(source_root, check=False):
             target = INPUT / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
-        for path in actual_paths - expected_paths:
+        for path in actual_paths - expected_paths - BGM_OVERLAYS:
             (INPUT / path).unlink()
 
 
@@ -214,7 +219,7 @@ def load_inputs(root=INPUT):
                 raise ValueError('Prepared declaration drift: ' + path)
             expected.add('expanded/' + path)
     actual = {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}
-    if actual != expected:
+    if actual - BGM_OVERLAYS != expected:
         raise ValueError('Unexpected/missing bundled source inputs: ' + str(sorted(actual ^ expected)))
     return index, review, files, digest(index_data)
 
@@ -383,7 +388,7 @@ def system_recipes(catalog, review):
 
 
 def prepared_bitmap(path, raw):
-    width, height, pixels = decode_png(raw) if path.startswith('original/') else decode(raw)
+    width, height, pixels = decode_png(raw) if raw.startswith(b'\x89PNG\r\n\x1a\n') else decode(raw)
     # Web ground art: flatten the land and snow diamonds while retaining their
     # exact transparency footprints and the water/underground source tiles.
     if path in ('trunk/core/res/EmptyChip.bmp', 'trunk/core/res/EmptyChip_n.bmp'):
@@ -407,7 +412,16 @@ def render_surfaces(catalog, files, artifact):
     """Bake source effects once per sheet; hash/mask caches follow real variants."""
     pictures={p['id']:p for p in catalog['pictures']}
     assets={a['path']:a for a in catalog['assets']}
-    sets, masks, decoded, surface_cache, mask_cache, mask_sources = {}, {}, {}, {}, {}, {}
+    sets, masks, surface_cache, mask_cache = {}, {}, {}, {}
+
+    @lru_cache(maxsize=32)
+    def bitmap(path):
+        return prepared_bitmap(path, files[path])
+
+    @lru_cache(maxsize=32)
+    def opacity(path, automatic):
+        return bytes(48 if pixel[3] == 0 else 49 for pixel in surface(bitmap(path)[2], automatic))
+
     for recipe in catalog['renderRecipes']:
         for frame in recipe['frames']:
             if frame['status']=='invisible':
@@ -421,21 +435,20 @@ def render_surfaces(catalog, files, artifact):
                     for mode in ('day','night'):
                         v=variant[mode]; path=v['path']; automatic=v['treatment']=='automatic-night-rgb888-v1'
                         cache_key=(path,automatic,dump(settings),mode)
-                        if path not in decoded:
-                            decoded[path]=prepared_bitmap(path, files[path])
-                        w,h,pixels=decoded[path]
                         if cache_key not in surface_cache:
-                            rgba=surface(pixels,automatic)
                             if settings['kind']!='simple':
+                                w, h, pixels = bitmap(path)
+                                rgba = surface(pixels, automatic)
                                 rgba=[transform_pixel(p,settings,mode=='night') for p in rgba]
                                 output=artifact(png(w,h,rgba),'png',path,'effect-'+digest(dump(dict(effect=settings,night=mode=='night',automatic=automatic)))[:16])
                                 assets[path].setdefault('derivatives',[]).append(dict(image=output,effect=settings,
                                     treatment=v['treatment'],light=mode))
                             else:
                                 output=v['image']
-                            surface_cache[cache_key]=(rgba,output)
-                        rgba,output=surface_cache[cache_key]
-                        bindings[variant['season']+'/'+mode]=dict(image=output,width=w,height=h,sourcePath=path)
+                            surface_cache[cache_key] = output
+                        asset = assets[path]
+                        bindings[variant['season']+'/'+mode] = dict(image=surface_cache[cache_key],
+                            width=asset['width'], height=asset['height'], sourcePath=path)
                 sets[set_id]=bindings
             frame['surfaceSet']=set_id
             # ColorMappedSprite/HueTransformSprite override draw only. Their
@@ -454,12 +467,12 @@ def render_surfaces(catalog, files, artifact):
                 variant=next(v for v in picture['variants'] if v['season']==key.split('/')[0])
                 mode=key.split('/')[1]; v=variant[mode]
                 opacity_key=(v['path'],v['treatment']=='automatic-night-rgb888-v1')
-                if opacity_key not in mask_sources:
-                    mask_sources[opacity_key]=surface(decoded[v['path']][2],opacity_key[1])
-                rgba=mask_sources[opacity_key]; sheetw=binding['width']
                 crop_key=(opacity_key,tuple(frame['rectangle']))
                 if crop_key not in mask_cache:
-                    rows=[''.join('1' if rgba[(y+dy)*sheetw+x+dx][3] else '0' for dx in range(w)) for dy in range(h)]
+                    alpha = opacity(*opacity_key)
+                    sheet_width = binding['width']
+                    start = y * sheet_width + x
+                    rows = [alpha[row:row+w].decode('ascii') for row in range(start, start + h * sheet_width, sheet_width)]
                     mask_id=digest(dump(rows)); masks[mask_id]=rows; mask_cache[crop_key]=mask_id
                 frame['masks'][key]=mask_cache[crop_key]
     catalog['surfaceSets'],catalog['masks']=sets,masks

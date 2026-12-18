@@ -42,6 +42,17 @@ def bmp(bits=24, top_down=False):
 
 
 class BitmapConversion(unittest.TestCase):
+    def test_uncompressed_true_color_bitmap_layouts(self):
+        samples = (
+            (16, struct.pack('<HH', 0xFC1F, 0x03E5), [(255, 0, 255), (0, 255, 41)]),
+            (32, bytes([255, 0, 255, 1, 41, 255, 0, 0]), [(255, 0, 255), (0, 255, 41)]),
+        )
+        for bits, raw, expected in samples:
+            header = b'BM' + struct.pack('<IHHI', 54 + len(raw), 0, 0, 54)
+            header += struct.pack('<IiiHHIIiiII', 40, 2, 1, 1, bits, 0, len(raw), 0, 0, 0, 0)
+            self.assertEqual((2, 1, expected), bitmap.decode(header + raw))
+            self.assertEqual([(255, 0, 255, 0), (0, 255, 41, 255)], bitmap.surface(expected))
+
     def test_png_masters_decode_every_filter_to_rgb(self):
         rows = [[(255, 0, 255), (10, 20, 30), (200, 100, 50)], [(1, 2, 3), (250, 251, 252), (0, 0, 0)],
                 [(9, 9, 9), (128, 64, 32), (255, 0, 255)], [(7, 8, 9), (70, 80, 90), (17, 18, 19)],
