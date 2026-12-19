@@ -253,7 +253,7 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
   }
  }
  // P9-11: the source group and subgroup are nodes of the catalog's category tree.
- const oldHouses=catalogNode('city','半ボクセル建築','古い民家');
+ const oldHouses=catalogNode('city','Half-voxel buildings','Old houses');
  await chooseCatalogNode(cat,oldHouses);await expect(cards).toHaveCount(8);await expect(confirm).toBeEnabled();
  await search.fill(ja?'切妻二階建て':'Two-story gabled');await expect(cards).toHaveCount(8);
  await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();await page.getByRole('button',{name:t.chooseFromCatalog,exact:true}).click();

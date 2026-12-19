@@ -133,6 +133,16 @@ To refresh expectations deliberately:
 4. Rerun the focused tests and the full C# suite. Include the reason for the
    refresh and the state-comparison evidence in the change description.
 
+The pins were refreshed again on 19 December 2026 after four catalog-only commits
+(`559c078e` vehicle sprites, `e865f8d4` plugin consolidation and English-source
+localization, `54330bd1` inert plugin code purge, `ab0a01b9` BMP-to-PNG assets)
+had left the save pins at the `559c078e` catalog identity (`ca5ba93b…`). With a
+disposable diagnostic patch that wrote `ca5ba93b…` in place of the current identity
+(and mapped it back on load), all nine initial/final hash pairs here and the other
+pinned-save tests (city construction trace and branch, city and economy capacity,
+startup scenario) reproduced their previous values. The `54330bd1` and `ca5ba93b…`
+saves of the small scene also differ only in their catalog identity fields.
+
 The pins were refreshed again on 16 December 2026 when the road-car sprite sheet
 was redrawn (a lower city bus with a distinct windshield and rear, and head and
 tail lights on every vehicle; `cars.png` only). With a disposable diagnostic patch

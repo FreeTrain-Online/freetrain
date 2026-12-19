@@ -354,6 +354,7 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .catalog-tree-item { outline: none; }
 .catalog-tree-row { display: flex; align-items: center; gap: 2px; min-height: 24px; cursor: pointer; padding-inline-end: 4px; }
 .catalog-tree-twisty { flex: 0 0 18px; text-align: center; font-size: 14px; }
+.catalog-tree-icon { flex: 0 0 16px; width: 16px; height: 15px; margin-inline-end: 4px; background-repeat: no-repeat; image-rendering: pixelated; }
 .catalog-tree-count { color: var(--muted); font-size: 12px; }
 .catalog-tree-current { color: var(--focus); }
 .catalog-tree-item[aria-selected="true"] > .catalog-tree-row { background: var(--ui-notice-background); font-weight: bold; }

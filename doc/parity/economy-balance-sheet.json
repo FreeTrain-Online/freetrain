@@ -20,10 +20,10 @@
     "open": "web/tests/fixtures/balance-sheet-v15.json",
     "stepped": "web/tests/fixtures/balance-sheet-v15.json.stepped.json"
   },
-  "catalogSha256": "99c296779ee8327b9fe4ab83fa03c44d66a2d27fa907965582398321c7a93c63",
+  "catalogSha256": "b12d8c2c4c2e1ad555d919240a902b05b92e5f860c43491806a7d18d7fe012a9",
   "saves": {
-    "open": "744032be93b2a9c09efac36903257921a8cce9e776f2b9f131cb428e86a279eb",
-    "stepped": "c2a5dd71183289fef2c12d705910bf49a83fd87a373b1ca36fdd49f30fa51ddf"
+    "open": "258ace88f04e2ea9241e403c396d8cf16be8d252292ee6f8bafe08e89fdf1b1b",
+    "stepped": "1e5c5678caa4043eb832f7352f02ad55682007e504cf33fc7a0c20e73bf9405c"
   },
   "sheets": {
     "open": {
@@ -89,5 +89,5 @@
       "net": "15074861995"
     }
   },
-  "sha256": "82d81597a9e041b17246f29af3d847861ff475b4a06c90f229ff84cf06de3b1a"
+  "sha256": "43100f9747a3f5acd63803d85880f5eb6cf2c5f258091f6a7452364a865020f2"
 }

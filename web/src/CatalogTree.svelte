@@ -6,10 +6,15 @@
   import { tick, untrack } from 'svelte';
   import { messages, type Locale } from './lib/localization.ts';
   import { catalogNodePath, type CatalogTreeNode } from './lib/building-catalog.ts';
+  import { catalogIconSheetUrls, catalogIconSize, catalogNodeIcon, type CatalogIcon, type CatalogIconSheet } from './lib/catalog-tree-icons.ts';
   let { locale, tree, selected, current, showAll, open = $bindable(false), pending, onselect, onshowall }:
     { locale: Locale; tree: CatalogTreeNode[]; selected: string; current: string; showAll: boolean; open?: boolean; pending: boolean;
       onselect: (node: CatalogTreeNode) => void; onshowall: (showAll: boolean) => void } = $props();
   const text = $derived(messages[locale]);
+  // CategoryTreeWnd's node icons (categoryTree.ImageList = StructCategory.icons). They are
+  // decoration: until the strips load, or if they cannot, the rows keep an empty icon slot.
+  let sheets = $state<Record<CatalogIconSheet, string>>();
+  $effect(() => { if (open && !sheets) catalogIconSheetUrls().then(s => { sheets = s; }, () => {}); });
   let root = $state<HTMLUListElement>();
   let expanded = $state(new Set<string>());
   let focused = $state<string>();
@@ -92,8 +97,9 @@
     if (target) void focusNode(target);
   }
 </script>
-{#snippet item(node: CatalogTreeNode, level: number)}
+{#snippet item(node: CatalogTreeNode, level: number, inherited?: CatalogIcon)}
   {@const parent = node.children.length > 0}
+  {@const icon = catalogNodeIcon(node, inherited)}
   <li role="treeitem" class="catalog-tree-item" class:catalog-tree-selected={node.id === selected} data-catalog-node={node.id} data-count={node.count}
     aria-level={level} aria-expanded={parent ? expanded.has(node.id) : undefined} aria-selected={node.kind === 'menu' ? undefined : node.id === selected}
     tabindex={node.id === tabStop ? 0 : -1} onfocus={() => { focused = node.id; }}>
@@ -102,10 +108,13 @@
     <span class="catalog-tree-row" onclick={() => activate(node, true)}>
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <span class="catalog-tree-twisty" aria-hidden="true" onclick={event => { event.stopPropagation(); focused = node.id; toggle(node); }}>{parent ? expanded.has(node.id) ? '▾' : '▸' : ''}</span>
+      <span class="catalog-tree-icon" aria-hidden="true" data-icon={icon ? `${icon.src}:${icon.index}` : undefined}
+        style:background-image={icon && sheets ? `url(${sheets[icon.src]})` : undefined}
+        style:background-position={icon ? `${-icon.index * catalogIconSize.width}px 0` : undefined}></span>
       <span class="catalog-tree-label">{node.label} <span class="catalog-tree-count">({node.count.toLocaleString(locale)})</span>{#if node.id === current}<span class="catalog-tree-current" title={text.catalogTreeCurrent}> ● <span class="sr-only">{text.catalogTreeCurrent}</span></span>{/if}</span>
     </span>
     {#if parent && expanded.has(node.id)}
-      <ul role="group">{#each node.children as child (child.id)}{@render item(child, level + 1)}{/each}</ul>
+      <ul role="group">{#each node.children as child (child.id)}{@render item(child, level + 1, icon)}{/each}</ul>
     {/if}
   </li>
 {/snippet}

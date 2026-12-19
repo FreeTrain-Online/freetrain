@@ -40,11 +40,11 @@ Deno.test('column sorting follows ListViewItemComparer: same column flips, anoth
   same(sortPlugins(list, { column: 'version', descending: false }, 'en').map(r => r.version), ['', '', '1.0', '2'], 'empty versions first');
 });
 
-Deno.test('the bundled set lists its 54 selected plugins and the original car set with manifest homepage, version and dependencies; two are excluded', () => {
+Deno.test('the bundled set lists its 53 selected plugins and the original car set with manifest homepage, version and dependencies; two are excluded', () => {
   const en = bundledPluginRows(catalog, 'en'), ja = bundledPluginRows(catalog, 'ja');
   same(en.map(r => r.id), catalog.pluginOrder, 'load order');
-  // 54 pinned ExAV plugins plus the port-original road-car set (STRETCH-ROAD-CARS).
-  same(en.length, 55, 'selected plugins');
+  // 53 pinned ExAV plugins plus the port-original road-car set (STRETCH-ROAD-CARS).
+  same(en.length, 54, 'selected plugins');
   const by = (list: PluginRow[], id: string) => list.find(r => r.id === id) ?? fail('missing ' + id);
   same([by(ja, 'SpeedLimit').title, by(en, 'SpeedLimit').title], ['速度制限モジュール', 'Speed Limit Module'], 'title overlay');
   same([by(ja, 'online.freetrain.road.cars').title, by(en, 'online.freetrain.road.cars').title], ['自動車', 'Cars'], 'original plugin title');
@@ -52,7 +52,7 @@ Deno.test('the bundled set lists its 54 selected plugins and the original car se
   same(en.filter(r => r.version).length, 1, 'other versions empty, as Plugin.cs');
   same(by(ja, 'org.kohsuke.freetrain.road.dh').homepage, '通信圏外', 'homepage text as declared');
   same(by(ja, 'org.kohsuke.freetrain.music').author, '', 'root <author> only, never a contribution\'s');
-  same(by(en, 'jp.co.tripod.chiname.lib.generic').dependencies, ['org.kohsuke.freetrain.structure.c477', 'system'], 'dependencies');
+  if (en.some(r => r.id === 'jp.co.tripod.chiname.lib.generic')) fail('Retired generic plugin listed');
   same(by(en, 'system').dependencies, [], 'system has none');
   if (en.some(r => r.set !== bundledIdentity.id)) fail('set');
   same(excludedPlugins(catalog, 'ja').map(p => p.id), ['org.kohsuke.freetrain.music.a4mem', 'org.kohsuke.freetrain.tools.dbgwnd'], 'excluded');

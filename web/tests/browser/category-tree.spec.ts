@@ -17,8 +17,8 @@ async function empty(p: Page) {
   expect(r.ok()).toBe(true); const c = await r.json();
   expect((await p.request.post('/api/worlds/empty/commit', { data: { id: c.id, requestHash: c.requestHash, candidateHash: c.candidateHash, epoch: s.worldEpoch, revision: s.revision } })).ok()).toBe(true);
 }
-const half = catalogNode('city', '半ボクセル建築');
-const oldHouses = catalogNode('city', '半ボクセル建築', '古い民家');
+const half = catalogNode('city', 'Half-voxel buildings');
+const oldHouses = catalogNode('city', 'Half-voxel buildings', 'Old houses');
 const farmland = catalogNode('ground', 'farmland'), rice = catalogNode('ground', 'rice');
 const farmlandCard = '{168C94A9-1D5B-4160-BBD8-21C830DCB752}-0,0';
 
@@ -70,7 +70,7 @@ test('P9-11 category tree EN keyboard navigation, deep selection, search, Show a
   await chooseCatalogNode(cat, 'city');
   const search = cat.getByLabel(t.catalogSearch, { exact: true }); await search.fill('Warehouse');
   await expect(node('city')).toHaveAttribute('data-count', String(await cards.count()));
-  const warehouse = catalogNode('city', '倉庫'), store = catalogNode('city', 'コンビニ');
+  const warehouse = catalogNode('city', 'Warehouse'), store = catalogNode('city', 'Convenience store');
   await expect(node(store)).toHaveAttribute('data-count', '0'); await expect(node(warehouse)).not.toHaveAttribute('data-count', '0');
   const showAll = cat.getByLabel(t.catalogShowAll, { exact: true }); await expect(showAll).toBeChecked();
   await showAll.uncheck(); await expect(node(store)).toHaveCount(0); await expect(node(warehouse)).toBeVisible();
@@ -91,6 +91,28 @@ test('P9-11 category tree EN keyboard navigation, deep selection, search, Show a
   await chooseCatalogNode(cat, 'fence'); await expect(cat.locator('.catalog-active')).toHaveCount(1);
   await node('fence').focus(); await page.keyboard.press('Escape'); await expect(cat).toBeHidden();
   await assertExact(await save(page), initial, 'browsing the category tree preserves the save');
+  expect(errors).toEqual([]);
+});
+
+// CategoryTreeWnd's ImageList: every row shows its own 16×15 icon from the generic plugin's
+// icons.bmp / icons_sp.bmp strips, white transparent, or inherits its parent's.
+test('P9-11 category tree node icons', async ({ page }) => {
+  test.setTimeout(60000);
+  const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)));
+  await page.goto('/'); await ready(page);
+  const cat = page.locator('#building-catalog');
+  await openPanel(page, 'catalog'); await expect(cat).toBeVisible();
+  const icon = (id: string) => cat.locator(`[role="treeitem"][data-catalog-node='${id}'] > .catalog-tree-row > .catalog-tree-icon`);
+  const factory = catalogNode('city', 'Factory'), creek = catalogNode('ground', 'creek'), forest = catalogNode('ground', 'forest/forestGrass');
+  await chooseCatalogNode(cat, factory); await chooseCatalogNode(cat, forest);
+  for (const [id, expected] of [['menu:rail', 'icons:14'], ['signal', 'icons:14'], ['menu:construction', 'icons:15'], ['city', 'icons_sp:1'],
+    [factory, 'icons:5'], [creek, 'icons_sp:21'], [forest, 'icons_sp:13']] as const)
+    await expect(icon(id), id).toHaveAttribute('data-icon', expected);
+  await expect.poll(() => icon(factory).evaluate(e => getComputedStyle(e).backgroundImage)).toMatch(/^url\("data:image\/png/);
+  expect(await icon(factory).evaluate(e => getComputedStyle(e).backgroundPosition)).toBe('-80px 0px');
+  const box = await icon(factory).boundingBox(); expect([box?.width, box?.height]).toEqual([16, 15]);
+  await cat.locator(`[data-catalog-node='city']`).evaluate(e => e.scrollIntoView({ block: 'start' }));
+  await cat.locator('#catalog-tree').screenshot({ path: `${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/category-tree-icons-en.png` });
   expect(errors).toEqual([]);
 });
 

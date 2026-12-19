@@ -120,7 +120,7 @@ public class StationStateTests
             Assert.Equal(raw.GetProperty("native").GetProperty("url").GetString(),bell.MediaPath);
         }
         Assert.Equal(214+28,RailProfile.Bindings.Length); // + 28 STRETCH-ROAD-CARS DummyCar bindings
-        Assert.Equal("無人駅",Profile.Definitions.Single(d=>d.Reference.ContributionId=="{5CB98D0A-4D2A-4CEF-A5F2-2EBFFD7EE399}").Name);
+        Assert.Equal("Unstaffed station",Profile.Definitions.Single(d=>d.Reference.ContributionId=="{5CB98D0A-4D2A-4CEF-A5F2-2EBFFD7EE399}").Name);
         using var fixtures=Fixtures();var selectors=Cases(fixtures,"drawing").Where(r=>r.GetProperty("input").GetProperty("kind").GetString()=="thin").ToArray();
         Assert.Equal(8,selectors.Length);
         foreach(var row in selectors)

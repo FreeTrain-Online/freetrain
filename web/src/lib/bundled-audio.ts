@@ -5,10 +5,15 @@ export interface BundledBell {
   id: string; pluginId: string; sourcePath: string; name: string;
   media: Media; author: string;
 }
-/** Reuse the owning plugin's romanization only for an exact credit match.
- * A distinct contribution/asset credit keeps its own attribution. */
+/** Reuse the owning plugin's credit only for an exact match. The asset credit is
+ * ExAV's declared (Japanese) plugin author, which the English-source manifest now
+ * carries as its `ja` author translation; any other credit keeps its own attribution. */
 export function bellCredit(catalog: RenderCatalog, bell: BundledBell, locale: string): string {
-  return pluginText(catalog, { id: bell.pluginId, author: bell.author }, 'author', locale) ?? bell.author;
+  const block = catalog.localizations?.[bell.pluginId];
+  const entry = block?.locales.ja?.author;
+  if (!block || block.packId !== catalog.packId || block.sourceRevision !== catalog.source.revision || entry?.text !== bell.author)
+    return bell.author;
+  return pluginText(catalog, { id: bell.pluginId, author: entry.source }, 'author', locale) ?? bell.author;
 }
 /** Bind departure bells to their exact prepared, hashed WAV resources.
  * BGM declarations remain source metadata; playback is deferred. */

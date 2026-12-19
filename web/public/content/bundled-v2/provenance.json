@@ -9,7 +9,7 @@
     "engineVersion": "2.1.1.12"
   },
   "attributionPolicy": "Plugin namespace and declared credits are source evidence; individual image authorship is unverified unless explicitly credited.",
-  "sourceIndexSha256": "44d521c69022b7e2bf80ba8ce6a3baf6bb96d07ba265150230860e0e4f84f38a",
+  "sourceIndexSha256": "6e3ad750700d1348f849807f11f52dba6ee05ffbf7f852223c35605ecec2d806",
   "assets": [
     {
       "path": "trunk/core/res/Arrows.bmp",
@@ -3192,177 +3192,6 @@
         "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.fence/media/wall1trees.bmp.night.aef9f9ab8ff7a193e92d3f38516b8499fcb26724c987577a56ec06959ba9456e.png",
         "sha256": "aef9f9ab8ff7a193e92d3f38516b8499fcb26724c987577a56ec06959ba9456e",
         "bytes": 1182
-      }
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/dummy.bmp",
-      "pluginId": "jp.co.tripod.chiname.lib.generic",
-      "namespace": "jp.co.tripod.chiname.lib.generic",
-      "sourceSha256": "b6961361c1fed9981ca5027b838fbdb02e64f10887497df10b82f8e311e2e1f3",
-      "mediaType": "bmp",
-      "reachability": "referenced",
-      "notices": [
-        {
-          "path": "trunk/doc/COPYING.txt",
-          "sha256": "49b07772b218bd3837383e6af3761166ea68914ed00fe0312ab561715a35ed5d"
-        },
-        {
-          "path": "trunk/doc/readme.txt",
-          "sha256": "9a0e9d1ad4e741641f9a7c5dd8e9b34b2ee1ddd8ede7c27b0246ac979c762631"
-        },
-        {
-          "path": "trunk/doc/readme_ftexav.txt",
-          "sha256": "dd114e3638919b896a24b281eac0ff426ceef41be9d07047a3c57f3237ca9b8b"
-        }
-      ],
-      "author": "C477@2両目",
-      "credits": [
-        {
-          "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.lib.generic:4:{2C3ED0DA-FBA1-4586-9999-67DC93B851C9}",
-          "author": "C477@2両目"
-        }
-      ],
-      "attribution": {
-        "declaredPluginAuthor": "C477@2両目",
-        "directContributionCredits": [
-          {
-            "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.lib.generic:4:{2C3ED0DA-FBA1-4586-9999-67DC93B851C9}",
-            "author": "C477@2両目"
-          }
-        ],
-        "individualImageAuthorStatus": "not independently verified; preserve declared evidence"
-      },
-      "width": 2,
-      "height": 2,
-      "status": "converted-surface",
-      "day": {
-        "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.generic/media/dummy.bmp.day.b6c5e1d213b48252548f5457de6cb43005a05f36a59dfb33f0edfb85fc829337.png",
-        "sha256": "b6c5e1d213b48252548f5457de6cb43005a05f36a59dfb33f0edfb85fc829337",
-        "bytes": 72
-      },
-      "night": {
-        "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.generic/media/dummy.bmp.night.1a810a76ea2e7850abc91f83a38c9bf458329108861fc89ab73a3d305274c2ec.png",
-        "sha256": "1a810a76ea2e7850abc91f83a38c9bf458329108861fc89ab73a3d305274c2ec",
-        "bytes": 72
-      }
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/icons.bmp",
-      "pluginId": "jp.co.tripod.chiname.lib.generic",
-      "namespace": "jp.co.tripod.chiname.lib.generic",
-      "sourceSha256": "2e046816c3f5f765a3fb137333592243ee5e650dafa70cfa0dd845831e3b093a",
-      "mediaType": "bmp",
-      "reachability": "referenced",
-      "notices": [
-        {
-          "path": "trunk/doc/COPYING.txt",
-          "sha256": "49b07772b218bd3837383e6af3761166ea68914ed00fe0312ab561715a35ed5d"
-        },
-        {
-          "path": "trunk/doc/readme.txt",
-          "sha256": "9a0e9d1ad4e741641f9a7c5dd8e9b34b2ee1ddd8ede7c27b0246ac979c762631"
-        },
-        {
-          "path": "trunk/doc/readme_ftexav.txt",
-          "sha256": "dd114e3638919b896a24b281eac0ff426ceef41be9d07047a3c57f3237ca9b8b"
-        }
-      ],
-      "author": "C477@2両目",
-      "credits": [],
-      "attribution": {
-        "declaredPluginAuthor": "C477@2両目",
-        "directContributionCredits": [],
-        "individualImageAuthorStatus": "not independently verified; preserve declared evidence"
-      },
-      "width": 272,
-      "height": 15,
-      "status": "converted-surface",
-      "day": {
-        "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.generic/media/icons.bmp.day.5801a7e75926aedd84dcc730167102c7a2e99ecf20e62f33e54c14e8fa7a4bb2.png",
-        "sha256": "5801a7e75926aedd84dcc730167102c7a2e99ecf20e62f33e54c14e8fa7a4bb2",
-        "bytes": 912
-      },
-      "night": {
-        "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.generic/media/icons.bmp.night.a1ee19cd624f517b7f70c3e6755c049bb54a174a15240d3475e4a0275e315b8b.png",
-        "sha256": "a1ee19cd624f517b7f70c3e6755c049bb54a174a15240d3475e4a0275e315b8b",
-        "bytes": 916
-      }
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/icons_sp.bmp",
-      "pluginId": "jp.co.tripod.chiname.lib.generic",
-      "namespace": "jp.co.tripod.chiname.lib.generic",
-      "sourceSha256": "4af3a3888500eaaf50a4c46c34438011cd2a26f30aeeaf4440a277411771811f",
-      "mediaType": "bmp",
-      "reachability": "referenced",
-      "notices": [
-        {
-          "path": "trunk/doc/COPYING.txt",
-          "sha256": "49b07772b218bd3837383e6af3761166ea68914ed00fe0312ab561715a35ed5d"
-        },
-        {
-          "path": "trunk/doc/readme.txt",
-          "sha256": "9a0e9d1ad4e741641f9a7c5dd8e9b34b2ee1ddd8ede7c27b0246ac979c762631"
-        },
-        {
-          "path": "trunk/doc/readme_ftexav.txt",
-          "sha256": "dd114e3638919b896a24b281eac0ff426ceef41be9d07047a3c57f3237ca9b8b"
-        }
-      ],
-      "author": "C477@2両目",
-      "credits": [],
-      "attribution": {
-        "declaredPluginAuthor": "C477@2両目",
-        "directContributionCredits": [],
-        "individualImageAuthorStatus": "not independently verified; preserve declared evidence"
-      },
-      "width": 368,
-      "height": 15,
-      "status": "converted-surface",
-      "day": {
-        "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.generic/media/icons_sp.bmp.day.6d630e80dc88667579e587da7ace1747ce3fada3e319661b838babdbb9ddf3ab.png",
-        "sha256": "6d630e80dc88667579e587da7ace1747ce3fada3e319661b838babdbb9ddf3ab",
-        "bytes": 1354
-      },
-      "night": {
-        "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.generic/media/icons_sp.bmp.night.ac48e231e229dff9d969f424984761fc1d0dcad5fb9974024fbb7c586e21c3f7.png",
-        "sha256": "ac48e231e229dff9d969f424984761fc1d0dcad5fb9974024fbb7c586e21c3f7",
-        "bytes": 1358
-      }
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/mouse.ico",
-      "pluginId": "jp.co.tripod.chiname.lib.generic",
-      "namespace": "jp.co.tripod.chiname.lib.generic",
-      "sourceSha256": "4efde80999d28440c02befdb094ba8799d2b81951e673309a5cb24b3b52567f2",
-      "mediaType": "ico",
-      "reachability": "referenced",
-      "notices": [
-        {
-          "path": "trunk/doc/COPYING.txt",
-          "sha256": "49b07772b218bd3837383e6af3761166ea68914ed00fe0312ab561715a35ed5d"
-        },
-        {
-          "path": "trunk/doc/readme.txt",
-          "sha256": "9a0e9d1ad4e741641f9a7c5dd8e9b34b2ee1ddd8ede7c27b0246ac979c762631"
-        },
-        {
-          "path": "trunk/doc/readme_ftexav.txt",
-          "sha256": "dd114e3638919b896a24b281eac0ff426ceef41be9d07047a3c57f3237ca9b8b"
-        }
-      ],
-      "author": "C477@2両目",
-      "credits": [],
-      "attribution": {
-        "declaredPluginAuthor": "C477@2両目",
-        "directContributionCredits": [],
-        "individualImageAuthorStatus": "not independently verified; preserve declared evidence"
-      },
-      "status": "retained-native",
-      "native": {
-        "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.generic/media/mouse.ico.native.4efde80999d28440c02befdb094ba8799d2b81951e673309a5cb24b3b52567f2.ico",
-        "sha256": "4efde80999d28440c02befdb094ba8799d2b81951e673309a5cb24b3b52567f2",
-        "bytes": 318
       }
     },
     {
@@ -14650,27 +14479,6 @@
       "author": "C477@2-ryome"
     },
     {
-      "id": "org.kohsuke.freetrain.structure.c477",
-      "path": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "dependencies": [
-        "system"
-      ],
-      "scope": "in-scope",
-      "title": "Building Set",
-      "author": "C477@2-ryome"
-    },
-    {
-      "id": "jp.co.tripod.chiname.lib.generic",
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/plugin.xml",
-      "dependencies": [
-        "org.kohsuke.freetrain.structure.c477",
-        "system"
-      ],
-      "scope": "in-scope",
-      "title": "Generic Plugin",
-      "author": "C477@2-ryome"
-    },
-    {
       "id": "jp.co.tripod.chiname.lib.halfvoxel",
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.halfvoxel/plugin.xml",
       "dependencies": [
@@ -14943,6 +14751,16 @@
       "author": "Hiro Ayase"
     },
     {
+      "id": "org.kohsuke.freetrain.structure.c477",
+      "path": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "dependencies": [
+        "system"
+      ],
+      "scope": "in-scope",
+      "title": "Building Set",
+      "author": "C477@2-ryome"
+    },
+    {
       "id": "org.kohsuke.freetrain.structure.c915",
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.c915/plugin.xml",
       "dependencies": [
@@ -15170,16 +14988,6 @@
       "sha256": "10fc2bc7792290229a843f0c45aab73428ceada46971563729af6e97ec50ec38"
     },
     {
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.c477/metadata.json",
-      "sha256": "56551ca50ef10282c37bd52f425e560c074ddf5e4e285e57587ce38559873437"
-    },
-    {
-      "pluginId": "jp.co.tripod.chiname.lib.generic",
-      "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.generic/metadata.json",
-      "sha256": "cac0f5aaf3ded2fe703579a9aa3861003674b5976072a5523a263644798d44f0"
-    },
-    {
       "pluginId": "jp.co.tripod.chiname.lib.halfvoxel",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.halfvoxel/metadata.json",
       "sha256": "0cc3acead6118ec57450c175d3c23febfd761df43a74c96f7ec67b1791ad1c16"
@@ -15313,6 +15121,11 @@
       "pluginId": "org.kohsuke.freetrain.structure.ayase",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.ayase/metadata.json",
       "sha256": "8d2e37fa45b2584acbff80e44c76be6a6f55dec602da073d7e82cba7d9e52633"
+    },
+    {
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.c477/metadata.json",
+      "sha256": "56551ca50ef10282c37bd52f425e560c074ddf5e4e285e57587ce38559873437"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.c915",
@@ -15896,366 +15709,6 @@
       "pluginId": "jp.co.tripod.chiname.lib.fence",
       "sourcePath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/plugin.xml",
       "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.lib.fence:31:{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8d"
-    },
-    {
-      "id": "{BC43CE38-601A-42c7-992A-6049CCD29B94}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:0:{BC43CE38-601A-42c7-992A-6049CCD29B94}"
-    },
-    {
-      "id": "{2C3ED0DA-FBA1-4586-9691-67DC93B851C9}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:1:{2C3ED0DA-FBA1-4586-9691-67DC93B851C9}"
-    },
-    {
-      "id": "{9F3E82AD-2A49-4aef-954C-E872F535B3D8}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:2:{9F3E82AD-2A49-4aef-954C-E872F535B3D8}"
-    },
-    {
-      "id": "{27D6D0C0-2B1A-4494-9257-14C208168075}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:3:{27D6D0C0-2B1A-4494-9257-14C208168075}"
-    },
-    {
-      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:4:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}"
-    },
-    {
-      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-0",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:5:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-0"
-    },
-    {
-      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-1",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:6:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-1"
-    },
-    {
-      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-2",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:7:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-2"
-    },
-    {
-      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-3",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:8:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-3"
-    },
-    {
-      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-4",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:9:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-4"
-    },
-    {
-      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-5",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:10:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-5"
-    },
-    {
-      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-6",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:11:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-6"
-    },
-    {
-      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-7",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:12:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-7"
-    },
-    {
-      "id": "{2E8E24AC-4242-4801-A4DD-2947A0800794}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:13:{2E8E24AC-4242-4801-A4DD-2947A0800794}"
-    },
-    {
-      "id": "{442C7E12-A3BA-4c25-9129-C3803EA760BC}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:14:{442C7E12-A3BA-4c25-9129-C3803EA760BC}"
-    },
-    {
-      "id": "{8495D468-B2EF-4816-9C2A-67D8D68FCBDA}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:15:{8495D468-B2EF-4816-9C2A-67D8D68FCBDA}"
-    },
-    {
-      "id": "{1E3FC997-DD98-4b47-82E0-D1C5914B9537}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:16:{1E3FC997-DD98-4b47-82E0-D1C5914B9537}"
-    },
-    {
-      "id": "{615FF4AA-898E-466f-8004-1855F82C1B5B}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:17:{615FF4AA-898E-466f-8004-1855F82C1B5B}"
-    },
-    {
-      "id": "{16D97ECA-5387-4D2C-B51D-E54663B21B2B}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:18:{16D97ECA-5387-4D2C-B51D-E54663B21B2B}"
-    },
-    {
-      "id": "{9BF4DD25-050A-4633-BC8B-0B8B226FC5E8}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:19:{9BF4DD25-050A-4633-BC8B-0B8B226FC5E8}"
-    },
-    {
-      "id": "{5E12C371-F928-40f4-B661-FFC2DC71750E}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:20:{5E12C371-F928-40f4-B661-FFC2DC71750E}"
-    },
-    {
-      "id": "{98D10236-1A52-455B-8D86-7FD3B9B26994}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:21:{98D10236-1A52-455B-8D86-7FD3B9B26994}"
-    },
-    {
-      "id": "{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:22:{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}"
-    },
-    {
-      "id": "{200CC5B5-6F63-4A49-99FF-537DC8EE3DC2}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:23:{200CC5B5-6F63-4A49-99FF-537DC8EE3DC2}"
-    },
-    {
-      "id": "{6E3D2FBA-4A74-426C-88E3-4787E3946543}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:24:{6E3D2FBA-4A74-426C-88E3-4787E3946543}"
-    },
-    {
-      "id": "{488D9D06-46B1-45EA-8DCE-61B1041254A2}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:25:{488D9D06-46B1-45EA-8DCE-61B1041254A2}"
-    },
-    {
-      "id": "{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:26:{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}"
-    },
-    {
-      "id": "{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:27:{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}"
-    },
-    {
-      "id": "{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:28:{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}"
-    },
-    {
-      "id": "{5BD744B4-195B-4609-91A0-42B69A747349}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:29:{5BD744B4-195B-4609-91A0-42B69A747349}"
-    },
-    {
-      "id": "{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:30:{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}"
-    },
-    {
-      "id": "{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}-a",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:31:{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}-a"
-    },
-    {
-      "id": "{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}-a",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:32:{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}-a"
-    },
-    {
-      "id": "{5BD744B4-195B-4609-91A0-42B69A747349}-a",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:33:{5BD744B4-195B-4609-91A0-42B69A747349}-a"
-    },
-    {
-      "id": "{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}-a",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:34:{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}-a"
-    },
-    {
-      "id": "{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}-b",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:35:{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}-b"
-    },
-    {
-      "id": "{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}-b",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:36:{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}-b"
-    },
-    {
-      "id": "{5BD744B4-195B-4609-91A0-42B69A747349}-b",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:37:{5BD744B4-195B-4609-91A0-42B69A747349}-b"
-    },
-    {
-      "id": "{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}-b",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:38:{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}-b"
-    },
-    {
-      "id": "{0E9D085D-056B-4057-8C64-74952C003256}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:39:{0E9D085D-056B-4057-8C64-74952C003256}"
-    },
-    {
-      "id": "{1F81CA6C-4D44-418B-A242-A9E4104648D3}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:40:{1F81CA6C-4D44-418B-A242-A9E4104648D3}"
-    },
-    {
-      "id": "{5FACC378-154D-4FAE-8BDE-3C2DA1BAB635}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:41:{5FACC378-154D-4FAE-8BDE-3C2DA1BAB635}"
-    },
-    {
-      "id": "{FE37C123-F23E-448A-872A-E05F0E82B070}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:42:{FE37C123-F23E-448A-872A-E05F0E82B070}"
-    },
-    {
-      "id": "{736F1D68-3796-43F7-8495-11AE63F86F8E}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:43:{736F1D68-3796-43F7-8495-11AE63F86F8E}"
-    },
-    {
-      "id": "{813736D4-63A5-44DE-884C-7B10CFAEA582}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:44:{813736D4-63A5-44DE-884C-7B10CFAEA582}"
-    },
-    {
-      "id": "{0E9F632F-78F8-4B61-8B5B-450D85856D92}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:45:{0E9F632F-78F8-4B61-8B5B-450D85856D92}"
-    },
-    {
-      "id": "{542C633F-5F59-495E-9CF2-9BB46980F9EA}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:46:{542C633F-5F59-495E-9CF2-9BB46980F9EA}"
-    },
-    {
-      "id": "{346B2781-75A7-4EE3-BF36-9C8B212DD678}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:47:{346B2781-75A7-4EE3-BF36-9C8B212DD678}"
-    },
-    {
-      "id": "{40CBC11A-36B2-40BB-9A2D-EAA48973C478}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:48:{40CBC11A-36B2-40BB-9A2D-EAA48973C478}"
-    },
-    {
-      "id": "{8495D468-B2EF-4816-9C2A-67D8D68F0002}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:49:{8495D468-B2EF-4816-9C2A-67D8D68F0002}"
-    },
-    {
-      "id": "{1E3FC997-DD98-4b47-82E0-D1C5914B0002}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:50:{1E3FC997-DD98-4b47-82E0-D1C5914B0002}"
-    },
-    {
-      "id": "{615FF4AA-898E-466f-8004-1855F82C0002}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:51:{615FF4AA-898E-466f-8004-1855F82C0002}"
-    },
-    {
-      "id": "{40CBC11A-36B2-40BB-C477-EAA48973C478}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:52:{40CBC11A-36B2-40BB-C477-EAA48973C478}"
-    },
-    {
-      "id": "{8495D468-B2EF-4816-C477-67D8D68F0002}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:53:{8495D468-B2EF-4816-C477-67D8D68F0002}"
-    },
-    {
-      "id": "{1E3FC997-DD98-4b47-C477-D1C5914B0002}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:54:{1E3FC997-DD98-4b47-C477-D1C5914B0002}"
-    },
-    {
-      "id": "{615FF4AA-898E-466f-C477-1855F82C0002}",
-      "pluginId": "org.kohsuke.freetrain.structure.c477",
-      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:55:{615FF4AA-898E-466f-C477-1855F82C0002}"
-    },
-    {
-      "id": "{2E1EE15E-101A-43E5-C477-95363F8E8AF0}",
-      "pluginId": "jp.co.tripod.chiname.lib.generic",
-      "sourcePath": "trunk/plugins/jp.co.tripod.chiname.lib.generic/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.lib.generic:0:{2E1EE15E-101A-43E5-C477-95363F8E8AF0}"
-    },
-    {
-      "id": "{C7E08038-DADA-46FD-C477-AEB5A4112B1C}",
-      "pluginId": "jp.co.tripod.chiname.lib.generic",
-      "sourcePath": "trunk/plugins/jp.co.tripod.chiname.lib.generic/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.lib.generic:3:{C7E08038-DADA-46FD-C477-AEB5A4112B1C}"
-    },
-    {
-      "id": "{2C3ED0DA-FBA1-4586-9999-67DC93B851C9}",
-      "pluginId": "jp.co.tripod.chiname.lib.generic",
-      "sourcePath": "trunk/plugins/jp.co.tripod.chiname.lib.generic/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.lib.generic:4:{2C3ED0DA-FBA1-4586-9999-67DC93B851C9}"
-    },
-    {
-      "id": "null-contrib",
-      "pluginId": "jp.co.tripod.chiname.lib.generic",
-      "sourcePath": "trunk/plugins/jp.co.tripod.chiname.lib.generic/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:contribution:jp.co.tripod.chiname.lib.generic:5:null-contrib"
     },
     {
       "id": "{HALF-VOXEL-STRUCTURE-CURSOR-IMAGE}",
@@ -17758,6 +17211,342 @@
       "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.ayase:14:{B7E5EE5A-0F6F-463B-ABFF-6968EE9F655D}"
     },
     {
+      "id": "{BC43CE38-601A-42c7-992A-6049CCD29B94}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:0:{BC43CE38-601A-42c7-992A-6049CCD29B94}"
+    },
+    {
+      "id": "{2C3ED0DA-FBA1-4586-9691-67DC93B851C9}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:1:{2C3ED0DA-FBA1-4586-9691-67DC93B851C9}"
+    },
+    {
+      "id": "{9F3E82AD-2A49-4aef-954C-E872F535B3D8}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:2:{9F3E82AD-2A49-4aef-954C-E872F535B3D8}"
+    },
+    {
+      "id": "{27D6D0C0-2B1A-4494-9257-14C208168075}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:3:{27D6D0C0-2B1A-4494-9257-14C208168075}"
+    },
+    {
+      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:4:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}"
+    },
+    {
+      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-0",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:5:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-0"
+    },
+    {
+      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-1",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:6:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-1"
+    },
+    {
+      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-2",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:7:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-2"
+    },
+    {
+      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-3",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:8:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-3"
+    },
+    {
+      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-4",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:9:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-4"
+    },
+    {
+      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-5",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:10:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-5"
+    },
+    {
+      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-6",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:11:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-6"
+    },
+    {
+      "id": "{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-7",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:12:{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-7"
+    },
+    {
+      "id": "{2E8E24AC-4242-4801-A4DD-2947A0800794}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:13:{2E8E24AC-4242-4801-A4DD-2947A0800794}"
+    },
+    {
+      "id": "{442C7E12-A3BA-4c25-9129-C3803EA760BC}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:14:{442C7E12-A3BA-4c25-9129-C3803EA760BC}"
+    },
+    {
+      "id": "{8495D468-B2EF-4816-9C2A-67D8D68FCBDA}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:15:{8495D468-B2EF-4816-9C2A-67D8D68FCBDA}"
+    },
+    {
+      "id": "{1E3FC997-DD98-4b47-82E0-D1C5914B9537}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:16:{1E3FC997-DD98-4b47-82E0-D1C5914B9537}"
+    },
+    {
+      "id": "{615FF4AA-898E-466f-8004-1855F82C1B5B}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:17:{615FF4AA-898E-466f-8004-1855F82C1B5B}"
+    },
+    {
+      "id": "{16D97ECA-5387-4D2C-B51D-E54663B21B2B}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:18:{16D97ECA-5387-4D2C-B51D-E54663B21B2B}"
+    },
+    {
+      "id": "{9BF4DD25-050A-4633-BC8B-0B8B226FC5E8}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:19:{9BF4DD25-050A-4633-BC8B-0B8B226FC5E8}"
+    },
+    {
+      "id": "{5E12C371-F928-40f4-B661-FFC2DC71750E}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:20:{5E12C371-F928-40f4-B661-FFC2DC71750E}"
+    },
+    {
+      "id": "{98D10236-1A52-455B-8D86-7FD3B9B26994}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:21:{98D10236-1A52-455B-8D86-7FD3B9B26994}"
+    },
+    {
+      "id": "{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:22:{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}"
+    },
+    {
+      "id": "{200CC5B5-6F63-4A49-99FF-537DC8EE3DC2}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:23:{200CC5B5-6F63-4A49-99FF-537DC8EE3DC2}"
+    },
+    {
+      "id": "{6E3D2FBA-4A74-426C-88E3-4787E3946543}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:24:{6E3D2FBA-4A74-426C-88E3-4787E3946543}"
+    },
+    {
+      "id": "{488D9D06-46B1-45EA-8DCE-61B1041254A2}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:25:{488D9D06-46B1-45EA-8DCE-61B1041254A2}"
+    },
+    {
+      "id": "{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:26:{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}"
+    },
+    {
+      "id": "{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:27:{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}"
+    },
+    {
+      "id": "{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:28:{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}"
+    },
+    {
+      "id": "{5BD744B4-195B-4609-91A0-42B69A747349}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:29:{5BD744B4-195B-4609-91A0-42B69A747349}"
+    },
+    {
+      "id": "{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:30:{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}"
+    },
+    {
+      "id": "{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}-a",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:31:{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}-a"
+    },
+    {
+      "id": "{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}-a",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:32:{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}-a"
+    },
+    {
+      "id": "{5BD744B4-195B-4609-91A0-42B69A747349}-a",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:33:{5BD744B4-195B-4609-91A0-42B69A747349}-a"
+    },
+    {
+      "id": "{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}-a",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:34:{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}-a"
+    },
+    {
+      "id": "{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}-b",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:35:{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}-b"
+    },
+    {
+      "id": "{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}-b",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:36:{A9E3F58D-5DB9-4CEF-8BC1-26DDBDD356C1}-b"
+    },
+    {
+      "id": "{5BD744B4-195B-4609-91A0-42B69A747349}-b",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:37:{5BD744B4-195B-4609-91A0-42B69A747349}-b"
+    },
+    {
+      "id": "{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}-b",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:38:{409ECEB5-C9A9-4516-B96C-C87FB2B93F32}-b"
+    },
+    {
+      "id": "{0E9D085D-056B-4057-8C64-74952C003256}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:39:{0E9D085D-056B-4057-8C64-74952C003256}"
+    },
+    {
+      "id": "{1F81CA6C-4D44-418B-A242-A9E4104648D3}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:40:{1F81CA6C-4D44-418B-A242-A9E4104648D3}"
+    },
+    {
+      "id": "{5FACC378-154D-4FAE-8BDE-3C2DA1BAB635}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:41:{5FACC378-154D-4FAE-8BDE-3C2DA1BAB635}"
+    },
+    {
+      "id": "{FE37C123-F23E-448A-872A-E05F0E82B070}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:42:{FE37C123-F23E-448A-872A-E05F0E82B070}"
+    },
+    {
+      "id": "{736F1D68-3796-43F7-8495-11AE63F86F8E}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:43:{736F1D68-3796-43F7-8495-11AE63F86F8E}"
+    },
+    {
+      "id": "{813736D4-63A5-44DE-884C-7B10CFAEA582}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:44:{813736D4-63A5-44DE-884C-7B10CFAEA582}"
+    },
+    {
+      "id": "{0E9F632F-78F8-4B61-8B5B-450D85856D92}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:45:{0E9F632F-78F8-4B61-8B5B-450D85856D92}"
+    },
+    {
+      "id": "{542C633F-5F59-495E-9CF2-9BB46980F9EA}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:46:{542C633F-5F59-495E-9CF2-9BB46980F9EA}"
+    },
+    {
+      "id": "{346B2781-75A7-4EE3-BF36-9C8B212DD678}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:47:{346B2781-75A7-4EE3-BF36-9C8B212DD678}"
+    },
+    {
+      "id": "{40CBC11A-36B2-40BB-9A2D-EAA48973C478}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:48:{40CBC11A-36B2-40BB-9A2D-EAA48973C478}"
+    },
+    {
+      "id": "{8495D468-B2EF-4816-9C2A-67D8D68F0002}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:49:{8495D468-B2EF-4816-9C2A-67D8D68F0002}"
+    },
+    {
+      "id": "{1E3FC997-DD98-4b47-82E0-D1C5914B0002}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:50:{1E3FC997-DD98-4b47-82E0-D1C5914B0002}"
+    },
+    {
+      "id": "{615FF4AA-898E-466f-8004-1855F82C0002}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:51:{615FF4AA-898E-466f-8004-1855F82C0002}"
+    },
+    {
+      "id": "{40CBC11A-36B2-40BB-C477-EAA48973C478}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:52:{40CBC11A-36B2-40BB-C477-EAA48973C478}"
+    },
+    {
+      "id": "{8495D468-B2EF-4816-C477-67D8D68F0002}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:53:{8495D468-B2EF-4816-C477-67D8D68F0002}"
+    },
+    {
+      "id": "{1E3FC997-DD98-4b47-C477-D1C5914B0002}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:54:{1E3FC997-DD98-4b47-C477-D1C5914B0002}"
+    },
+    {
+      "id": "{615FF4AA-898E-466f-C477-1855F82C0002}",
+      "pluginId": "org.kohsuke.freetrain.structure.c477",
+      "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c477/plugin.xml",
+      "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.structure.c477:55:{615FF4AA-898E-466f-C477-1855F82C0002}"
+    },
+    {
       "id": "{628C6F59-9B1A-48a8-8815-48AC0D15765E}",
       "pluginId": "org.kohsuke.freetrain.structure.c915",
       "sourcePath": "trunk/plugins/org.kohsuke.freetrain.structure.c915/plugin.xml",
@@ -18266,12 +18055,6 @@
       "pluginId": "org.kohsuke.freetrain.trains.colorTest",
       "sourcePath": "trunk/plugins/org.kohsuke.freetrain.trains.colorTest/plugin.xml",
       "coverageId": "exav-883cf7d-trunk:contribution:org.kohsuke.freetrain.trains.colorTest:2:{719F0922-EA74-409C-B829-C4950201C226}"
-    },
-    {
-      "id": "null-contrib-0:0",
-      "pluginId": "jp.co.tripod.chiname.lib.generic",
-      "sourcePath": "trunk/plugins/jp.co.tripod.chiname.lib.generic/plugin.xml",
-      "coverageId": "exav-883cf7d-trunk:generated:jp.co.tripod.chiname.lib.generic:5:null-contrib-0:0"
     }
   ],
   "notices": [

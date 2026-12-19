@@ -14,8 +14,8 @@ namespace FreeTrain.Online.Tests;
 // The hashes pin the economy load: the filled world and the end of the run.
 public class EconomyCapacityTests(ITestOutputHelper output)
 {
-    const string FilledSha256 = "b9b94c93da5ccda9edf3665925d4b088db4a8fd946dc85e50885a8484660895b";
-    const string FinalSha256 = "88fb1f1b0c13b3ca54354174321b48d461f144b957ca6b375d0fa7024cfd1999";
+    const string FilledSha256 = "8020bf3ec44504b66000a3c0ca2e3c6d358f414b6a70f51cc1f5bd3f9d67145c";
+    const string FinalSha256 = "68da6aedc60b80b359746d41cd9f79da2c5f7af4631362df1a7c3ccb0c666d14";
 
     [Fact]
     public async Task P8_26_small_city_carries_the_economy_load_and_continues_exactly()

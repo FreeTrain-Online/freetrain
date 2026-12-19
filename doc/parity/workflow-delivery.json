@@ -4827,14 +4827,8 @@
           "別荘 (412090)",
           "製油所 (2151)"
         ],
-        "bundledGenericStructures": [
-          "null-contrib"
-        ],
-        "bundledMemberships": [
-          {
-            "byid": "ffffffff"
-          }
-        ]
+        "bundledGenericStructures": [],
+        "bundledMemberships": []
       },
       "adaptations": [
         {

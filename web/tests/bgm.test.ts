@@ -18,9 +18,9 @@ const [map, jutaku, toshi] = musicTracks;
 Deno.test('the three bundled bgm contributions bind, in plugin order, to recordings of their exact MIDI files', () => {
   const music = bundledMusic(catalog);
   assert.deepEqual(music.map(m => [m.name, m.author, m.track.url]), [
-    ['開拓', '後援者Ａさん', '/assets/bgm/map.opus'],
-    ['新興住宅地', '915さん', '/assets/bgm/S_JUTAKU.opus'],
-    ['都市', '915さん', '/assets/bgm/TOSHI.opus'],
+    ['Pioneering', '後援者Ａさん', '/assets/bgm/map.opus'],
+    ['New residential area', '915さん', '/assets/bgm/S_JUTAKU.opus'],
+    ['City', '915さん', '/assets/bgm/TOSHI.opus'],
   ]);
   assert.deepEqual(music.map(m => musicTitle(catalog, m, 'en')), ['Pioneering', 'New residential area', 'City']);
   assert.deepEqual(music.map(m => musicTitle(catalog, m, 'ja')), ['開拓', '新興住宅地', '都市']);
@@ -29,7 +29,7 @@ Deno.test('the three bundled bgm contributions bind, in plugin order, to recordi
   // A changed MIDI file no longer matches its recording, and the track is not offered.
   const changed = structuredClone(catalog);
   changed.assets!.find(a => a.path.endsWith('/TOSHI.mid'))!.native!.sha256 = 'f'.repeat(64);
-  assert.deepEqual(bundledMusic(changed).map(m => m.name), ['開拓', '新興住宅地']);
+  assert.deepEqual(bundledMusic(changed).map(m => m.name), ['Pioneering', 'New residential area']);
   const unbound = structuredClone(catalog); unbound.assets = [];
   assert.deepEqual(bundledMusic(unbound), []);
 });

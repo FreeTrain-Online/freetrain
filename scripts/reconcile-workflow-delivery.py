@@ -1629,7 +1629,7 @@ TREE_ROWS = {
 def category_taxonomy():
     """Re-derive the P9-11-A02/F001 facts from the prepared source and catalog."""
     import xml.etree.ElementTree as ET
-    raw = (ROOT / 'plugins/jp.co.tripod.chiname.lib.generic/CategoryTree.xml').read_bytes()
+    raw = (ROOT / 'doc/parity/source/CategoryTree.xml').read_bytes()
     tree = ET.fromstring(raw.decode('cp932').split('?>', 1)[1])
     levels, nested = {}, {}
 
@@ -1681,7 +1681,7 @@ def build_categories(review):
     taxonomy = category_taxonomy()
     if (taxonomy['categories'], taxonomy['levels']) != (252, [20, 126, 106]):
         raise ValueError(f'CategoryTree drift: {taxonomy["categories"]} {taxonomy["levels"]}')
-    if taxonomy['bundledGenericStructures'] != ['null-contrib'] or taxonomy['bundledMemberships'] != [{'byid': 'ffffffff'}]:
+    if taxonomy['bundledGenericStructures'] or taxonomy['bundledMemberships']:
         raise ValueError('A bundled generic structure now belongs to a category; the taxonomy is no longer empty')
     if taxonomy['idParentDiffersFromNesting'] != ['別荘 (412090)', '製油所 (2151)']:
         raise ValueError(f'P9-11-F001 drift: {taxonomy["idParentDiffersFromNesting"]}')

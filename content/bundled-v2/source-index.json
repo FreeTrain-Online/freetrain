@@ -8,7 +8,7 @@
     "subtree": "trunk",
     "engineVersion": "2.1.1.12"
   },
-  "reviewSha256": "4fb5cfab93d03a2845601218bd05d4f2480ca92c1865cbb41a669a204edb6b1b",
+  "reviewSha256": "92c7249a053c6d5c3c61a3d15c1a0be2c73e4f415fa9c3c94463e24103d26ef1",
   "files": [
     {
       "path": "trunk/core/Properties/Resources.resx",
@@ -1242,78 +1242,6 @@
       "normalization": "EXAV-PNG-001",
       "expandedSha256": null,
       "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/wall1trees.png"
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/CategoryTree.xml",
-      "sourceSha256": "e871788d6411b61c838b217fb9e53bf23a1b3e8279b9aee5378a29609a29051d",
-      "sha256": "ca30ddb118d053be04ca4f85f9d7f1939250288dcd57c502ff9cc04e7f763b01",
-      "bytes": 19392,
-      "normalization": "EXAV-PNG-REF-001",
-      "expandedSha256": null,
-      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.generic/CategoryTree.xml"
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/CategoryTreeWnd.resx",
-      "sourceSha256": "84558b6379f328e4af537fb2a75a92257647a13e5a754a66f06e7a265f749742",
-      "sha256": "84558b6379f328e4af537fb2a75a92257647a13e5a754a66f06e7a265f749742",
-      "bytes": 5325,
-      "normalization": "none",
-      "expandedSha256": null,
-      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.generic/CategoryTreeWnd.resx"
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.resx",
-      "sourceSha256": "898fdd4a0b46d747440f22cd4e06718bbbc099df8dd474c4126cc243fe82ffc3",
-      "sha256": "898fdd4a0b46d747440f22cd4e06718bbbc099df8dd474c4126cc243fe82ffc3",
-      "bytes": 19444,
-      "normalization": "none",
-      "expandedSha256": null,
-      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.generic/MultiSelectorController.resx"
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/dummy.bmp",
-      "sourceSha256": "b6961361c1fed9981ca5027b838fbdb02e64f10887497df10b82f8e311e2e1f3",
-      "sha256": "0442d0d9d1c37b47c87ce8476ad777a9c9791553c28c257d912b3bc25eef266b",
-      "bytes": 73,
-      "normalization": "EXAV-PNG-001",
-      "expandedSha256": null,
-      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.generic/dummy.png"
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/icons.bmp",
-      "sourceSha256": "2e046816c3f5f765a3fb137333592243ee5e650dafa70cfa0dd845831e3b093a",
-      "sha256": "e7689a9f8c70676e021a62c149cfdbaa6d05aa853c33d92189d38bbd79cf80a3",
-      "bytes": 858,
-      "normalization": "EXAV-PNG-001",
-      "expandedSha256": null,
-      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.generic/icons.png"
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/icons_sp.bmp",
-      "sourceSha256": "4af3a3888500eaaf50a4c46c34438011cd2a26f30aeeaf4440a277411771811f",
-      "sha256": "fdcf89e54155c93807d7397a035bb45b7ce73f8a432eb6a7a8decca36da1d26e",
-      "bytes": 1285,
-      "normalization": "EXAV-PNG-001",
-      "expandedSha256": null,
-      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.generic/icons_sp.png"
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/mouse.ico",
-      "sourceSha256": "4efde80999d28440c02befdb094ba8799d2b81951e673309a5cb24b3b52567f2",
-      "sha256": "4efde80999d28440c02befdb094ba8799d2b81951e673309a5cb24b3b52567f2",
-      "bytes": 318,
-      "normalization": "none",
-      "expandedSha256": null,
-      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.generic/mouse.ico"
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/plugin.xml",
-      "sourceSha256": "a8c452a9ad8c92148babaaaba74207d153831101df5ca67a471b08816322a513",
-      "sha256": "3a3803723368c03ac4228eda01336712cfc06b4ca9a929123a9ac29b77ddf539",
-      "bytes": 2087,
-      "normalization": "EXAV-ENC-001",
-      "expandedSha256": "3a3803723368c03ac4228eda01336712cfc06b4ca9a929123a9ac29b77ddf539",
-      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.generic/plugin.xml"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.halfvoxel/ControllerForm.resx",

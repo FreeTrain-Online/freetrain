@@ -168,8 +168,8 @@
   ],
   "index": {
     "path": "src/FreeTrain.Online.Persistence/Legacy/legacy-identity-index.json",
-    "sha256": "6af632a01f9625d96a1f46f73f0a18058e86e6efcd5760fd8095d5894f30207b",
-    "bytes": 930628,
+    "sha256": "d657bf5e7d47d4ee05036ea297808ba092ea4d2aacda7503512b25d56d325424",
+    "bytes": 930640,
     "plugins": 1171,
     "ids": 12064,
     "generators": 1442

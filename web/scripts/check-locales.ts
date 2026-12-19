@@ -96,7 +96,9 @@ export async function checkLocales() {
           throw new Error(`Stale embedded translation: ${plugin.id}/${id}/${key}`);
         if (id === 'ja' && !contributionId && japaneseScript.test(entry.source))
           throw new Error(`Unreviewed English plugin text: ${plugin.id}/${key}`);
-        if (id === 'ja' && contributionId) {
+        // Port-original plugins (STRETCH-ROAD-CARS) have no ExAV source to review against: their
+        // Japanese is authored with the manifest and bound to it by the stale-source check above.
+        if (id === 'ja' && contributionId && !plugin.path.startsWith('original/')) {
           const identity = `${plugin.id}/${key}`;
           if (reviewedContent.entries[identity]?.originalText !== entry.text || reviewedContent.entries[identity]?.sourcePath !== plugin.path)
             throw new Error(`Missing source review for ${identity}`);

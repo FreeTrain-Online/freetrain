@@ -58,8 +58,10 @@ Deno.test('audio credits romanize matching plugin authors and preserve source, L
   const catalog: RenderCatalog = JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json', import.meta.url)));
   const bells = bundledBells(catalog);
   for (const bell of bells) {
-    assert.equal(bellCredit(catalog, bell, 'en-US'), bell.pluginId === 'system' ? 'Kohsuke Kawaguchi' : '915');
-    for (const locale of ['ja', 'ja-JP', 'sv-SE']) assert.equal(bellCredit(catalog, bell, locale), bell.author);
+    const english = bell.pluginId === 'system' ? 'Kohsuke Kawaguchi' : '915';
+    // Plugin text is English source: unsupported locales fall back to it, Japanese keeps the declared credit.
+    for (const locale of ['en-US', 'sv-SE']) assert.equal(bellCredit(catalog, bell, locale), english);
+    for (const locale of ['ja', 'ja-JP']) assert.equal(bellCredit(catalog, bell, locale), bell.author);
     assert.equal(bellCredit({...catalog, packId:'other'}, bell, 'en'), bell.author);
     assert.equal(bellCredit({...catalog, source:{revision:'changed'}}, bell, 'en'), bell.author);
     for (const author of ['Latin Author', '別の作者', '']) {

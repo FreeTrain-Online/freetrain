@@ -99,7 +99,14 @@ def plugin_dir(path):
 
 def bundled_suite():
     catalog = read(BUNDLED)
-    plugins = {p['id']: dict(dir=plugin_dir(p['path']), title=p.get('title') or '', author=p.get('author') or '')
+
+    # The manifests are English source since the plugin localization; ExAV saves and
+    # the other suites name plugins in ExAV's Japanese, kept as each manifest's `ja` text.
+    def exav(p, field):
+        value = p.get(field) or ''
+        entry = catalog.get('localizations', {}).get(p['id'], {}).get('locales', {}).get('ja', {}).get(field)
+        return entry['text'] if entry and entry['source'] == value else value
+    plugins = {p['id']: dict(dir=plugin_dir(p['path']), title=exav(p, 'title'), author=exav(p, 'author'))
                for p in catalog['plugins']}
     for p in catalog['plugins']:
         require(plugin_dir(p['path']) == p['id'], 'Bundled plugin directory differs from its ID: ' + p['path'])

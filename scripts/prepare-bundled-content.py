@@ -44,6 +44,13 @@ CATALOG = ROOT / 'src/FreeTrain.Online.Content/bundled-v2.json'
 PIN = '883cf7d81cf49db25ff38cd3a25d0f140afe31a0'
 PACK = 'exav-stable-bundled'
 URL = '/content/bundled-v2/'
+RETIRED_PLUGINS = {'jp.co.tripod.chiname.lib.generic'}
+
+
+def retained(rows):
+    """Keep the frozen review as evidence while omitting retired runtime plugins."""
+    return [row for row in rows if not any(plugin in json.dumps(row, ensure_ascii=False)
+                                      for plugin in RETIRED_PLUGINS)]
 
 
 def digest(data):
@@ -156,6 +163,7 @@ def refresh(source_root, check=False):
     # The reviewed recipes retain source paths and hashes, but executable C#
     # source is archived outside this repository after the parity port.
     paths = {path for path in paths if not path.endswith('.cs')}
+    paths = {path for path in paths if not any('/' + plugin + '/' in path for plugin in RETIRED_PLUGINS)}
     payload = {}
     records = []
     for path in sorted(paths):
@@ -199,11 +207,11 @@ def refresh(source_root, check=False):
     selected = dict(source=review['source'], sourceId=review['sourceId'],
                     reviewSha256=digest(review_bytes), ledgerSha256=digest(ledger_bytes),
                     plugins=[dict(id=p['pluginId'], path=p['baselinePath'], dependencies=p['dependencies'],
-                                  scope=p['scope'], title=p['title'], author=p['author']) for p in ledger['plugins']],
-                    recipes=review['recipes'], generatedChildren=review['generatedChildren'], assets=review['assets'],
-                    pictures=review['pictureRegistrations'], aliases=review['aliases'], notices=review['notices'],
+                                  scope=p['scope'], title=p['title'], author=p['author']) for p in retained(ledger['plugins'])],
+                    recipes=retained(review['recipes']), generatedChildren=retained(review['generatedChildren']), assets=retained(review['assets']),
+                    pictures=retained(review['pictureRegistrations']), aliases=retained(review['aliases']), notices=review['notices'],
                     resourceDiagnostics=review['resourceDiagnostics'], embeddedResources=review['embeddedResources'],
-                    translations=review['translationEntries'],
+                    translations=retained(review['translationEntries']),
                     geometry={k:v for k,v in json.loads((ROOT / 'doc/parity/exav-geometry.json').read_bytes()).items() if k in ('patterns','sourceHashes')},
                     geometryGallery={k:v for k,v in json.loads((ROOT / 'doc/parity/exav-geometry-gallery.json').read_bytes()).items() if k in ('recipes','sourceHashes')})
     review_data = dump(selected)

@@ -43,7 +43,11 @@ City buildings › Half-voxel buildings › Old houses*. Activating it shows the
 | Source group | City buildings: 21 XML `<group>` values, including *Not specified* for the 49 ungrouped buildings. Ground cover: its eight LandController groups. |
 | Source subgroup | Half-voxel buildings › Old houses (the only bundled `<subgroup>`) |
 
-Each node shows how many cards match it, for example *City buildings (50)*. Choosing a node shows the
+Each node shows how many cards match it, for example *City buildings (50)*. Each node also shows a 16×15 icon
+from the generic plugin's `icons.bmp`/`icons_sp.bmp` strips, with white transparent as in ExAV's `ImageList`. The icon is
+the one of the ExAV category the node corresponds to, for example 港湾 (anchor) for the port facilities. A node without
+its own icon inherits its parent's. `web/src/lib/catalog-tree-icons.ts` holds the mapping, written like
+CategoryTree.xml's `<icon src index>` and annotated with the ExAV category it comes from. Choosing a node shows the
 cards of its own choices and of its children. Node identities are the category id and the source
 strings, never the shown labels, so switching language keeps the node.
 
@@ -102,7 +106,8 @@ shared with other players. Choosing a node never changes a task's choice or comm
   the tree focused.
 - **P9-11-A02 — the 建物類別 taxonomy stays source-only for bundled content.** It keeps its P7-12
   disposition: its ids, names, icons and byid/byname/hide data are retained in prepared source, no
-  membership is invented for ordinary buildings, and no empty node is shown. It gains runtime only
+  membership is invented for ordinary buildings, and no empty node is shown. Its icon strips do reach the
+  runtime: they decorate the port's own tree nodes (see *The tree* above). It gains runtime only
   when optional generic structures load (optional V2 content, P10).
 - **P9-11-A03 — selection and keyboard.** The WAI-ARIA tree pattern with a roving tab stop.
   Selection follows focus on category, group and subgroup nodes, and menu nodes only expand. A node

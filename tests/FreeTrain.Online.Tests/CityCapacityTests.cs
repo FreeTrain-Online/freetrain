@@ -31,18 +31,18 @@ public class CityCapacityTests(Xunit.Abstractions.ITestOutputHelper output)
     // seven-day continuation, generated before the optimizations.
     static readonly string[] Checkpoints =
     [
-        "wave0-start 1980 ee0bbf8fb717ce68e11b6b5afa275bda54a1597da95e2305478b08532601dcf7",
-        "wave0-placed 1980 916213b4a4de2442a2db0f8a347718c5a8588f16e82390346e2b1441ad18a393",
-        "wave1-start 3420 1f4785d7d61389d897c5b0ff83e1f3b090f2bda8374bdaa9d3186d33b46596ad",
-        "wave1-placed 3420 620d4a7adc0132450cb6e3ca1f9c641cb98b19eb85d9763aaf3da6e8178121d9",
-        "wave2-start 4860 c1f10eeaca2d14caa45a00e6457d20c6ba670694ff3aa7a33e4cab0221ab77f0",
-        "wave2-placed 4860 3fe17621aad1ac8cc4775b8054f621da6a97f03f7c00d9d848b175169aa4bcdf",
-        "wave3-start 6300 cc91ce293e34ad99ec696553cbdc159572ece488b7bc42465016db19814f2c4f",
-        "wave3-placed 6300 fd649d53c16689458b6465db8e27119e27178aa8c2188f517467bb2fcbebcc36",
-        "accepted 8580 d891eb89584d88b5199622cc169ca78a154fbd6765fa76665be31d118dd34ab2",
+        "wave0-start 1980 54cf65556fb22b1fa55dda5d7732ef153fa5fa29201fb130264ce53779fb48e4",
+        "wave0-placed 1980 d167c12339502d70fb29ee818745eca324f0ce60a5bc96abdc7ef2d529c5c6bb",
+        "wave1-start 3420 9a167c5adfcdb9c6adce4acef0b97c87299589eb7fba693e2c4dbd5a898b0912",
+        "wave1-placed 3420 deb775f9ea6ea3bd5106dfc3101e8d980144ed6887021f09d78ee7add229d038",
+        "wave2-start 4860 04c5182d63728696bf3bf134fe8430645a81b176d6d76cae2cd02b90ae2df514",
+        "wave2-placed 4860 c9d48af243e1924b984cd451cddc8098619cc65eeef8f88d0b4bcde517ae7482",
+        "wave3-start 6300 f7a2ab3c71ded50c844fbbac2af73c7db5fd6e0de015a980b35ff2879b155caf",
+        "wave3-placed 6300 c3ee6435c5badef048ca79bb59bf9d4c83e3e5884abb58c02e825db3493c2ca8",
+        "accepted 8580 28695e9c72c2b5c7d4ed97ef9030ecb515fea3af72514e00dfe4a8e2ca95fa17",
     ];
-    const string AcceptedSha256 = "d891eb89584d88b5199622cc169ca78a154fbd6765fa76665be31d118dd34ab2";
-    const string ExpectedSha256 = "d6910ed7c5ee4774956df8e38e2ffb534c96fc7ebcddd6c9f62acd4ad40a5afd";
+    const string AcceptedSha256 = "28695e9c72c2b5c7d4ed97ef9030ecb515fea3af72514e00dfe4a8e2ca95fa17";
+    const string ExpectedSha256 = "ef0069237d36244004eabe5ef64b8eda3469553540d224131b6901aba14d0f98";
 
     [Fact]
     public void P7_32_small_mixed_city_meets_its_budget_completes_construction_and_continues_exactly_for_seven_days()
