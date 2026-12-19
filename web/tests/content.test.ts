@@ -10,8 +10,8 @@ Deno.test('prepared bundled catalog has exact digest, content key, and plugin/co
   const catalog = bundledCatalog() as Record<string, any>;
   assert(catalog.packId === 'exav-stable-bundled' && catalog.version === '2');
   assert(catalog.contentKey === ptr.contentKey && /^[0-9a-f]{64}$/.test(ptr.contentKey));
-  assert(catalog.plugins.length === 51, `expected 51 plugins, got ${catalog.plugins.length}`);
-  assert(catalog.contributions.length === 467, `expected 467 contributions, got ${catalog.contributions.length}`);
+  assert(catalog.plugins.length === 50, `expected 50 plugins, got ${catalog.plugins.length}`);
+  assert(catalog.contributions.length === 465, `expected 465 contributions, got ${catalog.contributions.length}`);
 });
 
 Deno.test('prepared resources keep their hashes, native dimensions and retained MIDI inputs', async () => {

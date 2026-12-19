@@ -1,5 +1,5 @@
-// STRETCH-ROAD-CARS: ExAV jp.co.tripod.chiname.lib DummyCars (DummyCarContribution,
-// ControllerForm, ControllerImpl). Original authors, LGPL-2.1-or-later.
+// Retired into core from ExAV 2.1.1.12 plugin jp.co.tripod.chiname.lib ("Pedestrian Crossings" / 横断歩道)
+// by C477@2両目 (DummyCars: DummyCarContribution, ControllerForm, ControllerImpl), LGPL-2.1-or-later. STRETCH-ROAD-CARS.
 import type { Definition, RailwayPreview, RailwayQuery } from '../generated/contracts.ts';
 import { instantiate, traversal, type Layer, type RenderCatalog } from './content-recipes.ts';
 import type { ReadState } from './session-client.ts';

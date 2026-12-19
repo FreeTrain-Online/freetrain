@@ -38,7 +38,7 @@ public sealed record CheckResult(
 /// </summary>
 public static class PluginPackCompiler
 {
-    public const string LoaderVersion = "freetrain-plugin-loader/6";
+    public const string LoaderVersion = "freetrain-plugin-loader/7";
     private static readonly JsonSerializerOptions PrettyJson = new(JsonSerializerDefaults.Web) { WriteIndented = true };
     private static readonly JsonSerializerOptions CompactJson = new(JsonSerializerDefaults.Web);
 
@@ -1185,12 +1185,10 @@ public static class PluginPackCompiler
             structures = cityStructures,
             ground = cityGround,
             roads = contribs.OfType<RoadContributionRecord>().Select(r => Def(r.Id)).ToArray(),
-            roadExtensions = new[] { ("roadAccessory", "freetrain.world.road.accessory"), ("DummyCar", "freetrain.world.road.dummycar") }.Select(pair =>
+            roadExtensions = new[] { "roadAccessory", "DummyCar" }.Select(type => new
             {
-                var factory = ordered.SelectMany(p => p.Factories).Single(f => f.FactoryTargetName == pair.Item1);
-                var menu = contribs.OfType<CoreMetaContributionRecord>().Single(c => c.Type == "menu" && c.Implementation == $"{pair.Item2}.MenuContributionImpl");
-                var defs = contribs.Where(c => c.Type == pair.Item1).Select(c => Def(c.Id)).ToArray();
-                return new { sourceType = pair.Item1, factoryId = factory.Id, menu = Def(menu.Id), definitions = defs };
+                sourceType = type,
+                definitions = contribs.Where(c => c.Type == type).Select(c => Def(c.Id)).ToArray()
             }).ToArray()
         };
 

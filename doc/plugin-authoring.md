@@ -302,7 +302,7 @@ code is loaded and `codebase` is ignored.
 | `electricPole` | Overhead-line pole | |
 | `specialRail` | Bridge, tunnel or girder rail | |
 | `road` | Road style | |
-| `DummyCar` | Road traffic sprite | Colour variants via `colorMapped`. |
+| `DummyCar` | Road traffic sprite | Colour variants via `colorMapped`. Built into core (`jp.co.tripod.chiname.lib` is retired; no `<depend>` needed). |
 | `land` | Ground cover, fence, forest, field | `<class name>` selects the builder: `StaticLandBuilder`, `RandomLandBuilder`, `FenceBuilder`, `ForestBuilder`, `RiceFieldBuilder`, `XVinylHouseBuilder`/`YVinylHouseBuilder`, `CreekBuilder` or `Bulldozer`. |
 | `trainCar` | Rolling-stock car | `<class name>` is `SymTrainCarImpl`, `AsymTrainCarImpl` or `ReverseTrainCarImpl`. Capacity, seats. |
 | `train` | Train formation for sale | `<composition>`, `<price>`, `<speed>`, `<fare>`, `<amenity>`. |

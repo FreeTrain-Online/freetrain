@@ -54,12 +54,12 @@ public sealed record CityRoadDefinition(DefinitionReference Reference, string St
         return (edges&1) | (edges&4)>>1 | (edges&16)>>2 | (edges&64)>>3;
     }
 }
-// RoadAccessory/DummyCar factory plus its temporary Roads menu. Stable ExAV
-// declares no instances. DummyCar definitions (the port-original car set,
+// Retired into core from ExAV 2.1.1.12 plugin jp.co.tripod.chiname.lib ("Pedestrian Crossings" / 横断歩道)
+// by C477@2両目 (plugins/jp.co.tripod.chiname.lib/src/RoadAccessory and DummyCars), LGPL-2.1-or-later.
+// Stable ExAV declares no instances. DummyCar definitions (the port-original car set,
 // STRETCH-ROAD-CARS) bind the Traffic accessory slot; a road accessory would
 // still need its own reviewed binding first.
-public sealed record CityRoadExtension(string SourceType, string FactoryId, DefinitionReference Menu,
-    ImmutableArray<DefinitionReference> Definitions);
+public sealed record CityRoadExtension(string SourceType, ImmutableArray<DefinitionReference> Definitions);
 public sealed record CityGroundDefinition(DefinitionReference Reference, string Handler, long Price,
     int GridX, int GridY, Population? Population, bool ComputerCannotBuild, ImmutableArray<DefinitionReference> Selections = default);
 
@@ -112,8 +112,7 @@ public sealed class CityProfile
             Roads.Any(d=>source[d.Reference].SourceType!="road" || source[d.Reference].Handler!="road") ||
             Ground.Any(d=>source[d.Reference].SourceType!="land" || source[d.Reference].Handler!=d.Handler || source[d.Reference].ComputerCannotBuild!=d.ComputerCannotBuild))
             throw new ArgumentException("City definition/source binding mismatch.");
-        if(RoadExtensions.Any(e=>e == null || e.SourceType is not ("roadAccessory" or "DummyCar") || string.IsNullOrWhiteSpace(e.FactoryId) ||
-                e.Menu == null || !refs.Contains(e.Menu) || source[e.Menu].SourceType!="menu") ||
+        if(RoadExtensions.Any(e=>e == null || e.SourceType is not ("roadAccessory" or "DummyCar")) ||
             RoadExtensions.Select(e=>e.SourceType).Distinct().Count()!=RoadExtensions.Length)
             throw new ArgumentException("Invalid road extension registration.");
         if(RoadExtensions.Any(e=>e.SourceType!="DummyCar" && !e.Definitions.IsDefaultOrEmpty))

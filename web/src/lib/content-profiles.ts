@@ -97,7 +97,7 @@ export interface CityProfileData {
     computerCannotBuild: boolean; remover: boolean;
   }[];
   roads: Definition[];
-  roadExtensions: { sourceType: string; factoryId: string; menu: Definition; definitions: Definition[] }[];
+  roadExtensions: { sourceType: string; definitions: Definition[] }[];
 }
 
 export interface LandPropertyArtData {

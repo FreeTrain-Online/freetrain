@@ -1,4 +1,5 @@
-// ExAV 883cf7d jp.co.tripod.chiname.lib DummyCars (DummyCarContribution,
+// Retired into core from ExAV 2.1.1.12 plugin jp.co.tripod.chiname.lib ("Pedestrian Crossings" / 横断歩道)
+// by C477@2両目 (plugins/jp.co.tripod.chiname.lib/src/DummyCars: DummyCarContribution,
 // DummyCar, ControllerImpl) and Traffic; LGPL-2.1-or-later. STRETCH-ROAD-CARS.
 using System.Collections.Immutable;
 namespace FreeTrain.Online.Simulation;

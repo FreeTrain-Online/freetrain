@@ -207,7 +207,6 @@ def manifest(origins):
              '  <title>自動車</title>',
              '  <author>FreeTrain Online contributors←C477@2両目</author>',
              '  <homepage>https://github.com/FreeTrain-Online/freetrain</homepage>',
-             '  <depend on="jp.co.tripod.chiname.lib" />',
              '  <contribution type="picture" id="{5D0E3F0C-8C55-5B0E-9A4E-2C1A7E6D3B10}">',
              '    <picture src="cars.png" />', '  </contribution>']
     for (key, ja, _, _), (y, offset) in zip(VEHICLES, origins):
