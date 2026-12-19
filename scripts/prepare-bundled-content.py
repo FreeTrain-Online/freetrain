@@ -143,18 +143,10 @@ def refresh(source_root, check=False):
     paths = ({r['baselinePath'] for r in review['manifests'] + review['assets']}
              | {r['path'] for r in review['referencedFiles'] + review['notices']}
              | {path for r in review['recipes'] for path in r['effectiveImplementation'].get('sources', [])}
-             | {'trunk/core/framework/graphics/DefaultSpriteLoaderContributionImpl.cs',
-                'trunk/core/framework/graphics/SimpleSprite.cs', 'trunk/core/framework/graphics/SpriteFactory.cs',
-                'trunk/core/framework/graphics/ColorMappedSprite.cs', 'trunk/core/framework/graphics/HueTransformSprite.cs',
-                'trunk/core/framework/graphics/DirectSprite.cs', 'trunk/core/framework/ResourceUtil.cs',
-                'trunk/core/framework/graphics/ColorMap.cs', 'trunk/core/framework/plugin/PluginUtil.cs',
-                'trunk/core/world/terrain/MountainVoxel.cs',
-                'trunk/core/world/rail/PassagewayRail.cs', 'trunk/core/world/structs/ConstructionSite.cs',
-                'trunk/plugins/org.kohsuke.freetrain.land.forest/src/ForestBuilder.cs',
-                'trunk/plugins/org.kohsuke.freetrain.land.ricefield/src/RiceFieldBuilder.cs',
-                'trunk/plugins/org.kohsuke.freetrain.land.477/src/VinylHouseBuilder.cs',
-                'trunk/plugins/org.kohsuke.freetrain.land.creek.eikichiya/src/CreekBuilder.cs',
-                'trunk/lib/DirectXWraper/AlphaBlender.cpp'})
+             | {'trunk/lib/DirectXWraper/AlphaBlender.cpp'})
+    # The reviewed recipes retain source paths and hashes, but executable C#
+    # source is archived outside this repository after the parity port.
+    paths = {path for path in paths if not path.endswith('.cs')}
     payload = {}
     records = []
     for path in sorted(paths):
@@ -232,6 +224,8 @@ def load_inputs(root=INPUT):
     unique(index['files'], 'path', 'source path')
     for record in index['files']:
         path = safe_path(record['path'])
+        if path.endswith('.cs'):
+            raise ValueError('Archived C# source must not be a bundled input: ' + path)
         raw = read_input('source/' + path, root)
         if record['expandedSha256'] is not None:
             # The pinned hashes are audit evidence. The maintained manifest is

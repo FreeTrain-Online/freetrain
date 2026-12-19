@@ -33,22 +33,6 @@
       "expandedSha256": null
     },
     {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.halfvoxel/HalfVoxelContribution.cs",
-      "sourceSha256": "42a88c969c4d208ee162aacfab5f40cc41eb8ff109adb541c0ab669398e3b1f4",
-      "sha256": "42a88c969c4d208ee162aacfab5f40cc41eb8ff109adb541c0ab669398e3b1f4",
-      "bytes": 12618,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.halfvoxel/MenuContributionImpl.cs",
-      "sourceSha256": "3634b64f272bf168d526fa6ac1f78c5568d3c3c3f41ae0d454696f44d0ff5fe2",
-      "sha256": "3634b64f272bf168d526fa6ac1f78c5568d3c3c3f41ae0d454696f44d0ff5fe2",
-      "bytes": 718,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.halfvoxel/plugin.xml",
       "sourceSha256": "82f5ddce73fd6e3776bf67d70131c3548ede280a71d4b2f43fe5a81aaa87e045",
       "sha256": "926dbf029b56b1848af6bc8299d102ae56ce4747c19c95a27731f5dce4597a8d",

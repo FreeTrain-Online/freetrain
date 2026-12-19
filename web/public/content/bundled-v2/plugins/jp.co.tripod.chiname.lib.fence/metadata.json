@@ -25,22 +25,6 @@
       "expandedSha256": null
     },
     {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/FenceBuilder.cs",
-      "sourceSha256": "061f2a3f0f88dd6764309fade518fbf543e88f19ea6b484e3880218b3407b71a",
-      "sha256": "061f2a3f0f88dd6764309fade518fbf543e88f19ea6b484e3880218b3407b71a",
-      "bytes": 8304,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/FenceRemover.cs",
-      "sourceSha256": "615551d95d4a49a2e8a08d4e0ec5894543ac1dc536f328e4248c2ac9f0e541f9",
-      "sha256": "615551d95d4a49a2e8a08d4e0ec5894543ac1dc536f328e4248c2ac9f0e541f9",
-      "bytes": 757,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence.remover.bmp",
       "sourceSha256": "02220d597d1d92d60026dce65f5d16684e356126a09a8ae4153c4aefb7509323",
       "sha256": "02220d597d1d92d60026dce65f5d16684e356126a09a8ae4153c4aefb7509323",

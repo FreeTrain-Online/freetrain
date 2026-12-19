@@ -49,22 +49,6 @@
       "expandedSha256": null
     },
     {
-      "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs",
-      "sourceSha256": "2666c9a77a3b0a03b6d798993844e54a9e1fcb7be36c5851d99ae71a6cf884c6",
-      "sha256": "2666c9a77a3b0a03b6d798993844e54a9e1fcb7be36c5851d99ae71a6cf884c6",
-      "bytes": 1044,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/StocksWindow.cs",
-      "sourceSha256": "8263b382ff8cdb535df6614ccc054824d19791809a5086090a2593ae28c4a02c",
-      "sha256": "8263b382ff8cdb535df6614ccc054824d19791809a5086090a2593ae28c4a02c",
-      "bytes": 5654,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/StocksWindow.resx",
       "sourceSha256": "7f686578aabffc0fa143766a82f0feb1651d53f75e7a561b2a2033e72524cc9e",
       "sha256": "7f686578aabffc0fa143766a82f0feb1651d53f75e7a561b2a2033e72524cc9e",

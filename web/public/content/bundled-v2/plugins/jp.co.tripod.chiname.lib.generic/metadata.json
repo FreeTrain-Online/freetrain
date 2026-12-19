@@ -26,34 +26,10 @@
       "expandedSha256": null
     },
     {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/CategoryTreeWnd.cs",
-      "sourceSha256": "75d306d02af35ae480a66dc0f9873f2ec5224761fd1083a4d06fe8dc4bc261d2",
-      "sha256": "75d306d02af35ae480a66dc0f9873f2ec5224761fd1083a4d06fe8dc4bc261d2",
-      "bytes": 6571,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/CategoryTreeWnd.resx",
       "sourceSha256": "84558b6379f328e4af537fb2a75a92257647a13e5a754a66f06e7a265f749742",
       "sha256": "84558b6379f328e4af537fb2a75a92257647a13e5a754a66f06e7a265f749742",
       "bytes": 5325,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/GenericStructureContribution.cs",
-      "sourceSha256": "978c938267a06309118096dbb6ee768b2e03c2003610c939123dea7fb205792d",
-      "sha256": "978c938267a06309118096dbb6ee768b2e03c2003610c939123dea7fb205792d",
-      "bytes": 10059,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib.generic/MenuContributionImpl.cs",
-      "sourceSha256": "933a836e6abaac87f2a8764f6495e61c84f3e81268ccdf365db5dfe13d3ea3a1",
-      "sha256": "933a836e6abaac87f2a8764f6495e61c84f3e81268ccdf365db5dfe13d3ea3a1",
-      "bytes": 950,
       "normalization": "none",
       "expandedSha256": null
     },

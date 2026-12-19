@@ -23,14 +23,6 @@
       "bytes": 729,
       "normalization": "EXAV-ENC-001",
       "expandedSha256": "6831d4494cf6e8a9f4a87677b3fd7834159ebf805c99b85f52044bd75ec0705e"
-    },
-    {
-      "path": "trunk/plugins/org.kohsuke.freetrain.tc.manual/src/ContributionImpl.cs",
-      "sourceSha256": "b08115a7518f70dbb246d1d772d8b86ac15a4c2e01ba6a6077f9ec7e084e903f",
-      "sha256": "b08115a7518f70dbb246d1d772d8b86ac15a4c2e01ba6a6077f9ec7e084e903f",
-      "bytes": 773,
-      "normalization": "none",
-      "expandedSha256": null
     }
   ],
   "contributions": [

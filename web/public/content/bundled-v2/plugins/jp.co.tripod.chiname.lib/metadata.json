@@ -33,26 +33,10 @@
       "expandedSha256": null
     },
     {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib/src/DummyCars/MenuContributionImpl.cs",
-      "sourceSha256": "d2225bc622427f0d682ba6688a56c9e40d73595cdb3ae8b2561616dad4bb1423",
-      "sha256": "d2225bc622427f0d682ba6688a56c9e40d73595cdb3ae8b2561616dad4bb1423",
-      "bytes": 713,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/ControllerForm.resx",
       "sourceSha256": "48d63a61132402c6de482ff5d9a930c2d9b29ec9f4189af75fe8647cbd827961",
       "sha256": "48d63a61132402c6de482ff5d9a930c2d9b29ec9f4189af75fe8647cbd827961",
       "bytes": 5324,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/MenuContributionImpl.cs",
-      "sourceSha256": "500a7a722e72902af39f05429cc6e7dc713682f163045743d8e493b3b2206bbb",
-      "sha256": "500a7a722e72902af39f05429cc6e7dc713682f163045743d8e493b3b2206bbb",
-      "bytes": 717,
       "normalization": "none",
       "expandedSha256": null
     }

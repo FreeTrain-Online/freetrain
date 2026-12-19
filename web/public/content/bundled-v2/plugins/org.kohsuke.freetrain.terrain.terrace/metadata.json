@@ -33,14 +33,6 @@
       "expandedSha256": "c2f11a9575b867a0d5ac4c2c7c828cadb98a71596f9ac265a5fad7068c44fd82"
     },
     {
-      "path": "trunk/plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceContributionImpl.cs",
-      "sourceSha256": "ee41a65d4b6ea0704f88f7e27aae07f7d4ee1cee6e85904446a1807ede1d594e",
-      "sha256": "ee41a65d4b6ea0704f88f7e27aae07f7d4ee1cee6e85904446a1807ede1d594e",
-      "bytes": 759,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
       "path": "trunk/plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceController.resx",
       "sourceSha256": "d9309abdb0de4a261b07f8326dbdd2d12cd4a52da37ea93ddee62a1d1e888529",
       "sha256": "d9309abdb0de4a261b07f8326dbdd2d12cd4a52da37ea93ddee62a1d1e888529",

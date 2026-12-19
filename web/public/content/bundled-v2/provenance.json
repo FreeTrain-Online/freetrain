@@ -9,7 +9,7 @@
     "engineVersion": "2.1.1.12"
   },
   "attributionPolicy": "Plugin namespace and declared credits are source evidence; individual image authorship is unverified unless explicitly credited.",
-  "sourceIndexSha256": "0fc974de5bf5aa0b8b0e7f13965af66b6950754e54beece878796091ead20bb1",
+  "sourceIndexSha256": "3e092dc9491b628890ffb94b7bbfbc718d31e0459cc5b360dae2cfb24edf2b5e",
   "assets": [
     {
       "path": "trunk/core/res/Arrows.bmp",
@@ -15142,32 +15142,32 @@
     {
       "pluginId": "SpeedLimit",
       "url": "/content/bundled-v2/plugins/SpeedLimit/metadata.json",
-      "sha256": "b214f87822b46b05a0b7b21a3e1fad1ace8bd3761c263b3feb17fcfa6ae856f5"
+      "sha256": "33fefd864526f3bf5b975ed2e96c46e0590b3edea1ec8a83c8bae31dda954d2c"
     },
     {
       "pluginId": "foobarbazer.Mountain2",
       "url": "/content/bundled-v2/plugins/foobarbazer.Mountain2/metadata.json",
-      "sha256": "9f1cdba0143d82677d1304b8f1aade65308b4e09ecd57671d157b9fafe4e3457"
+      "sha256": "117fb60ae2b910751b9521c1f9b3a1a14886bc38f9ddf1a011f351eacfbc0d17"
     },
     {
       "pluginId": "jp.co.tripod.chiname.financial.bank",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.financial.bank/metadata.json",
-      "sha256": "c1fc21522784fc816e2a51cdf10fbfd4e928d0a77a43f67ad105f4f9b30251cd"
+      "sha256": "9fbd96737495a56e2c2ff40abec349aeddd49ddc7eb7b8d27f7d30a870bcee3b"
     },
     {
       "pluginId": "jp.co.tripod.chiname.financial.stockmarket",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.financial.stockmarket/metadata.json",
-      "sha256": "7614d2ea930b00846f2b0ac24b4be012ec5b218cfed032bf692952263fac80a8"
+      "sha256": "2f117c626b9234bf6109b68737f37d2f54f9ee54bac93af3551a4960733c4141"
     },
     {
       "pluginId": "jp.co.tripod.chiname.lib",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib/metadata.json",
-      "sha256": "7c9687d08fba8b9f63b32b33bd372ccd2629bc00f8d6d95bb46af52db7b60801"
+      "sha256": "737aa4a912d0133e53a7c4afd2ce2f9da0bdebc7460d4e259310da2f6d55e00b"
     },
     {
       "pluginId": "jp.co.tripod.chiname.lib.fence",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.fence/metadata.json",
-      "sha256": "71b355061101b5c4c78f06287c29d190dad4fc26bb7f348b2f8daf9f14a1035b"
+      "sha256": "fc714af38d3a156bafa90bc91145c4c34a4b8c9c06766601302938bf848e89a9"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.c477",
@@ -15177,12 +15177,12 @@
     {
       "pluginId": "jp.co.tripod.chiname.lib.generic",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.generic/metadata.json",
-      "sha256": "70f7631b7db8d73b81ef9d4a66ecf93d14210ca010e44580eeb00944321ed241"
+      "sha256": "85d58cc8cfca5492bded7a556d5fbb6fc2974e1e18b070295c12816c077035e7"
     },
     {
       "pluginId": "jp.co.tripod.chiname.lib.halfvoxel",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.halfvoxel/metadata.json",
-      "sha256": "c1a805ea5721d4897ed1bffda65b361fa7e05c68d1213c55d1ae1406359db74a"
+      "sha256": "5a710c998d15d8884c5849d69180055663de2d21b9a9b66d94fcdec4ddd20325"
     },
     {
       "pluginId": "jp.co.tripod.chiname.structure.hv.oldhouse",
@@ -15192,7 +15192,7 @@
     {
       "pluginId": "jp.sourceforge.freetrain-exav.plugin.tools.stationlist",
       "url": "/content/bundled-v2/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/metadata.json",
-      "sha256": "9e13597bc6a49040fba27be693e11eeaba5ca1fd9c5f8bbafeffb94513d2b781"
+      "sha256": "1c52ae64b4d720b82b1b8f89c943bd747076e9ff23156ab5f455be36af7c1973"
     },
     {
       "pluginId": "online.freetrain.road.cars",
@@ -15202,7 +15202,7 @@
     {
       "pluginId": "org.kohsuke.freetrain.land.477",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.land.477/metadata.json",
-      "sha256": "5da8bf69636111982d264f36fbfbba3e8d31cbed376fdaffad538ec5f88e2e80"
+      "sha256": "b4b2f7c2f79c0ce95836ef3ed7b3ded29374ef20bc5f391bbcdeac9e98331ea7"
     },
     {
       "pluginId": "org.kohsuke.freetrain.land.bulldoze",
@@ -15212,7 +15212,7 @@
     {
       "pluginId": "org.kohsuke.freetrain.land.creek.eikichiya",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.land.creek.eikichiya/metadata.json",
-      "sha256": "e9217dea554101e2becd87c5be10201036b713c752ef824aec6d1bc649501a6c"
+      "sha256": "71e4f3bb5301fc7861eecd591d6cdf789b68a600ce6ca0eab305b63b6f0ddb61"
     },
     {
       "pluginId": "org.kohsuke.freetrain.land.farmland",
@@ -15222,12 +15222,12 @@
     {
       "pluginId": "org.kohsuke.freetrain.land.forest",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.land.forest/metadata.json",
-      "sha256": "b3fc82bb4f65c199cad885e71d9497f23bb955a60a561e27a6c810a8210f1ce2"
+      "sha256": "736566b01f12d0f6238d4d996cda57ed0d3cc38985df9894ad8e2af94218906c"
     },
     {
       "pluginId": "org.kohsuke.freetrain.land.ricefield",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.land.ricefield/metadata.json",
-      "sha256": "1be2a3f25b677e4cad98994a36d5a0a74a36c49ae87fd0aa216cf7fd0a516d27"
+      "sha256": "ebbca455e691e695c7abf9b8ca910a7421adf022d14701d8a17d087fc13cc4fa"
     },
     {
       "pluginId": "org.kohsuke.freetrain.music",
@@ -15247,17 +15247,17 @@
     {
       "pluginId": "org.kohsuke.freetrain.rail.electricPole",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.rail.electricPole/metadata.json",
-      "sha256": "6bd53f1e6a844578468cd3b6c346442ee48fb6d6c13d8a54405aba2e6f772c35"
+      "sha256": "faf3a1a7344db811e97164d060b5326ab567a8c2d8529a8568abad3ef982a0be"
     },
     {
       "pluginId": "org.kohsuke.freetrain.rail.garage",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.rail.garage/metadata.json",
-      "sha256": "924d3ef24163f15c759940db1560314c8a71f1c89799e97cc7cd40c784fef90c"
+      "sha256": "44dd9f719e36c8a19fd848d683c2921b22dc20f2350783ab47366b251b6aadd0"
     },
     {
       "pluginId": "org.kohsuke.freetrain.rail.signal",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.rail.signal/metadata.json",
-      "sha256": "e52b63a9fbf7daa90aaa7f009773ce612101c4ce4ca2afda1b103083ee725945"
+      "sha256": "d0beb359ca86912631f80d4e33ae873f3efbea09b1ac5c90f206c987697ae285"
     },
     {
       "pluginId": "org.kohsuke.freetrain.road.dh",
@@ -15277,7 +15277,7 @@
     {
       "pluginId": "org.kohsuke.freetrain.soccerStadium",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.soccerStadium/metadata.json",
-      "sha256": "8f84748d98f863b741447f7e184627691d629b44ca6e546f6628ecaf5e5ad7ae"
+      "sha256": "02f819c708015f7a005a2c441406b6d46f9b9f68019fc0dfc2a65b3d5a8a3582"
     },
     {
       "pluginId": "org.kohsuke.freetrain.station",
@@ -15377,17 +15377,17 @@
     {
       "pluginId": "org.kohsuke.freetrain.tc.manual",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.tc.manual/metadata.json",
-      "sha256": "8493ae9043b44c3da16ed8c0ce184face4a17b6a355bc1e60595af11e9bfafdf"
+      "sha256": "cf6beccafca2bfeb1e2c831dabb93f591d3c4758522a5597bdf3180eeef0063a"
     },
     {
       "pluginId": "org.kohsuke.freetrain.tc.tat",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.tc.tat/metadata.json",
-      "sha256": "d6e3e6bcd3d55d89d6b49b7751d523419fa0aef243d1fdadeefd835ef352e4a8"
+      "sha256": "947da9a0b0d20f25408e1300a8c92f82cd2372ebebc6ba8f9227fcccee282ae0"
     },
     {
       "pluginId": "org.kohsuke.freetrain.terrain.terrace",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.terrain.terrace/metadata.json",
-      "sha256": "6b4224097d8840c17eb13f92674f1c9efddd6d5a84696eb8a73200f24ae486e2"
+      "sha256": "fd3bcf21c528ceb1e7961932f01a6ae65939af23506d70f158667076648fc790"
     },
     {
       "pluginId": "org.kohsuke.freetrain.tools.lvinspect",
@@ -15397,7 +15397,7 @@
     {
       "pluginId": "org.kohsuke.freetrain.tools.terrainloader",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.tools.terrainloader/metadata.json",
-      "sha256": "310540a8dba1dff0ba78c83e02005b37e855b60d6ae13c60a50c6ab71fea5ac4"
+      "sha256": "015312d83d6e67446de1d90ef14736502a7a9ae40203844fabe2be173c79f9fa"
     },
     {
       "pluginId": "org.kohsuke.freetrain.trains",
@@ -15407,7 +15407,7 @@
     {
       "pluginId": "org.kohsuke.freetrain.trains.colorTest",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.trains.colorTest/metadata.json",
-      "sha256": "611b45524c87de3aba20b9aa55f928982a01c8068bb0a17db98a87b1a0bfbfdd"
+      "sha256": "5510dfdb3bd4590dfefd23facc979be8f2e83433203959a630f89711f5ebac85"
     }
   ],
   "contributions": [

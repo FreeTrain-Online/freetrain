@@ -71,22 +71,6 @@
       "bytes": 5324,
       "normalization": "none",
       "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/src/ElectricPoleContribution.cs",
-      "sourceSha256": "3840f1b27b04a4c1bea77caa0f96b35b48c9d91c47152eb41af5eef8a762d57f",
-      "sha256": "3840f1b27b04a4c1bea77caa0f96b35b48c9d91c47152eb41af5eef8a762d57f",
-      "bytes": 2628,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs",
-      "sourceSha256": "802596b91b51e5345c616e0251f05c45f4a3c4f36c8762cd8b1c5522bd12049c",
-      "sha256": "802596b91b51e5345c616e0251f05c45f4a3c4f36c8762cd8b1c5522bd12049c",
-      "bytes": 1185,
-      "normalization": "none",
-      "expandedSha256": null
     }
   ],
   "contributions": [

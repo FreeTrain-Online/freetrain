@@ -9,14 +9,16 @@ input/output roots and are never discovered by the default preparation command.
 `source-index.json` records every original Git-blob SHA-256 and the prepared
 manifest SHA-256 separately. These hashes are historical audit evidence; normal
 builds take each maintained `plugin.xml` as input and check generated outputs.
-The 468 selected files include all 56 manifests, 238 loose media files,
+The 387 selected files include all 56 manifests, 238 loose media files,
 reviewed auxiliary resources and four notices. Manifest encoding is normalized
 to UTF-8 and expanded under EXAV-ENC-001; all declarations compare exactly with P0's
 review. Each bundled plugin lives at `../plugins/<id>/` with one inert,
 expanded UTF-8 `plugin.xml`. Original Git-blob hashes remain in the index;
 original manifest bytes can be checked against the pinned ExAV archive commit.
-`source/` retains non-plugin source bytes, including inert
-desktop `.resx` resources for future review. Selected C# and native source files are inert hashed recipe evidence; none is compiled or activated by preparation. No legacy DLL is loaded.
+`source/` retains non-plugin inputs, including desktop `.resx` resources.
+The 81 selected C# source copies were removed after the feature parity port;
+review records retain their historical paths and hashes. The remaining native
+source is inert and no legacy DLL is loaded.
 
 `review.json` selects the recipes, qualified implementation bindings, source
 exclusions, picture registrations, dependencies, translations and diagnostics

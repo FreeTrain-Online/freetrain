@@ -58,14 +58,6 @@
       "expandedSha256": "7aa24d6a77079e60017f903120c591e08991c06159fef90b7aff49ed86c7cee8"
     },
     {
-      "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/src/ForestBuilder.cs",
-      "sourceSha256": "0d3a23712cd6b5d3d5b112af3001570f6a6b671b1e41d12560146c44503f1e5d",
-      "sha256": "0d3a23712cd6b5d3d5b112af3001570f6a6b671b1e41d12560146c44503f1e5d",
-      "bytes": 6343,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_buna.AUT.bmp",
       "sourceSha256": "02ccf8edf201db67e49800c8d32075d1e757155a89cffa7acd01966b43e7ce34",
       "sha256": "02ccf8edf201db67e49800c8d32075d1e757155a89cffa7acd01966b43e7ce34",

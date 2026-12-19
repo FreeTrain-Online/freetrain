@@ -31,14 +31,6 @@
       "bytes": 636,
       "normalization": "EXAV-ENC-001",
       "expandedSha256": "9a7159a87fd29cdca0bfd52f39cba02966f221ffdadabce9950e5bc2c87af8df"
-    },
-    {
-      "path": "trunk/plugins/org.kohsuke.freetrain.rail.garage/src/TrainGarage.cs",
-      "sourceSha256": "1505ec0b2283f13116a7b5276e859235389f5c11c67344fb76eee7e259578c76",
-      "sha256": "1505ec0b2283f13116a7b5276e859235389f5c11c67344fb76eee7e259578c76",
-      "bytes": 5747,
-      "normalization": "none",
-      "expandedSha256": null
     }
   ],
   "contributions": [

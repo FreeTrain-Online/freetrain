@@ -41,38 +41,6 @@
       "expandedSha256": null
     },
     {
-      "path": "trunk/plugins/SpeedLimit/MenuContributionImpl.cs",
-      "sourceSha256": "768befbc233c36900bd4f608718e0b7d3e43957ee5d7395299d3f98eba771feb",
-      "sha256": "768befbc233c36900bd4f608718e0b7d3e43957ee5d7395299d3f98eba771feb",
-      "bytes": 1903,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/SpeedLimit/SpeedLimitRailRoadController.resx",
-      "sourceSha256": "031312dd30d0f17bd38db27eb7353672d378567347c872461d281ef158c70b5a",
-      "sha256": "031312dd30d0f17bd38db27eb7353672d378567347c872461d281ef158c70b5a",
-      "bytes": 5814,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/SpeedLimit/SpeedLimitSlopeController.resx",
-      "sourceSha256": "1911a862401341a820ddf7ac6cb47fab2511598160ac18f35f79d39a00beacb4",
-      "sha256": "1911a862401341a820ddf7ac6cb47fab2511598160ac18f35f79d39a00beacb4",
-      "bytes": 6518,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/SpeedLimit/app.config",
-      "sourceSha256": "bc22384394191e57727bee7136fffd077ce8b44b15e3696f2d0e4d2910620048",
-      "sha256": "bc22384394191e57727bee7136fffd077ce8b44b15e3696f2d0e4d2910620048",
-      "bytes": 120,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
       "path": "trunk/plugins/SpeedLimit/plugin.xml",
       "sourceSha256": "065d8e62d98b00022d11f9d25e97cfc41e15fa17d4a65f4fb61da36e6d8f8e21",
       "sha256": "bc504b0c46b82c11f39c579067fadfb99b5de367b7e835f12efafb85fb994917",

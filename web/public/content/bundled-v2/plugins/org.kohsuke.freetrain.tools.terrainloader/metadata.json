@@ -31,14 +31,6 @@
       "bytes": 5513,
       "normalization": "none",
       "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/org.kohsuke.freetrain.tools.terrainloader/src/PluginImpl.cs",
-      "sourceSha256": "2a34df8f451587e5d10456786cdeef0dc1d2ae2026e8e8bf76cdbddb2d26c229",
-      "sha256": "2a34df8f451587e5d10456786cdeef0dc1d2ae2026e8e8bf76cdbddb2d26c229",
-      "bytes": 829,
-      "normalization": "none",
-      "expandedSha256": null
     }
   ],
   "contributions": [

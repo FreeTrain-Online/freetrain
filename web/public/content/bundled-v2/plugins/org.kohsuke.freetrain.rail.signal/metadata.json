@@ -41,30 +41,6 @@
       "expandedSha256": "193ca79f1a9366023dc9198eaae8a98d3ca4f6587fa98050eb48a505c8a36a98"
     },
     {
-      "path": "trunk/plugins/org.kohsuke.freetrain.rail.signal/src/MenuContributionImpl.cs",
-      "sourceSha256": "3cdefa5a0d01f79af577027690ac777ba399f515c8de0934e70598aa514586b0",
-      "sha256": "3cdefa5a0d01f79af577027690ac777ba399f515c8de0934e70598aa514586b0",
-      "bytes": 704,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/org.kohsuke.freetrain.rail.signal/src/RailSignalContribution.cs",
-      "sourceSha256": "ab5abac8f359966a3ee3a5b9b1e07c6f8b5921b3206f9a1751c320d3f7c3555d",
-      "sha256": "ab5abac8f359966a3ee3a5b9b1e07c6f8b5921b3206f9a1751c320d3f7c3555d",
-      "bytes": 1532,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/org.kohsuke.freetrain.rail.signal/src/RailSignalContributionFactory.cs",
-      "sourceSha256": "ca2bb0aaa5278b0b9da058dad2f683cef849e202b18474b28b3fba379a59bd69",
-      "sha256": "ca2bb0aaa5278b0b9da058dad2f683cef849e202b18474b28b3fba379a59bd69",
-      "bytes": 431,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail.signal/src/SignalRailController.resx",
       "sourceSha256": "f2d6e597dbfc21c0dd1d8eda78389821c3bdb5f03b2625f7306302bc4d6fed77",
       "sha256": "f2d6e597dbfc21c0dd1d8eda78389821c3bdb5f03b2625f7306302bc4d6fed77",

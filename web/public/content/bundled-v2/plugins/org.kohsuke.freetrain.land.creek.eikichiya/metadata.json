@@ -39,14 +39,6 @@
       "bytes": 848,
       "normalization": "EXAV-ENC-001",
       "expandedSha256": "491c4698c778099c5c5bb84dd69e9d768acad7ea814c47d1926142838cf6210d"
-    },
-    {
-      "path": "trunk/plugins/org.kohsuke.freetrain.land.creek.eikichiya/src/CreekBuilder.cs",
-      "sourceSha256": "11899a310810c3d2da68e820cdd5b67934e67da09b457fb1df60e11a61bdba60",
-      "sha256": "11899a310810c3d2da68e820cdd5b67934e67da09b457fb1df60e11a61bdba60",
-      "bytes": 5372,
-      "normalization": "none",
-      "expandedSha256": null
     }
   ],
   "contributions": [

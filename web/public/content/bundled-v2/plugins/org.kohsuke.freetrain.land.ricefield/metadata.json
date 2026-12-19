@@ -55,14 +55,6 @@
       "bytes": 30776,
       "normalization": "none",
       "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/org.kohsuke.freetrain.land.ricefield/src/RiceFieldBuilder.cs",
-      "sourceSha256": "d3ddca4df204e7ed6d1ccf074b1fe3472e9cf420ec24cecd607caab33f83ab12",
-      "sha256": "d3ddca4df204e7ed6d1ccf074b1fe3472e9cf420ec24cecd607caab33f83ab12",
-      "bytes": 4342,
-      "normalization": "none",
-      "expandedSha256": null
     }
   ],
   "contributions": [

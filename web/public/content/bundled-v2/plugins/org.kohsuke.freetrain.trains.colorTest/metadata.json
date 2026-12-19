@@ -25,26 +25,10 @@
       "expandedSha256": "10295798bafe2acbe19cc3cca9b7e4bd732da9deecb218f4e0c45f0f5dd1fda4"
     },
     {
-      "path": "trunk/plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigCommand.cs",
-      "sourceSha256": "fd5003fbb320cf295a0a585ddf2bb710ce01827372195b8381371ed91be1356c",
-      "sha256": "fd5003fbb320cf295a0a585ddf2bb710ce01827372195b8381371ed91be1356c",
-      "bytes": 923,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
       "path": "trunk/plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigDialog.resx",
       "sourceSha256": "7528fadaabdbbe84c58316fcaac32f75aee33b95b4c4cce0e7312216cb63b0ed",
       "sha256": "7528fadaabdbbe84c58316fcaac32f75aee33b95b4c4cce0e7312216cb63b0ed",
       "bytes": 5517,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorTestTrainCar.cs",
-      "sourceSha256": "f739ec46cd033c793d5c94c6970bea253e3f3cc5600f0ec660b465cc0cc64c56",
-      "sha256": "f739ec46cd033c793d5c94c6970bea253e3f3cc5600f0ec660b465cc0cc64c56",
-      "bytes": 629,
       "normalization": "none",
       "expandedSha256": null
     }

@@ -25,26 +25,10 @@
       "expandedSha256": "c33a829c4da5e5a81fc45923b904ba238b01a1e130db36ff979ee0d68ac7ebf8"
     },
     {
-      "path": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/src/ContributionImpl.cs",
-      "sourceSha256": "7bd5894d60595554d09d8d63174e62db768aec43a1523f4854694995534bec69",
-      "sha256": "7bd5894d60595554d09d8d63174e62db768aec43a1523f4854694995534bec69",
-      "bytes": 598,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
       "path": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/src/StadiumPropertyDialog.resx",
       "sourceSha256": "031312dd30d0f17bd38db27eb7353672d378567347c872461d281ef158c70b5a",
       "sha256": "031312dd30d0f17bd38db27eb7353672d378567347c872461d281ef158c70b5a",
       "bytes": 5814,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/src/StructureContributionImpl.cs",
-      "sourceSha256": "81bb5eba7c2ead7f34a0290717d67507940efce052590746fdafbcb9a431bb5b",
-      "sha256": "81bb5eba7c2ead7f34a0290717d67507940efce052590746fdafbcb9a431bb5b",
-      "bytes": 1124,
       "normalization": "none",
       "expandedSha256": null
     },

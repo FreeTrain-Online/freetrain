@@ -79,14 +79,6 @@
       "bytes": 5814,
       "normalization": "none",
       "expandedSha256": null
-    },
-    {
-      "path": "trunk/plugins/org.kohsuke.freetrain.tc.tat/src/TATTrainControllerPlugIn.cs",
-      "sourceSha256": "29f054f5de9847bf833e18e9992e789fca35cde4c75c22919afa472efcb41762",
-      "sha256": "29f054f5de9847bf833e18e9992e789fca35cde4c75c22919afa472efcb41762",
-      "bytes": 893,
-      "normalization": "none",
-      "expandedSha256": null
     }
   ],
   "contributions": [

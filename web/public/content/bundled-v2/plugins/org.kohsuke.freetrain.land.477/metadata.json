@@ -89,14 +89,6 @@
       "expandedSha256": "4eec1f4758bdc5fed81e10cb9cd78cec2113b001732ee71b282b3008b3722901"
     },
     {
-      "path": "trunk/plugins/org.kohsuke.freetrain.land.477/src/VinylHouseBuilder.cs",
-      "sourceSha256": "7a9ad6755368ac44960c453b5bfc41a561e640b03f59a04c13d6d08481ac192c",
-      "sha256": "7a9ad6755368ac44960c453b5bfc41a561e640b03f59a04c13d6d08481ac192c",
-      "bytes": 4065,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.477/vinylhouse.bmp",
       "sourceSha256": "7f708e68b5ef227de1a02b6345c4c67b03de3f7528682ad550bf60f8d665c4e2",
       "sha256": "7f708e68b5ef227de1a02b6345c4c67b03de3f7528682ad550bf60f8d665c4e2",

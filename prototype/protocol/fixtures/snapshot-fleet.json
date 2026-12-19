@@ -21,7 +21,7 @@
     {
       "id": "exav-stable-bundled",
       "version": "2",
-      "catalogHash": "99c296779ee8327b9fe4ab83fa03c44d66a2d27fa907965582398321c7a93c63"
+      "catalogHash": "0b1419275696c67d670e2a4cdfae1a2528065894b70e62a7148ba05cac54f700"
     }
   ],
   "entities": [
@@ -486,7 +486,7 @@
           "definition": {
             "packId": "exav-stable-bundled",
             "version": "2",
-            "catalogHash": "99c296779ee8327b9fe4ab83fa03c44d66a2d27fa907965582398321c7a93c63",
+            "catalogHash": "0b1419275696c67d670e2a4cdfae1a2528065894b70e62a7148ba05cac54f700",
             "contributionId": "{3983B298-ADB1-4905-94E5-03B7AAE5A221}"
           },
           "groupId": "16",
@@ -558,7 +558,7 @@
           "definition": {
             "packId": "exav-stable-bundled",
             "version": "2",
-            "catalogHash": "99c296779ee8327b9fe4ab83fa03c44d66a2d27fa907965582398321c7a93c63",
+            "catalogHash": "0b1419275696c67d670e2a4cdfae1a2528065894b70e62a7148ba05cac54f700",
             "contributionId": "{F3604C61-D0D5-4c9c-ADD6-405610FA6250}"
           },
           "groupId": "11",
@@ -639,7 +639,7 @@
           "provider": {
             "packId": "exav-stable-bundled",
             "version": "2",
-            "catalogHash": "99c296779ee8327b9fe4ab83fa03c44d66a2d27fa907965582398321c7a93c63",
+            "catalogHash": "0b1419275696c67d670e2a4cdfae1a2528065894b70e62a7148ba05cac54f700",
             "contributionId": "{94B1F62C-E9B0-4669-80E8-6C65D803DFE5}"
           },
           "harbors": []
@@ -652,7 +652,7 @@
           "provider": {
             "packId": "exav-stable-bundled",
             "version": "2",
-            "catalogHash": "99c296779ee8327b9fe4ab83fa03c44d66a2d27fa907965582398321c7a93c63",
+            "catalogHash": "0b1419275696c67d670e2a4cdfae1a2528065894b70e62a7148ba05cac54f700",
             "contributionId": "{94B1F62C-E9B0-4669-80E8-6C65D803DFE5}"
           },
           "harbors": [

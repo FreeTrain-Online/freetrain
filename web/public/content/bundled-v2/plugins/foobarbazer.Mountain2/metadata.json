@@ -25,14 +25,6 @@
       "expandedSha256": "6ac661b072beda2f49bc51ef2968556cdbbc2b6a0dff625ecb880e88a0218213"
     },
     {
-      "path": "trunk/plugins/foobarbazer.Mountain2/src/Mountain2Contribution.cs",
-      "sourceSha256": "f1f345e06ed294c7763c55752650e377f120832417e4af95e642de8ab2574df4",
-      "sha256": "f1f345e06ed294c7763c55752650e377f120832417e4af95e642de8ab2574df4",
-      "bytes": 653,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
       "path": "trunk/plugins/foobarbazer.Mountain2/src/Mountain2Controller.resx",
       "sourceSha256": "aa1584101aec4fa22eb3e360658cf0283f8041bcff5cd1eea1551c2db4cc5140",
       "sha256": "aa1584101aec4fa22eb3e360658cf0283f8041bcff5cd1eea1551c2db4cc5140",

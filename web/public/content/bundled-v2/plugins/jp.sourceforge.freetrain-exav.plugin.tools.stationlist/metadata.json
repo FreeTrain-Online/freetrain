@@ -49,14 +49,6 @@
       "expandedSha256": "0d2ccccba87ef434b31feec429eeb9b1baa2adfbf9ee041e82ddb51ac7f16850"
     },
     {
-      "path": "trunk/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/src/StationList.cs",
-      "sourceSha256": "0fdf7168fe6b11d7f1c79f429896d5555f38766d2e357303cea206c91e09221c",
-      "sha256": "0fdf7168fe6b11d7f1c79f429896d5555f38766d2e357303cea206c91e09221c",
-      "bytes": 8342,
-      "normalization": "none",
-      "expandedSha256": null
-    },
-    {
       "path": "trunk/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/src/StationList.resx",
       "sourceSha256": "031312dd30d0f17bd38db27eb7353672d378567347c872461d281ef158c70b5a",
       "sha256": "031312dd30d0f17bd38db27eb7353672d378567347c872461d281ef158c70b5a",
