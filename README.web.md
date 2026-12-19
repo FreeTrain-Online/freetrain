@@ -787,7 +787,7 @@ See [plugin authoring](doc/plugin-authoring.md) and
 [P2-02 attribution, rendering and acceptance limits](doc/web-parity-recipes.md).
 
 Default builds and Docker need no Python, archive checkout, historical
-`core/`/`attic/plugins/` trees, or optional repository.
+`attic/core/`/`attic/plugins/` trees, or optional repository.
 
 The regression-only synthetic rail world retains its distinct pack and Save 10 identity.
 Historical demo/regression PNGs, variants, masks and notices in `web/public/assets/prototype/`

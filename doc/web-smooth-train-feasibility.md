@@ -53,7 +53,7 @@ fast pace and the fastest stock will still have few visible frames per voxel.
 
 ## Historical clock settings
 
-Both the repository's original FreeTrain [MainWindow](../core/framework/MainWindow.cs)
+Both the repository's original FreeTrain [MainWindow](../attic/core/framework/MainWindow.cs)
 and pinned ExAV `883cf7d:trunk/core/framework/MainWindow.cs` expose Pause plus
 four running settings:
 

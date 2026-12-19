@@ -96,8 +96,8 @@ def main():
     for d, index in [('north',0),('east',4),('south',0),('west',4)]:
         crop('train-'+d,resolve(train,'train.bmp'),index*32,0,32,32,9)
     # Source effect slices, displayed only in the labeled client-side visual sample.
-    crop('fence', ROOT/'core/res/ConstructionFence.bmp',0,0,32,32,16)
-    crop('slope', ROOT/'core/res/ugslope.bmp',0,0,32,32,0)
+    crop('fence', ROOT/'attic/core/res/ConstructionFence.bmp',0,0,32,32,16)
+    crop('slope', ROOT/'attic/core/res/ugslope.bmp',0,0,32,32,0)
     write(META, (json.dumps(dict(version=1,baseline='1f755ca',sprites=sprites,sources=sources),ensure_ascii=False,indent=2)+'\n').encode('utf-8'))
     print(f'Imported {len(sprites)} sprites from {len(sources)} source images')
 if __name__ == '__main__': main()
