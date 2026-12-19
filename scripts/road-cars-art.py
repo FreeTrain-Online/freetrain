@@ -56,51 +56,51 @@ def lamps(front, back, half, head, tail):
     Each lamp sits at a corner and stands just proud of its face, so the depth
     test draws it over the body; head and tail are (z0, z1) bands.
     """
-    corners = ((-half, -half + .06), (half - .06, half))
+    corners = ((-half, -half + .05), (half - .05, half))
     return ([(front - .02, front + .01, a, b, *head, HEADLIGHT) for a, b in corners]
             + [(back - .01, back + .02, a, b, *tail, TAIL) for a, b in corners])
 
 def sedan():
-    return [(-.36, .36, -.17, .17, 0, 1.5, CHASSIS), (-.36, .36, -.17, .17, 1.5, 4, BODY),
-            (-.16, .14, -.15, .15, 4, 6.5, GLASS), (-.15, .13, -.13, .13, 6.5, 7, ROOF),
-            *lamps(.36, -.36, .17, (2.5, 3.5), (2.5, 3.5))]
+    return [(-.32, .32, -.13, .13, 0, .8, CHASSIS), (-.32, .32, -.13, .13, .8, 2.3, BODY),
+            (-.15, .11, -.12, .12, 2.3, 3.8, GLASS), (-.13, .09, -.10, .10, 3.8, 4.2, ROOF),
+            *lamps(.32, -.32, .13, (1.2, 2.1), (1.2, 2.1))]
 
 def kei():
-    return [(-.26, .26, -.15, .15, 0, 1.5, CHASSIS), (-.26, .26, -.15, .15, 1.5, 4, BODY),
-            (-.16, .17, -.14, .14, 4, 7.5, GLASS), (-.15, .16, -.13, .13, 7.5, 8, ROOF),
-            *lamps(.26, -.26, .15, (2.5, 3.5), (2.5, 3.5))]
+    return [(-.24, .24, -.12, .12, 0, .8, CHASSIS), (-.24, .24, -.12, .12, .8, 2.3, BODY),
+            (-.18, .12, -.11, .11, 2.3, 3.8, GLASS), (-.16, .10, -.09, .09, 3.8, 4.2, ROOF),
+            *lamps(.24, -.24, .12, (1.2, 2.1), (1.2, 2.1))]
 
 def wagon():
-    return [(-.36, .36, -.17, .17, 0, 1.5, CHASSIS), (-.36, .36, -.17, .17, 1.5, 4, BODY),
-            (-.34, .14, -.15, .15, 4, 6.5, GLASS), (-.33, .13, -.13, .13, 6.5, 7, ROOF),
-            *lamps(.36, -.36, .17, (2.5, 3.5), (2.5, 3.5))]
+    return [(-.33, .33, -.13, .13, 0, .8, CHASSIS), (-.33, .33, -.13, .13, .8, 2.4, BODY),
+            (-.31, .11, -.12, .12, 2.4, 4.0, GLASS), (-.29, .09, -.10, .10, 4.0, 4.4, ROOF),
+            *lamps(.33, -.33, .13, (1.2, 2.1), (1.2, 2.1))]
 
 def minivan():
-    return [(-.34, .34, -.17, .17, 0, 1.5, CHASSIS), (-.34, .34, -.17, .17, 1.5, 5, BODY),
-            (-.33, .32, -.16, .16, 5, 8, GLASS), (-.33, .31, -.15, .15, 8, 9, ROOF),
-            *lamps(.34, -.34, .17, (2.5, 3.5), (3, 4))]
+    return [(-.31, .31, -.13, .13, 0, .8, CHASSIS), (-.31, .31, -.13, .13, .8, 2.6, BODY),
+            (-.30, .28, -.12, .12, 2.6, 4.5, GLASS), (-.28, .25, -.10, .10, 4.5, 5.0, ROOF),
+            *lamps(.31, -.31, .13, (1.3, 2.2), (1.5, 2.4))]
 
 def pickup():
-    return [(-.36, .36, -.16, .16, 0, 1.5, CHASSIS), (.08, .36, -.16, .16, 1.5, 4, BODY),
-            (.10, .30, -.15, .15, 4, 7, GLASS), (.10, .29, -.14, .14, 7, 7.5, ROOF),
-            (-.36, .06, -.16, .16, 1.5, 3, BED), (-.36, .06, -.16, .16, 3, 3.5, CREAM),
-            *lamps(.36, -.36, .16, (2.5, 3.5), (2, 3))]
+    return [(-.32, .32, -.125, .125, 0, .8, CHASSIS), (.08, .32, -.125, .125, .8, 2.5, BODY),
+            (.09, .28, -.115, .115, 2.5, 4.2, GLASS), (.09, .26, -.10, .10, 4.2, 4.6, ROOF),
+            (-.32, .06, -.125, .125, .8, 1.8, BED), (-.32, .06, -.125, .125, 1.8, 2.2, CREAM),
+            *lamps(.32, -.32, .125, (1.2, 2.1), (1.0, 1.9))]
 
 def box_truck():
-    return [(-.44, .44, -.18, .18, 0, 2, CHASSIS), (.20, .44, -.18, .18, 2, 5, BODY),
-            (.22, .40, -.17, .17, 5, 9, GLASS), (.22, .39, -.16, .16, 9, 9.5, ROOF),
-            (-.44, .18, -.18, .18, 2, 12, CARGO),
-            *lamps(.44, -.44, .18, (2.5, 3.5), (3, 4))]
+    return [(-.39, .39, -.14, .14, 0, 1.0, CHASSIS), (.18, .39, -.14, .14, 1.0, 2.8, BODY),
+            (.20, .36, -.13, .13, 2.8, 4.6, GLASS), (.20, .34, -.11, .11, 4.6, 5.0, ROOF),
+            (-.39, .16, -.14, .14, 1.2, 6.6, CARGO),
+            *lamps(.39, -.39, .14, (1.4, 2.3), (1.4, 2.3))]
 
 def bus():
     # Kept close to the minivan's height. The front carries a tall windshield
     # above the headlights; the rear is a cream panel with a small window, so
     # the heading reads at a glance from either end.
-    return [(-.46, .46, -.18, .18, 0, 1.5, CHASSIS), (-.46, .38, -.18, .18, 1.5, 4, BODY),
-            (.38, .46, -.18, .18, 1.5, 3.5, BODY), (.38, .46, -.18, .18, 3.5, 7.5, WINDSHIELD),
-            (-.38, .36, -.18, .18, 4, 7.5, GLASS), (.36, .38, -.18, .18, 4, 7.5, BODY),
-            (-.46, -.38, -.18, .18, 4, 7.5, CREAM), (-.47, -.44, -.11, .11, 5, 7, GLASS),
-            (-.46, .46, -.18, .18, 7.5, 9.5, CREAM), *lamps(.46, -.46, .18, (2, 3), (2, 3))]
+    return [(-.42, .42, -.14, .14, 0, .8, CHASSIS), (-.42, .34, -.14, .14, .8, 2.5, BODY),
+            (.34, .42, -.14, .14, .8, 2.1, BODY), (.34, .42, -.14, .14, 2.1, 4.7, WINDSHIELD),
+            (-.34, .32, -.14, .14, 2.5, 4.7, GLASS), (.32, .34, -.14, .14, 2.5, 4.7, BODY),
+            (-.42, -.34, -.14, .14, 2.5, 4.7, CREAM), (-.43, -.40, -.08, .08, 3.0, 4.4, GLASS),
+            (-.42, .42, -.14, .14, 4.7, 5.8, CREAM), *lamps(.42, -.42, .14, (1.1, 2.0), (1.1, 2.0))]
 
 # (key, Japanese source-style name, English name, model). Each sprite offset is
 # the smallest multiple of 4 that keeps every variant inside its cell.
@@ -198,21 +198,23 @@ def identity(vehicle, variant):
 def manifest(origins):
     def colour(c):
         return ','.join(str(v) for v in c)
+    en_suffix = {'front': 'facing right', 'back': 'facing left',
+                 'front*': 'facing right, other lane', 'back*': 'facing left, other lane'}
     lines = ['<?xml version="1.0" encoding="utf-8"?>', '<plug-in>',
-             '  <!-- The name, concept and part of the logic come from DummyCar by C477@2両目',
-             '       (jp.co.tripod.chiname.lib DummyCars, and the jp.co.tripod.chiname.road.cars',
-             '       set). The sprites (cars.png) are novel, drawn for FreeTrain Online.',
-             '       名前・概念・ロジックの一部は C477@2両目 氏の DummyCar に由来します。',
-             '       スプライト (cars.png) は FreeTrain Online のための新規作成です。 -->',
-             '  <title>自動車</title>',
-             '  <author>FreeTrain Online contributors←C477@2両目</author>',
+             '  <title>Cars</title>',
+             '  <author>FreeTrain Online contributors</author>',
              '  <homepage>https://github.com/FreeTrain-Online/freetrain</homepage>',
              '  <contribution type="picture" id="{5D0E3F0C-8C55-5B0E-9A4E-2C1A7E6D3B10}">',
              '    <picture src="cars.png" />', '  </contribution>']
-    for (key, ja, _, _), (y, offset) in zip(VEHICLES, origins):
+    ja_texts = ['      <text field="title" source="Cars">自動車</text>',
+                '      <text field="author" source="FreeTrain Online contributors">FreeTrain Onlineの貢献者</text>']
+    for (key, ja, en, _), (y, offset) in zip(VEHICLES, origins):
         for suffix, variant, _, _, x in VARIANTS:
-            lines += [f'  <contribution type="DummyCar" id="{identity(key, variant)}">',
-                      f'    <name>{ja}({suffix[0]}){suffix[1:]}</name>',
+            cid = identity(key, variant)
+            en_name = f'{en} ({en_suffix[variant]})'
+            ja_name = f'{ja}({suffix[0]}){suffix[1:]}'
+            lines += [f'  <contribution type="DummyCar" id="{cid}">',
+                      f'    <name>{en_name}</name>',
                       f'    <sprite origin="{x},{y}" offset="{offset}">',
                       '      <picture ref="{5D0E3F0C-8C55-5B0E-9A4E-2C1A7E6D3B10}" />', '      <variations>']
             for mapping in COLOURS:
@@ -222,8 +224,10 @@ def manifest(origins):
                 lines.append('        <colorVariation><spriteType name="colorMapped">')
                 lines += [f'          <map from="{colour(s)}" to="{colour(t)}" />' for s, t in zip(RAMP, mapping)]
                 lines.append('        </spriteType></colorVariation>')
-            lines += ['      </variations>', '    </sprite>', '  </contribution>']
-    lines.append('</plug-in>')
+            lines += ['      </variations>', '    </sprite>', '    <category byid="81"/>', '  </contribution>']
+            ja_texts.append(f'      <text contribution="{cid}" field="name" source="{en_name}">{ja_name}</text>')
+    lines += ['  <localizations schemaVersion="1" sourceLocale="en">', '    <locale lang="ja">',
+              *ja_texts, '    </locale>', '  </localizations>', '</plug-in>']
     return ('\n'.join(lines) + '\n').encode('utf-8')
 
 
