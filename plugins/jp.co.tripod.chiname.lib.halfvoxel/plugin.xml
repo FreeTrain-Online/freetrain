@@ -10,7 +10,7 @@
 	</contribution>
 	
 	<contribution type="ColorLibrary" id="{COLORLIB-HIGHLIGHT}">
-		<name>ハイライト</name>
+		<name>Highlight</name>
 		<element color="0,0,0" />
 	</contribution>
 
@@ -32,6 +32,7 @@
     <locale lang="ja">
       <text field="title" source="Half-voxel Structures">半ボクセル建築</text>
       <text field="author" source="C477@2-ryome">C477@2両目</text>
+      <text contribution="{COLORLIB-HIGHLIGHT}" field="name" source="Highlight">ハイライト</text>
     </locale>
   </localizations>
 </plugin>

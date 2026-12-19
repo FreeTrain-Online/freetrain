@@ -33,7 +33,7 @@ public sealed class LegacySyntheticFixtureTests
 
     private static readonly Lazy<LegacyContributionCatalog> baseOnly = new(() =>
     {
-        using var stream = typeof(PreparedContentCatalog).Assembly.GetManifestResourceStream("BundledCatalog")!;
+        using var stream = File.OpenRead(PreparedContentCatalog.BundledPack.CatalogPath);
         return LegacyContributionCatalog.Create(LegacyContributionCatalog.FromCatalog(PreparedContentCatalog.BundledPackId,
             JsonDocument.Parse(stream).RootElement.Clone()));
     });

@@ -505,7 +505,6 @@ export interface Track {
 export interface RequiredPack {
   id: string;
   version: string;
-  catalogHash: string;
 }
 export interface SpatialEntity {
   id: EntityId;
@@ -837,7 +836,6 @@ export interface FleetTrain {
 export interface ContentBinding {
   packId: string;
   version: string;
-  catalogHash: string;
   contributionId: string;
 }
 export interface FleetCar {

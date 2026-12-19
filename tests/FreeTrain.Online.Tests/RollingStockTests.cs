@@ -18,7 +18,7 @@ public class RollingStockTests
     static StockTrain Train(string id) => RollingStockCatalog.Bundled.Trains.Single(t => t.Binding.ContributionId == id);
     static JsonNode Catalog()
     {
-        using var stream = typeof(PreparedContentCatalog).Assembly.GetManifestResourceStream("BundledCatalog")!;
+        using var stream = File.OpenRead(PreparedContentCatalog.BundledPack.CatalogPath);
         return JsonNode.Parse(stream)!;
     }
     static RollingStockCatalog Read(JsonNode node)
@@ -50,9 +50,8 @@ public class RollingStockTests
             var id = row.GetProperty("input").GetProperty("recipe").GetString()!;
             Assert.Equal(id, registry.ResolveCar(new(catalog.PackId, id, id)).Reference.RecipeId);
         }
-        Assert.True(registry.Matches([new(catalog.PackId, catalog.Version, catalog.CatalogHash)]));
-        Assert.False(registry.Matches([new(catalog.PackId, catalog.Version, new string('0', 64))]));
-        Assert.Throws<ArgumentException>(() => registry.ResolveTrain(Train(Ft1).Binding with { CatalogHash = new string('0', 64) }));
+        Assert.True(registry.Matches([new(catalog.PackId, catalog.Version)]));
+        Assert.False(registry.Matches([new(catalog.PackId, "1")]));
         Assert.Throws<ArgumentException>(() => registry.ResolveTrain(Train(Ft1).Binding with { Version = "1" }));
         Assert.Throws<ArgumentException>(() => registry.ResolveCar(new(catalog.PackId, "test-car", "test-car")));
         Assert.Throws<ArgumentException>(() => registry.ResolveCar(registry.Cars[0].Reference with { RecipeId = Ft1 }));
@@ -108,7 +107,7 @@ public class RollingStockTests
     [InlineData("1", true, 1)] [InlineData("5", true, 5)] [InlineData("2147483647", true, int.MaxValue)]
     public void Numeric_native_speed_is_positive_int32_without_clamping(string speed, bool valid, int expected)
     {
-        var c = Catalog(); Field(c, Ft1, "speed")["text"] = speed;
+        var c = Catalog(); Definition(c, Ft1)["speed"] = speed;
         var r = Read(c);
         if (valid) Assert.Equal(expected, r.Trains.Single(t => t.Binding.ContributionId == Ft1).MinutesPerVoxel);
         else Assert.Contains(r.Diagnostics, d => d.Binding.ContributionId == Ft1 && d.English.Length > 0 && d.Japanese.Length > 0);
@@ -125,11 +124,11 @@ public class RollingStockTests
         var recipe = c["renderRecipes"]!.AsArray().Single(r => r!["id"]!.GetValue<string>() == FtCar)!;
         switch (mutation)
         {
-            case "missing-car": Child(Field(c, Ft1, "composition"), "body")["attributes"]!["carRef"] = "absent"; break;
-            case "wrong-car-type": Child(Field(c, Ft1, "composition"), "body")["attributes"]!["carRef"] = Raicho; break;
-            case "reverse-cycle": Field(c, Raicho + "-t", "base")["attributes"]!["carRef"] = Raicho + "-t"; break;
-            case "capacity-mismatch": Field(c, FtCar, "capacity")["text"] = "133"; break;
-            case "negative-capacity": Field(c, FtCar, "capacity")["text"] = "-1"; break;
+            case "missing-car": Definition(c, Ft1)["bodyCarRef"] = "absent"; break;
+            case "wrong-car-type": Definition(c, Ft1)["bodyCarRef"] = Raicho; break;
+            case "reverse-cycle": Definition(c, Raicho + "-t")["baseCarRef"] = Raicho + "-t"; break;
+            case "capacity-mismatch": Definition(c, FtCar)["capacity"] = 133; break;
+            case "negative-capacity": Definition(c, FtCar)["capacity"] = -1; break;
             case "unported-class": Definition(c, FtCar)["implementation"]!["name"] = "untrusted.Class"; break;
             case "bad-frame": recipe["status"] = "source-diagnostic"; break;
             case "missing-angle": recipe["frames"]!.AsArray().RemoveAt(0); break;
@@ -146,13 +145,13 @@ public class RollingStockTests
     {
         var c = Catalog(); var d = Definition(c, Ft1);
         d["implementation"]!["name"] = "freetrain.contributions.train.PatternTrainImpl";
-        Field(c, Ft1, "price")["text"] = "1000";
-        var e = d["declaration"]!; var children = e["children"]!.AsArray(); children.Remove(Child(e, "composition"));
-        var config = Node("config"); var items = config["children"]!.AsArray();
-        items.Add(Node("car", "", ("char", "A"), ("ref", Raicho + "-h")));
-        items.Add(Node("car", "", ("char", "B"), ("ref", FtCar)));
-        items.Add(Node("composition", " A B\nB A ")); items.Add(Node("composition", "B"));
-        children.Add(config); return c;
+        d["price"] = 1000;
+        d["patterns"] = JsonSerializer.SerializeToNode(new Dictionary<string, string[]>
+        {
+            ["4"] = [Raicho + "-h", FtCar, FtCar, Raicho + "-h"],
+            ["1"] = [FtCar]
+        });
+        return c;
     }
 
     [Fact]
@@ -171,23 +170,23 @@ public class RollingStockTests
     [InlineData("duplicate-length")] [InlineData("unknown-symbol")] [InlineData("too-long")]
     public void Invalid_patterns_are_diagnosed_as_whole_definitions(string problem)
     {
-        var c = PatternCatalog(); var config = Field(c, Ft1, "config");
-        if (problem == "duplicate-length") config["children"]!.AsArray().Add(Node("composition", "AAAA"));
-        else if (problem == "unknown-symbol") config["children"]![0]!["attributes"]!["char"] = "C";
-        if (problem == "too-long") config["children"]!.AsArray().Add(Node("composition", new string('A', 101)));
-        Assert.Contains(Read(c).Diagnostics, d => d.Binding.ContributionId == Ft1);
+        var c = PatternCatalog(); var d = Definition(c, Ft1);
+        if (problem == "duplicate-length") d["patterns"]!["4_dup"] = JsonSerializer.SerializeToNode(new[] { FtCar, FtCar, FtCar, FtCar });
+        else if (problem == "unknown-symbol") d["patterns"]!["1"] = JsonSerializer.SerializeToNode(new[] { "missing-car" });
+        if (problem == "too-long") d["patterns"]!["101"] = JsonSerializer.SerializeToNode(Enumerable.Repeat(FtCar, 101).ToArray());
+        Assert.Contains(Read(c).Diagnostics, x => x.Binding.ContributionId == Ft1);
     }
 
     [Fact]
     public void Source_seated_fallback_clamp_and_checked_aggregate_width_are_retained()
     {
-        var c = Catalog(); Field(c, FtCar, "seatedcapacity")["text"] = "-1";
+        var c = Catalog(); Definition(c, FtCar)["seatedcapacity"] = -1;
         c["renderRecipes"]!.AsArray().Single(r => r!["id"]!.GetValue<string>() == FtCar)!["fields"]!["seatedcapacity"] = "-1";
-        Field(c, Ft1, "amenity")["text"] = "999";
+        Definition(c, Ft1)["amenity"] = 999;
         var t = Read(c).Trains.Single(t => t.Binding.ContributionId == Ft1);
         Assert.Equal(200, t.Amenity); Assert.Equal(264, t.Create(2).SeatedCapacity); Assert.Equal(264, t.Create(2).PackedCapacity);
         var car = new StockCar(new("synthetic", "car", "car"), StockCarHandler.Symmetric, int.MaxValue, 0);
-        Assert.Throws<ArgumentException>(() => new StockTrain(new("synthetic", "1", "hash", "train"), new("C", "T", "N", "A", "D"),
+        Assert.Throws<ArgumentException>(() => new StockTrain(new("synthetic", "1", "train"), new("C", "T", "N", "A", "D"),
             1, 1, 1, 1, 0, null, car, null)); // even one packed car overflows
     }
 
@@ -206,7 +205,7 @@ public class RollingStockTests
     public void Pure_resale_valuation_consumes_independent_p5_anniversary_and_null_date_literals()
     {
         var car = new StockCar(new("synthetic", "car", "car"), StockCarHandler.Symmetric, 0, 0);
-        var train = new StockTrain(new("synthetic", "1", "hash", "train"), new("C", "T", "N", "A", "D"),
+        var train = new StockTrain(new("synthetic", "1", "train"), new("C", "T", "N", "A", "D"),
             1_000_001, 1, 1, 100, 0, null, car, null);
         using var fixtures = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Spatial/train-fixtures.json")));
         foreach (var row in fixtures.RootElement.GetProperty("groups").GetProperty("sales").GetProperty("cases").EnumerateArray())

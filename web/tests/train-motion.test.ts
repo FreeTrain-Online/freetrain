@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import {trainTurnScene} from './helpers/train-turn-scene.ts';
 import {trainSlopeScene} from './helpers/train-slope-scene.ts';
 import assert from 'node:assert/strict';
@@ -8,7 +9,7 @@ import {trainSceneFixture} from './helpers/train-scene.ts';
 import {validSnapshot} from '../src/lib/world-identity.ts';
 import type {Snapshot,TrainMotionPose,TrainMotionStep} from '../src/generated/contracts.ts';
 import type {RenderCatalog} from '../src/lib/content-recipes.ts';
-const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+const catalog=bundledCatalog() as RenderCatalog;
 const source=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-fleet.json',import.meta.url))) as Snapshot;
 const stock=catalog.renderRecipes.find(r=>r.handler==='train-composition')!;
 function initial() {const s=trainSceneFixture(source,catalog,stock);s.paused=false;s.playbackRate=.125;s.trainMotion={sequence:'0',reset:false,steps:[]};return s;}

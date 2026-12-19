@@ -52,7 +52,7 @@ public class TerrainPersistenceTests
         switch (mutation)
         {
             case "missingPack": node["requiredPacks"] = new JsonArray(); break;
-            case "wrongHash": node["requiredPacks"]![0]!["catalogHash"] = new string('0', 64); break;
+            case "wrongHash": node["requiredPacks"]![0]!["version"] = "999"; break;
             case "extraPack": node["requiredPacks"]!.AsArray().Add(node["requiredPacks"]![0]!.DeepClone()); break;
             case "definition": node["packedTerrain"]!["definitions"]![0]!["packId"] = "missing"; break;
             case "nullCell": node["packedTerrain"]!["cells"] = null; break;
@@ -218,7 +218,7 @@ public class TerrainPersistenceTests
     [Fact]
     public async Task Missing_pack_checkpoint_is_discarded_and_replaced_on_shutdown()
     {
-        var node = JsonNode.Parse(SaveCodec.Write(Scene()))!; node["requiredPacks"]![0]!["catalogHash"] = new string('f', 64);
+        var node = JsonNode.Parse(SaveCodec.Write(Scene()))!; node["requiredPacks"]![0]!["version"] = "999";
         var rejected = Bytes(node); var directory = Path.Combine(Path.GetTempPath(), "freetrain-terrain-pack-" + Guid.NewGuid());
         try
         {

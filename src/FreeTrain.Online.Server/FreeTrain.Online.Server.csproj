@@ -11,12 +11,9 @@
     <ProjectReference Include="../FreeTrain.Online.Plugins.ManualController/FreeTrain.Online.Plugins.ManualController.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="../../scripts/prepare-optional-content.py;../../scripts/prepare-bundled-content.py;../../scripts/content_bitmap.py;../../scripts/content_xml.py;../../scripts/content_recipes.py;../../scripts/content_stock_market.py" Link="PluginPreparation/scripts/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="../FreeTrain.Online.Content/bundled-v2.json" Link="PluginPreparation/bundled-v2.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="../../plugins/**/*.png" Exclude="../../plugins/online.freetrain.road.cars/**/*.png" Link="PluginPreparation/bundled-v2/source/trunk/plugins/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="../../content/bundled-v2/source/trunk/core/**/*.bmp" Link="PluginPreparation/bundled-v2/source/trunk/core/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <!-- Port-original plugin art (STRETCH-ROAD-CARS), read beside bundled-v2 by prepare-optional-content.py. -->
-    <Content Include="../../plugins/online.freetrain.road.cars/**/*.png" Link="PluginPreparation/original/plugins/online.freetrain.road.cars/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Authored core engine tables/resources and bundled plugin set; compiled into content-keyed cache at startup. -->
+    <Content Include="../../content/core/**/*" Link="CoreContent/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../plugins/**/*" Link="plugins/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="../../doc/notices/StbImageSharp/*.txt" Link="Notices/StbImageSharp/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

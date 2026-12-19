@@ -87,7 +87,7 @@ public sealed partial class SessionHost
             {
                 if(command.ControllerId!=0 || command.ExpectedRevision!=0 || command.Harbors!=null || command.Location!=null || command.Provider is not {} p)
                     return "invalidInput";
-                var binding=new ContentBinding(p.PackId,p.Version,p.CatalogHash,p.ContributionId);
+                var binding=new ContentBinding(p.PackId,p.Version,p.ContributionId);
                 var provider=f.Profile.Providers.SingleOrDefault(p=>p.Binding==binding);
                 if(provider==null)return "operationUnavailable";
                 rows=rows.Add(new(nextId,0,command.Name.Trim(),provider.Kind,binding));nextId=checked(nextId+1);

@@ -440,7 +440,7 @@ public class EconomyContinuationTests(ITestOutputHelper output)
     internal static byte[] Invalid(string kind, byte[] good) => kind switch
     {
         "corrupt" => good.AsSpan(0, good.Length / 2).ToArray(),
-        "pack" => Edit(good, n => n["requiredPacks"]![0]!["catalogHash"] = new string('0', 64)),
+        "pack" => Edit(good, n => n["requiredPacks"]![0]!["version"] = "999"),
         "format" => Edit(good, n => n["mixed"]!["economy"]!["format"] = 2),
         "deposit-timer" => Edit(good, n => n["mixed"]!["economy"]!["bank"]!["deposits"]![0]!["dueCallback"]!["handlerId"] = "economy/bank/deposit/99/due"),
         "stadium-host" => Edit(good, n => n["mixed"]!["economy"]!["stadiums"]![0]!["ownerId"] = "999999"),

@@ -63,9 +63,10 @@ test('P6-20 selected forwarding bell plays once on gesture-enabled EN/JA peers; 
   expect((await peer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer,'ja');
   await upload();await depart();for(const p of pages)expect(await plays(p)).toEqual([]); // gesture gate consumes, never queues
   await enable(0);await enable(1);
-  const catalog=await(await page.request.get('/content/bundled-v2/catalog.json')).json();
+  const contentIdx=await(await page.request.get('/api/content')).json();
+  const catalog=await(await page.request.get(contentIdx.bundled.catalogUrl)).json();
   const bell=seed.mixed.stationGraph.platforms[0].bell,contribution=catalog.contributions.find((c:any)=>c.id===bell.contributionId);
-  const href=contribution.declaration.children.find((c:any)=>c.tag==='sound').attributes.href;
+  const href=contribution.soundHref;
   const path=contribution.sourcePath.slice(0,contribution.sourcePath.lastIndexOf('/')+1)+href;
   const selected=catalog.assets.find((a:any)=>a.path===path).native.url;
   await upload();const command=await depart();

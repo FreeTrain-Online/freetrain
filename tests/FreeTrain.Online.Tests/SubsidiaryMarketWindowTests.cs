@@ -38,7 +38,7 @@ public class SubsidiaryMarketWindowTests
     // market; funds are the default initial cash.
     internal static MixedSessionState Fixture(int seed)
     {
-        var fixedDef=Profile.Structures.First(d=>d.Kind==CityStructureKind.Fixed && d.SizeX==1 && d.SizeY==1 && d.MinimumHeight==1);
+        var fixedDef=Profile.Structures.First(d=>d.Kind==CityStructureKind.Fixed && d.SizeX==1 && d.SizeY==1 && d.MinimumHeight==1 && !d.ComputerCannotBuild && d.Population!=null);
         var variable=Profile.Structures.First(d=>d.Kind==CityStructureKind.Variable && d.SizeX==1 && d.SizeY==1);
         var half=Profile.Structures.First(d=>d.Kind==CityStructureKind.Half);
         var specs=new (long Id, CityStructureDefinition D, Location At, bool Owned, long Land, long Due)[] {

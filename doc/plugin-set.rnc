@@ -1,0 +1,38 @@
+# RELAX NG Compact schema for FreeTrain Online plugin set manifests (plugin-set.xml).
+# Kept in sync with src/FreeTrain.Online.Content/Loader/PluginXmlParser.cs by
+# tests/FreeTrain.Online.Tests/PluginSchemaSyncTests.cs.
+
+datatypes xsd = "http://www.w3.org/2001/XMLSchema-datatypes"
+
+start = pluginSet
+
+pluginSet =
+  element plugin-set {
+    attribute schemaVersion { "1" },
+    attribute id { setId },
+    attribute version { nonEmptyText },
+    element plugins {
+      attribute root { nonEmptyText },
+      attribute discovery { "immediate-children" }
+    },
+    element exclude {
+      attribute plugin { nonEmptyText },
+      attribute reason { nonEmptyText }
+    }*,
+    element credits {
+      attribute defaultLocale { bcp47Tag },
+      element locale {
+        attribute lang { bcp47Tag },
+        element button { nonEmptyText },
+        element title { nonEmptyText },
+        element text { nonEmptyText }
+      }+
+    },
+    element notice {
+      attribute path { nonEmptyText }
+    }+
+  }
+
+setId = xsd:token { pattern = "[a-z0-9][a-z0-9._-]{0,95}" }
+bcp47Tag = xsd:token { pattern = "[a-z]{2,3}(-[A-Za-z0-9]{2,8})*" }
+nonEmptyText = xsd:string { minLength = "1" }

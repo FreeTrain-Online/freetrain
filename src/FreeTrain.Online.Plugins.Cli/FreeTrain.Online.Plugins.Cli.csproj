@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>freetrain-plugins</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../FreeTrain.Online.Content/FreeTrain.Online.Content.csproj" />
+  </ItemGroup>
+</Project>

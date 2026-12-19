@@ -77,7 +77,7 @@ public class MixedPersistenceTests
         var bytes=Fixture;var node=JsonNode.Parse(bytes)!;var mixed=node["mixed"]!;
         switch(change){
             case "pack":node["requiredPacks"]![0]!["id"]="missing";break;
-            case "hash":node["requiredPacks"]![0]!["catalogHash"]=new string('0',64);break;
+            case "hash":node["requiredPacks"]![0]!["version"]="999";break;
             case "content":node["contentVersion"]="missing";break;
             case "ruleset":node["ruleset"]="missing";break;
             case "version":node["saveVersion"]=7;break;
@@ -176,8 +176,8 @@ public class MixedPersistenceTests
     [Fact]
     public void Generated_browser_bindings_match_every_registered_exact_state_handler()
     {
-        using var document=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Spatial/railway-profile.json")));
-        var root=document.RootElement;var profile=RailwayProfiles.Bundled;
+        using var document=JsonDocument.Parse(File.ReadAllBytes(PreparedContentCatalog.BundledPack.ProfilesPath));
+        var root=document.RootElement.GetProperty("railwayProfile");var profile=RailwayProfiles.Bundled;
         Assert.Equal(RailwayProfile.Ruleset,root.GetProperty("ruleset").GetString());
         var bindings=root.GetProperty("bindings").EnumerateArray().ToArray();Assert.Equal(profile.Bindings.Length,bindings.Length);
         foreach(var actual in profile.Bindings){

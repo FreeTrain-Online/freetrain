@@ -1,3 +1,4 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import { readFileSync } from 'node:fs';
 import type { Position, RailwayPreview, Snapshot } from '../../src/generated/contracts.ts';
 import { assertSaveBytes } from './assertions.ts';
@@ -212,7 +213,7 @@ test('P7-23 the front and rear gates preserve fractional train pixels and picks'
   await page.route('**/__tests/train-rendering.js', route => route.fulfill({ contentType: 'text/javascript', body: harness }));
   await page.goto('/');
   await ready(page);
-  const catalog = JSON.parse(readFileSync('public/content/bundled-v2/catalog.json', 'utf8'));
+  const catalog = bundledCatalog();
   const { foreground, background } = await page.evaluate(async catalog => {
     const { crossingPassPixels } = await import('/__tests/train-rendering.js');
     return crossingPassPixels(catalog);

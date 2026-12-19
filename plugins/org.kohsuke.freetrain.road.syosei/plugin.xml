@@ -6,10 +6,10 @@
 
 	<contribution type="road" id="{FAF0E7F9-3BCA-49B4-9F80-D0216B2D136A}">
 		<class name="freetrain.contributions.road.StandardRoadContribution" />
-		<name>一車線道路</name>
+		<name>One-lane road</name>
 		<style name="street" sidewalk="shoulder" lanes="1" />
-		<description>一車線の道路</description>
-		<picture src="roads.png" size="32,16" offset="0" /><category byid="81"/>
+		<description>Single-lane road.</description>
+		<picture src="roads.png" size="32,16" offset="0" /><category byid="81" />
 
 
 
@@ -18,6 +18,8 @@
     <locale lang="ja">
       <text field="title" source="Roads">道路</text>
       <text field="author" source="Syosei">鐘声さん</text>
+      <text contribution="{FAF0E7F9-3BCA-49B4-9F80-D0216B2D136A}" field="name" source="One-lane road">一車線道路</text>
+      <text contribution="{FAF0E7F9-3BCA-49B4-9F80-D0216B2D136A}" field="description" source="Single-lane road.">一車線の道路</text>
     </locale>
   </localizations>
 </plug-in>

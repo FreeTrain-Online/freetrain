@@ -253,9 +253,9 @@
         {#if result.packs.length}
           <ul class="save-diagnosis-packs" aria-label={text.aboutRequiredContent}>
             {#each result.packs as p}
-              <li data-pack={p.pack.id} data-status={p.status}><span class="pack-id">{p.pack.id} {p.pack.version}</span> <span class="hash">{p.pack.catalogHash}</span>:
+              <li data-pack={p.pack.id} data-status={p.status}><span class="pack-id">{p.pack.id} {p.pack.version}</span>:
                 {p.status === 'installed' ? text.saveDiagnosisPackInstalled : p.status === 'missing' ? text.saveDiagnosisPackMissing
-                  : p.status === 'otherVersion' ? text.saveDiagnosisPackOtherVersion.replace('{installed}', p.installed.map(q => q.version).join(', ')) : text.saveDiagnosisPackOtherCatalog}</li>
+                  : text.saveDiagnosisPackOtherVersion.replace('{installed}', p.installed.map(q => q.version).join(', '))}</li>
             {/each}
           </ul>
         {/if}
@@ -289,7 +289,6 @@
   .save-diagnosis dt { flex: 0 0 auto; max-width: 40%; }
   .save-diagnosis dd { flex: 1 1 0; margin: 0; min-width: 0; overflow-wrap: anywhere; text-align: end; }
   .save-diagnosis-packs { margin: 4px 0; padding-inline-start: 1.2em; overflow-wrap: anywhere; }
-  .hash { font-family: ui-monospace, monospace; font-size: .85em; }
   .legacy-counts { max-height: 18vh; overflow: auto; }
   .legacy-counts h3 { margin: 0; }
   .legacy-counts ul { margin-block: 4px; }

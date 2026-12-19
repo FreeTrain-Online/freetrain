@@ -1,5 +1,6 @@
 import {staticGroundArt} from './static-ground-art.ts';
-import art from '../generated/land-property-art.json' with {type:'json'};
+import {bundledProfiles} from './content-profiles.ts';
+const art = bundledProfiles.landPropertyArt;
 import type {RenderCatalog,Recipe} from './content-recipes.ts';
 export const landPropertyRecipe='system:land-property';
 const cache=new WeakMap<RenderCatalog,RenderCatalog>();

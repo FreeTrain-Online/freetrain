@@ -71,9 +71,8 @@ Deno.test('shared canonical live fixture validates, renders and picks every sour
   const read=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-canonical.json',import.meta.url))) as Snapshot;
   equal(parseMessage(JSON.stringify(read)),read);
   const {normalPorts}=await import('../src/lib/world-identity.ts');
-  const catalog=await Deno.readFile(new URL('../../src/FreeTrain.Online.Content/reference-spatial.json',import.meta.url));
-  const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',catalog))].map(b=>b.toString(16).padStart(2,'0')).join('');
-  equal(hash,read.requiredPacks[0].catalogHash);
+  equal('reference-spatial',read.requiredPacks[0].id);
+  equal('2',read.requiredPacks[0].version);
   const {MapRenderer}=await import('../src/lib/map-renderer.ts');
   const ctx=new Proxy({}, {get:()=>()=>{}}),canvas={width:1280,height:900,dataset:{},getContext:()=>ctx} as unknown as HTMLCanvasElement;
   const renderer=new MapRenderer(canvas,new Map()),space=mapSpace(read.map),camera={...space.center({x:31,y:32,z:0}),zoom:1};

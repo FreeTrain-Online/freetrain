@@ -1,9 +1,10 @@
+import { bundledCatalog, bundledProfilesData } from '../helpers/prepared-content.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync} from 'node:fs';
 import { test, expect, type Page } from './fixtures.ts';
 import {canonicalState as state,ready,closePanel,exposeMapPoint} from './browser-helpers.ts';
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const catalog=bundledCatalog();
 const save=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
 test.use({hasTouch:true});
 async function inspect(page:Page,p:any,ja:boolean){
@@ -72,7 +73,7 @@ test('P6-13 occupied lane and complete demolition reject after a moving train in
   expect((await page.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);await ready(page);
   expect((await peer.request.post('/api/access',{data:{secret:'operator-test'}})).ok()).toBe(true);await peer.goto('/');await ready(peer);
   s=await state(page);await send({kind:'editWidePlatform',query:{expectedWorldEpoch:s.worldEpoch,expectedGeometryRevision:s.terrain.geometryRevision,expectedMinute:s.tick,expectedContentVersion:s.contentVersion,action:'place',position:{x:25,y:25,z:2},direction:2,length:4,secondLane:true,platformId:'0',expectedPlatformRevision:'0'},expectedCost:'2000000'});
-  const stock=JSON.parse(readFileSync('src/generated/fleet-profile.json','utf8')).trains[0];s=await state(page);
+  const stock=bundledProfilesData().fleetProfile.trains[0];s=await state(page);
   await send({kind:'tradeFleet',query:{expectedWorldEpoch:s.worldEpoch,expectedRevision:s.revision,expectedMinute:s.tick,expectedContentVersion:s.contentVersion,action:'buy',definition:stock.binding,length:1,quantity:1,trainId:'0'},expectedPrice:String(stock.pricePerCar)});
   for(const reverse of [false,true])for(const lane of [0,1]){
    const quoted=await query('removeLane',lane);expect((await preview(quoted)).legal).toBe(true);await deploy('place',reverse,lane);

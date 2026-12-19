@@ -9,7 +9,7 @@
 	</contribution>
 
 	<contribution type="land" id="{66B81CAD-8B41-416C-8624-137C2D8110F2}">
-		<group>ビニールハウス</group>
+		<group>Greenhouse</group>
 		<class name="freetrain.world.land.vinylhouse.XVinylHouseBuilder" codebase="bin/FreeTrain.VinylHouse.dll" />
 		<picture ref="{5981B3EA-5CCF-4DB2-94DC-B7EC854987D7}" offset="0" />
 		<price>200000</price>
@@ -17,11 +17,11 @@
 			<class name="freetrain.contributions.population.AgriculturalPopulation" />
 			<base>5</base>
 		</population>
-		<category byid="3001"/>
+		<category byid="3001" />
 	</contribution>
 
 	<contribution type="land" id="{4F97D7DD-749E-4B65-BF13-5733B10D8570}">
-		<group>ビニールハウス</group>
+		<group>Greenhouse</group>
 		<class name="freetrain.world.land.vinylhouse.YVinylHouseBuilder" codebase="bin/FreeTrain.VinylHouse.dll" />
 		<picture ref="{5981B3EA-5CCF-4DB2-94DC-B7EC854987D7}" offset="32" />
 		<price>200000</price>
@@ -29,7 +29,7 @@
 			<class name="freetrain.contributions.population.AgriculturalPopulation" />
 			<base>5</base>
 		</population>
-		<category byid="3001"/>
+		<category byid="3001" />
 	</contribution>
 
 
@@ -55,8 +55,8 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="30"/>
-		<category byid="0101"/>
+		<category byid="30" />
+		<category byid="0101" />
 
 
 	</contribution>
@@ -74,7 +74,7 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="3001"/>
+		<category byid="3001" />
 
 
 	</contribution>
@@ -101,8 +101,8 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="30"/>
-		<category byid="0101"/>
+		<category byid="30" />
+		<category byid="0101" />
 
 
 	</contribution>
@@ -120,7 +120,7 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="3001"/>
+		<category byid="3001" />
 
 
 	</contribution>
@@ -147,8 +147,8 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="30"/>
-		<category byid="0101"/>
+		<category byid="30" />
+		<category byid="0101" />
 
 
 	</contribution>
@@ -166,7 +166,7 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="3001"/>
+		<category byid="3001" />
 
 
 	</contribution>
@@ -184,7 +184,7 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="3001"/>
+		<category byid="3001" />
 
 
 	</contribution>
@@ -202,7 +202,7 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="3001"/>
+		<category byid="3001" />
 
 
 	</contribution>
@@ -229,8 +229,8 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="30"/>
-		<category byid="0101"/>
+		<category byid="30" />
+		<category byid="0101" />
 
 
 	</contribution>
@@ -248,7 +248,7 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="3001"/>
+		<category byid="3001" />
 
 
 	</contribution>
@@ -266,7 +266,7 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="3001"/>
+		<category byid="3001" />
 
 
 	</contribution>
@@ -284,7 +284,7 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
-		<category byid="3001"/>
+		<category byid="3001" />
 
 
 	</contribution>
@@ -305,6 +305,8 @@
       <text contribution="{DC418AA8-1D26-4B85-92DD-22938607D708}" field="name" source="Medium farmhouse">農家(中)</text>
       <text contribution="{28548323-07D9-476F-8B91-99F033FE117F}" field="name" source="Medium farmhouse">農家(中)</text>
       <text contribution="{8D849B40-605F-4807-AB0C-5708CFA8D682}" field="name" source="Medium farmhouse">農家(中)</text>
+      <text contribution="{66B81CAD-8B41-416C-8624-137C2D8110F2}" field="group" source="Greenhouse">ビニールハウス</text>
+      <text contribution="{4F97D7DD-749E-4B65-BF13-5733B10D8570}" field="group" source="Greenhouse">ビニールハウス</text>
     </locale>
   </localizations>
 </plug-in>

@@ -45,7 +45,7 @@
       onchange={e => onchoose('track', e.currentTarget.value)}>
       {#each tracks as item (item.id)}<option value={item.id}>{catalog ? musicTitle(catalog, item, locale) : item.name}</option>{/each}
     </select>
-    {#if selected}<p class="composer" data-testid="music-composer">{text.musicComposer}: {musicCredit(selected, locale)}</p>{/if}
+    {#if selected}<p class="composer" data-testid="music-composer">{text.musicComposer}: {musicCredit(selected, locale, catalog)}</p>{/if}
   </div>
   <label class="field">{text.musicVolume} <output data-testid="music-volume-value">{volumePercent}%</output>
     <input type="range" min="0" max="100" step="5" value={volumePercent} aria-label={text.musicVolume}

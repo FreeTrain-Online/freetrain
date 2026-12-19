@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 // Land value inspection heatmap: fixed band scale, overlay reuse, wire parsing and the
 // structure-free terrain scene painted while the Land value inspection panel is open.
 import assert from 'node:assert/strict';
@@ -11,7 +12,7 @@ import {parseLandValueMap} from '../src/lib/protocol.ts';
 import {messages} from '../src/lib/localization.ts';
 import type {LandValueMap} from '../src/generated/contracts.ts';
 
-const catalog=variableCityArt(JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog);
+const catalog=variableCityArt(bundledCatalog() as RenderCatalog);
 const day:Variant={season:'spring',night:false};
 const images=()=>new RecipeImageCache(async media=>{const b=Object.values(catalog.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;return {image:{} as CanvasImageSource,width:b.width,height:b.height};});
 const fixture=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/land-value-map.json',import.meta.url))) as LandValueMap;

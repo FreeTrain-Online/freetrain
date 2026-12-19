@@ -1,3 +1,4 @@
+import { bundledCatalogBytes } from './helpers/prepared-content.ts';
 import {stockMarket,stockMarketText,businessTypeName,companyName,businessTypeOf,stockMarketAvailable} from '../src/lib/stock-market-catalog.ts';
 import {sha256} from '../src/lib/content-recipes.ts';
 import mixed from '../../prototype/protocol/saves/mixed-v15.json' with {type:'json'};
@@ -5,13 +6,13 @@ import assert from 'node:assert/strict';
 const assertEquals=assert.deepEqual;
 
 async function preparedSection(){
-  const bytes=await Deno.readFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url));
+  const bytes=bundledCatalogBytes();
   return {hash:await sha256(bytes),market:JSON.parse(new TextDecoder().decode(bytes)).stockMarket};
 }
 
 Deno.test('generated stock market names match the browser catalog in manifest load order',async()=>{
-  const {hash,market}=await preparedSection();
-  assertEquals(stockMarket.binding.catalogHash,hash);
+  const {market}=await preparedSection();
+  assertEquals(stockMarket.binding,{id:'exav-stable-bundled',version:'2'});
   assertEquals(market.counts,{businessTypes:39,companies:71,events:9});
   assertEquals(stockMarket.businessTypes,market.businessTypes.map((t:{id:string;name:string})=>({id:t.id,name:t.name})));
   assertEquals(stockMarket.companies,market.companies.map((c:{id:string;name:string;type:string})=>({id:c.id,name:c.name,type:c.type})));
@@ -37,6 +38,6 @@ Deno.test('business types translate, company names romanize and changed source t
 Deno.test('stock data is available only to worlds that require the exact bundled catalog',()=>{
   const read={requiredPacks:mixed.requiredPacks} as any;
   assertEquals(stockMarketAvailable(read),true);
-  assertEquals(stockMarketAvailable({requiredPacks:[{...mixed.requiredPacks[0],catalogHash:'0'.repeat(64)}]} as any),false);
+  assertEquals(stockMarketAvailable({requiredPacks:[{...mixed.requiredPacks[0],version:'999'}]} as any),false);
   assertEquals(stockMarketAvailable({} as any),false);
 });

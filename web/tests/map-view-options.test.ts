@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 // P9-06 map view options: replays the P9-02 heightCut, pan and option fixtures through production code,
 // and the rendering/picking galleries for the cut boundary and hidden trees.
 import assert from 'node:assert/strict';
@@ -125,7 +126,7 @@ Deno.test('the hide-trees option is local, default off and falls back per field;
 
 // ---- Rendering and picking galleries --------------------------------------------------------
 
-const source = JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json', import.meta.url))) as RenderCatalog;
+const source = bundledCatalog() as RenderCatalog;
 const catalog = landPropertyArt(source), cityCatalog = variableCityArt(source);
 const cache = () => new RecipeImageCache(async media => { const b = Object.values(cityCatalog.surfaceSets).flatMap(Object.values).find(b => b.image.url === media.url)!; return { image: {} as CanvasImageSource, width: b.width, height: b.height }; });
 const day: Variant = { season: 'spring', night: false };

@@ -1,6 +1,7 @@
 import type {ReadState} from './session-client.ts';
 import {carOutgoing} from './train-renderer.ts';
-import profile from '../generated/railway-profile.json' with {type:'json'};
+import {bundledProfiles} from './content-profiles.ts';
+const profile = bundledProfiles.railwayProfile;
 import {move,offset,WorldSpace} from './map-geometry.ts';
 import {fleetRailPorts} from './fleet-state.ts';
 

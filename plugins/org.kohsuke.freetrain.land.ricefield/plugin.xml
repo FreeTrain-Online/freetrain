@@ -16,7 +16,7 @@
 
 
 	<contribution type="land" id="{8EBBA0C5-30E1-41DE-9968-019EB816BC34}">
-		<group>水田</group>
+		<group>Ricefield</group>
 		<class name="freetrain.world.land.rice.RiceFieldBuilder" codebase="bin/FreeTrain.RiceField.dll" />
 		<picture ref="{C08FF7F4-B891-4AAD-BD45-74800F62CA80}" origin="0,0" />
 		<price>1500000</price>
@@ -24,13 +24,13 @@
 			<class name="freetrain.contributions.population.AgriculturalPopulation" />
 			<base>5</base>
 		</population>
-		<category byid="3001"/>
+		<category byid="3001" />
 	</contribution>
 
 
 
 	<contribution type="land" id="{5787D011-657E-4CFA-8EDE-E0DDDE21C3F2}">
-		<group>水田</group>
+		<group>Ricefield</group>
 		<class name="freetrain.world.land.rice.RiceFieldBuilder" codebase="bin/FreeTrain.RiceField.dll" />
 		<picture ref="{C08FF7F4-B891-4AAD-BD45-74800F62CA80}" origin="0,32" />
 		<price>1500000</price>
@@ -38,12 +38,14 @@
 			<class name="freetrain.contributions.population.AgriculturalPopulation" />
 			<base>5</base>
 		</population>
-		<category byid="3001"/>
+		<category byid="3001" />
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Rice Paddies">水田</text>
       <text field="author" source="477">477さん</text>
+      <text contribution="{8EBBA0C5-30E1-41DE-9968-019EB816BC34}" field="group" source="Ricefield">水田</text>
+      <text contribution="{5787D011-657E-4CFA-8EDE-E0DDDE21C3F2}" field="group" source="Ricefield">水田</text>
     </locale>
   </localizations>
 </plug-in>

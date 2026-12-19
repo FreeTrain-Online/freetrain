@@ -1,5 +1,6 @@
 /** Stable content rendering independent of gameplay/profile activation. */
 import { failureReason, MediaLoadError, missingAssets } from './missing-assets.ts';
+import { getActiveBundledPack, type BundledPackInfo } from './content-profiles.ts';
 export type Vec3 = [number, number, number];
 export interface Media { url: string; sha256: string; bytes: number }
 export interface Frame {
@@ -27,7 +28,16 @@ export interface RenderCatalog {
   plugins?: {id:string;title?:string;author:unknown}[];
   localizations?: Record<string, {packId:string;sourceRevision:string;sourceLocale:string;locales:Record<string,Record<string,{source:string;text:string}>>}>;
   assets?: {path:string;author:unknown;credits:unknown;notices:unknown;mediaType?:string;native?:Media}[];
-  contributions?: {id:string;pluginId:string;type:string;sourcePath:string;declaration:{children:{tag:string;text:string;attributes:Record<string,string>}[]}}[];
+  contributions?: {
+    id: string; pluginId: string; type: string; sourcePath: string;
+    name?: string | null; group?: string | null; subgroup?: string | null;
+    description?: string | null; author?: string | null;
+    href?: string; soundHref?: string;
+    style?: string; sidewalk?: string; lanes?: number;
+    playerCannotBuild?: boolean; computerCannotBuild?: boolean;
+    categories?: { byid: string; hide: boolean }[];
+    declaration?: { children: { tag: string; text: string; attributes: Record<string, string> }[] };
+  }[];
   surfaceSets: Record<string,Record<string,Binding>>;
   masks: Record<string,string[]>;
 }
@@ -68,13 +78,20 @@ export function validateCatalog(c:RenderCatalog, enabled?:{id:string;version:str
   }
   return c;
 }
-export async function loadRenderCatalog(expectedHash?: string, signal?:AbortSignal):Promise<RenderCatalog> {
-  const response=await fetch(catalogURL,{signal}); if(!response.ok) throw new Error('Bundled catalog unavailable');
-  const bytes=new Uint8Array(await response.arrayBuffer());
-  const hashResponse=expectedHash ? undefined : await fetch('/content/bundled-v2/catalog.sha256',{signal});
-  if(hashResponse && !hashResponse.ok) throw new Error('Bundled catalog checksum unavailable');
-  const hash=expectedHash ?? (await hashResponse!.text()).trim();
-  if(await sha256(bytes)!==hash) throw new Error('Bundled catalog hash mismatch');
+export async function loadRenderCatalog(expectedHash?: string, signal?: AbortSignal): Promise<RenderCatalog> {
+  let bundled: BundledPackInfo | null = getActiveBundledPack();
+  if (!bundled) {
+    const indexRes = await fetch('/api/content', { signal, credentials: 'same-origin', cache: 'no-store' });
+    if (!indexRes.ok) throw new Error('Bundled content index unavailable');
+    const index = await indexRes.json() as { bundled?: BundledPackInfo };
+    if (!index.bundled) throw new Error('Bundled pack descriptor missing');
+    bundled = index.bundled;
+  }
+  const response = await fetch(bundled.catalogUrl, { signal, credentials: 'same-origin' });
+  if (!response.ok) throw new Error('Bundled catalog unavailable');
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const hash = expectedHash ?? bundled.catalogHash;
+  if (await sha256(bytes) !== hash) throw new Error('Bundled catalog hash mismatch');
   return validateCatalog(JSON.parse(new TextDecoder().decode(bytes)));
 }
 

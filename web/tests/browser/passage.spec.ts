@@ -1,3 +1,4 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import { previewResponse } from './transport-helpers.ts';
@@ -6,7 +7,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import { test, expect, type Page } from './fixtures.ts';
 import {canonicalState as state,ready,exposeMapPoint,chooseCatalog} from './browser-helpers.ts';
 test.use({hasTouch:true});
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const catalog=bundledCatalog();
 async function save(p:Page){return(await p.request.get('/api/saves/download')).body();}
 async function empty(p:Page,ja=false){const s=await state(p),r=await p.request.post('/api/worlds/empty/preview',{data:{name:'Passages',dimensions:{h:48,v:40,z:8},waterLevel:2,epoch:s.worldEpoch,revision:s.revision}}),c=await r.json();expect((await p.request.post('/api/worlds/empty/commit',{data:{id:c.id,requestHash:c.requestHash,candidateHash:c.candidateHash,epoch:s.worldEpoch,revision:s.revision}})).ok()).toBe(true);await ready(p,ja?'ja':'en');}
 async function task(p:Page,ja=false){const button=p.getByRole('button',{name:ja?'駅':'Stations',exact:true});if(await button.getAttribute('aria-pressed')!=='true')await button.click();await p.getByRole('tab',{name:ja?'連絡通路':'Passages',exact:true}).click();}

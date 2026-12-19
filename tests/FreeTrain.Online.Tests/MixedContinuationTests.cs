@@ -219,7 +219,7 @@ public class MixedContinuationTests
         var good=await Network.Value;var node=JsonNode.Parse(good)!;
         if(kind=="handler")node["mixed"]!["voxels"]!.AsArray().First(v=>v!["traffic"]?["rail"]!=null)!["traffic"]!["rail"]!["definition"]!["recipeId"]="unregistered:p4-21";
         if(kind=="pack")node["requiredPacks"]![0]!["id"]="absent:p4-21";
-        if(kind=="hash")node["requiredPacks"]![0]!["catalogHash"]=new string('0',64);
+        if(kind=="hash")node["requiredPacks"]![0]!["version"]="999";
         var bad=kind=="corrupt"?Encoding.UTF8.GetBytes("{broken"):Encoding.UTF8.GetBytes(node.ToJsonString());
         var directory=Path.Combine(Path.GetTempPath(),"mixed-recovery-"+Guid.NewGuid());Directory.CreateDirectory(directory);
         var path=Path.Combine(directory,"checkpoint.json");

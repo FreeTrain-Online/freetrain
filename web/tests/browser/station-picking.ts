@@ -1,10 +1,11 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { test, expect, type Page } from './fixtures.ts';
 import type { StationBuilding, StationPlatform } from '../../src/generated/contracts.ts';
 import { canonicalState as state, closePanel, exposeMapPoint } from './browser-helpers.ts';
 import { evidencePath } from './assertions.ts';
 import { panMapBy, projectMapPoint, renderedCamera, renderedTool } from './map-picking.ts';
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const catalog=bundledCatalog();
 
 export async function pickStationObject(page:Page,object:StationBuilding|StationPlatform,text:Record<string,string>,touch:boolean,hasController=false){return test.step("Pick the intended station or platform",async()=>{
  await closePanel(page);await page.getByRole('button',{name:text.referenceInspect,exact:true}).click();

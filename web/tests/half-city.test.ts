@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {cityScene,addCity} from './helpers/city-scene.ts';
 import {cityProfile,validCity} from '../src/lib/city-state.ts';
@@ -6,7 +7,7 @@ import {CityRenderPlan} from '../src/lib/city-renderer.ts';
 import {TerrainScene} from '../src/lib/terrain-renderer.ts';
 import {parseFixedCityPreview} from '../src/lib/protocol.ts';
 import {RecipeImageCache,type RenderCatalog} from '../src/lib/content-recipes.ts';
-const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+const catalog=bundledCatalog() as RenderCatalog;
 const definitions=cityProfile.structures.filter(d=>d.kind==='half'),variant={season:'spring',night:false} as const;
 const cache=new RecipeImageCache(async media=>{const b=Object.values(catalog.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;return {image:{} as CanvasImageSource,width:b.width,height:b.height};});
 Deno.test('all eight half definitions expose reviewed EN/JA raw art and exact side selectors',()=>{

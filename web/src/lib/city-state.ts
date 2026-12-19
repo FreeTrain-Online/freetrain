@@ -1,6 +1,7 @@
 import type { SnapshotRead as Snapshot, CityRead as City } from './live-mixed-state.ts';
 import type {Definition,MixedAction} from '../generated/contracts.ts';
-import profile from '../generated/city-profile.json' with {type:'json'};
+import {bundledProfiles} from './content-profiles.ts';
+const profile = bundledProfiles.cityProfile;
 import type {ReadState} from './session-client.ts';
 import {WorldSpace} from './map-geometry.ts';
 import {terrainById} from './terrain-state.ts';

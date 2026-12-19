@@ -136,10 +136,10 @@ public class SpatialEntityTests
     [Fact]
     public void Whole_profile_dispatch_is_exact_order_independent_and_preserves_pack_and_contribution_case()
     {
-        var a = new RequiredPackRead("a","1",new('a',64)); var b = new RequiredPackRead("b","2",new('b',64));
+        var a = new RequiredPackRead("a","1"); var b = new RequiredPackRead("b","2");
         var profile = new WorldProfile("rules","content","hv",[a,b]);
         Assert.True(profile.Matches("rules","content",[b,a]));
-        foreach(var packs in new[]{new[]{a},new[]{a,a},new[]{a,b,b},new[]{a,b with {Version="3"}},new[]{a,b with {CatalogHash=new('c',64)}}})
+        foreach(var packs in new[]{new[]{a},new[]{a,a},new[]{a,b,b},new[]{a,b with {Version="3"}}})
             Assert.False(profile.Matches("rules","content",packs));
         Assert.False(profile.Matches("Rules","content",[a,b]));Assert.False(profile.Matches("rules","Content",[a,b]));
         Assert.Null(WorldProfiles.Resolve("reference-spatial-3",ProtocolIdentity.ReferenceContent,ProtocolIdentity.ReferencePacks));
@@ -194,7 +194,7 @@ public class SpatialEntityTests
             case "wrongCase":first["definition"]!["contributionId"]="Normal-rail";break;
             case "allocator":node["spatial"]!["nextEntityId"]="1";break;
             case "numericId":first["id"]=1;break;
-            case "extraPack":node["requiredPacks"]!.AsArray().Add(new JsonObject{["id"]="unknown",["version"]="1",["catalogHash"]=new string('0',64)});break;
+            case "extraPack":node["requiredPacks"]!.AsArray().Add(new JsonObject{["id"]="unknown",["version"]="1"});break;
             case "duplicatePack":node["requiredPacks"]!.AsArray().Add(node["requiredPacks"]![0]!.DeepClone());break;
             case "nullEntity":entities[0]=null;break;
             case "nullMember":first["footprint"]![0]=null;break;

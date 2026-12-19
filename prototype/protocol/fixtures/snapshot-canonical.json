@@ -341,8 +341,7 @@
   "requiredPacks": [
     {
       "id": "reference-spatial",
-      "version": "2",
-      "catalogHash": "7dd845abcb42aa1797e5d15185881300fa98ffafcefc3e0bbbd5259559c87d82"
+      "version": "2"
     }
   ],
   "entities": [

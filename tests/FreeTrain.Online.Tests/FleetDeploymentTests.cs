@@ -287,7 +287,7 @@ public class FleetDeploymentTests
     public void Explicit_mixed_formation_preserves_named_car_types_and_all_special_rail_subtypes(bool reverse)
     {
         var w=Empty();var pack=w.Terrain.Profile.Packs[0];var source=RollingStockCatalog.Bundled.Cars.Take(3).ToImmutableArray();
-        var stock=new StockTrain(new(pack.Id,pack.Version,pack.CatalogHash,"test:mixed"),new("C","T","N","A","D"),
+        var stock=new StockTrain(new(pack.Id,pack.Version,"test:mixed"),new("C","T","N","A","D"),
             100,2,1,100,0,null,null,null,[source]);
         // Explicit test profile exercises generic pattern composition; no source catalog is changed.
         w=MixedWorld.FromTerrain(w.Profile,w.Terrain);w=w.EnableFleet(new(w.Terrain.Profile.Packs,[stock]));

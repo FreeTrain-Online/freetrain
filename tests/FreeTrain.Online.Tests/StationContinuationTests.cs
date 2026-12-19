@@ -123,7 +123,7 @@ public partial class StationYardStopTests
         var s=Scene(); Call(s); Call(s);
         var good=SaveCodec.Write(s); var node=JsonNode.Parse(good)!;
         if(kind=="definition") node["mixed"]!["stationGraph"]!["buildings"]![0]!["definition"]!["recipeId"]="missing:p6-25";
-        if(kind=="pack") node["requiredPacks"]![0]!["catalogHash"]=new string('0',64);
+        if(kind=="pack") node["requiredPacks"]![0]!["version"]="999";
         var bad=Encoding.UTF8.GetBytes(kind=="corrupt"?"{broken":node.ToJsonString());
         var directory=Path.Combine(Path.GetTempPath(),"station-recovery-"+Guid.NewGuid());
         Directory.CreateDirectory(directory);

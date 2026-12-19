@@ -64,7 +64,7 @@ public class MoneyLimitTests
     {
         // Buy a train normally, then reopen the world with cash one unit below the limit.
         using var seed = TerrainHost(); var s = seed.Snapshot(); var b = RollingStockCatalog.Bundled.Trains[0].Binding;
-        var buy = new FleetTradeQuery(s.WorldEpoch, s.Revision, s.Tick, s.ContentVersion, "buy", new(b.PackId, b.Version, b.CatalogHash, b.ContributionId), 3, 1, 0);
+        var buy = new FleetTradeQuery(s.WorldEpoch, s.Revision, s.Tick, s.ContentVersion, "buy", new(b.PackId, b.Version, b.ContributionId), 3, 1, 0);
         Assert.IsType<AcceptedMessage>(await Send(seed, new TradeFleetCommand(buy, seed.PreviewFleetTrade(buy).Price)));
         var bought = SaveCodec.ReadWorld(await Save(seed), TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!;
         var rich = new MixedSessionState(new(bought.World, new ConstructionAccounts(long.MaxValue - 1)), bought.Provenance,

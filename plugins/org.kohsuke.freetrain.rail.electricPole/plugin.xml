@@ -18,40 +18,44 @@
 
 
 	<contribution type="electricPole" id="{DDF7F835-8100-45fd-8AE7-EC498796D387}">
-		<name>両柱(1)</name>
+		<name>Double pole (1)</name>
 		<sprite>
 			<picture src="kasen1.png" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="electricPole" id="{DD7D4548-5E0E-48e4-AB6E-64A443C240F7}">
-		<name>両柱(2)</name>
+		<name>Double pole (2)</name>
 		<sprite>
 			<picture src="kasen2.png" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="electricPole" id="{86E56A60-19DF-4ba7-BFE8-ABFBDF5DFA0A}">
-		<name>片柱(1)</name>
+		<name>Single pole (1)</name>
 		<sprite>
 			<picture src="kasen3.png" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="electricPole" id="{FD1635C1-05BF-41af-9185-4891B983E2A4}">
-		<name>片柱(2)</name>
+		<name>Single pole (2)</name>
 		<sprite>
 			<picture src="kasen4.png" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Catenary Poles">架線柱</text>
       <text field="author" source="Ayase &amp; Kohsuke Kawaguchi">綾瀬さん＆川口耕介</text>
+      <text contribution="{DDF7F835-8100-45fd-8AE7-EC498796D387}" field="name" source="Double pole (1)">両柱(1)</text>
+      <text contribution="{DD7D4548-5E0E-48e4-AB6E-64A443C240F7}" field="name" source="Double pole (2)">両柱(2)</text>
+      <text contribution="{86E56A60-19DF-4ba7-BFE8-ABFBDF5DFA0A}" field="name" source="Single pole (1)">片柱(1)</text>
+      <text contribution="{FD1635C1-05BF-41af-9185-4891B983E2A4}" field="name" source="Single pole (2)">片柱(2)</text>
     </locale>
   </localizations>
 </plug-in>

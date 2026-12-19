@@ -215,8 +215,8 @@ test('a current save written with another catalog revision is analysed and loade
   await page.goto('/'); await ready(page);
   const before = await canonicalState(page);
   const text = (await (await page.request.get('/api/saves/download')).body()).toString('utf8');
-  const hash = JSON.parse(text).requiredPacks[0].catalogHash as string;
-  const old = Buffer.from(text.replaceAll(hash, '0'.repeat(63) + '1'));
+  const ver = JSON.parse(text).requiredPacks[0].version as string;
+  const old = Buffer.from(text.replaceAll(`"version":"${ver}"`, '"version":"1"'));
   await openPanel(page, 'saves');
   const input = page.getByLabel('Upload save', { exact: true });
   await expect(input).toBeEnabled();

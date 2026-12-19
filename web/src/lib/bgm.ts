@@ -99,25 +99,25 @@ export function optionalMusic(catalog: RenderCatalog, mediaRoot: string): Bundle
 }
 function catalogMusic(catalog: RenderCatalog, tracks: readonly MusicTrack[]): BundledMusic[] {
   return (catalog.contributions ?? []).filter(c => c.type === 'bgm').flatMap(c => {
-    const children = c.declaration.children;
-    const href = children.find(n => n.tag === 'href')?.text?.trim();
+    const children = c.declaration?.children;
+    const href = (c.href ?? children?.find(n => n.tag === 'href')?.text)?.trim();
     const track = tracks.find(t => t.id === c.id);
     if (!href || !track || /[\\:#?%]|(^|\/)\.\.?($|\/)/.test(href)) return [];
     const source = c.sourcePath.slice(0, c.sourcePath.lastIndexOf('/') + 1) + href;
     const asset = catalog.assets?.find(a => a.path === source);
     // The MIDI files are retained unmodified, so the prepared bytes hash equal to the source.
     if (asset?.native?.sha256 !== track.sourceSha256) return [];
-    return [{ id: c.id, pluginId: c.pluginId, name: children.find(n => n.tag === 'name')?.text ?? c.id,
-      author: children.find(n => n.tag === 'author')?.text ?? '', track }];
+    const name = c.name ?? children?.find(n => n.tag === 'name')?.text ?? c.id;
+    const author = c.author ?? children?.find(n => n.tag === 'author')?.text ?? '';
+    return [{ id: c.id, pluginId: c.pluginId, name, author, track }];
   });
 }
 export function musicTitle(catalog: RenderCatalog, item: BundledMusic, locale: string): string {
   return contentText(catalog, item, 'name', item.name, locale);
 }
-// The romanizations of the About credits (originalContributorNames); Japanese keeps the declared text.
-const romanizedComposers: Record<string, string> = { '後援者Ａさん': 'Kouensya A', '915さん': '915' };
-export function musicCredit(item: BundledMusic, locale: string): string {
-  return matchLocale(locale, ['ja', 'en']) === 'en' ? romanizedComposers[item.author] ?? item.author : item.author;
+export function musicCredit(item: BundledMusic, locale: string, catalog?: RenderCatalog): string {
+  if (catalog) return contentText(catalog, item, 'author', item.author, locale);
+  return item.author;
 }
 
 /** `resting` is Ambient's silence between pieces. */

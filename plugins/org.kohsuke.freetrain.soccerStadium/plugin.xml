@@ -5,7 +5,7 @@
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
 	<contribution type="specialStructure" id="{458C17B4-9426-4060-97B5-9A7090664175}">
-		<class name="freetrain.world.soccerstadium.ContributionImpl" codebase="bin/FreeTrain.SoccerStadium.dll" /><category byid="82"/>
+		<class name="freetrain.world.soccerstadium.ContributionImpl" codebase="bin/FreeTrain.SoccerStadium.dll" /><category byid="82" />
 
 	</contribution>
 
@@ -30,13 +30,14 @@
 	</contribution>
 
 	<contribution type="accountGenre" id="{2669F15B-66F2-4c77-8A48-1A20783EB9F5}">
-		<name>サッカーチーム</name>
+		<name>Soccer team</name>
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Soccer Stadium">サッカースタジアム</text>
       <text field="author" source="Premier Suki &amp; Kohsuke Kawaguchi">プレミア好きさん＆川口耕介</text>
       <text contribution="{0EB17496-838E-43c8-941F-896EAF9396AF}" field="name" source="Soccer stadium">サッカースタジアム</text>
+      <text contribution="{2669F15B-66F2-4c77-8A48-1A20783EB9F5}" field="name" source="Soccer team">サッカーチーム</text>
     </locale>
   </localizations>
 </plug-in>

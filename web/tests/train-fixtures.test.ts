@@ -1,10 +1,11 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import { instantiate, type RenderCatalog } from '../src/lib/content-recipes.ts';
 
 // Source-derived P5-02 crops, independent of prepared recipe output. World pose
 // offsets are retained for P5-09; these tests exercise the delivered P2 API only.
 const fixtures = JSON.parse(await Deno.readTextFile(new URL('../../doc/parity/train-fixtures.json', import.meta.url)));
-const catalog = JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json', import.meta.url))) as RenderCatalog;
+const catalog = bundledCatalog() as RenderCatalog;
 for (const kind of ['level', 'slope']) {
   Deno.test(`P5 independent ${kind} frames match exact bundled car recipes including reversed formations and tail wrappers`, () => {
     const rows = fixtures.groups.rendering.cases.filter((c: {input: {kind: string}}) => c.input.kind === kind);

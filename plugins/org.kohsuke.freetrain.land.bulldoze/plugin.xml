@@ -7,16 +7,17 @@
 
 
 	<contribution type="land" id="{AE43E6DB-39F0-49FE-BE18-EE3FAC248FDE}">
-		<group>ブルドーザー</group>
+		<group>Bulldozer</group>
 		<class name="freetrain.contributions.land.Bulldozer" />
 		<price>0</price>
-		<computerCannotBuild /><category byid="85"/>
+		<computerCannotBuild /><category byid="85" />
 
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Ground Leveling">地表の整地</text>
       <text field="author" source="Kohsuke Kawaguchi">川口耕介</text>
+      <text contribution="{AE43E6DB-39F0-49FE-BE18-EE3FAC248FDE}" field="group" source="Bulldozer">ブルドーザー</text>
     </locale>
   </localizations>
 </plug-in>

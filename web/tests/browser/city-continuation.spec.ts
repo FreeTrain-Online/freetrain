@@ -56,7 +56,7 @@ test('P7-31 EN owner and JA narrow observer keep the mixed city exact through ba
   });
 
   await test.step('Reject corrupt, incompatible, broken city and oversized uploads',async()=>{
-   const pack=JSON.parse(before.toString());pack.requiredPacks[0].catalogHash='0'.repeat(64);
+   const pack=JSON.parse(before.toString());pack.requiredPacks[0].version='999';
    const producer=JSON.parse(before.toString());producer.mixed.city.producers[0].ownerId='999999';
    const timer=JSON.parse(before.toString());timer.mixed.city.heatCallback.dueMinute=String(BigInt(timer.mixed.city.heatCallback.dueMinute)+1n);
    for(const [buffer,message] of [[before.subarray(0,before.length>>1),en.invalidSave],[Buffer.from(JSON.stringify(pack)),en.incompatibleSave],

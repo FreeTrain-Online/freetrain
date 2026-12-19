@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import type { Definition, RailwayPreview } from '../src/generated/contracts.ts';
 import { catalogPreviewLayers } from '../src/lib/catalog-preview.ts';
@@ -13,7 +14,7 @@ import { validSnapshot } from '../src/lib/world-identity.ts';
 import { cityScene } from './helpers/city-scene.ts';
 import { addRail } from './helpers/station-scene.ts';
 
-const catalog = JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json', import.meta.url))) as RenderCatalog;
+const catalog = bundledCatalog() as RenderCatalog;
 const fixtures = JSON.parse(await Deno.readTextFile(new URL('../../doc/parity/city-fixtures.json', import.meta.url)));
 const media = new Map(Object.values(catalog.surfaceSets).flatMap(Object.values).map(b => [b.image.url, b]));
 const images = new RecipeImageCache(async image => {
@@ -52,8 +53,8 @@ Deno.test('all 45 source road masks bind the exact saved style and crop in every
       assert(rows.some(row => row.includes('1')) && rows.some(row => row.includes('0')), id);
       const source = catalog.surfaceSets[frame.surfaceSet!][key];
       assert.equal(source.image.sha256, catalog.surfaceSets[frame.surfaceSet!][variantKey({ season: 'spring', night })].image.sha256);
-      assert.equal(source.sourcePath.split('/').at(-1), definition === dh ? 'road-2-15.bmp' :
-        definition === syosei ? 'roads.bmp' : night ? 'a3road_n.bmp' : 'a3road_d.bmp');
+      assert.equal(source.sourcePath.split('/').at(-1), definition === dh ? 'road-2-15.png' :
+        definition === syosei ? 'roads.png' : night ? 'a3road_n.png' : 'a3road_d.png');
     }
   }
 });

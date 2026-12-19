@@ -10,37 +10,38 @@ namespace FreeTrain.Online.Tests;
 // P10-08 D4 (rebind + verify): a current-format save written against another catalog revision.
 public sealed class SaveRebindTests
 {
-    private const string OldHash = "0000000000000000000000000000000000000000000000000000000000000abc";
+    private const string OldVersion = "1";
     private static readonly Lazy<byte[]> Save = new(() =>
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "FreeTrain.Online.slnx"))) root = root.Parent;
         var bytes = File.ReadAllBytes(Path.Combine(root!.FullName, "tests/fixtures/legacy-synthetic/exav-2.1.1.12-synthetic-port.ftgd"));
-        using var stream = typeof(PreparedContentCatalog).Assembly.GetManifestResourceStream("BundledCatalog")!;
+        using var stream = File.OpenRead(PreparedContentCatalog.BundledPack.CatalogPath);
         var catalog = LegacyContributionCatalog.Create(LegacyContributionCatalog.FromCatalog(
             PreparedContentCatalog.BundledPackId, JsonDocument.Parse(stream).RootElement.Clone()));
         var analysis = LegacyImportAnalysis.Run(bytes, "port.ftgd", catalog, LegacyPortDefinitions.FromProfile(RailwayProfiles.Bundled));
         return LegacyPortWorldBuilder.Build(analysis.Plan, catalog, RailwayProfiles.Bundled, analysis.Report.Source.Sha256, admit: false).Save;
     });
-    private static string Installed => RailwayProfiles.Bundled.Terrain.Packs.Single().CatalogHash;
+    private static string InstalledVersion => RailwayProfiles.Bundled.Terrain.Packs.Single().Version;
     private static bool Known(string pack, string id) => PreparedContentCatalog.Bundled.FindDefinition(pack, id) != null ||
         PreparedContentCatalog.Bundled.FindRenderRecipe(pack, id) != null;
     private static SaveRebindAnalysis Analyse(byte[] bytes) => SaveRebind.Analyse(bytes, "old.json", RailwayProfiles.Bundled.Terrain.Packs, Known);
     private static byte[] Replace(byte[] bytes, string from, string to) => Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(bytes).Replace(from, to));
+    private static byte[] DowngradeVersion(byte[] bytes) => Replace(bytes, $"\"version\":\"{InstalledVersion}\"", $"\"version\":\"{OldVersion}\"");
 
     [Fact]
     public void A_revised_catalog_rebinds_to_exactly_the_current_document()
     {
         var current = Save.Value;
         var text = Encoding.UTF8.GetString(current);
-        var pinned = text.Split(Installed).Length - 1;
+        var pinned = text.Split($"\"version\":\"{InstalledVersion}\"").Length - 1;
         Assert.True(pinned > 1, "the fixture holds pack-pinned train bindings besides requiredPacks");
-        var old = Replace(current, Installed, OldHash);
+        var old = DowngradeVersion(current);
 
         var analysis = Analyse(old);
         var pack = Assert.Single(analysis.Packs);
         Assert.Equal(SaveRebindStatus.Revised, pack.Status);
-        Assert.Equal(OldHash, pack.CatalogHash);
+        Assert.Equal(OldVersion, pack.Version);
         Assert.Empty(analysis.Missing);
         Assert.Empty(analysis.Removed);
         Assert.True(analysis.Importable);
@@ -60,7 +61,7 @@ public sealed class SaveRebindTests
         var structure = document.RootElement.GetProperty("mixed").GetProperty("city").GetProperty("structures")[0]
             .GetProperty("definition").GetProperty("contributionId").GetString()!;
         const string unknown = "{00000000-0000-0000-0000-00000000D4D4}";
-        var old = Replace(Replace(Save.Value, Installed, OldHash), $"\"contributionId\":\"{structure}\"", $"\"contributionId\":\"{unknown}\"");
+        var old = Replace(DowngradeVersion(Save.Value), $"\"contributionId\":\"{structure}\"", $"\"contributionId\":\"{unknown}\"");
 
         var analysis = Analyse(old);
         var missing = Assert.Single(analysis.Missing, m => m.ContributionId == unknown && m.Path == "mixed.city.structures.definition");
@@ -75,7 +76,7 @@ public sealed class SaveRebindTests
     [Fact]
     public void An_absent_pack_without_references_is_dropped_and_one_with_references_is_missing()
     {
-        var extra = $"{{\"id\":\"other-pack\",\"version\":\"1\",\"catalogHash\":\"{OldHash}\"}}";
+        var extra = $"{{\"id\":\"other-pack\",\"version\":\"{OldVersion}\"}}";
         var unused = Replace(Save.Value, "\"requiredPacks\":[", "\"requiredPacks\":[" + extra + ",");
         var analysis = Analyse(unused);
         Assert.Contains(analysis.Packs, p => p.Id == "other-pack" && p.Status == SaveRebindStatus.Absent);
@@ -93,9 +94,9 @@ public sealed class SaveRebindTests
     public void Matching_packs_and_other_formats_are_not_a_rebind_case()
     {
         Assert.Equal("incompatibleSave", Assert.Throws<InvalidDataException>(() => Analyse(Save.Value)).Message);
-        var older = Replace(Replace(Save.Value, Installed, OldHash), "\"saveVersion\":15", "\"saveVersion\":14");
+        var older = Replace(DowngradeVersion(Save.Value), "\"saveVersion\":15", "\"saveVersion\":14");
         Assert.Equal("incompatibleSave", Assert.Throws<InvalidDataException>(() => Analyse(older)).Message);
-        var rules = Replace(Replace(Save.Value, Installed, OldHash), "\"ruleset\":\"mixed-railway-1\"", "\"ruleset\":\"mixed-railway-0\"");
+        var rules = Replace(DowngradeVersion(Save.Value), "\"ruleset\":\"mixed-railway-1\"", "\"ruleset\":\"mixed-railway-0\"");
         Assert.Equal("incompatibleSave", Assert.Throws<InvalidDataException>(() => Analyse(rules)).Message);
         Assert.Equal("invalidSave", Assert.Throws<InvalidDataException>(() => Analyse("{\"saveVersion\":"u8.ToArray())).Message);
     }

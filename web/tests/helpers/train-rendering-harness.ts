@@ -1,3 +1,4 @@
+import { bundledProfilesData } from './prepared-content.ts';
 import {trainTurnScene} from './train-turn-scene.ts';
 import {trainSlopeScene} from './train-slope-scene.ts';
 import {normalPorts} from '../../src/lib/world-identity.ts';
@@ -10,7 +11,7 @@ import {RecipeImageCache,variantKey,type RenderCatalog,type Variant} from '../..
 import fixtures from '../../../doc/parity/train-fixtures.json' with {type:'json'};
 import source from '../../../prototype/protocol/fixtures/snapshot-fleet.json' with {type:'json'};
 import mixedSource from '../../../prototype/protocol/fixtures/snapshot-mixed.json' with {type:'json'};
-import stationProfile from '../../src/generated/station-profile.json' with {type:'json'};
+const stationProfile = bundledProfilesData().stationProfile;
 import type {Snapshot,StationPlatform} from '../../src/generated/contracts.ts';
 import {trainSceneFixture} from './train-scene.ts';
 import {TerrainScene} from '../../src/lib/terrain-renderer.ts';

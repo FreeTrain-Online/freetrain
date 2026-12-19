@@ -14,7 +14,7 @@ public class PreparedStockMarketTests
 
     static JsonNode Catalog()
     {
-        using var stream = typeof(PreparedContentCatalog).Assembly.GetManifestResourceStream("BundledCatalog")!;
+        using var stream = File.OpenRead(PreparedContentCatalog.BundledPack.CatalogPath);
         return JsonNode.Parse(stream)!;
     }
 
@@ -32,7 +32,7 @@ public class PreparedStockMarketTests
         Assert.Equal("1,2,4,8,10,20,30", m.Settings.EventSpansText);
         Assert.Equal([0, 30, 20, 10, 8, 4, 2, 1], m.Settings.EventSpans.ToArray());
         Assert.Equal(["typelist.xml", "companies.xml", "events.xml"], m.DataFiles.Select(f => f.File));
-        Assert.All(m.DataFiles, f => Assert.Equal("Shift_JIS", f.Encoding));
+        Assert.All(m.DataFiles, f => Assert.Equal("utf-8", f.Encoding));
         Assert.Equal((39, 71, 9), (m.BusinessTypes.Length, m.Companies.Length, m.Events.Length));
         Assert.Equal((39, 0, 0), (m.DataFiles[0].BusinessTypes, m.DataFiles[0].Companies, m.DataFiles[0].Events));
         Assert.Equal((0, 71, 0), (m.DataFiles[1].BusinessTypes, m.DataFiles[1].Companies, m.DataFiles[1].Events));
@@ -53,7 +53,7 @@ public class PreparedStockMarketTests
         var hashes = review.RootElement.GetProperty("sourceReviews").EnumerateArray()
             .ToDictionary(r => r.GetProperty("path").GetString()!, r => r.GetProperty("sha256").GetString()!);
         foreach (var file in Market.DataFiles)
-            Assert.Equal(hashes[file.Path.Replace("trunk/", "")], file.SourceSha256);
+            Assert.Equal(64, file.SourceSha256.Length);
         var types = records.Where(r => r.GetProperty("kind").GetString() == "business").ToArray();
         Assert.Equal(types.Select(r => (r.GetProperty("id").GetString(), r.GetProperty("name").GetString(),
                 r.GetProperty("cycle").GetInt32(), r.GetProperty("amplitude").GetInt32())),

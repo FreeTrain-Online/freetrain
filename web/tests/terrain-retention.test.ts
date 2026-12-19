@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {TerrainScene} from '../src/lib/terrain-renderer.ts';
 import {RecipeImageCache,type RenderCatalog} from '../src/lib/content-recipes.ts';
@@ -5,7 +6,7 @@ import {trainSceneFixture} from './helpers/train-scene.ts';
 import {terrainById} from '../src/lib/terrain-state.ts';
 import type {Snapshot} from '../src/generated/contracts.ts';
 
-const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+const catalog=bundledCatalog() as RenderCatalog;
 const source=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-fleet.json',import.meta.url))) as Snapshot;
 const gc=(globalThis as unknown as {gc?:()=>void}).gc;
 

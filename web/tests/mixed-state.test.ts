@@ -91,7 +91,7 @@ Deno.test('a folded journal baseline replays like the entries it replaced and th
 Deno.test('unknown profiles, overwritten terrain, malformed components, journal replay and future timestamps reject before reveal',async()=>{
  const before=await scene();
  const mutations:((s:Snapshot)=>void)[]=[
- s=>s.requiredPacks[0].catalogHash='0'.repeat(64),s=>s.contentVersion='missing',s=>s.mixed!.nextEntityId='7',
+ s=>s.requiredPacks[0].version='999',s=>s.contentVersion='missing',s=>s.mixed!.nextEntityId='7',
  s=>s.mixed!.voxels[0].traffic!.rail!.definition.recipeId='system:pattern/2',s=>s.mixed!.voxels[0].ownerId='1',
  s=>{s.mixed!.voxels[0].position.z=2;s.entities!.find(e=>e.id==='7')!.anchor.z=2;},
  s=>s.mixed!.voxels[2].traffic!.rail!.terrainBackup=null,s=>s.mixed!.accounts.transactions[0].cashAfter='0',

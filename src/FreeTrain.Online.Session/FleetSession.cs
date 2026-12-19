@@ -16,7 +16,7 @@ public sealed partial class SessionHost
     private static FleetTradePlan PlanTrade(MixedSessionState state,FleetTradeQuery query)
     {
         if(query.Action=="buy" && query.Definition is {} d && query.TrainId==0)
-            return FleetTrading.QuotePurchase(state,new(d.PackId,d.Version,d.CatalogHash,d.ContributionId),query.Length,query.Quantity);
+            return FleetTrading.QuotePurchase(state,new(d.PackId,d.Version,d.ContributionId),query.Length,query.Quantity);
         if(query.Action=="sell" && query.Definition==null && query.Length==0 && query.Quantity==0 &&
             state.Fleet?.Train(query.TrainId).State==TrainOperationalState.Unplaced)
             return FleetTrading.QuoteSale(state,query.TrainId);

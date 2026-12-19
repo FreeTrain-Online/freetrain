@@ -4,7 +4,8 @@
  import BellControls from './BellControls.svelte';
  import {messages} from './lib/localization.ts';
  import {currentPlatformProperties,outdatedPlatformProperties,platformPropertiesQuery,resolvedPlatformStation,validPlatformName} from './lib/platform-properties.ts';
- import profile from './generated/station-profile.json' with {type:'json'};
+ import {bundledProfiles} from './lib/content-profiles.ts';
+ const profile = bundledProfiles.stationProfile;
  import type {PlatformProperties} from './generated/contracts.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  let {model,view,id,disabled,ondraft,onremove}:{model:ShellModel;view:ShellState;id:string;disabled:boolean;ondraft:(dirty:boolean,canApply:boolean,draft:string)=>void;onremove:()=>void}=$props();

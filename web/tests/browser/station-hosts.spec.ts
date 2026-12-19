@@ -1,9 +1,10 @@
+import { bundledProfilesData } from '../helpers/prepared-content.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync} from 'node:fs';
 import { test, expect, type Page } from './fixtures.ts';
 import {canonicalState as state,ready,closePanel,chooseCatalog} from './browser-helpers.ts';
-const profile=JSON.parse(readFileSync('src/generated/station-profile.json','utf8'));
+const profile=bundledProfilesData().stationProfile;
 const definition=profile.definitions.find((d:any)=>d.sizeX===1&&d.sizeY===1&&d.height===1).reference;
 const compat='protocolVersion=19&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const save=async(p:Page)=>(await p.request.get('/api/saves/download')).body();

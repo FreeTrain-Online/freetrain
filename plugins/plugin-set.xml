@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<plugin-set schemaVersion="1" id="exav-stable-bundled" version="2">
+  <plugins root="." discovery="immediate-children" />
+  <exclude plugin="org.kohsuke.freetrain.music.a4mem" reason="Requires external A4 Memorial Pack music installation." />
+  <exclude plugin="org.kohsuke.freetrain.tools.dbgwnd" reason="Desktop debug trace window is not part of FreeTrain Online." />
+  <credits defaultLocale="en">
+    <locale lang="en">
+      <button>Bundled content credits</button>
+      <title>FreeTrain ExAV 2.1.1.12 bundled plugin set</title>
+      <text>Bundled plugins derived from FreeTrain, FreeTrainEx and FreeTrainEx-Av 2.1.1.12, plus FreeTrain Online original additions.</text>
+    </locale>
+    <locale lang="ja">
+      <button>標準コンテンツのクレジット</button>
+      <title>FreeTrain ExAV 2.1.1.12 標準プラグインセット</title>
+      <text>FreeTrain・FreeTrainEx・FreeTrainEx-Av 2.1.1.12 に由来する標準プラグインと FreeTrain Online のオリジナル追加分です。</text>
+    </locale>
+  </credits>
+  <notice path="notices/COPYING.txt" />
+  <notice path="notices/readme.txt" />
+  <notice path="notices/readme_ftexav.txt" />
+  <notice path="notices/contributions-readme.txt" />
+</plugin-set>

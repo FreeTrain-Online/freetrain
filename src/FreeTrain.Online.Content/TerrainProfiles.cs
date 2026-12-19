@@ -36,7 +36,7 @@ public static class TerrainProfiles
                 recipe.Handler == "forest" ? Number("density") : 0,
                 recipe.Handler == "forest" ? Number("price") : 0));
         }
-        return new([new(catalog.PackId, catalog.Version, catalog.CatalogHash)], ground, definitions);
+        return new([new(catalog.PackId, catalog.Version)], ground, definitions);
     }
     private static void RequireReady(RenderRecipe? recipe, string handler)
     {

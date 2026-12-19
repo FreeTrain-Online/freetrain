@@ -1,3 +1,4 @@
+import { bundledProfilesData } from '../helpers/prepared-content.ts';
 // P9-10: every remaining selector family browses and selects through the shared
 // catalog in EN/JA, opens its own task and page, keeps its choice locally, and
 // invalidates a quote without changing the save, with keyboard, narrow-touch and
@@ -118,7 +119,7 @@ test('built in platform, passage and speed choices live in their task controls',
   const t=texts[0];
   await openTask(page,'speed');
   await page.getByLabel(t.speedValue,{exact:true}).selectOption({label:t.speedFast});
-  await expect(page.getByLabel(t.speedValue,{exact:true})).toHaveValue(JSON.parse(readFileSync('src/generated/speed-limit-icons.json','utf8')).fast.id);
+  await expect(page.getByLabel(t.speedValue,{exact:true})).toHaveValue(bundledProfilesData().speedLimitIcons.fast.id);
   await openTask(page,'station');
   await page.getByRole('tab',{name:t.platformTab,exact:true}).click();
   await page.getByLabel(t.platformStyle,{exact:true}).selectOption('wide');

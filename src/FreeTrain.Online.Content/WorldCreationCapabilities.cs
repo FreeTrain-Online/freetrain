@@ -25,7 +25,7 @@ public static class WorldCreationCapabilities
                 string id = s.Id + v.Suffix;
                 var definition = profile.Resolve(new(pack.Id, id, id));
                 if (definition.TreeSpriteCount < 1 || definition.TreeDensity < 1) throw new ArgumentException("Unavailable forest handler.");
-                return new ForestChoice(new(pack.Id, pack.Version, pack.CatalogHash, id), s.Species, v.Variant);
+                return new ForestChoice(new(pack.Id, pack.Version, id), s.Species, v.Variant);
             })).ToImmutableArray();
     }
     public static CreationContent GeneratedReady()
@@ -38,7 +38,7 @@ public static class WorldCreationCapabilities
     {
         var profile = TerrainProfiles.Bundled; // Requires all ground recipes to be executable.
         var pack = profile.Packs.Single();
-        return new(pack.CatalogHash, [new(new(pack.Id, pack.Version, pack.CatalogHash,
+        return new(PreparedContentCatalog.Bundled.CatalogHash, [new(new(pack.Id, pack.Version,
             profile.GroundRecipes[0].ContributionId), CreationCapabilityKind.Terrain, true, true)]);
     }
     // Inventory prepared bindings only. These must not become selectable just because
@@ -46,7 +46,7 @@ public static class WorldCreationCapabilities
     public static CreationContent Inspect(PreparedContentCatalog catalog)
     {
         var capabilities = catalog.RenderRecipes.Where(r => r.Handler == "forest")
-            .Select(r => new CreationCapability(new(catalog.PackId, catalog.Version, catalog.CatalogHash, r.Id),
+            .Select(r => new CreationCapability(new(catalog.PackId, catalog.Version, r.Id),
                 CreationCapabilityKind.Forest,
                 r.Data.GetProperty("frames").EnumerateArray().Any(f => f.GetProperty("status").GetString() == "ready") &&
                 r.Data.GetProperty("frames").EnumerateArray().All(f => f.GetProperty("status").GetString() is "ready" or "invisible"),

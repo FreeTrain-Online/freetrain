@@ -38,7 +38,7 @@ public sealed class LegacyImportCascadeTests(ITestOutputHelper output)
 
     private static IEnumerable<LegacyCatalogEntry> BundledEntries()
     {
-        using var stream = typeof(PreparedContentCatalog).Assembly.GetManifestResourceStream("BundledCatalog")!;
+        using var stream = File.OpenRead(PreparedContentCatalog.BundledPack.CatalogPath);
         return LegacyContributionCatalog.FromCatalog(PreparedContentCatalog.BundledPackId, JsonDocument.Parse(stream).RootElement.Clone()).ToArray();
     }
 

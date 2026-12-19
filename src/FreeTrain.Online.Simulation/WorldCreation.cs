@@ -9,7 +9,7 @@ using System.Text.Json.Serialization;
 namespace FreeTrain.Online.Simulation;
 
 public sealed record WorldDimensions(int H, int V, int Z);
-public sealed record ContentBinding(string PackId, string Version, string CatalogHash, string ContributionId);
+public sealed record ContentBinding(string PackId, string Version, string ContributionId);
 public enum WorldSizePreset { Compact, Standard }
 public enum ReliefKind { Plains, Hills, Mountains }
 public enum CoastKind { Inland, Island, Sides }
@@ -173,7 +173,7 @@ public static class WorldCreationProfile
     }
 
     public static bool ValidBinding(ContentBinding? b) => b is not null && !string.IsNullOrWhiteSpace(b.PackId) &&
-        !string.IsNullOrWhiteSpace(b.Version) && IsHash(b.CatalogHash) && !string.IsNullOrWhiteSpace(b.ContributionId) &&
+        !string.IsNullOrWhiteSpace(b.Version) && !string.IsNullOrWhiteSpace(b.ContributionId) &&
         b.PackId.Length <= 128 && b.Version.Length <= 64 && b.ContributionId.Length <= 256;
 
     public static GenerationBudget Estimate(WorldCreationRequest request)

@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import {addPassagePlatform} from './helpers/passage-scene.ts';
 import assert from 'node:assert/strict';
 import {stationScene} from './helpers/station-scene.ts';
@@ -7,7 +8,7 @@ import {RailwayRenderPlan} from '../src/lib/railway-renderer.ts';
 import {WorldSpace,offset} from '../src/lib/map-geometry.ts';
 import type {Snapshot} from '../src/generated/contracts.ts';
 import type {RenderCatalog} from '../src/lib/content-recipes.ts';
-const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+const catalog=bundledCatalog() as RenderCatalog;
 Deno.test('passage preview shape requires zero cost and exact ordered cardinal geometry',()=>{
  const s=stationScene(64,24),from={x:10,y:10,z:2},to={x:12,y:10,z:2},q=passageQuery(s,from,to,'brown')!;
  const p={query:q,legal:true,reason:null,cost:'0',positions:passagePath(from,to)};assert.deepEqual(parsePassagePreview(p),p);

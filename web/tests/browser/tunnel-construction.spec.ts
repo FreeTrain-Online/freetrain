@@ -1,8 +1,9 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
 import { closePanel,openPanel,openTask,ready,setHeightCut,canonicalState as state } from './browser-helpers.ts';
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const catalog=bundledCatalog();
 const tunnel='{3E66FC7A-2B58-4182-8A8E-2D5A01BE78E5}';
 
 // P9-03-A11: Tunnel is opened by its Railway menu item (the Special rails button opens the catalog's kind).

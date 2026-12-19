@@ -3,7 +3,8 @@
 import type { Definition, RailwayPreview, RailwayQuery } from '../generated/contracts.ts';
 import { instantiate, traversal, type Layer, type RenderCatalog } from './content-recipes.ts';
 import type { ReadState } from './session-client.ts';
-import cars from '../generated/road-cars.json' with { type: 'json' };
+import { bundledProfiles } from './content-profiles.ts';
+const cars = bundledProfiles.roadCars;
 import { messages, type Locale } from './localization.ts';
 
 export interface RoadCar { reference: Definition; pluginId: string; original: boolean; name: string; colors: number; swatches: (number[] | null)[] }

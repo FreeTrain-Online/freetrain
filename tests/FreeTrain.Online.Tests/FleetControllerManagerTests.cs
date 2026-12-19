@@ -21,7 +21,7 @@ public partial class FleetMovementTests
     static ManageFleetControllerCommand ManagerCreate(string name="Named",FleetControllerKind kind=FleetControllerKind.Timetable)
     {
         var b=RollingStockCatalog.Bundled.FleetProfile.Providers.Single(p=>p.Kind==kind).Binding;
-        return new("create",0,0,name,new(b.PackId,b.Version,b.CatalogHash,b.ContributionId),null);
+        return new("create",0,0,name,new(b.PackId,b.Version,b.ContributionId),null);
     }
     static FleetControllerRead ManagerController(SessionHost h)=>h.Snapshot().Mixed!.Fleet!.Controllers.Last();
     static ManageFleetControllerCommand ManagerEdit(FleetControllerRead c,string action,string name="",FleetHarborRead[]? harbors=null)
@@ -145,7 +145,7 @@ public partial class FleetMovementTests
     {
         using var h=FleetHost();var before=await FleetSave(h);
         foreach(var name in new[]{" ","bad\nname",new string('x',257)})ManagerRejected(await FleetSend(h,ManagerCreate(name)),"invalidInput");
-        var create=ManagerCreate();ManagerRejected(await FleetSend(h,create with {Provider=create.Provider! with {CatalogHash=new string('0',64)}}),"operationUnavailable");
+        var create=ManagerCreate();ManagerRejected(await FleetSend(h,create with {Provider=create.Provider! with {Version="999"}}),"operationUnavailable");
         Assert.Equal(before,await FleetSave(h));
         Assert.IsType<AcceptedMessage>(await FleetSend(h,ManagerCreate(kind:FleetControllerKind.Timetable)));var c=ManagerController(h);before=await FleetSave(h);
         foreach(var settings in new FleetHarborRead[][]{

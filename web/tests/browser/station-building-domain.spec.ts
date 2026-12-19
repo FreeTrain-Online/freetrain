@@ -1,10 +1,11 @@
+import { bundledProfilesData } from '../helpers/prepared-content.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import type { CommandPayload } from '../../src/generated/contracts.ts';
 import { compatibilityURL, authenticate, pausedCanonicalScene } from './transport-helpers.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {canonicalState as state,ready} from './browser-helpers.ts';
-const profile=JSON.parse(readFileSync('src/generated/station-profile.json','utf8'));
+const profile=bundledProfilesData().stationProfile;
 const previewPath=compatibilityURL('/api/station/building/preview',['terrain-content-1','mixed-railway-content-1']);
 const save=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
 

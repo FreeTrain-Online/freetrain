@@ -1,6 +1,7 @@
 // Owner-authorized ASSET-CROP-01..14 portable accommodation. Historical catalog
 // and sheet hashes remain intact; only the derived executable frames change.
-import corrections from '../generated/variable-city-art.json' with {type:'json'};
+import {bundledProfiles} from './content-profiles.ts';
+const corrections = bundledProfiles.variableCityArt;
 import type {RenderCatalog,Frame} from './content-recipes.ts';
 const cache=new WeakMap<RenderCatalog,RenderCatalog>();
 export function variableCityArt(catalog:RenderCatalog):RenderCatalog {

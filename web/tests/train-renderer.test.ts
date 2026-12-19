@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import {trainSceneFixture} from './helpers/train-scene.ts';
 import assert from 'node:assert/strict';
 import {trainCarLayer,carOutgoing} from '../src/lib/train-renderer.ts';
@@ -7,7 +8,7 @@ import {RecipeImageCache,type RenderCatalog,type Variant} from '../src/lib/conte
 import {WorldSpace} from '../src/lib/map-geometry.ts';
 import {validSnapshot} from '../src/lib/world-identity.ts';
 import type {Snapshot,Definition} from '../src/generated/contracts.ts';
-const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+const catalog=bundledCatalog() as RenderCatalog;
 const fixtures=JSON.parse(await Deno.readTextFile(new URL('../../doc/parity/train-fixtures.json',import.meta.url)));
 const source=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-fleet.json',import.meta.url))) as Snapshot;
 const stocks=catalog.renderRecipes.filter(r=>r.handler==='train-composition');

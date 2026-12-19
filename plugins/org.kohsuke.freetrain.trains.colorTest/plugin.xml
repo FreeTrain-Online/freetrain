@@ -14,13 +14,13 @@
 	</contribution>
 	
 	<contribution type="train" id="{719F0922-EA74-409C-B829-C4950201C226}">
-		<name>色設定の試験列車</name>
+		<name>Color test train</name>
 		<price>100000000</price>
 		<speed>medium</speed>
-		<author>主に477さん</author>
+		<author>Mainly 477</author>
 		<type>FTct</type>
 		<company>FreeTrain</company>
-		<description>新しい列車を設計するのに使えます</description>
+		<description>Use this to design new trains.</description>
 		<fare>400</fare>
 		<amenity>100</amenity>
 		<composition>
@@ -31,6 +31,9 @@
     <locale lang="ja">
       <text field="title" source="Color Test Train">色試験列車</text>
       <text field="author" source="Kohsuke Kawaguchi">川口耕介</text>
+      <text contribution="{719F0922-EA74-409C-B829-C4950201C226}" field="name" source="Color test train">色設定の試験列車</text>
+      <text contribution="{719F0922-EA74-409C-B829-C4950201C226}" field="author" source="Mainly 477">主に477さん</text>
+      <text contribution="{719F0922-EA74-409C-B829-C4950201C226}" field="description" source="Use this to design new trains.">新しい列車を設計するのに使えます</text>
     </locale>
   </localizations>
 </plug-in>

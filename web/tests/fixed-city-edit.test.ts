@@ -1,10 +1,11 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {fixedCityInspection,completedFixedCityOwner,fixedCityDefinitions,fixedCityCatalog,fixedCityAt,fixedCityQuery,fixedCityFence} from '../src/lib/fixed-city-edit.ts';
 import {catalogItems} from '../src/lib/building-catalog.ts';
 import {parseFixedCityPreview} from '../src/lib/protocol.ts';
 import type {Snapshot} from '../src/generated/contracts.ts';
 Deno.test('fixed catalog binds authored dimensions, prices, localized names and supported variants',async()=>{
- const content=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url)));
+ const content=bundledCatalog();
  for(const locale of ['en','ja'] as const){
   const rows=fixedCityCatalog(content,locale),items=catalogItems('city',locale,content).flatMap(i=>i.variants);
   assert.equal(rows.length,items.length);assert(rows.length>20);
@@ -58,7 +59,7 @@ Deno.test('P7-12 all 129 registered cards preserve source categories, identities
  const {catalogPreviewLayers}=await import('../src/lib/catalog-preview.ts');
  const {cityCatalogChoice}=await import('../src/lib/fixed-city-edit.ts');
  const {objectOrigin}=await import('../src/lib/object-provenance.ts');
- const content=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url)));
+ const content=bundledCatalog();
  assert.equal(fixedCityDefinitions.length,129);
  assert.deepEqual(['fixed','variable','half'].map(k=>fixedCityDefinitions.filter(d=>d.kind===k).length),[66,55,8]);
  for(const locale of ['en','ja'] as const){
@@ -68,7 +69,7 @@ Deno.test('P7-12 all 129 registered cards preserve source categories, identities
   for(const d of fixedCityDefinitions){
    const row=variants.find(v=>v.id===d.reference.recipeId)!;
    const source=content.contributions.find((c:any)=>c.id===d.reference.contributionId);
-   const field=(tag:string)=>source.declaration.children.find((n:any)=>n.tag===tag)?.text??'';
+   const field=(tag:string)=>String(source[tag]??'');
    assert.equal(row.sourceGroup,field('group'));assert.equal(row.sourceSubgroup,field('subgroup'));
    assert(row.search!.includes(d.reference.contributionId));
    const origin=objectOrigin(content,row.id,locale)!;assert(origin.author);assert(row.search!.includes(origin.author));

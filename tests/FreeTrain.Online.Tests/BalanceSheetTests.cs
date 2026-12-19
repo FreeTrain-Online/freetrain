@@ -45,7 +45,7 @@ public class BalanceSheetTests
 
     internal static MixedSessionState Fresh()
     {
-        var fixedDef=Profile.Structures.First(d=>d.Kind==CityStructureKind.Fixed && d.SizeX==1 && d.SizeY==1 && d.MinimumHeight==1);
+        var fixedDef=Profile.Structures.First(d=>d.Kind==CityStructureKind.Fixed && d.SizeX==1 && d.SizeY==1 && d.MinimumHeight==1 && !d.ComputerCannotBuild && d.Population!=null);
         var half=Profile.Structures.First(d=>d.Kind==CityStructureKind.Half);
         var specs=new (long Id, CityStructureDefinition D, Location At, bool Owned, long Land)[] {
             (1,fixedDef,new(14,10,2),true,40_000_000),
@@ -95,7 +95,7 @@ public class BalanceSheetTests
                 Assert.IsType<AcceptedMessage>(await Send(h,new TradeStockCommand(q,"buy",units,h.PreviewEconomy(q).Amount)));
             }
             a=h.Snapshot();var b=Train.Binding;
-            var fleet=new FleetTradeQuery(a.WorldEpoch,a.Revision,a.Tick,a.ContentVersion,"buy",new(b.PackId,b.Version,b.CatalogHash,b.ContributionId),3,2,0);
+            var fleet=new FleetTradeQuery(a.WorldEpoch,a.Revision,a.Tick,a.ContentVersion,"buy",new(b.PackId,b.Version,b.ContributionId),3,2,0);
             Assert.IsType<AcceptedMessage>(await Send(h,new TradeFleetCommand(fleet,h.PreviewFleetTrade(fleet).Price)));
             Assert.IsType<AcceptedMessage>(await Send(h,new DepositBankCommand(Quote(h.Snapshot(),"bank","1"),3,1_000_000_000)));
             Assert.IsType<AcceptedMessage>(await Send(h,new BorrowBankCommand(Quote(h.Snapshot(),"bank","1"),1,500_000_000)));

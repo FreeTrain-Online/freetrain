@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text.Json;
+using FreeTrain.Online.Content.Loader;
 
 namespace FreeTrain.Online.Content;
 
@@ -20,11 +21,13 @@ public sealed class PreparedContentCatalog
     private readonly FrozenDictionary<string, PreparedPicture> pictures;
     private readonly FrozenDictionary<string, RenderRecipe> renderRecipes;
     private readonly FrozenDictionary<string, PreparedAudioAsset> audio;
-    private static readonly Lazy<PreparedContentCatalog> bundled = new(LoadEmbedded);
-    public static PreparedContentCatalog Bundled => bundled.Value;
+    private static readonly Lazy<(PreparedContentCatalog Catalog, PreparedPackSummary Pack)> bundled = new(LoadFromDisk);
+    public static PreparedContentCatalog Bundled => bundled.Value.Catalog;
+    public static PreparedPackSummary BundledPack => bundled.Value.Pack;
     public string PackId { get; }
     public string Version { get; }
     public string CatalogHash { get; }
+    public string ContentKey { get; }
     public ImmutableArray<string> PluginOrder { get; }
     public ImmutableArray<PreparedDefinition> Definitions { get; }
     /// <summary>Contribution-factory registrations; instances carry a factory's name as their type.</summary>
@@ -68,6 +71,7 @@ public sealed class PreparedContentCatalog
             root.GetProperty("status").GetString() != "prepared; not selected by a world profile")
             throw new ArgumentException("Unsupported prepared catalog identity.");
         PackId = BundledPackId; Version = "2"; CatalogHash = hash;
+        ContentKey = root.TryGetProperty("contentKey", out var ck) ? ck.GetString()! : hash;
         PluginOrder = root.GetProperty("pluginOrder").EnumerateArray().Select(p => p.GetString()!).ToImmutableArray();
         var pluginIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var plugin in root.GetProperty("plugins").EnumerateArray())
@@ -96,7 +100,8 @@ public sealed class PreparedContentCatalog
             var plugin = row.GetProperty("pluginId").GetString()!;
             if (!pluginIds.Contains(plugin)) throw new ArgumentException("Invalid prepared factory.");
             return new PreparedDefinition(row.GetProperty("id").GetString()!, plugin, row.GetProperty("type").GetString()!,
-                row.GetProperty("declaration").Clone(), row.GetProperty("implementation").GetProperty("name").GetString()!,
+                row.TryGetProperty("declaration", out var dec) ? dec.Clone() : row.Clone(),
+                row.GetProperty("implementation").GetProperty("name").GetString()!,
                 row.GetProperty("sourcePath").GetString()!);
         }).ToImmutableArray() : [];
         Pictures = root.GetProperty("pictures").EnumerateArray().Select(row =>
@@ -143,12 +148,23 @@ public sealed class PreparedContentCatalog
             throw new ArgumentException("Unbound prepared stock market contribution.");
     }
 
-    private static PreparedContentCatalog LoadEmbedded()
+    public static (PreparedContentCatalog Catalog, PreparedPackSummary Pack) LoadBundledFromDisk(
+        string? pluginsDir = null, string? coreDir = null, string? cacheDir = null, string? readOnlyCacheDir = null)
     {
-        var assembly = typeof(PreparedContentCatalog).Assembly;
-        using var catalog = assembly.GetManifestResourceStream("BundledCatalog")!;
-        using var hash = new StreamReader(assembly.GetManifestResourceStream("BundledCatalogHash")!);
-        using var bytes = new MemoryStream(); catalog.CopyTo(bytes);
-        return Read(bytes.ToArray(), hash.ReadToEnd().Trim());
+        var resolvedPlugins = PluginPackCompiler.LocateBundledPluginsDirectory(pluginsDir);
+        var resolvedCore = PluginPackCompiler.LocateCoreDirectory(coreDir);
+        var resolvedCache = !string.IsNullOrWhiteSpace(cacheDir)
+            ? Path.GetFullPath(cacheDir)
+            : Environment.GetEnvironmentVariable("FREETRAIN_PLUGIN_CACHE")
+                ?? Path.Combine(Path.GetTempPath(), "freetrain-plugin-cache");
+        var resolvedRoCache = readOnlyCacheDir
+            ?? Environment.GetEnvironmentVariable("FREETRAIN_PLUGIN_READONLY_CACHE")
+            ?? (Directory.Exists(Path.Combine(AppContext.BaseDirectory, "plugin-cache"))
+                ? Path.Combine(AppContext.BaseDirectory, "plugin-cache") : null);
+        var summary = PluginPackCompiler.PrepareSet(resolvedPlugins, resolvedCache, resolvedCore, resolvedRoCache);
+        var catalog = Read(File.ReadAllBytes(summary.CatalogPath), summary.CatalogHash);
+        return (catalog, summary);
     }
+
+    private static (PreparedContentCatalog Catalog, PreparedPackSummary Pack) LoadFromDisk() => LoadBundledFromDisk();
 }

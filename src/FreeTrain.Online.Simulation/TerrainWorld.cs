@@ -37,7 +37,7 @@ public sealed record TerrainOccupant(long EntityId, TerrainOccupantKind Kind, Qu
     ForestDecoration? Forest = null, int CreekConnections = 0);
 public sealed record TerrainDefinition(DefinitionReference Reference, TerrainOccupantKind Kind,
     int TreeSpriteCount = 0, int TreeDensity = 0, long Price = 0);
-public sealed record TerrainPack(string Id, string Version, string CatalogHash);
+public sealed record TerrainPack(string Id, string Version);
 
 // Trusted portable handler table supplied by Content. Art inventory alone is not registration.
 public sealed class TerrainProfile
@@ -55,8 +55,8 @@ public sealed class TerrainProfile
     {
         Packs = packs.OrderBy(p => p.Id, StringComparer.Ordinal).ToImmutableArray();
         GroundRecipes = groundRecipes.ToImmutableArray(); Definitions = definitions.ToImmutableArray();
-        if (Packs.IsEmpty || Packs.Any(p => string.IsNullOrWhiteSpace(p.Id) || string.IsNullOrWhiteSpace(p.Version) ||
-            !WorldCreationProfile.IsHash(p.CatalogHash)) || Packs.Select(p => p.Id).Distinct(StringComparer.Ordinal).Count() != Packs.Length ||
+        if (Packs.IsEmpty || Packs.Any(p => string.IsNullOrWhiteSpace(p.Id) || string.IsNullOrWhiteSpace(p.Version)) ||
+            Packs.Select(p => p.Id).Distinct(StringComparer.Ordinal).Count() != Packs.Length ||
             GroundRecipes.Length != 4 || GroundRecipes.Distinct().Count() != 4)
             throw new ArgumentException("Invalid terrain profile.");
         foreach (var reference in GroundRecipes.Concat(Definitions.Select(d => d.Reference)))

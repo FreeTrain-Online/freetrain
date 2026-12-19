@@ -66,7 +66,7 @@ public class FleetPersistenceTests
             case "duplicate":f["trains"]![1]!["id"]="17";break;
             case "cycle":f["groups"]![1]!["parentId"]="16";break;
             case "dangling":t["controllerId"]="999";break;
-            case "stock":t["definition"]!["catalogHash"]=new string('0',64);break;
+            case "stock":t["definition"]!["version"]="999";break;
             case "provider":f["controllers"]![3]!["provider"]!["contributionId"]="unknown";break;
             case "pose":t["cars"]![0]!["state"]!["countdown"]=10;break;
             case "occupancy":m["voxels"]![0]!["traffic"]!["car"]!["carId"]="18";break;
@@ -244,12 +244,12 @@ public class FleetPersistenceTests
     [Fact]
     public void Browser_stock_metadata_agrees_with_registered_identity_capacity_and_every_permitted_length()
     {
-        using var doc=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Spatial/fleet-profile.json")));
-        var root=doc.RootElement;var stock=RollingStockCatalog.Bundled;
+        using var doc=JsonDocument.Parse(File.ReadAllBytes(PreparedContentCatalog.BundledPack.ProfilesPath));
+        var root=doc.RootElement.GetProperty("fleetProfile");var stock=RollingStockCatalog.Bundled;
         Assert.Equal(stock.Trains.Length,root.GetProperty("trains").GetArrayLength());
         foreach(var row in root.GetProperty("trains").EnumerateArray()){
             var b=JsonSerializer.Deserialize<ContentBindingRead>(row.GetProperty("binding"),WireJson.CreateOptions())!;
-            var train=stock.ResolveTrain(new(b.PackId,b.Version,b.CatalogHash,b.ContributionId));
+            var train=stock.ResolveTrain(new(b.PackId,b.Version,b.ContributionId));
             Assert.Equal(train.PricePerCar,row.GetProperty("pricePerCar").GetInt32());
             foreach(var n in train.PermittedLengths){
                 var ids=Enumerable.Repeat(row.GetProperty("body").GetString()!,n).ToArray();
@@ -267,7 +267,7 @@ public class FleetPersistenceTests
         Assert.Equal(stock.FleetProfile.Providers.Length,root.GetProperty("providers").GetArrayLength());
         foreach(var row in root.GetProperty("providers").EnumerateArray()){
             var b=JsonSerializer.Deserialize<ContentBindingRead>(row.GetProperty("binding"),WireJson.CreateOptions())!;
-            Assert.Contains(stock.FleetProfile.Providers,p=>p.Binding==new ContentBinding(b.PackId,b.Version,b.CatalogHash,b.ContributionId)&&
+            Assert.Contains(stock.FleetProfile.Providers,p=>p.Binding==new ContentBinding(b.PackId,b.Version,b.ContributionId)&&
                 p.Kind.ToString().ToLowerInvariant()==row.GetProperty("kind").GetString());
         }
     }

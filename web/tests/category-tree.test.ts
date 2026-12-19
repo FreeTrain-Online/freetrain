@@ -6,9 +6,10 @@ import {createFixtureService} from '../src/lib/session-client.ts';
 import {createShellModel} from '../src/lib/shell-model.ts';
 import type {RenderCatalog} from '../src/lib/content-recipes.ts';
 import {catalogIconSheets,catalogIconSize,catalogNodeIcon,catalogTreeIcons,type CatalogIcon} from '../src/lib/catalog-tree-icons.ts';
-import taxonomy from '../src/generated/exav-category-tree.json' with {type:'json'};
+import { bundledCatalog, bundledProfilesData } from './helpers/prepared-content.ts';
+const taxonomy = bundledProfilesData().categoryTree;
 
-const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+const catalog = bundledCatalog();
 const itemsOf=(locale:Locale)=>(category:CatalogCategory)=>catalogItems(category,locale,catalog);
 const tree=(locale:Locale,queries:Partial<Record<CatalogCategory,string>>={})=>catalogTree(locale,itemsOf(locale),queries);
 const ids=(nodes:readonly CatalogTreeNode[]):string[]=>nodes.flatMap(n=>[n.id,...ids(n.children)]);
@@ -27,8 +28,8 @@ Deno.test('the catalog contains only plugin contributions with strict category I
   }
  }
  for(const contribution of catalog.contributions!){
-  const nodes=contribution.declaration.children.filter(c=>c.tag==='category');
-  for(const node of nodes){assert.deepEqual(Object.keys(node.attributes).sort(),['byid']);assert(known.has(node.attributes.byid));}
+  const nodes=contribution.categories ?? [];
+  for(const node of nodes){assert(known.has(node.byid), node.byid);}
  }
  assert(contributionIds.size>0);
 });

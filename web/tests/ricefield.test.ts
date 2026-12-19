@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {applyDelta,immutable,parseMessageValue,parseLandPreview} from '../src/lib/protocol.ts';
 import {riceGroundDefinitions,vinylGroundDefinitions,groundCatalogDefinitions,landQuery} from '../src/lib/land-edit.ts';
@@ -10,7 +11,7 @@ import {gameDate} from '../src/lib/game-time.ts';
 import type {Snapshot,Delta} from '../src/generated/contracts.ts';
 const load=async(suffix:string)=>JSON.parse(await Deno.readTextFile(new URL(`./fixtures/ricefield${suffix}`,import.meta.url)));
 const before=immutable(parseMessageValue(await load('.before.json')) as Snapshot),after=parseMessageValue(await load('.snapshot.json')) as Snapshot;
-const source=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+const source=bundledCatalog() as RenderCatalog;
 const catalog=landPropertyArt(source);
 const cache=new RecipeImageCache(async media=>{const b=Object.values(catalog.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;return {image:{} as CanvasImageSource,width:b.width,height:b.height};});
 Deno.test('ricefield canonical delta keeps rectangle corners ordered double receipts and real listener teardown',async()=>{

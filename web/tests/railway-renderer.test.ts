@@ -1,3 +1,4 @@
+import { bundledCatalog, bundledProfilesData } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {TerrainScene} from '../src/lib/terrain-renderer.ts';
 import {RailwayRenderPlan,pickRailwayLocation} from '../src/lib/railway-renderer.ts';
@@ -5,7 +6,7 @@ import {RecipeImageCache,type RenderCatalog,type Variant} from '../src/lib/conte
 import {WorldSpace} from '../src/lib/map-geometry.ts';
 import {validSnapshot} from '../src/lib/world-identity.ts';
 import type {Snapshot,Position,RailwayVoxel} from '../src/generated/contracts.ts';
-const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+const catalog=bundledCatalog() as RenderCatalog;
 const geometryFixtures=JSON.parse(await Deno.readTextFile(new URL('../../doc/parity/railway-fixtures.json',import.meta.url)));
 const original=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-mixed.json',import.meta.url))) as Snapshot;
 const day:Variant={season:'spring',night:false},view={x:0,y:0,zoom:1};
@@ -290,7 +291,7 @@ Deno.test('all bundled poles dispatch axis-specific before/after crops with exac
  }
 });
 
-const stationaryTypes=JSON.parse(await Deno.readTextFile(new URL('../src/generated/stationary-types.json',import.meta.url)));
+const stationaryTypes=bundledProfilesData().stationaryTypes;
 function stationary(s:Snapshot,type:typeof stationaryTypes[number],construction?:{state:number;ground:number;needsDoor:boolean}){
  const p=new WorldSpace(s.map.width,s.map.height,s.map.levels).location({h:0,v:0,z:1}),id=s.mixed!.nextEntityId,d=definition(type.id);
  const footprint=[];

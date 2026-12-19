@@ -1,14 +1,164 @@
-using System.Diagnostics;
+using System.Collections.Concurrent;
+using System.Text;
 using System.Text.Json;
+using System.Threading.Channels;
 using FreeTrain.Online.Content;
+using FreeTrain.Online.Content.Loader;
 
 namespace FreeTrain.Online.Server;
 
+/// <summary>
+/// Holds the active plugin registry snapshot (bundled + optional sets) and retains previous
+/// content-keyed files so in-flight browser fetches succeed across dev hot reloads.
+/// </summary>
+public sealed class PluginRegistryHolder
+{
+    private volatile OptionalPluginRegistry current;
+    private readonly ConcurrentQueue<OptionalPluginRegistry> previous = new();
+    private readonly ConcurrentDictionary<Guid, Channel<EnabledContent>> subscribers = new();
+
+    public PluginRegistryHolder(OptionalPluginRegistry initial) => current = initial;
+    public OptionalPluginRegistry Current => current;
+
+    public byte[]? ReadFile(string url, long maximumBytes = int.MaxValue)
+    {
+        var cur = current;
+        if (cur.ReadFile(url, maximumBytes) is { } data) return data;
+        foreach (var old in previous)
+            if (old.ReadFile(url, maximumBytes) is { } oldData) return oldData;
+        return null;
+    }
+
+    public string? ContentType(string url)
+    {
+        if (current.ContentType(url) is { } ct) return ct;
+        foreach (var old in previous)
+            if (old.ContentType(url) is { } oct) return oct;
+        return null;
+    }
+
+    public void Swap(OptionalPluginRegistry next)
+    {
+        var old = Interlocked.Exchange(ref current, next);
+        previous.Enqueue(old);
+        while (previous.Count > 4) previous.TryDequeue(out _);
+        foreach (var ch in subscribers.Values)
+            ch.Writer.TryWrite(next.Content);
+    }
+
+    public (Guid Id, ChannelReader<EnabledContent> Reader) Subscribe()
+    {
+        var id = Guid.NewGuid();
+        var ch = Channel.CreateBounded<EnabledContent>(new BoundedChannelOptions(4) { FullMode = BoundedChannelFullMode.DropOldest });
+        subscribers[id] = ch;
+        return (id, ch.Reader);
+    }
+
+    public void Unsubscribe(Guid id)
+    {
+        if (subscribers.TryRemove(id, out var ch)) ch.Writer.TryComplete();
+    }
+}
+
+/// <summary>
+/// Watches loaded plugin set source directories in dev mode, rebuilds modified sets into
+/// their new content-keyed cache entry on change (debounced), and atomically swaps the live registry.
+/// Invalid live edits are logged and rejected without disrupting the last good pack.
+/// </summary>
+public sealed class PluginHotReloadService : BackgroundService
+{
+    private readonly PluginRegistryHolder holder;
+    private readonly string[] watchedDirectories;
+    private readonly string cacheDirectory;
+    private readonly string? coreDirectory;
+    private readonly ILogger<PluginHotReloadService> logger;
+
+    public PluginHotReloadService(
+        PluginRegistryHolder holder,
+        string[] watchedDirectories,
+        string cacheDirectory,
+        string? coreDirectory,
+        ILogger<PluginHotReloadService> logger)
+    {
+        this.holder = holder;
+        this.watchedDirectories = watchedDirectories;
+        this.cacheDirectory = cacheDirectory;
+        this.coreDirectory = coreDirectory;
+        this.logger = logger;
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        if (watchedDirectories.Length == 0) return;
+        var signal = Channel.CreateBounded<string>(new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropOldest });
+        var watchers = new List<FileSystemWatcher>();
+        try
+        {
+            foreach (var dir in watchedDirectories.Where(Directory.Exists))
+            {
+                var w = new FileSystemWatcher(dir)
+                {
+                    IncludeSubdirectories = true,
+                    NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.Size
+                };
+                void OnChange(object _, FileSystemEventArgs e)
+                {
+                    var ext = Path.GetExtension(e.FullPath);
+                    if (ext.Equals(".xml", StringComparison.OrdinalIgnoreCase) ||
+                        ext.Equals(".png", StringComparison.OrdinalIgnoreCase) ||
+                        ext.Equals(".wav", StringComparison.OrdinalIgnoreCase) ||
+                        ext.Equals(".opus", StringComparison.OrdinalIgnoreCase) ||
+                        ext.Equals(".txt", StringComparison.OrdinalIgnoreCase))
+                        signal.Writer.TryWrite(e.FullPath);
+                }
+                w.Changed += OnChange;
+                w.Created += OnChange;
+                w.Deleted += OnChange;
+                w.Renamed += (s, e) => OnChange(s, e);
+                w.EnableRaisingEvents = true;
+                watchers.Add(w);
+                logger.LogInformation("Watching plugin set directory for hot reload: {Directory}", dir);
+            }
+
+            await foreach (var triggerPath in signal.Reader.ReadAllAsync(stoppingToken))
+            {
+                // Debounce rapid multi-file saves
+                await Task.Delay(250, stoppingToken);
+                while (signal.Reader.TryRead(out _)) { }
+
+                try
+                {
+                    var externalDirs = watchedDirectories.Where(d => !d.Equals(PluginPackCompiler.LocateBundledPluginsDirectory(), StringComparison.Ordinal)).ToArray();
+                    var next = await PluginStartup.Load(externalDirs, cacheDirectory: cacheDirectory, coreDirectory: coreDirectory);
+                    if (next.Content.SetHash != holder.Current.Content.SetHash ||
+                        next.Content.Bundled?.ContentKey != holder.Current.Content.Bundled?.ContentKey)
+                    {
+                        holder.Swap(next);
+                        logger.LogInformation("Hot-reloaded plugin content after change to {Path} (setHash={SetHash})",
+                            triggerPath, next.Content.SetHash);
+                    }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    logger.LogWarning(ex, "Plugin hot reload failed after change to {Path}; retaining previous good pack.", triggerPath);
+                }
+            }
+        }
+        finally
+        {
+            foreach (var w in watchers) w.Dispose();
+        }
+    }
+}
+
 public static class PluginStartup
 {
-    public static (string[] Directories, string[] Remaining) ParseArguments(string[] args)
+    public static (string[] Directories, bool WatchPlugins, string? CacheDirectory, string[] Remaining) ParseArgumentsWithOptions(string[] args)
     {
-        var directories = new List<string>(); var remaining = new List<string>();
+        var directories = new List<string>();
+        var remaining = new List<string>();
+        var watch = false;
+        string? cacheDir = null;
         for (var i = 0; i < args.Length; i++)
         {
             if (args[i] == "--plugin-dir")
@@ -23,49 +173,104 @@ public static class PluginStartup
                 if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException("--plugin-dir requires a directory.");
                 directories.Add(Path.GetFullPath(path));
             }
+            else if (args[i] == "--watch-plugins")
+            {
+                watch = true;
+            }
+            else if (args[i] == "--plugin-cache")
+            {
+                if (++i == args.Length || string.IsNullOrWhiteSpace(args[i]))
+                    throw new ArgumentException("--plugin-cache requires a directory.");
+                cacheDir = Path.GetFullPath(args[i]);
+            }
             else remaining.Add(args[i]);
         }
-        if (directories.Distinct(StringComparer.Ordinal).Count() != directories.Count) throw new ArgumentException("Duplicate --plugin-dir.");
-        return (directories.ToArray(), remaining.ToArray());
+        if (directories.Distinct(StringComparer.Ordinal).Count() != directories.Count)
+            throw new ArgumentException("Duplicate --plugin-dir.");
+        return (directories.ToArray(), watch, cacheDir, remaining.ToArray());
     }
 
-    public static async Task<OptionalPluginRegistry> Load(string[] directories, string? preparationDirectory = null, string? cacheDirectory = null)
+    public static (string[] Directories, string[] Remaining) ParseArguments(string[] args)
     {
-        if (directories.Length == 0) return OptionalPluginRegistry.Empty;
+        var (dirs, _, _, rem) = ParseArgumentsWithOptions(args);
+        return (dirs, rem);
+    }
+
+    public static Task<OptionalPluginRegistry> Load(
+        string[] directories,
+        string? preparationDirectory = null,
+        string? cacheDirectory = null,
+        string? coreDirectory = null)
+    {
+        if (directories.Length == 0) return Task.FromResult(OptionalPluginRegistry.Empty);
         var prepared = directories.Where(d => File.Exists(Path.Combine(d, "prepared-pack.json"))).ToList();
         var sources = directories.Except(prepared).ToArray();
         if (sources.Length > 0)
         {
-            var runtime = preparationDirectory ?? Path.Combine(AppContext.BaseDirectory, "PluginPreparation");
-            var start = new ProcessStartInfo("python3") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
-            start.ArgumentList.Add(Path.Combine(runtime, "scripts", "prepare-optional-content.py"));
-            if (!string.IsNullOrWhiteSpace(cacheDirectory)) { start.ArgumentList.Add("--output-dir"); start.ArgumentList.Add(Path.GetFullPath(cacheDirectory)); }
-            foreach (var source in sources) { start.ArgumentList.Add("--plugin-dir"); start.ArgumentList.Add(source); }
-            foreach (var pack in prepared) { start.ArgumentList.Add("--reference-catalog"); start.ArgumentList.Add(Path.Combine(pack, "catalog.json")); }
-            start.ArgumentList.Add("--bundled-catalog"); start.ArgumentList.Add(Path.Combine(runtime, "bundled-v2.json"));
-            start.ArgumentList.Add("--bundled-input"); start.ArgumentList.Add(Path.Combine(runtime, "bundled-v2"));
-            using var process = Process.Start(start) ?? throw new InvalidOperationException("Cannot start plugin preparation (python3 is required for source sets).");
-            var stdout = process.StandardOutput.ReadToEndAsync(); var stderr = process.StandardError.ReadToEndAsync();
-            await process.WaitForExitAsync();
-            var output = await stdout; var error = await stderr;
-            if (process.ExitCode != 0) throw new InvalidDataException("Optional plugin startup rejected the selected set(s):\n" + error);
-            prepared.AddRange(JsonSerializer.Deserialize<string[]>(output) ?? throw new InvalidDataException("Invalid preparation result."));
+            var resolvedCache = !string.IsNullOrWhiteSpace(cacheDirectory)
+                ? Path.GetFullPath(cacheDirectory)
+                : Environment.GetEnvironmentVariable("FREETRAIN_PLUGIN_CACHE")
+                    ?? Path.Combine(Path.GetTempPath(), "freetrain-plugin-cache");
+            var refs = new List<PreparedPackSummary> { PreparedContentCatalog.BundledPack };
+            foreach (var source in sources)
+            {
+                try
+                {
+                    var summary = PluginPackCompiler.PrepareSet(source, resolvedCache, coreDirectory, referencePacks: refs);
+                    prepared.Add(summary.CacheDirectory);
+                    refs.Add(summary);
+                }
+                catch (PluginLoadException ex)
+                {
+                    throw new InvalidDataException("Optional plugin startup rejected the selected set(s):\n" + ex.Message, ex);
+                }
+            }
         }
-        return OptionalPluginRegistry.Load(prepared);
+        return Task.FromResult(OptionalPluginRegistry.Load(prepared));
     }
 
     public static void MapPluginContent(this WebApplication app)
     {
-        var registry = app.Services.GetRequiredService<OptionalPluginRegistry>();
-        app.MapGet("/api/content", () => Results.Json(registry.Content));
+        var holder = app.Services.GetService<PluginRegistryHolder>()
+            ?? new PluginRegistryHolder(app.Services.GetRequiredService<OptionalPluginRegistry>());
+
+        app.MapGet("/api/content", () => Results.Json(holder.Current.Content));
         app.MapGet("/api/content/{id}/{key}/{**path}", (HttpContext context) =>
         {
             var url = context.Request.Path.Value!;
-            var data = registry.ReadFile(url);
+            var data = holder.ReadFile(url);
             if (data == null) return Results.NotFound();
-            context.Response.Headers.CacheControl = "no-cache";
-            var type = registry.ContentType(url) ?? (Path.GetExtension(url) switch { ".png" => "image/png", ".json" => "application/json", ".opus" => "audio/ogg", _ => "application/octet-stream" });
+            context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+            var type = holder.ContentType(url) ?? (Path.GetExtension(url) switch
+            {
+                ".png" => "image/png",
+                ".json" => "application/json",
+                ".opus" => "audio/ogg",
+                ".wav" => "audio/wav",
+                ".txt" => "text/plain; charset=utf-8",
+                _ => "application/octet-stream"
+            });
             return Results.Bytes(data, type);
+        });
+        app.MapGet("/api/content/events", async (HttpContext context, CancellationToken token) =>
+        {
+            context.Response.Headers.ContentType = "text/event-stream";
+            context.Response.Headers.CacheControl = "no-cache";
+            var (id, reader) = holder.Subscribe();
+            try
+            {
+                var init = JsonSerializer.Serialize(holder.Current.Content, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+                await context.Response.WriteAsync($"event: content-ready\ndata: {init}\n\n", Encoding.UTF8, token);
+                await context.Response.Body.FlushAsync(token);
+                await foreach (var content in reader.ReadAllAsync(token))
+                {
+                    var payload = JsonSerializer.Serialize(content, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+                    await context.Response.WriteAsync($"event: content-reloaded\ndata: {payload}\n\n", Encoding.UTF8, token);
+                    await context.Response.Body.FlushAsync(token);
+                }
+            }
+            catch (OperationCanceledException) { }
+            finally { holder.Unsubscribe(id); }
         });
     }
 }

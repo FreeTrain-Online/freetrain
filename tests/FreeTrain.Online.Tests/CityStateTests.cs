@@ -15,7 +15,7 @@ public class CityStateTests
     static TerrainWorld Terrain() => new(TerrainProfiles.Bundled,"City state",new(80,32,64),0,
         Enumerable.Repeat(new TerrainCell(2),80*32),new(1,[]),[]);
     static CityState Empty(TerrainWorld? terrain=null) => CityGraph.Empty(Profile,(terrain ?? Terrain()).Space).State;
-    static CityStructureDefinition Fixed => Profile.Structures.First(d=>d.Kind==CityStructureKind.Fixed && d.SizeX==1 && d.SizeY==1 && d.MinimumHeight==1);
+    static CityStructureDefinition Fixed => Profile.Structures.First(d=>d.Kind==CityStructureKind.Fixed && d.SizeX==1 && d.SizeY==1 && d.MinimumHeight==1 && !d.ComputerCannotBuild && d.Population!=null);
     static CityStructure Complete(CityStructureDefinition? d=null,long id=1,Location? location=null,int? height=null,bool owned=true)
     {
         d ??= Fixed;
@@ -43,7 +43,7 @@ public class CityStateTests
     [Fact]
     public void Prepared_bindings_cover_all_reviewed_city_declarations_and_enable_only_the_P8_stadium_structure()
     {
-        Assert.Equal(209,Profile.Bindings.Length);Assert.Equal(130,Profile.Structures.Length);
+        Assert.Equal(205,Profile.Bindings.Length);Assert.Equal(130,Profile.Structures.Length);
         // P8-17: the soccer stadium's anonymous StructureContributionImpl (10x6x2,
         // 330,000,000, capacity 40,000, PopulationImpl); its picker stays a binding.
         var stadium=Profile.Structures.Single(d=>d.Kind==CityStructureKind.Stadium);
@@ -58,7 +58,8 @@ public class CityStateTests
         Assert.Equal(8,Profile.Structures.Count(d=>d.Kind==CityStructureKind.Half));
         Assert.All(Profile.Bindings,b=>Assert.NotNull(PreparedContentCatalog.Bundled.FindRenderRecipe(b.Reference.PackId,b.Reference.RecipeId)));
         using var review=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Spatial/city-review.json")));
-        var rows=review.RootElement.GetProperty("contributions").EnumerateArray().ToArray();
+        var rows=review.RootElement.GetProperty("contributions").EnumerateArray()
+            .Where(r=>!r.GetProperty("sourceContribution").GetProperty("path").GetString()!.Contains("jp.co.tripod.chiname.lib.generic/",StringComparison.Ordinal)).ToArray();
         Assert.Equal(rows.Select(r=>r.GetProperty("sourceContribution").GetProperty("contributionId").GetString()).Order(),
             Profile.Bindings.Select(b=>b.Reference.ContributionId).Order());
         foreach(var row in rows)
@@ -73,7 +74,6 @@ public class CityStateTests
             var impl=source.GetProperty("implementationBinding");
             if(impl.ValueKind!=JsonValueKind.Null) Assert.Equal(impl.GetProperty("name").GetString(),b.Implementation);
         }
-        Assert.Throws<ArgumentException>(()=>Profile.Structure(Profile.Bindings.Single(b=>b.Reference.ContributionId=="null-contrib-0:0").Reference));
         Assert.Throws<ArgumentException>(()=>Profile.Structure(Profile.Bindings.Single(b=>b.SourceType=="specialStructure").Reference));
         Assert.Throws<ArgumentException>(()=>new RailwayProfile(Rail.Terrain,Rail.Bindings,city:new CityProfile(
             [Profile.Packs[0] with {Version="other"}],Profile.Bindings,Profile.Structures,Profile.Roads,Profile.Ground)));

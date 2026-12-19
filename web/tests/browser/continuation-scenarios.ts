@@ -55,7 +55,7 @@ export function continuationScenario(domain: 'station' | 'fleet', mode: string, 
         });
         if (scenario !== 'slot and download') await test.step('Reject malformed, incompatible, graph and oversized uploads', async () => {
           const badVersion = JSON.parse(original.toString()); badVersion.saveVersion = 8;
-          const badPack = JSON.parse(original.toString()); badPack.requiredPacks[0].catalogHash = '0'.repeat(64);
+          const badPack = JSON.parse(original.toString()); badPack.requiredPacks[0].version = '999';
           const badGraph = JSON.parse(original.toString());
           if (domain === 'station') badGraph.mixed.stationGraph.platforms[0].hostId = '999999';
           else badGraph.mixed.fleet.trains[0].controllerId = '999999';

@@ -819,8 +819,7 @@
     "requiredPacks": [
       {
         "id": "prototype-reference",
-        "version": "1",
-        "catalogHash": "e6208fd9ff5893bfef8840ee8da8c43b9fc2066c32908891d2496874fffdf2e2"
+        "version": "1"
       }
     ]
   },
@@ -829,8 +828,7 @@
   "requiredPacks": [
     {
       "id": "prototype-reference",
-      "version": "1",
-      "catalogHash": "e6208fd9ff5893bfef8840ee8da8c43b9fc2066c32908891d2496874fffdf2e2"
+      "version": "1"
     }
   ]
 }

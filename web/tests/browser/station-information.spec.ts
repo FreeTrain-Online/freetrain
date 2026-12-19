@@ -1,3 +1,4 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import { waitForMapDraw } from './map-picking.ts';
 import { requireMixedState, required } from './session.ts';
 import { assertExact } from './assertions.ts';
@@ -7,7 +8,7 @@ import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint} from 
 import {fit} from './layout-helpers.ts';
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const catalog=bundledCatalog();
 const compat='protocolVersion=19&contentVersion=mixed-railway-content-1';
 const bytes=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
 test.use({hasTouch:true,actionTimeout:15000});

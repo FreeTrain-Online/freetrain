@@ -1,3 +1,4 @@
+import { bundledCatalog, bundledProfilesData } from '../helpers/prepared-content.ts';
 import type { StationBuildingQuery } from '../../src/generated/contracts.ts';
 import { waitForExact, assertExact } from './assertions.ts';
 import {renderingHarness} from './rendering-harnesses.ts';
@@ -5,8 +6,8 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import { test, expect, type Page } from './fixtures.ts';
 import {canonicalState as state,ready,openPanel,closePanel,setHeightCut} from './browser-helpers.ts';
 import {settled} from './layout-helpers.ts';
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
-const profile=JSON.parse(readFileSync('src/generated/station-profile.json','utf8'));
+const catalog=bundledCatalog();
+const profile=bundledProfilesData().stationProfile;
 const compat='protocolVersion=19&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 async function harness(page:Page) {
   const code=renderingHarness('station');

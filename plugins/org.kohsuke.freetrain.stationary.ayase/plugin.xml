@@ -9,179 +9,179 @@
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-85FE-11147914F2A5}-A">
-		<group>レンガ橋脚</group>
+		<group>Brick pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin=" 0,0" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-85FF-11147914F2A5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-85FE-11147914F2A5}-B">
-		<group>レンガ橋脚</group>
+		<group>Brick pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="32,0" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-85FF-11147914F2A5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-85FE-11147914F2A5}-C">
-		<group>レンガ橋脚</group>
+		<group>Brick pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="64,0" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-85FF-11147914F2A5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-85FE-11147914F2A5}-D">
-		<group>レンガ橋脚</group>
+		<group>Brick pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="96,0" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-85FF-11147914F2A5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>	
 
 	<contribution type="railStationary" id="{{98619BD4-46C3-4B91-85FE-11147914F2A5}-E">
-		<group>レンガ橋脚</group>
+		<group>Brick pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="128,0" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-85FF-11147914F2A5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-85FE-11147914F2A5}-F">
-		<group>レンガ橋脚</group>
+		<group>Brick pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="160,0" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-85FF-11147914F2A5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-85FE-11147914F2A5}-G">
-		<group>レンガ橋脚</group>
+		<group>Brick pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="192,0" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-85FF-11147914F2A5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-85FE-11147914F2A5}-H">
-		<group>レンガ橋脚</group>
+		<group>Brick pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="224,0" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-85FF-11147914F2A5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-85FF-11147914F2A5}-A">
-		<group>コン橋脚</group>
+		<group>Concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="0,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-85FF-11147914F2A5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-85FF-11147914F2A5}-B">
-		<group>コン橋脚</group>
+		<group>Concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="32,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-85FF-11147914F2A5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-85FF-11147914F2A5}-C">
-		<group>コン橋脚</group>
+		<group>Concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="64,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-85FF-11147914F2A5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-85FF-11147914F2A5}-D">
-		<group>コン橋脚</group>
+		<group>Concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="96,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-85FF-11147914F2A5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-85FF-11147914F2A5}-E">
-		<group>コン橋脚</group>
+		<group>Concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="128,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-85FF-11147914F2A5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-85FF-11147914F2A5}-F">
-		<group>コン橋脚</group>
+		<group>Concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="160,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-85FF-11147914F2A5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-85FF-11147914F2A5}-G">
-		<group>コン橋脚</group>
+		<group>Concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="192,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-85FF-11147914F2A5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-85FF-11147914F2A5}-H">
-		<group>コン橋脚</group>
+		<group>Concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="224,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-85FF-11147914F2A5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 
@@ -192,179 +192,179 @@
 
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B90-1703d-kokakyo2}-A">
-		<group>レンガ橋脚(側道付)</group>
+		<group>Brick pier with side path</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin=" 0,0" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo2}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B90-1703d-kokakyo2}-B">
-		<group>レンガ橋脚(側道付)</group>
+		<group>Brick pier with side path</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="32,0" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo2}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 	<contribution type="railStationary" id="{98619BD4-46C3-4B90-1703d-kokakyo2}-C">
-		<group>レンガ橋脚(側道付)</group>
+		<group>Brick pier with side path</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="64,0" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo2}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B90-1703d-kokakyo2}-D">
-		<group>レンガ橋脚(側道付)</group>
+		<group>Brick pier with side path</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="96,0" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo2}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>	
 
 	<contribution type="railStationary" id="{{98619BD4-46C3-4B90-1703d-kokakyo2}-E">
-		<group>レンガ橋脚(側道付)</group>
+		<group>Brick pier with side path</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="128,0" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo2}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B90-1703d-kokakyo2}-F">
-		<group>レンガ橋脚(側道付)</group>
+		<group>Brick pier with side path</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="160,0" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo2}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B90-1703d-kokakyo2}-G">
-		<group>レンガ橋脚(側道付)</group>
+		<group>Brick pier with side path</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="192,0" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo2}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B90-1703d-kokakyo2}-H">
-		<group>レンガ橋脚(側道付)</group>
+		<group>Brick pier with side path</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="224,0" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo2}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo2}-A">
-		<group>コン橋脚(側道付)</group>
+		<group>Concrete pier with side path</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="0,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo2}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo2}-B">
-		<group>コン橋脚(側道付)</group>
+		<group>Concrete pier with side path</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="32,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo2}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo2}-C">
-		<group>コン橋脚(側道付)</group>
+		<group>Concrete pier with side path</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="64,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo2}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo2}-D">
-		<group>コン橋脚(側道付)</group>
+		<group>Concrete pier with side path</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="96,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo2}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo2}-E">
-		<group>コン橋脚(側道付)</group>
+		<group>Concrete pier with side path</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="128,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo2}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo2}-F">
-		<group>コン橋脚(側道付)</group>
+		<group>Concrete pier with side path</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="160,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo2}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo2}-G">
-		<group>コン橋脚(側道付)</group>
+		<group>Concrete pier with side path</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="192,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo2}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo2}-H">
-		<group>コン橋脚(側道付)</group>
+		<group>Concrete pier with side path</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="224,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo2}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 
@@ -374,69 +374,69 @@
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo3}-C">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="64,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo3}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo3}-D">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="96,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo3}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo3}-E">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="128,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo3}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo3}-F">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="160,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo3}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo3}-G">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="192,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo3}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo3}-H">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="224,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo3}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 
@@ -445,69 +445,69 @@
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo4}-C">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>2</height>
 		<sprite origin="64,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo4}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo4}-D">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>2</height>
 		<sprite origin="96,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo4}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo4}-E">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>2</height>
 		<sprite origin="128,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo4}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo4}-F">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>2</height>
 		<sprite origin="160,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo4}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo4}-G">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>2</height>
 		<sprite origin="192,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo4}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo4}-H">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>2</height>
 		<sprite origin="224,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo4}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 
@@ -517,69 +517,69 @@
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo5}-C">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>2</height>
 		<sprite origin="64,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo5}-D">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>2</height>
 		<sprite origin="96,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo5}-E">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>2</height>
 		<sprite origin="128,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo5}-F">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>2</height>
 		<sprite origin="160,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo5}-G">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>2</height>
 		<sprite origin="192,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo5}-H">
-		<group>コン橋脚(複合)</group>
+		<group>Composite concrete pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>2</height>
 		<sprite origin="224,32" offset="16">
 			<picture ref="{98619BD4-46C3-4B91-1703d-kokakyo5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 
@@ -587,6 +587,56 @@
     <locale lang="ja">
       <text field="title" source="Even More Bridge Piers">もっともっと橋脚</text>
       <text field="author" source="Icchi">いっちー</text>
+      <text contribution="{98619BD4-46C3-4B91-85FE-11147914F2A5}-A" field="group" source="Brick pier">レンガ橋脚</text>
+      <text contribution="{98619BD4-46C3-4B91-85FE-11147914F2A5}-B" field="group" source="Brick pier">レンガ橋脚</text>
+      <text contribution="{98619BD4-46C3-4B91-85FE-11147914F2A5}-C" field="group" source="Brick pier">レンガ橋脚</text>
+      <text contribution="{98619BD4-46C3-4B91-85FE-11147914F2A5}-D" field="group" source="Brick pier">レンガ橋脚</text>
+      <text contribution="{{98619BD4-46C3-4B91-85FE-11147914F2A5}-E" field="group" source="Brick pier">レンガ橋脚</text>
+      <text contribution="{98619BD4-46C3-4B91-85FE-11147914F2A5}-F" field="group" source="Brick pier">レンガ橋脚</text>
+      <text contribution="{98619BD4-46C3-4B91-85FE-11147914F2A5}-G" field="group" source="Brick pier">レンガ橋脚</text>
+      <text contribution="{98619BD4-46C3-4B91-85FE-11147914F2A5}-H" field="group" source="Brick pier">レンガ橋脚</text>
+      <text contribution="{98619BD4-46C3-4B91-85FF-11147914F2A5}-A" field="group" source="Concrete pier">コン橋脚</text>
+      <text contribution="{98619BD4-46C3-4B91-85FF-11147914F2A5}-B" field="group" source="Concrete pier">コン橋脚</text>
+      <text contribution="{98619BD4-46C3-4B91-85FF-11147914F2A5}-C" field="group" source="Concrete pier">コン橋脚</text>
+      <text contribution="{98619BD4-46C3-4B91-85FF-11147914F2A5}-D" field="group" source="Concrete pier">コン橋脚</text>
+      <text contribution="{98619BD4-46C3-4B91-85FF-11147914F2A5}-E" field="group" source="Concrete pier">コン橋脚</text>
+      <text contribution="{98619BD4-46C3-4B91-85FF-11147914F2A5}-F" field="group" source="Concrete pier">コン橋脚</text>
+      <text contribution="{98619BD4-46C3-4B91-85FF-11147914F2A5}-G" field="group" source="Concrete pier">コン橋脚</text>
+      <text contribution="{98619BD4-46C3-4B91-85FF-11147914F2A5}-H" field="group" source="Concrete pier">コン橋脚</text>
+      <text contribution="{98619BD4-46C3-4B90-1703d-kokakyo2}-A" field="group" source="Brick pier with side path">レンガ橋脚(側道付)</text>
+      <text contribution="{98619BD4-46C3-4B90-1703d-kokakyo2}-B" field="group" source="Brick pier with side path">レンガ橋脚(側道付)</text>
+      <text contribution="{98619BD4-46C3-4B90-1703d-kokakyo2}-C" field="group" source="Brick pier with side path">レンガ橋脚(側道付)</text>
+      <text contribution="{98619BD4-46C3-4B90-1703d-kokakyo2}-D" field="group" source="Brick pier with side path">レンガ橋脚(側道付)</text>
+      <text contribution="{{98619BD4-46C3-4B90-1703d-kokakyo2}-E" field="group" source="Brick pier with side path">レンガ橋脚(側道付)</text>
+      <text contribution="{98619BD4-46C3-4B90-1703d-kokakyo2}-F" field="group" source="Brick pier with side path">レンガ橋脚(側道付)</text>
+      <text contribution="{98619BD4-46C3-4B90-1703d-kokakyo2}-G" field="group" source="Brick pier with side path">レンガ橋脚(側道付)</text>
+      <text contribution="{98619BD4-46C3-4B90-1703d-kokakyo2}-H" field="group" source="Brick pier with side path">レンガ橋脚(側道付)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo2}-A" field="group" source="Concrete pier with side path">コン橋脚(側道付)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo2}-B" field="group" source="Concrete pier with side path">コン橋脚(側道付)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo2}-C" field="group" source="Concrete pier with side path">コン橋脚(側道付)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo2}-D" field="group" source="Concrete pier with side path">コン橋脚(側道付)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo2}-E" field="group" source="Concrete pier with side path">コン橋脚(側道付)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo2}-F" field="group" source="Concrete pier with side path">コン橋脚(側道付)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo2}-G" field="group" source="Concrete pier with side path">コン橋脚(側道付)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo2}-H" field="group" source="Concrete pier with side path">コン橋脚(側道付)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo3}-C" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo3}-D" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo3}-E" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo3}-F" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo3}-G" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo3}-H" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo4}-C" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo4}-D" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo4}-E" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo4}-F" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo4}-G" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo4}-H" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo5}-C" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo5}-D" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo5}-E" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo5}-F" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo5}-G" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
+      <text contribution="{98619BD4-46C3-4B91-1703d-kokakyo5}-H" field="group" source="Composite concrete pier">コン橋脚(複合)</text>
     </locale>
   </localizations>
 </plug-in>

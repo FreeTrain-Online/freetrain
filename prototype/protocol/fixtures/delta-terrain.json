@@ -26,8 +26,7 @@
   "requiredPacks": [
     {
       "id": "exav-stable-bundled",
-      "version": "2",
-      "catalogHash": "9bf9a5ce1e037cd621d0c5819322c51d3f0eba2d023dd8d92d9f9bdaa5e0479c"
+      "version": "2"
     }
   ],
   "entities": [],

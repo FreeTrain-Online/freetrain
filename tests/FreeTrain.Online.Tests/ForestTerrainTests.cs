@@ -131,7 +131,7 @@ public class ForestTerrainTests
         var choices = WorldCreationCapabilities.ForestChoices(); Assert.Equal(18, choices.Length); Assert.Equal(6, choices.Select(c => c.Species).Distinct().Count());
         Assert.Empty(WorldCreationCapabilities.GeneratedReady().Validate(r));
         Assert.NotEmpty(WorldCreationCapabilities.EmptyReady().Validate(r));
-        var bad = r with { Options = r.Options with { Forests = r.Options.Forests with { Palette = [r.Options.Forests.Palette[0] with { CatalogHash = new('b', 64) }] } } };
+        var bad = r with { Options = r.Options with { Forests = r.Options.Forests with { Palette = [r.Options.Forests.Palette[0] with { Version = "999" }] } } };
         Assert.Contains(WorldCreationCapabilities.GeneratedReady().Validate(bad), i => i.Code == "content-missing");
         Assert.Throws<ArgumentException>(() => ReliefTerrain.Create(bad, TerrainProfiles.Bundled));
         using var cancel = new CancellationTokenSource(); cancel.Cancel();

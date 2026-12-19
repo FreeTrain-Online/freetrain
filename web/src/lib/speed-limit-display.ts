@@ -1,6 +1,7 @@
 // Source SpeedLimit controllers: blt at voxel origin, same surface in all light/season variants.
 import type {Definition,Position} from '../generated/contracts.ts';
-import icons from '../generated/speed-limit-icons.json' with {type:'json'};
+import {bundledProfiles} from './content-profiles.ts';
+const icons = bundledProfiles.speedLimitIcons;
 import type {Frame,RenderCatalog} from './content-recipes.ts';
 export const speedIcons=icons;
 type Speed=keyof typeof icons;

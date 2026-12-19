@@ -1,3 +1,4 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import {savedMixed} from './browser-helpers.ts';
 import { requireMixedState } from './session.ts';
 import { restartWorldServer } from './session.ts';
@@ -87,7 +88,7 @@ async function clickCell(page:Page,x:number,y:number,z:number){
 async function pickRecoveryCar(page:Page,s:any){
  const canvas=page.locator('canvas');await expect(canvas).toHaveAttribute('data-render-revision',s.revision);
  const car=s.mixed.fleet.trains[0].cars[0],p=car.state.location,center=Math.trunc((s.map.height-1)/2);
- const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+ const catalog=bundledCatalog();
  // Straight symmetric stock: pick an actual roof-mask pixel at origin +(0,-9).
  const frame=catalog.renderRecipes.find((r:any)=>r.id===car.definition.recipeId).frames.find((f:any)=>f.selector.angle===((car.state.heading*2)&7));
  const mask=catalog.masks[frame.masks['spring/day']];let sample:{a:number;b:number}|undefined;

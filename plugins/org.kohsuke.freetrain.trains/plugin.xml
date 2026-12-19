@@ -18,13 +18,13 @@
 	</contribution>
 	
 	<contribution type="train" id="{F3604C61-D0D5-4c9c-ADD6-405610FA6250}">
-		<name>ＦＴ１型</name>
+		<name>FT1</name>
 		<price>30000000</price>
 		<speed>fast</speed>
-		<author>川口耕介</author>
+		<author>Kohsuke Kawaguchi</author>
 		<type>FT</type>
 		<company>FreeTrain</company>
-		<description>架空の列車です</description>
+		<description>A fictional train.</description>
 		<fare>400</fare>
 		<amenity>100</amenity>
 
@@ -34,13 +34,13 @@
 	</contribution>
 	
 	<contribution type="train" id="{2C6F6C72-FA4B-4941-84C1-57553C8A5C2A}">
-		<name>ＦＴ２型</name>
+		<name>FT2</name>
 		<price>28000000</price>
 		<speed>medium</speed>
-		<author>川口耕介</author>
+		<author>Kohsuke Kawaguchi</author>
 		<type>FT</type>
 		<company>FreeTrain</company>
-		<description>架空の列車です</description>
+		<description>A fictional train.</description>
 		<fare>400</fare>
 		<amenity>100</amenity>
 		
@@ -50,13 +50,13 @@
 	</contribution>
 	
 	<contribution type="train" id="{F7134C8E-6B63-4780-AF16-90D33131CD07}">
-		<name>ＦＴ３型</name>
+		<name>FT3</name>
 		<price>25000000</price>
 		<speed>slow</speed>
-		<author>川口耕介</author>
+		<author>Kohsuke Kawaguchi</author>
 		<type>FT</type>
 		<company>FreeTrain</company>
-		<description>架空の列車です</description>
+		<description>A fictional train.</description>
 		<fare>400</fare>
 		<amenity>100</amenity>
 		
@@ -96,13 +96,13 @@
 	</contribution>
 	
 	<contribution type="train" id="{3983B298-ADB1-4905-94E5-03B7AAE5A221}">
-		<name>雷鳥</name>
+		<name>Raicho</name>
 		<price>50000000</price>
 		<speed>fast</speed>
 		<author>477</author>
-		<type>485系</type>
-		<company>JR東日本</company>
-		<description>説明募集中</description>
+		<type>485 series</type>
+		<company>JR East</company>
+		<description>Description wanted.</description>
 		<fare>750</fare>
 		<amenity>120</amenity>
 		<triprange>long</triprange>
@@ -151,13 +151,13 @@
 	</contribution>
 	
 	<contribution type="train" id="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}">
-		<name>こまち</name>
+		<name>Komachi</name>
 		<price>70000000</price>
 		<speed>superb</speed>
 		<author>477</author>
-		<type>E3系</type>
-		<company>JR東日本</company>
-		<description>説明募集中</description>
+		<type>E3 series</type>
+		<company>JR East</company>
+		<description>Description wanted.</description>
 		<fare>1000</fare>
 		<amenity>140</amenity>
 		<triprange>long</triprange>
@@ -173,6 +173,23 @@
     <locale lang="ja">
       <text field="title" source="Basic Rolling Stock Kit">基本車両キット</text>
       <text field="author" source="477">477さん</text>
+      <text contribution="{F3604C61-D0D5-4c9c-ADD6-405610FA6250}" field="name" source="FT1">ＦＴ１型</text>
+      <text contribution="{F3604C61-D0D5-4c9c-ADD6-405610FA6250}" field="author" source="Kohsuke Kawaguchi">川口耕介</text>
+      <text contribution="{F3604C61-D0D5-4c9c-ADD6-405610FA6250}" field="description" source="A fictional train.">架空の列車です</text>
+      <text contribution="{2C6F6C72-FA4B-4941-84C1-57553C8A5C2A}" field="name" source="FT2">ＦＴ２型</text>
+      <text contribution="{2C6F6C72-FA4B-4941-84C1-57553C8A5C2A}" field="author" source="Kohsuke Kawaguchi">川口耕介</text>
+      <text contribution="{2C6F6C72-FA4B-4941-84C1-57553C8A5C2A}" field="description" source="A fictional train.">架空の列車です</text>
+      <text contribution="{F7134C8E-6B63-4780-AF16-90D33131CD07}" field="name" source="FT3">ＦＴ３型</text>
+      <text contribution="{F7134C8E-6B63-4780-AF16-90D33131CD07}" field="author" source="Kohsuke Kawaguchi">川口耕介</text>
+      <text contribution="{F7134C8E-6B63-4780-AF16-90D33131CD07}" field="description" source="A fictional train.">架空の列車です</text>
+      <text contribution="{3983B298-ADB1-4905-94E5-03B7AAE5A221}" field="name" source="Raicho">雷鳥</text>
+      <text contribution="{3983B298-ADB1-4905-94E5-03B7AAE5A221}" field="type" source="485 series">485系</text>
+      <text contribution="{3983B298-ADB1-4905-94E5-03B7AAE5A221}" field="company" source="JR East">JR東日本</text>
+      <text contribution="{3983B298-ADB1-4905-94E5-03B7AAE5A221}" field="description" source="Description wanted.">説明募集中</text>
+      <text contribution="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}" field="name" source="Komachi">こまち</text>
+      <text contribution="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}" field="type" source="E3 series">E3系</text>
+      <text contribution="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}" field="company" source="JR East">JR東日本</text>
+      <text contribution="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}" field="description" source="Description wanted.">説明募集中</text>
     </locale>
   </localizations>
 </plug-in>

@@ -14,7 +14,7 @@ async function point(page:Page,x:number,y:number){return page.locator('canvas').
 },{x,y});}
 
 test('real terrain save replacement renders sea/cut/forest, picks independently, retains canvas and image cache across view/panel changes, then reopens',async({page})=>{
- let sheets=0;page.on('request',r=>{if(r.url().includes('/content/bundled-v2/')&&r.url().endsWith('.png'))sheets++;});
+ let sheets=0;page.on('request',r=>{if(r.url().includes('/api/content/')&&r.url().endsWith('.png'))sheets++;});
  await page.goto('/');await ready(page);const original=await(await page.request.get('/api/saves/download')).body();
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  const canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','terrain-preserved'));
@@ -53,7 +53,7 @@ test('terrain Japanese narrow DPR2 view and failed recipe decoding gate the live
   await setHeightCut(page,4);await openPanel(page,'view','ja');await expect(page.locator('canvas')).toHaveAttribute('data-assets','ready');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 
-  await page.route('**/content/bundled-v2/**/*.png',route=>route.abort());
+  await page.route('**/api/content/**/*.png',route=>route.abort());
   await page.reload();await expect(page.locator('.command-bar')).toHaveCount(0);await expect(page.locator('canvas')).not.toHaveAttribute('data-assets','ready');
  }finally{await replace(page,original);await context.close();}
 });
@@ -65,12 +65,12 @@ test('late night-sheet decoding cannot replace a newer day view or its hit targe
   await replace(page,save);await expect(page.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(page);
   const canvas=page.locator('canvas');await setHeightCut(page,4);await openPanel(page,'view');await expect.poll(()=>canvas.evaluate(el=>el.dataset.terrainCut)).toBe('4');await expect(canvas).toHaveAttribute('data-presentation','ready');
   const before=await canvas.evaluate(el=>el.toDataURL());
-  await page.route('**/content/bundled-v2/**/*.png',async route=>{const response=await route.fetch();waiting++;await held;await route.fulfill({response});});
+  await page.route('**/api/content/**/*.png',async route=>{const response=await route.fetch();waiting++;await held;await route.fulfill({response});});
   // Sprite changes retain the completed scene and its hit targets while the
   // replacement sheets decode; initial world reveal still waits for readiness.
   await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Always night'});await expect.poll(()=>waiting).toBeGreaterThan(0);await expect(canvas).toHaveAttribute('data-assets','ready');await expect(canvas).toHaveAttribute('data-presentation','pending');
   await page.getByLabel('Day and night',{exact:true}).selectOption({label:'Follow clock'});await expect(canvas).toHaveAttribute('data-presentation','ready');await expect.poll(()=>canvas.evaluate(el=>el.toDataURL())).toBe(before);
-  const received=page.waitForResponse(r=>r.url().includes('/content/bundled-v2/')&&r.url().endsWith('.png'));release();await received;
+  const received=page.waitForResponse(r=>r.url().includes('/api/content/')&&r.url().endsWith('.png'));release();await received;
   await waitForMapDraw(page);
   await expect(canvas).toHaveAttribute('data-terrain-variant','spring/day');expect(await canvas.evaluate(el=>el.toDataURL())).toBe(before);
   await closePanel(page);const q=await point(page,0,-58);await page.mouse.click(q.x,q.y);await expect(page.getByTestId('terrain-surface')).toHaveText('Forest');
@@ -81,7 +81,7 @@ test('synthetic full-terrain landscape renders behind the connection gate and gi
  let release=()=>{};const held=new Promise<void>(r=>{release=r;});
  await page.route('**/api/bootstrap?*',async route=>{await held;await route.continue();});
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
- let images=0;page.on('request',r=>{if(r.url().includes('/content/bundled-v2/')&&r.url().endsWith('.png'))images++;});
+ let images=0;page.on('request',r=>{if(r.url().includes('/api/content/')&&r.url().endsWith('.png'))images++;});
  try{
   await page.goto('/');const canvas=page.locator('canvas');
   await expect(canvas).toHaveAttribute('data-scene','demo');await expect(canvas).toHaveAttribute('data-ruleset','terrain-state-1');await expect(canvas).toHaveAttribute('data-assets','ready');

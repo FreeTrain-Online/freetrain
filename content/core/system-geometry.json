@@ -1,0 +1,3471 @@
+{
+  "schemaVersion": 1,
+  "patterns": [
+    {
+      "id": 0,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        0,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 1,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        32,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 2,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        64,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        96,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 4,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        128,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 5,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        160,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 6,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        192,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 7,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        224,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 8,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        256,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 9,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        288,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 10,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        320,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 11,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        352,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 12,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        0,
+        16,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 13,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        32,
+        16,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 14,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        64,
+        16,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 15,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        96,
+        16,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 16,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        128,
+        16,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 17,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        160,
+        16,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 18,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        192,
+        16,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 19,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        224,
+        16,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 20,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        256,
+        16,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 21,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        288,
+        16,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 22,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        320,
+        16,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 23,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        352,
+        16,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 24,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        384,
+        16,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 25,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        416,
+        16,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 26,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        448,
+        16,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 27,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        480,
+        16,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 28,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        0,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 29,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 30,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        384,
+        0,
+        1,
+        1
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 31,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        384,
+        0,
+        1,
+        1
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 32,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        128,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 33,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        160,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 34,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        384,
+        0,
+        1,
+        1
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 35,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        384,
+        0,
+        1,
+        1
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 36,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        256,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 37,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        288,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 38,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        384,
+        0,
+        1,
+        1
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 39,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        384,
+        0,
+        1,
+        1
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 40,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        384,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 41,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        416,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 42,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        384,
+        0,
+        1,
+        1
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 43,
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        384,
+        0,
+        1,
+        1
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 44,
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        0,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 45,
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 46,
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        384,
+        0,
+        1,
+        1
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 47,
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        384,
+        0,
+        1,
+        1
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 48,
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        128,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 49,
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        160,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 50,
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        384,
+        0,
+        1,
+        1
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 51,
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        384,
+        0,
+        1,
+        1
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 52,
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        256,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 53,
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        288,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 54,
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        384,
+        0,
+        1,
+        1
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 55,
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        384,
+        0,
+        1,
+        1
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 56,
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        384,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 57,
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        416,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 58,
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        384,
+        0,
+        1,
+        1
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": 59,
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        384,
+        0,
+        1,
+        1
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "underground-slope-support-2",
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        64,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "underground-slope-support-3",
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        96,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "underground-slope-support-6",
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        192,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "underground-slope-support-7",
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        224,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "underground-slope-support-10",
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        320,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "underground-slope-support-11",
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        352,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "underground-slope-support-14",
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        448,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "underground-slope-support-15",
+      "sheet": "ugslope.bmp",
+      "rectangle": [
+        480,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "slope-support-2",
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        64,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "slope-support-3",
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        96,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "slope-support-6",
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        192,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "slope-support-7",
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        224,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "slope-support-10",
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        320,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "slope-support-11",
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        352,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "slope-support-14",
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        448,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "slope-support-15",
+      "sheet": "RailRoads.bmp",
+      "rectangle": [
+        480,
+        32,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ]
+    }
+  ],
+  "gallery": [
+    {
+      "id": "girder-0",
+      "path": "plugins/org.kohsuke.freetrain.rail/StealSupportedRail.png",
+      "rectangle": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "StealSupportedRailContributionImpl.onInitComplete"
+    },
+    {
+      "id": "girder-1",
+      "path": "plugins/org.kohsuke.freetrain.rail/StealSupportedRail.png",
+      "rectangle": [
+        32,
+        0,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "StealSupportedRailContributionImpl.onInitComplete"
+    },
+    {
+      "id": "girder-2",
+      "path": "plugins/org.kohsuke.freetrain.rail/StealSupportedRail.png",
+      "rectangle": [
+        64,
+        0,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "StealSupportedRailContributionImpl.onInitComplete"
+    },
+    {
+      "id": "girder-3",
+      "path": "plugins/org.kohsuke.freetrain.rail/StealSupportedRail.png",
+      "rectangle": [
+        96,
+        0,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "StealSupportedRailContributionImpl.onInitComplete"
+    },
+    {
+      "id": "fat-0",
+      "path": "core/res/FatPlatform.bmp",
+      "rectangle": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "FatPlatform.getSprite"
+    },
+    {
+      "id": "fat-1",
+      "path": "core/res/FatPlatform.bmp",
+      "rectangle": [
+        32,
+        0,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "FatPlatform.getSprite"
+    },
+    {
+      "id": "yard",
+      "path": "core/res/YardChip.bmp",
+      "rectangle": [
+        0,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSymbol": "FatPlatform.RailRoadImpl.drawBefore"
+    },
+    {
+      "id": "pier",
+      "path": "core/res/BridgePier.bmp",
+      "rectangle": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "BridgePierVoxel.defaultSprite"
+    },
+    {
+      "id": "thin-0",
+      "path": "plugins/system/ThinPlatform.png",
+      "rectangle": [
+        0,
+        0,
+        32,
+        24
+      ],
+      "anchor": [
+        0,
+        8
+      ],
+      "sourceSymbol": "ThinPlatform.getSprite"
+    },
+    {
+      "id": "thin-1",
+      "path": "plugins/system/ThinPlatform.png",
+      "rectangle": [
+        32,
+        0,
+        32,
+        24
+      ],
+      "anchor": [
+        0,
+        8
+      ],
+      "sourceSymbol": "ThinPlatform.getSprite"
+    },
+    {
+      "id": "thin-2",
+      "path": "plugins/system/ThinPlatform.png",
+      "rectangle": [
+        64,
+        0,
+        32,
+        24
+      ],
+      "anchor": [
+        0,
+        8
+      ],
+      "sourceSymbol": "ThinPlatform.getSprite"
+    },
+    {
+      "id": "thin-3",
+      "path": "plugins/system/ThinPlatform.png",
+      "rectangle": [
+        96,
+        0,
+        32,
+        24
+      ],
+      "anchor": [
+        0,
+        8
+      ],
+      "sourceSymbol": "ThinPlatform.getSprite"
+    },
+    {
+      "id": "thin-4",
+      "path": "plugins/system/ThinPlatform.png",
+      "rectangle": [
+        128,
+        0,
+        32,
+        24
+      ],
+      "anchor": [
+        0,
+        8
+      ],
+      "sourceSymbol": "ThinPlatform.getSprite"
+    },
+    {
+      "id": "thin-5",
+      "path": "plugins/system/ThinPlatform.png",
+      "rectangle": [
+        160,
+        0,
+        32,
+        24
+      ],
+      "anchor": [
+        0,
+        8
+      ],
+      "sourceSymbol": "ThinPlatform.getSprite"
+    },
+    {
+      "id": "thin-6",
+      "path": "plugins/system/ThinPlatform.png",
+      "rectangle": [
+        192,
+        0,
+        32,
+        24
+      ],
+      "anchor": [
+        0,
+        8
+      ],
+      "sourceSymbol": "ThinPlatform.getSprite"
+    },
+    {
+      "id": "thin-7",
+      "path": "plugins/system/ThinPlatform.png",
+      "rectangle": [
+        224,
+        0,
+        32,
+        24
+      ],
+      "anchor": [
+        0,
+        8
+      ],
+      "sourceSymbol": "ThinPlatform.getSprite"
+    },
+    {
+      "id": "concrete-passage-0",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        0,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "concrete-passage-1",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        32,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "concrete-passage-2",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        64,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "concrete-passage-3",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        32,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "concrete-passage-4",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        96,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "concrete-passage-5",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        128,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "concrete-passage-6",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        64,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "concrete-passage-7",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        160,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "concrete-passage-8",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        192,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "concrete-passage-9",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        96,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "concrete-passage-10",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        224,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "concrete-passage-11",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        256,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "concrete-passage-12",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        128,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getFloatingSprite"
+    },
+    {
+      "id": "concrete-passage-13",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        160,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getFloatingSprite"
+    },
+    {
+      "id": "concrete-stair-0",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        10,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-1",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        42,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-2",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        10,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-3",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        42,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-4",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        0,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-5",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        32,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-6",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        0,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-7",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        32,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-8",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        80,
+        76,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-9",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        112,
+        76,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-10",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        192,
+        4,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-11",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        224,
+        4,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-12",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        90,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-13",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        122,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-14",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        90,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-15",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        122,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-16",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        166,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-17",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        198,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-18",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        166,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-19",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        198,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-20",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        176,
+        76,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-21",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        208,
+        76,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-22",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        256,
+        4,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-23",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        288,
+        4,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite",
+      "sourceCorrection": {
+        "issue": "EXAV-GAL-001",
+        "originalRectangle": [
+          388,
+          4,
+          32,
+          36
+        ],
+        "reason": "Authored roofed partner at x288; source x388 exceeds sheet bounds."
+      }
+    },
+    {
+      "id": "concrete-stair-24",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        256,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-25",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        288,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-26",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        256,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-27",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        288,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-28",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        246,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-29",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        278,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-30",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        246,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "concrete-stair-31",
+      "path": "plugins/system/renraku02.png",
+      "rectangle": [
+        278,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-passage-0",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        0,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "brown-passage-1",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        32,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "brown-passage-2",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        64,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "brown-passage-3",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        32,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "brown-passage-4",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        96,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "brown-passage-5",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        128,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "brown-passage-6",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        64,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "brown-passage-7",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        160,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "brown-passage-8",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        192,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "brown-passage-9",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        96,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "brown-passage-10",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        224,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "brown-passage-11",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        256,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "brown-passage-12",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        128,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getFloatingSprite"
+    },
+    {
+      "id": "brown-passage-13",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        160,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getFloatingSprite"
+    },
+    {
+      "id": "brown-stair-0",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        10,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-1",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        42,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-2",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        10,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-3",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        42,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-4",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        0,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-5",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        32,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-6",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        0,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-7",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        32,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-8",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        80,
+        76,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-9",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        112,
+        76,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-10",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        192,
+        4,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-11",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        224,
+        4,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-12",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        90,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-13",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        122,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-14",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        90,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-15",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        122,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-16",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        166,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-17",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        198,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-18",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        166,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-19",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        198,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-20",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        176,
+        76,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-21",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        208,
+        76,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-22",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        256,
+        4,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-23",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        288,
+        4,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite",
+      "sourceCorrection": {
+        "issue": "EXAV-GAL-001",
+        "originalRectangle": [
+          388,
+          4,
+          32,
+          36
+        ],
+        "reason": "Authored roofed partner at x288; source x388 exceeds sheet bounds."
+      }
+    },
+    {
+      "id": "brown-stair-24",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        256,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-25",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        288,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-26",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        256,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-27",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        288,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-28",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        246,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-29",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        278,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-30",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        246,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "brown-stair-31",
+      "path": "plugins/system/renraku02brown.png",
+      "rectangle": [
+        278,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-passage-0",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        0,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "green-passage-1",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        32,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "green-passage-2",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        64,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "green-passage-3",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        32,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "green-passage-4",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        96,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "green-passage-5",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        128,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "green-passage-6",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        64,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "green-passage-7",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        160,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "green-passage-8",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        192,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "green-passage-9",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        96,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "green-passage-10",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        224,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "green-passage-11",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        256,
+        40,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail static sprites"
+    },
+    {
+      "id": "green-passage-12",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        128,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getFloatingSprite"
+    },
+    {
+      "id": "green-passage-13",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        160,
+        8,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getFloatingSprite"
+    },
+    {
+      "id": "green-stair-0",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        10,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-1",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        42,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-2",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        10,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-3",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        42,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-4",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        0,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-5",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        32,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-6",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        0,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-7",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        32,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-8",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        80,
+        76,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-9",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        112,
+        76,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-10",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        192,
+        4,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-11",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        224,
+        4,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-12",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        90,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-13",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        122,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-14",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        90,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-15",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        122,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-16",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        166,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-17",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        198,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-18",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        166,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-19",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        198,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-20",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        176,
+        76,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-21",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        208,
+        76,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-22",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        256,
+        4,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-23",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        288,
+        4,
+        32,
+        36
+      ],
+      "anchor": [
+        0,
+        20
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite",
+      "sourceCorrection": {
+        "issue": "EXAV-GAL-001",
+        "originalRectangle": [
+          388,
+          4,
+          32,
+          36
+        ],
+        "reason": "Authored roofed partner at x288; source x388 exceeds sheet bounds."
+      }
+    },
+    {
+      "id": "green-stair-24",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        256,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-25",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        288,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-26",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        256,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-27",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        288,
+        120,
+        32,
+        32
+      ],
+      "anchor": [
+        0,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-28",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        246,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-29",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        278,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-30",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        246,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "green-stair-31",
+      "path": "plugins/system/renraku02green.png",
+      "rectangle": [
+        278,
+        80,
+        32,
+        32
+      ],
+      "anchor": [
+        -6,
+        16
+      ],
+      "sourceSymbol": "PassagewayRail.getStairSprite"
+    },
+    {
+      "id": "rail-1",
+      "path": "core/res/RailRoads.bmp",
+      "rectangle": [
+        32,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSymbol": "RailRoad.drawBefore / pattern.draw"
+    },
+    {
+      "id": "rail-2",
+      "path": "core/res/RailRoads.bmp",
+      "rectangle": [
+        128,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSymbol": "RailRoad.drawBefore / pattern.draw"
+    },
+    {
+      "id": "rail-3",
+      "path": "core/res/RailRoads.bmp",
+      "rectangle": [
+        224,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSymbol": "RailRoad.drawBefore / pattern.draw"
+    },
+    {
+      "id": "rail-0",
+      "path": "core/res/RailRoads.bmp",
+      "rectangle": [
+        320,
+        0,
+        32,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSymbol": "RailRoad.drawBefore / pattern.draw"
+    }
+  ]
+}

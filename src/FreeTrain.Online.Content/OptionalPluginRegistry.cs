@@ -13,8 +13,9 @@ public sealed record PluginFile(string Sha256, long Bytes, string? ContentType =
 public sealed record PluginDependency(string Id, string Version, string CatalogHash);
 public sealed record PluginNotice(string Path, string Url, string Sha256);
 public sealed record PluginPackDescriptor(string Id, string Version, string Hash, string CatalogHash,
-    string CatalogUrl, string SourceRevision, string Profile, PluginCredits Credits, ImmutableArray<PluginNotice> Notices);
-public sealed record EnabledContent(string SetHash, ImmutableArray<PluginPackDescriptor> Packs);
+    string CatalogUrl, string SourceRevision, string Profile, PluginCredits Credits, ImmutableArray<PluginNotice> Notices,
+    string? ContentKey = null, string? ProfilesUrl = null, string? ProfilesHash = null);
+public sealed record EnabledContent(string SetHash, ImmutableArray<PluginPackDescriptor> Packs, PluginPackDescriptor? Bundled = null);
 
 // Only inert catalogs/media are read. Legacy assemblies and XML class names are never activated.
 public sealed class OptionalPluginRegistry
@@ -55,8 +56,8 @@ public sealed class OptionalPluginRegistry
         var exposed = new Dictionary<string, (string, PluginFile)>(StringComparer.Ordinal);
         var plugins = new Dictionary<string, (string Owner, string[] Dependencies)>(StringComparer.Ordinal);
         var ids = new Dictionary<string, string>(StringComparer.Ordinal);
-        using var bundledStream = typeof(PreparedContentCatalog).Assembly.GetManifestResourceStream("BundledCatalog")!;
-        using var bundled = JsonDocument.Parse(bundledStream);
+        var bundledPack = PreparedContentCatalog.BundledPack;
+        using var bundled = JsonDocument.Parse(File.ReadAllBytes(bundledPack.CatalogPath));
         Register(bundled.RootElement, PreparedContentCatalog.BundledPackId, plugins, ids);
         var bundledMedia = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         void IndexMedia(JsonElement node)
@@ -69,6 +70,29 @@ public sealed class OptionalPluginRegistry
             else if (node.ValueKind == JsonValueKind.Array) foreach (var value in node.EnumerateArray()) IndexMedia(value);
         }
         IndexMedia(bundled.RootElement);
+
+        // Expose the bundled set through the exact same /api/content/{id}/{key}/... path as optional sets.
+        PluginPackDescriptor bundledDescriptor;
+        {
+            var bundledRaw = File.ReadAllBytes(bundledPack.PreparedPackJsonPath);
+            using var bundledManifestDoc = JsonDocument.Parse(bundledRaw);
+            var bm = bundledManifestDoc.RootElement;
+            var bPrefix = $"/api/content/{bundledPack.Id}/{bundledPack.ContentKey}/";
+            var bEntries = bm.GetProperty("files").Deserialize<Dictionary<string, PluginFile>>(Json)!;
+            foreach (var (bPath, bEntry) in bEntries)
+            {
+                var fullPath = SafeFile(bundledPack.CacheDirectory, bPath);
+                exposed[bPrefix + bPath] = (fullPath, bEntry);
+            }
+            var bCredits = bm.GetProperty("credits").Deserialize<PluginCredits>(Json)!;
+            var bNotices = bm.GetProperty("notices").Deserialize<ImmutableArray<PluginNotice>>(Json);
+            bundledDescriptor = new PluginPackDescriptor(
+                bundledPack.Id, bundledPack.Version, Digest(bundledRaw), bundledPack.CatalogHash,
+                bPrefix + "catalog.json", bm.GetProperty("sourceRevision").GetString()!,
+                bm.GetProperty("profile").GetString()!, bCredits, bNotices,
+                bundledPack.ContentKey, bPrefix + "profiles.json",
+                bm.TryGetProperty("profilesHash", out var ph) ? ph.GetString() : null);
+        }
 
         var requirements = new List<(string Owner, PluginDependency Dependency)>();
         foreach (var directory in directories.Order(StringComparer.Ordinal))
@@ -87,7 +111,7 @@ public sealed class OptionalPluginRegistry
             var entries = manifest.GetProperty("files").Deserialize<Dictionary<string, PluginFile>>(Json)!;
             foreach (var (path, entry) in entries)
             {
-                if (entry.ContentType is not (null or "text/plain; charset=utf-8" or "text/plain; charset=shift_jis" or "application/octet-stream"))
+                if (entry.ContentType is not (null or "text/plain; charset=utf-8" or "text/plain; charset=shift_jis" or "application/octet-stream" or "application/json" or "audio/wav" or "audio/ogg"))
                     throw new InvalidDataException($"{id}: unsupported content MIME type.");
                 var fullPath = SafeFile(root, path);
                 Verify(File.ReadAllBytes(fullPath), entry);
@@ -110,7 +134,7 @@ public sealed class OptionalPluginRegistry
                     (!entries.TryGetValue(sourceFile.GetString()!, out var source) || source.Sha256 != asset.GetProperty("sourceSha256").GetString()))
                     throw new InvalidDataException($"{id}: unbound source media.");
             var credits = manifest.GetProperty("credits").Deserialize<PluginCredits>(Json)!;
-            if (!credits.Locales.ContainsKey("en") || !credits.Locales.ContainsKey("ja") || !credits.Locales.ContainsKey(credits.DefaultLocale) ||
+            if (credits.Locales.Count == 0 || !credits.Locales.ContainsKey(credits.DefaultLocale) ||
                 credits.Locales.Values.Any(c => string.IsNullOrWhiteSpace(c.Button) || string.IsNullOrWhiteSpace(c.Title) || string.IsNullOrWhiteSpace(c.Text)))
                 throw new InvalidDataException($"{id}: invalid localized credits.");
             var notices = manifest.GetProperty("notices").Deserialize<ImmutableArray<PluginNotice>>(Json);
@@ -118,11 +142,14 @@ public sealed class OptionalPluginRegistry
                 !entries.TryGetValue(n.Url[prefix.Length..], out var f) || f.Sha256 != n.Sha256))
                 throw new InvalidDataException($"{id}: invalid notices.");
             var dependencies = manifest.GetProperty("dependencies").Deserialize<PluginDependency[]>(Json)!;
-            if (!dependencies.Any(d => d.Id == PreparedContentCatalog.BundledPackId)) throw new InvalidDataException($"{id}: missing bundled requirement.");
+            var isLoaderPrepared = manifest.TryGetProperty("loaderVersion", out _);
+            if (!isLoaderPrepared && !dependencies.Any(d => d.Id == PreparedContentCatalog.BundledPackId)) throw new InvalidDataException($"{id}: missing bundled requirement.");
             foreach (var dependency in dependencies)
                 requirements.Add((id, dependency));
             packs.Add(new(id, version, Digest(raw), catalogFile.Sha256, prefix + "catalog.json",
-                manifest.GetProperty("sourceRevision").GetString()!, manifest.GetProperty("profile").GetString()!, credits, notices));
+                manifest.GetProperty("sourceRevision").GetString()!, manifest.GetProperty("profile").GetString()!, credits, notices,
+                key, entries.ContainsKey("profiles.json") ? prefix + "profiles.json" : null,
+                entries.TryGetValue("profiles.json", out var pf) ? pf.Sha256 : null));
             catalogs.Add(catalog.Clone());
         }
         // Resolve URLs after every selected pack is registered, allowing shared art across directories.
@@ -193,7 +220,7 @@ public sealed class OptionalPluginRegistry
         foreach (var id in plugins.Keys) Visit(id, new(StringComparer.Ordinal));
         var sorted = packs.OrderBy(p => p.Id, StringComparer.Ordinal).ToImmutableArray();
         var setHash = Digest(Encoding.UTF8.GetBytes(PreparedContentCatalog.Bundled.CatalogHash + "\n" + string.Join("\n", sorted.Select(p => p.Id + ":" + p.Hash))));
-        Content = new(setHash, sorted); Catalogs = catalogs.ToImmutableArray(); files = exposed.ToFrozenDictionary(StringComparer.Ordinal);
+        Content = new(setHash, sorted, bundledDescriptor); Catalogs = catalogs.ToImmutableArray(); files = exposed.ToFrozenDictionary(StringComparer.Ordinal);
         rollingStock = new(() => RollingStockCatalog.Build(PreparedContentCatalog.Bundled, this));
     }
 

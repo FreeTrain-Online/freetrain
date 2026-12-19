@@ -1,3 +1,4 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import { savedMixed,expectTask,expectTaskDisabled,openTask } from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
@@ -13,7 +14,7 @@ async function empty(p:Page){
  await expect(p.locator('canvas')).toHaveAttribute('data-ruleset','terrain-state-1');await ready(p);
 }
 
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const catalog=bundledCatalog();
 const pixels=(p:Page,voxels:any[])=>sourcePixelCounts(p,catalog,voxels,'signal');
 const types=['{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}','{6FA55842-E693-414f-A120-0A3D0C613B21}'];
 for(const ja of [false,true])test(`signal types, directions, replacement, restoration, peers and exact reopen ${ja?'JA':'EN'}`,async({page,browser})=>{

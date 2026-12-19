@@ -1,3 +1,4 @@
+import { bundledCatalog, bundledProfilesData } from '../helpers/prepared-content.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
@@ -6,7 +7,7 @@ import {canonicalState as state,openPanel,closePanel,ready} from './browser-help
 import {readFileSync,mkdirSync} from 'node:fs';
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
-const profile=JSON.parse(readFileSync('src/generated/fleet-profile.json','utf8'));
+const profile=bundledProfilesData().fleetProfile;
 const evidence=process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE!;
 async function setup(page:Page,locale='en'){
  const initial=await state(page);
@@ -123,7 +124,7 @@ test('signal inspector edits a selected shared controller at its location withou
  await dialog.getByLabel(en.controllerName,{exact:true}).fill('Signal settings');await dialog.getByRole('button',{name:en.controllerApply,exact:true}).click();await expect(dialog).toHaveCount(0);
  const read=await state(page),c=read.mixed.fleet.controllers.find((c:any)=>c.name==='Signal settings');
  const voxel=read.mixed.voxels.find((v:any)=>v.traffic?.rail?.definition.contributionId==='{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}');
- const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+ const catalog=bundledCatalog();
  const frame=catalog.renderRecipes.find((r:any)=>r.id===voxel.traffic.rail.definition.recipeId).frames.find((f:any)=>f.status==='ready'&&f.selector.direction===voxel.traffic.rail.direction);
  const mask=catalog.masks[frame.masks['spring/day']],row=mask.findIndex((r:string)=>r.includes('1')),column=mask[row].indexOf('1');
  const p=voxel.position,center=Math.trunc((read.map.height-1)/2),q={x:16*(p.x-center+p.y)-frame.anchor[0]+column+.5,y:8*(-p.x+center+p.y)-16*p.z-frame.anchor[1]+row+.5};

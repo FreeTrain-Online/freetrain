@@ -83,8 +83,8 @@ public sealed class CityProfile
         Packs=packs.ToImmutableArray(); Bindings=bindings.ToImmutableArray(); Structures=structures.ToImmutableArray();
         Roads=roads.ToImmutableArray(); Ground=ground.ToImmutableArray();
         RoadExtensions=(roadExtensions ?? []).ToImmutableArray();
-        if (Packs.IsEmpty || Packs.Any(p => p == null || string.IsNullOrWhiteSpace(p.Id) || string.IsNullOrWhiteSpace(p.Version) ||
-                !WorldCreationProfile.IsHash(p.CatalogHash)) || Packs.Select(p=>p.Id).Distinct().Count()!=Packs.Length ||
+        if (Packs.IsEmpty || Packs.Any(p => p == null || string.IsNullOrWhiteSpace(p.Id) || string.IsNullOrWhiteSpace(p.Version)) ||
+            Packs.Select(p=>p.Id).Distinct().Count()!=Packs.Length ||
             Bindings.Length>4096 || Bindings.Any(b=>b == null || b.Reference == null || string.IsNullOrWhiteSpace(b.SourceType) ||
                 string.IsNullOrWhiteSpace(b.Handler)) || Bindings.Select(b=>b.Reference).Distinct().Count()!=Bindings.Length)
             throw new ArgumentException("Invalid city content graph.");

@@ -1,3 +1,4 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import { assertExact } from './assertions.ts';
 import {renderingHarness} from './rendering-harnesses.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
@@ -78,7 +79,7 @@ test('color templates, exact XML, retained drafts, shared apply, observer and ch
 test('all seven color templates preserve exact source palette, night shades, crop pixels and alpha picks',async({page})=>{
  const harness=renderingHarness('train');
  await page.route('**/__tests/train-colors.js',r=>r.fulfill({contentType:'text/javascript',body:harness}));await page.goto('/');await ready(page);
- const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+ const catalog=bundledCatalog();
  const report=await page.evaluate(async catalog=>{
   const {TrainColorCatalog,defaultTrainColors,colorTestCarId,RecipeImageCache,instantiate}=await import('/__tests/train-colors.js');
   const cache=new RecipeImageCache(),builder=new TrainColorCatalog(cache),before=JSON.stringify(catalog);let pixels=0,picks=0;

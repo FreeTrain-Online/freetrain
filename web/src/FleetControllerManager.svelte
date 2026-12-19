@@ -4,7 +4,8 @@
  import FleetGroupManager from './FleetGroupManager.svelte';
  import {messages} from './lib/localization.ts';
  import {controllerUsages,controllerCopyName,validControllerName,missingControllerJunctions,junctionDraftStale} from './lib/fleet-controllers.ts';
- import profile from './generated/fleet-profile.json' with {type:'json'};
+ import {bundledProfiles} from './lib/content-profiles.ts';
+ const profile = bundledProfiles.fleetProfile;
  import type {FleetController,FleetHarbor,FleetJunction,Position} from './generated/contracts.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  let {model,view,disabled=false,location,station=false}:{model:ShellModel;view:ShellState;disabled?:boolean;location?:Position;station?:boolean}=$props();

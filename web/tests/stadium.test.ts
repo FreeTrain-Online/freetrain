@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {parseMessageValue} from '../src/lib/protocol.ts';
 import {snapshotRead} from '../src/lib/live-mixed-state.ts';
@@ -15,7 +16,7 @@ import type {ReadState} from '../src/lib/session-client.ts';
 // 5) with its special listener, as StadiumStructure's constructor leaves it.
 const raw=JSON.parse(await Deno.readTextFile(new URL('./fixtures/economy-v15.json.before.json',import.meta.url)));
 const fresh=()=>snapshotRead(parseMessageValue(structuredClone(raw)) as Snapshot) as Snapshot&ReadState;
-const catalog=variableCityArt(JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog);
+const catalog=variableCityArt(bundledCatalog() as RenderCatalog);
 
 Deno.test('the stadium definition is the 10x6x2 anonymous structure and the fixture binds it to its state and listener',()=>{
  assert.deepEqual([stadiumDefinition.reference.contributionId,stadiumDefinition.sizeX,stadiumDefinition.sizeY,stadiumDefinition.minimumHeight,
@@ -82,5 +83,5 @@ Deno.test('stadium.bmp and its night override render every visible cell with exa
   assert(picked>0);
  }
  const day=catalog.pictures?.find(p=>p.id===stadiumDefinition.reference.contributionId)?.variants[0];
- assert.match(day!.day.path,/stadium\.bmp$/);assert.match(day!.night.path,/stadium_n\.bmp$/);
+ assert.match(day!.day.path,/stadium\.png$/);assert.match(day!.night.path,/stadium_n\.png$/);
 });

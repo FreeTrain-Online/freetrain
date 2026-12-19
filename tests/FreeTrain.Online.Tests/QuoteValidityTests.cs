@@ -18,7 +18,7 @@ public class QuoteValidityTests
     static FleetTradeQuery TrainQuery(SessionHost h)
     {
         var s=h.Snapshot();var b=RollingStockCatalog.Bundled.Trains[0].Binding;
-        return new(s.WorldEpoch,s.Revision,s.Tick,s.ContentVersion,"buy",new(b.PackId,b.Version,b.CatalogHash,b.ContributionId),3,1,0);
+        return new(s.WorldEpoch,s.Revision,s.Tick,s.ContentVersion,"buy",new(b.PackId,b.Version,b.ContributionId),3,1,0);
     }
     static RailwayQuery RailQuery(SessionHost h,int y=10)
     {

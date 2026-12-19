@@ -22,17 +22,25 @@ export function fixedCityQuery(read:ReadState,position:Position,definition:Fixed
  const b=remove?fixedCityAt(read,position):undefined;if(remove&&!b)return;
  return {expectedWorldEpoch:read.worldEpoch,expectedGeometryRevision:revision,expectedMinute:read.tick,expectedContentVersion:read.contentVersion as FixedCityQuery['expectedContentVersion'],action:remove?'remove':'place',position,definition:remove?null:definition,ownerId:b?.id??'0',expectedOwnerRevision:b?.revision??'0',...(!remove&&height!==undefined?{height}:{}),...(half?{half}:{})};
 }
-export function fixedCityCatalog(catalog:RenderCatalog,locale:string){return fixedCityDefinitions.filter(d=>!catalog.contributions!.find(c=>c.id===d.reference.contributionId)!.declaration.children.some(c=>c.tag==='playerCannotBuild')).map(d=>{
- const c=catalog.contributions!.find(c=>c.id===d.reference.contributionId)!;
- const localized=(tag:string)=>contentText(catalog,c,tag,c.declaration.children.find(c=>c.tag===tag)?.text??'',locale);
- const sourceGroup=c.declaration.children.find(c=>c.tag==='group')?.text??'',sourceSubgroup=c.declaration.children.find(c=>c.tag==='subgroup')?.text??'';
+function contribField(c: NonNullable<RenderCatalog['contributions']>[number], tag: string): string {
+  const direct = (c as Record<string, unknown>)[tag];
+  if (typeof direct === 'string') return direct;
+  return c.declaration?.children.find(n => n.tag === tag)?.text ?? '';
+}
+export function fixedCityCatalog(catalog:RenderCatalog,locale:string){return fixedCityDefinitions.filter(d=>{
+ const c=catalog.contributions!.find(x=>x.id===d.reference.contributionId)!;
+ return !(c.playerCannotBuild ?? c.declaration?.children.some(n=>n.tag==='playerCannotBuild'));
+}).map(d=>{
+ const c=catalog.contributions!.find(x=>x.id===d.reference.contributionId)!;
+ const localized=(tag:string)=>contentText(catalog,c,tag,contribField(c,tag),locale);
+ const sourceGroup=contribField(c,'group'),sourceSubgroup=contribField(c,'subgroup');
  return {...d,pluginId:c.pluginId,title:localized('name')||localized('group'),description:localized('description'),orientation:localized('type'),sourceGroup,sourceSubgroup,group:localized('group'),subgroup:localized('subgroup')};
 });}
 // Commercial/VarHeightBuilding.name is the definition name for every city
 // definition, including computer-only ones absent from the player catalog.
 export function cityDefinitionName(catalog:RenderCatalog,contributionId:string,locale:string):string|undefined{
- const c=catalog.contributions?.find(c=>c.id===contributionId);if(!c)return;
- const localized=(tag:string)=>contentText(catalog,c,tag,c.declaration.children.find(c=>c.tag===tag)?.text??'',locale);
+ const c=catalog.contributions?.find(x=>x.id===contributionId);if(!c)return;
+ const localized=(tag:string)=>contentText(catalog,c,tag,contribField(c,tag),locale);
  return localized('name')||localized('group')||undefined;
 }
 // Completion replaces the site identity. Follow only that one source lifecycle

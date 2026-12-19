@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 // P9-10: every remaining selector family is a shared catalog category.
 import assert from 'node:assert/strict';
 import {catalogCategories,catalogItems,catalogTool,toolCategory,initialCatalogSelection,isCatalogItem,specialRails,specialRailId,emptyCatalogQueries,type CatalogCategory} from '../src/lib/building-catalog.ts';
@@ -11,7 +12,7 @@ import {createFixtureService} from '../src/lib/session-client.ts';
 import {createShellModel} from '../src/lib/shell-model.ts';
 import type {RenderCatalog} from '../src/lib/content-recipes.ts';
 
-const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+const catalog=bundledCatalog() as RenderCatalog;
 const families=['platform','passage','speed','pole','specialRail','road','ground','fence','structure'] as const satisfies readonly CatalogCategory[];
 
 Deno.test('every family is a localized catalog category with the same identities in EN and JA',()=>{

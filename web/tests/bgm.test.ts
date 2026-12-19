@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 // BGM (owner decision 15 December 2026): track binding, local preferences, the Music & sound menu item and the
 // Web Audio player's gesture, loop, Ambient (owner direction 15 December 2026), visibility, cancellation and
 // failure behavior.
@@ -12,20 +13,20 @@ import { menuGroups, menuItem, registry } from '../src/lib/game-ui.ts';
 import en from '../src/locales/en/app.json' with { type: 'json' };
 import ja from '../src/locales/ja/app.json' with { type: 'json' };
 
-const catalog: RenderCatalog = JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json', import.meta.url)));
+const catalog: RenderCatalog = bundledCatalog();
 const [map, jutaku, toshi] = musicTracks;
 
 Deno.test('the three bundled bgm contributions bind, in plugin order, to recordings of their exact MIDI files', () => {
   const music = bundledMusic(catalog);
   assert.deepEqual(music.map(m => [m.name, m.author, m.track.url]), [
-    ['Pioneering', '後援者Ａさん', '/assets/bgm/map.opus'],
-    ['New residential area', '915さん', '/assets/bgm/S_JUTAKU.opus'],
-    ['City', '915さん', '/assets/bgm/TOSHI.opus'],
+    ['Pioneering', 'Kouensya A', '/assets/bgm/map.opus'],
+    ['New residential area', '915', '/assets/bgm/S_JUTAKU.opus'],
+    ['City', '915', '/assets/bgm/TOSHI.opus'],
   ]);
   assert.deepEqual(music.map(m => musicTitle(catalog, m, 'en')), ['Pioneering', 'New residential area', 'City']);
   assert.deepEqual(music.map(m => musicTitle(catalog, m, 'ja')), ['開拓', '新興住宅地', '都市']);
-  assert.deepEqual(music.map(m => musicCredit(m, 'en-GB')), ['Kouensya A', '915', '915']);
-  assert.deepEqual(music.map(m => musicCredit(m, 'ja-JP')), ['後援者Ａさん', '915さん', '915さん']);
+  assert.deepEqual(music.map(m => musicCredit(m, 'en-GB', catalog)), ['Kouensya A', '915', '915']);
+  assert.deepEqual(music.map(m => musicCredit(m, 'ja-JP', catalog)), ['後援者Ａさん', '915さん', '915さん']);
   // A changed MIDI file no longer matches its recording, and the track is not offered.
   const changed = structuredClone(catalog);
   changed.assets!.find(a => a.path.endsWith('/TOSHI.mid'))!.native!.sha256 = 'f'.repeat(64);

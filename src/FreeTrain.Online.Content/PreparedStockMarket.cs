@@ -52,6 +52,22 @@ public sealed class PreparedStockMarket
     public PreparedBusinessType? FindBusinessType(string id) => types.GetValueOrDefault(id);
     public PreparedStockCompany? FindCompany(string id) => companies.GetValueOrDefault(id);
 
+    internal PreparedStockMarket(
+        PreparedStockSettings settings,
+        ImmutableArray<PreparedStockDataFile> dataFiles,
+        ImmutableArray<PreparedBusinessType> businessTypes,
+        ImmutableArray<PreparedStockCompany> companies,
+        ImmutableArray<PreparedStockEvent> events)
+    {
+        Settings = settings;
+        DataFiles = dataFiles;
+        BusinessTypes = businessTypes;
+        Companies = companies;
+        Events = events;
+        types = Unique(BusinessTypes, b => b.Id, "business type");
+        this.companies = Unique(Companies, c => c.Id, "company");
+    }
+
     internal PreparedStockMarket(JsonElement root)
     {
         if (root.GetProperty("schemaVersion").GetInt32() != 1 || Text(root, "status") != "prepared; gameplay-unavailable" ||

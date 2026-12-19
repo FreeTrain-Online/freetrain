@@ -1,3 +1,4 @@
+import { bundledCatalog, bundledProfilesData } from './helpers/prepared-content.ts';
 import { MapRenderer, type MapOptions } from '../src/lib/map-renderer.ts';
 import { TerrainScene, mountainPoints, treeOffset, mountainColor, terrainColor, hsv } from '../src/lib/terrain-renderer.ts';
 import { RecipeImageCache, type RenderCatalog, type Variant, type View } from '../src/lib/content-recipes.ts';
@@ -10,7 +11,7 @@ import { creekPreviewLayers, groundCatalogDefinitions, landQuery } from '../src/
 import { parseLandPreview } from '../src/lib/protocol.ts';
 function assert(v:unknown,message='Assertion failed'):asserts v {if(!v)throw new Error(message);}
 function equal(a:unknown,b:unknown){assert(JSON.stringify(a)===JSON.stringify(b),`${JSON.stringify(a)} != ${JSON.stringify(b)}`);}
-const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+const catalog=bundledCatalog() as RenderCatalog;
 const original=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-terrain.json',import.meta.url))) as Snapshot;
 const day:Variant={season:'spring',night:false};
 const cache=()=>new RecipeImageCache(async media=>{const b=Object.values(catalog.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;return {image:{} as CanvasImageSource,width:b.width,height:b.height};});
@@ -645,7 +646,7 @@ Deno.test('natural plateau rims remain distinct where lower slopes meet the top,
   assert(!scene.operations.some(op=>'points' in op&&op.edge==='#605420'),'Water at the top height has no exposed drop');
 });
 Deno.test('all 18 exact forest treatments render overlays only on flat Mountains and cliffs use pinned quarter recipes',async()=>{
-  const profile=JSON.parse(await Deno.readTextFile(new URL('../src/generated/terrain-profile.json',import.meta.url)));
+  const profile=bundledProfilesData().terrainProfile;
   for(const definition of profile.definitions.filter((d:any)=>d.treeSpriteCount>0)) {
     const s=mountain([0,0,0,0],true);s.terrain!.occupants[0].forest!.definition=definition.reference;
     s.terrain!.occupants[0].forest!.trees=[{x:16,y:8,sprite:0}];
@@ -771,7 +772,7 @@ Deno.test('map publications reuse equal visuals and ignore a superseded preparat
     let invalidations=0;
     const renderer=new MapRenderer(canvas,new Map(),()=>invalidations++);
     const read=flat(200,100),prepare=TerrainScene.prepare;
-    Object.assign(renderer,{catalog:Promise.resolve(catalog),catalogHash:read.requiredPacks[0].catalogHash});
+    Object.assign(renderer,{catalog:Promise.resolve(catalog),packKey:`${read.requiredPacks[0].id}@${read.requiredPacks[0].version}`});
     const requests:PromiseWithResolvers<TerrainScene>[]=[];
     TerrainScene.prepare=()=>{
       const request=Promise.withResolvers<TerrainScene>();requests.push(request);return request.promise;
@@ -806,7 +807,7 @@ Deno.test('map sprite changes retain the front buffer through preparation and pr
     const renderer=new MapRenderer(canvas,new Map(),()=>invalidated());
     const read=flat(200,100);
     // Use the real scene/raster pipeline with controlled asynchronous preparation.
-    Object.assign(renderer,{catalog:Promise.resolve(catalog),catalogHash:read.requiredPacks[0].catalogHash});
+    Object.assign(renderer,{catalog:Promise.resolve(catalog),packKey:`${read.requiredPacks[0].id}@${read.requiredPacks[0].version}`});
     TerrainScene.prepare=()=>new Promise(resolve=>{complete=resolve;preparationStarted.resolve();});
     const camera={x:0,y:0,zoom:1};
     let options:MapOptions={heightCut:5,level:1,night:false,shape:'eastWest',remove:false};
@@ -855,7 +856,7 @@ Deno.test('map half-building previews use the selected side and direction sprite
    return ready(content,layers,variant);
   };
   TerrainScene.prepare=async()=>scene;
-  Object.assign(renderer,{catalog:Promise.resolve(catalog),catalogHash:read.requiredPacks[0].catalogHash,terrainCache:images});
+  Object.assign(renderer,{catalog:Promise.resolve(catalog),packKey:`${read.requiredPacks[0].id}@${read.requiredPacks[0].version}`,terrainCache:images});
   renderer.setRead(read);
   try{
    for(const d of fixedCityDefinitions.filter(d=>d.kind==='half'))for(const side of ['back','fore'] as const)for(const direction of [0,2,4,6] as const){

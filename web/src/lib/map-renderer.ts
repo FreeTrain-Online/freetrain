@@ -70,7 +70,7 @@ export class MapRenderer {
   private terrainCache=new RecipeImageCache();
   private colorCatalog=new TrainColorCatalog(this.terrainCache);
   private catalog?:Promise<RenderCatalog>;
-  private catalogHash='';
+  private packKey='';
   private terrainKey='';
   private terrainPreparedKey='';
   private terrainWorldKey='';
@@ -152,9 +152,10 @@ export class MapRenderer {
         // setScene renders into the spare buffer and flips only when complete.
         if(this.terrainWorldKey!==worldKey){this.terrainScene=undefined;this.terrainViewport=undefined;this.demoRailway=undefined;this.terrainView=undefined;}
         this.terrainKey=key;this.terrainWorldKey=worldKey;this.terrainError=undefined;
-        const hash=read.requiredPacks[0].catalogHash;
-        if(this.catalogHash!==hash){this.catalogHash=hash;this.catalog=undefined;this.terrainCache=new RecipeImageCache();this.colorCatalog=new TrainColorCatalog(this.terrainCache);}
-        this.catalog??=loadRenderCatalog(hash);
+        const pack=read.requiredPacks[0];
+        const packKey=`${pack.id}@${pack.version}`;
+        if(this.packKey!==packKey){this.packKey=packKey;this.catalog=undefined;this.terrainCache=new RecipeImageCache();this.colorCatalog=new TrainColorCatalog(this.terrainCache);}
+        this.catalog??=loadRenderCatalog();
         this.catalog.then(c=>this.colorCatalog.prepare(c,read.mixed?.fleet?.colorTest)).then(c=>Promise.all([TerrainScene.prepare(read,c,this.terrainCache,variant,options.heightCut,this.terrainScene,landValues),decorative?DemoRailway.prepare(c,this.terrainCache):undefined,Promise.resolve(c)])).then(([scene,railway,c])=>{
           if(this.terrainKey===key){
             this.renderCatalog=c;this.terrainScene=scene;this.terrainPreparedKey=key;

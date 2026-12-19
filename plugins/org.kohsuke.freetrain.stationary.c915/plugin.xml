@@ -11,25 +11,25 @@
 	</contribution>
 
 	<contribution type="railStationary" id="{6EFAC132-DEAF-4989-BDE4-5865B1669986}">
-		<group>レンガ橋脚</group>
+		<group>Brick pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="0,0" offset="16">
 			<picture ref="{D7F7DC27-6506-49A6-B63A-961EE8DE258B}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="railStationary" id="{FB233435-5BA0-4699-8CB8-F6D0E435BF4F}">
-		<group>レンガ橋脚</group>
+		<group>Brick pier</group>
 		<price>100000</price>
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="32,0" offset="16">
 			<picture ref="{D7F7DC27-6506-49A6-B63A-961EE8DE258B}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 
@@ -48,7 +48,7 @@
 		<sprite origin="0,0" offset="88">
 			<picture ref="{C835FE09-B47B-4962-8F32-EEBD12B5F6F5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
 
 	<contribution type="station" id="{000B7EA8-D97B-4BD0-899F-B3808E7339AF}">
@@ -60,7 +60,7 @@
 		<sprite origin="176,0" offset="32">
 			<picture ref="{C835FE09-B47B-4962-8F32-EEBD12B5F6F5}" />
 		</sprite>
-		<category byid="80"/>
+		<category byid="80" />
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
@@ -68,6 +68,8 @@
       <text field="author" source="915">915さん</text>
       <text contribution="{3DCA36FF-F475-44f8-A33F-4AD032BE3F69}" field="group" source="Tokyo Station">東京駅</text>
       <text contribution="{000B7EA8-D97B-4BD0-899F-B3808E7339AF}" field="group" source="Tokyo Station">東京駅</text>
+      <text contribution="{6EFAC132-DEAF-4989-BDE4-5865B1669986}" field="group" source="Brick pier">レンガ橋脚</text>
+      <text contribution="{FB233435-5BA0-4699-8CB8-F6D0E435BF4F}" field="group" source="Brick pier">レンガ橋脚</text>
     </locale>
   </localizations>
 </plug-in>

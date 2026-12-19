@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {applyDelta,immutable,parseMessageValue,parseLandPreview} from '../src/lib/protocol.ts';
 import {landQuery} from '../src/lib/land-edit.ts';
@@ -33,7 +34,7 @@ Deno.test('land query preserves first corner XY and fixed level and exact curren
  assert.equal(q.expectedGeometryRevision,before.mixed!.geometryRevision);assert.equal(q.expectedMinute,before.tick);assert.equal(q.expectedWorldEpoch,before.worldEpoch);
 });
 Deno.test('owned land uses the pinned 32x16 property sprite in eight appearances and incremental removal clears the column',async()=>{
- const base=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+ const base=bundledCatalog() as RenderCatalog;
  const catalog=landPropertyArt(base);assert.equal(landPropertyArt(catalog),catalog);const bytes=JSON.stringify(base);
  for(const season of ['spring','summer','autumn','winter'] as const)for(const night of [false,true]){
   const variant={season,night},plan=new CityRenderPlan(after,catalog,variant);assert.equal(plan.layers.filter(l=>l.recipeId===landPropertyRecipe).length,3);

@@ -24,8 +24,7 @@ namespace FreeTrain.Online.Persistence;
 
 public enum SaveRebindStatus { Same, Revised, Absent }
 
-public sealed record SaveRebindPack(string Id, string Version, string CatalogHash, SaveRebindStatus Status,
-    string? InstalledVersion, string? InstalledCatalogHash);
+public sealed record SaveRebindPack(string Id, string Version, SaveRebindStatus Status, string? InstalledVersion);
 
 /// <summary>A contribution reference the installed content does not have: where in the document (JSON path) and how often.</summary>
 public sealed record SaveRebindMissing(string PackId, string ContributionId, string? RecipeId, string Path, int Instances);
@@ -66,12 +65,12 @@ public sealed class SaveRebindAnalysis
         b.AppendLine(L("Content packs", "コンテンツパック"));
         foreach (var p in Packs)
         {
-            var saved = $"{p.Id} {p.Version} ({L("catalog", "カタログ")} {p.CatalogHash})";
+            var saved = $"{p.Id} {p.Version}";
             b.AppendLine("  " + saved + ": " + p.Status switch
             {
                 SaveRebindStatus.Same => L("installed", "インストール済み"),
-                SaveRebindStatus.Revised => L($"revised on this server: {p.InstalledVersion} ({L("catalog", "カタログ")} {p.InstalledCatalogHash})",
-                    $"このサーバーでは改訂版: {p.InstalledVersion}（カタログ {p.InstalledCatalogHash}）"),
+                SaveRebindStatus.Revised => L($"revised on this server: {p.InstalledVersion}",
+                    $"このサーバーでは改訂版: {p.InstalledVersion}"),
                 _ => L("not installed", "インストールされていない"),
             });
         }
@@ -126,8 +125,8 @@ public static class SaveRebind
 
         var byId = installed.ToDictionary(p => p.Id, StringComparer.Ordinal);
         var packs = scan.Packs.Select(p => byId.TryGetValue(p.Id, out var i)
-            ? new SaveRebindPack(p.Id, p.Version, p.CatalogHash, i.Version == p.Version && i.CatalogHash == p.CatalogHash ? SaveRebindStatus.Same : SaveRebindStatus.Revised, i.Version, i.CatalogHash)
-            : new SaveRebindPack(p.Id, p.Version, p.CatalogHash, SaveRebindStatus.Absent, null, null)).ToArray();
+            ? new SaveRebindPack(p.Id, p.Version, i.Version == p.Version ? SaveRebindStatus.Same : SaveRebindStatus.Revised, i.Version)
+            : new SaveRebindPack(p.Id, p.Version, SaveRebindStatus.Absent, null)).ToArray();
         if (packs.Length != scan.Packs.Count || packs.Select(p => p.Id).Distinct(StringComparer.Ordinal).Count() != packs.Length)
             throw new InvalidDataException("invalidSave");
         if (packs.All(p => p.Status == SaveRebindStatus.Same) && installed.All(i => packs.Any(p => p.Id == i.Id)))
@@ -158,14 +157,13 @@ public static class SaveRebind
             var edits = new List<(int Start, int Length, string Json)>
             {
                 (packsSpan.Start, packsSpan.Length, JsonSerializer.Serialize(installed.OrderBy(p => p.Id, StringComparer.Ordinal)
-                    .Select(p => new { id = p.Id, version = p.Version, catalogHash = p.CatalogHash }))),
+                    .Select(p => new { id = p.Id, version = p.Version }))),
             };
             foreach (var binding in scan.Bindings)
                 if (status.GetValueOrDefault(binding.PackId) == SaveRebindStatus.Revised || !status.ContainsKey(binding.PackId))
                 {
                     var target = byId[binding.PackId];
                     edits.Add((binding.Version.Start, binding.Version.Length, JsonSerializer.Serialize(target.Version)));
-                    edits.Add((binding.CatalogHash.Start, binding.CatalogHash.Length, JsonSerializer.Serialize(target.CatalogHash)));
                 }
             rebound = Splice(data, edits);
         }
@@ -203,8 +201,8 @@ public static class SaveRebind
 
     private readonly record struct Span(int Start, int Length);
     private sealed record Reference(string PackId, string ContributionId, string? RecipeId, string? Family, string Path);
-    private sealed record Binding(string PackId, Span Version, Span CatalogHash);
-    private sealed record Pack(string Id, string Version, string CatalogHash);
+    private sealed record Binding(string PackId, Span Version);
+    private sealed record Pack(string Id, string Version);
 
     // One forward pass over the document with Utf8JsonReader: no tree is built, so a save at the size cap
     // costs about its own bytes. Reference and pack objects are flat; their string members are collected
@@ -223,7 +221,7 @@ public static class SaveRebind
             public readonly string? Name = name;
             public Dictionary<string, (string Value, Span Span)>? Strings;
         }
-        private static readonly HashSet<string> Members = ["id", "packId", "version", "catalogHash", "contributionId", "recipeId"];
+        private static readonly HashSet<string> Members = ["id", "packId", "version", "contributionId", "recipeId"];
 
         public static Scan Run(byte[] data, CancellationToken cancellation)
         {
@@ -289,15 +287,15 @@ public static class SaveRebind
             if (frame.Strings is not { } s) return;
             if (stack.Count == 3 && stack[1].Name == "requiredPacks")
             {
-                if (s.TryGetValue("id", out var id) && s.TryGetValue("version", out var v) && s.TryGetValue("catalogHash", out var h))
-                    Packs.Add(new(id.Value, v.Value, h.Value));
+                if (s.TryGetValue("id", out var id) && s.TryGetValue("version", out var v))
+                    Packs.Add(new(id.Value, v.Value));
                 return;
             }
             if (!s.TryGetValue("packId", out var pack) || !s.TryGetValue("contributionId", out var contribution)) return;
             var chain = stack.Select(f => f.Name).Where(n => n != null).Cast<string>().ToArray();
             References.Add(new(pack.Value, contribution.Value, s.TryGetValue("recipeId", out var recipe) ? recipe.Value : null, Family(chain), string.Join('.', chain)));
-            if (s.TryGetValue("version", out var version) && s.TryGetValue("catalogHash", out var hash))
-                Bindings.Add(new(pack.Value, version.Span, hash.Span));
+            if (s.TryGetValue("version", out var version))
+                Bindings.Add(new(pack.Value, version.Span));
         }
 
         // Families for the confirmation's counts (the keys the browser names). Geometric duplicates (spatial

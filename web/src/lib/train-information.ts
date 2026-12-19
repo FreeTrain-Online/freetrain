@@ -1,4 +1,5 @@
-import profile from '../generated/fleet-profile.json' with {type:'json'};
+import {bundledProfiles} from './content-profiles.ts';
+const profile = bundledProfiles.fleetProfile;
 import type {ReadState} from './session-client.ts';
 import {loadNameLabels,resolveNameLabels,saveNameLabels,type NameLabels} from './name-labels.ts';
 export type ReadFleet=NonNullable<NonNullable<ReadState['mixed']>['fleet']>;

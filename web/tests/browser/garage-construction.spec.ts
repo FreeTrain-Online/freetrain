@@ -1,10 +1,11 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import { savedMixed,expectTask,expectTaskDisabled,openTask } from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Page } from './fixtures.ts';
 import { sourcePixelCounts } from './pixel-helpers.ts';
 import { closePanel,openPanel,ready,canonicalState as state } from './browser-helpers.ts';
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const catalog=bundledCatalog();
 const garage='{93481807-D998-46d7-B1BE-CB2B5D086D67}';
 
 async function save(p:Page){return(await p.request.get('/api/saves/download')).body();}

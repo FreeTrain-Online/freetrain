@@ -82,7 +82,7 @@ test('P8-25 EN owner and JA narrow observer keep the integrated economy exact th
     const edit=(f:(n:any)=>void)=>{const n=JSON.parse(beforeBytes.toString());f(n);return Buffer.from(JSON.stringify(n));};
     const rejected:[Buffer,string][]=[
      [beforeBytes.subarray(0,beforeBytes.length>>1),en.invalidSave],
-     [edit(n=>{n.requiredPacks[0].catalogHash='0'.repeat(64);}),en.incompatibleSave],
+     [edit(n=>{n.requiredPacks[0].version='999';}),en.incompatibleSave],
      [edit(n=>{n.mixed.economy.bank.deposits[0].dueCallback.handlerId='economy/bank/deposit/99/due';}),en.invalidSave],
      [edit(n=>{n.mixed.economy.stadiums[0].ownerId='999999';}),en.invalidSave],
      [edit(n=>{n.mixed.economy.stocks.nextEventDays=[1,2,3];}),en.invalidSave],

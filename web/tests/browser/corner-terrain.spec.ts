@@ -1,3 +1,4 @@
+import { bundledProfilesData } from '../helpers/prepared-content.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
@@ -138,7 +139,7 @@ test('large terrain edits redraw locally and match a full render with overlappin
   // removed; a nearby canopy outside the validated ring must survive every
   // clipped repaint as an unchanged overlapping operation.
   const doc=JSON.parse((await(await page.request.get('/api/saves/download')).body()).toString()),t=doc.packedTerrain;
-  const profile=JSON.parse(readFileSync('src/generated/terrain-profile.json','utf8')),forest=profile.definitions.find((d:any)=>d.treeSpriteCount>0&&d.treeDensity>0);
+  const profile=bundledProfilesData().terrainProfile,forest=profile.definitions.find((d:any)=>d.treeSpriteCount>0&&d.treeDensity>0);
   t.definitions=[profile.definitions[0].reference,forest.reference];t.nextEntityId='3';doc.spatial.nextEntityId='3';t.occupantCount=2;
   const data=Buffer.alloc(98);
   for(const [i,x,y] of [[0,349,350],[1,352,350]]){

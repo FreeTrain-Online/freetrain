@@ -24,8 +24,11 @@ export function colorMapXML(c:FleetColorTest){
  return `<colorMap picture="${escape(c.template.contributionId)}" base="${rgb(c.body).join(',')}" line1="${rgb(c.line1).join(',')}" line2="${rgb(c.line2).join(',')}" line3="${rgb(c.line3).join(',')}" />`;
 }
 export function colorTemplates(c:RenderCatalog){
- const english=['Generic three-color thin bands','Generic four-color broad bands','Generic four-color thin bands','103 series style','205 series style','211 series style','E231 series style'];
- return (c.contributions??[]).filter(d=>d.type==='colorMapTrainPicture').map((d,i)=>({id:d.id,ja:d.declaration.children.find(c=>c.tag==='name')?.text??d.id,en:english[i]??d.id}));
+ return (c.contributions??[]).filter(d=>d.type==='colorMapTrainPicture').map(d=>{
+  const en=d.name??d.declaration?.children.find(x=>x.tag==='name')?.text??d.id;
+  const ja=c.localizations?.[d.pluginId]?.locales?.ja?.[`${d.id}/name`]?.text??en;
+  return {id:d.id,ja,en};
+ });
 }
 /** One cached derived catalog per consumer, with verified raw template decodes
  * retained by RecipeImageCache. Prepared content and other worlds stay immutable. */

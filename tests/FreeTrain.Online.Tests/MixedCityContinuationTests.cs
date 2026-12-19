@@ -515,7 +515,7 @@ public class MixedCityContinuationTests(ITestOutputHelper output)
     static byte[] Invalid(string kind, byte[] good) => kind switch
     {
         "corrupt" => good.AsSpan(0, good.Length / 2).ToArray(),
-        "pack" => Edit(good, n => n["requiredPacks"]![0]!["catalogHash"] = new string('0', 64)),
+        "pack" => Edit(good, n => n["requiredPacks"]![0]!["version"] = "999"),
         "definition" => Edit(good, n => n["mixed"]!["city"]!["structures"]![0]!["definition"]!["recipeId"] = "missing:p7-31"),
         "producer" => Edit(good, n => n["mixed"]!["city"]!["producers"]![0]!["ownerId"] = "999999"),
         "listener" => Edit(good, n => n["mixed"]!["stationGraph"]!["listeners"]![0]!["providerId"] = "999999"),

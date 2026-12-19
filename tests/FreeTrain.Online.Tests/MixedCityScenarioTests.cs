@@ -115,12 +115,12 @@ public class MixedCityScenarioTests(ITestOutputHelper output)
         // Two purchased formations: one Simple, one under a new TAT controller.
         {
             var s = h.Snapshot(); var b = Stock.Binding;
-            var fq = new FleetTradeQuery(s.WorldEpoch, s.Revision, s.Tick, s.ContentVersion, "buy", new(b.PackId, b.Version, b.CatalogHash, b.ContributionId), 3, 2, 0);
+            var fq = new FleetTradeQuery(s.WorldEpoch, s.Revision, s.Tick, s.ContentVersion, "buy", new(b.PackId, b.Version, b.ContributionId), 3, 2, 0);
             await Ok(h, new TradeFleetCommand(fq, h.PreviewFleetTrade(fq).Price), "purchase");
         }
         {
             var b = RollingStockCatalog.Bundled.FleetProfile.Providers.Single(p => p.Kind == FleetControllerKind.Timetable).Binding;
-            await Ok(h, new ManageFleetControllerCommand("create", 0, 0, "TAT", new(b.PackId, b.Version, b.CatalogHash, b.ContributionId), null), "controller");
+            await Ok(h, new ManageFleetControllerCommand("create", 0, 0, "TAT", new(b.PackId, b.Version, b.ContributionId), null), "controller");
             var s = h.Snapshot(); var tat = s.Mixed!.Fleet!.Controllers.Single(c => c.Kind == "timetable"); var t = s.Mixed.Fleet.Trains[1];
             await Ok(h, new AssignFleetControllerCommand("train", t.Id, t.Revision, tat.Id, tat.Revision), "assign");
         }

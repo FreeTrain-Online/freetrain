@@ -81,14 +81,14 @@ public class OptionalPluginTests : IDisposable
         var directory = Pack();
         var catalogPath = Path.Combine(directory, "catalog.json");
         var catalog = JsonNode.Parse(File.ReadAllBytes(catalogPath))!;
-        using var source = typeof(PreparedContentCatalog).Assembly.GetManifestResourceStream("BundledCatalog")!;
+        using var source = File.OpenRead(PreparedContentCatalog.BundledPack.CatalogPath);
         var bundled = JsonNode.Parse(source)!;
         const string ft1 = "{F3604C61-D0D5-4c9c-ADD6-405610FA6250}";
         var definition = bundled["contributions"]!.AsArray().Single(d => d!["id"]!.GetValue<string>() == ft1)!.DeepClone();
         var recipe = bundled["renderRecipes"]!.AsArray().Single(d => d!["id"]!.GetValue<string>() == ft1)!.DeepClone();
         definition["id"] = "optional-train"; recipe["id"] = "optional-train";
         definition["pluginId"] = "synthetic-one"; recipe["pluginId"] = "synthetic-one";
-        definition["declaration"]!["attributes"]!["id"] = "optional-train";
+        if (definition["declaration"] is JsonObject declObj) declObj["attributes"]!["id"] = "optional-train";
         catalog["contributions"] = new JsonArray(definition); catalog["renderRecipes"] = new JsonArray(recipe);
         var bytes = Encoding.UTF8.GetBytes(catalog.ToJsonString()); File.WriteAllBytes(catalogPath, bytes);
         var manifestPath = Path.Combine(directory, "prepared-pack.json");
@@ -104,7 +104,7 @@ public class OptionalPluginTests : IDisposable
         Assert.Equal(PreparedContentCatalog.BundledPackId, train.Create(2).Cars[0].Reference.PackId);
         Assert.Same(stocks, optional.RollingStock);
         Assert.Throws<ArgumentException>(() => RollingStockCatalog.Bundled.ResolveTrain(train.Binding));
-        Assert.Throws<ArgumentException>(() => stocks.ResolveTrain(train.Binding with { CatalogHash = new string('0', 64) }));
+        Assert.Throws<ArgumentException>(() => stocks.ResolveTrain(train.Binding with { Version = "999" }));
         Assert.False(stocks.Matches(RollingStockCatalog.Bundled.Packs));
         Assert.Equal(6, OptionalPluginRegistry.Empty.RollingStock.Trains.Length);
         Assert.Equal(6, RollingStockCatalog.Bundled.Trains.Length);

@@ -1,10 +1,10 @@
-import stocks from '../generated/stock-catalog.json' with {type:'json'};
-import profile from '../generated/fleet-profile.json' with {type:'json'};
-import english from '../../../content/localization/exav-stable-bundled/stock-en.json' with {type:'json'};
+import {bundledProfiles, type StockCatalogEntry} from './content-profiles.ts';
+const stocks = bundledProfiles.stockCatalog;
+const profile = bundledProfiles.fleetProfile;
 import type {Locale} from './localization.ts';
 import type {ReadState} from './session-client.ts';
 import type {FleetTradeQuery} from '../generated/contracts.ts';
-export type Stock = typeof stocks[number];
+export type Stock = StockCatalogEntry;
 export {stocks};
 export function permittedLengths(lengths:number[]):string {
   const ranges:string[]=[];
@@ -16,11 +16,11 @@ export function permittedLengths(lengths:number[]):string {
   return ranges.join(', ');
 }
 export function stockText(stock:Stock,field:'company'|'type'|'name'|'author'|'description',locale:Locale):string {
-  const entry=(english.entries as Record<string,{original:string;text:string}>)[`${stock.id}/${field}`];
-  return locale==='en'&&english.catalogHash===stock.binding.catalogHash&&entry?.original===stock[field]?entry.text:stock[field];
+  if (locale === 'ja') return stock[`${field}Ja`] ?? stock[field];
+  return stock[field];
 }
 export function stockAvailable(stock:Stock,read:ReadState):boolean {
-  return ['terrain-state-1','mixed-railway-1'].includes(read.ruleset??'') && !!read.requiredPacks?.some(p=>p.id===stock.binding.packId&&p.version===stock.binding.version&&p.catalogHash===stock.binding.catalogHash);
+  return ['terrain-state-1','mixed-railway-1'].includes(read.ruleset??'') && !!read.requiredPacks?.some(p=>p.id===stock.binding.packId&&p.version===stock.binding.version);
 }
 export function formationCars(stock:Stock,length:number):string[] {
   if(!stock.lengths.includes(length))return [];

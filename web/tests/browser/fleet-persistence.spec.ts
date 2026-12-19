@@ -1,3 +1,4 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import {bootstrapSnapshot,liveMixed,savedMixed} from './browser-helpers.ts';
 import { waitForMapDraw } from './map-picking.ts';
 import { requireMixedState } from './session.ts';
@@ -213,7 +214,7 @@ test('production fleet transport moves one coherent consist for two browser peer
   const first=requireMixedState(joined[0],'fleet').mixed.fleet.trains[0],ids=first.cars.map((c:any)=>c.id);
   expect(first.cars.map((c:any)=>c.state.location)).toEqual([{x:24,y:18,z:2},{x:24,y:19,z:2},{x:24,y:20,z:2}]);
   // Literal straight N/S car pose: frame 0 at voxel origin +(0,-9).
-  const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+  const catalog=bundledCatalog();
   const poses=JSON.parse(readFileSync('../doc/parity/train-fixtures.json','utf8')).groups.rendering.cases;
   const ports=JSON.parse(readFileSync('../src/FreeTrain.Online.Content/reference-spatial.json','utf8')).normalRailPorts;
   async function pickCar(state:any,target=page,index=0){

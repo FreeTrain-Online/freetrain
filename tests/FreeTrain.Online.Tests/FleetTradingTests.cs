@@ -69,7 +69,7 @@ public class FleetTradingTests
     {
         var w=GarageConstructionTests.World();var pack=w.Terrain.Profile.Packs[0];
         var cars=RollingStockCatalog.Bundled.Cars.Take(2).ToArray();
-        var stock=new StockTrain(new(pack.Id,pack.Version,pack.CatalogHash,"test:pattern"),new("C","T","N","A","D"),
+        var stock=new StockTrain(new(pack.Id,pack.Version,"test:pattern"),new("C","T","N","A","D"),
             100,2,1,100,0,null,null,null,[ImmutableArray.Create(cars[0],cars[1],cars[0])]);
         var s=Session(w.EnableFleet(new(w.Terrain.Profile.Packs,[stock])));
         var bytes=SaveCodec.Write(s);
@@ -94,7 +94,7 @@ public class FleetTradingTests
     public void Invalid_identity_and_missing_inventory_reject_without_promoting_other_pack_stock()
     {
         var s=Session();var bytes=SaveCodec.Write(s);
-        Assert.Throws<ArgumentException>(()=>FleetTrading.QuotePurchase(s,Stock.Binding with{CatalogHash=new string('0',64)},1,1));
+        Assert.Throws<ArgumentException>(()=>FleetTrading.QuotePurchase(s,Stock.Binding with{Version="999"},1,1));
         Assert.Throws<ArgumentException>(()=>FleetTrading.QuoteSale(s,123));
         Assert.Equal(bytes,SaveCodec.Write(s));
     }
@@ -157,7 +157,7 @@ public class FleetTradingTests
         {
             var input=row.GetProperty("input");var expected=row.GetProperty("expected");var age=input.GetProperty("ageDays");
             var w=GarageConstructionTests.World();var pack=w.Terrain.Profile.Packs[0];
-            var stock=new StockTrain(new(pack.Id,pack.Version,pack.CatalogHash,"test:SCN026"),new("C","T","N","A","D"),
+            var stock=new StockTrain(new(pack.Id,pack.Version,"test:SCN026"),new("C","T","N","A","D"),
                 input.GetProperty("price").GetInt32(),1,1,100,0,null,RollingStockCatalog.Bundled.Cars[0],null);
             var f=FleetGraph.Empty(new(w.Terrain.Profile.Packs,[stock]),1);
             var train=new FleetTrain(4,0,"SCN026",stock.Binding,f.RootGroupId,f.Simple.Id,

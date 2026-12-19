@@ -18,13 +18,12 @@ public static class ProtocolIdentity
     public const int MaximumRescues = 16;
     public const string ReferenceRuleset = "reference-spatial-4";
     public const string ReferenceContent = "reference-spatial-content-2";
-    public static RequiredPackRead[] ReferencePacks => [new("reference-spatial", "2", "7dd845abcb42aa1797e5d15185881300fa98ffafcefc3e0bbbd5259559c87d82")];
+    public static RequiredPackRead[] ReferencePacks => [new("reference-spatial", "2")];
     public const string PrototypeRuleset = "prototype-reference-1";
     public const string PrototypeContent = "prototype-content-1";
-    // SHA-256 of the reviewed prototype sprites.json catalog (not a canonical content pack).
-    public static RequiredPackRead[] PrototypePacks => [new("prototype-reference", "1", "e6208fd9ff5893bfef8840ee8da8c43b9fc2066c32908891d2496874fffdf2e2")];
+    public static RequiredPackRead[] PrototypePacks => [new("prototype-reference", "1")];
 }
-public sealed record RequiredPackRead(string Id, string Version, string CatalogHash);
+public sealed record RequiredPackRead(string Id, string Version);
 
 public static class WireJson
 {
@@ -416,7 +415,7 @@ public sealed record MixedRead(long GeometryRevision, long NextEntityId, Railway
 public sealed record SpeedLimitsRead(PositionRead[] Low, PositionRead[] Medium, PositionRead[] Fast);
 
 // Explicit data-only fleet contract. IDs/counters use the canonical Int64 converter.
-public sealed record ContentBindingRead(string PackId, string Version, string CatalogHash, string ContributionId);
+public sealed record ContentBindingRead(string PackId, string Version, string ContributionId);
 public sealed record FleetPoseRead(string Kind, PositionRead? Location, int? Heading, int? Countdown);
 public sealed record FleetCarRead(long Id, long Revision, int OriginalIndex, DefinitionRead Definition, FleetPoseRead State);
 public sealed record FleetTrainRead(long Id, long Revision, string Name, ContentBindingRead Definition, long GroupId,

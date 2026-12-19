@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {stationDefinitions,stationCatalog,stationBuildingAt,stationBuildingQuery,stationBuildingFence} from '../src/lib/station-building-edit.ts';
 import {catalogItems,isCatalogItem} from '../src/lib/building-catalog.ts';
@@ -6,7 +7,7 @@ import {createShellModel} from '../src/lib/shell-model.ts';
 import type {Snapshot} from '../src/generated/contracts.ts';
 const scene=async()=>JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-stations.json',import.meta.url))) as Snapshot;
 Deno.test('station catalog binds all 35 authored footprints, prices and reviewed EN/JA names',async()=>{
- const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url)));
+ const catalog=bundledCatalog();
  const en=stationCatalog(catalog,'en'),ja=stationCatalog(catalog,'ja');assert.equal(en.length,35);
  for(const [i,d] of en.entries()){
   assert.equal(d.reference.recipeId,stationDefinitions[i].reference.recipeId);
@@ -15,7 +16,7 @@ Deno.test('station catalog binds all 35 authored footprints, prices and reviewed
  }
 });
 Deno.test('building catalog exposes and retains every exact station variant in both locales',async()=>{
- const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url)));
+ const catalog=bundledCatalog();
  const model=createShellModel(()=>({mode:'remote',role:'observer',subscribe:()=>()=>{},dispose:()=>{}} as any),'en',0);
  try{
   for(const locale of ['en','ja'] as const){

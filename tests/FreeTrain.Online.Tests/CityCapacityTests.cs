@@ -39,9 +39,9 @@ public class CityCapacityTests(Xunit.Abstractions.ITestOutputHelper output)
         "wave2-placed 4860 c9d48af243e1924b984cd451cddc8098619cc65eeef8f88d0b4bcde517ae7482",
         "wave3-start 6300 f7a2ab3c71ded50c844fbbac2af73c7db5fd6e0de015a980b35ff2879b155caf",
         "wave3-placed 6300 c3ee6435c5badef048ca79bb59bf9d4c83e3e5884abb58c02e825db3493c2ca8",
-        "accepted 8580 28695e9c72c2b5c7d4ed97ef9030ecb515fea3af72514e00dfe4a8e2ca95fa17",
+        "accepted 8580 b21e2c5393a44989f096ae89297e5abc12d7443d603e50d4106f2fccbacbe8a6",
     ];
-    const string AcceptedSha256 = "28695e9c72c2b5c7d4ed97ef9030ecb515fea3af72514e00dfe4a8e2ca95fa17";
+    const string AcceptedSha256 = "b21e2c5393a44989f096ae89297e5abc12d7443d603e50d4106f2fccbacbe8a6";
     const string ExpectedSha256 = "ef0069237d36244004eabe5ef64b8eda3469553540d224131b6901aba14d0f98";
 
     [Fact]

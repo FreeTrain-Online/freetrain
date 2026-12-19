@@ -84,7 +84,7 @@ public class SpatialIntegrationTests
         Assert.Equal(2, snapshot.Trains[0].Heading);
         Assert.Equal([2, 2, 2], snapshot.Trains[0].CarHeadings);
         var catalog = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Spatial/sprites.json"));
-        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(catalog)), Assert.Single(snapshot.RequiredPacks).CatalogHash);
+        Assert.Equal("prototype-reference", Assert.Single(snapshot.RequiredPacks).Id);
         var profile = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Spatial/prototype-profile.json")))!;
         var actual = JsonSerializer.SerializeToNode(snapshot, WireJson.CreateOptions())!;
         foreach (var key in new[] { "ruleset", "contentVersion", "requiredPacks" }) Assert.True(JsonNode.DeepEquals(profile[key], actual[key]));

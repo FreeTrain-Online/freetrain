@@ -1,6 +1,7 @@
+import { bundledProfilesData } from './prepared-content.ts';
 import type {Snapshot,Definition} from '../../src/generated/contracts.ts';
 import source from '../../../prototype/protocol/fixtures/snapshot-mixed.json' with {type:'json'};
-import definitions from '../../src/generated/station-profile.json' with {type:'json'};
+const definitions = bundledProfilesData().stationProfile;
 import {WorldSpace} from '../../src/lib/map-geometry.ts';
 export const stationDefinitions=definitions.definitions;
 export function stationScene(width=24,height=40):Snapshot {

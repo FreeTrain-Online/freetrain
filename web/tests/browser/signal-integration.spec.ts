@@ -1,3 +1,4 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
@@ -7,7 +8,7 @@ import {sourcePixelCounts} from './pixel-helpers.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const catalog=bundledCatalog();
 const evidence=process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE!;
 
 async function pickSignal(page:Page,read:any){

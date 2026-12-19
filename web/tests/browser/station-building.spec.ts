@@ -1,11 +1,12 @@
+import { bundledCatalog, bundledProfilesData } from '../helpers/prepared-content.ts';
 import { waitForMapDraw } from './map-picking.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
 import { canonicalState as state, ready, closePanel, setGameSpeed } from './browser-helpers.ts';
 test.use({hasTouch:true});
-const profile=JSON.parse(readFileSync('src/generated/station-profile.json','utf8'));
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const profile=bundledProfilesData().stationProfile;
+const catalog=bundledCatalog();
 const type=profile.definitions.find((d:any)=>d.height>1&&d.sizeX*d.sizeY>1);
 const bytes=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
 async function empty(p:Page){

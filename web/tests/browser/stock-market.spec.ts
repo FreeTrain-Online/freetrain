@@ -1,3 +1,4 @@
+import { bundledProfilesData } from '../helpers/prepared-content.ts';
 import {readFileSync} from 'node:fs';
 import {compatibilityURL} from './transport-helpers.ts';
 import {test,expect,type Page} from './fixtures.ts';
@@ -20,7 +21,7 @@ type Name={kind:string;id:string|null};type News={sequence:string;minute:string;
 const expected:{held:string;other:string;cash:string;closeMinute:number;nextOpening:number;newsMinute:number;companies:Record<string,Row>;news:News[];nightNews:News[];nightNewsCount:number}=
  JSON.parse(readFileSync('tests/fixtures/stock-market-v15.json.expected.json','utf8'));
 // Names and messages as the reviewed catalog gives them (ECON-T007, ECON-D039).
-const catalog=JSON.parse(readFileSync('src/generated/stock-market.json','utf8'));
+const catalog=bundledProfilesData().stockMarket;
 const overlay=JSON.parse(readFileSync('../content/localization/exav-stable-bundled/stock-market-en.json','utf8')).entries;
 const sourceName=(kind:'company'|'business',id:string)=>(kind==='company'?catalog.companies:catalog.businessTypes).find((x:{id:string})=>x.id===id).name.trim();
 const name=(kind:'company'|'business',id:string,l:'en'|'ja')=>l==='ja'?sourceName(kind,id):overlay[`${kind}/${id}/name`].text;

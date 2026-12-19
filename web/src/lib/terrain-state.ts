@@ -1,5 +1,6 @@
 import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
-import profile from '../generated/terrain-profile.json' with { type: 'json' };
+import { bundledProfiles } from './content-profiles.ts';
+const profile = bundledProfiles.terrainProfile;
 import type { Definition, TerrainOccupant, SpatialEntity, Delta } from '../generated/contracts.ts';
 import { WorldSpace, offset } from './map-geometry.ts';
 import { maximumGameMinute } from './game-time.ts';

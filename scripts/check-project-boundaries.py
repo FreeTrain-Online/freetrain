@@ -9,6 +9,7 @@ allowed = {
     'Persistence': {'Simulation', 'Contracts'}, 'Content': {'Simulation'},
     'Session': {'Simulation', 'Contracts', 'Persistence'},
     'Plugins.ManualController': {'Simulation'},
+    'Plugins.Cli': {'Content'},
     'Scenarios': {'Content', 'Persistence'},
     'Server': {'Session', 'Contracts', 'Content', 'Scenarios', 'Plugins.ManualController'},
 }

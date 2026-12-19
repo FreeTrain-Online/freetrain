@@ -1,3 +1,4 @@
+import { bundledProfilesData } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import Ajv from 'ajv';
 import {applyDelta,immutable,parseMessage,parseMessageValue,parseFleetDeploymentPreview} from '../src/lib/protocol.ts';
@@ -121,7 +122,7 @@ Deno.test('fleet graph, original cars, exact provider identities, reserved signa
  s=>s.mixed!.fleet!.trains[0].controllerId='999',s=>s.mixed!.fleet!.groups[1].parentId='16',
  s=>s.mixed!.fleet!.groups[0].members.reverse(), // order is legal; covered separately below
  s=>s.mixed!.fleet!.trains[0].cars[0].originalIndex=0,
- s=>s.mixed!.fleet!.trains[0].definition.catalogHash='0'.repeat(64),s=>s.mixed!.fleet!.controllers[3].provider!.contributionId='unknown',
+ s=>s.mixed!.fleet!.trains[0].definition.version='999',s=>s.mixed!.fleet!.controllers[3].provider!.contributionId='unknown',
  s=>s.mixed!.fleet!.trains[0].cars[0].state.countdown=10,s=>s.mixed!.voxels[0].traffic!.car!.carId='18',
  s=>s.mixed!.fleet!.trains[0].purchaseMinute='130082',s=>s.mixed!.fleet!.trains[0].passengers=2147483647,
  s=>s.mixed!.fleet!.trains[0].cars[1].state.countdown=101,
@@ -260,7 +261,7 @@ Deno.test('positive signal waits have contextual labels without inventing a save
  const before=JSON.stringify(read);
  assert.equal(fleetWaitingAtSignal(read,train),false);
  for(const id of ['{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}','{6FA55842-E693-414f-A120-0A3D0C613B21}']){
-  const profile=(await import('../src/generated/railway-profile.json',{with:{type:'json'}})).default;
+  const profile=bundledProfilesData().railwayProfile;
   voxel.traffic!.rail!.definition=profile.bindings.find(b=>b.reference.contributionId===id)!.reference;
   const saved=JSON.stringify(read);assert.equal(fleetWaitingAtSignal(read,train),true);assert.equal(JSON.stringify(read),saved);
   train.state='moving';assert.equal(fleetWaitingAtSignal(read,train),false);train.state='stoppingatstation';

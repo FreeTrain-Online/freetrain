@@ -1,8 +1,7 @@
 # Writing FreeTrain Online plugins
 
-> **Status: design target, 19 December 2026.** This page describes how plugin
-> loading is meant to work. It does not yet match the code exactly.
-> [Today and the gap](#today-and-the-gap) lists the differences. The ExAV parity
+> **Status: implemented, 19 December 2026.** This page describes how plugin
+> authoring, validation, and loading work in FreeTrain Online. The ExAV parity
 > rules still apply: bundled plugins stay faithful to ExAV 2.1.1.12.
 
 ## In short
@@ -225,9 +224,9 @@ block at the end:
 - One `<locale lang="…">` per language, with a BCP 47 tag such as `ja` or
   `pt-BR`. `en` is not allowed here, because English is the source.
 - `<text field="…" source="…">translation</text>`, where:
-  - `field` is `title` or `author` at plugin level. With
+  - `field` is `title`, `author` or `description` at plugin level. With
     `contribution="{id}"` it can also be `name`, `group`, `subgroup`,
-    `description` or `author`.
+    `description`, `author`, `company` or `type`.
   - `source` repeats the current English text. If you change the English text
     and forget the translation, loading fails. That catches stale translations.
 - A missing translation falls back to English.
@@ -324,15 +323,31 @@ These include `GenericStructure` and road accessories. See
 
 ## Checking your plugin
 
-Proposed workflow:
-
 ```sh
-# Validate a set without starting a game; same loader as the server.
-freetrain-plugins check /path/to/my-plugin-set
+# Validate a set without starting a game; runs the exact same C# loader as the server.
+dotnet run --project src/FreeTrain.Online.Plugins.Cli -- check /path/to/my-plugin-set
 
-# Run a local server with the set enabled.
-dotnet run --project src/FreeTrain.Online.Server -- --plugin-dir /path/to/my-plugin-set
+# Pre-build a prepared pack into a cache directory (for deployment or offline tests).
+dotnet run --project src/FreeTrain.Online.Plugins.Cli -- prepare /path/to/my-plugin-set --output .cache/prepared-content
+
+# Verify bundled plugin manifests against the ExAV 2.1.1.12 audit record.
+dotnet run --project src/FreeTrain.Online.Plugins.Cli -- parity-check plugins content/bundled-v2/review.json
+
+# Run a local server with the set enabled (add --watch-plugins for live reload on edits).
+dotnet run --project src/FreeTrain.Online.Server -- --plugin-dir /path/to/my-plugin-set --watch-plugins
 ```
+
+Formal RELAX NG Compact schemas for editor validation live in
+[`doc/plugin.rnc`](plugin.rnc) (`plugin.xml`) and
+[`doc/plugin-set.rnc`](plugin-set.rnc) (`plugin-set.xml`), kept in sync with
+the loader by `tests/FreeTrain.Online.Tests/PluginSchemaSyncTests.cs`.
+
+In development, `--watch-plugins` watches the bundled `plugins/` directory and
+every `--plugin-dir` set. When a file changes, the server rebuilds the prepared
+pack under its new content key, atomically swaps the live registry (keeping
+prior snapshots alive for in-flight requests), and pushes a `content-reloaded`
+event over `/api/content/events` (SSE). If an edit introduces a validation
+error, the server logs the error and keeps serving the last valid pack.
 
 `check` reports every error with the file, the line and the contribution ID.
 Errors include:
@@ -388,114 +403,29 @@ encoding, files or how a declaration is interpreted.
 | Music | MIDI, played by the desktop player. | MIDI is kept as the source. The browser plays an Opus recording with the same base name. |
 | Bells | WAV. | Unchanged. |
 | Picture semantics | Seasons inherit spring. Only the first child override can be the night image. | Unchanged, including the first-child quirk. |
-| Auxiliary data | The stock market's `companies.xml`, `events.xml` and `typelist.xml` are Shift_JIS. | Unchanged so far. Target: UTF-8, see below. |
+| Auxiliary data | The stock market's `companies.xml`, `events.xml` and `typelist.xml` are Shift_JIS. | UTF-8 (`encoding="utf-8"`), loaded directly by the C# loader. |
 | Original plugins | None. | Port-authored plugins such as `online.freetrain.road.cars` use the same format and credit their ExAV heritage. |
 
-## Today and the gap
+## Design decisions
 
-This is how the code works on 19 December 2026 (commit `e970aa8c`), and what
-has to change to reach the design above.
-
-**Where declarations come from.** `scripts/prepare-bundled-content.py` builds
-the bundled catalog, but the declaration trees in it come from
-`content/bundled-v2/review.json`: the pinned ExAV declarations, in Japanese.
-Only three things are taken from `plugins/*/plugin.xml`:
-
-- `<category>` elements, overlaid on the pinned trees;
-- English text, taken from the `source` attributes of `<localizations>`;
-- the presence of the PNG files.
-
-Changing a price, size or sprite in `plugin.xml` currently has **no effect**,
-and no check reports the drift. The exception is the port-original
-`online.freetrain.road.cars`, which is read directly, and only for the types
-`picture` and `DummyCar`. **Target:** `plugin.xml` is the only source.
-`review.json` becomes audit evidence that a parity check compares against, not
-a build input.
-
-**The intermediate format is committed.** Preparation writes about 9 MB of
-`catalog.json` twice (`src/FreeTrain.Online.Content/bundled-v2.json` and
-`web/public/content/bundled-v2/catalog.json`), plus per-plugin
-`metadata.json`, `provenance.json` and the derived day/night PNGs. All of them
-are committed and hash-pinned. `deno task --cwd web generate:contracts` then
-derives more committed JSON (`web/src/generated/*.json`). **Target:** none of
-this is committed. The server builds it at startup, or the build step does,
-into a cache keyed by the content key.
-
-**Two pipelines.** Bundled content is prepared offline and committed. Optional
-sets (`--plugin-dir`, `plugin-set.xml`) are prepared at server startup by
-running the same Python code, which is why the server image ships Python 3.
-**Target:** one loader in the server, the bundled plugins treated as a set, and
-no Python at runtime.
-
-**Raw declaration trees.** The catalog carries each contribution's XML as a
-generic `{tag, attributes, text, children}` tree. Consumers then search it
-by hand: `web/scripts/generate-contracts.mjs`, and `CityProfiles.cs` with
-`RailwayProfiles.cs` in `src/FreeTrain.Online.Content/`. **Target:** the
-prepared pack holds typed, validated records per contribution type. Field
-rules then live in one place, the loader.
-
-**Hard-coded content knowledge.** Several lists in code duplicate what
-manifests should say:
-
-- `ORIGINAL_PLUGINS` and `ORIGINAL_TYPES` in the preparation script;
-- the set of 12 category types;
-- specific contribution GUIDs in `generate-contracts.mjs`.
-
-**Target:** the loader discovers plugins from the set, and gameplay binds by
-type and handler.
-
-**Translations outside XML.** 27 manifests still contain Japanese outside
-`<localizations>`, much of it in player-visible fields. Examples: fence
-names, the pier groups in
-`stationary.ayase`, train descriptions and `system` entries. Some of their
-English text lives in code instead, such as the pier-group table in
-`generate-contracts.mjs`. **Target:** English source text plus
-`<localizations>` everywhere, with no translation tables in code.
-
-**Hash pins.** Saves, fixtures and profiles pin the SHA-256 of the whole
-committed catalog. So any manifest change, even a title, forces a pin refresh;
-retitling the car plugin took about 130 pin updates. **Target:** saves bind the set ID, the set version and
-contribution IDs. The content key is used only for server/browser agreement
-and caching. This belongs with the post-parity hash cleanup (POST-HASHES).
-
-**Supporting files.**
-
-- The category tree is read from
-  `attic/plugins/jp.co.tripod.chiname.lib.generic/CategoryTree.xml`.
-  **Target:** a core-owned file that ships with the game and is documented
-  here.
-- The stock-market data files are still Shift_JIS. **Target:** UTF-8.
-- `doc/plugin.rnc` is a 34-line fragment, and its comments are garbled
-  Shift_JIS. **Target:** a complete RELAX NG schema for `plugin.xml` and
-  `plugin-set.xml` that editors can validate against, kept in sync with the
-  loader by a test.
-
-## Suggested order of work
-
-1. Make `plugin.xml` the declaration source for bundled content. Add a parity
-   check that compares the parsed manifests with `review.json`, so a deliberate
-   manifest edit is visible and not silently ignored.
-2. Move the remaining Japanese player-visible text into `<localizations>`, and
-   delete the translation tables in code.
-3. Replace raw declaration trees with typed records, and bind gameplay
-   profiles by type and handler, not hard-coded GUIDs.
-4. Port the loader to the server and run the bundled plugins through the
-   optional-set path. Stop committing `catalog.json`, the metadata, provenance
-   and derived PNGs, and the generated client JSON.
-5. Rebind saves and fixtures to set ID, version and contribution IDs
-   (POST-HASHES).
-6. Publish the schema and the `check` command, and announce the format.
-
-## Open questions
-
-- **Loader language.** The server is .NET. The current converter is Python and
-  the browser is TypeScript. This page assumes a C# loader in the server.
-  Sharing one implementation with an offline tool is simplest in C#, but a
-  TypeScript loader would let a static preview run without a server.
-- **Shared blocks.** Without entities, repeated blocks such as `<population>`
-  are copied into every contribution. Should the format add a small, explicit
-  reuse mechanism, or is copying acceptable?
-- **Reserved types.** Should third-party sets ever be allowed to add menus,
-  train controllers or new-game presets, or do those stay core-only?
-- **Hot reload.** Should a development server rebuild a set when its files
-  change, and what happens to a running world that uses changed contributions?
+- **Single C# loader, zero runtime Python.** Both `FreeTrain.Online.Server`
+  and `freetrain-plugins` (`src/FreeTrain.Online.Plugins.Cli`) share the
+  loader in `src/FreeTrain.Online.Content/Loader/`. Browsers fetch the
+  prepared pack and profiles at runtime from `/api/content`; no prepared
+  catalogs, derived PNGs, or content-derived JSON profiles are committed.
+  Container images pre-warm `/app/plugin-cache` at build time so read-only
+  production containers start from cache in under 100 ms.
+- **Explicit XML blocks.** Without DTDs or entities, repeated blocks such as
+  `<population>` are written out explicitly in each contribution.
+- **Reserved types stay core-only.** Core framework types (`contribution`,
+  `menu`, `dockingContent`, `newGame`, `trainController`, `accountGenre`,
+  `spriteFactory`, `spriteLoader`, `ColorLibrary`, `anonymous`) are allowed
+  only in the bundled core set and rejected in third-party sets.
+- **Core-owned category tree.** `content/core/CategoryTree.xml` ships with the
+  game as the single bilingual category taxonomy.
+- **Save identity without catalog hashes.** Saves bind set ID, set version,
+  and contribution IDs. Content keys are used only for cache addressing and
+  server/browser agreement.
+- **Dev-mode hot reload.** `--watch-plugins` rebuilds changed plugin sets on
+  disk and notifies connected browsers via `/api/content/events`, rolling back
+  safely if an edit fails validation.

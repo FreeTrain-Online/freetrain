@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {applyDelta,immutable,parseMessageValue,parseLandPreview,parseRemovalPreview} from '../src/lib/protocol.ts';
 import {landQuery,staticGroundDefinitions,mixedGroundDefinitions} from '../src/lib/land-edit.ts';
@@ -13,7 +14,7 @@ const load=async(suffix:string)=>JSON.parse(await Deno.readTextFile(new URL(`./f
 const before=immutable(parseMessageValue(await load('.before.json')) as Snapshot),after=parseMessageValue(await load('.snapshot.json')) as Snapshot;
 const delta=parseMessageValue(await load('.delta.json')) as Delta,removed=parseMessageValue(await load('.removed.json')) as Snapshot;
 const p={x:14,y:12,z:2};
-const source=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+const source=bundledCatalog() as RenderCatalog;
 const catalog=landPropertyArt(source);
 const cache=new RecipeImageCache(async media=>{const b=Object.values(catalog.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;return {image:{} as CanvasImageSource,width:b.width,height:b.height};});
 Deno.test('static ground C# deltas attach four real providers replace property and detach both listener directions immutably',async()=>{

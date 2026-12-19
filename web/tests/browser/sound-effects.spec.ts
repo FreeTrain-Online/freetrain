@@ -1,3 +1,4 @@
+import { bundledProfilesData } from '../helpers/prepared-content.ts';
 // P9-09 sound effects: a Chromium audio-event witness. AudioBufferSourceNode.start calls are recorded
 // with the decoded clip's byte length (each ExAV WAV has a distinct size) and the scheduled lead time.
 // This witnesses triggers, limits and gating only; it makes no audible-fidelity claim.
@@ -7,7 +8,7 @@ import {canonicalState as state,openPanel,closePanel,ready,chooseTrainLength,ope
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
-const types=JSON.parse(readFileSync('src/generated/stationary-types.json','utf8'));
+const types=bundledProfilesData().stationaryTypes;
 const clips:Record<number,string>={24634:'construction',78812:'train',17780:'vehiclePurchase'};
 type Play={effect:string;lead:number};
 const button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true});

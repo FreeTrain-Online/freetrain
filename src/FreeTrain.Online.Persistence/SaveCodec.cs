@@ -50,7 +50,7 @@ public static class SaveCodec
     {
         var world = state.World;
         return new Document(Version, TerrainProfile.Ruleset, TerrainProfile.ContentVersion,
-            world.Profile.Packs.Select(p => new RequiredPackRead(p.Id, p.Version, p.CatalogHash)).ToArray(),
+            world.Profile.Packs.Select(p => new RequiredPackRead(p.Id, p.Version)).ToArray(),
             new(world.Space.HorizontalSize, world.Space.VerticalSize, world.Space.Levels, "hv"), [],
             state.Clock.Capture(), state.Paused, state.Random.Capture(),
             new(world.Spatial.NextEntityId, []), Revision: state.Revision, PackedTerrain: PackedTerrain.Capture(state));
@@ -76,7 +76,7 @@ public static class SaveCodec
             w.Profile.Definitions.Select(d => new DefinitionRead(d.Reference.PackId,d.Reference.ContributionId,d.Reference.RecipeId)).ToArray(),
             [], w.Occupants.Length, []);
         var header = new Document(Version,TerrainProfile.Ruleset,TerrainProfile.ContentVersion,
-            w.Profile.Packs.Select(p => new RequiredPackRead(p.Id,p.Version,p.CatalogHash)).ToArray(),
+            w.Profile.Packs.Select(p => new RequiredPackRead(p.Id,p.Version)).ToArray(),
             new(w.Space.HorizontalSize,w.Space.VerticalSize,w.Space.Levels,"hv"),[],state.Clock.Capture(),state.Paused,
             state.Random.Capture(),new(w.Spatial.NextEntityId,[]),state.Revision,packed);
         return checked(JsonByteCount.Count(header,Json,MaximumBytes) +
@@ -117,7 +117,7 @@ public static class SaveCodec
                 throw new InvalidDataException("incompatibleSave");
             if (data.Ruleset == ProtocolIdentity.MixedRuleset)
             {
-                var packs = data.RequiredPacks.Select(p => new TerrainPack(p.Id,p.Version,p.CatalogHash)).ToArray();
+                var packs = data.RequiredPacks.Select(p => new TerrainPack(p.Id,p.Version)).ToArray();
                 var mixedProfile = railwayResolver?.Invoke(data.Ruleset,data.ContentVersion,packs) ?? throw new InvalidDataException("incompatibleSave");
                 if (data.ContentVersion != ProtocolIdentity.MixedContent ||
                     !mixedProfile.Terrain.Matches(TerrainProfile.Ruleset,TerrainProfile.ContentVersion,packs)) throw new InvalidDataException("incompatibleSave");
@@ -135,10 +135,10 @@ public static class SaveCodec
             if (data.Ruleset == TerrainProfile.Ruleset)
             {
                 var terrainProfile = terrainResolver?.Invoke(data.Ruleset, data.ContentVersion,
-                    data.RequiredPacks.Select(p => new TerrainPack(p.Id, p.Version, p.CatalogHash)))
+                    data.RequiredPacks.Select(p => new TerrainPack(p.Id, p.Version)))
                     ?? throw new InvalidDataException("incompatibleSave");
                 if (!terrainProfile.Matches(data.Ruleset, data.ContentVersion,
-                    data.RequiredPacks.Select(p => new TerrainPack(p.Id, p.Version, p.CatalogHash)))) throw new InvalidDataException("incompatibleSave");
+                    data.RequiredPacks.Select(p => new TerrainPack(p.Id, p.Version)))) throw new InvalidDataException("incompatibleSave");
                 if (data.Map.CoordinateSystem != "hv" || data.Rails.Length != 0 || data.PackedTerrain == null ||
                     data.Spatial.Entities.Length != 0 || data.Spatial.NextEntityId != data.PackedTerrain.NextEntityId) throw new JsonException();
                 return new(null, data.PackedTerrain.Restore(new(data.Map.Width, data.Map.Height, data.Map.Levels, "hv"),

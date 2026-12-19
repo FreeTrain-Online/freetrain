@@ -1,11 +1,12 @@
+import { bundledCatalog, bundledProfilesData } from '../helpers/prepared-content.ts';
 import {savedMixed} from './browser-helpers.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Page } from './fixtures.ts';
 import { sourcePixelCounts } from './pixel-helpers.ts';
 import { closePanel,openPanel,ready,canonicalState as state,withoutStocks } from './browser-helpers.ts';
-const types=JSON.parse(readFileSync('src/generated/stationary-types.json','utf8'));
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const types=bundledProfilesData().stationaryTypes;
+const catalog=bundledCatalog();
 const map=(p:Page)=>p.locator('canvas.world-canvas');
 
 async function save(p:Page){return(await p.request.get('/api/saves/download')).body();}

@@ -75,8 +75,8 @@ public class WorldCreationHttpTests
         await using var server = await NetworkTests.Harness.Start(canonical: true);
         var before = await server.Bootstrap();
         var current = await server.Http.GetByteArrayAsync("/api/saves/download");
-        var installed = FreeTrain.Online.Content.RailwayProfiles.Bundled.Terrain.Packs.Single().CatalogHash;
-        var old = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(current).Replace(installed, new string('0', 63) + "1"));
+        var installed = FreeTrain.Online.Content.RailwayProfiles.Bundled.Terrain.Packs.Single().Version;
+        var old = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(current).Replace($"\"version\":\"{installed}\"", "\"version\":\"1\""));
         var query = $"expectedWorldEpoch={before.WorldEpoch}&fileName=old.json";
         Assert.Equal(HttpStatusCode.BadRequest, (await server.Http.PostAsync($"/api/saves/validate?{query}", new ByteArrayContent(old))).StatusCode);
         // Not a D4 case: the packs already match.

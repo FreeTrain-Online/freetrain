@@ -1,9 +1,10 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
 import { canonicalState,closePanel,openPanel,ready,setHeightCut } from './browser-helpers.ts';
 const save=readFileSync('../prototype/protocol/saves/mixed-v15.json');
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const catalog=bundledCatalog();
 async function replace(page:Page,data:Buffer) {const before=await canonicalState(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data})).ok()).toBe(true);}
 async function point(page:Page,x:number,y:number) {return page.locator('canvas').evaluate((el,p)=>{
  const canvas=el as HTMLCanvasElement,r=canvas.getBoundingClientRect(),[cx,cy]=canvas.dataset.camera!.split(',').map(Number),zoom=Number(canvas.dataset.zoom);
@@ -13,7 +14,7 @@ async function point(page:Page,x:number,y:number) {return page.locator('canvas')
 test('mixed railway art matches prepared pixels, picks rail/pier IDs, cuts exactly and reopens in two peers with one canvas',async({page,browser})=>{
  await page.goto('/');await ready(page);const original=await(await page.request.get('/api/saves/download')).body();
  const peerContext=await browser.newContext(),peer=await peerContext.newPage();await peer.goto('/');await ready(peer);
- const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));let sheets=0;page.on('request',r=>{if(r.url().endsWith('.png')&&r.url().includes('/content/bundled-v2/'))sheets++;});
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));let sheets=0;page.on('request',r=>{if(r.url().endsWith('.png')&&r.url().includes('/api/content/'))sheets++;});
  const canvas=page.locator('canvas');await canvas.evaluate(el=>el.dataset.instance='railway-preserved');
  try {
   await replace(page,save);for(const p of [page,peer]){await expect(p.locator('canvas')).toHaveAttribute('data-ruleset','mixed-railway-1');await ready(p);}

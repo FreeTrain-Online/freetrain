@@ -1,3 +1,4 @@
+import { bundledProfilesData } from './prepared-content.ts';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
@@ -38,7 +39,7 @@ export function wideMovingFleetSave(twoTrains:boolean|number=false) {
 
 /** Flat approaches, curves, bridges and tunnel portals share each moving ring. */
 export function tunnelMovingFleetSave() {
- const save=wideMovingFleetSave(2),profile=JSON.parse(readFileSync('src/generated/railway-profile.json','utf8'));
+ const save=wideMovingFleetSave(2),profile=bundledProfilesData().railwayProfile;
  const tunnel=profile.bindings.find((b:any)=>b.handler==='tunnel').reference;
  const bridge=profile.bindings.find((b:any)=>b.handler==='bridge').reference;
  for(const v of save.mixed.voxels) {

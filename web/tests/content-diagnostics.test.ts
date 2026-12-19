@@ -1,3 +1,4 @@
+import { bundledCatalog, bundledMediaBytes } from './helpers/prepared-content.ts';
 // P9-13: installed content (PluginListDialog), About (AboutDialog, P9-D006), rejected-save guidance
 // (MAN-A21/O10) and attribution (MAN-O15) against the pinned sources and the delivery record.
 import { menuGroups, registry } from '../src/lib/game-ui.ts';
@@ -6,7 +7,7 @@ import { saveFormatVersion } from '../src/lib/app-identity.ts';
 import { aboutLines, bundledIdentity, deadHomepages, bundledPluginRows, diagnoseSave, excludedPlugins, initialPluginSort, installedPacks, lineage,
   lineageIcons, nextPluginSort, packPluginRows, portIcon, portLineage, readSaveIdentity, sortPlugins, type AboutLabels, type PluginRow } from '../src/lib/content-diagnostics.ts';
 import { sha256 } from '../src/lib/content-recipes.ts';
-import catalog from '../../src/FreeTrain.Online.Content/bundled-v2.json' with { type: 'json' };
+const catalog = bundledCatalog() as any;
 import delivery from '../../doc/parity/workflow-delivery.json' with { type: 'json' };
 
 const fail = (message: string): never => { throw new Error(message); };
@@ -50,7 +51,7 @@ Deno.test('the bundled set lists its 53 selected plugins and the original car se
   same([by(ja, 'online.freetrain.road.cars').title, by(en, 'online.freetrain.road.cars').title], ['自動車', 'Cars'], 'original plugin title');
   same(by(en, 'jp.sourceforge.freetrain-exav.plugin.tools.stationlist').version, '1.0.0.0', 'the only declared version');
   same(en.filter(r => r.version).length, 1, 'other versions empty, as Plugin.cs');
-  same(by(ja, 'org.kohsuke.freetrain.road.dh').homepage, '通信圏外', 'homepage text as declared');
+  same(by(ja, 'org.kohsuke.freetrain.road.dh').homepage, 'Offline', 'homepage text as declared');
   same(by(ja, 'org.kohsuke.freetrain.music').author, '', 'root <author> only, never a contribution\'s');
   if (en.some(r => r.id === 'jp.co.tripod.chiname.lib.generic')) fail('Retired generic plugin listed');
   same(by(en, 'system').dependencies, [], 'system has none');
@@ -69,14 +70,12 @@ Deno.test('a rejected save is explained from its head against the installed cont
   const current = (await readSaveIdentity(fixture()))!;
   same([current.saveVersion, current.ruleset, current.contentVersion], [15, 'mixed-railway-1', 'mixed-railway-content-1'], 'head identity');
   same(diagnoseSave(current, installed, saveFormatVersion).verdict, 'contents', 'everything installed: the contents were rejected');
-  const missing = (await saved(s => { (s.requiredPacks as unknown[]).push({ id: 'fixture-x', version: '3', catalogHash: 'a'.repeat(64) }); }))!;
+  const missing = (await saved(s => { (s.requiredPacks as unknown[]).push({ id: 'fixture-x', version: '3' }); }))!;
   const m = diagnoseSave(missing, installed, saveFormatVersion);
   same([m.verdict, m.packs.map(p => p.status)], ['content', ['installed', 'missing']], 'missing pack');
-  same(diagnoseSave(missing, installedPacks([{ id: 'fixture-x', version: '3', catalogHash: 'a'.repeat(64) }]), saveFormatVersion).verdict, 'contents', 'enabled optional pack');
+  same(diagnoseSave(missing, installedPacks([{ id: 'fixture-x', version: '3' }]), saveFormatVersion).verdict, 'contents', 'enabled optional pack');
   const other = (await saved(s => { (s.requiredPacks as { version: string }[])[0].version = '1'; }))!;
   same(diagnoseSave(other, installed, saveFormatVersion).packs[0], { pack: other.requiredPacks![0], status: 'otherVersion', installed: [bundledIdentity] }, 'other version');
-  const changed = (await saved(s => { (s.requiredPacks as { catalogHash: string }[])[0].catalogHash = 'b'.repeat(64); }))!;
-  same(diagnoseSave(changed, installed, saveFormatVersion).packs[0].status, 'otherCatalog', 'other catalog');
   const older = (await saved(s => { s.saveVersion = 12; }))!;
   same([diagnoseSave(older, installed, saveFormatVersion).format, diagnoseSave(older, installed, saveFormatVersion).verdict], ['older', 'format'], 'older');
   same(diagnoseSave((await saved(s => { s.saveVersion = 16; }))!, installed, saveFormatVersion).format, 'newer', 'newer');
@@ -95,7 +94,7 @@ Deno.test('About shows build, protocol, save format and content identity, and ne
   const lines = Object.fromEntries(aboutLines(identity, labels));
   same([lines.Version, lines.Protocol, lines['Save format'], lines['World rules'], lines.Optional, lines.Set],
     ['abc', '19', '15', 'mixed-railway-1 · mixed-railway-content-1', 'None', 'None'], 'identity lines');
-  if (!lines.Requires.includes(bundledIdentity.catalogHash) || !lines.Bundled.includes('ExAV 2.1.1.12 @ 883cf7d')) fail('content identity');
+  if (!lines.Requires.includes(`${bundledIdentity.id} ${bundledIdentity.version}`) || !lines.Bundled.includes('ExAV 2.1.1.12 @ 883cf7d')) fail('content identity');
   // The connect dialog has no world: only the build lines and the bundled content.
   same(aboutLines({ app: 'FreeTrain Online', build: 'abc', protocol: 19, saveFormat: saveFormatVersion }, labels).map(([k]) => k),
     ['Version', 'Protocol', 'Save format', 'Bundled'], 'connect dialog lines');
@@ -126,12 +125,12 @@ Deno.test('attribution matches about.html, readme_ftexav.txt and the shipped not
   same(portLineage.url, 'https://github.com/FreeTrain-Online/freetrain', 'project URL');
   // The bundled notices are served byte-identical and License embeds the COPYING.txt the catalog names.
   for (const notice of catalog.notices) {
-    const bytes = Deno.readFileSync(new URL('web/public' + notice.url, root));
+    const bytes = bundledMediaBytes(notice.url);
     same(await sha256(bytes), notice.sha256, notice.path);
   }
-  const copying = catalog.notices.find(n => n.path === 'trunk/doc/COPYING.txt')!;
-  if (!license.includes("content/bundled-v2/source/trunk/doc/COPYING.txt?raw")) fail('License text source');
-  same(await sha256(Deno.readFileSync(new URL('content/bundled-v2/source/trunk/doc/COPYING.txt', root))), copying.sha256, 'COPYING.txt');
+  const copying = catalog.notices.find((n: any) => n.path.endsWith('COPYING.txt'))!;
+  if (!license.includes("plugins/notices/COPYING.txt?raw")) fail('License text source');
+  same(await sha256(Deno.readFileSync(new URL('plugins/notices/COPYING.txt', root))), copying.sha256, 'COPYING.txt');
   for (const entry of Deno.readDirSync(new URL('doc/notices/', root)))
     if (entry.isDirectory && !license.includes(`doc/notices/${entry.name}/`)) fail('Third-party notice not in License: ' + entry.name);
   const credits = read('web/src/CreditsDialog.svelte');

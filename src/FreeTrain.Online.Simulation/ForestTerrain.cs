@@ -135,7 +135,7 @@ public static class ForestTerrain
         if (options.CoveragePercent == 0) return world;
         var palette = options.Palette.OrderBy(b => b.PackId, StringComparer.Ordinal).ThenBy(b => b.ContributionId, StringComparer.Ordinal).Select(b =>
         {
-            if (!world.Profile.Packs.Any(p => p.Id == b.PackId && p.Version == b.Version && p.CatalogHash == b.CatalogHash))
+            if (!world.Profile.Packs.Any(p => p.Id == b.PackId && p.Version == b.Version))
                 throw new ArgumentException("Unavailable forest pack.");
             var definition = world.Profile.Resolve(new(b.PackId, b.ContributionId, b.ContributionId));
             return definition.Kind == TerrainOccupantKind.Mountain && definition.TreeSpriteCount > 0 && definition.TreeDensity > 0

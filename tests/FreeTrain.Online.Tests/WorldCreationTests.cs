@@ -8,8 +8,8 @@ using Xunit;
 public class WorldCreationTests
 {
     private static readonly string Hash = new('a', 64);
-    private static readonly ContentBinding Terrain = new("test-pack", "1", Hash, "terrain");
-    private static readonly ContentBinding Tree = new("test-pack", "1", Hash, "tree");
+    private static readonly ContentBinding Terrain = new("test-pack", "1", "terrain");
+    private static readonly ContentBinding Tree = new("test-pack", "1", "tree");
     private static readonly CreationContent Content = new(Hash, [new(Terrain, CreationCapabilityKind.Terrain, true, true),
         new(Tree, CreationCapabilityKind.Forest, true, true)]);
     private static readonly CreationFence Fence = new("session", "participant", "connection", 1, 4, Hash);
@@ -123,7 +123,7 @@ public class WorldCreationTests
             "pixels" => Image with { Width = 4096, Height = 4096 },
             "overflow" => Image with { Width = int.MaxValue, Height = int.MaxValue },
             "animation" => Image with { Frames = 2 }, "alpha" => Image with { HasTransparency = true }, "format" => Image with { MediaType = "image/svg+xml" },
-            "null" => null!, "provider" => Image with { Provider = Tree with { CatalogHash = "bad" } },
+            "null" => null!, "provider" => Image with { Provider = Tree with { Version = "" } },
             _ => throw new ArgumentException()
         };
         Assert.NotEmpty(WorldCreationProfile.Validate(WorldCreationProfile.Heightmap(image)));
@@ -172,7 +172,7 @@ public class WorldCreationTests
         Assert.All(bundled.Capabilities, c => { Assert.True(c.Prepared); Assert.False(c.RuntimeReady); });
         Assert.Contains(bundled.Validate(WorldCreationProfile.Empty()), i => i.Code == "terrain-unavailable");
         var r = WorldCreationProfile.Generated();
-        r = r with { Options = r.Options with { Forests = new(25, 50, [Tree with { CatalogHash = new('b', 64) }]) } };
+        r = r with { Options = r.Options with { Forests = new(25, 50, [Tree with { Version = "2" }]) } };
         Assert.Contains(Content.Validate(r), i => i.Code == "content-missing");
         Assert.Throws<ArgumentException>(() => WorldCreationJob.Create(Guid.NewGuid(), WorldCreationProfile.Empty(), Fence with { CatalogSetHash = bundled.CatalogSetHash }, bundled, Now));
         Assert.NotEmpty((Content with { Capabilities = default }).Validate(r));

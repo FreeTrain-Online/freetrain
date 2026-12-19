@@ -1,7 +1,8 @@
+import { bundledProfilesData } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {trainInformation,trainSelectionOptions,trainLocation,resolveTrainLabels} from '../src/lib/train-information.ts';
 import {colorMapXML,palette,recolorPixels,defaultTrainColors} from '../src/lib/train-colors.ts';
-import profile from '../src/generated/fleet-profile.json' with {type:'json'};
+const profile = bundledProfilesData().fleetProfile;
 import type {FleetTrain,Fleet,Snapshot} from '../src/generated/contracts.ts';
 const stock=profile.cars.find(c=>c.normal>0)!;
 const train={id:'10',name:'Name',passengers:stock.normal*2,cars:[{id:'11',definition:stock.reference,state:{kind:'inside',location:{x:3,y:5,z:1}}}]} as FleetTrain;

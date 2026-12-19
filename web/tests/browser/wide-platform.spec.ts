@@ -1,3 +1,4 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import { waitForMapDraw } from './map-picking.ts';
 import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
@@ -5,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import { test, expect, type Page } from './fixtures.ts';
 import {ready,canonicalState as state,closePanel,exposeMapPoint,chooseCatalog} from './browser-helpers.ts';
 test.use({hasTouch:true});
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const catalog=bundledCatalog();
 const save=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
 async function empty(p:Page){
  const s=await state(p),r=await p.request.post('/api/worlds/empty/preview',{data:{name:'Wide platforms',dimensions:{h:48,v:40,z:8},waterLevel:2,epoch:s.worldEpoch,revision:s.revision}});expect(r.ok()).toBe(true);const c=await r.json();

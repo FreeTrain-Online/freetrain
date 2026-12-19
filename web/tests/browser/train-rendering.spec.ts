@@ -1,3 +1,4 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import {renderingHarness} from './rendering-harnesses.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {test,expect} from './fixtures.ts';
@@ -7,7 +8,7 @@ test('all bundled moving-car poses paint exact independent crop/anchor pixels an
  const harness=renderingHarness('train');
  await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
  await page.goto('/');await ready(page);
- const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+ const catalog=bundledCatalog();
  const report=[];
  for(const season of ['spring','summer','autumn','winter'])for(const night of [false,true]){
   const result=await page.evaluate(async({catalog,season,night})=>{
@@ -37,7 +38,7 @@ test('fractional train damage replay and alpha picks match full source-order com
  const harness=renderingHarness('train');
  await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
  await page.goto('/');await ready(page);
- const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+ const catalog=bundledCatalog();
  for(const night of [false,true]) {
   const report=await page.evaluate(async({catalog,night})=>{const {smoothMovementPixels}=await import('/__tests/train-rendering.js');return smoothMovementPixels(catalog,{season:'spring',night});},{catalog,night});
   expect(report.frames).toBe(15);expect(report.picks).toBe(144000);expect(report.hidden).toBe(5);
@@ -52,7 +53,7 @@ for(const night of [false,true])test(`tunnel trains cross both portals smoothly 
  const harness=renderingHarness('train');
  await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
  await page.goto('/');await ready(page);
- const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+ const catalog=bundledCatalog();
   const report=await page.evaluate(async({catalog,night})=>{const {trainTunnelPixels}=await import('/__tests/train-rendering.js');return trainTunnelPixels(catalog,{season:'spring',night});},{catalog,night});
   expect(report.frames).toBe(504);expect(report.picks).toBe(970200);
   expect(report.visible).toBeGreaterThan(0);expect(report.hidden).toBeGreaterThan(0);
@@ -64,7 +65,7 @@ test('tunnel damage replay has bounded paint work per frame @performance',async(
  const harness=renderingHarness('train');
  await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
  await page.goto('/');await ready(page);
- const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+ const catalog=bundledCatalog();
  const report=await page.evaluate(async catalog=>{
   const {trainTunnelPixels}=await import('/__tests/train-rendering.js');
   const result=await trainTunnelPixels(catalog,{season:'spring',night:false},true);
@@ -82,7 +83,7 @@ test('moving cars preserve platform foregrounds and backgrounds across tile boun
  const harness=renderingHarness('train');
  await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
  await page.goto('/');await ready(page);
- const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+ const catalog=bundledCatalog();
  for(const night of [false,true]) {
   const report=await page.evaluate(async({catalog,night})=>{
    const {trainPlatformPixels}=await import('/__tests/train-rendering.js');
@@ -97,7 +98,7 @@ test('moving cars stay in front of station buildings behind the platform and beh
  const harness=renderingHarness('train');
  await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
  await page.goto('/');await ready(page);
- const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+ const catalog=bundledCatalog();
  for(const night of [false,true]) {
   const report=await page.evaluate(async({catalog,night})=>{
    const {trainPlatformPixels}=await import('/__tests/train-rendering.js');
@@ -112,7 +113,7 @@ test('whole head and tail car sprites stay above neighboring track pixels in eve
  const harness=renderingHarness('train');
  await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
  await page.goto('/');await ready(page);
- const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+ const catalog=bundledCatalog();
  for(const night of [false,true]) {
   const report=await page.evaluate(async({catalog,night})=>{const {trainTrackOverlayPixels}=await import('/__tests/train-rendering.js');return trainTrackOverlayPixels(catalog,{season:'spring',night});},{catalog,night});
   expect(report.frames).toBe(80);expect(report.carPixels).toBeGreaterThan(10_000);
@@ -126,7 +127,7 @@ test('neighboring car sprites keep continuous depth through tight ninety-degree 
  const harness=renderingHarness('train');
  await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
  await page.goto('/');await ready(page);
- const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+ const catalog=bundledCatalog();
  for(const night of [false,true]) {
   const report=await page.evaluate(async({catalog,night})=>{const {trainTurnBlendPixels}=await import('/__tests/train-rendering.js');return trainTurnBlendPixels(catalog,{season:'spring',night});},{catalog,night});
   expect(report.frames).toBe(2816);expect(report.overlapPicks).toBeGreaterThan(1000);
@@ -140,7 +141,7 @@ test('slope trains cross elevations and flat joins with whole sprites and matchi
  const harness=renderingHarness('train');
  await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
  await page.goto('/');await ready(page);
- const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+ const catalog=bundledCatalog();
  for(const night of [false,true]) {
   const report=await page.evaluate(async({catalog,night})=>{const {trainSlopePixels}=await import('/__tests/train-rendering.js');return trainSlopePixels(catalog,{season:'spring',night});},{catalog,night});
   expect(report.frames).toBe(784);expect(report.carPixels).toBeGreaterThan(10000);
@@ -153,7 +154,7 @@ test('terrain grids stay behind opaque buildable structure pixels at fractional 
  const harness=renderingHarness('train');
  await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
  await page.goto('/');await ready(page);
- const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+ const catalog=bundledCatalog();
  const result=await page.evaluate(async catalog=>{const {structureGridPixels}=await import('/__tests/train-rendering.js');return structureGridPixels(catalog);},catalog);
  expect(result.checked).toBeGreaterThan(1000);
 });
@@ -162,7 +163,7 @@ test('terrain grids stay behind all straight curved and junction track bitmaps',
  const harness=renderingHarness('train');
  await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
  await page.goto('/');await ready(page);
- const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+ const catalog=bundledCatalog();
  const result=await page.evaluate(async catalog=>{
   const {structureGridPixels}=await import('/__tests/train-rendering.js');let checked=0;
   for(let pattern=0;pattern<28;pattern++)checked+=(await structureGridPixels(catalog,pattern)).checked;
@@ -175,7 +176,7 @@ test('continuous diagonal tracks survive neighboring ground fills while higher t
  const harness=renderingHarness('train');
  await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
  await page.goto('/');await ready(page);
- const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+ const catalog=bundledCatalog();
  const result=await page.evaluate(async catalog=>{const {diagonalTrackPixels}=await import('/__tests/train-rendering.js');return diagonalTrackPixels(catalog);},catalog);
  expect(result.checked).toBeGreaterThan(1000);expect(result.hidden).toBeGreaterThan(0);
 });

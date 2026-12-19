@@ -32,7 +32,7 @@ for(const locale of ['en','ja'] as const)test(`complete P4 network slot 2, repla
   await openPanel(page,'session',locale);await page.getByRole('button',{name:text.reconnect,exact:true}).click();await ready(page,locale);
   await page.reload();await ready(page,locale);await assertExact(await saved(),network,"await saved()");
   await openPanel(page,'saves',locale);
-  for(const [invalid,message] of [[Buffer.from('{broken'),text.invalidSave],[Buffer.from(network.toString().replace(/"catalogHash":"[a-f0-9]+"/,`"catalogHash":"${'0'.repeat(64)}"`)),text.incompatibleSave]] as const){
+  for(const [invalid,message] of [[Buffer.from('{broken'),text.invalidSave],[Buffer.from(network.toString().replace(/"version":"[^"]+"/,`"version":"999"`)),text.incompatibleSave]] as const){
    await expect(page.getByLabel(text.uploadSave,{exact:true})).toBeEnabled();
    await page.getByLabel(text.uploadSave,{exact:true}).setInputFiles({name:'rejected-mixed.json',mimeType:'application/json',buffer:invalid});
    await expect(page.getByTestId('save-feedback')).toContainText(message);await assertExact(await saved(),network,"await saved()");

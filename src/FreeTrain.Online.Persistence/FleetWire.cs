@@ -15,8 +15,8 @@ public static class FleetWire
     private static string Tag<T>(T value) where T : struct, Enum => value.ToString().ToLowerInvariant();
     private static T EnumValue<T>(string value) where T : struct, Enum =>
         Enum.GetValues<T>().Single(v => Tag(v) == value);
-    private static ContentBindingRead Binding(ContentBinding b) => new(b.PackId,b.Version,b.CatalogHash,b.ContributionId);
-    private static ContentBinding Binding(ContentBindingRead b) => new(b.PackId,b.Version,b.CatalogHash,b.ContributionId);
+    private static ContentBindingRead Binding(ContentBinding b) => new(b.PackId,b.Version,b.ContributionId);
+    private static ContentBinding Binding(ContentBindingRead b) => new(b.PackId,b.Version,b.ContributionId);
     private static PositionRead Position(Location p) => new(p.X,p.Y,p.Z);
     private static Location Position(PositionRead p) => new(p.X,p.Y,p.Z);
     private static FleetPoseRead Pose(FleetCarState s) => s switch

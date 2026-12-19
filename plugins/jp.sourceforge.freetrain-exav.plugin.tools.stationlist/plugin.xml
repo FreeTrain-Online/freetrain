@@ -6,13 +6,14 @@
 	<version>1.0.0.0</version>
 
 	<contribution type="dockingContent" id="{6DC3BD54-6282-4522-A157-C4E15FFF21CE}">
-		<name>駅一覧</name>
-		<menu name="駅一覧" location="view" />
+		<name>Station list</name>
+		<menu name="Station list" location="view" />
 		<class name="freetrain.views.StationList" codebase="bin/FreeTrain.ExAV.Plugin.Tools.StationList.dll" />
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Station List Window">駅一覧ウィンドウ</text>
+      <text contribution="{6DC3BD54-6282-4522-A157-C4E15FFF21CE}" field="name" source="Station list">駅一覧</text>
     </locale>
   </localizations>
 </plug-in>

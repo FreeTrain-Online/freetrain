@@ -44,7 +44,7 @@ public class FixedCitySessionTests
         Assert.Null(before.Mixed!.Fleet);Assert.NotEmpty(before.Mixed.City!.Structures);
         var b=RollingStockCatalog.Bundled.Trains[0].Binding;
         var query=new FleetTradeQuery(before.WorldEpoch,before.Revision,before.Tick,before.ContentVersion,"buy",
-            new(b.PackId,b.Version,b.CatalogHash,b.ContributionId),3,1,0);
+            new(b.PackId,b.Version,b.ContributionId),3,1,0);
         var quote=h.PreviewFleetTrade(query);
         Assert.Equal(saved,await Save(h));
         Assert.IsType<AcceptedMessage>(await Send(h,new TradeFleetCommand(query,quote.Price)));

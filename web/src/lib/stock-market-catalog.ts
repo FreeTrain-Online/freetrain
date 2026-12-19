@@ -1,4 +1,5 @@
-import market from '../generated/stock-market.json' with {type:'json'};
+import {bundledProfiles} from './content-profiles.ts';
+const market = bundledProfiles.stockMarket;
 import english from '../../../content/localization/exav-stable-bundled/stock-market-en.json' with {type:'json'};
 import type {Locale} from './localization.ts';
 import type {ReadState} from './session-client.ts';
@@ -24,5 +25,5 @@ export const businessTypeOf = (c:StockCompany) => market.businessTypes.find(t =>
 /** The stock data belongs to the exact bundled catalog a world requires. */
 export function stockMarketAvailable(read:ReadState):boolean {
   const b = market.binding;
-  return !!read.requiredPacks?.some(p => p.id === b.id && p.version === b.version && p.catalogHash === b.catalogHash);
+  return !!read.requiredPacks?.some(p => p.id === b.id && p.version === b.version);
 }

@@ -1,34 +1,604 @@
-datatypeLibrary = "http://www.w3.org/2001/XMLSchema-datatypes";
+# RELAX NG Compact schema for FreeTrain Online plugin manifests (plugin.xml).
+# Kept in sync with src/FreeTrain.Online.Content/Loader/PluginXmlParser.cs by
+# tests/FreeTrain.Online.Tests/PluginSchemaSyncTests.cs.
+#
+# File rules enforced by the loader:
+#   - UTF-8 with explicit encoding="utf-8" XML declaration
+#   - No <!DOCTYPE>, no <!ENTITY>, no XInclude
+#   - Image files are 8-bit RGB PNG (no alpha channel); top-left pixel is colour key
+#   - Paths are relative, forward-slash, case-insensitive without case collisions
 
-##
-## docking contribution
-##
-dockingContentContrib =
-	attribute type {"dockingContent"},
-	# ウィンドウタブに表示される短い名前
-	element shortName {text},
-	element menu {
-		# メニューに使用される名前
-		attribute name {text},
-		# 配置するメニュー項目
-		attribute location {menuLocation},
-		# 表示位置
-		attribute pos{integer}?
-	},
-	# 表示されるウィンドウの型
-	element class {class}
+datatypes xsd = "http://www.w3.org/2001/XMLSchema-datatypes"
 
+start = pluginRoot
 
-##
-## クラス情報
-##
-##
-class =
-	# 型名
-	attribute name {text},
-	# 方を含むアセンブリ。省略時はFreeTrain.Core.dll
-	attribute codebase {text}?
+pluginRoot =
+  element plug-in { pluginBody }
+  | element plugin { pluginBody }
 
+pluginBody =
+  ( element title { text }
+  & element author { text }?
+  & element homepage { text }?
+  & element version { text }?
+  & element description { text }?
+  & element depend { attribute on { nonEmptyText } }*
+  & contribution+
+  & localizations?
+  )
 
-menuLocation =
-	"file"|"view"|"rail"|"road"|"construction"|"config"|"help";
+# ---------------------------------------------------------------------------
+# Categories (12 catalog-browsable contribution types require >= 1 <category>)
+# ---------------------------------------------------------------------------
+
+category =
+  element category {
+    attribute byid { xsd:token { pattern = "[0-9a-fA-F]{2,8}" } },
+    attribute hide { "true" | "false" }?
+  }
+
+categoryRequiredType =
+  "commercial"
+  | "varHeightBuilding"
+  | "HalfVoxelStructure"
+  | "station"
+  | "railStationary"
+  | "railSignal"
+  | "electricPole"
+  | "specialRail"
+  | "road"
+  | "DummyCar"
+  | "land"
+  | "specialStructure"
+
+# ---------------------------------------------------------------------------
+# Contributions
+# ---------------------------------------------------------------------------
+
+contribution =
+  pictureContribution
+  | commercialContribution
+  | varHeightBuildingContribution
+  | halfVoxelContribution
+  | stationContribution
+  | railStationaryContribution
+  | railSignalContribution
+  | electricPoleContribution
+  | specialRailContribution
+  | roadContribution
+  | dummyCarContribution
+  | landContribution
+  | trainCarContribution
+  | trainContribution
+  | colorMapTrainPictureContribution
+  | trainDepartureBellContribution
+  | bgmContribution
+  | specialStructureContribution
+  | coreReservedContribution
+  | optionalExtensionContribution
+
+contributionId = attribute id { nonEmptyText }
+
+# 1. picture
+pictureContribution =
+  element contribution {
+    attribute type { "picture" },
+    contributionId,
+    pictureElement
+  }
+
+pictureElement =
+  element picture {
+    attribute src { nonEmptyText }?,
+    attribute ref { nonEmptyText }?,
+    attribute size { pairText }?,
+    attribute offset { xsd:integer }?,
+    pictureOverride*
+  }
+
+pictureOverride =
+  element override {
+    attribute when { "night" | "spring" | "summer" | "autumn" | "fall" | "winter" },
+    attribute src { nonEmptyText }?,
+    pictureOverride*
+  }
+
+# 2. commercial (fixed-size building)
+commercialContribution =
+  element contribution {
+    attribute type { "commercial" },
+    contributionId,
+    ( element group { text }?
+    & element subgroup { text }?
+    & element name { text }?
+    & element description { text }?
+    & element author { text }?
+    & element price { xsd:integer }
+    & element size { pairText }
+    & element height { xsd:integer }
+    & element population { populationBody }?
+    & element computerCannotBuild { empty }?
+    & element playerCannotBuild { empty }?
+    & element sprite { spriteBody }
+    & category+
+    )
+  }
+
+# 3. varHeightBuilding
+varHeightBuildingContribution =
+  element contribution {
+    attribute type { "varHeightBuilding" },
+    contributionId,
+    ( element group { text }?
+    & element subgroup { text }?
+    & element name { text }?
+    & element description { text }?
+    & element author { text }?
+    & element price { xsd:integer }
+    & element size { pairText }
+    & element minHeight { xsd:integer }
+    & element maxHeight { xsd:integer }
+    & element population { populationBody }?
+    & element computerCannotBuild { empty }?
+    & element playerCannotBuild { empty }?
+    & element pictures {
+        ( element top { spriteBody }+
+        & element middle { spriteBody }?
+        & element bottom { spriteBody }+
+        )
+      }
+    & category+
+    )
+  }
+
+# 4. HalfVoxelStructure
+halfVoxelContribution =
+  element contribution {
+    attribute type { "HalfVoxelStructure" },
+    contributionId,
+    ( element group { text }?
+    & element subgroup { text }?
+    & element name { text }?
+    & element description { text }?
+    & element author { text }?
+    & element price { xsd:integer }
+    & element height { xsd:integer }
+    & element population { populationBody }?
+    & element computerCannotBuild { empty }?
+    & element playerCannotBuild { empty }?
+    & element sprite { halfVoxelSpriteBody }
+    & category+
+    )
+  }
+
+halfVoxelSpriteBody =
+  ( pictureElement
+  & element spriteType { spriteTypeBody }?
+  & element pattern {
+      attribute direction { "north" | "east" | "south" | "west" },
+      attribute side { "front" | "back" | "either" }?,
+      attribute origin { pairText },
+      attribute height { xsd:integer }?
+    }+
+  )
+
+# 5. station
+stationContribution =
+  element contribution {
+    attribute type { "station" },
+    contributionId,
+    ( element group { text }?
+    & element name { text }?
+    & element description { text }?
+    & element author { text }?
+    & element type { text }?
+    & element price { xsd:integer }
+    & element operationCost { xsd:integer }?
+    & element size { pairText }
+    & element height { xsd:integer }
+    & element sprite { spriteBody }
+    & category+
+    )
+  }
+
+# 6. railStationary
+railStationaryContribution =
+  element contribution {
+    attribute type { "railStationary" },
+    contributionId,
+    ( element group { text }?
+    & element name { text }?
+    & element description { text }?
+    & element author { text }?
+    & element price { xsd:integer }
+    & element size { pairText }
+    & element height { xsd:integer }
+    & element sprite { spriteBody }
+    & category+
+    )
+  }
+
+# 7. railSignal
+railSignalContribution =
+  element contribution {
+    attribute type { "railSignal" },
+    contributionId,
+    ( element name { text }
+    & element side { "left" | "right" }?
+    & element price { xsd:integer }?
+    & pictureElement
+    & category+
+    )
+  }
+
+# 8. electricPole
+electricPoleContribution =
+  element contribution {
+    attribute type { "electricPole" },
+    contributionId,
+    ( element name { text }
+    & element price { xsd:integer }?
+    & element sprite { spriteBody }
+    & category+
+    )
+  }
+
+# 9. specialRail
+specialRailContribution =
+  element contribution {
+    attribute type { "specialRail" },
+    contributionId,
+    ( element name { text }?
+    & element description { text }?
+    & classElement
+    & category+
+    )
+  }
+
+# 10. road
+roadContribution =
+  element contribution {
+    attribute type { "road" },
+    contributionId,
+    ( element name { text }?
+    & element description { text }?
+    & element style {
+        attribute name { text }?,
+        attribute sidewalk { text }?,
+        attribute lanes { xsd:integer }?
+      }?
+    & classElement?
+    & pictureElement?
+    & category+
+    )
+  }
+
+# 11. DummyCar
+dummyCarContribution =
+  element contribution {
+    attribute type { "DummyCar" },
+    contributionId,
+    ( element name { text }
+    & element description { text }?
+    & element author { text }?
+    & element sprite { spriteBody }
+    & category+
+    )
+  }
+
+# 12. land
+landContribution =
+  element contribution {
+    attribute type { "land" },
+    contributionId,
+    ( element group { text }?
+    & element name { text }?
+    & element description { text }?
+    & element author { text }?
+    & element price { xsd:integer }?
+    & element grid { pairText }?
+    & element count { xsd:integer }?
+    & element density { xsd:decimal }?
+    & element population { populationBody }?
+    & element computerCannotBuild { empty }?
+    & element playerCannotBuild { empty }?
+    & classElement
+    & element sprite { spriteBody }?
+    & pictureElement?
+    & element land { attribute ref { nonEmptyText } }*
+    & category+
+    )
+  }
+
+# 13. trainCar
+trainCarContribution =
+  element contribution {
+    attribute type { "trainCar" },
+    contributionId,
+    ( classElement
+    & element capacity { xsd:integer }?
+    & element seatedcapacity { xsd:integer }?
+    & element base { attribute carRef { nonEmptyText } }?
+    & element sprite { spriteBody }?
+    & pictureElement?
+    )
+  }
+
+# 14. train
+trainContribution =
+  element contribution {
+    attribute type { "train" },
+    contributionId,
+    ( classElement?
+    & element company { text }
+    & element type { text }
+    & element name { text }
+    & element author { text }?
+    & element description { text }?
+    & element price { xsd:integer }
+    & element speed { "slow" | "medium" | "fast" | "superb" | xsd:integer }
+    & element fare { xsd:integer }
+    & element amenity { xsd:integer }?
+    & element triprange { xsd:integer }?
+    & element composition {
+        element head { attribute carRef { nonEmptyText } }?,
+        element body { attribute carRef { nonEmptyText } }?,
+        element tail { attribute carRef { nonEmptyText } }?
+      }?
+    & element config {
+        element car { attribute char { text }, attribute ref { nonEmptyText } }+,
+        element composition { text }+
+      }?
+    )
+  }
+
+# 15. colorMapTrainPicture
+colorMapTrainPictureContribution =
+  element contribution {
+    attribute type { "colorMapTrainPicture" },
+    contributionId,
+    ( element name { text }?
+    & pictureElement
+    & element color { attribute index { xsd:integer }, attribute value { text } }*
+    )
+  }
+
+# 16. trainDepartureBell
+trainDepartureBellContribution =
+  element contribution {
+    attribute type { "trainDepartureBell" },
+    contributionId,
+    ( element name { text }
+    & element author { text }?
+    & element sound { attribute href { nonEmptyText } }
+    )
+  }
+
+# 17. bgm
+bgmContribution =
+  element contribution {
+    attribute type { "bgm" },
+    contributionId,
+    ( element name { text }
+    & element author { text }?
+    & element href { nonEmptyText }
+    )
+  }
+
+# 18. specialStructure
+specialStructureContribution =
+  element contribution {
+    attribute type { "specialStructure" },
+    contributionId,
+    ( element name { text }?
+    & element description { text }?
+    & classElement
+    & category+
+    )
+  }
+
+# Core-only reserved types (rejected in third-party sets)
+reservedCoreType =
+  "contribution"
+  | "menu"
+  | "dockingContent"
+  | "newGame"
+  | "trainController"
+  | "accountGenre"
+  | "spriteFactory"
+  | "spriteLoader"
+  | "ColorLibrary"
+  | "anonymous"
+
+coreReservedContribution =
+  element contribution {
+    attribute type { reservedCoreType },
+    contributionId,
+    anyElement*
+  }
+
+# Optional-set extension types (explicitly bounded / rejected when unsupported)
+optionalExtensionType =
+  "GenericStructure"
+  | "roadAccessory"
+  | "terrainOnlyNewGame"
+
+optionalExtensionContribution =
+  element contribution {
+    attribute type { optionalExtensionType },
+    contributionId,
+    anyElement*
+  }
+
+# ---------------------------------------------------------------------------
+# Sprites, Population, Class Selectors
+# ---------------------------------------------------------------------------
+
+spriteBody =
+  attribute origin { pairText }?,
+  attribute offset { xsd:integer }?,
+  attribute size { pairText }?,
+  ( pictureElement?
+  & element spriteType { spriteTypeBody }?
+  & element colorVariation { anyElement* }*
+  & anyElement*
+  )
+
+spriteTypeBody =
+  attribute name { "simple" | "colorMapped" | "hueTransform" },
+  ( element map { attribute from { rgbText }, attribute to { rgbText } }*
+  & element target { attribute index { xsd:integer }, attribute value { rgbText } }*
+  & anyElement*
+  )
+
+populationBody =
+  classElement,
+  element base { xsd:integer }?,
+  element population { populationBody }*
+
+classElement =
+  element class {
+    attribute name { knownClassSelector },
+    attribute codebase { text }?
+  }
+
+knownClassSelector =
+  # Factories
+  "freetrain.framework.plugin.FixedClassContributionFactory"
+  | "freetrain.framework.plugin.DynamicContributionFactory"
+  | "freetrain.contributions.sound.BGMFactoryContributionFactory"
+  | "freetrain.contributions.train.TrainContributionFactory"
+  | "freetrain.world.rail.signal.RailSignalContributionFactory"
+  # Land builders
+  | "freetrain.contributions.land.StaticLandBuilder"
+  | "freetrain.contributions.land.RandomLandBuilder"
+  | "freetrain.contributions.land.Bulldozer"
+  | "freetrain.contributions.fence.FenceBuilder"
+  | "freetrain.contributions.fence.FenceRemover"
+  | "freetrain.world.land.forest.ForestBuilder"
+  | "freetrain.world.land.rice.RiceFieldBuilder"
+  | "freetrain.world.land.vinylhouse.XVinylHouseBuilder"
+  | "freetrain.world.land.vinylhouse.YVinylHouseBuilder"
+  | "freetrain.world.land.creek.eikichiya.CreekBuilder"
+  # Train cars & trains
+  | "freetrain.contributions.train.SymTrainCarImpl"
+  | "freetrain.contributions.train.AsymTrainCarImpl"
+  | "freetrain.contributions.train.ReverseTrainCarImpl"
+  | "freetrain.contributions.train.ColoredTrainCarImpl"
+  | "freetrain.world.rail.cttrain.ColorTestTrainCar"
+  | "freetrain.contributions.train.ParamTrainImpl"
+  | "freetrain.contributions.train.PatternTrainImpl"
+  # Roads
+  | "freetrain.contributions.road.StandardRoadContribution"
+  | "freetrain.contributions.road.A3RoadContribution"
+  # Special rail
+  | "freetrain.world.rail.BridgeRailContributionImpl"
+  | "freetrain.world.rail.StealSupportedRailContributionImpl"
+  | "freetrain.world.rail.TunnelRailContributionImpl"
+  | "freetrain.world.rail.garage.TrainGarageContributionImpl"
+  # Special structure
+  | "freetrain.controllers.terrain.Mountain2ContributionImpl"
+  | "freetrain.world.soccerstadium.ContributionImpl"
+  | "freetrain.world.soccerstadium.StructureContributionImpl"
+  | "freetrain.world.terrain.terrace.TerraceContributionImpl"
+  # Populations
+  | "freetrain.contributions.population.ResidentialPopulation"
+  | "freetrain.contributions.population.OfficePopulation"
+  | "freetrain.contributions.population.ShopperPopulation"
+  | "freetrain.contributions.population.RestaurantPopulation"
+  | "freetrain.contributions.population.AgriculturalPopulation"
+  | "freetrain.contributions.population.PersistentPopulation"
+  | "freetrain.contributions.population.ConstantPopulation"
+  | "freetrain.contributions.population.MultiplierPopulation"
+  | "freetrain.contributions.population.CombinationPopulation"
+  | "freetrain.contributions.population.HourlyPopulation"
+  | "freetrain.world.soccerstadium.PopulationImpl"
+  # Core controllers, menus, docking, sprite factories/loaders, newGame
+  | "freetrain.world.rail.manualtc.TrainConrollerContributionImpl"
+  | "freetrain.world.rail.tattc.TATTrainControllerPlugIn"
+  | "freetrain.framework.graphics.ColorMappedSpriteFactoryContributionImpl"
+  | "freetrain.framework.graphics.HueTransformSpriteFactoryContributionImpl"
+  | "freetrain.framework.graphics.SimpleSpriteFactoryContributionImpl"
+  | "freetrain.framework.graphics.DefaultSpriteLoaderContributionImpl"
+  | "freetrain.contributions.others.EmptyNewGameContributionImpl"
+  | "freetrain.tools.terrainloader.PluginImpl"
+  | "freetrain.tools.terrainloader.TerrainOnlyNewGameContribution"
+  | "freetrain.world.accounting.genre.AccountGenre"
+  | "freetrain.world.road.accessory.RoadAccessoryContribution"
+  | "freetrain.world.road.accessory.MenuContributionImpl"
+  | "freetrain.world.road.dummycar.DummyCarContribution"
+  | "freetrain.world.road.dummycar.MenuContributionImpl"
+  | "freetrain.world.structs.hv.MenuContributionImpl"
+  | "freetrain.world.rail.pole.MenuContributionImpl"
+  | "freetrain.world.rail.signal.MenuContributionImpl"
+  | "freetrain.world.rail.speedlimit.MenuContributionImpl"
+  | "freetrain.world.development.DevelopConfigurePlugin"
+  | "freetrain.world.development.LandValueInspectorPlugin"
+  | "freetrain.world.rail.cttrain.ColorConfigCommand"
+  | "freetrain.views.bank.BankPlugIn"
+  | "freetrain.views.bank.BankbookWindow"
+  | "freetrain.finance.stock.StockMarketPlugIn"
+  | "freetrain.finance.stock.StocksWindow"
+  | "freetrain.world.accounting.AccountSummaryWindow"
+  | "freetrain.world.subsidiaries.MarketWindow"
+  | "freetrain.controllers.rail.TrainControllerDialog"
+  | "freetrain.controllers.rail.TrainInformationWindow"
+  | "freetrain.views.StationList"
+  | "freetrain.tools.capture.MenuContributionImpl"
+  | "freetrain.contributions.structs.GenericStructureContribution"
+  | "freetrain.world.structs.hv.HalfVoxelContribution"
+  | "freetrain.contributions.rail.StationContribution"
+  | "freetrain.contributions.rail.RailStationaryContribution"
+  | "freetrain.contributions.structs.CommercialStructureContribution"
+  | "freetrain.contributions.structs.VarHeightBuildingContribution"
+  | "freetrain.contributions.common.PictureContribution"
+  | "freetrain.contributions.common.ColorLibrary"
+  | "freetrain.contributions.sound.BGMContribution"
+  | "freetrain.contributions.sound.DepartureBellContribution"
+  | "freetrain.contributions.train.ColoredTrainPictureContribution"
+  | "freetrain.world.rail.electricpole.ElectricPoleContribution"
+  | "freetrain.world.rail.signal.RailSignalContribution"
+
+# ---------------------------------------------------------------------------
+# Localizations
+# ---------------------------------------------------------------------------
+
+localizationField =
+  "title"
+  | "author"
+  | "name"
+  | "group"
+  | "subgroup"
+  | "description"
+  | "company"
+  | "type"
+
+localizations =
+  element localizations {
+    attribute schemaVersion { "1" },
+    attribute sourceLocale { "en" },
+    element locale {
+      attribute lang { bcp47Tag },
+      element text {
+        attribute contribution { nonEmptyText }?,
+        attribute field { localizationField },
+        attribute source { text },
+        nonEmptyText
+      }+
+    }+
+  }
+
+# ---------------------------------------------------------------------------
+# Primitive patterns
+# ---------------------------------------------------------------------------
+
+nonEmptyText = xsd:string { minLength = "1" }
+pairText = xsd:token { pattern = "-?[0-9]+,-?[0-9]+" }
+rgbText = xsd:token { pattern = "[0-9]{1,3},[0-9]{1,3},[0-9]{1,3}" }
+bcp47Tag = xsd:token { pattern = "[a-z]{2,3}(-[A-Za-z0-9]{2,8})*" }
+
+anyElement =
+  element * {
+    attribute * { text }*,
+    (text | anyElement)*
+  }

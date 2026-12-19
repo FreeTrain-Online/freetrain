@@ -1,3 +1,4 @@
+import { bundledCatalog, bundledProfilesData } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {stationScene,addRail} from './helpers/station-scene.ts';
 import {widePlatformAt,widePlatformQuery,widePlatformGhost,widePlatformLaneQuery} from '../src/lib/wide-platform-edit.ts';
@@ -9,8 +10,8 @@ import {validStations} from '../src/lib/station-state.ts';
 import {TerrainScene} from '../src/lib/terrain-renderer.ts';
 import {RecipeImageCache,type RenderCatalog} from '../src/lib/content-recipes.ts';
 import type {Heading,Snapshot,StationPlatform} from '../src/generated/contracts.ts';
-import profile from '../src/generated/station-profile.json' with {type:'json'};
-const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+const profile = bundledProfilesData().stationProfile;
+const catalog=bundledCatalog() as RenderCatalog;
 const fixtures=JSON.parse(await Deno.readTextFile(new URL('../../doc/parity/station-fixtures.json',import.meta.url)));
 const rows=fixtures.groups.wide.cases.filter((r:any)=>r.input.lanes[0]);
 function platform(s:Snapshot,row:any){

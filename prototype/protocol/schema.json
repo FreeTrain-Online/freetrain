@@ -2012,16 +2012,11 @@
         "version": {
           "type": "string",
           "minLength": 1
-        },
-        "catalogHash": {
-          "type": "string",
-          "pattern": "^[a-f0-9]{64}$"
         }
       },
       "required": [
         "id",
-        "version",
-        "catalogHash"
+        "version"
       ]
     },
     "SpatialQuery": {
@@ -4380,10 +4375,6 @@
           "type": "string",
           "minLength": 1
         },
-        "catalogHash": {
-          "type": "string",
-          "pattern": "^[a-f0-9]{64}$"
-        },
         "contributionId": {
           "type": "string",
           "minLength": 1
@@ -4392,7 +4383,6 @@
       "required": [
         "packId",
         "version",
-        "catalogHash",
         "contributionId"
       ]
     },

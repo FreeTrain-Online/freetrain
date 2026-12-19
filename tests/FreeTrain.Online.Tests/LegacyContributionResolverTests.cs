@@ -35,7 +35,7 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
 
     private static JsonElement BundledJson()
     {
-        using var stream = typeof(PreparedContentCatalog).Assembly.GetManifestResourceStream("BundledCatalog")!;
+        using var stream = File.OpenRead(PreparedContentCatalog.BundledPack.CatalogPath);
         return JsonDocument.Parse(stream).RootElement.Clone();
     }
 
@@ -122,20 +122,17 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
     [Fact]
     public void BundledSuiteIsTheShippedCatalog()
     {
-        // The index's bundled IDs are the shipped catalog's, plus the owner-excluded declarations
-        // (named, never provided). Drift means the index needs regenerating.
+        // Every active bundled contribution is indexed in LegacyIdentityIndex (with the retired
+        // jp.co.tripod.chiname.lib.generic and owner-excluded plugins absent from the live catalog).
         var bundled = BundledJson();
-        var excluded = bundled.GetProperty("excluded").EnumerateArray().Select(e => e.GetProperty("id").GetString()!).ToHashSet(StringComparer.Ordinal);
+        var excludedPlugins = bundled.GetProperty("excluded").EnumerateArray().Select(e => e.GetProperty("pluginId").GetString()!).ToHashSet(StringComparer.Ordinal);
         var catalog = BundledEntries().Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
-        var indexed = LegacyIdentityIndex.Shipped.ExplicitIds("bundled").Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
-        Assert.Equal(catalog.Union(excluded).Order(StringComparer.Ordinal), indexed.Order(StringComparer.Ordinal));
-        Assert.DoesNotContain(excluded, catalog.Contains);
+        var indexed = LegacyIdentityIndex.Shipped.ExplicitIds("bundled")
+            .Where(e => !excludedPlugins.Contains(e.Plugin.Directory) && e.Plugin.Directory != "jp.co.tripod.chiname.lib.generic")
+            .Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
+        Assert.Equal(indexed.Order(StringComparer.Ordinal), catalog.Order(StringComparer.Ordinal));
         Assert.True(BaseOnly().TryGet(LegacyContributionResolver.DefaultBellId, out var bell));
         Assert.Equal("trainDepartureBell", bell.Type);
-        // The one bundled GenericStructure: its single child is also registered by ID (RESOLVE-F03).
-        Assert.True(BaseOnly().TryGet("null-contrib", out var generic));
-        Assert.Equal(new LegacyGeneratedRecipe(1, 1), generic.Recipe);
-        Assert.True(BaseOnly().TryGet("null-contrib-0:0", out _));
     }
 
     [Fact]

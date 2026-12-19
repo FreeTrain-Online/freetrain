@@ -5,19 +5,19 @@
 	
 	<contribution type="bgm" id="{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}">
 		<name>Pioneering</name>
-		<author>後援者Ａさん</author>
+		<author>Kouensya A</author>
 		<href>map.mid</href>
 	</contribution>
 	
 	<contribution type="bgm" id="{32A3B9EB-8E86-4F4A-A314-891115B97A9F}">
 		<name>New residential area</name>
-		<author>915さん</author>
+		<author>915</author>
 		<href>S_JUTAKU.mid</href>
 	</contribution>
 	
 	<contribution type="bgm" id="{4435A2E7-8B1D-4342-BA93-F2750EF48C41}">
 		<name>City</name>
-		<author>915さん</author>
+		<author>915</author>
 		<href>TOSHI.mid</href>
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
@@ -26,6 +26,9 @@
       <text contribution="{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}" field="name" source="Pioneering">開拓</text>
       <text contribution="{32A3B9EB-8E86-4F4A-A314-891115B97A9F}" field="name" source="New residential area">新興住宅地</text>
       <text contribution="{4435A2E7-8B1D-4342-BA93-F2750EF48C41}" field="name" source="City">都市</text>
+      <text contribution="{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}" field="author" source="Kouensya A">後援者Ａさん</text>
+      <text contribution="{32A3B9EB-8E86-4F4A-A314-891115B97A9F}" field="author" source="915">915さん</text>
+      <text contribution="{4435A2E7-8B1D-4342-BA93-F2750EF48C41}" field="author" source="915">915さん</text>
     </locale>
   </localizations>
 </plug-in>

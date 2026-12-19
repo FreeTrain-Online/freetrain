@@ -1,6 +1,7 @@
 <script lang="ts">
   import {constructionFence,currentQuote} from './lib/quote-validity.ts';
-  import stationaryTypes from './generated/stationary-types.json' with {type:'json'};
+  import {bundledProfiles} from './lib/content-profiles.ts';
+  const stationaryTypes = bundledProfiles.stationaryTypes;
   import { signalTypes, signalDirections, poleTypes, speedTypes, specialRails, type SignalType, type CatalogCategory } from './lib/building-catalog.ts';
   import ObjectProvenance from './ObjectProvenance.svelte';
   import { untrack, tick } from 'svelte';

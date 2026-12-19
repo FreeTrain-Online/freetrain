@@ -30,7 +30,7 @@ public static class FixedHeightmaps
                 var image = row.GetProperty("image"); var url = image.GetProperty("url").GetString()!;
                 if (!url.StartsWith(descriptor.CatalogUrl[..^"catalog.json".Length], StringComparison.Ordinal) ||
                     !WorldCreationProfile.IsHash(image.GetProperty("sha256").GetString())) throw new InvalidDataException("Unbound fixed heightmap.");
-                maps.Add(new(new(pack, descriptor.Version, descriptor.CatalogHash, id), row.GetProperty("name").GetString()!,
+                maps.Add(new(new(pack, descriptor.Version, id), row.GetProperty("name").GetString()!,
                     row.GetProperty("author").GetString()!, row.GetProperty("description").GetString()!, dimensions,
                     row.GetProperty("waterLevel").GetInt32(), url, image.GetProperty("sha256").GetString()!, image.GetProperty("bytes").GetInt64()));
             }

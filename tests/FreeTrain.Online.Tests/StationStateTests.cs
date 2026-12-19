@@ -94,7 +94,7 @@ public class StationStateTests
             var a=Profile.Recipe(StationArtKind.Stair,23,m);Assert.True(a.Ready);
             Assert.All(a.Frames,f => Assert.Equal((288,4,32,36),(f.X,f.Y,f.Width,f.Height)));
         }
-        using var catalog=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"src/FreeTrain.Online.Content/bundled-v2.json")));
+        using var catalog=JsonDocument.Parse(File.ReadAllBytes(PreparedContentCatalog.BundledPack.CatalogPath));
         foreach (var a in Profile.Art)
         {
             var recipe=catalog.RootElement.GetProperty("renderRecipes").EnumerateArray().Single(r => r.GetProperty("id").GetString()==a.Reference.RecipeId);

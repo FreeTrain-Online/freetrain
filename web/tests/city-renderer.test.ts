@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import {variableCityArt} from '../src/lib/variable-city-art.ts';
 import assert from 'node:assert/strict';
 import {cityScene,addCity,fixedDefinitions} from './helpers/city-scene.ts';
@@ -8,7 +9,7 @@ import {RecipeImageCache,type RenderCatalog,type Variant} from '../src/lib/conte
 import {WorldSpace} from '../src/lib/map-geometry.ts';
 import {validSnapshot} from '../src/lib/world-identity.ts';
 import {immutable} from '../src/lib/protocol.ts';
-const catalog=variableCityArt(JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog);
+const catalog=variableCityArt(bundledCatalog() as RenderCatalog);
 const day:Variant={season:'spring',night:false},view={x:0,y:0,zoom:1};
 const images=(c=catalog,onDecode=()=>{})=>new RecipeImageCache(async media=>{onDecode();const b=Object.values(c.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;return {image:{} as CanvasImageSource,width:b.width,height:b.height};});
 const ops=(s:TerrainScene)=>s.operations.filter(o=>o.target.kind==='building');
@@ -177,7 +178,7 @@ Deno.test('all 55 variable definitions at min and max heights bind stacks, gray 
 });
 
 Deno.test('variable crop accommodation is bounded, provenance-checked and preserves original diagnostics and invisible occupancy',async()=>{
- const raw=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog,original=JSON.stringify(raw),fixed=variableCityArt(raw);
+ const raw=bundledCatalog() as RenderCatalog,original=JSON.stringify(raw),fixed=variableCityArt(raw);
  const bad=raw.renderRecipes.filter(r=>r.handler==='variable-height').flatMap(r=>r.frames.filter(f=>f.status==='invalid-source-crop').map(f=>[r,f] as const));assert.equal(bad.length,14);
  for(const [r,f] of bad){
   const corrected=fixed.renderRecipes.find(a=>a.id===r.id)!.frames.find(a=>a.key===f.key)!;

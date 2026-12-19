@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import { locales, resolveLocale, negotiateLocale, interpolate, pluralMessage } from '../src/lib/localization.ts';
 import { matchLocale } from '../src/lib/locale-matching.ts';
@@ -49,7 +50,7 @@ Deno.test('plural rules accommodate languages with more categories than English'
   assert.equal(pluralMessage('pl',forms,2),'few 2');assert.equal(pluralMessage('pl',forms,5),'many 5');
 });
 Deno.test('embedded presentation falls back for missing languages and changed source text', async () => {
-  const catalog: RenderCatalog = JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json', import.meta.url)));
+  const catalog: RenderCatalog = bundledCatalog();
   const target = {pluginId:'org.kohsuke.freetrain.music',id:'{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}'};
   const translated = (locale:string, original='Pioneering') => contentText(catalog,target,'name',original,locale);
   assert.equal(translated('en-GB'), 'Pioneering');
@@ -60,7 +61,7 @@ Deno.test('embedded presentation falls back for missing languages and changed so
 });
 
 Deno.test('plugin titles and authors localize by owning plugin, retaining English and Latin names', async () => {
-  const catalog: RenderCatalog = JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json', import.meta.url)));
+  const catalog: RenderCatalog = bundledCatalog();
   // The review also retains excluded plugins; every prepared plugin is covered.
   assert.ok(catalog.plugins!.length > 0);
   for (const plugin of catalog.plugins!) {
@@ -89,7 +90,7 @@ Deno.test('plugin titles and authors localize by owning plugin, retaining Englis
 });
 
 Deno.test('plugin translations fall back for unknown plugins and changed fields', async () => {
-  const pack: RenderCatalog = JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json', import.meta.url)));
+  const pack: RenderCatalog = bundledCatalog();
   const plugin = {id:'system', title:'System', author:'Kohsuke Kawaguchi'};
   assert.equal(pluginText(pack, plugin, 'title', 'ja'), 'システム');
   assert.equal(pluginText({...pack,localizations:{}}, plugin, 'title', 'ja'), plugin.title);

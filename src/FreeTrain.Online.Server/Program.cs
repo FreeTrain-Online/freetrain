@@ -12,13 +12,24 @@ if (args.Length > 0 && args[0] == "--import-legacy")
 
 // Explicit loopback-only historical UI regression harness. Normal service startup is canonical.
 var prototypeRegression = args.Contains("--prototype-regression-harness");
-var pluginArguments = PluginStartup.ParseArguments(args.Where(a => a != "--prototype-regression-harness").ToArray());
+var pluginArguments = PluginStartup.ParseArgumentsWithOptions(args.Where(a => a != "--prototype-regression-harness").ToArray());
 var builder = WebApplication.CreateBuilder(pluginArguments.Remaining);
 var configuredPlugins = builder.Configuration.GetSection("FreeTrainOnline:PluginDirectories").Get<string[]>() ?? [];
-var optionalPlugins = await PluginStartup.Load(pluginArguments.Directories.Concat(configuredPlugins.Select(Path.GetFullPath)).ToArray(),
-    cacheDirectory: builder.Configuration["FreeTrainOnline:PluginCacheDirectory"]);
+var allPluginDirs = pluginArguments.Directories.Concat(configuredPlugins.Select(Path.GetFullPath)).ToArray();
+var pluginCacheDir = pluginArguments.CacheDirectory ?? builder.Configuration["FreeTrainOnline:PluginCacheDirectory"]
+    ?? Path.Combine(Path.GetTempPath(), "freetrain-plugin-cache");
+var optionalPlugins = await PluginStartup.Load(allPluginDirs, cacheDirectory: pluginCacheDir);
 _ = FixedHeightmaps.Read(optionalPlugins); // Validate reviewed provider metadata before serving requests.
+var registryHolder = new PluginRegistryHolder(optionalPlugins);
 builder.Services.AddSingleton(optionalPlugins);
+builder.Services.AddSingleton(registryHolder);
+if (pluginArguments.WatchPlugins || builder.Environment.IsDevelopment())
+{
+    var watched = new[] { FreeTrain.Online.Content.Loader.PluginPackCompiler.LocateBundledPluginsDirectory() }
+        .Concat(allPluginDirs).Distinct(StringComparer.Ordinal).ToArray();
+    builder.Services.AddHostedService(sp => new PluginHotReloadService(
+        registryHolder, watched, pluginCacheDir, null, sp.GetRequiredService<ILogger<PluginHotReloadService>>()));
+}
 // Validate and register prepared authoring data. WorldProfiles continues to
 // select only implemented rules/content; this does not enable recipe handlers.
 builder.Services.AddSingleton(PreparedContentCatalog.Bundled);

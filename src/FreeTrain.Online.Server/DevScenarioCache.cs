@@ -39,7 +39,8 @@ public sealed class DevScenarioCache(string? directory, ILogger? logger = null)
     static readonly string Build = string.Join("\n",
         new[] { typeof(DevScenarios), typeof(MixedSessionState), typeof(TerrainProfiles), typeof(SaveCodec), typeof(WireJson) }
             .Select(t => t.Assembly).Distinct().Select(a => $"{a.GetName().Name} {a.ManifestModule.ModuleVersionId}")
-            .Concat(TerrainProfiles.Bundled.Packs.Select(p => $"{p.Id} {p.Version} {p.CatalogHash}"))
+            .Concat(TerrainProfiles.Bundled.Packs.Select(p => $"{p.Id} {p.Version}"))
+            .Append(PreparedContentCatalog.Bundled.CatalogHash)
             .Append($"save {SaveCodec.Version}"));
 
     public static string FileName(string size, int seed, bool complete)

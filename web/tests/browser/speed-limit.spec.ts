@@ -1,9 +1,10 @@
+import { bundledProfilesData } from '../helpers/prepared-content.ts';
 import { waitForMapDraw } from './map-picking.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Page } from './fixtures.ts';
 import { closePanel,openPanel,ready,canonicalState as state,expectTask,expectTaskDisabled,openTask } from './browser-helpers.ts';
-const icons=JSON.parse(readFileSync('src/generated/speed-limit-icons.json','utf8'));
+const icons=bundledProfilesData().speedLimitIcons;
 
 const text=(ja=false)=>({task:ja?'速度制限':'Speed limits',confirm:ja?'速度制限の変更を確定':'Confirm speed-limit change',fromX:ja?'始点 X':'Start X',fromY:ja?'始点 Y':'Start Y',toX:ja?'終点 X':'End X',toY:ja?'終点 Y':'End Y',level:ja?'線路の高さ':'Track level',check:ja?'経路をプレビュー':'Preview route',action:ja?'線路の操作':'Track action',speed:ja?'速度':'Speed',shape:ja?'区間の形状':'Section shape',direction:ja?'上り方向':'Uphill direction'});
 async function save(p:Page){return(await p.request.get('/api/saves/download')).body();}

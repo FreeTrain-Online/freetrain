@@ -1,7 +1,8 @@
+import { bundledProfilesData } from './prepared-content.ts';
 import {addRail} from './station-scene.ts';
 import {WorldSpace} from '../../src/lib/map-geometry.ts';
 import type {Snapshot,StationPlatform,Heading} from '../../src/generated/contracts.ts';
-import profile from '../../src/generated/station-profile.json' with {type:'json'};
+const profile = bundledProfilesData().stationProfile;
 export function addPassagePlatform(s:Snapshot,direction:Heading,location={x:10,y:10,z:2}) {
  const space=new WorldSpace(s.map.width,s.map.height,s.map.levels),pos=space.storage(location),id=s.mixed!.nextEntityId;
  s.mixed!.nextEntityId=String(BigInt(id)+1n);

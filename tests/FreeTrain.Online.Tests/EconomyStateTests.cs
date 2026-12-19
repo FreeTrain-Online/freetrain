@@ -118,7 +118,7 @@ public class EconomyStateTests
     // (StadiumTestHosts), no longer a placeholder fixed structure.
     internal static MixedWorld CityWorld()
     {
-        var fixedDef=Profile.Structures.First(d=>d.Kind==CityStructureKind.Fixed && d.SizeX==1 && d.SizeY==1 && d.MinimumHeight==1);
+        var fixedDef=Profile.Structures.First(d=>d.Kind==CityStructureKind.Fixed && d.SizeX==1 && d.SizeY==1 && d.MinimumHeight==1 && !d.ComputerCannotBuild && d.Population!=null);
         var variable=Profile.Structures.First(d=>d.Kind==CityStructureKind.Variable && d.SizeX==1 && d.SizeY==1);
         var half=Profile.Structures.First(d=>d.Kind==CityStructureKind.Half);
         CityStructure[] structures=[Structure(fixedDef,1,20,true),Structure(fixedDef,2,22,false),Structure(variable,3,24,false),

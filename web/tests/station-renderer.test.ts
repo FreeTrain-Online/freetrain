@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {stationScene,addStation,addRail,stationDefinitions} from './helpers/station-scene.ts';
 import {TerrainScene} from '../src/lib/terrain-renderer.ts';
@@ -5,7 +6,7 @@ import {RecipeImageCache,type RenderCatalog,type Variant} from '../src/lib/conte
 import {WorldSpace} from '../src/lib/map-geometry.ts';
 import {validSnapshot} from '../src/lib/world-identity.ts';
 import {stationNamePositions,resolveStationLabels,defaultStationLabels} from '../src/lib/station-labels.ts';
-const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+const catalog=bundledCatalog() as RenderCatalog;
 const fixtures=JSON.parse(await Deno.readTextFile(new URL('../../doc/parity/station-fixtures.json',import.meta.url)));
 const day:Variant={season:'spring',night:false},view={x:0,y:0,zoom:1};
 const images=(c=catalog,onDecode=()=>{})=>new RecipeImageCache(async media=>{onDecode();const b=Object.values(c.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;return {image:{} as CanvasImageSource,width:b.width,height:b.height};});

@@ -24,7 +24,7 @@ public sealed class LegacyPortWorldTests
 
     private static LegacyContributionCatalog Catalog()
     {
-        using var stream = typeof(PreparedContentCatalog).Assembly.GetManifestResourceStream("BundledCatalog")!;
+        using var stream = File.OpenRead(PreparedContentCatalog.BundledPack.CatalogPath);
         return LegacyContributionCatalog.Create(LegacyContributionCatalog.FromCatalog(
             PreparedContentCatalog.BundledPackId, JsonDocument.Parse(stream).RootElement.Clone()));
     }

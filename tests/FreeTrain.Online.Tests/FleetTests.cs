@@ -91,7 +91,7 @@ public class FleetTests
             case "dangling-controller":t=t with{ControllerId=999};break;
             case "dangling-group":t=t with{GroupId=999};break;
             case "future-purchase":t=t with{PurchaseMinute=GameTime.MaximumMinute+1};break;
-            case "pack":t=t with{Definition=t.Definition with{CatalogHash="different"}};break;
+            case "pack":t=t with{Definition=t.Definition with{Version="different"}};break;
         }
         if(bad!="duplicate-train")rows=rows.SetItem(0,t);
         Assert.Throws<ArgumentException>(()=>Graph(f,rows));Assert.Equal(2,w.Fleet!.Trains[0].Cars.Length);
@@ -146,7 +146,7 @@ public class FleetTests
         Assert.Throws<ArgumentException>(()=>Graph(graph,groups:[root with{Members=[]},a,b]));
         Assert.Throws<ArgumentException>(()=>Graph(graph,groups:[root,a,b with{Members=b.Members.Add(b.Members[0])}]));
         Assert.Throws<ArgumentException>(()=>Graph(graph,groups:[root,a with{ParentId=b.Id,Members=[b.Id]},b with{Members=b.Members.Add(a.Id)}]));
-        Assert.Throws<ArgumentException>(()=>Graph(graph,controllers:f.Controllers.Add(custom with{Provider=custom.Provider! with{CatalogHash="wrong"}})));
+        Assert.Throws<ArgumentException>(()=>Graph(graph,controllers:f.Controllers.Add(custom with{Provider=custom.Provider! with{Version="wrong"}})));
     }
 
     [Fact]
@@ -283,7 +283,7 @@ public class FleetTests
         Assert.Throws<ArgumentException>(()=>Graph(f,rows.Append(Train(next,next+1,f,new FleetCarState.Unplaced()))));
         var extra=rows.ToArray();extra[0]=Train(rows[0].Id,next,f,new FleetCarState.Unplaced(),9);
         Assert.Throws<ArgumentException>(()=>Graph(f,extra));
-        var profile=new FleetProfile(f.Profile.Packs.Add(new("unselected","1",new string('0',64))),f.Profile.Trains,f.Profile.Providers);
+        var profile=new FleetProfile(f.Profile.Packs.Add(new("unselected","1")),f.Profile.Trains,f.Profile.Providers);
         Assert.Throws<ArgumentException>(()=>w.Replace(w.Revision,w.Terrain,new(w.Spatial.NextEntityId+3,[]),[],[],
             fleet:FleetGraph.Empty(profile,w.Spatial.NextEntityId)));
     }

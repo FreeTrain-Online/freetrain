@@ -38,7 +38,7 @@ public sealed class RollingStockCatalog
     {
         if (optional != null && catalog.CatalogHash != PreparedContentCatalog.Bundled.CatalogHash)
             throw new ArgumentException("Rolling-stock bundled dependency mismatch.");
-        var pack = new TerrainPack(catalog.PackId, catalog.Version, catalog.CatalogHash);
+        var pack = new TerrainPack(catalog.PackId, catalog.Version);
         var packs = new List<TerrainPack> { pack };
         var inputs = catalog.Definitions.Select(d => new Input(pack, d, catalog.FindRenderRecipe(pack.Id, d.Id),
             catalog.FindPicture(pack.Id, d.Id)?.HasPreparedVariants == true)).ToList();
@@ -49,7 +49,7 @@ public sealed class RollingStockCatalog
             foreach (var document in optional.Catalogs)
             {
                 var descriptor = optional.Content.Packs.Single(p => p.Id == document.GetProperty("packId").GetString());
-                var owner = new TerrainPack(descriptor.Id, descriptor.Version, descriptor.CatalogHash);
+                var owner = new TerrainPack(descriptor.Id, descriptor.Version);
                 packs.Add(owner);
                 var recipes = document.GetProperty("renderRecipes").EnumerateArray()
                     .ToDictionary(r => r.GetProperty("id").GetString()!, StringComparer.Ordinal);
@@ -80,14 +80,14 @@ public sealed class RollingStockCatalog
                 "freetrain.world.rail.tattc.TATTrainControllerPlugIn" => FleetControllerKind.Timetable,
                 _ => (FleetControllerKind?)null
             };
-            return kind is {} k ? new FleetControllerProvider(new(i.Pack.Id,i.Pack.Version,i.Pack.CatalogHash,i.Definition.Id),k) : null;
+            return kind is {} k ? new FleetControllerProvider(new(i.Pack.Id,i.Pack.Version,i.Definition.Id),k) : null;
         }).OfType<FleetControllerProvider>().ToImmutableArray();
         var byId = inputs.ToDictionary(i => i.Definition.Id, StringComparer.Ordinal);
         var templateList = new List<StockTemplate>();
         var carMap = new Dictionary<string, StockCar>(StringComparer.Ordinal);
         var trainList = new List<StockTrain>();
         var diagnostics = new Dictionary<string, StockDiagnostic>(StringComparer.Ordinal);
-        ContentBinding Binding(Input i) => new(i.Pack.Id, i.Pack.Version, i.Pack.CatalogHash, i.Definition.Id);
+        ContentBinding Binding(Input i) => new(i.Pack.Id, i.Pack.Version, i.Definition.Id);
         DefinitionReference Reference(Input i) => new(i.Pack.Id, i.Definition.Id, i.Definition.Id);
         void Diagnose(Input i, Exception error)
         {
@@ -110,7 +110,7 @@ public sealed class RollingStockCatalog
                 Recipe(i, "metadata", false);
                 if (!i.PictureReady) throw new ArgumentException("Unprepared color template picture.");
                 var declaration = i.Definition.Declaration;
-                templateList.Add(new(Reference(i), i.Definition.PluginId, Text(declaration, "name"), Text(declaration, "author")));
+                templateList.Add(new(Reference(i), i.Definition.PluginId, ReadText(declaration, "name"), ReadText(declaration, "author")));
             }
             catch (Exception e) when (Invalid(e)) { Diagnose(i, e); }
         StockTemplate Template(string id) => templateList.SingleOrDefault(t => t.Reference.ContributionId == id)
@@ -139,7 +139,9 @@ public sealed class RollingStockCatalog
                 Recipe(i, handler == StockCarHandler.Reverse ? "reverse-train-car" : "train-car", true);
                 if (handler == StockCarHandler.Reverse)
                 {
-                    var core = Car(Attribute(Child(e, "base"), "carRef"));
+                    var baseRef = e.TryGetProperty("baseCarRef", out var br) && br.ValueKind == JsonValueKind.String
+                        ? br.GetString()! : Attribute(Child(e, "base"), "carRef");
+                    var core = Car(baseRef);
                     if (i.Recipe!.Data.GetProperty("fields").GetProperty("base").GetString() != core.Reference.ContributionId)
                         throw new ArgumentException("Stock reverse art/reference mismatch.");
                     result = new(Reference(i), handler, core.NormalCapacity, core.SeatedCapacity, core.Reference,
@@ -147,8 +149,8 @@ public sealed class RollingStockCatalog
                 }
                 else
                 {
-                    var normal = handler == StockCarHandler.ColorTest ? 0 : Number(e, "capacity");
-                    var seated = handler == StockCarHandler.ColorTest ? 0 : Number(e, "seatedcapacity");
+                    var normal = handler == StockCarHandler.ColorTest ? 0 : ReadNumber(e, "capacity");
+                    var seated = handler == StockCarHandler.ColorTest ? 0 : ReadNumber(e, "seatedcapacity");
                     if (normal < 0) throw new ArgumentException("Negative car capacity.");
                     DefinitionReference? template = null;
                     ImmutableArray<StockColor> colors = [];
@@ -217,38 +219,59 @@ public sealed class RollingStockCatalog
                 switch (i.Definition.Implementation)
                 {
                     case "freetrain.contributions.train.ParamTrainImpl":
-                        var comp = Child(e, "composition");
-                        StockCar? Part(string tag) => Children(comp, tag).SingleOrDefault() is { ValueKind: JsonValueKind.Object } part
-                            ? Car(Attribute(part, "carRef")) : null;
-                        head = Part("head"); body = Part("body"); tail = Part("tail");
+                        if (e.TryGetProperty("bodyCarRef", out var bodyEl))
+                        {
+                            head = e.TryGetProperty("headCarRef", out var hEl) && hEl.ValueKind == JsonValueKind.String ? Car(hEl.GetString()!) : null;
+                            body = bodyEl.ValueKind == JsonValueKind.String ? Car(bodyEl.GetString()!) : null;
+                            tail = e.TryGetProperty("tailCarRef", out var tEl) && tEl.ValueKind == JsonValueKind.String ? Car(tEl.GetString()!) : null;
+                        }
+                        else
+                        {
+                            var comp = Child(e, "composition");
+                            StockCar? Part(string tag) => Children(comp, tag).SingleOrDefault() is { ValueKind: JsonValueKind.Object } part
+                                ? Car(Attribute(part, "carRef")) : null;
+                            head = Part("head"); body = Part("body"); tail = Part("tail");
+                        }
                         if (body == null) throw new ArgumentException("Missing train body.");
                         break;
                     case "freetrain.contributions.train.PatternTrainImpl":
-                        var config = Child(e, "config");
-                        var chars = Children(config, "car").ToDictionary(c =>
+                        if (e.TryGetProperty("patterns", out var patObj) && patObj.ValueKind == JsonValueKind.Object)
                         {
-                            var symbol = Attribute(c, "char");
-                            if (symbol.Length != 1) throw new ArgumentException("Invalid composition character.");
-                            return symbol[0];
-                        }, c => Car(Attribute(c, "ref")));
-                        foreach (var c in Children(config, "composition"))
+                            foreach (var prop in patObj.EnumerateObject())
+                            {
+                                var carList = prop.Value.EnumerateArray().Select(v => Car(v.GetString()!)).ToImmutableArray();
+                                if (carList.Length is < 1 or > StockAdmission.MaximumFormationCars)
+                                    throw new ArgumentException("Unsupported pattern length.");
+                                patterns.Add(carList);
+                            }
+                        }
+                        else
                         {
-                            var symbols = c.GetProperty("text").GetString()!.Where(ch => !char.IsWhiteSpace(ch)).ToArray();
-                            if (symbols.Length is < 1 or > StockAdmission.MaximumFormationCars)
-                                throw new ArgumentException("Unsupported pattern length.");
-                            patterns.Add(symbols.Select(ch => chars.TryGetValue(ch, out var car) ? car
-                                : throw new ArgumentException("Undefined composition character.")).ToImmutableArray());
+                            var config = Child(e, "config");
+                            var chars = Children(config, "car").ToDictionary(c =>
+                            {
+                                var symbol = Attribute(c, "char");
+                                if (symbol.Length != 1) throw new ArgumentException("Invalid composition character.");
+                                return symbol[0];
+                            }, c => Car(Attribute(c, "ref")));
+                            foreach (var c in Children(config, "composition"))
+                            {
+                                var symbols = c.GetProperty("text").GetString()!.Where(ch => !char.IsWhiteSpace(ch)).ToArray();
+                                if (symbols.Length is < 1 or > StockAdmission.MaximumFormationCars)
+                                    throw new ArgumentException("Unsupported pattern length.");
+                                patterns.Add(symbols.Select(ch => chars.TryGetValue(ch, out var car) ? car
+                                    : throw new ArgumentException("Undefined composition character.")).ToImmutableArray());
+                            }
                         }
                         break;
                     default: throw new ArgumentException("Unsupported train implementation: " + i.Definition.Implementation);
                 }
-                // AbstractTrainContributionImpl uses SelectSingleNode for
-                // its scalar fields, including when a later value differs.
-                var speed = FirstText(e, "speed").ToLowerInvariant();
+                var speed = ReadText(e, "speed").ToLowerInvariant();
                 var minutes = speed switch { "slow" => 4, "medium" => 3, "fast" => 2, "superb" => 1, _ => Number(speed) };
-                var range = OptionalText(e, "triprange")?.ToLowerInvariant() switch { "middle" => 1, "long" => 2, _ => 0 };
-                trainList.Add(new(Binding(i), new(FirstText(e, "company"), FirstText(e, "type"), FirstText(e, "name"), FirstText(e, "author"), FirstText(e, "description")),
-                    Number(FirstText(e, "price")), minutes, Number(FirstText(e, "fare")), Number(FirstText(e, "amenity")), range, head, body, tail, patterns));
+                var range = ReadOptionalText(e, "triprange")?.ToLowerInvariant() switch { "middle" => 1, "long" => 2, _ => 0 };
+                var trainType = e.TryGetProperty("trainType", out var tt) && tt.ValueKind == JsonValueKind.String ? tt.GetString()! : ReadText(e, "type");
+                trainList.Add(new(Binding(i), new(ReadText(e, "company"), trainType, ReadText(e, "name"), ReadText(e, "author"), ReadText(e, "description")),
+                    ReadNumber(e, "price"), minutes, ReadNumber(e, "fare"), ReadNumber(e, "amenity"), range, head, body, tail, patterns));
             }
             catch (Exception e) when (Invalid(e)) { Diagnose(i, e); }
         Trains = trainList.ToImmutableArray(); Cars = carMap.Values.ToImmutableArray(); Templates = templateList.ToImmutableArray();
@@ -267,6 +290,17 @@ public sealed class RollingStockCatalog
     private static string FirstText(JsonElement e, string tag) => OptionalText(e, tag)
         ?? throw new ArgumentException("Missing stock text: " + tag);
     private static string? OptionalText(JsonElement e, string tag) => Children(e, tag).FirstOrDefault() is { ValueKind: JsonValueKind.Object } c ? c.GetProperty("text").GetString() : null;
-    private static int Number(JsonElement e, string tag) => Number(Text(e, tag));
+    private static string? ReadOptionalText(JsonElement e, string key)
+    {
+        if (e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String) return v.GetString();
+        if (e.TryGetProperty("children", out _)) return OptionalText(e, key);
+        return null;
+    }
+    private static string ReadText(JsonElement e, string key) => ReadOptionalText(e, key) ?? throw new ArgumentException("Missing stock text: " + key);
+    private static int ReadNumber(JsonElement e, string key)
+    {
+        if (e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number) return v.GetInt32();
+        return Number(ReadText(e, key));
+    }
     private static int Number(string value) => int.Parse(value, NumberStyles.Integer, CultureInfo.InvariantCulture);
 }

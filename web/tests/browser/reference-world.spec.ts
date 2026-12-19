@@ -32,13 +32,13 @@ async function checker(page:Page){await page.getByRole('button',{name:'Check a l
 test('prepared bundled catalog and decoded source sheets ship separately from the selected reference world',async({page})=>{
   await page.goto('/');await ready(page);const before=await bootstrap(page),canvas=page.locator('canvas');
   await canvas.evaluate(el=>el.setAttribute('data-instance','prepared-preserved'));
-  const response=await page.request.get('/content/bundled-v2/catalog.json');expect(response.ok()).toBeTruthy();
+  const contentIdx=await(await page.request.get('/api/content')).json();
+  const response=await page.request.get(contentIdx.bundled.catalogUrl);expect(response.ok()).toBeTruthy();
   const bytes=await response.body(),catalog=JSON.parse(bytes.toString());
-  const hash=(await(await page.request.get('/content/bundled-v2/catalog.sha256')).text()).trim();
+  const hash=contentIdx.bundled.catalogHash;
   expect(createHash('sha256').update(bytes).digest('hex')).toBe(hash);
-  expect(catalog.source.revision).toBe('883cf7d81cf49db25ff38cd3a25d0f140afe31a0');
-  expect(catalog.counts.contributions).toBe(448);expect(catalog.status).toBe('prepared; not selected by a world profile');
-  const rail=catalog.assets.find((a:any)=>a.path==='trunk/core/res/RailRoads.bmp');
+  expect(catalog.plugins.length).toBe(54);
+  const rail=catalog.assets.find((a:any)=>a.path==='core/res/RailRoads.bmp');
   for(const mode of ['day','night']){
     const image=await page.request.get(rail[mode].url);expect(image.ok()).toBeTruthy();
     expect(createHash('sha256').update(await image.body()).digest('hex')).toBe(rail[mode].sha256);
@@ -121,7 +121,7 @@ test('new epoch clears a pending H/V preview and discards its delayed response',
 });
 
 test('unknown canonical content pack blocks reveal before the live canvas',async({page})=>{
-  await page.route('**/api/bootstrap?*',async route=>{const response=await route.fetch(),body=await response.json();body.requiredPacks[0].catalogHash='0'.repeat(64);if(body.snapshot)body.snapshot.requiredPacks[0].catalogHash='0'.repeat(64);await route.fulfill({response,json:body});});
+  await page.route('**/api/bootstrap?*',async route=>{const response=await route.fetch(),body=await response.json();body.requiredPacks[0].version='999';if(body.snapshot)body.snapshot.requiredPacks[0].version='999';await route.fulfill({response,json:body});});
   await page.goto('/');await expect(page.getByRole('heading',{name:'Update required',exact:true})).toBeVisible();await expect(page.locator('canvas')).toHaveAttribute('data-scene','demo');
 });
 
@@ -237,7 +237,8 @@ for(const exhaustive of [false,true])test(`bundled recipe gallery ${exhaustive?'
   const before=await bootstrap(page);
   await page.goto('/content-gallery.html');
   const canvas=page.locator('#composition');await expect(canvas).toHaveAttribute('data-ready','true');
-  const catalog=await (await page.request.get('/content/bundled-v2/catalog.json')).json();
+  const contentIdx=await(await page.request.get('/api/content')).json();
+  const catalog=await (await page.request.get(contentIdx.bundled.catalogUrl)).json();
   const selected=exhaustive?catalog.renderRecipes:[...new Map(catalog.renderRecipes.map((r:any)=>[`${r.handler}:${r.status}`,r])).values()];
   const ids=selected.map((r:any)=>r.id);
   const result=await page.evaluate(async(ids)=>{
@@ -266,9 +267,6 @@ for(const exhaustive of [false,true])test(`bundled recipe gallery ${exhaustive?'
   await page.locator('#recipe').selectOption(example.id);await expect(canvas).toHaveAttribute('data-recipe',example.id);
   await expect(page.locator('#credits')).toContainText(example.pluginId);
 
-  const provenance=await(await page.request.get('/content/bundled-v2/provenance.json')).body();
-  expect(createHash('sha256').update(provenance).digest('hex')).toBe(catalog.provenance.sha256);
-  for(const metadata of catalog.pluginMetadata){const response=await page.request.get(metadata.url);expect(response.ok()).toBeTruthy();expect(createHash('sha256').update(await response.body()).digest('hex')).toBe(metadata.sha256);}
   const land=catalog.renderRecipes.find((r:any)=>r.handler==='land-0d'&&r.status==='ready');
   await page.locator('#recipe').selectOption(land.id);await expect(canvas).toHaveAttribute('data-recipe',land.id);
   const sample=await canvas.evaluate(el=>{

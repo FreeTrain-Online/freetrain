@@ -13,7 +13,7 @@
   let lakeCount=$state<number|undefined>(0), lakeArea=$state<number|undefined>(3), riverDirection=$state('none'), riverWidth=$state<number|undefined>(1), riverMeander=$state<number|undefined>(30);
   const riverDirections=['none','northSouth','eastWest'] as const;
   const directions = [{bit:1,label:'coastNorth'},{bit:2,label:'coastEast'},{bit:4,label:'coastSouth'},{bit:8,label:'coastWest'}] as const;
-  type ForestChoice = {binding:{packId:string;version:string;catalogHash:string;contributionId:string};species:string;variant:string};
+  type ForestChoice = {binding:{packId:string;version:string;contributionId:string};species:string;variant:string};
   let forestChoices=$state<ForestChoice[]>([]), forestCoverage=$state<number|undefined>(0), clustering=$state<number|undefined>(50), startingArea=$state<number|undefined>(0), forestVariant=$state('natural');
   const species=['cedar','pine','camphor','maple','ginkgo','beech'] as const;
   const speciesLabels={cedar:'treeCedar',pine:'treePine',camphor:'treeCamphor',maple:'treeMaple',ginkgo:'treeGinkgo',beech:'treeBeech'} as const;

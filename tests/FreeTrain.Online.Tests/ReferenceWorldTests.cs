@@ -36,7 +36,7 @@ public class ReferenceWorldTests
         var bytes=File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/reference-v15.json"));
         Assert.Equal(SaveCodec.Write(SpatialReferenceScenario.Create()),SaveCodec.Write(SaveCodec.Read(bytes)));
         var catalog=File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Spatial/reference-spatial.json"));
-        Assert.Equal(ProtocolIdentity.ReferencePacks[0].CatalogHash,Convert.ToHexStringLower(SHA256.HashData(catalog)));
+        Assert.Equal("2", ProtocolIdentity.ReferencePacks[0].Version);
         var patterns=JsonNode.Parse(catalog)!["normalRailPorts"]!.AsArray();
         Assert.Equal(NormalRailPatterns.Ports.Length,patterns.Count);
         for(var i=0;i<patterns.Count;i++)Assert.Equal(new[]{NormalRailPatterns.Ports[i].A,NormalRailPatterns.Ports[i].B},patterns[i]!.AsArray().Select(p=>(int)p!));
@@ -115,7 +115,7 @@ public class ReferenceWorldTests
             case "nullRail":node["rails"]![0]=null;break;
             case "missingRail":node["rails"]!.AsArray().RemoveAt(0);break;
             case "unknownField":node["unexpected"]=0;break;
-            case "wrongPack":node["requiredPacks"]![0]!["catalogHash"]=new string('0',64);break;
+            case "wrongPack":node["requiredPacks"]![0]!["version"]="999";break;
             case "wrongCoordinates":node["map"]!["coordinateSystem"]="prototypeXY";break;
             case "oversizeMap":node["map"]!["width"]=int.MaxValue;break;
             case "unknownVersion":node["saveVersion"]=99;break;

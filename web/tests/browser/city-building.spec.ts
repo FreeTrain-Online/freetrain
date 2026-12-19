@@ -1,3 +1,4 @@
+import { bundledCatalog, bundledProfilesData } from '../helpers/prepared-content.ts';
 import { assertExact } from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {readFileSync} from 'node:fs';
@@ -5,9 +6,9 @@ import {test,expect,type Page} from './fixtures.ts';
 import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed,chooseCatalogNode,expectCatalogNode,catalogNode,setHeightCut} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const house='{27D6D0C0-2B1A-4494-9257-14C208168075}';
-const stations=JSON.parse(readFileSync('src/generated/station-profile.json','utf8'));
+const stations=bundledProfilesData().stationProfile;
 const station=stations.definitions.find((d:any)=>d.sizeX===1&&d.sizeY===1&&d.height===1);
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const catalog=bundledCatalog();
 const bytes=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
 async function point(p:Page,w:{x:number;y:number}){return p.locator('canvas.world-canvas').evaluate((el,w)=>{const r=el.getBoundingClientRect(),[x,y]=el.dataset.camera!.split(',').map(Number),z=Number(el.dataset.zoom);return {x:r.x+r.width/2+(w.x-x)*z,y:r.y+r.height/2+(w.y-y)*z};},w);}
 // P9-10: halfvoxel side and front direction are inline choices of the active catalog card.
@@ -119,7 +120,7 @@ test('P7-09 Observer, clock advancement, late response and locale fences preserv
 });
 
 const apartment='{C7536844-7CD0-49e0-8982-2819F5792B32}';
-const apartmentDefinition=JSON.parse(readFileSync('src/generated/city-profile.json','utf8')).structures.find((d:any)=>d.reference.recipeId===apartment);
+const apartmentDefinition=bundledProfilesData().cityProfile.structures.find((d:any)=>d.reference.recipeId===apartment);
 for(const ja of [false,true])test(`P7-10 variable height ${ja?'JA narrow touch':'EN keyboard'} min max quotes natural scaled demand gray cut demolition peers and continuation`,async({page,browser,baseURL})=>{
  test.setTimeout(180000);const t=texts[ja?1:0],locale=ja?'ja':'en';if(ja)await page.setViewportSize({width:430,height:860});
  await page.addInitScript(ja=>localStorage.setItem('freetrain-online.locale',ja?'ja':'en'),ja);
@@ -213,7 +214,7 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
  const before=await bytes(page);await page.getByRole('button',{name:t.cityTask,exact:true}).click();
  const cat=page.locator('#building-catalog'),cards=cat.locator('[data-catalog-variant]'),search=cat.getByLabel(t.catalogSearch,{exact:true});
  await expect(cards).toHaveCount(129);
- const definitions=JSON.parse(readFileSync('src/generated/city-profile.json','utf8')).structures.filter((d:any)=>['fixed','variable','half'].includes(d.kind));
+ const definitions=bundledProfilesData().cityProfile.structures.filter((d:any)=>['fixed','variable','half'].includes(d.kind));
  const ids=await cards.evaluateAll(buttons=>buttons.map(b=>b.getAttribute('data-catalog-variant')));
  expect(new Set(ids)).toEqual(new Set(definitions.map((d:any)=>d.reference.recipeId)));
  await page.getByLabel(t.cityX,{exact:true}).fill('14');await page.getByLabel(t.cityY,{exact:true}).fill('12');
@@ -276,7 +277,7 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
 test('P7-12 observer catalog and peer edits preserve local choices while rejecting affected quotes',async({page,browser,baseURL})=>{
  test.setTimeout(90000);const t=texts[0];await page.goto('/');await ready(page);const initial=await state(page);
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync(browserFixture('city'))})).ok()).toBe(true);await ready(page);
- const definitions=JSON.parse(readFileSync('src/generated/city-profile.json','utf8')).structures;
+ const definitions=bundledProfilesData().cityProfile.structures;
  const variable=definitions.find((d:any)=>d.kind==='variable'&&d.sizeX===1&&d.sizeY===1&&d.maximumHeight>=4),half=definitions.find((d:any)=>d.kind==='half');
  const operatorContext=await browser.newContext({baseURL}),viewerContext=await browser.newContext({baseURL}),operator=await operatorContext.newPage(),viewer=await viewerContext.newPage();
  try{

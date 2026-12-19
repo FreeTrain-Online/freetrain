@@ -2,7 +2,8 @@ import {cityCatalogChoice,type CityCatalogChoice,fixedCityDefinitions,fixedCityC
 import {objectOrigin} from './object-provenance.ts';
 import { stationDefinitions, stationCatalog } from './station-building-edit.ts';
 import type { RenderCatalog } from './content-recipes.ts';
-import stationaryTypes from '../generated/stationary-types.json' with { type: 'json' };
+import { bundledProfiles } from './content-profiles.ts';
+const stationaryTypes = bundledProfiles.stationaryTypes;
 import { messages, type Locale } from './localization.ts';
 import {speedIcons} from './speed-limit-display.ts';
 import {roadStyles} from './road-art.ts';
@@ -11,7 +12,7 @@ import {groundCatalogDefinitions,staticGroundDefinitions,mixedGroundDefinitions,
 import {fenceDefinitions,fenceName} from './fence-edit.ts';
 import {stadiumDefinition} from './stadium-edit.ts';
 import type {Tool,ToolEntry} from './game-ui.ts';
-import exavCategories from '../generated/exav-category-tree.json' with {type:'json'};
+const exavCategories = bundledProfiles.categoryTree;
 
 // Every selector family shares this catalog (P9-10). Entries use the same contribution
 // identities as the authoritative preview requests of their tools.
@@ -238,8 +239,10 @@ export function catalogItems(category: CatalogCategory, locale: Locale, content?
   };
   return unclassifiedCatalogItems(category, locale, content, options).flatMap(item => {
     const variants = item.variants.flatMap(variant => {
-      const declaration = contributions.get(contributionId(variant.id) ?? '')?.declaration;
-      const categoryIds = declaration?.children.filter(c => c.tag === 'category' && c.attributes.hide !== 'true').map(c => c.attributes.byid).filter(Boolean) ?? [];
+      const contrib = contributions.get(contributionId(variant.id) ?? '');
+      const categoryIds = contrib?.categories
+        ? contrib.categories.filter(c => !c.hide).map(c => c.byid).filter(Boolean)
+        : contrib?.declaration?.children.filter(c => c.tag === 'category' && c.attributes.hide !== 'true').map(c => c.attributes.byid).filter(Boolean) ?? [];
       return categoryIds.length ? [{...variant, categoryIds}] : [];
     });
     return variants.length ? [{...item, variants}] : [];

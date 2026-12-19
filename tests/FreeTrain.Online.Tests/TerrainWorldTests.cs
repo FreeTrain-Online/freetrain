@@ -255,9 +255,9 @@ public class TerrainWorldTests
         {
             case "ruleset": ruleset = ProtocolIdentity.ReferenceRuleset; break;
             case "version": version = "terrain-content-2"; break;
-            case "hash": packs = [packs[0] with { CatalogHash = new('0',64) }]; break;
+            case "hash": packs = [packs[0] with { Version = "999" }]; break;
             case "missing": packs = []; break;
-            case "extra": packs = packs.Add(new("extra","1",new('a',64))); break;
+            case "extra": packs = packs.Add(new("extra","1")); break;
             case "duplicate": packs = packs.Add(packs[0]); break;
             case "case": packs = [packs[0] with { Id = packs[0].Id.ToUpperInvariant() }]; break;
         }

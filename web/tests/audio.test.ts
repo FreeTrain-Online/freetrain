@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import { bundledBells, bellCredit } from '../src/lib/bundled-audio.ts';
 import type { RenderCatalog } from '../src/lib/content-recipes.ts';
@@ -43,7 +44,7 @@ Deno.test('playback rejection disables audio and permits a later user retry', as
 });
 
 Deno.test('bell previews bind all six exact WAVs without depending on retained BGM assets', async () => {
-  const catalog: RenderCatalog = JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json', import.meta.url)));
+  const catalog: RenderCatalog = bundledCatalog();
   const bells = bundledBells(catalog);
   assert.equal(bells.length, 6);
   assert.equal(new Set(bells.map(bell => bell.id)).size, 6);
@@ -55,13 +56,14 @@ Deno.test('bell previews bind all six exact WAVs without depending on retained B
 });
 
 Deno.test('audio credits romanize matching plugin authors and preserve source, Latin and distinct credits', async () => {
-  const catalog: RenderCatalog = JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json', import.meta.url)));
+  const catalog: RenderCatalog = bundledCatalog();
   const bells = bundledBells(catalog);
   for (const bell of bells) {
     const english = bell.pluginId === 'system' ? 'Kohsuke Kawaguchi' : '915';
-    // Plugin text is English source: unsupported locales fall back to it, Japanese keeps the declared credit.
+    const japanese = bell.pluginId === 'system' ? '川口耕介' : '915さん';
+    // Plugin text is English source: unsupported locales fall back to it, Japanese uses embedded localization.
     for (const locale of ['en-US', 'sv-SE']) assert.equal(bellCredit(catalog, bell, locale), english);
-    for (const locale of ['ja', 'ja-JP']) assert.equal(bellCredit(catalog, bell, locale), bell.author);
+    for (const locale of ['ja', 'ja-JP']) assert.equal(bellCredit(catalog, bell, locale), japanese);
     assert.equal(bellCredit({...catalog, packId:'other'}, bell, 'en'), bell.author);
     assert.equal(bellCredit({...catalog, source:{revision:'changed'}}, bell, 'en'), bell.author);
     for (const author of ['Latin Author', '別の作者', '']) {

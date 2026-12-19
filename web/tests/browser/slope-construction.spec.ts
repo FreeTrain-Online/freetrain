@@ -1,8 +1,9 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Browser,type Page } from './fixtures.ts';
 import { ready,setHeightCut,canonicalState as state } from './browser-helpers.ts';
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const catalog=bundledCatalog();
 
 async function save(p:Page){return(await p.request.get('/api/saves/download')).body();}
 async function replace(p:Page,bytes:Buffer){const s=await state(p);expect((await p.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:bytes})).ok()).toBe(true);await ready(p);}

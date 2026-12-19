@@ -6,7 +6,6 @@
     <Compile Include="../../tools/TerrainTransportProbe/EconomyCapacity.cs" Link="Capacity/EconomyCapacity.cs" />
     <Compile Include="../../tools/TerrainTransportProbe/FleetCapacity.cs" Link="Capacity/FleetCapacity.cs" />
     <Compile Include="../../tools/TerrainTransportProbe/RailwayCapacity.cs" Link="Capacity/RailwayCapacity.cs" />
-    <None Include="../../src/FreeTrain.Online.Content/bundled-v2.json" Link="src/FreeTrain.Online.Content/bundled-v2.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
@@ -61,9 +60,6 @@
     <None Include="../../web/tests/fixtures/bank-v15.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/stock-market-v15.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/passenger-service-*.json" Link="PassengerService/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/src/generated/city-profile.json" Link="Spatial/city-profile.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/src/generated/fleet-profile.json" Link="Spatial/fleet-profile.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/src/generated/railway-profile.json" Link="Spatial/railway-profile.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/src/generated/sprites.json" Link="Spatial/sprites.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

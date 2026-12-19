@@ -19,7 +19,7 @@ public class FleetSessionTests
     static FleetTradeQuery Query(SessionHost h,int length=3,int quantity=2)
     {
         var s=h.Snapshot();var b=RollingStockCatalog.Bundled.Trains[0].Binding;
-        return new(s.WorldEpoch,s.Revision,s.Tick,s.ContentVersion,"buy",new(b.PackId,b.Version,b.CatalogHash,b.ContributionId),length,quantity,0);
+        return new(s.WorldEpoch,s.Revision,s.Tick,s.ContentVersion,"buy",new(b.PackId,b.Version,b.ContributionId),length,quantity,0);
     }
     static async Task<WireMessage> Send(SessionHost h,CommandPayload p,ParticipantContext? who=null)
     {var t=h.Enqueue(who??new("owner"),new(Guid.NewGuid().ToString(),h.WorldEpoch,p));h.Pump(0);return await t;}
@@ -47,7 +47,7 @@ public class FleetSessionTests
     {
         using var h=Host();var before=await Save(h);var snap=h.Snapshot();
         var b=RollingStockCatalog.Bundled.FleetProfile.Providers.Single(p=>p.Kind==FleetControllerKind.Timetable).Binding;
-        var command=new ManageFleetControllerCommand("create",0,0,"",new(b.PackId,b.Version,b.CatalogHash,b.ContributionId),null);
+        var command=new ManageFleetControllerCommand("create",0,0,"",new(b.PackId,b.Version,b.ContributionId),null);
         Assert.Equal("invalidInput",Assert.IsType<RejectedMessage>(await Send(h,command)).Code);Assert.Equal(before,await Save(h));Assert.Null(h.Snapshot().Mixed);
         Assert.IsType<AcceptedMessage>(await Send(h,command with {Name="Before trains"}));
         var after=h.Snapshot();Assert.Empty(after.Mixed!.Fleet!.Trains);Assert.Empty(after.Mixed.Accounts.Transactions);
@@ -83,7 +83,7 @@ public class FleetSessionTests
     {
         using var h=Host();var q=Query(h);var quote=h.PreviewFleetTrade(q);var bytes=await Save(h);
         Assert.Throws<ArgumentException>(()=>h.PreviewFleetTrade(q with{Length=0}));
-        Assert.Throws<ArgumentException>(()=>h.PreviewFleetTrade(q with{Definition=q.Definition! with{CatalogHash=new string('0',64)}}));
+        Assert.Throws<ArgumentException>(()=>h.PreviewFleetTrade(q with{Definition=q.Definition! with{Version="999"}}));
         Assert.Equal("staleRevision",Assert.IsType<RejectedMessage>(await Send(h,new TradeFleetCommand(q,quote.Price+1))).Code);
         var observer=new ParticipantContext("viewer",ParticipantRole.Observer);h.RegisterParticipant(observer);
         Assert.Equal("notAuthorized",Assert.IsType<RejectedMessage>(await Send(h,new TradeFleetCommand(q,quote.Price),observer)).Code);

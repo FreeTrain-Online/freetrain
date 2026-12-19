@@ -10,9 +10,9 @@ internal static class LegacyImportCommand
 {
     public static LegacyContributionCatalog BundledCatalog()
     {
-        using var stream = typeof(PreparedContentCatalog).Assembly.GetManifestResourceStream("BundledCatalog")!;
+        var bytes = File.ReadAllBytes(PreparedContentCatalog.BundledPack.CatalogPath);
         return LegacyContributionCatalog.Create(LegacyContributionCatalog.FromCatalog(
-            PreparedContentCatalog.BundledPackId, JsonDocument.Parse(stream).RootElement.Clone()));
+            PreparedContentCatalog.BundledPackId, JsonDocument.Parse(bytes).RootElement.Clone()));
     }
 
     public static int Run(string[] args)

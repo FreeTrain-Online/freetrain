@@ -169,7 +169,7 @@ public class RegisteredBookingTests
         using var h = Mixed(Open(await MixedCityScenarioTests.Constructed.Value));
         var stock = RollingStockCatalog.Bundled.Trains.First(t => t.PermittedLengths.Contains(3)).Binding;
         var s = h.Snapshot();
-        var fq = new FleetTradeQuery(s.WorldEpoch, s.Revision, s.Tick, s.ContentVersion, "buy", new(stock.PackId, stock.Version, stock.CatalogHash, stock.ContributionId), 3, 1, 0);
+        var fq = new FleetTradeQuery(s.WorldEpoch, s.Revision, s.Tick, s.ContentVersion, "buy", new(stock.PackId, stock.Version, stock.ContributionId), 3, 1, 0);
         await Ok(h, new TradeFleetCommand(fq, h.PreviewFleetTrade(fq).Price), "purchase");
         s = h.Snapshot(); var sold = s.Mixed!.Fleet!.Trains[^1].Id;
         fq = new FleetTradeQuery(s.WorldEpoch, s.Revision, s.Tick, s.ContentVersion, "sell", null, 0, 0, sold);

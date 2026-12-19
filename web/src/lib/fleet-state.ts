@@ -1,7 +1,8 @@
 import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
-import profile from '../generated/fleet-profile.json' with {type:'json'};
+import {bundledProfiles} from './content-profiles.ts';
+const profile = bundledProfiles.fleetProfile;
 import railPorts from '../../../src/FreeTrain.Online.Content/reference-spatial.json' with {type:'json'};
-import railwayProfile from '../generated/railway-profile.json' with {type:'json'};
+const railwayProfile = bundledProfiles.railwayProfile;
 import type {FleetPose,Fleet,ContentBinding} from '../generated/contracts.ts';
 import type {ReadState} from './session-client.ts';
 import {WorldSpace,int32} from './map-geometry.ts';
@@ -9,7 +10,7 @@ import {validFleetRule,maximumLocationRules,maximumControllerRules} from './flee
 type ReadFleet=NonNullable<NonNullable<ReadState['mixed']>['fleet']>;
 const key=(p:{x:number;y:number;z:number})=>`${p.x},${p.y},${p.z}`;
 const equal=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
-const binding=(a:ContentBinding,b:ContentBinding)=>a.packId===b.packId&&a.version===b.version&&a.catalogHash===b.catalogHash&&a.contributionId===b.contributionId;
+const binding=(a:ContentBinding,b:ContentBinding)=>a.packId===b.packId&&a.version===b.version&&a.contributionId===b.contributionId;
 const name=(s:string)=>s.trim().length>0&&!/[\u0000-\u001f\u007f-\u009f]/u.test(s);
 const junctionPorts=[[1,5,4],[1,5,6],[2,6,5],[2,6,7],[3,7,6],[3,7,0],[4,0,7],[4,0,1],[5,1,0],[5,1,2],[6,2,1],[6,2,3],[7,3,2],[7,3,4],[0,4,3],[0,4,5]];
 export function fleetRailPorts(pattern:number):number[]{return pattern<12?railPorts.normalRailPorts[pattern]:pattern<28?junctionPorts[pattern-12]:[Math.floor((pattern-28)%16/4)*2,(Math.floor((pattern-28)%16/4)*2+4)%8];}

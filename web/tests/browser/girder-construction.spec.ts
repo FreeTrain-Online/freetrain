@@ -1,10 +1,11 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import { waitForMapDraw } from './map-picking.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,extended,test,type Browser,type Page } from './fixtures.ts';
 import { sourcePixelCounts } from './pixel-helpers.ts';
 import { closePanel,openPanel,ready,setHeightCut,canonicalState as state,expectTaskDisabled,openTask } from './browser-helpers.ts';
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const catalog=bundledCatalog();
 const girder='{7FD493FF-D6A7-4a13-A471-FB737641D8A0}';
 const compat='protocolVersion=19&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 

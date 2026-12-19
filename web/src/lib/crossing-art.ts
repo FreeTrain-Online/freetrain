@@ -1,6 +1,7 @@
 // Stable ExAV 2.1.1.12, RRCrossing.cs. Original authors, LGPL-2.1-or-later.
 import type { Definition } from '../generated/contracts.ts';
-import art from '../generated/crossing-art.json' with { type: 'json' };
+import { bundledProfiles } from './content-profiles.ts';
+const art = bundledProfiles.crossingArt;
 import type { Frame, RenderCatalog } from './content-recipes.ts';
 
 export const crossingId = art.frames[0].pictureId;

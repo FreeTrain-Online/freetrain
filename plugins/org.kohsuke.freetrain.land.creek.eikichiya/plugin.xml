@@ -5,20 +5,22 @@
 	<author>Nagayoshiya Ekimaeten</author>
 
 	<contribution type="land" id="{25AA2C3E-2014-4134-A4FB-DAD90FDBC758}">
-		<group>河川</group>
-		<name>小川</name>
+		<group>Rivers</group>
+		<name>Creek</name>
 		<class name="freetrain.world.land.creek.eikichiya.CreekBuilder" codebase="bin/FreeTrain.Creek.Eikichiya.dll" />
 		<picture src="creek.png">
 			<override when="winter" src="creek.WIN.png" />
 		</picture>
 		<price>400000</price>
-		<computerCannotBuild /><category byid="85"/>
+		<computerCannotBuild /><category byid="85" />
 
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Creeks">小川</text>
       <text field="author" source="Nagayoshiya Ekimaeten">永吉屋駅前店さん</text>
+      <text contribution="{25AA2C3E-2014-4134-A4FB-DAD90FDBC758}" field="group" source="Rivers">河川</text>
+      <text contribution="{25AA2C3E-2014-4134-A4FB-DAD90FDBC758}" field="name" source="Creek">小川</text>
     </locale>
   </localizations>
 </plug-in>

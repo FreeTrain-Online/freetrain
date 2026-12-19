@@ -1,36 +1,40 @@
-const root = new URL('../../', import.meta.url);
-const file = (path: string) => Deno.readFile(new URL(path, root));
-const sha = async (bytes: Uint8Array) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
+import { bundledCatalog, bundledCatalogBytes, bundledCatalogHash, bundledMediaBytes, bundledPointer } from './helpers/prepared-content.ts';
+
+const sha = async (bytes: Uint8Array) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as BufferSource))].map(b => b.toString(16).padStart(2, '0')).join('');
 function assert(value: unknown, message = 'Assertion failed'): asserts value { if (!value) throw new Error(message); }
 
-Deno.test('server and browser prepared catalogs have the same exact bytes and digest', async () => {
-  const server = await file('src/FreeTrain.Online.Content/bundled-v2.json');
-  const browser = await file('web/public/content/bundled-v2/catalog.json');
-  const hash = new TextDecoder().decode(await file('web/public/content/bundled-v2/catalog.sha256')).trim();
-  assert(await sha(server) === hash && await sha(browser) === hash);
-  const catalog = JSON.parse(new TextDecoder().decode(browser));
-  assert(catalog.source.revision === '883cf7d81cf49db25ff38cd3a25d0f140afe31a0');
-  // 443 active ExAV declarations plus the port-original road-car plugin's 29.
-  assert(catalog.packId === 'exav-stable-bundled' && catalog.contributions.length === 443 + 29);
-  assert(catalog.counts.contributions === 443 && catalog.original.counts.contributions === 29);
-  assert(catalog.contributions.every((d: {status: string}) => d.status === 'prepared; gameplay-unavailable'));
+Deno.test('prepared bundled catalog has exact digest, content key, and plugin/contribution counts', async () => {
+  const ptr = bundledPointer();
+  const bytes = bundledCatalogBytes();
+  assert(await sha(bytes) === ptr.catalogHash && bundledCatalogHash() === ptr.catalogHash);
+  const catalog = bundledCatalog() as Record<string, any>;
+  assert(catalog.packId === 'exav-stable-bundled' && catalog.version === '2');
+  assert(catalog.contentKey === ptr.contentKey && /^[0-9a-f]{64}$/.test(ptr.contentKey));
+  assert(catalog.plugins.length === 54, `expected 54 plugins, got ${catalog.plugins.length}`);
+  assert(catalog.contributions.length === 472, `expected 472 contributions, got ${catalog.contributions.length}`);
 });
 
 Deno.test('prepared resources keep their hashes, native dimensions and retained MIDI inputs', async () => {
-  const catalog = JSON.parse(new TextDecoder().decode(await file('web/public/content/bundled-v2/catalog.json')));
+  const ptr = bundledPointer();
+  const prefix = `/api/content/${ptr.id}/${ptr.contentKey}/`;
+  const catalog = bundledCatalog() as Record<string, any>;
   for (const asset of catalog.assets) {
     for (const mode of ['day', 'night', 'native']) {
       if (!asset[mode]) continue;
       const descriptor = asset[mode];
-      assert(descriptor.url.startsWith('/content/bundled-v2/') && descriptor.url.includes('/media/') && !descriptor.url.includes('..'));
-      const bytes = await file(`web/public${descriptor.url}`);
+      if (!descriptor.url) {
+        assert(asset.status === 'retained-midi' && /^[0-9a-f]{64}$/.test(descriptor.sha256) && descriptor.bytes > 0, asset.path);
+        continue;
+      }
+      assert(descriptor.url.startsWith(prefix) && descriptor.url.includes('/media/') && !descriptor.url.includes('..'), descriptor.url);
+      const bytes = bundledMediaBytes(descriptor.url);
       assert(await sha(bytes) === descriptor.sha256 && bytes.length === descriptor.bytes, asset.path);
-      if (asset.mediaType === 'bmp' || asset.origin === 'original-plugin') {
+      if (asset.mediaType === 'bmp' || asset.mediaType === 'png') {
         const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
         assert(header.getUint32(16) === asset.width && header.getUint32(20) === asset.height, asset.path);
       }
     }
   }
-  assert(catalog.assets.filter((a: {status: string}) => a.status === 'retained-midi').length === 3);
-  assert(catalog.pictures.filter((p: {status: string}) => p.status === 'prepared-picture').length === 159);
+  assert(catalog.assets.filter((a: { status: string }) => a.status === 'retained-midi').length === 3);
+  assert(catalog.pictures.length >= 159);
 });

@@ -1,3 +1,4 @@
+import { bundledCatalog, bundledProfilesData } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {stationScene,addRail} from './helpers/station-scene.ts';
 import {thinPlatformAt,thinPlatformQuery,thinPlatformGhost} from '../src/lib/thin-platform-edit.ts';
@@ -7,12 +8,12 @@ import {RailwayRenderPlan} from '../src/lib/railway-renderer.ts';
 import {TerrainScene} from '../src/lib/terrain-renderer.ts';
 import {RecipeImageCache,type RenderCatalog} from '../src/lib/content-recipes.ts';
 import type {Heading,Snapshot,StationPlatform} from '../src/generated/contracts.ts';
-const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+const catalog=bundledCatalog() as RenderCatalog;
 function platform(s:Snapshot,direction:Heading,roof:boolean,length=4){
  const m=s.mixed!,space=new WorldSpace(s.map.width,s.map.height,s.map.levels),location={x:20,y:20,z:2},id=m.nextEntityId;
  m.nextEntityId=String(BigInt(id)+1n);
  const p:StationPlatform={id,revision:'0',kind:'thin',location,direction,length,name:'PF 1',roof,lane0:true,lane1:false,bell:{packId:s.requiredPacks[0].id,contributionId:'{0DA56511-F6A5-450d-A50A-2A98573BD9DE}',recipeId:'{0DA56511-F6A5-450d-A50A-2A98573BD9DE}'},hostId:null,children:[],yards:[],dayTimer:null};
- const bell=JSON.parse(Deno.readTextFileSync(new URL('../src/generated/station-profile.json',import.meta.url))).bells[0];p.bell=bell;
+ const bell=bundledProfilesData().stationProfile.bells[0];p.bell=bell;
  let position=location;
  for(let i=0;i<length;i++){
   const storage=space.storage(position),owner=addRail(s,storage.h,storage.v),v=m.voxels.at(-1)!;

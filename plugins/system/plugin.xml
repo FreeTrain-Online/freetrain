@@ -123,7 +123,7 @@
 	</contribution>
 	
 	<contribution type="ColorLibrary" id="{COLORLIB-RAINBOW}">
-		<name>カラフル</name>
+		<name>Colorful</name>
 		<element color="230,0,18" />
 		<element color="235,97,0" />
 		<element color="245,232,0" />
@@ -135,7 +135,7 @@
 	</contribution>
 
 	<contribution type="ColorLibrary" id="{COLORLIB-STONES}">
-		<name>石壁</name>
+		<name>Stone wall</name>
 		<element color="149,63,55" />
 		<element color="129,103,103" />
 		<element color="210,167,117" />
@@ -147,7 +147,7 @@
 	</contribution>
 
 	<contribution type="ColorLibrary" id="{COLORLIB-WOODS}">
-		<name>木材</name>
+		<name>Wood</name>
 		<element color="207,136,34" />
 		<element color="241,190,109" />
 		<element color="197,162,144" />
@@ -159,7 +159,7 @@
 	</contribution>
 
 	<contribution type="ColorLibrary" id="{COLORLIB-METALS}">
-		<name>金属</name>
+		<name>Metal</name>
 		<element color="142,33,33" />
 		<element color="183,131,131" />
 		<element color="142,93,33" />
@@ -175,7 +175,7 @@
 	</contribution>
 
 	<contribution type="ColorLibrary" id="{COLORLIB-BRICKS}">
-		<name>レンガ</name>
+		<name>Brick</name>
 		<element color="221,99,93" />
 		<element color="154,31,11" />
 		<element color="191,112,116" />
@@ -187,7 +187,7 @@
 	</contribution>
 
 	<contribution type="ColorLibrary" id="{COLORLIB-DIRTS}">
-		<name>土・コンクリ</name>
+		<name>Earth &amp; concrete</name>
 		<element color="153,108,51" />
 		<element color="176,136,80" />
 		<element color="175,151,128" />
@@ -199,7 +199,7 @@
 	</contribution>
 
 	<contribution type="ColorLibrary" id="{COLORLIB-PASTEL}">
-		<name>パステル</name>
+		<name>Pastel</name>
 		<element color="230,175,198" />
 		<element color="225,170,139" />
 		<element color="225,222,147" />
@@ -211,7 +211,7 @@
 	</contribution>	
 	
 	<contribution type="ColorLibrary" id="{COLORLIB-COLPLATE}">
-		<name>カラー鉄板屋根</name>
+		<name>Painted sheet-metal roof</name>
 		<element color="164,0,91" />
 		<element color="248,110,158" />
 		<element color="188,12,24" />
@@ -227,7 +227,7 @@
 	</contribution>	
 	
 	<contribution type="ColorLibrary" id="{COLORLIB-ROOF}">
-		<name>瓦・スレート</name>
+		<name>Tile &amp; slate</name>
 		<element color="160,160,160" />
 		<element color="84,84,84" />
 		<element color="108,51,65" />
@@ -252,19 +252,19 @@
 	</contribution>
 	
 	<contribution type="accountGenre" id="{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}">
-		<name>鉄道</name>
+		<name>Railway</name>
 	</contribution>
 	
 	<contribution type="accountGenre" id="{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}">
-		<name>バス</name>
+		<name>Bus</name>
 	</contribution>
 	
 	<contribution type="accountGenre" id="{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}">
-		<name>子会社</name>
+		<name>Subsidiaries</name>
 	</contribution>
 	
 	<contribution type="accountGenre" id="{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}">
-		<name>その他</name>
+		<name>Others</name>
 	</contribution>
 	
 	
@@ -304,27 +304,27 @@
 	</contribution>
 	
 	<contribution type="dockingContent" id="{12DB2C30-14B2-426D-B324-639BE17268C5}">
-		<name>売上情報</name>
-		<menu name="売上情報(&amp;S)" location="view" />
+		<name>Sales report</name>
+		<menu name="Sales report(&amp;S)" location="view" />
 		<class name="freetrain.world.accounting.AccountSummaryWindow" />
 	</contribution>
 	
 	<contribution type="dockingContent" id="{7A5AE360-0974-4e6a-A7BB-70A3906C406E}">
-		<name>子会社売買</name>
-		<menu name="子会社売買(&amp;U)" location="view" />
+		<name>Subsidiaries</name>
+		<menu name="Subsidiaries(&amp;U)" location="view" />
 		<class name="freetrain.world.subsidiaries.MarketWindow" />
 	</contribution>
 	
 	<contribution type="dockingContent" id="{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}">
-		<name>ダイヤ設定</name>
-		<menu name="ダイヤ設定(&amp;I)" location="rail" position="8" />
+		<name>Timetables</name>
+		<menu name="Timetables(&amp;I)" location="rail" position="8" />
 		<class name="freetrain.controllers.rail.TrainControllerDialog" />
 	</contribution>
 	
 	<contribution type="dockingContent" id="{533F5EF1-2E97-46aa-A231-49BB0D2A724D}">
-		<name>列車情報</name>
+		<name>Train information</name>
 		<multiple />	
-		<menu name="列車情報(&amp;I)" location="view" />
+		<menu name="Train information(&amp;I)" location="view" />
 		<class name="freetrain.controllers.rail.TrainInformationWindow" />
 	</contribution>
 	
@@ -440,44 +440,44 @@
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1">
-		<name>汎用三色細帯</name>
-		<author>477さん</author>
+		<name>General three-color thin stripe</name>
+		<author>477</author>
 		<picture src="UncoloredTrain01.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-2">
-		<name>汎用四色太帯</name>
-		<author>477さん</author>
+		<name>General four-color wide stripe</name>
+		<author>477</author>
 		<picture src="UncoloredTrain02.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-3">
-		<name>汎用四色細帯</name>
-		<author>477さん</author>
+		<name>General four-color thin stripe</name>
+		<author>477</author>
 		<picture src="UncoloredTrain03.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-4">
-		<name>103系風</name>
-		<author>477さん</author>
+		<name>103-series style</name>
+		<author>477</author>
 		<picture src="UncoloredTrain04.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-5">
-		<name>205系風</name>
-		<author>477さん</author>
+		<name>205-series style</name>
+		<author>477</author>
 		<picture src="UncoloredTrain05.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-6">
-		<name>211系風</name>
-		<author>477さん</author>
+		<name>211-series style</name>
+		<author>477</author>
 		<picture src="UncoloredTrain06.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-7">
-		<name>E231系風</name>
-		<author>477さん</author>
+		<name>E231-series style</name>
+		<author>477</author>
 		<picture src="UncoloredTrain07.png" />
 	</contribution>
 	
@@ -512,7 +512,7 @@
 	
 	<contribution type="menu" id="{develop-config}">
 		
-		<name>発展パラメータ調整</name>
+		<name>Development parameters</name>
 		<class name="freetrain.world.development.DevelopConfigurePlugin" />
 	</contribution>	
   <localizations schemaVersion="1" sourceLocale="en">
@@ -521,6 +521,38 @@
       <text field="author" source="Kohsuke Kawaguchi">川口耕介</text>
       <text contribution="{9B087AEA-6E9C-48cd-A1F3-1B774500752E}" field="name" source="Trill">プルルル</text>
       <text contribution="{87B1BA1B-C18F-4E39-AD50-245255F34388}" field="name" source="Silence">無音</text>
+      <text contribution="{COLORLIB-RAINBOW}" field="name" source="Colorful">カラフル</text>
+      <text contribution="{COLORLIB-STONES}" field="name" source="Stone wall">石壁</text>
+      <text contribution="{COLORLIB-WOODS}" field="name" source="Wood">木材</text>
+      <text contribution="{COLORLIB-METALS}" field="name" source="Metal">金属</text>
+      <text contribution="{COLORLIB-BRICKS}" field="name" source="Brick">レンガ</text>
+      <text contribution="{COLORLIB-DIRTS}" field="name" source="Earth &amp; concrete">土・コンクリ</text>
+      <text contribution="{COLORLIB-PASTEL}" field="name" source="Pastel">パステル</text>
+      <text contribution="{COLORLIB-COLPLATE}" field="name" source="Painted sheet-metal roof">カラー鉄板屋根</text>
+      <text contribution="{COLORLIB-ROOF}" field="name" source="Tile &amp; slate">瓦・スレート</text>
+      <text contribution="{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}" field="name" source="Railway">鉄道</text>
+      <text contribution="{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}" field="name" source="Bus">バス</text>
+      <text contribution="{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}" field="name" source="Subsidiaries">子会社</text>
+      <text contribution="{C0A9ABA5-801F-4AA6-93EA-6FF563C2B407}" field="name" source="Others">その他</text>
+      <text contribution="{12DB2C30-14B2-426D-B324-639BE17268C5}" field="name" source="Sales report">売上情報</text>
+      <text contribution="{7A5AE360-0974-4e6a-A7BB-70A3906C406E}" field="name" source="Subsidiaries">子会社売買</text>
+      <text contribution="{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}" field="name" source="Timetables">ダイヤ設定</text>
+      <text contribution="{533F5EF1-2E97-46aa-A231-49BB0D2A724D}" field="name" source="Train information">列車情報</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1" field="name" source="General three-color thin stripe">汎用三色細帯</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1" field="author" source="477">477さん</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-2" field="name" source="General four-color wide stripe">汎用四色太帯</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-2" field="author" source="477">477さん</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-3" field="name" source="General four-color thin stripe">汎用四色細帯</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-3" field="author" source="477">477さん</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-4" field="name" source="103-series style">103系風</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-4" field="author" source="477">477さん</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-5" field="name" source="205-series style">205系風</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-5" field="author" source="477">477さん</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-6" field="name" source="211-series style">211系風</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-6" field="author" source="477">477さん</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-7" field="name" source="E231-series style">E231系風</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-7" field="author" source="477">477さん</text>
+      <text contribution="{develop-config}" field="name" source="Development parameters">発展パラメータ調整</text>
     </locale>
   </localizations>
 </plug-in>

@@ -1,6 +1,7 @@
 import {variableCityArt} from './variable-city-art.ts';
 // ASSET-CROP-15..18: retain source pixels; absent lower rows are transparent.
-import corrections from '../generated/static-ground-art.json' with {type:'json'};
+import {bundledProfiles} from './content-profiles.ts';
+const corrections = bundledProfiles.staticGroundArt;
 import type {RenderCatalog,Frame} from './content-recipes.ts';
 const cache=new WeakMap<RenderCatalog,RenderCatalog>();
 export function staticGroundArt(catalog:RenderCatalog):RenderCatalog {

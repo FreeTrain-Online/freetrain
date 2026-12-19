@@ -10,7 +10,8 @@ import type { Camera } from './map-display.ts';
 import { mapSpace } from './map-space.ts';
 import type { ReadState } from './session-client.ts';
 import { cityProfile } from './city-state.ts';
-import stationProfile from '../generated/station-profile.json' with { type: 'json' };
+import { bundledProfiles } from './content-profiles.ts';
+const stationProfile = bundledProfiles.stationProfile;
 
 /** World pixels per plan column and per plan row. */
 export const overviewUnit = { x: 16, y: 8 } as const;

@@ -2,17 +2,19 @@ using FreeTrain.Online.Simulation;
 
 namespace FreeTrain.Online.Content;
 
-// Exact mixed state/save/transport dispatch. Art readiness grants no tool handler.
+// Exact mixed state/save/transport dispatch. Binds special rails, poles, signals,
+// stationary accessories, and dummy cars by contribution type and implementation handler.
 public static class RailwayProfiles
 {
     private static readonly Lazy<RailwayProfile> bundled = new(() => Build(PreparedContentCatalog.Bundled, TerrainProfiles.Bundled));
     public static RailwayProfile Bundled => bundled.Value;
     public static RailwayProfile? Resolve(string ruleset, string contentVersion, IEnumerable<TerrainPack> packs) =>
         ruleset == RailwayProfile.Ruleset && contentVersion == RailwayProfile.ContentVersion &&
-        Bundled.Terrain.Matches(TerrainProfile.Ruleset,TerrainProfile.ContentVersion,packs) ? Bundled : null;
+        Bundled.Terrain.Matches(TerrainProfile.Ruleset, TerrainProfile.ContentVersion, packs) ? Bundled : null;
+
     public static RailwayProfile Build(PreparedContentCatalog catalog, TerrainProfile terrain)
     {
-        if (!terrain.Packs.Contains(new TerrainPack(catalog.PackId, catalog.Version, catalog.CatalogHash)))
+        if (!terrain.Packs.Contains(new TerrainPack(catalog.PackId, catalog.Version)))
             throw new ArgumentException("Railway/terrain catalog mismatch.");
         var bindings = new List<RailwayBinding>();
         void Add(string id, RailwayHandler handler, int variant = -1, string recipeHandler = "source-geometry")
@@ -24,6 +26,7 @@ public static class RailwayProfiles
                 throw new ArgumentException("Unavailable railway state recipe.");
             bindings.Add(new(new(catalog.PackId, id, id), handler, variant));
         }
+
         for (var i = 0; i < 60; i++) Add($"system:pattern/{i}",
             i < 12 ? RailwayHandler.Normal : i < 28 ? RailwayHandler.Junction : RailwayHandler.Slope, i);
         Add("system:pier", RailwayHandler.Pier, 0);
@@ -36,12 +39,26 @@ public static class RailwayProfiles
                 Add($"system:pattern/slope-support-{pattern}", RailwayHandler.SlopeSupport, sprite);
                 Add($"system:pattern/underground-slope-support-{pattern}", RailwayHandler.SlopeWall, sprite);
             }
-        Add("{874B8BFD-1EF4-4828-9C5A-D0EA1049D28D}", RailwayHandler.Bridge, recipeHandler: "special-rail");
-        for (var i = 0; i < 4; i++)
-            bindings.Add(new(new(catalog.PackId,$"system:bridge-pier/{i}","{874B8BFD-1EF4-4828-9C5A-D0EA1049D28D}"),RailwayHandler.Pier,i+2));
-        Add("{7FD493FF-D6A7-4a13-A471-FB737641D8A0}", RailwayHandler.Girder, recipeHandler: "special-rail");
-        Add("{3E66FC7A-2B58-4182-8A8E-2D5A01BE78E5}", RailwayHandler.Tunnel, recipeHandler: "special-rail");
-        Add("{93481807-D998-46d7-B1BE-CB2B5D086D67}", RailwayHandler.Garage, recipeHandler: "special-rail");
+
+        // Bind special rails by type and implementation handler rather than hard-coded GUIDs.
+        foreach (var sr in catalog.Definitions.Where(d => d.Type == "specialRail"))
+        {
+            var handler = sr.Implementation switch
+            {
+                "freetrain.world.rail.BridgeRailContributionImpl" => RailwayHandler.Bridge,
+                "freetrain.world.rail.StealSupportedRailContributionImpl" => RailwayHandler.Girder,
+                "freetrain.world.rail.TunnelRailContributionImpl" => RailwayHandler.Tunnel,
+                "freetrain.world.rail.garage.TrainGarageContributionImpl" => RailwayHandler.Garage,
+                _ => throw new ArgumentException($"Unsupported specialRail implementation: {sr.Implementation}")
+            };
+            Add(sr.Id, handler, recipeHandler: "special-rail");
+            if (handler == RailwayHandler.Bridge)
+            {
+                for (var i = 0; i < 4; i++)
+                    bindings.Add(new(new(catalog.PackId, $"system:bridge-pier/{i}", sr.Id), RailwayHandler.Pier, i + 2));
+            }
+        }
+
         foreach (var recipe in catalog.RenderRecipes.Where(r => r.Handler is "electric-pole" or "signal"))
         {
             var expectedType = recipe.Handler == "signal" ? "railSignal" : "electricPole";
@@ -49,34 +66,39 @@ public static class RailwayProfiles
                 throw new ArgumentException("Railway contribution type mismatch.");
             Add(recipe.Id, recipe.Handler == "signal" ? RailwayHandler.Signal : RailwayHandler.Pole, recipeHandler: recipe.Handler);
         }
-        // RRCrossing resolves this source PictureContribution. P7-21 binds
-        // the accessory's identity and lifecycle; the two draw passes are P7-23.
+
+        // RRCrossing resolves the system crossing picture contribution.
         const string crossing = "{F4380415-A2F2-41d8-8FCD-ED25A470A84D}";
         if (catalog.FindDefinition(catalog.PackId, crossing) is not { Type: "picture", PluginId: "system" } ||
             catalog.FindRenderRecipe(catalog.PackId, crossing) is not { Handler: "metadata" })
             throw new ArgumentException("Unavailable crossing state binding.");
         bindings.Add(new(new(catalog.PackId, crossing, crossing), RailwayHandler.Crossing));
+
         foreach (var recipe in catalog.RenderRecipes.Where(r => r.Id.StartsWith("system:construction/", StringComparison.Ordinal)))
             Add(recipe.Id, RailwayHandler.ConstructionArt);
+
         foreach (var definition in catalog.Definitions.Where(d => d.Type == "railStationary"))
         {
             Add(definition.Id, RailwayHandler.Stationary, recipeHandler: "fixed-3d");
             var fields = catalog.FindRenderRecipe(catalog.PackId, definition.Id)!.Data.GetProperty("fields");
             var size = fields.GetProperty("size");
-            bindings[^1] = bindings[^1] with { Stationary = new(size[0].GetInt32(), size[1].GetInt32(),
-                int.Parse(fields.GetProperty("height").GetString()!, System.Globalization.CultureInfo.InvariantCulture),
-                long.Parse(fields.GetProperty("price").GetString()!, System.Globalization.CultureInfo.InvariantCulture)) };
+            bindings[^1] = bindings[^1] with
+            {
+                Stationary = new(size[0].GetInt32(), size[1].GetInt32(),
+                    int.Parse(fields.GetProperty("height").GetString()!, System.Globalization.CultureInfo.InvariantCulture),
+                    long.Parse(fields.GetProperty("price").GetString()!, System.Globalization.CultureInfo.InvariantCulture))
+            };
         }
-        // STRETCH-ROAD-CARS: each DummyCar declaration (DummyCarContribution)
-        // binds the shared Traffic accessory slot with its colour-variation count.
+
         foreach (var definition in catalog.Definitions.Where(d => d.Type == "DummyCar"))
         {
             Add(definition.Id, RailwayHandler.DummyCar, recipeHandler: "dummy-car");
             var colors = catalog.FindRenderRecipe(catalog.PackId, definition.Id)!.Data.GetProperty("fields").GetProperty("colors").GetInt32();
             bindings[^1] = bindings[^1] with { Colors = colors };
         }
+
         var stock = catalog == PreparedContentCatalog.Bundled ? RollingStockCatalog.Bundled : RollingStockCatalog.Build(catalog);
-        return new(terrain, bindings, stock.FleetProfile, StationProfiles.Build(catalog,terrain),CityProfiles.Build(catalog,terrain),
+        return new(terrain, bindings, stock.FleetProfile, StationProfiles.Build(catalog, terrain), CityProfiles.Build(catalog, terrain),
             StockMarketProfiles.Build(catalog.StockMarket));
     }
 }

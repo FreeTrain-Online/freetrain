@@ -40,7 +40,6 @@
     <dl class="details content-set" data-testid="content-set-bundled" data-pack={bundledIdentity.id}>
       <div><dt>{text.pluginsBundledSet}</dt><dd>{bundledIdentity.id} {bundledIdentity.version}</dd></div>
       <div><dt>{text.pluginsSetSource}</dt><dd>ExAV {bundledManifests.engineVersion} · {bundledManifests.sourceRevision}</dd></div>
-      <div><dt>{text.pluginsSetCatalog}</dt><dd class="hash">{bundledIdentity.catalogHash}</dd></div>
     </dl>
     {#each packs as pack (pack.id)}
       <dl class="details content-set" data-testid="content-set-optional" data-pack={pack.id}>

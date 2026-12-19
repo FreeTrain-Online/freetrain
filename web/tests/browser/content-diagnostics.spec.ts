@@ -1,3 +1,4 @@
+import { bundledCatalog, bundledProfilesData } from '../helpers/prepared-content.ts';
 // P9-13: content diagnostics, About and support. File → プラグイン一覧 (PluginListDialog) is Help → Installed plugins
 // (owner direction 9 December): the selected content sets with their identity, then every plugin with ExAV's columns and the source's
 // column-click sorting. Help → FreeTrain Ex Avについて (AboutDialog) is About FreeTrain Online: build, protocol, save
@@ -12,8 +13,8 @@ import { panMapBy } from './map-picking.ts';
 import { browserFixture } from './generated-fixtures.ts';
 
 const [en, ja] = ['en', 'ja'].map(l => JSON.parse(readFileSync(`src/locales/${l}/app.json`, 'utf8')));
-const catalog = JSON.parse(readFileSync('../src/FreeTrain.Online.Content/bundled-v2.json', 'utf8'));
-const bundledHash = JSON.parse(readFileSync('src/generated/terrain-profile.json', 'utf8')).requiredPacks[0].catalogHash;
+const catalog = bundledCatalog();
+const bundledPack = bundledProfilesData().terrainProfile.requiredPacks[0];
 const evidence = (name: string) => `${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/${name}`;
 const save = async (p: Page) => (await p.request.get('/api/saves/download')).body();
 const column = (dialog: import('@playwright/test').Locator, name: string) => dialog.locator(`tbody [data-column="${name}"]`).allInnerTexts();
@@ -72,8 +73,8 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   await expect(line(en.aboutProtocol)).toHaveText('19');
   await expect(line(en.aboutSaveFormat)).toHaveText('15');
   await expect(line(en.aboutWorldRules)).toHaveText(`${s.ruleset} · ${s.contentVersion}`);
-  for (const pack of s.requiredPacks) await expect(line(en.aboutRequiredContent)).toContainText(`${pack.id} ${pack.version} (${pack.catalogHash})`);
-  await expect(line(en.aboutBundledContent)).toContainText(bundledHash);
+  for (const pack of s.requiredPacks) await expect(line(en.aboutRequiredContent)).toContainText(`${pack.id} ${pack.version}`);
+  await expect(line(en.aboutBundledContent)).toContainText(`${bundledPack.id} ${bundledPack.version}`);
   await expect(line(en.aboutOptionalContent)).toHaveText(en.aboutNone);
   // Base-only servers still pin a content set: the empty selection's hash, as the bootstrap names it.
   const content = await (await page.request.get('/api/content')).json();
@@ -122,7 +123,7 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   await openPanel(page, 'saves');
   const city = JSON.parse(readFileSync('tests/fixtures/city-v15.json', 'utf8'));
   const missing = structuredClone(city);
-  missing.requiredPacks.push({ id: 'fixture-x', version: '3', catalogHash: 'a'.repeat(64) });
+  missing.requiredPacks.push({ id: 'fixture-x', version: '3' });
   missing.spatial.entities[0].definition.packId = 'fixture-x';
   const input = page.locator('.save-controls input[type="file"]');
   // Disabled until the panel knows whether loading is available.

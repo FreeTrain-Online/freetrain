@@ -7,17 +7,19 @@
 	<contribution type="road" id="{8DB8AF0F-B615-4BC1-8160-9706FDF6FB6B}">
 		<class name="freetrain.contributions.road.A3RoadContribution" />
 		<style name="street" sidewalk="shoulder" lanes="2" />
-		<name>二車線道路</name>
-		<description>二車線の道路</description>
+		<name>Two-lane road (PC-9801FA)</name>
+		<description>Two-lane road.</description>
 		<picture src="a3road_d.png">
 			<override when="night" src="a3road_n.png" />
 		</picture>
-		<category byid="81"/>
+		<category byid="81" />
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Roads">道路</text>
       <text field="author" source="PC-9801FA">PC-9801FAさん</text>
+      <text contribution="{8DB8AF0F-B615-4BC1-8160-9706FDF6FB6B}" field="name" source="Two-lane road (PC-9801FA)">二車線道路</text>
+      <text contribution="{8DB8AF0F-B615-4BC1-8160-9706FDF6FB6B}" field="description" source="Two-lane road.">二車線の道路</text>
     </locale>
   </localizations>
 </plug-in>

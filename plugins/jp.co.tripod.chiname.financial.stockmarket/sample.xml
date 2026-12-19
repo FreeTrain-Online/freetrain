@@ -1,66 +1,66 @@
-<?xml version="1.0" encoding="Shift_JIS" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!--
-���̃t�@�C����ǂݍ��܂���ɂ�plugin.xml��<data>�^�O�Q�̍Ō�Ɉȉ��̍s��ǉ����܂��B
+このファイルを読み込ませるにはplugin.xmlの<data>タグ群の最後に以下の行を追加します。
 <data file="sample.xml"/>
 -->
 <!-- 
-<business>�^�O�͋Ǝ���`���܂��B
-�L�q��F
-	<business id="000" name="�Ǝ햼">
+<business>タグは業種を定義します。
+記述例：
+	<business id="000" name="業種名">
 		<account fixed="0.25"/>
 		<market scale="10000000" cycle="100" amplitude="5" ex_dependency="5" progressivity="1" />
 		<weight brand="5" marketing="4" quality="3" />
 	</business>
 
-	id�Fcompany�^�O��type��������Q�Ƃ���镶����
-	name�F�Ǝ햼
-	fixed:����K�͂ɑ΂���Œ�o�(0-1)
-	scale�F�s��K��(�~��)�|���Ǝ�Ŕ��グ�𕪔z���܂�
-	cycle�F�Ǝ�ŗL�̌i�C����(��)
-	ampliture�F�Ǝ�ŗL�̌i�C�U��(0-10)
-	ex_dependency�F�i�C�e���x(0-10)�|�S�̂̌i�C�w���ɂ��e���̎󂯈���
-	progressivity�F�ƊE�̐i����(0-10)�|�ƊE�̉h�͐����̌�����
-	brand�F�u�����h�̏d�v��(0-10)�|�����ɂ����ău�����h�͂���߂�e���x
-	marketing�F�̔��͂̏d�v��(0-10)�|�����ɂ����Ĕ̔��͂���߂�e���x
-	quality�F�i���̏d�v��(0-10)�|�����ɂ����Ċ�Ƃ܂��͐��i�̕i������߂�e���x
+	id：companyタグのtype属性から参照される文字列
+	name：業種名
+	fixed:売上規模に対する固定経費率(0-1)
+	scale：市場規模(円貨)－同業種で売上げを分配します
+	cycle：業種固有の景気周期(日)
+	ampliture：業種固有の景気振幅(0-10)
+	ex_dependency：景気影響度(0-10)－全体の景気指数による影響の受け安さ
+	progressivity：業界の進歩性(0-10)－業界の栄枯盛衰の激しさ
+	brand：ブランドの重要性(0-10)－競争においてブランド力が占める影響度
+	marketing：販売力の重要性(0-10)－競争において販売力が占める影響度
+	quality：品質の重要性(0-10)－競争において企業または製品の品質が占める影響度
 -->
 <!--
-<company>�^�O�͏���Ƃ��`���܂��B
-�L�q��F
-	<company id="0000" name="��Ж�" type="000">
+<company>タグは上場企業を定義します。
+記述例：
+	<company id="0000" name="会社名" type="000">
 		<performance capital="10000000" sales="1000000" />
 		<capacity brand="5" marketing="5" quality="5" rationality="5" development="5" />
 		<stock total="100000" share="50000" />
 	</company>
 
-	id�F��ƃR�[�h(���g�p)
-	name�F��Ж�������
-	type�F�����business�^�O���w��id������
-	capital�F���{��(�~��)�|��Ђ̋K�͂�[�I�ɕ\���܂�
-	sales�F���グ(�~��)�|���C�o�������Ȃ��ꍇ�ɓ��B�\�Ȕ��グ
+	id：企業コード(未使用)
+	name：会社名＝銘柄
+	type：特定のbusinessタグを指すid文字列
+	capital：資本金(円貨)－会社の規模を端的に表します
+	sales：売上げ(円貨)－ライバルがいない場合に到達可能な売上げ
 	
-	brand�F�u�����h��(0-10)�|�m���x�A�D���x�A�l�C
-	marketing�F�̔���(0-10)�|�����̔����[�g�A�c�Ɨ͂Ȃ�
-	quality�F�i��(0-10)�|�T�[�r�X�܂��͐��i�̕i��
-	rationality�F�������x(0-10)�|���グ�̉��������v�ɂȂ邩
-				(�������A�ŏI���v�͂�������development������������ꂽ����)
-	development�F���W��(0-10)�|��L�S�\�͂̏㏸���₷��
+	brand：ブランド力(0-10)－知名度、好感度、人気
+	marketing：販売力(0-10)－既得販売ルート、営業力など
+	quality：品質(0-10)－サービスまたは製品の品質
+	rationality：合理化度(0-10)－売上げの何割が利益になるか
+				(ただし、最終利益はここからdevelopment投資分が消費されたもの)
+	development：発展性(0-10)－上記４能力の上昇しやすさ
 	
-	total�F�����s����(��)
-	share�F���Њ��ۗL��(��)�|���i�v�I�ɔ���C�̂Ȃ�����̎��������܂߂�
+	total：総発行株数(株)
+	share：自社株保有数(株)－半永久的に売る気のない株主の持ち分も含める
 -->
 <companies>
-	<company id="9998" name="�T���v�����Y" type="010">
+	<company id="9998" name="サンプル水産" type="010">
 		<performance capital="10000000" sales="1000000" />
 		<capacity brand="5" marketing="5" quality="5" rationality="5" development="5" />
 		<stock total="100000" share="50000" />
 	</company>
-	<business id="999" name="�T���v���Ǝ�">
+	<business id="999" name="サンプル業種">
 		<account fixed="0.25"/>
 		<market scale="10000000" cycle="365" amplitude="5" ex_dependency="5" progressivity="5" />
 		<weight brand="5" marketing="5" quality="5" />
 	</business>
-	<company id="9999" name="�T���v�����" type="999">
+	<company id="9999" name="サンプル企業" type="999">
 		<performance capital="10000000" sales="1000000" />
 		<capacity brand="5" marketing="5" quality="5" rationality="5" development="5" />
 		<stock total="100000" share="50000" />

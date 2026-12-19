@@ -1,3 +1,4 @@
+import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {messages} from '../src/lib/localization.ts';
 import {alignFenceEnd,fenceDefinitions,fenceLayer,fenceName,fencePointerSide,fencePreviewLayers} from '../src/lib/fence-edit.ts';
@@ -11,7 +12,7 @@ import {addCity,cityScene} from './helpers/city-scene.ts';
 import {addRail} from './helpers/station-scene.ts';
 import type {Delta} from '../src/generated/contracts.ts';
 
-const catalog=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+const catalog=bundledCatalog() as RenderCatalog;
 const spring:Variant={season:'spring',night:false};
 const images=new RecipeImageCache(async media=>{
  const source=Object.values(catalog.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;

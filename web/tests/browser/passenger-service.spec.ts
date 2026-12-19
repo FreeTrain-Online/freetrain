@@ -1,3 +1,4 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import {savedMixed} from './browser-helpers.ts';
 import { requireMixedState, required } from './session.ts';
 import { pickStationObject as platformPick } from './station-picking.ts';
@@ -11,7 +12,7 @@ import {fit} from './layout-helpers.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const catalog=bundledCatalog();
 const output=process.env.FREETRAIN_SERVICE_OUTPUT??'tests/fixtures/passenger-service';
 const save=async(p:Page)=>(await p.request.get('/api/saves/download')).body();
 test.use({hasTouch:true,actionTimeout:15000});

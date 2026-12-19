@@ -1,7 +1,7 @@
 """Read presentation-only translations embedded in a plugin manifest."""
 import re
 
-FIELDS = {'title', 'author', 'name', 'group', 'subgroup', 'description'}
+FIELDS = {'title', 'author', 'name', 'group', 'subgroup', 'description', 'company', 'type'}
 LOCALE = re.compile(r'^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$')
 
 
@@ -30,7 +30,7 @@ def read(manifest, owner):
                     raise ValueError(f'{owner}: invalid localization target {contribution}/{field}')
                 node = contributions[contribution]
             else:
-                if field not in ('title', 'author'):
+                if field not in ('title', 'author', 'description'):
                     raise ValueError(f'{owner}: contribution required for {field}')
                 node = manifest
             originals = node.findall(field)

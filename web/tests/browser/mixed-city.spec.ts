@@ -1,3 +1,4 @@
+import { bundledCatalog } from '../helpers/prepared-content.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
 import {canonicalState as state,closePanel,exposeMapPoint,liveMixed,openPanel,ready,savedMixed,setGameSpeed} from './browser-helpers.ts';
@@ -7,7 +8,7 @@ import {panMapBy,projectMapPoint,renderedCamera,renderedTool} from './map-pickin
 import {restartWorldServer,type ObservedSession} from './session.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8')),ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
-const catalog=JSON.parse(readFileSync('public/content/bundled-v2/catalog.json','utf8'));
+const catalog=bundledCatalog();
 const evidence=(name:string)=>`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/${name}.png`;
 
 // Pick one opaque 3x3 sample of the actual recipe frame drawn at a voxel.

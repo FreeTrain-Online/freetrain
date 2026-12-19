@@ -72,7 +72,7 @@ public sealed class FleetProfile
         this.trains = Trains.ToFrozenDictionary(t => t.Binding);
     }
     private bool Matches(ContentBinding b) => b != null && !string.IsNullOrWhiteSpace(b.ContributionId) &&
-        Packs.Contains(new(b.PackId, b.Version, b.CatalogHash));
+        Packs.Contains(new(b.PackId, b.Version));
     public StockTrain Resolve(ContentBinding binding) => trains.TryGetValue(binding, out var t)
         ? t : throw new ArgumentException("Unavailable fleet stock/pack.");
 }

@@ -13,7 +13,7 @@ export function sameIdentity(a:WorldIdentity,b:WorldIdentity):boolean {
   return a.ruleset===b.ruleset&&a.contentVersion===b.contentVersion&&a.requiredPacks.length===b.requiredPacks.length&&
     new Set(a.requiredPacks.map(p=>p.id)).size===a.requiredPacks.length&&
     new Set(b.requiredPacks.map(p=>p.id)).size===b.requiredPacks.length&&
-    a.requiredPacks.every(pack=>b.requiredPacks.some(p=>p.id===pack.id&&p.version===pack.version&&p.catalogHash===pack.catalogHash));
+    a.requiredPacks.every(pack=>b.requiredPacks.some(p=>p.id===pack.id&&p.version===pack.version));
 }
 // The server selects the whole exact profile. A browser never combines packs or
 // accepts a contribution merely because another installed pack uses the same ID.

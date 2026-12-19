@@ -4,8 +4,8 @@
 	<author>C477@2-ryome</author>
 	<homepage>http://www.rocket.ne.jp/~nao/</homepage>
 	<contribution type="dockingContent" id="{8254AA45-A93B-4989-C477-3D3BD31F7A8D}">
-		<name>借入金・預金一覧</name>
-		<menu name="借入金・預金一覧" location="view" />
+		<name>Loans and deposits</name>
+		<menu name="Loans and deposits" location="view" />
 		<class name="freetrain.views.bank.BankbookWindow" codebase="bin/Bank.dll" />
 	</contribution>
 	<contribution type="menu" id="{AD26D946-C86C-4904-C477-C79CDAAADBD6}">
@@ -20,6 +20,7 @@
     <locale lang="ja">
       <text field="title" source="Banking Module">銀行モジュール</text>
       <text field="author" source="C477@2-ryome">C477@2両目</text>
+      <text contribution="{8254AA45-A93B-4989-C477-3D3BD31F7A8D}" field="name" source="Loans and deposits">借入金・預金一覧</text>
     </locale>
   </localizations>
 </plug-in>

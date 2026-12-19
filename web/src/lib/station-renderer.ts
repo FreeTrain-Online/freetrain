@@ -5,7 +5,8 @@ import type {RailwayTarget} from './railway-renderer.ts';
 import type {ReadState} from './session-client.ts';
 import {WorldSpace,offset,type Point} from './map-geometry.ts';
 import {instantiate,variantKey,type Layer,type RenderCatalog,type Variant} from './content-recipes.ts';
-import profile from '../generated/station-profile.json' with {type:'json'};
+import {bundledProfiles} from './content-profiles.ts';
+const profile = bundledProfiles.stationProfile;
 
 export interface StationTarget {kind:'station';id:string;position:Position;definition:Definition}
 export type StationOperation={target:StationTarget|RailwayTarget;layer:Layer;widePlatformAxis?:'x'|'y'}|{target:StationTarget;points:Point[];color:string};

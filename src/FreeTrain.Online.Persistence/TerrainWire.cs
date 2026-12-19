@@ -151,6 +151,6 @@ public static class TerrainWire
         return new(epoch, state.Revision, state.Clock.Time.AbsoluteMinute, state.Paused, 0,
             new(w.Space.HorizontalSize, w.Space.VerticalSize, w.Space.Levels, "hv"), [], [], [], [],
             TerrainProfile.Ruleset, TerrainProfile.ContentVersion,
-            w.Profile.Packs.Select(p => new RequiredPackRead(p.Id, p.Version, p.CatalogHash)).ToArray(), []);
+            w.Profile.Packs.Select(p => new RequiredPackRead(p.Id, p.Version)).ToArray(), []);
     }
 }

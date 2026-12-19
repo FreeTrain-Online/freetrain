@@ -1,3 +1,4 @@
+import { bundledProfilesData } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {controllerUsages,controllerCopyName,validControllerName} from '../src/lib/fleet-controllers.ts';
 import {effectiveFleetController} from '../src/lib/fleet-state.ts';
@@ -77,7 +78,7 @@ Deno.test('advanced edits carry one bounded rule with exact revisions and cannot
 });
 Deno.test('advanced snapshots reject invalid rule context and unchanged-revision edits before reveal',async()=>{
  const {validFleet,validFleetSuccessor}=await import('../src/lib/fleet-state.ts');
- const profile=(await import('../src/generated/fleet-profile.json',{with:{type:'json'}})).default;
+ const profile=bundledProfilesData().fleetProfile;
  const read=await scene(),f=read.mixed!.fleet!,p=profile.providers.find(p=>p.kind==='timetable')!;
  const controller={id:'1000',revision:'0',name:'Rules',kind:'timetable' as const,provider:p.binding,
   harbors:[{location:{x:22,y:20,z:2},kind:'advanced' as const,minutes:0,reverse:false,rules:[blankFleetRule(false)]}]};

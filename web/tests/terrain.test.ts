@@ -50,7 +50,7 @@ Deno.test('terrain deltas reject mixed graphs, stale epochs, pack drift, duplica
 Deno.test('terrain snapshot validator rejects mismatched payloads, footprints, definitions, ownership and water',async()=>{
   const original=await read();
   const changes:((s:Snapshot)=>void)[]=[
-    s=>{delete s.terrain;},s=>{delete s.entities;},s=>{s.map.width=2049;},s=>{s.requiredPacks[0].catalogHash='0'.repeat(64);},
+    s=>{delete s.terrain;},s=>{delete s.entities;},s=>{s.map.width=2049;},s=>{s.requiredPacks[0].version='999';},
     s=>{s.terrain!.cells.pop();},s=>{s.terrain!.cells[0].surface='natural';},s=>{s.terrain!.waterLevel=6;},
     s=>{s.terrain!.occupants.pop();},s=>{s.terrain!.occupants[1].ne=5;},s=>{s.terrain!.occupants[1].forest!.trees[0].sprite=99;},
     s=>{s.terrain!.occupants[1].forest!.definition.packId='optional';},s=>{s.terrain!.nextEntityId='2';},

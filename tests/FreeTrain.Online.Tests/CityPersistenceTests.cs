@@ -298,7 +298,7 @@ public class CityPersistenceTests
             world.Voxels.Add(new(p,id,RailwayVoxelKind.Traffic,new(Road:new(City.Roads[0].Reference,CityRoadDefinition.Edges(10))))),world.Slopes);
         var next=state.Successor(state.Revision,new(changed),state.ConstructionMode);
         var bytes=SaveCodec.Write(next);Assert.Equal(bytes,SaveCodec.Write(Read(bytes)));
-        var node=JsonNode.Parse(bytes)!;node["requiredPacks"]![0]!["catalogHash"]=new string('0',64);
+        var node=JsonNode.Parse(bytes)!;node["requiredPacks"]![0]!["version"]="999";
         Assert.Throws<InvalidDataException>(()=>Read(System.Text.Encoding.UTF8.GetBytes(node.ToJsonString())));
         node=JsonNode.Parse(bytes)!;node["mixed"]!.AsObject().Remove("city");
         Assert.Throws<InvalidDataException>(()=>Read(System.Text.Encoding.UTF8.GetBytes(node.ToJsonString())));
@@ -342,15 +342,15 @@ public class CityPersistenceTests
     [Fact]
     public void Generated_client_city_profile_matches_every_server_definition_population_and_half_selector()
     {
-        using var doc=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Spatial/city-profile.json")));
-        var root=doc.RootElement;
+        using var doc=JsonDocument.Parse(File.ReadAllBytes(PreparedContentCatalog.BundledPack.ProfilesPath));
+        var root=doc.RootElement.GetProperty("cityProfile");
         static DefinitionReference Reference(JsonElement row)=>new(row.GetProperty("packId").GetString()!,row.GetProperty("contributionId").GetString()!,row.GetProperty("recipeId").GetString()!);
         static PopulationRead? PopulationRead(Population? p)=>p==null ? null : new(p.Kind,p.Base,p.Factor,p.Entering,
             (p.Children.IsDefault?[]:p.Children).Select(c=>PopulationRead(c)!).ToArray(),(p.Tables.IsDefault?[]:p.Tables).Select(t=>t.ToArray()).ToArray());
         static void Population(JsonElement row,Population? p)=>Assert.True(JsonNode.DeepEquals(JsonNode.Parse(row.GetProperty("population").GetRawText()),
             JsonSerializer.SerializeToNode(PopulationRead(p),WireJson.CreateOptions())));
         Assert.Equal(City.PropertyDefinition,Reference(root.GetProperty("propertyDefinition")));Assert.Equal(City.FenceHostDefinition,Reference(root.GetProperty("fenceHostDefinition")));
-        Assert.Equal(City.Packs.Select(p=>new RequiredPackRead(p.Id,p.Version,p.CatalogHash)),root.GetProperty("requiredPacks").Deserialize<RequiredPackRead[]>(WireJson.CreateOptions())!);
+        Assert.Equal(City.Packs.Select(p=>new RequiredPackRead(p.Id,p.Version)),root.GetProperty("requiredPacks").Deserialize<RequiredPackRead[]>(WireJson.CreateOptions())!);
         var structures=root.GetProperty("structures").EnumerateArray().ToArray();Assert.Equal(City.Structures.Length,structures.Length);
         foreach(var row in structures)
         {

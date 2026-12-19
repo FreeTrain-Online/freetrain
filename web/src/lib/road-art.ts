@@ -22,10 +22,13 @@ export function roadStyle(definition: Definition) {
 
 export function roadStyleMetadata(catalog: RenderCatalog, definition: Definition) {
   const declaration = catalog.contributions?.find(d => d.id === definition.contributionId && d.type === 'road');
-  const style = declaration?.declaration.children.find(child => child.tag === 'style')?.attributes;
-  if (catalog.packId !== definition.packId || !roadStyle(definition) || style?.name !== 'street' ||
-      style.sidewalk !== 'shoulder' || !['1', '2'].includes(style.lanes)) throw new Error('Road style metadata unavailable');
-  return { lanes: Number(style.lanes) };
+  const styleAttr = declaration?.declaration?.children.find(child => child.tag === 'style')?.attributes;
+  const styleName = declaration?.style ?? styleAttr?.name;
+  const sidewalk = declaration?.sidewalk ?? styleAttr?.sidewalk;
+  const lanes = declaration?.lanes ?? (styleAttr?.lanes !== undefined ? Number(styleAttr.lanes) : undefined);
+  if (catalog.packId !== definition.packId || !roadStyle(definition) || styleName !== 'street' ||
+      sidewalk !== 'shoulder' || (lanes !== 1 && lanes !== 2)) throw new Error('Road style metadata unavailable');
+  return { lanes };
 }
 
 // Traffic stores eight heading bits; RoadPattern's sprite index packs the four cardinal bits.

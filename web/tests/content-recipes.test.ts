@@ -1,11 +1,12 @@
+import { bundledCatalog, bundledProfilesData } from './helpers/prepared-content.ts';
 import { RecipeImageCache, RasterCache, instantiate, traversal, composeTrain, validateCatalog, halfBlend, missingArtRecipes, placeholderColor, type RenderCatalog, type Recipe } from '../src/lib/content-recipes.ts';
 import { MediaLoadError, missingAssets } from '../src/lib/missing-assets.ts';
 import { objectOrigin } from '../src/lib/object-provenance.ts';
 import { catalogItems } from '../src/lib/building-catalog.ts';
-import stationaryTypes from '../src/generated/stationary-types.json' with { type: 'json' };
+const stationaryTypes = bundledProfilesData().stationaryTypes;
 const assert=(value:unknown,message='Assertion failed')=>{if(!value)throw new Error(message);};
 const equal=(a:unknown,b:unknown)=>assert(JSON.stringify(a)===JSON.stringify(b),JSON.stringify([a,b]));
-const c=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
+const c=bundledCatalog() as RenderCatalog;
 const byHandler=(handler:string)=>c.renderRecipes.find(r=>r.handler===handler)!;
 Deno.test('catalog groups all 54 exact variants without merging plugins, heights or prices across locales',()=>{
   const en=catalogItems('stationary','en',c),ja=catalogItems('stationary','ja',c);

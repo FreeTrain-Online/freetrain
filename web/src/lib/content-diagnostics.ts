@@ -1,16 +1,17 @@
 // P9-13: installed content, About and save-content diagnostics (PluginListDialog, AboutDialog,
 // MAN-A21/O10/O15, P9-D006). Pure data helpers; the dialogs render them.
-import manifests from '../generated/plugin-manifests.json' with { type: 'json' };
+import { bundledProfiles } from './content-profiles.ts';
+const manifests = bundledProfiles.pluginManifests;
 import canonical from '../../../prototype/protocol/canonical-profile.json' with { type: 'json' };
 import prototype from '../../../prototype/protocol/prototype-profile.json' with { type: 'json' };
-import terrain from '../generated/terrain-profile.json' with { type: 'json' };
-import railway from '../generated/railway-profile.json' with { type: 'json' };
+const terrain = bundledProfiles.terrainProfile;
+const railway = bundledProfiles.railwayProfile;
 import { pluginText } from './plugin-localization.ts';
 import { sha256 } from './content-recipes.ts';
 import type { RenderCatalog } from './content-recipes.ts';
 import type { PluginPack } from './optional-content.ts';
 
-export interface Pack { id: string; version: string; catalogHash: string }
+export interface Pack { id: string; version: string }
 
 // ---- Installed plugins (PluginListDialog) -------------------------------------------------
 // ExAV's columns: 名前, 製作者, Ver., 連絡先, プラグイン名, プラグインディレクトリ. The directory becomes
@@ -94,10 +95,10 @@ export interface AboutIdentity {
   app: string; build: string; protocol: number; saveFormat: number;
   ruleset?: string; contentVersion?: string; requiredPacks?: readonly Pack[];
   // Without packs (the connect dialog, before any world), About shows only the build and bundled content lines.
-  contentSet?: string; packs?: readonly Pick<PluginPack, 'id' | 'version' | 'catalogHash'>[];
+  contentSet?: string; packs?: readonly Pick<PluginPack, 'id' | 'version'>[];
 }
 export interface AboutLabels { build: string; protocol: string; saveFormat: string; worldRules: string; requiredContent: string; bundledContent: string; optionalContent: string; contentSet: string; none: string }
-const packLine = (p: Pack) => `${p.id} ${p.version} (${p.catalogHash})`;
+const packLine = (p: Pack) => `${p.id} ${p.version}`;
 /** About's identity lines: build, protocol, save format and catalog identity. */
 export function aboutLines(identity: AboutIdentity, labels: AboutLabels): [string, string][] {
   const bundled: [string, string] = [labels.bundledContent, `${packLine(bundledIdentity)} · ExAV ${manifests.engineVersion} @ ${manifests.sourceRevision.slice(0, 7)}`];
@@ -118,7 +119,7 @@ export function aboutLines(identity: AboutIdentity, labels: AboutLabels): [strin
 // Nothing is imported or converted and the current world is unchanged.
 export interface SaveIdentity { saveVersion?: number; ruleset?: string; contentVersion?: string; requiredPacks?: Pack[] }
 const HEAD_BYTES = 64 * 1024;
-const validPack = (p: unknown): p is Pack => !!p && typeof p === 'object' && ['id', 'version', 'catalogHash'].every(k => typeof (p as Record<string, unknown>)[k] === 'string');
+const validPack = (p: unknown): p is Pack => !!p && typeof p === 'object' && ['id', 'version'].every(k => typeof (p as Record<string, unknown>)[k] === 'string');
 /** Saves start with saveVersion, ruleset, contentVersion and requiredPacks (SaveCodec.Document), so the
  * file's head is enough; a file whose head names none of them is not diagnosed. */
 export async function readSaveIdentity(file: Blob): Promise<SaveIdentity | undefined> {
@@ -134,7 +135,7 @@ export async function readSaveIdentity(file: Blob): Promise<SaveIdentity | undef
     const open = head.indexOf('[', start), close = head.indexOf(']', open);
     try {
       const packs: unknown = close > open ? JSON.parse(head.slice(open, close + 1)) : undefined;
-      if (Array.isArray(packs) && packs.length <= 64 && packs.every(validPack)) requiredPacks = packs.map(({ id, version, catalogHash }) => ({ id, version, catalogHash }));
+      if (Array.isArray(packs) && packs.length <= 64 && packs.every(validPack)) requiredPacks = packs.map(({ id, version }) => ({ id, version }));
     } catch { /* not a readable list */ }
   }
   const identity: SaveIdentity = { saveVersion: version === undefined ? undefined : Number(version), ruleset: text('ruleset'), contentVersion: text('contentVersion'), requiredPacks };
@@ -142,11 +143,11 @@ export async function readSaveIdentity(file: Blob): Promise<SaveIdentity | undef
 }
 // The world rules and packs a server of this build accepts: the four profiles and the enabled optional packs.
 export const supportedProfiles = [canonical, prototype, terrain, railway].map(p => ({ ruleset: p.ruleset, contentVersion: p.contentVersion, requiredPacks: p.requiredPacks as Pack[] }));
-export function installedPacks(enabled: readonly Pick<PluginPack, 'id' | 'version' | 'catalogHash'>[]): Pack[] {
-  const all = [...supportedProfiles.flatMap(p => p.requiredPacks), ...enabled.map(({ id, version, catalogHash }) => ({ id, version, catalogHash }))];
-  return all.filter((p, i) => all.findIndex(q => q.id === p.id && q.version === p.version && q.catalogHash === p.catalogHash) === i);
+export function installedPacks(enabled: readonly Pick<PluginPack, 'id' | 'version'>[]): Pack[] {
+  const all = [...supportedProfiles.flatMap(p => p.requiredPacks), ...enabled.map(({ id, version }) => ({ id, version }))];
+  return all.filter((p, i) => all.findIndex(q => q.id === p.id && q.version === p.version) === i);
 }
-export type PackStatus = 'installed' | 'otherVersion' | 'otherCatalog' | 'missing';
+export type PackStatus = 'installed' | 'otherVersion' | 'missing';
 export interface SaveDiagnosis {
   format: 'current' | 'older' | 'newer' | 'unknown';
   rules: 'supported' | 'unsupported' | 'unknown';
@@ -159,8 +160,8 @@ export function diagnoseSave(identity: SaveIdentity, installed: readonly Pack[],
     : supportedProfiles.some(p => p.ruleset === identity.ruleset && p.contentVersion === identity.contentVersion) ? 'supported' : 'unsupported';
   const packs = (identity.requiredPacks ?? []).map(pack => {
     const same = installed.filter(p => p.id === pack.id);
-    const status: PackStatus = same.some(p => p.version === pack.version && p.catalogHash === pack.catalogHash) ? 'installed'
-      : !same.length ? 'missing' : same.some(p => p.version === pack.version) ? 'otherCatalog' : 'otherVersion';
+    const status: PackStatus = same.some(p => p.version === pack.version) ? 'installed'
+      : !same.length ? 'missing' : 'otherVersion';
     return { pack, status, installed: same };
   });
   const verdict = format === 'older' || format === 'newer' ? 'format' : rules === 'unsupported' ? 'rules'

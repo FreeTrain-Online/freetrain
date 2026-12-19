@@ -9,7 +9,7 @@ Deno.test('purchase artwork keeps one leading cab and the selected total vehicle
     const cars=formationPreviewCars(stock,3);
     assertEquals(cars.length,3);
     assertEquals(cars[1],cars[2]);
-    if(['雷鳥','こまち'].includes(stock.name)){
+    if(['Raicho','Komachi'].includes(stock.name)){
       assert.ok(cars[0].endsWith('-h'));
       assert.ok(cars.slice(1).every(id=>id.endsWith('-m')));
     }
@@ -20,7 +20,7 @@ Deno.test('stock catalog retains six exact identities, source labels and permitt
   assertEquals(stocks.length,6);
   assertEquals(permittedLengths([1,2,3,5,7,8]),'1–3, 5, 7–8');
   assertEquals(new Set(stocks.map(s=>s.id)).size,6);
-  const raicho=stocks.find(s=>s.name==='雷鳥')!;
+  const raicho=stocks.find(s=>s.name==='Raicho')!;
   assertEquals(stockText(raicho,'name','en'),'Raicho');assertEquals(stockText(raicho,'name','ja'),'雷鳥');
   assertEquals(stockText(raicho,'company','en'),'JR East');
   assertEquals(stockText({...raicho,name:'changed'},'name','en'),'changed');
