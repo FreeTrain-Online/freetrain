@@ -146,6 +146,7 @@ Deno.test('menu pages and icons match the source dialogs they replace', () => {
   same(['menuItem_TrainPlacement', 'menuItem_TrainTrading', '{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}'].map(entry), ['owned', 'purchase', 'controllers'], '車両');
   same(menuItem('plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs')?.icon, 'bank', 'bank icon (P9-D018)');
   same(menuItem('plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs')?.icon, 'securities', 'securities icon (P9-D018)');
+  same(menuItem('port:stations')?.icon, 'station-list', 'Station list icon');
 });
 
 Deno.test('Ctrl+Q and Ctrl+M are the only shortcuts, as in ExAV', () => {

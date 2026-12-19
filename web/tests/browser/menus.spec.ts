@@ -122,9 +122,13 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
   // Ctrl+M has no item since View → Map went (P9-03-A14).
   await openMenu(page,'view');
   await expect(menu(page).locator('button[aria-keyshortcuts]')).toHaveCount(0);
-  // P9-D018: the source bank/securities bitmaps load after their labels.
+  // The Station list, bank and securities icons load after their labels.
   // Trailing, so every label keeps the same start edge.
-  for(const [source,width,height] of [['plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs',32,24],['plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs',64,16]] as const){
+  for(const [source,width,height] of [
+   ['port:stations',32,24],
+   ['plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs',32,24],
+   ['plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs',64,16],
+  ] as const){
    const icon=item(page,source).locator('img.menu-icon');
    await expect(icon).toHaveAttribute('alt','');
    expect(await icon.evaluate(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth)).toBe(width);

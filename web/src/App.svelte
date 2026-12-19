@@ -85,8 +85,6 @@
   import ToolIcon from './ToolIcon.svelte';
   import { participantLabel } from './lib/participants.ts';
   const icon = '/assets/ui/about-freetrain-ol.png';
-  // P9-D018: ExAV embeds these plugin bitmaps but never shows them (P9-F012).
-  const bankIcon = '/assets/ui/menu-bank.png', securitiesIcon = '/assets/ui/menu-securities.png';
   const audio = createBrowserAudio(undefined, undefined, event => !!map?.departureVisible(event.location));
   // P9-09 (P9-D010, OWNER-SOUND-SWITCH-2026-12-08): one local sound-effect switch, default on, for the three
   // ExAV effects and the departure bells. Output starts at the first click or key press with the switch on
@@ -714,7 +712,12 @@
                 aria-expanded={primaryMenuItem(item) && target.kind === 'panel' ? (target.panel === 'catalog' && reference ? catalogOpen && !panel : panel === target.panel) : undefined}
                 aria-controls={target.kind === 'panel' ? (target.panel === 'catalog' && reference ? 'building-catalog' : 'primary-panel') : undefined}
                 onclick={event => chooseMenu(item, event.currentTarget)}>
-<span class="menu-label">{text[item.labelKey]}</span>{#if item.icon}<img class="menu-icon" class:menu-banner={item.icon === 'securities'} src={item.icon === 'bank' ? bankIcon : securitiesIcon} alt="" width={item.icon === 'bank' ? 24 : 64} height={item.icon === 'bank' ? 24 : 16}/>{/if}{#if item.shortcut}<kbd aria-hidden="true">{item.shortcut === 'Control+Q' ? 'Ctrl+Q' : 'Ctrl+M'}</kbd>{/if}
+                <span class="menu-label">{text[item.labelKey]}</span>
+                {#if item.icon}
+                  {@const banner = item.icon === 'securities'}
+                  <img class="menu-icon" class:menu-banner={banner} src={`/assets/ui/menu-${item.icon}.png`} alt="" width={banner ? 64 : 24} height={banner ? 16 : 24}/>
+                {/if}
+                {#if item.shortcut}<kbd aria-hidden="true">{item.shortcut === 'Control+Q' ? 'Ctrl+Q' : 'Ctrl+M'}</kbd>{/if}
               </button>
             {/if}
           {/each}

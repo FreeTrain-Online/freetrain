@@ -16,8 +16,8 @@ Authority remains stable ExAV `883cf7d81cf49db25ff38cd3a25d0f140afe31a0`:
 `core/controllers/rail/StationInformationWindow.cs`, `core/world/rail/Station.cs`,
 `YardRailRoad.cs`, the station controller handlers and the manifest-registered
 `plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/src/StationList.cs`.
-The actual docking contribution maps to the browser Game menu/panel registry;
-the spare unregistered StationListPlugIn class is not the runtime route.
+ExAV opens its window through the registered docking contribution. FreeTrain Online
+opens its built-in Station list panel from View and uses the original PNG as the menu icon.
 See the [source contract](web-parity-station-contract.md),
 [independent fixtures](web-parity-station-fixtures.md),
 [statistics](web-parity-station-statistics.md) and

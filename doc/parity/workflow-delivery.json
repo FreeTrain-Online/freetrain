@@ -164,7 +164,7 @@
               "fixtureText": "建物類別一覧"
             },
             {
-              "source": "{6DC3BD54-6282-4522-A157-C4E15FFF21CE}",
+              "source": "port:stations",
               "fixtureText": "駅一覧"
             },
             {

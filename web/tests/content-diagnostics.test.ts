@@ -41,16 +41,14 @@ Deno.test('column sorting follows ListViewItemComparer: same column flips, anoth
   same(sortPlugins(list, { column: 'version', descending: false }, 'en').map(r => r.version), ['', '', '1.0', '2'], 'empty versions first');
 });
 
-Deno.test('the bundled set lists its 44 selected plugins and the original car set with manifest homepage, version and dependencies; none are excluded', () => {
+Deno.test('the bundled set lists its 43 ExAV plugins and the FreeTrain Online car plugin with manifest metadata', () => {
   const en = bundledPluginRows(catalog, 'en'), ja = bundledPluginRows(catalog, 'ja');
   same(en.map(r => r.id), catalog.pluginOrder, 'load order');
-  // 44 pinned ExAV plugins (lib.generic, financial.bank, financial.stockmarket, Mountain2, chiname.lib, lib.halfvoxel, land.bulldoze, tc.manual, tools.lvinspect and tools.terrainloader retired into core; music.a4mem and tools.dbgwnd retired) plus the port-original road-car set (STRETCH-ROAD-CARS).
-  same(en.length, 45, 'selected plugins');
+  same(en.length, 44, 'selected plugins');
   const by = (list: PluginRow[], id: string) => list.find(r => r.id === id) ?? fail('missing ' + id);
   same([by(ja, 'SpeedLimit').title, by(en, 'SpeedLimit').title], ['速度制限モジュール', 'Speed Limit Module'], 'title overlay');
   same([by(ja, 'online.freetrain.road.cars').title, by(en, 'online.freetrain.road.cars').title], ['自動車', 'Cars'], 'original plugin title');
-  same(by(en, 'jp.sourceforge.freetrain-exav.plugin.tools.stationlist').version, '1.0.0.0', 'the only declared version');
-  same(en.filter(r => r.version).length, 1, 'other versions empty, as Plugin.cs');
+  same(en.filter(r => r.version).length, 0, 'no declared versions');
   same(by(ja, 'org.kohsuke.freetrain.road.dh').homepage, 'Offline', 'homepage text as declared');
   same(by(ja, 'org.kohsuke.freetrain.music').author, '', 'root <author> only, never a contribution\'s');
   if (en.some(r => r.id === 'jp.co.tripod.chiname.lib.generic')) fail('Retired generic plugin listed');
@@ -113,7 +111,7 @@ Deno.test('attribution matches the recorded lineage and consolidated plugin noti
   same(lineage, record.lineage, 'About lineage');
   same(lineage.map(l => lineageIcons[l.product]), ['/assets/ui/about-freetrain.png', '/assets/ui/about-freetrain-ex.png', '/assets/ui/about-freetrain-exav.png'], 'lineage icons');
   for (const icon of [...Object.values(lineageIcons), portIcon]) Deno.statSync(new URL('web/public' + icon, root));
-  const license = read('web/src/LicenseDialog.svelte'), readme = read('plugins/README.md');
+  const license = read('web/src/LicenseDialog.svelte'), readme = read('plugins/README.md').replace(/\s+/g, ' ');
   // The lineage holders are credited in the consolidated plugin README.
   const squash = (s: string) => s.replace(/[ -]/g, '').toLowerCase();
   for (const [year, holder] of [['2005', 'C477'], ['2008', 'FreeTrainEx-Aver Project']]) {

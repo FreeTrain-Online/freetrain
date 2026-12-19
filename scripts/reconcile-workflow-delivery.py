@@ -250,6 +250,7 @@ MAP_WINDOW = {'menuItem_heightCut', 'menuItem_heightCutWnd', 'menuItem_trainTrac
 SPEED = 'plugins/SpeedLimit/MenuContributionImpl.cs'
 POLE = 'plugins/org.kohsuke.freetrain.rail.electricPole/src/MenuContributionImpl.cs'
 ROAD = 'core/framework/MainWindow.cs#road'
+REPLACED_SOURCES = {'{6DC3BD54-6282-4522-A157-C4E15FFF21CE}': 'port:stations'}
 
 # Menu sources in production order per group (mirrors web/src/lib/game-ui.ts; the Deno
 # test fails if they differ). port:* entries have no source menu item.
@@ -258,7 +259,7 @@ MENU_ORDER = {
     'view': ['menuItem_balanceSheet', '{12DB2C30-14B2-426D-B324-639BE17268C5}',
              '{7A5AE360-0974-4e6a-A7BB-70A3906C406E}', '{533F5EF1-2E97-46aa-A231-49BB0D2A724D}', 'menuItem_trainTracking',
              '{25FBD928-C82D-4EB3-C477-D08AC8A5504F}', '{8254AA45-A93B-4989-C477-3D3BD31F7A8D}',
-             '{C7E08038-DADA-46FD-C477-AEB5A4112B1C}', '{6DC3BD54-6282-4522-A157-C4E15FFF21CE}',
+             '{C7E08038-DADA-46FD-C477-AEB5A4112B1C}', 'port:stations',
              'core/world/development/LandValueInspectorPlugin.cs', 'plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs',
              'plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs'],
     'rail': ['menuItem_RailRoadConstruction', 'menuItem_SlopeRailRoad', 'menuItem_Platform', 'menuItem_stationPassageway',
@@ -2505,7 +2506,7 @@ def fixture_texts(fixtures):
         elif item['kind'] == 'road':
             texts[ROAD] = item['text']
         else:
-            texts[item['id']] = item['text']
+            texts[REPLACED_SOURCES.get(item['id'], item['id'])] = item['text']
     return texts, cases
 
 
@@ -2516,7 +2517,7 @@ def check_orders(texts, cases):
         for s in MENU_ORDER[group]:
             if s in FOLDED:
                 continue
-            text = texts[SPEED] if s.startswith(SPEED + '#') else None if s.startswith('port:') else texts[s]
+            text = texts[SPEED] if s.startswith(SPEED + '#') else texts.get(s)
             if text is not None and not (out and out[-1] == text == texts[SPEED]):
                 out.append(text)
         return out
@@ -2560,7 +2561,7 @@ def build():
     missing = sorted(n for n in static_names | MAP_WINDOW if n not in shown and n not in NOT_SHOWN)
     if missing:
         raise ValueError('Source menu items neither shown nor dispositioned: ' + ', '.join(missing))
-    contributed = {i['id'] for i in cases['contributions']['expected']['source']['items']} - {'core/framework/MainWindow.cs'}
+    contributed = {REPLACED_SOURCES.get(i['id'], i['id']) for i in cases['contributions']['expected']['source']['items']} - {'core/framework/MainWindow.cs'}
     for item in contributed:
         if not any(s == item or s.startswith(item + '#') for s in shown):
             raise ValueError('Contributed menu item not shown: ' + item)

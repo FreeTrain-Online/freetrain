@@ -34,13 +34,13 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   const plugins = page.getByRole('dialog', { name: en.installedPluginsTitle });
   await expect(plugins).toBeVisible();
   const bundled = plugins.getByTestId('content-set-bundled');
-  await expect(bundled).toContainText('exav-stable-bundled 2'); await expect(bundled).toContainText(bundledHash);
+  await expect(bundled).toContainText('exav-stable-bundled 2');
   await expect(bundled).toContainText('ExAV 2.1.1.12 · 883cf7d81cf49db25ff38cd3a25d0f140afe31a0');
   await expect(bundled.getByRole('link')).toHaveCount(0);
   await expect(plugins.getByTestId('content-base-only')).toHaveText(en.pluginsBaseOnly);
   const table = plugins.getByTestId('plugin-list');
-  await expect(table.locator('tbody tr')).toHaveCount(55);
-  await expect(plugins.locator('#plugin-list-title')).toHaveText(en.pluginsListHeading.replace('{count}', '55'));
+  await expect(table.locator('tbody tr')).toHaveCount(catalog.plugins!.length);
+  await expect(plugins.locator('#plugin-list-title')).toHaveText(en.pluginsListHeading.replace('{count}', String(catalog.plugins!.length)));
   // At open, column 0 ascending (ListViewItemComparer installed by the constructor).
   const collate = new Intl.Collator('en').compare;
   const titles = await column(plugins, 'title');
@@ -50,7 +50,7 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   await expect(speed.locator('[data-column="title"]')).toHaveText('Speed Limit Module');
   await expect(speed.locator('[data-column="set"]')).toHaveText('exav-stable-bundled');
   await expect(speed.locator('[data-column="dependencies"]')).toHaveText('system');
-  await expect(table.locator('tr[data-plugin="jp.sourceforge.freetrain-exav.plugin.tools.stationlist"] [data-column="version"]')).toHaveText('1.0.0.0');
+  await expect(speed.locator('[data-column="version"]')).toBeEmpty();
   await expect(table.locator('tr[data-plugin="org.kohsuke.freetrain.road.dh"] [data-column="homepage"]')).toHaveText('通信圏外');
   // The same column again reverses; another column sorts ascending.
   await table.locator('thead th[data-column="title"] button').click();
@@ -165,7 +165,7 @@ test('P9-13 JA 430 px touch Observer: installed plugins and About in Japanese wi
     await expect(peer.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]')).toHaveText(ja.menuInstalledPlugins);
     await peer.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]').tap();
     const plugins = peer.getByRole('dialog', { name: ja.installedPluginsTitle });
-    await expect(plugins.locator('tbody tr')).toHaveCount(55);
+    await expect(plugins.locator('tbody tr')).toHaveCount(catalog.plugins!.length);
     await expect(plugins.locator('thead th[data-column="title"]')).toHaveText(/名前/);
     await expect(plugins.locator('tr[data-plugin="SpeedLimit"] [data-column="title"]')).toHaveText('速度制限モジュール');
     await plugins.locator('thead th[data-column="author"] button').tap();

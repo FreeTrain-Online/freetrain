@@ -120,7 +120,6 @@ public static class PluginXmlParser
         "freetrain.world.subsidiaries.MarketWindow",
         "freetrain.controllers.rail.TrainControllerDialog",
         "freetrain.controllers.rail.TrainInformationWindow",
-        "freetrain.views.StationList",
         "freetrain.tools.capture.MenuContributionImpl",
         "freetrain.contributions.structs.GenericStructureContribution",
         "freetrain.world.structs.hv.HalfVoxelContribution",
