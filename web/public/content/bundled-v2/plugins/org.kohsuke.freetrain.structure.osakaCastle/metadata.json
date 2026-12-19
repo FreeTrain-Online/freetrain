@@ -19,26 +19,29 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.osakaCastle/osaka_castle.bmp",
       "sourceSha256": "11f03ea2ba3c1d33d153e498a21114f15f8cc4479f91e602d6a7ad331cf361e9",
-      "sha256": "11f03ea2ba3c1d33d153e498a21114f15f8cc4479f91e602d6a7ad331cf361e9",
-      "bytes": 33848,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "e852a32ca6f3a3318417191f6ea85023d790e49ed44ea9518037964953bd238d",
+      "bytes": 4436,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.osakaCastle/osaka_castle.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.osakaCastle/osaka_castle_n.bmp",
       "sourceSha256": "826f6052d03f839f44d8bdb70a6ede26db6ba2466f70df71fdb05d2874936ebe",
-      "sha256": "826f6052d03f839f44d8bdb70a6ede26db6ba2466f70df71fdb05d2874936ebe",
-      "bytes": 33848,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "60999e16e10004facc5b1b5c4fd2ccba15f08953303a6c30b4170eb6a405ea75",
+      "bytes": 9612,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.osakaCastle/osaka_castle_n.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.osakaCastle/plugin.xml",
       "sourceSha256": "68b6a2d7f209122ce6b00c4654a2681af70af66ad15864f5264d563d5fb8d53c",
-      "sha256": "8b8c0bc8953ae23babd75be4a349c0dfccb189d7c84d556852c91e3907f32f79",
-      "bytes": 1821,
+      "sha256": "303b95d4d3b67eca70e0f394d0d6400d2ef3dddfc06cc3bde8403e89877ff84a",
+      "bytes": 1788,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "ec725aa2591826565867cc0f76c95a74724dc533a0decec9a20b6f17205544e4"
+      "expandedSha256": "303b95d4d3b67eca70e0f394d0d6400d2ef3dddfc06cc3bde8403e89877ff84a",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.osakaCastle/plugin.xml"
     }
   ],
   "contributions": [

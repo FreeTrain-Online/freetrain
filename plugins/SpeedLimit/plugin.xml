@@ -8,22 +8,22 @@
 	
 	
 	<contribution type="picture" id="{CFC7C99B-4EDE-493B-9DD1-268633902901}">
-		<picture src="LowSpeedIcon.bmp">
-			<override when="night" src="LowSpeedIcon.bmp" />
+		<picture src="LowSpeedIcon.png">
+			<override when="night" src="LowSpeedIcon.png" />
 		</picture>		
 	</contribution>
 
 	
 	<contribution type="picture" id="{CFC7C99B-4EDE-493B-9DD1-268633902902}">
-		<picture src="MediumSpeedIcon.bmp">
-			<override when="night" src="MediumSpeedIcon.bmp" />
+		<picture src="MediumSpeedIcon.png">
+			<override when="night" src="MediumSpeedIcon.png" />
 		</picture>		
 	</contribution>	
 
 	
 	<contribution type="picture" id="{CFC7C99B-4EDE-493B-9DD1-268633902903}">
-		<picture src="FastSpeedIcon.bmp">
-			<override when="night" src="FastSpeedIcon.bmp" />
+		<picture src="FastSpeedIcon.png">
+			<override when="night" src="FastSpeedIcon.png" />
 		</picture>		
 	</contribution>	
 	

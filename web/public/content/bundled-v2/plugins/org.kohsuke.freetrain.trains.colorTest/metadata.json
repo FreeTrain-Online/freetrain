@@ -19,10 +19,11 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.trains.colorTest/plugin.xml",
       "sourceSha256": "c707b9d5ccac1a049e9d6c3b3094034cb45cd2dc0e153da267b786e9c463a583",
-      "sha256": "0fd11afb80fcd2fc4185a10cb86726dc4dcac80576b4bd816f9762f4fca59faf",
-      "bytes": 1401,
+      "sha256": "10295798bafe2acbe19cc3cca9b7e4bd732da9deecb218f4e0c45f0f5dd1fda4",
+      "bytes": 1337,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "10295798bafe2acbe19cc3cca9b7e4bd732da9deecb218f4e0c45f0f5dd1fda4"
+      "expandedSha256": "10295798bafe2acbe19cc3cca9b7e4bd732da9deecb218f4e0c45f0f5dd1fda4",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.trains.colorTest/plugin.xml"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigDialog.resx",
@@ -30,7 +31,8 @@
       "sha256": "7528fadaabdbbe84c58316fcaac32f75aee33b95b4c4cce0e7312216cb63b0ed",
       "bytes": 5517,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.trains.colorTest/src/ColorConfigDialog.resx"
     }
   ],
   "contributions": [

@@ -19,18 +19,20 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.station.teha/local3.bmp",
       "sourceSha256": "5f0577a19eac32900d0135c2e9c386dab96e3df9b5ec8cbebd2dd5523e8258f8",
-      "sha256": "5f0577a19eac32900d0135c2e9c386dab96e3df9b5ec8cbebd2dd5523e8258f8",
-      "bytes": 2188,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "6cd1163e0551974e17498e2279cdae924a7e83e444cc86aa4d6425ffe7d705d5",
+      "bytes": 655,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.station.teha/local3.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.station.teha/plugin.xml",
       "sourceSha256": "696ead0155c4105a7869861c65f5e11154d5690eb87d25018606d00eb48b757a",
-      "sha256": "a22147e8e8467d70f1db3b98ca0beddde3a6bd8b8aca6b23650596d5155494b5",
-      "bytes": 2210,
+      "sha256": "0519a946f0b083c7ae83b103e5cfd4ef191b8463395ef398d1fe7622e66fb98b",
+      "bytes": 2470,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "0187cbaa629a70b5d9f4c072e71caec03539db6b568e92d8bbaa0bacfd64dcd4"
+      "expandedSha256": "0519a946f0b083c7ae83b103e5cfd4ef191b8463395ef398d1fe7622e66fb98b",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.station.teha/plugin.xml"
     }
   ],
   "contributions": [

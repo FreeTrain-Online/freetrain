@@ -9,8 +9,8 @@
 		<style name="street" sidewalk="shoulder" lanes="2" />
 		<name>二車線道路</name>
 		<description>二車線の道路</description>
-		<picture src="a3road_d.bmp">
-			<override when="night" src="a3road_n.bmp" />
+		<picture src="a3road_d.png">
+			<override when="night" src="a3road_n.png" />
 		</picture>
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">

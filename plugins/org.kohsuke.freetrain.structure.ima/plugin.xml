@@ -14,7 +14,7 @@
 			<base>35</base>
 		</population>
 		<sprite origin="0,0" offset="10">
-			<picture src="McDonals.bmp" />
+			<picture src="McDonals.png" />
 		</sprite>
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">

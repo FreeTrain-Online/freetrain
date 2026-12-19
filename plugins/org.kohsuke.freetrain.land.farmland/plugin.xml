@@ -8,9 +8,9 @@
 	
 	
 	<contribution type="picture" id="{1AA12290-AC57-4388-AC62-323B813D0CAC}">
-		<picture src="hatake.bmp">
-			<override when="autumn" src="hatake.AUT.bmp" />
-			<override when="winter" src="hatake.WIN.bmp" />
+		<picture src="hatake.png">
+			<override when="autumn" src="hatake.AUT.png" />
+			<override when="winter" src="hatake.WIN.png" />
 		</picture>
 	</contribution>
 	

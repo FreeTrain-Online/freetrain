@@ -19,18 +19,20 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.stationary.hima/Signal_cabin.bmp",
       "sourceSha256": "ad52eabd101a9774a8abbeb61821cd432d5b623ecec1c9cd27eba6beaacf8fcc",
-      "sha256": "ad52eabd101a9774a8abbeb61821cd432d5b623ecec1c9cd27eba6beaacf8fcc",
-      "bytes": 5622,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "b038c3130277bf559f03797c8ea18a51d6002a332206cd24f22e161ea4263aaa",
+      "bytes": 626,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.stationary.hima/Signal_cabin.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.stationary.hima/plugin.xml",
       "sourceSha256": "0c03edb55dcd7844b90ddb32d6dfbce3fac5e4ae8bf759cb6e39b7677f6ac5d7",
-      "sha256": "36ccfc84b85624fd0cd3d13de4d3c7eff8fbf0a9952a7250afd1fd604f5440ff",
-      "bytes": 1171,
+      "sha256": "af4569f638b47cdb223aa47c2d9bad1675c1187bc4d1f8d927c3e4e90743872b",
+      "bytes": 1139,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "983a4cdd15e81017c118239e236f628a02ed7a8cd7ebdeff4ee5eb904376fd7f"
+      "expandedSha256": "af4569f638b47cdb223aa47c2d9bad1675c1187bc4d1f8d927c3e4e90743872b",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.stationary.hima/plugin.xml"
     }
   ],
   "contributions": [

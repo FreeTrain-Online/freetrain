@@ -19,18 +19,20 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.syousei/minka.bmp",
       "sourceSha256": "22e7142abbab7de8969b0d85b2e34398aa76d5a9eb3ec0c21be18c811c841ac8",
-      "sha256": "22e7142abbab7de8969b0d85b2e34398aa76d5a9eb3ec0c21be18c811c841ac8",
-      "bytes": 1590,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "c0c8f3dc83489151727bdca6ff942e072ec167aff9a5c9728f7970676eb8d250",
+      "bytes": 459,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.syousei/minka.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.syousei/plugin.xml",
       "sourceSha256": "2542ca94bccd5fba75e9ae2be57d41c0713fd196c013af87cde628c6ec0a2ece",
-      "sha256": "8834fecbf2a9d7d1341176a0201377398db9e15df073538a84b55c15b785934f",
-      "bytes": 865,
+      "sha256": "2444703e24d09f6d9cb2e11e642457a5b3b064d799ca0638a1c9bf155c837852",
+      "bytes": 845,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "6384acdf6d91be7480aeb49a2ba06ec610e0dbcd58fbe6b13cf6a063bc9da6e6"
+      "expandedSha256": "2444703e24d09f6d9cb2e11e642457a5b3b064d799ca0638a1c9bf155c837852",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.syousei/plugin.xml"
     }
   ],
   "contributions": [

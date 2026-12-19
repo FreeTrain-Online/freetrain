@@ -22,23 +22,26 @@
       "sha256": "e2556d083002c3419d9ee106c47dc3078e046bf1a1852ffd8b765d23858fbf75",
       "bytes": 5511,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.halfvoxel/ControllerForm.resx"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.halfvoxel/HVCursor.bmp",
       "sourceSha256": "8f58a4c6df4c2f12776a364d7c32be9675d0d7675f7e5c5873acc05b10caafef",
-      "sha256": "8f58a4c6df4c2f12776a364d7c32be9675d0d7675f7e5c5873acc05b10caafef",
-      "bytes": 5196,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "4bc5d7665a306a1afed2e896da9a8fd29cb39025bd592ee11397d03dea3f06d7",
+      "bytes": 427,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.halfvoxel/HVCursor.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.halfvoxel/plugin.xml",
       "sourceSha256": "82f5ddce73fd6e3776bf67d70131c3548ede280a71d4b2f43fe5a81aaa87e045",
-      "sha256": "926dbf029b56b1848af6bc8299d102ae56ce4747c19c95a27731f5dce4597a8d",
-      "bytes": 1891,
+      "sha256": "d01d737ef8744386632a123d4d802e72b0fb4be02f155d8a75287382f096504f",
+      "bytes": 1240,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "4b29d2bbf6f0a52f9422a4ad8d5fa21e0d9e005ea4179d622917d20adbd346b6"
+      "expandedSha256": "d01d737ef8744386632a123d4d802e72b0fb4be02f155d8a75287382f096504f",
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.halfvoxel/plugin.xml"
     }
   ],
   "contributions": [

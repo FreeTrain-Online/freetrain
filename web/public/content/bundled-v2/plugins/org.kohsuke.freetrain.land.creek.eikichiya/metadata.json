@@ -19,26 +19,29 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.creek.eikichiya/creek.WIN.bmp",
       "sourceSha256": "4ee9e02815ee65b3697c7199443a799645d000a14909fafea8c7dcd8e93c0cd1",
-      "sha256": "4ee9e02815ee65b3697c7199443a799645d000a14909fafea8c7dcd8e93c0cd1",
-      "bytes": 18488,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "822c3829d5bc9b493e1822e7c4f0f6c98325361b26eb96650cf94882c55c50ef",
+      "bytes": 754,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.creek.eikichiya/creek.WIN.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.creek.eikichiya/creek.bmp",
       "sourceSha256": "3d47bd2ff69643a9ab0b389e30a14a7a27b1710b95cb8f696ae64719a86b8646",
-      "sha256": "3d47bd2ff69643a9ab0b389e30a14a7a27b1710b95cb8f696ae64719a86b8646",
-      "bytes": 18486,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "ae00f358f397cf17af03ada5a73d58c868ead414db92e34b1e8f01e4f49018bf",
+      "bytes": 753,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.creek.eikichiya/creek.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.creek.eikichiya/plugin.xml",
       "sourceSha256": "4da3cc34fb32024f1c0fc95355cbd5b6f0db8e2d09078ef46c6d3586dfe1ad3f",
-      "sha256": "d879b473e365b010a7e3bec49dd5f07f22f862371273bb04b526c802d589c196",
-      "bytes": 848,
+      "sha256": "da36a3d3eb2969b7574fa165046ed6f2975208c6f7f2e87d3ed4d58694b36d95",
+      "bytes": 827,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "491c4698c778099c5c5bb84dd69e9d768acad7ea814c47d1926142838cf6210d"
+      "expandedSha256": "da36a3d3eb2969b7574fa165046ed6f2975208c6f7f2e87d3ed4d58694b36d95",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.creek.eikichiya/plugin.xml"
     }
   ],
   "contributions": [

@@ -10,7 +10,7 @@
 		<size>2,2</size>
 		<height>3</height>
 		<sprite origin="0,0" offset="56">
-			<picture src="s_hm01x.bmp" />
+			<picture src="s_hm01x.png" />
 		</sprite>
 		<population>
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
@@ -24,7 +24,7 @@
 		<size>2,2</size>
 		<height>1</height>
 		<sprite origin="0,0" offset="11">
-			<picture src="s_c-kouen01x.bmp" />
+			<picture src="s_c-kouen01x.png" />
 		</sprite>
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">

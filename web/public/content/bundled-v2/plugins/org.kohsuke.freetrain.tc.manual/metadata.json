@@ -19,10 +19,11 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tc.manual/plugin.xml",
       "sourceSha256": "8f92e919cf886dca61d5ff8cd212caa00162e50832dfb03010510868a6db26ad",
-      "sha256": "b1ec621c517dac4c4779fa22750849672f0533ea16afffec0d45326727fcaea7",
-      "bytes": 729,
+      "sha256": "6831d4494cf6e8a9f4a87677b3fd7834159ebf805c99b85f52044bd75ec0705e",
+      "bytes": 714,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "6831d4494cf6e8a9f4a87677b3fd7834159ebf805c99b85f52044bd75ec0705e"
+      "expandedSha256": "6831d4494cf6e8a9f4a87677b3fd7834159ebf805c99b85f52044bd75ec0705e",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.tc.manual/plugin.xml"
     }
   ],
   "contributions": [

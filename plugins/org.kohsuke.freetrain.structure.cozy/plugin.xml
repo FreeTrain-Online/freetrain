@@ -11,7 +11,7 @@
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="0,0" offset="10">
-			<picture src="FAMIMA01.bmp" />
+			<picture src="FAMIMA01.png" />
 		</sprite>
 		<population>
 			<class name="freetrain.contributions.population.ShopperPopulation" />
@@ -25,7 +25,7 @@
 		<size>2,2</size>
 		<height>2</height>
 		<sprite origin="0,0" offset="35">
-			<picture src="YAMADA01.bmp" />
+			<picture src="YAMADA01.png" />
 		</sprite>
 		<population>
 			<class name="freetrain.contributions.population.ShopperPopulation" />

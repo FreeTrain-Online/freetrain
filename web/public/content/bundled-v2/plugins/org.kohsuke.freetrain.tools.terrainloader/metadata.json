@@ -19,10 +19,11 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tools.terrainloader/plugin.xml",
       "sourceSha256": "8c178a8194a04bd7036c0ee08fa177b4d835983aa6ec78b8a2d3decbb48d5554",
-      "sha256": "0df3f018812dead0af02a6c78907a900db81be53cdcf7063216c6cabc5cdde9b",
-      "bytes": 1256,
+      "sha256": "7a4ac0741f67b485a761a52f7a507abe8e595e2e1d59d0abe4423d7e6fe7d75c",
+      "bytes": 991,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "7a4ac0741f67b485a761a52f7a507abe8e595e2e1d59d0abe4423d7e6fe7d75c"
+      "expandedSha256": "7a4ac0741f67b485a761a52f7a507abe8e595e2e1d59d0abe4423d7e6fe7d75c",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.tools.terrainloader/plugin.xml"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tools.terrainloader/src/LoadDialog.resx",
@@ -30,7 +31,8 @@
       "sha256": "6123d2c60e3f45d47874ab9243b335d060981182426b7d0aafc48a91fbd2d043",
       "bytes": 5513,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.tools.terrainloader/src/LoadDialog.resx"
     }
   ],
   "contributions": [

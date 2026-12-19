@@ -113,6 +113,19 @@ class PreparedInputs(unittest.TestCase):
     def setUpClass(cls):
         cls.catalog, cls.artifacts = bundled.prepare()
 
+    def test_maintained_plugin_sheets_are_canonical_rgb_png(self):
+        index = json.loads((bundled.INPUT / 'source-index.json').read_bytes())
+        sheets = [r for r in index['files'] if r['path'].startswith('trunk/plugins/') and r['path'].lower().endswith('.bmp')]
+        assets = {a['path']: a for a in self.catalog['assets']}
+        self.assertEqual(188, len(sheets))
+        self.assertFalse(list(bundled.PLUGINS.rglob('*.bmp')))
+        for row in sheets:
+            path = bundled.PLUGINS / row['canonicalPath'].removeprefix('trunk/plugins/')
+            raw = path.read_bytes()
+            self.assertEqual(row['sha256'], hashlib.sha256(raw).hexdigest())
+            self.assertEqual(2, raw[25])  # PNG color type 2: literal RGB, not keyed RGBA.
+            self.assertEqual(bitmap.decode_png(raw)[:2], (assets[row['path']]['width'], assets[row['path']]['height']))
+
     def test_pinned_denominators_exclusions_registries_and_native_media_remain_explicit(self):
         self.assertEqual(dict(manifests=56, selectedPlugins=54, declarations=482, factories=33, contributions=448,
                               pictures=159, preparedPictures=159, assets=238, convertedBitmaps=213, excluded=2),
@@ -171,7 +184,7 @@ class PreparedInputs(unittest.TestCase):
     def test_yoshinoya_background_artifacts_are_transparent_in_day_and_night(self):
         path = 'trunk/plugins/org.kohsuke.freetrain.structure.eshi/yosinoya2.bmp'
         raw = bundled.read_input('source/' + path)
-        width, height, original = bitmap.decode(raw)
+        width, height, original = bitmap.decode_png(raw)
         w, h, pixels = bundled.prepared_bitmap(path, raw)
         self.assertEqual((48, 41), (w, h))
         self.assertEqual((width, height), (w, h))

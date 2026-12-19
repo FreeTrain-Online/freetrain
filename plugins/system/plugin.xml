@@ -401,29 +401,29 @@
 	
 	<contribution type="picture" id="{3FF9F902-6B2A-44A4-9C5F-DE8D82CFD37D}">
 		
-		<picture src="ThinPlatform.bmp">
-			<override when="night" src="ThinPlatform.n.bmp" />
+		<picture src="ThinPlatform.png">
+			<override when="night" src="ThinPlatform.n.png" />
 		</picture>
 	</contribution>
 	
 	<contribution type="picture" id="{3197A63A-89DC-4237-8C9B-045F41F31CDB}">
 		
-		<picture src="renraku02.bmp">
-			<override when="night" src="renraku02.n.bmp" />
+		<picture src="renraku02.png">
+			<override when="night" src="renraku02.n.png" />
 		</picture>
 	</contribution>
 	
 	<contribution type="picture" id="{3197A63A-89DC-4237-8C9B-045F41F31CDB}-brown">
 		
-		<picture src="renraku02brown.bmp">
-			<override when="night" src="renraku02brown_n.bmp" />
+		<picture src="renraku02brown.png">
+			<override when="night" src="renraku02brown_n.png" />
 		</picture>
 	</contribution>
 	
 	<contribution type="picture" id="{3197A63A-89DC-4237-8C9B-045F41F31CDB}-green">
 		
-		<picture src="renraku02green.bmp">
-			<override when="night" src="renraku02green_n.bmp" />
+		<picture src="renraku02green.png">
+			<override when="night" src="renraku02green_n.png" />
 		</picture>
 	</contribution>
 	
@@ -442,43 +442,43 @@
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1">
 		<name>汎用三色細帯</name>
 		<author>477さん</author>
-		<picture src="UncoloredTrain01.bmp" />
+		<picture src="UncoloredTrain01.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-2">
 		<name>汎用四色太帯</name>
 		<author>477さん</author>
-		<picture src="UncoloredTrain02.bmp" />
+		<picture src="UncoloredTrain02.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-3">
 		<name>汎用四色細帯</name>
 		<author>477さん</author>
-		<picture src="UncoloredTrain03.bmp" />
+		<picture src="UncoloredTrain03.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-4">
 		<name>103系風</name>
 		<author>477さん</author>
-		<picture src="UncoloredTrain04.bmp" />
+		<picture src="UncoloredTrain04.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-5">
 		<name>205系風</name>
 		<author>477さん</author>
-		<picture src="UncoloredTrain05.bmp" />
+		<picture src="UncoloredTrain05.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-6">
 		<name>211系風</name>
 		<author>477さん</author>
-		<picture src="UncoloredTrain06.bmp" />
+		<picture src="UncoloredTrain06.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-7">
 		<name>E231系風</name>
 		<author>477さん</author>
-		<picture src="UncoloredTrain07.bmp" />
+		<picture src="UncoloredTrain07.png" />
 	</contribution>
 	
 	
@@ -502,12 +502,12 @@
 
 	<contribution type="picture" id="{F4380415-A2F2-41d8-8FCD-ED25A470A84D}">
 		
-		<picture src="crossing.bmp" />
+		<picture src="crossing.png" />
 	</contribution>
 	
 	<contribution type="picture" id="{0E7A9F09-4482-4b78-8A8D-F59F02574B1B}">
 		
-		<picture src="LandProperty.bmp" />
+		<picture src="LandProperty.png" />
 	</contribution>
 	
 	<contribution type="menu" id="{develop-config}">

@@ -19,170 +19,191 @@
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/ConstructionFence.bmp",
       "sourceSha256": "91f4c5b43c3443a91e9d7cda4aa09c2390f627b3f20b82e9ade4c8b1a21ea80a",
-      "sha256": "91f4c5b43c3443a91e9d7cda4aa09c2390f627b3f20b82e9ade4c8b1a21ea80a",
-      "bytes": 18870,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "dbecac51fbbb2ac299b5326452a2670be71a5b8b706ece6ef9c93a531c3dfead",
+      "bytes": 427,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/ConstructionFence.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence.remover.bmp",
       "sourceSha256": "02220d597d1d92d60026dce65f5d16684e356126a09a8ae4153c4aefb7509323",
-      "sha256": "02220d597d1d92d60026dce65f5d16684e356126a09a8ae4153c4aefb7509323",
-      "bytes": 12342,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "335a4ed2a99a431fb6d9b90a7fb8c715a19e466bd1e8f5b5d7f3d1bd8226ecb9",
+      "bytes": 388,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence.remover.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence.trees.WIN.bmp",
       "sourceSha256": "581af710f9eb8df39439aa219cc32c502314a61d3fa37bd6ece7d24ea9518608",
-      "sha256": "581af710f9eb8df39439aa219cc32c502314a61d3fa37bd6ece7d24ea9518608",
-      "bytes": 12344,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "578279c74c9d6a30c767f9ad940581163165fc2f672273e22bbefb4755dbba57",
+      "bytes": 525,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence.trees.WIN.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence.trees.bmp",
       "sourceSha256": "4429513ff083b6f08421f18a4de5bf9e85db925ac81906d39e73c07f18407e1a",
-      "sha256": "4429513ff083b6f08421f18a4de5bf9e85db925ac81906d39e73c07f18407e1a",
-      "bytes": 12344,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "06a5b9b7aa3c0ec2c8cd9dfab690672eb2890a7f669bdbb060bb7bdba985d8e6",
+      "bytes": 982,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence.trees.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence0.bmp",
       "sourceSha256": "0905dbbee21ddbdd71c69f4faba9b2804715ef5a79f459bc525968900bf28137",
-      "sha256": "0905dbbee21ddbdd71c69f4faba9b2804715ef5a79f459bc525968900bf28137",
-      "bytes": 12342,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "8a7c3fc74c29f7318c7428a56c2a38545a5d5026df062078245caf2a84705926",
+      "bytes": 225,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence0.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence1.bmp",
       "sourceSha256": "3d66a71631b7199ee8d049554b566f3aba34115878fa8d1461e3fab7edf1696d",
-      "sha256": "3d66a71631b7199ee8d049554b566f3aba34115878fa8d1461e3fab7edf1696d",
-      "bytes": 12342,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "069e0e9aea31effa8955594a4af6bbfb3ce199c03ad15219224909c2a785489a",
+      "bytes": 331,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence1.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence1trees.WIN.bmp",
       "sourceSha256": "18e53f077c0f2d9b15df7841b28520106cbb5d9b2a73a479dbc594e25b777ebf",
-      "sha256": "18e53f077c0f2d9b15df7841b28520106cbb5d9b2a73a479dbc594e25b777ebf",
-      "bytes": 12342,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "c2435b301432afbd9e340c3f3ae876e30a721ca159f5fdb7cd41af6193304b00",
+      "bytes": 678,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence1trees.WIN.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence1trees.bmp",
       "sourceSha256": "fd26469ff19dbc57567c0a43dd31706c3380b3e3867972c4ee50df07a00ab1cf",
-      "sha256": "fd26469ff19dbc57567c0a43dd31706c3380b3e3867972c4ee50df07a00ab1cf",
-      "bytes": 12344,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "5021442177d6aef4d4d0443065f40cdd97000b70625860f284330035021a1f36",
+      "bytes": 1168,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence1trees.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence2.bmp",
       "sourceSha256": "04406b7fd0aace00495ad2c54b08f408c271393e9807c350f949fc25d0b13eac",
-      "sha256": "04406b7fd0aace00495ad2c54b08f408c271393e9807c350f949fc25d0b13eac",
-      "bytes": 12342,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "ed48646724a54491e60f3d3ad83df3116ddb007557cbf1679b984e2cd70d67fc",
+      "bytes": 300,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/fence2.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/hedge0.bmp",
       "sourceSha256": "3331d22f3bd08ce221d10a1efa1656c0497286f904f6cee7936c74863df21d76",
-      "sha256": "3331d22f3bd08ce221d10a1efa1656c0497286f904f6cee7936c74863df21d76",
-      "bytes": 12342,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "9ad873c7ce418a64c9e5b1c5ced5eb0d4f4722c373af4a9b64467aa676e7bf5f",
+      "bytes": 470,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/hedge0.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/hedge0trees.WIN.bmp",
       "sourceSha256": "8c040f0403f7b92e7187dedf2ab4377ea6e1f6184363565ce59bfc04cf54c5f9",
-      "sha256": "8c040f0403f7b92e7187dedf2ab4377ea6e1f6184363565ce59bfc04cf54c5f9",
-      "bytes": 12342,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "be384cfa587594d0064913587bbf62d5462ef9841e0c643787f58e7f24d2c5aa",
+      "bytes": 701,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/hedge0trees.WIN.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/hedge0trees.bmp",
       "sourceSha256": "3d489d791a1721c2232ed3c6fdc1d9b95de284b5083ecf7d5adb5050f98277f5",
-      "sha256": "3d489d791a1721c2232ed3c6fdc1d9b95de284b5083ecf7d5adb5050f98277f5",
-      "bytes": 12344,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "9f0e074d402813c1b7b6c8e9690dbe2a91cb7f5408fc08c364f25955acd31d2b",
+      "bytes": 1194,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/hedge0trees.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/hedge1.bmp",
       "sourceSha256": "67e1c2d415591d34004a4849e1c0f10d2b09cb16a89702cb9320ba4a979d85b9",
-      "sha256": "67e1c2d415591d34004a4849e1c0f10d2b09cb16a89702cb9320ba4a979d85b9",
-      "bytes": 12344,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "ea7adccf881e65f647f8d54c30f03c9c8c865c0035f9119e8188cb77bfebd2b3",
+      "bytes": 549,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/hedge1.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/hedge2.bmp",
       "sourceSha256": "dacde0e5c5497cea7d8ae7c9164f50899066284c942a243028f1892492f6d393",
-      "sha256": "dacde0e5c5497cea7d8ae7c9164f50899066284c942a243028f1892492f6d393",
-      "bytes": 12344,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "8b77204838ed33ae616573dd7056eae8514b9d7fe58c4042d9e8f4ff6cd0b5a0",
+      "bytes": 1369,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/hedge2.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/plugin.xml",
       "sourceSha256": "8f416d4808455372b3a7b608ce59379a10756507aeccf14aafb47f4a3fa25017",
-      "sha256": "19dafd11e891ddfdfdaea0cdbe95b8b4ff71b392c2d808078c3dc2ae1ca48988",
-      "bytes": 12230,
+      "sha256": "19d35ca3fcce32508e097fc1a314a0329df89b87491de5e12b5d813bddecef5b",
+      "bytes": 12046,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "23456e25ec8ee9937c78acd146952d099dc5ace87a0d0ca2238bdb5a495dc81d"
+      "expandedSha256": "19d35ca3fcce32508e097fc1a314a0329df89b87491de5e12b5d813bddecef5b",
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/plugin.xml"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/wall0.bmp",
       "sourceSha256": "ddec1589c8f03407c40e4ca64173d492abc92bc2f7ee943faf90e95c65f2b80b",
-      "sha256": "ddec1589c8f03407c40e4ca64173d492abc92bc2f7ee943faf90e95c65f2b80b",
-      "bytes": 12342,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "e800e82be2eabbea76e18780f6915e6266aec40562763b35553ec701c8c7a787",
+      "bytes": 291,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/wall0.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/wall0trees.WIN.bmp",
       "sourceSha256": "097b97b24a5116e9545523213b0f9f79a971b8cfd7d7bec51c39a6f76e3f8e56",
-      "sha256": "097b97b24a5116e9545523213b0f9f79a971b8cfd7d7bec51c39a6f76e3f8e56",
-      "bytes": 12342,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "0f147e34759ebe23def4ceebd8a3382c9a378a226b3d8779b9186d1bf4eee17f",
+      "bytes": 612,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/wall0trees.WIN.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/wall0trees.bmp",
       "sourceSha256": "499f73ff2b362a6509586072f149c634085294b14bebb19e8cb85a25f8be5917",
-      "sha256": "499f73ff2b362a6509586072f149c634085294b14bebb19e8cb85a25f8be5917",
-      "bytes": 12344,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "774abe50a1ffed3a28db70f1984e21abe0c1f5faab4d4ce3b1f95ccf528e139d",
+      "bytes": 1089,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/wall0trees.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/wall1.bmp",
       "sourceSha256": "e280ca52b01e1b9847f77899baa6d353171644387734d0d9b947f6ab4dd84449",
-      "sha256": "e280ca52b01e1b9847f77899baa6d353171644387734d0d9b947f6ab4dd84449",
-      "bytes": 12342,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "bda4a0eee46b3da38fb1783d5fda24bdaf89f5e3f2a26b9806b2192c25601d52",
+      "bytes": 533,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/wall1.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/wall1trees.WIN.bmp",
       "sourceSha256": "f62a7ff3507a2917ef0e7e8208fc0308a55dec17064344c067aea21e82c0ac08",
-      "sha256": "f62a7ff3507a2917ef0e7e8208fc0308a55dec17064344c067aea21e82c0ac08",
-      "bytes": 12342,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "6420998e872e09c289d4a5b44a8ff634ebd9ea09e523368613fe912c0e5a6498",
+      "bytes": 839,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/wall1trees.WIN.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib.fence/wall1trees.bmp",
       "sourceSha256": "056467b095768b86e1e201f5b67cb56f8647caced4c2fa5dd7047140db8325bb",
-      "sha256": "056467b095768b86e1e201f5b67cb56f8647caced4c2fa5dd7047140db8325bb",
-      "bytes": 12344,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "f9514a1f44aed9ced097473b9ad8c2e2c3d4094e56d09484cd476f9dbbf4480d",
+      "bytes": 1310,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib.fence/wall1trees.png"
     }
   ],
   "contributions": [

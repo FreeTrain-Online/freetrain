@@ -19,18 +19,20 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail.garage/garage.bmp",
       "sourceSha256": "6259ce7b12711ee768e8998ef08a6fcd6f6ae97fe1b90f49fd1c91d359bc86c2",
-      "sha256": "6259ce7b12711ee768e8998ef08a6fcd6f6ae97fe1b90f49fd1c91d359bc86c2",
-      "bytes": 15608,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "f8380147b1ee5962be7fee6baa544091f9fdf0e9b7cef19381e6a123597c5b1d",
+      "bytes": 1989,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.rail.garage/garage.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail.garage/plugin.xml",
       "sourceSha256": "428cb1eac8be7bf51e742c342396e4d65908e2db611d2e2ea186f2f0d28b22fa",
-      "sha256": "b8d770d96b69781defe3f62c325f5cc21ca7a315025fb3cfee7ad188dcc8d396",
-      "bytes": 636,
+      "sha256": "9a7159a87fd29cdca0bfd52f39cba02966f221ffdadabce9950e5bc2c87af8df",
+      "bytes": 621,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "9a7159a87fd29cdca0bfd52f39cba02966f221ffdadabce9950e5bc2c87af8df"
+      "expandedSha256": "9a7159a87fd29cdca0bfd52f39cba02966f221ffdadabce9950e5bc2c87af8df",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.rail.garage/plugin.xml"
     }
   ],
   "contributions": [

@@ -20,18 +20,20 @@
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.structure.hv.oldhouse/oldhouses_hv.bmp",
       "sourceSha256": "4f5cae09fee8e0452c5081d5933e95d02a2fdded1dea114b51c4475f83a85b5b",
-      "sha256": "4f5cae09fee8e0452c5081d5933e95d02a2fdded1dea114b51c4475f83a85b5b",
-      "bytes": 72632,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "f383250190f0b3011f7caf0ee815645c94b03b62c483d0498aa24d061a0ab729",
+      "bytes": 5046,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.structure.hv.oldhouse/oldhouses_hv.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.structure.hv.oldhouse/plugin.xml",
       "sourceSha256": "f0adca830f29e967d5fa2bc3bea33ebc415f897f620ea1227904fae45204989b",
-      "sha256": "019067c44e359e5b3340330a8ebf07bb841b1b7d738194a14de73d13048b9732",
-      "bytes": 9239,
+      "sha256": "4b33c3ad669f40ddf3bac459ed7815e71f2856582d7d73389bf1ca1bceb6ce84",
+      "bytes": 9641,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "05452da9aa80f0db6f371a87122a5cf33bc15a7feb9de281cf41f747bc5d0a02"
+      "expandedSha256": "4b33c3ad669f40ddf3bac459ed7815e71f2856582d7d73389bf1ca1bceb6ce84",
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.structure.hv.oldhouse/plugin.xml"
     }
   ],
   "contributions": [

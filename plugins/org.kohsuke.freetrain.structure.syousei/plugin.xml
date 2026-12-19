@@ -10,7 +10,7 @@
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="0,0" offset="0">
-			<picture src="minka.bmp" />
+			<picture src="minka.png" />
 		</sprite>
 		<population>
 			<class name="freetrain.contributions.population.ResidentialPopulation" />

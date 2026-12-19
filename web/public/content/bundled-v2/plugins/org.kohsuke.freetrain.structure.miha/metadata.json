@@ -19,50 +19,56 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.miha/Makushisu.bmp",
       "sourceSha256": "425d9d57f5eb5ce92e46889a3eebfbb78211cab1e45da5413f28116db23e3f43",
-      "sha256": "425d9d57f5eb5ce92e46889a3eebfbb78211cab1e45da5413f28116db23e3f43",
-      "bytes": 19262,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "cc6925aa88e13d915bd4d47e9580777f30b8e1820676c19850c2ce157d7eade1",
+      "bytes": 872,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.miha/Makushisu.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.miha/mansyon.bmp",
       "sourceSha256": "322949fd6be069d3250deba0d6643a499bdd468cfe16b52e2a2d9eba3b954d29",
-      "sha256": "322949fd6be069d3250deba0d6643a499bdd468cfe16b52e2a2d9eba3b954d29",
-      "bytes": 39114,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "1572d293d69e4ace8774dc2b661c644162ebbd174124fc94f1b3f42d8373b586",
+      "bytes": 1960,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.miha/mansyon.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.miha/mansyon2.bmp",
       "sourceSha256": "37cfb8776493a17c168603107bf73a302b680d160f7676861a5de4a633cc4610",
-      "sha256": "37cfb8776493a17c168603107bf73a302b680d160f7676861a5de4a633cc4610",
-      "bytes": 47390,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "44f26f0e138d42e4663d77f845d4f7a4d9793ec4dcac9e3f470c9641f1ff2854",
+      "bytes": 1738,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.miha/mansyon2.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.miha/mansyon3.bmp",
       "sourceSha256": "d489f944cc6ddc5ceac6c9d7d00b90a1fcb93f48dbd0b1a23943a770f362dda3",
-      "sha256": "d489f944cc6ddc5ceac6c9d7d00b90a1fcb93f48dbd0b1a23943a770f362dda3",
-      "bytes": 61038,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "4a6c658fc84cd2d2db13eaad89bb370c52d67a1cb5bf0dfc26bdb6bfd9ab2348",
+      "bytes": 1860,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.miha/mansyon3.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.miha/plugin.xml",
       "sourceSha256": "29a7e8424ebac3c220fb7ac6642e8b078ea8f5fd886bb7a6a542801eba85650b",
-      "sha256": "ef60bdcdd1986796270c8b90f3c857a271d6198be2bdb2b597ae72c8f47afdb9",
-      "bytes": 8279,
+      "sha256": "de8b2b90c52ab573685ff3acb7cf1a8ea3204ebe82f9ae5f6b2aae39a5b08234",
+      "bytes": 9054,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "029675b36a295e994b1cee4e92f3b0fdd7555e10c6132c5dc3ced0fbb26e8855"
+      "expandedSha256": "de8b2b90c52ab573685ff3acb7cf1a8ea3204ebe82f9ae5f6b2aae39a5b08234",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.miha/plugin.xml"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.miha/saikaihatu.bmp",
       "sourceSha256": "001f47ea746ba0d01c01daa75b153ae71da8efce46fab6177915ef2bcf790df9",
-      "sha256": "001f47ea746ba0d01c01daa75b153ae71da8efce46fab6177915ef2bcf790df9",
-      "bytes": 26574,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "21f1711e9cf5fe4895c97493e48a47b2088cc995b771eec21d441dd9f63e59f3",
+      "bytes": 1626,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.miha/saikaihatu.png"
     }
   ],
   "contributions": [

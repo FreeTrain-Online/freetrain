@@ -19,26 +19,29 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.station.qra/eki-1.bmp",
       "sourceSha256": "f6a4cc80e5e507c1db31e09286aa222f9868b6bbb2bc676575cba82f101b9f3d",
-      "sha256": "f6a4cc80e5e507c1db31e09286aa222f9868b6bbb2bc676575cba82f101b9f3d",
-      "bytes": 6764,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "24c20a0671a81044b5726f35b8fa6ed83cc24ad867b930273a741782fe2de537",
+      "bytes": 1856,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.station.qra/eki-1.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.station.qra/eki-1n.bmp",
       "sourceSha256": "fdb1d3cb5514564a66de62dea1470d722ddd1c81fc314a65c29718433815786b",
-      "sha256": "fdb1d3cb5514564a66de62dea1470d722ddd1c81fc314a65c29718433815786b",
-      "bytes": 6740,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "a7ea1ca4f8c44811a799d09b702f93e83e4de2e8f24c147508bad638766f324b",
+      "bytes": 1808,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.station.qra/eki-1n.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.station.qra/plugin.xml",
       "sourceSha256": "c921493cd8d9670306d2cba0aad326d330180be0231051ec3ce82022cd1368e3",
-      "sha256": "c237cf3f96fc0826d75558edd4ad6628a1305fa4d01bfd312ffa2b3571a346eb",
-      "bytes": 15157,
+      "sha256": "3534c51dbb501b396993ad1c6fc0634c83aeb35279b9bfd4f663542a1746e717",
+      "bytes": 18486,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "7144e41bfecac0a14469e4d2aa50e5f2e21bf6bea121e0514b7856678e006c7a"
+      "expandedSha256": "3534c51dbb501b396993ad1c6fc0634c83aeb35279b9bfd4f663542a1746e717",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.station.qra/plugin.xml"
     }
   ],
   "contributions": [

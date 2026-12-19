@@ -11,10 +11,10 @@
 	
 	
 	<contribution type="picture" id="{FBD0CD06-016A-4037-AB15-02040218CBAA}-G">	
-		<picture src="ground_spring.bmp">
-			<override when="summer" src="ground_summer.bmp" />
-			<override when="autumn" src="ground_autumn.bmp" />
-			<override when="winter" src="ground_winter.bmp" />
+		<picture src="ground_spring.png">
+			<override when="summer" src="ground_summer.png" />
+			<override when="autumn" src="ground_autumn.png" />
+			<override when="winter" src="ground_winter.png" />
 		</picture>
 	</contribution>
 	
@@ -23,8 +23,8 @@
 		<name>杉</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_sugi.bmp">
-			<override when="winter" src="trees_sugi.WIN.bmp" />
+		<picture src="trees_sugi.png">
+			<override when="winter" src="trees_sugi.WIN.png" />
 		</picture>
 		<size>288,42</size>
 		<count>9</count>		
@@ -39,8 +39,8 @@
 		<name>松</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_matsu.bmp">
-			<override when="winter" src="trees_matsu.WIN.bmp" />
+		<picture src="trees_matsu.png">
+			<override when="winter" src="trees_matsu.WIN.png" />
 		</picture>
 		<size>192,41</size>
 		<count>6</count>
@@ -55,8 +55,8 @@
 		<name>楠</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_kusu.bmp">
-			<override when="winter" src="trees_kusu.WIN.bmp" />
+		<picture src="trees_kusu.png">
+			<override when="winter" src="trees_kusu.WIN.png" />
 		</picture>
 		<size>288,26</size>
 		<count>9</count>
@@ -71,9 +71,9 @@
 		<name>楓</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_kaede.bmp">
-			<override when="autumn" src="trees_kaede.AUT.bmp" />
-			<override when="winter" src="trees_kaede.WIN.bmp" />
+		<picture src="trees_kaede.png">
+			<override when="autumn" src="trees_kaede.AUT.png" />
+			<override when="winter" src="trees_kaede.WIN.png" />
 		</picture>
 		<size>96,25</size>
 		<count>3</count>
@@ -88,9 +88,9 @@
 		<name>銀杏</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_icho.bmp">
-			<override when="autumn" src="trees_icho.AUT.bmp" />
-			<override when="winter" src="trees_icho.WIN.bmp" />
+		<picture src="trees_icho.png">
+			<override when="autumn" src="trees_icho.AUT.png" />
+			<override when="winter" src="trees_icho.WIN.png" />
 		</picture>
 		<size>160,43</size>
 		<count>5</count>
@@ -105,10 +105,10 @@
 		<name>ブナ</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_buna.bmp">
-			<override when="summer" src="trees_buna.SUM.bmp" />
-			<override when="autumn" src="trees_buna.AUT.bmp" />
-			<override when="winter" src="trees_buna.WIN.bmp" />
+		<picture src="trees_buna.png">
+			<override when="summer" src="trees_buna.SUM.png" />
+			<override when="autumn" src="trees_buna.AUT.png" />
+			<override when="winter" src="trees_buna.WIN.png" />
 		</picture>
 		<size>192,40</size>
 		<count>6</count>
@@ -122,8 +122,8 @@
 		<name>杉</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_sugi.bmp">
-			<override when="winter" src="trees_sugi.WIN.bmp" />
+		<picture src="trees_sugi.png">
+			<override when="winter" src="trees_sugi.WIN.png" />
 		</picture>
 		<ground>
 			<picture ref="{FBD0CD06-016A-4037-AB15-02040218CBAA}-G" origin="0,0" />	
@@ -141,8 +141,8 @@
 		<name>松</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_matsu.bmp">
-			<override when="winter" src="trees_matsu.WIN.bmp" />
+		<picture src="trees_matsu.png">
+			<override when="winter" src="trees_matsu.WIN.png" />
 		</picture>
 		<ground>
 			<picture ref="{FBD0CD06-016A-4037-AB15-02040218CBAA}-G" origin="0,0" />	
@@ -161,8 +161,8 @@
 		<name>楠</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_kusu.bmp">
-			<override when="winter" src="trees_kusu.WIN.bmp" />
+		<picture src="trees_kusu.png">
+			<override when="winter" src="trees_kusu.WIN.png" />
 		</picture>
 		<ground>
 			<picture ref="{FBD0CD06-016A-4037-AB15-02040218CBAA}-G" origin="0,0" />	
@@ -181,9 +181,9 @@
 		<name>楓</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_kaede.bmp">
-			<override when="autumn" src="trees_kaede.AUT.bmp" />
-			<override when="winter" src="trees_kaede.WIN.bmp" />
+		<picture src="trees_kaede.png">
+			<override when="autumn" src="trees_kaede.AUT.png" />
+			<override when="winter" src="trees_kaede.WIN.png" />
 		</picture>
 		<ground>
 			<picture ref="{FBD0CD06-016A-4037-AB15-02040218CBAA}-G" origin="0,0" />	
@@ -202,9 +202,9 @@
 		<name>銀杏</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_icho.bmp">
-			<override when="autumn" src="trees_icho.AUT.bmp" />
-			<override when="winter" src="trees_icho.WIN.bmp" />
+		<picture src="trees_icho.png">
+			<override when="autumn" src="trees_icho.AUT.png" />
+			<override when="winter" src="trees_icho.WIN.png" />
 		</picture>
 		<ground>
 			<picture ref="{FBD0CD06-016A-4037-AB15-02040218CBAA}-G" origin="0,0" />	
@@ -223,10 +223,10 @@
 		<name>ブナ</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_buna.bmp">
-			<override when="summer" src="trees_buna.SUM.bmp" />
-			<override when="autumn" src="trees_buna.AUT.bmp" />
-			<override when="winter" src="trees_buna.WIN.bmp" />
+		<picture src="trees_buna.png">
+			<override when="summer" src="trees_buna.SUM.png" />
+			<override when="autumn" src="trees_buna.AUT.png" />
+			<override when="winter" src="trees_buna.WIN.png" />
 		</picture>
 		<ground>
 			<picture ref="{FBD0CD06-016A-4037-AB15-02040218CBAA}-G" origin="0,0" />	
@@ -244,8 +244,8 @@
 		<name>杉</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_sugi.bmp">
-			<override when="winter" src="trees_sugi.WIN.bmp" />
+		<picture src="trees_sugi.png">
+			<override when="winter" src="trees_sugi.WIN.png" />
 		</picture>
 		<ground>
 			<picture ref="{1AA12290-AC57-4388-AC62-323B813D0CAC}" origin="64,0" />	
@@ -263,8 +263,8 @@
 		<name>松</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_matsu.bmp">
-			<override when="winter" src="trees_matsu.WIN.bmp" />
+		<picture src="trees_matsu.png">
+			<override when="winter" src="trees_matsu.WIN.png" />
 		</picture>
 		<ground>
 			<picture ref="{1AA12290-AC57-4388-AC62-323B813D0CAC}" origin="64,0" />	
@@ -283,8 +283,8 @@
 		<name>楠</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_kusu.bmp">
-			<override when="winter" src="trees_kusu.WIN.bmp" />
+		<picture src="trees_kusu.png">
+			<override when="winter" src="trees_kusu.WIN.png" />
 		</picture>
 		<ground>
 			<picture ref="{1AA12290-AC57-4388-AC62-323B813D0CAC}" origin="64,0" />	
@@ -303,9 +303,9 @@
 		<name>楓</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_kaede.bmp">
-			<override when="autumn" src="trees_kaede.AUT.bmp" />
-			<override when="winter" src="trees_kaede.WIN.bmp" />
+		<picture src="trees_kaede.png">
+			<override when="autumn" src="trees_kaede.AUT.png" />
+			<override when="winter" src="trees_kaede.WIN.png" />
 		</picture>
 		<ground>
 			<picture ref="{1AA12290-AC57-4388-AC62-323B813D0CAC}" origin="64,0" />	
@@ -324,9 +324,9 @@
 		<name>銀杏</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_icho.bmp">
-			<override when="autumn" src="trees_icho.AUT.bmp" />
-			<override when="winter" src="trees_icho.WIN.bmp" />
+		<picture src="trees_icho.png">
+			<override when="autumn" src="trees_icho.AUT.png" />
+			<override when="winter" src="trees_icho.WIN.png" />
 		</picture>
 		<ground>
 			<picture ref="{1AA12290-AC57-4388-AC62-323B813D0CAC}" origin="64,0" />	
@@ -345,10 +345,10 @@
 		<name>ブナ</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 		
-		<picture src="trees_buna.bmp">
-			<override when="summer" src="trees_buna.SUM.bmp" />
-			<override when="autumn" src="trees_buna.AUT.bmp" />
-			<override when="winter" src="trees_buna.WIN.bmp" />
+		<picture src="trees_buna.png">
+			<override when="summer" src="trees_buna.SUM.png" />
+			<override when="autumn" src="trees_buna.AUT.png" />
+			<override when="winter" src="trees_buna.WIN.png" />
 		</picture>
 		<ground>
 			<picture ref="{1AA12290-AC57-4388-AC62-323B813D0CAC}" origin="64,0" />	

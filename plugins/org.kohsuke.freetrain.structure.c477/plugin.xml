@@ -15,8 +15,8 @@
 			<base>35</base>
 		</population>
 		<sprite origin="0,0" offset="16">
-			<picture src="store_s01.bmp">
-				<override when="night" src="store_s01_n.bmp" />
+			<picture src="store_s01.png">
+				<override when="night" src="store_s01_n.png" />
 			</picture>
 		</sprite>
 	</contribution>
@@ -31,8 +31,8 @@
 			<base>600</base>
 		</population>
 		<sprite origin="0,0" offset="49">
-			<picture src="store_m01.bmp">
-				<override when="night" src="store_m01_n.bmp" />
+			<picture src="store_m01.png">
+				<override when="night" src="store_m01_n.png" />
 			</picture>
 		</sprite>
 	</contribution>
@@ -43,8 +43,8 @@
 		<size>2,2</size>
 		<height>3</height>
 		<sprite origin="0,0" offset="40">
-			<picture src="mansn_m01.bmp">
-				<override when="night" src="mansn_m01_n.bmp" />
+			<picture src="mansn_m01.png">
+				<override when="night" src="mansn_m01_n.png" />
 			</picture>
 		</sprite>
 		<population>
@@ -59,7 +59,7 @@
 		<size>1,1</size>
 		<height>1</height>
 		<sprite origin="0,0" offset="16">
-			<picture src="house_s01.bmp" />
+			<picture src="house_s01.png" />
 		</sprite>
 		<population>
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
@@ -73,8 +73,8 @@
 		<map from="*,0,0" to="190,190,190" />
 	</spriteType>
 
-		<picture src="bldg_m01.bmp">
-			<override when="night" src="bldg_m01_n.bmp" />
+		<picture src="bldg_m01.png">
+			<override when="night" src="bldg_m01_n.png" />
 		</picture>
 	</contribution>
 
@@ -232,7 +232,7 @@
 		
 	
 	<contribution type="picture" id="{2E8E24AC-4242-4801-A4DD-2947A0800794}">
-		<picture src="bldgVH01.bmp" />
+		<picture src="bldgVH01.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{442C7E12-A3BA-4c25-9129-C3803EA760BC}">
@@ -412,7 +412,7 @@
 	
 	
 	<contribution type="picture" id="{16D97ECA-5387-4D2C-B51D-E54663B21B2B}">
-		<picture src="bldgVH02.bmp" />
+		<picture src="bldgVH02.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{9BF4DD25-050A-4633-BC8B-0B8B226FC5E8}">
@@ -473,8 +473,8 @@
 	
 	
 	<contribution type="picture" id="{98D10236-1A52-455B-8D86-7FD3B9B26994}">
-		<picture src="bldgVH03.bmp">
-			<override when="night" src="bldgVH03_n.bmp" />
+		<picture src="bldgVH03.png">
+			<override when="night" src="bldgVH03_n.png" />
 		</picture>
 	</contribution>
 	
@@ -619,7 +619,7 @@
 	
 	
 	<contribution type="picture" id="{6D2631CB-336E-4DD4-AEF7-B915EC5D8B25}">
-		<picture src="bldgVH04.bmp" />
+		<picture src="bldgVH04.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{C35B9F7A-7D69-4D1B-9B92-D05CBF4C20D7}">
@@ -1193,7 +1193,7 @@
 	
 	
 	<contribution type="picture" id="{0E9D085D-056B-4057-8C64-74952C003256}">
-		<picture src="bldg_s01.bmp" />
+		<picture src="bldg_s01.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{1F81CA6C-4D44-418B-A242-A9E4104648D3}">
@@ -1252,7 +1252,7 @@
 	
 	
 	<contribution type="picture" id="{FE37C123-F23E-448A-872A-E05F0E82B070}">
-		<picture src="bldg_s02.bmp" />
+		<picture src="bldg_s02.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{736F1D68-3796-43F7-8495-11AE63F86F8E}">
@@ -1311,8 +1311,8 @@
 	
 	
 	<contribution type="picture" id="{0E9F632F-78F8-4B61-8B5B-450D85856D92}">
-		<picture src="bldg_s03.bmp">
-			<override when="night" src="bldg_s03.n.bmp" />
+		<picture src="bldg_s03.png">
+			<override when="night" src="bldg_s03.n.png" />
 		</picture>
 	</contribution>
 	

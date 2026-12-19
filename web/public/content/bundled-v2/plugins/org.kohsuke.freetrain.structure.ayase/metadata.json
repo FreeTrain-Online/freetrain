@@ -19,34 +19,38 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.ayase/minato.bmp",
       "sourceSha256": "a61db2fba7494bf12d02c4dcad608f5a197703735928c1bd9eef433ab2957856",
-      "sha256": "a61db2fba7494bf12d02c4dcad608f5a197703735928c1bd9eef433ab2957856",
-      "bytes": 10486,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "22f6ab23b8b62881dc928de27dc86312eeb5789771c1dda673ec3c9afe0ad796",
+      "bytes": 1615,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.ayase/minato.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.ayase/minato2.bmp",
       "sourceSha256": "5844404af43abd5d7365c839117a5c416b4fe84c3f4e30b17cc5ad4499f694fd",
-      "sha256": "5844404af43abd5d7365c839117a5c416b4fe84c3f4e30b17cc5ad4499f694fd",
-      "bytes": 5174,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "2902316007fe126a657f3c3fc15db0c0fb3191b4e60f6498d100c2add040e57d",
+      "bytes": 1119,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.ayase/minato2.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.ayase/plugin.xml",
       "sourceSha256": "a017e135cc7c6a9178d70e50c7913ff33d1af353b0a8e2e3e9ccc1cd7fcf68a0",
-      "sha256": "55343879a7bb24c08fc3d3c87e96626e3edf1c38a89499d3cc7200c96c10f48a",
-      "bytes": 6576,
+      "sha256": "9bd090b638ffdc43b01ba71f93ff83e2cc6be86359a3318a3414e14df945617e",
+      "bytes": 6449,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "83210c83b78b074b4abf7cd32f33070fc0a463e2ab9f192403bbcc61411f71fb"
+      "expandedSha256": "9bd090b638ffdc43b01ba71f93ff83e2cc6be86359a3318a3414e14df945617e",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.ayase/plugin.xml"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.ayase/sohko.bmp",
       "sourceSha256": "b87494608ea9344834f0215d3703ed690661528148183136e7a945874bada75f",
-      "sha256": "b87494608ea9344834f0215d3703ed690661528148183136e7a945874bada75f",
-      "bytes": 7222,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "52fd9521b834af9bd2caedef31cae097aebef8b482d9fe474bd7d8cfc023d440",
+      "bytes": 1033,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.ayase/sohko.png"
     }
   ],
   "contributions": [

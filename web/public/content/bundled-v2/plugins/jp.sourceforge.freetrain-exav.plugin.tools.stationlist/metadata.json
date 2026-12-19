@@ -19,10 +19,11 @@
     {
       "path": "trunk/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/StationList_Icon.bmp",
       "sourceSha256": "8351ddd1e5ae32be706bacfce6e93cade8c3478cb5dd67e5b6755122e0a8f274",
-      "sha256": "8351ddd1e5ae32be706bacfce6e93cade8c3478cb5dd67e5b6755122e0a8f274",
-      "bytes": 2102,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "21cbc75e0777f57746b82958b91eb8771fb1944659ede185cc9abc7ed309fa81",
+      "bytes": 309,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/StationList_Icon.bmp.png"
     },
     {
       "path": "trunk/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/StationList_Icon.ico",
@@ -30,7 +31,8 @@
       "sha256": "6c3de753f775d6a0fd257e12031a224ec45313ce63955a6bd89dbc3eaa1c7463",
       "bytes": 7886,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/StationList_Icon.ico"
     },
     {
       "path": "trunk/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/StationList_Icon.png",
@@ -38,15 +40,17 @@
       "sha256": "9b30eb23dfd006c1debb0b387ac3661a9383cbc2e5e26b59f6a8140edab2947a",
       "bytes": 1270,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/StationList_Icon.png"
     },
     {
       "path": "trunk/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/plugin.xml",
       "sourceSha256": "9de5c5596b9e1256a1a83dcaefa16d7947587fa86985b7a7eaa388ee480e46bb",
-      "sha256": "b9446aeba282b493de18d25310dc457354f3a7d5757b07fc303b38d7636d486f",
-      "bytes": 724,
+      "sha256": "0d2ccccba87ef434b31feec429eeb9b1baa2adfbf9ee041e82ddb51ac7f16850",
+      "bytes": 706,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "0d2ccccba87ef434b31feec429eeb9b1baa2adfbf9ee041e82ddb51ac7f16850"
+      "expandedSha256": "0d2ccccba87ef434b31feec429eeb9b1baa2adfbf9ee041e82ddb51ac7f16850",
+      "canonicalPath": "trunk/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/plugin.xml"
     },
     {
       "path": "trunk/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/src/StationList.resx",
@@ -54,7 +58,8 @@
       "sha256": "031312dd30d0f17bd38db27eb7353672d378567347c872461d281ef158c70b5a",
       "bytes": 5814,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/src/StationList.resx"
     }
   ],
   "contributions": [

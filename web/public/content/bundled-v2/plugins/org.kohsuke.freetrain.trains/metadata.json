@@ -19,50 +19,56 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.trains/Train.bmp",
       "sourceSha256": "1c22d4844b04833208c7a13f52a048b476622232f944a7980da0c2741eece44f",
-      "sha256": "1c22d4844b04833208c7a13f52a048b476622232f944a7980da0c2741eece44f",
-      "bytes": 49206,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "6806715ee30105ce0e246e9b6e102fa36bb6d0bf8ecfc491ef3c9c9ce685a4e8",
+      "bytes": 3374,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.trains/Train.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.trains/Train485a.bmp",
       "sourceSha256": "9971f4bc618f65be65529bd4fe53b29376db9bd91eca09c82ce9a67c8d2c486b",
-      "sha256": "9971f4bc618f65be65529bd4fe53b29376db9bd91eca09c82ce9a67c8d2c486b",
-      "bytes": 73782,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "45ebc925738e127204ba5de3da5ac2dc7ab3531b7ba6ae7b0aa5c5dee59ac95d",
+      "bytes": 6704,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.trains/Train485a.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.trains/Train485b.bmp",
       "sourceSha256": "e38ea68eff5e34d86bcba0320e7179b3689a9374c424997ed384a91d200c3d30",
-      "sha256": "e38ea68eff5e34d86bcba0320e7179b3689a9374c424997ed384a91d200c3d30",
-      "bytes": 49208,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "f845f982576d16a7523f754eb3189c5d9b162e222856f9e3f9cccfd47de4f248",
+      "bytes": 3626,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.trains/Train485b.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.trains/TrainE3a.bmp",
       "sourceSha256": "9b99fbd8f946f9296c14a5d3298bacb2c1e134ce040f6d5cbd39671769c6dfea",
-      "sha256": "9b99fbd8f946f9296c14a5d3298bacb2c1e134ce040f6d5cbd39671769c6dfea",
-      "bytes": 73784,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "3fea28704cd642e329c5a2f578032942c983448ecfb6d292ca0394ac9505e563",
+      "bytes": 5859,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.trains/TrainE3a.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.trains/TrainE3b.bmp",
       "sourceSha256": "d2b8df879b90bfd13714ca0228bc4029d82f81ec601b634f271cfffcb5e2cb03",
-      "sha256": "d2b8df879b90bfd13714ca0228bc4029d82f81ec601b634f271cfffcb5e2cb03",
-      "bytes": 49208,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "a3d3209e89e0a8d99b5b3c700e0366bedcb4b11efac7461eab33d933e022f1f3",
+      "bytes": 3175,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.trains/TrainE3b.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.trains/plugin.xml",
       "sourceSha256": "c8fd247c224b318eeff5310aaac7f2c6d2ca8f0077327613068d249460b0b738",
-      "sha256": "45796c3a7c76c189fe088a836667b565460bae42afcfa0063c3a69f95566e7df",
-      "bytes": 5401,
+      "sha256": "97501d8ac7e71820252343c83d6960f27bf94e74d2afd5c07dec57c350671729",
+      "bytes": 4908,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "8d31592a3cb318f9f7073690438be3eb555928feeef35c8df5a8a76e2dbdb03f"
+      "expandedSha256": "97501d8ac7e71820252343c83d6960f27bf94e74d2afd5c07dec57c350671729",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.trains/plugin.xml"
     }
   ],
   "contributions": [

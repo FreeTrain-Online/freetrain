@@ -19,50 +19,56 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/kasen1.bmp",
       "sourceSha256": "1db3c1fedebf56cd636b0354ae600b658ad0866f128805bcb5c8cfa1386d070b",
-      "sha256": "1db3c1fedebf56cd636b0354ae600b658ad0866f128805bcb5c8cfa1386d070b",
-      "bytes": 5174,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "e699d674c189b8a98911cf04928d24a555e0fb82b8f4d832227a850a60f73eb1",
+      "bytes": 356,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/kasen1.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/kasen2.bmp",
       "sourceSha256": "ba18dfc691025f653a7c3edf4b8782a5a86b7e848c5692c3d3e3db552eca567a",
-      "sha256": "ba18dfc691025f653a7c3edf4b8782a5a86b7e848c5692c3d3e3db552eca567a",
-      "bytes": 5174,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "cee0bda27956c770cb90fc3fb88a8fb61b7a6dd349c4a61b02e303703083b804",
+      "bytes": 302,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/kasen2.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/kasen3.bmp",
       "sourceSha256": "f550207b49545cb33fd90814e68ba7308ad86d2515cc129faf9890f1fd9065ab",
-      "sha256": "f550207b49545cb33fd90814e68ba7308ad86d2515cc129faf9890f1fd9065ab",
-      "bytes": 5174,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "03b010c7a9a6b37d8011582c20bfa1cc115c63006f2ff20f3c2dfb254f4db015",
+      "bytes": 243,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/kasen3.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/kasen4.bmp",
       "sourceSha256": "a7b26953489cdcca13c43fe256ae8cd76cdab38ed1ed955b930a45326d5c8166",
-      "sha256": "a7b26953489cdcca13c43fe256ae8cd76cdab38ed1ed955b930a45326d5c8166",
-      "bytes": 5174,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "8967fcc47f3764b0211566d07a830378bf32b82b125dfb4e2758c332928e5b6a",
+      "bytes": 266,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/kasen4.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/original.bmp",
       "sourceSha256": "b14a3a4234d4775f3a530c5b5e75e9dafba3312577618b6739a9f32f3a0283d4",
-      "sha256": "b14a3a4234d4775f3a530c5b5e75e9dafba3312577618b6739a9f32f3a0283d4",
-      "bytes": 25654,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "3bc34ddcef76bc3ff81534dbb3cd7133c019c96bcaa80b42f0b3282a73f79034",
+      "bytes": 1313,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/original.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/plugin.xml",
       "sourceSha256": "7c5a72db5afbd94c8897664c24231ce6b02defeeac7901c161590d5f4d12db59",
-      "sha256": "ed6af7ac5e5e6365e63496abb63913e0973f2231f843fe464a30143a60de0e61",
-      "bytes": 1787,
+      "sha256": "21fc69d0ca33048845bab21ad1d9d7e0ccf19b7711c101d0a6e93656d7efa858",
+      "bytes": 1718,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "a9e6b54b8b5141eac1858122c244521bfa9253c11cb85255e3cc8c9dbd4df39e"
+      "expandedSha256": "21fc69d0ca33048845bab21ad1d9d7e0ccf19b7711c101d0a6e93656d7efa858",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/plugin.xml"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/src/ControllerForm.resx",
@@ -70,7 +76,8 @@
       "sha256": "48d63a61132402c6de482ff5d9a930c2d9b29ec9f4189af75fe8647cbd827961",
       "bytes": 5324,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.rail.electricPole/src/ControllerForm.resx"
     }
   ],
   "contributions": [

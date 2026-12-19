@@ -22,7 +22,8 @@
       "sha256": "20e0debf24e1768df0198df698081ded3688be941654e388a320d48db9697856",
       "bytes": 10270,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.financial.bank/BankCouterForm.resx"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.bank/BankbookWindow.resx",
@@ -30,23 +31,26 @@
       "sha256": "ec97ce7e78f6c54794cd926ee637dc2f8f09c74abe6edb56a001369cfa8ccafb",
       "bytes": 5324,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.financial.bank/BankbookWindow.resx"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.bank/bank_icon.bmp",
       "sourceSha256": "950872406c404f1549620086e69acb27836535bf76f9c82098ff0ea0848decfc",
-      "sha256": "950872406c404f1549620086e69acb27836535bf76f9c82098ff0ea0848decfc",
-      "bytes": 3128,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "8a49040e1c16efc3865074984ce1b2096820d6c698d45e2048e8ef8749d5f83f",
+      "bytes": 1362,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.financial.bank/bank_icon.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.bank/plugin.xml",
       "sourceSha256": "030b5933dcd014da7027457250f48def08598fe2d65bc43584f6ad6f60612d81",
-      "sha256": "341697578f219eb0c13161d30e590bd6a809569d271a7662b4e3ee8dafeabc31",
-      "bytes": 1053,
+      "sha256": "77561e3d002d5c38d140efbab59846eb122bc2ca4b7aa7e096d05f28ce4e5d51",
+      "bytes": 1036,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "77561e3d002d5c38d140efbab59846eb122bc2ca4b7aa7e096d05f28ce4e5d51"
+      "expandedSha256": "77561e3d002d5c38d140efbab59846eb122bc2ca4b7aa7e096d05f28ce4e5d51",
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.financial.bank/plugin.xml"
     }
   ],
   "contributions": [

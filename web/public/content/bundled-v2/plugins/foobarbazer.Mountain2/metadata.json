@@ -19,10 +19,11 @@
     {
       "path": "trunk/plugins/foobarbazer.Mountain2/plugin.xml",
       "sourceSha256": "1c0e98394951472b44cd553049061a6c38c01704c950c3df69bd18257a35e77f",
-      "sha256": "d9a33f5ff7143a1f9c5a02d593cf6d5cf9872ba0bd5c8b6d7448690e9bceba3d",
-      "bytes": 563,
+      "sha256": "6ac661b072beda2f49bc51ef2968556cdbbc2b6a0dff625ecb880e88a0218213",
+      "bytes": 540,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "6ac661b072beda2f49bc51ef2968556cdbbc2b6a0dff625ecb880e88a0218213"
+      "expandedSha256": "6ac661b072beda2f49bc51ef2968556cdbbc2b6a0dff625ecb880e88a0218213",
+      "canonicalPath": "trunk/plugins/foobarbazer.Mountain2/plugin.xml"
     },
     {
       "path": "trunk/plugins/foobarbazer.Mountain2/src/Mountain2Controller.resx",
@@ -30,7 +31,8 @@
       "sha256": "aa1584101aec4fa22eb3e360658cf0283f8041bcff5cd1eea1551c2db4cc5140",
       "bytes": 4850,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/foobarbazer.Mountain2/src/Mountain2Controller.resx"
     },
     {
       "path": "trunk/plugins/foobarbazer.Mountain2/src/app.config",
@@ -38,7 +40,8 @@
       "sha256": "bc22384394191e57727bee7136fffd077ce8b44b15e3696f2d0e4d2910620048",
       "bytes": 120,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/foobarbazer.Mountain2/src/app.config"
     }
   ],
   "contributions": [

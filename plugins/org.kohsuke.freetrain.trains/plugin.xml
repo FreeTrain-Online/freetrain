@@ -11,7 +11,7 @@
 	<contribution type="trainCar" id="{9EE438DE-B766-4b37-A474-9CE6EE73FE75}">
 		<class name="freetrain.contributions.train.SymTrainCarImpl" />
 		<sprite origin="0,0">
-			<picture src="train.bmp" />
+			<picture src="train.png" />
 		</sprite>
 		<capacity>132</capacity>
 		<seatedcapacity>66</seatedcapacity>
@@ -73,7 +73,7 @@
 	<contribution type="trainCar" id="{3983B298-ADB1-4905-94E5-03B7AAE5A221}-h">
 		<class name="freetrain.contributions.train.AsymTrainCarImpl" />
 		<sprite origin="0,0">
-			<picture src="train485a.bmp" />
+			<picture src="train485a.png" />
 		</sprite>
 		<capacity>65</capacity>
 		<seatedcapacity>65</seatedcapacity>
@@ -83,7 +83,7 @@
 	<contribution type="trainCar" id="{3983B298-ADB1-4905-94E5-03B7AAE5A221}-m">
 		<class name="freetrain.contributions.train.SymTrainCarImpl" />
 		<sprite origin="0,0">
-			<picture src="train485b.bmp" />
+			<picture src="train485b.png" />
 		</sprite>
 		<capacity>70</capacity>
 		<seatedcapacity>70</seatedcapacity>
@@ -128,7 +128,7 @@
 	<contribution type="trainCar" id="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}-h">
 		<class name="freetrain.contributions.train.AsymTrainCarImpl" />
 		<sprite origin="0,0">
-			<picture src="trainE3a.bmp" />
+			<picture src="trainE3a.png" />
 		</sprite>
 		<capacity>56</capacity>
 		<seatedcapacity>56</seatedcapacity>
@@ -138,7 +138,7 @@
 	<contribution type="trainCar" id="{F4D54B1E-534E-47b0-9EA7-76CE075423E4}-m">
 		<class name="freetrain.contributions.train.SymTrainCarImpl" />
 		<sprite origin="0,0">
-			<picture src="trainE3b.bmp" />
+			<picture src="trainE3b.png" />
 		</sprite>
 		<capacity>64</capacity>
 		<seatedcapacity>64</seatedcapacity>

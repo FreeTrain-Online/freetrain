@@ -19,10 +19,11 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tools.lvinspect/plugin.xml",
       "sourceSha256": "95a8ad070f9994f057c193b552e9c3ae4dbd636c88e01fe2889b3445f8ab590b",
-      "sha256": "7e356d4dbc07f4d998fa41ecc3fc378c0183690615d3571d3ae9d2a5abe33298",
-      "bytes": 655,
+      "sha256": "51c1e1e24fdeb7de909c5a08c2653f8fa53b623f1100639a9bf746301987df36",
+      "bytes": 644,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "51c1e1e24fdeb7de909c5a08c2653f8fa53b623f1100639a9bf746301987df36"
+      "expandedSha256": "51c1e1e24fdeb7de909c5a08c2653f8fa53b623f1100639a9bf746301987df36",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.tools.lvinspect/plugin.xml"
     }
   ],
   "contributions": [

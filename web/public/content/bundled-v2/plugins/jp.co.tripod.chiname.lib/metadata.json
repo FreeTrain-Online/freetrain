@@ -19,10 +19,11 @@
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib/plugin.xml",
       "sourceSha256": "2f6e6ab06bd097f7aa15af8c33e4107d27cd32f8b599693273f8392829b10417",
-      "sha256": "e2cf643f34a6a18a35e254018776614349204c5350d2417dda9d48be73ff6e97",
-      "bytes": 1547,
+      "sha256": "81123b373a1f9acce688d927d58ee1aff2a88010bb7345403ae43dc8f6bdccc0",
+      "bytes": 1466,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "81123b373a1f9acce688d927d58ee1aff2a88010bb7345403ae43dc8f6bdccc0"
+      "expandedSha256": "81123b373a1f9acce688d927d58ee1aff2a88010bb7345403ae43dc8f6bdccc0",
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib/plugin.xml"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib/src/DummyCars/ControllerForm.resx",
@@ -30,7 +31,8 @@
       "sha256": "48d63a61132402c6de482ff5d9a930c2d9b29ec9f4189af75fe8647cbd827961",
       "bytes": 5324,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib/src/DummyCars/ControllerForm.resx"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/ControllerForm.resx",
@@ -38,7 +40,8 @@
       "sha256": "48d63a61132402c6de482ff5d9a930c2d9b29ec9f4189af75fe8647cbd827961",
       "bytes": 5324,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.lib/src/RoadAccessory/ControllerForm.resx"
     }
   ],
   "contributions": [

@@ -14,7 +14,7 @@
 			<base>400</base>
 		</population>
 		<sprite origin="0,0" offset="64">
-			<picture src="building_mod.bmp" />
+			<picture src="building_mod.png" />
 		</sprite>
 	</contribution>
 	
@@ -29,7 +29,7 @@
 			<base>180</base>
 		</population>
 		<sprite origin="0,0" offset="80">
-			<picture src="building2.bmp" />
+			<picture src="building2.png" />
 		</sprite>
 	</contribution>
 
@@ -42,7 +42,7 @@
 		<height>3</height>
 			<base>400</base>
 		<sprite origin="0,0" offset="27">
-			<picture src="factory.bmp" />
+			<picture src="factory.png" />
 		</sprite>
 	</contribution>
 		

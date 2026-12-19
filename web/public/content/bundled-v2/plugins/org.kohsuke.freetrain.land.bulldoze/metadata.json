@@ -19,10 +19,11 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.bulldoze/plugin.xml",
       "sourceSha256": "2c3e9bcafb43161b5e4e241a4c84e10a53ec427a50b1b7fe47455329fedcb6fd",
-      "sha256": "13139f5dded73312cff2dac04cace673625b2ea30340c56e8de1f7454f88f52b",
-      "bytes": 692,
+      "sha256": "99cb4b5507629e8212a718f3ecf054e813e48b84a8892d31cae03245abf06a40",
+      "bytes": 676,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "99cb4b5507629e8212a718f3ecf054e813e48b84a8892d31cae03245abf06a40"
+      "expandedSha256": "99cb4b5507629e8212a718f3ecf054e813e48b84a8892d31cae03245abf06a40",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.bulldoze/plugin.xml"
     }
   ],
   "contributions": [

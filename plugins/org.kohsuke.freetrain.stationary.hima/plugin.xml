@@ -7,7 +7,7 @@
 	
 	
 	<contribution type="picture" id="{54253599-5218-4EE7-828D-563A1D91FE63}">
-		<picture src="signal_cabin.bmp" />
+		<picture src="signal_cabin.png" />
 	</contribution>
 	
 	<contribution type="railStationary" id="{DF1FC459-80D0-4A83-8F6E-63255E7ACA17}">

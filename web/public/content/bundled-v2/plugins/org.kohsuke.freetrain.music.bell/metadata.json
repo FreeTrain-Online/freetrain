@@ -22,7 +22,8 @@
       "sha256": "224c4763983e563f5bbe406bdadb35a60d863837837d469ed458ff8cd3f2c264",
       "bytes": 25490,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.music.bell/bell1.wav"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.music.bell/bell2.wav",
@@ -30,7 +31,8 @@
       "sha256": "739254e91df95da22c7ccc595b45730ce1965039ea6283127f29c4b2f2b53829",
       "bytes": 28412,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.music.bell/bell2.wav"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.music.bell/eidan1.wav",
@@ -38,7 +40,8 @@
       "sha256": "478c36420e51ce016c9c0686d6affd0245d6bdd753fd85f4ee1a60cb9950b323",
       "bytes": 28505,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.music.bell/eidan1.wav"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.music.bell/eidan2.wav",
@@ -46,15 +49,17 @@
       "sha256": "4c6f3b7407d0c99538795c6672812e91bf8cefb527d64632e0eef640fffdb7b7",
       "bytes": 27273,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.music.bell/eidan2.wav"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.music.bell/plugin.xml",
       "sourceSha256": "cffab0a0b64765cd0c9fdd842cad06ab6c68f6a598423793d2871e47b2df7bcb",
-      "sha256": "adb8ae8b90cc0dda948ae4e0c4c0698612e81c119e3be4e09a16969858ec5379",
-      "bytes": 1542,
+      "sha256": "f9b083279602d30e2f408b4bebd7d63bda9a925797d8e176695caf45ae53bfab",
+      "bytes": 1515,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "f9b083279602d30e2f408b4bebd7d63bda9a925797d8e176695caf45ae53bfab"
+      "expandedSha256": "f9b083279602d30e2f408b4bebd7d63bda9a925797d8e176695caf45ae53bfab",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.music.bell/plugin.xml"
     }
   ],
   "contributions": [

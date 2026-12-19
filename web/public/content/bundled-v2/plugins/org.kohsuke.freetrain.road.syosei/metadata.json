@@ -19,18 +19,20 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.road.syosei/plugin.xml",
       "sourceSha256": "d78e335239b86a848d3506e9b55b748019e5537d66792ab7289f30447d765ab2",
-      "sha256": "07eb4f4c6cd5a32e7089fe0e7aa4e8d1a6a673a8d47c96615675ca083d71c646",
-      "bytes": 932,
+      "sha256": "f922eccc6a737f7e5e67c9ac6bfda9fe57cbafb1123fbcbcf9ef6a1b144e451c",
+      "bytes": 750,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "3c9fc8ed5a46c9282a193b703e523a963c72ce89fea56e6b181927de05b4534a"
+      "expandedSha256": "f922eccc6a737f7e5e67c9ac6bfda9fe57cbafb1123fbcbcf9ef6a1b144e451c",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.road.syosei/plugin.xml"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.road.syosei/roads.bmp",
       "sourceSha256": "2dcefdfccbf5c02064f798ea1f8957f3b190d398e70c22c0416cc59fc1a3e7ca",
-      "sha256": "2dcefdfccbf5c02064f798ea1f8957f3b190d398e70c22c0416cc59fc1a3e7ca",
-      "bytes": 8758,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "6c5db153a1db726086881148b7f7c4a8b1c0248069ee44b9400e7ad7817be0ce",
+      "bytes": 1315,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.road.syosei/roads.png"
     }
   ],
   "contributions": [

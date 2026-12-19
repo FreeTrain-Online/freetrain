@@ -5,8 +5,8 @@
 	<author>477</author>
 	
 	<contribution type="picture" id="{4F129DD1-CCCF-4C2C-B317-0874AD9F77B7}">
-		<picture src="osaka_castle.bmp">
-			<override when="night" src="osaka_castle_n.bmp" />
+		<picture src="osaka_castle.png">
+			<override when="night" src="osaka_castle_n.png" />
 		</picture>
 	</contribution>
 	

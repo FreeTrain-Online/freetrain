@@ -19,26 +19,29 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.stationary.c915/BridgePier.bmp",
       "sourceSha256": "6c81fcdf6974696b1ab4c11846af784fca65f4f31024c5dbc395c153019ac0a5",
-      "sha256": "6c81fcdf6974696b1ab4c11846af784fca65f4f31024c5dbc395c153019ac0a5",
-      "bytes": 6198,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "93417ee9eb2bf6e9d97d3314b2a7f35dbe5f2fe2307db6915c0a374473c87dde",
+      "bytes": 497,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.stationary.c915/BridgePier.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.stationary.c915/plugin.xml",
       "sourceSha256": "1a53d45e25704b8667ed02160e41fcd62f29f040b6d2ba8555c8c0beccd4e236",
-      "sha256": "ca93010f2d2df1731c39e40e596530023af63b52e7f727c63184ffe8516dc7b2",
-      "bytes": 2278,
+      "sha256": "e4d79687b64b40116ad1d934992bc98cafb6b072816b6ec80aee2c1161950b1c",
+      "bytes": 2220,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "7bd4a89e42ec127815ffa09df8cf627022bd1464b26b1f9f51b9c8cc9eb40043"
+      "expandedSha256": "e4d79687b64b40116ad1d934992bc98cafb6b072816b6ec80aee2c1161950b1c",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.stationary.c915/plugin.xml"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.stationary.c915/tokyoeki.bmp",
       "sourceSha256": "69c13f8d322990b84471dcd33af031783296a7224cd36a3cef4c20e58e25de2d",
-      "sha256": "69c13f8d322990b84471dcd33af031783296a7224cd36a3cef4c20e58e25de2d",
-      "bytes": 118326,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "b32a7492cf63ef6a65b55f64dedbe0b38f4d05298f46305eb3688da89cb011c1",
+      "bytes": 5176,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.stationary.c915/tokyoeki.png"
     }
   ],
   "contributions": [

@@ -20,178 +20,200 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/ground_autumn.bmp",
       "sourceSha256": "00f218eee36dd43183f79b66a10a2267c4c6a751641dc22fb17493a44d15d1f3",
-      "sha256": "00f218eee36dd43183f79b66a10a2267c4c6a751641dc22fb17493a44d15d1f3",
-      "bytes": 1590,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "da2b7d2ddb8e328d90c157f812dfa4f2f708c5fb694382728a0cf2de91e3fc10",
+      "bytes": 149,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/ground_autumn.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/ground_spring.bmp",
       "sourceSha256": "e5ff9256bf4384c83abb8c2d459a4bfb6ee012d3917adaa5fdfcd5e044ea6f6f",
-      "sha256": "e5ff9256bf4384c83abb8c2d459a4bfb6ee012d3917adaa5fdfcd5e044ea6f6f",
-      "bytes": 1590,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "b80089904c8a7c7ac4d316ebb274f851daaa3e074e73bf8df2136b39feaac889",
+      "bytes": 149,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/ground_spring.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/ground_summer.bmp",
       "sourceSha256": "6a304652c152f20c2a401d0361f9f7f5705d0b7b2b8770b6a9e8a2ecad93b2f7",
-      "sha256": "6a304652c152f20c2a401d0361f9f7f5705d0b7b2b8770b6a9e8a2ecad93b2f7",
-      "bytes": 1590,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "060a3c5226ad52c650ef88ccd6c8388925de6cf49bbc44823f0590c5376686ae",
+      "bytes": 149,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/ground_summer.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/ground_winter.bmp",
       "sourceSha256": "8389740e99b83de512a93b222a5832fe0cd5653cab700054787077094e1f99a7",
-      "sha256": "8389740e99b83de512a93b222a5832fe0cd5653cab700054787077094e1f99a7",
-      "bytes": 1590,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "087efbd244f9401620db54e0d818baf6ce98d9e9d9b8023178ca67ed92a904e0",
+      "bytes": 150,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/ground_winter.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/plugin.xml",
       "sourceSha256": "4db81eec5fb32b5d0363b39834a381fd3d3b73f81bf659243da42111bf9a07ae",
-      "sha256": "19ed87582e49b1ec05a6765a3dafb80022f3f5ff5449a87dd1d6009bab4f2a68",
-      "bytes": 12514,
+      "sha256": "fe36461e3ed4eb3c9c93d6274e8c2e393d210d78e9e6d41c50c1b915b65f65de",
+      "bytes": 10860,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "7aa24d6a77079e60017f903120c591e08991c06159fef90b7aff49ed86c7cee8"
+      "expandedSha256": "fe36461e3ed4eb3c9c93d6274e8c2e393d210d78e9e6d41c50c1b915b65f65de",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/plugin.xml"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_buna.AUT.bmp",
       "sourceSha256": "02ccf8edf201db67e49800c8d32075d1e757155a89cffa7acd01966b43e7ce34",
-      "sha256": "02ccf8edf201db67e49800c8d32075d1e757155a89cffa7acd01966b43e7ce34",
-      "bytes": 27704,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "911e000ff708d18be4ba84d503d07a2a790446b7a1543a27edf7226ac37dbfa3",
+      "bytes": 3711,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_buna.AUT.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_buna.SUM.bmp",
       "sourceSha256": "2b0f80bf28a814a7be8a1ebebbf2226845d51408df9ed233e8464319dc9369b0",
-      "sha256": "2b0f80bf28a814a7be8a1ebebbf2226845d51408df9ed233e8464319dc9369b0",
-      "bytes": 27704,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "97025dba45a350e324e969a65c0dc31ffa8e5c666fc5b9d547043215a54d1775",
+      "bytes": 3313,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_buna.SUM.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_buna.WIN.bmp",
       "sourceSha256": "cc139ee76b98ee3e3cdc7786790773ad7b8d67a15c95836729518f72c490d082",
-      "sha256": "cc139ee76b98ee3e3cdc7786790773ad7b8d67a15c95836729518f72c490d082",
-      "bytes": 27704,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "c29ac4a5a2883bd19f4e0c34c06f64eaf66abad81c3183436189ef790e9e181d",
+      "bytes": 647,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_buna.WIN.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_buna.bmp",
       "sourceSha256": "d062299ec2eb229c409a2cf0894c1445928d6ac4f11e28bbf89309ae07085451",
-      "sha256": "d062299ec2eb229c409a2cf0894c1445928d6ac4f11e28bbf89309ae07085451",
-      "bytes": 27704,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "66098da46141001f97163393b21e8715de466de12ebdf4abe1b0194307088810",
+      "bytes": 3604,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_buna.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_icho.AUT.bmp",
       "sourceSha256": "e88104a711ae57e569117df25cbbe7516b01fed93290dd7d09c1a5d780adb586",
-      "sha256": "e88104a711ae57e569117df25cbbe7516b01fed93290dd7d09c1a5d780adb586",
-      "bytes": 23096,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "5caa95a38b628f3a76f6c4fcd3a7e2bb938a66f34e49f58ad7a4a0647657ec72",
+      "bytes": 4094,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_icho.AUT.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_icho.WIN.bmp",
       "sourceSha256": "e0a179a386289e0954c0abcfabcb793b5e54cff51817ebceb26bd53afb6ed94b",
-      "sha256": "e0a179a386289e0954c0abcfabcb793b5e54cff51817ebceb26bd53afb6ed94b",
-      "bytes": 23096,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "84864a133e32be95c7d74b5e3c110da4f6fb2d698f2cb5a50ccdbf739a993740",
+      "bytes": 733,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_icho.WIN.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_icho.bmp",
       "sourceSha256": "944c3f6c32f954492fc456cbeb5d00397bf6a50cffb46ff3b1788d0244c2878c",
-      "sha256": "944c3f6c32f954492fc456cbeb5d00397bf6a50cffb46ff3b1788d0244c2878c",
-      "bytes": 23096,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "7a09babf4cd34fe32fae2d7e5a7820a4b4b4833f51ad33920d42ac4f4daa5c65",
+      "bytes": 3995,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_icho.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_kaede.AUT.bmp",
       "sourceSha256": "465b588f07359300a37712a08965e1bd6d12611bd145b5826b42120e54b9cfd3",
-      "sha256": "465b588f07359300a37712a08965e1bd6d12611bd145b5826b42120e54b9cfd3",
-      "bytes": 18488,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "e48d329cb9d2a2e15ef809f3468bc5cbba0ad8c90eb938699006c1f1e41f4d09",
+      "bytes": 990,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_kaede.AUT.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_kaede.WIN.bmp",
       "sourceSha256": "ee8d0c0a58942f848e4aa94bc85205fa17ca876d67b0c8302e24c42460ac0950",
-      "sha256": "ee8d0c0a58942f848e4aa94bc85205fa17ca876d67b0c8302e24c42460ac0950",
-      "bytes": 18488,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "f31a045577c953703f2a190a18625afaca69fd8749089fa8aad20586f1d6b8e2",
+      "bytes": 506,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_kaede.WIN.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_kaede.bmp",
       "sourceSha256": "801779e718fa99f2bfd34c554f78e04620b3c492fd5b95e8a4d6f1b0466c0afc",
-      "sha256": "801779e718fa99f2bfd34c554f78e04620b3c492fd5b95e8a4d6f1b0466c0afc",
-      "bytes": 18488,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "755df92a75108c466dca755019bfda6783d708032805cf2c8eaee8c816acd629",
+      "bytes": 1001,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_kaede.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_kusu.WIN.bmp",
       "sourceSha256": "5fffed1bd8b8e300c5665f4befff08fac6bacae57195c2a8ec0aeff50a8bee84",
-      "sha256": "5fffed1bd8b8e300c5665f4befff08fac6bacae57195c2a8ec0aeff50a8bee84",
-      "bytes": 27704,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "1af2ea675b4cb81d9d1d516b84a53ad88bfa48f0c3b50926df86a876c6c42429",
+      "bytes": 3680,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_kusu.WIN.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_kusu.bmp",
       "sourceSha256": "93a9477ed90d79ad5dcaee665968f4cfd6f75284c7685591de8dc7f3d16f43bb",
-      "sha256": "93a9477ed90d79ad5dcaee665968f4cfd6f75284c7685591de8dc7f3d16f43bb",
-      "bytes": 27704,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "6f9c198ff9e13e96091633a9fd64bb7132965745775d3799622354f8c81d7e11",
+      "bytes": 4127,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_kusu.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_matsu.WIN.bmp",
       "sourceSha256": "ce9f5ab9a7294308f1880fc6dd743916257622f82d847ed33a9368475efa9104",
-      "sha256": "ce9f5ab9a7294308f1880fc6dd743916257622f82d847ed33a9368475efa9104",
-      "bytes": 27896,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "96f27bed7a75c7519a7ea9758587296d337fb5ff3e95b8a2007673f885af84cb",
+      "bytes": 1353,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_matsu.WIN.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_matsu.bmp",
       "sourceSha256": "694ce0ec5f313f500fd508c94885d39c43d7e7781897d51a5da99c97a017efc3",
-      "sha256": "694ce0ec5f313f500fd508c94885d39c43d7e7781897d51a5da99c97a017efc3",
-      "bytes": 27896,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "4d05e064472aa10be3479aeb2ad1fcab4550028c5bc21bdc48a8a3a644ca1e34",
+      "bytes": 1265,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_matsu.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_sakura.SPR.bmp",
       "sourceSha256": "7147d8e1fc5795c6d2ca281ed1c42688807e25cec3b4347e4f7abebff60ba3c3",
-      "sha256": "7147d8e1fc5795c6d2ca281ed1c42688807e25cec3b4347e4f7abebff60ba3c3",
-      "bytes": 9272,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "92ab2dd70c07f1798a5d5235243573bd8ff9b80ee322dc81b9628a673f47649a",
+      "bytes": 686,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_sakura.SPR.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_sugi.WIN.bmp",
       "sourceSha256": "60d2a3aca798b51f529a7dd8fb54d79d4c28f6a3810e77b0b8d70bea1b773c84",
-      "sha256": "60d2a3aca798b51f529a7dd8fb54d79d4c28f6a3810e77b0b8d70bea1b773c84",
-      "bytes": 41528,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "6139cfa4b9a9ecd696f45e615ccf7b97da99e8645476875f0b27e69e21313618",
+      "bytes": 2013,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_sugi.WIN.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_sugi.bmp",
       "sourceSha256": "c2c90babfb3ebf56c1c255a1b6099c24bb1a91a1a2a1df0ed465736a6b11ba60",
-      "sha256": "c2c90babfb3ebf56c1c255a1b6099c24bb1a91a1a2a1df0ed465736a6b11ba60",
-      "bytes": 41528,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "2686b17e0419a7c7e0f12405eb18065ae59840120fe7dcff782ac7613bd5b139",
+      "bytes": 2594,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.forest/trees_sugi.png"
     }
   ],
   "contributions": [

@@ -19,34 +19,38 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.nokto/building2.bmp",
       "sourceSha256": "0a3777c5b72570c43a520a856a5522ca815dac31133edbc62b9b7eafa452f8e1",
-      "sha256": "0a3777c5b72570c43a520a856a5522ca815dac31133edbc62b9b7eafa452f8e1",
-      "bytes": 3208,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "ca8f6dac5bfc0a94bf59ac2c0cdacdbd2b00289f76eb7d0891ab84d1bc62785f",
+      "bytes": 725,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.nokto/building2.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.nokto/building_mod.bmp",
       "sourceSha256": "569f8c217ed24ca67e74675a0ccab8d94bac6ac3980369661e0725783148b321",
-      "sha256": "569f8c217ed24ca67e74675a0ccab8d94bac6ac3980369661e0725783148b321",
-      "bytes": 6292,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "e7390e78c52c47383435536ebec934691205cfd98d5b823f6223cb447fa2631b",
+      "bytes": 1162,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.nokto/building_mod.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.nokto/factory.bmp",
       "sourceSha256": "527e4758dccf1a1c4c3424c470424504dc46268c0a2a2ebfacc5115a758110ac",
-      "sha256": "527e4758dccf1a1c4c3424c470424504dc46268c0a2a2ebfacc5115a758110ac",
-      "bytes": 4892,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "7d48e72cc6d0dd5bbd537cb938e85918e40135942257d890b14803f072c4654f",
+      "bytes": 1105,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.nokto/factory.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.nokto/plugin.xml",
       "sourceSha256": "a9d98e841ac719d2a944fb6b2208736615af2cdc607c083d96bf3a79729c28a7",
-      "sha256": "89f8c6c8fd941adcd9a3c6f25528e0e4986e6dd8b08ec7a5515fe50fb4c81a2f",
-      "bytes": 2104,
+      "sha256": "f3bcbe21f3f5e46b416ccb3c7a14df6e489e3ef0a5c0da568925fd0567a1e49e",
+      "bytes": 2055,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "fa2f6a98c2ae35195a3519134c5e720142a054f8711c298b540b794ba5344112"
+      "expandedSha256": "f3bcbe21f3f5e46b416ccb3c7a14df6e489e3ef0a5c0da568925fd0567a1e49e",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.nokto/plugin.xml"
     }
   ],
   "contributions": [

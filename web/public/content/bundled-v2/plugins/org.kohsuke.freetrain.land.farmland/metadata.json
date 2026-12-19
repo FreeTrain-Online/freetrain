@@ -19,34 +19,38 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.farmland/hatake.AUT.bmp",
       "sourceSha256": "69b4c57823d913799f3c44bbd777184d6d2781bac59f5f5ebc690dc9e54a4198",
-      "sha256": "69b4c57823d913799f3c44bbd777184d6d2781bac59f5f5ebc690dc9e54a4198",
-      "bytes": 30776,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "65dd1bf9b10b0fd15cfa169e3900416bc31370839f648fa05168ec532a4a59e1",
+      "bytes": 1241,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.farmland/hatake.AUT.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.farmland/hatake.WIN.bmp",
       "sourceSha256": "ced58daa6c034592da2958f98e430736b3cf0d8143ed22bca2e95bb52d8d6832",
-      "sha256": "ced58daa6c034592da2958f98e430736b3cf0d8143ed22bca2e95bb52d8d6832",
-      "bytes": 30776,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "7a72d5d073c81fca77e0964bf9434cd46f37f6997a4d9a9c94d7a7d4a352f581",
+      "bytes": 1231,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.farmland/hatake.WIN.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.farmland/hatake.bmp",
       "sourceSha256": "61ef194914bd346ee995f6b6d32237b5298ad792d733c9aea5203f60eac2cebe",
-      "sha256": "61ef194914bd346ee995f6b6d32237b5298ad792d733c9aea5203f60eac2cebe",
-      "bytes": 30774,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "b9c9878d5c5aa232b7f6fce9b49f650baf882d3207c674433faac7e42e264533",
+      "bytes": 1240,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.farmland/hatake.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.farmland/plugin.xml",
       "sourceSha256": "d1752bcc5ebed01124cc801704907242c30814c1326f11f47396b1ed6fe3c66a",
-      "sha256": "dfdcfeaacf63ee09711593ffafcfb8d4e7f82700e9c77621623f50d2c7596ea5",
-      "bytes": 8053,
+      "sha256": "39557e17e6abbc05490a609c3385825e69a81d63d7bab38ca64596cf466ddecf",
+      "bytes": 11789,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "e2fa2f80c2504eb19b17792f12f0fe8f40f283718b4d84dd40a26ecb24e64f70"
+      "expandedSha256": "39557e17e6abbc05490a609c3385825e69a81d63d7bab38ca64596cf466ddecf",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.farmland/plugin.xml"
     }
   ],
   "contributions": [

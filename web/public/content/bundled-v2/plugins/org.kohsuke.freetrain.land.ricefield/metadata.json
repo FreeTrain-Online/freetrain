@@ -19,42 +19,47 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.ricefield/plugin.xml",
       "sourceSha256": "1133dd42377f73ab7bdcaad4cf7067f761acb460df2a547e60e7b0cd9d8d0c6d",
-      "sha256": "c436c6952f71b1601e1237066f7a76cfbd2a99e486a0137865a8b5475bf277aa",
-      "bytes": 1639,
+      "sha256": "94da50733257e25d6d8d6f90ae0c8a8ea231ae702e6ff185fa3f4adb40f7a0c8",
+      "bytes": 1592,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "669de557d07ec17a7777ff994b1856d882dc247f8f0c7e28bc4e0cb9c08f8220"
+      "expandedSha256": "94da50733257e25d6d8d6f90ae0c8a8ea231ae702e6ff185fa3f4adb40f7a0c8",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.ricefield/plugin.xml"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.ricefield/ricefield_AUT.bmp",
       "sourceSha256": "63a854beb4c5ce82a775273618a1fe1fb5ec2f93d3f7c05dfa4d4bd22843c71a",
-      "sha256": "63a854beb4c5ce82a775273618a1fe1fb5ec2f93d3f7c05dfa4d4bd22843c71a",
-      "bytes": 30776,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "fdcd9ba286e1fcef859a1c62dfad09a80674d3e2916c408089aac5fae14a52a2",
+      "bytes": 1177,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.ricefield/ricefield_AUT.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.ricefield/ricefield_SPR.bmp",
       "sourceSha256": "762a13b06be4386f15f40d6e2d46ffdca81fa31e244ae79d168b503acea4c6c0",
-      "sha256": "762a13b06be4386f15f40d6e2d46ffdca81fa31e244ae79d168b503acea4c6c0",
-      "bytes": 30776,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "b114e43cca7d4fbce24f7004c9825ae9e8f8b5e369212fd055a259d182b089a3",
+      "bytes": 1186,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.ricefield/ricefield_SPR.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.ricefield/ricefield_SUM.bmp",
       "sourceSha256": "518fec78ba5236f0037ad37e810ec945dfdff248fc134122c2d032d4a967854d",
-      "sha256": "518fec78ba5236f0037ad37e810ec945dfdff248fc134122c2d032d4a967854d",
-      "bytes": 30776,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "91014fa4c437657e9ffad535de05d8536aede1f6ba7638bd342bd93cdd7911fc",
+      "bytes": 1178,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.ricefield/ricefield_SUM.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.ricefield/ricefield_WIN.bmp",
       "sourceSha256": "a37e8843ac138f3cad036448b01eb70b62a8f0d00e1478e7ba8915336b90dd54",
-      "sha256": "a37e8843ac138f3cad036448b01eb70b62a8f0d00e1478e7ba8915336b90dd54",
-      "bytes": 30776,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "e9aceafb1c9af75c5bf678fa5adce8970b8b7eeadc4f3feca6f1f87f744a2029",
+      "bytes": 1161,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.ricefield/ricefield_WIN.png"
     }
   ],
   "contributions": [

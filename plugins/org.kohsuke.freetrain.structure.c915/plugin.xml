@@ -14,7 +14,7 @@
 			<base>10</base>
 		</population>
 		<sprite origin="0,0" offset="15">
-			<picture src="tera.bmp" />
+			<picture src="tera.png" />
 		</sprite>
 	</contribution>
 	
@@ -22,7 +22,7 @@
 	
 	
 	<contribution type="picture" id="{A6ACEC64-C893-4BC2-8231-EC3440514BCA}">
-		<picture src="ie.bmp" />
+		<picture src="ie.png" />
 	</contribution>
 	
 	<contribution type="commercial" id="{DD8340A1-BD1A-4E2E-B42D-F162D6D6CE65}">
@@ -145,7 +145,7 @@
 	
 	
 	<contribution type="picture" id="{163274A7-D640-4D6A-B500-002738A431F8}">
-		<picture src="building1.bmp" />
+		<picture src="building1.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{4A00A798-AC00-437e-A888-D89BA53AE521}">
@@ -178,7 +178,7 @@
 	
 	
 	<contribution type="picture" id="{D82C9ECB-7759-4D4F-B1CB-283CF244BD40}">
-		<picture src="building2.bmp" />
+		<picture src="building2.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{8CA77980-AF45-4ee6-9835-05AE2265DE02}">
@@ -211,7 +211,7 @@
 	
 	
 	<contribution type="picture" id="{E72BE764-C88F-49BE-B963-842314DC179D}">
-		<picture src="building3.bmp" />
+		<picture src="building3.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{B33B8F45-ABEE-4c88-AD85-F37B06D1C0FB}">
@@ -244,7 +244,7 @@
 	
 	
 	<contribution type="picture" id="{38D6BFC9-A384-466E-98FF-BF1929D3BF76}">
-		<picture src="building4.bmp" />
+		<picture src="building4.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{042F75D2-0C64-4e42-8A94-1F0245304F8B}">
@@ -277,7 +277,7 @@
 	
 	
 	<contribution type="picture" id="{B6CA22DC-9E0A-4A13-8C97-DCB3D14FE44F}">
-		<picture src="building5.bmp" />
+		<picture src="building5.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{A39D0D3D-DEE7-4492-9EBC-678D331F3A52}">
@@ -310,7 +310,7 @@
 	
 	
 	<contribution type="picture" id="{2EDCD5A1-D32C-449E-A1A7-A049302F557D}">
-		<picture src="building6.bmp" />
+		<picture src="building6.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{ABD65D7D-DBFB-41A1-838C-F633CE2BF928}">
@@ -343,7 +343,7 @@
 	
 	
 	<contribution type="picture" id="{28D56B34-9EA4-48A1-8D7F-559CC47A5477}">
-		<picture src="building7.bmp" />
+		<picture src="building7.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{AD743C11-C9A9-4E76-AD68-178CFA9F6E3E}">
@@ -376,7 +376,7 @@
 	
 	
 	<contribution type="picture" id="{5FD2792F-EA81-4489-9A1E-D8535A8BE599}">
-		<picture src="2x2building1.bmp" />
+		<picture src="2x2building1.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{9ECE312F-DB6A-415a-880A-E62FCE9AEB00}">
@@ -409,7 +409,7 @@
 	
 	
 	<contribution type="picture" id="{6420BDFF-83DA-4E37-A8EE-756ACC6B5932}">
-		<picture src="2x2building2.bmp" />
+		<picture src="2x2building2.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{87F5416D-BEC0-4712-A6CB-B8E3E77EBB83}">

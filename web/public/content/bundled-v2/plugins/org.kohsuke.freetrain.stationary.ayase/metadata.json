@@ -19,50 +19,56 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.stationary.ayase/brick-girder.bmp",
       "sourceSha256": "e5c84db9758aeef66aef2011458e80ea09a99dc8af493bf37755cf00d912480d",
-      "sha256": "e5c84db9758aeef66aef2011458e80ea09a99dc8af493bf37755cf00d912480d",
-      "bytes": 17462,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "a89478d70443d9bfc1220a88132102e8bb82f1abfff9cf50ef243ed33cc8f145",
+      "bytes": 1812,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.stationary.ayase/brick-girder.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.stationary.ayase/brick-girder2.bmp",
       "sourceSha256": "75ad6cbeea7825f867cf95b2cd9e5f400f92d5ff079bc02cbbf510aad0d8eac9",
-      "sha256": "75ad6cbeea7825f867cf95b2cd9e5f400f92d5ff079bc02cbbf510aad0d8eac9",
-      "bytes": 49206,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "8480ae887f154d40462502f5d3159ac3c5df36ce992e323b64ce161110bb6889",
+      "bytes": 2199,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.stationary.ayase/brick-girder2.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.stationary.ayase/brick-girder3.bmp",
       "sourceSha256": "5d7ca1d5ecb70136917bfc41e0e9cacdb333bc0fc00a6825d0e4587857a349d8",
-      "sha256": "5d7ca1d5ecb70136917bfc41e0e9cacdb333bc0fc00a6825d0e4587857a349d8",
-      "bytes": 16486,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "37a85096da75c2269731ffb9a8551c27bafc75abab3411a271aa08ff42aa4c13",
+      "bytes": 1348,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.stationary.ayase/brick-girder3.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.stationary.ayase/brick-girder4.bmp",
       "sourceSha256": "fb47357a595d1b14a4c2afa33222ed172b34eed2ebe1c87065a70e5a982589d1",
-      "sha256": "fb47357a595d1b14a4c2afa33222ed172b34eed2ebe1c87065a70e5a982589d1",
-      "bytes": 16494,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "5bd8e9937b7f2c5774ca011e7962d193c8a21980c890fd8fbf5e560d370f55c3",
+      "bytes": 1634,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.stationary.ayase/brick-girder4.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.stationary.ayase/brick-girder5.bmp",
       "sourceSha256": "9045d6176a6f41d33b856675a4c37e37e2902e54c242190b76f2d5c04f9503fa",
-      "sha256": "9045d6176a6f41d33b856675a4c37e37e2902e54c242190b76f2d5c04f9503fa",
-      "bytes": 16490,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "509a67f09a36a2d59abc1a56b3eaac413605564ca5af5b437866dfa34df3d936",
+      "bytes": 1564,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.stationary.ayase/brick-girder5.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.stationary.ayase/plugin.xml",
       "sourceSha256": "2943d974d219f92f5d6678e9ba99765e5991b05cc7c9d0fc1689715b8f3aaa87",
-      "sha256": "9ed2b2a1b081829e6b9cf39c5b48e2e2dcfe26df2ece66f90ea79a3ccbaa32ef",
-      "bytes": 17070,
+      "sha256": "7d7635adaff1e0a063ed842aeb2b19c1afaa97780bb54282b3941a609f88bf14",
+      "bytes": 16579,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "32c77fa274a50677f23379db535248fb583526d3b87f14426d0740d790847b4b"
+      "expandedSha256": "7d7635adaff1e0a063ed842aeb2b19c1afaa97780bb54282b3941a609f88bf14",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.stationary.ayase/plugin.xml"
     }
   ],
   "contributions": [

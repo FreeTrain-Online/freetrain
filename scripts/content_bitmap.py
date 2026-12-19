@@ -118,3 +118,14 @@ def png(width, height, pixels):
     raw = b''.join(b'\0' + bytes(v for p in pixels[y*width:(y+1)*width] for v in p) for y in range(height))
     return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 6, 0, 0, 0))
             + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
+
+
+def png_master(width, height, pixels):
+    """Lossless RGB sheet master; preserve the literal color key and night markers."""
+    if width <= 0 or height <= 0 or len(pixels) != width * height or any(len(p) != 3 for p in pixels):
+        raise ValueError('Invalid RGB PNG extent')
+    def chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+    raw = b''.join(b'\0' + bytes(v for p in pixels[y*width:(y+1)*width] for v in p) for y in range(height))
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))

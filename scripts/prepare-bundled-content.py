@@ -16,7 +16,7 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
-from content_bitmap import decode, decode_png, surface, png
+from content_bitmap import decode, decode_png, surface, png, png_master
 from content_recipes import Compiler, transform_pixel
 import content_stock_market
 import plugin_localizations
@@ -79,8 +79,17 @@ def input_path(path, root=INPUT):
     return root / path
 
 
+def canonical_input_path(path):
+    """The review keeps archive BMP identities; maintained plugin sheets are PNG."""
+    if path.startswith('source/trunk/plugins/') and path.lower().endswith('.bmp'):
+        if path.endswith('/jp.sourceforge.freetrain-exav.plugin.tools.stationlist/StationList_Icon.bmp'):
+            return path + '.png'  # The same plugin already owns StationList_Icon.png.
+        return path[:-4] + '.png'
+    return path
+
+
 def read_input(path, root=INPUT):
-    target = input_path(safe_path(path), root)
+    target = input_path(canonical_input_path(safe_path(path)), root)
     base = PLUGINS if path.startswith('source/trunk/plugins/') else root
     if not target.resolve().is_relative_to(base.resolve()) or target.is_symlink():
         raise ValueError('Content path escapes input root: ' + path)
@@ -167,10 +176,24 @@ def refresh(source_root, check=False):
             if block:
                 data = invert_plugin_localizations.apply_english_source(data, block.group())
                 expanded = invert_plugin_localizations.apply_english_source(expanded, block.group())
+            data = re.sub(rb'(?i)\.bmp\b', b'.png', data)
+            expanded = re.sub(rb'(?i)\.bmp\b', b'.png', expanded)
             payload['source/' + path] = expanded
+            data = expanded
+        elif path.startswith('trunk/plugins/') and path.lower().endswith('.bmp'):
+            width, height, pixels = decode(raw)
+            data = png_master(width, height, pixels)
+            normalization = 'EXAV-PNG-001'
+            payload['source/' + path] = data
+        elif path.startswith('trunk/plugins/') and path.lower().endswith('.xml'):
+            data = re.sub(rb'(?i)\.bmp\b', b'.png', raw).replace(b'\r\n', b'\n')
+            data = b'\n'.join(line.rstrip(b' \t') for line in data.split(b'\n'))
+            normalization = 'EXAV-PNG-REF-001' if data != raw else 'none'
+            payload['source/' + path] = data
         else:
             payload['source/' + path] = data
-        records.append(dict(path=path, sourceSha256=digest(raw), sha256=digest(data), bytes=len(data),
+        records.append(dict(path=path, canonicalPath=canonical_input_path('source/' + path).removeprefix('source/'),
+                            sourceSha256=digest(raw), sha256=digest(data), bytes=len(data),
                             normalization=normalization,
                             expandedSha256=digest(expanded) if path.endswith('/plugin.xml') else None))
     selected = dict(source=review['source'], sourceId=review['sourceId'],
@@ -187,9 +210,11 @@ def refresh(source_root, check=False):
     index = dict(schemaVersion=1, packId=PACK, version='1', source=review['source'],
                  reviewSha256=digest(review_data), files=records,
                  adaptations=['EXAV-ENC-001: UTF-8 manifests with identical expanded declarations',
-                              'EXAV-DIR-001: SOUTH is the portable parser token; source metadata remains literal'])
+                              'EXAV-DIR-001: SOUTH is the portable parser token; source metadata remains literal',
+                              'EXAV-PNG-001: literal RGB sprite sheets converted losslessly to canonical PNG; original BMP hashes remain source evidence',
+                              'EXAV-PNG-REF-001: maintained plugin XML image references use PNG sheet names'])
     payload['review.json'], payload['source-index.json'] = review_data, dump(index)
-    expected_paths = set(payload)
+    expected_paths = {canonical_input_path(path) for path in payload}
     actual_paths = {p.relative_to(INPUT).as_posix() for p in INPUT.rglob('*') if p.is_file()}
     plugin_ids = {r['path'].split('/')[2] for r in records if r['path'].startswith('trunk/plugins/')}
     actual_paths.update('source/trunk/plugins/' + p.relative_to(PLUGINS).as_posix()
@@ -197,13 +222,13 @@ def refresh(source_root, check=False):
     # Validate everything before publishing; --check is fully read-only.
     if check:
         if actual_paths - BGM_OVERLAYS != expected_paths:
-            raise ValueError('Pinned source input set drift')
+            raise ValueError('Pinned source input set drift: ' + str(sorted((actual_paths - BGM_OVERLAYS) ^ expected_paths)))
         for path, data in payload.items():
             if read_input(path) != data:
                 raise ValueError('Pinned source input drift: ' + path)
     else:
         for path, data in payload.items():
-            target = input_path(path)
+            target = input_path(canonical_input_path(path))
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
         for path in actual_paths - expected_paths - BGM_OVERLAYS:
@@ -226,6 +251,9 @@ def load_inputs(root=INPUT):
         path = safe_path(record['path'])
         if path.endswith('.cs'):
             raise ValueError('Archived C# source must not be a bundled input: ' + path)
+        canonical = safe_path(record.get('canonicalPath', path))
+        if canonical != canonical_input_path('source/' + path).removeprefix('source/'):
+            raise ValueError('Unexpected canonical path: ' + canonical)
         raw = read_input('source/' + path, root)
         if record['expandedSha256'] is not None:
             # The pinned hashes are audit evidence. The maintained manifest is
@@ -235,7 +263,7 @@ def load_inputs(root=INPUT):
         elif len(raw) != record['bytes'] or digest(raw) != record['sha256']:
             raise ValueError('Prepared source drift: ' + path)
         files[path] = raw
-        expected.add('source/' + path)
+        expected.add('source/' + canonical)
     actual = {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}
     bundled_ids = {r['path'].split('/')[2] for r in index['files'] if r['path'].startswith('trunk/plugins/')}
     for plugin in bundled_ids:
@@ -530,7 +558,8 @@ def prepare(root=INPUT, original_root=ORIGINAL):
     for row in review['assets']:
         path = row['baselinePath']
         raw = files[path]
-        if digest(raw) != row['sha256']:
+        indexed = next((r for r in index['files'] if r['path'] == path), None)
+        if (indexed['sourceSha256'] if indexed else digest(raw)) != row['sha256']:
             raise ValueError('Media differs from pinned review: ' + path)
         parts = PurePosixPath(path).parts
         plugin_id = parts[2] if parts[1] == 'plugins' else None

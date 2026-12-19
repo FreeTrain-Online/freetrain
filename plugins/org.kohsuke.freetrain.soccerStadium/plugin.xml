@@ -18,8 +18,8 @@
 		<size>10,6</size>
 		<height>2</height>
 		<sprite origin="0,0" offset="78">
-			<picture src="stadium.bmp">
-				<override when="night" src="stadium_n.bmp" />
+			<picture src="stadium.png">
+				<override when="night" src="stadium_n.png" />
 			</picture>
 		</sprite>
 		<population>

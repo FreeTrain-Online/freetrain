@@ -5,7 +5,7 @@
 	<homepage />
 	
 	<contribution type="picture" id="{98619BD4-46C3-4B91-85FF-11147914F2A5}">
-		<picture src="brick-girder.bmp" />
+		<picture src="brick-girder.png" />
 	</contribution>
 	
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-85FE-11147914F2A5}-A">
@@ -171,7 +171,7 @@
 
 
 	<contribution type="picture" id="{98619BD4-46C3-4B91-1703d-kokakyo2}">
-		<picture src="brick-girder2.bmp" />
+		<picture src="brick-girder2.png" />
 	</contribution>
 
 
@@ -338,7 +338,7 @@
 
 
 	<contribution type="picture" id="{98619BD4-46C3-4B91-1703d-kokakyo3}">
-		<picture src="brick-girder3.bmp" />
+		<picture src="brick-girder3.png" />
 	</contribution>
 	
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo3}-C">
@@ -403,7 +403,7 @@
 
 
 	<contribution type="picture" id="{98619BD4-46C3-4B91-1703d-kokakyo4}">
-		<picture src="brick-girder4.bmp" />
+		<picture src="brick-girder4.png" />
 	</contribution>
 	
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo4}-C">
@@ -469,7 +469,7 @@
 
 
 	<contribution type="picture" id="{98619BD4-46C3-4B91-1703d-kokakyo5}">
-		<picture src="brick-girder5.bmp" />
+		<picture src="brick-girder5.png" />
 	</contribution>
 	
 	<contribution type="railStationary" id="{98619BD4-46C3-4B91-1703d-kokakyo5}-C">

@@ -19,10 +19,11 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tc.tat/plugin.xml",
       "sourceSha256": "00ebd3e0235cb3e947d4202d62a89868919a5b3a44292305ec1ba878463023f7",
-      "sha256": "f72f72485a4ad4fe6e222bd23f8efaba2a8a5f72df91abb02aed947365d6fd21",
-      "bytes": 751,
+      "sha256": "5b86535ec05f5343ce466d4c8c8fa9d316a2ee10a2486d80011a438676085dae",
+      "bytes": 736,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "5b86535ec05f5343ce466d4c8c8fa9d316a2ee10a2486d80011a438676085dae"
+      "expandedSha256": "5b86535ec05f5343ce466d4c8c8fa9d316a2ee10a2486d80011a438676085dae",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.tc.tat/plugin.xml"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tc.tat/res/Curve.gif",
@@ -30,7 +31,8 @@
       "sha256": "20606cc23bfb5aec7b6e8adf3349f11ac6ff1c0aeae1900dc7c5a0381d9f5809",
       "bytes": 176,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.tc.tat/res/Curve.gif"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tc.tat/res/Straight.gif",
@@ -38,7 +40,8 @@
       "sha256": "a7e60a81332011424cccd04ae07e05db1471f624be898fea8f1387d304f5a75b",
       "bytes": 176,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.tc.tat/res/Straight.gif"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tc.tat/src/JunctionAdvancedDialog.resx",
@@ -46,7 +49,8 @@
       "sha256": "031312dd30d0f17bd38db27eb7353672d378567347c872461d281ef158c70b5a",
       "bytes": 5814,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.tc.tat/src/JunctionAdvancedDialog.resx"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tc.tat/src/JunctionConfigDialog.resx",
@@ -54,7 +58,8 @@
       "sha256": "b4cf00791caf301cc1bc1068a26f2a52cf856b923319ab7a570367c554f63dcb",
       "bytes": 10816,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.tc.tat/src/JunctionConfigDialog.resx"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tc.tat/src/StationAdvancedDialog.resx",
@@ -62,7 +67,8 @@
       "sha256": "031312dd30d0f17bd38db27eb7353672d378567347c872461d281ef158c70b5a",
       "bytes": 5814,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.tc.tat/src/StationAdvancedDialog.resx"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tc.tat/src/StationConfigDialog.resx",
@@ -70,7 +76,8 @@
       "sha256": "c9daeaf610565de942aa2db1117dee0b873ff664c3a5e3e548055d956e08508f",
       "bytes": 5329,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.tc.tat/src/StationConfigDialog.resx"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.tc.tat/src/TATModalController.resx",
@@ -78,7 +85,8 @@
       "sha256": "031312dd30d0f17bd38db27eb7353672d378567347c872461d281ef158c70b5a",
       "bytes": 5814,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.tc.tat/src/TATModalController.resx"
     }
   ],
   "contributions": [

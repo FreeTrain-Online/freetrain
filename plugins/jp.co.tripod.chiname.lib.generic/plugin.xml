@@ -27,7 +27,7 @@
 	</contribution>
 	
 	<contribution type="picture" id="{2C3ED0DA-FBA1-4586-9999-67DC93B851C9}">
-		<picture src="dummy.bmp" />
+		<picture src="dummy.png" />
 	</contribution>
 	<contribution type="GenericStructure" id="null-contrib">
 		<name />

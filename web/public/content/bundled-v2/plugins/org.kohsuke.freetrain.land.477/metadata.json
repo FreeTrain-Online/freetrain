@@ -19,82 +19,92 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.477/farmhouse01.WIN.bmp",
       "sourceSha256": "02b5dfc4bc93002df171a10965c675e0dfe17211122edd91542db1351a904ab3",
-      "sha256": "02b5dfc4bc93002df171a10965c675e0dfe17211122edd91542db1351a904ab3",
-      "bytes": 15416,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "ff4785ccc9c6da87b7e43ec69e961421336deda3b8cd3540d9bf1b43f93c26ca",
+      "bytes": 1942,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.477/farmhouse01.WIN.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.477/farmhouse01.bmp",
       "sourceSha256": "bf88b94ca7984c49e51736e23c02c385c0c8397485c75c016e4020a5bf5ec980",
-      "sha256": "bf88b94ca7984c49e51736e23c02c385c0c8397485c75c016e4020a5bf5ec980",
-      "bytes": 15416,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "66dd98b221e4d8c38e8969ac59605c881141e0f4b84cfa06d676dc6e2f8b678d",
+      "bytes": 3007,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.477/farmhouse01.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.477/farmhouse02.WIN.bmp",
       "sourceSha256": "2197679a54b404ee378c1dcf2e8e53390c1a8e9ba4c33a18a9b624608ee71344",
-      "sha256": "2197679a54b404ee378c1dcf2e8e53390c1a8e9ba4c33a18a9b624608ee71344",
-      "bytes": 15416,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "dfbfb0f5f1c95b4b8f38dd6e9bb9684e11c628797eb432975c5e5e2c9cd43c49",
+      "bytes": 1989,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.477/farmhouse02.WIN.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.477/farmhouse02.bmp",
       "sourceSha256": "9b6a15d8eed3e2b7634c9a836610b024c9a685dc39c7a24f4698db577bed1f9e",
-      "sha256": "9b6a15d8eed3e2b7634c9a836610b024c9a685dc39c7a24f4698db577bed1f9e",
-      "bytes": 15416,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "1c5908db26918755d9d8e0291732f9b692ec88bf22ae633c242dbb52ae331a03",
+      "bytes": 2707,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.477/farmhouse02.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.477/farmhouse03.WIN.bmp",
       "sourceSha256": "a0d6a4028fd24a93399831b25787e575040473d329e40bf99dd8c2a2d714589a",
-      "sha256": "a0d6a4028fd24a93399831b25787e575040473d329e40bf99dd8c2a2d714589a",
-      "bytes": 27704,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "f8ce8cad041a12846e742afda6457540827a4ddfd42f04f3e61e5ee707700836",
+      "bytes": 3934,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.477/farmhouse03.WIN.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.477/farmhouse03.bmp",
       "sourceSha256": "fffc380cc8f84c3ca6c7aec24936b392ee8956ac7821f824e545899d3e9b5066",
-      "sha256": "fffc380cc8f84c3ca6c7aec24936b392ee8956ac7821f824e545899d3e9b5066",
-      "bytes": 27704,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "5a83e30c949b61c9124f4324dc934f10133c98e9d5be691e002e488c58c9c887",
+      "bytes": 3988,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.477/farmhouse03.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.477/farmhouse04.WIN.bmp",
       "sourceSha256": "f5efdd5f88de45e2b9b3a5365d13ae1a3db25fb1c84893ea8a4c7df720ebdb7f",
-      "sha256": "f5efdd5f88de45e2b9b3a5365d13ae1a3db25fb1c84893ea8a4c7df720ebdb7f",
-      "bytes": 27704,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "ffc248fb87fea54bb69ea16e5e3c45027e7bb929e8e3f4e3a672ef112fbbcc2b",
+      "bytes": 3780,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.477/farmhouse04.WIN.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.477/farmhouse04.bmp",
       "sourceSha256": "c5428c4da5f318a4d78609eb3da783cec6433b7699bb94257da3baed37d76f6e",
-      "sha256": "c5428c4da5f318a4d78609eb3da783cec6433b7699bb94257da3baed37d76f6e",
-      "bytes": 27704,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "ed834253bb42e93cce7f70ff2ea683b3ab8eaa46979db3e1327e579dd58d0752",
+      "bytes": 4262,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.477/farmhouse04.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.477/plugin.xml",
       "sourceSha256": "ce1d5320499b7fcee8fa60f5b5c019afcd4f9726561c86e3c103f212a859217b",
-      "sha256": "65e274bf8aeffc4f6577e53e91603f8233d9f70d8e50e9fc9d839b59ee768507",
-      "bytes": 7997,
+      "sha256": "aceced2434eb2b715fbe10d78c0cf650e11e5a2972aa103e9412abe62892f268",
+      "bytes": 9003,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "4eec1f4758bdc5fed81e10cb9cd78cec2113b001732ee71b282b3008b3722901"
+      "expandedSha256": "aceced2434eb2b715fbe10d78c0cf650e11e5a2972aa103e9412abe62892f268",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.477/plugin.xml"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.land.477/vinylhouse.bmp",
       "sourceSha256": "7f708e68b5ef227de1a02b6345c4c67b03de3f7528682ad550bf60f8d665c4e2",
-      "sha256": "7f708e68b5ef227de1a02b6345c4c67b03de3f7528682ad550bf60f8d665c4e2",
-      "bytes": 13880,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "26433239995525ca6df52e333fd3ca21efa155a88d9afba9e1f9231629f23046",
+      "bytes": 739,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.land.477/vinylhouse.png"
     }
   ],
   "contributions": [

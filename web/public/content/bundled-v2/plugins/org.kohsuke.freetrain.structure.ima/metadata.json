@@ -19,18 +19,20 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.ima/McDonals.bmp",
       "sourceSha256": "5a2b1803ecfe68e193166ffa8c3dd082d0a9c69efa02eee7ba271b33bdbe3028",
-      "sha256": "5a2b1803ecfe68e193166ffa8c3dd082d0a9c69efa02eee7ba271b33bdbe3028",
-      "bytes": 2550,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "426edaab3753dd8467cdf836700336d30b3cbedaba0de78faedf5342fcc9ab52",
+      "bytes": 310,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.ima/McDonals.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.ima/plugin.xml",
       "sourceSha256": "eb3dc0c9cd7f29f737a88c0902b3319c98ff84f1c8f4c740c8a417f5b2efa1ec",
-      "sha256": "1f285561649111cd39991817985d2e89fcf1ae2986ec4aaf2bf2a39c5caa7290",
-      "bytes": 946,
+      "sha256": "d55265c8b58d1e5f31b2d57a171f037305c22123607bc9364223cef8beb0f432",
+      "bytes": 926,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "1c19e60c6e1e32c1130d064f2e4cde7b514abc1471472ce543286ed7e4ba002a"
+      "expandedSha256": "d55265c8b58d1e5f31b2d57a171f037305c22123607bc9364223cef8beb0f432",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.ima/plugin.xml"
     }
   ],
   "contributions": [

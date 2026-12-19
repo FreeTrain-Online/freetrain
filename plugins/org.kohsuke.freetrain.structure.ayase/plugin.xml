@@ -5,15 +5,15 @@
 	<homepage>http://www14.big.or.jp/~ayase/freetrain/</homepage>
 	
 	<contribution type="picture" id="{000000-2002-1212-AYASE-Structure-img01}">
-		<picture src="minato.bmp" origin="0,0" offset="16" />
+		<picture src="minato.png" origin="0,0" offset="16" />
 	</contribution>
 
 	<contribution type="picture" id="{000000-2002-1212-AYASE-Structure-img02}">
-		<picture src="minato2.bmp" origin="0,0" offset="16" />
+		<picture src="minato2.png" origin="0,0" offset="16" />
 	</contribution>
 	
 	<contribution type="picture" id="{000000-2002-1212-AYASE-Structure-img03}">
-		<picture src="sohko.bmp" origin="0,0" offset="16" />
+		<picture src="sohko.png" origin="0,0" offset="16" />
 	</contribution>
 
 	<contribution type="commercial" id="{DBE8EACF-C94D-4e02-AA29-43AC34F96AC9}">

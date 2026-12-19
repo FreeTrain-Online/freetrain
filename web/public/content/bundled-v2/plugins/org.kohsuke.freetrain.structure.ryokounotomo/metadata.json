@@ -19,26 +19,29 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.ryokounotomo/plugin.xml",
       "sourceSha256": "c371af91b6a11c1eba7d82eca6efd59f62f2959cf87a6672a47a5e9005b2c680",
-      "sha256": "a9113ba153d50880408c82fdc15a394d7f09dd34639293493859f395c2bcfeaf",
-      "bytes": 1382,
+      "sha256": "7c1352a27f893e259b950a6881d81377ad46a8207c2dd53a8d401ff61a4def64",
+      "bytes": 1338,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "1032f7dbc8e9281842fc9ebf883c1d479c2aec4c459a8e61f7828dd3ce46e14d"
+      "expandedSha256": "7c1352a27f893e259b950a6881d81377ad46a8207c2dd53a8d401ff61a4def64",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.ryokounotomo/plugin.xml"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.ryokounotomo/s_c-kouen01x.bmp",
       "sourceSha256": "5efeb17037ed0a5e695a79a010df26560b9a5540728ce16a84684129e5a41bed",
-      "sha256": "5efeb17037ed0a5e695a79a010df26560b9a5540728ce16a84684129e5a41bed",
-      "bytes": 6966,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "4e18c96a9f0b94554994123c3faf2fd4a6f54520634b1b885a036783106ce743",
+      "bytes": 569,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.ryokounotomo/s_c-kouen01x.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.structure.ryokounotomo/s_hm01x.bmp",
       "sourceSha256": "7d4122aaa89b1f282cb03dc0a42119279e4561c609b264e523a97e026a9a540b",
-      "sha256": "7d4122aaa89b1f282cb03dc0a42119279e4561c609b264e523a97e026a9a540b",
-      "bytes": 15606,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "01db8db8d630e4846ea92e98981dee7e39796e95f576ecb3106559675b35d190",
+      "bytes": 954,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.structure.ryokounotomo/s_hm01x.png"
     }
   ],
   "contributions": [

@@ -19,18 +19,20 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.terrain.terrace/Terrace.bmp",
       "sourceSha256": "7b9400ef9553c6b096f09e9934084a861e29ba8a788ffcf387463a39e87df9af",
-      "sha256": "7b9400ef9553c6b096f09e9934084a861e29ba8a788ffcf387463a39e87df9af",
-      "bytes": 2358,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "9d18b6433361776e6275b9a73f0ed3eb182f2c57a14b289e5badb681146944df",
+      "bytes": 986,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.terrain.terrace/Terrace.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.terrain.terrace/plugin.xml",
       "sourceSha256": "a4b7523f0b0b080ae2f7df3714552640554f525b821b1579c0f55b5d6250ec89",
-      "sha256": "437bd948726709e2381296c0fe406bc38614a7693774c16afa70243d77de8da6",
-      "bytes": 659,
+      "sha256": "c2f11a9575b867a0d5ac4c2c7c828cadb98a71596f9ac265a5fad7068c44fd82",
+      "bytes": 644,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "c2f11a9575b867a0d5ac4c2c7c828cadb98a71596f9ac265a5fad7068c44fd82"
+      "expandedSha256": "c2f11a9575b867a0d5ac4c2c7c828cadb98a71596f9ac265a5fad7068c44fd82",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.terrain.terrace/plugin.xml"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceController.resx",
@@ -38,7 +40,8 @@
       "sha256": "d9309abdb0de4a261b07f8326dbdd2d12cd4a52da37ea93ddee62a1d1e888529",
       "bytes": 5327,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.terrain.terrace/src/TerraceController.resx"
     }
   ],
   "contributions": [

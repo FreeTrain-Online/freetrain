@@ -9,7 +9,7 @@
 		<name>一車線道路</name>
 		<style name="street" sidewalk="shoulder" lanes="1" />
 		<description>一車線の道路</description>
-		<picture src="roads.bmp" size="32,16" offset="0" />
+		<picture src="roads.png" size="32,16" offset="0" />
 		
 		
 	</contribution>

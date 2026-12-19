@@ -11,64 +11,64 @@
 	</contribution>
 	
 	<contribution type="picture" id="{01E8916B-4691-4618-C477-92F80E6AE3EF}">
-		<picture src="fence.remover.bmp">
+		<picture src="fence.remover.png">
 		</picture>
 	</contribution>
 	<contribution type="picture" id="{43177B60-6CBD-4506-C477-637AE8FB0E93}-0">
-		<picture src="ConstructionFence.bmp">
+		<picture src="ConstructionFence.png">
 		</picture>
 	</contribution>
 	<contribution type="picture" id="{43177B60-6CBD-4506-C477-637AE8FB0E93}-1">
-		<picture src="fence0.bmp">
+		<picture src="fence0.png">
 		</picture>
 	</contribution>
 	<contribution type="picture" id="{43177B60-6CBD-4506-C477-637AE8FB0E93}-2">
-		<picture src="fence1.bmp">
+		<picture src="fence1.png">
 		</picture>
 	</contribution>
 	<contribution type="picture" id="{43177B60-6CBD-4506-C477-637AE8FB0E93}-3">
-		<picture src="fence2.bmp">
+		<picture src="fence2.png">
 		</picture>
 	</contribution>
 	<contribution type="picture" id="{43177B60-6CBD-4506-C477-637AE8FB0E93}-4">
-		<picture src="hedge0.bmp">
+		<picture src="hedge0.png">
 		</picture>
 	</contribution>
 	<contribution type="picture" id="{43177B60-6CBD-4506-C477-637AE8FB0E93}-5">
-		<picture src="hedge1.bmp">
+		<picture src="hedge1.png">
 		</picture>
 	</contribution>
 	<contribution type="picture" id="{43177B60-6CBD-4506-C477-637AE8FB0E93}-6">
-		<picture src="wall0.bmp">
+		<picture src="wall0.png">
 		</picture>
 	</contribution>
 	<contribution type="picture" id="{43177B60-6CBD-4506-C477-637AE8FB0E93}-7">
-		<picture src="wall1.bmp">
+		<picture src="wall1.png">
 		</picture>
 	</contribution>
 	<contribution type="picture" id="{43177B60-6CBD-4506-C477-637AE8FB0E93}-8">
-		<picture src="fence.trees.bmp">
-			<override when="winter" src="fence.trees.WIN.bmp" />
+		<picture src="fence.trees.png">
+			<override when="winter" src="fence.trees.WIN.png" />
 		</picture>
 	</contribution>
 	<contribution type="picture" id="{43177B60-6CBD-4506-C477-637AE8FB0E93}-8a">
-		<picture src="fence1trees.bmp">
-			<override when="winter" src="fence1trees.WIN.bmp" />
+		<picture src="fence1trees.png">
+			<override when="winter" src="fence1trees.WIN.png" />
 		</picture>
 	</contribution>
 	<contribution type="picture" id="{43177B60-6CBD-4506-C477-637AE8FB0E93}-8b">
-		<picture src="hedge0trees.bmp">
-			<override when="winter" src="hedge0trees.WIN.bmp" />
+		<picture src="hedge0trees.png">
+			<override when="winter" src="hedge0trees.WIN.png" />
 		</picture>
 	</contribution>
 	<contribution type="picture" id="{43177B60-6CBD-4506-C477-637AE8FB0E93}-8c">
-		<picture src="wall0trees.bmp">
-			<override when="winter" src="wall0trees.WIN.bmp" />
+		<picture src="wall0trees.png">
+			<override when="winter" src="wall0trees.WIN.png" />
 		</picture>
 	</contribution>
 	<contribution type="picture" id="{43177B60-6CBD-4506-C477-637AE8FB0E93}-8d">
-		<picture src="wall1trees.bmp">
-			<override when="winter" src="wall1trees.WIN.bmp" />
+		<picture src="wall1trees.png">
+			<override when="winter" src="wall1trees.WIN.png" />
 		</picture>
 	</contribution>
 		

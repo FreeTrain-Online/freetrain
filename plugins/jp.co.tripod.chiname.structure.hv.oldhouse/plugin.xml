@@ -6,7 +6,7 @@
 	<depend on="jp.co.tripod.chiname.lib.halfvoxel" />	
 	
 	<contribution type="picture" id="{170B8A99-4A14-42EE-C477-AA5C3FB3F387}">
-		<picture src="oldhouses_hv.bmp" />
+		<picture src="oldhouses_hv.png" />
 	</contribution>
 
 	<contribution type="HalfVoxelStructure" id="{A5AD425E-BE10-4470-C477-204D881878E5}-0">

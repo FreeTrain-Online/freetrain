@@ -19,10 +19,11 @@
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/plugin.xml",
       "sourceSha256": "de6108fd34b1c19ca810ebea5eb883815a62cb9678fccc421781e8683eceeaa1",
-      "sha256": "d2ec85bb09bda39cea60a92580750a64b49bfa90b00fb2c727e214d97d327343",
-      "bytes": 1983,
+      "sha256": "61074723fd0c54ef0d45910165568b97430556a41670793fdc0889259f1a9536",
+      "bytes": 1640,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "c33a829c4da5e5a81fc45923b904ba238b01a1e130db36ff979ee0d68ac7ebf8"
+      "expandedSha256": "61074723fd0c54ef0d45910165568b97430556a41670793fdc0889259f1a9536",
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/plugin.xml"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/src/StadiumPropertyDialog.resx",
@@ -30,23 +31,26 @@
       "sha256": "031312dd30d0f17bd38db27eb7353672d378567347c872461d281ef158c70b5a",
       "bytes": 5814,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/src/StadiumPropertyDialog.resx"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/stadium.bmp",
       "sourceSha256": "e0dcd382e57996bed33a8e939553f969d053ff727715650daa96e38eb795d1e1",
-      "sha256": "e0dcd382e57996bed33a8e939553f969d053ff727715650daa96e38eb795d1e1",
-      "bytes": 102966,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "e86b0220113f72391e90f2c553cb725ca1126c74874346bec88f4e233822521d",
+      "bytes": 5897,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/stadium.png"
     },
     {
       "path": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/stadium_n.bmp",
       "sourceSha256": "16d2bbe074115bddb2ff62c79be03ac7124175875be19b39a3c4e1064d0ffeb2",
-      "sha256": "16d2bbe074115bddb2ff62c79be03ac7124175875be19b39a3c4e1064d0ffeb2",
-      "bytes": 102966,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "fc7e5ffd9c6e630e4e17baee4f43a6970319e5ba91defdc99afa07c81ff80f47",
+      "bytes": 5987,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/org.kohsuke.freetrain.soccerStadium/stadium_n.png"
     }
   ],
   "contributions": [

@@ -19,34 +19,38 @@
     {
       "path": "trunk/plugins/SpeedLimit/FastSpeedIcon.bmp",
       "sourceSha256": "8681dd829bfc411d89e101a4acfbd07e792d077f8135f3aaca8f9aa8048ac9d7",
-      "sha256": "8681dd829bfc411d89e101a4acfbd07e792d077f8135f3aaca8f9aa8048ac9d7",
-      "bytes": 1042,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "66d96bdfdf12c2c2fc0f505f563dc8388685abee17cc44358830bc635e5304bd",
+      "bytes": 143,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/SpeedLimit/FastSpeedIcon.png"
     },
     {
       "path": "trunk/plugins/SpeedLimit/LowSpeedIcon.bmp",
       "sourceSha256": "19d37bbc519a4a4bbec29a18969aa36bc4686a3138203085d970a39fe3d3d786",
-      "sha256": "19d37bbc519a4a4bbec29a18969aa36bc4686a3138203085d970a39fe3d3d786",
-      "bytes": 1042,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "41e6413f8c1623a11053c0d672232ac0b157db7fe1253ee6c17a5d01ec31c362",
+      "bytes": 141,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/SpeedLimit/LowSpeedIcon.png"
     },
     {
       "path": "trunk/plugins/SpeedLimit/MediumSpeedIcon.bmp",
       "sourceSha256": "c7a6d3f3b80e068645e83d5790266109769e5ac04644022b392fac6a3b422744",
-      "sha256": "c7a6d3f3b80e068645e83d5790266109769e5ac04644022b392fac6a3b422744",
-      "bytes": 1042,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "11cbccfe5af044c1989cd1ea909bd626d3d73d7583b31dc7f80bdda46ccf6937",
+      "bytes": 147,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/SpeedLimit/MediumSpeedIcon.png"
     },
     {
       "path": "trunk/plugins/SpeedLimit/plugin.xml",
       "sourceSha256": "065d8e62d98b00022d11f9d25e97cfc41e15fa17d4a65f4fb61da36e6d8f8e21",
-      "sha256": "bc504b0c46b82c11f39c579067fadfb99b5de367b7e835f12efafb85fb994917",
-      "bytes": 1380,
+      "sha256": "138281e80684975c0fbd45c0760575784a71308f95eef1cfd2f817d8c7bdcaad",
+      "bytes": 1143,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "9d2256989267f825f1cafb25c8a929eaca76d9c64ae371980bc40c176ac17e18"
+      "expandedSha256": "138281e80684975c0fbd45c0760575784a71308f95eef1cfd2f817d8c7bdcaad",
+      "canonicalPath": "trunk/plugins/SpeedLimit/plugin.xml"
     }
   ],
   "contributions": [

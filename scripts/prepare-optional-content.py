@@ -240,7 +240,7 @@ def prepare(roots, bundled_catalog, bundled_input, output=None, reference_catalo
             return b.read_input('source/' + path)
         if path.startswith('original/'):
             return b.checked_read(Path(bundled_input).parent / 'original', path.removeprefix('original/'))
-        return b.checked_read(bundled_input, 'source/' + path)
+        return b.checked_read(bundled_input, b.canonical_input_path('source/' + path))
     base_bytes = bundled_catalog.read_bytes()
     base = json.loads(base_bytes)
     references = [json.loads(p.read_bytes()) for p in reference_catalogs]

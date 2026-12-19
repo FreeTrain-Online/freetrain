@@ -5,8 +5,8 @@
 	<homepage />
 		
 	<contribution type="picture" id="{136A81E5-F568-6516-83FD-001338978F2C}">
-		<picture src="eki-1.bmp">
-			<override when="night" src="eki-1n.bmp" />
+		<picture src="eki-1.png">
+			<override when="night" src="eki-1n.png" />
 		</picture>
 	</contribution>
 

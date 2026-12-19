@@ -10,7 +10,7 @@
 		<size>1,3</size>
 		<height>4</height>
 		<sprite origin="0,0" offset="65">
-			<picture src="makushisu.bmp" />
+			<picture src="makushisu.png" />
 		</sprite>
 		<population>
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
@@ -24,7 +24,7 @@
 		<size>2,2</size>
 		<height>6</height>
 		<sprite origin="1,0" offset="104">
-			<picture src="saikaihatu.bmp" />
+			<picture src="saikaihatu.png" />
 		</sprite>
 		<population>
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
@@ -37,7 +37,7 @@
 	
 	
 	<contribution type="picture" id="{E70630D2-4649-4336-BBE8-842E0664326A}">
-		<picture src="mansyon.bmp" />
+		<picture src="mansyon.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{C7536844-7CD0-49e0-8982-2819F5792B32}">
@@ -145,7 +145,7 @@
 	
 	
 	<contribution type="picture" id="{FF966461-7818-4BE7-BDBC-CC23A38B0B96}">
-		<picture src="mansyon2.bmp" />
+		<picture src="mansyon2.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{985CAC71-11BD-44b7-917E-D6D455CE0143}">
@@ -203,7 +203,7 @@
 	
 	
 	<contribution type="picture" id="{EBCCE888-BCC7-4C65-8AEF-A6521C616DBD}">
-		<picture src="mansyon3.bmp" />
+		<picture src="mansyon3.png" />
 	</contribution>
 	
 	<contribution type="varHeightBuilding" id="{712E0D9A-1A79-4fd5-A1A5-B08B3336F047}">

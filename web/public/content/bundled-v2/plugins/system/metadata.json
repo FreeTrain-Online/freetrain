@@ -17,90 +17,101 @@
     {
       "path": "trunk/plugins/system/LandProperty.bmp",
       "sourceSha256": "d0faf8c4a321a7db88e60bfdbb12ba018450812ed8559736f6b2181420951be2",
-      "sha256": "d0faf8c4a321a7db88e60bfdbb12ba018450812ed8559736f6b2181420951be2",
-      "bytes": 1590,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "80c4143b18e41bf29717e2e8627a4ad03469cf97954a1b8c5e0471888608677a",
+      "bytes": 142,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/LandProperty.png"
     },
     {
       "path": "trunk/plugins/system/ThinPlatform.bmp",
       "sourceSha256": "e099b75aed14f458141bc550d09f832ec2f46273ba486c6f831b043653356eed",
-      "sha256": "e099b75aed14f458141bc550d09f832ec2f46273ba486c6f831b043653356eed",
-      "bytes": 18488,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "0cbeb30a3b750d7474628862470be530b52f08e913aaa0714b49fb61daa1bc6b",
+      "bytes": 980,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/ThinPlatform.png"
     },
     {
       "path": "trunk/plugins/system/ThinPlatform.n.bmp",
       "sourceSha256": "c99569acfc136bdb354ca59fa34c70fbad1c1c2acf1deb3617fd1afc5a5c7845",
-      "sha256": "c99569acfc136bdb354ca59fa34c70fbad1c1c2acf1deb3617fd1afc5a5c7845",
-      "bytes": 18488,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "b7792771120b664e5e792129f5c56e524cececaded7b4f8d27e7db7f0ecb1670",
+      "bytes": 2680,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/ThinPlatform.n.png"
     },
     {
       "path": "trunk/plugins/system/UncoloredTrain01.bmp",
       "sourceSha256": "0af4f5973f7bbb615147109813c28046a65569b4c895def1ce563cd80682d59f",
-      "sha256": "0af4f5973f7bbb615147109813c28046a65569b4c895def1ce563cd80682d59f",
-      "bytes": 49208,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "8f644c5bbbd022c163108946c24fe126594367573da974b242b6fda7d3f07fdb",
+      "bytes": 1833,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/UncoloredTrain01.png"
     },
     {
       "path": "trunk/plugins/system/UncoloredTrain02.bmp",
       "sourceSha256": "a091d63cce5b7329590734e09872be8ec03b2929fb8ae02995e8650f51987d91",
-      "sha256": "a091d63cce5b7329590734e09872be8ec03b2929fb8ae02995e8650f51987d91",
-      "bytes": 49208,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "58c2cce9b40329e80e2f6e4047dd5a5ba80543aff6de0d0cc8a600e2a963b79b",
+      "bytes": 1814,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/UncoloredTrain02.png"
     },
     {
       "path": "trunk/plugins/system/UncoloredTrain03.bmp",
       "sourceSha256": "b7c64f53155d14c753472e55ef9484fec0b41dc4401d3cc46285f5b45363bee2",
-      "sha256": "b7c64f53155d14c753472e55ef9484fec0b41dc4401d3cc46285f5b45363bee2",
-      "bytes": 49208,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "3539409127ae6beb3263314aa87dc5d701c26607ce15b4fe326b8501c1e0cd10",
+      "bytes": 1842,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/UncoloredTrain03.png"
     },
     {
       "path": "trunk/plugins/system/UncoloredTrain04.bmp",
       "sourceSha256": "aeb03d3a4cd438637ecbdd85c4f9431c082fd59af8db4ddc7e49cad0341878f7",
-      "sha256": "aeb03d3a4cd438637ecbdd85c4f9431c082fd59af8db4ddc7e49cad0341878f7",
-      "bytes": 49208,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "060be068c170b15390dd8c67d6745fabc62a113c7e1ab037cb87fa956c46a088",
+      "bytes": 1931,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/UncoloredTrain04.png"
     },
     {
       "path": "trunk/plugins/system/UncoloredTrain05.bmp",
       "sourceSha256": "b3997765a0d502fb3f882dfc74a82e40d38fdd0f834b7a34572f64ec77da169e",
-      "sha256": "b3997765a0d502fb3f882dfc74a82e40d38fdd0f834b7a34572f64ec77da169e",
-      "bytes": 49208,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "a8da4061fd82cadb8bc773cb6cdcd1583481b735fe22ca8ff83c3ff35f3d5ce0",
+      "bytes": 1896,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/UncoloredTrain05.png"
     },
     {
       "path": "trunk/plugins/system/UncoloredTrain06.bmp",
       "sourceSha256": "7e16e0cc9f8c7fa5bdcb304854fd92cf7cbce980a9375107aa2efb2573fd3040",
-      "sha256": "7e16e0cc9f8c7fa5bdcb304854fd92cf7cbce980a9375107aa2efb2573fd3040",
-      "bytes": 49208,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "8f09d4d309f3f4eccd0460609b40b0c3901557fe999157657262d25887b4839c",
+      "bytes": 2085,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/UncoloredTrain06.png"
     },
     {
       "path": "trunk/plugins/system/UncoloredTrain07.bmp",
       "sourceSha256": "0d013d9d145110af51c80c7c5318481155d97f66be6ec6ca4fe7af8189a67954",
-      "sha256": "0d013d9d145110af51c80c7c5318481155d97f66be6ec6ca4fe7af8189a67954",
-      "bytes": 49208,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "4af1dd6ce3f9ab3cdfbadb8cf3a3b6ae9149e929a04d77dd21863a9fa875a40b",
+      "bytes": 2011,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/UncoloredTrain07.png"
     },
     {
       "path": "trunk/plugins/system/crossing.bmp",
       "sourceSha256": "744ee0d5a910ed54e9194e7f91b8f11813f50737958d642e6247c27f4afe8ba8",
-      "sha256": "744ee0d5a910ed54e9194e7f91b8f11813f50737958d642e6247c27f4afe8ba8",
-      "bytes": 6744,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "528bdd2c1b8ba045709ac56a5a5ca9ad313445c3d22a1156b5a609d6d6a0a6c3",
+      "bytes": 874,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/crossing.png"
     },
     {
       "path": "trunk/plugins/system/otonasi.wav",
@@ -108,63 +119,71 @@
       "sha256": "dd9165ab3909873fc83f23fb627ce58f8ad2623d8847dbfcecb8df034ac46131",
       "bytes": 8044,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/otonasi.wav"
     },
     {
       "path": "trunk/plugins/system/plugin.xml",
       "sourceSha256": "1e60b42e39ef1e04df283ee2d2bd8d764bc942495bc843416e3ae299c8e69298",
-      "sha256": "eb2e6ecd15d923fc269cfcbffc941123c70c25bc66a7358c89ff6ddb1affa4c7",
-      "bytes": 19933,
+      "sha256": "15a2ecbe5978938b8b4fcdf6481e444f6defc511d1b8dee8226b3cdf8c82c6d4",
+      "bytes": 16657,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "5265a9af3687f2c7cb6d79b897ebffd740452d391e5cbcf56658ed50d00ff37f"
+      "expandedSha256": "15a2ecbe5978938b8b4fcdf6481e444f6defc511d1b8dee8226b3cdf8c82c6d4",
+      "canonicalPath": "trunk/plugins/system/plugin.xml"
     },
     {
       "path": "trunk/plugins/system/renraku02.bmp",
       "sourceSha256": "109c33bffd93f3ed416bd3f34792f49b3a174050dea8cd6087dd3dd8c0cb9b70",
-      "sha256": "109c33bffd93f3ed416bd3f34792f49b3a174050dea8cd6087dd3dd8c0cb9b70",
-      "bytes": 154280,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "893e5a1778afc9e037f8f3bf93076a0c44f3f591ba182b06c70d6d6abd6c63cb",
+      "bytes": 5325,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/renraku02.png"
     },
     {
       "path": "trunk/plugins/system/renraku02.n.bmp",
       "sourceSha256": "93ba0c47755de41f6cfc2852dd0e9c82aa8a946996f8b4e4ffb5251c528274c7",
-      "sha256": "93ba0c47755de41f6cfc2852dd0e9c82aa8a946996f8b4e4ffb5251c528274c7",
-      "bytes": 154280,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "947cbefb9a706dfc37e3d91edb975b1da5f1e8af15720d7e2fd49eafebadcdbb",
+      "bytes": 8004,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/renraku02.n.png"
     },
     {
       "path": "trunk/plugins/system/renraku02brown.bmp",
       "sourceSha256": "9204958bdde4ce85f87f56cec1ee2fcdf47c277aca4e6e6b2923db4d50226c0d",
-      "sha256": "9204958bdde4ce85f87f56cec1ee2fcdf47c277aca4e6e6b2923db4d50226c0d",
-      "bytes": 154278,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "176be7b2f65c5ba624182491fae457b90c654b2d647ea23eb4c09758275de03c",
+      "bytes": 5358,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/renraku02brown.png"
     },
     {
       "path": "trunk/plugins/system/renraku02brown_n.bmp",
       "sourceSha256": "05fc8d44bd143a6420ce417e7e65f76cc5deeb7ed9f0bd38c7808523bd3795f6",
-      "sha256": "05fc8d44bd143a6420ce417e7e65f76cc5deeb7ed9f0bd38c7808523bd3795f6",
-      "bytes": 154278,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "1265920247a49d773ac716e2611f54e6617613a3afd13e44cb8a60bb2fd4953b",
+      "bytes": 7946,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/renraku02brown_n.png"
     },
     {
       "path": "trunk/plugins/system/renraku02green.bmp",
       "sourceSha256": "d83df79c3dbd86ecc242e9f215b2fbf8b18e2170089e80349b52226a57abfcab",
-      "sha256": "d83df79c3dbd86ecc242e9f215b2fbf8b18e2170089e80349b52226a57abfcab",
-      "bytes": 154278,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "8b2f556374438931e3f175a3e68ecf608cc423393e47700ed6a0f4913a7a7e93",
+      "bytes": 5347,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/renraku02green.png"
     },
     {
       "path": "trunk/plugins/system/renraku02green_n.bmp",
       "sourceSha256": "a3f641bd84a331dabff48bc7fa371e0dd41cd445dca518666b044313fc02fef9",
-      "sha256": "a3f641bd84a331dabff48bc7fa371e0dd41cd445dca518666b044313fc02fef9",
-      "bytes": 154278,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "1a98c89ac2a750575e8b70fa300b72f8787a1a9a828a8777d1959e75ad2e91fd",
+      "bytes": 7940,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/renraku02green_n.png"
     },
     {
       "path": "trunk/plugins/system/station.wav",
@@ -172,7 +191,8 @@
       "sha256": "c94f00ef106d34acd43f3c1ea6cf4424d269673a5d06a59455cbe3c703deb634",
       "bytes": 28728,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/system/station.wav"
     }
   ],
   "contributions": [

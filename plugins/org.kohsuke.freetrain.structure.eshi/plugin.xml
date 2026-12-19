@@ -10,7 +10,7 @@
 		<size>1,1</size>
 		<height>2</height>
 		<sprite origin="0,0" offset="21">
-			<picture src="yoshinoya1.bmp" />
+			<picture src="yoshinoya1.png" />
 		</sprite>
 		<population>
 			<class name="freetrain.contributions.population.RestaurantPopulation" />
@@ -24,7 +24,7 @@
 		<size>1,2</size>
 		<height>1</height>
 		<sprite origin="0,0" offset="16">
-			<picture src="yosinoya2.bmp" />
+			<picture src="yosinoya2.png" />
 		</sprite>
 		<population>
 			<class name="freetrain.contributions.population.RestaurantPopulation" />

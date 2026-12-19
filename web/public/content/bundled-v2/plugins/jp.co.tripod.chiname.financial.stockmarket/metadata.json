@@ -22,7 +22,8 @@
       "sha256": "a446856fbda75e2f8c229a5befc90f517a93ee7509a1bf98d9bc4145b8ccfb33",
       "bytes": 5322,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/ChartControl.resx"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/NumberEditEx.resx",
@@ -30,15 +31,17 @@
       "sha256": "78d6bf82d71f44110c99d1c3d6126a5c80716a45a2bf9a12561edfa706d129f4",
       "bytes": 5322,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/NumberEditEx.resx"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.bmp",
       "sourceSha256": "bfea06a93c06dd43a99a12a09d51b6691509b6e6657955204c31e5d6cbc42a09",
-      "sha256": "bfea06a93c06dd43a99a12a09d51b6691509b6e6657955204c31e5d6cbc42a09",
-      "bytes": 3126,
-      "normalization": "none",
-      "expandedSha256": null
+      "sha256": "ac86c8883652125f0eb082319d90168a0eaadac15e7bda862e668be9f3010472",
+      "bytes": 2246,
+      "normalization": "EXAV-PNG-001",
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.png"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketForm.resx",
@@ -46,7 +49,8 @@
       "sha256": "f6bde6dc406157809b16e7d2253f944c4b1a24d1d65bc9a4cf8ac19ac396f96f",
       "bytes": 10270,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketForm.resx"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/StocksWindow.resx",
@@ -54,7 +58,8 @@
       "sha256": "7f686578aabffc0fa143766a82f0feb1651d53f75e7a561b2a2033e72524cc9e",
       "bytes": 5322,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/StocksWindow.resx"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/TimeVariedChart.resx",
@@ -62,7 +67,8 @@
       "sha256": "af20a232d2503ed86c99068f5093a062a0350d1d435dff2f1c70ef8690eeaae5",
       "bytes": 5325,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/TimeVariedChart.resx"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/companies.xml",
@@ -70,7 +76,8 @@
       "sha256": "7ec2eec9866195794060d8b9a60269d6f0e9b58daf2e9f7adac762b932ebf42a",
       "bytes": 19987,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/companies.xml"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/events.xml",
@@ -78,15 +85,17 @@
       "sha256": "779118381cea6d076961fae134d60d1f2439b032b3e033bd174472d3fa108921",
       "bytes": 9754,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/events.xml"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/plugin.xml",
       "sourceSha256": "0c82a06dfd47d2554a3b275527311c9445cbf9a924e5cf50ac79e7acc73d2310",
-      "sha256": "d01cd818fa21124796d96c860221002e217cd96d0d4d43bfb741f9aebf2510fc",
-      "bytes": 1271,
+      "sha256": "9276a11d1c3754bc3e310c2e5577271df712c0cec8967c1ef8eef0230aa4048f",
+      "bytes": 1142,
       "normalization": "EXAV-ENC-001",
-      "expandedSha256": "9276a11d1c3754bc3e310c2e5577271df712c0cec8967c1ef8eef0230aa4048f"
+      "expandedSha256": "9276a11d1c3754bc3e310c2e5577271df712c0cec8967c1ef8eef0230aa4048f",
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/plugin.xml"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/sample.xml",
@@ -94,7 +103,8 @@
       "sha256": "ebbb4af84cd255a9e4764e8250b789c0501d96d7a976ce879c4b8db8eae98956",
       "bytes": 2695,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/sample.xml"
     },
     {
       "path": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/typelist.xml",
@@ -102,7 +112,8 @@
       "sha256": "30fa8d8548b78cc3c87d09e4176e563157d7cbdb741ca44dfcee30856bce49a5",
       "bytes": 10547,
       "normalization": "none",
-      "expandedSha256": null
+      "expandedSha256": null,
+      "canonicalPath": "trunk/plugins/jp.co.tripod.chiname.financial.stockmarket/typelist.xml"
     }
   ],
   "contributions": [

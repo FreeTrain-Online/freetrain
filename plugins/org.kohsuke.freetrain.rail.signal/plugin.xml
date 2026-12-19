@@ -19,14 +19,14 @@
 	<contribution type="railSignal" id="{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}">
 		<name>三灯式</name>
 		<side>left</side>
-		<picture src="RailSignal.bmp" />
+		<picture src="RailSignal.png" />
 	</contribution>
 	
 	
 	<contribution type="railSignal" id="{6FA55842-E693-414f-A120-0A3D0C613B21}">
 		<name>入替信号</name>
 		<side>right</side>
-		<picture src="RailSignal2.bmp" />
+		<picture src="RailSignal2.png" />
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
