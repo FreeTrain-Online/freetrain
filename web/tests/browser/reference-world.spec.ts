@@ -9,7 +9,7 @@ const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
 const bootPath='/api/bootstrap?protocolVersion=19&contentVersion=reference-spatial-content-2&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const bootstrap=(page:Page)=>bootstrapSnapshot(page,bootPath);
 // Rail-loop coverage deliberately loads its fixture; fresh services now generate terrain.
-const referenceSave=readFileSync('../prototype/protocol/saves/reference-v15.json');
+const referenceSave=readFileSync('../protocol/saves/reference-v15.json');
 let previousWorld:Buffer;
 test.beforeEach(async({request})=>{
   const before=await(await request.get(bootPath)).json();
@@ -394,7 +394,7 @@ test('gallery language switching keeps the composition canvas, decoded images an
 });
 
 test('mixed Save10 loads into the playable railway shell, steps and saves exactly while malformed mixed peers block reveal',async({page})=>{
-  const data=readFileSync('../prototype/protocol/saves/mixed-v15.json');
+  const data=readFileSync('../protocol/saves/mixed-v15.json');
   const before=await bootstrap(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data})).ok()).toBe(true);
   await page.goto('/');await ready(page);

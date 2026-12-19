@@ -17,7 +17,7 @@ const minute=(at:string)=>{const [y,m,d,h,mm]=at.slice(1).split(/[- :]/).map(Num
 // P8-02 report-balance: the April bookings on a railway world whose clock stands
 // at Y1-04-30 23:59; one Step crosses both midnight and the April month end.
 function seed(){
- const save=JSON.parse(readFileSync('../prototype/protocol/saves/mixed-v15.json','utf8'));
+ const save=JSON.parse(readFileSync('../protocol/saves/mixed-v15.json','utf8'));
  const c=economy.groups.reports.cases.find((c:{id:string})=>c.id==='report-balance');
  const at=minute('Y1-04-30 23:59');
  const bookings=c.input.bookings.filter((b:{at:string})=>minute(b.at)<=at);

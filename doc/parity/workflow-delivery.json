@@ -1969,7 +1969,7 @@
             "doc/web-parity-workflow-clock.md",
             "src/FreeTrain.Online.Session/SessionHost.cs",
             "tests/FreeTrain.Online.Tests/PlaybackRateTests.cs",
-            "prototype/protocol/schema.json"
+            "protocol/schema.json"
           ]
         },
         "clock-toggle-state": {
@@ -2008,7 +2008,7 @@
             "doc/web-parity-workflow-clock.md",
             "src/FreeTrain.Online.Session/SessionHost.cs",
             "tests/FreeTrain.Online.Tests/PlaybackRateTests.cs",
-            "prototype/protocol/schema.json"
+            "protocol/schema.json"
           ]
         },
         "clock-speed": {
@@ -2023,7 +2023,7 @@
             "doc/web-parity-workflow-clock.md",
             "src/FreeTrain.Online.Session/SessionHost.cs",
             "tests/FreeTrain.Online.Tests/PlaybackRateTests.cs",
-            "prototype/protocol/schema.json"
+            "protocol/schema.json"
           ]
         },
         "clock-checked": {

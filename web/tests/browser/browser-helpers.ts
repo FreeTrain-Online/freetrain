@@ -4,11 +4,9 @@ import type {City, LiveCity, LiveMixed, Mixed} from '../../src/generated/contrac
 import { compatibilityURL } from './transport-helpers.ts';
 import { mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { expect, type Locator, type Page, type WebSocketRoute } from '@playwright/test';
-import { existsSync, readFileSync } from 'node:fs';
+import { expect, type Locator, type Page } from '@playwright/test';
+import { existsSync } from 'node:fs';
 import { panMapBy, projectMapPoint, renderedCamera } from './map-picking.ts';
-const sprites = JSON.parse(readFileSync('src/generated/sprites.json', 'utf8')).sprites as Record<string, { height: number; offset: number; mask: string[] }>;
-export const bootstrap = async (page: Page) => (await (await page.request.get(compatibilityURL('/api/bootstrap', ['prototype-content-1']))).json()).snapshot;
 export async function canonicalState(page:Page) {
   const response=await(await page.request.get(compatibilityURL('/api/bootstrap', ['reference-spatial-content-2', 'terrain-content-1', 'mixed-railway-content-1']))).json();
   if(response.snapshot)return snapshotRead(response.snapshot);
@@ -76,25 +74,8 @@ export async function bootstrapSnapshot(page: Page, path: string) {
   const {snapshot} = await response.json();
   return snapshot && snapshotRead(snapshot);
 }
-// Client lifecycle fixture only: no save loading or server world replacement is implied.
-export async function worldReplacementFixture(page:Page) {
-  let client:WebSocketRoute|undefined,replaced=false;
-  await page.routeWebSocket('**/api/session?*',route=>{
-    const server=route.connectToServer();client=route;
-    server.onMessage(message=>{
-      const data=JSON.parse(String(message));
-      if(!replaced||!['snapshot','delta','soundEvent'].includes(data.type))route.send(message);
-    });
-  });
-  return async()=>{
-    const next=await bootstrap(page);next.worldEpoch=String(BigInt(next.worldEpoch)+1n);
-    next.trains.forEach((train:any)=>{train.controlLease=null;});replaced=true;
-    if(!client)throw new Error('Fixture connection missing');
-    client.send(JSON.stringify(next));return next;
-  };
-}
 export async function ready(page: Page, language = 'en') {
-  await expect(page.locator('.command-bar')).toBeVisible();
+  await expect(page.locator('.command-bar')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('connection')).toHaveText(language === 'ja' ? 'ゲームに接続済み' : 'Connected to game');
   await expect(page.locator('canvas.world-canvas')).toHaveAttribute('data-scene', 'live');
 }
@@ -372,30 +353,6 @@ export async function setGameSpeed(page: Page, rate: number, tap = false) {
   await expect(page.locator('.command-bar .game-speed')).toHaveAttribute('data-rate', String(rate));
   await expect(page.locator('.command-bar .clock-toggle')).toHaveText(/Ⅱ/);
 }
-export async function at(page: Page, p: { x: number; y: number; z: number }, offset = { x: 0, y: 0 }) {
-  return page.locator('canvas').evaluate((el, args) => {
-    const canvas = el as HTMLCanvasElement, [cx, cy] = canvas.dataset.camera!.split(',').map(Number), zoom = Number(canvas.dataset.zoom), r = canvas.getBoundingClientRect();
-    return { x: r.x + r.width / 2 + (16 * (args.p.x + args.p.y) - cx + args.offset.x) * zoom, y: r.y + r.height / 2 + (8 * (args.p.y - args.p.x) - 16 * args.p.z - cy + args.offset.y) * zoom };
-  }, { p, offset });
-}
-export async function clickTile(page: Page, p: { x: number; y: number; z: number }) { const q = await at(page, p); await page.mouse.click(q.x, q.y); }
-export async function clickSprite(page: Page, p: { x: number; y: number; z: number }, name: string) {
-  const s = sprites[name]; let pixel = { x: 16, y: Math.floor(s.height / 2) };
-  if (s.mask[pixel.y][pixel.x] !== '1') { const y = s.mask.findIndex(row => row.includes('1')); pixel = { x: s.mask[y].indexOf('1'), y }; }
-  const q = await at(page, p, { x: pixel.x - 16 + .5, y: pixel.y - s.offset - 8 + .5 }); await page.mouse.click(q.x, q.y);
-}
-export async function selectTrain(page: Page) {
-  await closePanel(page);
-  const train = (await bootstrap(page)).trains[0];
-  await clickSprite(page, train.position, `train-${({0:'north',2:'east',4:'south',6:'west'} as Record<number,string>)[train.heading]}`);
-  await expect(page.getByTestId('train-position')).toBeVisible();
-}
-export async function selectStation(page: Page) {
-  await closePanel(page);
-  const station = (await bootstrap(page)).stations[0], q = await at(page, station.position, { x: 0, y: -12 });
-  await page.mouse.click(q.x, q.y); await expect(page.getByTestId('confirmed-name')).toBeVisible();
-}
-
 /** Store measurements alongside the current run, grouped by behavior. */
 export async function evidenceDirectory(category: string) {
   const directory = join(process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE!, category);

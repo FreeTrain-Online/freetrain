@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import contract from '../../prototype/protocol/fixtures/subsidiary-market.json' with {type:'json'};
+import contract from '../../protocol/fixtures/subsidiary-market.json' with {type:'json'};
 import save from './fixtures/subsidiary-market-v15.json' with {type:'json'};
 import market from './fixtures/subsidiary-market-v15.json.market.json' with {type:'json'};
 import stepped from './fixtures/subsidiary-market-v15.json.stepped.json' with {type:'json'};

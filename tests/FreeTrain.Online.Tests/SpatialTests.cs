@@ -1,5 +1,4 @@
 using FreeTrain.Online.Simulation;
-using FreeTrain.Online.Simulation.Prototype;
 using Xunit;
 
 // Independent vectors from the pinned source and doc/web-parity-geometry.md.
@@ -48,17 +47,6 @@ public class SpatialTests
         }
     }
 
-    [Theory]
-    [InlineData(Direction.North, 0)]
-    [InlineData(Direction.East, 2)]
-    [InlineData(Direction.South, 4)]
-    [InlineData(Direction.West, 6)]
-    public void Prototype_conversion_uses_explicit_meanings(Direction prototype, int index)
-    {
-        Assert.Equal(index, prototype.ToHeading().Index);
-        Assert.Equal(prototype, new Heading(index).ToPrototypeDirection());
-    }
-
     [Fact]
     public void Invalid_directions_are_rejected_instead_of_wrapped_or_rounded()
     {
@@ -66,9 +54,6 @@ public class SpatialTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new Heading(8));
         Assert.Throws<ArgumentOutOfRangeException>(() => Heading.FromOffset(0, 0));
         Assert.Throws<ArgumentOutOfRangeException>(() => Heading.FromOffset(2, -1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => ((Direction)4).ToHeading());
-        foreach (var diagonal in new[] { 1, 3, 5, 7 })
-            Assert.Throws<InvalidOperationException>(() => new Heading(diagonal).ToPrototypeDirection());
     }
 
     [Fact]

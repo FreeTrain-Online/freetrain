@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {parseRemovalPreview,parseMessage} from '../src/lib/protocol.ts';
 import {removalAt,removalQuery,removalQueryKey} from '../src/lib/object-removal.ts';
-import {createFixtureService} from '../src/lib/session-client.ts';
+import {createFixtureService} from './helpers/fixture-service.ts';
 import {createShellModel} from '../src/lib/shell-model.ts';
 import type {Snapshot,RemovalPreview} from '../src/generated/contracts.ts';
-const read=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-terrain.json',import.meta.url))) as Snapshot;
+const read=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-terrain.json',import.meta.url))) as Snapshot;
 const query=removalQuery(read,{kind:'terrain',id:'2',position:{x:1,y:0,z:2},surface:'forest'})!;
 const preview:RemovalPreview={query,legal:true,reason:null,objectKind:'forest',positions:[query.position],path:[query.position],skipped:[]};
 const until=async(p:()=>boolean)=>{for(let i=0;i<100;i++){if(p())return;await new Promise(r=>setTimeout(r,1));}throw new Error('Timeout');};

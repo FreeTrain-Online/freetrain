@@ -4,7 +4,7 @@ import {parseMessage,applyDelta,immutable,parseMessageValue} from '../src/lib/pr
 import {validSnapshot,supportedIdentity} from '../src/lib/world-identity.ts';
 import {StateAssembler,stateChunkBytes} from '../src/lib/state-transfer.ts';
 import type {Snapshot,Delta,StateChunk} from '../src/generated/contracts.ts';
-const base=new URL('../../prototype/protocol/',import.meta.url);
+const base=new URL('../../protocol/',import.meta.url);
 const json=async(p:string)=>JSON.parse(await Deno.readTextFile(new URL(p,base)));
 const scene=async()=>parseMessageValue(await json('fixtures/snapshot-mixed.json')) as Snapshot;
 Deno.test('mixed owner lookup rejects orphaned city entities and still checks station traffic owners',async()=>{

@@ -1,12 +1,12 @@
-import vectors from '../../prototype/scenarios/spatial-vectors.json' with { type:'json' };
-import fixture from '../../prototype/protocol/fixtures/snapshot.json' with { type:'json' };
+import vectors from '../../tests/fixtures/spatial-vectors.json' with { type:'json' };
+import fixture from '../../protocol/fixtures/snapshot.json' with { type:'json' };
 import type { Snapshot, SpatialQuery } from '../src/generated/contracts.ts';
 import { WorldSpace, offset, rotate, angle, directionTo, move, distance, snap } from '../src/lib/map-geometry.ts';
 import { localSpatialPreview, matchesSpatialPreview } from '../src/lib/spatial-preview.ts';
 import { tileAt, toScreen, zoomAt } from '../src/lib/map-display.ts';
 import { mapSpace } from '../src/lib/map-space.ts';
 import { parseMessage, applyDelta } from '../src/lib/protocol.ts';
-import removal from '../../prototype/protocol/fixtures/delta-removal.json' with { type:'json' };
+import removal from '../../protocol/fixtures/delta-removal.json' with { type:'json' };
 function assert(value:unknown,message='Assertion failed'):asserts value {if(!value)throw new Error(message);}
 function equal(a:unknown,b:unknown) {assert(JSON.stringify(a)===JSON.stringify(b),`${JSON.stringify(a)} != ${JSON.stringify(b)}`);}
 function throws(action:()=>unknown) {let failed=false;try{action();}catch{failed=true;}assert(failed);}
@@ -54,28 +54,28 @@ Deno.test('preview results must match epoch, identity, snapped target, projectio
   for(const patch of [{worldEpoch:'2'},{ruleset:'other'},{inside:false},{position:{x:12,y:23,z:1}},{heading:7},{projected:{a:0,b:0}},{requiredPacks:[]},{revision:'-1'}])assert(!matchesSpatialPreview(local,{...local,...patch}));
 });
 Deno.test('wire profiles and individual car headings cannot silently change meaning',()=>{
-  for(const patch of [{ruleset:'other'},{requiredPacks:[]},{map:{...fixture.map,coordinateSystem:'hv'}},{map:{...fixture.map,width:128}},{trains:[{...fixture.trains[0],heading:8}]},{trains:[{...fixture.trains[0],heading:1.5}]},{trains:[{...fixture.trains[0],heading:3,carHeadings:[3,2,2]}]},{trains:[{...fixture.trains[0],carHeadings:[2]}]}])throws(()=>parseMessage(JSON.stringify({...fixture,...patch})));
+  for(const patch of [{ruleset:'other'},{requiredPacks:[]},{map:{...fixture.map,coordinateSystem:'prototypeXY'}},{map:{...fixture.map,width:128}},{trains:[{id:'t1',revision:'0',name:'T',position:{x:3,y:0,z:0},cars:1,controller:'automatic',heading:8,carPositions:[{x:3,y:0,z:0}],carHeadings:[8],state:'moving',controlLease:null}]}])throws(()=>parseMessage(JSON.stringify({...fixture,...patch})));
   for(const patch of [{ruleset:'other'},{contentVersion:'other'},{requiredPacks:[]}])assert(applyDelta(fixture as Snapshot,{...removal,...patch} as never)===undefined);
 });
-Deno.test('renderer consumes server car headings and canonical H/V terrain without using prototype topology',async()=>{
+Deno.test('renderer consumes server car headings and canonical H/V terrain',async()=>{
   const {MapRenderer}=await import('../src/lib/map-renderer.ts');
   const read={...structuredClone(fixture),ruleset:'spatial-source-fixture',map:{width:4,height:8,levels:3,coordinateSystem:'hv'},tracks:[],stations:[],buildings:[],trains:Array.from({length:8},(_,h)=>({id:`h${h}`,name:'fixture',revision:'0',position:{x:3,y:1,z:1},cars:1,controller:'automatic',heading:h,carHeadings:[h],carPositions:[{x:3,y:1,z:1}],state:'moving',controlLease:null}))} as Snapshot;
   const ctx=new Proxy({}, {get:()=>()=>{}}),canvas={width:800,height:600,dataset:{} as Record<string,string>,getContext:()=>ctx} as unknown as HTMLCanvasElement;
-  const renderer=new MapRenderer(canvas,new Map()),space=mapSpace(read.map),camera={...space.center({x:3,y:1,z:1}),zoom:1};
+  const renderer=new MapRenderer(canvas),space=mapSpace(read.map),camera={...space.center({x:3,y:1,z:1}),zoom:1};
   renderer.setRead(read);renderer.draw(camera,800,600,1,{heightCut:2,level:1,night:false,shape:'buffer',remove:false});
   equal(canvas.dataset.headings,'0,1,2,3,4,5,6,7');equal(canvas.dataset.coordinateSystem,'hv');
   assert(renderer.pick({x:400,y:300},1)?.kind==='train');
 });
 
 Deno.test('shared canonical live fixture validates, renders and picks every source rail pattern',async()=>{
-  const read=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-canonical.json',import.meta.url))) as Snapshot;
+  const read=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-canonical.json',import.meta.url))) as Snapshot;
   equal(parseMessage(JSON.stringify(read)),read);
   const {normalPorts}=await import('../src/lib/world-identity.ts');
   equal('reference-spatial',read.requiredPacks[0].id);
   equal('2',read.requiredPacks[0].version);
   const {MapRenderer}=await import('../src/lib/map-renderer.ts');
   const ctx=new Proxy({}, {get:()=>()=>{}}),canvas={width:1280,height:900,dataset:{},getContext:()=>ctx} as unknown as HTMLCanvasElement;
-  const renderer=new MapRenderer(canvas,new Map()),space=mapSpace(read.map),camera={...space.center({x:31,y:32,z:0}),zoom:1};
+  const renderer=new MapRenderer(canvas),space=mapSpace(read.map),camera={...space.center({x:31,y:32,z:0}),zoom:1};
   renderer.setRead(read);renderer.draw(camera,1280,900,1,{heightCut:7,level:0,night:false,shape:'buffer',remove:false});
   const directions=new Set<number>();
   for(const track of read.tracks){
@@ -105,15 +105,15 @@ Deno.test('canonical source-minute display uses fixed years and ten-minute preci
 });
 Deno.test('current save carries canonical clock state and strict source action binding boundary',async()=>{
   const {default:Ajv}=await import('ajv');
-  const schema=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/save-v15.schema.json',import.meta.url)));
-  const save=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/saves/reference-v15.json',import.meta.url)));
+  const schema=JSON.parse(await Deno.readTextFile(new URL('../../protocol/save-v15.schema.json',import.meta.url)));
+  const save=JSON.parse(await Deno.readTextFile(new URL('../../protocol/saves/reference-v15.json',import.meta.url)));
   const validate=new Ajv({strict:true}).compile(schema);
   assert(validate(save));
   for(const clock of [null,{...save.clock,absoluteMinute:130080},{...save.clock,absoluteMinute:'-1'},
     {...save.clock,pending:[{handlerId:'unknown'}]},{...save.clock,extra:0}])assert(!validate({...save,clock}));
 });
 Deno.test('canonical clock deltas retain geometry and reject unsupported clock range and old profile',async()=>{
-  const read=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-canonical.json',import.meta.url))) as Snapshot;
+  const read=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-canonical.json',import.meta.url))) as Snapshot;
   const delta={type:'delta',worldEpoch:read.worldEpoch,baseRevision:'0',revision:'2',tick:'130081',paused:false,cash:'0',
     trains:[],stations:[],buildings:[],tracks:[],removed:{trainIds:[],stationIds:[],buildingIds:[],trackPositions:[],entityIds:[]},entities:[],
     ruleset:read.ruleset,contentVersion:read.contentVersion,requiredPacks:read.requiredPacks} as const;
@@ -125,8 +125,8 @@ Deno.test('canonical clock deltas retain geometry and reject unsupported clock r
 
 Deno.test('Save 9 freezes complete random state and rejects malformed or incompatible streams',async()=>{
   const {default:Ajv}=await import('ajv');
-  const schema=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/save-v15.schema.json',import.meta.url)));
-  const save=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/saves/reference-v15.json',import.meta.url)));
+  const schema=JSON.parse(await Deno.readTextFile(new URL('../../protocol/save-v15.schema.json',import.meta.url)));
+  const save=JSON.parse(await Deno.readTextFile(new URL('../../protocol/saves/reference-v15.json',import.meta.url)));
   const validate=new Ajv({strict:true}).compile(schema);
   assert(validate(save));
   equal(save.ruleset,'reference-spatial-4');equal(save.random.streams.length,10);
@@ -150,7 +150,7 @@ Deno.test('Save 9 freezes complete random state and rejects malformed or incompa
 });
 
 Deno.test('canonical stable owners, footprints and exact definition identities reject corrupt graphs before reveal',async()=>{
-  const source=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-canonical.json',import.meta.url))) as Snapshot;
+  const source=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-canonical.json',import.meta.url))) as Snapshot;
   for(const mutate of [
     (r:Snapshot)=>{delete r.entities;},
     (r:Snapshot)=>{delete r.tracks[0].entityId;},
@@ -173,7 +173,7 @@ Deno.test('canonical stable owners, footprints and exact definition identities r
   ]){const broken=structuredClone(source);mutate(broken);throws(()=>parseMessage(JSON.stringify(broken)));}
 });
 Deno.test('entity delta removals and replacements preserve decimal IDs and reject dangling or mixed owners',async()=>{
-  const read=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-canonical.json',import.meta.url))) as Snapshot;
+  const read=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-canonical.json',import.meta.url))) as Snapshot;
   const old=read.entities![0].id,newId='9007199254740993';
   const changed={...structuredClone(read.entities![0]),id:newId};
   const delta={type:'delta',worldEpoch:read.worldEpoch,baseRevision:read.revision,revision:'1',tick:read.tick,paused:read.paused,cash:read.cash,
@@ -187,8 +187,8 @@ Deno.test('entity delta removals and replacements preserve decimal IDs and rejec
 });
 Deno.test('current save structurally requires stable graph and old canonical saves remain unsupported',async()=>{
   const {default:Ajv}=await import('ajv');
-  const schema=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/save-v15.schema.json',import.meta.url)));
-  const save=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/saves/reference-v15.json',import.meta.url)));
+  const schema=JSON.parse(await Deno.readTextFile(new URL('../../protocol/save-v15.schema.json',import.meta.url)));
+  const save=JSON.parse(await Deno.readTextFile(new URL('../../protocol/saves/reference-v15.json',import.meta.url)));
   const validate=new Ajv({strict:true}).compile(schema);assert(validate(save));
   for(const patch of [{spatial:null},{spatial:{...save.spatial,nextEntityId:33}},{saveVersion:4},{ruleset:'reference-spatial-3'},
     {requiredPacks:[...save.requiredPacks,...save.requiredPacks]}])assert(!validate({...save,...patch}));

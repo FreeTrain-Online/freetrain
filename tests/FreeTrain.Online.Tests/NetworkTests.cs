@@ -16,17 +16,20 @@ using Xunit;
 
 public class NetworkTests
 {
+    private static NetworkSession ReferenceNetwork(NetworkOptions options) =>
+        new(options, hostFactory: (epoch, expiry) => SessionComposition.CreateReferenceHost(epoch, expiry));
+
     [Fact]
     public async Task Spatial_preview_is_authenticated_read_only_and_fenced_by_world_epoch()
     {
         await using var server = await Harness.Start();
-        const string path = "/api/spatial/preview?protocolVersion=19&contentVersion=prototype-content-1";
+        var path = $"/api/spatial/preview?protocolVersion=19&contentVersion={ProtocolIdentity.ReferenceContent}";
         var query = new SpatialQuery(1, new(12, 25, 1), new(10, 20, 1), 8);
         Task<HttpResponseMessage> Preview(SpatialQuery q) => server.Http.PostAsync(path, new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(q, NetworkSession.Json)));
         Assert.Equal(HttpStatusCode.Unauthorized, (await Preview(query)).StatusCode);
         var before = await server.Bootstrap();
         Assert.Equal(ProtocolIdentity.Version, before.ProtocolVersion);
-        Assert.Equal((HttpStatusCode)426, (await server.Http.GetAsync("/api/bootstrap?protocolVersion=2&contentVersion=prototype-content-1")).StatusCode);
+        Assert.Equal((HttpStatusCode)426, (await server.Http.GetAsync($"/api/bootstrap?protocolVersion=2&contentVersion={ProtocolIdentity.ReferenceContent}")).StatusCode);
         var response = await Preview(query);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var result = JsonSerializer.Deserialize<SpatialPreviewRead>(await response.Content.ReadAsStringAsync(), NetworkSession.Json)!;
@@ -49,7 +52,7 @@ public class NetworkTests
         var before = await server.Bootstrap();
         Assert.Equal("observer", before.Role);
         var query = new SpatialQuery(1, new(10, 20, 1), null, 0);
-        var response = await server.Http.PostAsync("/api/spatial/preview?protocolVersion=19&contentVersion=prototype-content-1", new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(query, NetworkSession.Json)));
+        var response = await server.Http.PostAsync($"/api/spatial/preview?protocolVersion=19&contentVersion={ProtocolIdentity.ReferenceContent}", new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(query, NetworkSession.Json)));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(before.Snapshot.Revision, (await server.Bootstrap()).Snapshot.Revision);
     }
@@ -87,22 +90,22 @@ public class NetworkTests
         return await task;
     }
     [Fact]
-    public async Task Receipts_share_pending_and_committed_outcomes_and_do_not_charge_twice()
+    public async Task Receipts_share_pending_and_committed_outcomes_and_do_not_apply_twice()
     {
-        var session = PrototypeNetwork.Create(new());
+        var session = ReferenceNetwork(new());
         var peer = session.Connect(Now)!;
-        var command = Command("build", new BuildTrackCommand(new(37, 16, 1), "buffer"));
+        var initialTick = session.Bootstrap().Snapshot.Tick;
+        var command = Command("step-once", new StepCommand());
         var pending = session.Submit(peer, command, Now);
         Assert.False(pending.IsCompleted);
         Assert.Same(pending, session.Submit(peer, command, Now));
         session.Tick(Now);
         var accepted = Assert.IsType<AcceptedMessage>(await pending);
         Assert.Equal(1, accepted.Sequence);
-        var cash = session.Bootstrap().Snapshot.Cash;
-        Assert.True(cash < 1000000);
+        Assert.Equal(initialTick + 1, session.Bootstrap().Snapshot.Tick);
         Assert.Equal(accepted, await session.Submit(peer, command, Now.AddSeconds(10)));
-        Assert.Equal(cash, session.Bootstrap().Snapshot.Cash);
-        Assert.Equal("requestConflict", Assert.IsType<RejectedMessage>(await session.Submit(peer, command with { Payload = new StepCommand() }, Now)).Code);
+        Assert.Equal(initialTick + 1, session.Bootstrap().Snapshot.Tick);
+        Assert.Equal("requestConflict", Assert.IsType<RejectedMessage>(await session.Submit(peer, command with { Payload = new RunCommand() }, Now)).Code);
         session.Disconnect(peer, Now);
         var next = session.Connect(Now)!;
         Assert.Equal(accepted, await session.Submit(next, command, Now.AddSeconds(11)));
@@ -110,7 +113,7 @@ public class NetworkTests
     [Fact]
     public async Task Receipt_capacity_rejects_new_ids_without_evicting_retry_guarantees()
     {
-        var session = PrototypeNetwork.Create(new() { ReceiptCapacity = 1 });
+        var session = ReferenceNetwork(new() { ReceiptCapacity = 1 });
         var peer = session.Connect(Now)!;
         await session.ReadOutput(peer);
         var command = Command("step", new StepCommand());
@@ -122,30 +125,23 @@ public class NetworkTests
         Assert.IsType<AcceptedMessage>(await Apply(session, peer, Command("fresh", new StepCommand()), Now.AddMinutes(3)));
     }
     [Fact]
-    public async Task Stale_epochs_and_entity_edits_preserve_state_and_rejections_are_deduplicated()
+    public async Task Stale_epochs_and_rejected_edits_preserve_state_and_rejections_are_deduplicated()
     {
-        var session = PrototypeNetwork.Create(new()); var peer = session.Connect(Now)!;
+        var session = ReferenceNetwork(new()); var peer = session.Connect(Now)!;
         var initial = session.Bootstrap().Snapshot;
         var stale = Command("stale", new StepCommand(), 2);
         Assert.Equal("staleEpoch", Assert.IsType<RejectedMessage>(await Apply(session, peer, stale)).Code);
         var edit = Command("edit", new RenameStationCommand("station-1", 99, "新宿駅"));
         var rejected = await Apply(session, peer, edit);
-        Assert.Equal("staleRevision", Assert.IsType<RejectedMessage>(rejected).Code);
+        Assert.Equal("operationUnavailable", Assert.IsType<RejectedMessage>(rejected).Code);
         Assert.Equal(rejected, await session.Submit(peer, edit, Now));
         Assert.Equal(initial.Revision, session.Bootstrap().Snapshot.Revision);
     }
     [Fact]
-    public async Task Wall_time_input_expiry_works_while_paused_and_disconnect_grace_pauses_running_game()
+    public async Task Disconnect_grace_pauses_running_game_and_idle_retention_resets_ephemeral_world()
     {
-        var session = PrototypeNetwork.Create(new()); var peer = session.Connect(Now)!;
-        await Apply(session, peer, Command("acquire", new AcquireControlCommand("train-1")));
-        await Apply(session, peer, Command("manual", new SetControllerCommand("train-1", 1, "manual", "1")));
-        await Apply(session, peer, Command("input", new ControllerInputCommand("train-1", 1, false, true, false, false, false, false, "1")));
-        var before = session.Bootstrap().Snapshot;
-        session.Tick(Now.AddMilliseconds(600));
-        var expired = session.Bootstrap().Snapshot;
-        Assert.Equal(0, expired.Tick);
-        Assert.True(expired.Trains[0].Revision > before.Trains[0].Revision);
+        var session = ReferenceNetwork(new()); var peer = session.Connect(Now)!;
+        var initialTick = session.Bootstrap().Snapshot.Tick;
         await Apply(session, peer, Command("run", new RunCommand()), Now.AddMilliseconds(650));
         session.Disconnect(peer, Now.AddMilliseconds(700));
         session.Tick(Now.AddMilliseconds(800)); Assert.False(session.Bootstrap().Snapshot.Paused);
@@ -156,7 +152,7 @@ public class NetworkTests
         session.Disconnect(next, Now.AddSeconds(3));
         session.Tick(Now.AddMinutes(6));
         Assert.Equal(2, session.Bootstrap().WorldEpoch);
-        Assert.Equal(0, session.Bootstrap().Snapshot.Tick);
+        Assert.Equal(initialTick, session.Bootstrap().Snapshot.Tick);
         Assert.True(session.Bootstrap().Snapshot.Paused);
     }
     [Fact]
@@ -203,18 +199,18 @@ public class NetworkTests
     [Fact]
     public async Task Receipts_are_ordered_across_coalescing_and_one_resync_preserves_retries()
     {
-        var session = PrototypeNetwork.Create(new() { OutputCapacity = 2 });
+        var session = ReferenceNetwork(new() { OutputCapacity = 2 });
         var peer = session.Connect(Now, appliedRevisions: true)!;
         var join = Assert.IsType<JoinMessage>(await session.ReadOutput(peer));
         Assert.True(session.Acknowledge(peer, new(join.WorldEpoch, join.Snapshot.Revision), Now));
-        var build = Command("build", new BuildTrackCommand(new(37, 16, 1), "buffer"));
-        var accepted = Assert.IsType<AcceptedMessage>(await Apply(session, peer, build));
+        var step = Command("step-1", new StepCommand());
+        var accepted = Assert.IsType<AcceptedMessage>(await Apply(session, peer, step));
         session.Reply(peer, accepted, Now);
         var first = Assert.IsType<DeltaMessage>(await session.ReadOutput(peer));
         Assert.Equal(accepted.Revision, first.Revision);
-        var rejected = Assert.IsType<RejectedMessage>(await Apply(session, peer, build with { RequestId = "occupied" }));
+        var rejected = Assert.IsType<RejectedMessage>(await Apply(session, peer, Command("stale", new StepCommand(), 99)));
         session.Reply(peer, rejected, Now);
-        session.Reply(peer, await session.Submit(peer, build, Now), Now);
+        session.Reply(peer, await session.Submit(peer, step, Now), Now);
         Assert.Equal(2, session.Backlog(peer, Now).OrderedCount);
         Assert.False(session.TryReadOutput(peer, out _));
 
@@ -222,7 +218,7 @@ public class NetworkTests
         session.Resync(peer, Now);
         var snapshot = Assert.IsType<SnapshotMessage>(await session.ReadOutput(peer));
         Assert.Equal(first.Revision, snapshot.Revision);
-        Assert.Contains(snapshot.Tracks, track => track.Position == new PositionRead(37, 16, 1));
+        Assert.Equal(join.Snapshot.Tick + 1, snapshot.Tick);
         Assert.False(session.TryReadOutput(peer, out _));
         Assert.True(session.Acknowledge(peer, new(snapshot.WorldEpoch, snapshot.Revision), Now));
         Assert.Same(accepted, await session.ReadOutput(peer));
@@ -230,31 +226,28 @@ public class NetworkTests
         Assert.False(session.TryReadOutput(peer, out _));
 
         // The receiver can lose a delivered result and retry the same command.
-        session.Reply(peer, await session.Submit(peer, build, Now), Now);
+        session.Reply(peer, await session.Submit(peer, step, Now), Now);
         Assert.Same(accepted, await session.ReadOutput(peer));
-        Assert.Equal(snapshot.Cash, session.Bootstrap().Snapshot.Cash);
+        Assert.Equal(snapshot.Tick, session.Bootstrap().Snapshot.Tick);
     }
     [Fact]
     public void Idle_socket_is_released_and_deltas_include_scalars_tracks_and_all_removals()
     {
-        var session = PrototypeNetwork.Create(new()); var peer = session.Connect(Now)!;
+        var session = ReferenceNetwork(new()); var peer = session.Connect(Now)!;
         session.Tick(Now.AddSeconds(16)); Assert.True(peer.Stop.IsCancellationRequested);
         var old = session.Bootstrap().Snapshot;
-        var next = old with { Revision = old.Revision + 1, Tick = 1, Cash = 9007199254740993L, Paused = false,
-            Tracks = old.Tracks.Skip(1).ToArray(), Buildings = [], Stations = [], Trains = [] };
+        var next = old with { Revision = old.Revision + 1, Tick = old.Tick + 1, Cash = 9007199254740993L, Paused = false,
+            Tracks = old.Tracks.Skip(1).ToArray() };
         var delta = NetworkSession.Difference(old, next);
         Assert.Equal(old.Revision, delta.BaseRevision); Assert.False(delta.Paused);
         Assert.Equal(next.Cash, delta.Cash); Assert.Single(delta.Removed.TrackPositions);
-        Assert.Equal(old.Trains.Select(t => t.Id), delta.Removed.TrainIds);
-        Assert.Equal(old.Buildings.Select(t => t.Id), delta.Removed.BuildingIds);
-        Assert.Equal(old.Stations.Select(t => t.Id), delta.Removed.StationIds);
         Assert.Empty(delta.Tracks);
     }
     [Fact]
     public async Task Publication_slots_preserve_rate_under_timer_jitter_without_catch_up_bursts()
     {
         var started = new DateTimeOffset(2026, 10, 17, 12, 0, 0, TimeSpan.Zero);
-        var session = PrototypeNetwork.Create(new()); var peer = session.Connect(started)!;
+        var session = ReferenceNetwork(new()); var peer = session.Connect(started)!;
         await Apply(session, peer, Command("run", new RunCommand()), started);
         while (session.TryReadOutput(peer, out _)) { }
         var publications = 0;
@@ -281,11 +274,11 @@ public class NetworkTests
         Assert.Equal(HttpStatusCode.NoContent, login.StatusCode);
         var cookie = Assert.Single(login.Headers.GetValues("Set-Cookie"));
         Assert.Contains("httponly", cookie); Assert.Contains("samesite=strict", cookie);
-        Assert.Equal((HttpStatusCode)426, (await server.Http.GetAsync("/api/bootstrap?protocolVersion=99&contentVersion=prototype-content-1")).StatusCode);
+        Assert.Equal((HttpStatusCode)426, (await server.Http.GetAsync($"/api/bootstrap?protocolVersion=99&contentVersion={ProtocolIdentity.ReferenceContent}")).StatusCode);
         // P9-04: protocol 17 clients cannot validate the Fastest rate (8) and are refused.
-        Assert.Equal((HttpStatusCode)426, (await server.Http.GetAsync("/api/bootstrap?protocolVersion=17&contentVersion=prototype-content-1")).StatusCode);
+        Assert.Equal((HttpStatusCode)426, (await server.Http.GetAsync($"/api/bootstrap?protocolVersion=17&contentVersion={ProtocolIdentity.ReferenceContent}")).StatusCode);
         // STRETCH-ROAD-CARS: protocol 18 clients cannot validate a car accessory's colour or the car query.
-        Assert.Equal((HttpStatusCode)426, (await server.Http.GetAsync("/api/bootstrap?protocolVersion=18&contentVersion=prototype-content-1")).StatusCode);
+        Assert.Equal((HttpStatusCode)426, (await server.Http.GetAsync($"/api/bootstrap?protocolVersion=18&contentVersion={ProtocolIdentity.ReferenceContent}")).StatusCode);
         Assert.Equal((HttpStatusCode)426, (await server.Http.GetAsync("/api/bootstrap?protocolVersion=19&contentVersion=bad")).StatusCode);
         var join = await server.Bootstrap(); Assert.Equal("operator-1", join.ParticipantId);
         using var socket = await server.Connect(); Assert.IsType<JoinMessage>(await Read(socket));
@@ -304,19 +297,19 @@ public class NetworkTests
         var step = Command("retry", new StepCommand());
         await Send(socket, step);
         var delta = Assert.IsType<DeltaMessage>(await Read(socket));
-        Assert.Equal(1, delta.Tick); Assert.Equal(join.Snapshot.Revision, delta.BaseRevision);
+        Assert.Equal(join.Snapshot.Tick + 1, delta.Tick); Assert.Equal(join.Snapshot.Revision, delta.BaseRevision);
         var accepted = Assert.IsType<AcceptedMessage>(await Read(socket)); Assert.Equal(delta.Revision, accepted.Revision);
         await Send(socket, step); Assert.Equal(accepted, await Read(socket));
         await Send(socket, Command("stale", new StepCommand(), 99));
         Assert.Equal("staleEpoch", Assert.IsType<RejectedMessage>(await Read(socket)).Code);
-        await Send(socket, Command("rename", new RenameStationCommand("station-1", 0, "東京駅")));
-        Assert.Equal("東京駅", Assert.IsType<DeltaMessage>(await Read(socket)).Stations[0].Name);
+        await Send(socket, Command("rate", new SetPlaybackRateCommand(2)));
+        Assert.Equal(2, Assert.IsType<DeltaMessage>(await Read(socket)).PlaybackRate);
         Assert.IsType<AcceptedMessage>(await Read(socket));
-        await Send(socket, new ResyncMessage()); Assert.Equal(1, Assert.IsType<SnapshotMessage>(await Read(socket)).Tick);
+        await Send(socket, new ResyncMessage()); Assert.Equal(join.Snapshot.Tick + 1, Assert.IsType<SnapshotMessage>(await Read(socket)).Tick);
         socket.Abort();
         using var recovered = await server.ConnectEventually();
         var fresh = Assert.IsType<JoinMessage>(await Read(recovered));
-        Assert.Equal("東京駅", fresh.Snapshot.Stations[0].Name); Assert.Equal(1, fresh.Snapshot.Tick);
+        Assert.Equal(2, fresh.Snapshot.PlaybackRate); Assert.Equal(join.Snapshot.Tick + 1, fresh.Snapshot.Tick);
         await Send(recovered, step); Assert.Equal(accepted, await Read(recovered));
         await Send(recovered, Command("run", new RunCommand()));
         await Until(recovered, x => x is AcceptedMessage a && a.RequestId == "run");
@@ -348,25 +341,21 @@ public class NetworkTests
     [InlineData("oversized")]
     public async Task Malformed_or_oversized_messages_close_only_the_connection(string json)
     {
-        await using var server = await Harness.Start(); await server.Bootstrap();
+        await using var server = await Harness.Start(); var initial = await server.Bootstrap();
         using var socket = await server.Connect(); await Read(socket);
         var bytes = Encoding.UTF8.GetBytes(json == "oversized" ? new string('x', 16385) : json);
         await socket.SendAsync(bytes, WebSocketMessageType.Text, true, CancellationToken.None);
         await Assert.ThrowsAnyAsync<Exception>(async () => await Read(socket));
         using var recovered = await server.ConnectEventually();
-        Assert.Equal(0, Assert.IsType<JoinMessage>(await Read(recovered)).Snapshot.Tick);
+        Assert.Equal(initial.Snapshot.Tick, Assert.IsType<JoinMessage>(await Read(recovered)).Snapshot.Tick);
     }
     [Fact]
-    public async Task Incompatible_save_transfers_preserve_world_and_writing_is_unavailable()
+    public async Task Incompatible_save_transfers_preserve_world_and_writing_is_available()
     {
         await using var server = await Harness.Start();
         var before = await server.Bootstrap();
         var download = await server.Http.GetAsync("/api/saves/download");
-        Assert.Equal(HttpStatusCode.Conflict, download.StatusCode);
-        Assert.Contains("savingUnavailable", await download.Content.ReadAsStringAsync());
-        var write = await server.Http.PostAsync("/api/saves/slot1/save?expectedWorldEpoch=1", null);
-        Assert.Equal(HttpStatusCode.Conflict, write.StatusCode);
-        Assert.Contains("savingUnavailable", await write.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.OK, download.StatusCode);
         foreach (var body in new[] { "{\"saveVersion\":1}", "{\"saveVersion\":2}", "{\"saveVersion\":999}" })
         {
             var response = await server.Http.PostAsync("/api/saves/upload?expectedWorldEpoch=1", new StringContent(body));
@@ -378,7 +367,7 @@ public class NetworkTests
         Assert.Contains("invalidSave", await malformed.Content.ReadAsStringAsync());
         Assert.Equal(JsonSerializer.Serialize(before.Snapshot, NetworkSession.Json), JsonSerializer.Serialize((await server.Bootstrap()).Snapshot, NetworkSession.Json));
         var status = await server.Http.GetStringAsync("/api/saves/status");
-        Assert.Contains("\"savingAvailable\":false", status);
+        Assert.Contains("\"savingAvailable\":true", status);
     }
 
     internal static Task Send(ClientWebSocket socket, WireMessage message) => socket.SendAsync(
@@ -424,12 +413,13 @@ public class NetworkTests
         for (var count = 0; count < 40; count++) { var message = await Read(socket); if (predicate(message)) return message; }
         throw new InvalidOperationException("Expected message not received");
     }
-    internal sealed class Harness(WebApplication app, HttpClient http, CookieContainer cookies, bool canonical) : IAsyncDisposable
+    internal sealed class Harness(WebApplication app, HttpClient http, CookieContainer cookies) : IAsyncDisposable
     {
-        public const string BootstrapPath = "/api/bootstrap?protocolVersion=19&contentVersion=prototype-content-1";
+        private static string CanonicalVersions => ProtocolIdentity.ReferenceContent + "&contentVersion=" + FreeTrain.Online.Simulation.TerrainProfile.ContentVersion + "&contentVersion=" + ProtocolIdentity.MixedContent;
+        public static string BootstrapPath => "/api/bootstrap?protocolVersion=19&contentVersion=" + CanonicalVersions;
         public HttpClient Http => http;
         public CookieContainer Cookies => cookies;
-        public Uri SocketUri => new(new Uri(http.BaseAddress!.ToString().Replace("http:", "ws:")), "/api/session?protocolVersion=19&contentVersion=prototype-content-1");
+        public Uri SocketUri => new(new Uri(http.BaseAddress!.ToString().Replace("http:", "ws:")), "/api/session?protocolVersion=19&contentVersion=" + CanonicalVersions);
         public static async Task<Harness> Start(string? secret = null, string? saveDirectory = null, string? trustedProxy = null, Dictionary<string, string?>? participants = null, bool canonical = false, bool referenceFixture = false)
         {
             var builder = WebApplication.CreateBuilder(); builder.WebHost.UseUrls("http://127.0.0.1:0");
@@ -437,19 +427,16 @@ public class NetworkTests
             if (participants != null) builder.Configuration.AddInMemoryCollection(participants);
             if (saveDirectory != null) builder.Services.AddSingleton(_ => new SaveStorage(saveDirectory));
             builder.Services.AddSingleton(new NetworkOptions()); builder.Services.AddSingleton<NetworkSession>(services => new(new NetworkOptions(), services.GetService<SaveStorage>(),
-                hostFactory: referenceFixture ? (epoch,expiry) => SessionComposition.CreateReferenceHost(epoch,expiry)
-                    : canonical ? null : (epoch,expiry) => SessionComposition.CreatePrototypeHost(epoch,expiry),
+                hostFactory: referenceFixture || !canonical ? (epoch,expiry) => SessionComposition.CreateReferenceHost(epoch,expiry) : null,
                 startupWorld: TestWorlds.SmallStartup())); builder.Services.AddHostedService<SessionDriver>();
             builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = SaveCodec.MaximumBytes);
             var app = builder.Build(); app.UseDeployment(); app.MapNetwork(); await app.StartAsync();
             var cookies = new CookieContainer();
-            return new(app, new(new HttpClientHandler { CookieContainer = cookies }) { BaseAddress = new(app.Urls.Single()) }, cookies, canonical);
+            return new(app, new(new HttpClientHandler { CookieContainer = cookies }) { BaseAddress = new(app.Urls.Single()) }, cookies);
         }
-        private static string CanonicalVersions => ProtocolIdentity.ReferenceContent + "&contentVersion=" + FreeTrain.Online.Simulation.TerrainProfile.ContentVersion + "&contentVersion=" + ProtocolIdentity.MixedContent;
         public async Task<JoinMessage> Bootstrap()
         {
-            var response = JsonSerializer.Deserialize<WireMessage>(await http.GetStringAsync(canonical
-                ? BootstrapPath.Replace("prototype-content-1", CanonicalVersions) : BootstrapPath), NetworkSession.Json);
+            var response = JsonSerializer.Deserialize<WireMessage>(await http.GetStringAsync(BootstrapPath), NetworkSession.Json);
             if (response is JoinMessage join) return join;
             var offer = Assert.IsType<SessionOfferMessage>(response);
             // Large terrain is offered as metadata over HTTP; use the coherent
@@ -460,7 +447,7 @@ public class NetworkTests
         public async Task<ClientWebSocket> Connect(CookieContainer? participantCookies = null)
         {
             var socket = new ClientWebSocket(); socket.Options.Cookies = participantCookies ?? cookies;
-            try { await socket.ConnectAsync(canonical ? new Uri(SocketUri.ToString().Replace("prototype-content-1", CanonicalVersions)) : SocketUri, CancellationToken.None); return socket; } catch { socket.Dispose(); throw; }
+            try { await socket.ConnectAsync(SocketUri, CancellationToken.None); return socket; } catch { socket.Dispose(); throw; }
         }
         public async Task<ClientWebSocket> ConnectEventually(CookieContainer? participantCookies = null)
         {

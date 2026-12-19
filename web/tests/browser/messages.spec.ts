@@ -1,13 +1,10 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {clickTile,openPanel,closePanel,ready} from './browser-helpers.ts';
-// P9-08 (P9-D005, P9-D017; MAN-A15/M06/O11/W12) and the news ticker (OWNER-NEWS-TICKER-2026-12-08) on the
-// prototype-regression world, whose blocked track tile gives a reliable rule rejection. Errors follow the local message style: the news
-// ticker (ExAV's status bar; OWNER-MESSAGE-TICKER-2026-12-08 retired the timed status line and its display
-// time) or persistent messages that need dismissal. Unexpected client errors are always persistent, with
-// copyable details (ErrorMessageBox). Every message is silent; the error icon and a hidden live region carry
-// the cue. The ticker floats left of the map controls, shows the latest message and expands to a scrollable,
-// read-only log.
+import {openPanel,closePanel,ready} from './browser-helpers.ts';
+// P9-08 (P9-D005, P9-D017; MAN-A15/M06/O11/W12) and the news ticker (OWNER-NEWS-TICKER-2026-12-08) on a
+// canonical world. Errors follow the local message style: the news ticker (ExAV's status bar;
+// OWNER-MESSAGE-TICKER-2026-12-08 retired the timed status line and its display time) or persistent messages
+// that need dismissal. Unexpected client errors are always persistent, with copyable details (ErrorMessageBox).
 // The harness starts other specs with the ticker off (fixtures.ts); this spec sees the real default.
 test.use({newsTicker:true});
 const [en,ja]=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8'))) as Record<string,string>[];
@@ -17,10 +14,7 @@ const log=(p:Page)=>p.getByTestId('news-ticker-log');
 const stored=(p:Page)=>p.evaluate(()=>localStorage.getItem('freetrain-online.messages.v1'));
 const status=(p:Page)=>p.locator('.command-feedback');
 async function reject(page:Page){
- const build=page.getByRole('button',{name:'Build track',exact:true});
- if(await build.getAttribute('aria-pressed')!=='true')await build.click();
- await clickTile(page,{x:23,y:16,z:1});
- await page.getByRole('button',{name:'Confirm track change',exact:true}).click();
+ await page.getByRole('button',{name:'Single step',exact:false}).click();
 }
 // Driver.threadExceptionHandler: an uncaught error reaches the window's error event.
 const clientError=(p:Page,message:string)=>p.evaluate(m=>{const e=new Error(m);window.dispatchEvent(new ErrorEvent('error',{error:e,message:m}));},message);
@@ -30,6 +24,18 @@ test('P9-08 EN desktop Owner: ticker messages, ticker log, message boxes, error 
  const errors:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  await context.grantPermissions(['clipboard-read','clipboard-write']);
  await page.clock.install();
+ // transport-test: Return a deterministic command rejection to exercise P9-08 message presentation.
+ await page.routeWebSocket('**/api/session?*',route=>{
+  const server=route.connectToServer();
+  route.onMessage(raw=>{
+   const msg=JSON.parse(String(raw));
+   if(msg.type==='command'&&msg.payload?.kind==='step'){
+    route.send(JSON.stringify({type:'rejected',requestId:msg.requestId,code:'invalidPlacement',arguments:{}}));
+    return;
+   }
+   server.send(raw);
+  });
+ });
  await page.goto('/');await ready(page);
  // Shown by default, left of the map controls, with nothing to report yet.
  await expect(ticker(page)).toBeVisible();await expect(latest(page)).toContainText(en.newsTickerEmpty);
@@ -95,7 +101,7 @@ test('P9-08 EN desktop Owner: ticker messages, ticker log, message boxes, error 
  const dialog=page.getByRole('dialog',{name:en.errorTitle});await expect(dialog).toBeVisible();await expect(dialog).toContainText(en.errorOccurred);
  const details=await page.getByTestId('error-details').inputValue();
  expect(details).toContain('probe failure');expect(details).toMatch(/at .+/);
- for(const part of [`${en.reportBuild}: `,`${en.reportProtocol}: 18`,`${en.reportContentSet}: `,`${en.reportWorld}: `,`${en.reportRole}: owner`,`${en.reportRecent}:`,en.invalidPlacement,`${en.reportSteps}:`])expect(details).toContain(part);
+ for(const part of [`${en.reportBuild}: `,`${en.reportProtocol}: 19`,`${en.reportContentSet}: `,`${en.reportWorld}: `,`${en.reportRole}: owner`,`${en.reportRecent}:`,en.invalidPlacement,`${en.reportSteps}:`])expect(details).toContain(part);
  await dialog.getByRole('button',{name:en.errorReportCopy,exact:true}).click();
  await expect(page.getByTestId('error-details-copy')).toHaveText(en.errorReportCopied);
  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(details);

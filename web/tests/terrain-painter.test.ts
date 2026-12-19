@@ -6,7 +6,7 @@ const deferred=<T>()=>{let resolve!:(value:T)=>void;const promise=new Promise<T>
 async function until(test:()=>boolean){const limit=performance.now()+2000;while(!test()){if(performance.now()>limit)throw new Error('Deadline');await new Promise(r=>setTimeout(r,1));}}
 const target=(x=20):PaintTarget=>({position:{x,y:20,z:1},offsetX:16,offsetY:2,reverse:false});
 async function harness(){
- const read=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-terrain.json',import.meta.url)));
+ const read=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-terrain.json',import.meta.url)));
  read.map.width=30;read.map.height=42;read.terrain.cells=Array.from({length:1260},()=>({ground:1,surface:'natural'}));
  const state={read,connection:'ready',role:'owner',pending:false,feedback:'idle',leaving:false,signedOut:false} as ShellState;
  const queries:CornerTerrainQuery[]=[],commands:CommandPayload[]=[],events:PaintState[]=[];

@@ -15,7 +15,7 @@ import {reconnectSchedule, sessionCloseReason} from './session-close.ts';
 const transferDeadlineMs = 32_000;
 /** The session protocol this client speaks (also named in `compatibility`); error reports quote it. */
 export const protocolVersion = 19;
-const compatibility = 'protocolVersion=19&contentVersion=reference-spatial-content-2&contentVersion=prototype-content-1&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compatibility = 'protocolVersion=19&contentVersion=reference-spatial-content-2&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 export async function authorize(secret: string): Promise<boolean> {
   const response = await fetch('/api/access', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ secret }), signal: AbortSignal.timeout(5000) });
   return response.ok;

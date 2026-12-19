@@ -89,7 +89,7 @@ test('the tool strip groups special rails and the stadium, and letters still ope
 test('shared speed confirms across peers, survives reconnect, and keeps pause and step authoritative', { tag: '@smoke' }, async ({ page, browser, baseURL }) => {
   const before = await canonicalState(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch=' + before.worldEpoch,
-    { data: readFileSync('../prototype/protocol/saves/mixed-v15.json') })).ok()).toBe(true);
+    { data: readFileSync('../protocol/saves/mixed-v15.json') })).ok()).toBe(true);
   const context = await browser.newContext({ baseURL });
   const peer = await context.newPage();
   try {
@@ -123,7 +123,7 @@ test('shared speed confirms across peers, survives reconnect, and keeps pause an
 test('speed and funds stay reachable in English and Japanese at narrow widths, with role restrictions', async ({ page }, testInfo) => {
   const before = await canonicalState(page);
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch=' + before.worldEpoch,
-    { data: readFileSync('../prototype/protocol/saves/mixed-v15.json') })).ok()).toBe(true);
+    { data: readFileSync('../protocol/saves/mixed-v15.json') })).ok()).toBe(true);
   await page.goto('/'); await ready(page);
   for (const locale of ['en', 'ja'] as const) {
     if (locale === 'ja') {

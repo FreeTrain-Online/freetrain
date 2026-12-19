@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import Ajv from 'ajv';
-import schema from '../../prototype/protocol/save-v15.schema.json' with {type:'json'};
+import schema from '../../protocol/save-v15.schema.json' with {type:'json'};
 import save from './fixtures/economy-v15.json' with {type:'json'};
 import {parseMessageValue,immutable,applyDelta,parseEconomyPreview} from '../src/lib/protocol.ts';
 import {economyQuery,currentEconomyDraft} from '../src/lib/economy-edit.ts';

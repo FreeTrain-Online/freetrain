@@ -13,7 +13,7 @@ import { clearCompletedTraceScratch } from './trace-storage.ts';
 export * from '@playwright/test';
 
 type WorldServer = { pid?: () => number | undefined; baseURL?: string; restart?: () => Promise<void>; crash?: () => Promise<void>; reset?: () => Promise<void> };
-const managedProjects = ['canonical', 'prototype-regression', 'startup'];
+const managedProjects = ['canonical', 'startup'];
 
 async function freePort(): Promise<number> {
   const server = createServer();
@@ -113,7 +113,7 @@ export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnost
     }
     const configuration = process.env.FREETRAIN_ONLINE_TEST_SERVER_CONFIGURATION ?? 'Release';
     if (!['Debug', 'Release'].includes(configuration)) throw new Error('Invalid test server configuration');
-    const offset = workerInfo.parallelIndex * 4 + (project === 'prototype-regression' ? 0 : 1);
+    const offset = workerInfo.parallelIndex * 4 + 1;
     const port = process.env.FREETRAIN_ONLINE_TEST_SERVER_PORT
       ? Number(process.env.FREETRAIN_ONLINE_TEST_SERVER_PORT) + offset : await freePort();
     const webPort = process.env.FREETRAIN_ONLINE_TEST_WEB_PORT
@@ -124,26 +124,24 @@ export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnost
     const children: ChildProcess[] = [];
     const started = performance.now();
     let backendMs = 0, previewMs = 0;
-    const prototype = project === 'prototype-regression';
-    const builder = prototype ? 0 : 1, viewer = prototype ? 1 : 0;
     try {
       // Restore a real, small canonical save before startup. Creation APIs require
       // a connected peer; checkpoint restoration also avoids generating a large
       // world that these tests immediately replace. Startup has no checkpoint.
       const baseline = project === 'canonical'
-        ? readFileSync('../prototype/protocol/saves/terrain-v15.json') : undefined;
+        ? readFileSync('../protocol/saves/terrain-v15.json') : undefined;
       if (baseline) writeFileSync(join(directory, 'checkpoint.json'), baseline);
       const backendArgs = [
         resolve(`../src/FreeTrain.Online.Server/bin/${configuration}/net10.0/FreeTrain.Online.Server.dll`),
-        ...(prototype ? ['--prototype-regression-harness'] : []), '--urls', apiURL,
+        '--urls', apiURL,
       ];
       const backendEnv = { ...process.env, FreeTrainOnline__Saves__Directory: directory,
-        [`FreeTrainOnline__Participants__${builder}__Id`]: 'builder',
-        [`FreeTrainOnline__Participants__${builder}__Role`]: 'operator',
-        [`FreeTrainOnline__Participants__${builder}__Secret`]: 'operator-test',
-        [`FreeTrainOnline__Participants__${viewer}__Id`]: 'viewer',
-        [`FreeTrainOnline__Participants__${viewer}__Role`]: 'observer',
-        [`FreeTrainOnline__Participants__${viewer}__Secret`]: 'observer-test',
+        FreeTrainOnline__Participants__1__Id: 'builder',
+        FreeTrainOnline__Participants__1__Role: 'operator',
+        FreeTrainOnline__Participants__1__Secret: 'operator-test',
+        FreeTrainOnline__Participants__0__Id: 'viewer',
+        FreeTrainOnline__Participants__0__Role: 'observer',
+        FreeTrainOnline__Participants__0__Secret: 'observer-test',
       };
       // Reuse the exact web/restart assertions against a portable Linux runtime.
       // Mount current managed output read-only; each worker still owns its saves.
@@ -157,7 +155,7 @@ export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnost
         ...Object.entries(backendEnv).filter(([key]) => key.startsWith('FreeTrainOnline__'))
           .flatMap(([key,value]) => ['-e', `${key}=${key === 'FreeTrainOnline__Saves__Directory' ? '/data/saves' : value}`]),
         '--entrypoint', 'dotnet', containerImage, backendArgs[0],
-        ...(prototype ? ['--prototype-regression-harness'] : []), '--urls', 'http://0.0.0.0:8080',
+        '--urls', 'http://0.0.0.0:8080',
       ], process.env, `${apiURL}/health`) : running(evidence, 'backend', 'dotnet', backendArgs, backendEnv,
         `${apiURL}/health`, resolve('../src/FreeTrain.Online.Server'));
       const backendStarted = performance.now();

@@ -10,13 +10,11 @@ import { TrainMotionPlayer, type MovingCar } from './train-motion.ts';
 import { TrainCompositor } from './train-compositor.ts';
 import { crossingFlash, isCrossing } from './crossing-art.ts';
 import { terrainCornerPoint } from './terrain-edit.ts';
-import content from '../generated/sprites.json' with { type: 'json' };
 import type { Position, Track } from '../generated/contracts.ts';
 import type { ReadState } from './session-client.ts';
-import { opaqueAt, toScreen, visible, type Camera } from './map-display.ts';
+import { toScreen, visible, type Camera } from './map-display.ts';
 import { offset, type SpatialMap, type Point } from './map-geometry.ts';
 import { normalPorts } from './world-identity.ts';
-import { ports } from './prototype/rail-geometry.ts';
 import { mapSpace } from './map-space.ts';
 import { TerrainScene, type SceneTarget } from './terrain-renderer.ts';
 import { TerrainViewport } from './terrain-viewport.ts';
@@ -30,7 +28,6 @@ import {labelFont,labelPixels} from './name-labels.ts';
 import {creekPreviewLayers} from './land-edit.ts';
 import {fencePreviewLayers} from './fence-edit.ts';
 import {roadPreviewLayers} from './road-art.ts';
-export type SpriteKey = keyof typeof content.sprites;
 export type Selection = SceneTarget | { kind: 'train' | 'station' | 'building' | 'track'; id: string; position: Position };
 export interface MapOptions {
   /** Land value inspection heatmap: terrain only, ground faces colored by band (P9-12 extension). */
@@ -38,14 +35,7 @@ export interface MapOptions {
   /** The ground cell the land value inspection last reported. */
   landProbeAt?:Position;
   landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; fleetPreview?:import('../generated/contracts.ts').FleetDeploymentCar[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
-interface Item { position: Position; kind: 'train'|'station'|'building'|'track'|'sample'; id: string; sprite?: SpriteKey; heading?: number; shape?: Track['shape']; cut?: boolean; }
-export async function loadImages() {
-  const images = new Map<string, HTMLImageElement>();
-  await Promise.all(Object.values(content.sprites).flatMap(sprite => [sprite.image,sprite.nightImage]).map(async path => {
-    const image = new Image(); image.src=path; await image.decode(); images.set(path,image);
-  }));
-  return images;
-}
+interface Item { position: Position; kind: 'train'|'station'|'building'|'track'; id: string; heading?: number; shape?: Track['shape']; cut?: boolean; }
 export class MapRenderer {
   private visualKey='';
   private visualRevision=0;
@@ -80,7 +70,7 @@ export class MapRenderer {
   private demoRailway?:DemoRailway;
   private terrainError?:unknown;
   private terrainView?:{x:number;y:number;zoom:number};
-  constructor(private canvas: HTMLCanvasElement, private images: Map<string, HTMLImageElement>,private invalidate=()=>{}) {}
+  constructor(private canvas: HTMLCanvasElement, private invalidate=()=>{}) {}
   setRead(read: ReadState) {
     if(this.read&&this.read.worldEpoch!==read.worldEpoch)this.lastMoving.clear();
     this.motion.update(read,performance.now());
@@ -106,16 +96,12 @@ export class MapRenderer {
     this.items = [
       ...read.tracks.map(track => ({ position: track.position, kind:'track' as const,id:track.entityId??`${track.position.x},${track.position.y},${track.position.z}`,shape:track.shape })),
       ...read.stations.map(station => ({position:station.position,kind:'station' as const,id:station.id})),
-      ...read.trains.flatMap(train => train.carPositions.map((position,index) => {
+      ...read.trains.flatMap(train => train.carPositions.map((position,index) => ({
         // Server supplies each car's heading, including followers at corners.
-        const heading=train.carHeadings[index];
-        const sprite=read.map.coordinateSystem==='prototypeXY'?({0:'train-north',2:'train-east',4:'train-south',6:'train-west'} as Record<number,SpriteKey>)[heading]:undefined;
-        return {position,kind:'train' as const,id:train.id,heading,sprite};
-      })),
-      ...(read.map.coordinateSystem==='prototypeXY'?[{sprite:'fence' as const,position:{x:18,y:18,z:0}},{sprite:'slope' as const,position:{x:19,y:18,z:0}}].map(item=>({...item,kind:'sample' as const,id:item.sprite})):[]),
+        position,kind:'train' as const,id:train.id,heading:train.carHeadings[index],
+      }))),
       ...read.buildings.flatMap(building => Array.from({length:building.height},(_,z) => ({
         position:{...building.position,z:building.position.z+z}, kind:'building' as const,id:building.id,
-        sprite:(building.height===1?'pier':z===0?'condo-bottom':z===building.height-1?'condo-top':'condo-middle') as SpriteKey,
       }))),
     ].sort((a,b) => (a.position.y-a.position.x)-(b.position.y-b.position.x) || a.position.z-b.position.z || this.layer(a)-this.layer(b));
   }
@@ -124,11 +110,10 @@ export class MapRenderer {
     const head=this.read?.mixed?.fleet?.trains.find(t=>t.id===id)?.cars[0];
     const location=head?.state.location??train?.position;if(!location)return;
     const p=head&&this.motionPainted?this.compositor.position(head.id)??location:location;
-    if(this.read!.map.coordinateSystem!=='hv')return this.space.center(p);
     const centerX=Math.trunc((this.read!.map.height-1)/2);
     return {x:16*(p.x-centerX+p.y)+16,y:8*(p.y-p.x+centerX)-16*p.z+8};
   }
-  private layer(item: Item) { return {track:0,sample:1,building:1,station:2,train:3}[item.kind]; }
+  private layer(item: Item) { return {track:0,building:1,station:2,train:3}[item.kind]; }
   draw(camera: Camera, width: number, height: number, dpr: number, options: MapOptions) {
     this.needsFrame=false;
     const start=performance.now(), ctx=this.canvas.getContext('2d')!;
@@ -423,18 +408,10 @@ export class MapRenderer {
       ctx.beginPath(); ctx.moveTo(p.x,p.y-8*zoom);ctx.lineTo(p.x+16*zoom,p.y);ctx.lineTo(p.x,p.y+8*zoom);ctx.lineTo(p.x-16*zoom,p.y);ctx.closePath();
       ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
     };
-    const sprite=(key:SpriteKey,p:Point) => {
-      const s=content.sprites[key], x=p.x-16*zoom, y=p.y-(s.offset+8)*zoom;
-      if (!visible(x,y,s.width*zoom,s.height*zoom,width,height)) {culled++;return false;}
-      const path=options.night?s.nightImage:s.image;
-      ctx.drawImage(this.images.get(path)!,x,y,s.width*zoom,s.height*zoom);drawn++; return true;
-    };
     for(const cell of space.ground()) {
       const {x,y}=cell, p=screen(cell);
       if(!visible(p.x-16*zoom,p.y-8*zoom,32*zoom,16*zoom,width,height)){culled++;continue;}
-      // Decorative water beneath the fixed pier; no simulation terrain mutation.
-      const water=this.read.map.coordinateSystem==='prototypeXY'&&x>=14&&x<=18&&y>=14&&y<=18;
-      const color=water?(options.night?'#18334d':'#81b9c6'):options.night?'#263b35':options.season==='winter'?'#e5ecea':(x+y)%2?'#aec49f':'#b5c9a6';
+      const color=options.night?'#263b35':options.season==='winter'?'#e5ecea':(x+y)%2?'#aec49f':'#b5c9a6';
       diamond(p,color,options.night?'#30463b':'#a1b795');drawn++;
     }
     for(const item of this.items) {
@@ -447,7 +424,6 @@ export class MapRenderer {
         if(!visible(p.x-16*zoom,p.y-8*zoom,32*zoom,16*zoom,width,height)){culled++;continue;}
         diamond(p,'#d7b883','#705c42');this.hits.push({item:{...item,cut:true},...p});drawn++;continue;
       }
-      if(item.sprite) { if(sprite(item.sprite,p)&&item.kind!=='sample')this.hits.push({item,...p});continue; }
       if(!visible(p.x-20*zoom,p.y-20*zoom,40*zoom,40*zoom,width,height)){culled++;continue;}
       if(item.kind==='train'&&item.heading!==undefined) {
         // Spatial marker for diagonal headings until P2 supplies canonical car frames.
@@ -459,7 +435,7 @@ export class MapRenderer {
       } else if(item.shape) {
         diamond(p,options.night?'#444548':'#b5b7ad');
         // Draw each port as a connected half rail. Curves/junctions follow the host topology.
-        for(const port of this.read.map.coordinateSystem==='hv' ? (normalPorts(item.shape)??[]).map(offset) : ports[item.shape as keyof typeof ports]) {
+        for(const port of (normalPorts(item.shape)??[]).map(offset)) {
           const q={x:8*(port.x+port.y),y:4*(port.y-port.x)},base={x:0,y:0};
           ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+(q.x-base.x)*zoom,p.y+(q.y-base.y)*zoom);
           ctx.strokeStyle=options.night?'#a4b0b5':'#44575c';ctx.lineWidth=5*zoom;ctx.stroke();
@@ -480,7 +456,6 @@ export class MapRenderer {
       diamond(p,options.remove?'#d86a5377':'#4ba2a177','#fff');
       ctx.strokeStyle=options.remove?'#b63128':'#126e79';ctx.lineWidth=3*zoom;
       if(options.remove){ctx.beginPath();ctx.moveTo(p.x-7*zoom,p.y-4*zoom);ctx.lineTo(p.x+7*zoom,p.y+4*zoom);ctx.moveTo(p.x+7*zoom,p.y-4*zoom);ctx.lineTo(p.x-7*zoom,p.y+4*zoom);ctx.stroke();}
-      else if(this.read.map.coordinateSystem==='prototypeXY') for(const port of (ports[options.shape as keyof typeof ports]??[])){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+8*(port.x+port.y)*zoom,p.y+4*(port.y-port.x)*zoom);ctx.stroke();}
     }
     if(options.selection) {
       const selected=options.selection;
@@ -510,11 +485,9 @@ export class MapRenderer {
     }
     for(let i=this.hits.length-1;i>=0;i--) {
       const {item,x,y}=this.hits[i]; let hit=false;
-      if(item.sprite && !item.cut) {
-        const s=content.sprites[item.sprite];hit=opaqueAt(s,(p.x-x)/zoom+16,(p.y-y)/zoom+s.offset+8);
-      } else if(item.kind==='station') hit=Math.abs(p.x-x)<=16*zoom && p.y>=y-15*zoom && p.y<=y-8*zoom;
+      if(item.kind==='station') hit=Math.abs(p.x-x)<=16*zoom && p.y>=y-15*zoom && p.y<=y-8*zoom;
       else hit=Math.abs(p.x-x)/(16*zoom)+Math.abs(p.y-y)/(8*zoom)<=1;
-      if(hit&&item.kind!=='sample')return {kind:item.kind,id:item.id,position:item.position};
+      if(hit)return {kind:item.kind,id:item.id,position:item.position};
     }
   }
 }

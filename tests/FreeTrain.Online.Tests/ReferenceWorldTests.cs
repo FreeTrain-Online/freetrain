@@ -52,7 +52,6 @@ public class ReferenceWorldTests
         Assert.Empty(before.Trains); Assert.Empty(before.Stations); Assert.Empty(before.Buildings);
         Assert.Equal(0,host.Pump(256).AdvancedTicks);
         Assert.Equal(JsonSerializer.Serialize(before),JsonSerializer.Serialize(host.Snapshot()));
-        Assert.Throws<InvalidOperationException>(()=>host.ReadState());
     }
 
     [Fact]

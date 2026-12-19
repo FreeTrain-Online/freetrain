@@ -17,8 +17,8 @@
 !content/
 !content/localization/
 !content/localization/**
-!prototype/
-!prototype/**
+!protocol/
+!protocol/**
 !doc/
 !doc/notices/
 !doc/notices/StbImageSharp/

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import literal from '../../prototype/protocol/fixtures/snapshot-city.json' with { type: 'json' };
-import removal from '../../prototype/protocol/fixtures/delta-city.json' with { type: 'json' };
+import literal from '../../protocol/fixtures/snapshot-city.json' with { type: 'json' };
+import removal from '../../protocol/fixtures/delta-city.json' with { type: 'json' };
 import { applyDelta, immutable, parseMessageValue } from '../src/lib/protocol.ts';
 import type { Delta, Join, Snapshot, StateChunk } from '../src/generated/contracts.ts';
 import { stateChunkBytes } from '../src/lib/state-transfer.ts';

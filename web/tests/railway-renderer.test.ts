@@ -8,7 +8,7 @@ import {validSnapshot} from '../src/lib/world-identity.ts';
 import type {Snapshot,Position,RailwayVoxel} from '../src/generated/contracts.ts';
 const catalog=bundledCatalog() as RenderCatalog;
 const geometryFixtures=JSON.parse(await Deno.readTextFile(new URL('../../doc/parity/railway-fixtures.json',import.meta.url)));
-const original=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-mixed.json',import.meta.url))) as Snapshot;
+const original=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-mixed.json',import.meta.url))) as Snapshot;
 const day:Variant={season:'spring',night:false},view={x:0,y:0,zoom:1};
 const definition=(id:string,recipeId=id)=>({packId:'exav-stable-bundled',contributionId:id,recipeId});
 function flat(w=3,h=5,ground=1):Snapshot {

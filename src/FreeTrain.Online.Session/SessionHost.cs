@@ -2,14 +2,13 @@ using System.Collections.Immutable;
 using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Simulation;
-using FreeTrain.Online.Simulation.Prototype;
 
 namespace FreeTrain.Online.Session;
 
 // Constructed by a trusted adapter, never deserialized from a command's payload.
 public enum ParticipantRole { Owner, Operator, Observer }
 public sealed record ParticipantContext(string ParticipantId, ParticipantRole Role = ParticipantRole.Owner, string ConnectionId = "headless");
-public sealed record PumpResult(int AdvancedTicks, int AppliedCommands, ImmutableArray<SimulationEvent> Events);
+public sealed record PumpResult(int AdvancedTicks, int AppliedCommands);
 
 public sealed partial class SessionHost : IDisposable
 {
@@ -21,25 +20,14 @@ public sealed partial class SessionHost : IDisposable
     }
     private readonly object gate = new();
     private readonly Queue<Work> commands = new();
-    private World world = null!;
     private ReferenceWorld? referenceWorld;
     private TerrainSessionState? terrainState;
     private MixedSessionState? mixedState;
     private readonly Func<string, string, IEnumerable<TerrainPack>, RailwayProfile?>? railwayResolver;
     private readonly Func<string, string, IEnumerable<TerrainPack>, TerrainProfile?>? terrainResolver;
     public bool IsMixed => mixedState != null;
-    public bool SavingAvailable => referenceWorld != null || terrainState != null || mixedState != null;
-    private readonly ScenarioDefinition scenario = null!;
-    private readonly Func<ITrainController>[] controllerFactories = [];
+    public bool SavingAvailable => true;
     private readonly Dictionary<string, ParticipantContext> participants = new(StringComparer.Ordinal);
-    private sealed record Lease(ParticipantContext Participant, string Id, DateTimeOffset Expires, DateTimeOffset? InputAt);
-    private readonly Dictionary<string, Lease> leases = new(StringComparer.Ordinal);
-    private readonly HashSet<ParticipantContext> lostParticipants = new();
-    private readonly HashSet<ParticipantContext> resetParticipants = new();
-    public static readonly TimeSpan ControlLeaseDuration = TimeSpan.FromSeconds(5);
-    public TimeSpan InputExpiry { get; init; } = TimeSpan.FromMilliseconds(500);
-    private DateTimeOffset boundaryTime;
-    private long nextLease;
     // Only trusted adapters register contexts. Connection generations fence queued work
     // from a disconnected/replaced transport, even for the same participant ID.
     public void RegisterParticipant(ParticipantContext participant)
@@ -50,7 +38,6 @@ public sealed partial class SessionHost : IDisposable
         {
             if (participants.TryGetValue(participant.ParticipantId, out var previous) && previous != participant)
             {
-                lostParticipants.Add(previous);
                 if (creationJob?.Fence.ParticipantId == previous.ParticipantId) ClearCreation();
             }
             participants[participant.ParticipantId] = participant;
@@ -63,7 +50,6 @@ public sealed partial class SessionHost : IDisposable
             if (!Current(participant)) return;
             participants.Remove(participant.ParticipantId);
             if (creationJob?.Fence.ConnectionId == participant.ConnectionId) ClearCreation();
-            lostParticipants.Add(participant);
         }
     }
     public void ResetParticipantInput(ParticipantContext participant)
@@ -71,7 +57,6 @@ public sealed partial class SessionHost : IDisposable
         lock (gate)
         {
             if (!Current(participant)) return;
-            resetParticipants.Add(participant);
             // A pre-reset input waiting in the FIFO must not restore held keys.
             // New inputs queued after this lifecycle event remain valid.
             foreach (var work in commands.OfType<Queued>())
@@ -79,38 +64,8 @@ public sealed partial class SessionHost : IDisposable
         }
     }
     private bool Current(ParticipantContext participant) => participants.TryGetValue(participant.ParticipantId, out var current) && current == participant;
-    private void ReleaseLease(string trainId)
-    {
-        leases.Remove(trainId); world.ResetTrainControl(trainId, true);
-    }
-    private void MaintainControl()
-    {
-        foreach (var (id, lease) in leases.ToArray())
-        {
-            if (lostParticipants.Contains(lease.Participant) || boundaryTime >= lease.Expires) ReleaseLease(id);
-            else if (resetParticipants.Contains(lease.Participant) || lease.InputAt is {} at && boundaryTime - at >= InputExpiry)
-            { world.ResetTrainControl(id); leases[id] = lease with { InputAt = null }; }
-        }
-        lostParticipants.Clear(); resetParticipants.Clear();
-    }
-    private string? RequireLease(ParticipantContext participant, string trainId, string leaseId)
-        => leases.TryGetValue(trainId, out var lease) && lease.Participant == participant && lease.Id == leaseId ? null : "leaseRequired";
-    private string? Acquire(ParticipantContext participant, string trainId)
-    {
-        if (!world.Read().Trains.Any(t => t.Id == trainId)) return "invalidInput";
-        if (leases.TryGetValue(trainId, out var lease) && lease.Participant != participant) return "controlBusy";
-        if (lease == null)
-        {
-            world.ResetTrainControl(trainId, true);
-            lease = new(participant, (++nextLease).ToString(System.Globalization.CultureInfo.InvariantCulture), boundaryTime, null);
-        }
-        else world.ResetTrainControl(trainId); // Renewals publish a new expiry; held keys must be resent.
-        leases[trainId] = lease with { Expires = boundaryTime + ControlLeaseDuration, InputAt = null };
-        return null;
-    }
     private readonly int queueCapacity;
     private long sequence;
-    private bool resetInput;
     private bool safetyPause;
     public const int MaximumTicksPerPump = 256;
     public const int MaximumCommandsPerBoundary = 64;
@@ -133,15 +88,14 @@ public sealed partial class SessionHost : IDisposable
     // delaying commands, leases and publication. Slower rates keep their earlier pacing.
     public static readonly TimeSpan FastestPumpBudget = TimeSpan.FromMilliseconds(30);
     private void ResetPlayback() { PlaybackRate = 1; minuteAllowance = 0; lastRealtimePump = null; }
-    private bool IsPaused => SavingAvailable ? CanonicalPaused : world.Paused;
+    private bool IsPaused => CanonicalPaused;
     private string? SetPlaybackRate(ParticipantContext participant, double rate)
     {
         if (participant.Role != ParticipantRole.Owner) return "notAuthorized";
         if (!IsPlaybackRate(rate)) return "invalidInput";
         if (mixedState != null) mixedState.ReviseSession();
         else if (terrainState != null) terrainState.ReviseSession();
-        else if (referenceWorld != null) referenceWorld.ReviseSession();
-        else world.ReviseSession();
+        else referenceWorld!.ReviseSession();
         PlaybackRate = rate;
         minuteAllowance = 0;
         return null;
@@ -176,32 +130,19 @@ public sealed partial class SessionHost : IDisposable
             {
                 var simulation = Pump(minutes, now);
                 return new(service.AdvancedTicks + simulation.AdvancedTicks,
-                    service.AppliedCommands + simulation.AppliedCommands, service.Events.AddRange(simulation.Events));
+                    service.AppliedCommands + simulation.AppliedCommands);
             }
             // Fastest: the first minute always runs; later ones only within the budget.
-            var events = service.Events.ToBuilder();
             int advanced = service.AdvancedTicks, applied = service.AppliedCommands;
             for (var i = 0; i < minutes; i++)
             {
                 if (i > 0 && (spent?.Invoke() ?? watch!.Elapsed) >= FastestPumpBudget) { minuteAllowance = 0; break; }
                 var step = Pump(1, now);
-                advanced += step.AdvancedTicks; applied += step.AppliedCommands; events.AddRange(step.Events);
+                advanced += step.AdvancedTicks; applied += step.AppliedCommands;
                 if (step.AdvancedTicks == 0 || IsPaused || epoch != WorldEpoch) { minuteAllowance = 0; break; }
             }
-            return new(advanced, applied, events.ToImmutable());
+            return new(advanced, applied);
         }
-    }
-
-    public SessionHost(ScenarioDefinition scenario, string ownerId, IEnumerable<Func<ITrainController>> controllerFactories, int queueCapacity = 256, long worldEpoch = 1)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(ownerId);
-        if (queueCapacity <= 0) throw new ArgumentOutOfRangeException(nameof(queueCapacity));
-        this.scenario = scenario;
-        this.controllerFactories = controllerFactories.ToArray();
-        participants.Add(ownerId, new(ownerId));
-        this.queueCapacity = queueCapacity;
-        WorldEpoch = worldEpoch;
-        world = new(scenario, this.controllerFactories.Select(factory => factory()));
     }
 
     public SessionHost(ReferenceWorld referenceWorld, string ownerId, int queueCapacity = 256, long worldEpoch = 1,
@@ -338,7 +279,7 @@ public sealed partial class SessionHost : IDisposable
         terrainState = replacement.Terrain; mixedState = replacement.Mixed;
         WorldEpoch = epoch;
         ResetPlayback(); HaltReason = null;
-        resetInput = safetyPause = false;
+        safetyPause = false;
         return Snapshot();
     }
 
@@ -347,7 +288,7 @@ public sealed partial class SessionHost : IDisposable
     {
         lock (gate)
         {
-            resetInput = true; safetyPause |= pause;
+            safetyPause |= pause;
             foreach(var queued in commands.OfType<Queued>())
                 if(queued.Command.Payload is ControllerInputCommand)queued.InputInvalidated=true;
         }
@@ -372,43 +313,7 @@ public sealed partial class SessionHost : IDisposable
     public PumpResult Pump(int tickBudget = 0, DateTimeOffset? now = null)
     {
         if (tickBudget < 0 || tickBudget > MaximumTicksPerPump) throw new ArgumentOutOfRangeException(nameof(tickBudget));
-        lock (gate)
-        {
-            var observedTime = now ?? DateTimeOffset.UtcNow;
-            if (observedTime > boundaryTime) boundaryTime = observedTime;
-            if (SavingAvailable) return PumpReference(tickBudget);
-            MaintainControl();
-            var events = ImmutableArray.CreateBuilder<SimulationEvent>();
-            var advanced = 0;
-            var applied = 0;
-            do
-            {
-                var count = Math.Min(commands.Count, MaximumCommandsPerBoundary);
-                for (var i = 0; i < count && advanced < MaximumTicksPerPump; i++)
-                {
-                    var work = commands.Dequeue();
-                    if (work is Boundary boundary)
-                    {
-                        var epoch = WorldEpoch;
-                        boundary.Apply();
-                        if (WorldEpoch != epoch) events.Clear(); // Never publish old-world effects under the new epoch.
-                        applied++; continue;
-                    }
-                    var queued = (Queued)work;
-                    var before = world.Tick;
-                    var result = Apply(queued, events);
-                    advanced += (int)(world.Tick - before); // Explicit single-step commands also consume this pump's tick bound.
-                    queued.Completion.SetResult(result);
-                    applied++;
-                }
-                if (resetInput) { world.ClearInputs(); resetInput = false; }
-                if (safetyPause) { if (!world.Paused) world.SetPaused(true); safetyPause = false; }
-                if (advanced >= tickBudget || world.Paused) break;
-                events.AddRange(world.AdvanceOneTick());
-                advanced++;
-            } while (advanced < tickBudget);
-            return new(advanced, applied, events.ToImmutable());
-        }
+        lock (gate) return PumpReference(tickBudget);
     }
 
     private bool CanonicalCanAdvance => mixedState?.CanAdvance ?? terrainState?.CanAdvance ?? referenceWorld!.CanAdvance;
@@ -558,68 +463,17 @@ public sealed partial class SessionHost : IDisposable
                 }
                 applied++;
             }
-            resetInput = false;
             if (safetyPause) { CanonicalPause(true); safetyPause = false; }
             if (!CanonicalCanAdvance) Halt(HaltReasons.ClockLimit);
             if (advanced >= tickBudget || CanonicalPaused) break;
             if (!CanonicalAdvance()) break;
             advanced++;
         } while (advanced < tickBudget);
-        lostParticipants.Clear(); resetParticipants.Clear();
         MaintainCreation();
-        return new(advanced, applied, []);
+        return new(advanced, applied);
     }
 
-    private WireMessage Apply(Queued queued, ImmutableArray<SimulationEvent>.Builder events)
-    {
-        var command = queued.Command;
-        if (!Current(queued.Participant) || queued.Participant.Role == ParticipantRole.Observer) return Reject(command, "notAuthorized");
-        if (command.ExpectedWorldEpoch != WorldEpoch) return Reject(command, "staleEpoch");
-        if (queued.InputInvalidated) return Reject(command, "invalidInput");
-        string? error;
-        switch (command.Payload)
-        {
-            case AcquireControlCommand acquire: error = Acquire(queued.Participant, acquire.TrainId); break;
-            case ReleaseControlCommand release:
-                error = RequireLease(queued.Participant, release.TrainId, release.LeaseId);
-                if (error == null) ReleaseLease(release.TrainId);
-                break;
-            case SetPlaybackRateCommand rate: error = SetPlaybackRate(queued.Participant, rate.Rate); break;
-            case RunCommand: world.SetPaused(false); error = null; break;
-            case PauseCommand: world.SetPaused(true); error = null; break;
-            case StepCommand:
-                if (!world.Paused) { error = "invalidInput"; break; }
-                events.AddRange(world.AdvanceOneTick()); error = null; break;
-            case RenameStationCommand rename: error = world.RenameStation(rename.StationId, rename.ExpectedRevision, rename.Name); break;
-            case BuildTrackCommand build:
-                error = TryShape(build.Shape, out var shape) ? world.BuildTrack(Position(build.Position), shape) : "invalidPlacement"; break;
-            case RemoveTrackCommand remove: error = world.RemoveTrack(Position(remove.Position), remove.ExpectedRevision); break;
-            case SetControllerCommand controller:
-                error = RequireLease(queued.Participant, controller.TrainId, controller.LeaseId)
-                    ?? world.SetController(controller.TrainId, controller.ExpectedRevision, controller.Controller); break;
-            case ControllerInputCommand input:
-                error = RequireLease(queued.Participant, input.TrainId, input.LeaseId)
-                    ?? world.SetInput(input.TrainId, input.InputSequence,
-                        new(input.Pass, input.Depart, input.Reverse, input.Left, input.Right), input.Reset);
-                if (error == null) leases[input.TrainId] = leases[input.TrainId] with
-                    { Expires = boundaryTime + ControlLeaseDuration, InputAt = input.Reset ? null : boundaryTime };
-                break;
-            default: error = "invalidInput"; break;
-        }
-        return error == null ? new AcceptedMessage(command.RequestId, WorldEpoch, ++sequence, world.Tick, world.Revision) : Reject(command, error);
-    }
-    private static bool TryShape(string value, out TrackShape shape)
-    {
-        foreach (var candidate in Enum.GetValues<TrackShape>())
-            if (Camel(candidate.ToString()) == value) { shape = candidate; return true; }
-        shape = default;
-        return false;
-    }
     private static RejectedMessage Reject(CommandMessage command, string code) => new(command.RequestId, code, new());
-    private static GridPosition Position(PositionRead p) => new(p.X, p.Y, p.Z);
-    private static PositionRead Position(GridPosition p) => new(p.X, p.Y, p.Z);
-    private static string Camel(string value) => char.ToLowerInvariant(value[0]) + value[1..];
-    public WorldState ReadState() { lock (gate) return !SavingAvailable ? world.Read() : throw new InvalidOperationException("Canonical worlds do not expose prototype state."); }
     public SpatialPreviewRead PreviewSpatial(SpatialQuery query)
     {
         lock (gate)
@@ -629,8 +483,7 @@ public sealed partial class SessionHost : IDisposable
                 new(snapshot.Ruleset, snapshot.ContentVersion, "hv", snapshot.RequiredPacks.ToImmutableArray()));
         }
     }
-    // Only the latest committed canonical state is retained. Prototype snapshots
-    // also depend on mutable control leases and continue through their existing path.
+    // Only the latest committed canonical state is retained.
     private SnapshotMessage? publishedSnapshot;
     private long publishedMotionSequence;
     private SnapshotMessage? publishedLiveSnapshot;
@@ -655,16 +508,12 @@ public sealed partial class SessionHost : IDisposable
     {
         lock (gate)
         {
-            if (SavingAvailable)
-            {
-                EnsureMotionEpoch();
-                if (publishedSnapshot is {} cached && cached.WorldEpoch == WorldEpoch &&
-                    cached.Revision == CanonicalRevision && cached.PlaybackRate == PlaybackRate && cached.HaltReason == HaltReason &&
-                    publishedMotionSequence == motionSequence) return cached;
-                publishedMotionSequence = motionSequence;
-                return publishedSnapshot = BuildSnapshot();
-            }
-            return BuildSnapshot();
+            EnsureMotionEpoch();
+            if (publishedSnapshot is {} cached && cached.WorldEpoch == WorldEpoch &&
+                cached.Revision == CanonicalRevision && cached.PlaybackRate == PlaybackRate && cached.HaltReason == HaltReason &&
+                publishedMotionSequence == motionSequence) return cached;
+            publishedMotionSequence = motionSequence;
+            return publishedSnapshot = BuildSnapshot();
         }
     }
     // Copy only for a halt: an unmodified terrain read keeps its publication
@@ -674,28 +523,15 @@ public sealed partial class SessionHost : IDisposable
     {
         if (mixedState != null) return MixedWire.Snapshot(mixedState,WorldEpoch) with { PlaybackRate = PlaybackRate, TrainMotion = ReadTrainMotion() };
         if (terrainState != null) return TerrainWire.Snapshot(terrainState, WorldEpoch, PlaybackRate);
-        if (referenceWorld is {} reference)
-            return new(WorldEpoch, reference.Revision, reference.Clock.Time.AbsoluteMinute, reference.Paused, 0,
-                new(reference.Space.HorizontalSize,reference.Space.VerticalSize,reference.Space.Levels,"hv"),
-                [], [], [], reference.Rails.Select(r => new TrackRead(new(r.Position.X,r.Position.Y,r.Position.Z),
-                    $"normal{r.Pattern}",0,r.EntityId)).ToArray(),
-                ProtocolIdentity.ReferenceRuleset,ProtocolIdentity.ReferenceContent,ProtocolIdentity.ReferencePacks,
-                reference.Spatial.Entities.Select(e => new SpatialEntityRead(e.Id,e.Revision,
-                    new(e.Definition.PackId,e.Definition.ContributionId,e.Definition.RecipeId),new(e.Anchor.X,e.Anchor.Y,e.Anchor.Z),
-                    e.Footprint.Members.Select(m => new VoxelMemberRead(new(m.Offset.X,m.Offset.Y,m.Offset.Z),m.Transparent)).ToArray(),
-                    e.Owned,e.SilentlyReclaimable,e.Value)).ToArray(), PlaybackRate: PlaybackRate);
-        var state = world.Read();
-        return new(WorldEpoch, state.Revision, state.Tick, state.Paused, state.Cash,
-            new(state.Map.Width, state.Map.Height, state.Map.Levels, "prototypeXY"),
-            state.Trains.Select(x => new TrainRead(x.Id, x.Revision, x.Name, Position(x.Cars[0]), x.Cars.Length,
-                x.Controller, x.Direction.ToHeading().Index, x.Cars.Select(Position).ToArray(),
-                x.Cars.Select((car, index) => index == 0 ? x.Direction.ToHeading().Index
-                    : new Location(car.X, car.Y, car.Z).DirectionTo(new(x.Cars[index - 1].X, x.Cars[index - 1].Y, car.Z)).Index).ToArray(),
-                Camel(x.Status.ToString()), leases.TryGetValue(x.Id, out var lease)
-                    ? new(lease.Participant.ParticipantId, lease.Id, lease.Expires.ToUnixTimeMilliseconds()) : null)).ToArray(),
-            state.Stations.Select(x => new StationRead(x.Id, x.Revision, x.Name, Position(x.Position))).ToArray(),
-            state.Buildings.Select(x => new BuildingRead(x.Id, x.DefinitionId, Position(x.Position), x.Height)).ToArray(),
-            state.Tracks.Select(x => new TrackRead(Position(x.Position), Camel(x.Shape.ToString()), x.Revision)).ToArray(),
-            ProtocolIdentity.PrototypeRuleset, scenario.ContentVersion, ProtocolIdentity.PrototypePacks, PlaybackRate: PlaybackRate);
+        var reference = referenceWorld!;
+        return new(WorldEpoch, reference.Revision, reference.Clock.Time.AbsoluteMinute, reference.Paused, 0,
+            new(reference.Space.HorizontalSize,reference.Space.VerticalSize,reference.Space.Levels,"hv"),
+            [], [], [], reference.Rails.Select(r => new TrackRead(new(r.Position.X,r.Position.Y,r.Position.Z),
+                $"normal{r.Pattern}",0,r.EntityId)).ToArray(),
+            ProtocolIdentity.ReferenceRuleset,ProtocolIdentity.ReferenceContent,ProtocolIdentity.ReferencePacks,
+            reference.Spatial.Entities.Select(e => new SpatialEntityRead(e.Id,e.Revision,
+                new(e.Definition.PackId,e.Definition.ContributionId,e.Definition.RecipeId),new(e.Anchor.X,e.Anchor.Y,e.Anchor.Z),
+                e.Footprint.Members.Select(m => new VoxelMemberRead(new(m.Offset.X,m.Offset.Y,m.Offset.Z),m.Transparent)).ToArray(),
+                e.Owned,e.SilentlyReclaimable,e.Value)).ToArray(), PlaybackRate: PlaybackRate);
     }
 }

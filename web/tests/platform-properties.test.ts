@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {parsePlatformProperties,parseMessage} from '../src/lib/protocol.ts';
 import {currentPlatformProperties,outdatedPlatformProperties,platformPropertiesQuery,resolvedPlatformStation,validPlatformName} from '../src/lib/platform-properties.ts';
 import type {Snapshot} from '../src/generated/contracts.ts';
-const scene=async()=>parseMessage(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-stations.json',import.meta.url))) as Snapshot;
+const scene=async()=>parseMessage(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-stations.json',import.meta.url))) as Snapshot;
 Deno.test('platform editor retains exact candidate and root revisions across dirty drafts',async()=>{
  const read=await scene(),g=read.mixed!.stationGraph!,p=g.platforms[0],b=g.buildings[0];
  const q=platformPropertiesQuery(read,p),value={query:q,candidates:[{id:b.id,revision:b.revision,location:b.location,isStation:true,stationId:b.id,stationRevision:b.revision,stationLocation:b.location}]};

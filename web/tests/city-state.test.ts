@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import Ajv from 'ajv';
-import schema from '../../prototype/protocol/save-v15.schema.json' with {type:'json'};
-import literal from '../../prototype/protocol/fixtures/snapshot-city.json' with {type:'json'};
-import railway from '../../prototype/protocol/fixtures/snapshot-mixed.json' with {type:'json'};
-import removal from '../../prototype/protocol/fixtures/delta-city.json' with {type:'json'};
+import schema from '../../protocol/save-v15.schema.json' with {type:'json'};
+import literal from '../../protocol/fixtures/snapshot-city.json' with {type:'json'};
+import railway from '../../protocol/fixtures/snapshot-mixed.json' with {type:'json'};
+import removal from '../../protocol/fixtures/delta-city.json' with {type:'json'};
 import save from './fixtures/city-v15.json' with {type:'json'};
 import {parseMessageValue,immutable,applyDelta,parseCityPreview} from '../src/lib/protocol.ts';
 import {cityQuery,currentCityDraft} from '../src/lib/city-edit.ts';

@@ -1,6 +1,6 @@
 import { appName } from '../../src/lib/app-identity.ts';
 import { expect,test,type Locator } from './fixtures.ts';
-import { openMenu,openPanel,ready,selectStation } from './browser-helpers.ts';
+import { openMenu,openPanel,ready } from './browser-helpers.ts';
 
 async function soleHighlight(scope: Locator, label: string) {
   const primary = scope.locator('button.primary');
@@ -21,7 +21,7 @@ test('informational dialogs and panels have one highlighted default and Return c
   await openMenu(page, 'help');
   await page.locator('#game-menu').getByRole('button', { name: 'About FreeTrain Online', exact: true }).click();
   const about = page.getByRole('dialog', { name: 'About FreeTrain Online', exact: true });
-  await soleHighlight(about, 'OK');
+  await soleHighlight(about, 'Close');
   for (const label of ['Credits', 'License']) {
     await about.getByRole('button', { name: label, exact: true }).click();
     const dialog = page.getByRole('dialog', { name: label, exact: true });
@@ -34,7 +34,7 @@ test('informational dialogs and panels have one highlighted default and Return c
   await about.focus();
   await page.keyboard.press('Enter');
   await expect(about).toHaveCount(0);
-  for (const panel of ['help', 'catalog', 'view', 'settings', 'session']) {
+  for (const panel of ['view', 'settings', 'session']) {
     await openPanel(page, panel);
     const dialog = page.locator('.primary-panel');
     await soleHighlight(dialog, 'Close');
@@ -44,53 +44,8 @@ test('informational dialogs and panels have one highlighted default and Return c
   }
 });
 
-test('Return applies station edits and dirty decisions while composition and held keys cannot submit', async ({ page }) => {
-  await page.goto('/'); await ready(page); await selectStation(page);
-  const input = page.getByLabel('Station name', { exact: true });
-  const confirmed = page.getByTestId('confirmed-name');
-  const before = await confirmed.textContent();
-  await soleHighlight(page.locator('.primary-panel'), 'Apply name');
-  await input.fill('Return station');
-  for (const init of [{ isComposing: true }, { keyCode: 229 }, { repeat: true }]) {
-    await input.dispatchEvent('keydown', { key: 'Enter', ...init });
-    await expect(confirmed).toHaveText(before!);
-  }
-  await input.dispatchEvent('compositionstart');
-  await input.press('Enter');
-  await expect(confirmed).toHaveText(before!);
-  await input.dispatchEvent('compositionend');
-  await input.press('Enter');
-  await expect(confirmed).toHaveText('Return station');
-
-  await input.fill('Return decision');
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
-  const decision = page.getByRole('dialog', { name: 'Unsaved station name', exact: true });
-  await soleHighlight(decision, 'Apply name');
-  await page.keyboard.press('Enter');
-  await expect(decision).toHaveCount(0);
-  await expect(page.locator('.primary-panel')).toHaveCount(0);
-  await selectStation(page);
-  await expect(confirmed).toHaveText('Return decision');
-});
-
-test('disabled defaults do not fall through and focused secondary controls keep native activation', async ({ page }) => {
-  await page.goto('/'); await ready(page); await selectStation(page);
-  const input = page.getByLabel('Station name', { exact: true });
-  const before = await page.getByTestId('confirmed-name').textContent();
-  await input.fill('   ');
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
-  const decision = page.locator('.decision-dialog');
-  await expect(decision.locator('button.primary')).toBeDisabled();
-  await page.keyboard.press('Enter');
-  await expect(decision).toBeVisible();
-  await expect(input).toHaveValue('   ');
-  await decision.getByRole('button', { name: 'Keep editing', exact: true }).focus();
-  await page.keyboard.press('Enter');
-  await expect(decision).toHaveCount(0);
-  await expect(input).toHaveValue('   ');
-  await page.getByRole('button', { name: 'Reset draft', exact: true }).focus();
-  await page.keyboard.press('Enter');
-  await expect(input).toHaveValue(before!);
+test('focused secondary controls keep native activation', async ({ page }) => {
+  await page.goto('/'); await ready(page);
   await openPanel(page, 'settings');
   const scheme = page.getByLabel('UI color scheme', { exact: true });
   await scheme.selectOption('plum'); await scheme.focus();

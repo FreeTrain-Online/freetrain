@@ -1,0 +1,29 @@
+{
+  "type": "delta",
+  "worldEpoch": "1",
+  "baseRevision": "0",
+  "revision": "1",
+  "tick": "130081",
+  "trains": [],
+  "stations": [],
+  "buildings": [],
+  "removed": {
+    "trainIds": [],
+    "stationIds": [],
+    "buildingIds": [],
+    "trackPositions": [],
+    "entityIds": []
+  },
+  "paused": true,
+  "cash": "0",
+  "tracks": [],
+  "entities": [],
+  "ruleset": "reference-spatial-4",
+  "contentVersion": "reference-spatial-content-2",
+  "requiredPacks": [
+    {
+      "id": "reference-spatial",
+      "version": "2"
+    }
+  ]
+}

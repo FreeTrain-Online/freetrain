@@ -214,7 +214,7 @@ public sealed partial class SessionHost
         var nextEpoch = checked(WorldEpoch + 1);
         terrainState = replacement; referenceWorld = null; mixedState = null; WorldEpoch = nextEpoch;
         ResetPlayback();
-        resetInput = safetyPause = false; ClearCreation();
+        safetyPause = false; ClearCreation();
         return Snapshot();
     });
 }

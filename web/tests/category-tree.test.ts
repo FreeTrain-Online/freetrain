@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {catalogCategories,catalogBrowsableCategories,catalogItems,catalogTree,catalogNodePath,catalogVariantFilter,prunedCatalogTree,
  visibleCatalogItems,allCatalogFilter,emptyCatalogFilters,type CatalogCategory,type CatalogTreeNode} from '../src/lib/building-catalog.ts';
 import {type Locale} from '../src/lib/localization.ts';
-import {createFixtureService} from '../src/lib/session-client.ts';
+import {createFixtureService} from './helpers/fixture-service.ts';
 import {createShellModel} from '../src/lib/shell-model.ts';
 import type {RenderCatalog} from '../src/lib/content-recipes.ts';
 import {catalogIconSheets,catalogIconSize,catalogNodeIcon,catalogTreeIcons,type CatalogIcon} from '../src/lib/catalog-tree-icons.ts';

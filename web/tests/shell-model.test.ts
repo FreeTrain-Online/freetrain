@@ -1,4 +1,5 @@
-import { createFixtureService, type ReadState, type SessionClient } from '../src/lib/session-client.ts';
+import { type ReadState, type SessionClient } from '../src/lib/session-client.ts';
+import { createFixtureService } from './helpers/fixture-service.ts';
 import { createShellModel } from '../src/lib/shell-model.ts';
 import { participantLabel } from '../src/lib/participants.ts';
 import type { Accepted, Snapshot } from '../src/generated/contracts.ts';

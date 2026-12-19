@@ -340,7 +340,7 @@ TEXTS = ('Designer and plugin-loader literals (XML element names, executor regis
 # ---- P9-04: clock speeds and fast mode -------------------------------------------------
 SV = 'src/FreeTrain.Online.Session/SessionHost.cs'
 CLOCK_UI = [UI + 'lib/clock.ts', UI + 'lib/game-time.ts', UI + 'App.svelte', UI + 'style.css', UT + 'clock.test.ts', BR + 'clock.spec.ts', CLOCK_DOC]
-CLOCK_SHARED = CLOCK_UI + [SV, 'tests/FreeTrain.Online.Tests/PlaybackRateTests.cs', 'prototype/protocol/schema.json']
+CLOCK_SHARED = CLOCK_UI + [SV, 'tests/FreeTrain.Online.Tests/PlaybackRateTests.cs', 'protocol/schema.json']
 CLOCK_PUMP = [SV, 'src/FreeTrain.Online.Server/NetworkSession.cs', 'tests/FreeTrain.Online.Tests/PlaybackRateTests.cs',
               'tools/TerrainTransportProbe/ClockRates.cs', CLOCK_RESULTS, BR + 'game-toolbar.spec.ts', CLOCK_DOC]
 CLOCK_DESTINATIONS = {

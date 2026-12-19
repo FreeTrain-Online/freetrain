@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import {stationList,stationInformationQuery,currentStationInformation} from '../src/lib/station-information.ts';
 import {parseStationInformation} from '../src/lib/protocol.ts';
 import {createShellModel} from '../src/lib/shell-model.ts';
-import {createFixtureService,type SessionClient} from '../src/lib/session-client.ts';
+import {type SessionClient} from '../src/lib/session-client.ts';
+import {createFixtureService} from './helpers/fixture-service.ts';
 import type {Snapshot,StationInformation} from '../src/generated/contracts.ts';
 const read={worldEpoch:'2',revision:'3',tick:'517',mixed:{stationGraph:{buildings:[{id:'20',name:'Station 10'},{id:'11',name:'Station 2'},{id:'4',name:'Station 2'}]}}} as Snapshot;
 Deno.test('station list sorts localized numeric names with numeric stable identity ties without reordering authoritative state',()=>{

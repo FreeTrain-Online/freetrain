@@ -5,7 +5,7 @@ import {effectiveFleetController} from '../src/lib/fleet-state.ts';
 import {parseMessageValue,validWireShape} from '../src/lib/protocol.ts';
 import type {Snapshot} from '../src/generated/contracts.ts';
 import {blankFleetRule,sameRuleMask,validFleetRule} from '../src/lib/fleet-controllers.ts';
-const scene=async()=>parseMessageValue(JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-fleet.json',import.meta.url)))) as Snapshot;
+const scene=async()=>parseMessageValue(JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-fleet.json',import.meta.url)))) as Snapshot;
 Deno.test('manager diagnostics distinguish direct references and effective delegation without changing the graph',async()=>{
  const read=await scene(),f=read.mixed!.fleet!,simple=f.controllers.find(c=>c.kind==='simple')!,delegation=f.controllers.find(c=>c.kind==='delegation')!;
  const timetable={...simple,id:'9007199254740997',name:'Shared',kind:'timetable' as const};f.controllers.push(timetable);
@@ -93,10 +93,10 @@ Deno.test('retired Manual fleet controller records fail wire and save validation
  (controller as {kind:string}).kind='manual';
  assert.equal(validWireShape(read),false);assert.throws(()=>parseMessageValue(read));
  const {default:Ajv}=await import('ajv');
- const schema=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/save-v15.schema.json',import.meta.url)));
+ const schema=JSON.parse(await Deno.readTextFile(new URL('../../protocol/save-v15.schema.json',import.meta.url)));
  const ajv=new Ajv({strict:true});
  for(const name of ['int64','uint63'])ajv.addFormat(name,{type:'string',validate:()=>true});
- const save=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/saves/fleet-v15.json',import.meta.url)));
+ const save=JSON.parse(await Deno.readTextFile(new URL('../../protocol/saves/fleet-v15.json',import.meta.url)));
  save.mixed.fleet.controllers[2].kind='manual';assert.equal(ajv.compile(schema)(save),false);
 });
 Deno.test('P8-14 junction drafts survive unrelated revisions and stale only when their junction is gone',async()=>{

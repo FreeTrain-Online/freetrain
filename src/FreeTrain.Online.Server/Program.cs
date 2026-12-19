@@ -3,16 +3,10 @@ using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Content;
 
-if (args.Length > 0 && args[0] == "--headless-trace")
-    return HeadlessTrace.Run(args);
-if (args.Length == 1 && args[0] == "--headless-profile")
-    return HeadlessProfile.Run();
 if (args.Length > 0 && args[0] == "--import-legacy")
     return LegacyImportCommand.Run(args);
 
-// Explicit loopback-only historical UI regression harness. Normal service startup is canonical.
-var prototypeRegression = args.Contains("--prototype-regression-harness");
-var pluginArguments = PluginStartup.ParseArgumentsWithOptions(args.Where(a => a != "--prototype-regression-harness").ToArray());
+var pluginArguments = PluginStartup.ParseArgumentsWithOptions(args);
 var builder = WebApplication.CreateBuilder(pluginArguments.Remaining);
 var configuredPlugins = builder.Configuration.GetSection("FreeTrainOnline:PluginDirectories").Get<string[]>() ?? [];
 var allPluginDirs = pluginArguments.Directories.Concat(configuredPlugins.Select(Path.GetFullPath)).ToArray();
@@ -55,12 +49,9 @@ if (checkpointOptions.Interval < TimeSpan.FromSeconds(1) || checkpointOptions.In
 builder.Services.AddSingleton(checkpointOptions);
 builder.Services.AddSingleton(_ => new SaveStorage(checkpointOptions.Directory));
 builder.Services.AddSingleton(networkOptions);
-if (prototypeRegression && builder.Configuration["urls"]!.Split(';').Any(url => !Uri.TryCreate(url, UriKind.Absolute, out var uri) || !uri.IsLoopback))
-    throw new InvalidOperationException("The prototype regression harness requires loopback binding.");
 builder.Services.AddSingleton(services => DevScenarioCache.Create(devScenarios, services.GetRequiredService<ILogger<DevScenarioCache>>()));
 builder.Services.AddSingleton<NetworkSession>(services => new(networkOptions, services.GetRequiredService<SaveStorage>(),
-    services.GetRequiredService<ILogger<NetworkSession>>(),
-    prototypeRegression ? (epoch,expiry) => SessionComposition.CreatePrototypeHost(epoch,expiry) : null, startupWorld,
+    services.GetRequiredService<ILogger<NetworkSession>>(), null, startupWorld,
     services.GetRequiredService<DevScenarioCache>()));
 builder.Services.AddSingleton<SessionDriver>();
 builder.Services.AddHostedService(services => services.GetRequiredService<SessionDriver>());

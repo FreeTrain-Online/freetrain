@@ -31,12 +31,6 @@ public static class SpatialQueries
             var cell = space.ToStorage(point);
             storage = new(cell.H, cell.V, cell.Z);
         }
-        else if (map.CoordinateSystem == "prototypeXY")
-        {
-            // Representation boundary only. Never reinterpret the old X/Y rectangle as H/V.
-            inside = point.X >= 0 && point.X < map.Width && point.Y >= 0 && point.Y < map.Height && point.Z >= 0 && point.Z < map.Levels;
-            projected = new WorldSpace(1, 1, 1).Project(point); // obsolete view origin is zero
-        }
         else throw new ArgumentException("invalidInput");
         int? heading = anchor is {} start && point != start ? start.DirectionTo(point).Index : null;
         int? distance = anchor is {} source ? source.DistanceTo(point) : null;

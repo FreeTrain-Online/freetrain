@@ -5,7 +5,6 @@ using FreeTrain.Online.Contracts;
 using FreeTrain.Online.Persistence;
 using FreeTrain.Online.Server;
 using FreeTrain.Online.Session;
-using FreeTrain.Online.Simulation.Prototype;
 using Xunit;
 
 public class SaveRejectionTests
@@ -123,14 +122,14 @@ public class SaveRejectionTests
     [Fact]
     public async Task Unsupported_load_and_capture_remain_in_the_authority_fifo_without_replacing_world()
     {
-        var host = new SessionHost(ReferenceScenario.Create(), "owner", [() => new AutomaticController()]);
+        var host = SessionComposition.CreateReferenceHost();
         var before = JsonSerializer.Serialize(host.Snapshot(), WireJson.CreateOptions());
         var load = host.LoadSave(Encoding.UTF8.GetBytes("{\"saveVersion\":1}"), 1);
         var save = host.CaptureSave(1);
         Assert.False(load.IsCompleted); Assert.False(save.IsCompleted);
         Assert.Equal(2, host.Pump().AppliedCommands);
         Assert.Equal("incompatibleSave", (await Assert.ThrowsAsync<InvalidDataException>(() => load)).Message);
-        Assert.Equal("savingUnavailable", (await Assert.ThrowsAsync<InvalidDataException>(() => save)).Message);
+        Assert.NotEmpty(await save);
         Assert.Equal(before, JsonSerializer.Serialize(host.Snapshot(), WireJson.CreateOptions()));
         var denied = host.LoadSave(Encoding.UTF8.GetBytes("{\"saveVersion\":1}"), 1, new("viewer", ParticipantRole.Observer));
         var stale = host.LoadSave(Encoding.UTF8.GetBytes("{\"saveVersion\":1}"), 2);

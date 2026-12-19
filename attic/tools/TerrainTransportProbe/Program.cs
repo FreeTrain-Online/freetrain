@@ -236,15 +236,15 @@ if (args is ["--write-fixtures", var root])
 {
     var state = TerrainTransportScenario.Create();
     var saved = JsonSerializer.Deserialize<SaveCodec.Document>(SaveCodec.Write(state), WireJson.CreateOptions())!;
-    File.WriteAllText(Path.Combine(root, "prototype/protocol/saves/terrain-v7.json"), JsonSerializer.Serialize(saved, json) + "\n");
+    File.WriteAllText(Path.Combine(root, "protocol/saves/terrain-v7.json"), JsonSerializer.Serialize(saved, json) + "\n");
     var before = TerrainWire.Snapshot(state, 1);
-    File.WriteAllText(Path.Combine(root, "prototype/protocol/fixtures/snapshot-terrain.json"), JsonSerializer.Serialize<WireMessage>(before, json) + "\n");
+    File.WriteAllText(Path.Combine(root, "protocol/fixtures/snapshot-terrain.json"), JsonSerializer.Serialize<WireMessage>(before, json) + "\n");
     state.Replace(state.Revision, state.World.Replace(state.World.Revision,
         state.World.Cells.Select(c => c with { Ground = 1, Surface = TerrainSurface.Cut }), 0, new(7, []), []), false);
-    File.WriteAllText(Path.Combine(root, "prototype/protocol/fixtures/delta-terrain.json"), JsonSerializer.Serialize<WireMessage>(NetworkSession.Difference(before, TerrainWire.Snapshot(state, 1)), json) + "\n");
+    File.WriteAllText(Path.Combine(root, "protocol/fixtures/delta-terrain.json"), JsonSerializer.Serialize<WireMessage>(NetworkSession.Difference(before, TerrainWire.Snapshot(state, 1)), json) + "\n");
     var edited = TerrainTransportScenario.Create();
     edited.Replace(edited.Revision, TerrainTransportScenario.Edit(edited), true);
-    File.WriteAllText(Path.Combine(root, "prototype/protocol/fixtures/delta-terrain-update.json"), JsonSerializer.Serialize<WireMessage>(NetworkSession.Difference(before, TerrainWire.Snapshot(edited, 1)), json) + "\n");
+    File.WriteAllText(Path.Combine(root, "protocol/fixtures/delta-terrain-update.json"), JsonSerializer.Serialize<WireMessage>(NetworkSession.Difference(before, TerrainWire.Snapshot(edited, 1)), json) + "\n");
     return;
 }
 Console.WriteLine(JsonSerializer.Serialize(new { runtime = RuntimeInformation.FrameworkDescription,

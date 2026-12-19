@@ -19,9 +19,6 @@ public static class ProtocolIdentity
     public const string ReferenceRuleset = "reference-spatial-4";
     public const string ReferenceContent = "reference-spatial-content-2";
     public static RequiredPackRead[] ReferencePacks => [new("reference-spatial", "2")];
-    public const string PrototypeRuleset = "prototype-reference-1";
-    public const string PrototypeContent = "prototype-content-1";
-    public static RequiredPackRead[] PrototypePacks => [new("prototype-reference", "1")];
 }
 public sealed record RequiredPackRead(string Id, string Version);
 
@@ -154,7 +151,7 @@ public static class HaltReasons
 }
 public sealed record RemovedRead(string[] TrainIds, string[] StationIds, string[] BuildingIds, PositionRead[] TrackPositions,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long[]? EntityIds = null);
-// Width/Height are H/V storage dimensions for hv; X/Y bounds for obsolete prototypeXY.
+// Width/Height are H/V storage dimensions for hv.
 public sealed record MapRead(int Width, int Height, int Levels, string CoordinateSystem);
 public sealed record PositionRead(int X, int Y, int Z);
 public sealed record TrackRead(PositionRead Position, string Shape, long Revision,

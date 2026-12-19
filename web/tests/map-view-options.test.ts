@@ -131,7 +131,7 @@ const catalog = landPropertyArt(source), cityCatalog = variableCityArt(source);
 const cache = () => new RecipeImageCache(async media => { const b = Object.values(cityCatalog.surfaceSets).flatMap(Object.values).find(b => b.image.url === media.url)!; return { image: {} as CanvasImageSource, width: b.width, height: b.height }; });
 const day: Variant = { season: 'spring', night: false };
 const view = { x: 0, y: 0, zoom: 1 };
-const terrainFixture = JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-terrain.json', import.meta.url))) as Snapshot;
+const terrainFixture = JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-terrain.json', import.meta.url))) as Snapshot;
 function column(levels: number, water: number, ground: number): Snapshot {
   const s = structuredClone(terrainFixture);
   s.map.width = 1; s.map.height = 1; s.map.levels = levels; s.entities = []; s.terrain!.occupants = []; s.terrain!.waterLevel = water;

@@ -3,7 +3,7 @@ import Ajv from 'ajv';
 import {parseMessageValue,parseMessage,applyDelta,immutable} from '../src/lib/protocol.ts';
 import {StateAssembler,stateChunkBytes} from '../src/lib/state-transfer.ts';
 import type {Snapshot,Delta,StateChunk} from '../src/generated/contracts.ts';
-const json=async(path:string)=>JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/'+path,import.meta.url)));
+const json=async(path:string)=>JSON.parse(await Deno.readTextFile(new URL('../../protocol/'+path,import.meta.url)));
 const scene=async()=>parseMessageValue(await json('fixtures/snapshot-stations.json')) as Snapshot;
 const delta=(s:Snapshot):Delta=>({type:'delta',worldEpoch:s.worldEpoch,baseRevision:s.revision,revision:'1',tick:'518',paused:true,cash:s.cash,
  trains:[],stations:[],buildings:[],tracks:[],removed:{trainIds:[],stationIds:[],buildingIds:[],trackPositions:[],entityIds:[]},ruleset:s.ruleset,contentVersion:s.contentVersion,requiredPacks:s.requiredPacks,

@@ -17,7 +17,7 @@ WORKDIR /source
 COPY web/deno.json web/deno.lock web/
 RUN deno install --config web/deno.json --frozen
 COPY web/ web/
-COPY prototype/ prototype/
+COPY protocol/ protocol/
 COPY plugins/notices/COPYING.txt plugins/notices/
 COPY content/localization/ content/localization/
 COPY doc/notices/ doc/notices/

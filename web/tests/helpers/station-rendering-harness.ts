@@ -1,7 +1,7 @@
 // Browser-only tests: source declaration geometry is independent of the live
 // renderer. No harness or source review is shipped in the production bundle.
 import sourceReview from '../../../doc/parity/exav-content-review.json' with {type:'json'};
-import source from '../../../prototype/protocol/fixtures/snapshot-fleet.json' with {type:'json'};
+import source from '../../../protocol/fixtures/snapshot-fleet.json' with {type:'json'};
 import {stationScene,addStation,stationDefinitions} from './station-scene.ts';
 import {trainSceneFixture} from './train-scene.ts';
 import {TerrainScene} from '../../src/lib/terrain-renderer.ts';

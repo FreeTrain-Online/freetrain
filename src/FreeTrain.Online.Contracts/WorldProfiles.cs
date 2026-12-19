@@ -21,7 +21,6 @@ public sealed record WorldProfile(string Ruleset, string ContentVersion, string 
 public static class WorldProfiles
 {
     public static WorldProfile Reference { get; } = new(ProtocolIdentity.ReferenceRuleset, ProtocolIdentity.ReferenceContent, "hv", ProtocolIdentity.ReferencePacks.ToImmutableArray());
-    public static WorldProfile Prototype { get; } = new(ProtocolIdentity.PrototypeRuleset, ProtocolIdentity.PrototypeContent, "prototypeXY", ProtocolIdentity.PrototypePacks.ToImmutableArray());
     public static WorldProfile? Resolve(string ruleset, string contentVersion, IEnumerable<RequiredPackRead> packs) =>
-        new[] { Reference, Prototype }.SingleOrDefault(p => p.Matches(ruleset, contentVersion, packs));
+        Reference.Matches(ruleset, contentVersion, packs) ? Reference : null;
 }

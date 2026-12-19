@@ -6,8 +6,8 @@ import type { Snapshot, Delta } from '../src/generated/contracts.ts';
 function assert(value:unknown):asserts value {if(!value)throw new Error('Assertion failed');}
 function equal(a:unknown,b:unknown){assert(JSON.stringify(a)===JSON.stringify(b));}
 function rejects(action:()=>unknown){try{action();}catch{return;}throw new Error('Invalid terrain accepted');}
-const read=()=>Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-terrain.json',import.meta.url)).then(s=>parseMessage(s) as Snapshot);
-const change=()=>Deno.readTextFile(new URL('../../prototype/protocol/fixtures/delta-terrain.json',import.meta.url)).then(s=>parseMessage(s) as Delta);
+const read=()=>Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-terrain.json',import.meta.url)).then(s=>parseMessage(s) as Snapshot);
+const change=()=>Deno.readTextFile(new URL('../../protocol/fixtures/delta-terrain.json',import.meta.url)).then(s=>parseMessage(s) as Delta);
 Deno.test('unordered immutable terrain IDs have bounded lookup work and retain independent snapshot identities',()=>{
  const values=Object.freeze(Array.from({length:5000},(_,i)=>({id:String(9007199254740993n+BigInt(5000-i))})));
  let visits=0;const key=(v:typeof values[number])=>{visits++;return v.id;};
@@ -61,8 +61,8 @@ Deno.test('terrain snapshot validator rejects mismatched payloads, footprints, d
 });
 Deno.test('terrain wire and save schemas accept server fixtures including zero occupants and reject retired Save 5',async()=>{
   const {default:Ajv}=await import('ajv');
-  const schema=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/save-v15.schema.json',import.meta.url)));
-  const fixture=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/saves/terrain-v15.json',import.meta.url)));
+  const schema=JSON.parse(await Deno.readTextFile(new URL('../../protocol/save-v15.schema.json',import.meta.url)));
+  const fixture=JSON.parse(await Deno.readTextFile(new URL('../../protocol/saves/terrain-v15.json',import.meta.url)));
   const validate=new Ajv({strict:true}).compile(schema);assert(validate(fixture));
   for(const patch of [{saveVersion:5},{packedTerrain:undefined},{revision:1},{requiredPacks:[]},{map:{...fixture.map,width:2049}}])assert(!validate({...fixture,...patch}));
   const empty={...fixture,spatial:{nextEntityId:'7',entities:[]},packedTerrain:{...fixture.packedTerrain,occupantCount:0,occupants:'',definitions:[],cells:btoa(String.fromCharCode(...Array(9).fill(1))) }};
@@ -71,7 +71,7 @@ Deno.test('terrain wire and save schemas accept server fixtures including zero o
 });
 Deno.test('terrain upserts keep realized forest edits and forbid reused identities or unversioned payload changes',async()=>{
   const before=await read();
-  const delta=parseMessage(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/delta-terrain-update.json',import.meta.url))) as Delta;
+  const delta=parseMessage(await Deno.readTextFile(new URL('../../protocol/fixtures/delta-terrain-update.json',import.meta.url))) as Delta;
   const next=applyDelta(before,delta);assert(next);
   equal(next.terrain!.occupants.find(o=>o.entityId==='2')!.forest!.trees,[{x:17,y:9,sprite:1}]);
   equal(next.terrain!.nextEntityId,'8');assert(!next.entities!.some(e=>e.id==='3'));assert(next.entities!.some(e=>e.id==='7'));
@@ -98,7 +98,7 @@ Deno.test('corner legality previews require bounded quarter heights, exact decim
   rejects(()=>parseCornerPreview({...result,changes:Array(257).fill(result.changes[0])}));
 });
 Deno.test('corner preview response from replaced connection or changed geometry never reaches the current draft',async()=>{
-  const {createFixtureService}=await import('../src/lib/session-client.ts');
+  const {createFixtureService}=await import('./helpers/fixture-service.ts');
   const {createShellModel}=await import('../src/lib/shell-model.ts');
   const service=createFixtureService();let complete:(result:any)=>void=()=>{};
   service.publish(await read());
@@ -148,7 +148,7 @@ Deno.test('terrace strategies target the mountain or backed-up terrace ray indep
 });
 Deno.test('all four terrace strategies and their source diagnostics survive strict preview and command validation',async()=>{
   const {parseCornerPreview}=await import('../src/lib/protocol.ts');const {default:Ajv}=await import('ajv');
-  const schema=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/schema.json',import.meta.url)));
+  const schema=JSON.parse(await Deno.readTextFile(new URL('../../protocol/schema.json',import.meta.url)));
   const ajv=new Ajv({strict:true});
   for(const [name,unsigned] of [['int64',false],['uint63',true]] as const)ajv.addFormat(name,(v:string)=>/^(0|-?[1-9][0-9]*)$/.test(v)&&BigInt(v)>=(unsigned?0n:-9223372036854775808n)&&BigInt(v)<=9223372036854775807n);
   const validate=ajv.compile({...schema,$ref:'#/$defs/CornerTerrainQuery'});
@@ -176,7 +176,7 @@ Deno.test('authoring mode uses a fenced boolean command and definitions are expl
 
 Deno.test('incremental terrain validation equals independent full validation, preserves predecessor and rejects local graph corruption',async()=>{
  const {validTerrain}=await import('../src/lib/terrain-state.ts');
- const before=immutable(await read()),delta=parseMessage(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/delta-terrain-update.json',import.meta.url))) as Delta;
+ const before=immutable(await read()),delta=parseMessage(await Deno.readTextFile(new URL('../../protocol/fixtures/delta-terrain-update.json',import.meta.url))) as Delta;
  const saved=JSON.stringify(before),next=applyDelta(before,delta);assert(next);
  assert(validTerrain(structuredClone(next) as Snapshot));equal(JSON.stringify(before),saved);
  for(const mutate of [
@@ -190,7 +190,7 @@ Deno.test('incremental terrain validation equals independent full validation, pr
 
 Deno.test('local redraw certificates include geometry neighbors, survive clock-only reads and reject global or unvalidated changes',async()=>{
  const {terrainChangedColumns}=await import('../src/lib/terrain-state.ts');
- const before=immutable(await read()),delta=parseMessage(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/delta-terrain-update.json',import.meta.url))) as Delta;
+ const before=immutable(await read()),delta=parseMessage(await Deno.readTextFile(new URL('../../protocol/fixtures/delta-terrain-update.json',import.meta.url))) as Delta;
  const next=applyDelta(before,delta) as Snapshot;assert(next);
  const columns=terrainChangedColumns(before,next);assert(columns&&columns.length>0&&columns.length<=9);
  equal(terrainChangedColumns(next,next),[]);

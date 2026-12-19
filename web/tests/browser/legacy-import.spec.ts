@@ -79,7 +79,7 @@ test('P10-12 imported ExAV 0.4 city survives a server crash and restores from a 
   expect(imported.paused).toBe(true);
 
   await test.step('Reject corrupt and incompatible inputs with the imported city still live', async () => {
-    const retired = readFileSync('../prototype/protocol/historical/save-v14/reference-v14.json');
+    const retired = readFileSync('../protocol/historical/save-v14/reference-v14.json');
     const rejected = [
       { name: 'corrupt.json', buffer: backup.subarray(0, 100), message: 'Invalid save data' },
       { name: 'corrupt.ftgd', buffer: Buffer.from('UC'), message: 'Invalid save data' },

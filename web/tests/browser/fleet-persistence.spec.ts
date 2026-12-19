@@ -156,8 +156,8 @@ test('P5-13 limited movement timing and 39-passenger costs agree for EN/JA peers
 // Inventory regression is self-contained; the moving case below consumes a
 // gameplay-built save emitted by the focused backend movement test.
 function inventory(){
- const save=JSON.parse(readFileSync('../prototype/protocol/saves/fleet-v15.json','utf8'));
- const sold=JSON.parse(readFileSync('../prototype/protocol/fixtures/delta-fleet-sale.json','utf8'));
+ const save=JSON.parse(readFileSync('../protocol/saves/fleet-v15.json','utf8'));
+ const sold=JSON.parse(readFileSync('../protocol/fixtures/delta-fleet-sale.json','utf8'));
  save.mixed=sold.mixed;save.revision=sold.revision;
  save.spatial.entities=save.spatial.entities.map((e:any)=>sold.entities.find((changed:any)=>changed.id===e.id)??e);
  save.clock.pending=[];save.clock.absoluteMinute='130089';

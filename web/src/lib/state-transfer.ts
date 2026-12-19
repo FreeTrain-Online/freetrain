@@ -1,5 +1,5 @@
 import Ajv from 'ajv';
-import schema from '../../../prototype/protocol/schema.json' with {type:'json'};
+import schema from '../../../protocol/schema.json' with {type:'json'};
 import type { Definition, Snapshot, SpatialEntity, Terrain, TerrainTree, TerrainOccupant, StateChunk, WireMessage } from '../generated/contracts.ts';
 import { parseMessageValue, validWireShape } from './protocol.ts';
 import { terrainProfile } from './terrain-state.ts';

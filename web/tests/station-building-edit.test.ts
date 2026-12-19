@@ -5,7 +5,7 @@ import {catalogItems,isCatalogItem} from '../src/lib/building-catalog.ts';
 import {parseStationBuildingPreview} from '../src/lib/protocol.ts';
 import {createShellModel} from '../src/lib/shell-model.ts';
 import type {Snapshot} from '../src/generated/contracts.ts';
-const scene=async()=>JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-stations.json',import.meta.url))) as Snapshot;
+const scene=async()=>JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-stations.json',import.meta.url))) as Snapshot;
 Deno.test('station catalog binds all 35 authored footprints, prices and reviewed EN/JA names',async()=>{
  const catalog=bundledCatalog();
  const en=stationCatalog(catalog,'en'),ja=stationCatalog(catalog,'ja');assert.equal(en.length,35);

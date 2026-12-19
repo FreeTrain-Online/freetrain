@@ -3,9 +3,10 @@ import {accountDisplayKey,accountDisplayKeys,accountGenres,accountHistoryLengths
  currentAccountHistory,defaultAccountDisplay,loadAccountDisplay,saveAccountDisplay,type AccountGenreId} from '../src/lib/account-report.ts';
 import {parseAccountHistory} from '../src/lib/protocol.ts';
 import {createShellModel} from '../src/lib/shell-model.ts';
-import {createFixtureService,type SessionClient,type ReadState} from '../src/lib/session-client.ts';
+import {type SessionClient,type ReadState} from '../src/lib/session-client.ts';
+import {createFixtureService} from './helpers/fixture-service.ts';
 import type {AccountHistoryReport} from '../src/generated/contracts.ts';
-import fixture from '../../prototype/protocol/fixtures/account-history.json' with {type:'json'};
+import fixture from '../../protocol/fixtures/account-history.json' with {type:'json'};
 import economy from '../../doc/parity/economy-fixtures.json' with {type:'json'};
 
 // P8-07 daily and monthly histories (HistoryViewDays/HistoryViewMonths).

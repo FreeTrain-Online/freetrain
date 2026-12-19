@@ -1,7 +1,7 @@
 import {addPassagePlatform} from './passage-scene.ts';
 import {trainSceneFixture} from './train-scene.ts';
 import {addStation,stationDefinitions} from './station-scene.ts';
-import source from '../../../prototype/protocol/fixtures/snapshot-fleet.json' with {type:'json'};
+import source from '../../../protocol/fixtures/snapshot-fleet.json' with {type:'json'};
 // Test-only oracle: pinned XML/load3D and literal ConstructionSite sprite geometry.
 import sourceReview from '../../../doc/parity/exav-content-review.json' with {type:'json'};
 import {cityScene,addCity,fixedDefinitions} from './city-scene.ts';

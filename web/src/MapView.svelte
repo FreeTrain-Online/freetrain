@@ -21,7 +21,7 @@
   import type { ShellModel, ShellState } from './lib/shell-model.ts';
   import { messages, interpolate } from './lib/localization.ts';
   import { FrameMeter, type FrameStats } from './lib/frame-meter.ts';
-  import { MapRenderer, loadImages, type Selection } from './lib/map-renderer.ts';
+  import { MapRenderer, type Selection } from './lib/map-renderer.ts';
   import { landValueOverlay, type LandValueOverlay } from './lib/land-value-map.ts';
   import { same, tileAt, zoomAt, type Camera } from './lib/map-display.ts';
   import { createWheelClassifier } from './lib/map-input.ts';
@@ -589,10 +589,10 @@
     const compact = matchMedia('(max-width: 639px)');
     const density = () => { narrow = compact.matches; }; density(); compact.addEventListener('change', density);
     const resize = new ResizeObserver(entries => { cancelGesture();width = entries[0].contentRect.width; height = entries[0].contentRect.height; dirty = true; }); resize.observe(canvas);
-    loadImages().then(images => {
-      if (!active) return;
-      renderer = new MapRenderer(canvas, images,()=>{if(active)dirty=true;}); renderer.setRead(liveScene && view.read ? view.read : demoScene); frameWorld(); dirty = true;
-    }).catch(() => { if (active) renderState = 'failed'; });
+    renderer = new MapRenderer(canvas, () => { if (active) dirty = true; });
+    renderer.setRead(liveScene && view.read ? view.read : demoScene);
+    frameWorld();
+    dirty = true;
     const paint = (now:number) => {
       if (!active) return;
       // Occluded windows can stop rAF without reporting document.hidden. Resume

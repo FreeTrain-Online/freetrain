@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import Ajv from 'ajv';
-const root = new URL('../../prototype/protocol/', import.meta.url);
+const root = new URL('../../protocol/', import.meta.url);
 const schema = JSON.parse(await readFile(new URL('schema.json', root), 'utf8'));
 const ajv = new Ajv({ strict: true });
 function withinInt64(value, unsigned) {

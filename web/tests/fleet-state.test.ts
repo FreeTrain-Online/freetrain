@@ -6,7 +6,7 @@ import {StateAssembler,stateChunkBytes} from '../src/lib/state-transfer.ts';
 import {validSnapshot} from '../src/lib/world-identity.ts';
 import type {Snapshot,Delta,StateChunk} from '../src/generated/contracts.ts';
 import {fleetRecoveryReason} from '../src/lib/fleet-recovery.ts';
-const root=new URL('../../prototype/protocol/',import.meta.url);
+const root=new URL('../../protocol/',import.meta.url);
 const json=async(path:string)=>JSON.parse(await Deno.readTextFile(new URL(path,root)));
 const scene=async()=>parseMessageValue(await json('fixtures/snapshot-fleet.json')) as Snapshot;
 Deno.test('reversal preview accepts Inside and fully Outside consists while preserving placement and withdrawal guards',()=>{

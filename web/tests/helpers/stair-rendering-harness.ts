@@ -1,5 +1,5 @@
 import {trainSceneFixture} from './train-scene.ts';
-import source from '../../../prototype/protocol/fixtures/snapshot-fleet.json' with {type:'json'};
+import source from '../../../protocol/fixtures/snapshot-fleet.json' with {type:'json'};
 import {RailwayRenderPlan} from '../../src/lib/railway-renderer.ts';
 import {stationScene} from './station-scene.ts';
 import {addPassagePlatform} from './passage-scene.ts';

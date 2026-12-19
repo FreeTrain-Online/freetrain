@@ -11,11 +11,11 @@ import {
 } from '../src/lib/map-overview.ts';
 
 const load = async (path: string) => JSON.parse(await Deno.readTextFile(new URL(path, import.meta.url))) as Snapshot;
-const city = await load('../../prototype/protocol/fixtures/snapshot-city.json');
+const city = await load('../../protocol/fixtures/snapshot-city.json');
 const passengers = await load('./fixtures/passenger-feedback.snapshot.json');
 const heat = await load('./fixtures/city-heat-v15.json.snapshot.json');
-const canonical = await load('../../prototype/protocol/fixtures/snapshot-canonical.json');
-const prototype = await load('../../prototype/protocol/fixtures/snapshot-numeric-boundary.json');
+const canonical = await load('../../protocol/fixtures/snapshot-canonical.json');
+const boundary = await load('../../protocol/fixtures/snapshot-numeric-boundary.json');
 const close = (a: number, b: number, label: string) => assert(Math.abs(a - b) < 1e-9, `${label}: ${a} != ${b}`);
 
 Deno.test('the plan lays every H/V cell out as the quarter view does, two columns by one row, edges trimmed', () => {
@@ -30,7 +30,7 @@ Deno.test('the plan lays every H/V cell out as the quarter view does, two column
 });
 
 Deno.test('the camera maps onto the plan at the reference level, and back', () => {
-  for (const read of [passengers, heat, prototype]) {
+  for (const read of [passengers, heat, boundary]) {
     const plan = overviewPlan(read), space = mapSpace(read.map);
     for (const p of [...space.ground()].filter((_, i) => i % 97 === 0)) {
       // A camera centred on the cell's ground at the reference level sits in the middle of its painted row.
@@ -80,8 +80,8 @@ Deno.test('content: water and graded land, roads, rails, buildings and stations 
   assertEquals(overviewKindAt(heatImage.pixels, heatImage.plan, Math.max(0, 2 * (dry % w) + (Math.floor(dry / w) & 1) - 1), Math.floor(dry / w)), 'land');
 });
 
-Deno.test('reference and prototype worlds draw their tracks', () => {
-  for (const read of [canonical, prototype]) {
+Deno.test('reference worlds draw their tracks', () => {
+  for (const read of [canonical, boundary]) {
     const { plan, pixels } = overviewImage(read);
     assert(read.tracks.length > 0);
     for (const t of read.tracks) {
@@ -89,7 +89,7 @@ Deno.test('reference and prototype worlds draw their tracks', () => {
       assert(kind === 'rail' || kind === 'building' || kind === 'station', `${JSON.stringify(t.position)}: ${kind}`);
     }
   }
-  const plan = overviewPlan(prototype);
+  const plan = overviewPlan(boundary);
   assert(Number.isInteger(plan.columns) && Number.isInteger(plan.rows) && plan.columns > 0 && plan.rows > 0);
 });
 

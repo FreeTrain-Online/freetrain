@@ -90,7 +90,7 @@ Deno.test('one notice per rescuing booking names the count, increment and total 
 });
 
 Deno.test('durable accounts keep each rescue at its own increment after a change',async()=>{
- const durable=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-mixed.json',import.meta.url)));
+ const durable=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-mixed.json',import.meta.url)));
  // The fixture's 18,000,000,000 spend was rescued once by 10^10; the setting is now 10^12.
  const changed=structuredClone(durable);changed.mixed.accounts.bankruptcyIncrement='1000000000000';
  assert(parseMessageValue(changed));

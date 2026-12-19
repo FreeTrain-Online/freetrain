@@ -8,7 +8,7 @@ import {validTrainMotion} from './train-motion-contract.ts';
 import {validFleetSuccessor} from './fleet-state.ts';
 import {accountGenres} from './account-report.ts';
 import Ajv from 'ajv';
-import schema from '../../../prototype/protocol/schema.json' with { type: 'json' };
+import schema from '../../../protocol/schema.json' with { type: 'json' };
 import type { Delta, SpatialPreview, CornerTerrainPreview, WireMessage } from '../generated/contracts.ts';
 import {patchMixed,snapshotRead,type SnapshotRead as Snapshot} from './live-mixed-state.ts';
 import type { ReadState } from './session-client.ts';

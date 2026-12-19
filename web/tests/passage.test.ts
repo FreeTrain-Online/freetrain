@@ -53,8 +53,8 @@ Deno.test('ghost simulates endpoint material retention promotion and neighbor wi
  assert.equal(passageGhost(s,{...preview,query:{...q,action:'remove'}})[0].recipeId,'system:thin-4');
 });
 Deno.test('passage requests tolerate geometry and minute progress but fence epoch content abort reconnect and disposal',async()=>{
- const {createFixtureService}=await import('../src/lib/session-client.ts'),{createShellModel}=await import('../src/lib/shell-model.ts');
- const terrain=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-terrain.json',import.meta.url))) as Snapshot;
+ const {createFixtureService}=await import('./helpers/fixture-service.ts'),{createShellModel}=await import('../src/lib/shell-model.ts');
+ const terrain=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-terrain.json',import.meta.url))) as Snapshot;
  for(const change of ['epoch','geometry','minute','content','abort','connection','dispose','locale']){
   const service=createFixtureService();service.publish(terrain);let complete!:(p:any)=>void;
   const model=createShellModel(()=>({...service.connect(),previewPassage:()=>new Promise(r=>complete=r)}),'en',1);

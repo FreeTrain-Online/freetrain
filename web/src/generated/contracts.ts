@@ -1,4 +1,4 @@
-/* Generated from prototype/protocol/schema.json. Run deno task generate:contracts. */
+/* Generated from protocol/schema.json. Run deno task generate:contracts. */
 
 export type GameDocument =
   | WireMessage
@@ -433,7 +433,7 @@ export interface Map {
   width: number;
   height: number;
   levels: number;
-  coordinateSystem: "hv" | "prototypeXY";
+  coordinateSystem: "hv";
 }
 export interface Train {
   id: string;

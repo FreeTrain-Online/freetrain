@@ -791,8 +791,7 @@ Default builds and Docker need no Python, archive checkout, historical
 
 The regression-only synthetic rail world retains its distinct pack and Save 10 identity.
 Historical demo/regression PNGs, variants, masks and notices in `web/public/assets/prototype/`
-remain frozen artifacts checked by `prototype/content-artifacts.json`; they no
-longer trigger historical source import during normal builds. Browser decode
+remain frozen artifacts; they no longer trigger historical source import during normal builds. Browser decode
 stays outside the paint loop. Build checks reject generated drift and stale files.
 
 ## Saves and sound
@@ -822,7 +821,7 @@ the epoch. Uploading an earlier FreeTrain Online format (Saves 1–14) returns
 
 `FreeTrainOnline__Saves__Directory` selects the save directory.
 `/api/saves/status` reports availability and startup errors.
-See the [Save 15 contract](prototype/protocol/save-v15.schema.json),
+See the [Save 15 contract](protocol/save-v15.schema.json),
 [recovery procedure](doc/web-deployment.md#restore-and-rollback) and
 [save compatibility and plugin authoring guide](doc/web-save-content-compatibility.md).
 
@@ -908,10 +907,9 @@ The default profile is `reference-spatial-4` / `reference-spatial-content-2`,
 with H/V bounds, `normal0`..`normal11` track patterns and canonical Save 10. Unknown
 profiles/packs block reveal. See [P1-01c](doc/web-parity-reference-world.md) and [terrain save/transport scope](doc/web-parity-terrain-transport.md).
 
-Edit `prototype/protocol/schema.json`, run
+Edit `protocol/schema.json`, run
 `deno task --cwd web generate:contracts`, and update the C# DTOs and shared
-fixtures together. See [the protocol notes](prototype/protocol/README.md) and
-[scenario behavior cases](prototype/scenarios/README.md). Keep protocol, content,
+fixtures together. See [the protocol notes](protocol/README.md). Keep protocol, content,
 and save versions independent.
 
 To change frontend dependency versions, edit `web/deno.json`, then run:

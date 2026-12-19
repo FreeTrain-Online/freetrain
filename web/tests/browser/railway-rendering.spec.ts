@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
 import { canonicalState,closePanel,openPanel,ready,setHeightCut } from './browser-helpers.ts';
-const save=readFileSync('../prototype/protocol/saves/mixed-v15.json');
+const save=readFileSync('../protocol/saves/mixed-v15.json');
 const catalog=bundledCatalog();
 async function replace(page:Page,data:Buffer) {const before=await canonicalState(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data})).ok()).toBe(true);}
 async function point(page:Page,x:number,y:number) {return page.locator('canvas').evaluate((el,p)=>{
@@ -72,8 +72,8 @@ test('a real clock publication carrying a validated mixed removal invalidates ra
      // `mixed` of the protocol fixture. Keep the server's own patch for this minute (its
      // clock, queue and stock opening) and add the fixture's removal as voxel rows.
      type Row={ownerId:string;position:{x:number;y:number;z:number}};
-     const {mixed,...delta}=JSON.parse(readFileSync('../prototype/protocol/fixtures/delta-mixed.json','utf8'));
-     const before:Row[]=JSON.parse(readFileSync('../prototype/protocol/fixtures/snapshot-mixed.json','utf8')).mixed.voxels,after:Row[]=mixed.voxels;
+     const {mixed,...delta}=JSON.parse(readFileSync('../protocol/fixtures/delta-mixed.json','utf8'));
+     const before:Row[]=JSON.parse(readFileSync('../protocol/fixtures/snapshot-mixed.json','utf8')).mixed.voxels,after:Row[]=mixed.voxels;
      const key=(v:Row)=>`${v.ownerId}/${v.position.x}/${v.position.y}/${v.position.z}`,old=new Map(before.map(v=>[key(v),v]));
      const remove=before.map(key).filter(k=>!after.some(v=>key(v)===k));
      const upsert=after.filter(v=>JSON.stringify(old.get(key(v)))!==JSON.stringify(v));

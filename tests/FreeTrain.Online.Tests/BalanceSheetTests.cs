@@ -128,8 +128,8 @@ public class BalanceSheetTests
             File.WriteAllBytes(path,open);File.WriteAllBytes(path+".stepped.json",stepped);
             using var fresh=Host(Read(open));
             var report=fresh.BalanceSheetReport(Query(fresh.Snapshot()));
-            // web/tests/fixtures -> prototype/protocol/fixtures
-            File.WriteAllText(Path.Combine(Path.GetDirectoryName(path)!,"../../../prototype/protocol/fixtures/balance-sheet.json"),
+            // web/tests/fixtures -> protocol/fixtures
+            File.WriteAllText(Path.Combine(Path.GetDirectoryName(path)!,"../../../protocol/fixtures/balance-sheet.json"),
                 JsonSerializer.Serialize(report,WireJson.CreateOptions()));
         }
         var record=Record();

@@ -818,11 +818,7 @@
             {/key}
           {/if}
         {:else if panel === 'catalog'}
-          {#if reference}<p>{worldHint}</p>{:else}
-          <p class="hint">{text.catalogHint}</p><ul class="catalog" aria-label={text.buildings}>
-            {#each catalog as item (item.id)}<li><button aria-pressed={selected.id === item.id} onclick={() => model.selectBuilding(item.id)}><img class="building-icon" src={item.family === 'pier' ? '/assets/prototype/pier.png' : '/assets/prototype/condo-top.png'} alt=""/><span><strong>{text[item.family]} {item.variant}</strong><small>{text[item.family === 'pier' ? 'fixed' : 'variable']} · {item.height}</small></span></button></li>{/each}
-          </ul><h3>{text.selectedBuilding}</h3><p data-testid="building-name">{text[selected.family]} {selected.variant}</p><p>{text.height}: {selected.height}</p>
-          {/if}
+          <p>{worldHint}</p>
         {:else if panel === 'newWorld'}
           <EmptyWorldControls contentIdentity={JSON.stringify([view.participantId,enabledContentHash])} locale={view.locale} epoch={read?.worldEpoch} revision={read?.revision} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner' || !reference} onbusy={value => { saveBusy = value; }} onmodal={() => map.resetInteraction()}/>
           <DevScenarioControls locale={view.locale} epoch={read?.worldEpoch} disabled={view.pending || view.connection !== 'ready' || view.role !== 'owner'} onmodal={() => map.resetInteraction()}/>
@@ -859,7 +855,6 @@
         {:else if panel === 'holdings'}
           <StockHoldings {view} onmarket={(id:string|undefined,source?:HTMLElement)=>{sharesSelection=id;openPanel('shares',source);}}/>
         {:else if panel === 'session'}
-          {#if read?.ruleset==='prototype-reference-1'}<p data-testid="compatibility-mode">{text.temporaryReferenceWorld}</p>{/if}
           {#if view.connection !== 'ready'}<p>{text[view.connection]}</p>{/if}
           {#if view.participants}
             <h3>{text.sessionPlayers.replace('{count}', String(view.participants.length))}</h3>

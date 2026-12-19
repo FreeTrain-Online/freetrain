@@ -10,7 +10,7 @@ import {validSnapshot} from '../src/lib/world-identity.ts';
 import type {Snapshot,Definition} from '../src/generated/contracts.ts';
 const catalog=bundledCatalog() as RenderCatalog;
 const fixtures=JSON.parse(await Deno.readTextFile(new URL('../../doc/parity/train-fixtures.json',import.meta.url)));
-const source=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-fleet.json',import.meta.url))) as Snapshot;
+const source=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-fleet.json',import.meta.url))) as Snapshot;
 const stocks=catalog.renderRecipes.filter(r=>r.handler==='train-composition');
 const definition=(id:string):Definition=>({packId:catalog.packId,contributionId:id,recipeId:id});
 const day:Variant={season:'spring',night:false};

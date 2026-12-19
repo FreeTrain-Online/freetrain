@@ -65,7 +65,7 @@ Deno.test('rebuilding a platform on retained Traffic updates picked platform ide
 });
 Deno.test('all four thin outlooks preserve before/car/after ordering for real fleet car art',async()=>{
  const {trainSceneFixture}=await import('./helpers/train-scene.ts');
- const source=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-fleet.json',import.meta.url))) as Snapshot;
+ const source=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-fleet.json',import.meta.url))) as Snapshot;
  const stock=catalog.renderRecipes.find(r=>r.handler==='train-composition')!;
  for(const direction of [0,2,4,6] as const){
   const s=trainSceneFixture(source,catalog,stock),m=s.mixed!,v=m.voxels[1];

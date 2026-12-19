@@ -4,9 +4,10 @@ import {accountGenres,accountReportKey,accountReportQuery,accountRows,addAccount
  accountPeriods,type AccountGenreId} from '../src/lib/account-report.ts';
 import {parseAccountReport} from '../src/lib/protocol.ts';
 import {createShellModel} from '../src/lib/shell-model.ts';
-import {createFixtureService,type SessionClient,type ReadState} from '../src/lib/session-client.ts';
+import {type SessionClient,type ReadState} from '../src/lib/session-client.ts';
+import {createFixtureService} from './helpers/fixture-service.ts';
 import type {AccountReport} from '../src/generated/contracts.ts';
-import fixture from '../../prototype/protocol/fixtures/account-report.json' with {type:'json'};
+import fixture from '../../protocol/fixtures/account-report.json' with {type:'json'};
 import economy from '../../doc/parity/economy-fixtures.json' with {type:'json'};
 
 const report=fixture as AccountReport;

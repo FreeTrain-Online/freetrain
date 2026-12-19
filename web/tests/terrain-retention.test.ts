@@ -7,7 +7,7 @@ import {terrainById} from '../src/lib/terrain-state.ts';
 import type {Snapshot} from '../src/generated/contracts.ts';
 
 const catalog=bundledCatalog() as RenderCatalog;
-const source=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-fleet.json',import.meta.url))) as Snapshot;
+const source=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-fleet.json',import.meta.url))) as Snapshot;
 const gc=(globalThis as unknown as {gc?:()=>void}).gc;
 
 Deno.test({name:'unordered terrain ID indexes release superseded immutable arrays and entities',ignore:!gc,fn:async()=>{

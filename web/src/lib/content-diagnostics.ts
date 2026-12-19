@@ -2,8 +2,7 @@
 // MAN-A21/O10/O15, P9-D006). Pure data helpers; the dialogs render them.
 import { bundledProfiles } from './content-profiles.ts';
 const manifests = bundledProfiles.pluginManifests;
-import canonical from '../../../prototype/protocol/canonical-profile.json' with { type: 'json' };
-import prototype from '../../../prototype/protocol/prototype-profile.json' with { type: 'json' };
+import canonical from '../../../protocol/canonical-profile.json' with { type: 'json' };
 const terrain = bundledProfiles.terrainProfile;
 const railway = bundledProfiles.railwayProfile;
 import { pluginText } from './plugin-localization.ts';
@@ -142,7 +141,7 @@ export async function readSaveIdentity(file: Blob): Promise<SaveIdentity | undef
   return Object.values(identity).some(v => v !== undefined) ? identity : undefined;
 }
 // The world rules and packs a server of this build accepts: the four profiles and the enabled optional packs.
-export const supportedProfiles = [canonical, prototype, terrain, railway].map(p => ({ ruleset: p.ruleset, contentVersion: p.contentVersion, requiredPacks: p.requiredPacks as Pack[] }));
+export const supportedProfiles = [canonical, terrain, railway].map(p => ({ ruleset: p.ruleset, contentVersion: p.contentVersion, requiredPacks: p.requiredPacks as Pack[] }));
 export function installedPacks(enabled: readonly Pick<PluginPack, 'id' | 'version'>[]): Pack[] {
   const all = [...supportedProfiles.flatMap(p => p.requiredPacks), ...enabled.map(({ id, version }) => ({ id, version }))];
   return all.filter((p, i) => all.findIndex(q => q.id === p.id && q.version === p.version) === i);

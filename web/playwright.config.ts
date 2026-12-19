@@ -51,9 +51,5 @@ export default defineConfig({
   projects: [
     { name: 'canonical', testMatch: browserSpecs.canonical },
     { name: 'startup', testMatch: browserSpecs.startup },
-    {
-      name: 'prototype-regression',
-      testMatch: browserSpecs['prototype-regression'],
-    },
   ],
 });

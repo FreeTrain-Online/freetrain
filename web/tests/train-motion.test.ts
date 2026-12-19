@@ -10,7 +10,7 @@ import {validSnapshot} from '../src/lib/world-identity.ts';
 import type {Snapshot,TrainMotionPose,TrainMotionStep} from '../src/generated/contracts.ts';
 import type {RenderCatalog} from '../src/lib/content-recipes.ts';
 const catalog=bundledCatalog() as RenderCatalog;
-const source=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-fleet.json',import.meta.url))) as Snapshot;
+const source=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-fleet.json',import.meta.url))) as Snapshot;
 const stock=catalog.renderRecipes.find(r=>r.handler==='train-composition')!;
 function initial() {const s=trainSceneFixture(source,catalog,stock);s.paused=false;s.playbackRate=.125;s.trainMotion={sequence:'0',reset:false,steps:[]};return s;}
 function advance(s:Snapshot,count=1):Snapshot {

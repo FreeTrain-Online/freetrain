@@ -8,7 +8,7 @@ import {staticGroundArt} from '../src/lib/static-ground-art.ts';
 import {groundCatalogDefinitions} from '../src/lib/land-edit.ts';
 import {fenceDefinitions} from '../src/lib/fence-edit.ts';
 import {stocks} from '../src/lib/stock-catalog.ts';
-import {createFixtureService} from '../src/lib/session-client.ts';
+import {createFixtureService} from './helpers/fixture-service.ts';
 import {createShellModel} from '../src/lib/shell-model.ts';
 import type {RenderCatalog} from '../src/lib/content-recipes.ts';
 

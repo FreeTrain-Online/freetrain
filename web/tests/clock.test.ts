@@ -5,7 +5,7 @@ import { formatStatusClock } from '../src/lib/game-time.ts';
 import { messages } from '../src/lib/localization.ts';
 import fixtures from '../../doc/parity/workflow-fixtures.json' with { type: 'json' };
 import delivery from '../../doc/parity/workflow-delivery.json' with { type: 'json' };
-import schema from '../../prototype/protocol/schema.json' with { type: 'json' };
+import schema from '../../protocol/schema.json' with { type: 'json' };
 import { parseMessage } from '../src/lib/protocol.ts';
 
 const fail = (message: string): never => { throw new Error(message); };
@@ -101,7 +101,7 @@ Deno.test('the delivery record binds the clock menu the production model offers'
 });
 
 Deno.test('protocol 18 snapshots carry Fastest (8); other rates are rejected', async () => {
-  const snapshot = JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-mixed.json', import.meta.url)));
+  const snapshot = JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-mixed.json', import.meta.url)));
   for (const rate of [0.125, 0.25, 0.5, 1, 2, 8]) same((parseMessage(JSON.stringify({ ...snapshot, playbackRate: rate })) as { playbackRate?: number }).playbackRate, rate, `rate ${rate}`);
   for (const rate of [0, 3, 4, 16]) {
     let refused = false;

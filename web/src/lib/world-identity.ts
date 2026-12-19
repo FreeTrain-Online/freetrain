@@ -2,10 +2,9 @@ import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import {railwayProfile,validMixed,shareMixedValidation} from './mixed-state.ts';
 import { terrainProfile, validTerrain, isValidatedTerrain } from './terrain-state.ts';
 import { maximumGameMinute } from './game-time.ts';
-import canonical from '../../../prototype/protocol/canonical-profile.json' with { type: 'json' };
+import canonical from '../../../protocol/canonical-profile.json' with { type: 'json' };
 import catalog from '../../../src/FreeTrain.Online.Content/reference-spatial.json' with { type: 'json' };
 import { WorldSpace, move } from './map-geometry.ts';
-import profile from '../../../prototype/protocol/prototype-profile.json' with { type: 'json' };
 import type { RequiredPack } from '../generated/contracts.ts';
 export interface WorldIdentity { ruleset:string;contentVersion:string;requiredPacks:readonly RequiredPack[] }
 export class IncompatibleWorldError extends Error {}
@@ -17,7 +16,7 @@ export function sameIdentity(a:WorldIdentity,b:WorldIdentity):boolean {
 }
 // The server selects the whole exact profile. A browser never combines packs or
 // accepts a contribution merely because another installed pack uses the same ID.
-export function resolveProfile(identity:WorldIdentity) {return [canonical,profile,terrainProfile,railwayProfile].find(p=>sameIdentity(identity,p));}
+export function resolveProfile(identity:WorldIdentity) {return [canonical,terrainProfile,railwayProfile].find(p=>sameIdentity(identity,p));}
 export function supportedIdentity(identity:WorldIdentity):boolean { return !!resolveProfile(identity); }
 function validReferenceEntities(read:Snapshot,space:WorldSpace):boolean {
   if(!read.entities||read.entities.length!==read.tracks.length)return false;
@@ -79,11 +78,7 @@ function validSnapshotUncached(read:Snapshot,previous?:Snapshot):boolean {
       return visited.size===cells.size&&directions.size===8;
     }catch{return false;}
   }
-  // Historical prototype fixtures remain explicitly tagged.
-  return supportedIdentity(read)&&read.entities===undefined&&read.tracks.every(t=>t.entityId===undefined)&&read.map.coordinateSystem==='prototypeXY'&&read.map.width===64&&read.map.height===64&&read.map.levels===16&&read.tracks.every(t=>!normalPorts(t.shape))&&
-    read.trains.every(t=>t.cars===t.carPositions.length&&t.cars===t.carHeadings.length&&t.heading===t.carHeadings[0]&&
-      t.carHeadings.every(h=>h===0||h===2||h===4||h===6)&&
-      t.position.x===t.carPositions[0].x&&t.position.y===t.carPositions[0].y&&t.position.z===t.carPositions[0].z);
+  return false;
 }
 
 export function normalPorts(shape:string):readonly number[]|undefined {

@@ -8,10 +8,9 @@ allowed = {
     'Simulation': set(), 'Contracts': set(),
     'Persistence': {'Simulation', 'Contracts'}, 'Content': {'Simulation'},
     'Session': {'Simulation', 'Contracts', 'Persistence'},
-    'Plugins.ManualController': {'Simulation'},
     'Plugins.Cli': {'Content'},
     'Scenarios': {'Content', 'Persistence'},
-    'Server': {'Session', 'Contracts', 'Content', 'Scenarios', 'Plugins.ManualController'},
+    'Server': {'Session', 'Contracts', 'Content', 'Scenarios'},
 }
 solution = ET.parse(root / 'FreeTrain.Online.slnx').getroot()
 projects = {(root / p.attrib['Path']).resolve() for p in solution.iter('Project')}

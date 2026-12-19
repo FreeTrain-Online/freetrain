@@ -15,12 +15,11 @@
     <ProjectReference Include="../../src/FreeTrain.Online.Scenarios/FreeTrain.Online.Scenarios.csproj" />
     <ProjectReference Include="../../src/FreeTrain.Online.Session/FreeTrain.Online.Session.csproj" />
     <ProjectReference Include="../../src/FreeTrain.Online.Server/FreeTrain.Online.Server.csproj" />
-    <ProjectReference Include="../../src/FreeTrain.Online.Plugins.ManualController/FreeTrain.Online.Plugins.ManualController.csproj" />
     <None Include="../fixtures/heightmaps/*" Link="Heightmaps/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/legacy-reader/mono-graph.*" Link="LegacyReader/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../doc/parity/legacy-import-reader.json" Link="LegacyReader/legacy-import-reader.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/performance/*" Link="Performance/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../prototype/protocol/saves/*.json" Link="Saves/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../protocol/saves/*.json" Link="Saves/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../doc/parity/railway-accessories.json" Link="Spatial/railway-accessories.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../doc/parity/railway-fixtures.json" Link="Spatial/railway-fixtures.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../doc/parity/train-fixtures.json" Link="Spatial/train-fixtures.json" CopyToOutputDirectory="PreserveNewest" />
@@ -43,11 +42,10 @@
     <None Include="../../doc/parity/water-fixtures.json" Link="Spatial/water-fixtures.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../doc/parity/coast-fixtures.json" Link="Spatial/coast-fixtures.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/FreeTrain.Online.Content/reference-spatial.json" Link="Spatial/reference-spatial.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../prototype/protocol/fixtures/*.json" Link="Fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../prototype/protocol/historical/save-v1/*.json" Link="RetiredSaves/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../prototype/protocol/historical/save-v2/reference-*.json;../../prototype/protocol/historical/save-v3/reference-*.json;../../prototype/protocol/historical/save-v4/reference-*.json;../../prototype/protocol/historical/save-v5/reference-*.json;../../prototype/protocol/historical/save-v6/*-v6.json;../../prototype/protocol/historical/save-v7/*-v7.json;../../prototype/protocol/historical/save-v8/*-v8.json;../../prototype/protocol/historical/save-v10/*-v10.json;../../prototype/protocol/historical/save-v11/*-v11.json;../../prototype/protocol/historical/save-v12/*-v12.json;../../prototype/protocol/historical/save-v13/*-v13.json;../../prototype/protocol/historical/save-v14/*-v14.json;../../prototype/protocol/historical/save-v9/*-v9.json" Link="RetiredSaves/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../prototype/scenarios/spatial-vectors.json" Link="Spatial/spatial-vectors.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../prototype/protocol/prototype-profile.json" Link="Spatial/prototype-profile.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../protocol/fixtures/*.json" Link="Fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../protocol/historical/save-v1/*.json" Link="RetiredSaves/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../protocol/historical/save-v2/reference-*.json;../../protocol/historical/save-v3/reference-*.json;../../protocol/historical/save-v4/reference-*.json;../../protocol/historical/save-v5/reference-*.json;../../protocol/historical/save-v6/*-v6.json;../../protocol/historical/save-v7/*-v7.json;../../protocol/historical/save-v8/*-v8.json;../../protocol/historical/save-v10/*-v10.json;../../protocol/historical/save-v11/*-v11.json;../../protocol/historical/save-v12/*-v12.json;../../protocol/historical/save-v13/*-v13.json;../../protocol/historical/save-v14/*-v14.json;../../protocol/historical/save-v9/*-v9.json" Link="RetiredSaves/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../fixtures/spatial-vectors.json" Link="Spatial/spatial-vectors.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/station-information-midnight-v15.json" Link="PassengerService/station-information-midnight-v15.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/station-controller-v15.json" Link="PassengerService/station-controller-v15.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/economy-v15.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
@@ -60,6 +58,5 @@
     <None Include="../../web/tests/fixtures/bank-v15.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/stock-market-v15.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/passenger-service-*.json" Link="PassengerService/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/src/generated/sprites.json" Link="Spatial/sprites.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -1,6 +1,6 @@
 import {stocks,formationCars,formationPreviewCars,stockText,currentQuote,tradeQuery,stockAvailable,permittedLengths} from '../src/lib/stock-catalog.ts';
 import {parseFleetTradePreview} from '../src/lib/protocol.ts';
-import fleet from '../../prototype/protocol/fixtures/snapshot-fleet.json' with {type:'json'};
+import fleet from '../../protocol/fixtures/snapshot-fleet.json' with {type:'json'};
 import assert from 'node:assert/strict';
 const assertEquals=assert.deepEqual,assertThrows=assert.throws;
 

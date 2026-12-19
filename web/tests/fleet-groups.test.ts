@@ -4,7 +4,7 @@ import {effectiveFleetController,effectiveFleetGroupController} from '../src/lib
 import {parseMessageValue,validWireShape} from '../src/lib/protocol.ts';
 import type {Snapshot,FleetGroup} from '../src/generated/contracts.ts';
 async function scene(){
- const read=parseMessageValue(JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-fleet.json',import.meta.url)))) as Snapshot;
+ const read=parseMessageValue(JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-fleet.json',import.meta.url)))) as Snapshot;
  return read.mixed!.fleet!;
 }
 Deno.test('MAN-A17 group selectors preserve stored sibling order and exclude root, self, descendants and existing parent',async()=>{

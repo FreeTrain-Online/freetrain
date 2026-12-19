@@ -176,7 +176,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} playable purchase deplo
 });
 
 test('Japanese narrow deployment keeps drafts and focus, discards late previews and disables observer mutations',async({page,browser,baseURL})=>{
- const initial=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync('../prototype/protocol/saves/fleet-v15.json')})).ok()).toBe(true);
+ const initial=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:readFileSync('../protocol/saves/fleet-v15.json')})).ok()).toBe(true);
  await page.setViewportSize({width:390,height:844});await page.goto('/');await ready(page);await openPanel(page,'settings');await page.getByLabel('Language',{exact:true}).selectOption('ja');await openPanel(page,'fleet','ja');
  await page.getByRole('button',{name:/^保有車両/}).click();await page.locator('.catalog-item-main').last().click();await page.locator('.primary-panel .sheet-toggle').click();
  await page.locator('html').evaluate(el=>el.style.fontSize='200%');

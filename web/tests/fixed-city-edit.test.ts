@@ -20,7 +20,7 @@ Deno.test('fixed catalog binds authored dimensions, prices, localized names and 
  }
 });
 Deno.test('fixed removal resolves each occupied cell and previews reject inconsistent or duplicate responses',async()=>{
- const s=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-city.json',import.meta.url))) as Snapshot;
+ const s=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-city.json',import.meta.url))) as Snapshot;
  const b=s.mixed!.city!.structures[0],d=fixedCityDefinitions.find(d=>d.reference.recipeId===b.definition.recipeId)!;
  for(let x=0;x<d.sizeX;x++)for(let y=0;y<d.sizeY;y++)for(let z=0;z<b.height;z++){
   const p={x:b.location.x+x,y:b.location.y+y,z:b.location.z+z},q=fixedCityQuery(s,p,null,true)!;
@@ -33,7 +33,7 @@ Deno.test('fixed removal resolves each occupied cell and previews reject inconsi
 });
 
 Deno.test('inspection follows natural fresh-owner completion but never demolition, rebuild or world replacement',async()=>{
- const before=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-city.json',import.meta.url))) as Snapshot;
+ const before=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-city.json',import.meta.url))) as Snapshot;
  const site=before.mixed!.city!.structures.find(s=>s.construction.length)!;
  const after=structuredClone(before),newId=before.mixed!.nextEntityId;
  const completed={...structuredClone(site),id:newId,construction:[]};

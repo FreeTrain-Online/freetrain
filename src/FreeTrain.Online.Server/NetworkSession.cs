@@ -230,7 +230,7 @@ public sealed partial class NetworkSession
     {
         var snapshot = host.LiveSnapshot() with { EffectsBaseline = host.EffectsBaseline() };
         return new(ProtocolIdentity.Version, snapshot.ContentVersion, Incarnation,
-            snapshot.Map.CoordinateSystem == "hv" ? "reference-spatial" : "reference-v1", participant.ParticipantId,
+            "reference-spatial", participant.ParticipantId,
             participant.Role.ToString().ToLowerInvariant(), snapshot.WorldEpoch, snapshot, snapshot.Ruleset, snapshot.RequiredPacks);
     }
     public CornerTerrainPreviewRead PreviewCorner(CornerTerrainQuery query) { lock (gate) return host.PreviewCorner(query); }
@@ -392,15 +392,14 @@ public sealed partial class NetworkSession
                 foreach (var peer in peers.Values) host.RegisterParticipant(peer.Participant);
                 receipts.Clear(); disconnectedAt = now;
             }
-            var pump = host.PumpRealtime(now); // Service input at 20Hz; pace all simulation systems together.
+            host.PumpRealtime(now); // Service input at 20Hz; pace all simulation systems together.
             var bells = host.TakeDepartureBells();
-            var sounds = pump.Events.Where(e => e.Kind == "stationArrived").ToArray();
             // Mixed worlds trial 5 Hz for both confirmed motion and other read
             // state. Commands/effects publish promptly, and simulation stays at 20 Hz.
             var interval = host.IsMixed ? 200 : 100;
             var slot = now.UtcTicks / TimeSpan.TicksPerMillisecond / 100;
             var publication = slot - slot % (interval / 100);
-            if (publication > lastPublicationSlot || host.WorldEpoch != lastPublishedEpoch || bells.Length > 0 || sounds.Length > 0)
+            if (publication > lastPublicationSlot || host.WorldEpoch != lastPublishedEpoch || bells.Length > 0)
             {
                 lastPublicationSlot = publication;
                 if (peers.Count == 0) return;
@@ -411,9 +410,6 @@ public sealed partial class NetworkSession
                         if (peer.EffectsBaseline is not { } baseline || baseline.LiveEpoch != bell.LiveEpoch ||
                             bell.PublicationSequence > baseline.PublicationSequence)
                             Enqueue(peer, target, bell);
-                    foreach (var sound in sounds)
-                        Enqueue(peer, target, new SoundEventMessage(
-                            $"{Incarnation}:{host.WorldEpoch}:{sound.Tick}:{sound.SubjectId}:{sound.Kind}", host.WorldEpoch, sound.Kind));
                 }
             }
         }

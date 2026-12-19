@@ -15,7 +15,7 @@ import type {LandValueMap} from '../src/generated/contracts.ts';
 const catalog=variableCityArt(bundledCatalog() as RenderCatalog);
 const day:Variant={season:'spring',night:false};
 const images=()=>new RecipeImageCache(async media=>{const b=Object.values(catalog.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;return {image:{} as CanvasImageSource,width:b.width,height:b.height};});
-const fixture=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/land-value-map.json',import.meta.url))) as LandValueMap;
+const fixture=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/land-value-map.json',import.meta.url))) as LandValueMap;
 const map=(width:number,height:number,value:(i:number)=>number,minute='1'):LandValueMap=>({query:{expectedWorldEpoch:'1'},observedRevision:'1',observedMinute:minute,
   horizontalSize:width,verticalSize:height,values:Array.from({length:width*height},(_,i)=>value(i))});
 

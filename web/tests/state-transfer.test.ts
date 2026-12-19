@@ -4,9 +4,9 @@ import type { Snapshot, StateChunk, Delta } from '../src/generated/contracts.ts'
 import type { PackedTerrain } from '../src/lib/state-transfer.ts';
 import { deepStrictEqual as equal } from 'node:assert';
 const assert=(value:unknown)=>{if(!value)throw new Error('Assertion failed');};
-const snapshot=()=>Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-terrain.json',import.meta.url)).then(s=>parseMessage(s) as Snapshot);
+const snapshot=()=>Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-terrain.json',import.meta.url)).then(s=>parseMessage(s) as Snapshot);
 async function fixture() {
-  const original=await snapshot(),saved=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/saves/terrain-v15.json',import.meta.url)));
+  const original=await snapshot(),saved=JSON.parse(await Deno.readTextFile(new URL('../../protocol/saves/terrain-v15.json',import.meta.url)));
   const data=new TextEncoder().encode(JSON.stringify({message:{...original,entities:[],terrain:undefined},packedTerrain:saved.packedTerrain})+' '.repeat(2*stateChunkBytes));
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),n=>n.toString(16).padStart(2,'0')).join('');
   const chunks:StateChunk[]=[];

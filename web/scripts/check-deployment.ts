@@ -64,7 +64,7 @@ try {
   }
   const paused=await resources();
   let before=await bootstrap();
-  const unsupported=JSON.parse(await readFile(`${root}/prototype/protocol/historical/save-v1/save-reference.json`,'utf8'));
+  const unsupported=JSON.parse(await readFile(`${root}/protocol/historical/save-v1/save-reference.json`,'utf8'));
   const status=await (await page.request.get(url+'/api/saves/status')).json();expect(status.savingAvailable).toBe(true);
   const rejected=await page.request.post(`${url}/api/saves/upload?expectedWorldEpoch=${before.worldEpoch}`,{data:unsupported});
   expect(rejected.status()).toBe(400);expect((await rejected.json()).code).toBe('incompatibleSave');
@@ -90,19 +90,18 @@ try {
   await login();before=await bootstrap();expect(before.snapshot.tracks).toEqual(savedTracks);expect(before.snapshot.paused).toBe(true);
   await docker([...compose,'stop','game']);
   await docker(['volume','create',`${project}_restored`]);restoredVolume=true;
-  await docker(['run','--rm','--platform','linux/amd64','--user','0','-v',`${project}_restored:/data/saves`,'--mount',`type=bind,src=${root}/prototype/protocol/historical/save-v1/save-reference.json,dst=/backup.json,readonly`,'--entrypoint','sh','freetrain-online:prototype','-c','cp /backup.json /data/saves/checkpoint.json && chown -R 1654:1654 /data/saves']);
+  await docker(['run','--rm','--platform','linux/amd64','--user','0','-v',`${project}_restored:/data/saves`,'--mount',`type=bind,src=${root}/protocol/historical/save-v1/save-reference.json,dst=/backup.json,readonly`,'--entrypoint','sh','freetrain-online:prototype','-c','cp /backup.json /data/saves/checkpoint.json && chown -R 1654:1654 /data/saves']);
   const restoreStart=performance.now();await docker([...compose,'up','-d','--no-build','game'],restoreEnv);await healthy();const ignoredCheckpointStartMs=performance.now()-restoreStart;
   await login();before=await bootstrap();expect(before.snapshot.tracks).toEqual(initial);expect(before.snapshot.paused).toBe(true);
   expect((await (await page.request.get(url+'/api/saves/status')).json()).startupError).toBe('incompatibleSave');
   const preserved=await docker(['exec',`${project}-game-1`,'cat','/data/saves/checkpoint.json']);
   expect(JSON.parse(preserved)).toEqual(unsupported);
   await openPanel(page,'settings');await page.getByLabel('Language').selectOption('ja');await page.screenshot({path:`${root}/tmp/web-prototype-deployment-ja.png`,fullPage:true});
-  const profile=JSON.parse(await docker(['run','--rm','--platform','linux/amd64','freetrain-online:prototype','--headless-profile']));
   expect(errors).toEqual([]);
   const report={recordedAt:new Date().toISOString(),scope:'Local Docker Desktop ARM host, emulated linux/amd64 game and Caddy; private CA verified by Deno; Chromium ignores local CA trust only; no public host',
     image:{id:image.Id,architecture:image.Architecture,os:image.Os,bytes:image.Size},architecture,runtime:info,browser:browser.version(),coldComposeStartMs:coldStartMs,
     persistence:{savingAvailable:true,spatialSaveVersion:2,prototypeSaveRejected:true,checkpointIgnored:true},paused,
-    crashRestartMs,gracefulStopMs,gracefulRestartMs,ignoredCheckpointStartMs,headlessProfile:profile,
+    crashRestartMs,gracefulStopMs,gracefulRestartMs,ignoredCheckpointStartMs,
     checks:['CA and hostname verified HTTPS','same-origin WSS canonical map and epoch replacement','Secure HttpOnly Strict cookie','anonymous/foreign-origin/version rejected','SIGKILL restores a distinct saved canonical loop','same-volume restart changes incarnation and starts paused','SIGTERM exits zero with a canonical checkpoint','retired checkpoint is ignored on a fresh volume','English/Japanese release captures'],errors};
   await Deno.writeTextFile(`${root}/tmp/web-prototype-deployment-measurements.json`,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
 } finally {

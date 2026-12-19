@@ -212,7 +212,7 @@ Deno.test('mixed checkpoint refinement accepts independent fleet station and geo
     ['stations', ['stationGraph', 'queue'], 'fleet'],
     ['mixed', [], 'fleet'],
   ] as const) {
-    const input = JSON.parse(readFileSync(new URL(`../../prototype/protocol/fixtures/snapshot-${name}.json`, import.meta.url), 'utf8'));
+    const input = JSON.parse(readFileSync(new URL(`../../protocol/fixtures/snapshot-${name}.json`, import.meta.url), 'utf8'));
     const state = parseMessageValue(input);
     if (state.type !== 'snapshot') throw new Error('Expected snapshot fixture');
     equal(state.mixed?.[absent], undefined);

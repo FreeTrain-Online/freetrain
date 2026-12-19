@@ -12,7 +12,7 @@ import { parseLandPreview } from '../src/lib/protocol.ts';
 function assert(v:unknown,message='Assertion failed'):asserts v {if(!v)throw new Error(message);}
 function equal(a:unknown,b:unknown){assert(JSON.stringify(a)===JSON.stringify(b),`${JSON.stringify(a)} != ${JSON.stringify(b)}`);}
 const catalog=bundledCatalog() as RenderCatalog;
-const original=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-terrain.json',import.meta.url))) as Snapshot;
+const original=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-terrain.json',import.meta.url))) as Snapshot;
 const day:Variant={season:'spring',night:false};
 const cache=()=>new RecipeImageCache(async media=>{const b=Object.values(catalog.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;return {image:{} as CanvasImageSource,width:b.width,height:b.height};});
 function flat(w=1,h=1,g=1):Snapshot {
@@ -338,7 +338,7 @@ Deno.test('large compatible publications advance during a rebuild stream, then c
 Deno.test('a missed publication replaces redundant prefetch but keeps offscreen car sources for interpolation',async()=>{
   await withViewport(async(_scene,_viewport,ctx)=>{
     const {trainSceneFixture}=await import('./helpers/train-scene.ts');
-    const source=JSON.parse(await Deno.readTextFile(new URL('../../prototype/protocol/fixtures/snapshot-fleet.json',import.meta.url))) as Snapshot;
+    const source=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-fleet.json',import.meta.url))) as Snapshot;
     const stock=catalog.renderRecipes.find(r=>r.handler==='train-composition')!;
     const before=await TerrainScene.prepare(trainSceneFixture(source,catalog,stock),catalog,cache(),day,5);
     const next=await TerrainScene.prepare(trainSceneFixture(source,catalog,stock,true),catalog,cache(),day,5);
@@ -770,7 +770,7 @@ Deno.test('map publications reuse equal visuals and ignore a superseded preparat
   await withViewport(async(scene,_viewport,ctx)=>{
     const canvas={width:128,height:96,dataset:{},getContext:()=>ctx} as unknown as HTMLCanvasElement;
     let invalidations=0;
-    const renderer=new MapRenderer(canvas,new Map(),()=>invalidations++);
+    const renderer=new MapRenderer(canvas,()=>invalidations++);
     const read=flat(200,100),prepare=TerrainScene.prepare;
     Object.assign(renderer,{catalog:Promise.resolve(catalog),packKey:`${read.requiredPacks[0].id}@${read.requiredPacks[0].version}`});
     const requests:PromiseWithResolvers<TerrainScene>[]=[];
@@ -804,7 +804,7 @@ Deno.test('map sprite changes retain the front buffer through preparation and pr
     const images:unknown[]=[];
     ctx.drawImage=((image:unknown)=>{images.push(image);}) as typeof ctx.drawImage;
     const canvas={width:128,height:96,dataset:{},getContext:()=>ctx} as unknown as HTMLCanvasElement;
-    const renderer=new MapRenderer(canvas,new Map(),()=>invalidated());
+    const renderer=new MapRenderer(canvas,()=>invalidated());
     const read=flat(200,100);
     // Use the real scene/raster pipeline with controlled asynchronous preparation.
     Object.assign(renderer,{catalog:Promise.resolve(catalog),packKey:`${read.requiredPacks[0].id}@${read.requiredPacks[0].version}`});
@@ -847,7 +847,7 @@ Deno.test('map half-building previews use the selected side and direction sprite
   const {fixedCityDefinitions}=await import('../src/lib/fixed-city-edit.ts');
   const read=flat(200,100),images=cache(),prepare=TerrainScene.prepare;
   const canvas={width:128,height:96,dataset:{},getContext:()=>ctx} as unknown as HTMLCanvasElement;
-  const renderer=new MapRenderer(canvas,new Map());
+  const renderer=new MapRenderer(canvas);
   const ready=images.ready.bind(images);
   let frames:import('../src/lib/content-recipes.ts').Layer[]=[];
   images.ready=(content,layers,variant)=>{

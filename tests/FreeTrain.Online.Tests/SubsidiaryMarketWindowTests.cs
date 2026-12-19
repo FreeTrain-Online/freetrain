@@ -156,8 +156,8 @@ public class SubsidiaryMarketWindowTests
             File.WriteAllBytes(path,SaveCodec.Write(before));
             File.WriteAllText(path+".market.json",Lists(before.World));
             File.WriteAllText(path+".stepped.json",Lists(stepped.World));
-            // web/tests/fixtures -> prototype/protocol/fixtures
-            File.WriteAllText(Path.Combine(Path.GetDirectoryName(path)!,"../../../prototype/protocol/fixtures/subsidiary-market.json"),reportJson);
+            // web/tests/fixtures -> protocol/fixtures
+            File.WriteAllText(Path.Combine(Path.GetDirectoryName(path)!,"../../../protocol/fixtures/subsidiary-market.json"),reportJson);
         }
         var fixture=Path.Combine(AppContext.BaseDirectory,"Economy/subsidiary-market-v15.json");
         Assert.Equal(File.ReadAllBytes(fixture),SaveCodec.Write(before));
