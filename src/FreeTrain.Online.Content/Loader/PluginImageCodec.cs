@@ -144,6 +144,116 @@ public static class PluginImageCodec
         return new DecodedImage(width, height, rgb, colorType);
     }
 
+    public static (int Width, int Height, byte[] Rgba) DecodePngRgba(ReadOnlySpan<byte> data, string owner = "image")
+    {
+        if (!IsPng(data)) throw new InvalidDataException($"{owner}: invalid PNG signature.");
+        var pos = 8;
+        int width = 0, height = 0, bitDepth = 0, colorType = -1;
+        var seenIhdr = false;
+        var seenIend = false;
+        using var idat = new MemoryStream();
+        while (pos + 12 <= data.Length)
+        {
+            var len = BinaryPrimitives.ReadInt32BigEndian(data.Slice(pos, 4));
+            if (len < 0 || pos + 12 + len > data.Length) throw new InvalidDataException($"{owner}: truncated PNG chunk.");
+            var typeSpan = data.Slice(pos + 4, 4);
+            var payload = data.Slice(pos + 8, len);
+            var expectedCrc = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(pos + 8 + len, 4));
+            var actualCrc = Crc32(data.Slice(pos + 4, 4 + len));
+            if (actualCrc != expectedCrc) throw new InvalidDataException($"{owner}: PNG chunk CRC mismatch.");
+            var kind = Encoding.ASCII.GetString(typeSpan);
+            pos += 12 + len;
+            if (!seenIhdr)
+            {
+                if (kind != "IHDR" || len != 13) throw new InvalidDataException($"{owner}: PNG must start with IHDR.");
+                width = BinaryPrimitives.ReadInt32BigEndian(payload.Slice(0, 4));
+                height = BinaryPrimitives.ReadInt32BigEndian(payload.Slice(4, 4));
+                bitDepth = payload[8];
+                colorType = payload[9];
+                var compression = payload[10];
+                var filter = payload[11];
+                var interlace = payload[12];
+                if (width <= 0 || height <= 0 || width > MaxDimension || height > MaxDimension || (long)width * height > MaxPixels)
+                    throw new InvalidDataException($"{owner}: PNG dimensions {width}x{height} out of bounds.");
+                if (bitDepth != 8 || compression != 0 || filter != 0 || interlace != 0)
+                    throw new InvalidDataException($"{owner}: unsupported PNG encoding (bitDepth={bitDepth}, interlace={interlace}).");
+                if (colorType is not (2 or 6))
+                    throw new InvalidDataException($"{owner}: unsupported PNG color type {colorType} (expected 2 or 6).");
+                seenIhdr = true;
+            }
+            else if (kind == "IDAT")
+            {
+                idat.Write(payload);
+            }
+            else if (kind == "IEND")
+            {
+                seenIend = true;
+                break;
+            }
+        }
+        if (!seenIhdr || !seenIend) throw new InvalidDataException($"{owner}: incomplete PNG file.");
+
+        var bpp = colorType == 2 ? 3 : 4;
+        var rowBytes = width * bpp;
+        var expectedRawLen = (long)height * (1 + rowBytes);
+        idat.Position = 0;
+        var raw = new byte[expectedRawLen];
+        using (var zlib = new ZLibStream(idat, CompressionMode.Decompress))
+        {
+            var offset = 0;
+            while (offset < raw.Length)
+            {
+                var read = zlib.Read(raw, offset, raw.Length - offset);
+                if (read == 0) break;
+                offset += read;
+            }
+            if (offset != raw.Length || zlib.ReadByte() != -1)
+                throw new InvalidDataException($"{owner}: PNG IDAT stream length mismatch.");
+        }
+
+        var rgba = new byte[width * height * 4];
+        var prev = new byte[rowBytes];
+        var curr = new byte[rowBytes];
+        for (var y = 0; y < height; y++)
+        {
+            var rowStart = y * (1 + rowBytes);
+            var filter = raw[rowStart];
+            for (var i = 0; i < rowBytes; i++)
+            {
+                var xByte = raw[rowStart + 1 + i];
+                var a = i >= bpp ? curr[i - bpp] : (byte)0;
+                var b = prev[i];
+                var c = i >= bpp ? prev[i - bpp] : (byte)0;
+                curr[i] = filter switch
+                {
+                    0 => xByte,
+                    1 => (byte)((xByte + a) & 0xFF),
+                    2 => (byte)((xByte + b) & 0xFF),
+                    3 => (byte)((xByte + ((a + b) >> 1)) & 0xFF),
+                    4 => (byte)((xByte + Paeth(a, b, c)) & 0xFF),
+                    _ => throw new InvalidDataException($"{owner}: invalid PNG filter {filter}.")
+                };
+            }
+            var dstRow = y * width * 4;
+            if (bpp == 4)
+            {
+                Buffer.BlockCopy(curr, 0, rgba, dstRow, rowBytes);
+            }
+            else
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    rgba[dstRow + x * 4] = curr[x * 3];
+                    rgba[dstRow + x * 4 + 1] = curr[x * 3 + 1];
+                    rgba[dstRow + x * 4 + 2] = curr[x * 3 + 2];
+                    rgba[dstRow + x * 4 + 3] = 255;
+                }
+            }
+            (prev, curr) = (curr, prev);
+        }
+        return (width, height, rgba);
+    }
+
     public static DecodedImage DecodeBmp(ReadOnlySpan<byte> data, string owner = "bitmap")
     {
         if (data.Length < 54 || data[0] != (byte)'B' || data[1] != (byte)'M')

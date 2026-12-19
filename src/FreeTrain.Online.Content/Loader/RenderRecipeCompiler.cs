@@ -799,14 +799,30 @@ public sealed class RenderRecipeCompiler
     {
         var factory = node.Element("spriteType") ?? node.Element("colorVariation");
         if (factory == null) return SpriteEffect.Simple;
+        return ParseSpriteTypeElement(factory);
+    }
+
+    public static SpriteEffect ParseSpriteTypeElement(XElement factory)
+    {
+        if (factory.Name.LocalName == "colorVariation")
+        {
+            if (factory.Element("spriteType") is { } nested)
+                factory = nested;
+            else if (factory.Attribute("name") == null && !factory.HasElements)
+                return SpriteEffect.Simple;
+        }
         var name = factory.Attribute("name")?.Value.Trim() ?? "";
         if (name == "default") return SpriteEffect.Simple;
         if (name == "colorMapped")
         {
             var maps = factory.Elements("map").Select(m =>
             {
-                var s = ParseColor(m.Attribute("from")!.Value);
-                var t = ParseColor(m.Attribute("to")!.Value);
+                var fromAttr = m.Attribute("from")?.Value
+                    ?? throw new InvalidDataException("<map> element is missing required 'from' attribute.");
+                var toAttr = m.Attribute("to")?.Value
+                    ?? throw new InvalidDataException("<map> element is missing required 'to' attribute.");
+                var s = ParseColor(fromAttr);
+                var t = ParseColor(toAttr);
                 return new ColorMapEntry(s.R, s.G, s.B, t.R, t.G, t.B);
             }).ToArray();
             return new SpriteEffect("color-map", Maps: maps);
@@ -816,13 +832,16 @@ public sealed class RenderRecipeCompiler
             var targets = new (byte R, byte G, byte B)?[3];
             foreach (var m in factory.Elements("map"))
             {
-                var src = m.Attribute("from")!.Value.Trim();
+                var src = m.Attribute("from")?.Value.Trim()
+                    ?? throw new InvalidDataException("<map> element is missing required 'from' attribute.");
+                var toAttr = m.Attribute("to")?.Value
+                    ?? throw new InvalidDataException("<map> element is missing required 'to' attribute.");
                 var parts = src.Split(',');
                 var idx = parts.Length == 3 && parts.Contains("*")
                     ? Array.IndexOf(parts, "*")
                     : src.ToLowerInvariant() switch { "r" or "red" => 0, "g" or "green" => 1, "b" or "blue" => 2, _ => -1 };
                 if (idx < 0) throw new InvalidDataException($"Invalid hue mask '{src}'.");
-                targets[idx] = ParseColor(m.Attribute("to")!.Value);
+                targets[idx] = ParseColor(toAttr);
             }
             return new SpriteEffect("hue", HueTargets: targets);
         }

@@ -8,8 +8,43 @@
 <label><span data-i18n="season"></span> <select id="season"><option value="spring" data-i18n="spring">Spring</option><option value="summer" data-i18n="summer">Summer</option><option value="autumn" data-i18n="autumn">Autumn</option><option value="winter" data-i18n="winter">Winter</option></select></label>
 <label><input id="night" type="checkbox"><span data-i18n="night"></span></label>
 <label><span data-i18n="preview"></span> <select id="effect"><option value="normal" data-i18n="normal">Normal</option><option value="alpha" data-i18n="alpha">Alpha</option><option value="shape" data-i18n="shape">Shape</option></select></label>
+<label><span data-i18n="zoom">Zoom</span> <select id="zoom"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+<label><span data-i18n="background">Background</span> <select id="background"><option value="neutral" data-i18n="bgNeutral" selected>Neutral</option><option value="season" data-i18n="bgSeason">Season ground</option></select></label>
 <label><span data-i18n="height"></span> <input id="height" type="number" min="1" max="256" value="3"></label>
 <p id="status" role="status"></p><pre id="credits"></pre>
 <canvas id="composition" width="720" height="420" aria-label="Recipe composition"></canvas>
-<p id="selection" role="status"></p><div id="frames"></div></main>
+<p id="selection" role="status"></p><div id="frames"></div>
+<details id="picture-previewer">
+  <summary data-i18n="previewerTitle">Local sprite previewer &amp; color diff</summary>
+  <p data-i18n="previewerIntro"></p>
+  <div class="previewer-controls">
+    <label><span data-i18n="previewerBaseFile">Base sprite</span> <input id="previewer-file" type="file" accept="image/png,image/bmp,.png,.bmp"></label>
+    <label><span data-i18n="previewerVariantFile">Recolored variant (ColorDiff)</span> <input id="previewer-variant" type="file" accept="image/png,image/bmp,.png,.bmp"></label>
+    <label><span data-i18n="season"></span> <select id="previewer-season"><option value="spring" data-i18n="spring">Spring</option><option value="summer" data-i18n="summer">Summer</option><option value="autumn" data-i18n="autumn">Autumn</option><option value="winter" data-i18n="winter">Winter</option></select></label>
+    <label><input id="previewer-night" type="checkbox"><span data-i18n="night"></span></label>
+    <label><span data-i18n="zoom">Zoom</span> <select id="previewer-zoom"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select></label>
+    <label><span data-i18n="background">Background</span> <select id="previewer-bg"><option value="season" data-i18n="bgSeason" selected>Season ground</option><option value="transparent" data-i18n="bgTransparent">Transparent</option><option value="neutral" data-i18n="bgNeutral">Neutral</option></select></label>
+    <button id="previewer-reload" type="button" data-i18n="previewerReload">Reload</button>
+  </div>
+  <div id="previewer-dropzone" class="previewer-dropzone">
+    <p id="previewer-status" role="status"></p>
+    <canvas id="previewer-canvas" width="256" height="128"></canvas>
+  </div>
+  <div class="previewer-io">
+    <div>
+      <label for="previewer-xml" data-i18n="previewerSpriteType">Sprite XML (&lt;spriteType&gt;)</label>
+      <textarea id="previewer-xml" rows="6" spellcheck="false"></textarea>
+      <p id="previewer-xml-status" role="status"></p>
+    </div>
+    <div>
+      <div class="previewer-diff-header">
+        <label for="previewer-diff" data-i18n="previewerColorDiff">Generated colorMapped XML</label>
+        <button id="previewer-apply-diff" type="button" data-i18n="previewerApplyToPreview" disabled>Apply to preview</button>
+        <button id="previewer-copy-diff" type="button" data-i18n="previewerCopyXml" disabled>Copy XML</button>
+      </div>
+      <textarea id="previewer-diff" rows="6" readonly spellcheck="false"></textarea>
+      <pre id="previewer-diff-diagnostics" role="status"></pre>
+    </div>
+  </div>
+</details></main>
 <script type="module" src="/src/content-gallery.ts"></script></body></html>

@@ -1,14 +1,18 @@
+using System.Globalization;
+using System.Text;
 using FreeTrain.Online.Content.Loader;
 
 namespace FreeTrain.Online.Plugins.Cli;
 
 public static class Program
 {
-    public static int Main(string[] args)
+    public static int Main(string[] args) => Run(args, Console.Out, Console.Error);
+
+    public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
     {
         if (args.Length == 0 || args[0] is "-h" or "--help")
         {
-            PrintUsage();
+            PrintUsage(stdout);
             return 0;
         }
 
@@ -16,56 +20,84 @@ public static class Program
         {
             return args[0] switch
             {
-                "check" => RunCheck(args[1..]),
-                "prepare" => RunPrepare(args[1..]),
-                _ => UnknownCommand(args[0])
+                "check" => RunCheck(args[1..], stdout, stderr),
+                "prepare" => RunPrepare(args[1..], stdout, stderr),
+                "color-diff" => RunColorDiff(args[1..], stdout, stderr),
+                "preview" => RunPreview(args[1..], stdout, stderr),
+                "gallery" => RunGallery(args[1..], stdout, stderr),
+                _ => UnknownCommand(args[0], stdout, stderr)
             };
         }
         catch (PluginLoadException ex)
         {
             foreach (var issue in ex.Issues)
-                Console.Error.WriteLine(issue);
+                stderr.WriteLine(issue);
             return 1;
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine("error: " + ex.Message);
+            stderr.WriteLine("error: " + ex.Message);
             return 1;
         }
     }
 
-    private static int RunCheck(string[] args)
+    private static int RunCheck(string[] args, TextWriter stdout, TextWriter stderr)
     {
         var dirs = new List<string>();
         string? coreDir = null;
+        string? galleryOut = null;
+        var season = "spring";
+        var night = false;
+        var zoom = 2;
+        var bg = PreviewBackground.Season;
+        var columns = 8;
+
         for (var i = 0; i < args.Length; i++)
         {
             if (args[i] == "--core-dir" && i + 1 < args.Length) coreDir = args[++i];
+            else if (args[i] == "--gallery" && i + 1 < args.Length) galleryOut = args[++i];
+            else if (args[i] == "--season" && i + 1 < args.Length) season = args[++i];
+            else if (args[i] == "--night") night = true;
+            else if (args[i] == "--zoom" && i + 1 < args.Length) zoom = ParseIntArg("--zoom", args[++i]);
+            else if (args[i] == "--bg" && i + 1 < args.Length) bg = PluginAuthoringTools.ParseBackground(args[++i]);
+            else if (args[i] == "--columns" && i + 1 < args.Length) columns = ParseIntArg("--columns", args[++i]);
+            else if (args[i].StartsWith("--", StringComparison.Ordinal)) throw new ArgumentException($"Unknown or incomplete option '{args[i]}'.");
             else dirs.Add(args[i]);
         }
         if (dirs.Count == 0)
         {
-            Console.Error.WriteLine("Usage: freetrain-plugins check <plugin-set-dir> [<plugin-set-dir>...] [--core-dir <dir>]");
+            stderr.WriteLine("Usage: freetrain-plugins check <plugin-set-dir> [<plugin-set-dir>...] [--core-dir <dir>] [--gallery <out-dir>]");
             return 2;
         }
 
         var result = PluginPackCompiler.CheckSets(dirs, coreDir);
         foreach (var w in result.Warnings)
-            Console.WriteLine(w);
+            stdout.WriteLine(w);
         foreach (var e in result.Errors)
-            Console.Error.WriteLine(e);
+            stderr.WriteLine(e);
 
         if (!result.Ok)
         {
-            Console.Error.WriteLine($"FAILED: {result.Errors.Length} error(s), {result.Warnings.Length} warning(s).");
+            stderr.WriteLine($"FAILED: {result.Errors.Length} error(s), {result.Warnings.Length} warning(s).");
             return 1;
         }
 
-        Console.WriteLine($"OK: {result.Sets.Length} set(s), {result.PluginCount} plugin(s), {result.ContributionCount} contribution(s), {result.Warnings.Length} warning(s).");
+        stdout.WriteLine($"OK: {result.Sets.Length} set(s), {result.PluginCount} plugin(s), {result.ContributionCount} contribution(s), {result.Warnings.Length} warning(s).");
+
+        if (galleryOut != null)
+        {
+            var gopt = new GalleryOptions(season, night, zoom, bg, columns);
+            for (var i = 0; i < dirs.Count; i++)
+            {
+                var target = dirs.Count == 1 ? galleryOut : Path.Combine(galleryOut, result.Sets[i].Id);
+                var exported = PluginAuthoringTools.ExportGallery(dirs[i], target, coreDir, gopt);
+                stdout.WriteLine($"Gallery: {exported.SetId} v{exported.Version} -> {exported.IndexHtmlPath} ({exported.Sheets.Length} plugin sheet(s))");
+            }
+        }
         return 0;
     }
 
-    private static int RunPrepare(string[] args)
+    private static int RunPrepare(string[] args, TextWriter stdout, TextWriter stderr)
     {
         string? setDir = null;
         string? outputDir = null;
@@ -81,30 +113,180 @@ public static class Program
         }
         if (setDir == null || outputDir == null)
         {
-            Console.Error.WriteLine("Usage: freetrain-plugins prepare <plugin-set-dir> --output <cache-dir> [--core-dir <dir>] [--readonly-cache <dir>]");
+            stderr.WriteLine("Usage: freetrain-plugins prepare <plugin-set-dir> --output <cache-dir> [--core-dir <dir>] [--readonly-cache <dir>]");
             return 2;
         }
 
         var summary = PluginPackCompiler.PrepareSet(setDir, outputDir, coreDir, readOnlyCache);
         foreach (var w in summary.Warnings)
-            Console.WriteLine(w);
-        Console.WriteLine($"Prepared {summary.Id} v{summary.Version} (key={summary.ContentKey}) -> {summary.CacheDirectory}");
+            stdout.WriteLine(w);
+        stdout.WriteLine($"Prepared {summary.Id} v{summary.Version} (key={summary.ContentKey}) -> {summary.CacheDirectory}");
         return 0;
     }
 
-    private static int UnknownCommand(string cmd)
+    private static int RunColorDiff(string[] args, TextWriter stdout, TextWriter stderr)
     {
-        Console.Error.WriteLine($"Unknown command '{cmd}'.");
-        PrintUsage();
+        string? basePath = null;
+        string? variantPath = null;
+        string? outputPath = null;
+        var mapsOnly = false;
+
+        for (var i = 0; i < args.Length; i++)
+        {
+            if (args[i] == "--maps-only") mapsOnly = true;
+            else if ((args[i] is "--output" or "-o") && i + 1 < args.Length) outputPath = args[++i];
+            else if (args[i].StartsWith("-", StringComparison.Ordinal)) throw new ArgumentException($"Unknown or incomplete option '{args[i]}'.");
+            else if (basePath == null) basePath = args[i];
+            else if (variantPath == null) variantPath = args[i];
+            else throw new ArgumentException($"Unexpected argument '{args[i]}'.");
+        }
+
+        if (basePath == null || variantPath == null)
+        {
+            stderr.WriteLine("Usage: freetrain-plugins color-diff <base-image> <variant-image> [--maps-only] [--output <file>]");
+            return 2;
+        }
+
+        var diff = PluginAuthoringTools.DiffColorFiles(basePath, variantPath);
+        foreach (var warning in diff.Warnings)
+            stderr.WriteLine("warning: " + warning);
+        foreach (var conflict in diff.Conflicts)
+            stderr.WriteLine("error: " + conflict);
+
+        var xml = diff.FormatXml(wrapInSpriteType: !mapsOnly);
+        if (outputPath != null)
+        {
+            var parent = Path.GetDirectoryName(Path.GetFullPath(outputPath));
+            if (!string.IsNullOrEmpty(parent)) Directory.CreateDirectory(parent);
+            File.WriteAllText(outputPath, xml, new UTF8Encoding(false));
+        }
+        else
+        {
+            stdout.Write(xml);
+        }
+
+        return diff.HasConflicts ? 1 : 0;
+    }
+
+    private static int RunPreview(string[] args, TextWriter stdout, TextWriter stderr)
+    {
+        string? inputPath = null;
+        string? outputPath = null;
+        var night = false;
+        var season = "spring";
+        var zoom = 1;
+        var bg = PreviewBackground.Transparent;
+        string? spriteTypeSpec = null;
+
+        for (var i = 0; i < args.Length; i++)
+        {
+            if ((args[i] is "--output" or "-o") && i + 1 < args.Length) outputPath = args[++i];
+            else if (args[i] == "--night") night = true;
+            else if (args[i] == "--season" && i + 1 < args.Length) season = args[++i];
+            else if (args[i] == "--zoom" && i + 1 < args.Length) zoom = ParseIntArg("--zoom", args[++i]);
+            else if (args[i] == "--bg" && i + 1 < args.Length) bg = PluginAuthoringTools.ParseBackground(args[++i]);
+            else if (args[i] == "--sprite-type" && i + 1 < args.Length) spriteTypeSpec = args[++i];
+            else if (args[i].StartsWith("-", StringComparison.Ordinal)) throw new ArgumentException($"Unknown or incomplete option '{args[i]}'.");
+            else if (inputPath == null) inputPath = args[i];
+            else throw new ArgumentException($"Unexpected argument '{args[i]}'.");
+        }
+
+        if (inputPath == null || outputPath == null)
+        {
+            stderr.WriteLine("Usage: freetrain-plugins preview <image> --output <out.png> [--night] [--season spring|summer|autumn|winter] [--zoom 1..32] [--bg transparent|season] [--sprite-type <xml-or-@file>]");
+            return 2;
+        }
+
+        SpriteEffect? effect = null;
+        if (spriteTypeSpec != null)
+        {
+            var xml = spriteTypeSpec.StartsWith('@')
+                ? File.ReadAllText(spriteTypeSpec[1..])
+                : spriteTypeSpec;
+            effect = PluginAuthoringTools.ParseSpriteTypeXml(xml);
+        }
+
+        var options = new PreviewOptions(night, season, zoom, bg, effect);
+        var png = PluginAuthoringTools.RenderPreviewFile(inputPath, outputPath, options);
+        stdout.WriteLine($"Preview written to {Path.GetFullPath(outputPath)} ({png.Length} bytes, {PluginAuthoringTools.NormalizeSeason(season)}/{(night ? "night" : "day")}, {zoom}x).");
+        return 0;
+    }
+
+    private static int RunGallery(string[] args, TextWriter stdout, TextWriter stderr)
+    {
+        string? setDir = null;
+        string? outputDir = null;
+        string? coreDir = null;
+        var season = "spring";
+        var night = false;
+        var zoom = 2;
+        var bg = PreviewBackground.Season;
+        var columns = 8;
+
+        for (var i = 0; i < args.Length; i++)
+        {
+            if ((args[i] is "--output" or "-o") && i + 1 < args.Length) outputDir = args[++i];
+            else if (args[i] == "--core-dir" && i + 1 < args.Length) coreDir = args[++i];
+            else if (args[i] == "--season" && i + 1 < args.Length) season = args[++i];
+            else if (args[i] == "--night") night = true;
+            else if (args[i] == "--zoom" && i + 1 < args.Length) zoom = ParseIntArg("--zoom", args[++i]);
+            else if (args[i] == "--bg" && i + 1 < args.Length) bg = PluginAuthoringTools.ParseBackground(args[++i]);
+            else if (args[i] == "--columns" && i + 1 < args.Length) columns = ParseIntArg("--columns", args[++i]);
+            else if (args[i].StartsWith("-", StringComparison.Ordinal)) throw new ArgumentException($"Unknown or incomplete option '{args[i]}'.");
+            else if (setDir == null) setDir = args[i];
+            else throw new ArgumentException($"Unexpected argument '{args[i]}'.");
+        }
+
+        if (setDir == null || outputDir == null)
+        {
+            stderr.WriteLine("Usage: freetrain-plugins gallery <plugin-set-dir> --output <out-dir> [--core-dir <dir>] [--season spring|summer|autumn|winter] [--night] [--zoom 1..8] [--bg transparent|season] [--columns <n>]");
+            return 2;
+        }
+
+        var result = PluginAuthoringTools.ExportGallery(
+            setDir,
+            outputDir,
+            coreDir,
+            new GalleryOptions(season, night, zoom, bg, columns));
+
+        foreach (var w in result.Warnings)
+            stdout.WriteLine(w);
+
+        var totalFrames = result.Sheets.Sum(s => s.FrameCount);
+        var totalInvalid = result.Sheets.Sum(s => s.InvalidCropCount);
+        stdout.WriteLine(
+            $"Gallery {result.SetId} v{result.Version}: {result.Sheets.Length} plugin(s), {totalFrames} frame(s), {totalInvalid} invalid crop(s) -> {result.IndexHtmlPath}");
+        return 0;
+    }
+
+    private static int ParseIntArg(string flag, string raw)
+    {
+        if (!int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
+            throw new ArgumentException($"Expected integer for {flag}, got '{raw}'.");
+        return value;
+    }
+
+    private static int UnknownCommand(string cmd, TextWriter stdout, TextWriter stderr)
+    {
+        stderr.WriteLine($"Unknown command '{cmd}'.");
+        PrintUsage(stdout);
         return 2;
     }
 
-    private static void PrintUsage()
+    private static void PrintUsage(TextWriter stdout)
     {
-        Console.WriteLine("freetrain-plugins — FreeTrain Online plugin set validator and pack builder");
-        Console.WriteLine();
-        Console.WriteLine("Commands:");
-        Console.WriteLine("  check <set-dir>... [--core-dir <dir>]               Validate plugin set(s) without starting a server");
-        Console.WriteLine("  prepare <set-dir> --output <cache-dir>              Build content-keyed prepared pack into cache");
+        stdout.WriteLine("freetrain-plugins — FreeTrain Online plugin set validator, pack builder, and art tools");
+        stdout.WriteLine();
+        stdout.WriteLine("Commands:");
+        stdout.WriteLine("  check <set-dir>... [--core-dir <dir>] [--gallery <out-dir>]");
+        stdout.WriteLine("      Validate plugin set(s) without starting a server (optionally emit contact sheets)");
+        stdout.WriteLine("  prepare <set-dir> --output <cache-dir> [--core-dir <dir>] [--readonly-cache <dir>]");
+        stdout.WriteLine("      Build content-keyed prepared pack into cache");
+        stdout.WriteLine("  color-diff <base-image> <variant-image> [--maps-only] [--output <file>]");
+        stdout.WriteLine("      Diff two same-size sprite sheets and emit <spriteType name=\"colorMapped\"> XML");
+        stdout.WriteLine("  preview <image> --output <out.png> [--night] [--season <name>] [--zoom 1..32] [--bg transparent|season] [--sprite-type <xml-or-@file>]");
+        stdout.WriteLine("      Render a standalone PNG preview with ExAV night, transparency, and spriteType effects");
+        stdout.WriteLine("  gallery <set-dir> --output <out-dir> [--core-dir <dir>] [--season <name>] [--night] [--zoom 1..8] [--bg transparent|season] [--columns <n>]");
+        stdout.WriteLine("      Export per-plugin sprite contact sheets and an offline index.html for visual review");
     }
 }

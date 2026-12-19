@@ -327,6 +327,18 @@ These include `GenericStructure` and road accessories. See
 # Validate a set without starting a game; runs the exact same C# loader as the server.
 dotnet run --project src/FreeTrain.Online.Plugins.Cli -- check /path/to/my-plugin-set
 
+# Validate and also write per-plugin sprite contact sheets + an offline index.html.
+dotnet run --project src/FreeTrain.Online.Plugins.Cli -- check /path/to/my-plugin-set --gallery /tmp/my-gallery
+
+# Export offline sprite contact sheets directly (optional --season, --night, --zoom, --bg).
+dotnet run --project src/FreeTrain.Online.Plugins.Cli -- gallery /path/to/my-plugin-set --output /tmp/my-gallery --season winter --night --zoom 2
+
+# Render a standalone PNG preview with ExAV night lighting, transparency, zoom, and <spriteType> XML.
+dotnet run --project src/FreeTrain.Online.Plugins.Cli -- preview sheet.png --output preview.png --night --season winter --zoom 2 --bg season --sprite-type '<spriteType name="colorMapped"><map from="255,0,0" to="0,128,255" /></spriteType>'
+
+# Derive <spriteType name="colorMapped"> mappings by diffing a base sheet and a recolored variant.
+dotnet run --project src/FreeTrain.Online.Plugins.Cli -- color-diff base.png variant.png
+
 # Pre-build a prepared pack into a cache directory (for deployment or offline tests).
 dotnet run --project src/FreeTrain.Online.Plugins.Cli -- prepare /path/to/my-plugin-set --output .cache/prepared-content
 
@@ -363,8 +375,12 @@ A crop rectangle that reaches outside its sheet is a warning, not an error.
 The affected frame is not drawn. The bundled ExAV content has 18 such crops,
 which are kept for parity, so fix any that `check` reports in new art.
 
-A future `--gallery` option should write every sprite of the set to contact
-sheets, so you can review the art without placing it in a world.
+Use `gallery` (or `check --gallery <out-dir>`) to write every sprite of a set
+to per-plugin contact sheets plus a static `index.html`, so you can review the
+art offline without placing it in a world. For ad-hoc checks before writing a
+manifest, use `preview` / `color-diff` on the command line or open the
+**Local sprite previewer & color diff** panel at `/content-gallery.html` in a
+running dev server.
 
 ## Content guidelines
 
