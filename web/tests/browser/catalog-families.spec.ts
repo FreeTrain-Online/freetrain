@@ -8,7 +8,6 @@ import { expect, test, type Page } from './fixtures.ts';
 import { canonicalState, chooseCatalog, chooseCatalogNode, openPanel, ready, openTask, expectTask } from './browser-helpers.ts';
 
 const texts = ['en', 'ja'].map(l => JSON.parse(readFileSync(`src/locales/${l}/app.json`, 'utf8')));
-const icons = JSON.parse(readFileSync('src/generated/speed-limit-icons.json', 'utf8'));
 test.use({ hasTouch: true, actionTimeout: 10_000 });
 const save = async (p: Page) => (await p.request.get('/api/saves/download')).body();
 async function empty(p: Page) {
@@ -23,9 +22,6 @@ const ids = {
 };
 // Category, its number of exact choices, the number of cards that carry art, and one localized title.
 const families = [
-  { id: 'platform', choices: 3, art: 3, title: 'platformWide' },
-  { id: 'passage', choices: 3, art: 3, title: 'passageGreen' },
-  { id: 'speed', choices: 3, art: 3, title: 'speedFast' },
   { id: 'pole', choices: 4, art: 4, title: 'poleSingle2' },
   { id: 'specialRail', choices: 4, art: 4, title: 'tunnelTask' },
   { id: 'road', choices: 3, art: 3, title: 'roadSyosei' },
@@ -73,15 +69,8 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
     await choose('specialRail', ids.tunnel); await expectTask(page, 'tunnel');
     await choose('pole', ids.single2); await expectTask(page, 'pole');
     await expect(page.getByTestId('catalog-selection')).toHaveText(`${t.poleType}: ${t.poleSingle2}`);
-    await choose('speed', icons.fast.id); await expectTask(page, 'speed');
-    await expect(page.getByTestId('catalog-selection')).toHaveText(`${t.speedValue}: ${t.speedFast}`);
     await choose('road', ids.syosei); await expect(tool(t.roadTask)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('catalog-selection')).toHaveText(`${t.roadStyle}: ${t.roadSyosei}`);
-    await choose('platform', 'wide', 6); await expect(page.getByRole('tab', { name: t.platformTab, exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByTestId('catalog-selection')).toHaveText(`${t.platformStyle}: ${t.platformWide} · ${t.platformDirection}: ${t.signalWest}`);
-    await expect(cat.locator('.catalog-active .catalog-preview')).toHaveAttribute('data-preview-id', 'system:fat-1');
-    await choose('passage', 'green'); await expect(page.getByRole('tab', { name: t.passageTab, exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByTestId('catalog-selection')).toHaveText(`${t.passageMaterial}: ${t.passageGreen}`);
     await choose('structure', ids.terrace); await expect(tool(t.terrainTool)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByLabel(t.terrainScope, { exact: true })).toHaveValue('terrace');
     await choose('structure', ids.stadium); await expectTask(page, 'stadium');
@@ -122,4 +111,20 @@ for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow t
     await assertExact(await save(page), initial, 'observer browsing preserves the save');
     expect(errors).toEqual([]);
   } finally { await context.close(); }
+});
+
+test('built in platform, passage and speed choices live in their task controls',async({page})=>{
+  await page.goto('/');await ready(page);
+  const t=texts[0];
+  await openTask(page,'speed');
+  await page.getByLabel(t.speedValue,{exact:true}).selectOption({label:t.speedFast});
+  await expect(page.getByLabel(t.speedValue,{exact:true})).toHaveValue(JSON.parse(readFileSync('src/generated/speed-limit-icons.json','utf8')).fast.id);
+  await openTask(page,'station');
+  await page.getByRole('tab',{name:t.platformTab,exact:true}).click();
+  await page.getByLabel(t.platformStyle,{exact:true}).selectOption('wide');
+  await page.getByLabel(t.platformDirection,{exact:true}).selectOption('6');
+  await expect(page.getByLabel(t.platformStyle,{exact:true})).toHaveValue('wide');
+  await page.getByRole('tab',{name:t.passageTab,exact:true}).click();
+  await page.getByLabel(t.passageMaterial,{exact:true}).selectOption('green');
+  await expect(page.getByLabel(t.passageMaterial,{exact:true})).toHaveValue('green');
 });

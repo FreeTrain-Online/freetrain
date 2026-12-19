@@ -112,6 +112,16 @@ def children(node, tag):
     return [c for c in node['children'] if c['tag'] == tag]
 
 
+def contribution_category_nodes(contribution, valid_ids, label):
+    declared = contribution.findall('category')
+    if not declared or len(list(contribution.iter('category'))) != len(declared):
+        raise ValueError('Missing direct category byid: ' + label)
+    for node in declared:
+        if set(node.attrib) - {'byid', 'hide'} or node.get('byid') not in valid_ids:
+            raise ValueError('Invalid category byid: ' + label)
+    return [xml_tree(node) for node in declared]
+
+
 def unique(rows, key, label):
     result = {}
     for row in rows:
@@ -544,6 +554,36 @@ def prepare(root=INPUT, original_root=ORIGINAL):
     pinned = {key: len(review[key]) for key in ('plugins', 'recipes')}
     review, original_files, original_records = load_original(review, original_root)
     files = dict(files, **original_files)
+    # Category membership is maintained in editable plugin.xml files. The
+    # reviewed declarations stay pinned; only this presentation metadata is
+    # overlaid, with strict IDs from the ExAV category tree.
+    category_ids = {row['id'] for row in json.loads(
+        (ROOT / 'web/src/generated/exav-category-tree.json').read_text())}
+    source_ids = {node.get('id') for node in ET.parse(
+        ROOT / 'attic/plugins/jp.co.tripod.chiname.lib.generic/CategoryTree.xml').iter('category')}
+    if category_ids != source_ids:
+        raise ValueError('Generated ExAV category tree differs from the source IDs')
+    category_ids.add('00')
+    category_types = {'commercial', 'varHeightBuilding', 'HalfVoxelStructure',
+                      'station', 'railStationary', 'railSignal', 'electricPole',
+                      'specialRail', 'road', 'DummyCar', 'land', 'specialStructure'}
+    categories = {}
+    for plugin in review['plugins']:
+        if plugin['scope'] != 'in-scope':
+            continue
+        manifest = ET.fromstring(files[plugin['path']])
+        for contribution in manifest.findall('contribution'):
+            if contribution.get('type') not in category_types:
+                continue
+            ident = contribution.get('id')
+            categories[ident] = contribution_category_nodes(contribution, category_ids, f'{plugin["id"]}/{ident}')
+    for row in review['recipes']:
+        if row['contributionType'] in category_types and row['scope'] == 'in-scope':
+            declared = categories.get(row['contributionId'])
+            if not declared:
+                raise ValueError('Missing category metadata: ' + row['contributionId'])
+            row['declaration']['children'] = [node for node in row['declaration']['children']
+                                              if node['tag'] != 'category'] + declared
     original_ids = set(ORIGINAL_PLUGINS)
     plugins = [p for p in review['plugins'] if p['scope'] == 'in-scope']
     order = plugin_order(plugins)

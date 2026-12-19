@@ -3,9 +3,10 @@
 	<title>Locomotive Sheds</title>
 	<author>477</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
-	
+
 	<contribution type="specialRail" id="{93481807-D998-46d7-B1BE-CB2B5D086D67}">
-		<class name="freetrain.world.rail.garage.TrainGarageContributionImpl" codebase="bin/FreeTrain.TrainGarage.dll" />
+		<class name="freetrain.world.rail.garage.TrainGarageContributionImpl" codebase="bin/FreeTrain.TrainGarage.dll" /><category byid="80"/>
+
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">

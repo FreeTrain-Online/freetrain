@@ -64,6 +64,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{1A428342-CD44-58E5-B589-6746C7BB3B60}">
     <name>Sedan (facing left)</name>
@@ -122,6 +123,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{843FA32C-40F7-5751-ACF9-CCB3EC406283}">
     <name>Sedan (facing right, other lane)</name>
@@ -180,6 +182,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{47BF70AE-6BF3-51DE-A157-2100A3C4A43B}">
     <name>Sedan (facing left, other lane)</name>
@@ -238,6 +241,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{BB815780-81F5-560C-B69D-A106683BE098}">
     <name>Kei car (facing right)</name>
@@ -296,6 +300,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{F3761CC5-7387-598E-9AC8-EEC98337FBC1}">
     <name>Kei car (facing left)</name>
@@ -354,6 +359,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{F4C89DC9-F0A2-5253-991F-53331CF76310}">
     <name>Kei car (facing right, other lane)</name>
@@ -412,6 +418,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{48E3C5F6-C83A-5497-AEDA-081CC11C28D9}">
     <name>Kei car (facing left, other lane)</name>
@@ -470,6 +477,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{A7A8B907-607C-5261-A3AA-2E27094E5994}">
     <name>Station wagon (facing right)</name>
@@ -528,6 +536,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{D1F80AC6-C15F-5294-8BEB-6CD420DF82B8}">
     <name>Station wagon (facing left)</name>
@@ -586,6 +595,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{002FDA1A-B70F-5E5E-970E-E4DFC8B0DC35}">
     <name>Station wagon (facing right, other lane)</name>
@@ -644,6 +654,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{E26D9EB8-914C-5B6A-AEC0-BD35D57C7414}">
     <name>Station wagon (facing left, other lane)</name>
@@ -702,6 +713,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{0A073655-7B46-5E1A-95EC-C0B698EC0ACB}">
     <name>Minivan (facing right)</name>
@@ -760,6 +772,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{AFE12D66-9B54-5791-AF62-70F52CF7CAA6}">
     <name>Minivan (facing left)</name>
@@ -818,6 +831,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{E7DD035F-8112-5939-857E-45C884B2289F}">
     <name>Minivan (facing right, other lane)</name>
@@ -876,6 +890,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{02A43C66-7871-5A06-8E1D-B9BB34CBFBC5}">
     <name>Minivan (facing left, other lane)</name>
@@ -934,6 +949,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{2B3759BF-0363-50AF-BBC9-AAE03420F741}">
     <name>Pickup truck (facing right)</name>
@@ -992,6 +1008,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{18E0EBE3-0FD2-50CB-9191-F51A7B225E8D}">
     <name>Pickup truck (facing left)</name>
@@ -1050,6 +1067,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{E1A815EF-E14B-502C-927A-E2A7DF5FD7D8}">
     <name>Pickup truck (facing right, other lane)</name>
@@ -1108,6 +1126,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{205F76BD-6450-569E-8F47-C23D7C7BF4E1}">
     <name>Pickup truck (facing left, other lane)</name>
@@ -1166,6 +1185,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{1144F1AC-D395-5E25-A30C-9384668CFDD3}">
     <name>Box truck (facing right)</name>
@@ -1224,6 +1244,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{E9188F8F-4118-5D10-9E10-3A7F0915FA54}">
     <name>Box truck (facing left)</name>
@@ -1282,6 +1303,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{946FC308-0438-53AC-ACDA-88702C37FD4F}">
     <name>Box truck (facing right, other lane)</name>
@@ -1340,6 +1362,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{7980CB06-0A75-5300-9EE8-BA2ABF1C7D27}">
     <name>Box truck (facing left, other lane)</name>
@@ -1398,6 +1421,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{C7582C4B-FD25-5B02-98B0-E77C1B919490}">
     <name>City bus (facing right)</name>
@@ -1456,6 +1480,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{8F8E24AB-5774-5EAE-BC1E-0FC825FAA967}">
     <name>City bus (facing left)</name>
@@ -1514,6 +1539,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{407B5C63-91EC-53E2-A61A-5E1BB97E7C2A}">
     <name>City bus (facing right, other lane)</name>
@@ -1572,6 +1598,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <contribution type="DummyCar" id="{5CB3C3E7-2194-524E-8434-53692630C72D}">
     <name>City bus (facing left, other lane)</name>
@@ -1630,6 +1657,7 @@
         </spriteType></colorVariation>
       </variations>
     </sprite>
+    <category byid="81"/>
   </contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">

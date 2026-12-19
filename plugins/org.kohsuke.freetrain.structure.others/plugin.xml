@@ -3,7 +3,7 @@
 	<title>Building Set</title>
 	<author>Sonota no Nanashi</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
-	
+
 	<contribution type="commercial" id="{B83A15E9-9284-4569-A1BF-266DF9B1560A}">
 		<name>Hokka Hokka Tei</name>
 		<price>2100000</price>
@@ -16,9 +16,10 @@
 		<sprite origin="0,0" offset="16">
 			<picture src="store_h.png" />
 		</sprite>
+		<category byid="401101"/>
 	</contribution>
-	
-	
+
+
 	<contribution type="commercial" id="{8CE18936-7C28-4a91-8B40-9CCED1F48968}">
 		<name>Luxury apartment building</name>
 		<price>400000000</price>
@@ -31,6 +32,7 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>220</base>
 		</population>
+		<category byid="010401"/>
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">

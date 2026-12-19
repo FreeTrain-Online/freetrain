@@ -51,6 +51,9 @@ function selectedTests(config: FullConfig): SelectedTest[] | undefined {
 }
 
 export default function setup(config: FullConfig) {
+  // Playwright also invokes global setup for --list. Discovery runs --list as
+  // a child process, so doing setup there would recursively launch discovery.
+  if (config.argv.includes('--list')) return;
   const started = performance.now();
   const phases: Record<string, number> = {};
   function timed<T>(name: string, action: () => T): T {

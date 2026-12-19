@@ -8,14 +8,14 @@ const equal=(a:unknown,b:unknown)=>assert(JSON.stringify(a)===JSON.stringify(b),
 const c=JSON.parse(await Deno.readTextFile(new URL('../public/content/bundled-v2/catalog.json',import.meta.url))) as RenderCatalog;
 const byHandler=(handler:string)=>c.renderRecipes.find(r=>r.handler===handler)!;
 Deno.test('catalog groups all 54 exact variants without merging plugins, heights or prices across locales',()=>{
-  const en=catalogItems('stationary','en'),ja=catalogItems('stationary','ja');
+  const en=catalogItems('stationary','en',c),ja=catalogItems('stationary','ja',c);
   equal(en.map(g=>g.variants.length),[8,8,8,8,6,12,2,1,1]);
   equal(en.map(g=>g.id),ja.map(g=>g.id));
   const ids=en.flatMap(g=>g.variants.map(v=>v.id));
   equal(ids,stationaryTypes.map(t=>t.id)); assert(new Set(ids).size===54);
   equal(en[0].title,'Brick pier'); equal(ja[0].title,'レンガ橋脚');
   assert(en[0].id!==en[6].id && en[0].title===en[6].title);
-  equal(catalogItems('signal','en').map(g=>g.variants.length),[1,1]);
+  equal(catalogItems('signal','en',c).map(g=>g.variants.length),[1,1]);
 });
 Deno.test('object provenance retains original XML plugin author/title and never guesses missing credits',()=>{
   equal(objectOrigin(c,'{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}'),{author:'川口耕介',plugin:'鉄道用信号機'});

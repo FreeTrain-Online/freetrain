@@ -3,7 +3,7 @@
 	<title>Building Set</title>
 	<author>Miha</author>
 	<homepage>http://www5.ocn.ne.jp/~mihata/</homepage>
-	
+
 	<contribution type="commercial" id="{551BB418-4604-4fca-88AC-5F71068FE04A}">
 		<name>Maxis Tower</name>
 		<price>240000000</price>
@@ -16,8 +16,9 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>250</base>
 		</population>
+		<category byid="010401"/>
 	</contribution>
-	
+
 	<contribution type="commercial" id="{8BC1629A-BD98-462c-985A-CCD03F1B8C22}">
 		<name>Hachioji Urban Renewal Building</name>
 		<price>272000000</price>
@@ -30,18 +31,19 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>250</base>
 		</population>
+		<category byid="010401"/>
 	</contribution>
-	
-	
-	
-	
-	
+
+
+
+
+
 	<contribution type="picture" id="{E70630D2-4649-4336-BBE8-842E0664326A}">
 		<picture src="mansyon.png" />
 	</contribution>
-	
+
 	<contribution type="varHeightBuilding" id="{C7536844-7CD0-49e0-8982-2819F5792B32}">
-		
+
 		<group>Apartment building (small)</group>
 		<price>25000000</price>
 		<size>1,1</size>
@@ -63,10 +65,11 @@
 				<picture ref="{E70630D2-4649-4336-BBE8-842E0664326A}" />
 			</bottom>
 		</pictures>
+		<category byid="010401"/>
 	</contribution>
-	
+
 	<contribution type="varHeightBuilding" id="{9716E5F8-E2CB-40f9-A9C8-5B599895F32D}">
-		
+
 		<group>Apartment building (small)</group>
 		<price>25000000</price>
 		<size>1,1</size>
@@ -88,10 +91,11 @@
 				<picture ref="{E70630D2-4649-4336-BBE8-842E0664326A}" />
 			</bottom>
 		</pictures>
+		<category byid="0104"/>
 	</contribution>
-	
+
 	<contribution type="varHeightBuilding" id="{74915C78-348C-4696-8C19-75B9098FB79C}">
-		
+
 		<group>Apartment building (small)</group>
 		<price>25000000</price>
 		<size>1,1</size>
@@ -113,10 +117,11 @@
 				<picture ref="{E70630D2-4649-4336-BBE8-842E0664326A}" />
 			</bottom>
 		</pictures>
+		<category byid="010401"/>
 	</contribution>
-	
+
 	<contribution type="varHeightBuilding" id="{9E4F3766-CC02-4854-89E9-9DAE9020CDBF}">
-		
+
 		<group>Apartment building (small)</group>
 		<price>25000000</price>
 		<size>1,1</size>
@@ -138,18 +143,19 @@
 				<picture ref="{E70630D2-4649-4336-BBE8-842E0664326A}" />
 			</bottom>
 		</pictures>
+		<category byid="0104"/>
 	</contribution>
-	
-	
-	
-	
-	
+
+
+
+
+
 	<contribution type="picture" id="{FF966461-7818-4BE7-BDBC-CC23A38B0B96}">
 		<picture src="mansyon2.png" />
 	</contribution>
-	
+
 	<contribution type="varHeightBuilding" id="{985CAC71-11BD-44b7-917E-D6D455CE0143}">
-		
+
 		<group>Apartment building (medium)</group>
 		<price>290000000</price>
 		<size>2,2</size>
@@ -171,10 +177,11 @@
 				<picture ref="{FF966461-7818-4BE7-BDBC-CC23A38B0B96}" />
 			</bottom>
 		</pictures>
+		<category byid="010401"/>
 	</contribution>
-	
+
 	<contribution type="varHeightBuilding" id="{4B6D764D-9DB3-490b-B969-CD2CC1B41893}">
-		
+
 		<group>Apartment building (medium)</group>
 		<price>290000000</price>
 		<size>2,2</size>
@@ -196,18 +203,19 @@
 				<picture ref="{FF966461-7818-4BE7-BDBC-CC23A38B0B96}" />
 			</bottom>
 		</pictures>
+		<category byid="0104"/>
 	</contribution>
-	
-	
-	
-	
-	
+
+
+
+
+
 	<contribution type="picture" id="{EBCCE888-BCC7-4C65-8AEF-A6521C616DBD}">
 		<picture src="mansyon3.png" />
 	</contribution>
-	
+
 	<contribution type="varHeightBuilding" id="{712E0D9A-1A79-4fd5-A1A5-B08B3336F047}">
-		
+
 		<group>Apartment building (large)</group>
 		<price>620000000</price>
 		<minHeight>2</minHeight>
@@ -229,14 +237,15 @@
 				<picture ref="{EBCCE888-BCC7-4C65-8AEF-A6521C616DBD}" />
 			</bottom>
 		</pictures>
+		<category byid="010401"/>
 	</contribution>
-	
-	
-	
-	
-	
+
+
+
+
+
 	<contribution type="varHeightBuilding" id="{C1BFC436-71D9-48ab-B43B-9F56D2D0777E}">
-		
+
 		<group>Apartment building (large)</group>
 		<price>620000000</price>
 		<minHeight>2</minHeight>
@@ -258,9 +267,10 @@
 				<picture ref="{EBCCE888-BCC7-4C65-8AEF-A6521C616DBD}" />
 			</bottom>
 		</pictures>
+		<category byid="0104"/>
 	</contribution>
-	
-	
+
+
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Building Set">建物セット</text>

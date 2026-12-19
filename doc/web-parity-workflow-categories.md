@@ -1,5 +1,14 @@
 # P9-11 category tree and generic navigation — 8 December 2026
 
+**19 December update:** The live catalog now lists plugin objects under populated
+ExAV category IDs declared with `<category byid="…"/>` in maintained plugin XML.
+The broad ExAV categories are the tree's top level; narrower types descend from
+them and gather matching plugin contributions across construction tools. All
+visible levels select filters; a final **By tool** branch keeps direct access to
+each tool's full catalog. Empty branches are hidden. Built in platform,
+passage and speed choices moved to their task controls. The original P9-11
+design and source analysis below remain as the delivery record for that earlier slice.
+
 **Delivered at bundled browser/portable scope.** ExAV's 建物類別一覧 window (`CategoryTreeWnd`) is now
 the Building catalog's **Category** tree. It replaces the catalog's flat Category list and P7-12's
 City buildings source-group and subgroup lists. The tree covers:

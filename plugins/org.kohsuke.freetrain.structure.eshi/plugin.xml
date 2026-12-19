@@ -3,7 +3,7 @@
 	<title>Building Set</title>
 	<author>Eshiminarai</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
-	
+
 	<contribution type="commercial" id="{DD1224B9-2F1A-4c25-9E65-4E604F3342C7}">
 		<group>Yoshinoya</group>
 		<price>2500000</price>
@@ -16,8 +16,9 @@
 			<class name="freetrain.contributions.population.RestaurantPopulation" />
 			<base>35</base>
 		</population>
+		<category byid="401101"/>
 	</contribution>
-	
+
 	<contribution type="commercial" id="{19F42929-9606-4cfb-A2F0-EFE323487DC6}">
 		<group>Yoshinoya</group>
 		<price>4000000</price>
@@ -30,9 +31,10 @@
 			<class name="freetrain.contributions.population.RestaurantPopulation" />
 			<base>70</base>
 		</population>
+		<category byid="401101"/>
 	</contribution>
-	
-	
+
+
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Building Set">建物セット</text>

@@ -1,5 +1,28 @@
 # Building catalog — 15 November 2026
 
+## Category tree update — 19 December 2026
+
+The catalog lists plugin backed objects only. Each selectable contribution has
+one or more direct `<category byid="…"/>` children in its maintained `plugin.xml`.
+IDs must exist in ExAV's `CategoryTree.xml`; names and source `<group>` text are
+never used to infer membership. For example:
+
+```xml
+<contribution type="commercial" id="…">
+  <category byid="101002"/>
+</contribution>
+```
+
+The tree starts with populated ExAV building types such as Housing, Stores and
+Rail Accessories. Narrower types appear beneath them. Selecting any level shows
+matching contributions across plugin object families, and selecting a card opens
+its construction tool. A final **By tool** branch provides direct access to all
+contributions of one construction tool. Empty branches are hidden, and category IDs remain stable
+across English and Japanese. Search updates counts; **Show all** keeps populated
+branches with no current search matches.
+Platform style, passage material and speed limit value are built in choices on
+their task controls, outside the building catalog.
+
 The catalog categories are **City buildings** (129 definitions in 50 cards),
 **Signals** (two contributions), **Railway accessories** (54 stationary
 contributions), and **Stations** (35 authored building variants). City buildings

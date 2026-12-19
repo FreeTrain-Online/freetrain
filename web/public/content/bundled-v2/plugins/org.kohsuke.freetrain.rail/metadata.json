@@ -107,6 +107,14 @@
             },
             "text": "",
             "children": []
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "80"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -155,6 +163,14 @@
             },
             "text": "",
             "children": []
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "80"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -200,6 +216,14 @@
             "tag": "class",
             "attributes": {
               "name": "freetrain.world.rail.TunnelRailContributionImpl"
+            },
+            "text": "",
+            "children": []
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "80"
             },
             "text": "",
             "children": []

@@ -242,7 +242,7 @@
     {/if}
     {#if infrastructure==='speed'}
       <label>{text.speedSection}<select aria-label={text.speedSection} bind:value={speedSlope} disabled={view.pending} onchange={()=>{cancelDraft();}}><option value={false}>{text.speedFlat}</option><option value={true}>{text.speedSlope}</option></select></label>
-      {#if action==='lay'}<p data-testid="catalog-selection">{text.speedValue}: {text[speedType.label]}</p><button type="button" disabled={view.pending} onclick={()=>oncatalog('speed')}>{text.chooseFromCatalog}</button><ObjectProvenance id={speedType.id} locale={view.locale}/>{/if}
+      {#if action==='lay'}<label>{text.speedValue}<select aria-label={text.speedValue} value={speedType.id} disabled={view.pending} onchange={event=>model.selectCatalogItem('speed',event.currentTarget.value)}>{#each speedTypes as option}<option value={option.id}>{text[option.label]}</option>{/each}</select></label>{/if}
       {#if speedSlope}<label>{text.slopeDirection}<select aria-label={text.slopeDirection} bind:value={speedClimb} disabled={view.pending} onchange={edit}>{#each signalDirections as d}<option value={d.value}>{text[d.label]}</option>{/each}</select></label>{/if}
       <p data-testid="speed-membership">{text.speedMembership}: {result ? result.cells.map(c=>`${c.position.x}, ${c.position.y}, ${c.position.z}: ${speedNames(c.position)}`).join(' · ') : text.speedMembershipHint}</p>
     {/if}

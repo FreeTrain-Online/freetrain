@@ -3,17 +3,20 @@
 	<title>Railway Bridges and Tunnels</title>
 	<author>477</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
-	
+
 	<contribution type="specialRail" id="{874B8BFD-1EF4-4828-9C5A-D0EA1049D28D}">
-		<class name="freetrain.world.rail.BridgeRailContributionImpl" />
+		<class name="freetrain.world.rail.BridgeRailContributionImpl" /><category byid="80"/>
+
 	</contribution>
-	
+
 	<contribution type="specialRail" id="{7FD493FF-D6A7-4a13-A471-FB737641D8A0}">
-		<class name="freetrain.world.rail.StealSupportedRailContributionImpl" />
+		<class name="freetrain.world.rail.StealSupportedRailContributionImpl" /><category byid="80"/>
+
 	</contribution>
-	
+
 	<contribution type="specialRail" id="{3E66FC7A-2B58-4182-8A8E-2D5A01BE78E5}">
-		<class name="freetrain.world.rail.TunnelRailContributionImpl" />
+		<class name="freetrain.world.rail.TunnelRailContributionImpl" /><category byid="80"/>
+
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">

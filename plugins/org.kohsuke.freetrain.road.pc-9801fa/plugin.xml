@@ -3,7 +3,7 @@
 	<title>Roads</title>
 	<author>PC-9801FA</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
-	
+
 	<contribution type="road" id="{8DB8AF0F-B615-4BC1-8160-9706FDF6FB6B}">
 		<class name="freetrain.contributions.road.A3RoadContribution" />
 		<style name="street" sidewalk="shoulder" lanes="2" />
@@ -12,6 +12,7 @@
 		<picture src="a3road_d.png">
 			<override when="night" src="a3road_n.png" />
 		</picture>
+		<category byid="81"/>
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">

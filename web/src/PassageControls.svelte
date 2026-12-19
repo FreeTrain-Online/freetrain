@@ -13,7 +13,7 @@
  let {model,view,picked,onpreview,onpick,onframe,oncatalog,level=$bindable(2),heightCut,onreveal}:{oncatalog:(category:CatalogCategory)=>void;model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:PassagePreview)=>void;onpick:()=>void;onframe:(p:Position[])=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
  const text=$derived(messages[view.locale]);
  let action=$state<'place'|'remove'>('place');
- // P9-10: StationPassagewayController typeCombo is the catalog's choice.
+ // StationPassagewayController typeCombo is a built in task choice.
  const materialEntry=$derived(passageMaterials.find(m=>m.id===view.catalogSelections.passage)??passageMaterials[0]);
  const material=$derived(materialEntry.id as PassageQuery['material']);
  let part=$state<'passage'|'stairs'>('passage');
@@ -71,8 +71,7 @@
  <fieldset disabled={blocked}>
  <label>{text.passagePart}<select aria-label={text.passagePart} bind:value={part} onchange={edit}><option value="passage">{text.passageType}</option><option value="stairs">{text.stairType}</option></select></label>
  <label>{part==='stairs'?text.stairAction:text.passageAction}<select aria-label={part==='stairs'?text.stairAction:text.passageAction} bind:value={action} onchange={edit}><option value="place">{text.stationaryPlace}</option><option value="remove">{text.railRemove}</option></select></label>
- <p data-testid="catalog-selection">{part==='stairs'?text.stairMaterial:text.passageMaterial}: {text[materialEntry.label]}</p>
- <button type="button" onclick={()=>oncatalog('passage')}>{text.chooseFromCatalog}</button>
+ <label>{part==='stairs'?text.stairMaterial:text.passageMaterial}<select aria-label={part==='stairs'?text.stairMaterial:text.passageMaterial} value={material} onchange={event=>model.selectCatalogItem('passage',event.currentTarget.value)}>{#each passageMaterials as option}<option value={option.id}>{text[option.label]}</option>{/each}</select></label>
  <div class="form-actions">
  {#if coordinateFields}<label>{part==='stairs'?text.stairX:text.passageStartX}<input type="number" step="1" bind:value={x} oninput={edit}/></label>
  <label>{part==='stairs'?text.stairY:text.passageStartY}<input type="number" step="1" bind:value={y} oninput={edit}/></label>

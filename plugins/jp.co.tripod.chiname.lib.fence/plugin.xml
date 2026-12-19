@@ -3,13 +3,13 @@
 	<title>Fences</title>
 	<author>C477@2-ryome</author>
 	<homepage>http://www.rocket.ne.jp/~nao/</homepage>	
-		
+
 	<contribution type="contribution" id="{29DD61E1-B0FD-41D8-C477-4EA0506614A8}">
 		<name>fence</name>
 		<class name="freetrain.framework.plugin.FixedClassContributionFactory" />
 		<implementation name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
 	</contribution>
-	
+
 	<contribution type="picture" id="{01E8916B-4691-4618-C477-92F80E6AE3EF}">
 		<picture src="fence.remover.png">
 		</picture>
@@ -71,8 +71,8 @@
 			<override when="winter" src="wall1trees.WIN.png" />
 		</picture>
 	</contribution>
-		
-	
+
+
 	<contribution type="land" id="{1CEA6341-70DA-4C06-C477-D67403CBD03E}">
 		<group>柵</group>
 		<name>削除</name>
@@ -85,8 +85,9 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
-	
+
 
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-0">
 		<group>柵</group>
@@ -100,6 +101,7 @@
 			<left_front>96,0</left_front>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
 
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-1a">
@@ -107,7 +109,7 @@
 		<name>柵</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
-		
+
 	<spriteType name="hueTransform">
 		<map from="*,0,0" to="255,255,255" />
 	</spriteType>	
@@ -119,13 +121,14 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-1b">
 		<group>柵</group>
 		<name>柵</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
-		
+
 	<spriteType name="hueTransform">
 		<map from="*,0,0" to="64,64,64" />
 	</spriteType>	
@@ -137,6 +140,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-2">
 		<group>柵</group>
@@ -150,13 +154,14 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-3">
 		<group>柵</group>
 		<name>柵付き塀</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
-		
+
 	<spriteType name="hueTransform">
 		<map from="*,0,0" to="64,64,64" />
 	</spriteType>	
@@ -168,13 +173,14 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-4">
 		<group>柵</group>
 		<name>生垣(低)</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
-		
+
 	<spriteType name="hueTransform">
 		<map from="*,0,0" to="64,64,64" />
 	</spriteType>	
@@ -186,13 +192,14 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-5">
 		<group>柵</group>
 		<name>生垣(高)</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
-		
+
 	<spriteType name="hueTransform">
 		<map from="*,0,0" to="64,64,64" />
 	</spriteType>	
@@ -204,13 +211,14 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-6a">
 		<group>柵</group>
 		<name>コンクリ塀</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
-		
+
 	<spriteType name="hueTransform">
 		<map from="*,0,0" to="255,255,255" />
 	</spriteType>	
@@ -222,13 +230,14 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-6b">
 		<group>柵</group>
 		<name>ブロック塀</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
-		
+
 	<spriteType name="hueTransform">
 		<map from="*,0,0" to="208,198,174" />
 	</spriteType>
@@ -240,6 +249,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-7">
 		<group>柵</group>
@@ -253,6 +263,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8">
 		<group>柵</group>
@@ -266,6 +277,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8a">
 		<group>柵</group>
@@ -279,6 +291,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8b">
 		<group>柵</group>
@@ -292,13 +305,14 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8c">
 		<group>柵</group>
 		<name>植込+コンクリ塀</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
-		
+
 	<spriteType name="hueTransform">
 		<map from="*,0,0" to="255,255,255" />
 	</spriteType>	
@@ -310,13 +324,14 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8c2">
 		<group>柵</group>
 		<name>植込+ブロック塀</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
-		
+
 	<spriteType name="hueTransform">
 		<map from="*,0,0" to="208,198,174" />
 	</spriteType>
@@ -328,6 +343,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8d">
 		<group>柵</group>
@@ -341,6 +357,7 @@
 			<right_back>96,0</right_back>
 		</picture>
 		<price>1</price>
+		<category byid="82"/>
 	</contribution>
 
   <localizations schemaVersion="1" sourceLocale="en">

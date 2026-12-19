@@ -16,7 +16,7 @@
  let {model,view,picked,removeTarget,onpreview,onpick,onframe,oncatalog,level=$bindable(1),heightCut,onreveal}:{oncatalog:(category:CatalogCategory)=>void;model:ShellModel;view:ShellState;picked?:Position;removeTarget?:Position;onpreview:(p?:PlatformPreview)=>void;onpick:()=>void;onframe:(positions:Position[])=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
  const text=$derived(messages[view.locale]);
  let action=$state<'place'|'remove'>('place'),length=$state(4),secondLane=$state(false);
- // P9-10: the platform style and direction are the catalog's choices (PlatformController radios and direction pictures).
+ // Platform styles and directions are built in, so they live on this task.
  const style=$derived(platformStyles.find(s=>s.id===view.catalogSelections.platform)??platformStyles[0]);
  const roof=$derived(style.roof),wide=$derived(style.wide),direction=$derived(view.platformDirection as Heading);
  let x=$state(0),y=$state(0),autoLevel=$state(true);
@@ -78,8 +78,8 @@
  <fieldset disabled={view.pending}>
  <label>{text.platformAction}<select aria-label={text.platformAction} bind:value={action} onchange={edit}><option value="place">{text.stationaryPlace}</option><option value="remove">{text.railRemove}</option></select></label>
  {#if action==='place'}
- <p data-testid="catalog-selection">{text.platformStyle}: {text[style.label]} · {text.platformDirection}: {text[signalDirections.find(d=>d.value===direction)!.label]}</p>
- <button type="button" onclick={()=>oncatalog('platform')}>{text.chooseFromCatalog}</button>
+ <label>{text.platformStyle}<select aria-label={text.platformStyle} value={style.id} onchange={event=>model.selectCatalogItem('platform',event.currentTarget.value)}>{#each platformStyles as option}<option value={option.id}>{text[option.label]}</option>{/each}</select></label>
+ <label>{text.platformDirection}<select aria-label={text.platformDirection} value={direction} onchange={event=>model.selectCatalogItem('platform',style.id,Number(event.currentTarget.value) as typeof view.platformDirection)}>{#each signalDirections as option}<option value={option.value}>{text[option.label]}</option>{/each}</select></label>
  {#if wide}<label class="automatic"><input type="checkbox" bind:checked={secondLane} onchange={edit}/>{text.platformSecondLane}</label>{/if}
  <label>{text.platformLength}<input aria-label={text.platformLength} type="number" min="1" max="100" step="1" bind:value={length} oninput={edit}/></label>
  <p>{text.stationUpkeep}: ¥{(180000n*BigInt(Number.isSafeInteger(length)?length:0)).toLocaleString(view.locale)}</p>

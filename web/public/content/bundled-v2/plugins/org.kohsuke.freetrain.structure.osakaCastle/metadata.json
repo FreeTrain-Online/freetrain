@@ -182,6 +182,14 @@
             "attributes": {},
             "text": "",
             "children": []
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "5901"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -274,6 +282,14 @@
           {
             "tag": "computerCannotBuild",
             "attributes": {},
+            "text": "",
+            "children": []
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "5901"
+            },
             "text": "",
             "children": []
           }

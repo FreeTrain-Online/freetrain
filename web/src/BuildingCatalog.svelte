@@ -1,6 +1,6 @@
 <script lang="ts">
   import { messages, type Locale } from './lib/localization.ts';
-  import { catalogCategories, catalogItems, catalogTree, catalogNodeId, catalogVariantFilter, prunedCatalogTree, inCatalogFilter, visibleCatalogItems, signalDirections, roadPreviewPatterns, type SignalDirection, type CatalogCategory, type CatalogFilter, type CatalogItem } from './lib/building-catalog.ts';
+  import { catalogCategories, catalogBrowsableCategories, catalogItems, catalogTree, catalogNodePath, catalogVariantFilter, prunedCatalogTree, allCatalogFilter, visibleCatalogItems, signalDirections, roadPreviewPatterns, type SignalDirection, type CatalogCategory, type CatalogFilter, type CatalogItem } from './lib/building-catalog.ts';
   import { bundledCatalog } from './lib/bundled-catalog.ts';
   import {cityCatalogChoice,fixedCityDefinitions,type CityCatalogChoice} from './lib/fixed-city-edit.ts';
   import CatalogPreview from './CatalogPreview.svelte';
@@ -17,14 +17,19 @@
   $effect(() => { let active = true; void bundledCatalog().then(value => { if (active) content = value; }); return () => { active = false; }; });
   const itemsByCategory = $derived(Object.fromEntries(catalogCategories.map(c => [c.id, catalogItems(c.id, locale, content, { cityChoices, platformDirection })])) as Record<CatalogCategory, CatalogItem[]>);
   const items = $derived(itemsByCategory[category]);
-  const filter = $derived(filters[category]);
-  const visible = $derived(visibleCatalogItems(items, filter, queries[category], locale));
-  // P9-11: the category tree, its selected node (category and source group) and
-  // the node holding the current choice, which the tree marks and reveals.
-  const tree = $derived(catalogTree(locale, c => itemsByCategory[c], queries));
-  const selectedNode = $derived(catalogNodeId(category, filter));
+  // The taxonomy spans construction tools. A broad node collects matching cards
+  // from every plugin family; each card still activates its own tool.
+  const tree = $derived(catalogTree(locale, c => itemsByCategory[c],
+    Object.fromEntries(catalogCategories.map(c => [c.id, queries[category]]))));
   const chosenVariant = $derived(items.flatMap(i => i.variants).find(v => v.id === selections[category]));
-  const currentNode = $derived(chosenVariant ? catalogNodeId(category, catalogVariantFilter(chosenVariant, tree, category)) : catalogNodeId(category));
+  const currentNode = $derived(chosenVariant ? catalogVariantFilter(chosenVariant, tree, category).group : tree[0]?.id);
+  let browsedNode = $state<string>();
+  const selectedNode = $derived(browsedNode && catalogNodePath(tree,browsedNode).length ? browsedNode : currentNode ?? '');
+  const selectedEntry = $derived(catalogNodePath(tree,selectedNode).at(-1));
+  const selectedFilter = $derived(selectedEntry?.filter ?? allCatalogFilter);
+  const visible = $derived(catalogBrowsableCategories.filter(({id}) => !selectedEntry?.category || selectedEntry.category===id).flatMap(({id}) =>
+    visibleCatalogItems(itemsByCategory[id],selectedFilter,queries[category],locale).map(item => ({category:id,item}))));
+  const total = $derived(catalogBrowsableCategories.filter(({id}) => !selectedEntry?.category || selectedEntry.category===id).reduce((sum,{id}) => sum + visibleCatalogItems(itemsByCategory[id],selectedFilter,'',locale).length,0));
   const shownTree = $derived(prunedCatalogTree(tree, showAll, selectedNode));
   let catalogTreeView = $state<ReturnType<typeof CatalogTree>>();
   export function focusTree() { return catalogTreeView?.focusSelected(); }
@@ -37,10 +42,10 @@
     const variant = chosenVariant;
     if (!reveal || reveal === revealed || !variant) return;
     revealed = reveal;
-    untrack(() => { if (!inCatalogFilter(variant, filter)) onfilter(category, '*', '*'); });
+    untrack(() => { browsedNode = category; });
   });
   // Directions offered inline by a card (signals, platforms and half-voxel fronts).
-  const directionOf = (active: boolean) => category === 'platform' ? platformDirection : active ? signalDirection : 0;
+  const directionOf = (cardCategory: CatalogCategory, active: boolean) => cardCategory === 'platform' ? platformDirection : active ? signalDirection : 0;
   const halfSides = ['back', 'fore'] as const;
 </script>
 <!-- P9-11: on a phone, an open category tree expands the sheet. -->
@@ -54,32 +59,34 @@
   </div>
   <div class="catalog-filters">
     <CatalogTree bind:this={catalogTreeView} bind:open={treeOpen} {locale} tree={shownTree} selected={selectedNode} current={currentNode} {showAll} {pending}
-      onshowall={value => onshowall?.(value)} onselect={node => { if (node.category) { oncategory(node.category); onfilter(node.category, node.filter!.group, node.filter!.subgroup); } }}/>
-    <label class="field">{text.catalogSearch}<input type="search" value={queries[category]} oninput={event=>onquery(category,event.currentTarget.value)}/></label>
+      onshowall={value => onshowall?.(value)} onselect={node => { browsedNode = node.id; if(node.category) oncategory(node.category); }}/>
+    <label class="field">{text.catalogSearch}<input type="search" value={queries[category]} oninput={event=>{ for(const {id} of selectedEntry?.category ? [{id:selectedEntry.category}] : catalogBrowsableCategories) onquery(id,event.currentTarget.value); }}/></label>
     {#if category==='city'}
     <!-- MultiSelectorController cbRandDesign (ランダム). -->
     <label class="catalog-random" title={text.catalogRandomDesignHelp}><input type="checkbox" checked={randomDesign} disabled={pending} onchange={event=>onrandomdesign?.(event.currentTarget.checked)}/>{text.catalogRandomDesign}</label>
     {/if}
   </div>
-  <p class="catalog-count" role="status">{text.catalogResults.replace('{count}', visible.length.toLocaleString(locale)).replace('{total}', items.length.toLocaleString(locale))}</p>
+  <p class="catalog-count" role="status">{text.catalogResults.replace('{count}', visible.length.toLocaleString(locale)).replace('{total}', total.toLocaleString(locale))}</p>
   <div id="catalog-content" class="catalog-content">
     <ul class="catalog" aria-label={text.buildings}>
-      {#each visible as item (item.id)}
-        {@const active = item.variants.some(variant => variant.id === selections[category])}
-        {@const chosen = item.variants.find(variant => variant.id === selections[category]) ?? item.variants[0]}
-        {@const half = category === 'city' ? fixedCityDefinitions.find(d => d.reference.recipeId === chosen.id && d.kind === 'half') : undefined}
-        {@const choice = category === 'city' ? cityCatalogChoice(chosen.id, cityChoices) : undefined}
-        {@const random = category === 'city' && randomDesign && item.variants.length > 1}
+      {#each visible as entry (`${entry.category}:${entry.item.id}`)}
+        {@const item = entry.item}
+        {@const cardCategory = entry.category}
+        {@const active = item.variants.some(variant => variant.id === selections[cardCategory])}
+        {@const chosen = item.variants.find(variant => variant.id === selections[cardCategory]) ?? item.variants[0]}
+        {@const half = cardCategory === 'city' ? fixedCityDefinitions.find(d => d.reference.recipeId === chosen.id && d.kind === 'half') : undefined}
+        {@const choice = cardCategory === 'city' ? cityCatalogChoice(chosen.id, cityChoices) : undefined}
+        {@const random = cardCategory === 'city' && randomDesign && item.variants.length > 1}
         <li class="catalog-item" class:catalog-active={active} data-variant={chosen.id}>
-          <button class="catalog-item-main" aria-label={item.variants.length === 1 ? chosen.title : item.title} aria-pressed={active} data-catalog-variant={item.variants.length === 1 ? chosen.id : undefined} disabled={pending} onclick={() => random ? onrandomize?.(item.variants.map(v => v.id)) : onselect(category, chosen.id)}>
-            {#if chosen.previewId !== null}<CatalogPreview id={chosen.previewId ?? chosen.id} {choice} direction={category === 'signal' ? directionOf(active) : undefined} roadPattern={category === 'road' ? roadPattern : undefined} unavailable={text.catalogPreviewUnavailable}/>{/if}
+          <button class="catalog-item-main" aria-label={item.variants.length === 1 ? chosen.title : item.title} aria-pressed={active} data-catalog-variant={item.variants.length === 1 ? chosen.id : undefined} disabled={pending} onclick={() => random ? onrandomize?.(item.variants.map(v => v.id)) : onselect(cardCategory, chosen.id)}>
+            {#if chosen.previewId !== null}<CatalogPreview id={chosen.previewId ?? chosen.id} {choice} direction={cardCategory === 'signal' ? directionOf(cardCategory,active) : undefined} roadPattern={cardCategory === 'road' ? roadPattern : undefined} unavailable={text.catalogPreviewUnavailable}/>{/if}
             <span><strong>{item.variants.length === 1 ? chosen.title : item.title}</strong><small>{chosen.detail}</small>{#if chosen.price !== undefined}<small>{text.price}: ¥{chosen.price.toLocaleString(locale)}</small>{/if}</span>
           </button>
           {#if item.variants.length > 1}
             <div class="catalog-options" role="group" aria-label={`${item.title} · ${text.catalogVariants}`}>
               <div class="catalog-option-buttons">
                 {#each item.variants as variant (variant.id)}
-                  <button aria-label={variant.title} title={`${variant.title} · ${variant.detail}`} aria-pressed={active && chosen.id === variant.id} data-catalog-variant={variant.id} disabled={pending} onclick={() => onselect(category, variant.id)}>{variant.label}</button>
+                  <button aria-label={variant.title} title={`${variant.title} · ${variant.detail}`} aria-pressed={active && chosen.id === variant.id} data-catalog-variant={variant.id} disabled={pending} onclick={() => onselect(cardCategory, variant.id)}>{variant.label}</button>
                 {/each}
               </div>
             </div>
@@ -93,7 +100,7 @@
                     // Keep a front direction the chosen side supports (halfvoxel ControllerForm).
                     const fits = (d: number) => half.halfVariants.some(v => v.side === (side === 'fore' ? 1 : 0) && v.direction === d && v.color === choice.color);
                     const direction = fits(choice.direction) ? choice.direction : (signalDirections.find(d => fits(d.value))?.value ?? choice.direction);
-                    oncitychoice?.(chosen.id, { side, direction }); onselect(category, chosen.id);
+                    oncitychoice?.(chosen.id, { side, direction }); onselect(cardCategory, chosen.id);
                   }}>{text[side === 'fore' ? 'cityHalfFore' : 'cityHalfBack']}</button>
                 {/each}
               </div>
@@ -102,22 +109,22 @@
               <span class="hint">{text.cityHalfDirection}</span>
               <div class="catalog-option-buttons">
                 {#each signalDirections.filter(d => half.halfVariants.some(v => v.direction === d.value && v.side === (choice.side === 'fore' ? 1 : 0) && v.color === choice.color)) as direction}
-                  <button aria-pressed={active && choice.direction === direction.value} disabled={pending} onclick={() => onselect(category, chosen.id, direction.value)}>{text[direction.label]}</button>
+                  <button aria-pressed={active && choice.direction === direction.value} disabled={pending} onclick={() => onselect(cardCategory, chosen.id, direction.value)}>{text[direction.label]}</button>
                 {/each}
               </div>
             </div>
           {/if}
-          {#if category === 'signal' || category === 'platform'}
-            <div class="catalog-options" role="group" aria-label={`${item.title} · ${text[category === 'signal' ? 'signalDirection' : 'platformDirection']}`}>
-              <span class="hint">{text[category === 'signal' ? 'signalDirection' : 'platformDirection']}</span>
+          {#if cardCategory === 'signal' || cardCategory === 'platform'}
+            <div class="catalog-options" role="group" aria-label={`${item.title} · ${text[cardCategory === 'signal' ? 'signalDirection' : 'platformDirection']}`}>
+              <span class="hint">{text[cardCategory === 'signal' ? 'signalDirection' : 'platformDirection']}</span>
               <div class="catalog-option-buttons">
                 {#each signalDirections as direction}
-                  <button aria-pressed={active && directionOf(active) === direction.value} disabled={pending} onclick={() => onselect(category, chosen.id, direction.value)}>{text[direction.label]}</button>
+                  <button aria-pressed={active && directionOf(cardCategory,active) === direction.value} disabled={pending} onclick={() => onselect(cardCategory, chosen.id, direction.value)}>{text[direction.label]}</button>
                 {/each}
               </div>
             </div>
           {/if}
-          {#if category === 'road'}
+          {#if cardCategory === 'road'}
             <div class="catalog-options" role="group" aria-label={`${item.title} · ${text.roadNextPattern}`}>
               <span class="hint" data-testid="road-preview-pattern">{text.roadPreviewPattern.replace('{current}', String(roadPattern + 1)).replace('{total}', String(roadPreviewPatterns))}</span>
               <div class="catalog-option-buttons">

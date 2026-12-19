@@ -3,7 +3,7 @@
 	<title>Houses</title>
 	<author>syousei</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
-	
+
 	<contribution type="commercial" id="{D6DE0AED-AECF-4d7f-8455-488016997FFF}">
 		<name>Small house</name>
 		<price>15000000</price>
@@ -16,6 +16,7 @@
 			<class name="freetrain.contributions.population.ResidentialPopulation" />
 			<base>10</base>
 		</population>
+		<category byid="0101"/>
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">

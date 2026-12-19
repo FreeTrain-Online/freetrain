@@ -3,7 +3,7 @@
 	<title>Building Set</title>
 	<author>nokto</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
-	
+
 	<contribution type="commercial" id="{C6ECBE6F-7034-4d94-8F00-E89BAF06D3A2}">
 		<name>Mirror Building</name>
 		<price>160000000</price>
@@ -16,9 +16,10 @@
 		<sprite origin="0,0" offset="64">
 			<picture src="building_mod.png" />
 		</sprite>
+		<category byid="1102"/>
 	</contribution>
-	
-	
+
+
 	<contribution type="commercial" id="{AD825AF4-A4C9-438a-8F0C-B2DD581F2192}">
 		<name>Mirror Building</name>
 		<price>60000000</price>
@@ -31,6 +32,7 @@
 		<sprite origin="0,0" offset="80">
 			<picture src="building2.png" />
 		</sprite>
+		<category byid="1102"/>
 	</contribution>
 
 
@@ -44,9 +46,10 @@
 		<sprite origin="0,0" offset="27">
 			<picture src="factory.png" />
 		</sprite>
+		<category byid="21"/>
 	</contribution>
-		
-	
+
+
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Building Set">建物セット</text>

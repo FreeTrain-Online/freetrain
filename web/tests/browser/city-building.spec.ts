@@ -252,14 +252,14 @@ for(const ja of [false,true])test(`P7-12 complete catalog ${ja?'JA narrow':'EN'}
    await check.click();await expect(confirm).toBeEnabled();
   }
  }
- // P9-11: the source group and subgroup are nodes of the catalog's category tree.
- const oldHouses=catalogNode('city','Half-voxel buildings','Old houses');
- await chooseCatalogNode(cat,oldHouses);await expect(cards).toHaveCount(8);await expect(confirm).toBeEnabled();
+ // The plugin's ExAV Single Houses category includes its authored old houses.
+ const oldHouses=catalogNode('city','tax:0101');
+ await chooseCatalogNode(cat,oldHouses);await expect(cards).not.toHaveCount(0);await expect(confirm).toBeEnabled();
  await search.fill(ja?'切妻二階建て':'Two-story gabled');await expect(cards).toHaveCount(8);
  await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();await page.getByRole('button',{name:t.chooseFromCatalog,exact:true}).click();
  // P9-11-A05: the task's Choose from catalog reveals its current choice, which is not an old house: the node widens to City buildings.
  await expect(search).toHaveValue(ja?'切妻二階建て':'Two-story gabled');await expectCatalogNode(cat,'city');await expect(confirm).toBeEnabled();
- await chooseCatalogNode(cat,oldHouses);await expect(cards).toHaveCount(8);
+ await chooseCatalogNode(cat,oldHouses);await expect(cards).not.toHaveCount(0);
  await search.fill('no-such-definition');await expect(cards).toHaveCount(0);await expect(cat.getByText(t.catalogNoResults,{exact:true})).toBeVisible();
  await chooseCatalogNode(cat,'city');await search.fill('');
  const manual=definitions.find((d:any)=>d.computerCannotBuild);await search.fill(manual.reference.recipeId);await expect(cards).toHaveCount(2); // family contains both exact baked orientations

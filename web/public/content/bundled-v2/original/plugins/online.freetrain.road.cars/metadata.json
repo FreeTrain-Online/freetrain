@@ -18,8 +18,8 @@
   "sourceFiles": [
     {
       "path": "original/plugins/online.freetrain.road.cars/plugin.xml",
-      "sha256": "f571101f556f0dea60b4a3a4927bf9c60d0dc6ce3c887639667b6c513b22bc8f",
-      "bytes": 81134,
+      "sha256": "3ed09895ec4870bb0618ffaf6a08a7880496f7c7ea3f0ed338053e4deff0de3f",
+      "bytes": 81862,
       "generator": "scripts/road-cars-art.py"
     },
     {
@@ -549,6 +549,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -1041,6 +1049,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -1533,6 +1549,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -2025,6 +2049,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -2517,6 +2549,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -3009,6 +3049,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -3501,6 +3549,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -3993,6 +4049,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -4485,6 +4549,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -4977,6 +5049,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -5469,6 +5549,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -5961,6 +6049,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -6453,6 +6549,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -6945,6 +7049,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -7437,6 +7549,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -7929,6 +8049,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -8421,6 +8549,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -8913,6 +9049,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -9405,6 +9549,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -9897,6 +10049,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -10389,6 +10549,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -10881,6 +11049,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -11373,6 +11549,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -11865,6 +12049,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -12357,6 +12549,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -12849,6 +13049,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -13341,6 +13549,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -13833,6 +14049,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "81"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },

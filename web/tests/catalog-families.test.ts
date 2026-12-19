@@ -30,7 +30,7 @@ Deno.test('every family is a localized catalog category with the same identities
   }
   assert(!isCatalogItem(category,'not-a-contribution'));
  }
- assert.deepEqual(counts,{platform:3,passage:3,speed:3,pole:4,specialRail:4,road:3,ground:groundCatalogDefinitions.length,fence:fenceDefinitions.length,structure:3});
+ assert.deepEqual(counts,{platform:0,passage:0,speed:0,pole:4,specialRail:4,road:3,ground:groundCatalogDefinitions.length,fence:fenceDefinitions.length,structure:3});
  // LandController groupBox: one card per source group, numbered choices within it.
  assert.deepEqual(catalogItems('ground','ja',catalog).map(i=>i.variants.length),[2,1,20,5,6,6,6,2]);
  assert.equal(catalogItems('fence','en',catalog).length,17);
@@ -62,8 +62,8 @@ Deno.test('every card shows source art or is explicitly art-free, and names its 
  }
  // Only Mountain2 (a terrain tool with no picture) is art-free, in each of the four passes.
  assert.equal(artFree,4);assert(drawn>0);
- // Platform art follows the chosen direction (ThinPlatform system:thin-<direction+roof>).
- assert.deepEqual(catalogItems('platform','en',catalog,{platformDirection:4}).map(i=>i.variants[0].previewId),['system:thin-5','system:thin-4','system:fat-0']);
+ // Built in choices have their own task controls and are absent from this catalog.
+ for(const category of ['platform','passage','speed'] as const)assert.deepEqual(catalogItems(category,'en',catalog),[]);
 });
 
 Deno.test('shell model retains validated family choices locally',()=>{

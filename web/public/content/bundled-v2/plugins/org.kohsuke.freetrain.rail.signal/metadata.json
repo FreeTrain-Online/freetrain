@@ -149,6 +149,14 @@
             },
             "text": "",
             "children": []
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "80"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -208,6 +216,14 @@
             "tag": "picture",
             "attributes": {
               "src": "RailSignal2.bmp"
+            },
+            "text": "",
+            "children": []
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "80"
             },
             "text": "",
             "children": []

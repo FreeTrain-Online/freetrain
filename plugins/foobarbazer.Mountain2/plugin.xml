@@ -4,7 +4,8 @@
 	<author>foobar</author>
 	<homepage />
 	<contribution type="specialStructure" id="{67F02513-0FAE-49ec-8821-B1B90928B053}">
-		<class name="freetrain.controllers.terrain.Mountain2ContributionImpl" codebase="bin/Debug/FreeTrain.Mountain2.dll" />
+		<class name="freetrain.controllers.terrain.Mountain2ContributionImpl" codebase="bin/Debug/FreeTrain.Mountain2.dll" /><category byid="82"/>
+
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">

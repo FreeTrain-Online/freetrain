@@ -144,6 +144,14 @@
                 "children": []
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "1102"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -247,6 +255,14 @@
                 "children": []
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "1102"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },
@@ -341,6 +357,14 @@
                 "children": []
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "21"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },

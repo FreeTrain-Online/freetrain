@@ -3,14 +3,15 @@
 	<title>Ground Leveling</title>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 	<author>Kohsuke Kawaguchi</author>
-	
-	
-	
+
+
+
 	<contribution type="land" id="{AE43E6DB-39F0-49FE-BE18-EE3FAC248FDE}">
 		<group>ブルドーザー</group>
 		<class name="freetrain.contributions.land.Bulldozer" />
 		<price>0</price>
-		<computerCannotBuild />
+		<computerCannotBuild /><category byid="85"/>
+
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">

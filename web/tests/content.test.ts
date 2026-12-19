@@ -10,9 +10,9 @@ Deno.test('server and browser prepared catalogs have the same exact bytes and di
   assert(await sha(server) === hash && await sha(browser) === hash);
   const catalog = JSON.parse(new TextDecoder().decode(browser));
   assert(catalog.source.revision === '883cf7d81cf49db25ff38cd3a25d0f140afe31a0');
-  // 448 pinned ExAV declarations plus the port-original road-car plugin's 29 (STRETCH-ROAD-CARS).
-  assert(catalog.packId === 'exav-stable-bundled' && catalog.contributions.length === 448 + 29);
-  assert(catalog.counts.contributions === 448 && catalog.original.counts.contributions === 29);
+  // 443 active ExAV declarations plus the port-original road-car plugin's 29.
+  assert(catalog.packId === 'exav-stable-bundled' && catalog.contributions.length === 443 + 29);
+  assert(catalog.counts.contributions === 443 && catalog.original.counts.contributions === 29);
   assert(catalog.contributions.every((d: {status: string}) => d.status === 'prepared; gameplay-unavailable'));
 });
 
@@ -32,5 +32,5 @@ Deno.test('prepared resources keep their hashes, native dimensions and retained 
     }
   }
   assert(catalog.assets.filter((a: {status: string}) => a.status === 'retained-midi').length === 3);
-  assert(catalog.pictures.filter((p: {status: string}) => p.status === 'prepared-picture').length === 159 + 1);
+  assert(catalog.pictures.filter((p: {status: string}) => p.status === 'prepared-picture').length === 159);
 });

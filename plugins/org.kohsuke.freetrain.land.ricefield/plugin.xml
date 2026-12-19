@@ -3,9 +3,9 @@
 	<title>Rice Paddies</title>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 	<author>477</author>
-	
-	
-	
+
+
+
 	<contribution type="picture" id="{C08FF7F4-B891-4AAD-BD45-74800F62CA80}">
 		<picture src="ricefield_SPR.png">
 			<override when="summer" src="ricefield_SUM.png" />
@@ -13,8 +13,8 @@
 			<override when="winter" src="ricefield_WIN.png" />
 		</picture>
 	</contribution>
-	
-	
+
+
 	<contribution type="land" id="{8EBBA0C5-30E1-41DE-9968-019EB816BC34}">
 		<group>水田</group>
 		<class name="freetrain.world.land.rice.RiceFieldBuilder" codebase="bin/FreeTrain.RiceField.dll" />
@@ -24,10 +24,11 @@
 			<class name="freetrain.contributions.population.AgriculturalPopulation" />
 			<base>5</base>
 		</population>
+		<category byid="3001"/>
 	</contribution>
-	
-	
-	
+
+
+
 	<contribution type="land" id="{5787D011-657E-4CFA-8EDE-E0DDDE21C3F2}">
 		<group>水田</group>
 		<class name="freetrain.world.land.rice.RiceFieldBuilder" codebase="bin/FreeTrain.RiceField.dll" />
@@ -37,6 +38,7 @@
 			<class name="freetrain.contributions.population.AgriculturalPopulation" />
 			<base>5</base>
 		</population>
+		<category byid="3001"/>
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">

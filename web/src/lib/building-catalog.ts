@@ -11,9 +11,9 @@ import {groundCatalogDefinitions,staticGroundDefinitions,mixedGroundDefinitions,
 import {fenceDefinitions,fenceName} from './fence-edit.ts';
 import {stadiumDefinition} from './stadium-edit.ts';
 import type {Tool,ToolEntry} from './game-ui.ts';
+import exavCategories from '../generated/exav-category-tree.json' with {type:'json'};
 
-// Every selector family shares this catalog (P9-10). The order follows ExAV's
-// menu bar: Rail, Road, then Construction. Entries use the same contribution
+// Every selector family shares this catalog (P9-10). Entries use the same contribution
 // identities as the authoritative preview requests of their tools.
 export const catalogCategories = [
   { id: 'station', label: 'stationTask' },
@@ -32,16 +32,9 @@ export const catalogCategories = [
   { id: 'structure', label: 'catalogSpecialStructures' },
 ] as const;
 export type CatalogCategory = typeof catalogCategories[number]['id'];
-// P9-11 (OWNER-CATEGORY-TREE-2026-12-08): CategoryTreeWnd becomes the catalog's
-// category tree. Its top level is ExAV's menu bar (Rail, Road, Construction); the
-// categories follow in catalogCategories order.
-export const catalogMenuGroups = [
-  { id: 'rail', label: 'menuRail', categories: ['station', 'platform', 'passage', 'stationary', 'signal', 'speed', 'pole', 'specialRail'] },
-  { id: 'road', label: 'menuRoad', categories: ['road', 'car'] },
-  { id: 'construction', label: 'menuConstruction', categories: ['city', 'ground', 'fence', 'structure'] },
-] as const satisfies readonly { id: string; label: keyof typeof messages.en; categories: readonly CatalogCategory[] }[];
-// A tree node below a category: a source group and optionally its subgroup
-// ('*' is every value). Values are the source's own strings, never labels.
+export const catalogBrowsableCategories = catalogCategories.filter(c => !(['platform', 'passage', 'speed'] as string[]).includes(c.id));
+// Filters identify ExAV category IDs. The source group fields remain available
+// to callers that inspect the original plugin metadata.
 export interface CatalogFilter { group: string; subgroup: string }
 export const allCatalogFilter: CatalogFilter = Object.freeze({ group: '*', subgroup: '*' });
 export const emptyCatalogFilters = (): Record<CatalogCategory, CatalogFilter> =>
@@ -120,6 +113,7 @@ export interface CatalogVariant {
   subgroup?:string;
   sourceGroup?:string;
   sourceSubgroup?:string;
+  categoryIds?:string[];
   search?:string;
 }
 export interface CatalogItem {
@@ -148,7 +142,7 @@ export function groundGroup(d: GroundDefinition, text: Text): { key: string; tit
 export function groundLabel(d: GroundDefinition, text: Text): string { return groundGroup(d, text).label; }
 const single = (id: string, title: string, detail: string, extra: Partial<CatalogVariant> = {}): CatalogItem =>
   ({ id, title, variants: [{ id, title, label: '', detail, ...extra }] });
-export function catalogItems(category: CatalogCategory, locale: Locale, content?: RenderCatalog, options: CatalogOptions | Record<string, CityCatalogChoice> = {}): CatalogItem[] {
+function unclassifiedCatalogItems(category: CatalogCategory, locale: Locale, content?: RenderCatalog, options: CatalogOptions | Record<string, CityCatalogChoice> = {}): CatalogItem[] {
   const text = messages[locale];
   // Older callers pass the city choices directly.
   const opts: CatalogOptions = 'cityChoices' in options || 'platformDirection' in options ? options as CatalogOptions : { cityChoices: options as Record<string, CityCatalogChoice> };
@@ -232,6 +226,25 @@ export function catalogItems(category: CatalogCategory, locale: Locale, content?
   }
   return [...groups.values()];
 }
+export function catalogItems(category: CatalogCategory, locale: Locale, content?: RenderCatalog, options: CatalogOptions | Record<string, CityCatalogChoice> = {}): CatalogItem[] {
+  if (!content || category === 'platform' || category === 'passage' || category === 'speed') return [];
+  const contributions = new Map(content.contributions?.map(c => [c.id, c]) ?? []);
+  const contributionId = (id: string) => {
+    if (category === 'city') return fixedCityDefinitions.find(d => d.reference.recipeId === id)?.reference.contributionId;
+    if (category === 'station') return stationDefinitions.find(d => d.reference.recipeId === id)?.reference.contributionId;
+    if (category === 'ground') return groundCatalogDefinitions.find(d => d.reference.recipeId === id)?.reference.contributionId;
+    if (category === 'fence') return fenceDefinitions.find(d => d.reference.recipeId === id)?.reference.contributionId;
+    return id;
+  };
+  return unclassifiedCatalogItems(category, locale, content, options).flatMap(item => {
+    const variants = item.variants.flatMap(variant => {
+      const declaration = contributions.get(contributionId(variant.id) ?? '')?.declaration;
+      const categoryIds = declaration?.children.filter(c => c.tag === 'category' && c.attributes.hide !== 'true').map(c => c.attributes.byid).filter(Boolean) ?? [];
+      return categoryIds.length ? [{...variant, categoryIds}] : [];
+    });
+    return variants.length ? [{...item, variants}] : [];
+  });
+}
 const staticIds: Partial<Record<CatalogCategory, readonly string[]>> = {
   signal: signalTypes.map(t => t.id), stationary: stationaryTypes.map(t => t.id), platform: platformStyles.map(s => s.id),
   passage: passageMaterials.map(m => m.id), speed: speedTypes.map(s => s.id), pole: poleTypes.map(p => p.id),
@@ -268,66 +281,72 @@ export const specialRailId = (tool: Tool) => specialRails.find(r => r.tool === t
 // P9-11: the cards a tree node shows. A card belongs to a node when one of its
 // choices does; the search matches any of the card's text, as before.
 export function inCatalogFilter(variant: CatalogVariant, filter: CatalogFilter): boolean {
+  if (filter.group.startsWith('tax:')) return variant.categoryIds?.some(id => id.startsWith(filter.group.slice(4))) ?? false;
   return (filter.group === '*' || (variant.sourceGroup ?? '') === filter.group) &&
     (filter.subgroup === '*' || (variant.sourceSubgroup ?? '') === filter.subgroup);
 }
 export function visibleCatalogItems(items: readonly CatalogItem[], filter: CatalogFilter, query: string, locale: Locale): CatalogItem[] {
   const q = query.trim().toLocaleLowerCase(locale);
-  return items.filter(item => item.variants.some(v => inCatalogFilter(v, filter)) &&
-    `${item.title} ${item.variants.map(v => `${v.title} ${v.detail} ${v.search ?? ''}`).join(' ')}`.toLocaleLowerCase(locale).includes(q));
+  return items.flatMap(item => {
+    const variants = item.variants.filter(v => inCatalogFilter(v, filter));
+    if (!variants.length || !`${item.title} ${variants.map(v => `${v.title} ${v.detail} ${v.search ?? ''}`).join(' ')}`.toLocaleLowerCase(locale).includes(q)) return [];
+    return [{...item,variants}];
+  });
 }
 export interface CatalogTreeNode {
-  // Stable identity: the menu group, or the category and source values (never a label).
+  // Stable identity: the ExAV category ID, never its translated label.
   id: string;
-  kind: 'menu' | 'category' | 'group' | 'subgroup';
+  kind: 'category' | 'group' | 'subgroup';
   label: string;
   // Cards under this node that match the category's search.
   count: number;
+  members: number;
   category?: CatalogCategory;
   filter?: CatalogFilter;
   children: CatalogTreeNode[];
 }
 export const catalogNodeId = (category: CatalogCategory, filter: CatalogFilter = allCatalogFilter): string =>
   filter.group === '*' ? category : JSON.stringify(filter.subgroup === '*' ? [category, filter.group] : [category, filter.group, filter.subgroup]);
-// The deepest node holding a choice: its category, source group and subgroup.
+
+// Category IDs are the stable ExAV IDs; no source-group or name inference is used.
+export const catalogTaxonomyIcons = Object.fromEntries(exavCategories.filter(c => c.icon).map(c => [`tax:${c.id}`, c.icon!]));
 export function catalogVariantFilter(variant: CatalogVariant, tree: readonly CatalogTreeNode[], category: CatalogCategory): CatalogFilter {
-  const node = catalogNodePath(tree, catalogNodeId(category, { group: variant.sourceGroup ?? '', subgroup: variant.sourceSubgroup ?? '' })).at(-1) ??
-    catalogNodePath(tree, catalogNodeId(category, { group: variant.sourceGroup ?? '', subgroup: '*' })).at(-1);
-  return node?.filter ?? allCatalogFilter;
+  const id = [...(variant.categoryIds ?? [])].sort((a,b) => b.length-a.length).find(id => catalogNodePath(tree, `tax:${id}`).length);
+  return id ? {group:`tax:${id}`,subgroup:'*'} : allCatalogFilter;
 }
-// Every category in menu order. Categories whose choices carry a source group
-// (City buildings' XML <group>/<subgroup>, ground cover's LandController group)
-// get one child per group in source order; a group gets subgroups only when one
-// of its choices names a subgroup. An empty value is the "Not specified" node.
 export function catalogTree(locale: Locale, itemsOf: (category: CatalogCategory) => readonly CatalogItem[],
   queries: Partial<Record<CatalogCategory, string>> = {}): CatalogTreeNode[] {
   const text = messages[locale];
-  return catalogMenuGroups.map(menu => {
-    const children = menu.categories.map((category): CatalogTreeNode => {
-      const items = itemsOf(category), query = queries[category] ?? '';
-      const count = (filter: CatalogFilter) => visibleCatalogItems(items, filter, query, locale).length;
-      const variants = items.flatMap(i => i.variants).filter(v => v.sourceGroup !== undefined);
-      const groups = new Map<string, { label: string; subgroups: Map<string, string> }>();
-      for (const v of variants) {
-        const key = v.sourceGroup!;
-        if (!groups.has(key)) groups.set(key, { label: v.group || text.cityUngrouped, subgroups: new Map() });
-        const subgroups = groups.get(key)!.subgroups, sub = v.sourceSubgroup ?? '';
-        if (!subgroups.has(sub)) subgroups.set(sub, v.subgroup || text.cityUngrouped);
-      }
-      const groupNodes = [...groups].map(([group, g]): CatalogTreeNode => {
-        const filter = { group, subgroup: '*' };
-        const named = [...g.subgroups.keys()].some(s => s !== '');
-        return { id: catalogNodeId(category, filter), kind: 'group', label: g.label, count: count(filter), category, filter,
-          children: named ? [...g.subgroups].map(([subgroup, label]) => {
-            const f = { group, subgroup };
-            return { id: catalogNodeId(category, f), kind: 'subgroup', label, count: count(f), category, filter: f, children: [] };
-          }) : [] };
-      });
-      const label = text[catalogCategories.find(c => c.id === category)!.label];
-      return { id: catalogNodeId(category), kind: 'category', label, count: count(allCatalogFilter), category, filter: allCatalogFilter, children: groupNodes };
-    });
-    return { id: `menu:${menu.id}`, kind: 'menu', label: text[menu.label], count: children.reduce((n, c) => n + c.count, 0), children };
+  const families = catalogBrowsableCategories.map(({id}) => ({id,items:itemsOf(id),query:queries[id] ?? ''}));
+  const count = (filter: CatalogFilter, searching: boolean) => families.reduce((sum,family) =>
+    sum + visibleCatalogItems(family.items,filter,searching ? family.query : '',locale).length,0);
+  const nodes = new Map<string,CatalogTreeNode>();
+  for (const source of exavCategories) {
+    const filter = {group:`tax:${source.id}`,subgroup:'*'};
+    const members = count(filter,false);
+    if (!members) continue;
+    nodes.set(source.id,{id:`tax:${source.id}`,kind:'category',label:locale==='ja'?source.ja:source.en,
+      count:count(filter,true),members,filter,children:[]});
+  }
+  const uncategorizedFilter = {group:'tax:00',subgroup:'*'};
+  const uncategorized = count(uncategorizedFilter,false);
+  if (uncategorized) nodes.set('00',{id:'tax:00',kind:'category',label:text.cityUngrouped,
+    count:count(uncategorizedFilter,true),members:uncategorized,filter:uncategorizedFilter,children:[]});
+  const roots:CatalogTreeNode[]=[];
+  for (const [id,node] of nodes) {
+    const parent = nodes.get(id.slice(0,-2));
+    if (parent) parent.children.push(node); else roots.push(node);
+  }
+  const toolChildren = catalogBrowsableCategories.flatMap(({id,label}) => {
+    const items = itemsOf(id);
+    if (!items.length) return [];
+    return [{id,kind:'category' as const,label:text[label],count:visibleCatalogItems(items,allCatalogFilter,queries[id] ?? '',locale).length,
+      members:items.length,category:id,filter:allCatalogFilter,children:[]}];
   });
+  roots.push({id:'tools',kind:'category',label:locale==='ja'?'建設ツール別':'By tool',
+    count:toolChildren.reduce((sum,node)=>sum+node.count,0),members:toolChildren.reduce((sum,node)=>sum+node.members,0),
+    filter:allCatalogFilter,children:toolChildren});
+  return roots;
 }
 // The nodes from the top level down to the node with this id (empty when absent).
 export function catalogNodePath(tree: readonly CatalogTreeNode[], id: string): CatalogTreeNode[] {
@@ -343,9 +362,8 @@ export function catalogNodePath(tree: readonly CatalogTreeNode[], id: string): C
 // The selected node and its ancestors stay, so the current choice is never lost
 // (ExAV would remove it and leave nothing selected).
 export function prunedCatalogTree(tree: readonly CatalogTreeNode[], showAll: boolean, keep: string): CatalogTreeNode[] {
-  if (showAll) return [...tree];
   const kept = new Set(catalogNodePath(tree, keep).map(n => n.id));
   const prune = (nodes: readonly CatalogTreeNode[]): CatalogTreeNode[] =>
-    nodes.filter(n => n.count > 0 || kept.has(n.id)).map(n => ({ ...n, children: prune(n.children) }));
+    nodes.filter(n => (showAll ? n.members : n.count) > 0 || kept.has(n.id)).map(n => ({ ...n, children: prune(n.children) }));
   return prune(tree);
 }

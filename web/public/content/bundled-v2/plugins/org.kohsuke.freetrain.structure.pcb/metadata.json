@@ -218,6 +218,14 @@
                 ]
               }
             ]
+          },
+          {
+            "tag": "category",
+            "attributes": {
+              "byid": "8101"
+            },
+            "text": "",
+            "children": []
           }
         ]
       },

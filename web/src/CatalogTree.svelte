@@ -1,8 +1,7 @@
 <script lang="ts">
   // P9-11: CategoryTreeWnd (建物類別一覧) as the catalog's category tree
   // (OWNER-CATEGORY-TREE-2026-12-08). A WinForms TreeView selects on arrow keys
-  // (AfterSelect), so selection follows focus on every selectable node; menu-group
-  // nodes only expand and collapse.
+  // (AfterSelect), so selection follows focus on every node.
   import { tick, untrack } from 'svelte';
   import { messages, type Locale } from './lib/localization.ts';
   import { catalogNodePath, type CatalogTreeNode } from './lib/building-catalog.ts';
@@ -45,7 +44,7 @@
   async function focusNode(id: string, select = true) {
     focused = id;
     const node = visible.find(v => v.node.id === id)?.node;
-    if (select && node && node.kind !== 'menu' && !pending) onselect(node);
+    if (select && node && !pending) onselect(node);
     await tick();
     root?.querySelector<HTMLElement>(`[data-catalog-node="${CSS.escape(id)}"]`)?.focus();
   }
@@ -60,7 +59,6 @@
   // by touch or mouse closes the tree so the node's cards show.
   function activate(node: CatalogTreeNode, pointer = false) {
     focused = node.id;
-    if (node.kind === 'menu') { toggle(node); return; }
     if (!pending) onselect(node);
     if (!expanded.has(node.id)) toggle(node, true);
     if (pointer && !node.children.length && !pending && matchMedia('(max-width: 639px)').matches) { open = false; toggleButton?.focus({ preventScroll: true }); }
@@ -101,7 +99,7 @@
   {@const parent = node.children.length > 0}
   {@const icon = catalogNodeIcon(node, inherited)}
   <li role="treeitem" class="catalog-tree-item" class:catalog-tree-selected={node.id === selected} data-catalog-node={node.id} data-count={node.count}
-    aria-level={level} aria-expanded={parent ? expanded.has(node.id) : undefined} aria-selected={node.kind === 'menu' ? undefined : node.id === selected}
+    aria-level={level} aria-expanded={parent ? expanded.has(node.id) : undefined} aria-selected={node.id === selected}
     tabindex={node.id === tabStop ? 0 : -1} onfocus={() => { focused = node.id; }}>
     <!-- The tree handles the keyboard (WAI-ARIA tree pattern); the row is the pointer target. -->
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->

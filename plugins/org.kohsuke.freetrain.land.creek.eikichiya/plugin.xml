@@ -3,7 +3,7 @@
 	<title>Creeks</title>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 	<author>Nagayoshiya Ekimaeten</author>
-	
+
 	<contribution type="land" id="{25AA2C3E-2014-4134-A4FB-DAD90FDBC758}">
 		<group>河川</group>
 		<name>小川</name>
@@ -12,7 +12,8 @@
 			<override when="winter" src="creek.WIN.png" />
 		</picture>
 		<price>400000</price>
-		<computerCannotBuild />
+		<computerCannotBuild /><category byid="85"/>
+
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">

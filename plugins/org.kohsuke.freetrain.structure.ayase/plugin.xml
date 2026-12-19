@@ -3,7 +3,7 @@
 	<title>Building Plugin</title>
 	<author>Hiro Ayase</author>
 	<homepage>http://www14.big.or.jp/~ayase/freetrain/</homepage>
-	
+
 	<contribution type="picture" id="{000000-2002-1212-AYASE-Structure-img01}">
 		<picture src="minato.png" origin="0,0" offset="16" />
 	</contribution>
@@ -11,7 +11,7 @@
 	<contribution type="picture" id="{000000-2002-1212-AYASE-Structure-img02}">
 		<picture src="minato2.png" origin="0,0" offset="16" />
 	</contribution>
-	
+
 	<contribution type="picture" id="{000000-2002-1212-AYASE-Structure-img03}">
 		<picture src="sohko.png" origin="0,0" offset="16" />
 	</contribution>
@@ -24,9 +24,10 @@
 		<sprite origin="0,0" offset="8">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img01}" />
 		</sprite>
-		<computerCannotBuild />
+		<computerCannotBuild /><category byid="2801"/>
+
 	</contribution>
-	
+
 	<contribution type="commercial" id="{24146DB8-A1CB-4355-8B26-705F2FB885D7}">
 		<group>Port facilities (container terminal)</group>
 		<price>100000000</price>
@@ -35,7 +36,8 @@
 		<sprite origin="96,0" offset="24">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img01}" />
 		</sprite>
-		<computerCannotBuild />
+		<computerCannotBuild /><category byid="2801"/>
+
 	</contribution>
 
 	<contribution type="commercial" id="{B32B765C-C74C-4BD9-84C6-E75A3E6DFC27}">
@@ -46,9 +48,10 @@
 		<sprite origin="0,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img02}" />
 		</sprite>
-		<computerCannotBuild />
+		<computerCannotBuild /><category byid="2801"/>
+
 	</contribution>
-	
+
 	<contribution type="commercial" id="{82B5ED65-8576-4494-BCD2-E2B9233FD787}">
 		<group>Port facilities (railway pier)</group>
 		<price>50000000</price>
@@ -57,9 +60,10 @@
 		<sprite origin="32,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img02}" />
 		</sprite>
-		<computerCannotBuild />
+		<computerCannotBuild /><category byid="2801"/>
+
 	</contribution>
-	
+
 	<contribution type="commercial" id="{E0F69A4B-A3EE-4605-8987-7E63737EA481}">
 		<group>Port facilities (passenger terminal)</group>
 		<price>200000000</price>
@@ -68,9 +72,10 @@
 		<sprite origin="64,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img02}" />
 		</sprite>
-		<computerCannotBuild />
+		<computerCannotBuild /><category byid="2801"/>
+
 	</contribution>
-	
+
 	<contribution type="commercial" id="{472DCA58-DE17-487C-BD22-BEACFBBC8C0B}">
 		<group>Port facilities (passenger terminal)</group>
 		<price>200000000</price>
@@ -79,7 +84,8 @@
 		<sprite origin="96,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img02}" />
 		</sprite>
-		<computerCannotBuild />
+		<computerCannotBuild /><category byid="2801"/>
+
 	</contribution>
 
 	<contribution type="commercial" id="{32D21DEE-99A5-414F-BAF7-6BBD705A7485}">
@@ -90,8 +96,9 @@
 		<sprite origin="0,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img03}" />
 		</sprite>
+		<category byid="280190"/>
 	</contribution>
-	
+
 	<contribution type="commercial" id="{6DFD12E5-505C-43CA-9E07-23D737D408FB}">
 		<group>Warehouse</group>
 		<price>10000000</price>
@@ -100,8 +107,9 @@
 		<sprite origin="32,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img03}" />
 		</sprite>
+		<category byid="280190"/>
 	</contribution>
-	
+
 	<contribution type="commercial" id="{29D7FEFA-2491-4ED0-8479-596FD805ED03}">
 		<group>Warehouse</group>
 		<price>10000000</price>
@@ -110,8 +118,9 @@
 		<sprite origin="64,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img03}" />
 		</sprite>
+		<category byid="280190"/>
 	</contribution>
-	
+
 	<contribution type="commercial" id="{76EA313D-CA8B-4C93-94FF-3452054615D4}">
 		<group>Warehouse</group>
 		<price>10000000</price>
@@ -120,6 +129,7 @@
 		<sprite origin="96,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img03}" />
 		</sprite>
+		<category byid="280190"/>
 	</contribution>
 
 	<contribution type="commercial" id="{D7A9451D-6EAB-4A50-8B4F-F1F30764C105}">
@@ -130,6 +140,7 @@
 		<sprite origin="128,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img03}" />
 		</sprite>
+		<category byid="280190"/>
 	</contribution>
 
 	<contribution type="commercial" id="{B7E5EE5A-0F6F-463B-ABFF-6968EE9F655D}">
@@ -140,6 +151,7 @@
 		<sprite origin="160,0" offset="16">
 			<picture ref="{000000-2002-1212-AYASE-Structure-img03}" />
 		</sprite>
+		<category byid="280190"/>
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">

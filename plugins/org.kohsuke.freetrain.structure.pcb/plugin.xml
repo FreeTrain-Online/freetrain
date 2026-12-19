@@ -3,11 +3,11 @@
 	<title>Building Set</title>
 	<author>Bankare</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
-	
+
 	<contribution type="picture" id="{10146B06-4D3C-40E2-BA95-AE51FA611DA5}">
 		<picture src="park.png" />
 	</contribution>
-	
+
 	<contribution type="varHeightBuilding" id="{72AF542C-3251-43ad-9094-43E6FDDE9420}">
 		<group>Multistory parking garage</group>
 		<price>24000000</price>
@@ -25,6 +25,7 @@
 				<picture ref="{10146B06-4D3C-40E2-BA95-AE51FA611DA5}" />
 			</bottom>
 		</pictures>
+		<category byid="8101"/>
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">

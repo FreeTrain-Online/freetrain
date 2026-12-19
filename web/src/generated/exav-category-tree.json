@@ -1,0 +1,1742 @@
+[
+  {
+    "id": "01",
+    "en": "Housing",
+    "ja": "住宅",
+    "icon": {
+      "src": "icons",
+      "index": 1
+    }
+  },
+  {
+    "id": "0101",
+    "en": "Single Houses",
+    "ja": "一戸建て",
+    "icon": {
+      "src": "icons_sp",
+      "index": 0
+    }
+  },
+  {
+    "id": "0102",
+    "en": "Rental Housing",
+    "ja": "賃貸集合住宅",
+    "icon": null
+  },
+  {
+    "id": "010201",
+    "en": "Rental Apartments",
+    "ja": "賃貸アパート",
+    "icon": null
+  },
+  {
+    "id": "0103",
+    "en": "Dormitories",
+    "ja": "寮",
+    "icon": null
+  },
+  {
+    "id": "010301",
+    "en": "Student Dormitories",
+    "ja": "学生寮",
+    "icon": null
+  },
+  {
+    "id": "010302",
+    "en": "Employee Dormitories",
+    "ja": "社員寮",
+    "icon": null
+  },
+  {
+    "id": "0104",
+    "en": "Condominium Apartments",
+    "ja": "分譲集合住宅",
+    "icon": {
+      "src": "icons_sp",
+      "index": 1
+    }
+  },
+  {
+    "id": "010401",
+    "en": "Condominiums",
+    "ja": "分譲マンション",
+    "icon": null
+  },
+  {
+    "id": "10",
+    "en": "Stores",
+    "ja": "店舗",
+    "icon": {
+      "src": "icons",
+      "index": 2
+    }
+  },
+  {
+    "id": "1001",
+    "en": "Private Convenience Stores",
+    "ja": "個人日用品店",
+    "icon": null
+  },
+  {
+    "id": "1002",
+    "en": "Private Specialty Stores",
+    "ja": "個人専門店",
+    "icon": null
+  },
+  {
+    "id": "1003",
+    "en": "Other Retailing",
+    "ja": "その他小売店",
+    "icon": null
+  },
+  {
+    "id": "100301",
+    "en": "Consumer Electronics Stores",
+    "ja": "家電店",
+    "icon": null
+  },
+  {
+    "id": "100302",
+    "en": "Car Dealers",
+    "ja": "自動車販売店",
+    "icon": null
+  },
+  {
+    "id": "100303",
+    "en": "Gas Stations",
+    "ja": "Gas Stations",
+    "icon": null
+  },
+  {
+    "id": "1010",
+    "en": "Regional Convenience Chain Stores",
+    "ja": "地域チェーン日用品店",
+    "icon": null
+  },
+  {
+    "id": "101001",
+    "en": "Discount Shops",
+    "ja": "ディスカウントショップ",
+    "icon": null
+  },
+  {
+    "id": "101002",
+    "en": "Convenience Stores",
+    "ja": "コンビニ",
+    "icon": null
+  },
+  {
+    "id": "1012",
+    "en": "Specialty Chain Stores",
+    "ja": "チェーン専門店",
+    "icon": null
+  },
+  {
+    "id": "1020",
+    "en": "Supermarkets",
+    "ja": "スーパー",
+    "icon": null
+  },
+  {
+    "id": "1022",
+    "en": "Department Stores",
+    "ja": "デパート",
+    "icon": null
+  },
+  {
+    "id": "1030",
+    "en": "Urban Outlets",
+    "ja": "都市型量販店",
+    "icon": null
+  },
+  {
+    "id": "1031",
+    "en": "Suburban Outlets",
+    "ja": "郊外型量販店",
+    "icon": null
+  },
+  {
+    "id": "1050",
+    "en": "Shopping Malls",
+    "ja": "ショッピングモール",
+    "icon": null
+  },
+  {
+    "id": "1060",
+    "en": "Tourist Retailing",
+    "ja": "旅客向け小売店",
+    "icon": null
+  },
+  {
+    "id": "106001",
+    "en": "Souvenir Shops",
+    "ja": "土産物屋",
+    "icon": null
+  },
+  {
+    "id": "1070",
+    "en": "Exhibition Halls",
+    "ja": "展示場",
+    "icon": {
+      "src": "icons_sp",
+      "index": 20
+    }
+  },
+  {
+    "id": "1080",
+    "en": "Service Providers",
+    "ja": "サービス窓口",
+    "icon": {
+      "src": "icons_sp",
+      "index": 20
+    }
+  },
+  {
+    "id": "1081",
+    "en": "Regional Service Providers",
+    "ja": "地域サービス店",
+    "icon": {
+      "src": "icons_sp",
+      "index": 20
+    }
+  },
+  {
+    "id": "11",
+    "en": "Offices",
+    "ja": "オフィス",
+    "icon": {
+      "src": "icons",
+      "index": 3
+    }
+  },
+  {
+    "id": "1101",
+    "en": "Rental Offices",
+    "ja": "貸事務所",
+    "icon": null
+  },
+  {
+    "id": "1102",
+    "en": "Corporate Offices",
+    "ja": "企業事務所",
+    "icon": null
+  },
+  {
+    "id": "1103",
+    "en": "Private Enterprise Offices",
+    "ja": "個人事務所",
+    "icon": null
+  },
+  {
+    "id": "1110",
+    "en": "Banks",
+    "ja": "銀行",
+    "icon": null
+  },
+  {
+    "id": "1120",
+    "en": "Business Services",
+    "ja": "商業向けサービス",
+    "icon": null
+  },
+  {
+    "id": "1170",
+    "en": "Municipal Offices",
+    "ja": "官公庁",
+    "icon": null
+  },
+  {
+    "id": "1190",
+    "en": "Broadcasting & Media",
+    "ja": "放送メディア",
+    "icon": {
+      "src": "icons_sp",
+      "index": 2
+    }
+  },
+  {
+    "id": "20",
+    "en": "Research",
+    "ja": "研究施設",
+    "icon": {
+      "src": "icons",
+      "index": 4
+    }
+  },
+  {
+    "id": "2001",
+    "en": "Corporate Research Facilities",
+    "ja": "企業一般研究所",
+    "icon": null
+  },
+  {
+    "id": "2009",
+    "en": "Special Corporate Research Facilities",
+    "ja": "企業特殊研究所",
+    "icon": null
+  },
+  {
+    "id": "2011",
+    "en": "Public Research Facilities",
+    "ja": "公立一般研究所",
+    "icon": null
+  },
+  {
+    "id": "201101",
+    "en": "Industrial Examination Halls",
+    "ja": "工業試験場",
+    "icon": null
+  },
+  {
+    "id": "2014",
+    "en": "Agricultural Examination Halls",
+    "ja": "農林水産試験場",
+    "icon": null
+  },
+  {
+    "id": "2019",
+    "en": "Special Public Research Facilities",
+    "ja": "公立特殊研究所",
+    "icon": null
+  },
+  {
+    "id": "2030",
+    "en": "Quantum Physics Research Facilities",
+    "ja": "量子研究所",
+    "icon": null
+  },
+  {
+    "id": "2090",
+    "en": "Observatories",
+    "ja": "観測所",
+    "icon": null
+  },
+  {
+    "id": "209001",
+    "en": "Weather Observatories",
+    "ja": "気象観測所",
+    "icon": null
+  },
+  {
+    "id": "209002",
+    "en": "Astronomical Observatories",
+    "ja": "天体観測所",
+    "icon": null
+  },
+  {
+    "id": "21",
+    "en": "Factories",
+    "ja": "工場",
+    "icon": {
+      "src": "icons",
+      "index": 5
+    }
+  },
+  {
+    "id": "2101",
+    "en": "Factory Components",
+    "ja": "工場用パーツ",
+    "icon": null
+  },
+  {
+    "id": "2102",
+    "en": "Food Factories",
+    "ja": "食品工場",
+    "icon": null
+  },
+  {
+    "id": "2106",
+    "en": "General Manufacturing",
+    "ja": "一般製品工場",
+    "icon": null
+  },
+  {
+    "id": "210601",
+    "en": "Pharmaceutical Manufacturing",
+    "ja": "製薬工場",
+    "icon": null
+  },
+  {
+    "id": "2112",
+    "en": "Appliance Machine Shops",
+    "ja": "民生機械工場",
+    "icon": null
+  },
+  {
+    "id": "211201",
+    "en": "Consumer Electronics Factories",
+    "ja": "家電工場",
+    "icon": null
+  },
+  {
+    "id": "2120",
+    "en": "Car Factories",
+    "ja": "自動車工場",
+    "icon": null
+  },
+  {
+    "id": "2129",
+    "en": "Shipyards",
+    "ja": "造船所",
+    "icon": null
+  },
+  {
+    "id": "2130",
+    "en": "Industrial Machinery",
+    "ja": "工業機械工場",
+    "icon": null
+  },
+  {
+    "id": "213001",
+    "en": "Small-Scale Factories",
+    "ja": "町工場",
+    "icon": null
+  },
+  {
+    "id": "2136",
+    "en": "Precision Instrument Factories",
+    "ja": "精機工場",
+    "icon": null
+  },
+  {
+    "id": "2140",
+    "en": "Raw Material Processing",
+    "ja": "資材工場",
+    "icon": null
+  },
+  {
+    "id": "214001",
+    "en": "Iron Works",
+    "ja": "製鉄所",
+    "icon": null
+  },
+  {
+    "id": "214002",
+    "en": "Sawmills",
+    "ja": "製材所",
+    "icon": null
+  },
+  {
+    "id": "2145",
+    "en": "Light Industry Factories",
+    "ja": "軽工業工場",
+    "icon": null
+  },
+  {
+    "id": "2150",
+    "en": "Chemical Plants",
+    "ja": "化学工場",
+    "icon": null
+  },
+  {
+    "id": "2151",
+    "en": "Oil Refineries",
+    "ja": "製油所",
+    "icon": null
+  },
+  {
+    "id": "2170",
+    "en": "High-Tech Industries",
+    "ja": "ハイテク工場",
+    "icon": null
+  },
+  {
+    "id": "217002",
+    "en": "Semiconductor Plants",
+    "ja": "半導体工場",
+    "icon": null
+  },
+  {
+    "id": "217004",
+    "en": "Nanotech Plants",
+    "ja": "ナノテク工場",
+    "icon": null
+  },
+  {
+    "id": "217006",
+    "en": "Biotech Plants",
+    "ja": "バイオ工場",
+    "icon": null
+  },
+  {
+    "id": "2179",
+    "en": "Other Industrial Manufacturing",
+    "ja": "その他工業製品工場",
+    "icon": null
+  },
+  {
+    "id": "2180",
+    "en": "Fuel Storage",
+    "ja": "燃料貯蔵所",
+    "icon": {
+      "src": "icons_sp",
+      "index": 3
+    }
+  },
+  {
+    "id": "218001",
+    "en": "Oil Tanks",
+    "ja": "石油タンク",
+    "icon": null
+  },
+  {
+    "id": "218002",
+    "en": "Gas Tanks",
+    "ja": "ガスタンク",
+    "icon": null
+  },
+  {
+    "id": "2190",
+    "en": "General Power Plants",
+    "ja": "一般発電所",
+    "icon": {
+      "src": "icons_sp",
+      "index": 4
+    }
+  },
+  {
+    "id": "219001",
+    "en": "Thermal Power Plants",
+    "ja": "火力発電所",
+    "icon": null
+  },
+  {
+    "id": "219002",
+    "en": "Solar Power Plants",
+    "ja": "太陽光発電所",
+    "icon": null
+  },
+  {
+    "id": "219003",
+    "en": "Wind Farms",
+    "ja": "風力発電所",
+    "icon": null
+  },
+  {
+    "id": "2192",
+    "en": "Nuclear Power Plants",
+    "ja": "原子力発電所",
+    "icon": {
+      "src": "icons_sp",
+      "index": 4
+    }
+  },
+  {
+    "id": "2194",
+    "en": "Special Power Plants",
+    "ja": "特殊発電所",
+    "icon": {
+      "src": "icons_sp",
+      "index": 4
+    }
+  },
+  {
+    "id": "219401",
+    "en": "Hydroelectric Power Stations",
+    "ja": "水力発電所",
+    "icon": null
+  },
+  {
+    "id": "219402",
+    "en": "Geothermal Power Plants",
+    "ja": "地熱発電所",
+    "icon": null
+  },
+  {
+    "id": "219403",
+    "en": "Tidal Power Plants",
+    "ja": "潮力発電所",
+    "icon": null
+  },
+  {
+    "id": "2199",
+    "en": "Other Power Facilities",
+    "ja": "その他電力通信施設",
+    "icon": {
+      "src": "icons_sp",
+      "index": 4
+    }
+  },
+  {
+    "id": "219902",
+    "en": "Substations",
+    "ja": "変電所",
+    "icon": null
+  },
+  {
+    "id": "219904",
+    "en": "Pylons",
+    "ja": "送電線鉄塔",
+    "icon": null
+  },
+  {
+    "id": "27",
+    "en": "Air Traffic",
+    "ja": "航空機関連施設",
+    "icon": {
+      "src": "icons_sp",
+      "index": 5
+    }
+  },
+  {
+    "id": "2701",
+    "en": "Airports",
+    "ja": "空港",
+    "icon": {
+      "src": "icons_sp",
+      "index": 5
+    }
+  },
+  {
+    "id": "270110",
+    "en": "Cargo Terminals",
+    "ja": "貨物ターミナル",
+    "icon": {
+      "src": "icons_sp",
+      "index": 5
+    }
+  },
+  {
+    "id": "270120",
+    "en": "Passanger Terminals",
+    "ja": "旅客ターミナル",
+    "icon": {
+      "src": "icons_sp",
+      "index": 5
+    }
+  },
+  {
+    "id": "270130",
+    "en": "Air Traffic Control Units",
+    "ja": "管制指令施設",
+    "icon": {
+      "src": "icons_sp",
+      "index": 5
+    }
+  },
+  {
+    "id": "270170",
+    "en": "Hangars",
+    "ja": "格納庫",
+    "icon": {
+      "src": "icons_sp",
+      "index": 5
+    }
+  },
+  {
+    "id": "270180",
+    "en": "Runways",
+    "ja": "滑走路",
+    "icon": {
+      "src": "icons_sp",
+      "index": 5
+    }
+  },
+  {
+    "id": "270190",
+    "en": "Other Air Traffic Facilities",
+    "ja": "その他空港設備",
+    "icon": {
+      "src": "icons_sp",
+      "index": 5
+    }
+  },
+  {
+    "id": "28",
+    "en": "Shipping",
+    "ja": "船舶関連施設",
+    "icon": {
+      "src": "icons_sp",
+      "index": 6
+    }
+  },
+  {
+    "id": "2801",
+    "en": "Harbors",
+    "ja": "港湾",
+    "icon": {
+      "src": "icons_sp",
+      "index": 6
+    }
+  },
+  {
+    "id": "280110",
+    "en": "Cargo Piers",
+    "ja": "貨物埠頭",
+    "icon": {
+      "src": "icons_sp",
+      "index": 6
+    }
+  },
+  {
+    "id": "280120",
+    "en": "Passenger Piers",
+    "ja": "旅客埠頭",
+    "icon": {
+      "src": "icons_sp",
+      "index": 6
+    }
+  },
+  {
+    "id": "280190",
+    "en": "Other Shipping Facilities",
+    "ja": "その他港湾設備",
+    "icon": {
+      "src": "icons_sp",
+      "index": 6
+    }
+  },
+  {
+    "id": "2802",
+    "en": "Docks",
+    "ja": "ドック",
+    "icon": {
+      "src": "icons_sp",
+      "index": 6
+    }
+  },
+  {
+    "id": "2890",
+    "en": "Lighthouses",
+    "ja": "灯台",
+    "icon": {
+      "src": "icons_sp",
+      "index": 6
+    }
+  },
+  {
+    "id": "29",
+    "en": "Distribution",
+    "ja": "物流",
+    "icon": {
+      "src": "icons",
+      "index": 6
+    }
+  },
+  {
+    "id": "2901",
+    "en": "Warehouses",
+    "ja": "倉庫",
+    "icon": null
+  },
+  {
+    "id": "2904",
+    "en": "Distribution Centers",
+    "ja": "集配所",
+    "icon": null
+  },
+  {
+    "id": "30",
+    "en": "Agriculture",
+    "ja": "食料産地",
+    "icon": {
+      "src": "icons",
+      "index": 7
+    }
+  },
+  {
+    "id": "3001",
+    "en": "Farmland",
+    "ja": "食料農場",
+    "icon": {
+      "src": "icons_sp",
+      "index": 7
+    }
+  },
+  {
+    "id": "300101",
+    "en": "Paddy Fields",
+    "ja": "水田",
+    "icon": null
+  },
+  {
+    "id": "300102",
+    "en": "Market Gardens",
+    "ja": "野菜畑",
+    "icon": null
+  },
+  {
+    "id": "300104",
+    "en": "Orchards",
+    "ja": "果樹園",
+    "icon": null
+  },
+  {
+    "id": "3002",
+    "en": "Livestock Farms",
+    "ja": "畜産場",
+    "icon": null
+  },
+  {
+    "id": "3010",
+    "en": "Fishing Ports",
+    "ja": "漁港",
+    "icon": null
+  },
+  {
+    "id": "3012",
+    "en": "Nurseries",
+    "ja": "養殖場",
+    "icon": null
+  },
+  {
+    "id": "31",
+    "en": "Raw Material",
+    "ja": "原材料産地",
+    "icon": {
+      "src": "icons",
+      "index": 8
+    }
+  },
+  {
+    "id": "3101",
+    "en": "Natural Resources",
+    "ja": "天然素材産地",
+    "icon": {
+      "src": "icons_sp",
+      "index": 13
+    }
+  },
+  {
+    "id": "310101",
+    "en": "Logging",
+    "ja": "伐採場",
+    "icon": null
+  },
+  {
+    "id": "3102",
+    "en": "Farming",
+    "ja": "農園",
+    "icon": {
+      "src": "icons_sp",
+      "index": 8
+    }
+  },
+  {
+    "id": "3103",
+    "en": "Ranching",
+    "ja": "一般牧場",
+    "icon": {
+      "src": "icons_sp",
+      "index": 8
+    }
+  },
+  {
+    "id": "3150",
+    "en": "Mining",
+    "ja": "一般鉱山",
+    "icon": null
+  },
+  {
+    "id": "315001",
+    "en": "Coal Mines",
+    "ja": "炭坑",
+    "icon": null
+  },
+  {
+    "id": "315003",
+    "en": "Quarries",
+    "ja": "採石場",
+    "icon": null
+  },
+  {
+    "id": "315080",
+    "en": "Precious Metal Mines",
+    "ja": "貴金属鉱山",
+    "icon": null
+  },
+  {
+    "id": "3170",
+    "en": "Oil Fields",
+    "ja": "油田",
+    "icon": null
+  },
+  {
+    "id": "40",
+    "en": "Food & Drink",
+    "ja": "飲食",
+    "icon": {
+      "src": "icons",
+      "index": 9
+    }
+  },
+  {
+    "id": "4001",
+    "en": "Restaurants",
+    "ja": "一般飲食店",
+    "icon": null
+  },
+  {
+    "id": "4011",
+    "en": "Chain Restaurants",
+    "ja": "チェーン飲食店",
+    "icon": null
+  },
+  {
+    "id": "401101",
+    "en": "Fast Food",
+    "ja": "ファーストフード",
+    "icon": null
+  },
+  {
+    "id": "401102",
+    "en": "Family Restaurants",
+    "ja": "ファミレス",
+    "icon": null
+  },
+  {
+    "id": "4070",
+    "en": "High-Class Restaurants",
+    "ja": "高級飲食店",
+    "icon": null
+  },
+  {
+    "id": "4090",
+    "en": "Famous Restaurants",
+    "ja": "有名飲食店",
+    "icon": null
+  },
+  {
+    "id": "41",
+    "en": "Lodging",
+    "ja": "宿泊",
+    "icon": {
+      "src": "icons",
+      "index": 10
+    }
+  },
+  {
+    "id": "4101",
+    "en": "General Lodging",
+    "ja": "一般宿泊施設",
+    "icon": null
+  },
+  {
+    "id": "410101",
+    "en": "B&B",
+    "ja": "民宿",
+    "icon": null
+  },
+  {
+    "id": "410120",
+    "en": "Inns",
+    "ja": "旅館",
+    "icon": null
+  },
+  {
+    "id": "410140",
+    "en": "Business Hotels",
+    "ja": "ビジネスホテル",
+    "icon": null
+  },
+  {
+    "id": "410150",
+    "en": "Tourist Hotels",
+    "ja": "観光ホテル",
+    "icon": null
+  },
+  {
+    "id": "4110",
+    "en": "Famous Hotels",
+    "ja": "有名宿泊施設",
+    "icon": null
+  },
+  {
+    "id": "411001",
+    "en": "Luxury Hotels",
+    "ja": "高級ホテル",
+    "icon": null
+  },
+  {
+    "id": "4120",
+    "en": "Special Lodging",
+    "ja": "特殊宿泊施設",
+    "icon": null
+  },
+  {
+    "id": "412010",
+    "en": "Hot Spring Resorts",
+    "ja": "温泉旅館",
+    "icon": null
+  },
+  {
+    "id": "412020",
+    "en": "Camp Sites",
+    "ja": "キャンプ場",
+    "icon": null
+  },
+  {
+    "id": "412090",
+    "en": "Cottages",
+    "ja": "別荘",
+    "icon": null
+  },
+  {
+    "id": "50",
+    "en": "Recreation",
+    "ja": "娯楽",
+    "icon": {
+      "src": "icons",
+      "index": 11
+    }
+  },
+  {
+    "id": "5001",
+    "en": "Amusement Centers",
+    "ja": "遊技場",
+    "icon": {
+      "src": "icons_sp",
+      "index": 10
+    }
+  },
+  {
+    "id": "500101",
+    "en": "Game Arcades",
+    "ja": "ゲームセンター",
+    "icon": null
+  },
+  {
+    "id": "5008",
+    "en": "Private Gambling",
+    "ja": "民営賭博場",
+    "icon": {
+      "src": "icons_sp",
+      "index": 10
+    }
+  },
+  {
+    "id": "500810",
+    "en": "Pachinko Parlors",
+    "ja": "パチンコ店",
+    "icon": null
+  },
+  {
+    "id": "500820",
+    "en": "Shogi Parlors",
+    "ja": "雀荘",
+    "icon": null
+  },
+  {
+    "id": "5009",
+    "en": "Public Gambling",
+    "ja": "公営賭博場",
+    "icon": {
+      "src": "icons_sp",
+      "index": 10
+    }
+  },
+  {
+    "id": "500901",
+    "en": "Horse Racing",
+    "ja": "競馬場",
+    "icon": null
+  },
+  {
+    "id": "5010",
+    "en": "Sports Arenas",
+    "ja": "スポーツ観戦施設",
+    "icon": {
+      "src": "icons_sp",
+      "index": 9
+    }
+  },
+  {
+    "id": "501001",
+    "en": "Baseball Stadiums",
+    "ja": "プロ野球場",
+    "icon": null
+  },
+  {
+    "id": "501002",
+    "en": "Soccer Stadiums",
+    "ja": "プロサッカー場",
+    "icon": null
+  },
+  {
+    "id": "5011",
+    "en": "Sports Grounds",
+    "ja": "スポーツ競技施設",
+    "icon": {
+      "src": "icons_sp",
+      "index": 9
+    }
+  },
+  {
+    "id": "501101",
+    "en": "Athletic Fields",
+    "ja": "陸上競技場",
+    "icon": null
+  },
+  {
+    "id": "501110",
+    "en": "Tennis Courts",
+    "ja": "テニスコート",
+    "icon": null
+  },
+  {
+    "id": "501120",
+    "en": "Ball Courts",
+    "ja": "一般球技場",
+    "icon": null
+  },
+  {
+    "id": "5012",
+    "en": "Other Recreation Facilities",
+    "ja": "一般スポーツ遊技施設",
+    "icon": {
+      "src": "icons_sp",
+      "index": 9
+    }
+  },
+  {
+    "id": "501280",
+    "en": "Outdoor Pools",
+    "ja": "屋外プール",
+    "icon": null
+  },
+  {
+    "id": "5018",
+    "en": "Specific Recreation Facilities",
+    "ja": "特定スポーツ遊技施設",
+    "icon": {
+      "src": "icons_sp",
+      "index": 9
+    }
+  },
+  {
+    "id": "501810",
+    "en": "Golf Courses",
+    "ja": "ゴルフ場",
+    "icon": null
+  },
+  {
+    "id": "501820",
+    "en": "Skiing Grounds",
+    "ja": "スキー場",
+    "icon": null
+  },
+  {
+    "id": "501880",
+    "en": "Marinas",
+    "ja": "マリーナ",
+    "icon": {
+      "src": "icons_sp",
+      "index": 21
+    }
+  },
+  {
+    "id": "501890",
+    "en": "Outdoor Swimming",
+    "ja": "野外遊泳場",
+    "icon": {
+      "src": "icons_sp",
+      "index": 21
+    }
+  },
+  {
+    "id": "5020",
+    "en": "Spectating",
+    "ja": "観覧施設",
+    "icon": {
+      "src": "icons_sp",
+      "index": 11
+    }
+  },
+  {
+    "id": "502010",
+    "en": "Theaters",
+    "ja": "劇場",
+    "icon": null
+  },
+  {
+    "id": "502020",
+    "en": "Cinemas",
+    "ja": "映画館",
+    "icon": null
+  },
+  {
+    "id": "5021",
+    "en": "Culture",
+    "ja": "教養施設",
+    "icon": {
+      "src": "icons_sp",
+      "index": 12
+    }
+  },
+  {
+    "id": "502101",
+    "en": "Art Museums",
+    "ja": "美術館",
+    "icon": null
+  },
+  {
+    "id": "502111",
+    "en": "Museums",
+    "ja": "博物館",
+    "icon": null
+  },
+  {
+    "id": "502121",
+    "en": "Historical Museums",
+    "ja": "歴史資料館",
+    "icon": null
+  },
+  {
+    "id": "502131",
+    "en": "Libraries",
+    "ja": "図書館",
+    "icon": null
+  },
+  {
+    "id": "502141",
+    "en": "Zoos & Botanical Gardens",
+    "ja": "動植物園",
+    "icon": null
+  },
+  {
+    "id": "502150",
+    "en": "Aquariums",
+    "ja": "水族館",
+    "icon": null
+  },
+  {
+    "id": "5030",
+    "en": "Playgrounds",
+    "ja": "児童公園",
+    "icon": null
+  },
+  {
+    "id": "5031",
+    "en": "Amusement Parks",
+    "ja": "遊園地",
+    "icon": {
+      "src": "icons_sp",
+      "index": 15
+    }
+  },
+  {
+    "id": "5032",
+    "en": "Resorts",
+    "ja": "複合レジャー施設",
+    "icon": null
+  },
+  {
+    "id": "503201",
+    "en": "Spa Resorts",
+    "ja": "スパリゾート",
+    "icon": null
+  },
+  {
+    "id": "5035",
+    "en": "Event Halls",
+    "ja": "イベント会場",
+    "icon": null
+  },
+  {
+    "id": "5040",
+    "en": "Parks",
+    "ja": "緑地",
+    "icon": {
+      "src": "icons_sp",
+      "index": 13
+    }
+  },
+  {
+    "id": "5042",
+    "en": "Nature Parks",
+    "ja": "自然公園",
+    "icon": {
+      "src": "icons_sp",
+      "index": 13
+    }
+  },
+  {
+    "id": "5045",
+    "en": "Harvest Sites",
+    "ja": "収穫場",
+    "icon": {
+      "src": "icons_sp",
+      "index": 13
+    }
+  },
+  {
+    "id": "5090",
+    "en": "Bars",
+    "ja": "酒場",
+    "icon": {
+      "src": "icons_sp",
+      "index": 14
+    }
+  },
+  {
+    "id": "5091",
+    "en": "Night Clubs",
+    "ja": "ナイトクラブ",
+    "icon": {
+      "src": "icons_sp",
+      "index": 14
+    }
+  },
+  {
+    "id": "5099",
+    "en": "Red-Light District",
+    "ja": "性風俗",
+    "icon": {
+      "src": "icons_sp",
+      "index": 14
+    }
+  },
+  {
+    "id": "59",
+    "en": "Tourism",
+    "ja": "観光",
+    "icon": {
+      "src": "icons",
+      "index": 12
+    }
+  },
+  {
+    "id": "5901",
+    "en": "Historic Sites",
+    "ja": "史跡",
+    "icon": null
+  },
+  {
+    "id": "590101",
+    "en": "Famous Temples",
+    "ja": "有名寺社",
+    "icon": null
+  },
+  {
+    "id": "590111",
+    "en": "Castles",
+    "ja": "城郭",
+    "icon": null
+  },
+  {
+    "id": "5910",
+    "en": "Beauty Spots",
+    "ja": "景勝地",
+    "icon": {
+      "src": "icons_sp",
+      "index": 13
+    }
+  },
+  {
+    "id": "591001",
+    "en": "National Parks",
+    "ja": "国定公園",
+    "icon": null
+  },
+  {
+    "id": "5920",
+    "en": "Natural Hot Springs",
+    "ja": "天然温泉",
+    "icon": null
+  },
+  {
+    "id": "5980",
+    "en": "Landmarks",
+    "ja": "ランドマーク",
+    "icon": {
+      "src": "icons_sp",
+      "index": 16
+    }
+  },
+  {
+    "id": "70",
+    "en": "Public Facilities",
+    "ja": "公共施設",
+    "icon": {
+      "src": "icons",
+      "index": 13
+    }
+  },
+  {
+    "id": "7001",
+    "en": "Childcare",
+    "ja": "養育施設",
+    "icon": null
+  },
+  {
+    "id": "700101",
+    "en": "Day-Care Centers",
+    "ja": "保育園",
+    "icon": null
+  },
+  {
+    "id": "700104",
+    "en": "Kindergartens",
+    "ja": "幼稚園",
+    "icon": null
+  },
+  {
+    "id": "7002",
+    "en": "Public Education",
+    "ja": "公立教育施設",
+    "icon": {
+      "src": "icons_sp",
+      "index": 17
+    }
+  },
+  {
+    "id": "700201",
+    "en": "Public Elementary & Middle Schools",
+    "ja": "公立小中学校",
+    "icon": null
+  },
+  {
+    "id": "700210",
+    "en": "Public High Schools",
+    "ja": "公立高校",
+    "icon": null
+  },
+  {
+    "id": "700240",
+    "en": "Public Universities",
+    "ja": "公立大学",
+    "icon": null
+  },
+  {
+    "id": "700270",
+    "en": "Community Centers",
+    "ja": "公立文化センター",
+    "icon": null
+  },
+  {
+    "id": "7004",
+    "en": "Private Education",
+    "ja": "私立教育施設",
+    "icon": {
+      "src": "icons_sp",
+      "index": 17
+    }
+  },
+  {
+    "id": "700401",
+    "en": "Private Elementary & Middle Schools",
+    "ja": "私立小中学校",
+    "icon": null
+  },
+  {
+    "id": "700410",
+    "en": "Private High Schools",
+    "ja": "私立高校",
+    "icon": null
+  },
+  {
+    "id": "700440",
+    "en": "Private Universities",
+    "ja": "私立大学",
+    "icon": null
+  },
+  {
+    "id": "700470",
+    "en": "Private Technical Colleges",
+    "ja": "私立専門学校",
+    "icon": null
+  },
+  {
+    "id": "700490",
+    "en": "Private Academies",
+    "ja": "学習塾",
+    "icon": null
+  },
+  {
+    "id": "7020",
+    "en": "Hospitals",
+    "ja": "病院",
+    "icon": {
+      "src": "icons_sp",
+      "index": 18
+    }
+  },
+  {
+    "id": "7030",
+    "en": "Assembly Halls",
+    "ja": "集会所",
+    "icon": null
+  },
+  {
+    "id": "7040",
+    "en": "Other Public Welfare Facilities",
+    "ja": "その他福祉施設",
+    "icon": null
+  },
+  {
+    "id": "7045",
+    "en": "Wedding Halls",
+    "ja": "結婚式場",
+    "icon": null
+  },
+  {
+    "id": "7050",
+    "en": "Religious Institutions",
+    "ja": "宗教施設",
+    "icon": null
+  },
+  {
+    "id": "7060",
+    "en": "Public Offices",
+    "ja": "役所",
+    "icon": null
+  },
+  {
+    "id": "7065",
+    "en": "Post Offices",
+    "ja": "郵便局",
+    "icon": null
+  },
+  {
+    "id": "7066",
+    "en": "Police Stations",
+    "ja": "警察署",
+    "icon": null
+  },
+  {
+    "id": "7068",
+    "en": "Fire Stations",
+    "ja": "消防署",
+    "icon": null
+  },
+  {
+    "id": "7080",
+    "en": "Waterworks",
+    "ja": "上水施設",
+    "icon": null
+  },
+  {
+    "id": "708001",
+    "en": "Filtration Plants",
+    "ja": "浄水場",
+    "icon": null
+  },
+  {
+    "id": "708002",
+    "en": "Water Towers",
+    "ja": "給水塔",
+    "icon": null
+  },
+  {
+    "id": "80",
+    "en": "Rail Accessories",
+    "ja": "鉄道付属物",
+    "icon": {
+      "src": "icons",
+      "index": 14
+    }
+  },
+  {
+    "id": "8001",
+    "en": "General Rail Accessories",
+    "ja": "一般鉄道付属物",
+    "icon": null
+  },
+  {
+    "id": "81",
+    "en": "Road Accessories",
+    "ja": "道路関連物",
+    "icon": {
+      "src": "icons",
+      "index": 14
+    }
+  },
+  {
+    "id": "8101",
+    "en": "Parking Areas",
+    "ja": "駐車場",
+    "icon": {
+      "src": "icons_sp",
+      "index": 19
+    }
+  },
+  {
+    "id": "8102",
+    "en": "Rest Areas",
+    "ja": "パーキングエリア",
+    "icon": {
+      "src": "icons_sp",
+      "index": 19
+    }
+  },
+  {
+    "id": "8110",
+    "en": "Tollgates",
+    "ja": "料金所",
+    "icon": null
+  },
+  {
+    "id": "82",
+    "en": "Public Works",
+    "ja": "土木",
+    "icon": {
+      "src": "icons",
+      "index": 15
+    }
+  },
+  {
+    "id": "8210",
+    "en": "Flood Control Facilities",
+    "ja": "治水防波設備",
+    "icon": null
+  },
+  {
+    "id": "8230",
+    "en": "Afforestation Facility",
+    "ja": "治山設備",
+    "icon": null
+  },
+  {
+    "id": "85",
+    "en": "Natural Features",
+    "ja": "自然物",
+    "icon": {
+      "src": "icons_sp",
+      "index": 13
+    }
+  },
+  {
+    "id": "8510",
+    "en": "Land",
+    "ja": "地表",
+    "icon": null
+  },
+  {
+    "id": "851010",
+    "en": "Forest",
+    "ja": "森林",
+    "icon": null
+  },
+  {
+    "id": "851020",
+    "en": "Grassland",
+    "ja": "草原",
+    "icon": null
+  },
+  {
+    "id": "851030",
+    "en": "Barren Land",
+    "ja": "不毛地",
+    "icon": null
+  },
+  {
+    "id": "8520",
+    "en": "Shore",
+    "ja": "水辺",
+    "icon": {
+      "src": "icons_sp",
+      "index": 21
+    }
+  },
+  {
+    "id": "852010",
+    "en": "Seashore",
+    "ja": "海浜",
+    "icon": null
+  },
+  {
+    "id": "852020",
+    "en": "Rivers",
+    "ja": "河川",
+    "icon": null
+  },
+  {
+    "id": "8550",
+    "en": "Natural Structures",
+    "ja": "自然構造物",
+    "icon": null
+  },
+  {
+    "id": "99",
+    "en": "Special",
+    "ja": "特殊",
+    "icon": {
+      "src": "icons",
+      "index": 16
+    }
+  },
+  {
+    "id": "9910",
+    "en": "Military Facilities",
+    "ja": "軍事施設",
+    "icon": null
+  },
+  {
+    "id": "9920",
+    "en": "Nuclear Facilities",
+    "ja": "核施設",
+    "icon": null
+  },
+  {
+    "id": "9930",
+    "en": "Sewage Disposal Plants",
+    "ja": "下水処理場",
+    "icon": null
+  },
+  {
+    "id": "9932",
+    "en": "Waste Treatment",
+    "ja": "処理処分場",
+    "icon": null
+  },
+  {
+    "id": "993201",
+    "en": "Waste Treatment Plants",
+    "ja": "ゴミ処理場",
+    "icon": null
+  },
+  {
+    "id": "993202",
+    "en": "Landfills",
+    "ja": "埋め立て地",
+    "icon": null
+  },
+  {
+    "id": "9934",
+    "en": "Industrial Waste Treatment Plants",
+    "ja": "産業廃棄物処理場",
+    "icon": null
+  },
+  {
+    "id": "9940",
+    "en": "Cemetaries",
+    "ja": "墓地斎場",
+    "icon": null
+  },
+  {
+    "id": "9950",
+    "en": "Prisons",
+    "ja": "刑務所",
+    "icon": null
+  },
+  {
+    "id": "9990",
+    "en": "Liabilities",
+    "ja": "忌避物件",
+    "icon": null
+  },
+  {
+    "id": "999010",
+    "en": "Cultist Religious Institutions",
+    "ja": "カルト宗教施設",
+    "icon": null
+  },
+  {
+    "id": "999020",
+    "en": "Mobster Headquarters",
+    "ja": "暴力団事務所",
+    "icon": null
+  },
+  {
+    "id": "999040",
+    "en": "Ruins",
+    "ja": "廃墟",
+    "icon": null
+  },
+  {
+    "id": "999050",
+    "en": "Pollution",
+    "ja": "汚染地区",
+    "icon": null
+  }
+]

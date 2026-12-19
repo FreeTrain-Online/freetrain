@@ -14965,7 +14965,7 @@
     {
       "pluginId": "foobarbazer.Mountain2",
       "url": "/content/bundled-v2/plugins/foobarbazer.Mountain2/metadata.json",
-      "sha256": "44392cef148b34254a0161b2c57a4162822eb22d4d8533b99d3f4c4cd7600ba2"
+      "sha256": "7a6f4495bea23935463b36ceb47f3ddf40c3fe6e0df57bd3fcc95c9d709445b4"
     },
     {
       "pluginId": "jp.co.tripod.chiname.financial.bank",
@@ -14985,7 +14985,7 @@
     {
       "pluginId": "jp.co.tripod.chiname.lib.fence",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.lib.fence/metadata.json",
-      "sha256": "10fc2bc7792290229a843f0c45aab73428ceada46971563729af6e97ec50ec38"
+      "sha256": "15178fff92c93ecb42b36beaadbb8c07f33840d739d4d7bb723a4e76e412bb8e"
     },
     {
       "pluginId": "jp.co.tripod.chiname.lib.halfvoxel",
@@ -14995,7 +14995,7 @@
     {
       "pluginId": "jp.co.tripod.chiname.structure.hv.oldhouse",
       "url": "/content/bundled-v2/plugins/jp.co.tripod.chiname.structure.hv.oldhouse/metadata.json",
-      "sha256": "613ed912dd58158fd3dd81e381448bcf45cfaa8ffa20d3a9c27b7179a0a28bc6"
+      "sha256": "8aab6484f9a360c33221d654ff507234d3f8384e890c2ef2a1612542c3cc4f2a"
     },
     {
       "pluginId": "jp.sourceforge.freetrain-exav.plugin.tools.stationlist",
@@ -15005,37 +15005,37 @@
     {
       "pluginId": "online.freetrain.road.cars",
       "url": "/content/bundled-v2/original/plugins/online.freetrain.road.cars/metadata.json",
-      "sha256": "1d01e9575f102c542d57a301dfea839574897a17fc78f6366c21368553b35b97"
+      "sha256": "b46f63bf9363773748924ea5cdbaa3ac58e60accd57f8a92f8e45e2b49a59f17"
     },
     {
       "pluginId": "org.kohsuke.freetrain.land.477",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.land.477/metadata.json",
-      "sha256": "31939b9d5a7422df67b43f7dd949eaf6dfa96b839dcfbde3e8cad77370a3bf61"
+      "sha256": "e469410c1baead8d7d3f5c4e0072432a1de3ad5dc26a1015a9f9e8eecc74f434"
     },
     {
       "pluginId": "org.kohsuke.freetrain.land.bulldoze",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.land.bulldoze/metadata.json",
-      "sha256": "ac126bc6a9ca23082fdd144dd37553771c55ef4cbd066a1e79d5ec075626c983"
+      "sha256": "112847d9a47fcd79fcd04fcb265dca9dbd30c11819a5921e5cfdb9c8ddc722a8"
     },
     {
       "pluginId": "org.kohsuke.freetrain.land.creek.eikichiya",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.land.creek.eikichiya/metadata.json",
-      "sha256": "111ca960a2887f76fa68da2f39b68a01e316ba5b46313c400d459d70df7bbea3"
+      "sha256": "0c23bd56c188ca1def7526fdf765f9c26b2ed305d586e26df8b5f9304a558f72"
     },
     {
       "pluginId": "org.kohsuke.freetrain.land.farmland",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.land.farmland/metadata.json",
-      "sha256": "44ea624f5b48db5f6ca98a10f8825f8377cbd84fef6b2b9bfa200aa4ae3c2412"
+      "sha256": "7d2da882c5ebe2d34c1db234633f0cf99606c3edf6e0180a1a9e61df31be108e"
     },
     {
       "pluginId": "org.kohsuke.freetrain.land.forest",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.land.forest/metadata.json",
-      "sha256": "8fe7616db0e7012d258b3f29bb1d9f4d2dafbef0f1591c7bf52eb90f0efaa682"
+      "sha256": "db15d9042533b8951296c1ba782a711d2930df16ce960ee2a6f7a3e6c51e6513"
     },
     {
       "pluginId": "org.kohsuke.freetrain.land.ricefield",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.land.ricefield/metadata.json",
-      "sha256": "a0203ee1e92ef29baecf94e22973d63fd3cb9eb7869f7fce9190685ae582319f"
+      "sha256": "6d56aa9a17a55d561b2b06acf677a2b8b7a209e4e7a0d2c5854b82d37cf17a9b"
     },
     {
       "pluginId": "org.kohsuke.freetrain.music",
@@ -15050,142 +15050,142 @@
     {
       "pluginId": "org.kohsuke.freetrain.rail",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.rail/metadata.json",
-      "sha256": "944314a5a6e463540c7af1142db2c58370675d3773b097b5f8136269db07d102"
+      "sha256": "2a04614d5ab45600b2e85e32a4952fddbea56abbecd9afbc05d36bd2095dea7e"
     },
     {
       "pluginId": "org.kohsuke.freetrain.rail.electricPole",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.rail.electricPole/metadata.json",
-      "sha256": "e397dfa89ab46e8493634a1efbfb838f1e992ae0ce573fadd0c6f44f1bc5a3ab"
+      "sha256": "1b3291bbfaf0291aa7267b4be9b27fab2fdbeb4fe9f8a59be534c925aeba78fc"
     },
     {
       "pluginId": "org.kohsuke.freetrain.rail.garage",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.rail.garage/metadata.json",
-      "sha256": "a62cff770b51f099d0715802de06e9adc16ba0bc079053ecdf104e3109be3cc2"
+      "sha256": "311dec8ee606ccfab096f6d7fc9176f7085cdffd1f7a197c70edefa6b43b7bcb"
     },
     {
       "pluginId": "org.kohsuke.freetrain.rail.signal",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.rail.signal/metadata.json",
-      "sha256": "e60650e1495609fb1f75a561ec36b77c4d5baa2ff52e8330c9d140a3252adbf5"
+      "sha256": "0d12a189589e398f4dff4addff3949839545f21c2be7929740ce61b5639afbbd"
     },
     {
       "pluginId": "org.kohsuke.freetrain.road.dh",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.road.dh/metadata.json",
-      "sha256": "ad1244681bd022764cec507597c7b309ed06901418e0db930eb9427c8af5b994"
+      "sha256": "2d549ec2f4b00177e37e328dbe8dddc514ca7a7440f0f6b6455cee6fbfb2ca75"
     },
     {
       "pluginId": "org.kohsuke.freetrain.road.pc-9801fa",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.road.pc-9801fa/metadata.json",
-      "sha256": "0a7b7d7c08bf42d71de837568f2fddc3770321d523275312745e21547a48724a"
+      "sha256": "4a3ed7c4ea6acb0e1135f2138ff099074c8a611a8c4e9fbd9a485affb6e95fe2"
     },
     {
       "pluginId": "org.kohsuke.freetrain.road.syosei",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.road.syosei/metadata.json",
-      "sha256": "95f43139e45ce2c61cde808a63ee850e90f514e0a34b5579878283b641a7a390"
+      "sha256": "e38844758ec8503d8359908e53af9dbcc48b0edf2153fde3ee20a41c3b038408"
     },
     {
       "pluginId": "org.kohsuke.freetrain.soccerStadium",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.soccerStadium/metadata.json",
-      "sha256": "1b50c883907e7f6acaa38483ff88eb6eaa7b425fc4cc1ce5a6a1e372519cedb6"
+      "sha256": "0190149d7b7b4abeb8a4a693c119b36422485a6893235d5a6955c54ebcfec42b"
     },
     {
       "pluginId": "org.kohsuke.freetrain.station",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.station/metadata.json",
-      "sha256": "36776c2e63db9fe2ca47a5554efb5d1f5af8a11b11f2f3c3b25e939113b33070"
+      "sha256": "cc4a554c571c36bb1d45fa9e8eb056aeff571ce88103c0862d4902696696d66d"
     },
     {
       "pluginId": "org.kohsuke.freetrain.station.qra",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.station.qra/metadata.json",
-      "sha256": "18d7b06ca6f02222d5e4db5c59e0d1b42b5b6e603f5cfe3cc44b9bc60e247b15"
+      "sha256": "166888486e2a22de1b4d8d53103376fc9555421f1d5d39734169bc4a95249080"
     },
     {
       "pluginId": "org.kohsuke.freetrain.station.teha",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.station.teha/metadata.json",
-      "sha256": "b4d3b6c262be605b01dbdb2e25f330c3f235239ecfeed3959640c20252d9ce78"
+      "sha256": "b01ec7e80bc02e6c67d4e672345fcb2ffa8d2b0a576f75e58ca920b6bcc284ab"
     },
     {
       "pluginId": "org.kohsuke.freetrain.stationary.ayase",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.stationary.ayase/metadata.json",
-      "sha256": "c7a35a1129a13a7773c35ec3687bf1c26ce24c91d546e281acc88e39ae0fabb3"
+      "sha256": "171922394abcae379d76ac897a2b08ff9b5742492f8ff71e7b4ef52c036ad083"
     },
     {
       "pluginId": "org.kohsuke.freetrain.stationary.c915",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.stationary.c915/metadata.json",
-      "sha256": "ba9300276ec6a0475bd2c292124a3340adec549ea01f9c7a59da85f9f7c83178"
+      "sha256": "27cf7d2194ad6f69166784b8323e78bb07beb6c3aac5fab6c75a6cf508d51d95"
     },
     {
       "pluginId": "org.kohsuke.freetrain.stationary.hima",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.stationary.hima/metadata.json",
-      "sha256": "4970cdede9120d17fc15b33f555bb57beb03d0930db0a7806bc15cf35cc958e0"
+      "sha256": "3df9b8674a483803fd6bc81dca4964c90ddc125c486c43d680ee4ce1c815a753"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.ayase",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.ayase/metadata.json",
-      "sha256": "8d2e37fa45b2584acbff80e44c76be6a6f55dec602da073d7e82cba7d9e52633"
+      "sha256": "973dfeec53c20e98423c65c074df1e1f19ec580d849ca18d0c769727b5289d9e"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.c477",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.c477/metadata.json",
-      "sha256": "56551ca50ef10282c37bd52f425e560c074ddf5e4e285e57587ce38559873437"
+      "sha256": "3191a24788fc76c5ae53c4e377ad50ff8130805dcaaf0f2cf15ab60da9d43910"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.c915",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.c915/metadata.json",
-      "sha256": "6ddf884e8b68aa1603159c4ded8c4362f97a8a4970cceed0bc284a121d1dfd2b"
+      "sha256": "678f44f351adf2b9615974601f26272353919dc67721e082a266b1b81b818c10"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.cozy",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.cozy/metadata.json",
-      "sha256": "ee96f8a7188cd5f04b6edf982e1d43e1e55fb04fa672fdd91c2c93482de00476"
+      "sha256": "70090a96a02bd9e6110b06ba89521766541d3c1743d399f8d809de743de45951"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.eshi",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.eshi/metadata.json",
-      "sha256": "eb40de08e6901aa0b1417e211820c2769e4f9ae25f58ec337ad7b138407c05d8"
+      "sha256": "306385839c152998ec3893da4a10ae41cd0fcad38f5dc674d0555aa48da3ac69"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.hima",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.hima/metadata.json",
-      "sha256": "1b27bef8e80aeaa5c1c5df2ef8f238b3285c2a529fa57a823275a0fcdec9ba8c"
+      "sha256": "7e33669e4d61ad5a207fa3b7d3238c7d83600ccd1d6aae5f4c58a1d6f4274ae1"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.ima",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.ima/metadata.json",
-      "sha256": "b6bed60c718465c66a33aac3c5e8ef05c23e97737ef47366c0022befecbffdbb"
+      "sha256": "e73dd741cd953661a0cc25d8d11595ca4124326d3442d57c058e1b3325da2cd9"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.miha",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.miha/metadata.json",
-      "sha256": "435efb5015e9637396c331e79bae8de96c0f267f072ae8b4549ff0fd62e95938"
+      "sha256": "c717f9392869ceffb1841d797b4b14d87ecce08883d2eadeaa1eef608c8889fa"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.nokto",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.nokto/metadata.json",
-      "sha256": "91144a99ad621b8f1d6240982a961723f7f142c792041a40810e118716bdcff6"
+      "sha256": "125953c806d1feab284273e9e6d01bbad1b0088308590838ed7f0b802b9ca888"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.osakaCastle",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.osakaCastle/metadata.json",
-      "sha256": "ca064a56eb379c839ef750d3db9e5fc2b9a52bc45b0513565c34d7d428018935"
+      "sha256": "2f8880b8f864b8e69fdc6622dc7e03c8a5b0e3ea75c5bdffce26dce88aa58cf0"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.others",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.others/metadata.json",
-      "sha256": "64613ad8f3a6e967268478be8d0add03cddec60691e1aad073baaccd925bf117"
+      "sha256": "2afcfc4f6f351223dfab1259605b9594db30d7f5bcf0bf3c22f9f848865fce09"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.pcb",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.pcb/metadata.json",
-      "sha256": "17a1d5af0bc15f3be8a372b9be9a03a963f0ca2ddb4e53d7ac6bcdc623f91f3e"
+      "sha256": "7779d83c5a92b5ff8936c14dc779898f4813264b821abfc8da8da8524f016372"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.ryokounotomo",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.ryokounotomo/metadata.json",
-      "sha256": "1c665c0e57bc5dbcf5705ea0c880711da0279108f74aff06df7e40b3a7c5486b"
+      "sha256": "aa216f67ad5031589040591549efca8817da2564f18b145ba789eed17f3adce6"
     },
     {
       "pluginId": "org.kohsuke.freetrain.structure.syousei",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.structure.syousei/metadata.json",
-      "sha256": "82fddd595a329aceff9836eff09df44820bd59ee21a7867e5912471128ca3633"
+      "sha256": "a06669d8289c9755f254c0447001575dcb98fa82edbb4d367deb0b4d6d65153d"
     },
     {
       "pluginId": "org.kohsuke.freetrain.tc.manual",
@@ -15200,7 +15200,7 @@
     {
       "pluginId": "org.kohsuke.freetrain.terrain.terrace",
       "url": "/content/bundled-v2/plugins/org.kohsuke.freetrain.terrain.terrace/metadata.json",
-      "sha256": "ea71aaed7ea20cc6351128e7425b28c2b2bc0c4fcde17604ea7a84fac7f6195b"
+      "sha256": "f1da5566e6b0a7c4db248f36f71f9aa2ebc6b54beebaa1dc4efc279f8e713a21"
     },
     {
       "pluginId": "org.kohsuke.freetrain.tools.lvinspect",
@@ -18093,8 +18093,8 @@
     "files": [
       {
         "path": "original/plugins/online.freetrain.road.cars/plugin.xml",
-        "sha256": "f571101f556f0dea60b4a3a4927bf9c60d0dc6ce3c887639667b6c513b22bc8f",
-        "bytes": 81134,
+        "sha256": "3ed09895ec4870bb0618ffaf6a08a7880496f7c7ea3f0ed338053e4deff0de3f",
+        "bytes": 81862,
         "generator": "scripts/road-cars-art.py"
       },
       {

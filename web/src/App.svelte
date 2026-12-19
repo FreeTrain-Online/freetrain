@@ -485,6 +485,7 @@
   function chooseCatalogItem(category: CatalogCategory, id: string, direction?: SignalDirection) {
     if (view.pending || saveBusy || synchronizing) return;
     const choose = () => {
+      catalogCategory = category;
       model.selectCatalogItem(category, id, direction);
       if (!clockDisabled && (terrain || mixed)) {
         panel = undefined;

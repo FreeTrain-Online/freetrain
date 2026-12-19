@@ -144,25 +144,25 @@ export async function chooseCatalog(page: Page, id: string, options: { direction
   if (options.art) await expect(item.locator('.catalog-preview img')).toBeVisible();
   if (!options.keepOpen) { await catalog.getByRole('button', { name: /^(Close building catalog|建物一覧を閉じる)$/ }).click(); await expect(catalog).toBeHidden(); }
 }
-// P9-11: the catalog's category tree (CategoryTreeWnd). Shows the tree, expands the
-// node's ancestors and selects it: a category id, or catalogNodeId() of a source group.
-// Node ids follow building-catalog.ts catalogNodeId (pinned by category-tree.test.ts);
-// that module's JSON imports do not load in the Playwright runner.
+// Shows the tree, expands the node's ancestors and selects it. ExAV taxonomy
+// nodes use tax:<id>; tool-family shortcuts use their category id.
+// The module's JSON imports do not load in the Playwright runner.
 export const catalogNode = (category: string, group?: string, subgroup?: string) =>
-  group === undefined ? category : JSON.stringify(subgroup === undefined ? [category, group] : [category, group, subgroup]);
+  group === undefined ? category : group.startsWith('tax:') ? group : JSON.stringify(subgroup === undefined ? [category, group] : [category, group, subgroup]);
 export async function chooseCatalogNode(catalog: Locator, node: string, tap = false) {
   const press = (target: Locator) => tap ? target.tap() : target.click();
   const toggle = catalog.locator('.catalog-tree-toggle');
   if (await toggle.getAttribute('aria-expanded') !== 'true') await press(toggle);
-  const parts: string[] = node.startsWith('[') ? JSON.parse(node) : [node];
   const item = (id: string) => catalog.locator(`[role="treeitem"][data-catalog-node='${id}']`);
   const expand = async (id: string) => {
     if (await item(id).getAttribute('aria-expanded') === 'false') await press(item(id).locator(':scope > .catalog-tree-row .catalog-tree-twisty'));
   };
-  // The category's menu group is the collapsed top-level node that holds it.
-  const menus = await catalog.locator('.catalog-tree > [role="treeitem"][aria-expanded="false"]').evaluateAll(n => n.map(e => e.getAttribute('data-catalog-node')!));
-  for (const menu of menus) { if (await item(parts[0]).count()) break; await expand(menu); }
-  for (const ancestor of [parts[0], ...(parts.length > 2 ? [JSON.stringify(parts.slice(0, 2))] : [])].filter(id => id !== node)) await expand(ancestor);
+  // Reveal the target through the populated category branches.
+  for (let depth = 0; depth < 8 && !await item(node).count(); depth++) {
+    const collapsed = await catalog.locator('.catalog-tree [role="treeitem"][aria-expanded="false"]').evaluateAll(n => n.map(e => e.getAttribute('data-catalog-node')!));
+    if (!collapsed.length) break;
+    for (const id of collapsed) await expand(id);
+  }
   await press(item(node).locator(':scope > .catalog-tree-row .catalog-tree-label'));
   // On a phone, choosing a leaf closes the tree; the toggle names the selected node.
   await expectCatalogNode(catalog, node);
