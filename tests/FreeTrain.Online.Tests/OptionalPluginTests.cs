@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Net;
 using System.Net.WebSockets;
 using System.Security.Cryptography;
@@ -151,5 +152,72 @@ public class OptionalPluginTests : IDisposable
         using var accepted = new ClientWebSocket(); accepted.Options.Cookies = handler.CookieContainer;
         await accepted.ConnectAsync(new(new Uri(socketBase), query + "&packSetHash=" + registry.Content.SetHash), CancellationToken.None);
         Assert.Equal(WebSocketState.Open, accepted.State); accepted.Abort(); await app.StopAsync();
+    }
+
+    [Fact]
+    public async Task Content_endpoint_compresses_json_with_brotli_or_gzip_and_leaves_png_uncompressed()
+    {
+        var registry = OptionalPluginRegistry.Empty;
+        var builder = WebApplication.CreateBuilder(); builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Services.AddSingleton(registry);
+        await using var app = builder.Build(); app.MapPluginContent(); await app.StartAsync();
+        using var http = new HttpClient { BaseAddress = new(app.Urls.Single()) };
+        var bundled = registry.Content.Bundled!;
+
+        // Brotli preferred when both br and gzip are accepted
+        using (var req = new HttpRequestMessage(HttpMethod.Get, bundled.CatalogUrl))
+        {
+            req.Headers.TryAddWithoutValidation("Accept-Encoding", "gzip, deflate, br");
+            using var res = await http.SendAsync(req);
+            Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+            Assert.Equal(["br"], res.Content.Headers.ContentEncoding.ToArray());
+            Assert.Contains("Accept-Encoding", res.Headers.Vary);
+            var wire = await res.Content.ReadAsByteArrayAsync();
+            using var raw = new MemoryStream();
+            using (var br = new BrotliStream(new MemoryStream(wire), CompressionMode.Decompress)) br.CopyTo(raw);
+            Assert.True(wire.Length < raw.Length / 10, $"Expected >10x Brotli ratio, got {wire.Length} vs {raw.Length}");
+            Assert.Equal(bundled.CatalogHash, Hash(raw.ToArray()));
+        }
+
+        // Gzip when br is rejected or absent
+        using (var req = new HttpRequestMessage(HttpMethod.Get, bundled.CatalogUrl))
+        {
+            req.Headers.TryAddWithoutValidation("Accept-Encoding", "br;q=0, gzip");
+            using var res = await http.SendAsync(req);
+            Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+            Assert.Equal(["gzip"], res.Content.Headers.ContentEncoding.ToArray());
+            Assert.Contains("Accept-Encoding", res.Headers.Vary);
+            var wire = await res.Content.ReadAsByteArrayAsync();
+            using var raw = new MemoryStream();
+            using (var gz = new GZipStream(new MemoryStream(wire), CompressionMode.Decompress)) gz.CopyTo(raw);
+            Assert.True(wire.Length < raw.Length / 10, $"Expected >10x Gzip ratio, got {wire.Length} vs {raw.Length}");
+            Assert.Equal(bundled.CatalogHash, Hash(raw.ToArray()));
+        }
+
+        // Identity fallback when neither br nor gzip is accepted
+        using (var req = new HttpRequestMessage(HttpMethod.Get, bundled.CatalogUrl))
+        {
+            req.Headers.TryAddWithoutValidation("Accept-Encoding", "identity");
+            using var res = await http.SendAsync(req);
+            Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+            Assert.Empty(res.Content.Headers.ContentEncoding);
+            Assert.Contains("Accept-Encoding", res.Headers.Vary);
+            Assert.Equal(bundled.CatalogHash, Hash(await res.Content.ReadAsByteArrayAsync()));
+        }
+
+        // PNG sheets are never re-compressed
+        using var catalogDoc = JsonDocument.Parse(File.ReadAllBytes(PreparedContentCatalog.BundledPack.CatalogPath));
+        var pngUrl = catalogDoc.RootElement.GetProperty("surfaceSets").EnumerateObject().First()
+            .Value.GetProperty("spring/day").GetProperty("image").GetProperty("url").GetString()!;
+        using (var req = new HttpRequestMessage(HttpMethod.Get, pngUrl))
+        {
+            req.Headers.TryAddWithoutValidation("Accept-Encoding", "gzip, deflate, br");
+            using var res = await http.SendAsync(req);
+            Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+            Assert.Empty(res.Content.Headers.ContentEncoding);
+            Assert.DoesNotContain("Accept-Encoding", res.Headers.Vary);
+        }
+
+        await app.StopAsync();
     }
 }

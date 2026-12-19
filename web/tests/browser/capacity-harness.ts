@@ -23,6 +23,10 @@ for(const mode of modes)test(`${phase} ${mode} legal resources, feedback, sustai
   const w=window as any;w.cap={wire:[],frames:[],paint:[],images:{},delay:0,record:false};
   const nativeDecode=HTMLImageElement.prototype.decode;
   HTMLImageElement.prototype.decode=async function(){await nativeDecode.call(this);w.cap.images[this.src]={width:this.naturalWidth,height:this.naturalHeight,rgbaBytes:this.naturalWidth*this.naturalHeight*4};};
+  if(typeof window.createImageBitmap==='function'){
+   const nativeBitmap=window.createImageBitmap.bind(window);let bitmapIndex=0;
+   (window as any).createImageBitmap=async function(...args:any[]){const bm=await (nativeBitmap as any)(...args);w.cap.images[`bitmap:${++bitmapIndex}`]={width:bm.width,height:bm.height,rgbaBytes:bm.width*bm.height*4};return bm;};
+  }
   const Native=window.WebSocket;
   window.WebSocket=class extends Native {
    override set onmessage(listener:((this:WebSocket,e:MessageEvent)=>any)|null){super.onmessage=listener&&((e:MessageEvent)=>{

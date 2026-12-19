@@ -102,7 +102,14 @@ async function browserDecode(media:Media):Promise<SpriteImage> {
   const response=await fetch(media.url); if(!response.ok) throw new MediaLoadError('unavailable','Bundled image unavailable: '+media.url);
   const bytes=new Uint8Array(await response.arrayBuffer());
   if(bytes.length!==media.bytes || await sha256(bytes)!==media.sha256) throw new MediaLoadError('mismatch','Bundled image hash mismatch');
-  const url=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
+  const blob=new Blob([bytes],{type:'image/png'});
+  if(typeof createImageBitmap==='function') {
+    try {
+      const bitmap=await createImageBitmap(blob);
+      return {image:bitmap,width:bitmap.width,height:bitmap.height};
+    } catch { throw new MediaLoadError('decode','Bundled image decode failed: '+media.url); }
+  }
+  const url=URL.createObjectURL(blob);
   try {
     const image=new Image(); image.src=url;
     try { await image.decode(); } catch { throw new MediaLoadError('decode','Bundled image decode failed: '+media.url); }

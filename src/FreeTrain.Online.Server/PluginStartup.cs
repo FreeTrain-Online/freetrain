@@ -1,4 +1,7 @@
 using System.Collections.Concurrent;
+using System.Globalization;
+using System.IO.Compression;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Channels;
@@ -16,17 +19,91 @@ public sealed class PluginRegistryHolder
     private volatile OptionalPluginRegistry current;
     private readonly ConcurrentQueue<OptionalPluginRegistry> previous = new();
     private readonly ConcurrentDictionary<Guid, Channel<EnabledContent>> subscribers = new();
+    private readonly ConditionalWeakTable<OptionalPluginRegistry, ConcurrentDictionary<(string Url, string Encoding), byte[]>> compressedCache = new();
 
     public PluginRegistryHolder(OptionalPluginRegistry initial) => current = initial;
     public OptionalPluginRegistry Current => current;
 
-    public byte[]? ReadFile(string url, long maximumBytes = int.MaxValue)
+    private (OptionalPluginRegistry Owner, byte[] Data)? FindFile(string url, long maximumBytes = int.MaxValue)
     {
         var cur = current;
-        if (cur.ReadFile(url, maximumBytes) is { } data) return data;
+        if (cur.ReadFile(url, maximumBytes) is { } data) return (cur, data);
         foreach (var old in previous)
-            if (old.ReadFile(url, maximumBytes) is { } oldData) return oldData;
+            if (old.ReadFile(url, maximumBytes) is { } oldData) return (old, oldData);
         return null;
+    }
+
+    public byte[]? ReadFile(string url, long maximumBytes = int.MaxValue) => FindFile(url, maximumBytes)?.Data;
+
+    public byte[]? ReadFile(string url, string contentType, IEnumerable<string?> acceptEncodingHeaders, out string? contentEncoding, out bool compressible)
+    {
+        contentEncoding = null;
+        compressible = false;
+        var found = FindFile(url);
+        if (found == null) return null;
+        var (owner, data) = found.Value;
+        compressible = data.Length >= 1024 && (
+            contentType.StartsWith("application/json", StringComparison.OrdinalIgnoreCase) ||
+            contentType.StartsWith("text/", StringComparison.OrdinalIgnoreCase));
+        if (!compressible) return data;
+        var preferred = SelectEncoding(acceptEncodingHeaders);
+        if (preferred == null) return data;
+        var cache = compressedCache.GetOrCreateValue(owner);
+        var compressed = cache.GetOrAdd((url, preferred), static (_, state) => Compress(state.Data, state.Encoding), (Data: data, Encoding: preferred));
+        if (compressed.Length >= data.Length) return data;
+        contentEncoding = preferred;
+        return compressed;
+    }
+
+    internal static string? SelectEncoding(IEnumerable<string?> headerValues)
+    {
+        double? brQ = null, gzipQ = null;
+        foreach (var header in headerValues)
+        {
+            if (string.IsNullOrWhiteSpace(header)) continue;
+            foreach (var rawPart in header.Split(','))
+            {
+                var part = rawPart.Trim();
+                if (part.Length == 0) continue;
+                var segments = part.Split(';');
+                var token = segments[0].Trim().ToLowerInvariant();
+                if (token is not ("br" or "gzip")) continue;
+                var q = 1.0;
+                for (var i = 1; i < segments.Length; i++)
+                {
+                    var param = segments[i].Trim();
+                    if (param.StartsWith("q=", StringComparison.OrdinalIgnoreCase) &&
+                        double.TryParse(param[2..].Trim(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var parsed))
+                    {
+                        q = Math.Clamp(parsed, 0.0, 1.0);
+                    }
+                }
+                if (token == "br") brQ = q;
+                else gzipQ = q;
+            }
+        }
+        var brOk = brQ is > 0;
+        var gzipOk = gzipQ is > 0;
+        if (brOk && gzipOk) return brQ >= gzipQ ? "br" : "gzip";
+        if (brOk) return "br";
+        if (gzipOk) return "gzip";
+        return null;
+    }
+
+    private static byte[] Compress(byte[] data, string encoding)
+    {
+        using var output = new MemoryStream();
+        if (encoding == "br")
+        {
+            using var brotli = new BrotliStream(output, CompressionLevel.Optimal, leaveOpen: true);
+            brotli.Write(data, 0, data.Length);
+        }
+        else
+        {
+            using var gzip = new GZipStream(output, CompressionLevel.Optimal, leaveOpen: true);
+            gzip.Write(data, 0, data.Length);
+        }
+        return output.ToArray();
     }
 
     public string? ContentType(string url)
@@ -238,9 +315,6 @@ public static class PluginStartup
         app.MapGet("/api/content/{id}/{key}/{**path}", (HttpContext context) =>
         {
             var url = context.Request.Path.Value!;
-            var data = holder.ReadFile(url);
-            if (data == null) return Results.NotFound();
-            context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
             var type = holder.ContentType(url) ?? (Path.GetExtension(url) switch
             {
                 ".png" => "image/png",
@@ -250,6 +324,11 @@ public static class PluginStartup
                 ".txt" => "text/plain; charset=utf-8",
                 _ => "application/octet-stream"
             });
+            var data = holder.ReadFile(url, type, context.Request.Headers.AcceptEncoding, out var contentEncoding, out var compressible);
+            if (data == null) return Results.NotFound();
+            context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+            if (compressible) context.Response.Headers.Append("Vary", "Accept-Encoding");
+            if (contentEncoding != null) context.Response.Headers.ContentEncoding = contentEncoding;
             return Results.Bytes(data, type);
         });
         app.MapGet("/api/content/events", async (HttpContext context, CancellationToken token) =>
