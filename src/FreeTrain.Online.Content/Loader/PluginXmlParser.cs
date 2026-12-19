@@ -114,7 +114,6 @@ public static class PluginXmlParser
         "freetrain.world.accounting.genre.AccountGenre",
         "freetrain.world.road.accessory.RoadAccessoryContribution",
         "freetrain.world.road.dummycar.DummyCarContribution",
-        "freetrain.world.structs.hv.MenuContributionImpl",
         "freetrain.world.rail.pole.MenuContributionImpl",
         "freetrain.world.rail.signal.MenuContributionImpl",
         "freetrain.world.rail.speedlimit.MenuContributionImpl",

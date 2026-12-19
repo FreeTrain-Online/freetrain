@@ -1,5 +1,6 @@
-import type {Definition,Position,FixedCityQuery} from '../generated/contracts.ts';
+import type {CityHalfSelection,Definition,Position,FixedCityQuery} from '../generated/contracts.ts';
 import type {ReadState} from './session-client.ts';
+import type {Point} from './map-geometry.ts';
 import type {RenderCatalog} from './content-recipes.ts';
 import {cityProfile} from './city-state.ts';
 import {contentText} from './content-localization.ts';
@@ -8,10 +9,68 @@ export {stationBuildingFence as fixedCityFence} from './station-building-edit.ts
 // Exact authored identities carry their own footprint and baked orientation.
 export const fixedCityDefinitions=cityProfile.structures.filter(d=>['fixed','variable','half'].includes(d.kind));
 export interface CityCatalogChoice {height:number;side:'back'|'fore';direction:0|2|4|6;color:number}
+export interface CityPointerTarget {position:Position;offset?:Point}
 export function cityCatalogChoice(id:string,choices:Record<string,CityCatalogChoice>={}):CityCatalogChoice {
  const d=fixedCityDefinitions.find(d=>d.reference.recipeId===id)!;
  const v=d.halfVariants.find(v=>v.direction===0&&v.side===0)??d.halfVariants[0];
  return choices[id]??{height:d.minimumHeight,side:v?.side===1?'fore':'back',direction:(v?.direction??0) as 0|2|4|6,color:v?.color??0};
+}
+/** Screen-space parallelogram of one half-voxel inside a diamond of half-axes (rx, ry),
+ * matching ExAV jp.co.tripod.chiname.lib.halfvoxel HVCursor / HVControllerImpl geometry. */
+export function halfVoxelPolygon(direction:number,side:'back'|'fore',center:Point,rx:number,ry:number):[Point,Point,Point,Point] {
+ const n={x:center.x,y:center.y-ry},e={x:center.x+rx,y:center.y},s={x:center.x,y:center.y+ry},w={x:center.x-rx,y:center.y};
+ const nw={x:center.x-rx/2,y:center.y-ry/2},ne={x:center.x+rx/2,y:center.y-ry/2},se={x:center.x+rx/2,y:center.y+ry/2},sw={x:center.x-rx/2,y:center.y+ry/2};
+ if(direction===2||direction===6)return side==='back'?[w,n,ne,sw]:[sw,ne,e,s];
+ return side==='back'?[n,e,se,nw]:[nw,se,s,w];
+}
+/** Front edge segment and outward screen-space vector for the active half-voxel. */
+export function halfVoxelFrontEdge(direction:number,side:'back'|'fore',center:Point,rx:number,ry:number):{a:Point;b:Point;out:Point} {
+ const n={x:center.x,y:center.y-ry},e={x:center.x+rx,y:center.y},s={x:center.x,y:center.y+ry},w={x:center.x-rx,y:center.y};
+ const nw={x:center.x-rx/2,y:center.y-ry/2},ne={x:center.x+rx/2,y:center.y-ry/2},se={x:center.x+rx/2,y:center.y+ry/2},sw={x:center.x-rx/2,y:center.y+ry/2};
+ if(direction===0)return {a:side==='back'?nw:w,b:side==='back'?n:nw,out:{x:-rx/2,y:-ry/2}};
+ if(direction===2)return {a:side==='back'?n:ne,b:side==='back'?ne:e,out:{x:rx/2,y:-ry/2}};
+ if(direction===4)return {a:side==='back'?e:se,b:side==='back'?se:s,out:{x:rx/2,y:ry/2}};
+ return {a:side==='back'?sw:s,b:side==='back'?w:sw,out:{x:-rx/2,y:ry/2}};
+}
+/** SVG polygon points string for a 20x12 half-diamond icon (center 10,6, rx=9, ry=5). */
+export function halfDiamondSvgPoints(direction:number,side:'back'|'fore'):string {
+ return halfVoxelPolygon(direction,side,{x:10,y:6},9,5).map(p=>`${p.x},${p.y}`).join(' ');
+}
+/** Which half of a voxel a tile-local offset (relative to WorldSpace.project) lies on for the given facing axis. */
+export function halfPointerSide(direction:number,offset:Point):'back'|'fore' {
+ const dx=offset.x-16,dy=(offset.y-8)*2;
+ return direction===2||direction===6?(dx+dy<0?'back':'fore'):(dx-dy>0?'back':'fore');
+}
+/** Resolve context-aware half selection when hovering/clicking with a mouse (HVControllerImpl parity):
+ * - Placing onto a 1-half voxel automatically targets the open opposite half along the matching axis.
+ * - Removing from a 1-half voxel targets that sole half; on a 2-half voxel, picks the half under the pointer. */
+export function resolveHalfPointerSelection(
+ read:ReadState,position:Position,definitionId:string,choice:CityCatalogChoice,action:'place'|'remove',offset?:Point
+):CityHalfSelection|undefined {
+ const d=fixedCityDefinitions.find(x=>x.reference.recipeId===definitionId);
+ if(!d||d.kind!=='half')return undefined;
+ const existing=fixedCityAt(read,position);
+ if(action==='remove'){
+  if(!existing?.halves.length)return {side:choice.side,direction:choice.direction,color:choice.color};
+  if(existing.halves.length===1)return {side:existing.halves[0].side,direction:existing.halves[0].direction as 0|2|4|6,color:choice.color};
+  const targetSide=offset?halfPointerSide(existing.halves[0].direction,offset):choice.side;
+  const matched=existing.halves.find(h=>h.side===targetSide)??existing.halves[0];
+  return {side:matched.side,direction:matched.direction as 0|2|4|6,color:choice.color};
+ }
+ if(existing?.halves.length===1){
+  const only=existing.halves[0];
+  const openSide:'back'|'fore'=only.side==='back'?'fore':'back';
+  const openSideNum=openSide==='fore'?1:0;
+  const axis=only.direction%4;
+  const candidates=[
+   ...(choice.direction%4===axis?[choice.direction]:[]),
+   only.direction,
+   (only.direction+4)%8,
+  ];
+  const dir=candidates.find(c=>d.halfVariants.some(v=>v.side===openSideNum&&v.direction===c&&v.color===choice.color));
+  if(dir!==undefined)return {side:openSide,direction:dir as 0|2|4|6,color:choice.color};
+ }
+ return {side:choice.side,direction:choice.direction,color:choice.color};
 }
 export function fixedCityAt(read:ReadState,p:Position){return read.mixed?.city?.structures.find(b=>{
  const d=fixedCityDefinitions.find(d=>d.reference.recipeId===b.definition.recipeId);

@@ -148,8 +148,8 @@ public sealed class PluginLoaderTests : IDisposable
         var coreDir = Path.Combine(RepoRoot(), "content/core");
         var res = PluginPackCompiler.CheckSets([pluginsDir], coreDir);
         Assert.True(res.Ok, string.Join('\n', res.Errors.Select(e => e.Message)));
-        Assert.Equal(50, res.PluginCount);
-        Assert.Equal(465, res.ContributionCount);
+        Assert.Equal(49, res.PluginCount);
+        Assert.Equal(462, res.ContributionCount);
         Assert.Equal(18, res.Warnings.Length);
     }
 

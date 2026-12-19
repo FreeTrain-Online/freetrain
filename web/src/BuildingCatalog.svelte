@@ -2,7 +2,7 @@
   import { messages, type Locale } from './lib/localization.ts';
   import { catalogCategories, catalogBrowsableCategories, catalogItems, catalogTree, catalogNodePath, catalogVariantFilter, prunedCatalogTree, allCatalogFilter, visibleCatalogItems, signalDirections, roadPreviewPatterns, type SignalDirection, type CatalogCategory, type CatalogFilter, type CatalogItem } from './lib/building-catalog.ts';
   import { bundledCatalog } from './lib/bundled-catalog.ts';
-  import {cityCatalogChoice,fixedCityDefinitions,type CityCatalogChoice} from './lib/fixed-city-edit.ts';
+  import {cityCatalogChoice,fixedCityDefinitions,halfDiamondSvgPoints,type CityCatalogChoice} from './lib/fixed-city-edit.ts';
   import CatalogPreview from './CatalogPreview.svelte';
   import CatalogTree from './CatalogTree.svelte';
   import { untrack } from 'svelte';
@@ -101,7 +101,7 @@
                     const fits = (d: number) => half.halfVariants.some(v => v.side === (side === 'fore' ? 1 : 0) && v.direction === d && v.color === choice.color);
                     const direction = fits(choice.direction) ? choice.direction : (signalDirections.find(d => fits(d.value))?.value ?? choice.direction);
                     oncitychoice?.(chosen.id, { side, direction }); onselect(cardCategory, chosen.id);
-                  }}>{text[side === 'fore' ? 'cityHalfFore' : 'cityHalfBack']}</button>
+                  }}><svg class="half-diamond-icon" viewBox="0 0 20 12" aria-hidden="true"><polygon points="10,1 19,6 10,11 1,6" fill="none" stroke="currentColor" stroke-width="1.2"/><polygon points={halfDiamondSvgPoints(choice.direction,side)} fill="currentColor" fill-opacity="0.72"/></svg>{text[side === 'fore' ? 'cityHalfFore' : 'cityHalfBack']}</button>
                 {/each}
               </div>
             </div>

@@ -3,7 +3,7 @@ import {variableCityArt} from './variable-city-art.ts';
 import {passageGhost} from './passage-edit.ts';
 import {widePlatformGhost} from './wide-platform-edit.ts';
 import {thinPlatformGhost} from './thin-platform-edit.ts';
-import {fixedCityDefinitions} from './fixed-city-edit.ts';
+import {fixedCityAt,fixedCityDefinitions,halfVoxelFrontEdge,halfVoxelPolygon} from './fixed-city-edit.ts';
 import {stationDefinitions} from './station-building-edit.ts';
 import {TrainColorCatalog} from './train-colors.ts';
 import { TrainMotionPlayer, type MovingCar } from './train-motion.ts';
@@ -277,18 +277,57 @@ export class MapRenderer {
         }
       }
       this.canvas.dataset.stationGhostReady=ghost?.legal&&(ghost.query.action==='remove'||stationCap||this.stationGhost)?'true':'false';
+      const cityHalf=options.cityPreview?.query.half;
+      let halfOverlayTag='';
       if(ghost){
-        ctx.save();ctx.globalAlpha=.55;
-        this.stationGhost?.draw(ctx,{x:width/2-camera.x*camera.zoom,y:height/2-camera.y*camera.zoom,zoom:camera.zoom});ctx.globalAlpha=1;
-        ctx.strokeStyle=ghost.legal?(ghost.query.action==='remove'?'#bf4a19':'#087e63'):'#b00020';ctx.lineWidth=2;
-        for(const position of ghost.positions.length?ghost.positions:['from' in ghost.query?ghost.query.from:ghost.query.position]){
-          if(position.z>options.heightCut)continue;
-          const p=toScreen(position,camera,width,height,this.space),rx=16*camera.zoom,ry=8*camera.zoom;
-          ctx.beginPath();ctx.moveTo(p.x-rx,p.y);ctx.lineTo(p.x,p.y-ry);ctx.lineTo(p.x+rx,p.y);ctx.lineTo(p.x,p.y+ry);ctx.closePath();if(stationCap&&position.z===('from' in ghost.query?ghost.query.from:ghost.query.position).z){ctx.fillStyle='#808080';ctx.fill();}ctx.stroke();
+        ctx.save();
+        const ghostPositions=ghost.positions.length?ghost.positions:['from' in ghost.query?ghost.query.from:ghost.query.position];
+        const strokeColor=ghost.legal?(ghost.query.action==='remove'?'#bf4a19':'#087e63'):'#b00020';
+        if(cityHalf){
+          // Draw the half-voxel cursor under the ghost sprite (ExAV HVControllerImpl / HVCursor parity):
+          // place mode shades the active half inside the full tile diamond and marks the front edge;
+          // remove mode highlights only the targeted half parallelogram.
+          for(const position of ghostPositions){
+            if(position.z>options.heightCut)continue;
+            const existing=ghost.query.action==='remove'?fixedCityAt(read,position):undefined;
+            const overlayDirection=existing?.halves.find(h=>h.side===cityHalf.side)?.direction??existing?.halves[0]?.direction??cityHalf.direction;
+            halfOverlayTag=`${ghost.query.action}:${cityHalf.side}:${overlayDirection}`;
+            const p=toScreen(position,camera,width,height,this.space),rx=16*camera.zoom,ry=8*camera.zoom;
+            const poly=halfVoxelPolygon(overlayDirection,cityHalf.side,p,rx,ry);
+            ctx.beginPath();ctx.moveTo(poly[0].x,poly[0].y);ctx.lineTo(poly[1].x,poly[1].y);ctx.lineTo(poly[2].x,poly[2].y);ctx.lineTo(poly[3].x,poly[3].y);ctx.closePath();
+            ctx.fillStyle=ghost.legal?(ghost.query.action==='remove'?'rgba(191,74,25,0.42)':'rgba(8,126,99,0.32)'):'rgba(176,0,32,0.32)';
+            ctx.fill();
+            ctx.strokeStyle=strokeColor;ctx.lineWidth=2;ctx.stroke();
+            if(ghost.query.action==='place'){
+              ctx.beginPath();ctx.moveTo(p.x-rx,p.y);ctx.lineTo(p.x,p.y-ry);ctx.lineTo(p.x+rx,p.y);ctx.lineTo(p.x,p.y+ry);ctx.closePath();
+              ctx.lineWidth=1.5;ctx.stroke();
+              const front=halfVoxelFrontEdge(overlayDirection,cityHalf.side,p,rx,ry);
+              ctx.beginPath();ctx.moveTo(front.a.x,front.a.y);ctx.lineTo(front.b.x,front.b.y);
+              ctx.lineWidth=3;ctx.stroke();
+              const mx=(front.a.x+front.b.x)/2,my=(front.a.y+front.b.y)/2;
+              const len=Math.hypot(front.out.x,front.out.y)||1,ux=front.out.x/len,uy=front.out.y/len;
+              const tick=Math.max(4,4.5*camera.zoom);
+              ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx+ux*tick,my+uy*tick);
+              ctx.lineWidth=2;ctx.stroke();
+            }
+          }
+          ctx.globalAlpha=.55;
+          this.stationGhost?.draw(ctx,{x:width/2-camera.x*camera.zoom,y:height/2-camera.y*camera.zoom,zoom:camera.zoom});ctx.globalAlpha=1;
+        }else{
+          ctx.globalAlpha=.55;
+          this.stationGhost?.draw(ctx,{x:width/2-camera.x*camera.zoom,y:height/2-camera.y*camera.zoom,zoom:camera.zoom});ctx.globalAlpha=1;
+          ctx.strokeStyle=strokeColor;ctx.lineWidth=2;
+          for(const position of ghostPositions){
+            if(position.z>options.heightCut)continue;
+            const p=toScreen(position,camera,width,height,this.space),rx=16*camera.zoom,ry=8*camera.zoom;
+            ctx.beginPath();ctx.moveTo(p.x-rx,p.y);ctx.lineTo(p.x,p.y-ry);ctx.lineTo(p.x+rx,p.y);ctx.lineTo(p.x,p.y+ry);ctx.closePath();if(stationCap&&position.z===('from' in ghost.query?ghost.query.from:ghost.query.position).z){ctx.fillStyle='#808080';ctx.fill();}ctx.stroke();
+          }
         }
+        ctx.strokeStyle=strokeColor;ctx.lineWidth=2;
         for(const loss of station?.losses??[]){const p=toScreen(loss.position,camera,width,height,this.space);ctx.beginPath();ctx.moveTo(p.x-5,p.y-5);ctx.lineTo(p.x+5,p.y+5);ctx.moveTo(p.x+5,p.y-5);ctx.lineTo(p.x-5,p.y+5);ctx.stroke();}
         ctx.restore();
       }
+      this.canvas.dataset.cityHalfOverlay=halfOverlayTag;
       const rail=options.railPreview;
       const road=rail?.legal&&(rail.query.infrastructure==='road'||rail.query.infrastructure==='car'&&rail.query.action==='lay')?rail:undefined;
       const roadKey=road&&this.renderCatalog?JSON.stringify([read.worldEpoch,road,variant,options.heightCut,water]):'';

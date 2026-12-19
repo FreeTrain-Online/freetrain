@@ -43,7 +43,7 @@ public class CityStateTests
     [Fact]
     public void Prepared_bindings_cover_all_reviewed_city_declarations_and_enable_only_the_P8_stadium_structure()
     {
-        Assert.Equal(205,Profile.Bindings.Length);Assert.Equal(130,Profile.Structures.Length);
+        Assert.Equal(202,Profile.Bindings.Length);Assert.Equal(130,Profile.Structures.Length);
         // P8-17: the soccer stadium's anonymous StructureContributionImpl (10x6x2,
         // 330,000,000, capacity 40,000, PopulationImpl); its picker stays a binding.
         var stadium=Profile.Structures.Single(d=>d.Kind==CityStructureKind.Stadium);
@@ -58,8 +58,9 @@ public class CityStateTests
         Assert.Equal(8,Profile.Structures.Count(d=>d.Kind==CityStructureKind.Half));
         Assert.All(Profile.Bindings,b=>Assert.NotNull(PreparedContentCatalog.Bundled.FindRenderRecipe(b.Reference.PackId,b.Reference.RecipeId)));
         using var review=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Spatial/city-review.json")));
+        var retired=new[]{"jp.co.tripod.chiname.lib.generic/","jp.co.tripod.chiname.lib/","jp.co.tripod.chiname.lib.halfvoxel/"};
         var rows=review.RootElement.GetProperty("contributions").EnumerateArray()
-            .Where(r=>!r.GetProperty("sourceContribution").GetProperty("path").GetString()!.Contains("jp.co.tripod.chiname.lib.generic/",StringComparison.Ordinal)).ToArray();
+            .Where(r=>!retired.Any(p=>r.GetProperty("sourceContribution").GetProperty("path").GetString()!.Contains(p,StringComparison.Ordinal))).ToArray();
         Assert.Equal(rows.Select(r=>r.GetProperty("sourceContribution").GetProperty("contributionId").GetString()).Order(),
             Profile.Bindings.Select(b=>b.Reference.ContributionId).Order());
         foreach(var row in rows)

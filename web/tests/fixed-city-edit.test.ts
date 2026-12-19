@@ -1,6 +1,6 @@
 import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
-import {fixedCityInspection,completedFixedCityOwner,fixedCityDefinitions,fixedCityCatalog,fixedCityAt,fixedCityQuery,fixedCityFence} from '../src/lib/fixed-city-edit.ts';
+import {fixedCityInspection,completedFixedCityOwner,fixedCityDefinitions,fixedCityCatalog,fixedCityAt,fixedCityQuery,fixedCityFence,halfVoxelPolygon,halfVoxelFrontEdge,halfPointerSide,resolveHalfPointerSelection,cityCatalogChoice} from '../src/lib/fixed-city-edit.ts';
 import {catalogItems} from '../src/lib/building-catalog.ts';
 import {parseFixedCityPreview} from '../src/lib/protocol.ts';
 import type {Snapshot} from '../src/generated/contracts.ts';
@@ -91,4 +91,62 @@ Deno.test('P7-12 all 129 registered cards preserve source categories, identities
    if(d.kind==='half')assert.throws(()=>catalogPreviewLayers(content,row.id,undefined,{...initial,color:99}));
   }
  }
+});
+
+Deno.test('half-voxel cursor geometry matches ExAV HVCursor halves and front edges',()=>{
+ const c={x:16,y:8},rx=16,ry=8;
+ // X-axis (East/West): NW parallelogram is back, SE parallelogram is fore.
+ assert.deepEqual(halfVoxelPolygon(2,'back',c,rx,ry),[{x:0,y:8},{x:16,y:0},{x:24,y:4},{x:8,y:12}]);
+ assert.deepEqual(halfVoxelPolygon(2,'fore',c,rx,ry),[{x:8,y:12},{x:24,y:4},{x:32,y:8},{x:16,y:16}]);
+ assert.deepEqual(halfVoxelPolygon(6,'back',c,rx,ry),halfVoxelPolygon(2,'back',c,rx,ry));
+ assert.deepEqual(halfVoxelPolygon(6,'fore',c,rx,ry),halfVoxelPolygon(2,'fore',c,rx,ry));
+ // Y-axis (North/South): NE parallelogram is back, SW parallelogram is fore.
+ assert.deepEqual(halfVoxelPolygon(0,'back',c,rx,ry),[{x:16,y:0},{x:32,y:8},{x:24,y:12},{x:8,y:4}]);
+ assert.deepEqual(halfVoxelPolygon(0,'fore',c,rx,ry),[{x:8,y:4},{x:24,y:12},{x:16,y:16},{x:0,y:8}]);
+ assert.deepEqual(halfVoxelPolygon(4,'back',c,rx,ry),halfVoxelPolygon(0,'back',c,rx,ry));
+ assert.deepEqual(halfVoxelPolygon(4,'fore',c,rx,ry),halfVoxelPolygon(0,'fore',c,rx,ry));
+ // Front edge endpoints belong to the half polygon for every (direction, side).
+ for(const dir of [0,2,4,6] as const){
+  for(const side of ['back','fore'] as const){
+   const poly=halfVoxelPolygon(dir,side,c,rx,ry);
+   const front=halfVoxelFrontEdge(dir,side,c,rx,ry);
+   assert(poly.some(p=>p.x===front.a.x&&p.y===front.a.y),`dir=${dir} side=${side} a`);
+   assert(poly.some(p=>p.x===front.b.x&&p.y===front.b.y),`dir=${dir} side=${side} b`);
+  }
+ }
+ // Pointer quadrant splits match the X-axis (SW-NE) and Y-axis (NW-SE) diagonals.
+ assert.equal(halfPointerSide(2,{x:10,y:5}),'back');
+ assert.equal(halfPointerSide(2,{x:22,y:11}),'fore');
+ assert.equal(halfPointerSide(0,{x:22,y:5}),'back');
+ assert.equal(halfPointerSide(0,{x:10,y:11}),'fore');
+});
+
+Deno.test('half-voxel pointer targeting auto-pairs open half on place and picks pointed half on remove',async()=>{
+ const {cityScene}=await import('./helpers/city-scene.ts');
+ const halfDef=fixedCityDefinitions.find(d=>d.kind==='half')!;
+ const id=halfDef.reference.recipeId;
+ const s=cityScene();
+ const loc={x:14,y:12,z:2};
+ const base=cityCatalogChoice(id);
+ // Empty tile preserves explicit user choice.
+ assert.deepEqual(resolveHalfPointerSelection(s,loc,id,{...base,side:'back',direction:2},'place',{x:22,y:11}),{side:'back',direction:2,color:0});
+ // Add a single back-half facing East (direction 2).
+ s.mixed!.city!.structures.push({
+  id:'50',revision:'1',definition:halfDef.reference,location:loc,height:1,owned:true,
+  subsidiary:{marketPrice:'2500000',totalLandValue:'0',profit:'0',lastValuation:'2500000',nextRepricingMinute:'100',book:'0'},
+  halves:[{definition:halfDef.reference,side:'back',direction:2,color:0}],construction:[],
+ });
+ // Placing onto a 1-half tile auto-targets the open opposite half (fore) and preserves compatible axis (West=6 stays West=6).
+ assert.deepEqual(resolveHalfPointerSelection(s,loc,id,{...base,side:'back',direction:6},'place'),{side:'fore',direction:6,color:0});
+ // Perpendicular facing (North=0) snaps to the existing half's compatible axis (East=2).
+ assert.deepEqual(resolveHalfPointerSelection(s,loc,id,{...base,side:'back',direction:0},'place'),{side:'fore',direction:2,color:0});
+ // Removing from a 1-half tile targets the sole occupied half even if choice.side is fore.
+ assert.deepEqual(resolveHalfPointerSelection(s,loc,id,{...base,side:'fore',direction:0},'remove',{x:22,y:11}),{side:'back',direction:2,color:0});
+ // Add the second half (fore, facing West=6).
+ s.mixed!.city!.structures[0].halves.push({definition:halfDef.reference,side:'fore',direction:6,color:0});
+ // Placing onto a full 2-half tile keeps explicit choice so the preview reports invalid placement.
+ assert.deepEqual(resolveHalfPointerSelection(s,loc,id,{...base,side:'back',direction:0},'place'),{side:'back',direction:0,color:0});
+ // Removing from a 2-half tile picks back vs fore directly from the pointer's sub-tile half.
+ assert.deepEqual(resolveHalfPointerSelection(s,loc,id,{...base,side:'fore',direction:0},'remove',{x:10,y:5}),{side:'back',direction:2,color:0});
+ assert.deepEqual(resolveHalfPointerSelection(s,loc,id,{...base,side:'back',direction:0},'remove',{x:22,y:11}),{side:'fore',direction:6,color:0});
 });

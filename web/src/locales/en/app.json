@@ -1242,7 +1242,7 @@
   "cityHalfFore": "Front half",
   "cityHalfDirection": "Front direction",
   "cityHalfColor": "Color",
-  "cityHalfHelp": "Opposite halves with a matching axis share one voxel. The first half is charged; adding the second is free. Partial removal keeps the original population. Removing the last half or whole building costs ¥300,000.",
+  "cityHalfHelp": "Opposite halves with a matching axis share one voxel. Hovering a half-occupied tile targets the open half (or pointed half when removing); press Q to rotate and W to flip side. The first half is charged; adding the second is free. Partial removal keeps the original population. Removing the last half or whole building costs ¥300,000.",
   "cityUngrouped": "Not specified",
   "cityManualOnly": "Manual placement only",
   "cityAutomaticEligible": "Eligible for automatic development",

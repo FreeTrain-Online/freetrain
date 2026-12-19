@@ -106,6 +106,9 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 .catalog-option-buttons { display: flex; flex-wrap: wrap; gap: 4px; }
 .catalog .catalog-option-buttons button { width: auto; justify-content: center; padding: 2px 6px; }
 .catalog-option-buttons button[aria-pressed="true"] { outline: 2px solid var(--focus); outline-offset: -2px; }
+.half-diamond-icon { display: inline-block; width: 18px; height: 11px; vertical-align: -1px; margin-inline-end: 4px; flex-shrink: 0; }
+.city-half-controls { display: grid; gap: 6px; margin-block: 6px; }
+.city-half-controls .catalog-option-buttons button { display: inline-flex; align-items: center; }
 .catalog-preview { flex: 0 0 96px; height: 80px; display: grid; place-items: center; }
 .catalog-preview img { object-fit: contain; image-rendering: pixelated; }
 .object-provenance { display: grid; gap: 2px; overflow-wrap: anywhere; }

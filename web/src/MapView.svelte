@@ -2,6 +2,7 @@
  import LandControls from './LandControls.svelte';
  import {alignFenceEnd,fencePointerSide} from './lib/fence-edit.ts';
  import FixedCityControls from './FixedCityControls.svelte';
+ import type {CityPointerTarget} from './lib/fixed-city-edit.ts';
  import StadiumControls from './StadiumControls.svelte';
   import {initialStationLabels,persistStationLabels} from './lib/station-labels.ts';
   import {labelFont,labelSizeRange,validLabelSize} from './lib/name-labels.ts';
@@ -260,6 +261,15 @@
       if (down && !event.repeat) zoomStep(step === 'zoomIn' ? .25 : -.25);
       return;
     }
+    if (tool === 'city' && !panel && !blocked) {
+      const k = event.key.toLowerCase();
+      if (k === 'q' || k === 'w') {
+        if (!down) { event.preventDefault(); return; }
+        if (!event.repeat && (k === 'q' ? cityControls?.rotateHalf() : cityControls?.flipHalf())) {
+          event.preventDefault(); return;
+        }
+      }
+    }
     const shortcut = tools.find(item=>item.shortcut.toLowerCase()===event.key.toLowerCase())?.id;
     if (shortcut) {
       event.preventDefault();
@@ -360,7 +370,19 @@
     if(tool==='stadium')return stadiumTarget(p);
     if(tool==='station')return stationTarget(p);
     if(railTools.includes(tool))return railTarget(p);
-    return cityControls?.usesAutomaticPick()?renderer?.pickLocation(p,{kind:'ground'}):tileAt(p,railLevel,camera,width,height,space);
+    return cityTarget(p);
+  }
+  function cityTarget(p:{x:number;y:number}):CityPointerTarget|undefined{
+    const position=cityControls?.usesAutomaticPick()?renderer?.pickLocation(p,{kind:'ground'}):tileAt(p,railLevel,camera,width,height,space);
+    if(!position)return;
+    const projected=space.project(position);
+    return {
+      position,
+      offset:{
+        x:(p.x-width/2)/camera.zoom+camera.x-projected.x,
+        y:(p.y-height/2)/camera.zoom+camera.y-projected.y,
+      },
+    };
   }
   function placeWithMouse(p:{x:number;y:number},event:PointerEvent){
     const controls=placementControls(),target=controls&&placementTarget(p,event);

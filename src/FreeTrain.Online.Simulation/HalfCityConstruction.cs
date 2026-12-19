@@ -1,5 +1,6 @@
-// ExAV 883cf7d HalfVoxelContribution.create/destroy and HVStructure.add/remove.
-// Original authors, LGPL-2.1-or-later. One storage voxel, one initial listener.
+// Retired into core from ExAV 2.1.1.12 plugin jp.co.tripod.chiname.lib.halfvoxel ("Half-voxel Structures" / 半ボクセル建築)
+// by C477@2両目 (HalfVoxelContribution.create/destroy, HVStructure.add/remove, HVControllerImpl), LGPL-2.1-or-later.
+// One storage voxel, one initial listener.
 using System.Collections.Immutable;
 namespace FreeTrain.Online.Simulation;
 

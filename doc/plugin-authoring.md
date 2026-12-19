@@ -126,7 +126,6 @@ credits and its notices:
   <title>Half-voxel Houses</title>
   <author>C477@2-ryome</author>
   <homepage>http://www.rocket.ne.jp/~nao/</homepage>
-  <depend on="jp.co.tripod.chiname.lib.halfvoxel" />
 
   <contribution type="picture" id="{170B8A99-4A14-42EE-C477-AA5C3FB3F387}">
     <picture src="oldhouses_hv.png" />
@@ -168,8 +167,8 @@ credits and its notices:
 - UTF-8, declared as `encoding="utf-8"`.
 - No `<!DOCTYPE>`, no entities and no XInclude. If several contributions share
   a block, such as `<population>`, write it out in each one.
-- The root element is `<plug-in>`. One ExAV library uses `<plugin>`, which is
-  also accepted.
+- The root element is `<plug-in>` (`<plugin>` is also accepted for ExAV
+  compatibility).
 - Comments are allowed and ignored. Use them for credits and design notes.
 
 ### Plugin-level elements
@@ -295,7 +294,7 @@ code is loaded and `codebase` is ignored.
 | `picture` | Image sheet | See [Pictures](#pictures). |
 | `commercial` | Fixed-size building | `<size>`, `<height>`, 3D `<sprite>`. |
 | `varHeightBuilding` | Building with stacked floors | `<pictures>` with `<top>` and `<bottom>`, `<minHeight>`/`<maxHeight>`. |
-| `HalfVoxelStructure` | Half-voxel building | Needs `jp.co.tripod.chiname.lib.halfvoxel`. |
+| `HalfVoxelStructure` | Half-voxel building | Built into core (`jp.co.tripod.chiname.lib.halfvoxel` is retired; no `<depend>` needed). |
 | `station` | Station building | Same sprite model as `commercial`. |
 | `railStationary` | Rail accessory or pier | Same sprite model as `commercial`. |
 | `railSignal` | Signal | `<side>` left or right. |
