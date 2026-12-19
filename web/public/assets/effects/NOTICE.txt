@@ -9,4 +9,4 @@ vehiclePurchase.wav: core/res/vehiclePurchase.wav (train placement, removal and 
 
 FreeTrain Ex AV stable 2.1.1.12/V2, Git 883cf7d81cf4, trunk/. Copied without modification
 from the pinned ExAV blobs. FreeTrain copyright 2002 Kohsuke Kawaguchi et al., LGPL 2.1 or
-later; see ../COPYING.txt and plugins/notices/.
+later; see COPYING.txt and plugins/README.md.

@@ -12,8 +12,8 @@ compiler (`FreeTrain.Online.Plugins.Cli`) and the web client:
 - `localization/exav-stable-bundled/` — reviewed localization overlays for
   bundled content, stock market, and stadium strings.
 
-Bundled plugins live in [`../plugins/`](../plugins/) with original ExAV notices
-under `../plugins/notices/`. To validate or prepare the bundled pack into
+Bundled plugins and their attribution live in [`../plugins/`](../plugins/).
+To validate or prepare the bundled pack into
 `.cache/prepared-content/`:
 
 ```sh

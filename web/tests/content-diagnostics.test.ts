@@ -109,28 +109,28 @@ Deno.test('About shows build, protocol, save format and content identity, and ne
   same(saveFormatVersion, Number(read('src/FreeTrain.Online.Persistence/SaveCodec.cs').match(/public const int Version = (\d+);/)![1]), 'SaveCodec.Version');
 });
 
-Deno.test('attribution matches the recorded lineage, readme_ftexav.txt and the shipped notices (MAN-O15)', async () => {
+Deno.test('attribution matches the recorded lineage and consolidated plugin notice (MAN-O15)', async () => {
   same(lineage, record.lineage, 'About lineage');
   same(lineage.map(l => lineageIcons[l.product]), ['/assets/ui/about-freetrain.png', '/assets/ui/about-freetrain-ex.png', '/assets/ui/about-freetrain-exav.png'], 'lineage icons');
   for (const icon of [...Object.values(lineageIcons), portIcon]) Deno.statSync(new URL('web/public' + icon, root));
-  const license = read('web/src/LicenseDialog.svelte'), readme = new TextDecoder('shift_jis').decode(Deno.readFileSync(new URL('plugins/notices/readme_ftexav.txt', root)));
-  // Each copyright line is shown once, in About's lineage; readme_ftexav.txt's holders and years are among them.
+  const license = read('web/src/LicenseDialog.svelte'), readme = read('plugins/README.md');
+  // The lineage holders are credited in the consolidated plugin README.
   const squash = (s: string) => s.replace(/[ -]/g, '').toLowerCase();
   for (const [year, holder] of [['2005', 'C477'], ['2008', 'FreeTrainEx-Aver Project']]) {
-    if (!readme.includes(`Copyright (C) ${year} - , ${holder} et al.`)) fail('readme_ftexav.txt changed');
+    if (!readme.includes(`${holder} et al.`)) fail('plugin README lost ' + holder);
     if (!lineage.some(l => String(l.since) === year && squash(l.holder) === squash(holder))) fail('About lineage lost ' + holder);
   }
   same([...deadHomepages], [lineage[1].url, lineage[2].url], 'dead homepages are the two sourceforge.jp projects');
   if (/Copyright \(C\)|59 Temple Place/.test(read('web/src/AboutDialog.svelte') + license)) fail('duplicated notice');
   same(portLineage.url, 'https://github.com/FreeTrain-Online/freetrain', 'project URL');
-  // The bundled notices are served byte-identical and License embeds the COPYING.txt the catalog names.
+  // The bundled README is served byte-identical and License embeds the distribution license.
   for (const notice of catalog.notices) {
     const bytes = bundledMediaBytes(notice.url);
     same(await sha256(bytes), notice.sha256, notice.path);
   }
-  const copying = catalog.notices.find((n: any) => n.path.endsWith('COPYING.txt'))!;
-  if (!license.includes("plugins/notices/COPYING.txt?raw")) fail('License text source');
-  same(await sha256(Deno.readFileSync(new URL('plugins/notices/COPYING.txt', root))), copying.sha256, 'COPYING.txt');
+  const pluginReadme = catalog.notices.find((n: any) => n.path === 'README.md')!;
+  same(await sha256(Deno.readFileSync(new URL('plugins/README.md', root))), pluginReadme.sha256, 'plugins/README.md');
+  if (!license.includes("../../COPYING.txt?raw")) fail('License text source');
   for (const entry of Deno.readDirSync(new URL('doc/notices/', root)))
     if (entry.isDirectory && !license.includes(`doc/notices/${entry.name}/`)) fail('Third-party notice not in License: ' + entry.name);
   const credits = read('web/src/CreditsDialog.svelte');

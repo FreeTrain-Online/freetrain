@@ -13,8 +13,5 @@
       <text>FreeTrain・FreeTrainEx・FreeTrainEx-Av 2.1.1.12 に由来する標準プラグインと FreeTrain Online のオリジナル追加分です。</text>
     </locale>
   </credits>
-  <notice path="notices/COPYING.txt" />
-  <notice path="notices/readme.txt" />
-  <notice path="notices/readme_ftexav.txt" />
-  <notice path="notices/contributions-readme.txt" />
+  <notice path="README.md" />
 </plugin-set>

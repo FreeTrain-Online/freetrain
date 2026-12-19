@@ -1,9 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="../FreeTrain.Online.Simulation/FreeTrain.Online.Simulation.csproj" />
-    <None Include="../../plugins/notices/COPYING.txt;../../plugins/notices/readme.txt;../../plugins/notices/readme_ftexav.txt"
-          Link="ContentNotices/bundled-v2/doc/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <None Include="../../plugins/notices/contributions-readme.txt"
-          Link="ContentNotices/bundled-v2/core/contributions/readme.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../plugins/README.md"
+          Link="ContentNotices/bundled-v2/README.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

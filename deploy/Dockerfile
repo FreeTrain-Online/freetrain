@@ -18,7 +18,7 @@ COPY web/deno.json web/deno.lock web/
 RUN deno install --config web/deno.json --frozen
 COPY web/ web/
 COPY protocol/ protocol/
-COPY plugins/notices/COPYING.txt plugins/notices/
+COPY COPYING.txt ./
 COPY content/localization/ content/localization/
 COPY doc/notices/ doc/notices/
 COPY src/FreeTrain.Online.Content/reference-spatial.json src/FreeTrain.Online.Content/

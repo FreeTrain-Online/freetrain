@@ -3,7 +3,7 @@ FreeTrain Online selected SoundFont BGM recordings
 Pre-rendered audio from the original FreeTrain Ex AV General MIDI compositions.
 Composers are preserved from plugin.xml. The source MIDI files remain unchanged.
 FreeTrain copyright 2002 Kohsuke Kawaguchi et al., LGPL 2.1 or later; see
-plugins/notices/COPYING.txt and the original source notices.
+COPYING.txt and plugins/README.md.
 
 map.opus: 開拓 by 後援者Ａさん
   source map.mid: 3100 bytes, SHA-256 ec8835dc1ca6d561f3089bff3399ebd448db48a96d190ffe066e6faf76217fd3

@@ -4,7 +4,7 @@
     plugins/jp.co.tripod.chiname.financial.stockmarket/events.xml
   Original plugin: "株取引モジュール" (Stock Trading Module) by C477@2両目 (C477@2-ryome),
     http://www.rocket.ne.jp/~nao/
-  License: LGPL-2.1-or-later (see plugins/notices/COPYING.txt).
+  License: LGPL-2.1-or-later (see COPYING.txt).
 -->
 <!--
 このファイルはイベントを定義します。

@@ -1,7 +1,7 @@
 <script lang="ts">
   import DecisionModal from './DecisionModal.svelte';
   import { messages, type Locale } from './lib/localization.ts';
-  import licenseText from '../../plugins/notices/COPYING.txt?raw';
+  import licenseText from '../../COPYING.txt?raw';
   import stbImageSharpLicense from '../../doc/notices/StbImageSharp/LICENSE.txt?raw';
   import libOpnMidiNotice from '../../doc/notices/libOPNMIDI/NOTICE.txt?raw';
   import soundFontNotice from '../../doc/notices/SoundFonts/NOTICE.txt?raw';
