@@ -5,6 +5,9 @@ using FreeTrain.Online.Simulation;
 
 namespace FreeTrain.Online.Content;
 
+public sealed record CityDefinitionSet(ImmutableArray<CityContentBinding> Bindings, ImmutableArray<CityStructureDefinition> Structures,
+    ImmutableArray<CityRoadDefinition> Roads, ImmutableArray<CityGroundDefinition> Ground);
+
 // Binds city structures, roads, land and support menus by type and implementation handler
 // directly from typed prepared contribution records (no hard-coded GUID tables).
 public static class CityProfiles
@@ -27,16 +30,27 @@ public static class CityProfiles
     {
         if (!terrain.Packs.Contains(new TerrainPack(catalog.PackId, catalog.Version)))
             throw new ArgumentException("City/terrain catalog mismatch.");
-        var population = PopulationBindings.Build(catalog);
+        var set = ReadDefinitions(catalog.PackId, catalog.Definitions, id => catalog.FindRenderRecipe(catalog.PackId, id));
+        return new(terrain.Packs, set.Bindings, set.Structures, set.Roads, set.Ground, RoadExtensions(catalog.PackId, catalog.Definitions));
+    }
+
+    /// <summary>
+    /// Binds the city definitions of one prepared pack without building a profile. Shared by
+    /// <see cref="Build"/> and the authoring report so both read declarations identically.
+    /// </summary>
+    public static CityDefinitionSet ReadDefinitions(string packId, IReadOnlyCollection<PreparedDefinition> definitions,
+        Func<string, RenderRecipe?> findRecipe)
+    {
+        var population = PopulationBindings.Build(definitions);
         var bindings = new List<CityContentBinding>();
         var structures = new List<CityStructureDefinition>();
         var roads = new List<CityRoadDefinition>();
         var ground = new List<CityGroundDefinition>();
 
-        foreach (var d in catalog.Definitions.Where(IsCityContribution))
+        foreach (var d in definitions.Where(IsCityContribution))
         {
-            var reference = new DefinitionReference(catalog.PackId, d.Id, d.Id);
-            var recipe = catalog.FindRenderRecipe(catalog.PackId, d.Id) ?? throw new ArgumentException("Missing city recipe binding.");
+            var reference = new DefinitionReference(packId, d.Id, d.Id);
+            var recipe = findRecipe(d.Id) ?? throw new ArgumentException("Missing city recipe binding.");
             if (recipe.Data.GetProperty("status").GetString() is not ("ready" or "source-diagnostic"))
                 throw new ArgumentException("Unavailable city recipe.");
 
@@ -124,11 +138,11 @@ public static class CityProfiles
                 var (gx, gy) = Pair("grid");
                 ground.Add(new(reference, recipe.Handler, price, gx, gy, pop, computer,
                     recipe.Handler == "random-land"
-                        ? recipe.Data.GetProperty("fields").GetProperty("lands").EnumerateArray().Select(v => new DefinitionReference(catalog.PackId, v.GetString()!, v.GetString()!)).ToImmutableArray()
+                        ? recipe.Data.GetProperty("fields").GetProperty("lands").EnumerateArray().Select(v => new DefinitionReference(packId, v.GetString()!, v.GetString()!)).ToImmutableArray()
                         : []));
             }
         }
-        return new(terrain.Packs, bindings, structures, roads, ground, RoadExtensions(catalog.PackId, catalog.Definitions));
+        return new([.. bindings], [.. structures], [.. roads], [.. ground]);
     }
 
     private static readonly string[] roadExtensionKinds = ["roadAccessory", "DummyCar"];

@@ -412,8 +412,18 @@ public static class PluginAuthoringTools
                 htmlEntries.Add((pluginId, builtFiles, recipes.Count, tiles.Count, invalidCount, diagnostics));
             }
 
+            // Economics columns come from the same bindings the server uses; a failure here
+            // must not hide the sprites, so it is reported in the page instead.
+            ContentReport? report = null;
+            string? reportError = null;
+            try { report = PluginContentReport.Build([summary.CatalogPath]); }
+            catch (Exception ex) when (ex is ArgumentException or KeyNotFoundException or InvalidOperationException or FormatException)
+            {
+                reportError = ex.Message;
+            }
+
             var indexPath = Path.Combine(outFull, "index.html");
-            WriteGalleryIndexHtml(indexPath, summary.Id, summary.Version, variantKey, opt, htmlEntries);
+            WriteGalleryIndexHtml(indexPath, summary.Id, summary.Version, variantKey, opt, htmlEntries, report, reportError);
 
             return new GalleryExportResult(
                 summary.Id,
@@ -520,7 +530,9 @@ public static class PluginAuthoringTools
         string version,
         string variantKey,
         GalleryOptions opt,
-        List<(string PluginId, ImmutableArray<string> Files, int Recipes, int Frames, int InvalidCrops, List<string> Diagnostics)> entries)
+        List<(string PluginId, ImmutableArray<string> Files, int Recipes, int Frames, int InvalidCrops, List<string> Diagnostics)> entries,
+        ContentReport? report,
+        string? reportError)
     {
         var sb = new StringBuilder();
         var totalRecipes = entries.Sum(e => e.Recipes);
@@ -529,10 +541,17 @@ public static class PluginAuthoringTools
         sb.AppendLine("<!doctype html>");
         sb.AppendLine("<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">");
         sb.AppendLine($"<title>{WebUtility.HtmlEncode(setId)} v{WebUtility.HtmlEncode(version)} — Sprite Gallery</title>");
-        sb.AppendLine("<style>body{font:14px/1.4 system-ui,sans-serif;margin:24px;background:#e1e7e1;color:#162c2b}section{background:#fff;border:1px solid #a7b9b7;padding:12px 16px;margin:16px 0}img{image-rendering:pixelated;max-width:100%;display:block;margin:8px 0;background:repeating-conic-gradient(#c7d5c2 0% 25%,#dce6d8 0% 50%) 50%/16px 16px;border:1px solid #c5d1cf}.warn{color:#9a3412}</style>");
+        sb.AppendLine("<style>body{font:14px/1.4 system-ui,sans-serif;margin:24px;background:#e1e7e1;color:#162c2b}section{background:#fff;border:1px solid #a7b9b7;padding:12px 16px;margin:16px 0}img{image-rendering:pixelated;max-width:100%;display:block;margin:8px 0;background:repeating-conic-gradient(#c7d5c2 0% 25%,#dce6d8 0% 50%) 50%/16px 16px;border:1px solid #c5d1cf}.warn{color:#9a3412}" + PluginContentReport.TableCss + "</style>");
         sb.AppendLine("</head><body>");
         sb.AppendLine($"<h1>{WebUtility.HtmlEncode(setId)} <small>v{WebUtility.HtmlEncode(version)}</small></h1>");
         sb.AppendLine($"<p>Variant: <code>{WebUtility.HtmlEncode(variantKey)}</code> · Zoom: <code>{opt.Zoom}x</code> · Background: <code>{opt.Background.ToString().ToLowerInvariant()}</code> · {entries.Count} plugin(s), {totalRecipes} recipe(s), {totalFrames} frame(s), {totalInvalid} invalid crop(s).</p>");
+        if (report != null && report.Entries.Length > 0)
+            sb.AppendLine("<p>City buildings list their price per tile, which orders automatic development. " +
+                          "<em>Pool #</em> ranks are within this set only; run <code>freetrain-plugins report</code> " +
+                          "with several sets for the combined order.</p>");
+        if (reportError != null)
+            sb.AppendLine($"<p class=\"warn\">Development and population columns unavailable: {WebUtility.HtmlEncode(reportError)}</p>");
+        var reportRows = report?.DevelopmentOrder.ToLookup(r => r.PluginId, StringComparer.Ordinal);
         foreach (var e in entries)
         {
             sb.AppendLine("<section>");
@@ -545,6 +564,8 @@ public static class PluginAuthoringTools
                 var rel = WebUtility.HtmlEncode(Path.GetFileName(file));
                 sb.AppendLine($"<img src=\"{rel}\" alt=\"{WebUtility.HtmlEncode(e.PluginId)}\" />");
             }
+            if (reportRows != null && reportRows.Contains(e.PluginId))
+                PluginContentReport.GalleryTable(sb, reportRows[e.PluginId]);
             if (e.Diagnostics.Count > 0)
             {
                 sb.AppendLine("<details class=\"warn\"><summary>Out-of-bounds crop diagnostics</summary><ul>");

@@ -25,6 +25,7 @@ public static class Program
                 "color-diff" => RunColorDiff(args[1..], stdout, stderr),
                 "preview" => RunPreview(args[1..], stdout, stderr),
                 "gallery" => RunGallery(args[1..], stdout, stderr),
+                "report" => RunReport(args[1..], stdout, stderr),
                 _ => UnknownCommand(args[0], stdout, stderr)
             };
         }
@@ -259,6 +260,55 @@ public static class Program
         return 0;
     }
 
+    private const string ReportUsage =
+        "Usage: freetrain-plugins report <set-dir> [<set-dir>...] [--core-dir <dir>] [--kind development|population|all] " +
+        "[--format markdown|csv|json|html] [--locale <lang>] [--output <file>]";
+
+    private static int RunReport(string[] args, TextWriter stdout, TextWriter stderr)
+    {
+        var dirs = new List<string>();
+        string? coreDir = null;
+        string? outputPath = null;
+        string? locale = null;
+        var kind = ContentReportKind.All;
+        var format = ContentReportFormat.Markdown;
+
+        for (var i = 0; i < args.Length; i++)
+        {
+            if (args[i] == "--core-dir" && i + 1 < args.Length) coreDir = args[++i];
+            else if ((args[i] is "--output" or "-o") && i + 1 < args.Length) outputPath = args[++i];
+            else if (args[i] == "--locale" && i + 1 < args.Length) locale = args[++i];
+            else if (args[i] == "--kind" && i + 1 < args.Length) kind = PluginContentReport.ParseKind(args[++i]);
+            else if (args[i] == "--format" && i + 1 < args.Length) format = PluginContentReport.ParseFormat(args[++i]);
+            else if (args[i].StartsWith("-", StringComparison.Ordinal)) throw new ArgumentException($"Unknown or incomplete option '{args[i]}'.");
+            else dirs.Add(args[i]);
+        }
+        if (dirs.Count == 0)
+        {
+            stderr.WriteLine(ReportUsage);
+            return 2;
+        }
+
+        var (report, warnings) = PluginContentReport.BuildFromSets(dirs, coreDir, locale);
+        // Warnings go to stderr so stdout stays a clean CSV/JSON/Markdown document.
+        foreach (var w in warnings)
+            stderr.WriteLine(w);
+
+        var text = PluginContentReport.Render(report, kind, format);
+        if (outputPath != null)
+        {
+            var parent = Path.GetDirectoryName(Path.GetFullPath(outputPath));
+            if (!string.IsNullOrEmpty(parent)) Directory.CreateDirectory(parent);
+            File.WriteAllText(outputPath, text, new UTF8Encoding(false));
+            stderr.WriteLine($"Report: {report.Entries.Length} definition(s) from {report.Packs.Length} pack(s) -> {Path.GetFullPath(outputPath)}");
+        }
+        else
+        {
+            stdout.Write(text);
+        }
+        return 0;
+    }
+
     private static int ParseIntArg(string flag, string raw)
     {
         if (!int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
@@ -288,5 +338,7 @@ public static class Program
         stdout.WriteLine("      Render a standalone PNG preview with ExAV night, transparency, and spriteType effects");
         stdout.WriteLine("  gallery <set-dir> --output <out-dir> [--core-dir <dir>] [--season <name>] [--night] [--zoom 1..8] [--bg transparent|season] [--columns <n>]");
         stdout.WriteLine("      Export per-plugin sprite contact sheets and an offline index.html for visual review");
+        stdout.WriteLine("  report <set-dir>... [--core-dir <dir>] [--kind development|population|all] [--format markdown|csv|json|html] [--locale <lang>] [--output <file>]");
+        stdout.WriteLine("      List city buildings in automatic development order (price per tile) and their population");
     }
 }

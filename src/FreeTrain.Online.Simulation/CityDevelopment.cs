@@ -66,19 +66,23 @@ public sealed class CityBuilderPools
     private static readonly ConditionalWeakTable<CityProfile, CityBuilderPools> Cache = new();
     public ImmutableArray<CityBuilder> Structures { get; }
     public ImmutableArray<CityBuilder> Variable { get; }
-    private CityBuilderPools(CityProfile profile)
+    private CityBuilderPools(IEnumerable<CityStructureDefinition> structureDefinitions, IEnumerable<CityGroundDefinition> groundDefinitions)
     {
-        var structures = profile.Structures.Where(d => !d.ComputerCannotBuild && d.Kind == CityStructureKind.Fixed)
+        var structureList = structureDefinitions.ToArray();
+        var structures = structureList.Where(d => !d.ComputerCannotBuild && d.Kind == CityStructureKind.Fixed)
             .Select(d => new CityBuilder(d.Reference, CityBuilderKind.Fixed, d.PricePerArea, d.UnitPrice))
-            .Concat(profile.Ground.Where(d => !d.ComputerCannotBuild)
+            .Concat(groundDefinitions.Where(d => !d.ComputerCannotBuild)
                 .Select(d => new CityBuilder(d.Reference, CityBuilderKind.Land, d.Price, d.Price)));
-        var variable = profile.Structures.Where(d => !d.ComputerCannotBuild && d.Kind == CityStructureKind.Variable)
+        var variable = structureList.Where(d => !d.ComputerCannotBuild && d.Kind == CityStructureKind.Variable)
             .Select(d => new CityBuilder(d.Reference, CityBuilderKind.Variable, d.PricePerArea, d.UnitPrice));
         Structures = Sort(structures); Variable = Sort(variable);
     }
     private static ImmutableArray<CityBuilder> Sort(IEnumerable<CityBuilder> pool) => [..pool.OrderBy(b => b.PricePerArea)
         .ThenBy(b => b.Reference.PackId, StringComparer.Ordinal).ThenBy(b => b.Reference.ContributionId, StringComparer.Ordinal)];
-    public static CityBuilderPools For(CityProfile profile) => Cache.GetValue(profile, static p => new(p));
+    public static CityBuilderPools For(CityProfile profile) => Cache.GetValue(profile, static p => new(p.Structures, p.Ground));
+    // Uncached pools over loose definitions (authoring reports across one or more packs).
+    public static CityBuilderPools From(IEnumerable<CityStructureDefinition> structures, IEnumerable<CityGroundDefinition> ground) =>
+        new(structures, ground);
     public CityBuilder Builder(DefinitionReference reference) =>
         Structures.Concat(Variable).SingleOrDefault(b => b.Reference == reference)
         ?? throw new CityDevelopmentInvalidStateException("unavailableCandidate");

@@ -61,6 +61,17 @@ public sealed class PreparedContentCatalog
         return new(document.RootElement, actual);
     }
 
+    /// <summary>One prepared <c>contributions</c> row as an inert definition (any pack, not only the bundled one).</summary>
+    public static PreparedDefinition DefinitionFromRow(JsonElement row) =>
+        new(row.GetProperty("id").GetString()!, row.GetProperty("pluginId").GetString()!, row.GetProperty("type").GetString()!,
+            row.TryGetProperty("declaration", out var declaration) ? declaration.Clone() : row.Clone(),
+            row.TryGetProperty("implementation", out var implementation) ? implementation.GetProperty("name").GetString()! : "",
+            row.GetProperty("sourcePath").GetString()!);
+
+    /// <summary>One prepared <c>renderRecipes</c> row (any pack, not only the bundled one).</summary>
+    public static RenderRecipe RenderRecipeFromRow(JsonElement row) =>
+        new(row.GetProperty("id").GetString()!, row.GetProperty("pluginId").GetString()!, row.GetProperty("handler").GetString()!, row.Clone());
+
     private PreparedContentCatalog(JsonElement root, string hash)
     {
         if (root.GetProperty("schemaVersion").GetInt32() != 2 ||
@@ -90,10 +101,7 @@ public sealed class PreparedContentCatalog
             var plugin = row.GetProperty("pluginId").GetString()!;
             if (!pluginIds.Contains(plugin) || row.GetProperty("status").GetString() != "prepared; gameplay-unavailable")
                 throw new ArgumentException("Invalid prepared definition.");
-            return new PreparedDefinition(row.GetProperty("id").GetString()!, plugin, row.GetProperty("type").GetString()!,
-                row.TryGetProperty("declaration", out var declaration) ? declaration.Clone() : row.Clone(),
-                row.TryGetProperty("implementation", out var implementation) ? implementation.GetProperty("name").GetString()! : "",
-                row.GetProperty("sourcePath").GetString()!);
+            return DefinitionFromRow(row);
         }).ToImmutableArray();
         Factories = root.TryGetProperty("factories", out var factories) ? factories.EnumerateArray().Select(row =>
         {

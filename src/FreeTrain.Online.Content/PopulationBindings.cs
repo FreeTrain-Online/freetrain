@@ -10,10 +10,12 @@ namespace FreeTrain.Online.Content;
 // directly (with compatibility fallback for legacy declaration trees in unit tests).
 public static class PopulationBindings
 {
-    public static FrozenDictionary<string, Population> Build(PreparedContentCatalog catalog)
+    public static FrozenDictionary<string, Population> Build(PreparedContentCatalog catalog) => Build(catalog.Definitions);
+
+    public static FrozenDictionary<string, Population> Build(IEnumerable<PreparedDefinition> definitions)
     {
         var map = new Dictionary<string, Population>(StringComparer.Ordinal);
-        foreach (var d in catalog.Definitions)
+        foreach (var d in definitions)
         {
             if (d.Declaration.TryGetProperty("population", out var typedPop) && typedPop.ValueKind == JsonValueKind.Object)
             {

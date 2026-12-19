@@ -36,7 +36,7 @@ public sealed class PluginAuthoringToolsTests : IDisposable
         return new DecodedImage(width, height, rgb, 2);
     }
 
-    private static byte[] EncodeRgb8Png(int width, int height, byte[] rgb)
+    internal static byte[] EncodeRgb8Png(int width, int height, byte[] rgb)
     {
         var raw = new byte[height * (1 + width * 3)];
         for (var y = 0; y < height; y++)
@@ -303,5 +303,11 @@ public sealed class PluginAuthoringToolsTests : IDisposable
         var html = File.ReadAllText(exported.IndexHtmlPath);
         Assert.Contains("com.example.art", html);
         Assert.Contains("winter/night", html);
+        // Development columns: 500 for a 1x1 commercial is its price per tile, ranked
+        // first in this set's structures pool.
+        Assert.Contains("<th>Price/tile</th>", html);
+        Assert.Contains("<td>Corner Store</td><td>fixed</td><td>1&#215;1</td>", html);
+        Assert.Contains("<td>structures #1</td>", html);
+        Assert.DoesNotContain("columns unavailable", html);
     }
 }

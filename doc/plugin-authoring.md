@@ -338,6 +338,10 @@ dotnet run --project src/FreeTrain.Online.Plugins.Cli -- preview sheet.png --out
 # Derive <spriteType name="colorMapped"> mappings by diffing a base sheet and a recolored variant.
 dotnet run --project src/FreeTrain.Online.Plugins.Cli -- color-diff base.png variant.png
 
+# List city buildings in automatic development order, with their population
+# (--kind development|population|all, --format markdown|csv|json|html, --locale ja).
+dotnet run --project src/FreeTrain.Online.Plugins.Cli -- report plugins /path/to/my-plugin-set --format csv --output report.csv
+
 # Pre-build a prepared pack into a cache directory (for deployment or offline tests).
 dotnet run --project src/FreeTrain.Online.Plugins.Cli -- prepare /path/to/my-plugin-set --output .cache/prepared-content
 
@@ -380,6 +384,24 @@ art offline without placing it in a world. For ad-hoc checks before writing a
 manifest, use `preview` / `color-diff` on the command line or open the
 **Local sprite previewer & color diff** panel at `/content-gallery.html` in a
 running dev server.
+
+Use `report` to see where your buildings land in city growth. Automatic
+development keeps two pools, fixed buildings with land builders and
+variable-height buildings, each sorted by price per tile (price ÷ footprint;
+for variable-height buildings, price per floor ÷ footprint). A site is
+offered the candidates whose price per tile fits the price window of its land
+value. The report lists each building's pool and rank, price per tile, the
+land values where it can appear, and why it is excluded if it is
+(`computerCannotBuild`, half-voxel or special structures). A second table
+lists every population with its parts and residents, multiplied by the floor
+count for variable-height buildings. Pass the bundled `plugins` directory
+before your set to rank your buildings among the bundled ones; a set on its
+own is ranked by itself. The gallery's `index.html` shows the same columns
+under each plugin's contact sheet, ranked within the set. Names follow
+`--locale` (English by default). CSV writes the development order with every
+column unless `--kind population` is given. Warnings go to stderr, so stdout
+stays a clean document. `report` replaces the legacy `report/` XSL scripts,
+now in `attic/report/`.
 
 ## Content guidelines
 
