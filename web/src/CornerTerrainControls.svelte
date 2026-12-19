@@ -123,7 +123,7 @@
     {/if}
   {/if}
 </section>
-<div class="terrain-scope"><label>{text.terrainScope}<select aria-label={text.terrainScope} bind:value={scope} disabled={view.pending||modeReview} onchange={changeScope}><option value="paint">{text.terrainPaint}</option><option value="rectangle">{text.rectangleTool}</option><option value="terrace">{text.terraceTool}</option><option value="authoring" disabled={!activeMode}>{text.authoringDecorations}</option></select></label>{#if scope==='rectangle'||scope==='terrace'}<ObjectProvenance id={specialStructures[scope==='rectangle'?1:2].id} locale={view.locale}/>{/if}</div>
+<div class="terrain-scope"><label>{text.terrainScope}<select aria-label={text.terrainScope} bind:value={scope} disabled={view.pending||modeReview} onchange={changeScope}><option value="paint">{text.terrainPaint}</option><option value="rectangle">{text.rectangleTool}</option><option value="terrace">{text.terraceTool}</option><option value="authoring" disabled={!activeMode}>{text.authoringDecorations}</option></select></label>{#if scope==='terrace'}<ObjectProvenance id={specialStructures[1].id} locale={view.locale}/>{/if}</div>
 {#if !modeReview}
 {#if scope==='terrace'&&terraceAction==='placeTerrace'}
   <label><input type="checkbox" bind:checked={terraceBatch} disabled={view.pending} onchange={()=>{clear();rectangleControls?.cancelDraft();onreset();onmode(true,'placeTerrace');}}/>{text.terraceBatch}</label>

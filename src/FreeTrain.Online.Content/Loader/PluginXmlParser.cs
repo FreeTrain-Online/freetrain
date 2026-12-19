@@ -86,7 +86,6 @@ public static class PluginXmlParser
         "freetrain.world.rail.TunnelRailContributionImpl",
         "freetrain.world.rail.garage.TrainGarageContributionImpl",
         // Special structure
-        "freetrain.controllers.terrain.Mountain2ContributionImpl",
         "freetrain.world.soccerstadium.ContributionImpl",
         "freetrain.world.soccerstadium.StructureContributionImpl",
         "freetrain.world.terrain.terrace.TerraceContributionImpl",

@@ -1,5 +1,6 @@
-// Source: ExAV 2.1.1.12 plugins/foobarbazer.Mountain2/src/Mountain2Controller.cs.
-// Original authors, LGPL-2.1-or-later. Portable atomic policy: doc/web-parity-rectangle-terrain.md.
+// Retired into core from ExAV 2.1.1.12 plugin foobarbazer.Mountain2 ("Terrain Editing 2" / 地形操作２)
+// by foobar (plugins/foobarbazer.Mountain2/src/Mountain2Controller.cs), LGPL-2.1-or-later.
+// Portable atomic policy: doc/web-parity-rectangle-terrain.md.
 using System.Collections.Immutable;
 
 namespace FreeTrain.Online.Simulation;

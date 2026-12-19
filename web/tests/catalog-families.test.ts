@@ -31,7 +31,7 @@ Deno.test('every family is a localized catalog category with the same identities
   }
   assert(!isCatalogItem(category,'not-a-contribution'));
  }
- assert.deepEqual(counts,{platform:0,passage:0,speed:0,pole:4,specialRail:4,road:3,ground:groundCatalogDefinitions.length,fence:fenceDefinitions.length,structure:3});
+ assert.deepEqual(counts,{platform:0,passage:0,speed:0,pole:4,specialRail:4,road:3,ground:groundCatalogDefinitions.length,fence:fenceDefinitions.length,structure:2});
  // LandController groupBox: one card per source group, numbered choices within it.
  assert.deepEqual(catalogItems('ground','ja',catalog).map(i=>i.variants.length),[2,1,20,5,6,6,6,2]);
  assert.equal(catalogItems('fence','en',catalog).length,17);
@@ -44,7 +44,6 @@ Deno.test('a card opens its own task and page without changing the tool command'
  assert.deepEqual(catalogTool('ground',initialCatalogSelection.ground),{tool:'land',entry:{tool:'land',action:'cover'}});
  assert.deepEqual(catalogTool('fence',initialCatalogSelection.fence),{tool:'land',entry:{tool:'land',action:'fence'}});
  assert.deepEqual(catalogTool('structure','{458C17B4-9426-4060-97B5-9A7090664175}'),{tool:'stadium'});
- assert.deepEqual(catalogTool('structure','{67F02513-0FAE-49ec-8821-B1B90928B053}'),{tool:'terrain',entry:{tool:'terrain',scope:'rectangle'}});
  assert.deepEqual(catalogTool('structure','{28AF2E4F-AAF2-4007-84B8-5CCBD1DB10B0}'),{tool:'terrain',entry:{tool:'terrain',scope:'terrace'}});
  for(const c of ['speed','pole','road','signal','stationary','city','station'] as const)assert.deepEqual(catalogTool(c,initialCatalogSelection[c]),{tool:c});
  assert.equal(toolCategory('stadium'),'structure');assert.equal(toolCategory('build'),undefined);assert.equal(toolCategory('land'),undefined);
@@ -61,8 +60,8 @@ Deno.test('every card shows source art or is explicitly art-free, and names its 
    if(v.originId!==null){const origin=objectOrigin(catalog,v.originId??v.id,'en');assert(origin?.plugin,`${category} ${v.id} plugin`);}
   }
  }
- // Only Mountain2 (a terrain tool with no picture) is art-free, in each of the four passes.
- assert.equal(artFree,4);assert(drawn>0);
+ // Every plugin-backed catalog card carries source art (Mountain2 was retired into core).
+ assert.equal(artFree,0);assert(drawn>0);
  // Built in choices have their own task controls and are absent from this catalog.
  for(const category of ['platform','passage','speed'] as const)assert.deepEqual(catalogItems(category,'en',catalog),[]);
 });

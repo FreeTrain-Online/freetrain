@@ -28,7 +28,7 @@ const families = [
   { id: 'road', choices: 3, art: 3, title: 'roadSyosei' },
   { id: 'ground', choices: 48, art: 8, title: 'groundRicefield' },
   { id: 'fence', choices: 17, art: 17, title: 'fenceHighHedge' },
-  { id: 'structure', choices: 3, art: 2, title: 'terraceTool' },
+  { id: 'structure', choices: 2, art: 2, title: 'terraceTool' },
 ] as const;
 
 for (const ja of [false, true]) test(`P9-10 catalog families ${ja ? 'JA narrow touch' : 'EN keyboard'} browse select open tasks retain invalidate and observe`, async ({ page, browser, baseURL }) => {

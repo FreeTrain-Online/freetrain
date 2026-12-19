@@ -83,13 +83,12 @@ export const passageMaterials = [
   { id: 'concrete', label: 'passageConcrete' }, { id: 'brown', label: 'passageBrown' }, { id: 'green', label: 'passageGreen' },
 ] as const;
 export type PassageMaterial = typeof passageMaterials[number]['id'];
-// SpecialStructureContributions in Construction menu order. Mountain2 and the
-// terrace builder are the terrain task's rectangle and terrace scopes.
+// SpecialStructureContributions in Construction menu order. The terrace
+// builder opens the terrain task in its terrace scope (Mountain2 was retired into core).
 export const specialStructures = [
   { id: '{458C17B4-9426-4060-97B5-9A7090664175}', label: 'stadiumTask', description: 'stadiumDescription', preview: stadiumDefinition.reference.recipeId, tool: { tool: 'stadium' } },
-  { id: '{67F02513-0FAE-49ec-8821-B1B90928B053}', label: 'rectangleTool', description: 'catalogMountainDescription', preview: null, tool: { tool: 'terrain', entry: { tool: 'terrain', scope: 'rectangle' } } },
   { id: '{28AF2E4F-AAF2-4007-84B8-5CCBD1DB10B0}', label: 'terraceTool', description: 'catalogTerraceDescription', preview: '{28AF2E4F-AAF2-4007-84B8-5CCBD1DB10B0}', tool: { tool: 'terrain', entry: { tool: 'terrain', scope: 'terrace' } } },
-] as const satisfies readonly { id: string; label: keyof typeof messages.en; description: keyof typeof messages.en; preview: string | null; tool: { tool: Tool; entry?: ToolEntry } }[];
+] as const satisfies readonly { id: string; label: keyof typeof messages.en; description: keyof typeof messages.en; preview: string; tool: { tool: Tool; entry?: ToolEntry } }[];
 export const roadPreviewPatterns = 3;
 export const initialCatalogSelection: Record<CatalogCategory, string> = {
   city: fixedCityDefinitions[0].reference.recipeId, signal: signalTypes[0].id, stationary: stationaryTypes[0].id, station: stationDefinitions[0].reference.recipeId,
