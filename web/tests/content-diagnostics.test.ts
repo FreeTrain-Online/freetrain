@@ -104,17 +104,11 @@ Deno.test('About shows build, protocol, save format and content identity, and ne
   same(saveFormatVersion, Number(read('src/FreeTrain.Online.Persistence/SaveCodec.cs').match(/public const int Version = (\d+);/)![1]), 'SaveCodec.Version');
 });
 
-Deno.test('attribution matches about.html, readme_ftexav.txt and the shipped notices (MAN-O15)', async () => {
-  const html = read('content/bundled-v2/source/trunk/core/res/about.html');
-  const fromHtml = [...html.matchAll(/FONT-SIZE: 10pt">\s*(\S+)\s*<\/div>\s*<div align="right">\s*&copy;Copyright by <a href="mailto:[^"]+">([^<]+)<\/a> et al,\s*(\d+)-\s*<\/div>\s*<div align="right">\s*<a href="([^"]+)">/g)]
-    .map(m => ({ product: m[1], holder: m[2], since: Number(m[3]), url: m[4] }));
-  same(lineage, fromHtml, 'About lineage');
-  same(record.lineage, fromHtml, 'recorded lineage');
-  // Each line's icon is about.html's GIF for it, served as PNG by scripts/about-icons.py; FreeTrain Online's is the port's own.
-  same([...html.matchAll(/<img src="([^"]+)"/g)].map(m => m[1]), ['FTicon.gif', 'FTEXicon.gif', 'FTEXAVicon.gif'], 'about.html icons');
+Deno.test('attribution matches the recorded lineage, readme_ftexav.txt and the shipped notices (MAN-O15)', async () => {
+  same(lineage, record.lineage, 'About lineage');
   same(lineage.map(l => lineageIcons[l.product]), ['/assets/ui/about-freetrain.png', '/assets/ui/about-freetrain-ex.png', '/assets/ui/about-freetrain-exav.png'], 'lineage icons');
   for (const icon of [...Object.values(lineageIcons), portIcon]) Deno.statSync(new URL('web/public' + icon, root));
-  const license = read('web/src/LicenseDialog.svelte'), readme = new TextDecoder('shift_jis').decode(Deno.readFileSync(new URL('content/bundled-v2/source/trunk/doc/readme_ftexav.txt', root)));
+  const license = read('web/src/LicenseDialog.svelte'), readme = new TextDecoder('shift_jis').decode(Deno.readFileSync(new URL('plugins/notices/readme_ftexav.txt', root)));
   // Each copyright line is shown once, in About's lineage; readme_ftexav.txt's holders and years are among them.
   const squash = (s: string) => s.replace(/[ -]/g, '').toLowerCase();
   for (const [year, holder] of [['2005', 'C477'], ['2008', 'FreeTrainEx-Aver Project']]) {

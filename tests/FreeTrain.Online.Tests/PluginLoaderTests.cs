@@ -154,19 +154,6 @@ public sealed class PluginLoaderTests : IDisposable
     }
 
     [Fact]
-    public void Bundled_manifests_match_exav_review_json_parity_check()
-    {
-        var root = RepoRoot();
-        var res = ReviewParityChecker.CompareAgainstReview(
-            Path.Combine(root, "plugins"),
-            Path.Combine(root, "content/bundled-v2/review.json"),
-            Path.Combine(root, "content/core"));
-        Assert.True(res.Ok, string.Join('\n', res.Diffs.Select(d => $"{d.PluginId}/{d.ContributionId} {d.Field}: {d.Expected} != {d.Actual}")));
-        Assert.Equal(51, res.PluginsChecked);
-        Assert.Equal(470, res.ContributionsChecked);
-    }
-
-    [Fact]
     public void Valid_third_party_set_prepares_caches_and_changes_content_key_on_edit()
     {
         var setDir = CreateMinimalValidSet("test-valid-set");

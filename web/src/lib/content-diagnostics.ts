@@ -85,8 +85,8 @@ export const lineage = [
 // them as plain text, not links. The lineage above keeps them as recorded in about.html.
 export const deadHomepages: ReadonlySet<string> = new Set(['http://sourceforge.jp/projects/freetrain/', 'http://sourceforge.jp/projects/freetrain-exav/']);
 export const portLineage = { holder: 'Daniel Markstedt', since: 2026, url: 'https://github.com/FreeTrain-Online/freetrain' } as const;
-// about.html floats FTicon.gif, FTEXicon.gif and FTEXAVicon.gif beside the three lines; scripts/about-icons.py serves
-// them as PNG. FreeTrain Online's line carries the port's own icon.
+// about.html floats FTicon.gif, FTEXicon.gif and FTEXAVicon.gif beside the three lines, served
+// as PNG under web/public/assets/ui/. FreeTrain Online's line carries the port's own icon.
 export const lineageIcons: Readonly<Record<(typeof lineage)[number]['product'], string>> = {
   FreeTrain: '/assets/ui/about-freetrain.png', FreeTrainEx: '/assets/ui/about-freetrain-ex.png', 'FreeTrainEx-Av': '/assets/ui/about-freetrain-exav.png' };
 export const portIcon = '/assets/ui/about-freetrain-ol.png';

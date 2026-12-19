@@ -1,7 +1,7 @@
 <script module lang="ts">
   // Vector traces of ExAV's toolbar bitmaps (core/res/Toolbar.bmp, ten 16×15 icons, and
-  // core/res/DayNight.bmp, three 16×15 icons; LGPL, bundled byte-identical under
-  // content/bundled-v2/source/trunk/core/res/). Each keeps the source pixel grid as its
+  // core/res/DayNight.bmp, three 16×15 icons; LGPL, ExAV 2.1.1.12 @ 883cf7d81cf4). Each
+  // keeps the source pixel grid as its
   // viewBox; pixel staircases are drawn as diagonals and curves. Black pixels use
   // currentColor; the source's mid-grey (#808080) is currentColor at half opacity over the
   // button, or white at half opacity over black. Land, Road and Inspect have no ExAV art

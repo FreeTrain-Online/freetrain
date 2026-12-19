@@ -777,23 +777,17 @@ deno task --cwd web import:content
 deno task --cwd web check:content
 ```
 
-These tasks use the Python standard library and [checked-in stable ExAV inputs](content/README.md).
-They validate pinned source hashes and produce identical server/browser catalogs,
-213 native-size bitmap sheets with day/night PNGs, 159 seasonal/code picture bindings,
-other native media and original notices under `web/public/content/bundled-v2/`.
-The bundle has 812 executable art recipes, source effects/anchors and active
-variant masks. Gameplay registrations remain separate. Generated media preserve
+These tasks invoke the .NET plugin CLI (`FreeTrain.Online.Plugins.Cli`) against
+`plugins/` and [core content inputs](content/README.md), validating manifests
+and compiling the prepared catalog, day/night PNG sheets, and notices into
+`.cache/prepared-content/`. Generated media preserve
 `plugins/<original-plugin-id>/` and distribute per-image provenance and plugin
 metadata. Open `/content-gallery.html` for read-only recipe/variant inspection.
-See [P2-02 attribution, rendering and acceptance limits](doc/web-parity-recipes.md).
+See [plugin authoring](doc/plugin-authoring.md) and
+[P2-02 attribution, rendering and acceptance limits](doc/web-parity-recipes.md).
 
-Default builds and Docker need no archive checkout, historical `core/`/`attic/plugins/`
-trees or optional repository. To refresh or verify the source bundle explicitly:
-
-```sh
-python3 scripts/prepare-bundled-content.py --source-root /path/to/freetrain-exav-archive
-python3 scripts/prepare-bundled-content.py --source-root /path/to/freetrain-exav-archive --check
-```
+Default builds and Docker need no Python, archive checkout, historical
+`core/`/`attic/plugins/` trees, or optional repository.
 
 The regression-only synthetic rail world retains its distinct pack and Save 10 identity.
 Historical demo/regression PNGs, variants, masks and notices in `web/public/assets/prototype/`

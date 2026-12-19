@@ -51,7 +51,7 @@ export function saveSoundPreferences(value: SoundPreferences, storage: Pick<Stor
 
 export type EffectId = 'construction' | 'train' | 'vehiclePurchase';
 export interface EffectClip { url: string; bytes: number; sha256: string }
-// ExAV core/res/*.wav, served unchanged (scripts/effect-sounds.py --check pins these lines).
+// ExAV core/res/*.wav (883cf7d81cf4), served unchanged under web/public/assets/effects/.
 export const effectClips: Record<EffectId, EffectClip> = {
   construction: { url: '/assets/effects/construction.wav', bytes: 24634, sha256: 'b8abf914200b3806a933cca03805042db53d827bb99dd6b3c3bb376a54532563' },
   train: { url: '/assets/effects/train.wav', bytes: 78812, sha256: 'f556e0b0ce18bbe2b9f8c86f3468a6767a6a4f96cab3386338d36da08d890efe' },

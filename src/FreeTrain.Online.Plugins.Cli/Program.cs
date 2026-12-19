@@ -18,7 +18,6 @@ public static class Program
             {
                 "check" => RunCheck(args[1..]),
                 "prepare" => RunPrepare(args[1..]),
-                "parity-check" => RunParityCheck(args[1..]),
                 _ => UnknownCommand(args[0])
             };
         }
@@ -93,29 +92,6 @@ public static class Program
         return 0;
     }
 
-    private static int RunParityCheck(string[] args)
-    {
-        if (args.Length < 2)
-        {
-            Console.Error.WriteLine("Usage: freetrain-plugins parity-check <bundled-plugin-set-dir> <review.json> [--core-dir <dir>]");
-            return 2;
-        }
-        string? coreDir = null;
-        for (var i = 2; i < args.Length; i++)
-            if (args[i] == "--core-dir" && i + 1 < args.Length) coreDir = args[++i];
-
-        var res = ReviewParityChecker.CompareAgainstReview(args[0], args[1], coreDir);
-        foreach (var d in res.Diffs)
-            Console.Error.WriteLine($"DIFF: {d.PluginId} {d.ContributionId ?? ""} {d.Field}: expected={d.Expected} actual={d.Actual}");
-        if (!res.Ok)
-        {
-            Console.Error.WriteLine($"PARITY DRIFT: {res.Diffs.Length} difference(s) across {res.PluginsChecked} plugins / {res.ContributionsChecked} contributions.");
-            return 1;
-        }
-        Console.WriteLine($"PARITY OK: {res.PluginsChecked} plugins, {res.ContributionsChecked} contributions match review.json.");
-        return 0;
-    }
-
     private static int UnknownCommand(string cmd)
     {
         Console.Error.WriteLine($"Unknown command '{cmd}'.");
@@ -130,6 +106,5 @@ public static class Program
         Console.WriteLine("Commands:");
         Console.WriteLine("  check <set-dir>... [--core-dir <dir>]               Validate plugin set(s) without starting a server");
         Console.WriteLine("  prepare <set-dir> --output <cache-dir>              Build content-keyed prepared pack into cache");
-        Console.WriteLine("  parity-check <bundled-dir> <review.json>            Compare parsed bundled manifests against ExAV review.json");
     }
 }

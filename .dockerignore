@@ -8,7 +8,6 @@
 !web/
 !web/**
 !scripts/
-!scripts/prepare-bundled-content.py
 !scripts/content_bitmap.py
 !scripts/content_xml.py
 !scripts/content_recipes.py
@@ -16,8 +15,6 @@
 !scripts/variable-city-art.py
 !scripts/static-ground-art.py
 !content/
-!content/bundled-v2/
-!content/bundled-v2/**
 !content/localization/
 !content/localization/**
 !prototype/

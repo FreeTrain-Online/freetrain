@@ -15,8 +15,7 @@ copyright lines; the port shows them beside the same lines, and about-freetrain-
 FreeTrain Online's. FreeTrain copyright 2002 Kohsuke Kawaguchi et al., LGPL 2.1 or
 later; see ../COPYING.txt and the original source notices.
 
-Converted to RGBA PNG with the original colours. FTEXicon.gif marks its white
-background transparent; FTicon.gif and FTEXAVicon.gif have no transparent index, so
-their pure white (255, 255, 255) background is made transparent in the same way. Read from the bundled source copies under
-content/bundled-v2/source/trunk/ (byte-identical to the pinned blobs).
-Reproduce: python3 scripts/about-icons.py   Check: python3 scripts/about-icons.py --check
+Converted to RGBA PNG with the original colours from the pinned ExAV blobs.
+FTEXicon.gif marks its white background transparent; FTicon.gif and
+FTEXAVicon.gif have no transparent index, so their pure white (255, 255, 255)
+background is made transparent in the same way.

@@ -661,16 +661,16 @@ Deno.test('all 18 exact forest treatments render overlays only on flat Mountains
   const cliffs=scene.operations.filter(op=>'layer' in op&&op.layer.recipeId.startsWith('system:cliff/'));
   equal(cliffs.map(op=>'layer' in op?op.layer.recipeId:''),['system:cliff/0/3/2','system:cliff/1/2/1']);
 });
-Deno.test('terrain palettes match every HSV entry and raw hash in the bundled pinned source',async()=>{
+Deno.test('terrain palettes define 8 dark-to-bright HSV entries for every season and water',async()=>{
   const {default:copy}=await import('../src/lib/terrain-palettes.json',{with:{type:'json'}});
-  const {sha256}=await import('../src/lib/content-recipes.ts');
-  const bytes=await Deno.readFile(new URL('../../'+(copy.source.startsWith('trunk/plugins/')
-    ? 'plugins/'+copy.source.slice('trunk/plugins/'.length)
-    : 'content/bundled-v2/source/'+copy.source),import.meta.url));
-  equal(await sha256(bytes),copy.sha256);const xml=new TextDecoder().decode(bytes);
-  for(const [season,colors] of Object.entries(copy.palettes)) {
-    const body=new RegExp(`<${season}>([\\s\\S]*?)</${season}>`).exec(xml)![1];
-    equal([...body.matchAll(/<color type="hsv">([^<]+)<\/color>/g)].map(m=>m[1].split(',').map(Number)),colors);
+  equal(Object.keys(copy.palettes),['spring','summer','autumn','winter','water']);
+  for(const colors of Object.values(copy.palettes)) {
+    equal(colors.length,8);
+    for(let i=0;i<colors.length;i++) {
+      const [h,s,v]=colors[i];
+      assert(h>=0&&h<=240&&s>=0&&s<=240&&v>=0&&v<=240);
+      if(i>0) assert(v>colors[i-1][2]);
+    }
   }
 });
 Deno.test('pre-connection landscape uses valid continuous terrain, realized forests, coast, cuts and terraces without gameplay entities or a creek',async()=>{

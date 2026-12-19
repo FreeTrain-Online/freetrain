@@ -330,9 +330,6 @@ dotnet run --project src/FreeTrain.Online.Plugins.Cli -- check /path/to/my-plugi
 # Pre-build a prepared pack into a cache directory (for deployment or offline tests).
 dotnet run --project src/FreeTrain.Online.Plugins.Cli -- prepare /path/to/my-plugin-set --output .cache/prepared-content
 
-# Verify bundled plugin manifests against the ExAV 2.1.1.12 audit record.
-dotnet run --project src/FreeTrain.Online.Plugins.Cli -- parity-check plugins content/bundled-v2/review.json
-
 # Run a local server with the set enabled (add --watch-plugins for live reload on edits).
 dotnet run --project src/FreeTrain.Online.Server -- --plugin-dir /path/to/my-plugin-set --watch-plugins
 ```

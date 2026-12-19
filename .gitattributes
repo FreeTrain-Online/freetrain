@@ -1,16 +1,7 @@
 # Reviewed inputs and distribution notices are checked by their exact byte hashes.
-content/bundled-v2/source/** -text
 plugins/** -text
 plugins/**/plugin.xml text eol=lf
 plugins/**/plugin.source.xml -text
-web/public/content/bundled-v2/notices/** -text
-content/bundled-v2/*.json text eol=lf
-src/FreeTrain.Online.Content/bundled-v2.json text eol=lf
-src/FreeTrain.Online.Content/bundled-v2.sha256 text eol=lf
-web/public/content/bundled-v2/catalog.json text eol=lf
-web/public/content/bundled-v2/catalog.sha256 text eol=lf
-web/public/content/bundled-v2/**/*.json text eol=lf
-web/public/content/bundled-v2/provenance.json text eol=lf
 # P10-02 reader fixtures are real formatter output; keep their bytes exactly.
 tests/fixtures/legacy-reader/mono-graph.* -text
 # Owner-made ExAV 2.1.1.12 saves (the .ftgt has CRLF); pinned by SHA-256.
