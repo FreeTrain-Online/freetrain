@@ -226,6 +226,13 @@
   }
   export function suspendInput() { cancelGesture(); }
   export function resetInteraction() { cancelGesture(); cancelDraft(); }
+  export async function captureMap() {
+    if (!live || !view.read || !renderer) throw new Error('Map unavailable');
+    return await renderer.captureMap(view.read, {
+      season, night, drawPoles: railwayDisplay.poles, drawSpeedLimits: railwayDisplay.speedLimits,
+      hideTrees: mapViewOptions.hideTrees,
+    });
+  }
   export function focusMap() { if (live) canvas.focus({ preventScroll: true }); }
   export function escape() {
     if(tool==='land'&&landControls?.cancelDraft()) {}

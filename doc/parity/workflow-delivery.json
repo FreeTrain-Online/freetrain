@@ -10,7 +10,7 @@
       "counts": {
         "residue": 87,
         "adaptation": 9,
-        "menuSources": 58,
+        "menuSources": 59,
         "toolbarButtons": 14,
         "rows": 12,
         "consumerTexts": 19
@@ -359,6 +359,10 @@
             {
               "source": "menuItem_onlineHelp",
               "fixtureText": "オンラインヘルプ(&O)"
+            },
+            {
+              "source": "port:download-map",
+              "fixtureText": null
             },
             {
               "source": "menuItem_listPlugins",

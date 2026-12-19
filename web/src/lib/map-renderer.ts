@@ -18,6 +18,7 @@ import { normalPorts } from './world-identity.ts';
 import { mapSpace } from './map-space.ts';
 import { TerrainScene, type SceneTarget } from './terrain-renderer.ts';
 import { TerrainViewport } from './terrain-viewport.ts';
+import { renderMapPng, yieldMapExport } from './map-png.ts';
 import { loadRenderCatalog, RecipeImageCache, instantiate, traversal, type RenderCatalog, type Variant } from './content-recipes.ts';
 import { isTerrainWorld, isMixedWorld } from './world-identity.ts';
 import { DemoRailway } from './demo-railway.ts';
@@ -104,6 +105,59 @@ export class MapRenderer {
         position:{...building.position,z:building.position.z+z}, kind:'building' as const,id:building.id,
       }))),
     ].sort((a,b) => (a.position.y-a.position.x)-(b.position.y-b.position.x) || a.position.z-b.position.z || this.layer(a)-this.layer(b));
+  }
+  // Inspired by the Map Capture plugin (jp.geocities.freetrain_ft.mapCapture) by nanashi
+  async captureMap(read: ReadState, variant: Variant): Promise<Blob> {
+    const { width, height, levels } = read.map;
+    const heightCut = levels - 1;
+    if (!isTerrainWorld(read) && !isMixedWorld(read)) {
+      // The reference map uses the same Canvas renderer as the live view.
+      const copy = document.createElement('canvas');
+      const renderer = new MapRenderer(copy);
+      renderer.setRead(read);
+      const left = -2, top = -16 * heightCut - 2;
+      const imageWidth = width * 32 + 20, imageHeight = height * 8 + 12 - top;
+      renderer.draw({ x: left + imageWidth / 2, y: top + imageHeight / 2, zoom: 1 },
+        imageWidth, imageHeight, 1, { ...variant, heightCut, level: heightCut, shape: 'buffer', remove: false });
+      return new Promise((resolve, reject) => {
+        copy.toBlob(blob => blob ? resolve(blob) : reject(new Error('Map PNG encoding failed')), 'image/png');
+      });
+    }
+
+    const pack = read.requiredPacks[0];
+    const currentPack = this.packKey === `${pack.id}@${pack.version}`;
+    const cache = currentPack ? this.terrainCache : new RecipeImageCache();
+    const colors = currentPack ? this.colorCatalog : new TrainColorCatalog(cache);
+    const catalog = await (currentPack ? this.catalog ?? loadRenderCatalog() : loadRenderCatalog());
+    const colored = await colors.prepare(catalog, read.mixed?.fleet?.colorTest);
+    const scene = await TerrainScene.prepare(read, colored, cache, variant, heightCut, this.terrainScene);
+
+    // Include all projected artwork, including sprites overhanging the edge cells.
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    let deadline = performance.now() + 16;
+    for (const batch of scene.viewportOperations({ x: 0, y: 0, zoom: 1 }, width * 32, height * 8 + 16)) {
+      for (const op of batch) {
+        const bounds = scene.boundsFor(op);
+        left = Math.min(left, bounds.left);
+        top = Math.min(top, bounds.top);
+        right = Math.max(right, bounds.right);
+        bottom = Math.max(bottom, bounds.bottom);
+      }
+      if (performance.now() >= deadline) {
+        await yieldMapExport();
+        deadline = performance.now() + 16;
+      }
+    }
+    if (!Number.isFinite(left)) throw new Error('No map artwork to export');
+    left = Math.floor(left);
+    top = Math.floor(top);
+    return renderMapPng(Math.ceil(right) - left, Math.ceil(bottom) - top, (ctx, x, y, w, h) => {
+      const view = { x: -left - x, y: -top - y, zoom: 1 };
+      ctx.fillStyle = scene.backgroundColor;
+      ctx.fillRect(0, 0, w, h);
+      const operations = [...scene.viewportOperations(view, w, h)].flat();
+      scene.paintOperations(ctx, view, w, h, operations);
+    });
   }
   trainCenter(id:string):Point|undefined {
     const train=this.read?.trains.find(t=>t.id===id);if(!this.space)return;

@@ -144,6 +144,7 @@
   let view = $state.raw(model.state);
   let mapSelection = $state<Selection>();
   let map: MapView;
+  let mapExportBusy = $state(false);
   let developmentDraft=$state<DevelopmentDraft>();
   let accountSummary=$state<ReturnType<typeof AccountSummary>>();
   let subsidiaryMarket=$state<ReturnType<typeof SubsidiaryMarket>>();
@@ -509,6 +510,7 @@
   function menuDisabled(item: MenuItem) {
     const target = item.target;
     if (target.kind === 'tool') return map?.availability(target.tool) !== 'enabled';
+    if (target.kind === 'download-map') return mapExportBusy;
     return target.kind === 'leave' && saveBusy;
   }
   function menuVisible(item: MenuItem) {
@@ -517,6 +519,28 @@
   // The item named after its panel toggles it, like the old launcher; other items
   // reaching the same panel (the Trains pages) always open it.
   const primaryMenuItem = (item: MenuItem) => item.target.kind === 'panel' && item.labelKey === panels[item.target.panel];
+  async function downloadMap() {
+    if (!live || mapExportBusy) return;
+    mapExportBusy = true;
+    closeMenu();
+    post({ kind: 'notice', source: 'client', text: t => t.preparingMapDownload });
+    try {
+      const worldName = read?.terrain?.name.trim().replace(/[<>:"/\\|?*\p{Cc}]/gu, '_') || text.unnamedWorld;
+      const timestamp = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z').replaceAll(':', '-');
+      const png = await map.captureMap();
+      const url = URL.createObjectURL(png);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${worldName}_${timestamp}.png`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      post({ kind: 'notice', source: 'client', text: t => t.mapDownloadReady });
+    } catch (error) {
+      post({ kind: 'error', source: 'client', text: t => t.mapDownloadFailed, details: errorDetails(error) });
+    } finally {
+      mapExportBusy = false;
+    }
+  }
   function chooseMenu(item: MenuItem, source: HTMLElement) {
     const target = item.target;
     if (target.kind === 'panel' && target.panel === 'help') { manualStart = manualUrl(view.locale, panel, tool); closeMenu(); infoDialog = 'manual'; return; }
@@ -530,6 +554,7 @@
       });
     }
     else if (target.kind === 'leave') { menu = undefined; leave(); }
+    else if (target.kind === 'download-map') void downloadMap();
     else if (target.kind === 'plugins' || target.kind === 'about') { map.resetInteraction(); closeMenu(); infoDialog = target.kind; }
   }
   // P9-D007: one map view per page; View → Map and Ctrl+M give it keyboard focus.

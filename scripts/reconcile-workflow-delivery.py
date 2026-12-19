@@ -282,7 +282,7 @@ MENU_ORDER = {
                  'menuItem_music', 'menuItem_soundEffect', 'menuItem_enableSoundEffect', 'menuItem_disableSoundEffect',
                  'core/world/development/DevelopConfigurePlugin.cs'],
     # Credits and License open from About (in the game and the connect dialog), not from their own items.
-    'help': ['menuItem_onlineHelp', 'menuItem_listPlugins', 'menuItem_About', 'port:optional-credits'],
+    'help': ['menuItem_onlineHelp', 'port:download-map', 'menuItem_listPlugins', 'menuItem_About', 'port:optional-credits'],
 }
 # Source items the owner moved to another source menu: source → (source menu, port menu, adaptation).
 RELOCATED = {

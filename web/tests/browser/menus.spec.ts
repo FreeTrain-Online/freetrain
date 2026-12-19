@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {closeMenus,closePanel,openMenu,openPanel,ready} from './browser-helpers.ts';
+import {closeMenus,closePanel,openMenu,openPanel,ready,setHeightCut} from './browser-helpers.ts';
 import {menuBar,menuBarOf} from '../../src/lib/game-ui.ts';
 // P9-03 (MAN-A01): ExAV's seven menus in source order under four launchers (command-bar
 // buttons where they fit, Menu ▾ listing them on narrow layouts); every tool
@@ -32,6 +32,39 @@ async function closeCard(p:Page){
  for(let i=0;i<3;i++){await p.locator('canvas').focus();await p.keyboard.press('Escape');}
  await expect(pressed(p)).toHaveAttribute('aria-label',texts[0].referenceInspect);
 }
+
+test('Download image of map exports the full map at native scale and full height', async ({page,sessions},testInfo) => {
+ const owner=await sessions.observe(page,'owner');
+ await page.goto('/');await ready(page);
+ await sessions.replaceSave(owner,save,'Map export world');
+ const canvas=page.locator('canvas.world-canvas');
+ await expect(canvas).toHaveAttribute('data-terrain-cut','63');
+
+ async function downloadMap(filename:string) {
+  await openMenu(page,'help');
+  const command=item(page,'port:download-map');
+  await expect(command).toHaveAccessibleName('Download image of map');
+  const download=page.waitForEvent('download');
+  await command.click();
+  const png=await download;
+  expect(png.suggestedFilename()).toMatch(/^City state_\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.png$/);
+  const path=testInfo.outputPath(filename);
+  await png.saveAs(path);
+  return readFileSync(path);
+ }
+
+ const full=await downloadMap('full-map.png');
+ expect([...full.subarray(0,8)]).toEqual([137,80,78,71,13,10,26,10]);
+ expect(full.readUInt32BE(16)).toBeGreaterThanOrEqual(80*32);
+ const zoom=await canvas.getAttribute('data-zoom');
+ await page.getByRole('button',{name:texts[0].zoomIn,exact:true}).click();
+ await expect(canvas).not.toHaveAttribute('data-zoom',zoom!);
+ await setHeightCut(page,0);
+ await expect(canvas).toHaveAttribute('data-terrain-cut','0');
+ const cut=await downloadMap('full-map-with-height-cut.png');
+ expect(cut.equals(full)).toBe(true);
+ await expect(canvas).toHaveAttribute('data-terrain-cut','0');
+});
 
 test('P9-16 panel and catalog focus returns from fields and dialogs in EN/JA', async ({page,browser,baseURL,sessions}) => {
  test.setTimeout(120000);

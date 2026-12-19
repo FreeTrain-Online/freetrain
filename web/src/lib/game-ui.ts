@@ -294,7 +294,7 @@ export type FleetTab = 'purchase' | 'owned' | 'controllers';
 export type MenuTarget =
   | { kind: 'tool'; tool: Tool; entry?: ToolEntry }
   | { kind: 'panel'; panel: Panel; tab?: FleetTab }
-  | { kind: 'leave' } | { kind: 'optional-credits' }
+  | { kind: 'leave' } | { kind: 'download-map' } | { kind: 'optional-credits' }
   // P9-13: the installed content list and About, each a dialog.
   | { kind: 'plugins' } | { kind: 'about' };
 export type MenuShortcut = 'Control+Q' | 'Control+M';
@@ -407,6 +407,7 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
   ] },
   { id: 'help', labelKey: 'help', items: [
     panel('menuItem_onlineHelp', 'playersManual', 'help'),
+    { sources: ['port:download-map'], labelKey: 'downloadMap', target: { kind: 'download-map' } },
     // Owner direction 9 December: Installed plugins moves from File to between Help and About.
     { sources: ['menuItem_listPlugins'], labelKey: 'menuInstalledPlugins', target: { kind: 'plugins' } },
     // Credits and License open from About rather than from their own items.
