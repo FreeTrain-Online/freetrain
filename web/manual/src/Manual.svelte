@@ -1,5 +1,5 @@
 <script lang="ts">
-  import logoUrl from '../../public/assets/freetrain-online-logo.svg?url';
+  import logoUrl from '../../public/assets/ui/freetrain-online-logo.svg?url';
   import { attribution, chapters, type Locale } from './content.ts';
   const parts = location.pathname.split('/').filter(Boolean);
   const locale: Locale = parts.at(-2) === 'ja' ? 'ja' : 'en';

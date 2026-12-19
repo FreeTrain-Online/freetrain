@@ -84,9 +84,9 @@
   import { dayNightChoices, dayNightLabelKeys, loadAppearanceChoice } from './lib/appearance.ts';
   import ToolIcon from './ToolIcon.svelte';
   import { participantLabel } from './lib/participants.ts';
-  const icon = '/assets/about-freetrain-ol.png';
+  const icon = '/assets/ui/about-freetrain-ol.png';
   // P9-D018: ExAV embeds these plugin bitmaps but never shows them (P9-F012).
-  const bankIcon = '/assets/menu-bank.png', securitiesIcon = '/assets/menu-securities.png';
+  const bankIcon = '/assets/ui/menu-bank.png', securitiesIcon = '/assets/ui/menu-securities.png';
   const audio = createBrowserAudio(undefined, undefined, event => !!map?.departureVisible(event.location));
   // P9-09 (P9-D010, OWNER-SOUND-SWITCH-2026-12-08): one local sound-effect switch, default on, for the three
   // ExAV effects and the departure bells. Output starts at the first click or key press with the switch on

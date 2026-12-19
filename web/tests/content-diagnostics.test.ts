@@ -112,7 +112,7 @@ Deno.test('attribution matches about.html, readme_ftexav.txt and the shipped not
   same(record.lineage, fromHtml, 'recorded lineage');
   // Each line's icon is about.html's GIF for it, served as PNG by scripts/about-icons.py; FreeTrain Online's is the port's own.
   same([...html.matchAll(/<img src="([^"]+)"/g)].map(m => m[1]), ['FTicon.gif', 'FTEXicon.gif', 'FTEXAVicon.gif'], 'about.html icons');
-  same(lineage.map(l => lineageIcons[l.product]), ['/assets/about-freetrain.png', '/assets/about-freetrain-ex.png', '/assets/about-freetrain-exav.png'], 'lineage icons');
+  same(lineage.map(l => lineageIcons[l.product]), ['/assets/ui/about-freetrain.png', '/assets/ui/about-freetrain-ex.png', '/assets/ui/about-freetrain-exav.png'], 'lineage icons');
   for (const icon of [...Object.values(lineageIcons), portIcon]) Deno.statSync(new URL('web/public' + icon, root));
   const license = read('web/src/LicenseDialog.svelte'), readme = new TextDecoder('shift_jis').decode(Deno.readFileSync(new URL('content/bundled-v2/source/trunk/doc/readme_ftexav.txt', root)));
   // Each copyright line is shown once, in About's lineage; readme_ftexav.txt's holders and years are among them.

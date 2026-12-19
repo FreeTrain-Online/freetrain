@@ -13,7 +13,7 @@ FreeTrain Ex AV stable 2.1.1.12/V2, Git 883cf7d81cf4, trunk/. ExAV's About dialo
 (core/res/about.html) shows them beside the FreeTrain, FreeTrainEx and FreeTrainEx-Av
 copyright lines; the port shows them beside the same lines, and about-freetrain-ol.png beside
 FreeTrain Online's. FreeTrain copyright 2002 Kohsuke Kawaguchi et al., LGPL 2.1 or
-later; see COPYING.txt in this directory and the original source notices.
+later; see ../COPYING.txt and the original source notices.
 
 Converted to RGBA PNG with the original colours. FTEXicon.gif marks its white
 background transparent; FTicon.gif and FTEXAVicon.gif have no transparent index, so

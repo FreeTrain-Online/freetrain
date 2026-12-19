@@ -16,7 +16,7 @@
     },
     {
       "path": "doc/parity/workflow-delivery.json",
-      "sha256": "64c62827d1a8e1422da9c00f97c4d61a37ccfa8b346ee09488372feb2c233303"
+      "sha256": "ab1a568e9241966fad8c6721ba592109a227209d07f5972cb655d8a67e7fd173"
     },
     {
       "path": "doc/parity/localization-overlay.json",
@@ -657,12 +657,12 @@
   ],
   "icons": [
     {
-      "file": "web/public/assets/menu-bank.png",
+      "file": "web/public/assets/ui/menu-bank.png",
       "kept": true,
       "ownerReview": "approved 2026-12-16 (OWNER-MENU-ICONS-2026-12-16)"
     },
     {
-      "file": "web/public/assets/menu-securities.png",
+      "file": "web/public/assets/ui/menu-securities.png",
       "kept": true,
       "ownerReview": "approved 2026-12-16 (OWNER-MENU-ICONS-2026-12-16)"
     }

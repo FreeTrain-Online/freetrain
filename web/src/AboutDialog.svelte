@@ -24,7 +24,7 @@
 </script>
 
 <DecisionModal title={text.menuAbout} oncancel={onclose} wide>
-  <div class="about-heading"><img src="/assets/freetrain-online-logo.svg" width="120" height="61" alt=""/><strong>{identity.app}</strong></div>
+  <div class="about-heading"><img src="/assets/ui/freetrain-online-logo.svg" width="120" height="61" alt=""/><strong>{identity.app}</strong></div>
   <dl class="details about-identity" aria-label={text.aboutIdentityLabel} data-testid="about-identity">
     {#each aboutLines(identity, labels) as [label, value], i}<div data-line={i}><dt>{label}</dt><dd>{value}</dd></div>{/each}
   </dl>

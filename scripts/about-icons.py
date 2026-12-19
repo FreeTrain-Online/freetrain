@@ -9,11 +9,11 @@ FTEXAVicon.gif have no transparent index, so they would show white squares behin
 keys their pure white (255, 255, 255) the same way. In both icons every such pixel is background
 connected to the edge, and FTicon.gif's keyed pixels are exactly FTEXicon.gif's transparent ones.
 
-  python3 scripts/about-icons.py           # write web/public/assets/about-*.png
+  python3 scripts/about-icons.py           # write web/public/assets/ui/about-*.png
   python3 scripts/about-icons.py --check   # fail on drift (also run by the delivery check)
 
 Reads the bundled source copies under content/bundled-v2/source/trunk/ (byte-identical to
-the pinned ExAV blobs). Provenance: web/public/assets/about-icons-NOTICE.txt. Standard library only.
+the pinned ExAV blobs). Provenance: web/public/assets/ui/about-icons-NOTICE.txt. Standard library only.
 """
 import hashlib
 import struct
@@ -33,7 +33,7 @@ ICONS = (
     ('about-freetrain-exav.png', SOURCE + 'FTEXAVicon.gif', '50f1dac369355549a9d2b5f6a8cc202896e622d43060881af2fa231c74808486', WHITE),
 )
 SIZE = 32
-OUT = ROOT / 'web/public/assets'
+OUT = ROOT / 'web/public/assets/ui'
 
 
 def _sub_blocks(data, i):

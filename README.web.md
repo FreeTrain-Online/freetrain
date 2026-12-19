@@ -796,7 +796,7 @@ python3 scripts/prepare-bundled-content.py --source-root /path/to/freetrain-exav
 ```
 
 The regression-only synthetic rail world retains its distinct pack and Save 10 identity.
-Historical demo/regression PNGs, variants, masks and notices in `web/public/assets/`
+Historical demo/regression PNGs, variants, masks and notices in `web/public/assets/prototype/`
 remain frozen artifacts checked by `prototype/content-artifacts.json`; they no
 longer trigger historical source import during normal builds. Browser decode
 stays outside the paint loop. Build checks reject generated drift and stale files.

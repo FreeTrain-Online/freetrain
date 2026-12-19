@@ -9,7 +9,7 @@
 // The populated ExAV taxonomy is the catalog's top-level navigation.
 import { catalogTaxonomyIcons, type CatalogTreeNode } from './building-catalog.ts';
 
-export const catalogIconSheets = { icons: '/assets/catalog/icons.png', icons_sp: '/assets/catalog/icons_sp.png' } as const;
+export const catalogIconSheets = { icons: '/assets/ui/catalog-icons.png', icons_sp: '/assets/ui/catalog-icons-sp.png' } as const;
 export type CatalogIconSheet = keyof typeof catalogIconSheets;
 export const catalogIconSize = { width: 16, height: 15 } as const;
 /** An icon as CategoryTree.xml writes it: <icon src index>. */

@@ -6,12 +6,12 @@ but never loads them (P9-F012). The port shows them beside View -> Bank counter 
 View -> Stock market. Pixels are copied unchanged and fully opaque: the source never
 applied a colour key to these images, and the upper-left pixel belongs to the logo.
 
-  python3 scripts/menu-icons.py           # write web/public/assets/menu-*.png
+  python3 scripts/menu-icons.py           # write web/public/assets/ui/menu-*.png
   python3 scripts/menu-icons.py --check   # fail on drift (also run by the delivery check)
 
 Reads the bundled source copies under content/bundled-v2/source/trunk/ (byte-identical to
 the pinned ExAV blobs 899a8d3b and 5800e3f3), never the obsolete root plugins/ tree.
-Provenance: web/public/assets/menu-icons-NOTICE.txt. Standard library only.
+Provenance: web/public/assets/ui/menu-icons-NOTICE.txt. Standard library only.
 """
 import hashlib
 import sys
@@ -29,7 +29,7 @@ ICONS = (
     ('menu-securities.png', SOURCE + 'plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.bmp',
      'bfea06a93c06dd43a99a12a09d51b6691509b6e6657955204c31e5d6cbc42a09', 64, 16),
 )
-OUT = ROOT / 'web/public/assets'
+OUT = ROOT / 'web/public/assets/ui'
 
 
 def render(source, digest, width, height):

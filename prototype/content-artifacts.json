@@ -13,11 +13,11 @@
       "sha256": "49b07772b218bd3837383e6af3761166ea68914ed00fe0312ab561715a35ed5d"
     },
     {
-      "path": "web/public/assets/about-freetrain-ol.png",
+      "path": "web/public/assets/ui/about-freetrain-ol.png",
       "sha256": "12a5cec438ae75e5497a8ca052fcfaa04f40917644e8a45d1c898832688acd18"
     },
     {
-      "path": "web/public/assets/freetrain-online-logo.svg",
+      "path": "web/public/assets/ui/freetrain-online-logo.svg",
       "sha256": "874cd2a16dc81a08171e1cf1919f242862e2be080cf0b25375a5f3d8b5995bc1"
     },
     {

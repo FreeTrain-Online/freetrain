@@ -75,7 +75,7 @@ subject to this license. Individual plugins may have different licensing
 agreements, but unless specifically noted, please assume LGPL.
 See [COPYING.txt](COPYING.txt) for the license text and
 [prototype sprite notice](web/public/assets/prototype/NOTICE.txt) and
-[About icon notice](web/public/assets/about-icons-NOTICE.txt) for asset notices.
+[About icon notice](web/public/assets/ui/about-icons-NOTICE.txt) for asset notices.
 
     FreeTrain
     Copyright (C) 2002, Kohsuke Kawaguchi et al.
