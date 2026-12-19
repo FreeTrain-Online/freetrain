@@ -11,14 +11,13 @@ function fixture() {
   const audio = createBrowserAudio(() => media as unknown as HTMLAudioElement, () => hidden);
   return { audio, muted, media, get plays() { return plays; }, get paused() { return paused; }, set fail(value: boolean) { fail = value; }, set hidden(value: boolean) { hidden = value; } };
 }
-Deno.test('audio waits for a gesture with the switch on and plays each current live event once', async () => {
+Deno.test('audio unlocks on a gesture and ignores legacy prototype arrival events', async () => {
   const f = fixture(); await f.audio.event(event('old'), '1'); assert.equal(f.plays, 0);
   assert.equal(await f.audio.enable(), true); assert.equal(f.plays, 1);
   await f.audio.event(event('old'), '1'); assert.equal(f.plays, 1);
-  await f.audio.event(event('live'), '1'); await f.audio.event(event('live'), '1'); assert.equal(f.plays, 2);
-  await f.audio.event(event('wrong', '2'), '1'); assert.equal(f.plays, 2);
-  // P9-09-A02: enabling inside the gesture is a muted, paused unlock; live events play audibly.
-  assert.deepEqual(f.muted, [true, false]); assert.equal(f.paused, 1);
+  await f.audio.event(event('live'), '1'); await f.audio.event(event('live'), '1'); assert.equal(f.plays, 1);
+  await f.audio.event(event('wrong', '2'), '1'); assert.equal(f.plays, 1);
+  assert.deepEqual(f.muted, [true]); assert.equal(f.paused, 1);
   f.audio.dispose();
 });
 Deno.test('the effects volume reaches the bell element before and after it exists', async () => {
@@ -39,7 +38,7 @@ Deno.test('hidden, disabled and disposed audio never queues a replay backlog', a
 Deno.test('playback rejection disables audio and permits a later user retry', async () => {
   const f = fixture(); f.fail = true; assert.equal(await f.audio.enable(), false); assert.equal(f.audio.enabled, false);
   f.fail = false; assert.equal(await f.audio.enable(), true);
-  f.fail = true; await f.audio.event(event('fails'), '1'); assert.equal(f.audio.enabled, false);
+  f.fail = true; assert.equal(await f.audio.enable(), false); assert.equal(f.audio.enabled, false);
   f.audio.dispose();
 });
 
@@ -105,8 +104,8 @@ Deno.test('departure WAV resolution is selected, gesture gated, visible and canc
   await audio.enable();hidden=true;await audio.event(departure(),'1');hidden=false;
   visible=false;await audio.event(departure(),'1');visible=true;
   const pending=audio.event(departure(),'1');await Promise.resolve();audio.cancel();release!();await pending;
-  assert.deepEqual(urls,['/assets/station.wav']);
-  await audio.event(departure('12'),'1');assert.deepEqual(urls,['/assets/station.wav','/selected.wav']);
+  assert.deepEqual(urls,['/assets/effects/train.wav']);
+  await audio.event(departure('12'),'1');assert.deepEqual(urls,['/assets/effects/train.wav','/selected.wav']);
   assert.deepEqual(resolved,['selected','selected']);assert.equal(verified.length,2);
   audio.disable();await audio.event(departure('13'),'1');assert.equal(urls.length,2);
   audio.dispose();await audio.enable();assert.equal(audio.enabled,false);
@@ -132,7 +131,7 @@ Deno.test('P10-10: a departure bell that fails verification or decoding is silen
   await audio.enable();
   verify = new MediaLoadError('mismatch', 'hash');
   await audio.event(departure('20'), '1');
-  assert.deepEqual(urls, ['/assets/station.wav']);
+  assert.deepEqual(urls, ['/assets/effects/train.wav']);
   assert.deepEqual(missingAssets.list.map(e => [e.kind, e.contributionId, e.pluginId, e.url, e.reason]), [['sound', 'selected', 'bells', '/bell.wav', 'mismatch']]);
   verify = undefined; reject = new DOMException('unsupported', 'NotSupportedError'); missingAssets.clear();
   await audio.event(departure('21'), '1');

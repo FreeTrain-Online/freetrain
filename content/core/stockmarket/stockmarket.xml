@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Stock market settings and data index for FreeTrain Online.
+
+  Derived from FreeTrain Ex-Av 2.1.1.12:
+    plugins/jp.co.tripod.chiname.financial.stockmarket/plugin.xml
+  Original plugin: "株取引モジュール" (Stock Trading Module)
+  Original author: C477@2両目 (C477@2-ryome), http://www.rocket.ne.jp/~nao/
+  Market data (typelist.xml, companies.xml) adapted by ジャガイモ (Jagaimo)
+  from C477's files: http://homepage1.nifty.com/jagaimo/west_necom/
+  License: LGPL-2.1-or-later (see plugins/notices/COPYING.txt).
+-->
+<stockMarket>
+  <settings>
+    <businessHour open="9" close="17" />
+    <eventSpans>1,2,4,8,10,20,30</eventSpans>
+  </settings>
+  <data file="typelist.xml" />
+  <data file="companies.xml" />
+  <data file="events.xml" />
+</stockMarket>

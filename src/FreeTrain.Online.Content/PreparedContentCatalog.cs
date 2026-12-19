@@ -144,8 +144,6 @@ public sealed class PreparedContentCatalog
             if (!definitions.ContainsKey(alias.GetProperty("target").GetString()!))
                 throw new ArgumentException("Unresolved prepared selection.");
         StockMarket = new PreparedStockMarket(root.GetProperty("stockMarket"));
-        if (!definitions.TryGetValue(PreparedStockMarket.ContributionId, out var menu) || menu.PluginId != PreparedStockMarket.PluginId)
-            throw new ArgumentException("Unbound prepared stock market contribution.");
     }
 
     public static (PreparedContentCatalog Catalog, PreparedPackSummary Pack) LoadBundledFromDisk(

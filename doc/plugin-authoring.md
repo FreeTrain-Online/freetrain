@@ -403,7 +403,7 @@ encoding, files or how a declaration is interpreted.
 | Music | MIDI, played by the desktop player. | MIDI is kept as the source. The browser plays an Opus recording with the same base name. |
 | Bells | WAV. | Unchanged. |
 | Picture semantics | Seasons inherit spring. Only the first child override can be the night image. | Unchanged, including the first-child quirk. |
-| Auxiliary data | The stock market's `companies.xml`, `events.xml` and `typelist.xml` are Shift_JIS. | UTF-8 (`encoding="utf-8"`), loaded directly by the C# loader. |
+| Auxiliary data | The stock market's `companies.xml`, `events.xml` and `typelist.xml` are Shift_JIS inside `financial.stockmarket`. | `financial.bank` and `financial.stockmarket` are retired into core; the UTF-8 (`encoding="utf-8"`) stock market XML files live under `content/core/stockmarket/` and are loaded directly by the C# loader. |
 | Original plugins | None. | Port-authored plugins such as `online.freetrain.road.cars` use the same format and credit their ExAV heritage. |
 
 ## Design decisions
@@ -421,8 +421,10 @@ encoding, files or how a declaration is interpreted.
   `menu`, `dockingContent`, `newGame`, `trainController`, `accountGenre`,
   `spriteFactory`, `spriteLoader`, `ColorLibrary`, `anonymous`) are allowed
   only in the bundled core set and rejected in third-party sets.
-- **Core-owned category tree.** `content/core/CategoryTree.xml` ships with the
-  game as the single bilingual category taxonomy.
+- **Core-owned category tree and stock market data.** `content/core/CategoryTree.xml`
+  ships with the game as the single bilingual category taxonomy, and
+  `content/core/stockmarket/` holds the core stock market configuration and
+  data tables.
 - **Save identity without catalog hashes.** Saves bind set ID, set version,
   and contribution IDs. Content keys are used only for cache addressing and
   server/browser agreement.

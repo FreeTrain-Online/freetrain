@@ -148,8 +148,8 @@ public sealed class PluginLoaderTests : IDisposable
         var coreDir = Path.Combine(RepoRoot(), "content/core");
         var res = PluginPackCompiler.CheckSets([pluginsDir], coreDir);
         Assert.True(res.Ok, string.Join('\n', res.Errors.Select(e => e.Message)));
-        Assert.Equal(54, res.PluginCount);
-        Assert.Equal(472, res.ContributionCount);
+        Assert.Equal(52, res.PluginCount);
+        Assert.Equal(468, res.ContributionCount);
         Assert.Equal(18, res.Warnings.Length);
     }
 
@@ -162,8 +162,8 @@ public sealed class PluginLoaderTests : IDisposable
             Path.Combine(root, "content/bundled-v2/review.json"),
             Path.Combine(root, "content/core"));
         Assert.True(res.Ok, string.Join('\n', res.Diffs.Select(d => $"{d.PluginId}/{d.ContributionId} {d.Field}: {d.Expected} != {d.Actual}")));
-        Assert.Equal(53, res.PluginsChecked);
-        Assert.Equal(474, res.ContributionsChecked);
+        Assert.Equal(51, res.PluginsChecked);
+        Assert.Equal(470, res.ContributionsChecked);
     }
 
     [Fact]

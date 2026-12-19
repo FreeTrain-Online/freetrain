@@ -3,9 +3,10 @@ using System.Text.Json;
 
 namespace FreeTrain.Online.Content;
 
-// P8-13: the stock market's bundled data, prepared by scripts/content_stock_market.py
-// from typelist.xml, companies.xml and events.xml in manifest load order. Inert until
-// the P8-14 economy consumes it; every index and enumeration uses this order (ECON-D020).
+// Core stock market data loaded from content/core/stockmarket/ (stockmarket.xml,
+// typelist.xml, companies.xml and events.xml in manifest load order).
+// Derived from ExAV 2.1.1.12 jp.co.tripod.chiname.financial.stockmarket by C477@2-ryome.
+// Every index and enumeration uses this order (ECON-D020).
 public sealed record PreparedStockSettings(int OpenHour, int CloseHour, string? EventSpansText,
     ImmutableArray<int> EventSpans, bool Debug);
 public sealed record PreparedStockDataFile(string File, string Path, string SourceSha256, string Encoding, string Root,
@@ -39,8 +40,7 @@ public sealed record PreparedStockEvent(string Id, string File, int Frequency, I
 
 public sealed class PreparedStockMarket
 {
-    public const string PluginId = "jp.co.tripod.chiname.financial.stockmarket";
-    public const string ContributionId = "{7DA77890-54E8-43EB-C477-F9B7C7F6F31C}";
+    public const string SourceId = "core/stockmarket";
     public PreparedStockSettings Settings { get; }
     public ImmutableArray<PreparedStockDataFile> DataFiles { get; }
     public ImmutableArray<PreparedBusinessType> BusinessTypes { get; }
@@ -71,7 +71,7 @@ public sealed class PreparedStockMarket
     internal PreparedStockMarket(JsonElement root)
     {
         if (root.GetProperty("schemaVersion").GetInt32() != 1 || Text(root, "status") != "prepared; gameplay-unavailable" ||
-            Text(root, "pluginId") != PluginId || Text(root, "contributionId") != ContributionId)
+            Text(root, "source") != SourceId)
             throw Invalid("identity");
         var settings = root.GetProperty("settings");
         var hours = settings.GetProperty("businessHour");

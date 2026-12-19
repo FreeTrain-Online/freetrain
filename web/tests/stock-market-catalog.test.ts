@@ -18,7 +18,7 @@ Deno.test('generated stock market names match the browser catalog in manifest lo
   assertEquals(stockMarket.companies,market.companies.map((c:{id:string;name:string;type:string})=>({id:c.id,name:c.name,type:c.type})));
   assertEquals(stockMarket.events.map(e=>[e.id,e.frequency]),market.events.map((e:{id:string;frequency:number})=>[e.id,e.frequency]));
   assertEquals(stockMarket.events.find(e=>e.id==='s004')!.descriptions,[{key:'event/s004/actions/0/description',text:'%target%好調'}]);
-  assertEquals(market.excludedFiles.map((f:{path:string})=>f.path.split('/').at(-1)),['sample.xml']);
+  assertEquals(market.excludedFiles,[]);
 });
 
 Deno.test('business types translate, company names romanize and changed source text falls back',()=>{

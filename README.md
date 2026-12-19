@@ -74,7 +74,8 @@ FreeTrain itself is licensed under the LGPL. All use and redistribution are
 subject to this license. Individual plugins may have different licensing
 agreements, but unless specifically noted, please assume LGPL.
 See [COPYING.txt](COPYING.txt) for the license text and
-[NOTICE.txt](web/public/assets/NOTICE.txt) for asset notices.
+[prototype sprite notice](web/public/assets/prototype/NOTICE.txt) and
+[About icon notice](web/public/assets/about-icons-NOTICE.txt) for asset notices.
 
     FreeTrain
     Copyright (C) 2002, Kohsuke Kawaguchi et al.

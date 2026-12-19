@@ -8,8 +8,9 @@ using System.Xml.Linq;
 namespace FreeTrain.Online.Content.Loader;
 
 /// <summary>
-/// Direct C# loader for the stock market's UTF-8 data files (typelist.xml, companies.xml, events.xml),
-/// replacing scripts/content_stock_market.py with identical validation rules (ECON-D020/D021/D022).
+/// Direct C# loader for the core stock market's UTF-8 data files
+/// (content/core/stockmarket/{stockmarket,typelist,companies,events}.xml),
+/// preserving identical validation rules (ECON-D020/D021/D022).
 /// </summary>
 public static class StockMarketLoader
 {
@@ -37,13 +38,15 @@ public static class StockMarketLoader
 
     public sealed record StockMarketLoadResult(PreparedStockMarket Market, ImmutableArray<(string Path, string Sha256)> ExcludedFiles);
 
-    public static StockMarketLoadResult Load(ParsedPluginManifest stockPlugin)
+    public static StockMarketLoadResult Load(string coreDirectory)
     {
-        var menu = stockPlugin.Contributions.OfType<CoreMetaContributionRecord>()
-            .SingleOrDefault(c => c.Id == PreparedStockMarket.ContributionId && c.Type == "menu")
-            ?? throw new InvalidDataException("Stock market content: missing StockMarket menu contribution.");
+        var stockDir = Path.Combine(Path.GetFullPath(coreDirectory), "stockmarket");
+        var manifestPath = PluginXmlParser.ResolveSafeFile(stockDir, "stockmarket.xml", "core/stockmarket/stockmarket.xml");
+        var manifestDoc = PluginXmlParser.ParseStrictUtf8Xml(File.ReadAllBytes(manifestPath), "core/stockmarket/stockmarket.xml");
+        var decl = manifestDoc.Root is { Name.LocalName: "stockMarket" } rootEl
+            ? rootEl
+            : throw new InvalidDataException("Stock market content: expected <stockMarket> root in core/stockmarket/stockmarket.xml.");
 
-        var decl = menu.RawXml;
         var settings = ParseSettings(decl);
         var dataNodes = decl.Elements("data").ToList();
         if (dataNodes.Count == 0) throw new InvalidDataException("Stock market content: no <data> files.");
@@ -59,8 +62,8 @@ public static class StockMarketLoader
         foreach (var node in dataNodes)
         {
             var fileName = node.Attribute("file")?.Value.Trim() ?? throw new InvalidDataException("Stock market content: missing data file name.");
-            var fullPath = PluginXmlParser.ResolveSafeFile(stockPlugin.DirectoryPath, fileName, stockPlugin.SourcePath);
-            var relPath = $"plugins/{stockPlugin.Id}/{Path.GetFileName(fullPath)}";
+            var fullPath = PluginXmlParser.ResolveSafeFile(stockDir, fileName, "core/stockmarket/stockmarket.xml");
+            var relPath = $"core/stockmarket/{Path.GetFileName(fullPath)}";
             loadedPaths.Add(Path.GetFileName(fullPath));
             var raw = File.ReadAllBytes(fullPath);
             var sha = Convert.ToHexStringLower(SHA256.HashData(raw));
@@ -121,12 +124,12 @@ public static class StockMarketLoader
         }
 
         var excluded = new List<(string Path, string Sha256)>();
-        foreach (var file in Directory.EnumerateFiles(stockPlugin.DirectoryPath, "*.xml").OrderBy(p => p, StringComparer.Ordinal))
+        foreach (var file in Directory.EnumerateFiles(stockDir, "*.xml").OrderBy(p => p, StringComparer.Ordinal))
         {
             var name = Path.GetFileName(file);
-            if (name.Equals("plugin.xml", StringComparison.OrdinalIgnoreCase) || loadedPaths.Contains(name)) continue;
+            if (name.Equals("stockmarket.xml", StringComparison.OrdinalIgnoreCase) || loadedPaths.Contains(name)) continue;
             var sha = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(file)));
-            excluded.Add(($"plugins/{stockPlugin.Id}/{name}", sha));
+            excluded.Add(($"core/stockmarket/{name}", sha));
         }
 
         var market = new PreparedStockMarket(settings, dataFiles.ToImmutableArray(), types.ToImmutableArray(), companies.ToImmutableArray(), events.ToImmutableArray());

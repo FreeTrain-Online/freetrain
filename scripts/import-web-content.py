@@ -4,7 +4,7 @@ import hashlib, json, re, struct, sys, zlib
 from pathlib import Path
 import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'web/public/assets'
+OUT = ROOT / 'web/public/assets/prototype'
 META = ROOT / 'web/src/generated/sprites.json'
 
 def manifest(path):
@@ -77,7 +77,7 @@ def main():
         lights = {(8,0,0):(255,8,8), (0,8,0):(252,243,148), (0,0,8):(255,227,99)}
         night = [(*lights.get(p[:3], tuple(v//4 for v in p[:3])),p[3]) for p in rgba]
         write(OUT/(name+'-night.png'),png(w,h,night))
-        sprites[name] = dict(image='/assets/'+image, nightImage='/assets/'+name+'-night.png', width=w,height=h,offset=offset,mask=mask)
+        sprites[name] = dict(image='/assets/prototype/'+image, nightImage='/assets/prototype/'+name+'-night.png', width=w,height=h,offset=offset,mask=mask)
         source = str(path.relative_to(ROOT)).removeprefix('attic/')
         if not any(s['path'] == source for s in sources): sources.append(dict(path=source,sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
     ayase = ROOT/'attic/plugins/org.kohsuke.freetrain.structure.ayase'

@@ -18,6 +18,13 @@ public sealed record ParityCheckResult(int PluginsChecked, int ContributionsChec
 /// </summary>
 public static class ReviewParityChecker
 {
+    // ExAV plugins retired into core (gameplay/UI baked into core; stock market XML moved to content/core/stockmarket/).
+    private static readonly HashSet<string> RetiredIntoCore = new(StringComparer.Ordinal)
+    {
+        "jp.co.tripod.chiname.financial.bank",
+        "jp.co.tripod.chiname.financial.stockmarket",
+    };
+
     public static ParityCheckResult CompareAgainstReview(string bundledPluginsDir, string reviewJsonPath, string? coreDir = null)
     {
         var core = PluginPackCompiler.LocateCoreDirectory(coreDir);
@@ -32,6 +39,7 @@ public static class ReviewParityChecker
         var reviewPlugins = root.GetProperty("plugins").EnumerateArray()
             .Where(p => p.GetProperty("scope").GetString() == "in-scope")
             .Select(p => p.GetProperty("id").GetString()!)
+            .Where(id => !RetiredIntoCore.Contains(id))
             .ToHashSet(StringComparer.Ordinal);
 
         var parsedByPlugin = new Dictionary<string, ParsedPluginManifest>(StringComparer.Ordinal);

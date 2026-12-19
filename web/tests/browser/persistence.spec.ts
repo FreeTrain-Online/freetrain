@@ -62,9 +62,9 @@ test('ignored checkpoint diagnostic has a readable Japanese error and disables w
   } finally {await context.close();}
 });
 
-test('bundled WAV and a transport sound fixture play once; reconnect never replays it', async ({ page }) => {
+test('audio unlocks without the retired prototype arrival sound', async ({ page }) => {
   let pushSound:((epoch:string)=>void)|undefined;
- // transport-test: Inject a sound event to test gesture gating and reconnect deduplication.
+ // transport-test: legacy prototype arrivals must not play an audio clip.
   await page.routeWebSocket('**/api/session?*',route=>{route.connectToServer();pushSound=epoch=>route.send(JSON.stringify({type:'soundEvent',eventId:'audio-fixture-once',worldEpoch:epoch,kind:'stationArrived'}));});
   await page.addInitScript(() => {
     (window as unknown as { soundPlays: number }).soundPlays = 0;
@@ -86,10 +86,10 @@ test('bundled WAV and a transport sound fixture play once; reconnect never repla
   expect(await page.evaluate(() => (window as unknown as { soundPlays: number }).soundPlays)).toBe(count);
   const epoch=(await bootstrap(page)).worldEpoch;
   pushSound!(epoch);
-  await expect.poll(() => page.evaluate(() => (window as unknown as { soundPlays: number }).soundPlays)).toBe(count + 1);
+  expect(await page.evaluate(() => (window as unknown as { soundPlays: number }).soundPlays)).toBe(count);
   await openPanel(page, 'session');
   await page.getByRole('button', { name: 'Reconnect', exact: true }).click(); await ready(page);
-  expect(await page.evaluate(() => (window as unknown as { soundPlays: number }).soundPlays)).toBe(count + 1);
+  expect(await page.evaluate(() => (window as unknown as { soundPlays: number }).soundPlays)).toBe(count);
   await setSoundEffects(page, false);
 });
 

@@ -32,6 +32,7 @@ public class PreparedStockMarketTests
         Assert.Equal("1,2,4,8,10,20,30", m.Settings.EventSpansText);
         Assert.Equal([0, 30, 20, 10, 8, 4, 2, 1], m.Settings.EventSpans.ToArray());
         Assert.Equal(["typelist.xml", "companies.xml", "events.xml"], m.DataFiles.Select(f => f.File));
+        Assert.All(m.DataFiles, f => Assert.StartsWith("core/stockmarket/", f.Path, StringComparison.Ordinal));
         Assert.All(m.DataFiles, f => Assert.Equal("utf-8", f.Encoding));
         Assert.Equal((39, 71, 9), (m.BusinessTypes.Length, m.Companies.Length, m.Events.Length));
         Assert.Equal((39, 0, 0), (m.DataFiles[0].BusinessTypes, m.DataFiles[0].Companies, m.DataFiles[0].Events));
@@ -41,7 +42,8 @@ public class PreparedStockMarketTests
         Assert.Equal(" ＮＮＴ", m.FindCompany("9432")!.Name);           // attribute-normalized tab, kept exactly
         Assert.Null(m.FindCompany("9998"));                              // sample.xml stays inert (ECON-D021)
         Assert.Null(m.FindBusinessType("999"));
-        Assert.NotNull(PreparedContentCatalog.Bundled.FindDefinition(PreparedContentCatalog.BundledPackId, PreparedStockMarket.ContributionId));
+        Assert.DoesNotContain("jp.co.tripod.chiname.financial.stockmarket", PreparedContentCatalog.Bundled.PluginOrder);
+        Assert.DoesNotContain("jp.co.tripod.chiname.financial.bank", PreparedContentCatalog.Bundled.PluginOrder);
     }
 
     [Fact]

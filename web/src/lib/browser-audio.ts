@@ -15,7 +15,8 @@ async function departureClip(event: DepartureBell): Promise<Clip> {
 
 // Local effects use a gesture-unlocked media element. Async loads are cancelled
 // on mute/replacement/disconnect; no delayed sound is carried into another world.
-export function createBrowserAudio(create = () => new Audio('/assets/station.wav'), hidden = () => document.hidden,
+const unlockClip = '/assets/effects/train.wav';
+export function createBrowserAudio(create = () => new Audio(unlockClip), hidden = () => document.hidden,
   visible: (event: DepartureBell) => boolean = () => true,
   resolveClip = departureClip,
   verifyClip = async (clip: Clip) => {
@@ -25,8 +26,7 @@ export function createBrowserAudio(create = () => new Audio('/assets/station.wav
   }) {
   let audio: HTMLAudioElement | undefined, volume = 1;
   let enabled = false, disposed = false, generation = 0, enabling = 0;
-  const seen = new Set<string>();
-  const play = async (url = '/assets/station.wav', muted = false, bell?: { packId: string; contributionId: string; pluginId?: string }) => {
+  const play = async (url = unlockClip, muted = false, bell?: { packId: string; contributionId: string; pluginId?: string }) => {
     if (disposed) return false;
     const current = generation;
     try {
@@ -43,7 +43,7 @@ export function createBrowserAudio(create = () => new Audio('/assets/station.wav
   };
   return {
     // Called directly from a trusted click or key press with the sound-effect switch on (P9-09-A02).
-    // A muted play of the station WAV unlocks the element for later events; nothing is heard.
+    // A muted play of an existing effect clip unlocks the element for departure bells; nothing is heard.
     async enable() {
       const attempt = ++enabling, current = generation;
       enabled = true; const result = await play(undefined, true);
@@ -57,12 +57,7 @@ export function createBrowserAudio(create = () => new Audio('/assets/station.wav
     setVolume(gain: number) { volume = Math.min(1, Math.max(0, gain)); if (audio) audio.volume = volume; },
     async event(event: SoundEvent | DepartureBell, worldEpoch: string) {
       if (disposed || event.worldEpoch !== worldEpoch) return;
-      if (event.type === 'soundEvent') {
-        if (seen.has(event.eventId)) return;
-        seen.add(event.eventId); if (seen.size > 128) seen.delete(seen.values().next().value!);
-        if (enabled && !hidden()) await play();
-        return;
-      }
+      if (event.type === 'soundEvent') return; // Legacy prototype arrival event.
       // Departure identity has already been consumed by the live subscription.
       if (!enabled || hidden() || !visible(event)) return;
       const current = generation, bell = { packId: event.bell.packId, contributionId: event.bell.contributionId };
@@ -75,6 +70,6 @@ export function createBrowserAudio(create = () => new Audio('/assets/station.wav
         if (clip) missingAssets.report({ kind: 'sound', ...bell, pluginId: clip.pluginId, url: clip.url, reason: failureReason(error) });
       }
     },
-    dispose() { disposed = true; generation++; enabling++; enabled = false; audio?.pause(); if (audio) audio.src = ''; seen.clear(); },
+    dispose() { disposed = true; generation++; enabling++; enabled = false; audio?.pause(); if (audio) audio.src = ''; },
   };
 }

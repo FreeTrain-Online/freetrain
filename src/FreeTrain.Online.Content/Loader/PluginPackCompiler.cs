@@ -38,7 +38,7 @@ public sealed record CheckResult(
 /// </summary>
 public static class PluginPackCompiler
 {
-    public const string LoaderVersion = "freetrain-plugin-loader/5";
+    public const string LoaderVersion = "freetrain-plugin-loader/6";
     private static readonly JsonSerializerOptions PrettyJson = new(JsonSerializerDefaults.Web) { WriteIndented = true };
     private static readonly JsonSerializerOptions CompactJson = new(JsonSerializerDefaults.Web);
 
@@ -204,11 +204,11 @@ public static class PluginPackCompiler
                     else
                         RegisterInlinePictureIfPresent(c, plugin, !isBundled, allPictures, allAssetDims, null, errors);
                 }
-                if (plugin.Id == PreparedStockMarket.PluginId)
-                {
-                    try { StockMarketLoader.Load(plugin); }
-                    catch (Exception ex) { errors.Add(new("error", plugin.SourcePath, null, PreparedStockMarket.ContributionId, ex.Message)); }
-                }
+            }
+            if (isBundled)
+            {
+                try { StockMarketLoader.Load(coreDir); }
+                catch (Exception ex) { errors.Add(new("error", "core/stockmarket/stockmarket.xml", null, null, ex.Message)); }
             }
 
             if (errors.Count == 0)
@@ -306,11 +306,10 @@ public static class PluginPackCompiler
         }
 
         StockMarketLoader.StockMarketLoadResult? stockMarket = null;
-        var stockPlugin = ordered.FirstOrDefault(p => p.Id == PreparedStockMarket.PluginId);
-        if (stockPlugin != null)
+        if (isBundled)
         {
-            try { stockMarket = StockMarketLoader.Load(stockPlugin); }
-            catch (Exception ex) { errors.Add(new("error", stockPlugin.SourcePath, null, PreparedStockMarket.ContributionId, ex.Message)); }
+            try { stockMarket = StockMarketLoader.Load(coreDir); }
+            catch (Exception ex) { errors.Add(new("error", "core/stockmarket/stockmarket.xml", null, null, ex.Message)); }
         }
 
         if (errors.Count > 0) throw new PluginLoadException(errors);
@@ -1522,8 +1521,7 @@ public static class PluginPackCompiler
         {
             schemaVersion = 1,
             status = "prepared; gameplay-unavailable",
-            pluginId = PreparedStockMarket.PluginId,
-            contributionId = PreparedStockMarket.ContributionId,
+            source = PreparedStockMarket.SourceId,
             settings = new
             {
                 businessHour = new { open = m.Settings.OpenHour, close = m.Settings.CloseHour },

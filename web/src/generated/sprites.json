@@ -3,8 +3,8 @@
   "baseline": "1f755ca",
   "sprites": {
     "pier": {
-      "image": "/assets/pier.png",
-      "nightImage": "/assets/pier-night.png",
+      "image": "/assets/prototype/pier.png",
+      "nightImage": "/assets/prototype/pier-night.png",
       "width": 32,
       "height": 32,
       "offset": 16,
@@ -44,8 +44,8 @@
       ]
     },
     "condo-top": {
-      "image": "/assets/condo-top.png",
-      "nightImage": "/assets/condo-top-night.png",
+      "image": "/assets/prototype/condo-top.png",
+      "nightImage": "/assets/prototype/condo-top-night.png",
       "width": 32,
       "height": 29,
       "offset": 13,
@@ -82,8 +82,8 @@
       ]
     },
     "condo-middle": {
-      "image": "/assets/condo-middle.png",
-      "nightImage": "/assets/condo-middle-night.png",
+      "image": "/assets/prototype/condo-middle.png",
+      "nightImage": "/assets/prototype/condo-middle-night.png",
       "width": 32,
       "height": 23,
       "offset": 7,
@@ -114,8 +114,8 @@
       ]
     },
     "condo-bottom": {
-      "image": "/assets/condo-bottom.png",
-      "nightImage": "/assets/condo-bottom-night.png",
+      "image": "/assets/prototype/condo-bottom.png",
+      "nightImage": "/assets/prototype/condo-bottom-night.png",
       "width": 32,
       "height": 23,
       "offset": 7,
@@ -146,8 +146,8 @@
       ]
     },
     "train-north": {
-      "image": "/assets/train-north.png",
-      "nightImage": "/assets/train-north-night.png",
+      "image": "/assets/prototype/train-north.png",
+      "nightImage": "/assets/prototype/train-north-night.png",
       "width": 32,
       "height": 32,
       "offset": 9,
@@ -187,8 +187,8 @@
       ]
     },
     "train-east": {
-      "image": "/assets/train-east.png",
-      "nightImage": "/assets/train-east-night.png",
+      "image": "/assets/prototype/train-east.png",
+      "nightImage": "/assets/prototype/train-east-night.png",
       "width": 32,
       "height": 32,
       "offset": 9,
@@ -228,8 +228,8 @@
       ]
     },
     "train-south": {
-      "image": "/assets/train-south.png",
-      "nightImage": "/assets/train-south-night.png",
+      "image": "/assets/prototype/train-south.png",
+      "nightImage": "/assets/prototype/train-south-night.png",
       "width": 32,
       "height": 32,
       "offset": 9,
@@ -269,8 +269,8 @@
       ]
     },
     "train-west": {
-      "image": "/assets/train-west.png",
-      "nightImage": "/assets/train-west-night.png",
+      "image": "/assets/prototype/train-west.png",
+      "nightImage": "/assets/prototype/train-west-night.png",
       "width": 32,
       "height": 32,
       "offset": 9,
@@ -310,8 +310,8 @@
       ]
     },
     "fence": {
-      "image": "/assets/fence.png",
-      "nightImage": "/assets/fence-night.png",
+      "image": "/assets/prototype/fence.png",
+      "nightImage": "/assets/prototype/fence-night.png",
       "width": 32,
       "height": 32,
       "offset": 16,
@@ -351,8 +351,8 @@
       ]
     },
     "slope": {
-      "image": "/assets/slope.png",
-      "nightImage": "/assets/slope-night.png",
+      "image": "/assets/prototype/slope.png",
+      "nightImage": "/assets/prototype/slope-night.png",
       "width": 32,
       "height": 32,
       "offset": 0,
