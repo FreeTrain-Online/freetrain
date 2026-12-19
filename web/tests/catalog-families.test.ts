@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import {catalogCategories,catalogItems,catalogTool,toolCategory,initialCatalogSelection,isCatalogItem,specialRails,specialRailId,emptyCatalogQueries,type CatalogCategory} from '../src/lib/building-catalog.ts';
 import {catalogPreviewLayers} from '../src/lib/catalog-preview.ts';
 import {objectOrigin} from '../src/lib/object-provenance.ts';
-import {staticGroundArt} from '../src/lib/static-ground-art.ts';
 import {groundCatalogDefinitions} from '../src/lib/land-edit.ts';
 import {fenceDefinitions} from '../src/lib/fence-edit.ts';
 import {stocks} from '../src/lib/stock-catalog.ts';
@@ -50,12 +49,11 @@ Deno.test('a card opens its own task and page without changing the tool command'
 });
 
 Deno.test('every card shows source art or is explicitly art-free, and names its owning plugin',()=>{
- const prepared=staticGroundArt(catalog);
  let drawn=0,artFree=0;
  for(const category of families)for(const direction of [0,2,4,6] as const){
   for(const v of catalogItems(category,'en',catalog,{platformDirection:direction}).flatMap(i=>i.variants)){
    if(v.previewId===null){artFree++;continue;}
-   const layers=catalogPreviewLayers(prepared,v.previewId??v.id,undefined,undefined,category==='road'?direction%3:undefined);
+   const layers=catalogPreviewLayers(catalog,v.previewId??v.id,undefined,undefined,category==='road'?direction%3:undefined);
    assert(layers.length&&layers.every(l=>l.frame.status==='ready'),`${category} ${v.id}`);drawn++;
    if(v.originId!==null){const origin=objectOrigin(catalog,v.originId??v.id,'en');assert(origin?.plugin,`${category} ${v.id} plugin`);}
   }

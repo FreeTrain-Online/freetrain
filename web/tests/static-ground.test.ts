@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {applyDelta,immutable,parseMessageValue,parseLandPreview,parseRemovalPreview} from '../src/lib/protocol.ts';
 import {landQuery,staticGroundDefinitions,mixedGroundDefinitions} from '../src/lib/land-edit.ts';
 import {landPropertyArt} from '../src/lib/land-property-art.ts';
-import {staticGroundArt} from '../src/lib/static-ground-art.ts';
 import {CityRenderPlan} from '../src/lib/city-renderer.ts';
 import {TerrainScene} from '../src/lib/terrain-renderer.ts';
 import {catalogPreviewLayers} from '../src/lib/catalog-preview.ts';
@@ -25,23 +24,26 @@ Deno.test('static ground C# deltas attach four real providers replace property a
  const cleared=applyDelta(immutable(after),parseMessageValue(await load('.removed.delta.json')) as Delta);assert(cleared);assert.deepEqual(JSON.parse(JSON.stringify(cleared)),removed);assert.equal(cleared.mixed!.stationGraph!.listeners.length,0);
  assert.deepEqual(cleared.mixed!.accounts,after.mixed!.accounts);assert.equal(applyDelta(next,delta),undefined);
 });
-Deno.test('all twenty static definitions render authored seasonal night pixels alpha picks and cuts with four explicit crop intersections',async()=>{
- assert.equal(staticGroundDefinitions.length,20);assert.equal(source.renderRecipes.filter(r=>r.handler==='land-0d'&&r.status==='source-diagnostic').length,4);
+Deno.test('all twenty static definitions render prepared seasonal sprites and support alpha picking and cuts',async()=>{
+ assert.equal(staticGroundDefinitions.length,20);
  for(const d of staticGroundDefinitions){
   const read=structuredClone(after),g=read.mixed!.city!.ground.at(-1)!;g.definition=d.reference;read.entities!.find(e=>e.id===g.id)!.definition=d.reference;read.mixed!.city!.producers.find(p=>p.ownerId===g.id)!.initialDefinition=d.reference;
-  const original=JSON.stringify(read);assert.equal(catalogPreviewLayers(source,d.reference.recipeId).length,1);
+  const original=JSON.stringify(read);
+  const frame=source.renderRecipes.find(r=>r.id===d.reference.recipeId)!.frames[0];
+  assert.equal(frame.status,'ready');
+  assert.equal(frame.rectangle![3],d.reference.recipeId.endsWith(',4')?16:32);
+  assert.deepEqual(catalogPreviewLayers(source,d.reference.recipeId).map(l=>l.frame),[frame]);
   for(const season of ['spring','summer','autumn','winter'] as const)for(const night of [false,true]){
    const variant={season,night},plan=new CityRenderPlan(read,catalog,variant);assert.equal(plan.layers.filter(l=>l.entityId===g.id).length,1);
    const scene=await TerrainScene.prepare(read,catalog,cache,variant,15),op=scene.operations.find(o=>o.target.id===g.id&&'layer' in o);assert(op&&'layer' in op);
    const l=op.layer,[x,y,z]=l.position,[ax,ay]=l.frame.anchor!,mask=catalog.masks[l.frame.masks![`${season}/${night?'night':'day'}`]];
    assert(mask);let picked=false;
    for(let row=0;row<mask.length&&!picked;row++)for(let col=0;col<mask[row].length&&!picked;col++)if(mask[row][col]==='1')picked=scene.pick({x:16*(x+y)-ax+col+.5,y:8*(y-x)-16*z-ay+row+.5},{x:0,y:0,zoom:1})?.id===g.id;
-   assert(picked,d.reference.recipeId);assert.equal(l.frame.rectangle![3],d.reference.recipeId.endsWith(',4')?16:32);
+   assert(picked,d.reference.recipeId);assert.deepEqual(l.frame,frame);
    const index=[...plan.columnIndices].find(i=>plan.operations(i,2,0,false).some(o=>o.target.id===g.id))!;assert(index!==undefined);assert(!plan.operations(index,1,0,false).some(o=>o.target.id===g.id));
   }
   assert.equal(JSON.stringify(read),original);
  }
- const changed=structuredClone(source);changed.surfaceSets[source.renderRecipes.find(r=>r.handler==='land-0d'&&r.status==='source-diagnostic')!.frames[0].surfaceSet!]['spring/day'].image.sha256='0'.repeat(64);assert.throws(()=>staticGroundArt(changed));
 });
 Deno.test('transparent land voxels keep their ground chip beneath and keyed holes never expose a day backdrop at night',async()=>{
  // QuarterViewDrawer draws emptyChip under every transparent voxel; LandVoxel is transparent.

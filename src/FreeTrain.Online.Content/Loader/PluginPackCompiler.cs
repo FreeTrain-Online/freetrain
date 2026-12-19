@@ -1274,12 +1274,12 @@ public static class PluginPackCompiler
             crossingArt = new { sourceRevision = PreparedContentCatalog.SourceRevision, sets = cSets, masks = cMasks, frames = cFrames };
         }
 
-        // 8. Bounded ExAV parity crop accommodations (variableCityArt 14 frames, staticGroundArt 4 frames)
-        object BuildCropAccommodations(Func<CompiledRecipe, bool> predicate)
+        // 8. Bounded ExAV parity crop accommodations for the 14 variable-height frames.
+        object BuildVariableCityCropAccommodations()
         {
             var cFrames = new List<object>();
             var cMasks = new Dictionary<string, string[]>(StringComparer.Ordinal);
-            foreach (var recipe in recipes.Where(predicate))
+            foreach (var recipe in recipes.Where(r => r.Handler == "variable-height"))
             {
                 foreach (var frame in recipe.Frames)
                 {
@@ -1331,8 +1331,7 @@ public static class PluginPackCompiler
             }
             return new { sourceRevision = PreparedContentCatalog.SourceRevision, frames = cFrames, masks = cMasks };
         }
-        var variableCityArt = BuildCropAccommodations(r => r.Handler == "variable-height");
-        var staticGroundArt = BuildCropAccommodations(r => r.Handler == "land-0d");
+        var variableCityArt = BuildVariableCityCropAccommodations();
 
         // 9. Category tree & plugin manifests
         var categoryTreeOut = categories.Nodes.Select(n => new
@@ -1363,7 +1362,6 @@ public static class PluginPackCompiler
             ["landPropertyArt"] = landArt,
             ["crossingArt"] = crossingArt,
             ["variableCityArt"] = variableCityArt,
-            ["staticGroundArt"] = staticGroundArt,
             ["categoryTree"] = categoryTreeOut,
             ["pluginManifests"] = pluginManifests,
         };

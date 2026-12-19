@@ -46,6 +46,9 @@ checks every seasonal/day/night sheet hash, extent, RGBA pixels and alpha mask.
 Historical diagnostic frames, prepared catalog/pack identities and source hashes
 are preserved. This is explicit portable rendering, not native crop acceptance.
 
+The bundled manifest now specifies `size="32,16"` for those four sprites.
+The map and catalog previews use the prepared frames directly.
+
 ## Atomic review, publication and continuation
 
 The existing `/api/land/preview` and `tradeLand` authority boundary carries cover

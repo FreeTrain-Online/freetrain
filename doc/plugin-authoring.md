@@ -375,7 +375,7 @@ Errors include:
 - a missing notice or bad credits in `plugin-set.xml`.
 
 A crop rectangle that reaches outside its sheet is a warning, not an error.
-The affected frame is not drawn. The bundled ExAV content has 18 such crops,
+The affected frame is not drawn. The bundled ExAV content has 14 such crops,
 which are kept for parity, so fix any that `check` reports in new art.
 
 Use `gallery` (or `check --gallery <out-dir>`) to write every sprite of a set

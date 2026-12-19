@@ -328,7 +328,7 @@
 
 	<contribution type="land" id="{168C94A9-1D5B-4160-BBD8-21C830DCB752}-0,4">
 		<group>Farmland</group>
-		<sprite origin=" 0,64" offset="0">
+		<sprite origin=" 0,64" offset="0" size="32,16">
 			<picture ref="{1AA12290-AC57-4388-AC62-323B813D0CAC}" />
 		</sprite>
 
@@ -347,7 +347,7 @@
 
 	<contribution type="land" id="{168C94A9-1D5B-4160-BBD8-21C830DCB752}-1,4">
 		<group>Farmland</group>
-		<sprite origin="32,64" offset="0">
+		<sprite origin="32,64" offset="0" size="32,16">
 			<picture ref="{1AA12290-AC57-4388-AC62-323B813D0CAC}" />
 		</sprite>
 
@@ -366,7 +366,7 @@
 
 	<contribution type="land" id="{168C94A9-1D5B-4160-BBD8-21C830DCB752}-2,4">
 		<group>Farmland</group>
-		<sprite origin="64,64" offset="0">
+		<sprite origin="64,64" offset="0" size="32,16">
 			<picture ref="{1AA12290-AC57-4388-AC62-323B813D0CAC}" />
 		</sprite>
 
@@ -385,7 +385,7 @@
 
 	<contribution type="land" id="{168C94A9-1D5B-4160-BBD8-21C830DCB752}-3,4">
 		<group>Farmland</group>
-		<sprite origin="96,64" offset="0">
+		<sprite origin="96,64" offset="0" size="32,16">
 			<picture ref="{1AA12290-AC57-4388-AC62-323B813D0CAC}" />
 		</sprite>
 

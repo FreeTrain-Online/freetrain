@@ -152,7 +152,6 @@ export interface BundledProfilesBundle {
   landPropertyArt: LandPropertyArtData;
   crossingArt: CrossingArtData;
   variableCityArt: CropAccommodationData;
-  staticGroundArt: CropAccommodationData;
   categoryTree: CategoryTreeNode[];
   pluginManifests: PluginManifestsData;
 }
@@ -276,7 +275,6 @@ export const bundledProfiles = {
   get landPropertyArt(): LandPropertyArtData { return requireBundle().landPropertyArt; },
   get crossingArt(): CrossingArtData { return requireBundle().crossingArt; },
   get variableCityArt(): CropAccommodationData { return requireBundle().variableCityArt; },
-  get staticGroundArt(): CropAccommodationData { return requireBundle().staticGroundArt; },
   get categoryTree(): CategoryTreeNode[] { return requireBundle().categoryTree; },
   get pluginManifests(): PluginManifestsData { return requireBundle().pluginManifests; },
 };

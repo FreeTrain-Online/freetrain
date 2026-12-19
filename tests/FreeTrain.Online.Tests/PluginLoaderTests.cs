@@ -142,7 +142,7 @@ public sealed class PluginLoaderTests : IDisposable
     }
 
     [Fact]
-    public void Bundled_plugins_pass_check_with_zero_errors_and_exact_18_exav_crop_warnings()
+    public void Bundled_plugins_pass_check_with_zero_errors_and_exact_14_exav_crop_warnings()
     {
         var pluginsDir = Path.Combine(RepoRoot(), "plugins");
         var coreDir = Path.Combine(RepoRoot(), "content/core");
@@ -150,7 +150,8 @@ public sealed class PluginLoaderTests : IDisposable
         Assert.True(res.Ok, string.Join('\n', res.Errors.Select(e => e.Message)));
         Assert.Equal(44, res.PluginCount);
         Assert.Equal(457, res.ContributionCount);
-        Assert.Equal(18, res.Warnings.Length);
+        Assert.Equal(14, res.Warnings.Length);
+        Assert.All(res.Warnings, warning => Assert.Contains("org.kohsuke.freetrain.structure.c477", warning.File));
     }
 
     [Fact]
