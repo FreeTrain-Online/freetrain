@@ -41,11 +41,11 @@ Deno.test('column sorting follows ListViewItemComparer: same column flips, anoth
   same(sortPlugins(list, { column: 'version', descending: false }, 'en').map(r => r.version), ['', '', '1.0', '2'], 'empty versions first');
 });
 
-Deno.test('the bundled set lists its 48 selected plugins and the original car set with manifest homepage, version and dependencies; two are excluded', () => {
+Deno.test('the bundled set lists its 44 selected plugins and the original car set with manifest homepage, version and dependencies; none are excluded', () => {
   const en = bundledPluginRows(catalog, 'en'), ja = bundledPluginRows(catalog, 'ja');
   same(en.map(r => r.id), catalog.pluginOrder, 'load order');
-  // 48 pinned ExAV plugins (lib.generic, financial.bank, financial.stockmarket, Mountain2, chiname.lib and lib.halfvoxel retired into core) plus the port-original road-car set (STRETCH-ROAD-CARS).
-  same(en.length, 49, 'selected plugins');
+  // 44 pinned ExAV plugins (lib.generic, financial.bank, financial.stockmarket, Mountain2, chiname.lib, lib.halfvoxel, land.bulldoze, tc.manual, tools.lvinspect and tools.terrainloader retired into core; music.a4mem and tools.dbgwnd retired) plus the port-original road-car set (STRETCH-ROAD-CARS).
+  same(en.length, 45, 'selected plugins');
   const by = (list: PluginRow[], id: string) => list.find(r => r.id === id) ?? fail('missing ' + id);
   same([by(ja, 'SpeedLimit').title, by(en, 'SpeedLimit').title], ['速度制限モジュール', 'Speed Limit Module'], 'title overlay');
   same([by(ja, 'online.freetrain.road.cars').title, by(en, 'online.freetrain.road.cars').title], ['自動車', 'Cars'], 'original plugin title');
@@ -58,9 +58,11 @@ Deno.test('the bundled set lists its 48 selected plugins and the original car se
   if (en.some(r => r.id === 'foobarbazer.Mountain2')) fail('Retired Mountain2 plugin listed');
   if (en.some(r => r.id === 'jp.co.tripod.chiname.lib')) fail('Retired chiname.lib plugin listed');
   if (en.some(r => r.id === 'jp.co.tripod.chiname.lib.halfvoxel')) fail('Retired lib.halfvoxel plugin listed');
+  for (const retired of ['org.kohsuke.freetrain.land.bulldoze', 'org.kohsuke.freetrain.music.a4mem', 'org.kohsuke.freetrain.tc.manual', 'org.kohsuke.freetrain.tools.dbgwnd', 'org.kohsuke.freetrain.tools.lvinspect', 'org.kohsuke.freetrain.tools.terrainloader'])
+    if (en.some(r => r.id === retired)) fail(`Retired ${retired} plugin listed`);
   same(by(en, 'system').dependencies, [], 'system has none');
   if (en.some(r => r.set !== bundledIdentity.id)) fail('set');
-  same(excludedPlugins(catalog, 'ja').map(p => p.id), ['org.kohsuke.freetrain.music.a4mem', 'org.kohsuke.freetrain.tools.dbgwnd'], 'excluded');
+  same(excludedPlugins(catalog, 'ja').map(p => p.id), [], 'excluded');
   same(packPluginRows({ id: 'fixture-one' }, { plugins: [{ id: 'x', title: 'X', author: 'A', homepage: 'h', dependencies: ['system'] }] }),
     [{ title: 'X', author: 'A', version: '', homepage: 'h', id: 'x', set: 'fixture-one', dependencies: ['system'] }], 'optional rows');
 });

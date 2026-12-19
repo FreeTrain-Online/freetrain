@@ -35,9 +35,10 @@ public sealed partial class SessionHost
         return q.Action is "removeCover" or "bulldoze" ? StaticGroundConstruction.Preview(before, anchor, end, q.Action, null) :
             LandTrading.Preview(before, anchor, end, q.Action);
     }
-    // Land value inspection heatmap (beyond ExAV, whose LandValueInspector left its MapOverlay
-    // commented out). Like inspect, an unactivated heat field reads through a private
-    // CityHeat.Enable candidate: ExAV's LandValue always exists and starts at q=0.
+    // Land value inspection heatmap (retired plugin org.kohsuke.freetrain.tools.lvinspect;
+    // beyond ExAV, whose LandValueInspector left its MapOverlay commented out). Like inspect,
+    // an unactivated heat field reads through a private CityHeat.Enable candidate: ExAV's
+    // LandValue always exists and starts at q=0.
     public LandValueMapRead LandValueMap(LandValueMapQuery q)
     {
         lock(gate)

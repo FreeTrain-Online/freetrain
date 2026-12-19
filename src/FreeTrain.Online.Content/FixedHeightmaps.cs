@@ -9,6 +9,8 @@ public sealed record FixedHeightmap(ContentBinding Binding, string Name, string 
 
 public static class FixedHeightmaps
 {
+    // Retired into core from ExAV 2.1.1.12 plugin org.kohsuke.freetrain.tools.terrainloader
+    // ("Terrain Loader" / 地形ローダー) by Kohsuke Kawaguchi, LGPL-2.1-or-later.
     // Only the explicit prepared terrainOnlyNewGame adapter can register these.
     // Source images are never the color-keyed day/night sprite derivatives.
     public static ImmutableArray<FixedHeightmap> Read(OptionalPluginRegistry registry)

@@ -322,9 +322,6 @@ public sealed class RenderRecipeCompiler
                 if (land.Density.HasValue) fields["density"] = land.Density.Value.ToString(CultureInfo.InvariantCulture);
                 switch (shortName)
                 {
-                    case "Bulldozer":
-                        handler = "terrain-tool";
-                        break;
                     case "StaticLandBuilder":
                         handler = "land-0d";
                         LoadDefaultSprites(frames, "land", land.RawXml.Element("sprite")!, land.Id, land.SourcePath, [1, 1, 1], "0d");

@@ -15,7 +15,6 @@ public static class CityProfiles
     {
         StadiumStructure,
         "freetrain.world.development.DevelopConfigurePlugin",
-        "freetrain.world.development.LandValueInspectorPlugin",
         "freetrain.world.soccerstadium.ContributionImpl",
     };
 

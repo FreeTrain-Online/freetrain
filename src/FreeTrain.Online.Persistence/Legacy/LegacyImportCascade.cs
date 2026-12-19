@@ -669,10 +669,15 @@ public static class LegacyImportCascade
             foreach (var c in model.TrainControllers)
             {
                 // The port has no manual controller kind (FleetControllerKind: simple, delegation, timetable).
-                if (c.Kind == LegacyControllerKind.Manual &&
-                    Check(c.SourceId, "parent", _ => "no port manual train controller binding") is { } f)
+                // Report manual controllers as incompatible even after org.kohsuke.freetrain.tc.manual is retired.
+                if (c.Kind == LegacyControllerKind.Manual)
                 {
-                    Remove(c.SourceId, LegacyObjectKind.TrainController, c.TypeName, f.Reason, f.Family, null, f.Id, detail: f.Detail);
+                    var outcome = slots.GetValueOrDefault((c.SourceId, "parent"));
+                    var id = outcome?.Resolution.Id ?? c.Contribution ?? "";
+                    var family = outcome?.Reference.Family ?? "manual-controller";
+                    const string detail = "no port manual train controller binding";
+                    incompatible.Add(new(c.SourceId, family, id, detail));
+                    Remove(c.SourceId, LegacyObjectKind.TrainController, c.TypeName, LegacyRemovalReason.Incompatible, family, null, id, detail: detail);
                     continue;
                 }
                 controllers.Add(c);

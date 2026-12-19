@@ -23,11 +23,11 @@ public class PreparedContentTests
     {
         var catalog = PreparedContentCatalog.Bundled;
         Assert.Equal("exav-stable-bundled", catalog.PackId);
-        // 433 bundled ExAV definitions + 29 port-original road-car definitions (49 active plugins after retiring lib.generic, financial.bank, financial.stockmarket, Mountain2, chiname.lib and lib.halfvoxel).
-        Assert.Equal(433 + 29, catalog.Definitions.Length); Assert.Equal(157 + 1, catalog.Pictures.Length);
+        // 429 bundled ExAV definitions + 29 port-original road-car definitions (45 active plugins after retiring lib.generic, financial.bank, financial.stockmarket, Mountain2, chiname.lib, lib.halfvoxel, land.bulldoze, tc.manual, tools.lvinspect and tools.terrainloader; music.a4mem and tools.dbgwnd also retired).
+        Assert.Equal(429 + 29, catalog.Definitions.Length); Assert.Equal(157 + 1, catalog.Pictures.Length);
         Assert.Equal(157 + 1, catalog.Pictures.Count(p => p.HasPreparedVariants));
         Assert.All(catalog.Definitions, d => Assert.Contains(catalog.RenderRecipes, r => r.Id == d.Id));
-        Assert.Equal(48 + 1, catalog.PluginOrder.Length); Assert.False(catalog.GameplayAvailable);
+        Assert.Equal(44 + 1, catalog.PluginOrder.Length); Assert.False(catalog.GameplayAvailable);
         var sample = catalog.FindDefinition(catalog.PackId, "{F3604C61-D0D5-4c9c-ADD6-405610FA6250}");
         Assert.NotNull(sample); Assert.Equal("train", sample.Type);
         Assert.Null(catalog.FindDefinition(catalog.PackId.ToUpperInvariant(), sample.Id));
@@ -72,6 +72,6 @@ public class PreparedContentTests
             case "runtime-enabled": node["contributions"]![0]!["status"] = "implemented"; break;
         }
         Assert.Throws<ArgumentException>(() => Read(node));
-        Assert.Equal(433 + 29, PreparedContentCatalog.Bundled.Definitions.Length);
+        Assert.Equal(429 + 29, PreparedContentCatalog.Bundled.Definitions.Length);
     }
 }

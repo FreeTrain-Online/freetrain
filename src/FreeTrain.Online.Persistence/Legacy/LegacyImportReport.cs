@@ -150,7 +150,8 @@ public sealed class LegacyImportReport
             }
         }
 
-        foreach (var o in resolution.Outcomes.Where(o => o.Resolution.Tier == LegacyResolutionTier.Omitted))
+        var incompatibleHolders = plan.Incompatible.Select(i => (i.HolderId, i.Id)).ToHashSet();
+        foreach (var o in resolution.Outcomes.Where(o => o.Resolution.Tier == LegacyResolutionTier.Omitted && !incompatibleHolders.Contains((o.Reference.HolderId, o.Reference.Id))))
             Add(LegacyReportOutcome.Omitted, o.Reference.Family, o.Reference.Id, o.Reference.HolderId);
         // A bell the resolver gave the default bell but the port does not bind is removed instead (no default bell).
         foreach (var r in plan.Removals.Where(r => r is { Kind: LegacyObjectKind.Bell, Reason: LegacyRemovalReason.Unresolved, Contribution: not null }))

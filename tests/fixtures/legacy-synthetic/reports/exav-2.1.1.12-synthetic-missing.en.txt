@@ -7,7 +7,7 @@ World: synthetic-missing, 127 × 127 × 12, water level 2
 
 Summary
   Plugin IDs: 31; imported 14, omitted 15, incompatible 1, substituted 1
-  Plugin references: 52; 35 found, 33 kept in the imported world
+  Plugin references: 52; 34 found, 33 kept in the imported world
   Kept: track voxels 71, stations 2, platforms 2, trains 4, cars 18, road voxels 2, land voxels 1
   Removed (missing or incompatible plugin): signals 1, roads 2, track and road accessories 2, land 2, fences 1, buildings and structures 1, construction sites 1, trains 1, controllers 1, debts 1, development plans 1
   Removed with them: voxels 2, track and road accessories 1, population sources 1, subsidiaries 1, scheduled events 2
@@ -20,7 +20,6 @@ Counts include every object of the save that uses the plugin, also those listed 
    Plugin set: ExAV 2.1.1.12 bundled plugins
    Incompatible definition — Manual controllers: 1 instance
      ID: {5567FE11-FC2C-4a1d-836F-722EF9DC957C}
-     Installed in: exav-stable-bundled
      Reason: no port manual train controller binding
 
 2. 京葉線233系＋209系500番代 (1703d.E233_keiyo)

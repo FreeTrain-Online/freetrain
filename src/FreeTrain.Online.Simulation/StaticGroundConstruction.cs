@@ -1,5 +1,5 @@
-// ExAV 883cf7d LandBuilderContribution, StaticLandBuilder, LandVoxel and
-// World.isReusable. Original authors, LGPL-2.1-or-later.
+// ExAV 883cf7d LandBuilderContribution, StaticLandBuilder, Bulldozer (retired plugin
+// org.kohsuke.freetrain.land.bulldoze), LandVoxel and World.isReusable. Original authors, LGPL-2.1-or-later.
 using System.Collections.Immutable;
 namespace FreeTrain.Online.Simulation;
 
