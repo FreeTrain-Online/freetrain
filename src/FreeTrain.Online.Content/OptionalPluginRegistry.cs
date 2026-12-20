@@ -111,7 +111,7 @@ public sealed class OptionalPluginRegistry
             var entries = manifest.GetProperty("files").Deserialize<Dictionary<string, PluginFile>>(Json)!;
             foreach (var (path, entry) in entries)
             {
-                if (entry.ContentType is not (null or "text/plain; charset=utf-8" or "text/plain; charset=shift_jis" or "application/octet-stream" or "application/json" or "audio/wav" or "audio/ogg"))
+                if (entry.ContentType is not (null or "text/plain; charset=utf-8" or "text/plain; charset=shift_jis" or "application/octet-stream" or "application/json" or "image/png" or "audio/wav" or "audio/ogg"))
                     throw new InvalidDataException($"{id}: unsupported content MIME type.");
                 var fullPath = SafeFile(root, path);
                 Verify(File.ReadAllBytes(fullPath), entry);

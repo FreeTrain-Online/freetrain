@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text;
+using System.Text.Json;
 using FreeTrain.Online.Content;
 using FreeTrain.Online.Content.Loader;
 using FreeTrain.Online.Server;
@@ -174,6 +175,102 @@ public sealed class PluginLoaderTests : IDisposable
         File.WriteAllText(xmlPath, File.ReadAllText(xmlPath).Replace("<price>1000</price>", "<price>2000</price>"), new UTF8Encoding(false));
         var third = PluginPackCompiler.PrepareSet(setDir, cacheDir, coreDir);
         Assert.NotEqual(first.ContentKey, third.ContentKey);
+    }
+
+    [Fact]
+    public void Optional_half_tile_uses_bundled_palette_from_reference_pack()
+    {
+        const string structureId = "{22222222-2222-2222-2222-222222222222}";
+        var setDir = CreateMinimalValidSet("test-bundled-palette", pluginXmlOverride: $$"""
+            <?xml version="1.0" encoding="utf-8"?>
+            <plug-in>
+              <title>Half-tile palette test</title>
+              <author>Test Author</author>
+              <contribution type="HalfVoxelStructure" id="{{structureId}}">
+                <group>Test Group</group>
+                <name>Flower Bed</name>
+                <height>1</height>
+                <price>100</price>
+                <sprite>
+                  <picture src="sheet.png" />
+                  <map from="0,0,*" to="{COLORLIB-PASTEL}" />
+                  <pattern direction="west" side="fore" origin="0,0" />
+                </sprite>
+                <category byid="5040" />
+              </contribution>
+            </plug-in>
+            """);
+        var cacheDir = Path.Combine(tempRoot, "cache");
+        var coreDir = Path.Combine(RepoRoot(), "content/core");
+        var summary = PluginPackCompiler.PrepareSet(setDir, cacheDir, coreDir,
+            referencePacks: [PreparedContentCatalog.BundledPack]);
+
+        using var catalog = JsonDocument.Parse(File.ReadAllBytes(summary.CatalogPath));
+        var recipe = Assert.Single(catalog.RootElement.GetProperty("renderRecipes").EnumerateArray());
+        var frames = recipe.GetProperty("frames");
+        Assert.Equal(8, frames.GetArrayLength());
+        for (var index = 0; index < frames.GetArrayLength(); index++)
+            Assert.Equal(index, frames[index].GetProperty("selector").GetProperty("color").GetInt32());
+        var effect = frames[0].GetProperty("effect");
+        Assert.Equal("hue", effect.GetProperty("kind").GetString());
+        var targets = effect.GetProperty("targets");
+        Assert.Equal(JsonValueKind.Null, targets[0].ValueKind);
+        Assert.Equal(JsonValueKind.Null, targets[1].ValueKind);
+        Assert.Equal(new[] { 230, 175, 198 }, targets[2].EnumerateArray().Select(value => value.GetInt32()).ToArray());
+
+        var ex = Assert.Throws<InvalidDataException>(() => PluginPackCompiler.PrepareSet(setDir, cacheDir, coreDir));
+        Assert.Contains("unknown ColorLibrary '{COLORLIB-PASTEL}'", ex.Message);
+    }
+
+    [Fact]
+    public async Task Server_loads_shared_picture_and_notices_with_the_same_filename()
+    {
+        const string pictureId = "{FBD0CD06-016A-4037-AB15-02040218CBAA}-G";
+        var setDir = CreateMinimalValidSet("test-shared-picture", pluginXmlOverride: $$"""
+            <?xml version="1.0" encoding="utf-8"?>
+            <plug-in>
+              <title>Shared picture test</title>
+              <author>Test Author</author>
+              <contribution type="HalfVoxelStructure" id="{22222222-2222-2222-2222-222222222222}">
+                <group>Test Group</group>
+                <name>Flower Bed</name>
+                <height>1</height>
+                <price>100</price>
+                <sprite>
+                  <picture ref="{{pictureId}}" />
+                  <map from="0,0,*" to="{COLORLIB-PASTEL}" />
+                  <pattern direction="west" side="fore" origin="0,0" />
+                </sprite>
+                <category byid="5040" />
+              </contribution>
+            </plug-in>
+            """);
+        Directory.CreateDirectory(Path.Combine(setDir, "extra"));
+        File.WriteAllText(Path.Combine(setDir, "extra/NOTICE.txt"), "Second notice");
+        var manifest = Path.Combine(setDir, "plugin-set.xml");
+        File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("</plugin-set>",
+            "  <notice path=\"extra/NOTICE.txt\" />\n</plugin-set>", StringComparison.Ordinal));
+
+        var registry = await PluginStartup.Load([setDir], cacheDirectory: Path.Combine(tempRoot, "cache"),
+            coreDirectory: Path.Combine(RepoRoot(), "content/core"));
+        var pack = Assert.Single(registry.Content.Packs);
+        Assert.Equal(2, pack.Notices.Length);
+        Assert.Equal("Example notice\n", Encoding.UTF8.GetString(registry.ReadFile(pack.Notices[0].Url)!));
+        Assert.Equal("Second notice", Encoding.UTF8.GetString(registry.ReadFile(pack.Notices[1].Url)!));
+
+        var catalog = Assert.Single(registry.Catalogs);
+        Assert.Empty(catalog.GetProperty("pictures").EnumerateArray());
+        var recipe = Assert.Single(catalog.GetProperty("renderRecipes").EnumerateArray());
+        var frame = recipe.GetProperty("frames")[0];
+        Assert.Equal(pictureId, frame.GetProperty("pictureId").GetString());
+        var surfaces = catalog.GetProperty("surfaceSets");
+        var original = surfaces.GetProperty(frame.GetProperty("baseSurfaceSet").GetString()!).GetProperty("spring/day");
+        var tinted = surfaces.GetProperty(frame.GetProperty("surfaceSet").GetString()!).GetProperty("spring/day");
+        var originalUrl = original.GetProperty("image").GetProperty("url").GetString()!;
+        var tintedUrl = tinted.GetProperty("image").GetProperty("url").GetString()!;
+        Assert.NotEqual(originalUrl, tintedUrl);
+        Assert.Equal("image/png", registry.ContentType(originalUrl));
+        Assert.NotNull(registry.ReadFile(tintedUrl));
     }
 
     [Theory]

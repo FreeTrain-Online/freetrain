@@ -709,7 +709,7 @@ public sealed class RenderRecipeCompiler
                             else if (y == 0 && Y > 1) w = 16;
                             else if (x == X - 1 && X > 1) { sx += 16; w -= 16; }
                         }
-                        if (sy < 0) { hh += sy; sy = 0; }
+                        if (sy < 0) { hh = Math.Max(0, hh + sy); sy = 0; }
                         Emit(x, y, Z - 1, [sx, sy, w, hh], [vx - sx, vy - sy]);
                     }
                 if (Z > 1)

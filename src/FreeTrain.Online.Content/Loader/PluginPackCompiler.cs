@@ -38,7 +38,7 @@ public sealed record CheckResult(
 /// </summary>
 public static class PluginPackCompiler
 {
-    public const string LoaderVersion = "freetrain-plugin-loader/8";
+    public const string LoaderVersion = "freetrain-plugin-loader/10";
     private static readonly JsonSerializerOptions PrettyJson = new(JsonSerializerDefaults.Web) { WriteIndented = true };
     private static readonly JsonSerializerOptions CompactJson = new(JsonSerializerDefaults.Web);
 
@@ -110,9 +110,10 @@ public static class PluginPackCompiler
 
     /// <summary>
     /// Computes the content key = SHA-256 of the loader version + every source byte in the set
-    /// (plus core geometry/category/res bytes for the bundled set).
+    /// (plus core geometry/category/res bytes for the bundled set and the identities of reference packs).
     /// </summary>
-    public static string ComputeContentKey(string setRoot, string? coreDirForBundled = null)
+    public static string ComputeContentKey(
+        string setRoot, string? coreDirForBundled = null, IReadOnlyList<PreparedPackSummary>? referencePacks = null)
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         void Feed(string label, byte[] data)
@@ -138,6 +139,10 @@ public static class PluginPackCompiler
                 Feed("core:" + rel, File.ReadAllBytes(file));
             }
         }
+        if (referencePacks != null)
+            foreach (var pack in referencePacks)
+                Feed("reference:" + pack.Id, Encoding.UTF8.GetBytes(pack.ContentKey));
+
         return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 
@@ -247,7 +252,7 @@ public static class PluginPackCompiler
         var coreDir = LocateCoreDirectory(coreDirectory);
         var set = PluginXmlParser.ParsePluginSet(setDirectory);
         var isBundled = set.Id == PreparedContentCatalog.BundledPackId;
-        var contentKey = ComputeContentKey(set.RootDirectory, isBundled ? coreDir : null);
+        var contentKey = ComputeContentKey(set.RootDirectory, isBundled ? coreDir : null, referencePacks);
 
         // Check pre-warmed read-only cache first, then writable cache
         foreach (var candidateRoot in new[] { readOnlyCacheRoot, cacheRoot })
@@ -274,6 +279,7 @@ public static class PluginPackCompiler
         var sourceBytes = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         var definitions = new Dictionary<string, TypedContribution>(StringComparer.Ordinal);
         var externalRecipes = new Dictionary<string, CompiledRecipe>(StringComparer.Ordinal);
+        var referenceSurfaces = new Dictionary<string, (PreparedPackSummary Pack, PreparedMediaRef Image, string SourcePath)>(StringComparer.Ordinal);
 
         if (referencePacks != null)
         {
@@ -283,7 +289,41 @@ public static class PluginPackCompiler
                 foreach (var p in doc.RootElement.GetProperty("plugins").EnumerateArray())
                     externalPluginIds.Add(p.GetProperty("id").GetString()!);
                 foreach (var c in doc.RootElement.GetProperty("contributions").EnumerateArray())
-                    externalContribIds.Add(c.GetProperty("id").GetString()!);
+                {
+                    var id = c.GetProperty("id").GetString()!;
+                    externalContribIds.Add(id);
+                    if (c.GetProperty("type").GetString() == "ColorLibrary" && c.TryGetProperty("colors", out var colors))
+                    {
+                        definitions.Add(id, new ColorLibraryContributionRecord(
+                            id, c.GetProperty("pluginId").GetString()!, c.GetProperty("sourcePath").GetString()!,
+                            0, c.GetProperty("name").GetString()!,
+                            colors.EnumerateArray().Select(rgb => (rgb[0].GetByte(), rgb[1].GetByte(), rgb[2].GetByte())).ToImmutableArray()));
+                    }
+                }
+
+                var dimensions = doc.RootElement.GetProperty("assets").EnumerateArray()
+                    .Where(a => a.TryGetProperty("width", out _))
+                    .ToDictionary(a => a.GetProperty("path").GetString()!,
+                        a => (a.GetProperty("width").GetInt32(), a.GetProperty("height").GetInt32()), StringComparer.Ordinal);
+                string RegisterSurface(JsonElement surface)
+                {
+                    var path = surface.GetProperty("path").GetString()!;
+                    var image = surface.GetProperty("image").Deserialize<PreparedMediaRef>(CompactJson)!;
+                    referenceSurfaces.TryAdd(image.Url, (rp, image, path));
+                    assetDims.TryAdd(image.Url, dimensions[path]);
+                    return image.Url;
+                }
+
+                foreach (var pic in doc.RootElement.GetProperty("pictures").EnumerateArray())
+                {
+                    var id = pic.GetProperty("id").GetString()!;
+                    var variants = pic.GetProperty("variants").EnumerateArray().Select(v =>
+                        new CompiledPictureVariant(v.GetProperty("season").GetString()!,
+                            RegisterSurface(v.GetProperty("day")), v.GetProperty("day").GetProperty("treatment").GetString()!,
+                            RegisterSurface(v.GetProperty("night")), v.GetProperty("night").GetProperty("treatment").GetString()!))
+                        .ToImmutableArray();
+                    pictures.TryAdd(id, new CompiledPicture(id, pic.GetProperty("pluginId").GetString()!, variants));
+                }
             }
         }
 
@@ -346,7 +386,7 @@ public static class PluginPackCompiler
             {
                 var src = PluginXmlParser.ResolveSafeFile(set.RootDirectory, noticeRel, "plugin-set.xml");
                 var bytes = File.ReadAllBytes(src);
-                var destRel = "notices/" + Path.GetFileName(noticeRel);
+                var destRel = "notices/" + noticeRel;
                 var m = WriteFile(destRel, bytes, "text/plain; charset=utf-8");
                 noticesOut.Add(new PluginNotice(noticeRel, m.Url, m.Sha256));
             }
@@ -364,13 +404,36 @@ public static class PluginPackCompiler
                 return img;
             }
 
+            byte[] ReadReferenceSurface(PreparedPackSummary pack, PreparedMediaRef image)
+            {
+                var prefix = $"/api/content/{pack.Id}/{pack.ContentKey}/";
+                if (!image.Url.StartsWith(prefix, StringComparison.Ordinal))
+                    throw new InvalidDataException($"{pack.Id}: invalid reference picture URL '{image.Url}'.");
+                var file = PluginXmlParser.ResolveSafeFile(pack.CacheDirectory, image.Url[prefix.Length..], pack.Id);
+                var bytes = File.ReadAllBytes(file);
+                if (bytes.LongLength != image.Bytes || Sha256Hex(bytes) != image.Sha256)
+                    throw new InvalidDataException($"{pack.Id}: reference picture media changed at '{image.Url}'.");
+                return bytes;
+            }
+
             var surfaceCache = new Dictionary<(string Path, bool AutoNight), byte[]>();
             byte[] GetSurface(string path, bool autoNight)
             {
                 if (!surfaceCache.TryGetValue((path, autoNight), out var s))
                 {
-                    var img = GetDecoded(path);
-                    s = PluginImageCodec.BuildSurface(img.Rgb, img.Width, img.Height, autoNight);
+                    if (referenceSurfaces.TryGetValue(path, out var reference))
+                    {
+                        var (width, height, rgba) = PluginImageCodec.DecodePngRgba(
+                            ReadReferenceSurface(reference.Pack, reference.Image), reference.SourcePath);
+                        if (assetDims[path] != (width, height))
+                            throw new InvalidDataException($"{reference.Pack.Id}: invalid reference picture dimensions for '{reference.SourcePath}'.");
+                        s = rgba;
+                    }
+                    else
+                    {
+                        var img = GetDecoded(path);
+                        s = PluginImageCodec.BuildSurface(img.Rgb, img.Width, img.Height, autoNight);
+                    }
                     surfaceCache[(path, autoNight)] = s;
                 }
                 return s;
@@ -382,6 +445,15 @@ public static class PluginPackCompiler
             PreparedMediaRef EnsureBaseSurface(string path, bool autoNight)
             {
                 if (baseMedia.TryGetValue((path, autoNight), out var existing)) return existing;
+                if (referenceSurfaces.TryGetValue(path, out var reference))
+                {
+                    var prefix = $"/api/content/{reference.Pack.Id}/{reference.Pack.ContentKey}/";
+                    var bytes = ReadReferenceSurface(reference.Pack, reference.Image);
+                    var destination = $"media/references/{reference.Pack.Id}/{reference.Image.Url[prefix.Length..]}";
+                    var media = WriteFile(destination, bytes, "image/png");
+                    baseMedia[(path, autoNight)] = media;
+                    return media;
+                }
                 var img = GetDecoded(path);
                 var rgba = GetSurface(path, autoNight);
                 var pngBytes = PluginImageCodec.EncodeRgbaPng(img.Width, img.Height, rgba);
@@ -409,6 +481,8 @@ public static class PluginPackCompiler
             var picturesJson = new List<object>(pictures.Count);
             foreach (var pic in pictures.Values)
             {
+                // A reference picture is already registered by its own catalog.
+                if (referenceSurfaces.ContainsKey(pic.Variants[0].DayPath)) continue;
                 var variantsOut = new List<object>(4);
                 foreach (var v in pic.Variants)
                 {
@@ -510,7 +584,8 @@ public static class PluginPackCompiler
                     foreach (var (mode, path, autoNight) in new[] { ("day", v.DayPath, false), ("night", v.NightPath, v.NightTreatment == "automatic-night-rgb888-v1") })
                     {
                         PreparedMediaRef media;
-                        var img = GetDecoded(path);
+                        var (width, height) = assetDims[path];
+                        var sourcePath = referenceSurfaces.TryGetValue(path, out var reference) ? reference.SourcePath : path;
                         if (fx.Kind == "simple")
                         {
                             media = EnsureBaseSurface(path, autoNight);
@@ -521,9 +596,9 @@ public static class PluginPackCompiler
                             if (!effectMediaCache.TryGetValue(cacheKey, out media!))
                             {
                                 var rgba = PluginImageCodec.ApplyEffect(GetSurface(path, autoNight), fx, mode == "night");
-                                var pngBytes = PluginImageCodec.EncodeRgbaPng(img.Width, img.Height, rgba);
+                                var pngBytes = PluginImageCodec.EncodeRgbaPng(width, height, rgba);
                                 var tag = "effect-" + Sha256Hex(Encoding.UTF8.GetBytes(cacheKey))[..16];
-                                var rel = $"media/{SanitizeAssetPath(path)}.{tag}.png";
+                                var rel = $"media/{SanitizeAssetPath(sourcePath)}.{tag}.png";
                                 media = WriteFile(rel, pngBytes);
                                 effectMediaCache[cacheKey] = media;
                             }
@@ -531,9 +606,9 @@ public static class PluginPackCompiler
                         bindings[$"{v.Season}/{mode}"] = new
                         {
                             image = new { url = media.Url, sha256 = media.Sha256, bytes = media.Bytes },
-                            width = img.Width,
-                            height = img.Height,
-                            sourcePath = path
+                            width,
+                            height,
+                            sourcePath
                         };
                     }
                 }
@@ -560,8 +635,7 @@ public static class PluginPackCompiler
                             var cropKey = $"{path}|{autoNight}|{rx},{ry},{rw},{rh}";
                             if (!maskCache.TryGetValue(cropKey, out var maskId))
                             {
-                                var img = GetDecoded(path);
-                                var rows = PluginImageCodec.BuildAlphaRows(GetSurface(path, autoNight), img.Width, rx, ry, rw, rh);
+                                var rows = PluginImageCodec.BuildAlphaRows(GetSurface(path, autoNight), assetDims[path].Width, rx, ry, rw, rh);
                                 maskId = Sha256Hex(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(rows, CompactJson)));
                                 masks[maskId] = rows;
                                 maskCache[cropKey] = maskId;
@@ -1380,6 +1454,9 @@ public static class PluginPackCompiler
                 dict["speed"] = tr.Speed; dict["fare"] = tr.Fare; dict["amenity"] = tr.Amenity; dict["triprange"] = tr.TripRange;
                 dict["headCarRef"] = tr.HeadCarRef; dict["bodyCarRef"] = tr.BodyCarRef; dict["tailCarRef"] = tr.TailCarRef;
                 if (tr.Patterns != null) dict["patterns"] = tr.Patterns.ToDictionary(kv => kv.Key.ToString(CultureInfo.InvariantCulture), kv => kv.Value.ToArray());
+                break;
+            case ColorLibraryContributionRecord palette:
+                dict["colors"] = palette.Colors.Select(rgb => new[] { (int)rgb.R, rgb.G, rgb.B }).ToArray();
                 break;
             case TrainDepartureBellContributionRecord b:
                 dict["soundHref"] = b.SoundHref;
