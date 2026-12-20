@@ -28,8 +28,6 @@ The P9-08 section of the [delivery record](parity/workflow-delivery.json) is gen
 - records the four rows, eight adaptations and two findings below.
 
 ```sh
-python3 scripts/reconcile-workflow-delivery.py --check       # regenerate and compare
-python3 -m unittest scripts/tests/test_workflow_delivery.py   # closure/corruption tests
 deno test -A --no-check web/tests/messages.test.ts           # timing, routing, preference, report
 ```
 

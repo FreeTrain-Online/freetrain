@@ -33,12 +33,11 @@ static class RailwayCapacity
         if(!bytes.SequenceEqual(SaveCodec.Write(restored)))throw new Exception("Nonexact mixed round trip.");
         var snapshot=MixedWire.Snapshot(session,1);watch.Restart();var packet=StateTransfer.Serialize(snapshot);var packetMs=watch.Elapsed.TotalMilliseconds;
         File.WriteAllBytes(Path.Combine(directory,"packet.json"),packet);
-        var content=File.ReadAllBytes("src/FreeTrain.Online.Content/bundled-v2.json");
         var report=new{mode,h,v,z,rings,ringCells=scene.RingCells,networkOrigin,components,openPorts,overflowReason,
             railwayVoxels=state.World.Voxels.Length,railwayOwners=MixedWire.RailwayEntities(state.World).Length,
             terrainEntities=state.World.Terrain.Occupants.Length,transactions=state.Accounts.Transactions.Length,
             constructedMs,saveMs,readMs,packetMs,saveBytes=bytes.Length,packetBytes=packet.Length,chunks=StateTransfer.Chunks(snapshot,packet).Count(),
-            saveSha256=Convert.ToHexStringLower(SHA256.HashData(bytes)),contentSha256=Convert.ToHexStringLower(SHA256.HashData(content)),
+            saveSha256=Convert.ToHexStringLower(SHA256.HashData(bytes)),contentSha256=PreparedContentCatalog.Bundled.CatalogHash,
             managedRetainedBytes=GC.GetTotalMemory(true),samples,
             bindings=state.World.Voxels.Select(v=>v.Traffic?.Rail?.Definition??v.Definition).Where(d=>d!=null).Distinct(),
             limits=new{railwayVoxels=8192,accountTransactions=8192,routeCells=NormalRailway.MaximumRouteCells}};

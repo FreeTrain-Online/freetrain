@@ -95,7 +95,7 @@ static class StationCapacity
         var report=new{mode,rings,trains=rings,cars=rings*3,stations=2*rings,platforms=2*rings,providers=providers.Count,
             controlledPopulationPerProvider=2500,scope="Controlled rail-owner population bindings; P7 city providers pending",
             dimensions=new{h=space.HorizontalSize,v=space.VerticalSize,z=space.Levels},
-            saveSha256=Hash(bytes),railwaySha256=Hash(railBytes),contentSha256=Hash(File.ReadAllBytes("src/FreeTrain.Online.Content/bundled-v2.json")),
+            saveSha256=Hash(bytes),railwaySha256=Hash(railBytes),contentSha256=PreparedContentCatalog.Bundled.CatalogHash,
             fixtureSha256=Hash(File.ReadAllBytes(File.Exists("doc/parity/station-fixtures.json")?"doc/parity/station-fixtures.json":Path.Combine(AppContext.BaseDirectory,"Spatial/station-fixtures.json"))),definition=definition.Reference,stock=stock.Binding,
             carRecipes=initial.Fleet!.Trains[0].Cars.Select(c=>c.Definition),saveBytes=bytes.Length,
             packetBytes=StateTransfer.Serialize(MixedWire.Snapshot(initial,1)).Length,reopenMs,buildMs,attachMs,churnMs=churn,previewMs,editMs,ticks,

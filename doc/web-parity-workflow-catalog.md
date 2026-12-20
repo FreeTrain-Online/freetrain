@@ -32,8 +32,6 @@ The P9-10 section of the [delivery record](parity/workflow-delivery.json) is gen
 - records the three rows, ten adaptations and one finding below.
 
 ```sh
-python3 scripts/reconcile-workflow-delivery.py --check       # regenerate and compare
-python3 -m unittest scripts/tests/test_workflow_delivery.py   # closure/corruption tests
 deno test -A --no-check web/tests/catalog-families.test.ts    # categories, tools, art, attribution, shell state
 ```
 

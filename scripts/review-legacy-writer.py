@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """P10-02a tier 1: the test-only NRBF writer reproduces every real binary ExAV sample.
 
-For each known binary sample (scripts/review-legacy-import.py KNOWN_SAMPLES) this decodes the
+For each known binary sample (scripts/legacy_samples.py) this decodes the
 file with scripts/parity_nrbf_writer.py, re-encodes the record tree, and requires the original
 bytes exactly. It also checks that the tree holds the same objects as the review reader
 (scripts/parity_nrbf.py), so the round trip goes through decoded values, not copied bytes.
@@ -17,20 +17,16 @@ recorded paths and skipped when absent; the committed 2.1.1.12 samples always ru
 """
 import argparse
 import hashlib
-import importlib.util
 import json
 from pathlib import Path
 import sys
 
 import parity_nrbf
 import parity_nrbf_writer as writer
+from legacy_samples import KNOWN_SAMPLES
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT / 'doc/parity/legacy-import-writer.json'
-_spec = importlib.util.spec_from_file_location('legacy_import_review', Path(__file__).with_name('review-legacy-import.py'))
-_review = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_review)
-KNOWN_SAMPLES = _review.KNOWN_SAMPLES
 
 BASELINE_04 = 'exav-0.4'
 STABLE = ('exav-2.1.1.12', 'exav-2.1.1.12-buildings', 'exav-2.1.1.12-stadium')

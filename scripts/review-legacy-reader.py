@@ -17,21 +17,16 @@ the same world, which the C# test compares it with.
 """
 import argparse
 import hashlib
-import importlib.util
 import json
 from pathlib import Path
 import struct
 import sys
 
 import parity_nrbf
+from legacy_samples import KNOWN_SAMPLES, SOAP_SAMPLES
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT / 'doc/parity/legacy-import-reader.json'
-_spec = importlib.util.spec_from_file_location('legacy_import_review', Path(__file__).with_name('review-legacy-import.py'))
-_review = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_review)
-KNOWN_SAMPLES = _review.KNOWN_SAMPLES
-SOAP_SAMPLES = _review.SOAP_SAMPLES
 LIMITS = ('file_bytes', 'objects', 'records', 'string_bytes', 'total_string_bytes', 'members',
           'array_elements', 'total_array_elements', 'depth')
 

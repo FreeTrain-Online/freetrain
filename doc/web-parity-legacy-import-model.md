@@ -184,9 +184,6 @@ for the buildings sample, 55 ms and 27 MiB for the 0.4 city, and 56 ms and 42 Mi
 
 ```sh
 dotnet test tests/FreeTrain.Online.Tests -c Release --filter "FullyQualifiedName~LegacyWorldMapperTests"
-python3 scripts/review-legacy-import.py --check
-python3 scripts/review-legacy-import.py --source-root ../freetrain-exav-archive --check
-python3 -m unittest scripts/tests/test_legacy_import_review.py -v
 ```
 
 `LegacyWorldMapperTests` has 14 cases:

@@ -139,7 +139,6 @@ dotnet test FreeTrain.Online.slnx -c Release --no-restore -m:1 -p:UseSharedCompi
 DENO_JOBS=4 deno task --cwd web test
 deno task --cwd web build
 python3 -m unittest discover -s scripts/tests -p 'test_station*.py'
-python3 scripts/reconcile-station-delivery.py --check
 python3 scripts/review-stations.py --check
 python3 scripts/station-fixtures.py --check
 python3 scripts/review-stations.py --check --source-root /path/to/freetrain-exav-archive

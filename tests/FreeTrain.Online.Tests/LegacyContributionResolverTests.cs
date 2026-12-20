@@ -120,30 +120,13 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void BundledSuiteIsTheShippedCatalog()
+    public void ActiveBundledPluginsMatchTheHistoricalIndex()
     {
-        // Every active bundled contribution is indexed in LegacyIdentityIndex (with retired
-        // and owner-excluded plugins absent from the live catalog).
-        var bundled = BundledJson();
-        var excludedPlugins = bundled.GetProperty("excluded").EnumerateArray().Select(e => e.GetProperty("pluginId").GetString()!).ToHashSet(StringComparer.Ordinal);
-        var retiredPlugins = new HashSet<string>(StringComparer.Ordinal)
-        {
-            "foobarbazer.Mountain2",
-            "jp.co.tripod.chiname.financial.bank",
-            "jp.co.tripod.chiname.financial.stockmarket",
-            "jp.co.tripod.chiname.lib",
-            "jp.co.tripod.chiname.lib.generic",
-            "jp.co.tripod.chiname.lib.halfvoxel",
-            "org.kohsuke.freetrain.land.bulldoze",
-            "org.kohsuke.freetrain.music.a4mem",
-            "org.kohsuke.freetrain.tc.manual",
-            "org.kohsuke.freetrain.tools.dbgwnd",
-            "org.kohsuke.freetrain.tools.lvinspect",
-            "org.kohsuke.freetrain.tools.terrainloader",
-        };
+        // The historical index also identifies plugins retired from the current pack.
+        var activePlugins = PreparedContentCatalog.Bundled.PluginOrder.ToHashSet(StringComparer.Ordinal);
         var catalog = BundledEntries().Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
         var indexed = LegacyIdentityIndex.Shipped.ExplicitIds("bundled")
-            .Where(e => !excludedPlugins.Contains(e.Plugin.Directory) && !retiredPlugins.Contains(e.Plugin.Directory))
+            .Where(e => activePlugins.Contains(e.Plugin.Directory))
             .Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
         Assert.Equal(indexed.Order(StringComparer.Ordinal), catalog.Order(StringComparer.Ordinal));
         Assert.True(BaseOnly().TryGet(LegacyContributionResolver.DefaultBellId, out var bell));

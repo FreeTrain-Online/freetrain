@@ -178,22 +178,14 @@ fixtures in `tests/fixtures/legacy-reader/` stay as they are.
 
 ## Verification and reproduction
 
-```sh
-python3 scripts/review-legacy-import.py --check
-python3 scripts/review-legacy-import.py --source-root ../freetrain-exav-archive --check
-python3 -m unittest scripts/tests/test_legacy_import_review.py -v
-```
+The catalog-based checks for this record are [archived](../attic/tools/bundled-catalog-audits/).
 
-Without `--check`, the script refreshes the computed pin hashes (with
-`--source-root`), the contract digest and the measurement of every sample it finds.
-Samples are looked up at `tmp/000-001-sample-save/データ０１.ftgd`,
+The original audit measured samples at `tmp/000-001-sample-save/データ０１.ftgd`,
 `tmp/チョココロネB400x600x16.ftgd`, `tests/fixtures/legacy-samples/exav-2.1.1.12.ftgd` and
 `exav-2.1.1.12-buildings.ftgd` (the owner's ExAV 2.1.1.12 saves, added and committed
 16 December 2026) and `exav-2.1.1.12-stadium.ftgd` (17 December), identified by SHA-256,
 and skipped when absent. The two `tmp/` samples are third-party cities and stay untracked. The
 2.1.1.12 SOAP save of the same world, `exav-2.1.1.12.ftgt` beside it, has no Python reader. The P10-02 C# reader checks it against
 `test1.ftgd`.
-Contribution IDs are classified against `src/FreeTrain.Online.Content/bundled-v2.json`
-and the committed metadata-only review of `freetrain-online-plugins-nonfree`
-(`c8ec62e4…`), so no plugin checkout is needed. Bundled catalog changes do not break
-the check unless a sample ID's classification changes.
+The classification used the bundled catalog from the audit revision and the
+committed metadata-only review of `freetrain-online-plugins-nonfree` (`c8ec62e4…`).

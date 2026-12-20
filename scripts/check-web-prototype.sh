@@ -15,23 +15,16 @@ if (!installed || installed[1] !== minimum[1] || installed[2] !== minimum[2] || 
 python3 scripts/check-project-boundaries.py
 python3 scripts/review-stations.py --check
 python3 scripts/review-city.py --check
-python3 scripts/reconcile-station-delivery.py --check
-python3 scripts/reconcile-train-delivery.py --check
-python3 scripts/reconcile-city-delivery.py --check
 python3 scripts/review-economy.py --check
-python3 scripts/reconcile-economy-delivery.py --check
 python3 scripts/review-workflows.py --check
 python3 scripts/workflow-fixtures.py --check
-python3 scripts/reconcile-workflow-delivery.py --check
 python3 scripts/reconcile-localization.py --check
 python3 scripts/reconcile-p9-delivery.py --check
-python3 scripts/review-legacy-import.py --check
 python3 scripts/review-legacy-reader.py --check
 python3 scripts/review-legacy-writer.py --check
 python3 scripts/review-legacy-profiles.py --check
-python3 scripts/review-legacy-identity.py --check
 python3 scripts/export-legacy-fixtures.py --check
-python3 scripts/prepare-bundled-content.py --check
+deno task --cwd web check:content
 python3 -m unittest discover -s scripts/tests
 python3 scripts/relief-fixtures.py --check
 python3 scripts/coast-fixtures.py --check

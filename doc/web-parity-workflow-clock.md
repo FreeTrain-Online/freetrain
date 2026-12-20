@@ -16,8 +16,6 @@ The P9-04 section of the [delivery record](parity/workflow-delivery.json) is gen
 - re-derives the Fastest gate from the recorded [measurements](parity/clock-rate-results.json).
 
 ```sh
-python3 scripts/reconcile-workflow-delivery.py --check       # regenerate and compare
-python3 -m unittest scripts/tests/test_workflow_delivery.py   # 20 closure/corruption tests
 deno test -A --no-check web/tests/clock.test.ts              # drop-down = fixtures = record
 dotnet test tests/FreeTrain.Online.Tests --filter PlaybackRateTests
 ```

@@ -163,7 +163,6 @@ dotnet test FreeTrain.Online.slnx -c Release --no-build --no-restore
 deno task --cwd web test
 deno task --cwd web check
 python3 -m unittest discover -s scripts/tests
-python3 scripts/reconcile-city-delivery.py --check
 python3 scripts/review-city.py --check --source-root ../freetrain-exav-archive
 python3 scripts/city-fixtures.py --check
 python3 scripts/check-project-boundaries.py

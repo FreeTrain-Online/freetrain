@@ -496,7 +496,7 @@ static class EconomyCapacity
             scope = "P8-26 economy capacity on the EXAV-CITY fixture (medium) loaded with stadiums, bank instruments, stock holdings and subsidiaries; P11 owns performance acceptance",
             horizon = Text(horizon), slowestNominalClockMs = SlowestClockMs, seed = CityCapacity.Seed,
             dimensions = new { h = space.HorizontalSize, v = space.VerticalSize, z = space.Levels },
-            contentSha256 = Hash(File.ReadAllBytes("src/FreeTrain.Online.Content/bundled-v2.json")),
+            contentSha256 = PreparedContentCatalog.Bundled.CatalogHash,
             fixtureSha256 = Hash(acceptedBytes), preFillSha256 = Hash(preFill), filledSha256 = Hash(filled), finalSha256 = Hash(final),
             fixture = new { census = fixtureCensus, reopenMs }, preFill = preFillCensus, baseline = baseline.Report(),
             fill = new { stadiumLots = lots.Take(stadiumBudget * 2).Select(l => new { l.At, l.Reach }), placed, counterInstruments, burst, timings = fillTimings, rejected, census = filledCensus },

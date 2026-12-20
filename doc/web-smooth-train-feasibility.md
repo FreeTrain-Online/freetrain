@@ -32,8 +32,8 @@ results. Existing P5 gates retain their recorded status.
 
 The six bundled train declarations contain two fast, two medium, one slow and one
 superb formation. [RollingStockCatalog](../src/FreeTrain.Online.Content/RollingStockCatalog.cs)
-maps these to 2, 3, 4 and 1 game minutes per voxel respectively. These counts were
-read from the current [prepared catalog](../src/FreeTrain.Online.Content/bundled-v2.json).
+maps these to 2, 3, 4 and 1 game minutes per voxel respectively. These counts came
+from the prepared catalog at the time of the feasibility study.
 
 At the nominal current running rate:
 

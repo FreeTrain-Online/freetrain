@@ -336,8 +336,6 @@ pixels and static metadata hashes, and preserves the authoritative world.
 Reproduce:
 
 ```sh
-python3 scripts/prepare-bundled-content.py --check
-python3 scripts/prepare-bundled-content.py --source-root /path/to/freetrain-exav-archive --check
 python3 -m unittest discover -s scripts/tests
 deno task --cwd web test
 deno task --cwd web build

@@ -4,11 +4,11 @@
 
 **6 December 2026 — P8-27:** [Economy delivery reconciliation](web-parity-economy-delivery.md) supplies current runtime/content/control/translation bindings for P8. Earlier source-review status below is historical. P9/P10/P11 gates remain open; P8 acceptance is linked above.
 
-**1 December 2026 — P7-33:** [City delivery reconciliation](web-parity-city-delivery.md) supplies current runtime/content/control/translation bindings for P7. Earlier source-review status below is historical. P8/P9/P10/P11 gates remain open; integrated P7 acceptance is linked above.
+**1 December 2026 — P7-33:** The [archived city delivery audit](web-parity-city-delivery.md) records the runtime, content, control and translation bindings for the P7 delivery.
 
 **11 November 2026 — P6 integrated review:** [P6 acceptance](web-parity-p6-acceptance.md) closes bundled browser/portable station scope with controlled supply and explicit native/optional/performance qualifications. [P7/P8 consuming contracts](web-parity-p7-p8-station-handoff.md) preserve source listener asymmetry and transient effect/booking/statistics semantics. City/economy/import/full-city acceptance stays P7/P8/P10/P11. Earlier source-review statuses below remain historical.
 
-**11 November 2026 — P6-27:** [Station delivery reconciliation](web-parity-station-delivery.md) supplies current runtime/content/control/translation bindings. Earlier source-review status below is historical. P7/P8/P10/P11 gates remain open; integrated P6 acceptance is linked above.
+**11 November 2026 — P6-27:** The [archived station delivery audit](web-parity-station-delivery.md) records the runtime, content, control and translation bindings for the P6 delivery.
 
 # ExAV coverage, differences and delivery estimates
 

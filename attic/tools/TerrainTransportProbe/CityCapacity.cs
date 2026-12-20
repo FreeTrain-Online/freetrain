@@ -202,7 +202,7 @@ static class CityCapacity
             providers = initial.World.Stations!.Listeners.Length,
             stock = Stock.Binding, station = RailwayProfiles.Bundled.Stations!.Definitions.First(d => d.SizeX == 1 && d.SizeY == 1 && d.Height == 1).Reference,
             saveSha256 = Hash(bytes), railwaySha256 = Hash(railBytes), expectedSha256 = Hash(final),
-            contentSha256 = Hash(File.ReadAllBytes("src/FreeTrain.Online.Content/bundled-v2.json")),
+            contentSha256 = PreparedContentCatalog.Bundled.CatalogHash,
             saveBytes = bytes.Length, packetBytes = StateTransfer.Serialize(MixedWire.Snapshot(initial, 1)).Length,
             reopenMs, accepted, build, candidateMs, removalPreviewMs, editMs, ticks, days,
             callbacks = initial.Clock.Capture().Pending.Length, finalCallbacks = s.Clock.Capture().Pending.Length,

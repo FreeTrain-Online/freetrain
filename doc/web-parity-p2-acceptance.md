@@ -118,7 +118,6 @@ full-content performance targets.
 Reproduce with the existing Python/.NET/client/build commands, then:
 
 ```sh
-python3 scripts/prepare-bundled-content.py --check
 deno task --cwd web check:locales
 cd web
 deno run --cached-only -A npm:@playwright/test@1.64.1 test

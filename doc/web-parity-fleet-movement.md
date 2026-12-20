@@ -142,7 +142,6 @@ FREETRAIN_MOVING_FLEET_OUTPUT="$PWD/tmp/p5-08-moving-fleet.json" dotnet test tes
 python3 scripts/review-trains.py --source-root ../freetrain-exav-archive --check
 python3 scripts/train-fixtures.py --source-root ../freetrain-exav-archive --check
 python3 scripts/check-train-placement.py --source-root ../freetrain-exav-archive
-python3 scripts/review-stock-registration.py
 python3 scripts/check-railway-handoff.py
 python3 scripts/check-project-boundaries.py
 ```

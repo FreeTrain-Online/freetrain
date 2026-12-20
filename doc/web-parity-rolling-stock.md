@@ -161,9 +161,7 @@ Reproduction from the repository root:
 ```sh
 dotnet test tests/FreeTrain.Online.Tests --no-restore -m:1 -p:UseSharedCompilation=false --filter 'FullyQualifiedName~RollingStockTests|FullyQualifiedName~PreparedContentTests|FullyQualifiedName~TrainFixtureBoundaryTests|FullyQualifiedName~OptionalPluginTests|FullyQualifiedName~MixedWorldTests|FullyQualifiedName~MixedPersistenceTests'
 dotnet run --project tools/StockAdmissionProbe -c Release -p:UseSharedCompilation=false -p:BuildInParallel=false > tmp/p5-03-stock-admission-final.json
-python3 scripts/review-stock-registration.py --runtime-report tmp/p5-03-stock-admission-final.json
 python3 -m unittest discover -s scripts/tests -p 'test_stock_registration.py' -v
-python3 scripts/prepare-bundled-content.py --check
 ```
 
 From `web/`:

@@ -60,27 +60,19 @@ the [report specification](web-parity-legacy-import-report.md).
   resolver uses exact IDs, generated variants, the default departure bell
   and omission. See [RESOLVE-F01 and RESOLVE-F04](web-parity-legacy-import-resolution.md#findings).
 
-## Regenerate the identity index
+## Verify the identity index
 
-Update the pinned source metadata first. The generator reads the bundled
-catalog, the committed V2 review, the PluginsExtra ledger and the V1
-manifest inventory. It emits the index embedded in Persistence and the
-resolution evidence record. The index stores names, directories, authors,
+The [archived generator](../attic/tools/bundled-catalog-audits/) used the former
+bundled catalog, the committed V2 review, the PluginsExtra ledger and the V1
+manifest inventory to produce the index embedded in Persistence. The index stores names, directories, authors,
 suite membership, explicit IDs and GenericStructure parent recipes so the
 import report can identify even unavailable plugins. An unresolved ID with
 no index match appears as “unknown plugin” with its original ID.
 
 ```sh
-python3 scripts/review-legacy-identity.py
-python3 scripts/review-legacy-identity.py --check
 dotnet test tests/FreeTrain.Online.Tests -c Release --filter \
   'FullyQualifiedName~LegacyContributionResolverTests|FullyQualifiedName~LegacyImportReportTests|FullyQualifiedName~SaveRebindTests'
 ```
 
-Use `--v1-root /path/to/AdditionalPluginSet` when re-reading V1 manifests
-and `--source-root /path/to/freetrain-exav-archive` when checking the
-generator against the six archive trees. Without those roots the generator
-carries forward the corresponding committed rows and source pins. Review
-both generated outputs together, including changes to suite attribution,
-recipe bounds and sample outcomes. Keep source media in its own set. See
-the [index inputs and generated ID rules](web-parity-legacy-import-resolution.md#identity-index-d2).
+The [index inputs and generated ID rules](web-parity-legacy-import-resolution.md#identity-index-d2)
+record the provenance for the embedded index.

@@ -143,7 +143,6 @@ python3 -m unittest discover -s scripts/tests
 python3 scripts/review-trains.py --check
 python3 scripts/check-railway-handoff.py
 python3 scripts/check-project-boundaries.py
-python3 scripts/prepare-bundled-content.py --check
 dotnet test tests/FreeTrain.Online.Tests/FreeTrain.Online.Tests.csproj --no-restore --filter 'FullyQualifiedName~TrainFixtureBoundaryTests|FullyQualifiedName~PreparedContentTests|FullyQualifiedName~MixedPersistenceTests|FullyQualifiedName~ContractTests' -m:1 -nodeReuse:false -p:UseSharedCompilation=false
 ```
 

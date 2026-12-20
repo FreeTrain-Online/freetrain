@@ -59,8 +59,7 @@ correction is applied to data.
 
 ## Server and browser
 
-- **Catalog.** `src/FreeTrain.Online.Content/bundled-v2.json` and
-  `web/public/content/bundled-v2/catalog.json` stay byte-identical, with the new
+- **Catalog.** At P8-13, the checked-in and published catalogs matched byte for byte, with
   hash `dff35572…`. Worlds already name this catalog in `requiredPacks`, so P8-14's
   economy is pinned to its stock data with no separate save binding. (P8-17 adds the
   stadium's fixed-3d recipe; the hash is now `0d444d7e…`.)
@@ -115,8 +114,6 @@ source's tab. Trimming it for display is a P8-16 presentation choice.
 ## Verification and reproduction
 
 ```sh
-python3 scripts/prepare-bundled-content.py --check
-python3 scripts/prepare-bundled-content.py --source-root /path/to/freetrain-exav-archive --check
 python3 scripts/check-stock-market-content.py --check
 python3 scripts/check-stock-market-content.py --check --source-root /path/to/freetrain-exav-archive
 python3 -m unittest scripts/tests/test_stock_market_content.py

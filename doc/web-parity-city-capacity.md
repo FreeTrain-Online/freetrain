@@ -197,7 +197,6 @@ dotnet tools/TerrainTransportProbe/bin/Release/net10.0/TerrainTransportProbe.dll
   --city-capacity small tmp/p7-32-capacity/small     # about 1.5 min
 dotnet tools/TerrainTransportProbe/bin/Release/net10.0/TerrainTransportProbe.dll \
   --city-capacity medium tmp/p7-32-capacity/medium   # about 24 min
-python3 scripts/summarize-city-capacity.py --browser ''
 # Construction cost curves (single wave, two construction hours):
 dotnet tools/TerrainTransportProbe/bin/Release/net10.0/TerrainTransportProbe.dll \
   --city-construction-cost medium tmp/city-cost-medium 2

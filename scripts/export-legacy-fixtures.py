@@ -31,13 +31,13 @@ fixture regenerates to its committed bytes; the record matches.
 """
 import argparse
 import hashlib
-import importlib.util
 import json
 from pathlib import Path
 import sys
 
 import parity_nrbf_writer as codec
 import parity_nrbf_graph as graph
+from legacy_samples import KNOWN_SAMPLES
 from parity_nrbf_graph import (ArrayNode, Boxed, ClassNode, GraphError, Layout, StrNode, PRIMITIVE, STRING, OBJECT,
                                SYSTEM_CLASS, CLASS, PRIMITIVE_ARRAY)
 
@@ -51,10 +51,6 @@ BUILDINGS = 'tests/fixtures/legacy-samples/exav-2.1.1.12-buildings.ftgd'
 STADIUM = 'tests/fixtures/legacy-samples/exav-2.1.1.12-stadium.ftgd'
 SPECS = ('exav-2.1.1.12-synthetic-port', 'exav-2.1.1.12-synthetic-missing')
 
-_spec = importlib.util.spec_from_file_location('legacy_import_review', Path(__file__).with_name('review-legacy-import.py'))
-_review = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_review)
-KNOWN_SAMPLES = _review.KNOWN_SAMPLES
 SAMPLE_04 = next((sha, path) for sha, (label, path) in KNOWN_SAMPLES.items() if label == 'exav-0.4')
 
 

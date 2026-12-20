@@ -90,7 +90,7 @@
 
 **P7 integrated acceptance — 1 December:** [City acceptance](doc/web-parity-p7-acceptance.md) closes bundled browser/portable city scope: a legal mixed city grows from real producers, passenger feedback and source development rules, with every bundled family built or explicitly disposed. The [P8 handoff](doc/web-parity-p8-city-handoff.md) names the ownership/valuation, booking, station-score/settings and special-provider interfaces. P8 economy/stadium, P10 imports, native/optional fidelity and the P11 capacity findings (CITY-CAP-002/BUDGET, browser city capacity) remain open; Save11/protocol13 and limits are unchanged.
 
-**P7-33 city delivery audit — 1 December:** [City content, distribution and bilingual reconciliation](doc/web-parity-city-delivery.md) binds all 209 city declarations, 200 structure/ground/road recipes (2,417 frames, 18 corrected source crops), 16 operations and 215 source controls to current implementation and runtime witnesses. Clean amd64/arm64 images and local publish pass. Save11/protocol13 remain current; integrated P7 acceptance is linked above; P8 economy/stadium, native fidelity and P11 capacity findings remain open.
+**P7-33 city delivery audit — 1 December:** The [archived city delivery audit](doc/web-parity-city-delivery.md) records 209 city declarations, 200 structure, ground and road recipes, 16 operations and 215 source controls at delivery. The recorded amd64 and arm64 image checks and local publish passed.
 
 **P7-18 ricefields — 17 November:** [Ricefield authoring and calendar lifecycle](doc/web-parity-ricefields.md)
 adds both source styles to EN/JA Land and ground cover (`O`), exact rectangle
@@ -115,7 +115,7 @@ journal and heat buffers. Deploy the matching server and web build together.
 
 **P6 integrated acceptance — 11 November:** [Station/passenger acceptance](doc/web-parity-p6-acceptance.md) closes bundled browser/portable scope with controlled population supply. [P7/P8 handoff](doc/web-parity-p7-p8-station-handoff.md) specifies provider/listener/effect and booking/statistics consumers. Every bundled station definition now has EN/JA construction and exact reopen evidence. P7 city producers, P8 economy, P10 imports and native/optional/P11 performance gates remain open; Save10/protocol9 and limits are unchanged.
 
-**P6-27 delivery audit:** [Station content, distribution and bilingual reconciliation](doc/web-parity-station-delivery.md) binds all 99 declarations, 149 platform/passage/stair recipes, 12 operations and 78 source controls to current implementation and runtime witnesses. Save10/protocol9 remain current; real city supply, native fidelity and P11 performance gates remain open; integrated P6 acceptance is linked above.
+**P6-27 delivery audit:** The [archived station delivery audit](doc/web-parity-station-delivery.md) records 99 declarations, 149 platform, passage and stair selectors, 12 operations and 78 source controls at delivery.
 
 **P6-23 station information:** [Information, Station List and stop diagnosis](doc/web-parity-station-information.md) adds Game → Station list and live picked station/platform information in EN/JA. The sorted list retains stable IDs through renames, offers Move and properties, and updates today/yesterday boarding, alighting and train calls. Read-only authoritative queries distinguish demand from waiting and show source averages, host/stop-index problems, Pass, forwarding and zero supply. Existing station labels remain local; midnight and exact reopen retain the same state.
 

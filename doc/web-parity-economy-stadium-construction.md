@@ -110,8 +110,6 @@ deno task build && deno task test:browser:run stadium.spec.ts
 python3 -m unittest discover -s scripts/tests
 python3 scripts/economy-fixtures.py --check [--source-root <archive>]
 python3 scripts/review-economy.py --check [--source-root <archive>]
-python3 scripts/prepare-bundled-content.py --check [--source-root <archive>]
-python3 scripts/reconcile-city-delivery.py --check
 ```
 
 `StadiumConstructionTests` (8) drive production code on a 64 × 24 world with a real

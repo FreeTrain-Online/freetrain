@@ -51,8 +51,8 @@ public sealed class LegacyContributionCatalog
         return new(map);
     }
 
-    /// <summary>The entries of a prepared catalog (the bundled <c>bundled-v2.json</c> or an optional pack's
-    /// <c>catalog.json</c>): its contributions and factories, with the recipe of each GenericStructure.</summary>
+    /// <summary>Contributions and factories from a pack's prepared <c>catalog.json</c>,
+    /// including the recipe of each GenericStructure.</summary>
     public static IEnumerable<LegacyCatalogEntry> FromCatalog(string packId, JsonElement catalog)
     {
         foreach (var field in new[] { "contributions", "factories" })

@@ -26,8 +26,8 @@ LegacyIdentityIndex.Shipped.Name(id)   // "title (directory)", or "unknown plugi
 
 The [resolution record](parity/legacy-import-resolution.json) holds the tiers, the generated-ID
 rule with its source pins and profile evidence, the suites, their overlaps, the findings and
-the sample measurement. `scripts/review-legacy-identity.py --check` regenerates the index and
-the record. `LegacyContributionResolverTests` checks both against the resolver.
+the sample measurement. The [archived generator](../attic/tools/bundled-catalog-audits/)
+produced the index and record. `LegacyContributionResolverTests` checks both against the resolver.
 
 ## Tiers
 
@@ -53,7 +53,7 @@ structure contribution ID outside the contribution references. It is resolved in
 without the bell tier, and follows its structure (IMPORT-F08, RESOLVE-F06).
 
 **Catalog.** `LegacyContributionCatalog` is the set the server can provide. `FromCatalog` reads a
-prepared catalog (the bundled `bundled-v2.json` or an optional pack's `catalog.json`): every
+pack's prepared `catalog.json`: every
 contribution and factory, with the recipe of each GenericStructure. Two packs registering one ID
 is an error, as in `OptionalPluginRegistry`.
 
@@ -98,7 +98,7 @@ recipes, not expanded.
 
 | Suite | Source | Plugins | Explicit IDs | GenericStructure parents (children) |
 | --- | --- | --- | --- | --- |
-| `bundled` | `src/FreeTrain.Online.Content/bundled-v2.json`, with the owner-excluded declarations | 57 | 512 | 1 (1) |
+| `bundled` | The historical bundled catalog and its owner-excluded declarations | 57 | 512 | 1 (1) |
 | `v2` | the P0-08 review `doc/parity/exav-optional-review.json` (`c8ec62e4…`, package 2.1.0.10, 26 September 2012), the 450 selected manifests | 450 | 11,470 | 1,318 (23,273) |
 | `v1` | `AdditionalPluginSet` (6 August 2011), pinned by a file-set hash | 436 | 11,420 | 1,300 (23,238) |
 | `extra` | the historical PluginsExtra ledger (`6886a0fa…`) | 228 | 6,216 | 646 (6,610) |
@@ -163,14 +163,10 @@ crafted references.
 
 ```sh
 dotnet test tests/FreeTrain.Online.Tests -c Release --filter "FullyQualifiedName~LegacyContributionResolverTests"
-python3 scripts/review-legacy-identity.py --check
-python3 scripts/review-legacy-identity.py --check --v1-root ../AdditionalPluginSet --source-root ../freetrain-exav-archive
-python3 -m unittest scripts/tests/test_legacy_identity_review.py -v
 ```
 
-Without `--check`, the script rewrites the index and the record. Give `--v1-root` to re-read V1
-and `--source-root` to re-read the generator line in the six archive trees. Without them, the
-committed rows and pins are kept.
+The original generation used V1 manifests and source pins from six archive trees.
+The resolution record retains those provenance details.
 
 `LegacyContributionResolverTests` (17 cases) covers:
 

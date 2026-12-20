@@ -13,8 +13,6 @@ to a production destination and its witnesses, and joins each menu, toolbar and 
 entry to its literal P9-02 fixture text:
 
 ```sh
-python3 scripts/reconcile-workflow-delivery.py --check     # regenerate and compare
-python3 -m unittest scripts/tests/test_workflow_delivery.py # 12 closure/corruption tests
 python3 scripts/menu-icons.py --check                       # bank/securities icons
 deno test -A --no-check web/tests/menu-registry.test.ts    # production menu = record
 ```

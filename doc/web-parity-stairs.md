@@ -122,9 +122,7 @@ python3 -m unittest discover -s scripts/tests -p 'test_bundled_preparation.py'
 python3 -m unittest discover -s scripts/tests -p 'test_train_delivery.py'
 python3 scripts/station-fixtures.py --check --source-root /Users/dmark/dev/freetrain-exav-archive
 python3 scripts/review-stations.py --check --source-root /Users/dmark/dev/freetrain-exav-archive
-python3 scripts/reconcile-train-delivery.py --check
 dotnet run --project tools/StockAdmissionProbe -c Release --no-restore > tmp/p6-15-stock-admission.json
-python3 scripts/review-stock-registration.py --runtime-report tmp/p6-15-stock-admission.json
 python3 scripts/check-project-boundaries.py
 git diff --check
 ```

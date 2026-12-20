@@ -141,7 +141,6 @@ FREETRAIN_MIXED_NETWORK_OUTPUT="$PWD/tmp/p4-24-network.json" \
   --filter 'FullyQualifiedName~MixedContinuationTests|FullyQualifiedName~RailwayTopologyTests'
 python3 scripts/review-railway.py --check
 python3 scripts/railway-fixtures.py --check
-python3 scripts/review-railway-accessories.py --check
 python3 scripts/check-railway-handoff.py
 ```
 

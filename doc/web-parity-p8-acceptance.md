@@ -177,11 +177,9 @@ dotnet test FreeTrain.Online.slnx -c Release --no-build --no-restore
 deno task --cwd web test
 deno task --cwd web check
 python3 -m unittest discover -s scripts/tests
-python3 scripts/reconcile-economy-delivery.py --check
 python3 scripts/review-economy.py --check --source-root ../freetrain-exav-archive
 python3 scripts/economy-fixtures.py --check --source-root ../freetrain-exav-archive
 python3 scripts/reconcile-registered-contributions.py --check --source-root ../freetrain-exav-archive
-python3 scripts/economy-integrated-scenario.py --check
 python3 scripts/economy-bank-timers.py --check
 python3 scripts/check-project-boundaries.py
 git diff --check

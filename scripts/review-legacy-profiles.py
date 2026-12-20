@@ -34,16 +34,13 @@ import re
 import sys
 
 import parity_nrbf
+from legacy_samples import KNOWN_SAMPLES
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / 'src/FreeTrain.Online.Persistence/Legacy/legacy-profiles.json'
 RECORD = ROOT / 'doc/parity/legacy-import-profiles.json'
 REVISION = '883cf7d81cf49db25ff38cd3a25d0f140afe31a0'
 SUBTREE = 'trunk'
-_spec = importlib.util.spec_from_file_location('legacy_import_review', Path(__file__).with_name('review-legacy-import.py'))
-_review = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_review)
-KNOWN_SAMPLES = _review.KNOWN_SAMPLES
 
 STABLE = 'exav-2.1.1.12'
 # Profile → (FreeTrain.Core version rule, sample labels that measure it). D6 scope.

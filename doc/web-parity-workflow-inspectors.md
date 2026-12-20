@@ -24,8 +24,6 @@ The P9-12 section of the [delivery record](parity/workflow-delivery.json) is gen
 - records the five rows, six adaptations, two findings, one fix and the text dispositions.
 
 ```sh
-python3 scripts/reconcile-workflow-delivery.py --check       # regenerate and compare
-python3 -m unittest scripts/tests/test_workflow_delivery.py   # closure/corruption tests
 deno test -A --no-check web/tests/inspectors.test.ts         # menu targets, catalogs, wording, record
 ```
 

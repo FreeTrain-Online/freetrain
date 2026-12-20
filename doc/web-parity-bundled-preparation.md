@@ -44,7 +44,7 @@ Prepared definitions never silently replace that world's catalog.
 
 ## Conversion and registry behavior
 
-[Preparation](../scripts/prepare-bundled-content.py) validates all input hashes,
+The original Python preparation validated all input hashes,
 ordered declarations, dependency closure and topological order. Exact original
 contribution IDs, picture IDs and separate factory metadata are preserved.
 Generated `null-contrib-0:0` and the ten direction/reversal selections stay
@@ -125,7 +125,6 @@ python3 scripts/check-project-boundaries.py
 dotnet test FreeTrain.Online.slnx -c Release --no-restore --disable-build-servers -m:1
 deno task --cwd web test
 deno task --cwd web build
-python3 scripts/prepare-bundled-content.py --check --gallery tmp/p2-01-gallery
 docker build --platform linux/amd64 -f deploy/Dockerfile -t freetrain-online:p2-01 .
 python3 scripts/check-bundled-deployment.py --image freetrain-online:p2-01
 ```

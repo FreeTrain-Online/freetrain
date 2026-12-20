@@ -138,7 +138,6 @@ Reproduce from the repository root:
 dotnet test tests/FreeTrain.Online.Tests/FreeTrain.Online.Tests.csproj --no-restore --filter 'FullyQualifiedName~FleetPersistenceTests|FullyQualifiedName~FleetTests|FullyQualifiedName~MixedPersistenceTests|FullyQualifiedName~MixedContinuationTests|FullyQualifiedName~ContractTests|FullyQualifiedName~SaveRejectionTests|FullyQualifiedName~StateTransferTests|FullyQualifiedName~PersistenceTests|FullyQualifiedName~NetworkTests|FullyQualifiedName~StationaryConstructionTests|FullyQualifiedName~RollingStockTests' -m:1 -nodeReuse:false -p:UseSharedCompilation=false
 python3 scripts/review-trains.py --check
 python3 scripts/train-fixtures.py --check
-python3 scripts/review-stock-registration.py
 python3 scripts/check-railway-handoff.py
 python3 scripts/check-project-boundaries.py
 ```

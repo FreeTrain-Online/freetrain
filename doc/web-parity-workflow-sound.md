@@ -27,8 +27,6 @@ The P9-09 section of the [delivery record](parity/workflow-delivery.json) is gen
 
 ```sh
 python3 scripts/effect-sounds.py --check                     # served WAVs = pinned bytes
-python3 scripts/reconcile-workflow-delivery.py --check       # regenerate and compare
-python3 -m unittest scripts/tests/test_workflow_delivery.py   # closure/corruption tests
 deno test -A --no-check web/tests/sound-effects.test.ts      # limiter, triggers, switch, output
 ```
 

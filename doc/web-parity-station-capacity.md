@@ -120,7 +120,6 @@ deno task build
 deno test -A --no-check tests/station-state.test.ts tests/station-renderer.test.ts tests/station-information.test.ts tests/state-transfer.test.ts
 deno run -A npm:@playwright/test@1.64.1 test --config playwright.station-capacity.config.ts
 cd ..
-python3 scripts/summarize-station-capacity.py
 ```
 
 The Release probe CLI also accepts

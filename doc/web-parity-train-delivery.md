@@ -5,8 +5,8 @@ P5-29 reconciles delivered train gameplay with pinned ExAV
 canonical gameplay, content bytes or admission limits. P5-30 remains the integrated
 phase acceptance and P6 handoff.
 
-The reproducible [delivery inventory](parity/train-delivery.json), generated and
-checked by [reconcile-train-delivery.py](../scripts/reconcile-train-delivery.py),
+The [delivery inventory](parity/train-delivery.json), generated and
+checked by the [archived train-delivery audit](../attic/tools/bundled-catalog-audits/scripts/reconcile-train-delivery.py),
 accounts for all 34 P5 contributions, 18 operations, 638 source literals and 55
 catalog strings. It preserves original identities/hashes and joins each text to
 its delivered feature family and implementation/test paths. This supplements the
