@@ -4,25 +4,14 @@
   // track, a drop-down of the bundled tracks with the selected track's composer always below it; choosing from the
   // drop-down also chooses Choose track. A choice applies at once. The volume and the choice are kept in this
   // browser only (lib/bgm.ts). ファイルから選択 (user files) stays excluded.
-  import { onMount } from 'svelte';
   import { messages, type Locale } from './lib/localization.ts';
-  import { loadRenderCatalog, type RenderCatalog } from './lib/content-recipes.ts';
-  import { bundledMusic, musicCredit, musicTitle, type BundledMusic, type MusicMode, type MusicPreferences, type MusicState } from './lib/bgm.ts';
-  let { locale, preferences, status, available, packMusic, onchoose, onvolume, onretry }: {
+  import { musicCredit, musicTitle, type MusicEntry, type MusicMode, type MusicPreferences, type MusicState } from './lib/bgm.ts';
+  let { locale, preferences, status, available, tracks, catalogFailed, onretrycatalog, onchoose, onvolume, onretry }: {
     locale: Locale; preferences: MusicPreferences; status: MusicState; available: boolean;
-    packMusic: BundledMusic[];
+    tracks: MusicEntry[]; catalogFailed: boolean; onretrycatalog: () => void;
     onchoose: (mode: MusicMode, track: string) => void; onvolume: (value: number) => void; onretry: () => void;
   } = $props();
   const text = $derived(messages[locale]);
-  let catalog = $state<RenderCatalog>(), bundledTracks = $state<BundledMusic[]>([]), failed = $state(false);
-  const tracks = $derived([...bundledTracks, ...packMusic]);
-  let active = false;
-  function load() {
-    failed = false;
-    loadRenderCatalog().then(value => { if (active) { catalog = value; bundledTracks = bundledMusic(value); } })
-      .catch(() => { if (active) failed = true; });
-  }
-  onMount(() => { active = true; load(); return () => { active = false; }; });
   const volumePercent = $derived(Math.round(preferences.volume * 100));
   const selected = $derived(tracks.find(item => item.id === preferences.track));
 </script>
@@ -30,7 +19,7 @@
 <fieldset class="music-controls" data-testid="music-controls" disabled={!available}>
   <legend>{text.music}</legend>
   {#if !available}<p role="status" data-testid="music-unavailable">{text.musicUnavailable}</p>{/if}
-  {#if failed}<p role="status">{text.musicFailed}</p><button type="button" onclick={load}>{text.musicRetry}</button>{/if}
+  {#if catalogFailed}<p role="status">{text.musicFailed}</p><button type="button" onclick={onretrycatalog}>{text.musicRetry}</button>{/if}
   <div role="radiogroup" aria-label={text.music}>
     <label class="choice"><input type="radio" name="music-mode" value="none" data-testid="music-mode-none"
       checked={preferences.mode === 'none'} onchange={() => onchoose('none', preferences.track)}/>{text.musicNone}</label>
@@ -43,9 +32,9 @@
   <div class="track">
     <select aria-label={text.musicChooseTrack} data-testid="music-track" value={preferences.track} disabled={!tracks.length}
       onchange={e => onchoose('track', e.currentTarget.value)}>
-      {#each tracks as item (item.id)}<option value={item.id}>{catalog ? musicTitle(catalog, item, locale) : item.name}</option>{/each}
+      {#each tracks as item (item.id)}<option value={item.id}>{musicTitle(item, locale)}</option>{/each}
     </select>
-    {#if selected}<p class="composer" data-testid="music-composer">{text.musicComposer}: {musicCredit(selected, locale, catalog)}</p>{/if}
+    {#if selected}<p class="composer" data-testid="music-composer">{text.musicComposer}: {musicCredit(selected, locale)}</p>{/if}
   </div>
   <label class="field">{text.musicVolume} <output data-testid="music-volume-value">{volumePercent}%</output>
     <input type="range" min="0" max="100" step="5" value={volumePercent} aria-label={text.musicVolume}

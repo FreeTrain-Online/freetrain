@@ -279,9 +279,15 @@ A `picture` contribution names an image sheet:
 ### Sound files
 
 - `trainDepartureBell`: `<sound href="bell.wav"/>`, a PCM WAV file.
-- `bgm`: `<href>tune.mid</href>`. Browsers do not play MIDI. Ship an Opus
-  recording with the same base name (`tune.opus`). The MIDI file stays as the
-  source.
+- `bgm` uses `<href metadata="recordings.json">tune.opus</href>`. Both paths
+  are relative to the plugin directory. The JSON file must declare
+  `"sampleRate": 48000` and a `tracks` entry with the contribution's `id`,
+  the exact `recording` path, `periodFrames`, `marginFrames`, `bytes` and
+  `sha256`. Both sides of the loop have the same margin. See
+  [the bundled music plugin](../plugins/org.kohsuke.freetrain.music/plugin.xml)
+  for an example. Legacy MIDI entries are retained as source assets. To
+  enable playback, point the entry at its Opus recording and rebuild the
+  prepared pack.
 
 ### Contribution types
 
@@ -307,7 +313,7 @@ code is loaded and `codebase` is ignored.
 | `train` | Train formation for sale | `<composition>`, `<price>`, `<speed>`, `<fare>`, `<amenity>`. |
 | `colorMapTrainPicture` | Train livery template | |
 | `trainDepartureBell` | Departure bell | WAV. |
-| `bgm` | Background music | MIDI plus Opus. |
+| `bgm` | Background music | Ogg Opus with loop metadata. |
 | `specialStructure` | Terrace and similar | Built-in only for now. |
 
 These types belong to the core plugins. A third-party set that declares one

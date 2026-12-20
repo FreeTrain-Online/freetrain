@@ -24,7 +24,6 @@ public static class Deployment
         app.UseDefaultFiles();
         var contentTypes = new FileExtensionContentTypeProvider();
         contentTypes.Mappings[".sha256"] = "text/plain";
-        contentTypes.Mappings[".opus"] = "audio/ogg"; // BGM recordings (Ogg Opus); not in the default map, so they were 404
         app.UseStaticFiles(new StaticFileOptions
         {
             ContentTypeProvider = contentTypes,

@@ -14,7 +14,7 @@ Deno.test('prepared bundled catalog has exact digest, content key, and plugin/co
   assert(catalog.contributions.length === 457, `expected 457 contributions, got ${catalog.contributions.length}`);
 });
 
-Deno.test('prepared resources keep their hashes, native dimensions and retained MIDI inputs', async () => {
+Deno.test('prepared resources keep their hashes, native dimensions and Opus recordings', async () => {
   const ptr = bundledPointer();
   const prefix = `/api/content/${ptr.id}/${ptr.contentKey}/`;
   const catalog = bundledCatalog() as Record<string, any>;
@@ -35,6 +35,6 @@ Deno.test('prepared resources keep their hashes, native dimensions and retained 
       }
     }
   }
-  assert(catalog.assets.filter((a: { status: string }) => a.status === 'retained-midi').length === 3);
+  assert(catalog.assets.filter((a: { mediaType: string }) => a.mediaType === 'opus').length === 3);
   assert(catalog.pictures.length >= 158);
 });

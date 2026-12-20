@@ -31,7 +31,7 @@ Deno.test('base-only descriptor exposes no optional credits or catalog requests'
 });
 
 Deno.test('catalog failures report the exact pack and loading stage to the server',async()=>{
-  const mediaRoot=url.slice(0,-'catalog.json'.length),track={id:'song',pluginId:'music-plugin',url:mediaRoot+'song.opus',bytes:10,sha256:hex,sourceSha256:hex};
+  const mediaRoot=url.slice(0,-'catalog.json'.length),track={id:'song',pluginId:'music-plugin',url:mediaRoot+'song.opus',bytes:10,sha256:hex};
   const data=new TextEncoder().encode(JSON.stringify({...catalog,musicTracks:[track]}));
   const p={...await pack(),catalogHash:await sha256(data)},original=globalThis.fetch;
   let report:Record<string,unknown>|undefined;
@@ -45,7 +45,7 @@ Deno.test('catalog failures report the exact pack and loading stage to the serve
   try {
     let rejected=false;try{await loadEnabledContent(hex,new AbortController().signal);}catch{rejected=true;}
     assert(rejected&&report?.setHash===hex&&report.packId===p.id&&report.pluginId==='music-plugin'&&report.contributionId==='song'&&
-      report.stage==='music-validation'&&report.reason==='Invalid optional music recording');
+      report.stage==='music-validation'&&report.reason==='Invalid music recording');
   } finally {globalThis.fetch=original;}
 });
 
@@ -67,19 +67,20 @@ Deno.test('non-music catalog validation reports the owning plugin and contributi
   } finally {globalThis.fetch=original;}
 });
 
-Deno.test('optional music is admitted with its catalog and exact MIDI recording binding', async () => {
+Deno.test('optional music is admitted with its catalog and exact declared Opus asset', async () => {
   const mediaRoot = url.slice(0, -'catalog.json'.length);
-  const source = {url: mediaRoot + 'source.mid', bytes: 42, sha256: hex};
-  const recording = {id: 'song', pluginId: 'music', url: mediaRoot + 'song.opus', bytes: 200, sha256: hex,
-    sourceSha256: source.sha256, periodFrames: 48000, marginFrames: 4800};
+  const asset = {url: mediaRoot + 'song.opus', bytes: 200, sha256: hex};
+  const recording = {id: 'song', pluginId: 'music', ...asset, periodFrames: 48000, marginFrames: 4800};
   const contribution = {id: 'song', pluginId: 'music', type: 'bgm', sourcePath: 'plugins/music/plugin.xml',
-    declaration: {children: [{tag: 'name', text: 'Song'}, {tag: 'author', text: 'Author'}, {tag: 'href', text: 'source.mid'}]}};
-  for (const change of ['none', 'foreign', 'source'] as const) {
+    name: 'Song', author: 'Author', href: 'song.opus'};
+  for (const change of ['none', 'foreign', 'href', 'hash', 'missing'] as const) {
     const audio = {...recording};
     if (change === 'foreign') audio.url = '/api/content/foreign/' + hex + '/song.opus';
-    if (change === 'source') audio.sourceSha256 = 'b'.repeat(64);
-    const fixture = {...catalog, contributions: [contribution], musicTracks: [audio],
-      assets: [{path: 'plugins/music/source.mid', native: source}]};
+    if (change === 'hash') audio.sha256 = 'b'.repeat(64);
+    const fixture = {...catalog,
+      contributions: [{...contribution, href: change === 'href' ? 'different.opus' : contribution.href}],
+      musicTracks: change === 'missing' ? [] : [audio],
+      assets: [{path: 'plugins/music/song.opus', mediaType: 'opus', native: asset}]};
     const data = new TextEncoder().encode(JSON.stringify(fixture));
     const p = {...await pack(), catalogHash: await sha256(data)};
     const original = globalThis.fetch;

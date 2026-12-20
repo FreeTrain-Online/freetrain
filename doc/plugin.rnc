@@ -381,7 +381,7 @@ bgmContribution =
     contributionId,
     ( element name { text }
     & element author { text }?
-    & element href { nonEmptyText }
+    & element href { attribute metadata { nonEmptyText }?, nonEmptyText }
     )
   }
 

@@ -5,7 +5,7 @@ import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {
   ambientFadeSeconds, ambientIntervalMs, ambientMinimumRestMs, ambientPlaybackMinutes, bundledMusic, createMusicPlayer, defaultMusicPreferences,
-  loadMusicPreferences, loopRegion, musicCredit, musicGain, musicPreferencesKey, musicSampleRate, musicTitle, musicTracks,
+  loadMusicPreferences, loopRegion, musicCredit, musicGain, musicPreferencesKey, musicSampleRate, musicTitle,
   resolveMusicPreferences, saveMusicPreferences, type MusicState, type MusicTimers, type MusicTrack,
 } from '../src/lib/bgm.ts';
 import type { RenderCatalog } from '../src/lib/content-recipes.ts';
@@ -14,25 +14,26 @@ import en from '../src/locales/en/app.json' with { type: 'json' };
 import ja from '../src/locales/ja/app.json' with { type: 'json' };
 
 const catalog: RenderCatalog = bundledCatalog();
+const music = bundledMusic(catalog);
+const musicTracks = music.map(item => item.track);
 const [map, jutaku, toshi] = musicTracks;
+const tracks = () => musicTracks;
 
-Deno.test('the three bundled bgm contributions bind, in plugin order, to recordings of their exact MIDI files', () => {
-  const music = bundledMusic(catalog);
-  assert.deepEqual(music.map(m => [m.name, m.author, m.track.url]), [
-    ['Pioneering', 'Kouensya A', '/bgm/map.opus'],
-    ['New residential area', '915', '/bgm/S_JUTAKU.opus'],
-    ['City', '915', '/bgm/TOSHI.opus'],
+Deno.test('the three bundled bgm contributions bind in plugin order to their declared Opus files', () => {
+  assert.deepEqual(music.map(m => [m.name, m.author, m.track.url.split('/').at(-1)]), [
+    ['Pioneering', 'Kouensya A', 'map.opus'],
+    ['New residential area', '915', 'S_JUTAKU.opus'],
+    ['City', '915', 'TOSHI.opus'],
   ]);
-  assert.deepEqual(music.map(m => musicTitle(catalog, m, 'en')), ['Pioneering', 'New residential area', 'City']);
-  assert.deepEqual(music.map(m => musicTitle(catalog, m, 'ja')), ['開拓', '新興住宅地', '都市']);
-  assert.deepEqual(music.map(m => musicCredit(m, 'en-GB', catalog)), ['Kouensya A', '915', '915']);
-  assert.deepEqual(music.map(m => musicCredit(m, 'ja-JP', catalog)), ['後援者Ａさん', '915さん', '915さん']);
-  // A changed MIDI file no longer matches its recording, and the track is not offered.
+  assert.deepEqual(music.map(m => musicTitle(m, 'en')), ['Pioneering', 'New residential area', 'City']);
+  assert.deepEqual(music.map(m => musicTitle(m, 'ja')), ['開拓', '新興住宅地', '都市']);
+  assert.deepEqual(music.map(m => musicCredit(m, 'en-GB')), ['Kouensya A', '915', '915']);
+  assert.deepEqual(music.map(m => musicCredit(m, 'ja-JP')), ['後援者Ａさん', '915さん', '915さん']);
   const changed = structuredClone(catalog);
-  changed.assets!.find(a => a.path.endsWith('/TOSHI.mid'))!.native!.sha256 = 'f'.repeat(64);
-  assert.deepEqual(bundledMusic(changed).map(m => m.name), ['Pioneering', 'New residential area']);
+  changed.contributions!.find(c => c.id === toshi.id)!.href = 'map.opus';
+  assert.throws(() => bundledMusic(changed), /Unbound music recording/);
   const unbound = structuredClone(catalog); unbound.assets = [];
-  assert.deepEqual(bundledMusic(unbound), []);
+  assert.throws(() => bundledMusic(unbound), /Unbound music recording/);
 });
 
 Deno.test('loop regions are one ExAV loop period inside the wrap-around margins', () => {
@@ -55,8 +56,8 @@ Deno.test('music preferences are local, default to silence, migrate the track-on
   // The record before 15 December 2026: a track (Choose track) or null (None), and a volume.
   assert.deepEqual(resolveMusicPreferences({ track: jutaku.id, volume: 0.25 }), { mode: 'track', track: jutaku.id, volume: 0.25 });
   assert.deepEqual(resolveMusicPreferences({ track: null, volume: 0.4 }), { mode: 'none', track: map.id, volume: 0.4 });
-  assert.deepEqual(resolveMusicPreferences({ track: 'unknown', volume: 3 }), { mode: 'none', track: map.id, volume: 1 });
-  assert.deepEqual(resolveMusicPreferences({ mode: 'track', track: 'unknown' }), { mode: 'track', track: map.id, volume: 0.7 });
+  assert.deepEqual(resolveMusicPreferences({ track: 'unknown', volume: 3 }, musicTracks), { mode: 'none', track: map.id, volume: 1 });
+  assert.deepEqual(resolveMusicPreferences({ mode: 'track', track: 'unknown' }, musicTracks), { mode: 'track', track: map.id, volume: 0.7 });
   assert.deepEqual(resolveMusicPreferences({ mode: 'loud', track: 7, volume: Number.NaN }), defaultMusicPreferences);
   const store = new Map<string, string>();
   const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); } };
@@ -121,15 +122,15 @@ Deno.test('the player waits for a gesture, then loops the chosen track gaplessly
   const audio = fakeAudio(), states: MusicState[] = [], loads: string[] = [];
   let hidden = false;
   let created = 0;
-  const player = createMusicPlayer({ context: () => { created++; return audio.context; }, hidden: () => hidden, onstate: s => states.push(s),
+  const player = createMusicPlayer({ tracks, context: () => { created++; return audio.context; }, hidden: () => hidden, onstate: s => states.push(s),
     load: async (t: MusicTrack) => { loads.push(t.url); return new ArrayBuffer(8); } });
   // Silence never creates an audio context, even after a gesture.
   assert.equal(player.unlock(), true); assert.equal(created, 0); assert.equal(player.state, 'off');
   player.setVolume(0.5);
-  const later = createMusicPlayer({ context: () => audio.context, hidden: () => false, load: async () => new ArrayBuffer(8) });
+  const later = createMusicPlayer({ tracks, context: () => audio.context, hidden: () => false, load: async () => new ArrayBuffer(8) });
   later.choose('track', map.id); assert.equal(later.state, 'waiting'); later.dispose();
   player.choose('track', map.id); await settle();
-  assert.equal(player.state, 'playing'); assert.deepEqual(loads, ['/bgm/map.opus']);
+  assert.equal(player.state, 'playing'); assert.deepEqual(loads, [map.url]);
   const node = audio.sources[0];
   assert.deepEqual([node.loop, node.loopStart, node.loopEnd, node.offset], [true, 0.1, 24.1, 0.1]);
   assert.equal(audio.gain.gain.value, 0.25);
@@ -144,7 +145,7 @@ Deno.test('the player waits for a gesture, then loops the chosen track gaplessly
   assert.equal(node.stopped, true); assert.equal(audio.sources.length, 2); assert.equal(audio.sources[1].loopEnd, loopRegion(toshi).end);
   player.choose('none'); assert.equal(player.state, 'off'); assert.equal(audio.sources[1].stopped, true);
   player.choose('track', toshi.id); await settle();
-  assert.deepEqual(loads, ['/bgm/map.opus', '/bgm/TOSHI.opus', '/bgm/TOSHI.opus']);
+  assert.deepEqual(loads, [map.url, toshi.url, toshi.url]);
   player.dispose(); assert.equal(player.state, 'off'); assert.ok(audio.log.includes('close'));
   assert.equal(created, 1);
   assert.deepEqual(states.slice(0, 2), ['loading', 'playing']);
@@ -154,7 +155,7 @@ Deno.test('a newer choice cancels a pending load and a failed load can be retrie
   const audio = fakeAudio();
   let release!: () => void, fail = false;
   const aborted: string[] = [];
-  const player = createMusicPlayer({ context: () => audio.context, hidden: () => false,
+  const player = createMusicPlayer({ tracks, context: () => audio.context, hidden: () => false,
     load: (t: MusicTrack, signal: AbortSignal) => {
       signal.addEventListener('abort', () => aborted.push(t.url));
       if (fail) return Promise.reject(new Error('hash mismatch'));
@@ -164,7 +165,7 @@ Deno.test('a newer choice cancels a pending load and a failed load can be retrie
   player.choose('track', map.id); assert.equal(player.state, 'loading');
   player.choose('track', jutaku.id); await settle();
   release(); await settle();
-  assert.deepEqual(aborted, ['/bgm/map.opus']);
+  assert.deepEqual(aborted, [map.url]);
   assert.equal(audio.sources.length, 1, 'the cancelled track never starts');
   assert.equal(player.track, jutaku.id); assert.equal(player.state, 'playing');
   fail = true; player.choose('track', toshi.id); await settle();
@@ -179,7 +180,7 @@ Deno.test('without Web Audio the player stays off and offers nothing to unlock',
   try {
     // @ts-ignore: simulate a browser without Web Audio
     delete globalThis.AudioContext;
-    const player = createMusicPlayer({ hidden: () => false });
+    const player = createMusicPlayer({ tracks, hidden: () => false });
     assert.equal(player.available, false);
     player.choose('track', map.id); assert.equal(player.unlock(), false); assert.equal(player.state, 'waiting');
   } finally { if (saved) globalThis.AudioContext = saved; }
@@ -208,7 +209,7 @@ function fakeTimers() {
 Deno.test('Ambient loops one random piece for an integer number of minutes, finishes its loop and rests', async () => {
   const audio = fakeAudio(), clock = fakeTimers(), loads: string[] = [];
   const rolls = [0.99, 0.5, 0.5, 0, 0.5, 0.5, 0.5];
-  const player = createMusicPlayer({ context: () => audio.context, hidden: () => false, timers: clock.timers, random: () => rolls.shift() ?? 0,
+  const player = createMusicPlayer({ tracks, context: () => audio.context, hidden: () => false, timers: clock.timers, random: () => rolls.shift() ?? 0,
     load: async (t: MusicTrack) => { loads.push(t.url); return new ArrayBuffer(8); } });
   player.choose('ambient'); assert.equal(player.state, 'waiting', 'nothing before a gesture');
   player.unlock(); await settle();
@@ -233,7 +234,7 @@ Deno.test('Ambient loops one random piece for an integer number of minutes, fini
   clock.advance(clock.left()!); await settle();
   // 0.5 of the two pieces other than 開拓: 都市 again (pieces may recur, never back to back).
   assert.equal(player.track, toshi.id);
-  assert.deepEqual(loads, ['/bgm/TOSHI.opus', '/bgm/map.opus', '/bgm/TOSHI.opus']);
+  assert.deepEqual(loads, [toshi.url, map.url, toshi.url]);
   // A stop for another reason (choosing again) is not a piece ending.
   player.choose('track', jutaku.id); await settle();
   audio.sources[2].onended?.();
@@ -245,7 +246,7 @@ Deno.test('Ambient chooses two minutes at the lower bound, holds rest while hidd
   const audio = fakeAudio(), clock = fakeTimers();
   let hidden = false;
   const rolls = [0.99, 0, 0];
-  const player = createMusicPlayer({ context: () => audio.context, hidden: () => hidden, timers: clock.timers, random: () => rolls.shift() ?? 0,
+  const player = createMusicPlayer({ tracks, context: () => audio.context, hidden: () => hidden, timers: clock.timers, random: () => rolls.shift() ?? 0,
     load: async () => new ArrayBuffer(8) });
   player.unlock(); player.choose('ambient'); await settle();
   assert.equal(player.track, toshi.id);
@@ -271,7 +272,7 @@ Deno.test('Ambient chooses two minutes at the lower bound, holds rest while hidd
 Deno.test('Ambient can choose four minutes and finishes exactly at a loop boundary', async () => {
   const audio = fakeAudio(), clock = fakeTimers();
   const rolls = [0, 0.999, 0];
-  const player = createMusicPlayer({ context: () => audio.context, hidden: () => false, timers: clock.timers,
+  const player = createMusicPlayer({ tracks, context: () => audio.context, hidden: () => false, timers: clock.timers,
     random: () => rolls.shift() ?? 0, load: async () => new ArrayBuffer(8) });
   player.unlock(); player.choose('ambient'); await settle();
   assert.equal(player.track, map.id);

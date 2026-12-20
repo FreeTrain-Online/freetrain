@@ -19,8 +19,6 @@ RUN deno install --config web/deno.json --frozen
 COPY web/ web/
 COPY protocol/ protocol/
 COPY COPYING.txt ./
-# web/public/bgm/*.opus are symlinks into the stock music plugin.
-COPY plugins/org.kohsuke.freetrain.music/*.opus plugins/org.kohsuke.freetrain.music/
 COPY content/localization/ content/localization/
 COPY doc/notices/ doc/notices/
 COPY src/FreeTrain.Online.Content/reference-spatial.json src/FreeTrain.Online.Content/

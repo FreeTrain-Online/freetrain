@@ -3,12 +3,11 @@
 
 The bundled set now uses FluidR3 GM for map.mid, OPNA for S_JUTAKU.mid, and MuseScore
 General for TOSHI.mid. The MIDI files stay the source. The chosen SoundFont recordings
-are canonical in the plugin directory and linked from web/public/bgm/. The
+are declared in the plugin manifest and stored in the plugin directory. The
 OPNA renderer remains available for AdditionalPluginSet recordings.
 
   python3 scripts/render-bgm.py --check
-      Standard library only. Checks MIDI files, selected plugin recordings, served files,
-      provenance, browser links, and web/src/lib/bgm.ts pins.
+      Standard library only. Checks the plugin manifest, selected recordings and MIDI provenance.
 
   python3 scripts/render-bgm.py --render --libopnmidi PATH --additional-plugin-set DIR --output-dir DIR
       Render the AdditionalPluginSet OPNA tracks. Needs:
@@ -37,13 +36,12 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'plugins/org.kohsuke.freetrain.music/'
-OUT = ROOT / 'web/public/bgm'
 STOCK_PLUGIN = ROOT / SOURCE
 STOCK_SOUNDFONTS = STOCK_PLUGIN / 'soundfont-recordings.json'
-MODULE = ROOT / 'web/src/lib/bgm.ts'
 RENDERER = ROOT / 'scripts/bgm/render.cpp'
 
 LIBOPNMIDI_COMMIT = 'a3bfab259e8a1af61279015f25792e9b5ae911cc'
@@ -82,10 +80,6 @@ ADDITIONAL_TRACKS = (
       '09e524a9630c3ba8a9c567834ca58196ee251d3627df0c2ec50819b947ecd60d', 0, 480, 140620,
       '摩天楼'), 10166754),
 )
-PIN = re.compile(r"(?m)^  \{ id: '(?P<id>[^']+)', url: '(?P<url>[^']+)', bytes: (?P<bytes>\d+), sha256: '(?P<sha>[0-9a-f]{64})',"
-                 r" periodFrames: (?P<period>\d+), marginFrames: (?P<margin>\d+), sourceSha256: '(?P<src>[0-9a-f]{64})' \},$")
-
-
 def opus_name(midi):
     return midi.rsplit('.', 1)[0] + '.opus'
 
@@ -156,34 +150,7 @@ def midi_loop_timing(raw):
     return division, end_tick, (numerator * RATE + denominator // 2) // denominator
 
 
-def pins():
-    found = {m['id']: m for m in PIN.finditer(MODULE.read_text(encoding='utf-8'))}
-    if set(found) != {t[0] for t in TRACKS}:
-        raise SystemExit('bgm.ts does not pin exactly the three bundled tracks')
-    return found
-
-
 def check():
-    pinned = pins()
-    for cid, midi, size, digest, uspq, division, ticks, _ in TRACKS:
-        data = (ROOT / SOURCE / midi).read_bytes()
-        if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
-            raise SystemExit('Source MIDI changed: ' + SOURCE + midi)
-        pin = pinned[cid]
-        name = opus_name(midi)
-        if pin['url'] != '/bgm/' + name or pin['src'] != digest:
-            raise SystemExit(f'bgm.ts pins the wrong file or source for {midi}')
-        if int(pin['period']) != period_frames(uspq, division, ticks) or int(pin['margin']) != MARGIN:
-            raise SystemExit(f'bgm.ts loop frames drift for {midi}')
-        served = OUT / name
-        if not served.is_symlink() or served.resolve() != (STOCK_PLUGIN / name).resolve():
-            raise SystemExit('BGM browser path must link to the canonical recording: ' + name)
-        opus = served.read_bytes()
-        if len(opus) != int(pin['bytes']) or hashlib.sha256(opus).hexdigest() != pin['sha']:
-            raise SystemExit('BGM drift: ' + str((OUT / name).relative_to(ROOT)))
-        if opus[:4] != b'OggS' or b'OpusHead' not in opus[:64]:
-            raise SystemExit('Not Ogg Opus: ' + name)
-        print(f"{name}: {len(opus)} bytes sha256 {pin['sha']} period {pin['period']} frames, source {midi}")
     selected = json.loads(STOCK_SOUNDFONTS.read_text(encoding='utf-8'))
     expected_banks = {
         'map.mid': ('FluidR3_GM.sf2', '2ae766ab5c5deb6f7fffacd6316ec9f3699998cce821df3163e7b10a78a64066'),
@@ -196,19 +163,28 @@ def check():
             {row['source']: (row['bank'], row['bankSha256']) for row in selected['tracks']
              if row['source'] in expected_banks} != expected_banks):
         raise SystemExit('Bundled SoundFont provenance differs from the selected banks')
-    if {row['source'] for row in selected['tracks']} != {track[1] for track in TRACKS}:
-        raise SystemExit('Bundled recording provenance must cover all three tracks')
-    for row in selected['tracks']:
-        pin = pinned[row['id']]
-        recording = STOCK_PLUGIN / row['recording']
-        data = recording.read_bytes()
-        if (row['recording'] != opus_name(row['source']) or
-                row['sourceBytes'] != (STOCK_PLUGIN / row['source']).stat().st_size or
-                row['sourceSha256'] != pin['src'] or row['periodFrames'] != int(pin['period']) or
-                row['marginFrames'] != int(pin['margin']) or
+    manifest = ElementTree.parse(STOCK_PLUGIN / 'plugin.xml')
+    contributions = manifest.findall("./contribution[@type='bgm']")
+    hrefs = {contribution.attrib['id']: contribution.find('href') for contribution in contributions}
+    tracks = {row['id']: row for row in selected['tracks']}
+    if (len(contributions) != len(TRACKS) or len(selected['tracks']) != len(TRACKS) or
+            set(hrefs) != {track[0] for track in TRACKS} or set(tracks) != set(hrefs)):
+        raise SystemExit('The manifest and recording provenance must cover all three bundled tracks')
+    for cid, midi, size, digest, uspq, division, ticks, _ in TRACKS:
+        href = hrefs[cid]
+        row = tracks[cid]
+        if href is None or href.text != row['recording'] or href.get('metadata') != STOCK_SOUNDFONTS.name:
+            raise SystemExit('Plugin manifest differs from selected recording: ' + midi)
+        source = (STOCK_PLUGIN / midi).read_bytes()
+        if (row['source'] != midi or row['sourceBytes'] != size or row['sourceSha256'] != digest or
+                len(source) != size or hashlib.sha256(source).hexdigest() != digest):
+            raise SystemExit('Source MIDI drift: ' + midi)
+        data = (STOCK_PLUGIN / row['recording']).read_bytes()
+        if (row['periodFrames'] != period_frames(uspq, division, ticks) or row['marginFrames'] != MARGIN or
                 row['bytes'] != len(data) or row['sha256'] != hashlib.sha256(data).hexdigest() or
-                data != (OUT / row['recording']).read_bytes()):
+                data[:4] != b'OggS' or b'OpusHead' not in data[:64]):
             raise SystemExit('Bundled recording drift: ' + row['recording'])
+        print(f"{row['recording']}: {len(data)} bytes sha256 {row['sha256']} period {row['periodFrames']} frames, source {midi}")
         if row['source'] == 'S_JUTAKU.mid' and (
                 row['renderer'] != 'libOPNMIDI' or row['libopnmidiCommit'] != LIBOPNMIDI_COMMIT or
                 row['core'] != CORES['lle'][1] or row['chips'] != CHIPS or
@@ -239,7 +215,7 @@ def build(libopnmidi, work):
     return renderer
 
 
-def render_track(renderer, bank, core, work, track, source=ROOT / SOURCE, output=OUT, loop_frames=None):
+def render_track(renderer, bank, core, work, track, source, output, loop_frames):
     cid, midi, size, digest, uspq, division, ticks, _ = track
     wav = work / (midi + '.wav')
     env = {'USPQ': str(uspq), 'DIV': str(division), 'PATH': '/usr/bin:/bin'}
@@ -265,58 +241,6 @@ def render_track(renderer, bank, core, work, track, source=ROOT / SOURCE, output
             'bytes': len(data), 'sha': hashlib.sha256(data).hexdigest()}
 
 
-def write_pins(results):
-    text = MODULE.read_text(encoding='utf-8')
-    for r in results:
-        cid, midi, _, digest, *_ = r['track']
-        line = (f"  {{ id: '{cid}', url: '/bgm/{opus_name(midi)}', bytes: {r['bytes']}, sha256: '{r['sha']}',"
-                f" periodFrames: {r['period']}, marginFrames: {MARGIN}, sourceSha256: '{digest}' }},")
-        text, n = re.subn(rf"(?m)^  \{{ id: '{re.escape(cid)}'.*$", lambda _: line, text)
-        if n != 1:
-            raise SystemExit('Cannot rewrite the bgm.ts pin for ' + midi)
-    MODULE.write_text(text, encoding='utf-8')
-
-
-def write_notice(results, core, versions):
-    lines = ['FreeTrain Online background music (BGM)', '',
-             'Pre-rendered recordings of the three General MIDI compositions bundled with FreeTrain Ex AV',
-             'stable 2.1.1.12/V2 (Git 883cf7d81cf4, trunk/plugins/org.kohsuke.freetrain.music/), played as',
-             'seamless loops. Composers as declared in that plugin.xml:', '']
-    for r in results:
-        cid, midi, size, digest, uspq, division, ticks, note = r['track']
-        lines += [f"{opus_name(midi)}: {midi} ({size} bytes, SHA-256 {digest}), contribution {cid}",
-                  f"  {r['bytes']} bytes, SHA-256 {r['sha']}",
-                  f"  loop period {r['period']} frames at {RATE} Hz ({ticks} ticks); {note}",
-                  f"  loop region [{MARGIN}, {MARGIN + r['period']}) frames; source loudness {r['lufs']:.1f} LUFS,"
-                  f" gain {r['gain']:+.2f} dB, true peak {r['peak']:.1f} dBTP"]
-    lines += ['', 'Composers: 開拓 (map.mid) 後援者Ａさん; 新興住宅地 (S_JUTAKU.mid) and 都市 (TOSHI.mid) 915さん.',
-              'FreeTrain copyright 2002 Kohsuke Kawaguchi et al., LGPL 2.1 or later; see ../COPYING.txt and the',
-              'original source notices.', '',
-              'Rendering: libOPNMIDI (https://github.com/Wohlstand/libOPNMIDI) commit ' + LIBOPNMIDI_COMMIT + ',',
-              f'emulator {CORES[core][1]}, {CHIPS} chips, {RATE} Hz, through scripts/bgm/render.cpp. Drums are FM patches',
-              'from the bank; the YM2608 rhythm unit and its internal ROM are never used. No libOPNMIDI code or',
-              'bank data is included in the recordings or in this repository.',
-              f'Instrument bank: {BANK} (SHA-256 {BANK_SHA256}), recreating NEC\'s NECOPN.DRV General MIDI',
-              'driver for Windows 95/98 on the PC-98:', '',
-              '  MIT License', '  Copyright (c) 2026 Vitaliy Novichkov, 馬頭猫', '',
-              '  Permission is hereby granted, free of charge, to any person obtaining a copy of this software',
-              '  and associated documentation files (the "Software"), to deal in the Software without',
-              '  restriction, including without limitation the rights to use, copy, modify, merge, publish,',
-              '  distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the',
-              '  Software is furnished to do so, subject to the following conditions: The above copyright',
-              '  notice and this permission notice shall be included in all copies or substantial portions of',
-              '  the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR',
-              '  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A',
-              '  PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE',
-              '  LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR',
-              '  OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS',
-              '  IN THE SOFTWARE.', '',
-              f'Mastering: linear gain to {TARGET_LUFS} LUFS integrated, no compression or limiting. Encoding: Ogg Opus',
-              f'{OPUS_BITRATE}bit/s VBR with {MARGIN}-frame wrap-around margins ({versions}).',
-              'Reproduce: python3 scripts/render-bgm.py --render --libopnmidi PATH   Check: python3 scripts/render-bgm.py --check']
-    (OUT / 'NOTICE.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
-
-
 def render(args):
     if not args.additional_plugin_set:
         raise SystemExit('Bundled SoundFont selections are committed in the music plugin; '
@@ -333,11 +257,10 @@ def render(args):
             raise SystemExit('Missing tool: ' + tool)
     work = Path(args.work) if args.work else Path(tempfile.mkdtemp(prefix='freetrain-bgm-'))
     work.mkdir(parents=True, exist_ok=True)
-    additional = args.additional_plugin_set
-    source = additional.resolve() / ADDITIONAL_PLUGIN if additional else ROOT / SOURCE
-    output = args.output_dir.resolve() if additional else OUT
-    tracks = ADDITIONAL_TRACKS if additional else [(track, None) for track in TRACKS]
-    if additional and output.is_relative_to(ROOT):
+    source = args.additional_plugin_set.resolve() / ADDITIONAL_PLUGIN
+    output = args.output_dir.resolve()
+    tracks = ADDITIONAL_TRACKS
+    if output.is_relative_to(ROOT):
         raise SystemExit('AdditionalPluginSet audio output must be outside the FreeTrain repository')
     for (_, midi, size, digest, _, division, ticks, _), loop_frames in tracks:
         raw = (source / midi).read_bytes()
@@ -353,25 +276,19 @@ def render(args):
         results = list(pool.map(lambda item: render_track(renderer, bank, args.core, work, item[0],
                                                         source, output, item[1]), tracks))
     versions = run('ffmpeg', '-version').stdout.splitlines()[0]
-    if additional:
-        provenance = dict(libopnmidiCommit=commit, core=CORES[args.core][1], bank=BANK, bankSha256=BANK_SHA256,
-                          chips=CHIPS, sampleRate=RATE, tailSeconds=TAIL_S, opusBitrate=OPUS_BITRATE,
-                          targetLufs=TARGET_LUFS, ffmpeg=versions.split(' Copyright')[0], tracks=[])
-        for result in results:
-            identity, midi, size, digest, _, division, ticks, title = result['track']
-            provenance['tracks'].append(dict(id=identity, name=title, author='haru', source=midi, sourceBytes=size,
-                sourceSha256=digest, endOfTrackTicks=ticks, ticksPerQuarter=division, recording=opus_name(midi),
-                periodFrames=result['period'], marginFrames=MARGIN, sha256=result['sha'], bytes=result['bytes'],
-                renderLog=result['log'], gainDb=round(result['gain'], 2), truePeakDb=result['peak']))
-        (output / 'opna-recordings.json').write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + '\n',
-                                                    encoding='utf-8')
-    else:
-        write_pins(results)
-        write_notice(results, args.core, versions.split(' Copyright')[0])
+    provenance = dict(libopnmidiCommit=commit, core=CORES[args.core][1], bank=BANK, bankSha256=BANK_SHA256,
+                      chips=CHIPS, sampleRate=RATE, tailSeconds=TAIL_S, opusBitrate=OPUS_BITRATE,
+                      targetLufs=TARGET_LUFS, ffmpeg=versions.split(' Copyright')[0], tracks=[])
+    for result in results:
+        identity, midi, size, digest, _, division, ticks, title = result['track']
+        provenance['tracks'].append(dict(id=identity, name=title, author='haru', source=midi, sourceBytes=size,
+            sourceSha256=digest, endOfTrackTicks=ticks, ticksPerQuarter=division, recording=opus_name(midi),
+            periodFrames=result['period'], marginFrames=MARGIN, sha256=result['sha'], bytes=result['bytes'],
+            renderLog=result['log'], gainDb=round(result['gain'], 2), truePeakDb=result['peak']))
+    (output / 'opna-recordings.json').write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + '\n',
+                                                encoding='utf-8')
     for r in results:
         print(f"{opus_name(r['track'][1])}: {r['log']}\n  {r['bytes']} bytes sha256 {r['sha']}")
-    if not additional:
-        check()
 
 
 def main(argv):

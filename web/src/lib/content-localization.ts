@@ -12,7 +12,7 @@ export function localizedPluginField(catalog: Pick<RenderCatalog,'localizations'
   return entry?.source === original && entry.text.trim() ? entry.text : original;
 }
 
-export function contentText(catalog: RenderCatalog, target: {pluginId:string;id:string},
+export function contentText(catalog: Pick<RenderCatalog,'localizations'|'packId'|'source'>, target: {pluginId:string;id:string},
   field: string, original: string, locale: string): string {
   return localizedPluginField(catalog, target.pluginId, `${target.id}/${field}`, original, locale);
 }

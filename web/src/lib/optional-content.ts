@@ -1,7 +1,7 @@
 import { IncompatibleWorldError } from './world-identity.ts';
 import { matchLocale } from './locale-matching.ts';
 import { PluginContentError, sha256, validateCatalog, type RenderCatalog } from './content-recipes.ts';
-import { optionalMusic, type BundledMusic } from './bgm.ts';
+import { catalogMusic, type MusicEntry } from './bgm.ts';
 
 export interface PluginCredit { button: string; title: string; text: string }
 export interface PluginPack {
@@ -10,7 +10,7 @@ export interface PluginPack {
   credits: { defaultLocale: string; locales: Record<string,PluginCredit> };
   notices: { path: string; url: string; sha256: string }[];
 }
-export interface EnabledContent { setHash: string; packs: PluginPack[]; music: BundledMusic[] }
+export interface EnabledContent { setHash: string; packs: PluginPack[]; music: MusicEntry[] }
 export const creditFor = (pack: PluginPack, locale: string): PluginCredit => pack.credits.locales[matchLocale(locale,Object.keys(pack.credits.locales)) ?? pack.credits.defaultLocale];
 
 type ContentLoadStage = 'index-fetch'|'index-parse'|'index-validation'|'descriptor-validation'|'catalog-fetch'|'catalog-hash'|'catalog-parse'|'catalog-validation'|'notice-validation'|'music-validation';
@@ -66,7 +66,7 @@ export async function loadEnabledContent(expectedHash: string, signal: AbortSign
         throw new PluginContentError('Invalid plugin notice',plugin?.id);
       }
       packStage='music-validation';
-      return optionalMusic(catalog, pack.catalogUrl.slice(0, -'catalog.json'.length));
+      return catalogMusic(catalog, pack.catalogUrl.slice(0, -'catalog.json'.length));
     } catch(error) {
       reportContentLoadFailure(expectedHash,typeof pack.id==='string'?pack.id:undefined,packStage,error);throw error;
     }

@@ -68,7 +68,8 @@
   import ErrorDetails from './ErrorDetails.svelte';
   import MessageSettings from './MessageSettings.svelte';
   import { createEffectTriggers, createWebAudioOutput, effectGain, loadSoundPreferences, saveSoundPreferences } from './lib/sound-effects.ts';
-  import { createMusicPlayer, loadMusicPreferences, musicTracks, resolveMusicPreferences, saveMusicPreferences, type BundledMusic, type MusicMode, type MusicState } from './lib/bgm.ts';
+  import { bundledCatalog } from './lib/bundled-catalog.ts';
+  import { bundledMusic, createMusicPlayer, loadMusicPreferences, resolveMusicPreferences, saveMusicPreferences, type MusicEntry, type MusicMode, type MusicState } from './lib/bgm.ts';
   import { dismissMessage, emptyMessages, errorDetails, errorReport, isRejection, loadMessagePreferences, clearAnnouncement, postMessage, repeatsLatest, saveMessagePreferences, tickerLine, visibleBoxes, type Message, type MessageInput, type MessageState } from './lib/messages.ts';
   import { buildIdentity, saveFormatVersion } from './lib/app-identity.ts';
   import type { Locale, Messages } from './lib/localization.ts';
@@ -105,12 +106,31 @@
   // independent of the sound-effect switch. Remembered music starts at the first click or key press and plays
   // only while the game view is live and the tab visible (lib/bgm.ts).
   let musicState = $state<MusicState>('off');
-  let packMusic = $state.raw<BundledMusic[]>([]);
-  const availableMusic = () => [...musicTracks, ...packMusic.map(item => item.track)];
+  let baseMusic = $state.raw<MusicEntry[]>([]), packMusic = $state.raw<MusicEntry[]>([]);
+  let musicCatalogFailed = $state(false);
+  let baseMusicLoaded = false, packMusicLoaded = false, disposed = false;
+  const musicEntries = $derived([...baseMusic, ...packMusic]);
+  const availableMusic = () => musicEntries.map(item => item.track);
   const music = createMusicPlayer({ tracks: availableMusic, onstate: value => { musicState = value; } });
-  const storedMusic = loadMusicPreferences(undefined, null);
+  const storedMusic = loadMusicPreferences();
   let musicPreferences = $state(storedMusic);
-  music.setVolume(storedMusic.volume); music.choose(storedMusic.mode, storedMusic.track);
+  music.setVolume(storedMusic.volume);
+  function syncMusic() {
+    const tracks = availableMusic();
+    const preferences = resolveMusicPreferences(musicPreferences, baseMusicLoaded && packMusicLoaded ? tracks : null);
+    if (preferences.track !== musicPreferences.track) musicPreferences = preferences;
+    music.choose(preferences.mode, preferences.track);
+  }
+  async function loadBaseMusic() {
+    musicCatalogFailed = false;
+    try {
+      const entries = bundledMusic(await bundledCatalog());
+      if (disposed) return;
+      baseMusic = entries;
+      baseMusicLoaded = true;
+      syncMusic();
+    } catch { if (!disposed) musicCatalogFailed = true; }
+  }
   $effect(() => { recordPreferenceWrite('music', 'sound', saveMusicPreferences($state.snapshot(musicPreferences))); });
   function chooseMusic(mode: MusicMode, track: string) { musicPreferences = { ...musicPreferences, mode, track }; music.choose(mode, track); music.unlock(); }
   function setMusicVolume(volume: number) { musicPreferences = { ...musicPreferences, volume }; music.setVolume(volume); }
@@ -134,11 +154,10 @@
     enabledPacks = content.packs;
     enabledContentHash = content.setHash;
     packMusic = content.music;
-    const preferences = resolveMusicPreferences(musicPreferences, availableMusic());
-    if (preferences.track !== musicPreferences.track) musicPreferences = preferences;
-    music.choose(preferences.mode, preferences.track);
+    packMusicLoaded = true;
+    syncMusic();
   }), initialLocale());
-  const dispose = () => { model.dispose(); audio.dispose(); effects.reset(); effectOutput.dispose(); music.dispose(); };
+  const dispose = () => { disposed = true; model.dispose(); audio.dispose(); effects.reset(); effectOutput.dispose(); music.dispose(); };
   // The model publishes replacement states containing validated immutable reads.
   // Preserve their identity for validation and incremental rendering caches.
   let view = $state.raw(model.state);
@@ -618,6 +637,7 @@
   function uiFocus(event: FocusEvent) { if (!(event.target instanceof HTMLCanvasElement)) map?.suspendInput(); }
   $effect(() => { if (live) { void tick().then(() => map?.focusMap()); } });
   onMount(() => {
+    void loadBaseMusic();
     const stopObservation = installTestObservation(() => ({ connection: model.state.connection, state: model.state.read }));
     // Every command result and connection failure is one message, read synchronously so none is lost.
     const unsubscribe = model.subscribe(next => {
@@ -862,7 +882,8 @@
           <TrainColorControls {model} {view} bind:draft={colorDraft}/>
         {:else if panel === 'sound'}
           {#if preferenceWriteFailed('sound')}<p role="alert" data-testid="preferences-save-failed">{text.preferencesSaveFailed}</p>{/if}
-          <MusicControls locale={view.locale} preferences={musicPreferences} status={musicState} available={music.available} {packMusic}
+          <MusicControls locale={view.locale} preferences={musicPreferences} status={musicState} available={music.available}
+            tracks={musicEntries} catalogFailed={musicCatalogFailed} onretrycatalog={loadBaseMusic}
             onchoose={chooseMusic} onvolume={setMusicVolume} onretry={() => { music.unlock(); music.retry(); }}/>
           <SoundEffectControls locale={view.locale} preferences={soundPreferences} available={soundAvailable}
             onswitch={setSoundEffects} onvolume={setSoundVolume}/>

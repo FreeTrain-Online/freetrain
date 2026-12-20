@@ -26,24 +26,14 @@ import { PluginContentError, sha256, type RenderCatalog } from './content-recipe
 import { failureReason, MediaLoadError, missingAssets } from './missing-assets.ts';
 import { bundledPackId } from './object-provenance.ts';
 import { contentText } from './content-localization.ts';
-import { matchLocale } from './locale-matching.ts';
 
 export interface MusicTrack {
   id: string; url: string; bytes: number; sha256: string;
   packId?: string;
   /** One loop period and the wrap-around margin on each side, in frames at musicSampleRate. */
   periodFrames: number; marginFrames: number;
-  /** SHA-256 of the source MIDI file the recording was rendered from. */
-  sourceSha256: string;
 }
 export const musicSampleRate = 48000;
-// scripts/render-bgm.py --check pins these lines and verifies the selected plugin recordings.
-export const musicTracks: readonly MusicTrack[] = [
-  { id: '{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}', url: '/bgm/map.opus', bytes: 330558, sha256: '07114fac49558eae6fe9c07d782e0d976173923afffb495a98dfce8dbde592a5', periodFrames: 1152000, marginFrames: 4800, sourceSha256: 'ec8835dc1ca6d561f3089bff3399ebd448db48a96d190ffe066e6faf76217fd3' },
-  { id: '{32A3B9EB-8E86-4F4A-A314-891115B97A9F}', url: '/bgm/S_JUTAKU.opus', bytes: 1817470, sha256: '0d15d703f004ed003f1f02da183980c923e2e1a4474a810e0e3a0939d784ed48', periodFrames: 5600004, marginFrames: 4800, sourceSha256: '4b242a0cbebcd84090e60045559b9b12c00b9b5545bb41cd54a01816713e8b09' },
-  { id: '{4435A2E7-8B1D-4342-BA93-F2750EF48C41}', url: '/bgm/TOSHI.opus', bytes: 1391517, sha256: '18c34435d2337a68b874ad1803962af19c7403f0b6d5a3d21d90307529750736', periodFrames: 5650005, marginFrames: 4800, sourceSha256: '918260dcf41baf840b159730207a7f89b03371e71cbc3a230f8e875f437f2002' },
-];
-
 /** Loop region in seconds; Web Audio converts it at the context's own rate. */
 export function loopRegion(track: MusicTrack): { start: number; end: number } {
   return { start: track.marginFrames / musicSampleRate, end: (track.marginFrames + track.periodFrames) / musicSampleRate };
@@ -55,17 +45,17 @@ export const musicModes: readonly MusicMode[] = ['none', 'ambient', 'track'];
 /** `track` is the Choose track selection, remembered while another mode is chosen. */
 export interface MusicPreferences { mode: MusicMode; track: string; volume: number }
 export const musicPreferencesKey = 'freetrain-online.music.v1';
-export const defaultMusicPreferences: MusicPreferences = { mode: 'none', track: musicTracks[0].id, volume: 0.7 };
-export function resolveMusicPreferences(value: unknown, tracks: readonly MusicTrack[] | null = musicTracks): MusicPreferences {
+export const defaultMusicPreferences: MusicPreferences = { mode: 'none', track: '{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}', volume: 0.7 };
+export function resolveMusicPreferences(value: unknown, tracks: readonly MusicTrack[] | null = null): MusicPreferences {
   const v = (value && typeof value === 'object' ? value : {}) as Partial<Record<keyof MusicPreferences, unknown>>;
   const known = typeof v.track === 'string' && v.track.trim() && (tracks === null || tracks.some(t => t.id === v.track)) ? v.track : undefined;
   // Before 15 December 2026 the record held only a track (null for silence) and a volume.
   const mode = musicModes.includes(v.mode as MusicMode) ? v.mode as MusicMode : known ? 'track' : 'none';
   const volume = typeof v.volume === 'number' && Number.isFinite(v.volume) ? Math.min(1, Math.max(0, v.volume)) : defaultMusicPreferences.volume;
-  return { mode, track: known ?? defaultMusicPreferences.track, volume };
+  return { mode, track: known ?? tracks?.[0]?.id ?? defaultMusicPreferences.track, volume };
 }
 export function loadMusicPreferences(storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage,
-  tracks: readonly MusicTrack[] | null = musicTracks): MusicPreferences {
+  tracks: readonly MusicTrack[] | null = null): MusicPreferences {
   try { return resolveMusicPreferences(JSON.parse(storage?.getItem(musicPreferencesKey) ?? 'null'), tracks); } catch { return { ...defaultMusicPreferences }; }
 }
 export function saveMusicPreferences(value: MusicPreferences, storage: Pick<Storage, 'setItem'> | undefined = globalThis.localStorage): boolean {
@@ -74,54 +64,60 @@ export function saveMusicPreferences(value: MusicPreferences, storage: Pick<Stor
 /** Slider position to gain: a squared curve so the lower half of the slider stays usable. */
 export const musicGain = (volume: number) => volume * volume;
 
-export interface BundledMusic { id: string; pluginId: string; name: string; author: string; track: MusicTrack }
-/** The catalog's bgm contributions in plugin order, each bound to its recording only when the recording
- * was rendered from exactly the prepared MIDI file; anything else is not offered. */
-export function bundledMusic(catalog: RenderCatalog): BundledMusic[] {
-  return catalogMusic(catalog, musicTracks);
+export interface MusicEntry {
+  id: string; pluginId: string; name: string; author: string; track: MusicTrack;
+  localization: Pick<RenderCatalog, 'packId' | 'source' | 'localizations'>;
 }
-export function optionalMusic(catalog: RenderCatalog, mediaRoot: string): BundledMusic[] {
-  const tracks = catalog.musicTracks ?? [];
-  const ids = new Set<string>();
-  for (const track of tracks) {
-    if (typeof track.id !== 'string' || ids.has(track.id) || !track.url.startsWith(mediaRoot) || !track.url.endsWith('.opus') ||
+
+export function bundledMusic(catalog: RenderCatalog): MusicEntry[] {
+  return catalogMusic(catalog, `/api/content/${bundledPackId}/${catalog.contentKey}/`);
+}
+
+export function catalogMusic(catalog: RenderCatalog, mediaRoot: string): MusicEntry[] {
+  const tracks = new Map<string, NonNullable<RenderCatalog['musicTracks']>[number]>();
+  for (const track of catalog.musicTracks ?? []) {
+    if (typeof track.id !== 'string' || tracks.has(track.id) || typeof track.url !== 'string' ||
+      !track.url.startsWith(mediaRoot) || !/\.opus$/i.test(track.url) ||
       /[?#%\\]|(^|\/)\.\.?($|\/)/.test(track.url) || !/^[0-9a-f]{64}$/.test(track.sha256) ||
       !Number.isSafeInteger(track.bytes) || track.bytes <= 0 ||
       !Number.isSafeInteger(track.periodFrames) || !Number.isSafeInteger(track.marginFrames) ||
       track.marginFrames <= 0 || track.periodFrames <= track.marginFrames ||
       track.periodFrames + 2 * track.marginFrames > 2147483647)
-      throw new PluginContentError('Invalid optional music recording',
-        typeof track.pluginId==='string'?track.pluginId:undefined,typeof track.id==='string'?track.id:undefined);
-    ids.add(track.id);
+      throw new PluginContentError('Invalid music recording', track.pluginId, track.id);
+    tracks.set(track.id, track);
   }
-  const songs = catalogMusic(catalog, tracks.map(track => ({ ...track, packId: catalog.packId })));
-  if (songs.length !== tracks.length) {
-    const ids=new Set(songs.map(song=>song.id)),track=tracks.find(item=>!ids.has(item.id));
-    throw new PluginContentError('Unbound optional music recording',track?.pluginId,track?.id);
+
+  const assets = new Map(catalog.assets?.filter(asset => asset.mediaType === 'opus').map(asset => [asset.path, asset.native]));
+  const songs: MusicEntry[] = [];
+  for (const contribution of catalog.contributions ?? []) {
+    const { id, pluginId, href, sourcePath } = contribution;
+    if (contribution.type !== 'bgm' || !href || !/\.opus$/i.test(href)) continue;
+    const track = tracks.get(id);
+    const path = sourcePath.slice(0, sourcePath.lastIndexOf('/') + 1) + href;
+    const asset = assets.get(path);
+    if (!track || track.pluginId !== pluginId || asset?.url !== track.url ||
+      asset.sha256 !== track.sha256 || asset.bytes !== track.bytes)
+      throw new PluginContentError('Unbound music recording', pluginId, id);
+
+    tracks.delete(id);
+    const { packId, source } = catalog;
+    const block = catalog.localizations?.[pluginId];
+    songs.push({
+      id, pluginId, name: contribution.name ?? id, author: contribution.author ?? '',
+      track: { ...track, packId },
+      localization: { packId, source, localizations: block ? { [pluginId]: block } : undefined },
+    });
   }
+  for (const track of tracks.values())
+    throw new PluginContentError('Unbound music recording', track.pluginId, track.id);
   return songs;
 }
-function catalogMusic(catalog: RenderCatalog, tracks: readonly MusicTrack[]): BundledMusic[] {
-  return (catalog.contributions ?? []).filter(c => c.type === 'bgm').flatMap(c => {
-    const children = c.declaration?.children;
-    const href = (c.href ?? children?.find(n => n.tag === 'href')?.text)?.trim();
-    const track = tracks.find(t => t.id === c.id);
-    if (!href || !track || /[\\:#?%]|(^|\/)\.\.?($|\/)/.test(href)) return [];
-    const source = c.sourcePath.slice(0, c.sourcePath.lastIndexOf('/') + 1) + href;
-    const asset = catalog.assets?.find(a => a.path === source);
-    // The MIDI files are retained unmodified, so the prepared bytes hash equal to the source.
-    if (asset?.native?.sha256 !== track.sourceSha256) return [];
-    const name = c.name ?? children?.find(n => n.tag === 'name')?.text ?? c.id;
-    const author = c.author ?? children?.find(n => n.tag === 'author')?.text ?? '';
-    return [{ id: c.id, pluginId: c.pluginId, name, author, track }];
-  });
+
+export function musicTitle(item: MusicEntry, locale: string): string {
+  return contentText(item.localization, item, 'name', item.name, locale);
 }
-export function musicTitle(catalog: RenderCatalog, item: BundledMusic, locale: string): string {
-  return contentText(catalog, item, 'name', item.name, locale);
-}
-export function musicCredit(item: BundledMusic, locale: string, catalog?: RenderCatalog): string {
-  if (catalog) return contentText(catalog, item, 'author', item.author, locale);
-  return item.author;
+export function musicCredit(item: MusicEntry, locale: string): string {
+  return contentText(item.localization, item, 'author', item.author, locale);
 }
 
 /** `resting` is Ambient's silence between pieces. */
@@ -156,7 +152,7 @@ export function createMusicPlayer(options: MusicPlayerOptions = {}) {
   const hidden = options.hidden ?? (() => document.hidden);
   const load = options.load ?? fetchTrack;
   const random = options.random ?? Math.random, timers = options.timers ?? realTimers;
-  const tracks = options.tracks ?? (() => musicTracks);
+  const tracks = options.tracks ?? (() => []);
   let context: AudioContext | undefined, gain: GainNode | undefined, source: AudioBufferSourceNode | undefined, fade: GainNode | undefined;
   let mode: MusicMode = 'none', chosen: MusicTrack | undefined, current: MusicTrack | undefined, last: MusicTrack | undefined;
   let volume = defaultMusicPreferences.volume, active = true, unlocked = false, disposed = false;
@@ -213,8 +209,10 @@ export function createMusicPlayer(options: MusicPlayerOptions = {}) {
     abort?.abort(); abort = undefined; stopSource(); clearRest();
     if (mode === 'none' || (mode === 'track' && !chosen)) { buffer = undefined; current = undefined; set('off'); return; }
     if (!unlocked) { set('waiting'); return; }
+    const track = mode === 'track' ? chosen : pick();
+    if (!track) { buffer = undefined; current = undefined; set('off'); return; }
     if (!ensureContext()) { set('failed'); return; }
-    const ctx = context!, out = gain!, track = mode === 'track' ? chosen! : pick();
+    const ctx = context!, out = gain!;
     current = track;
     apply(); set('loading');
     try {

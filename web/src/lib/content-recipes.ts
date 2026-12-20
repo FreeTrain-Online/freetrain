@@ -21,10 +21,10 @@ export interface RenderCatalog {
   [runtimeSurfaces]?:Map<string,SpriteImage>;
   [missingArtRecipes]?:ReadonlySet<string>;
   pictures?:{id:string;variants:{season:string;day:{image:Media;path:string};night:{image:Media;path:string}}[]}[];
-  schemaVersion: number; packId: string; version: string;
+  schemaVersion: number; packId: string; version: string; contentKey?: string;
   source: { revision: string };
   renderRecipes: Recipe[];
-  musicTracks?: (Media & {id: string; pluginId?: string; sourceSha256: string; periodFrames: number; marginFrames: number})[];
+  musicTracks?: (Media & {id: string; pluginId: string; periodFrames: number; marginFrames: number})[];
   plugins?: {id:string;title?:string;author:unknown}[];
   localizations?: Record<string, {packId:string;sourceRevision:string;sourceLocale:string;locales:Record<string,Record<string,{source:string;text:string}>>}>;
   assets?: {path:string;author:unknown;credits:unknown;notices:unknown;mediaType?:string;native?:Media}[];

@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using FreeTrain.Online.Content;
@@ -152,6 +153,54 @@ public sealed class PluginLoaderTests : IDisposable
         Assert.Equal(44, res.PluginCount);
         Assert.Equal(457, res.ContributionCount);
         Assert.Empty(res.Warnings);
+    }
+
+    [Fact]
+    public void Bgm_preparation_uses_the_declared_recording_and_validates_its_loop_metadata()
+    {
+        var setDir = CreateMinimalValidSet("test-music", """
+            <?xml version="1.0" encoding="utf-8"?>
+            <plug-in>
+              <title>Music</title>
+              <author>Test Author</author>
+              <contribution type="bgm" id="song">
+                <name>Song</name>
+                <href metadata="loops.json">recordings/selected.opus</href>
+              </contribution>
+              <contribution type="bgm" id="legacy">
+                <name>Legacy MIDI</name>
+                <href>legacy.mid</href>
+              </contribution>
+            </plug-in>
+            """);
+        var pluginDir = Path.Combine(setDir, "plugins/com.example.valid");
+        var audio = File.ReadAllBytes(Path.Combine(RepoRoot(), "plugins/org.kohsuke.freetrain.music/map.opus"));
+        Directory.CreateDirectory(Path.Combine(pluginDir, "recordings"));
+        File.WriteAllBytes(Path.Combine(pluginDir, "recordings/selected.opus"), audio);
+        File.WriteAllBytes(Path.Combine(pluginDir, "legacy.opus"), audio);
+        File.WriteAllBytes(Path.Combine(pluginDir, "legacy.mid"), [0]);
+        var metadataPath = Path.Combine(pluginDir, "loops.json");
+        var digest = Convert.ToHexStringLower(SHA256.HashData(audio));
+        var metadata = $$"""
+            {"sampleRate":48000,"tracks":[{"id":"song","recording":"recordings/selected.opus",
+              "periodFrames":1152000,"marginFrames":4800,"bytes":{{audio.Length}},"sha256":"{{digest}}"}]}
+            """;
+        File.WriteAllText(metadataPath, metadata);
+        var coreDir = Path.Combine(RepoRoot(), "content/core");
+        var result = PluginPackCompiler.PrepareSet(setDir, Path.Combine(tempRoot, "cache"), coreDir);
+        using var catalog = JsonDocument.Parse(File.ReadAllBytes(result.CatalogPath));
+        var song = Assert.Single(catalog.RootElement.GetProperty("musicTracks").EnumerateArray());
+        Assert.Equal("song", song.GetProperty("id").GetString());
+        Assert.EndsWith("/recordings/selected.opus", song.GetProperty("url").GetString());
+        Assert.Equal(digest, song.GetProperty("sha256").GetString());
+        Assert.Equal(1152000, song.GetProperty("periodFrames").GetInt32());
+        Assert.Equal(4800, song.GetProperty("marginFrames").GetInt32());
+        Assert.Equal(audio, File.ReadAllBytes(Path.Combine(result.CacheDirectory, "media/com.example.valid/bgm/recordings/selected.opus")));
+
+        File.WriteAllText(metadataPath, metadata.Replace("\"marginFrames\":4800", "\"marginFrames\":0"));
+        var issue = Assert.Single(PluginPackCompiler.CheckSets([setDir], coreDir).Errors);
+        Assert.Equal("song", issue.ContributionId);
+        Assert.Contains("Invalid BGM loop frames", issue.Message);
     }
 
     [Fact]

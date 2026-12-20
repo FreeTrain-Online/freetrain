@@ -38,7 +38,7 @@ public sealed record CheckResult(
 /// </summary>
 public static class PluginPackCompiler
 {
-    public const string LoaderVersion = "freetrain-plugin-loader/10";
+    public const string LoaderVersion = "freetrain-plugin-loader/11";
     private static readonly JsonSerializerOptions PrettyJson = new(JsonSerializerDefaults.Web) { WriteIndented = true };
     private static readonly JsonSerializerOptions CompactJson = new(JsonSerializerDefaults.Web);
 
@@ -542,26 +542,32 @@ public static class PluginPackCompiler
                 }
                 foreach (var bgm in plugin.Contributions.OfType<BgmContributionRecord>())
                 {
-                    var midiFull = PluginXmlParser.ResolveSafeFile(plugin.DirectoryPath, bgm.Href, bgm.SourcePath);
-                    var midiBytes = File.ReadAllBytes(midiFull);
-                    var midiSha = Sha256Hex(midiBytes);
-                    var midiAssetPath = $"plugins/{plugin.Id}/{bgm.Href}";
-                    assetsJson[midiAssetPath] = new Dictionary<string, object>(StringComparer.Ordinal)
+                    var full = PluginXmlParser.ResolveSafeFile(plugin.DirectoryPath, bgm.Href, bgm.SourcePath);
+                    var bytes = File.ReadAllBytes(full);
+                    var assetPath = $"plugins/{plugin.Id}/{bgm.Href}";
+                    if (bgm.Recording is not { } recording)
                     {
-                        ["path"] = midiAssetPath,
-                        ["mediaType"] = "mid",
-                        ["status"] = "retained-midi",
-                        ["native"] = new { sha256 = midiSha, bytes = midiBytes.Length }
-                    };
-                    var opusName = Path.ChangeExtension(bgm.Href, ".opus");
-                    var opusCandidate = Path.Combine(plugin.DirectoryPath, opusName);
-                    if (File.Exists(opusCandidate))
-                    {
-                        var bytes = File.ReadAllBytes(opusCandidate);
-                        var rel = $"media/{plugin.Id}/{Path.GetFileName(opusCandidate)}";
-                        var m = WriteFile(rel, bytes, "audio/ogg");
-                        musicTracksJson.Add(new { id = bgm.Id, pluginId = plugin.Id, name = bgm.Name, author = bgm.Author, url = m.Url, sha256 = m.Sha256, bytes = m.Bytes, sourceSha256 = midiSha });
+                        assetsJson[assetPath] = new(StringComparer.Ordinal)
+                        {
+                            ["path"] = assetPath, ["mediaType"] = "mid", ["status"] = "retained-midi",
+                            ["native"] = new { sha256 = Sha256Hex(bytes), bytes = bytes.Length }
+                        };
+                        continue;
                     }
+
+                    var m = WriteFile($"media/{plugin.Id}/bgm/{bgm.Href}", bytes, "audio/ogg");
+                    if (m.Sha256 != recording.Sha256 || m.Bytes != recording.Bytes)
+                        throw new PluginLoadException([new("error", bgm.SourcePath, bgm.Line, bgm.Id,
+                            $"BGM recording '{bgm.Href}' changed during preparation.")]);
+                    assetsJson[assetPath] = new(StringComparer.Ordinal)
+                    {
+                        ["path"] = assetPath, ["mediaType"] = "opus", ["status"] = "retained-native", ["native"] = m
+                    };
+                    musicTracksJson.Add(new
+                    {
+                        id = bgm.Id, pluginId = plugin.Id, url = m.Url, sha256 = m.Sha256, bytes = m.Bytes,
+                        periodFrames = recording.PeriodFrames, marginFrames = recording.MarginFrames
+                    });
                 }
             }
 

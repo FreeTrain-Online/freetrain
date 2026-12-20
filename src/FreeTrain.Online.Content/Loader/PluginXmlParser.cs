@@ -1,7 +1,9 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
@@ -663,10 +665,24 @@ public static class PluginXmlParser
             }
             case "bgm":
             {
-                var href = Str("href");
-                if (string.IsNullOrEmpty(href)) throw new InvalidDataException("Missing <href> in bgm contribution.");
-                ResolveSafeFile(pluginDir, href, sourcePath);
-                return new BgmContributionRecord(id, pluginId, sourcePath, line, Str("name"), Str("author"), href);
+                var hrefElement = cel.Element("href");
+                var href = NormalizeSafeRelativePath(Str("href"), sourcePath);
+                var full = ResolveSafeFile(pluginDir, href, sourcePath);
+                var metadata = hrefElement?.Attribute("metadata")?.Value.Trim();
+                BgmRecording? recording = null;
+                switch (Path.GetExtension(href).ToLowerInvariant())
+                {
+                    case ".mid" or ".midi" when metadata == null:
+                        break;
+                    case ".opus" when !string.IsNullOrEmpty(metadata):
+                        if (href.IndexOfAny(['?', '#', '%']) >= 0 || href.Any(char.IsControl))
+                            throw new InvalidDataException($"Invalid BGM media path '{href}'.");
+                        recording = ReadBgmRecording(pluginDir, metadata, id, href, full, sourcePath);
+                        break;
+                    default:
+                        throw new InvalidDataException("BGM requires an Opus <href metadata=\"...\"> or a legacy MIDI <href>.");
+                }
+                return new BgmContributionRecord(id, pluginId, sourcePath, line, Str("name"), Str("author"), href, recording);
             }
             case "specialStructure":
                 if (string.IsNullOrEmpty(className)) throw new InvalidDataException("<specialStructure> requires <class name=\"...\"/>.");
@@ -722,6 +738,47 @@ public static class PluginXmlParser
             default:
                 issues.Add(new("error", sourcePath, line, id, $"Unhandled contribution type '{type}'."));
                 return null;
+        }
+    }
+
+    private static BgmRecording ReadBgmRecording(string pluginDir, string metadata, string id, string href, string audioPath, string owner)
+    {
+        var metadataPath = ResolveSafeFile(pluginDir, metadata, owner);
+        try
+        {
+            using var jsonStream = File.OpenRead(metadataPath);
+            using var json = JsonDocument.Parse(jsonStream);
+            var root = json.RootElement;
+            if (root.GetProperty("sampleRate").GetInt32() != 48000)
+                throw new InvalidDataException($"BGM metadata '{metadata}' must use a sampleRate of 48000.");
+
+            var matches = root.GetProperty("tracks").EnumerateArray()
+                .Where(row => row.GetProperty("id").GetString() == id && row.GetProperty("recording").GetString() == href)
+                .ToArray();
+            if (matches.Length != 1)
+                throw new InvalidDataException($"BGM metadata '{metadata}' must contain one entry for '{id}' and '{href}'.");
+
+            var track = matches[0];
+            var period = track.GetProperty("periodFrames").GetInt32();
+            var margin = track.GetProperty("marginFrames").GetInt32();
+            if (margin <= 0 || period <= margin || period + 2L * margin > int.MaxValue)
+                throw new InvalidDataException($"Invalid BGM loop frames in '{metadata}' for '{href}'.");
+
+            using var audio = File.OpenRead(audioPath);
+            Span<byte> header = stackalloc byte[64];
+            var prefix = header[..audio.ReadAtLeast(header, header.Length, false)];
+            if (!prefix.StartsWith("OggS"u8) || prefix.IndexOf("OpusHead"u8) < 0)
+                throw new InvalidDataException($"BGM file '{href}' must be an Ogg Opus recording.");
+            audio.Position = 0;
+            var sha = Convert.ToHexStringLower(SHA256.HashData(audio));
+            if (audio.Length != track.GetProperty("bytes").GetInt64() || sha != track.GetProperty("sha256").GetString())
+                throw new InvalidDataException($"BGM recording '{href}' does not match the byte count or SHA-256 in '{metadata}'.");
+
+            return new BgmRecording(period, margin, sha, audio.Length);
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or FormatException or IOException)
+        {
+            throw new InvalidDataException($"Invalid BGM metadata '{metadata}' for '{href}': {ex.Message}", ex);
         }
     }
 
