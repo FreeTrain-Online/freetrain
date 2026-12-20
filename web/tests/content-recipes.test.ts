@@ -1,5 +1,5 @@
 import { bundledCatalog, bundledProfilesData } from './helpers/prepared-content.ts';
-import { RecipeImageCache, RasterCache, instantiate, traversal, composeTrain, validateCatalog, halfBlend, missingArtRecipes, placeholderColor, type RenderCatalog, type Recipe } from '../src/lib/content-recipes.ts';
+import { PluginContentError, RecipeImageCache, RasterCache, instantiate, traversal, composeTrain, validateCatalog, halfBlend, missingArtRecipes, placeholderColor, type RenderCatalog, type Recipe } from '../src/lib/content-recipes.ts';
 import { MediaLoadError, missingAssets } from '../src/lib/missing-assets.ts';
 import { objectOrigin } from '../src/lib/object-provenance.ts';
 import { catalogItems } from '../src/lib/building-catalog.ts';
@@ -31,7 +31,8 @@ Deno.test('object provenance retains original XML plugin author/title and never 
 Deno.test('all compiled source recipes and masks validate and exact identity rejects drift',()=>{
   validateCatalog(c);assert(c.renderRecipes.length>=812);
   const invalid=structuredClone(c);invalid.renderRecipes.push(invalid.renderRecipes[0]);
-  let rejected=false;try{validateCatalog(invalid);}catch{rejected=true;}assert(rejected);
+  let failure:unknown;try{validateCatalog(invalid);}catch(error){failure=error;}
+  assert(failure instanceof PluginContentError&&failure.pluginId===invalid.renderRecipes[0].pluginId&&failure.contributionId===invalid.renderRecipes[0].id);
 });
 Deno.test('variable buildings assemble every declared height with source top-first overlap priority',()=>{
   for(const r of c.renderRecipes.filter(r=>r.handler==='variable-height')) {

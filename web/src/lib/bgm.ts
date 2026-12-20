@@ -22,7 +22,7 @@
 // - A volume control (local, default 70 %) balances the music against the effects; ExAV had none.
 // - Ambient chooses a random piece and loops it for a randomly chosen 2, 3 or 4 minutes, finishing the
 //   current loop period before resting. The next piece differs from the last. Choose track loops indefinitely.
-import { sha256, type RenderCatalog } from './content-recipes.ts';
+import { PluginContentError, sha256, type RenderCatalog } from './content-recipes.ts';
 import { failureReason, MediaLoadError, missingAssets } from './missing-assets.ts';
 import { bundledPackId } from './object-provenance.ts';
 import { contentText } from './content-localization.ts';
@@ -90,11 +90,15 @@ export function optionalMusic(catalog: RenderCatalog, mediaRoot: string): Bundle
       !Number.isSafeInteger(track.periodFrames) || !Number.isSafeInteger(track.marginFrames) ||
       track.marginFrames <= 0 || track.periodFrames <= track.marginFrames ||
       track.periodFrames + 2 * track.marginFrames > 2147483647)
-      throw new Error('Invalid optional music recording');
+      throw new PluginContentError('Invalid optional music recording',
+        typeof track.pluginId==='string'?track.pluginId:undefined,typeof track.id==='string'?track.id:undefined);
     ids.add(track.id);
   }
   const songs = catalogMusic(catalog, tracks.map(track => ({ ...track, packId: catalog.packId })));
-  if (songs.length !== tracks.length) throw new Error('Unbound optional music recording');
+  if (songs.length !== tracks.length) {
+    const ids=new Set(songs.map(song=>song.id)),track=tracks.find(item=>!ids.has(item.id));
+    throw new PluginContentError('Unbound optional music recording',track?.pluginId,track?.id);
+  }
   return songs;
 }
 function catalogMusic(catalog: RenderCatalog, tracks: readonly MusicTrack[]): BundledMusic[] {

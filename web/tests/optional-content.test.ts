@@ -30,10 +30,47 @@ Deno.test('base-only descriptor exposes no optional credits or catalog requests'
   try{const c=await loadEnabledContent(hex,new AbortController().signal);assert(c.packs.length===0&&c.music.length===0&&calls===1);}finally{globalThis.fetch=original;}
 });
 
+Deno.test('catalog failures report the exact pack and loading stage to the server',async()=>{
+  const mediaRoot=url.slice(0,-'catalog.json'.length),track={id:'song',pluginId:'music-plugin',url:mediaRoot+'song.opus',bytes:10,sha256:hex,sourceSha256:hex};
+  const data=new TextEncoder().encode(JSON.stringify({...catalog,musicTracks:[track]}));
+  const p={...await pack(),catalogHash:await sha256(data)},original=globalThis.fetch;
+  let report:Record<string,unknown>|undefined;
+  globalThis.fetch=async(input,init)=>{
+    if(String(input)==='/api/content')return new Response(JSON.stringify({setHash:hex,packs:[p]}));
+    if(String(input)==='/api/content/client-failure'){
+      report=JSON.parse(String(init?.body));return new Response(null,{status:204});
+    }
+    return new Response(data);
+  };
+  try {
+    let rejected=false;try{await loadEnabledContent(hex,new AbortController().signal);}catch{rejected=true;}
+    assert(rejected&&report?.setHash===hex&&report.packId===p.id&&report.pluginId==='music-plugin'&&report.contributionId==='song'&&
+      report.stage==='music-validation'&&report.reason==='Invalid optional music recording');
+  } finally {globalThis.fetch=original;}
+});
+
+Deno.test('non-music catalog validation reports the owning plugin and contribution',async()=>{
+  const plugin={id:'structure-plugin',title:'Structures',author:'Author'};
+  const contribution={id:'bad-building',pluginId:plugin.id,type:'commercial',sourcePath:'plugins/structure-plugin/plugin.xml'};
+  const recipe={id:contribution.id,pluginId:plugin.id,handler:'fixed-height',status:'ready',fields:{},frames:[{status:'ready',cell:[0,0,0],selector:{}}]};
+  const data=new TextEncoder().encode(JSON.stringify({...catalog,plugins:[plugin],contributions:[contribution],renderRecipes:[recipe]}));
+  const p={...await pack(),catalogHash:await sha256(data)},original=globalThis.fetch;
+  let report:Record<string,unknown>|undefined;
+  globalThis.fetch=async(input,init)=>{
+    if(String(input)==='/api/content')return new Response(JSON.stringify({setHash:hex,packs:[p]}));
+    if(String(input)==='/api/content/client-failure'){report=JSON.parse(String(init?.body));return new Response(null,{status:204});}
+    return new Response(data);
+  };
+  try {
+    await loadEnabledContent(hex,new AbortController().signal).catch(()=>undefined);
+    assert(report?.stage==='catalog-validation'&&report.pluginId===plugin.id&&report.contributionId===contribution.id&&report.reason==='Invalid render frame');
+  } finally {globalThis.fetch=original;}
+});
+
 Deno.test('optional music is admitted with its catalog and exact MIDI recording binding', async () => {
   const mediaRoot = url.slice(0, -'catalog.json'.length);
   const source = {url: mediaRoot + 'source.mid', bytes: 42, sha256: hex};
-  const recording = {id: 'song', url: mediaRoot + 'song.opus', bytes: 200, sha256: hex,
+  const recording = {id: 'song', pluginId: 'music', url: mediaRoot + 'song.opus', bytes: 200, sha256: hex,
     sourceSha256: source.sha256, periodFrames: 48000, marginFrames: 4800};
   const contribution = {id: 'song', pluginId: 'music', type: 'bgm', sourcePath: 'plugins/music/plugin.xml',
     declaration: {children: [{tag: 'name', text: 'Song'}, {tag: 'author', text: 'Author'}, {tag: 'href', text: 'source.mid'}]}};

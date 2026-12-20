@@ -230,6 +230,14 @@ public sealed class PluginHotReloadService : BackgroundService
 
 public static class PluginStartup
 {
+    private sealed record ClientContentFailure(string SetHash, string? PackId, string? PluginId, string? ContributionId, string Stage, string Reason);
+    private static readonly JsonSerializerOptions ClientJson = new(JsonSerializerDefaults.Web);
+    private static readonly HashSet<string> ClientFailureStages =
+    [
+        "index-fetch", "index-parse", "index-validation", "descriptor-validation", "catalog-fetch",
+        "catalog-hash", "catalog-parse", "catalog-validation", "notice-validation", "music-validation"
+    ];
+
     public static (string[] Directories, bool WatchPlugins, string? CacheDirectory, string[] Remaining) ParseArgumentsWithOptions(string[] args)
     {
         var directories = new List<string>();
@@ -310,8 +318,59 @@ public static class PluginStartup
     {
         var holder = app.Services.GetService<PluginRegistryHolder>()
             ?? new PluginRegistryHolder(app.Services.GetRequiredService<OptionalPluginRegistry>());
+        var logger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("FreeTrain.Online.PluginContent");
+        var reportedClientFailures = new ConcurrentDictionary<string, byte>(StringComparer.Ordinal);
 
         app.MapGet("/api/content", () => Results.Json(holder.Current.Content));
+        app.MapPost("/api/content/client-failure", async (HttpContext context) =>
+        {
+            const int maximumBytes = 2048;
+            if (context.Request.ContentLength is > maximumBytes) return Results.StatusCode(413);
+            try
+            {
+                using var body = new MemoryStream();
+                var chunk = new byte[512]; int read;
+                while ((read = await context.Request.Body.ReadAsync(chunk, context.RequestAborted)) > 0)
+                {
+                    if (body.Length + read > maximumBytes) return Results.StatusCode(413);
+                    body.Write(chunk, 0, read);
+                }
+                var failure = JsonSerializer.Deserialize<ClientContentFailure>(body.ToArray(), ClientJson);
+                var registry = holder.Current;
+                var current = registry.Content;
+                var pack = failure?.PackId == null ? null : current.Packs.FirstOrDefault(p => p.Id == failure.PackId);
+                var indexStage = failure?.Stage is "index-fetch" or "index-parse" or "index-validation";
+                if (failure == null || failure.SetHash != current.SetHash || !ClientFailureStages.Contains(failure.Stage) ||
+                    string.IsNullOrWhiteSpace(failure.Reason) || failure.Reason.Length > 256 || failure.Reason.Any(char.IsControl) ||
+                    (indexStage ? failure.PackId != null || failure.PluginId != null || failure.ContributionId != null : pack == null) ||
+                    failure.PluginId == null && failure.ContributionId != null)
+                    return Results.BadRequest();
+                JsonElement plugin = default;
+                if (failure.PluginId != null)
+                {
+                    var catalog = registry.Catalogs.FirstOrDefault(c => c.GetProperty("packId").GetString() == failure.PackId);
+                    if (catalog.ValueKind != JsonValueKind.Object ||
+                        (plugin = catalog.GetProperty("plugins").EnumerateArray().FirstOrDefault(p => p.GetProperty("id").GetString() == failure.PluginId)).ValueKind != JsonValueKind.Object)
+                        return Results.BadRequest();
+                    if (failure.ContributionId != null && !catalog.GetProperty("contributions").EnumerateArray().Any(c =>
+                        c.GetProperty("id").GetString() == failure.ContributionId && c.GetProperty("pluginId").GetString() == failure.PluginId))
+                        return Results.BadRequest();
+                }
+                var pluginTitle = plugin.ValueKind == JsonValueKind.Object && plugin.TryGetProperty("title", out var title) &&
+                    title.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(title.GetString())
+                    ? title.GetString() : failure.PluginId;
+                var pluginLabel = failure.PluginId == null ? "(not isolated)" : $"{pluginTitle} ({failure.PluginId})";
+                var key = $"{failure.SetHash}\n{failure.PackId}\n{failure.PluginId}\n{failure.ContributionId}\n{failure.Stage}\n{failure.Reason}";
+                // Reconnecting browsers report the same deterministic failure repeatedly.
+                // Log each distinct diagnosis once, with a hard process-wide bound.
+                if ((reportedClientFailures.Count < 64 || reportedClientFailures.ContainsKey(key)) &&
+                    reportedClientFailures.TryAdd(key, 0))
+                    logger.LogError("Browser rejected enabled plugin content at {Stage} for pack {PackId}, plugin {Plugin}, contribution {ContributionId} (setHash={SetHash}): {Reason}",
+                        failure.Stage, failure.PackId ?? "(content index)", pluginLabel, failure.ContributionId ?? "(not isolated)", failure.SetHash, failure.Reason);
+                return Results.NoContent();
+            }
+            catch (JsonException) { return Results.BadRequest(); }
+        });
         app.MapGet("/api/content/{id}/{key}/{**path}", (HttpContext context) =>
         {
             var url = context.Request.Path.Value!;

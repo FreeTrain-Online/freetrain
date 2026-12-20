@@ -11,6 +11,7 @@ using FreeTrain.Online.Simulation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Xunit;
 
 public class OptionalPluginTests : IDisposable
@@ -20,6 +21,18 @@ public class OptionalPluginTests : IDisposable
     public void Dispose() => Directory.Delete(root, true);
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
+    private sealed class CaptureLoggerProvider(Action<string> capture) : ILoggerProvider
+    {
+        public ILogger CreateLogger(string categoryName) => new CaptureLogger(categoryName, capture);
+        public void Dispose() { }
+        private sealed class CaptureLogger(string category, Action<string> capture) : ILogger
+        {
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+            public bool IsEnabled(LogLevel logLevel) => true;
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+                Func<TState, Exception?, string> formatter) => capture($"{logLevel}:{category}:{formatter(state, exception)}");
+        }
+    }
 
     private string Pack(string id = "synthetic-one", string? dependency = null, string? definition = null)
     {
@@ -27,7 +40,7 @@ public class OptionalPluginTests : IDisposable
         var catalog = new
         {
             schemaVersion = 2, packId = id, version = "1", status = "prepared; not selected by a world profile", source = new { revision = "synthetic" },
-            plugins = new[] { new { id, dependencies = new[] { dependency ?? "system" } } },
+            plugins = new[] { new { id, title = "Synthetic Plugin", dependencies = new[] { dependency ?? "system" } } },
             factories = Array.Empty<object>(),
             contributions = new[] { new { id = definition ?? id + "-picture", pluginId = id, type = "picture", status = "prepared; gameplay-unavailable" } },
             renderRecipes = new[] { new { id = definition ?? id + "-picture", pluginId = id, handler = "metadata", frames = Array.Empty<object>() } },
@@ -218,6 +231,80 @@ public class OptionalPluginTests : IDisposable
             Assert.DoesNotContain("Accept-Encoding", res.Headers.Vary);
         }
 
+        await app.StopAsync();
+    }
+
+    [Fact]
+    public async Task Browser_content_failures_are_bounded_validated_and_logged_once_for_the_current_pack()
+    {
+        var directory = Pack();
+        var catalogPath = Path.Combine(directory, "catalog.json");
+        var catalog = JsonNode.Parse(File.ReadAllBytes(catalogPath))!;
+        catalog["plugins"] = JsonSerializer.SerializeToNode(new[]
+        {
+            new { id = "music-plugin", title = "Synthetic Music", dependencies = new[] { "system" } },
+            new { id = "structure-plugin", title = "Synthetic Structures", dependencies = new[] { "system" } }
+        }, Json);
+        catalog["contributions"] = JsonSerializer.SerializeToNode(new[]
+        {
+            new { id = "broken-song", pluginId = "music-plugin", type = "bgm", status = "prepared; gameplay-unavailable" },
+            new { id = "broken-building", pluginId = "structure-plugin", type = "commercial", status = "prepared; gameplay-unavailable" }
+        }, Json);
+        catalog["renderRecipes"] = JsonSerializer.SerializeToNode(new[]
+        {
+            new { id = "broken-song", pluginId = "music-plugin", handler = "metadata", frames = Array.Empty<object>() },
+            new { id = "broken-building", pluginId = "structure-plugin", handler = "metadata", frames = Array.Empty<object>() }
+        }, Json);
+        var catalogBytes = Encoding.UTF8.GetBytes(catalog.ToJsonString());
+        File.WriteAllBytes(catalogPath, catalogBytes);
+        var manifestPath = Path.Combine(directory, "prepared-pack.json");
+        var manifest = JsonNode.Parse(File.ReadAllBytes(manifestPath))!;
+        manifest["files"]!["catalog.json"] = JsonSerializer.SerializeToNode(new PluginFile(Hash(catalogBytes), catalogBytes.Length), Json);
+        File.WriteAllText(manifestPath, manifest.ToJsonString());
+
+        var registry = OptionalPluginRegistry.Load([directory]);
+        var logs = new List<string>();
+        var builder = WebApplication.CreateBuilder(); builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Logging.ClearProviders(); builder.Logging.AddProvider(new CaptureLoggerProvider(logs.Add));
+        builder.Services.AddSingleton(registry);
+        await using var app = builder.Build(); app.MapPluginContent(); await app.StartAsync();
+        using var http = new HttpClient { BaseAddress = new(app.Urls.Single()) };
+        var pack = registry.Content.Packs.Single();
+        var reports = new[]
+        {
+            new { pluginId = "music-plugin", contributionId = "broken-song", stage = "music-validation", reason = "Invalid optional music recording" },
+            new { pluginId = "structure-plugin", contributionId = "broken-building", stage = "catalog-validation", reason = "Invalid render frame" }
+        };
+        foreach (var failure in reports)
+        {
+            var report = JsonSerializer.Serialize(new
+            {
+                setHash = registry.Content.SetHash, packId = pack.Id, failure.pluginId,
+                failure.contributionId, failure.stage, failure.reason
+            }, Json);
+            using var response = await http.PostAsync("/api/content/client-failure", new StringContent(report, Encoding.UTF8, "application/json"));
+            Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        }
+        var duplicateReport = JsonSerializer.Serialize(new
+        {
+            setHash = registry.Content.SetHash, packId = pack.Id, reports[0].pluginId,
+            reports[0].contributionId, reports[0].stage, reports[0].reason
+        }, Json);
+        using var duplicate = await http.PostAsync("/api/content/client-failure", new StringContent(duplicateReport, Encoding.UTF8, "application/json"));
+        Assert.Equal(HttpStatusCode.NoContent, duplicate.StatusCode);
+        var failures = logs.Where(line => line.Contains("Browser rejected enabled plugin content", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(2, failures.Length);
+        var music = Assert.Single(failures, line => line.Contains("broken-song", StringComparison.Ordinal));
+        Assert.Contains("Error:FreeTrain.Online.PluginContent:", music); Assert.Contains("music-validation", music);
+        Assert.Contains("Synthetic Music (music-plugin)", music);
+        var structure = Assert.Single(failures, line => line.Contains("broken-building", StringComparison.Ordinal));
+        Assert.Contains("Error:FreeTrain.Online.PluginContent:", structure); Assert.Contains("catalog-validation", structure);
+        Assert.Contains("Synthetic Structures (structure-plugin)", structure);
+        Assert.All(failures, line => Assert.Contains(pack.Id, line));
+
+        var stale = JsonSerializer.Serialize(new { setHash = new string('0', 64), packId = pack.Id, stage = "music-validation", reason = "stale" }, Json);
+        using var rejected = await http.PostAsync("/api/content/client-failure", new StringContent(stale, Encoding.UTF8, "application/json"));
+        Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
         await app.StopAsync();
     }
 }

@@ -24,7 +24,7 @@ export interface RenderCatalog {
   schemaVersion: number; packId: string; version: string;
   source: { revision: string };
   renderRecipes: Recipe[];
-  musicTracks?: (Media & {id: string; sourceSha256: string; periodFrames: number; marginFrames: number})[];
+  musicTracks?: (Media & {id: string; pluginId?: string; sourceSha256: string; periodFrames: number; marginFrames: number})[];
   plugins?: {id:string;title?:string;author:unknown}[];
   localizations?: Record<string, {packId:string;sourceRevision:string;sourceLocale:string;locales:Record<string,Record<string,{source:string;text:string}>>}>;
   assets?: {path:string;author:unknown;credits:unknown;notices:unknown;mediaType?:string;native?:Media}[];
@@ -42,6 +42,10 @@ export interface RenderCatalog {
   masks: Record<string,string[]>;
 }
 export interface Variant { season: 'spring'|'summer'|'autumn'|'winter'; night: boolean; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean }
+/** A catalog error whose owner can be verified against the selected pack. */
+export class PluginContentError extends Error {
+  constructor(message:string, readonly pluginId?:string, readonly contributionId?:string) { super(message); }
+}
 export const variantKey = (v:Variant) => `${v.season}/${v.night?'night':'day'}`;
 export const catalogURL = '/content/bundled-v2/catalog.json';
 export async function sha256(bytes: Uint8Array): Promise<string> {
@@ -55,26 +59,34 @@ function safeMedia(media:Media) {
 export function validateCatalog(c:RenderCatalog, enabled?:{id:string;version:string;catalogUrl:string}, mediaRoots?:string[]): RenderCatalog {
   if (c.schemaVersion!==2 || (enabled ? c.packId!==enabled.id || c.version!==enabled.version :
       c.packId!=='exav-stable-bundled' || c.version!=='2' || c.source.revision!=='883cf7d81cf49db25ff38cd3a25d0f140afe31a0')) throw new Error('Unsupported render catalog');
-  const ids=new Set<string>();
+  const ids=new Set<string>(),surfaceOwners=new Map<string,{pluginId:string;contributionId:string}>();
   for(const recipe of c.renderRecipes) {
-    if(ids.has(recipe.id)) throw new Error('Duplicate render recipe'); ids.add(recipe.id);
+    const owner={pluginId:recipe.pluginId,contributionId:recipe.id};
+    if(ids.has(recipe.id)) throw new PluginContentError('Duplicate render recipe',owner.pluginId,owner.contributionId); ids.add(recipe.id);
     for(const frame of recipe.frames) {
       if(frame.status==='invisible') continue;
+      if(typeof frame.surfaceSet==='string'&&!surfaceOwners.has(frame.surfaceSet))surfaceOwners.set(frame.surfaceSet,owner);
+      if(typeof frame.baseSurfaceSet==='string'&&!surfaceOwners.has(frame.baseSurfaceSet))surfaceOwners.set(frame.baseSurfaceSet,owner);
       const rect=frame.rectangle, anchor=frame.anchor;
       if(!rect || !anchor || rect.length!==4 || anchor.length!==2 || frame.cell.length!==3 ||
          ![...rect,...anchor,...frame.cell].every(Number.isSafeInteger) ||
          !frame.surfaceSet || !c.surfaceSets[frame.surfaceSet] || !frame.baseSurfaceSet || !c.surfaceSets[frame.baseSurfaceSet] || !frame.masks)
-        throw new Error('Invalid render frame');
+        throw new PluginContentError('Invalid render frame',owner.pluginId,owner.contributionId);
       for(const [key,maskId] of Object.entries(frame.masks)) {
         const binding=c.surfaceSets[frame.surfaceSet][key], mask=c.masks[maskId];
         if(!binding || !mask || mask.length!==rect[3] || mask.some(row=>row.length!==rect[2] || /[^01]/.test(row)))
-          throw new Error('Invalid render mask');
+          throw new PluginContentError('Invalid render mask',owner.pluginId,owner.contributionId);
       }
     }
   }
-  for(const set of Object.values(c.surfaceSets)) for(const binding of Object.values(set)) {
-    safeMedia(binding.image);
-    if(enabled && !(mediaRoots??[enabled.catalogUrl.slice(0,-'catalog.json'.length)]).some(root=>binding.image.url.startsWith(root)) && !binding.image.url.startsWith('/content/bundled-v2/')) throw new Error('Foreign pack media');
+  for(const [setId,set] of Object.entries(c.surfaceSets)) for(const binding of Object.values(set)) {
+    const consumer=surfaceOwners.get(setId);
+    const sourcePlugin=c.plugins?.find(plugin=>binding.sourcePath.startsWith(`plugins/${plugin.id}/`))?.id;
+    const owner=sourcePlugin?{pluginId:sourcePlugin,contributionId:sourcePlugin===consumer?.pluginId?consumer.contributionId:undefined}:consumer;
+    try { safeMedia(binding.image); }
+    catch { throw new PluginContentError('Invalid bundled media descriptor',owner?.pluginId,owner?.contributionId); }
+    if(enabled && !(mediaRoots??[enabled.catalogUrl.slice(0,-'catalog.json'.length)]).some(root=>binding.image.url.startsWith(root)) && !binding.image.url.startsWith('/content/bundled-v2/'))
+      throw new PluginContentError('Foreign pack media',owner?.pluginId,owner?.contributionId);
   }
   return c;
 }
