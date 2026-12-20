@@ -10,7 +10,7 @@ COPY doc/notices/StbImageSharp/ doc/notices/StbImageSharp/
 RUN dotnet restore src/FreeTrain.Online.Server/FreeTrain.Online.Server.csproj --locked-mode \
  && dotnet publish src/FreeTrain.Online.Server/FreeTrain.Online.Server.csproj -c Release --no-restore -p:UseAppHost=false -o /release \
  && dotnet publish src/FreeTrain.Online.Plugins.Cli/FreeTrain.Online.Plugins.Cli.csproj -c Release -p:UseAppHost=false -o /cli \
- && dotnet /cli/freetrain-plugins.dll prepare plugins --output /release/plugin-cache --core content/core
+ && dotnet /cli/freetrain-plugins.dll prepare plugins --output /release/plugin-cache --core-dir content/core
 
 FROM --platform=$BUILDPLATFORM denoland/deno:2.9.8@sha256:a0d88a7fcbd44f062cba2748e19df67d30290ad12aa203c7c1e0b12462c483f0 AS frontend
 WORKDIR /source
@@ -19,6 +19,8 @@ RUN deno install --config web/deno.json --frozen
 COPY web/ web/
 COPY protocol/ protocol/
 COPY COPYING.txt ./
+# web/public/bgm/*.opus are symlinks into the stock music plugin.
+COPY plugins/org.kohsuke.freetrain.music/*.opus plugins/org.kohsuke.freetrain.music/
 COPY content/localization/ content/localization/
 COPY doc/notices/ doc/notices/
 COPY src/FreeTrain.Online.Content/reference-spatial.json src/FreeTrain.Online.Content/
@@ -27,7 +29,7 @@ RUN deno task --cwd web check:generated \
  && deno task --cwd web check:locales \
  && deno task --cwd web check:browser-tests \
  && deno run -A npm:svelte-check@4.7.7 --tsconfig web/tsconfig.json \
- && deno run -A npm:vite@8.3.4 build web \
+ && deno run -A --config web/deno.json npm:vite@8.3.4 build web \
  && deno task --cwd web manual:build
 
 # Zero Python at build or runtime; plugin cache is pre-warmed read-only under /app/plugin-cache.
