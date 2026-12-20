@@ -34,12 +34,18 @@ jobs:
       DENO_JOBS: 4
     steps:
       - uses: actions/checkout@v7
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
       - name: Set up Deno
         uses: denoland/setup-deno@v2
         with:
           deno-version-file: .deno-version
       - name: Install locked dependencies
         run: deno install --config web/deno.json --frozen
+      - name: Prepare bundled content
+        run: deno task --cwd web import:content
       - name: Run web tests
         run: deno task --cwd web test
 

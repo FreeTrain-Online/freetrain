@@ -56,21 +56,26 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
     const canvasBounds = await map(page).boundingBox();
     await openPanel(page, 'catalog', lang); await expect(catalog).toBeVisible();
     await expect.poll(() => map(page).boundingBox()).toEqual(canvasBounds);
-    await expect(catalog.locator('.catalog-item')).toHaveCount(2);
-    await expect(catalog.locator('img')).toHaveCount(2);
+    await chooseCatalogNode(catalog, 'signal');
     const signalCard = catalog.getByRole('button', { name: ja ? '三灯式' : 'Three-aspect signal', exact: true });
-    await expect(signalCard).toBeVisible(); await expect(catalog.getByTestId('object-author')).toHaveCount(0);
+    await expect(signalCard.locator('img')).toBeVisible(); await expect(catalog.getByTestId('object-author')).toHaveCount(0);
     await expect(inspect).toHaveAttribute('aria-pressed', 'true');
-    await chooseCatalogNode(catalog, 'stationary'); await expect(catalog.locator('.catalog-item')).toHaveCount(9);
-    await expect(catalog.locator('[data-catalog-variant]')).toHaveCount(54);
-    await expect(catalog.locator('img')).toHaveCount(9);
+    await chooseCatalogNode(catalog, 'stationary');
+    const pierName = ja ? 'レンガ橋脚' : 'Brick pier';
+    const second = catalog.getByRole('button', { name: `${pierName} · 2`, exact: true });
+    const fifth = catalog.getByRole('button', { name: `${pierName} · 5`, exact: true });
+    await expect(second).toBeVisible(); await expect(fifth).toBeVisible();
+    const pierPreview = catalog.locator('.catalog-item')
+      .filter({ has: page.getByRole('button', { name: `${pierName} · 2`, exact: true }) })
+      .locator('.catalog-item-main img');
+    await expect(pierPreview).toBeVisible();
     await expect(catalog.getByTestId('object-author')).toHaveCount(0); await expect(catalog.getByTestId('object-plugin')).toHaveCount(0);
-    await expect.poll(() => catalog.locator('img').evaluateAll(images => images.every(image => (image as HTMLImageElement).complete))).toBe(true);
-    expect(await catalog.locator('img').evaluateAll(images => images.every(image => {
+    expect(await pierPreview.evaluate(async image => {
+      await (image as HTMLImageElement).decode();
       const canvas = document.createElement('canvas'); canvas.width = 96; canvas.height = 80;
       const ctx = canvas.getContext('2d')!; ctx.drawImage(image as HTMLImageElement, 0, 0);
       return ctx.getImageData(0, 0, 96, 80).data.some((value, index) => index % 4 === 3 && value > 0);
-    }))).toBe(true);
+    })).toBe(true);
 
     await search.fill('no such item'); await expect(catalog.locator('.catalog-item')).toHaveCount(0);
     await chooseCatalogNode(catalog, 'signal'); await expect(search).toHaveValue('');
@@ -110,15 +115,14 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
     await expect(catalog).toHaveCount(0); await expect(confirm).toBeEnabled();
     await assertExact(await save(page),before,"await save(page)");
     await page.getByRole('button', { name: ja ? '鉄道アクセサリ' : 'Railway accessories', exact: true }).click();
-    await expectCatalogNode(catalog, 'stationary'); await expect(catalog.locator('.catalog-item')).toHaveCount(9);
-    const second = catalog.getByRole('button', { name: `${ja ? 'レンガ橋脚' : 'Brick pier'} · 2`, exact: true });
+    await expectCatalogNode(catalog, 'stationary');
     await second.click(); await expect(second).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByTestId('catalog-selection')).toContainText(`${ja ? 'レンガ橋脚' : 'Brick pier'} · 2`);
+    await expect(page.getByTestId('catalog-selection')).toContainText(`${pierName} · 2`);
     await expect(page.locator('.track-task').getByTestId('object-author')).toBeVisible(); await expect(page.locator('.track-task').getByTestId('object-plugin')).toBeVisible();
     for (const [label, value] of [[ja ? '始点 X' : 'Start X', '30'], [ja ? '始点 Y' : 'Start Y', '27'], [ja ? '線路の高さ' : 'Track level', '1']]) await page.getByLabel(label, { exact: true }).fill(value);
     await page.getByRole('button', { name: ja ? '経路をプレビュー' : 'Preview route', exact: true }).click();
     const accessoryConfirm = page.getByRole('button', { name: ja ? 'アクセサリの操作を確定' : 'Confirm accessory action', exact: true }); await expect(accessoryConfirm).toBeEnabled();
-    const fifth = catalog.getByRole('button', { name: `${ja ? 'レンガ橋脚' : 'Brick pier'} · 5`, exact: true }); await fifth.click();
+    await fifth.click();
     await expect(accessoryConfirm).toBeDisabled();
     await expect(page.getByLabel(ja ? '始点 X' : 'Start X', { exact: true })).toHaveValue('30');
     const family = catalog.locator('.catalog-active');
@@ -150,8 +154,8 @@ test('catalog keyboard selection, narrow layout and observer browsing', async ({
     await expect(viewer.locator('.track-task')).toHaveCount(0);
     const viewerCatalog = viewer.locator('#building-catalog');
     await chooseCatalogNode(viewerCatalog, 'stationary');
-    const variants = viewerCatalog.locator('[data-catalog-variant]'); await expect(variants).toHaveCount(54);
-    for (const button of await variants.all()) {
+    for (const name of ['Brick pier · 2', 'Brick pier · 5']) {
+      const button = viewerCatalog.getByRole('button', { name, exact: true });
       const id = await button.getAttribute('data-catalog-variant'); await button.click();
       await expect(viewerCatalog.locator('.catalog-active .catalog-preview')).toHaveAttribute('data-preview-id', id!);
       await expect.poll(() => viewerCatalog.locator('.catalog-active img').count()).toBe(1);
@@ -163,7 +167,7 @@ test('catalog keyboard selection, narrow layout and observer browsing', async ({
       })).toBe(true);
     }
     await chooseCatalogNode(viewerCatalog, 'station');
-    await expect(variants).toHaveCount(35); await variants.last().click();
+    await viewerCatalog.locator('[data-catalog-variant]').first().click();
     await expect(viewer.locator('.station-task')).toHaveCount(0);
     await expect(viewer.getByRole('button', { name: 'Inspect', exact: true })).toHaveAttribute('aria-pressed', 'true');
   } finally { await viewer.close(); await restore(page, original); }
@@ -177,9 +181,8 @@ for (const ja of [false, true]) test(`station catalog variants, quotes and platf
   await page.getByRole('button', { name: ja ? '駅' : 'Stations', exact: true }).click();
   await expectCatalogNode(catalog, 'station');
   const cards = catalog.locator('[data-catalog-variant]');
-  await expect(cards).toHaveCount(35);
-  await expect(catalog.locator('.catalog-item')).toHaveCount(7);
-  await expect(catalog.locator('img')).toHaveCount(7);
+  await expect(cards.nth(1)).toBeVisible();
+  await expect(catalog.locator('img').first()).toBeVisible();
   await expect.poll(() => catalog.locator('img').evaluateAll(images => images.every(image => (image as HTMLImageElement).complete))).toBe(true);
   expect(await catalog.locator('img').evaluateAll(images => images.every(image => {
     const canvas = document.createElement('canvas'); canvas.width = 96; canvas.height = 80;

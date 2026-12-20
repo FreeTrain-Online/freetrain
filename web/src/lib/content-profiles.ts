@@ -151,7 +151,10 @@ interface CachePointer {
   profilesPath: string; preparedPackJsonPath: string;
 }
 
-let activeBundle: BundledProfilesBundle | null = null;
+// Rendering test bundles use a snapshot of the prepared profiles at build time.
+declare const __FREETRAIN_TEST_PROFILES__: BundledProfilesBundle | undefined;
+let activeBundle: BundledProfilesBundle | null = typeof __FREETRAIN_TEST_PROFILES__ === 'undefined'
+  ? null : __FREETRAIN_TEST_PROFILES__;
 let activePack: BundledPackInfo | null = null;
 let activeCachePointer: CachePointer | null = null;
 const reloadListeners = new Set<() => void>();

@@ -1,4 +1,6 @@
-import { assertEquals, assertThrows } from 'jsr:@std/assert';
+import assert from 'node:assert/strict';
+const assertEquals = (actual: unknown, expected: unknown) => assert.deepEqual(actual, expected);
+const assertThrows = (fn: () => unknown) => assert.throws(fn);
 import {
   diffRgbaColors,
   formatColorMapXml,

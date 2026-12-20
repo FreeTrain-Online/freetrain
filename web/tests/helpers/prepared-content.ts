@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import type { RenderCatalog } from '../../src/lib/content-recipes.ts';
 import type { BundledProfilesBundle } from '../../src/lib/content-profiles.ts';
+import repoRoot from './prepared-content-root.cjs';
 
 interface CachePointer {
   id: string;
@@ -16,7 +16,6 @@ interface CachePointer {
   preparedPackJsonPath: string;
 }
 
-const repoRoot = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
 const pointerPath = join(repoRoot, '.cache/prepared-content/exav-stable-bundled.latest.json');
 
 let cachedPointer: CachePointer | null = null;

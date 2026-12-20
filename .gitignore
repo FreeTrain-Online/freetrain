@@ -3,6 +3,7 @@
 .vs/
 *.suo
 *.csproj.user
+.local/
 .tools/
 __pycache__/
 **/node_modules/

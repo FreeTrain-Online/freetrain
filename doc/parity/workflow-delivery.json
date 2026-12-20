@@ -639,14 +639,14 @@
       "icons": [
         {
           "file": "web/public/ui/menu-bank.png",
-          "source": "plugins/jp.co.tripod.chiname.financial.bank/bank_icon.bmp",
+          "source": "attic/plugins/jp.co.tripod.chiname.financial.bank/bank_icon.bmp",
           "menu": "plugins/jp.co.tripod.chiname.financial.bank/BankPlugIn.cs",
           "kept": true,
           "ownerReview": "approved 2026-12-16 (OWNER-MENU-ICONS-2026-12-16)"
         },
         {
           "file": "web/public/ui/menu-securities.png",
-          "source": "plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.bmp",
+          "source": "attic/plugins/jp.co.tripod.chiname.financial.stockmarket/SEC_icon.bmp",
           "menu": "plugins/jp.co.tripod.chiname.financial.stockmarket/StockMarketPlugIn.cs",
           "kept": true,
           "ownerReview": "approved 2026-12-16 (OWNER-MENU-ICONS-2026-12-16)"
@@ -3878,17 +3878,17 @@
         {
           "effect": "construction",
           "served": "web/public/effects/construction.wav",
-          "source": "content/bundled-v2/source/trunk/core/res/construction.wav"
+          "source": "attic/core/res/construction.wav"
         },
         {
           "effect": "train",
           "served": "web/public/effects/train.wav",
-          "source": "content/bundled-v2/source/trunk/core/res/train.wav"
+          "source": "attic/core/res/train.wav"
         },
         {
           "effect": "vehiclePurchase",
           "served": "web/public/effects/vehiclePurchase.wav",
-          "source": "content/bundled-v2/source/trunk/core/res/vehiclePurchase.wav"
+          "source": "attic/core/res/vehiclePurchase.wav"
         }
       ],
       "fixtures": {
