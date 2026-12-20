@@ -94,6 +94,11 @@ public static class PluginXmlParser
         "freetrain.contributions.population.ShopperPopulation",
         "freetrain.contributions.population.RestaurantPopulation",
         "freetrain.contributions.population.AgriculturalPopulation",
+        "freetrain.contributions.population.BarPopulation",
+        "freetrain.contributions.population.BusinessInnPopulation",
+        "freetrain.contributions.population.LeisureHotelPopulation",
+        "freetrain.contributions.population.LeisureLandPopulation",
+        "freetrain.contributions.population.SchoolPopulation",
         "freetrain.contributions.population.PersistentPopulation",
         "freetrain.contributions.population.ConstantPopulation",
         "freetrain.contributions.population.MultiplierPopulation",
@@ -582,7 +587,7 @@ public static class PluginXmlParser
                 int gx = 1, gy = 1;
                 if (cel.Element("grid") != null) (gx, gy) = Pair("grid");
                 int? count = cel.Element("count") != null ? Int("count", 1, 256) : null;
-                int? density = cel.Element("density") != null ? Int("density", 0, 3) : null;
+                int? density = cel.Element("density") != null ? Int("density", 0, ForestTerrain.MaxDensity) : null;
                 var pop = ParsePopulation(cel.Element("population"), sourcePath, id, issues);
                 return new LandContributionRecord(id, pluginId, className, sourcePath, line, cats,
                     Str("name"), Str("group"), price, gx, gy, count, density,

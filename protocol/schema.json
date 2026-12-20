@@ -2330,7 +2330,7 @@
           "items": {
             "$ref": "#/$defs/TerrainTree"
           },
-          "maxItems": 6
+          "maxItems": 254
         }
       },
       "required": [

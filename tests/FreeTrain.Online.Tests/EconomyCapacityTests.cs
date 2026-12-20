@@ -14,8 +14,8 @@ namespace FreeTrain.Online.Tests;
 // The hashes pin the economy load: the filled world and the end of the run.
 public class EconomyCapacityTests(ITestOutputHelper output)
 {
-    const string FilledSha256 = "aaccdd42009b5587f2185fb65daf735b44b97f53f0785ebe776fed7e8a521cd9";
-    const string FinalSha256 = "aa6fd23772e0f21557e44d97955b13e2b21aaa8e78ad42dac3e76fbfd5dc3c88";
+    const string FilledSha256 = "144391835903c8d3398ea6a548f4df685a7848f97fc33ecf8eb37359582bdc4d";
+    const string FinalSha256 = "18c16929f9e0526fb1595111b71f82003bdfad8e8780c4f33c0889e7821d1f0c";
 
     [Fact]
     public async Task P8_26_small_city_carries_the_economy_load_and_continues_exactly()
@@ -33,8 +33,8 @@ public class EconomyCapacityTests(ITestOutputHelper output)
             Assert.Equal(8 + 64, census.GetProperty("loans").GetInt32());
             Assert.Equal(8 + 64, census.GetProperty("deposits").GetInt32());
             Assert.Equal(16, census.GetProperty("held").GetInt32());
-            Assert.Equal(FilledSha256, r.GetProperty("filledSha256").GetString());
-            Assert.Equal(FinalSha256, r.GetProperty("finalSha256").GetString());
+            CapacitySaveValidation.AssertSmallCitySave(Path.Combine(directory, "filled.json"), FilledSha256);
+            CapacitySaveValidation.AssertSmallCitySave(Path.Combine(directory, "world.json"), FinalSha256);
             var final = r.GetProperty("final").GetProperty("census");
             Assert.Equal(fill.GetProperty("placed").GetInt32(), final.GetProperty("stadiums").GetInt32());
             // Production quotes and commands on the loaded city all succeed.

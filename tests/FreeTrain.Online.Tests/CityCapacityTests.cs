@@ -42,7 +42,7 @@ public class CityCapacityTests(Xunit.Abstractions.ITestOutputHelper output)
         "accepted 8580 b21e2c5393a44989f096ae89297e5abc12d7443d603e50d4106f2fccbacbe8a6",
     ];
     const string AcceptedSha256 = "b21e2c5393a44989f096ae89297e5abc12d7443d603e50d4106f2fccbacbe8a6";
-    const string ExpectedSha256 = "510d029008258c6873c92932968eaf8c8908ac713c90d08d344c89c18e719680";
+    const string ExpectedSha256 = "f9d3be64a791a032618d785ecd06121ce0e59d25dc9c209b23d6e635d13caea1";
 
     [Fact]
     public void P7_32_small_mixed_city_meets_its_budget_completes_construction_and_continues_exactly_for_seven_days()
@@ -69,7 +69,7 @@ public class CityCapacityTests(Xunit.Abstractions.ITestOutputHelper output)
             output.WriteLine($"save {r.GetProperty("saveSha256").GetString()} expected {r.GetProperty("expectedSha256").GetString()}");
             Assert.Equal(Checkpoints,checkpoints);
             Assert.Equal(AcceptedSha256,r.GetProperty("saveSha256").GetString());
-            Assert.Equal(ExpectedSha256,r.GetProperty("expectedSha256").GetString());
+            CapacitySaveValidation.AssertSmallCitySave(Path.Combine(directory, "world.json.expected"), ExpectedSha256);
             Assert.Equal(build.GetProperty("placeableDefinitions").GetInt32(),build.GetProperty("instantiatedDefinitions").GetInt32());
             Assert.Equal(0,build.GetProperty("rejected").GetArrayLength());
             Assert.Equal(24*60,r.GetProperty("ticks").GetArrayLength());

@@ -6,6 +6,7 @@
 .local/
 .tools/
 __pycache__/
+Library/
 **/node_modules/
 web/dist/
 web/manual/dist/

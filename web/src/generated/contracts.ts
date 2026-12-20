@@ -568,16 +568,9 @@ export interface TerrainOccupant {
 export interface Forest {
   definition: Definition;
   /**
-   * @maxItems 6
+   * @maxItems 254
    */
-  trees:
-    | []
-    | [TerrainTree]
-    | [TerrainTree, TerrainTree]
-    | [TerrainTree, TerrainTree, TerrainTree]
-    | [TerrainTree, TerrainTree, TerrainTree, TerrainTree]
-    | [TerrainTree, TerrainTree, TerrainTree, TerrainTree, TerrainTree]
-    | [TerrainTree, TerrainTree, TerrainTree, TerrainTree, TerrainTree, TerrainTree];
+  trees: TerrainTree[];
 }
 export interface TerrainTree {
   x: number;

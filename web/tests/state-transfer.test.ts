@@ -59,6 +59,23 @@ Deno.test('packed terrain validates binary allocation bounds and malformed geome
     let rejected=false;try{unpackTerrain(p,original.map);}catch{rejected=true;}assert(rejected);
   }
 });
+Deno.test('packed terrain unpacks high-density forests up to 254 trees and rejects 255',async()=>{
+  const {original,packed}=await fixture();
+  const baseRows=Uint8Array.from(atob(packed.occupants),c=>c.charCodeAt(0));
+  // Build a single forest occupant row (from row 2 at byte offset 43 in the fixture) with 80 realized trees (density 40).
+  const header=baseRows.slice(43,86);
+  const makePacked=(treeCount:number)=>{
+    const out=new Uint8Array(43+3*treeCount);
+    out.set(header,0); out[42]=treeCount;
+    for(let i=0;i<treeCount;i++){out[43+3*i]=i%31;out[43+3*i+1]=i%16;out[43+3*i+2]=i%6;}
+    let bin=''; for(let i=0;i<out.length;i++)bin+=String.fromCharCode(out[i]);
+    return {...packed,occupantCount:1,occupants:btoa(bin)};
+  };
+  const unpacked=unpackTerrain(makePacked(80),original.map);
+  equal(unpacked.terrain.occupants[0].forest?.trees.length,80);
+  equal(unpacked.terrain.occupants[0].forest?.trees[79],{x:79%31,y:79%16,sprite:79%6});
+  let rejected=false;try{unpackTerrain(makePacked(255),original.map);}catch{rejected=true;}assert(rejected);
+});
 Deno.test('clock-only terrain deltas preserve graph references and reject clock overflow',async()=>{
   const before=immutable(await snapshot());
   const delta:Delta={type:'delta',worldEpoch:before.worldEpoch,baseRevision:before.revision,revision:'7',tick:'130082',paused:false,cash:'0',

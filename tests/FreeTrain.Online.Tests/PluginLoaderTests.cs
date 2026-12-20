@@ -292,4 +292,147 @@ public sealed class PluginLoaderTests : IDisposable
             holder.Unsubscribe(subId);
         }
     }
+
+    [Fact]
+    public void Loader_accepts_authored_forest_densities_up_to_127_and_rejects_above_127()
+    {
+        var coreDir = Path.Combine(RepoRoot(), "content/core");
+        var validXml = """
+            <?xml version="1.0" encoding="utf-8"?>
+            <plug-in>
+              <title>High Density Foliage</title>
+              <author>Test Author</author>
+              <contribution type="land" id="{AAAA0001-0000-0000-0000-000000000001}">
+                <group>Weeds</group><name>Density 10</name>
+                <class name="freetrain.world.land.forest.ForestBuilder" />
+                <picture src="sheet.png" /><size>192,16</size><count>6</count><density>10</density><price>50000</price>
+                <computerCannotBuild /><category byid="00" />
+              </contribution>
+              <contribution type="land" id="{AAAA0001-0000-0000-0000-000000000002}">
+                <group>Bush</group><name>Density 18</name>
+                <class name="freetrain.world.land.forest.ForestBuilder" />
+                <picture src="sheet.png" /><size>192,16</size><count>6</count><density>18</density><price>0</price>
+                <computerCannotBuild /><category byid="00" />
+              </contribution>
+              <contribution type="land" id="{AAAA0001-0000-0000-0000-000000000003}">
+                <group>Wetland</group><name>Density 40</name>
+                <class name="freetrain.world.land.forest.ForestBuilder" />
+                <picture src="sheet.png" /><size>192,16</size><count>6</count><density>40</density><price>50000</price>
+                <computerCannotBuild /><category byid="00" />
+              </contribution>
+              <contribution type="land" id="{AAAA0001-0000-0000-0000-000000000004}">
+                <group>Max</group><name>Density 127</name>
+                <class name="freetrain.world.land.forest.ForestBuilder" />
+                <picture src="sheet.png" /><size>192,16</size><count>6</count><density>127</density><price>50000</price>
+                <computerCannotBuild /><category byid="00" />
+              </contribution>
+            </plug-in>
+            """;
+        var setDir = CreateMinimalValidSet("high-density-forest", pluginXmlOverride: validXml);
+        File.WriteAllBytes(Path.Combine(setDir, "plugins/com.example.valid/sheet.png"), CreateRgb8Png(192, 16));
+        var check = PluginPackCompiler.CheckSets([setDir], coreDir);
+        Assert.True(check.Ok, string.Join('\n', check.Errors.Select(e => e.ToString())));
+        Assert.Empty(check.Warnings);
+
+        var prepared = PluginPackCompiler.PrepareSet(setDir, Path.Combine(tempRoot, "forest-cache"), coreDir);
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(prepared.CatalogPath));
+        var recipes = doc.RootElement.GetProperty("renderRecipes").EnumerateArray()
+            .ToDictionary(r => r.GetProperty("id").GetString()!, r => r.GetProperty("fields").GetProperty("density").GetString()!);
+        Assert.Equal("10", recipes["{AAAA0001-0000-0000-0000-000000000001}"]);
+        Assert.Equal("18", recipes["{AAAA0001-0000-0000-0000-000000000002}"]);
+        Assert.Equal("40", recipes["{AAAA0001-0000-0000-0000-000000000003}"]);
+        Assert.Equal("127", recipes["{AAAA0001-0000-0000-0000-000000000004}"]);
+
+        var badXml = validXml.Replace("<density>127</density>", "<density>128</density>");
+        var badDir = CreateMinimalValidSet("bad-density-forest", pluginXmlOverride: badXml);
+        File.WriteAllBytes(Path.Combine(badDir, "plugins/com.example.valid/sheet.png"), CreateRgb8Png(192, 16));
+        var badCheck = PluginPackCompiler.CheckSets([badDir], coreDir);
+        Assert.False(badCheck.Ok);
+        Assert.Contains(badCheck.Errors, e => e.Message.Contains("density", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void Loader_accepts_all_concrete_ExAV_population_classes_and_preserves_authored_values()
+    {
+        var coreDir = Path.Combine(RepoRoot(), "content/core");
+        var xml = """
+            <?xml version="1.0" encoding="utf-8"?>
+            <plug-in>
+              <title>ExAV Populations</title>
+              <author>Test Author</author>
+              <contribution type="picture" id="{BBBB0001-0000-0000-0000-000000000000}">
+                <picture src="sheet.png" />
+              </contribution>
+              <contribution type="commercial" id="{BBBB0001-0000-0000-0000-000000000001}">
+                <name>Tennis</name><group>Leisure</group><price>1000000</price><size>1,1</size><height>1</height>
+                <population><class name="freetrain.contributions.population.LeisureLandPopulation" /><base>10</base></population>
+                <sprite origin="0,0" offset="0"><picture ref="{BBBB0001-0000-0000-0000-000000000000}" /></sprite>
+                <category byid="501110" />
+              </contribution>
+              <contribution type="varHeightBuilding" id="{BBBB0001-0000-0000-0000-000000000002}">
+                <name>Inn</name><group>Hotel</group><price>46000000</price><size>1,1</size><minHeight>2</minHeight><maxHeight>5</maxHeight>
+                <population><class name="freetrain.contributions.population.BusinessInnPopulation" /><base>100</base></population>
+                <pictures>
+                  <top origin="0,0" offset="16"><picture ref="{BBBB0001-0000-0000-0000-000000000000}" /></top>
+                  <middle origin="0,0" offset="16"><picture ref="{BBBB0001-0000-0000-0000-000000000000}" /></middle>
+                  <bottom origin="0,0" offset="16"><picture ref="{BBBB0001-0000-0000-0000-000000000000}" /></bottom>
+                </pictures>
+                <category byid="00" />
+              </contribution>
+              <contribution type="commercial" id="{BBBB0001-0000-0000-0000-000000000003}">
+                <name>School</name><group>School</group><price>500000000</price><size>1,1</size><height>1</height>
+                <population><class name="freetrain.contributions.population.SchoolPopulation" /><base>200</base></population>
+                <sprite origin="0,0" offset="0"><picture ref="{BBBB0001-0000-0000-0000-000000000000}" /></sprite>
+                <category byid="00" />
+              </contribution>
+              <contribution type="commercial" id="{BBBB0001-0000-0000-0000-000000000004}">
+                <name>Bar</name><group>Bar</group><price>1000000</price><size>1,1</size><height>1</height>
+                <population><class name="freetrain.contributions.population.BarPopulation" /><base>80</base></population>
+                <sprite origin="0,0" offset="0"><picture ref="{BBBB0001-0000-0000-0000-000000000000}" /></sprite>
+                <category byid="00" />
+              </contribution>
+              <contribution type="commercial" id="{BBBB0001-0000-0000-0000-000000000005}">
+                <name>Resort</name><group>Resort</group><price>1000000</price><size>1,1</size><height>1</height>
+                <population><class name="freetrain.contributions.population.LeisureHotelPopulation" /><base>125</base></population>
+                <sprite origin="0,0" offset="0"><picture ref="{BBBB0001-0000-0000-0000-000000000000}" /></sprite>
+                <category byid="00" />
+              </contribution>
+            </plug-in>
+            """;
+        var setDir = CreateMinimalValidSet("exav-populations", pluginXmlOverride: xml);
+        var check = PluginPackCompiler.CheckSets([setDir], coreDir);
+        Assert.True(check.Ok, string.Join('\n', check.Errors.Select(e => e.ToString())));
+
+        var prepared = PluginPackCompiler.PrepareSet(setDir, Path.Combine(tempRoot, "pop-cache"), coreDir);
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(prepared.CatalogPath));
+        var bindings = doc.RootElement.GetProperty("contributions").EnumerateArray()
+            .Where(c => c.TryGetProperty("population", out var p) && p.ValueKind == System.Text.Json.JsonValueKind.Object)
+            .ToDictionary(c => c.GetProperty("id").GetString()!, c => PopulationBindings.ParseTyped(c.GetProperty("population")));
+        Assert.Equal(5, bindings.Count);
+
+        var leisureLand = bindings["{BBBB0001-0000-0000-0000-000000000001}"];
+        Assert.Equal("LeisureLandPopulation", leisureLand.Kind);
+        Assert.Equal(10, leisureLand.Base);
+        Assert.Equal(10, leisureLand.Residents);
+
+        var inn = bindings["{BBBB0001-0000-0000-0000-000000000002}"];
+        Assert.Equal("BusinessInnPopulation", inn.Kind);
+        Assert.Equal(100, inn.Base);
+        Assert.Equal(100, inn.Residents);
+
+        var school = bindings["{BBBB0001-0000-0000-0000-000000000003}"];
+        Assert.Equal("SchoolPopulation", school.Kind);
+        Assert.Equal(200, school.Base);
+        Assert.Equal(1, school.Residents);
+
+        var bar = bindings["{BBBB0001-0000-0000-0000-000000000004}"];
+        Assert.Equal("BarPopulation", bar.Kind);
+        Assert.Equal(80, bar.Base);
+        Assert.Equal(80, bar.Residents);
+
+        var resort = bindings["{BBBB0001-0000-0000-0000-000000000005}"];
+        Assert.Equal("LeisureHotelPopulation", resort.Kind);
+        Assert.Equal(125, resort.Base);
+        Assert.Equal(10, resort.Residents);
+    }
 }

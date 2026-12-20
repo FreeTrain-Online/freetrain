@@ -38,7 +38,7 @@ export function unpackTerrain(p:PackedTerrain,map:Snapshot['map']):{terrain:Terr
   if(!Number.isSafeInteger(count)||map.width<1||map.width>2048||map.height<1||map.height>2048||map.levels<1||map.levels>64||
     count>1700000||count*map.levels>108800000||p.occupantCount>2*count||p.definitions.length>terrainProfile.definitions.length||p.encoding!=='terrain-packed-1')throw new Error('Packed terrain dimensions');
   for(const d of p.definitions)if(!terrainProfile.definitions.some(b=>b.reference.packId===d.packId&&b.reference.contributionId===d.contributionId&&b.reference.recipeId===d.recipeId))throw new Error('Packed definition');
-  const cells=bytes(p.cells,count),rows=bytes(p.occupants,p.occupantCount*61);
+  const cells=bytes(p.cells,count),rows=bytes(p.occupants,p.occupantCount*805);
   if(cells.length!==count||rows.length<p.occupantCount*43)throw new Error('Packed terrain lengths');
   if(count*24+p.occupantCount*1024+rows.length*2>2048*1024*1024)throw new Error('Packed expansion limit');
   const values:Terrain['cells']=[],grid:Terrain['cells']=[];
@@ -52,7 +52,7 @@ export function unpackTerrain(p:PackedTerrain,map:Snapshot['map']):{terrain:Terr
   for(let i=0;i<p.occupantCount;i++) {
     if(offset+43>rows.length)throw new Error('Truncated packed row');
     const id=view.getBigInt64(offset,true),revision=view.getBigInt64(offset+8,true),d=view.getUint16(offset+16,true),flags=rows[offset+27],kind=rows[offset+36],corners=view.getUint16(offset+37,true),f=view.getUint16(offset+40,true),trees=rows[offset+42];
-    if(id<=lastId||revision<0n||d>=p.definitions.length||flags>7||kind>2||trees>6||f===65535&&trees!==0||f!==65535&&f>=p.definitions.length||offset+43+3*trees>rows.length)throw new Error('Invalid packed row');
+    if(id<=lastId||revision<0n||d>=p.definitions.length||flags>7||kind>2||trees>254||f===65535&&trees!==0||f!==65535&&f>=p.definitions.length||offset+43+3*trees>rows.length)throw new Error('Invalid packed row');
     lastId=id;
     entities.push({id:String(id),revision:String(revision),definition:p.definitions[d],anchor:{x:view.getInt32(offset+18,true),y:view.getInt32(offset+22,true),z:rows[offset+26]},
       footprint:footprints[(flags>>2)&1] as unknown as SpatialEntity['footprint'],owned:!!(flags&1),silentlyReclaimable:!!(flags&2),value:String(view.getBigInt64(offset+28,true))});

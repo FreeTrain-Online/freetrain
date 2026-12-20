@@ -64,7 +64,7 @@ public sealed class TerrainProfile
             reference.Validate();
             if (!Packs.Any(p => p.Id == reference.PackId)) throw new ArgumentException("Missing terrain pack.");
         }
-        if (Definitions.Any(d => !Enum.IsDefined(d.Kind) || d.TreeSpriteCount < 0 || d.TreeDensity is < 0 or > 3 || d.Price < 0) ||
+        if (Definitions.Any(d => !Enum.IsDefined(d.Kind) || d.TreeSpriteCount < 0 || d.TreeDensity is < 0 or > ForestTerrain.MaxDensity || d.Price < 0) ||
             Definitions.Select(d => d.Reference).Distinct().Count() != Definitions.Length)
             throw new ArgumentException("Invalid terrain handlers.");
         this.definitions = Definitions.ToFrozenDictionary(d => d.Reference);

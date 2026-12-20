@@ -120,7 +120,7 @@ public static class PackedTerrain
         if (Encoding != Format || map.CoordinateSystem != "hv" || !WorldCreationProfile.Validate(request).IsEmpty ||
             Cells.Length != checked(map.Width * map.Height) || Definitions.Length > profile.Definitions.Length ||
             Definitions.Distinct().Count() != Definitions.Length || OccupantCount < 0 || OccupantCount > 2L * Cells.Length ||
-            Occupants.Length < (long)OccupantCount * HeaderBytes || Occupants.Length > (long)OccupantCount * (HeaderBytes + 18) ||
+            Occupants.Length < (long)OccupantCount * HeaderBytes || Occupants.Length > (long)OccupantCount * (HeaderBytes + 3 * ForestTerrain.MaxTreesPerCell) ||
             Cells.LongLength * 24 + (long)OccupantCount * 1024 + Occupants.LongLength * 2 > WorldCreationProfile.MaximumRealizedTerrainBytes)
             throw new JsonException("Invalid packed terrain envelope.");
         var definitions = Definitions.Select(d => new DefinitionReference(d.PackId, d.ContributionId, d.RecipeId)).ToArray();
@@ -149,7 +149,7 @@ public static class PackedTerrain
             var flags = row[27]; var kind = row[36];
             var corners = BinaryPrimitives.ReadUInt16LittleEndian(row[37..]);
             var forestIndex = BinaryPrimitives.ReadUInt16LittleEndian(row[40..]); var count = row[42];
-            if (id <= lastId || definition >= definitions.Length || flags > 7 || kind > 2 || count > 6 ||
+            if (id <= lastId || definition >= definitions.Length || flags > 7 || kind > 2 || count > ForestTerrain.MaxTreesPerCell ||
                 forestIndex == NoForest && count != 0 || forestIndex != NoForest && forestIndex >= definitions.Length)
                 throw new JsonException("Invalid packed occupant.");
             lastId = id;

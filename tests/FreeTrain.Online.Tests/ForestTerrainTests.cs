@@ -67,6 +67,54 @@ public class ForestTerrainTests
         Assert.Empty(values); Assert.Empty(ForestTerrain.Scatter(3, 9, _ => 1));
         Assert.Throws<ArgumentException>(() => ForestTerrain.Scatter(2, 3, _ => 2));
     }
+
+    [Theory]
+    [InlineData(7, 6)][InlineData(10, 8)][InlineData(18, 6)][InlineData(20, 6)][InlineData(30, 6)][InlineData(40, 6)][InlineData(127, 6)]
+    public void Authored_high_forest_densities_scatter_deterministically_and_round_trip_packed_terrain(int density, int sprites)
+    {
+        // All-zeros coin stream produces the exact 2*density maximum; deterministic x/y/sprite sequence exercises position-only Y sort.
+        int calls = 0;
+        var full = ForestTerrain.Scatter(density, sprites, bound =>
+        {
+            int n = calls++;
+            if (n < 2 * density) return 0;
+            int treeIdx = (n - 2 * density) / 3;
+            int field = (n - 2 * density) % 3;
+            return field switch { 0 => treeIdx % 16, 1 => (15 - treeIdx % 16), _ => treeIdx % bound };
+        });
+        Assert.Equal(2 * density, full.Length);
+        Assert.Equal(2 * density + 3 * (2 * density), calls);
+        Assert.Equal(full.OrderBy(t => t.Y), full);
+        // Position-only sort preserves sprite indices in original draw order (0, 1, ..., sprites-1 repeating).
+        Assert.Equal(Enumerable.Range(0, 2 * density).Select(i => i % sprites), full.Select(t => t.Sprite));
+        Assert.Empty(ForestTerrain.Scatter(density, sprites, _ => 1));
+
+        // Round-trip realized high-density forest through TerrainProfile, TerrainWorld, and PackedTerrain.
+        var baseProfile = TerrainProfiles.Bundled;
+        var forestRef = new DefinitionReference(baseProfile.Packs[0].Id, $"test:forest:{density}", $"test:forest:{density}");
+        var mountainRef = baseProfile.Definitions.Single(d => d.Reference.ContributionId == TerrainProfile.MountainId).Reference;
+        var profile = new TerrainProfile(baseProfile.Packs, baseProfile.GroundRecipes,
+            baseProfile.Definitions.Add(new TerrainDefinition(forestRef, TerrainOccupantKind.Mountain, sprites, density, 50000)));
+        var entity = new SpatialEntity(1, 0, mountainRef, new(0, 0, 1), new([new(new(0, 0, 0), true)]), true, false, 50000);
+        var occupant = new TerrainOccupant(1, TerrainOccupantKind.Mountain, default, new(forestRef, full));
+        var world = new TerrainWorld(profile, "High density", new(1, 1, 4), 0, [new(1)], new(2, [entity]), [occupant]);
+        var state = new TerrainSessionState(world, TerrainProvenance.From(WorldCreationProfile.Empty("High density") with { Dimensions = new(1, 1, 4), WaterLevel = 0 }));
+        var packed = PackedTerrain.Capture(state);
+        Assert.Equal(PackedTerrain.HeaderBytes + 3 * full.Length, packed.Occupants.Length);
+        var restored = packed.Restore(new(1, 1, 4, "hv"), profile, state.Clock.Capture(), state.Paused, state.Random.Capture(), state.Revision);
+        Assert.Equal<TerrainTree>(full, restored.World.Occupants[0].Forest!.Trees);
+    }
+
+    [Fact]
+    public void Forest_density_bounds_reject_zero_and_above_127()
+    {
+        Assert.Throws<ArgumentException>(() => ForestTerrain.Scatter(0, 6, _ => 0));
+        Assert.Throws<ArgumentException>(() => ForestTerrain.Scatter(ForestTerrain.MaxDensity + 1, 6, _ => 0));
+        var baseProfile = TerrainProfiles.Bundled;
+        var badRef = new DefinitionReference(baseProfile.Packs[0].Id, "test:forest:too-dense", "test:forest:too-dense");
+        Assert.Throws<ArgumentException>(() => new TerrainProfile(baseProfile.Packs, baseProfile.GroundRecipes,
+            baseProfile.Definitions.Add(new TerrainDefinition(badRef, TerrainOccupantKind.Mountain, 6, ForestTerrain.MaxDensity + 1, 100))));
+    }
     [Theory]
     [InlineData(0, 0)][InlineData(15, 0)][InlineData(35, 50)][InlineData(70, 100)][InlineData(90, 100)]
     public void Forest_controls_preserve_actual_water_ground_corners_and_connected_level_reservation(int coverage, int clustering)

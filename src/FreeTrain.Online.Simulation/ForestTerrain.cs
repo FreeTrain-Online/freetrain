@@ -20,11 +20,15 @@ public static class ForestTerrain
         }
     }
 
+    // Fits the 1-byte tree count (0..255) in terrain-packed-1: 2 * 127 = 254 trees/cell.
+    public const int MaxDensity = 127;
+    public const int MaxTreesPerCell = 2 * MaxDensity;
+
     // Source position-only selection sort: sprite indices remain in draw order.
     // Zero trees is a valid binomial outcome; never reroll to force coverage.
     public static ImmutableArray<TerrainTree> Scatter(int density, int sprites, Func<int, int> next)
     {
-        if (density is < 1 or > 3 || sprites < 1) throw new ArgumentException("Invalid forest scatter.");
+        if (density is < 1 or > MaxDensity || sprites < 1) throw new ArgumentException("Invalid forest scatter.");
         int Draw(int bound)
         {
             int n = next(bound);
