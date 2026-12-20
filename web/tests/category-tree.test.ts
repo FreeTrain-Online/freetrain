@@ -54,7 +54,7 @@ Deno.test('the populated ExAV taxonomy filters at every level',()=>{
   assert(node.count>=visibleCatalogItems(items,node.filter!,'','en').length);
  }
  assert(catalogNodePath(en,tax('city','10')).at(-1)!.count>=catalogNodePath(en,tax('city','101002')).at(-1)!.count);
- const half=items.flatMap(i=>i.variants).find(v=>v.sourceGroup==='Half-voxel buildings')!;
+ const half=items.flatMap(i=>i.variants).find(v=>v.sourceGroup==='Half-tile buildings')!;
  assert.deepEqual(catalogVariantFilter(half,en,'city'),{group:'tax:0101',subgroup:'*'});
  assert.equal(visibleCatalogItems(items,allCatalogFilter,'','en').length,items.length);
 });

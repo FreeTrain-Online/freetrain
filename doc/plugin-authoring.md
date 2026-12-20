@@ -123,7 +123,7 @@ credits and its notices:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <plug-in>
-  <title>Half-voxel Houses</title>
+  <title>Half-tile Houses</title>
   <author>C477@2-ryome</author>
   <homepage>http://www.rocket.ne.jp/~nao/</homepage>
 
@@ -132,7 +132,7 @@ credits and its notices:
   </contribution>
 
   <contribution type="HalfVoxelStructure" id="{A5AD425E-BE10-4470-C477-204D881878E5}-0">
-    <group>Half-voxel buildings</group>
+    <group>Half-tile buildings</group>
     <subgroup>Old houses</subgroup>
     <name>Two-story gabled house A</name>
     <price>2500000</price>
@@ -153,7 +153,7 @@ credits and its notices:
 
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Half-voxel Houses">半ボクセル住宅</text>
+      <text field="title" source="Half-tile Houses">半ボクセル住宅</text>
       <text field="author" source="C477@2-ryome">C477@2両目</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-0"
             field="name" source="Two-story gabled house A">切妻二階建てA</text>
@@ -294,7 +294,7 @@ code is loaded and `codebase` is ignored.
 | `picture` | Image sheet | See [Pictures](#pictures). |
 | `commercial` | Fixed-size building | `<size>`, `<height>`, 3D `<sprite>`. |
 | `varHeightBuilding` | Building with stacked floors | `<pictures>` with `<top>` and `<bottom>`, `<minHeight>`/`<maxHeight>`. |
-| `HalfVoxelStructure` | Half-voxel building | Built into core (`jp.co.tripod.chiname.lib.halfvoxel` is retired; no `<depend>` needed). |
+| `HalfVoxelStructure` | Half-tile building | Built into core (`jp.co.tripod.chiname.lib.halfvoxel` is retired; no `<depend>` needed). |
 | `station` | Station building | Same sprite model as `commercial`. |
 | `railStationary` | Rail accessory or pier | Same sprite model as `commercial`. |
 | `railSignal` | Signal | `<side>` left or right. |
@@ -393,7 +393,7 @@ for variable-height buildings, price per floor ÷ footprint). A site is
 offered the candidates whose price per tile fits the price window of its land
 value. The report lists each building's pool and rank, price per tile, the
 land values where it can appear, and why it is excluded if it is
-(`computerCannotBuild`, half-voxel or special structures). A second table
+(`computerCannotBuild`, half-tile or special structures). A second table
 lists every population with its parts and residents, multiplied by the floor
 count for variable-height buildings. Pass the bundled `plugins` directory
 before your set to rank your buildings among the bundled ones; a set on its

@@ -305,7 +305,7 @@ Deno.test('P7-12 catalog choices and bilingual browsing survive incoming state a
   model.selectCatalogItem('city',variable.reference.recipeId,2);
   assert(model.state.catalogSelections.city===half.reference.recipeId);
   model.selectCatalogItem('city',variable.reference.recipeId);
-  model.setCatalogQuery('city','古い民家');model.setCatalogFilter('city','Half-voxel buildings','Old houses');
+  model.setCatalogQuery('city','古い民家');model.setCatalogFilter('city','Half-tile buildings','Old houses');
   const choices=model.state.cityChoices,queries=model.state.catalogQueries;
   model.setLocale('ja');service.publish(structuredClone(model.state.read) as Snapshot);
   assert(model.state.cityChoices===choices&&model.state.catalogQueries===queries);

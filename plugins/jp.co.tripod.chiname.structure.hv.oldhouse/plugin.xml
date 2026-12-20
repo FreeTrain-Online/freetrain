@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Half-voxel Houses</title>
+	<title>Half-tile Houses</title>
 	<author>C477@2-ryome</author>
 	<homepage>http://www.rocket.ne.jp/~nao/</homepage>	
 
@@ -9,7 +9,7 @@
 	</contribution>
 
 	<contribution type="HalfVoxelStructure" id="{A5AD425E-BE10-4470-C477-204D881878E5}-0">
-		<group>Half-voxel buildings</group>
+		<group>Half-tile buildings</group>
 		<subgroup>Old houses</subgroup>
 		<name>Two-story gabled house A</name>
 		<price>2500000</price>
@@ -30,7 +30,7 @@
 		<category byid="0101"/>
 	</contribution>
 	<contribution type="HalfVoxelStructure" id="{A5AD425E-BE10-4470-C477-204D881878E5}-1">
-		<group>Half-voxel buildings</group>
+		<group>Half-tile buildings</group>
 		<subgroup>Old houses</subgroup>
 		<name>Two-story gabled house B</name>
 		<price>2500000</price>
@@ -51,7 +51,7 @@
 		<category byid="0101"/>
 	</contribution>
 	<contribution type="HalfVoxelStructure" id="{A5AD425E-BE10-4470-C477-204D881878E5}-2">
-		<group>Half-voxel buildings</group>
+		<group>Half-tile buildings</group>
 		<subgroup>Old houses</subgroup>
 		<name>Two-story gabled house C</name>
 		<price>2500000</price>
@@ -72,7 +72,7 @@
 		<category byid="0101"/>
 	</contribution>
 	<contribution type="HalfVoxelStructure" id="{A5AD425E-BE10-4470-C477-204D881878E5}-3">
-		<group>Half-voxel buildings</group>
+		<group>Half-tile buildings</group>
 		<subgroup>Old houses</subgroup>
 		<name>Two-story gabled house D</name>
 		<price>2500000</price>
@@ -93,7 +93,7 @@
 		<category byid="0101"/>
 	</contribution>
 	<contribution type="HalfVoxelStructure" id="{A5AD425E-BE10-4470-C477-204D881878E5}-4">
-		<group>Half-voxel buildings</group>
+		<group>Half-tile buildings</group>
 		<subgroup>Old houses</subgroup>
 		<name>Two-story gabled house E</name>
 		<price>2500000</price>
@@ -114,7 +114,7 @@
 		<category byid="0101"/>
 	</contribution>
 	<contribution type="HalfVoxelStructure" id="{A5AD425E-BE10-4470-C477-204D881878E5}-5">
-		<group>Half-voxel buildings</group>
+		<group>Half-tile buildings</group>
 		<subgroup>Old houses</subgroup>
 		<name>Two-story gabled house F</name>
 		<price>2500000</price>
@@ -135,7 +135,7 @@
 		<category byid="0101"/>
 	</contribution>
 	<contribution type="HalfVoxelStructure" id="{A5AD425E-BE10-4470-C477-204D881878E5}-6">
-		<group>Half-voxel buildings</group>
+		<group>Half-tile buildings</group>
 		<subgroup>Old houses</subgroup>
 		<name>Two-story gabled house G</name>
 		<price>2500000</price>
@@ -156,7 +156,7 @@
 		<category byid="0101"/>
 	</contribution>
 	<contribution type="HalfVoxelStructure" id="{A5AD425E-BE10-4470-C477-204D881878E5}-7">
-		<group>Half-voxel buildings</group>
+		<group>Half-tile buildings</group>
 		<subgroup>Old houses</subgroup>
 		<name>Two-story gabled house H</name>
 		<price>2500000</price>
@@ -179,30 +179,30 @@
 
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Half-voxel Houses">半ボクセル住宅</text>
+      <text field="title" source="Half-tile Houses">半ボクセル住宅</text>
       <text field="author" source="C477@2-ryome">C477@2両目</text>
-      <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-0" field="group" source="Half-voxel buildings">半ボクセル建築</text>
+      <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-0" field="group" source="Half-tile buildings">半ボクセル建築</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-0" field="subgroup" source="Old houses">古い民家</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-0" field="name" source="Two-story gabled house A">切妻二階建てA</text>
-      <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-1" field="group" source="Half-voxel buildings">半ボクセル建築</text>
+      <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-1" field="group" source="Half-tile buildings">半ボクセル建築</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-1" field="subgroup" source="Old houses">古い民家</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-1" field="name" source="Two-story gabled house B">切妻二階建てB</text>
-      <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-2" field="group" source="Half-voxel buildings">半ボクセル建築</text>
+      <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-2" field="group" source="Half-tile buildings">半ボクセル建築</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-2" field="subgroup" source="Old houses">古い民家</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-2" field="name" source="Two-story gabled house C">切妻二階建てC</text>
-      <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-3" field="group" source="Half-voxel buildings">半ボクセル建築</text>
+      <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-3" field="group" source="Half-tile buildings">半ボクセル建築</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-3" field="subgroup" source="Old houses">古い民家</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-3" field="name" source="Two-story gabled house D">切妻二階建てD</text>
-      <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-4" field="group" source="Half-voxel buildings">半ボクセル建築</text>
+      <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-4" field="group" source="Half-tile buildings">半ボクセル建築</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-4" field="subgroup" source="Old houses">古い民家</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-4" field="name" source="Two-story gabled house E">切妻二階建てE</text>
-      <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-5" field="group" source="Half-voxel buildings">半ボクセル建築</text>
+      <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-5" field="group" source="Half-tile buildings">半ボクセル建築</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-5" field="subgroup" source="Old houses">古い民家</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-5" field="name" source="Two-story gabled house F">切妻二階建てF</text>
-      <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-6" field="group" source="Half-voxel buildings">半ボクセル建築</text>
+      <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-6" field="group" source="Half-tile buildings">半ボクセル建築</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-6" field="subgroup" source="Old houses">古い民家</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-6" field="name" source="Two-story gabled house G">切妻二階建てG</text>
-      <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-7" field="group" source="Half-voxel buildings">半ボクセル建築</text>
+      <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-7" field="group" source="Half-tile buildings">半ボクセル建築</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-7" field="subgroup" source="Old houses">古い民家</text>
       <text contribution="{A5AD425E-BE10-4470-C477-204D881878E5}-7" field="name" source="Two-story gabled house H">切妻二階建てH</text>
     </locale>

@@ -455,7 +455,7 @@ public sealed class LegacyImportReport
             ["construction-sites"] = ("Construction sites", "建設現場"),
             ["account-genre-history"] = ("Account histories", "勘定科目の履歴"),
             ["var-height-buildings"] = ("Variable-height buildings", "高さ可変の建物"),
-            ["half-voxel-structures"] = ("Half-voxel buildings", "半ボクセル建築"),
+            ["half-voxel-structures"] = ("Half-tile buildings", "半ボクセル建築"),
             ["stadiums"] = ("Soccer stadiums", "サッカースタジアム"),
             ["plugin-land"] = ("Forests, ricefields and greenhouses", "森林・水田・ビニールハウス"),
             ["parked-cars"] = ("Cars on roads", "道路の自動車"),
