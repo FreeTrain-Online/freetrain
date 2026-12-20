@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
 	<title>Building Set</title>
-	<author>Eshiminarai</author>
+	<author>EshiMinarai</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
 	<contribution type="commercial" id="{DD1224B9-2F1A-4c25-9E65-4E604F3342C7}">
@@ -38,7 +38,7 @@
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Building Set">建物セット</text>
-      <text field="author" source="Eshiminarai">絵師見習いさん</text>
+      <text field="author" source="EshiMinarai">絵師見習いさん</text>
       <text contribution="{DD1224B9-2F1A-4c25-9E65-4E604F3342C7}" field="group" source="Yoshinoya">吉野家</text>
       <text contribution="{19F42929-9606-4cfb-A2F0-EFE323487DC6}" field="group" source="Yoshinoya">吉野家</text>
     </locale>

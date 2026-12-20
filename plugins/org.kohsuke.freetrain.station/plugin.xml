@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
 	<title>Basic Station Building Kit</title>
-	<author>Eshiminarai</author>
+	<author>EshiMinarai</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
 	<contribution type="station" id="{E1C41DF8-6C9B-465d-A798-2624551AC4FD}">
@@ -138,7 +138,7 @@
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
       <text field="title" source="Basic Station Building Kit">基本駅舎キット</text>
-      <text field="author" source="Eshiminarai">絵師見習い</text>
+      <text field="author" source="EshiMinarai">絵師見習い</text>
       <text contribution="{E1C41DF8-6C9B-465d-A798-2624551AC4FD}" field="name" source="Local station building1(L)">ローカル駅舎1(L)</text>
       <text contribution="{E1C41DF8-6C9B-465d-A798-2624551AC4FD}" field="group" source="Local station building">ローカル駅舎</text>
       <text contribution="{1F332AE9-97B7-42eb-A434-03F4F952081A}" field="name" source="Local station building1(R)">ローカル駅舎1(R)</text>

@@ -130,7 +130,8 @@ names stay identical in both languages; mixed-script handles are romanized only
 in English using the spellings in the manifest. An empty author remains
 unspecified. Historical English manifests inform established spellings, but their
 changed credits are not substituted for the ExAV author (for example, `いっちー`
-is `Icchi`, not the historical pier plugin's different author).
+is `Itchy`, the spelling of the historical English sets, not the historical pier
+plugin's different author).
 
 `pluginText` looks up each field in the owning catalog's embedded entries and
 requires the exact original text. Regional tags use the shared locale matcher;
