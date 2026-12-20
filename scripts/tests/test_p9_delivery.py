@@ -147,7 +147,7 @@ class P9DeliveryTests(unittest.TestCase):
             self.reconcile()
 
     def test_served_sound_differs(self):
-        self.hashes['web/public/assets/effects/train.wav'] = '0' * 64
+        self.hashes['web/public/effects/train.wav'] = '0' * 64
         with self.assertRaisesRegex(AssertionError, 'Served effect differs from its source: train'):
             self.reconcile()
 

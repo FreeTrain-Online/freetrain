@@ -1,5 +1,4 @@
 import { bundledCatalog } from './helpers/prepared-content.ts';
-import {variableCityArt} from '../src/lib/variable-city-art.ts';
 import assert from 'node:assert/strict';
 import {cityScene,addCity,fixedDefinitions} from './helpers/city-scene.ts';
 import {addRail,addStation} from './helpers/station-scene.ts';
@@ -9,7 +8,7 @@ import {RecipeImageCache,type RenderCatalog,type Variant} from '../src/lib/conte
 import {WorldSpace} from '../src/lib/map-geometry.ts';
 import {validSnapshot} from '../src/lib/world-identity.ts';
 import {immutable} from '../src/lib/protocol.ts';
-const catalog=variableCityArt(bundledCatalog() as RenderCatalog);
+const catalog=bundledCatalog() as RenderCatalog;
 const day:Variant={season:'spring',night:false},view={x:0,y:0,zoom:1};
 const images=(c=catalog,onDecode=()=>{})=>new RecipeImageCache(async media=>{onDecode();const b=Object.values(c.surfaceSets).flatMap(Object.values).find(b=>b.image.url===media.url)!;return {image:{} as CanvasImageSource,width:b.width,height:b.height};});
 const ops=(s:TerrainScene)=>s.operations.filter(o=>o.target.kind==='building');
@@ -177,21 +176,44 @@ Deno.test('all 55 variable definitions at min and max heights bind stacks, gray 
  }
 });
 
-Deno.test('variable crop accommodation is bounded, provenance-checked and preserves original diagnostics and invisible occupancy',async()=>{
- const raw=bundledCatalog() as RenderCatalog,original=JSON.stringify(raw),fixed=variableCityArt(raw);
- const bad=raw.renderRecipes.filter(r=>r.handler==='variable-height').flatMap(r=>r.frames.filter(f=>f.status==='invalid-source-crop').map(f=>[r,f] as const));assert.equal(bad.length,14);
- for(const [r,f] of bad){
-  const corrected=fixed.renderRecipes.find(a=>a.id===r.id)!.frames.find(a=>a.key===f.key)!;
-  if(corrected.status==='invisible')continue;
-  const [x,y,w,h]=corrected.rectangle!;assert(x>=0&&y>=0&&w>0&&h>0&&x+w<=353&&y+h<=352);
-  assert.equal(corrected.anchor![0],f.anchor![0]-(x-f.rectangle![0]));assert.equal(corrected.anchor![1],f.anchor![1]);
-  assert.equal(Object.keys(corrected.masks!).length,8);
+Deno.test('the authored Mitsui sheets provide in-bounds crops and preserve blank cells in every appearance',()=>{
+ const picture='{98D10236-1A52-455B-8D86-7FD3B9B26994}';
+ const mitsui=catalog.renderRecipes.filter(r=>r.frames.some(f=>f.pictureId===picture));
+ assert.equal(mitsui.length,4);
+ for(const recipe of mitsui){
+  assert.equal(recipe.status,'ready');
+  for(const frame of recipe.frames.filter(f=>f.status!=='invisible')){
+   assert.equal(frame.status,'ready');
+   const [x,y,w,h]=frame.rectangle!;
+   assert(x>=0&&y>=0&&w>0&&h>0);
+   const appearances=Object.entries(frame.masks!);
+   assert.equal(appearances.length,8);
+   for(const [appearance,mask] of appearances){
+    const sheet=catalog.surfaceSets[frame.surfaceSet!][appearance];
+    assert.deepEqual([sheet.width,sheet.height],[416,360]);
+    assert(x+w<=sheet.width&&y+h<=sheet.height);
+    const rows=catalog.masks[mask];
+    assert.equal(rows.length,h);assert(rows.every(row=>row.length===w));
+   }
+  }
  }
- assert.equal(JSON.stringify(raw),original);assert.equal(variableCityArt(raw),fixed);
- const drift=structuredClone(raw);drift.renderRecipes.find(r=>r.id===bad[0][0].id)!.frames.find(f=>f.key===bad[0][1].key)!.anchor![0]++;
- assert.throws(()=>variableCityArt(drift));
+ const blankCells=[
+  {id:'{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}',invisible:'middle/4',transparent:['top/0/0','middle/0','middle/3','middle/9']},
+  {id:'{488D9D06-46B1-45EA-8DCE-61B1041254A2}',invisible:'middle/5',transparent:['middle/4','middle/11']},
+ ];
+ for(const {id,invisible,transparent} of blankCells){
+  const {frames}=mitsui.find(r=>r.id===id)!;
+  assert.equal(frames.find(f=>f.key===invisible)!.status,'invisible');
+  for(const key of transparent){
+   const frame=frames.find(f=>f.key===key)!;
+   assert.equal(frame.status,'ready');
+   for(const mask of Object.values(frame.masks!))assert(catalog.masks[mask].every(row=>!row.includes('1')));
+  }
+ }
+});
+Deno.test('missing variable-height stack frames block rendering readiness',async()=>{
  const s=cityScene();const {cityProfile}=await import('../src/lib/city-state.ts');addCity(s,cityProfile.structures.find(d=>d.kind==='variable')!);
- const broken=structuredClone(raw),recipe=broken.renderRecipes.find(r=>r.id===s.mixed!.city!.structures[0].definition.recipeId)!;recipe.frames=recipe.frames.filter(f=>!f.key.startsWith('top/'));
+ const broken=structuredClone(catalog),recipe=broken.renderRecipes.find(r=>r.id===s.mixed!.city!.structures[0].definition.recipeId)!;recipe.frames=recipe.frames.filter(f=>!f.key.startsWith('top/'));
  assert.throws(()=>new CityRenderPlan(s,broken,day));
 });
 Deno.test('P10-10: a building whose picture fails to load draws red X placeholders, stays pickable and the rest of the world draws',async()=>{

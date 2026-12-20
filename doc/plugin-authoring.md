@@ -374,9 +374,10 @@ Errors include:
 - a stale, duplicate or empty translation;
 - a missing notice or bad credits in `plugin-set.xml`.
 
-A crop rectangle that reaches outside its sheet is a warning, not an error.
-The affected frame is not drawn. The bundled ExAV content has 14 such crops,
-which are kept for parity, so fix any that `check` reports in new art.
+A crop rectangle that reaches outside its sheet produces a warning and the
+affected frame is skipped. The [Shinjuku Mitsui art and manifest](web-parity-variable-city.md#rendering-and-source-crop-accommodation)
+show how to add transparent padding while keeping the visible pixels aligned
+with their world cells.
 
 Use `gallery` (or `check --gallery <out-dir>`) to write every sprite of a set
 to per-plugin contact sheets plus a static `index.html`, so you can review the

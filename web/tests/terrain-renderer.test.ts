@@ -524,12 +524,10 @@ Deno.test('realized trees use selected sprite, saved order and alpha masks acros
   equal(JSON.stringify(s),before);
   equal(s.terrain!.occupants[0].forest!.trees,[{x:16,y:8,sprite:0}]);
 });
-Deno.test('terrain missing recipes fail readiness and preserve diagnosed source crop deferrals',async()=>{
+Deno.test('terrain is ready with the bundled recipes and rejects missing recipes',async()=>{
   const c=structuredClone(catalog);c.renderRecipes=c.renderRecipes.filter(r=>r.id!=='system:ground/spring');
   let rejected=false;try{await TerrainScene.prepare(flat(),c,cache(),day,5);}catch{rejected=true;}assert(rejected);
-  const invalid=catalog.renderRecipes.flatMap(r=>r.frames).filter(f=>f.status==='invalid-source-crop').length;assert(invalid>0);
   await TerrainScene.prepare(original,catalog,cache(),day,5);
-  equal(catalog.renderRecipes.flatMap(r=>r.frames).filter(f=>f.status==='invalid-source-crop').length,invalid);
 });
 Deno.test('creek connection variants and terrace front pixels retain entity targets and ground occlusion',async()=>{
   for(let mask=0;mask<16;mask++) {

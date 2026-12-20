@@ -19,9 +19,9 @@ const [map, jutaku, toshi] = musicTracks;
 Deno.test('the three bundled bgm contributions bind, in plugin order, to recordings of their exact MIDI files', () => {
   const music = bundledMusic(catalog);
   assert.deepEqual(music.map(m => [m.name, m.author, m.track.url]), [
-    ['Pioneering', 'Kouensya A', '/assets/bgm/map.opus'],
-    ['New residential area', '915', '/assets/bgm/S_JUTAKU.opus'],
-    ['City', '915', '/assets/bgm/TOSHI.opus'],
+    ['Pioneering', 'Kouensya A', '/bgm/map.opus'],
+    ['New residential area', '915', '/bgm/S_JUTAKU.opus'],
+    ['City', '915', '/bgm/TOSHI.opus'],
   ]);
   assert.deepEqual(music.map(m => musicTitle(catalog, m, 'en')), ['Pioneering', 'New residential area', 'City']);
   assert.deepEqual(music.map(m => musicTitle(catalog, m, 'ja')), ['開拓', '新興住宅地', '都市']);
@@ -129,7 +129,7 @@ Deno.test('the player waits for a gesture, then loops the chosen track gaplessly
   const later = createMusicPlayer({ context: () => audio.context, hidden: () => false, load: async () => new ArrayBuffer(8) });
   later.choose('track', map.id); assert.equal(later.state, 'waiting'); later.dispose();
   player.choose('track', map.id); await settle();
-  assert.equal(player.state, 'playing'); assert.deepEqual(loads, ['/assets/bgm/map.opus']);
+  assert.equal(player.state, 'playing'); assert.deepEqual(loads, ['/bgm/map.opus']);
   const node = audio.sources[0];
   assert.deepEqual([node.loop, node.loopStart, node.loopEnd, node.offset], [true, 0.1, 24.1, 0.1]);
   assert.equal(audio.gain.gain.value, 0.25);
@@ -144,7 +144,7 @@ Deno.test('the player waits for a gesture, then loops the chosen track gaplessly
   assert.equal(node.stopped, true); assert.equal(audio.sources.length, 2); assert.equal(audio.sources[1].loopEnd, loopRegion(toshi).end);
   player.choose('none'); assert.equal(player.state, 'off'); assert.equal(audio.sources[1].stopped, true);
   player.choose('track', toshi.id); await settle();
-  assert.deepEqual(loads, ['/assets/bgm/map.opus', '/assets/bgm/TOSHI.opus', '/assets/bgm/TOSHI.opus']);
+  assert.deepEqual(loads, ['/bgm/map.opus', '/bgm/TOSHI.opus', '/bgm/TOSHI.opus']);
   player.dispose(); assert.equal(player.state, 'off'); assert.ok(audio.log.includes('close'));
   assert.equal(created, 1);
   assert.deepEqual(states.slice(0, 2), ['loading', 'playing']);
@@ -164,7 +164,7 @@ Deno.test('a newer choice cancels a pending load and a failed load can be retrie
   player.choose('track', map.id); assert.equal(player.state, 'loading');
   player.choose('track', jutaku.id); await settle();
   release(); await settle();
-  assert.deepEqual(aborted, ['/assets/bgm/map.opus']);
+  assert.deepEqual(aborted, ['/bgm/map.opus']);
   assert.equal(audio.sources.length, 1, 'the cancelled track never starts');
   assert.equal(player.track, jutaku.id); assert.equal(player.state, 'playing');
   fail = true; player.choose('track', toshi.id); await settle();
@@ -233,7 +233,7 @@ Deno.test('Ambient loops one random piece for an integer number of minutes, fini
   clock.advance(clock.left()!); await settle();
   // 0.5 of the two pieces other than 開拓: 都市 again (pieces may recur, never back to back).
   assert.equal(player.track, toshi.id);
-  assert.deepEqual(loads, ['/assets/bgm/TOSHI.opus', '/assets/bgm/map.opus', '/assets/bgm/TOSHI.opus']);
+  assert.deepEqual(loads, ['/bgm/TOSHI.opus', '/bgm/map.opus', '/bgm/TOSHI.opus']);
   // A stop for another reason (choosing again) is not a piece ending.
   player.choose('track', jutaku.id); await settle();
   audio.sources[2].onended?.();

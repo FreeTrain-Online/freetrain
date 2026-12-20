@@ -38,7 +38,7 @@ public sealed record CheckResult(
 /// </summary>
 public static class PluginPackCompiler
 {
-    public const string LoaderVersion = "freetrain-plugin-loader/7";
+    public const string LoaderVersion = "freetrain-plugin-loader/8";
     private static readonly JsonSerializerOptions PrettyJson = new(JsonSerializerDefaults.Web) { WriteIndented = true };
     private static readonly JsonSerializerOptions CompactJson = new(JsonSerializerDefaults.Web);
 
@@ -1274,66 +1274,7 @@ public static class PluginPackCompiler
             crossingArt = new { sourceRevision = PreparedContentCatalog.SourceRevision, sets = cSets, masks = cMasks, frames = cFrames };
         }
 
-        // 8. Bounded ExAV parity crop accommodations for the 14 variable-height frames.
-        object BuildVariableCityCropAccommodations()
-        {
-            var cFrames = new List<object>();
-            var cMasks = new Dictionary<string, string[]>(StringComparer.Ordinal);
-            foreach (var recipe in recipes.Where(r => r.Handler == "variable-height"))
-            {
-                foreach (var frame in recipe.Frames)
-                {
-                    if (frame.Status != "invalid-source-crop" || frame.PictureId == null || frame.Rectangle == null || frame.Anchor == null) continue;
-                    var pic = pictures[frame.PictureId];
-                    var firstPath = pic.Variants[0].DayPath;
-                    var firstImg = getDecoded(firstPath);
-                    int sw = firstImg.Width, sh = firstImg.Height;
-                    int x = frame.Rectangle[0], y = frame.Rectangle[1], w = frame.Rectangle[2], h = frame.Rectangle[3];
-                    int left = Math.Max(0, x), right = Math.Min(sw, x + w);
-                    int top = Math.Max(0, y), bottom = Math.Min(sh, y + h);
-                    var surfaces = new Dictionary<string, string>(StringComparer.Ordinal);
-                    foreach (var v in pic.Variants)
-                    {
-                        surfaces[$"{v.Season}/day"] = baseMedia[(v.DayPath, false)].Sha256;
-                        surfaces[$"{v.Season}/night"] = baseMedia[(v.NightPath, v.NightTreatment == "automatic-night-rgb888-v1")].Sha256;
-                    }
-                    if (h <= 0 || w <= 0 || right <= left || bottom <= top)
-                    {
-                        cFrames.Add(new
-                        {
-                            recipe = recipe.Id, key = frame.Key, originalRectangle = frame.Rectangle, originalAnchor = frame.Anchor,
-                            surfaces, status = "invisible"
-                        });
-                    }
-                    else
-                    {
-                        var fMasks = new Dictionary<string, string>(StringComparer.Ordinal);
-                        foreach (var v in pic.Variants)
-                        {
-                            foreach (var (mode, path, auto) in new[] { ("day", v.DayPath, false), ("night", v.NightPath, v.NightTreatment == "automatic-night-rgb888-v1") })
-                            {
-                                var rows = PluginImageCodec.BuildAlphaRows(getSurface(path, auto), sw, left, top, right - left, bottom - top);
-                                var mh = Sha256Hex(Encoding.UTF8.GetBytes(string.Join('\n', rows)));
-                                cMasks[mh] = rows;
-                                fMasks[$"{v.Season}/{mode}"] = mh;
-                            }
-                        }
-                        cFrames.Add(new
-                        {
-                            recipe = recipe.Id, key = frame.Key, originalRectangle = frame.Rectangle, originalAnchor = frame.Anchor,
-                            surfaces, status = "ready",
-                            rectangle = new[] { left, top, right - left, bottom - top },
-                            anchor = new[] { frame.Anchor[0] - (left - x), frame.Anchor[1] - (top - y) },
-                            masks = fMasks
-                        });
-                    }
-                }
-            }
-            return new { sourceRevision = PreparedContentCatalog.SourceRevision, frames = cFrames, masks = cMasks };
-        }
-        var variableCityArt = BuildVariableCityCropAccommodations();
-
-        // 9. Category tree & plugin manifests
+        // 8. Category tree & plugin manifests
         var categoryTreeOut = categories.Nodes.Select(n => new
         {
             id = n.Id, en = n.NameEn, ja = n.NameJa,
@@ -1361,7 +1302,6 @@ public static class PluginPackCompiler
             ["cityProfile"] = cityProfile,
             ["landPropertyArt"] = landArt,
             ["crossingArt"] = crossingArt,
-            ["variableCityArt"] = variableCityArt,
             ["categoryTree"] = categoryTreeOut,
             ["pluginManifests"] = pluginManifests,
         };

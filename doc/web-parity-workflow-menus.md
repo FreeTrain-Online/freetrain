@@ -179,7 +179,7 @@ Rows:
 - Icons:
   - [menu-icons.py](../scripts/menu-icons.py) reads the bundled source copies, which are
     byte-identical to the pinned blobs;
-  - provenance is in [menu-icons-NOTICE.txt](../web/public/assets/ui/menu-icons-NOTICE.txt).
+  - provenance is in [menu-icons-NOTICE.txt](../web/public/ui/menu-icons-NOTICE.txt).
 - Strings: 21 new EN/JA labels: 20 item and heading labels, plus Menu for the narrow launcher. The JA labels follow the ExAV menu wording.
 
 ## Verification (7 December)

@@ -15,7 +15,7 @@ async function departureClip(event: DepartureBell): Promise<Clip> {
 
 // Local effects use a gesture-unlocked media element. Async loads are cancelled
 // on mute/replacement/disconnect; no delayed sound is carried into another world.
-const unlockClip = '/assets/effects/train.wav';
+const unlockClip = '/effects/train.wav';
 export function createBrowserAudio(create = () => new Audio(unlockClip), hidden = () => document.hidden,
   visible: (event: DepartureBell) => boolean = () => true,
   resolveClip = departureClip,

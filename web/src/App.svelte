@@ -84,7 +84,7 @@
   import { dayNightChoices, dayNightLabelKeys, loadAppearanceChoice } from './lib/appearance.ts';
   import ToolIcon from './ToolIcon.svelte';
   import { participantLabel } from './lib/participants.ts';
-  const icon = '/assets/ui/about-freetrain-ol.png';
+  const icon = '/ui/about-freetrain-ol.png';
   const audio = createBrowserAudio(undefined, undefined, event => !!map?.departureVisible(event.location));
   // P9-09 (P9-D010, OWNER-SOUND-SWITCH-2026-12-08): one local sound-effect switch, default on, for the three
   // ExAV effects and the departure bells. Output starts at the first click or key press with the switch on
@@ -740,7 +740,7 @@
                 <span class="menu-label">{text[item.labelKey]}</span>
                 {#if item.icon}
                   {@const banner = item.icon === 'securities'}
-                  <img class="menu-icon" class:menu-banner={banner} src={`/assets/ui/menu-${item.icon}.png`} alt="" width={banner ? 64 : 24} height={banner ? 16 : 24}/>
+                  <img class="menu-icon" class:menu-banner={banner} src={`/ui/menu-${item.icon}.png`} alt="" width={banner ? 64 : 24} height={banner ? 16 : 24}/>
                 {/if}
                 {#if item.shortcut}<kbd aria-hidden="true">{item.shortcut === 'Control+Q' ? 'Ctrl+Q' : 'Ctrl+M'}</kbd>{/if}
               </button>

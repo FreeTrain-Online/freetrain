@@ -94,10 +94,12 @@ test('every fixed footprint including invisible members paints and picks source 
  expect(r.definitions).toBe(66);expect(r.members).toBeGreaterThan(150);save('city-cut-winter-night',r.png);
 });
 
-test('P7-10 all 55 variable definitions min max stacks match independent XML pixels alpha and gray cuts in eight appearances',async({page})=>{
+test('P7-10 all 55 variable definitions min max stacks match authored XML pixels alpha and gray cuts in eight appearances',async({page})=>{
  test.setTimeout(240000);await harness(page);await page.goto('/');await ready(page);const reports=[];
+ const manifestPaths=new Set(catalog.contributions!.filter(c=>c.type==='varHeightBuilding').map(c=>c.sourcePath));
+ const manifests=Array.from(manifestPaths,path=>readFileSync(`../${path}`,'utf8'));
  for(const season of ['spring','summer','autumn','winter'])for(const night of [false,true]){
-  const r=await page.evaluate(async({catalog,season,night})=>{const {variableCityGallery}=await import('/__tests/city-rendering.js');return variableCityGallery(catalog,{season,night});},{catalog,season,night});
+  const r=await page.evaluate(async({catalog,season,night,manifests})=>{const {variableCityGallery}=await import('/__tests/city-rendering.js');return variableCityGallery(catalog,{season,night},manifests);},{catalog,season,night,manifests});
   expect(r.definitions).toBe(55);expect(r.cases).toBe(110);expect(r.picks).toBe(r.pixels);save(`city-variable-${season}-${night?'night':'day'}`,r.png);reports.push({...r,png:undefined,season,night});
  }
  writeFileSync(`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-variable-report.json`,JSON.stringify(reports,null,2));

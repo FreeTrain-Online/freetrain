@@ -149,9 +149,10 @@ Recipe identities used in the table:
 - Farmland 3: `{168C94A9-1D5B-4160-BBD8-21C830DCB752}-3,4`.
 - Stairs: `system:concrete-stair-23`, `system:brown-stair-23`, `system:green-stair-23`.
 
-Rectangles below are **historical `(x, y, width, height)` requests, not proposed
-fixes**. All 21 are diagnosed in all four seasons and both lighting modes.
-All entries remain pending correction/accommodation.
+The table records the historical `(x, y, width, height)` requests. The current
+prepared catalog uses the [padded Mitsui sheets and manifest](web-parity-variable-city.md#rendering-and-source-crop-accommodation)
+for 01–14, the [farmland manifest sizes](web-parity-static-ground.md) for 15–18,
+and the [reviewed stair rectangles](web-parity-stairs.md) for 19–21.
 
 | Request | Recipe group | Frame key | Historical rectangle |
 | --- | --- | --- | --- |
@@ -184,11 +185,10 @@ entries retain the EXAV-GAL-001 link. Matching artwork alone does not resolve
 these invalid requests.
 
 **15 November 2026 portable follow-up:** [P7-10](web-parity-variable-city.md)
-implements explicit bounded runtime accommodations for ASSET-CROP-01–14, with
+implemented explicit bounded runtime accommodations for ASSET-CROP-01–14, with
 pinned original rectangles/anchors/sheet hashes, independent assembled pixels,
-all eight appearances and alpha picks. The original catalog remains diagnostic;
-canonical asset conversion and the separate farmland/stair dispositions retain
-POST-ASSETS-07 ownership. This does not close the full asset-format pass.
+all eight appearances and alpha picks. The plugin's padded sheets and adjusted
+origins and offsets now produce the same result through the regular sprite rules.
 
 **Completion evidence:** every ASSET-CROP entry has a reviewed correction or
 explicit accommodation; validate canonical bounds/anchors, all affected

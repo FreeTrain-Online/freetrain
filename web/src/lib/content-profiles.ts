@@ -118,16 +118,6 @@ export interface CrossingArtData {
   }[];
 }
 
-export interface CropAccommodationData {
-  sourceRevision: string;
-  frames: {
-    recipe: string; key: string; originalRectangle: [number, number, number, number]; originalAnchor: [number, number];
-    surfaces: Record<string, string>; status: 'ready' | 'invisible';
-    rectangle?: [number, number, number, number]; anchor?: [number, number]; masks?: Record<string, string>;
-  }[];
-  masks: Record<string, string[]>;
-}
-
 export interface CategoryTreeNode {
   id: string; en: string; ja: string; icon: { src: string; index: number } | null;
 }
@@ -151,7 +141,6 @@ export interface BundledProfilesBundle {
   cityProfile: CityProfileData;
   landPropertyArt: LandPropertyArtData;
   crossingArt: CrossingArtData;
-  variableCityArt: CropAccommodationData;
   categoryTree: CategoryTreeNode[];
   pluginManifests: PluginManifestsData;
 }
@@ -274,7 +263,6 @@ export const bundledProfiles = {
   get cityProfile(): CityProfileData { return requireBundle().cityProfile; },
   get landPropertyArt(): LandPropertyArtData { return requireBundle().landPropertyArt; },
   get crossingArt(): CrossingArtData { return requireBundle().crossingArt; },
-  get variableCityArt(): CropAccommodationData { return requireBundle().variableCityArt; },
   get categoryTree(): CategoryTreeNode[] { return requireBundle().categoryTree; },
   get pluginManifests(): PluginManifestsData { return requireBundle().pluginManifests; },
 };

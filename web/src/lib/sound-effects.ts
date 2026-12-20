@@ -51,11 +51,11 @@ export function saveSoundPreferences(value: SoundPreferences, storage: Pick<Stor
 
 export type EffectId = 'construction' | 'train' | 'vehiclePurchase';
 export interface EffectClip { url: string; bytes: number; sha256: string }
-// ExAV core/res/*.wav (883cf7d81cf4), served unchanged under web/public/assets/effects/.
+// ExAV core/res/*.wav (883cf7d81cf4), served unchanged under web/public/effects/.
 export const effectClips: Record<EffectId, EffectClip> = {
-  construction: { url: '/assets/effects/construction.wav', bytes: 24634, sha256: 'b8abf914200b3806a933cca03805042db53d827bb99dd6b3c3bb376a54532563' },
-  train: { url: '/assets/effects/train.wav', bytes: 78812, sha256: 'f556e0b0ce18bbe2b9f8c86f3468a6767a6a4f96cab3386338d36da08d890efe' },
-  vehiclePurchase: { url: '/assets/effects/vehiclePurchase.wav', bytes: 17780, sha256: 'e5078f98c3c28dff9c2750008b0923c0f7cee1ad34000cbe5679ec5a5ea38110' },
+  construction: { url: '/effects/construction.wav', bytes: 24634, sha256: 'b8abf914200b3806a933cca03805042db53d827bb99dd6b3c3bb376a54532563' },
+  train: { url: '/effects/train.wav', bytes: 78812, sha256: 'f556e0b0ce18bbe2b9f8c86f3468a6767a6a4f96cab3386338d36da08d890efe' },
+  vehiclePurchase: { url: '/effects/vehiclePurchase.wav', bytes: 17780, sha256: 'e5078f98c3c28dff9c2750008b0923c0f7cee1ad34000cbe5679ec5a5ea38110' },
 };
 /** RepeatableSoundEffectImpl(segment, concurrentPlaybackMax, intervalTime) for each caller. The bell limit
  * is the default constructor (P9-F007); the P6-20 bell player is unchanged and does not use it (P9-09-F001). */

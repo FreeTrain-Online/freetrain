@@ -7,7 +7,6 @@ import {stadiumAt,stadiumDefinition,stadiumQuery,isStadium} from '../src/lib/sta
 import {CityRenderPlan} from '../src/lib/city-renderer.ts';
 import {TerrainScene} from '../src/lib/terrain-renderer.ts';
 import {RecipeImageCache} from '../src/lib/content-recipes.ts';
-import {variableCityArt} from '../src/lib/variable-city-art.ts';
 import type {RenderCatalog} from '../src/lib/content-recipes.ts';
 import type {Snapshot} from '../src/generated/contracts.ts';
 import type {ReadState} from '../src/lib/session-client.ts';
@@ -16,7 +15,7 @@ import type {ReadState} from '../src/lib/session-client.ts';
 // 5) with its special listener, as StadiumStructure's constructor leaves it.
 const raw=JSON.parse(await Deno.readTextFile(new URL('./fixtures/economy-v15.json.before.json',import.meta.url)));
 const fresh=()=>snapshotRead(parseMessageValue(structuredClone(raw)) as Snapshot) as Snapshot&ReadState;
-const catalog=variableCityArt(bundledCatalog() as RenderCatalog);
+const catalog=bundledCatalog() as RenderCatalog;
 
 Deno.test('the stadium definition is the 10x6x2 anonymous structure and the fixture binds it to its state and listener',()=>{
  assert.deepEqual([stadiumDefinition.reference.contributionId,stadiumDefinition.sizeX,stadiumDefinition.sizeY,stadiumDefinition.minimumHeight,

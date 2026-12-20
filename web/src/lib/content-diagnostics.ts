@@ -85,10 +85,10 @@ export const lineage = [
 export const deadHomepages: ReadonlySet<string> = new Set(['http://sourceforge.jp/projects/freetrain/', 'http://sourceforge.jp/projects/freetrain-exav/']);
 export const portLineage = { holder: 'Daniel Markstedt', since: 2026, url: 'https://github.com/FreeTrain-Online/freetrain' } as const;
 // about.html floats FTicon.gif, FTEXicon.gif and FTEXAVicon.gif beside the three lines, served
-// as PNG under web/public/assets/ui/. FreeTrain Online's line carries the port's own icon.
+// as PNG under web/public/ui/. FreeTrain Online's line carries the port's own icon.
 export const lineageIcons: Readonly<Record<(typeof lineage)[number]['product'], string>> = {
-  FreeTrain: '/assets/ui/about-freetrain.png', FreeTrainEx: '/assets/ui/about-freetrain-ex.png', 'FreeTrainEx-Av': '/assets/ui/about-freetrain-exav.png' };
-export const portIcon = '/assets/ui/about-freetrain-ol.png';
+  FreeTrain: '/ui/about-freetrain.png', FreeTrainEx: '/ui/about-freetrain-ex.png', 'FreeTrainEx-Av': '/ui/about-freetrain-exav.png' };
+export const portIcon = '/ui/about-freetrain-ol.png';
 export const bundledIdentity: Pack = terrain.requiredPacks[0];
 export interface AboutIdentity {
   app: string; build: string; protocol: number; saveFormat: number;

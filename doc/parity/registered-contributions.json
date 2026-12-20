@@ -1750,9 +1750,9 @@
    "production": [
     "web/src/lib/sound-effects.ts",
     "web/src/App.svelte",
-    "web/public/assets/effects/construction.wav",
-    "web/public/assets/effects/train.wav",
-    "web/public/assets/effects/vehiclePurchase.wav"
+    "web/public/effects/construction.wav",
+    "web/public/effects/train.wav",
+    "web/public/effects/vehiclePurchase.wav"
    ],
    "witnesses": [
     "web/tests/sound-effects.test.ts",

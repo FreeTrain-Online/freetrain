@@ -53,38 +53,23 @@ art is invisible. Alpha picks resolve to the stable owner; full volume occupancy
 continues to obscure terrain/water and invalidate affected renderer columns.
 The preview uses the same selected height and portable artwork as completion.
 
-Two Shinjuku Mitsui variants contain the 14 historical malformed crops documented
+Two Shinjuku Mitsui variants had the 14 malformed crops documented
 in [ASSET-CROP-01–14](web-parity-recipes.md#crop-corrections-to-complete-during-post-assets).
-The existing owner decision authorizes bounded accommodation. This implementation
-keeps each intersection with the pinned 353×352 source sheet at the same world
-pixel position. An omitted left margin translates the anchor by exactly that
-margin. Empty intersections and negative-height requests become invisible art;
-voxel ownership is retained. No negative-size or out-of-sheet request executes.
-This is a portable runtime accommodation; canonical asset conversion remains
-POST-ASSETS-07, alongside the separate farmland/stair dispositions.
+All four variants share the day and night sheets. Both sheets are 416×360
+after adding 32 transparent columns on the left, 31 on the right, and eight
+transparent rows before source row 88. The manifest shifts all 12 horizontal
+origins by 32 and shifts origins at or below row 88 by eight, except for the
+two affected middle sections. Those two sections start at row 88 and increase
+their vertical offset by eight. The offset raises the crop on screen by the
+same distance that the padding adds above the first source pixel.
 
-| Requests | Executable accommodation |
-| --- | --- |
-| 01, 04 | Entirely outside the left edge: invisible. |
-| 02 | `(0,0,16,32)`, anchor `(-16,16)`. |
-| 03 | `(0,0,16,48)`, anchor `(-16,32)`. |
-| 05 | `(0,88,16,16)`, anchor `(-16,0)`. |
-| 06, 11 | Historical height −8: invisible. |
-| 07 | `(0,88,16,32)`, anchor `(-16,16)`. |
-| 08 | `(336,0,17,32)`, anchor `(0,16)`. |
-| 09 | `(336,0,17,48)`, anchor `(0,32)`. |
-| 10 | `(352,0,1,40)`, anchor `(0,24)`. |
-| 12 | `(336,88,17,16)`, anchor `(0,0)`. |
-| 13 | `(336,88,17,32)`, anchor `(0,16)`. |
-| 14 | `(352,88,1,24)`, anchor `(0,8)`. |
-
-`scripts/variable-city-art.py` deterministically derives the valid masks and records
-original rectangles/anchors, source revision and all eight prepared surface hashes.
-Generated-contract checks verify this artifact. Runtime adaptation returns a cached
-separate catalog, rejects changed provenance and preserves the original catalog's
-14 diagnostics. Missing stack frames still block readiness. Independent browser
-oracles read pinned XML and sheet pixels rather than the production stack selector
-or accommodation masks.
+The regular sprite rules now give the two negative-height cells zero height.
+Six previously invisible frames use fully transparent crops with empty alpha
+masks. The world cells and all visible pixels and picks match the former
+correction across the four variants and eight appearances. The map, placement
+ghosts, catalog previews and sprite gallery use the prepared frames.
+The [former browser correction generator](../attic/tools/city-delivery-audit/variable-city-art.py)
+is archived.
 
 ## Focused verification
 

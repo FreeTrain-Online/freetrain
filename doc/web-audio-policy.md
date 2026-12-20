@@ -5,7 +5,7 @@ selected FluidR3 GM for 開拓 (`map.mid`) and MuseScore General for 都市 (`TO
 新興住宅地 (`S_JUTAKU.mid`) keeps its OPNA recording. The two selected SoundFont
 recordings are canonical beside their MIDI files in
 `plugins/org.kohsuke.freetrain.music/`.
-`web/public/assets/bgm/` contains relative links to those recordings so Vite
+`web/public/bgm/` contains relative links to those recordings so Vite
 serves them at the existing URLs and copies the audio into the built site. The plugin's
 `soundfont-recordings.json` records provenance for all three recordings, including
 the retained OPNA track. Its `NOTICE.txt` and the browser notice record credits and
@@ -89,7 +89,7 @@ and 馬頭猫. The bank recreates NEC's NECOPN.DRV General MIDI driver for Windo
 - **Emulator core.** The owner compared Neko Project II Kai, ymfm and Nuked OPNA-LLE
   by listening and chose **Nuked OPNA-LLE**, with **ymfm** as the fallback when a fast
   re-render is needed (owner decision, 15 December 2026). The rendered audio carries no
-  code from the emulator or the library. `web/public/assets/bgm/NOTICE.txt` records
+  code from the emulator or the library. `web/public/bgm/NOTICE.txt` records
   the core, library commit, bank hash, settings and output hashes.
 
 **Mastering and delivery.**
@@ -109,7 +109,7 @@ and 馬頭猫. The bank recreates NEC's NECOPN.DRV General MIDI driver for Windo
 
 **What is committed.** The source MIDI files stay in the bundled content. The three
 Ogg Opus recordings are committed once, beside their MIDI files in the music plugin.
-Relative links under `web/public/assets/bgm/` expose them to the browser alongside
+Relative links under `web/public/bgm/` expose them to the browser alongside
 `NOTICE.txt`; `web/src/lib/bgm.ts` pins their hashes. Lossless masters and synthesizer libraries are not
 committed.
 

@@ -790,7 +790,7 @@ Default builds and Docker need no Python, archive checkout, historical
 `attic/core/`/`attic/plugins/` trees, or optional repository.
 
 The regression-only synthetic rail world retains its distinct pack and Save 10 identity.
-Historical demo/regression PNGs, variants, masks and notices in `web/public/assets/prototype/`
+Historical demo/regression PNGs, variants, masks and notices in `web/public/prototype/`
 remain frozen artifacts; they no longer trigger historical source import during normal builds. Browser decode
 stays outside the paint loop. Build checks reject generated drift and stale files.
 

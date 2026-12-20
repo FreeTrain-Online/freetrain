@@ -641,28 +641,28 @@
   "sounds": [
     {
       "effect": "construction",
-      "served": "web/public/assets/effects/construction.wav",
+      "served": "web/public/effects/construction.wav",
       "sha256": "b8abf914200b3806a933cca03805042db53d827bb99dd6b3c3bb376a54532563"
     },
     {
       "effect": "train",
-      "served": "web/public/assets/effects/train.wav",
+      "served": "web/public/effects/train.wav",
       "sha256": "f556e0b0ce18bbe2b9f8c86f3468a6767a6a4f96cab3386338d36da08d890efe"
     },
     {
       "effect": "vehiclePurchase",
-      "served": "web/public/assets/effects/vehiclePurchase.wav",
+      "served": "web/public/effects/vehiclePurchase.wav",
       "sha256": "e5078f98c3c28dff9c2750008b0923c0f7cee1ad34000cbe5679ec5a5ea38110"
     }
   ],
   "icons": [
     {
-      "file": "web/public/assets/ui/menu-bank.png",
+      "file": "web/public/ui/menu-bank.png",
       "kept": true,
       "ownerReview": "approved 2026-12-16 (OWNER-MENU-ICONS-2026-12-16)"
     },
     {
-      "file": "web/public/assets/ui/menu-securities.png",
+      "file": "web/public/ui/menu-securities.png",
       "kept": true,
       "ownerReview": "approved 2026-12-16 (OWNER-MENU-ICONS-2026-12-16)"
     }

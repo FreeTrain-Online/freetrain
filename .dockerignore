@@ -12,7 +12,6 @@
 !scripts/content_xml.py
 !scripts/content_recipes.py
 !scripts/prepare-optional-content.py
-!scripts/variable-city-art.py
 !scripts/static-ground-art.py
 !content/
 !content/localization/

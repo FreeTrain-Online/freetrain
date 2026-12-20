@@ -15,7 +15,6 @@ import { WorldSpace } from '../src/lib/map-geometry.ts';
 import { immutable, parseMessageValue } from '../src/lib/protocol.ts';
 import { validSnapshot } from '../src/lib/world-identity.ts';
 import type { Snapshot } from '../src/generated/contracts.ts';
-import { variableCityArt } from '../src/lib/variable-city-art.ts';
 
 type Case = { id: string; classification: string; input: Record<string, any>; expected: { source: any; adapted?: any }; decisions?: string[] };
 const fixtures = JSON.parse(await Deno.readTextFile(new URL('../../doc/parity/workflow-fixtures.json', import.meta.url)));
@@ -126,8 +125,8 @@ Deno.test('the hide-trees option is local, default off and falls back per field;
 
 // ---- Rendering and picking galleries --------------------------------------------------------
 
-const source = bundledCatalog() as RenderCatalog;
-const catalog = landPropertyArt(source), cityCatalog = variableCityArt(source);
+const cityCatalog = bundledCatalog() as RenderCatalog;
+const catalog = landPropertyArt(cityCatalog);
 const cache = () => new RecipeImageCache(async media => { const b = Object.values(cityCatalog.surfaceSets).flatMap(Object.values).find(b => b.image.url === media.url)!; return { image: {} as CanvasImageSource, width: b.width, height: b.height }; });
 const day: Variant = { season: 'spring', night: false };
 const view = { x: 0, y: 0, zoom: 1 };

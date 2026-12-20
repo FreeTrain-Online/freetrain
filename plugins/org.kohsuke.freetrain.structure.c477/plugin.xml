@@ -490,6 +490,8 @@
 
 
 
+	<!-- Both Mitsui sheets have transparent margins of 32 px left, 31 px right, and 8 rows at y=88.
+	     The four variants share this sheet. Two middle crops start in the inserted rows. -->
 	<contribution type="picture" id="{98D10236-1A52-455B-8D86-7FD3B9B26994}">
 		<picture src="bldgVH03.png">
 			<override when="night" src="bldgVH03_n.png" />
@@ -516,13 +518,13 @@
 
 		<size>5,6</size>
 		<pictures>
-			<top origin="-32,  0" offset="24">
+			<top origin="0,0" offset="24">
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
 			</top>
-			<middle origin="-32, 88" offset=" 8">
+			<middle origin="0,88" offset="16">
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
 			</middle>
-			<bottom origin="  0,264" offset="32">
+			<bottom origin="32,272" offset="32">
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
 			</bottom>
 		</pictures>
@@ -551,13 +553,13 @@
 
 		<size>5,6</size>
 		<pictures>
-			<top origin="  0,  0" offset="40" height="88">
+			<top origin="32,0" offset="40" height="88">
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
 			</top>
-			<middle origin="  0, 88" offset="24">
+			<middle origin="32,96" offset="24">
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
 			</middle>
-			<bottom origin="  0,168" offset="32">
+			<bottom origin="32,176" offset="32">
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
 			</bottom>
 		</pictures>
@@ -586,13 +588,13 @@
 
 		<size>6,5</size>
 		<pictures>
-			<top origin="176,  0" offset="48" height="88">
+			<top origin="208,0" offset="48" height="88">
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
 			</top>
-			<middle origin="176, 88" offset="32">
+			<middle origin="208,96" offset="32">
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
 			</middle>
-			<bottom origin="176,168" offset="40">
+			<bottom origin="208,176" offset="40">
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
 			</bottom>
 		</pictures>
@@ -621,13 +623,13 @@
 
 		<size>6,5</size>
 		<pictures>
-			<top origin="208,  0" offset="32">
+			<top origin="240,0" offset="32">
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
 			</top>
-			<middle origin="208, 88" offset="16">
+			<middle origin="240,88" offset="24">
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
 			</middle>
-			<bottom origin="176,264" offset="40">
+			<bottom origin="208,272" offset="40">
 				<picture ref="{98D10236-1A52-455B-8D86-7FD3B9B26994}" />
 			</bottom>
 		</pictures>

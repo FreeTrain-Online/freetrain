@@ -109,7 +109,7 @@ Deno.test('About shows build, protocol, save format and content identity, and ne
 
 Deno.test('attribution matches the recorded lineage and consolidated plugin notice (MAN-O15)', async () => {
   same(lineage, record.lineage, 'About lineage');
-  same(lineage.map(l => lineageIcons[l.product]), ['/assets/ui/about-freetrain.png', '/assets/ui/about-freetrain-ex.png', '/assets/ui/about-freetrain-exav.png'], 'lineage icons');
+  same(lineage.map(l => lineageIcons[l.product]), ['/ui/about-freetrain.png', '/ui/about-freetrain-ex.png', '/ui/about-freetrain-exav.png'], 'lineage icons');
   for (const icon of [...Object.values(lineageIcons), portIcon]) Deno.statSync(new URL('web/public' + icon, root));
   const license = read('web/src/LicenseDialog.svelte'), readme = read('plugins/README.md').replace(/\s+/g, ' ');
   // The lineage holders are credited in the consolidated plugin README.

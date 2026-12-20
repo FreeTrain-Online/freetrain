@@ -27,7 +27,7 @@ FreeTrain Online is under heavy development with UI and gameplay evolving rapidl
 - Bank loans, stock market, land and building ownership.
 - Day/night cycle and seasonal changes.
 - Sound effects for construction, trains and train purchases.
-- BGM music recorded with the [libOPNMIDI](https://github.com/Wohlstand/libOPNMIDI) library and PC-98 instrument bank, for an authentic retro sound experience.
+- BGM recorded with free and open-source sound banks from midi originals.
 - English and Japanese localizations.
 - Smoothly animated trains (new in FreeTrain Online).
 - Minimap overview of the world (new in FreeTrain Online).
@@ -73,8 +73,7 @@ For more setup, multiplayer, deployment and development details, see
 FreeTrain itself is licensed under the LGPL. All use and redistribution are
 subject to this license. Individual plugins may have different licensing
 agreements, but unless specifically noted, please assume LGPL.
-See [COPYING.txt](COPYING.txt) for the license text and
-[About icon notice](web/public/assets/ui/about-icons-NOTICE.txt) for asset notices.
+See [COPYING.txt](COPYING.txt) for the license text.
 
     FreeTrain
     Copyright (C) 2002, Kohsuke Kawaguchi et al.

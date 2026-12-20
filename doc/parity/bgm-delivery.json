@@ -51,7 +51,7 @@
    "sha256": "fa8cf07e98ae3b51332b88a84cbf56e00d1ff2a9b681c594fa096c02a69f9afa"
   },
   {
-   "path": "web/public/assets/bgm/NOTICE.txt",
+   "path": "web/public/bgm/NOTICE.txt",
    "sha256": "a20f3c448eb3a179a76cd00c5735fe0f9c35b1797d7f27c0aa15f12c41677b1b"
   },
   {
@@ -105,10 +105,10 @@
     "sha256": "ec8835dc1ca6d561f3089bff3399ebd448db48a96d190ffe066e6faf76217fd3"
    },
    "recording": {
-    "path": "web/public/assets/bgm/map.opus",
+    "path": "web/public/bgm/map.opus",
     "canonicalPath": "plugins/org.kohsuke.freetrain.music/map.opus",
     "bank": "FluidR3_GM.sf2",
-    "url": "/assets/bgm/map.opus",
+    "url": "/bgm/map.opus",
     "bytes": 330558,
     "sha256": "07114fac49558eae6fe9c07d782e0d976173923afffb495a98dfce8dbde592a5",
     "sampleRate": 48000,
@@ -135,10 +135,10 @@
     "sha256": "4b242a0cbebcd84090e60045559b9b12c00b9b5545bb41cd54a01816713e8b09"
    },
    "recording": {
-    "path": "web/public/assets/bgm/S_JUTAKU.opus",
+    "path": "web/public/bgm/S_JUTAKU.opus",
     "canonicalPath": "plugins/org.kohsuke.freetrain.music/S_JUTAKU.opus",
     "bank": "fm_banks/necopn_gm.wopn",
-    "url": "/assets/bgm/S_JUTAKU.opus",
+    "url": "/bgm/S_JUTAKU.opus",
     "bytes": 1817470,
     "sha256": "0d15d703f004ed003f1f02da183980c923e2e1a4474a810e0e3a0939d784ed48",
     "sampleRate": 48000,
@@ -165,10 +165,10 @@
     "sha256": "918260dcf41baf840b159730207a7f89b03371e71cbc3a230f8e875f437f2002"
    },
    "recording": {
-    "path": "web/public/assets/bgm/TOSHI.opus",
+    "path": "web/public/bgm/TOSHI.opus",
     "canonicalPath": "plugins/org.kohsuke.freetrain.music/TOSHI.opus",
     "bank": "MuseScore_General.sf3",
-    "url": "/assets/bgm/TOSHI.opus",
+    "url": "/bgm/TOSHI.opus",
     "bytes": 1391517,
     "sha256": "18c34435d2337a68b874ad1803962af19c7403f0b6d5a3d21d90307529750736",
     "sampleRate": 48000,
@@ -265,7 +265,7 @@
   "web/src/App.svelte",
   "web/src/lib/game-ui.ts",
   "web/src/LicenseDialog.svelte",
-  "web/public/assets/bgm/NOTICE.txt",
+  "web/public/bgm/NOTICE.txt",
   "plugins/org.kohsuke.freetrain.music/soundfont-recordings.json"
  ],
  "witnesses": [

@@ -70,7 +70,7 @@ test('P6-20 selected forwarding bell plays once on gesture-enabled EN/JA peers; 
   const path=contribution.sourcePath.slice(0,contribution.sourcePath.lastIndexOf('/')+1)+href;
   const selected=catalog.assets.find((a:any)=>a.path===path).native.url;
   await upload();const command=await depart();
-  for(const p of pages)await expect.poll(()=>plays(p)).toEqual(['/assets/effects/train.wav',selected]);
+  for(const p of pages)await expect.poll(()=>plays(p)).toEqual(['/effects/train.wav',selected]);
   evidence('departure-live-peers.json',{selected,bell,peers:await Promise.all(pages.map(async(p,i)=>({locale:i===0?'en':'ja',plays:await plays(p),events:observed[i].bells,baseline:observed[i].messages.filter(m=>m.type==='snapshot').at(-1)?.effectsBaseline})))});
   const old=required(observed[0].bells.at(-1),'departure bell');
   for(const i of [0,1]){
@@ -81,16 +81,16 @@ test('P6-20 selected forwarding bell plays once on gesture-enabled EN/JA peers; 
   const before=await(await page.request.get('/api/saves/download')).json();
   expect((await observed[0].command(command!)).type).toBe('accepted');
   await assertExact(await(await page.request.get('/api/saves/download')).json(),before,"await(await page.request.get('/api/saves/download')).json()");
-  for(const p of pages)expect(await plays(p)).toEqual(['/assets/effects/train.wav',selected]);
+  for(const p of pages)expect(await plays(p)).toEqual(['/effects/train.wav',selected]);
   // Reconnect starts at the committed sequence; explicitly re-delivered old event stays silent.
   await openPanel(page,'session');await page.getByRole('button',{name:en.reconnect,exact:true}).click();await ready(page);observed[0].injectWire(old);
   await upload();for(const i of [0,1])observed[i].injectWire(old); // old epoch after replacement
   await setSoundEffects(peer,false);
   // Keep EN viewport outside the departure location. Both peers suppress this live event.
   await page.locator('canvas.world-canvas').dispatchEvent('wheel',{deltaX:10000,deltaY:0,deltaMode:0});
-  await depart();for(const p of pages)expect(await plays(p)).toEqual(['/assets/effects/train.wav',selected]);
+  await depart();for(const p of pages)expect(await plays(p)).toEqual(['/effects/train.wav',selected]);
   await center(page);await enable(1); // switching on adds only its muted unlock (P9-09-A02)
-  expect(await plays(peer)).toEqual(['/assets/effects/train.wav',selected,'/assets/effects/train.wav']);
+  expect(await plays(peer)).toEqual(['/effects/train.wav',selected,'/effects/train.wav']);
   await restartWorldServer(worldServer);
   for(const [i,p] of pages.entries()){expect((await p.request.post('/api/access',{data:{secret:i===0?'':'observer-test'}})).ok()).toBe(true);await p.reload();await ready(p,i===0?'en':'ja');expect(await plays(p)).toEqual([]);}
   evidence('departure-lifecycle.json',{events:observed.map(session=>session.bells),restartPlays:await Promise.all(pages.map(plays)),errors});
@@ -115,6 +115,6 @@ test('P6-20 rejected real departure callback and ambiguous retry publish no even
  const command:Command={type:'command',requestId:'failed-departure',expectedWorldEpoch:(await state(page)).worldEpoch,payload:{kind:'step'}};
  for(let i=0;i<2;i++){const response=await step(command);expect(response.type).toBe('rejected');expect(response.code).toBe('operationUnavailable');}
  await assertExact(await(await page.request.get('/api/saves/download')).json(),before,"await(await page.request.get('/api/saves/download')).json()");
- expect(owner.count('departureBell')).toBe(0);expect(await plays(page)).toEqual(['/assets/effects/train.wav']);
+ expect(owner.count('departureBell')).toBe(0);expect(await plays(page)).toEqual(['/effects/train.wav']);
  evidence('departure-rejected-retry.json',{receipts:owner.messages.filter(m=>'requestId' in m&&m.requestId==='failed-departure'),events:owner.bells,plays:await plays(page),saveUnchanged:true});
 });

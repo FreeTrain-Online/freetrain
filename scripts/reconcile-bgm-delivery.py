@@ -40,14 +40,14 @@ DECISION = {
                 'recordings and the render script; keep the MIDI files; do not vendor libOPNMIDI or commit masters.',
 }
 PRODUCTION = ['web/src/lib/bgm.ts', 'web/src/MusicControls.svelte', 'web/src/App.svelte', 'web/src/lib/game-ui.ts',
-              'web/src/LicenseDialog.svelte', 'web/public/assets/bgm/NOTICE.txt',
+              'web/src/LicenseDialog.svelte', 'web/public/bgm/NOTICE.txt',
               'plugins/org.kohsuke.freetrain.music/soundfont-recordings.json']
 WITNESSES = ['web/tests/bgm.test.ts', 'web/tests/browser/music.spec.ts', 'scripts/render-bgm.py']
 DOCS = ['doc/web-audio-policy.md']
 # Hashed inputs: what the bindings below are derived from. Broad UI files (App.svelte, game-ui.ts) are
 # cited above but not hashed, so unrelated UI work does not stale this record.
 INPUTS = [ACTIONS, STATION, CATALOG, 'web/src/lib/bgm.ts', 'web/src/MusicControls.svelte', 'scripts/render-bgm.py',
-          'scripts/bgm/render.cpp', 'web/public/assets/bgm/NOTICE.txt',
+          'scripts/bgm/render.cpp', 'web/public/bgm/NOTICE.txt',
           'plugins/org.kohsuke.freetrain.music/soundfont-recordings.json',
           'plugins/org.kohsuke.freetrain.music/NOTICE.txt',
           'doc/notices/SoundFonts/NOTICE.txt', 'doc/notices/SoundFonts/MuseScore_General_License.md',
@@ -133,7 +133,7 @@ def build():
             'author': declaration['author'], 'delivery': 'runtime-bound',
             'supersedes': {'record': STATION, 'delivery': 'deferred-P2-audio'},
             'source': {'path': render_bgm.SOURCE + midi, 'bytes': size, 'sha256': digest},
-            'recording': {'path': 'web/public/assets/bgm/' + name,
+            'recording': {'path': 'web/public/bgm/' + name,
                           'canonicalPath': str((render_bgm.STOCK_PLUGIN / name).relative_to(ROOT)),
                           'bank': selected[midi]['bank'],
                           'url': pin['url'], 'bytes': int(pin['bytes']),

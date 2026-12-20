@@ -3,7 +3,7 @@
 
 The bundled set now uses FluidR3 GM for map.mid, OPNA for S_JUTAKU.mid, and MuseScore
 General for TOSHI.mid. The MIDI files stay the source. The chosen SoundFont recordings
-are canonical in the plugin directory and linked from web/public/assets/bgm/. The
+are canonical in the plugin directory and linked from web/public/bgm/. The
 OPNA renderer remains available for AdditionalPluginSet recordings.
 
   python3 scripts/render-bgm.py --check
@@ -40,7 +40,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'plugins/org.kohsuke.freetrain.music/'
-OUT = ROOT / 'web/public/assets/bgm'
+OUT = ROOT / 'web/public/bgm'
 STOCK_PLUGIN = ROOT / SOURCE
 STOCK_SOUNDFONTS = STOCK_PLUGIN / 'soundfont-recordings.json'
 MODULE = ROOT / 'web/src/lib/bgm.ts'
@@ -171,7 +171,7 @@ def check():
             raise SystemExit('Source MIDI changed: ' + SOURCE + midi)
         pin = pinned[cid]
         name = opus_name(midi)
-        if pin['url'] != '/assets/bgm/' + name or pin['src'] != digest:
+        if pin['url'] != '/bgm/' + name or pin['src'] != digest:
             raise SystemExit(f'bgm.ts pins the wrong file or source for {midi}')
         if int(pin['period']) != period_frames(uspq, division, ticks) or int(pin['margin']) != MARGIN:
             raise SystemExit(f'bgm.ts loop frames drift for {midi}')
@@ -269,7 +269,7 @@ def write_pins(results):
     text = MODULE.read_text(encoding='utf-8')
     for r in results:
         cid, midi, _, digest, *_ = r['track']
-        line = (f"  {{ id: '{cid}', url: '/assets/bgm/{opus_name(midi)}', bytes: {r['bytes']}, sha256: '{r['sha']}',"
+        line = (f"  {{ id: '{cid}', url: '/bgm/{opus_name(midi)}', bytes: {r['bytes']}, sha256: '{r['sha']}',"
                 f" periodFrames: {r['period']}, marginFrames: {MARGIN}, sourceSha256: '{digest}' }},")
         text, n = re.subn(rf"(?m)^  \{{ id: '{re.escape(cid)}'.*$", lambda _: line, text)
         if n != 1:

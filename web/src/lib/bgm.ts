@@ -39,9 +39,9 @@ export interface MusicTrack {
 export const musicSampleRate = 48000;
 // scripts/render-bgm.py --check pins these lines and verifies the selected plugin recordings.
 export const musicTracks: readonly MusicTrack[] = [
-  { id: '{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}', url: '/assets/bgm/map.opus', bytes: 330558, sha256: '07114fac49558eae6fe9c07d782e0d976173923afffb495a98dfce8dbde592a5', periodFrames: 1152000, marginFrames: 4800, sourceSha256: 'ec8835dc1ca6d561f3089bff3399ebd448db48a96d190ffe066e6faf76217fd3' },
-  { id: '{32A3B9EB-8E86-4F4A-A314-891115B97A9F}', url: '/assets/bgm/S_JUTAKU.opus', bytes: 1817470, sha256: '0d15d703f004ed003f1f02da183980c923e2e1a4474a810e0e3a0939d784ed48', periodFrames: 5600004, marginFrames: 4800, sourceSha256: '4b242a0cbebcd84090e60045559b9b12c00b9b5545bb41cd54a01816713e8b09' },
-  { id: '{4435A2E7-8B1D-4342-BA93-F2750EF48C41}', url: '/assets/bgm/TOSHI.opus', bytes: 1391517, sha256: '18c34435d2337a68b874ad1803962af19c7403f0b6d5a3d21d90307529750736', periodFrames: 5650005, marginFrames: 4800, sourceSha256: '918260dcf41baf840b159730207a7f89b03371e71cbc3a230f8e875f437f2002' },
+  { id: '{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}', url: '/bgm/map.opus', bytes: 330558, sha256: '07114fac49558eae6fe9c07d782e0d976173923afffb495a98dfce8dbde592a5', periodFrames: 1152000, marginFrames: 4800, sourceSha256: 'ec8835dc1ca6d561f3089bff3399ebd448db48a96d190ffe066e6faf76217fd3' },
+  { id: '{32A3B9EB-8E86-4F4A-A314-891115B97A9F}', url: '/bgm/S_JUTAKU.opus', bytes: 1817470, sha256: '0d15d703f004ed003f1f02da183980c923e2e1a4474a810e0e3a0939d784ed48', periodFrames: 5600004, marginFrames: 4800, sourceSha256: '4b242a0cbebcd84090e60045559b9b12c00b9b5545bb41cd54a01816713e8b09' },
+  { id: '{4435A2E7-8B1D-4342-BA93-F2750EF48C41}', url: '/bgm/TOSHI.opus', bytes: 1391517, sha256: '18c34435d2337a68b874ad1803962af19c7403f0b6d5a3d21d90307529750736', periodFrames: 5650005, marginFrames: 4800, sourceSha256: '918260dcf41baf840b159730207a7f89b03371e71cbc3a230f8e875f437f2002' },
 ];
 
 /** Loop region in seconds; Web Audio converts it at the context's own rate. */
