@@ -52,12 +52,12 @@ Deno.test('plural rules accommodate languages with more categories than English'
 Deno.test('embedded presentation falls back for missing languages and changed source text', async () => {
   const catalog: RenderCatalog = bundledCatalog();
   const target = {pluginId:'org.kohsuke.freetrain.music',id:'{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}'};
-  const translated = (locale:string, original='Pioneering') => contentText(catalog,target,'name',original,locale);
-  assert.equal(translated('en-GB'), 'Pioneering');
-  assert.equal(translated('ja-JP'), '開拓'); assert.equal(translated('sv-SE'), 'Pioneering');
+  const translated = (locale:string, original='Pioneers') => contentText(catalog,target,'name',original,locale);
+  assert.equal(translated('en-GB'), 'Pioneers');
+  assert.equal(translated('ja-JP'), '開拓'); assert.equal(translated('sv-SE'), 'Pioneers');
   assert.equal(translated('ja','Changed'), 'Changed');
   const empty = {...catalog,localizations:{}};
-  assert.equal(contentText(empty,target,'name','Pioneering','ja'), 'Pioneering');
+  assert.equal(contentText(empty,target,'name','Pioneers','ja'), 'Pioneers');
 });
 
 Deno.test('plugin titles and authors localize by owning plugin, retaining English and Latin names', async () => {

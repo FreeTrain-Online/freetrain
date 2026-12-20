@@ -99,7 +99,7 @@ it is not loaded by the browser. A source update requires a wording review.
   <locale lang="ja">
     <text field="title" source="Basic BGM Set">基本ＢＧＭセット</text>
     <text contribution="{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}"
-          field="name" source="Pioneering">開拓</text>
+          field="name" source="Pioneers">開拓</text>
   </locale>
 </localizations>
 ```

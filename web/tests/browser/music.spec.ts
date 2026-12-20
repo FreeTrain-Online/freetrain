@@ -50,7 +50,7 @@ test('BGM: Music & sound offers None, Ambient and Choose track, local per browse
  await expect(page.getByTestId('music-mode-none')).toBeChecked();
  await expect(panel.getByRole('radio')).toHaveCount(3);
  for(const name of [en.musicNone,en.musicAmbient,en.musicChooseTrack])await expect(panel.getByRole('radio',{name:new RegExp('^'+name)})).toBeVisible();
- await expect(select.locator('option')).toHaveText(['Pioneering','New residential area','City']);
+ await expect(select.locator('option')).toHaveText(['Pioneers','Housing Boom','Metropolis']);
  // The drop-down's composer shows whichever music is chosen.
  await expect(page.getByTestId('music-composer')).toHaveText(`${en.musicComposer}: Kouensya A`);
  await expect(panel).not.toContainText('YM2608');
@@ -72,7 +72,7 @@ test('BGM: Music & sound offers None, Ambient and Choose track, local per browse
  await expect.poll(async()=>(await stored(page)).volume).toBe(.4);
 
  // 都市 from the drop-down replaces it, keeping the silence before the end marker (117.708 s).
- await select.selectOption({label:'City'});
+ await select.selectOption({label:'Metropolis'});
  await expect.poll(async()=>(await starts(page)).length).toBe(2);
  await expect(status(page)).toHaveAttribute('data-state','playing');
  await expect(page.getByTestId('music-composer')).toHaveText(`${en.musicComposer}: 915`);
@@ -95,7 +95,7 @@ test('BGM: Music & sound offers None, Ambient and Choose track, local per browse
  await page.getByTestId('music-mode-none').check();
  await expect(status(page)).toHaveAttribute('data-state','off');
  expect((await stored(page)).mode).toBe('none');
- await select.selectOption({label:'New residential area'});
+ await select.selectOption({label:'Housing Boom'});
  await expect(page.getByTestId('music-mode-track')).toBeChecked();
  await expect(status(page)).toHaveAttribute('data-state','playing');
 

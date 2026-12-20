@@ -21,11 +21,11 @@ const tracks = () => musicTracks;
 
 Deno.test('the three bundled bgm contributions bind in plugin order to their declared Opus files', () => {
   assert.deepEqual(music.map(m => [m.name, m.author, m.track.url.split('/').at(-1)]), [
-    ['Pioneering', 'Kouensya A', 'map.opus'],
-    ['New residential area', '915', 'S_JUTAKU.opus'],
-    ['City', '915', 'TOSHI.opus'],
+    ['Pioneers', 'Kouensya A', 'map.opus'],
+    ['Housing Boom', '915', 'S_JUTAKU.opus'],
+    ['Metropolis', '915', 'TOSHI.opus'],
   ]);
-  assert.deepEqual(music.map(m => musicTitle(m, 'en')), ['Pioneering', 'New residential area', 'City']);
+  assert.deepEqual(music.map(m => musicTitle(m, 'en')), ['Pioneers', 'Housing Boom', 'Metropolis']);
   assert.deepEqual(music.map(m => musicTitle(m, 'ja')), ['開拓', '新興住宅地', '都市']);
   assert.deepEqual(music.map(m => musicCredit(m, 'en-GB')), ['Kouensya A', '915', '915']);
   assert.deepEqual(music.map(m => musicCredit(m, 'ja-JP')), ['後援者Ａさん', '915さん', '915さん']);
