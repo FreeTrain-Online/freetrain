@@ -34,8 +34,12 @@ public sealed class PreparedContentCatalog
     public ImmutableArray<PreparedDefinition> Factories { get; }
     public ImmutableArray<PreparedPicture> Pictures { get; }
     public ImmutableArray<RenderRecipe> RenderRecipes { get; }
-    /// <summary>P8-13 stock market business types, companies and events in manifest load order.</summary>
-    public PreparedStockMarket StockMarket { get; }
+    /// <summary>P8-13 stock market business types, companies and events in manifest load order.
+    /// Only the bundled pack has one.</summary>
+    public PreparedStockMarket StockMarket => stockMarket ?? throw new InvalidOperationException("Only the bundled pack has a stock market.");
+    private readonly PreparedStockMarket? stockMarket;
+    /// <summary>True for an optional pack read from its <c>rules.json</c> (no render media).</summary>
+    public bool IsRules { get; }
     public bool GameplayAvailable => false;
 
     public PreparedDefinition? FindDefinition(string packId, string id) =>
@@ -66,7 +70,7 @@ public sealed class PreparedContentCatalog
         new(row.GetProperty("id").GetString()!, row.GetProperty("pluginId").GetString()!, row.GetProperty("type").GetString()!,
             row.TryGetProperty("declaration", out var declaration) ? declaration.Clone() : row.Clone(),
             row.TryGetProperty("implementation", out var implementation) ? implementation.GetProperty("name").GetString()! : "",
-            row.GetProperty("sourcePath").GetString()!);
+            row.TryGetProperty("sourcePath", out var sourcePath) ? sourcePath.GetString()! : "");
 
     /// <summary>One prepared <c>renderRecipes</c> row (any pack, not only the bundled one).</summary>
     public static RenderRecipe RenderRecipeFromRow(JsonElement row) =>
@@ -151,7 +155,64 @@ public sealed class PreparedContentCatalog
         foreach (var alias in root.GetProperty("selections").EnumerateArray())
             if (!definitions.ContainsKey(alias.GetProperty("target").GetString()!))
                 throw new ArgumentException("Unresolved prepared selection.");
-        StockMarket = new PreparedStockMarket(root.GetProperty("stockMarket"));
+        stockMarket = new PreparedStockMarket(root.GetProperty("stockMarket"));
+    }
+
+    /// <summary>
+    /// An optional pack's gameplay records from its prepared <c>rules.json</c>: typed contributions
+    /// (GenericStructure children included) and recipes whose frames keep only status and selector.
+    /// A pack prepared before rules existed is read the same way from its whole <c>catalog.json</c>.
+    /// Never the bundled pack.
+    /// </summary>
+    public static PreparedContentCatalog ReadRules(ReadOnlyMemory<byte> data, string expectedPackId, string expectedVersion, string catalogHash)
+    {
+        using var document = JsonDocument.Parse(data);
+        return new(document.RootElement, expectedPackId, expectedVersion, catalogHash);
+    }
+
+    private PreparedContentCatalog(JsonElement root, string packId, string version, string catalogHash)
+    {
+        if (root.GetProperty("schemaVersion").GetInt32() is not (1 or 2) || packId == BundledPackId ||
+            root.GetProperty("packId").GetString() != packId || root.GetProperty("version").GetString() != version)
+            throw new ArgumentException("Unsupported prepared rules identity.");
+        IsRules = true;
+        PackId = packId; Version = version; CatalogHash = catalogHash;
+        ContentKey = root.TryGetProperty("contentKey", out var key) ? key.GetString()! : catalogHash;
+        var pluginIds = root.GetProperty("plugins").EnumerateArray().Select(p => p.GetProperty("id").GetString()!).ToHashSet(StringComparer.Ordinal);
+        PluginOrder = root.TryGetProperty("pluginOrder", out var order)
+            ? order.EnumerateArray().Select(p => p.GetString()!).ToImmutableArray()
+            : root.GetProperty("plugins").EnumerateArray().Select(p => p.GetProperty("id").GetString()!).ToImmutableArray();
+        if (PluginOrder.Length != pluginIds.Count || PluginOrder.Any(id => !pluginIds.Contains(id)))
+            throw new ArgumentException("Invalid prepared rules plugin order.");
+        Definitions = root.GetProperty("contributions").EnumerateArray().Select(row =>
+        {
+            if (!pluginIds.Contains(row.GetProperty("pluginId").GetString()!)) throw new ArgumentException("Invalid prepared rules definition.");
+            return DefinitionFromRow(row);
+        }).ToImmutableArray();
+        Factories = [];
+        Pictures = root.GetProperty("pictures").EnumerateArray().Select(row =>
+            new PreparedPicture(row.GetProperty("id").GetString()!, row.GetProperty("status").GetString() == "prepared-picture", row.Clone()))
+            .ToImmutableArray();
+        if (Definitions.Select(d => d.Id).Distinct(StringComparer.Ordinal).Count() != Definitions.Length ||
+            Pictures.Select(p => p.Id).Distinct(StringComparer.Ordinal).Count() != Pictures.Length)
+            throw new ArgumentException("Duplicate prepared rules identity.");
+        definitions = Definitions.ToFrozenDictionary(d => d.Id, StringComparer.Ordinal);
+        pictures = Pictures.ToFrozenDictionary(p => p.Id, StringComparer.Ordinal);
+        audio = (root.TryGetProperty("assets", out var assets) ? assets.EnumerateArray() : default)
+            .Where(a => a.TryGetProperty("mediaType", out var type) && type.GetString() == "wav" && a.TryGetProperty("native", out _))
+            .Select(a => new PreparedAudioAsset(a.GetProperty("path").GetString()!, a.GetProperty("native").GetProperty("sha256").GetString()!,
+                a.GetProperty("native").GetProperty("url").GetString()!)).ToFrozenDictionary(a => a.SourcePath, StringComparer.Ordinal);
+        RenderRecipes = root.GetProperty("renderRecipes").EnumerateArray().Select(row =>
+        {
+            var id = row.GetProperty("id").GetString()!;
+            if (!definitions.ContainsKey(id))
+                throw new ArgumentException("Invalid prepared rules recipe identity.");
+            return RenderRecipeFromRow(row);
+        }).ToImmutableArray();
+        if (RenderRecipes.Select(r => r.Id).Distinct(StringComparer.Ordinal).Count() != RenderRecipes.Length ||
+            RenderRecipes.Length != Definitions.Length)
+            throw new ArgumentException("Missing or duplicate prepared rules recipe.");
+        renderRecipes = RenderRecipes.ToFrozenDictionary(r => r.Id, StringComparer.Ordinal);
     }
 
     public static (PreparedContentCatalog Catalog, PreparedPackSummary Pack) LoadBundledFromDisk(

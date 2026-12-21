@@ -35,7 +35,7 @@ public sealed partial class NetworkSession
             }
             started = await beginning.WaitAsync(token);
             var bytes = await Task.Run(() => capturedHost.PrepareCreation(
-                new TerrainSessionState(ReliefTerrain.Create(request, TerrainProfiles.Bundled, token),
+                new TerrainSessionState(ReliefTerrain.Create(request, TerrainProfiles.Active, token),
                     TerrainProvenance.From(request)), token), token);
             token.ThrowIfCancellationRequested();
             Task<EmptyCandidateRead> complete;

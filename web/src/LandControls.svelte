@@ -6,7 +6,9 @@
  import {coordinateFields} from './lib/dev-mode.ts';
  import {landQuery,groundCatalogDefinitions} from './lib/land-edit.ts';
  import {groundLabel,type CatalogCategory} from './lib/building-catalog.ts';
- import {fenceDefinitions,fenceName,fenceSides} from './lib/fence-edit.ts';
+ import {bundledCatalog} from './lib/bundled-catalog.ts';
+ import type {RenderCatalog} from './lib/content-recipes.ts';
+ import {fenceDefinitions,fenceLabel,fenceSides} from './lib/fence-edit.ts';
  import type {RailwayPickPolicy} from './lib/railway-renderer.ts';
  import {currentQuote,constructionFence} from './lib/quote-validity.ts';
  import {WorldSpace} from './lib/map-geometry.ts';
@@ -15,6 +17,8 @@
  import type {LandPreview,LandQuery,Position} from './generated/contracts.ts';
  let {model,view,picked,onpreview,onpick,oncatalog,level=$bindable(1),heightCut,onreveal}:{oncatalog:(category:CatalogCategory)=>void;model:ShellModel;view:ShellState;picked?:{position:Position;side?:number};onpreview:(p?:LandPreview)=>void;onpick:()=>void;level?:number;heightCut:number;onreveal:()=>void}=$props();
  const text=$derived(messages[view.locale]);
+ let catalog=$state<RenderCatalog>();
+ $effect(()=>{let active=true;void bundledCatalog().then(c=>{if(active)catalog=c;}).catch(()=>{});return()=>{active=false;};});
  let ax=$state(0),ay=$state(0),ex=$state(0),ey=$state(0),action=$state<Exclude<LandQuery['action'],'inspect'>>('buy'),autoLevel=$state(true),first=$state<Position>();
  let fenceMode=$state<'line'|'rectangle'>('line'),side=$state(0);
  // P9-10: LandController / BorderSelectorController choices are the catalog's.
@@ -97,9 +101,9 @@
  <form onsubmit={e=>{e.preventDefault();first=undefined;void check();}}>
  <fieldset disabled={view.pending}>
  <label>{text.landAction}<select aria-label={text.landAction} bind:value={action}><option value="buy">{text.landBuy}</option><option value="sell">{text.landSell}</option><option value="cover">{text.groundPlace}</option><option value="removeCover">{text.groundRemove}</option><option value="bulldoze">{text.groundBulldoze}</option><option value="fence">{text.fence}</option></select></label>
- {#if action==='cover'&&selectedGround}<p data-testid="catalog-selection">{text.groundType}: {groundLabel(selectedGround,text)} · ¥{BigInt(selectedGround.price).toLocaleString(view.locale)}</p><button type="button" onclick={()=>oncatalog('ground')}>{text.chooseFromCatalog}</button><ObjectProvenance id={definitionId} locale={view.locale}/>{/if}
+ {#if action==='cover'&&selectedGround}<p data-testid="catalog-selection">{text.groundType}: {groundLabel(selectedGround,text,view.locale,catalog)} · ¥{BigInt(selectedGround.price).toLocaleString(view.locale)}</p><button type="button" onclick={()=>oncatalog('ground')}>{text.chooseFromCatalog}</button><ObjectProvenance id={definitionId} locale={view.locale}/>{/if}
  {#if editingFence}
-  <p class="fence-type" data-testid="catalog-selection">{text.fenceType}: {text[fenceName(fenceId)]}</p><button type="button" onclick={()=>oncatalog('fence')}>{text.chooseFromCatalog}</button><ObjectProvenance id={fenceId} locale={view.locale}/>
+  <p class="fence-type" data-testid="catalog-selection">{text.fenceType}: {fenceLabel(fenceId,view.locale,catalog)}</p><button type="button" onclick={()=>oncatalog('fence')}>{text.chooseFromCatalog}</button><ObjectProvenance id={fenceId} locale={view.locale}/>
   <div class="form-actions">
    <label>{text.fenceShape}<select aria-label={text.fenceShape} bind:value={fenceMode}><option value="line">{text.fenceLine}</option><option value="rectangle">{text.fenceRectangle}</option></select></label>
    {#if fenceLine}<label>{text.fenceSide}<select aria-label={text.fenceSide} bind:value={side} onchange={cancelDraft}>{#each fenceSides as label,i}<option value={i}>{text[label]}</option>{/each}</select></label>{/if}

@@ -433,6 +433,20 @@ public static class PluginXmlParser
 
             try
             {
+                if (type == GenericStructureExpansion.Type)
+                {
+                    var (parent, children) = GenericStructureExpansion.Parse(cel, id, pluginId, sourcePath, line,
+                        catList.ToImmutableArray(), ParsePopulation(cel.Element("population"), sourcePath, id, issues));
+                    contributions.Add(parent);
+                    foreach (var child in children)
+                    {
+                        if (!seenIds.Add(child.Id))
+                            issues.Add(new("error", sourcePath, line, child.Id, $"Generated contribution id '{child.Id}' collides with another contribution in the plugin."));
+                        else
+                            contributions.Add(child);
+                    }
+                    continue;
+                }
                 var parsed = ParseTypedContribution(cel, id, pluginId, type, className, sourcePath, line, catList.ToImmutableArray(), pluginDir, issues);
                 if (parsed is CoreMetaContributionRecord cm && type == "contribution")
                     factories.Add(cm);
@@ -724,11 +738,10 @@ public static class PluginXmlParser
                 return new CoreMetaContributionRecord(id, pluginId, type, impl, sourcePath, line,
                     OptStr("name"), null, null, pop, cap, sx, sy, h, price, cel);
             }
-            case "GenericStructure" or "roadAccessory" or "terrainOnlyNewGame":
+            case "roadAccessory" or "terrainOnlyNewGame":
             {
                 var impl = !string.IsNullOrEmpty(className) ? className : type switch
                 {
-                    "GenericStructure" => "freetrain.contributions.structs.GenericStructureContribution",
                     "roadAccessory" => "freetrain.world.road.accessory.RoadAccessoryContribution",
                     "terrainOnlyNewGame" => "freetrain.tools.terrainloader.TerrainOnlyNewGameContribution",
                     _ => ""

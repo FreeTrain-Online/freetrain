@@ -21,6 +21,13 @@ public sealed record LegacyGeneratedRecipe(int Colors, int Sprites)
 {
     public const string GenericStructureType = "GenericStructure";
 
+    /// <summary>The recipe of a prepared GenericStructure row: its selector fields (<c>colors</c>,
+    /// <c>sprites</c>) as the C# loader prepares them, else a legacy raw declaration.</summary>
+    public static LegacyGeneratedRecipe FromRow(JsonElement row) =>
+        row.TryGetProperty("colors", out var colors) && row.TryGetProperty("sprites", out var sprites)
+            ? new(colors.GetInt32(), sprites.GetInt32())
+            : FromDeclaration(row.GetProperty("declaration"));
+
     /// <summary>The recipe of a prepared declaration (<c>{tag, attributes, text, children}</c>).</summary>
     public static LegacyGeneratedRecipe FromDeclaration(JsonElement declaration)
     {
@@ -51,16 +58,17 @@ public sealed class LegacyContributionCatalog
         return new(map);
     }
 
-    /// <summary>Contributions and factories from a pack's prepared <c>catalog.json</c>,
-    /// including the recipe of each GenericStructure.</summary>
+    /// <summary>Contributions and factories from a pack's prepared <c>catalog.json</c> or <c>rules.json</c>,
+    /// including the recipe of each GenericStructure. Prepared children are contributions of their own,
+    /// so a saved child ID resolves exactly; the parent's recipe stays the generated-tier fallback.</summary>
     public static IEnumerable<LegacyCatalogEntry> FromCatalog(string packId, JsonElement catalog)
     {
         foreach (var field in new[] { "contributions", "factories" })
-        foreach (var definition in catalog.GetProperty(field).EnumerateArray())
+        foreach (var definition in catalog.TryGetProperty(field, out var rows) ? rows.EnumerateArray() : default)
         {
             var type = definition.GetProperty("type").GetString()!;
             yield return new(definition.GetProperty("id").GetString()!, type, packId,
-                type == LegacyGeneratedRecipe.GenericStructureType ? LegacyGeneratedRecipe.FromDeclaration(definition.GetProperty("declaration")) : null);
+                type == LegacyGeneratedRecipe.GenericStructureType ? LegacyGeneratedRecipe.FromRow(definition) : null);
         }
     }
 

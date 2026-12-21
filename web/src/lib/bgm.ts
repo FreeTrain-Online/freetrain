@@ -23,6 +23,7 @@
 // - Ambient chooses a random piece and loops it for a randomly chosen 2, 3 or 4 minutes, finishing the
 //   current loop period before resting. The next piece differs from the last. Choose track loops indefinitely.
 import { PluginContentError, sha256, type RenderCatalog } from './content-recipes.ts';
+import { uncomposedCatalog } from './pack-catalogs.ts';
 import { failureReason, MediaLoadError, missingAssets } from './missing-assets.ts';
 import { bundledPackId } from './object-provenance.ts';
 import { contentText } from './content-localization.ts';
@@ -70,7 +71,8 @@ export interface MusicEntry {
 }
 
 export function bundledMusic(catalog: RenderCatalog): MusicEntry[] {
-  return catalogMusic(catalog, `/api/content/${bundledPackId}/${catalog.contentKey}/`);
+  const base = uncomposedCatalog(catalog);
+  return catalogMusic(base, `/api/content/${bundledPackId}/${base.contentKey}/`);
 }
 
 export function catalogMusic(catalog: RenderCatalog, mediaRoot: string): MusicEntry[] {

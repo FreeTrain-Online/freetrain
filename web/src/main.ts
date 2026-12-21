@@ -1,13 +1,13 @@
 import { mount } from 'svelte';
 import './style.css';
 import { applyScheme, initialScheme } from './lib/ui-preferences.ts';
-import { initBundledContent, onContentReload } from './lib/content-profiles.ts';
+import { initContent, onContentReload } from './lib/content-profiles.ts';
 
 applyScheme(initialScheme());
 onContentReload(() => {
   if (typeof globalThis.location?.reload === 'function') globalThis.location.reload();
 });
-void initBundledContent().then(async () => {
+void initContent().then(async () => {
   const { default: App } = await import('./App.svelte');
   mount(App, { target: document.getElementById('app')! });
 }).catch(err => {

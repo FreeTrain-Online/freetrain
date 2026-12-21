@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using FreeTrain.Online.Content;
 using FreeTrain.Online.Content.Loader;
 
 namespace FreeTrain.Online.Plugins.Cli;
@@ -118,7 +119,11 @@ public static class Program
             return 2;
         }
 
-        var summary = PluginPackCompiler.PrepareSet(setDir, outputDir, coreDir, readOnlyCache);
+        // Like server startup, an optional set prepares against the bundled pack it may reference.
+        IReadOnlyList<PreparedPackSummary>? references = null;
+        if (PluginXmlParser.ParsePluginSet(setDir).Id != PreparedContentCatalog.BundledPackId)
+            references = [PluginPackCompiler.PrepareSet(PluginPackCompiler.LocateBundledPluginsDirectory(), outputDir, coreDir, readOnlyCache)];
+        var summary = PluginPackCompiler.PrepareSet(setDir, outputDir, coreDir, readOnlyCache, references);
         foreach (var w in summary.Warnings)
             stdout.WriteLine(w);
         stdout.WriteLine($"Prepared {summary.Id} v{summary.Version} (key={summary.ContentKey}) -> {summary.CacheDirectory}");

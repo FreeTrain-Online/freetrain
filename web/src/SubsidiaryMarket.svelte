@@ -13,7 +13,7 @@
  import {economyQuery} from './lib/economy-edit.ts';
  import {currentQuote} from './lib/quote-validity.ts';
  import {bundledCatalog} from './lib/bundled-catalog.ts';
- import {bundledPackId} from './lib/object-provenance.ts';
+ import {catalogHasPack} from './lib/catalog-index.ts';
  import {cityDefinitionName} from './lib/fixed-city-edit.ts';
  import {currentMarket,initialMarketMode,marketModes,marketQuery,reviewedCompanyChanged,subsidiaryMarketKey,tradeAllowed,type MarketMode} from './lib/subsidiary-market.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
@@ -35,7 +35,7 @@
  let catalog=$state.raw<Awaited<ReturnType<typeof bundledCatalog>>>();
  $effect(()=>{let active=true;void bundledCatalog().then(c=>{if(active)catalog=c;}).catch(()=>{});return()=>{active=false;};});
  function name(s:{definition:{packId:string;contributionId:string}}){
-  return (s.definition.packId===bundledPackId&&catalog?cityDefinitionName(catalog,s.definition.contributionId,view.locale):undefined)??s.definition.contributionId;
+  return (catalog&&catalogHasPack(catalog,s.definition.packId)?cityDefinitionName(catalog,s.definition.contributionId,view.locale):undefined)??s.definition.contributionId;
  }
 
  // One request at a time; a key that changes while one is in flight asks for

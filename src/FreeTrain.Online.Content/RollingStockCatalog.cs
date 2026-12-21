@@ -34,38 +34,19 @@ public sealed class RollingStockCatalog
     public bool Matches(IEnumerable<TerrainPack> packs) => Packs.OrderBy(p => p.Id, StringComparer.Ordinal)
         .SequenceEqual(packs.OrderBy(p => p.Id, StringComparer.Ordinal));
 
-    public static RollingStockCatalog Build(PreparedContentCatalog catalog, OptionalPluginRegistry? optional = null)
+    /// <summary>The bundled pack's stock plus every selected optional pack's (their rules records).
+    /// Optional packs keep their own identity; each binding names its owning pack.</summary>
+    public static RollingStockCatalog Build(PreparedContentCatalog catalog, IReadOnlyList<PreparedContentCatalog>? optional = null)
     {
-        if (optional != null && catalog.CatalogHash != PreparedContentCatalog.Bundled.CatalogHash)
-            throw new ArgumentException("Rolling-stock bundled dependency mismatch.");
-        var pack = new TerrainPack(catalog.PackId, catalog.Version);
-        var packs = new List<TerrainPack> { pack };
-        var inputs = catalog.Definitions.Select(d => new Input(pack, d, catalog.FindRenderRecipe(pack.Id, d.Id),
-            catalog.FindPicture(pack.Id, d.Id)?.HasPreparedVariants == true)).ToList();
-        if (optional != null)
+        var packs = new List<TerrainPack>();
+        var inputs = new List<Input>();
+        foreach (var c in new[] { catalog }.Concat(optional ?? []))
         {
-            // OptionalPluginRegistry has already verified dependency hashes, media,
-            // identity collisions and URLs. Keep selected packs out of Bundled.
-            foreach (var document in optional.Catalogs)
-            {
-                var descriptor = optional.Content.Packs.Single(p => p.Id == document.GetProperty("packId").GetString());
-                var owner = new TerrainPack(descriptor.Id, descriptor.Version);
-                packs.Add(owner);
-                var recipes = document.GetProperty("renderRecipes").EnumerateArray()
-                    .ToDictionary(r => r.GetProperty("id").GetString()!, StringComparer.Ordinal);
-                var pictures = document.GetProperty("pictures").EnumerateArray()
-                    .Where(p => p.GetProperty("status").GetString() == "prepared-picture")
-                    .Select(p => p.GetProperty("id").GetString()!).ToHashSet(StringComparer.Ordinal);
-                foreach (var row in document.GetProperty("contributions").EnumerateArray())
-                {
-                    var id = row.GetProperty("id").GetString()!;
-                    var d = new PreparedDefinition(id, row.GetProperty("pluginId").GetString()!, row.GetProperty("type").GetString()!,
-                        row.TryGetProperty("declaration", out var declaration) ? declaration.Clone() : row.Clone(),
-                        row.TryGetProperty("implementation", out var implementation) ? implementation.GetProperty("name").GetString()! : "");
-                    inputs.Add(new(owner, d, recipes.TryGetValue(id, out var r)
-                        ? new(id, d.PluginId, r.GetProperty("handler").GetString()!, r.Clone()) : null, pictures.Contains(id)));
-                }
-            }
+            if (c != catalog && !c.IsRules) throw new ArgumentException("Optional stock must come from prepared rules.");
+            var pack = new TerrainPack(c.PackId, c.Version);
+            packs.Add(pack);
+            inputs.AddRange(c.Definitions.Select(d => new Input(pack, d, c.FindRenderRecipe(pack.Id, d.Id),
+                c.FindPicture(pack.Id, d.Id)?.HasPreparedVariants == true)));
         }
         return new(packs, inputs);
     }
@@ -160,6 +141,16 @@ public sealed class RollingStockCatalog
                             ?? throw new ArgumentException("No color-test template.");
                         template = Template(first.Definition.Id).Reference;
                         colors = [new(255, 0, 0), new(0, 0, 255), new(0, 255, 0), new(255, 255, 0)];
+                    }
+                    else if (handler == StockCarHandler.Colored && !e.TryGetProperty("children", out _))
+                    {
+                        // A typed prepared row keeps no <colorMap>: the loader compiled its picture and
+                        // base/line1/line2/line3 colors into the car recipe's fields.
+                        var colorFields = i.Recipe!.Data.GetProperty("fields");
+                        template = Template(colorFields.GetProperty("colorTemplate").GetString()!).Reference;
+                        colors = colorFields.GetProperty("colors").EnumerateArray()
+                            .Select(c => new StockColor(c[0].GetByte(), c[1].GetByte(), c[2].GetByte())).ToImmutableArray();
+                        if (colors.Length != 4) throw new ArgumentException("Invalid stock colors.");
                     }
                     else if (handler == StockCarHandler.Colored)
                     {

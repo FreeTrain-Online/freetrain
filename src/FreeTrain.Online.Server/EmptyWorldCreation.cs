@@ -30,7 +30,7 @@ public sealed partial class NetworkSession
                 WorldCreationCapabilities.EmptyReady(), input.Epoch, input.Revision, participant, lease.Reservation);
             started = await begin.WaitAsync(timeout.Token);
             var bytes = await Task.Run(() => capturedHost.PrepareCreation(new TerrainSessionState(
-                TerrainWorld.Empty((EmptyWorldRequest)started.Request, TerrainProfiles.Bundled), TerrainProvenance.From(started.Request)), timeout.Token), timeout.Token);
+                TerrainWorld.Empty((EmptyWorldRequest)started.Request, TerrainProfiles.Active), TerrainProvenance.From(started.Request)), timeout.Token), timeout.Token);
             timeout.Token.ThrowIfCancellationRequested();
             Task<EmptyCandidateRead> complete;
             lock (gate) complete = capturedHost.CompletePreparedCreation(started, bytes, participant);

@@ -2,6 +2,7 @@ import type {Position,StationBuildingQuery} from '../generated/contracts.ts';
 import type {ReadState} from './session-client.ts';
 import type {RenderCatalog} from './content-recipes.ts';
 import {contentText} from './content-localization.ts';
+import {catalogContribution} from './catalog-index.ts';
 import {railwayRevision} from './railway-edit.ts';
 import {constructionFence} from './quote-validity.ts';
 import { bundledProfiles } from './content-profiles.ts';
@@ -23,9 +24,11 @@ export function stationBuildingQuery(read:ReadState,position:Position,definition
 // Authored orientations are separate contributions. Never rotate an existing
 // footprint or infer another contribution's heading from its dimensions.
 export function stationCatalog(catalog:RenderCatalog,locale:string){return stationDefinitions.map(d=>{
- const contribution=catalog.contributions!.find(c=>c.id===d.reference.contributionId)!;
+ const contribution=catalogContribution(catalog,d.reference.contributionId)!;
  const field=(tag:string)=>{const direct=(contribution as Record<string,unknown>)[tag];return typeof direct==='string'?direct:contribution.declaration?.children.find(c=>c.tag===tag)?.text??'';};
  const localized=(tag:string)=>contentText(catalog,contribution,tag,field(tag),locale);
- const recipe=catalog.renderRecipes.find(r=>r.id===d.reference.recipeId)!;
- return {...d,pluginId:contribution.pluginId,familyId:field('group')||field('name'),familyTitle:localized('group')||localized('name'),title:localized('name')||localized('group'),description:localized('description'),orientation:localized('type'),price:String(recipe.fields.price),upkeep:String(recipe.fields.operationCost)};
+ // The typed row carries price and upkeep; an optional pack's recipe loads with its shard only when drawn.
+ const number=(tag:'price'|'operationCost')=>{const direct=(contribution as Record<string,unknown>)[tag];
+  return typeof direct==='number'||typeof direct==='string'?String(direct):String(catalog.renderRecipes.find(r=>r.id===d.reference.recipeId)?.fields[tag]??0);};
+ return {...d,pluginId:contribution.pluginId,familyId:field('group')||field('name'),familyTitle:localized('group')||localized('name'),title:localized('name')||localized('group'),description:localized('description'),orientation:localized('type'),price:number('price'),upkeep:number('operationCost')};
 });}

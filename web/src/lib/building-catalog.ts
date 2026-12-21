@@ -1,18 +1,22 @@
-import {cityCatalogChoice,type CityCatalogChoice,fixedCityDefinitions,fixedCityCatalog} from './fixed-city-edit.ts';
-import {objectOrigin} from './object-provenance.ts';
+import {cityCatalogChoice,type CityCatalogChoice,fixedCityDefinitions,fixedCityDefinition,fixedCityCatalog} from './fixed-city-edit.ts';
+import {bundledPackId,objectOrigin} from './object-provenance.ts';
 import { stationDefinitions, stationCatalog } from './station-building-edit.ts';
 import type { RenderCatalog } from './content-recipes.ts';
+import { catalogContribution } from './catalog-index.ts';
+import { contentText } from './content-localization.ts';
 import { bundledProfiles } from './content-profiles.ts';
 const stationaryTypes = bundledProfiles.stationaryTypes;
 import { messages, type Locale } from './localization.ts';
 import {speedIcons} from './speed-limit-display.ts';
-import {roadStyles} from './road-art.ts';
+import {roadDescription,roadGroupText,roadStyles,roadTitle} from './road-art.ts';
 import {roadCars,roadCarModel,roadCarSourceModel,roadCarTitle} from './road-cars.ts';
 import {groundCatalogDefinitions,staticGroundDefinitions,mixedGroundDefinitions,forestGroundLabels,riceGroundDefinitions,vinylGroundDefinitions} from './land-edit.ts';
-import {fenceDefinitions,fenceName} from './fence-edit.ts';
+import {fenceDefinitions,fenceLabel} from './fence-edit.ts';
 import {stadiumDefinition} from './stadium-edit.ts';
 import type {Tool,ToolEntry} from './game-ui.ts';
 const exavCategories = bundledProfiles.categoryTree;
+const genericStructures = bundledProfiles.genericStructures;
+const railwayBindings = bundledProfiles.railwayProfile.bindings;
 
 // Every selector family shares this catalog (P9-10). Entries use the same contribution
 // identities as the authoritative preview requests of their tools.
@@ -40,24 +44,42 @@ export interface CatalogFilter { group: string; subgroup: string }
 export const allCatalogFilter: CatalogFilter = Object.freeze({ group: '*', subgroup: '*' });
 export const emptyCatalogFilters = (): Record<CatalogCategory, CatalogFilter> =>
   Object.fromEntries(catalogCategories.map(c => [c.id, allCatalogFilter])) as Record<CatalogCategory, CatalogFilter>;
-export const signalTypes = [
-  { id: '{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}', label: 'signalThreeAspect' },
-  { id: '{6FA55842-E693-414f-A120-0A3D0C613B21}', label: 'signalShunting' },
-] as const;
-export type SignalType = typeof signalTypes[number]['id'];
+const bundledSignalLabels: Record<string, keyof typeof messages.en> = {
+  '{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}': 'signalThreeAspect',
+  '{6FA55842-E693-414f-A120-0A3D0C613B21}': 'signalShunting',
+};
+export const signalTypes = railwayBindings
+  .filter(b => b.handler === 'signal')
+  .map(b => ({ id: b.reference.contributionId, label: bundledSignalLabels[b.reference.contributionId] }));
+export type SignalType = string;
+export function signalTitle(id: string, locale: Locale, content?: RenderCatalog): string {
+  const key = bundledSignalLabels[id];
+  if (key) return messages[locale][key];
+  const c = content && catalogContribution(content, id);
+  return (c && (contentText(content, c, 'name', c.name ?? '', locale) || contentText(content, c, 'group', c.group ?? '', locale))) || id;
+}
 export const signalDirections = [
   { value: 0, label: 'signalNorth' }, { value: 2, label: 'signalEast' },
   { value: 4, label: 'signalSouth' }, { value: 6, label: 'signalWest' },
 ] as const;
 export type SignalDirection = typeof signalDirections[number]['value'];
-// ElectricPole ControllerForm typeBox, in plugin order.
-export const poleTypes = [
-  { id: '{DDF7F835-8100-45fd-8AE7-EC498796D387}', label: 'poleDouble1' },
-  { id: '{DD7D4548-5E0E-48e4-AB6E-64A443C240F7}', label: 'poleDouble2' },
-  { id: '{86E56A60-19DF-4ba7-BFE8-ABFBDF5DFA0A}', label: 'poleSingle1' },
-  { id: '{FD1635C1-05BF-41af-9185-4891B983E2A4}', label: 'poleSingle2' },
-] as const;
-export type PoleType = typeof poleTypes[number]['id'];
+// ElectricPole ControllerForm typeBox, in plugin order (bundled plus any enabled optional packs).
+const bundledPoleLabels: Record<string, keyof typeof messages.en> = {
+  '{DDF7F835-8100-45fd-8AE7-EC498796D387}': 'poleDouble1',
+  '{DD7D4548-5E0E-48e4-AB6E-64A443C240F7}': 'poleDouble2',
+  '{86E56A60-19DF-4ba7-BFE8-ABFBDF5DFA0A}': 'poleSingle1',
+  '{FD1635C1-05BF-41af-9185-4891B983E2A4}': 'poleSingle2',
+};
+export const poleTypes = railwayBindings
+  .filter(b => b.handler === 'pole')
+  .map(b => ({ id: b.reference.contributionId, label: bundledPoleLabels[b.reference.contributionId] }));
+export type PoleType = string;
+export function poleTitle(id: string, locale: Locale, content?: RenderCatalog): string {
+  const key = bundledPoleLabels[id];
+  if (key) return messages[locale][key];
+  const c = content && catalogContribution(content, id);
+  return (c && (contentText(content, c, 'name', c.name ?? '', locale) || contentText(content, c, 'group', c.group ?? '', locale))) || id;
+}
 // The four SpecialRailContributions. ExAV adds one Rail menu item each, all
 // served by one SpecialPurposeRailController; the port keeps one task per kind.
 // Order follows the Rail menu (garage before the three rail-plugin kinds, P9-F011).
@@ -115,6 +137,8 @@ export interface CatalogVariant {
   sourceSubgroup?:string;
   categoryIds?:string[];
   search?:string;
+  /** A GenericStructure child: its parent, color and sprite (the card shows color and facing rows). */
+  generic?:{parent:string;color:number;sprite:number;colors:number;sprites:number};
 }
 export interface CatalogItem {
   id: string;
@@ -129,7 +153,16 @@ type Text = typeof messages.en;
 type GroundDefinition = typeof groundCatalogDefinitions[number];
 // LandController groupBox/indexSelector: one card per source <group>, numbered
 // choices within it.
-export function groundGroup(d: GroundDefinition, text: Text): { key: string; title: string; label: string } {
+export function groundGroup(d: GroundDefinition, text: Text, locale: Locale = 'en', content?: RenderCatalog): { key: string; title: string; label: string } {
+  if (d.reference.packId !== bundledPackId) {
+    const c = content && catalogContribution(content, d.reference.contributionId);
+    const groupText = c ? contentText(content, c, 'group', c.group ?? '', locale) : '';
+    const nameText = c ? contentText(content, c, 'name', c.name ?? '', locale) : '';
+    const title = groupText || nameText || d.reference.contributionId;
+    const label = nameText || title;
+    const key = `${d.reference.packId}/${c?.pluginId ?? ''}/${d.handler}/${c?.group || c?.name || d.reference.contributionId}`;
+    return { key, title, label };
+  }
   switch (d.handler) {
     case 'creek': return { key: 'creek', title: text.groundCreek, label: text.groundCreek };
     case 'vinyl': return { key: 'vinyl', title: text.groundVinyl, label: text[vinylGroundDefinitions.indexOf(d) === 0 ? 'groundVinylX' : 'groundVinylY'] };
@@ -139,7 +172,7 @@ export function groundGroup(d: GroundDefinition, text: Text): { key: string; tit
     default: { const i = staticGroundDefinitions.indexOf(d); return { key: 'farmland', title: text.groundFarmland, label: `${text.groundFarmland} ${i % 4 + 1} / ${Math.floor(i / 4) + 1}` }; }
   }
 }
-export function groundLabel(d: GroundDefinition, text: Text): string { return groundGroup(d, text).label; }
+export function groundLabel(d: GroundDefinition, text: Text, locale: Locale = 'en', content?: RenderCatalog): string { return groundGroup(d, text, locale, content).label; }
 const single = (id: string, title: string, detail: string, extra: Partial<CatalogVariant> = {}): CatalogItem =>
   ({ id, title, variants: [{ id, title, label: '', detail, ...extra }] });
 function unclassifiedCatalogItems(category: CatalogCategory, locale: Locale, content?: RenderCatalog, options: CatalogOptions | Record<string, CityCatalogChoice> = {}): CatalogItem[] {
@@ -149,21 +182,26 @@ function unclassifiedCatalogItems(category: CatalogCategory, locale: Locale, con
   const choices = opts.cityChoices ?? {};
   if(category==='city'){
     const groups=new Map<string,CatalogItem>();
+    const generic=new Map(genericStructures.map(g=>[g.reference.contributionId,g]));
     for(const d of content?fixedCityCatalog(content,locale):[]){
-      const key=JSON.stringify([d.pluginId,d.kind,d.sourceGroup,d.sourceSubgroup,d.title,[d.sizeX,d.sizeY].sort((a,b)=>a-b),d.minimumHeight,d.maximumHeight,d.unitPrice,d.computerCannotBuild]);
-      let group=groups.get(key);if(!group){group={id:key,title:d.title,variants:[]};groups.set(key,group);}
-      const label=String(group.variants.length+1),choice=cityCatalogChoice(d.reference.recipeId,choices);
+      // G2: one card per GenericStructure parent; its children are chosen by color and facing.
+      const parent=d.generatedFrom?generic.get(d.generatedFrom):undefined;
+      const key=parent?JSON.stringify(['generic',parent.reference.packId,parent.reference.contributionId])
+        :JSON.stringify([d.pluginId,d.kind,d.sourceGroup,d.sourceSubgroup,d.title,[d.sizeX,d.sizeY].sort((a,b)=>a-b),d.minimumHeight,d.maximumHeight,d.unitPrice,d.computerCannotBuild]);
+      let group=groups.get(key);if(!group){group={id:key,title:parent&&d.orientation?`${d.title} · ${d.orientation}`:d.title,variants:[]};groups.set(key,group);}
+      const label=parent?`${d.color!+1}·${d.sprite!+1}`:String(group.variants.length+1),choice=cityCatalogChoice(d.reference.recipeId,choices);
       const height=d.kind==='variable'?choice.height:d.minimumHeight;
       group.variants.push({id:d.reference.recipeId,title:`${d.title} · ${label}`,label,
         group:d.group,subgroup:d.subgroup,sourceGroup:d.sourceGroup,sourceSubgroup:d.sourceSubgroup,
         search:[d.reference.contributionId,d.reference.recipeId,d.pluginId,d.sourceGroup,d.sourceSubgroup,d.description,...Object.values(objectOrigin(content!,d.reference.recipeId,locale)??{})].join(' '),
         // Automatic-development eligibility, author and plugin stay in the placement dialog.
         detail:[d.group,d.subgroup,d.orientation,`${d.sizeX} × ${d.sizeY} × ${height}`].filter(Boolean).join(' · '),
-        price:Number(d.unitPrice)*(d.kind==='variable'?choice.height:1)});
+        price:Number(d.unitPrice)*(d.kind==='variable'?choice.height:1),
+        ...(parent?{generic:{parent:parent.reference.contributionId,color:d.color!,sprite:d.sprite!,colors:parent.colors,sprites:parent.sprites}}:{})});
     }
     return [...groups.values()];
   }
-  if (category === 'signal') return signalTypes.map(type => single(type.id, text[type.label], text.signalDescription, { price: 0 }));
+  if (category === 'signal') return signalTypes.map(type => single(type.id, signalTitle(type.id, locale, content), text.signalDescription, { price: 0 }));
   if (category === 'station') {
     const groups = new Map<string, CatalogItem>();
     for (const type of content ? stationCatalog(content, locale) : []) {
@@ -189,9 +227,10 @@ function unclassifiedCatalogItems(category: CatalogCategory, locale: Locale, con
   }
   if (category === 'passage') return passageMaterials.map(m => single(m.id, text[m.label], text.passageSummary, { previewId: `system:${m.id}-passage-3`, originId: null }));
   if (category === 'speed') return speedTypes.map(s => single(s.id, text[s.label], text.speedDescription));
-  if (category === 'pole') return poleTypes.map(p => single(p.id, text[p.label], text.poleDescription));
+  if (category === 'pole') return poleTypes.map(p => single(p.id, poleTitle(p.id, locale, content), text.poleDescription));
   if (category === 'specialRail') return specialRails.map(r => single(r.id, text[r.label], text[r.description], { search: r.tool }));
-  if (category === 'road') return roadStyles.map(s => single(s.definition.contributionId, text[s.label], `${text[s.group]} · ${text[s.description]}`));
+  if (category === 'road') return roadStyles.map(s => single(s.definition.contributionId, roadTitle(s, locale, content),
+    [roadGroupText(s, locale, content), roadDescription(s, locale, content)].filter(Boolean).join(' · ')));
   // DummyCars ControllerForm lists every declaration (sorted); one card per declared
   // type, grouped under its vehicle in the tree. Placement is free.
   if (category === 'car') return roadCars.map(c => {
@@ -201,11 +240,11 @@ function unclassifiedCatalogItems(category: CatalogCategory, locale: Locale, con
   });
   if (category === 'structure') return specialStructures.map(s => single(s.id, text[s.label], text[s.description], {
     previewId: s.preview, ...(s.id === specialStructures[0].id ? { price: Number(stadiumDefinition.unitPrice) } : {}) }));
-  if (category === 'fence') return fenceDefinitions.map(d => single(d.reference.recipeId, text[fenceName(d.reference.recipeId)], text.fence));
+  if (category === 'fence') return fenceDefinitions.map(d => single(d.reference.recipeId, fenceLabel(d.reference.recipeId, locale, content), text.fence));
   if (category === 'ground') {
     const groups = new Map<string, CatalogItem>();
     for (const d of groundCatalogDefinitions) {
-      const g = groundGroup(d, text);
+      const g = groundGroup(d, text, locale, content);
       let group = groups.get(g.key);
       if (!group) { group = { id: `ground/${g.key}`, title: g.title, variants: [] }; groups.set(g.key, group); }
       group.variants.push({ id: d.reference.recipeId, title: `${g.title} · ${g.label}`, label: (group.variants.length + 1).toLocaleString(locale),
@@ -230,7 +269,8 @@ export function catalogItems(category: CatalogCategory, locale: Locale, content?
   if (!content || category === 'platform' || category === 'passage' || category === 'speed') return [];
   const contributions = new Map(content.contributions?.map(c => [c.id, c]) ?? []);
   const contributionId = (id: string) => {
-    if (category === 'city') return fixedCityDefinitions.find(d => d.reference.recipeId === id)?.reference.contributionId;
+    // A GenericStructure child's categories are its parent's.
+    if (category === 'city') { const d = fixedCityDefinition(id); return d?.generatedFrom ?? d?.reference.contributionId; }
     if (category === 'station') return stationDefinitions.find(d => d.reference.recipeId === id)?.reference.contributionId;
     if (category === 'ground') return groundCatalogDefinitions.find(d => d.reference.recipeId === id)?.reference.contributionId;
     if (category === 'fence') return fenceDefinitions.find(d => d.reference.recipeId === id)?.reference.contributionId;
@@ -256,7 +296,7 @@ const staticIds: Partial<Record<CatalogCategory, readonly string[]>> = {
   structure: specialStructures.map(s => s.id),
 };
 export function isCatalogItem(category: CatalogCategory, id: string): boolean {
-  if(category==='city')return fixedCityDefinitions.some(d=>d.reference.recipeId===id);
+  if(category==='city')return !!fixedCityDefinition(id);
   if (category === 'station') return stationDefinitions.some(type => type.reference.recipeId === id);
   return staticIds[category]?.includes(id) ?? false;
 }
@@ -280,6 +320,19 @@ export function toolCategory(tool: Tool): CatalogCategory | undefined {
   return (['city', 'signal', 'stationary', 'station', 'speed', 'pole', 'road', 'car'] as const).find(c => c === tool);
 }
 export const specialRailId = (tool: Tool) => specialRails.find(r => r.tool === tool)?.id;
+/** The designs Random design draws from after a card's choice: every numbered design, or for a
+ * GenericStructure card every color at the chosen facing (ExAV's random color; the facing stays). */
+export function cityDesigns(item: CatalogItem | undefined, chosen: string): string[] {
+  const generic = item?.variants.find(v => v.id === chosen)?.generic;
+  return item?.variants.filter(v => !generic || v.generic?.sprite === generic.sprite).map(v => v.id) ?? [];
+}
+/** The child of a GenericStructure card at another color or facing. */
+export function genericVariant(item: CatalogItem, chosen: CatalogVariant, patch: { color?: number; sprite?: number }): string | undefined {
+  const g = chosen.generic;
+  if (!g) return;
+  const color = patch.color ?? g.color, sprite = patch.sprite ?? g.sprite;
+  return item.variants.find(v => v.generic?.color === color && v.generic.sprite === sprite)?.id;
+}
 // P9-11: the cards a tree node shows. A card belongs to a node when one of its
 // choices does; the search matches any of the card's text, as before.
 export function inCatalogFilter(variant: CatalogVariant, filter: CatalogFilter): boolean {

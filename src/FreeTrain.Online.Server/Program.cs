@@ -14,6 +14,9 @@ var pluginCacheDir = pluginArguments.CacheDirectory ?? builder.Configuration["Fr
     ?? Path.Combine(Path.GetTempPath(), "freetrain-plugin-cache");
 var optionalPlugins = await PluginStartup.Load(allPluginDirs, cacheDirectory: pluginCacheDir);
 _ = FixedHeightmaps.Read(optionalPlugins); // Validate reviewed provider metadata before serving requests.
+// W1: every world on this server requires the whole enabled set. Compose it before any world opens.
+ContentProfiles.Activate(optionalPlugins.Profile, optionalPlugins.Rules);
+var contentDiagnostics = ContentProfiles.LastDiagnostics;
 var registryHolder = new PluginRegistryHolder(optionalPlugins);
 builder.Services.AddSingleton(optionalPlugins);
 builder.Services.AddSingleton(registryHolder);
@@ -56,6 +59,11 @@ builder.Services.AddSingleton<NetworkSession>(services => new(networkOptions, se
 builder.Services.AddSingleton<SessionDriver>();
 builder.Services.AddHostedService(services => services.GetRequiredService<SessionDriver>());
 var app = builder.Build();
+foreach (var diagnostic in contentDiagnostics)
+    app.Logger.LogWarning("Optional content {PackId}/{ContributionId} left out of the {Part} profile: {Reason}",
+        diagnostic.PackId, diagnostic.ContributionId, diagnostic.Part, diagnostic.Reason);
+if (!optionalPlugins.Rules.IsEmpty)
+    app.Logger.LogInformation("Composed gameplay profile from {Packs}", string.Join(", ", ContentProfiles.Active.Terrain.Packs.Select(p => $"{p.Id} {p.Version}")));
 foreach (var diagnostic in rollingStock.Diagnostics)
     app.Logger.LogWarning("Rolling stock {PackId}/{ContributionId} unavailable ({Code}): {Detail}",
         diagnostic.Binding.PackId, diagnostic.Binding.ContributionId, diagnostic.Code, diagnostic.Detail);

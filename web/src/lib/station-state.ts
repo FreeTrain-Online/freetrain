@@ -7,6 +7,7 @@ import type {ReadState} from './session-client.ts';
 import {bundledProfiles} from './content-profiles.ts';
 const profile = bundledProfiles.stationProfile;
 const rail = bundledProfiles.railwayProfile;
+const systemPackId = bundledProfiles.railwayProfile.trafficOwner.packId;
 import {fleetRailPorts} from './fleet-state.ts';
 import {move,WorldSpace} from './map-geometry.ts';
 import {maximumGameMinute} from './game-time.ts';
@@ -71,7 +72,8 @@ export function validStations(read:Snapshot):boolean {
   for(const l of [b.imports,b.exports,b.trains])if(!Number.isFinite(l.thisWeek)||!Number.isFinite(l.lastWeekPerDay))return false;
  }
  const yards=new Set<string>(),yardOwners=new Set<string>();
- const definition=(id:string)=>({packId:read.requiredPacks[0].id,contributionId:id,recipeId:id});
+ // Port-defined station art belongs to the system pack, not necessarily the first required pack.
+ const definition=(id:string)=>({packId:systemPackId,contributionId:id,recipeId:id});
  const center=(p:StationPlatform,i:number)=>{let q=p.location;for(let j=0;j<i;j++)q=move(q,p.direction);return q;};
  const traffic=(id:string,location:{x:number;y:number;z:number},direction:number)=>{
   const v=voxels.get(key(location)),r=v?.traffic?.rail,ports=r&&fleetRailPorts(r.pattern);

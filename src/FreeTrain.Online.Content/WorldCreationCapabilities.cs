@@ -18,7 +18,8 @@ public static class WorldCreationCapabilities
     // Reviewed bundled handlers only. Optional inventory cannot grant permission.
     public static ImmutableArray<ForestChoice> ForestChoices()
     {
-        var profile = TerrainProfiles.Bundled; var pack = profile.Packs.Single();
+        // Generation plants the six reviewed bundled species; they stay valid in any composed profile.
+        var profile = TerrainProfiles.Bundled; var pack = profile.Packs.Single(p => p.Id == PreparedContentCatalog.BundledPackId);
         return species.SelectMany(s => new[] { (Suffix: "", Variant: "natural"), (Suffix: "-m", Variant: "mountain"), (Suffix: "-g", Variant: "grass") }
             .Select(v =>
             {
@@ -37,7 +38,7 @@ public static class WorldCreationCapabilities
     public static CreationContent EmptyReady()
     {
         var profile = TerrainProfiles.Bundled; // Requires all ground recipes to be executable.
-        var pack = profile.Packs.Single();
+        var pack = profile.Packs.Single(p => p.Id == profile.GroundRecipes[0].PackId); // The system pack owns the ground.
         return new(PreparedContentCatalog.Bundled.CatalogHash, [new(new(pack.Id, pack.Version,
             profile.GroundRecipes[0].ContributionId), CreationCapabilityKind.Terrain, true, true)]);
     }

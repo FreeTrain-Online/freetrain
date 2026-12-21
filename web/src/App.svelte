@@ -2,7 +2,7 @@
   import { roadCar, roadCarTitle, roadCarColorLabel } from './lib/road-cars.ts';
   import LandValue from './LandValue.svelte';
   import LandValueInspection from './LandValueInspection.svelte';
-  import {fenceName,fenceSides} from './lib/fence-edit.ts';
+  import {fenceLabel,fenceSides} from './lib/fence-edit.ts';
   import RoadStyleDetails from './RoadStyleDetails.svelte';
   import {roadDirections,roadMask} from './lib/road-art.ts';
   import {isCrossing} from './lib/crossing-art.ts';
@@ -68,7 +68,7 @@
   import ErrorDetails from './ErrorDetails.svelte';
   import MessageSettings from './MessageSettings.svelte';
   import { createEffectTriggers, createWebAudioOutput, effectGain, loadSoundPreferences, saveSoundPreferences } from './lib/sound-effects.ts';
-  import { bundledCatalog } from './lib/bundled-catalog.ts';
+  import { baseCatalog, bundledCatalog } from './lib/bundled-catalog.ts';
   import { bundledMusic, createMusicPlayer, loadMusicPreferences, resolveMusicPreferences, saveMusicPreferences, type MusicEntry, type MusicMode, type MusicState } from './lib/bgm.ts';
   import { dismissMessage, emptyMessages, errorDetails, errorReport, isRejection, loadMessagePreferences, clearAnnouncement, postMessage, repeatsLatest, saveMessagePreferences, tickerLine, visibleBoxes, type Message, type MessageInput, type MessageState } from './lib/messages.ts';
   import { buildIdentity, saveFormatVersion } from './lib/app-identity.ts';
@@ -105,6 +105,8 @@
   // BGM (owner decision 15 December 2026): a local choice of None, Ambient or one bundled track, and a volume,
   // independent of the sound-effect switch. Remembered music starts at the first click or key press and plays
   // only while the game view is live and the tab visible (lib/bgm.ts).
+  let inspectedCatalog = $state<Awaited<ReturnType<typeof bundledCatalog>>>();
+  $effect(() => { let active = true; void bundledCatalog().then(c => { if (active) inspectedCatalog = c; }).catch(() => {}); return () => { active = false; }; });
   let musicState = $state<MusicState>('off');
   let baseMusic = $state.raw<MusicEntry[]>([]), packMusic = $state.raw<MusicEntry[]>([]);
   let musicCatalogFailed = $state(false);
@@ -124,7 +126,7 @@
   async function loadBaseMusic() {
     musicCatalogFailed = false;
     try {
-      const entries = bundledMusic(await bundledCatalog());
+      const entries = bundledMusic(await baseCatalog());
       if (disposed) return;
       baseMusic = entries;
       baseMusicLoaded = true;
@@ -853,7 +855,7 @@
             {/if}
             {#if railwayVoxel?.supportedOwnerId}<p>{text.railwaySupportedOwner}: {railwayVoxel?.supportedOwnerId}</p>{/if}
           {:else if selectedFence}
-            <p data-testid="fence-selection">{text[fenceName(selectedFence.definition.recipeId)]} · {text[fenceSides[selectedFence.side]]}</p>
+            <p data-testid="fence-selection">{fenceLabel(selectedFence.definition.recipeId, view.locale, inspectedCatalog)} · {text[fenceSides[selectedFence.side]]}</p>
             <ObjectProvenance id={selectedFence.definition.contributionId} packId={selectedFence.definition.packId} locale={view.locale}/>
           {:else if mapSelection?.kind === 'terrain'}<p data-testid="terrain-surface">{text[({ground:'terrainGround',mountain:'terrainMountain',water:'terrainWater',underground:'terrainUnderground',terrace:'terrainTerrace',forest:'terrainForest',creek:'terrainCreek',cliff:'terrainCliff'} as const)[mapSelection.surface]]}</p><p>{text.terrainWorldHint}</p>
           {:else}<p>{mapSelection ? text.unavailableObject : text.pickObject}</p>{/if}

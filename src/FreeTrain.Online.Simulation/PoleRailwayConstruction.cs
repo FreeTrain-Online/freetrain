@@ -14,17 +14,17 @@ public static class PoleRailwayConstruction
         var cells=ImmutableArray.CreateBuilder<NormalRailwayCell>();
         NormalRailwayPlan Topology()=>new(world,p,p,removal,null,cells.ToImmutable());
         RailwayConstructionPlan Reject(string reason)=>new(Topology(),reason);
-        if(!IsBundledType(type))return Reject("invalidInput");
-        if(!world.Terrain.Space.ContainsVoxel(p))return Reject("outside");
-        var before=world.At(p);var traffic=before?.Traffic;var rail=traffic?.Rail;
-        if(removal ? traffic?.Accessory is not {} a || world.Profile.Resolve(a.Definition).Handler!=RailwayHandler.Pole
-            : rail==null || rail.Pattern is not (4 or 10))return Reject(removal?"poleNotFound":"poleTarget");
-        if(removal && traffic!.Rail==null && traffic.Road==null && traffic.Car!=null)return Reject("carOccupied");
-        var binding=world.Profile.Bindings.SingleOrDefault(b=>b.Handler==RailwayHandler.Pole&&b.Reference.ContributionId==type);
-        if(binding==null)return Reject("unavailableRailBinding");
+        if (string.IsNullOrWhiteSpace(type) || type.Length > 512) return Reject("invalidInput");
+        var binding = world.Profile.Bindings.SingleOrDefault(b => b.Handler == RailwayHandler.Pole && b.Reference.ContributionId == type);
+        if (!removal && binding == null) return Reject(IsBundledType(type) ? "unavailableRailBinding" : "invalidInput");
+        if (!world.Terrain.Space.ContainsVoxel(p)) return Reject("outside");
+        var before = world.At(p); var traffic = before?.Traffic; var rail = traffic?.Rail;
+        if (removal ? traffic?.Accessory is not {} a || world.Profile.Resolve(a.Definition).Handler != RailwayHandler.Pole
+            : rail == null || rail.Pattern is not (4 or 10)) return Reject(removal ? "poleNotFound" : "poleTarget");
+        if (removal && traffic!.Rail == null && traffic.Road == null && traffic.Car != null) return Reject("carOccupied");
         // Two opposite cardinal ports; subtype and cars do not exclude placement.
         // Non-null replacement does not invoke the old accessory's onRemoved.
-        var after=traffic! with{Accessory=removal?null:new(binding.Reference,rail!.Pattern==10?1:0)};
+        var after=traffic! with{Accessory=removal?null:new(binding!.Reference,rail!.Pattern==10?1:0)};
         cells.Add(new(p,new(0),new(4),rail,rail,false));
         try
         {

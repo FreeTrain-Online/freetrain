@@ -1,8 +1,8 @@
 <script lang="ts">
   import { messages, type Locale } from './lib/localization.ts';
-  import { catalogCategories, catalogBrowsableCategories, catalogItems, catalogTree, catalogNodePath, catalogVariantFilter, prunedCatalogTree, allCatalogFilter, visibleCatalogItems, signalDirections, roadPreviewPatterns, type SignalDirection, type CatalogCategory, type CatalogFilter, type CatalogItem } from './lib/building-catalog.ts';
+  import { catalogCategories, catalogBrowsableCategories, catalogItems, cityDesigns, genericVariant, catalogTree, catalogNodePath, catalogVariantFilter, prunedCatalogTree, allCatalogFilter, visibleCatalogItems, signalDirections, roadPreviewPatterns, type SignalDirection, type CatalogCategory, type CatalogFilter, type CatalogItem } from './lib/building-catalog.ts';
   import { bundledCatalog } from './lib/bundled-catalog.ts';
-  import {cityCatalogChoice,fixedCityDefinitions,halfDiamondSvgPoints,type CityCatalogChoice} from './lib/fixed-city-edit.ts';
+  import {cityCatalogChoice,fixedCityDefinition,halfDiamondSvgPoints,type CityCatalogChoice} from './lib/fixed-city-edit.ts';
   import CatalogPreview from './CatalogPreview.svelte';
   import CatalogTree from './CatalogTree.svelte';
   import { untrack } from 'svelte';
@@ -74,15 +74,32 @@
         {@const cardCategory = entry.category}
         {@const active = item.variants.some(variant => variant.id === selections[cardCategory])}
         {@const chosen = item.variants.find(variant => variant.id === selections[cardCategory]) ?? item.variants[0]}
-        {@const half = cardCategory === 'city' ? fixedCityDefinitions.find(d => d.reference.recipeId === chosen.id && d.kind === 'half') : undefined}
+        {@const half = cardCategory === 'city' ? (fixedCityDefinition(chosen.id)?.kind === 'half' ? fixedCityDefinition(chosen.id) : undefined) : undefined}
         {@const choice = cardCategory === 'city' ? cityCatalogChoice(chosen.id, cityChoices) : undefined}
         {@const random = cardCategory === 'city' && randomDesign && item.variants.length > 1}
+        {@const generic = cardCategory === 'city' ? chosen.generic : undefined}
         <li class="catalog-item" class:catalog-active={active} data-variant={chosen.id}>
-          <button class="catalog-item-main" aria-label={item.variants.length === 1 ? chosen.title : item.title} aria-pressed={active} data-catalog-variant={item.variants.length === 1 ? chosen.id : undefined} disabled={pending} onclick={() => random ? onrandomize?.(item.variants.map(v => v.id)) : onselect(cardCategory, chosen.id)}>
+          <button class="catalog-item-main" aria-label={item.variants.length === 1 ? chosen.title : item.title} aria-pressed={active} data-catalog-variant={item.variants.length === 1 ? chosen.id : undefined} disabled={pending} onclick={() => random ? onrandomize?.(cityDesigns(item, chosen.id)) : onselect(cardCategory, chosen.id)}>
             {#if chosen.previewId !== null}<CatalogPreview id={chosen.previewId ?? chosen.id} {choice} direction={cardCategory === 'signal' ? directionOf(cardCategory,active) : undefined} roadPattern={cardCategory === 'road' ? roadPattern : undefined} unavailable={text.catalogPreviewUnavailable}/>{/if}
             <span><strong>{item.variants.length === 1 ? chosen.title : item.title}</strong><small>{chosen.detail}</small>{#if chosen.price !== undefined}<small>{text.price}: ¥{chosen.price.toLocaleString(locale)}</small>{/if}</span>
           </button>
-          {#if item.variants.length > 1}
+          {#if generic}
+            <!-- MultiSelectorController: a color selector and a direction (sprite) selector per GenericStructure. -->
+            {#each [{ key: 'color', label: text.catalogGenericColor, count: generic.colors, current: generic.color }, { key: 'sprite', label: text.catalogGenericFacing, count: generic.sprites, current: generic.sprite }] as row (row.key)}
+              {#if row.count > 1}
+                <div class="catalog-options" role="group" aria-label={`${item.title} · ${row.label}`}>
+                  <span class="hint">{row.label}</span>
+                  <div class="catalog-option-buttons">
+                    {#each Array.from({ length: row.count }, (_, i) => i) as index}
+                      {@const target = genericVariant(item, chosen, { [row.key]: index })}
+                      <button aria-pressed={active && row.current === index} disabled={pending || !target} data-catalog-variant={target}
+                        onclick={() => target && onselect(cardCategory, target)}>{(index + 1).toLocaleString(locale)}</button>
+                    {/each}
+                  </div>
+                </div>
+              {/if}
+            {/each}
+          {:else if item.variants.length > 1}
             <div class="catalog-options" role="group" aria-label={`${item.title} · ${text.catalogVariants}`}>
               <div class="catalog-option-buttons">
                 {#each item.variants as variant (variant.id)}

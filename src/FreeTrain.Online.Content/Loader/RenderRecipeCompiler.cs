@@ -121,7 +121,8 @@ public sealed class RenderRecipeCompiler
                 fields["size"] = new[] { c.SizeX, c.SizeY };
                 fields["height"] = c.Height.ToString(CultureInfo.InvariantCulture);
                 fields["price"] = c.Price.ToString(CultureInfo.InvariantCulture);
-                LoadDefaultSprites(frames, "voxel", c.SpriteXml, c.Id, c.SourcePath, [c.SizeX, c.SizeY, c.Height], "3d");
+                LoadDefaultSprites(frames, "voxel", c.SpriteXml, c.Id, c.SourcePath, [c.SizeX, c.SizeY, c.Height], "3d",
+                    c.Generated?.ParentId);
                 break;
 
             case StationContributionRecord st:
@@ -161,12 +162,16 @@ public sealed class RenderRecipeCompiler
                 fields["maxHeight"] = vh.MaxHeight.ToString(CultureInfo.InvariantCulture);
                 fields["topCount"] = tops.Count;
                 fields["bottomCount"] = bottoms.Count;
-                fields["overlay"] = false;
+                // Only the generic (AbstractExStructure) constructor reads middle/@overlay, and it loads
+                // the middle with size.x*8 like top/bottom; the direct constructor uses 16.
+                fields["overlay"] = vh.Generated?.Overlay ?? false;
+                var owner = vh.Generated?.ParentId;
                 for (var i = 0; i < tops.Count; i++)
-                    LoadDefaultSprites(frames, $"top/{i}", tops[i], vh.Id, vh.SourcePath, [vh.SizeX, vh.SizeY, vh.SizeX * 8], "2d");
+                    LoadDefaultSprites(frames, $"top/{i}", tops[i], vh.Id, vh.SourcePath, [vh.SizeX, vh.SizeY, vh.SizeX * 8], "2d", owner);
                 for (var i = 0; i < bottoms.Count; i++)
-                    LoadDefaultSprites(frames, $"bottom/{i}", bottoms[i], vh.Id, vh.SourcePath, [vh.SizeX, vh.SizeY, vh.SizeX * 8], "2d");
-                LoadDefaultSprites(frames, "middle", middle, vh.Id, vh.SourcePath, [vh.SizeX, vh.SizeY, 16], "2d");
+                    LoadDefaultSprites(frames, $"bottom/{i}", bottoms[i], vh.Id, vh.SourcePath, [vh.SizeX, vh.SizeY, vh.SizeX * 8], "2d", owner);
+                LoadDefaultSprites(frames, "middle", middle, vh.Id, vh.SourcePath,
+                    [vh.SizeX, vh.SizeY, vh.Generated != null ? vh.SizeX * 8 : 16], "2d", owner);
                 break;
 
             case HalfVoxelContributionRecord hv:
@@ -664,11 +669,14 @@ public sealed class RenderRecipeCompiler
         return result;
     }
 
-    private void LoadDefaultSprites(List<CompiledFrame> frames, string key, XElement node, string contribId, string sourcePath, int[] dims, string mode)
+    /// <param name="pictureOwner">The contribution an inline (unreferenced) picture belongs to, when it is
+    /// not <paramref name="contribId"/>: a GenericStructure child draws its parent's inline picture.</param>
+    private void LoadDefaultSprites(List<CompiledFrame> frames, string key, XElement node, string contribId, string sourcePath, int[] dims, string mode,
+        string? pictureOwner = null)
     {
         var loader = node.Attribute("loader")?.Value.Trim() ?? "default";
         if (loader != "default") throw new InvalidDataException($"{contribId}: unsupported sprite loader '{loader}'.");
-        var picId = ResolvePictureId(node, contribId);
+        var picId = ResolvePictureId(node, pictureOwner ?? contribId);
         var fx = ParseEffect(node);
         var (ox, oy) = ParsePair(node.Attribute("origin")?.Value ?? "");
         var records = new List<(int[] Cell, int[]? Rect, int[]? Anchor, bool Invisible)>();

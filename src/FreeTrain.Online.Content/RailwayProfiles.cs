@@ -8,13 +8,25 @@ public static class RailwayProfiles
 {
     private static readonly Lazy<RailwayProfile> bundled = new(() => Build(PreparedContentCatalog.Bundled, TerrainProfiles.Bundled));
     public static RailwayProfile Bundled => bundled.Value;
+    /// <summary>The server's active composed profile (<see cref="ContentProfiles.Active"/>).</summary>
+    public static RailwayProfile Active => ContentProfiles.Active;
+    /// <summary>The active profile, for a world requiring it or a subset of its packs (W1: widened on load).</summary>
     public static RailwayProfile? Resolve(string ruleset, string contentVersion, IEnumerable<TerrainPack> packs) =>
         ruleset == RailwayProfile.Ruleset && contentVersion == RailwayProfile.ContentVersion &&
-        Bundled.Terrain.Matches(TerrainProfile.Ruleset, TerrainProfile.ContentVersion, packs) ? Bundled : null;
+        Active.Terrain.Covers(TerrainProfile.Ruleset, TerrainProfile.ContentVersion, packs) ? Active : null;
 
-    public static RailwayProfile Build(PreparedContentCatalog catalog, TerrainProfile terrain)
+    public static RailwayProfile Build(PreparedContentCatalog catalog, TerrainProfile terrain) =>
+        Compose(catalog, [], terrain, catalog == PreparedContentCatalog.Bundled ? RollingStockCatalog.Bundled : RollingStockCatalog.Build(catalog));
+
+    /// <summary>
+    /// The system pack's bindings in their established order, then each optional pack's special rails,
+    /// poles, signals, stationary accessories and dummy cars; then the station, city, fleet and stock
+    /// parts from every pack. An optional binding that cannot run is reported in <paramref name="skipped"/>.
+    /// </summary>
+    internal static RailwayProfile Compose(PreparedContentCatalog catalog, IReadOnlyList<PreparedContentCatalog> optional,
+        TerrainProfile terrain, RollingStockCatalog stock, List<ContentDiagnostic>? skipped = null)
     {
-        if (!terrain.Packs.Contains(new TerrainPack(catalog.PackId, catalog.Version)))
+        if (new[] { catalog }.Concat(optional).Any(c => !terrain.Packs.Contains(new TerrainPack(c.PackId, c.Version))))
             throw new ArgumentException("Railway/terrain catalog mismatch.");
         var bindings = new List<RailwayBinding>();
         void Add(string id, RailwayHandler handler, int variant = -1, string recipeHandler = "source-geometry")
@@ -97,8 +109,77 @@ public static class RailwayProfiles
             bindings[^1] = bindings[^1] with { Colors = colors };
         }
 
-        var stock = catalog == PreparedContentCatalog.Bundled ? RollingStockCatalog.Bundled : RollingStockCatalog.Build(catalog);
-        return new(terrain, bindings, stock.FleetProfile, StationProfiles.Build(catalog, terrain), CityProfiles.Build(catalog, terrain),
-            StockMarketProfiles.Build(catalog.StockMarket));
+        foreach (var pack in optional)
+            AddPackBindings(pack, bindings, skipped);
+        var dummyCars = bindings.Where(b => b.Handler == RailwayHandler.DummyCar).Select(b => b.Reference).ToHashSet();
+        return new(terrain, bindings, stock.FleetProfile, StationProfiles.Compose(catalog, optional, terrain, skipped),
+            CityProfiles.Compose(catalog, optional, terrain, skipped, dummyCars.Contains), StockMarketProfiles.Build(catalog.StockMarket));
+    }
+
+    private static void AddPackBindings(PreparedContentCatalog catalog, List<RailwayBinding> bindings, List<ContentDiagnostic>? skipped)
+    {
+        void Try(PreparedDefinition d, Func<RailwayBinding> bind)
+        {
+            try { bindings.Add(bind()); }
+            catch (Exception e) when (skipped != null && ContentDiagnostic.Recoverable(e)) { skipped.Add(new(catalog.PackId, d.Id, "railway", e.Message)); }
+        }
+        RenderRecipe Ready(string id, string handler)
+        {
+            var recipe = catalog.FindRenderRecipe(catalog.PackId, id);
+            if (recipe == null || recipe.Handler != handler || recipe.Data.GetProperty("status").GetString() != "ready" ||
+                recipe.Data.GetProperty("frames").GetArrayLength() == 0 ||
+                recipe.Data.GetProperty("frames").EnumerateArray().Any(f => f.GetProperty("status").GetString() is not ("ready" or "invisible")))
+                throw new ArgumentException("Unavailable railway state recipe.");
+            return recipe;
+        }
+        DefinitionReference Ref(string id) => new(catalog.PackId, id, id);
+        foreach (var d in catalog.Definitions)
+        {
+            switch (d.Type)
+            {
+                case "specialRail":
+                    Try(d, () =>
+                    {
+                        var handler = d.Implementation switch
+                        {
+                            "freetrain.world.rail.StealSupportedRailContributionImpl" => RailwayHandler.Girder,
+                            "freetrain.world.rail.TunnelRailContributionImpl" => RailwayHandler.Tunnel,
+                            "freetrain.world.rail.garage.TrainGarageContributionImpl" => RailwayHandler.Garage,
+                            // A second bridge would need its own pier art bindings.
+                            _ => throw new ArgumentException($"Unsupported optional specialRail implementation: {d.Implementation}")
+                        };
+                        Ready(d.Id, "special-rail");
+                        return new(Ref(d.Id), handler);
+                    });
+                    break;
+                case "electricPole":
+                    Try(d, () => { Ready(d.Id, "electric-pole"); return new(Ref(d.Id), RailwayHandler.Pole); });
+                    break;
+                case "railSignal":
+                    Try(d, () => { Ready(d.Id, "signal"); return new(Ref(d.Id), RailwayHandler.Signal); });
+                    break;
+                case "railStationary":
+                    Try(d, () =>
+                    {
+                        var fields = Ready(d.Id, "fixed-3d").Data.GetProperty("fields");
+                        var size = fields.GetProperty("size");
+                        var type = new StationaryType(size[0].GetInt32(), size[1].GetInt32(),
+                            int.Parse(fields.GetProperty("height").GetString()!, System.Globalization.CultureInfo.InvariantCulture),
+                            long.Parse(fields.GetProperty("price").GetString()!, System.Globalization.CultureInfo.InvariantCulture));
+                        if (type.SizeX is < 1 or > 32 || type.SizeY is < 1 or > 32 || type.Height is < 1 or > 32 || type.Price < 0)
+                            throw new ArgumentException("Stationary size, height or price out of range.");
+                        return new(Ref(d.Id), RailwayHandler.Stationary, Stationary: type);
+                    });
+                    break;
+                case "DummyCar":
+                    Try(d, () =>
+                    {
+                        var colors = Ready(d.Id, "dummy-car").Data.GetProperty("fields").GetProperty("colors").GetInt32();
+                        if (colors is < 1 or > 256) throw new ArgumentException("Dummy car colors out of range.");
+                        return new(Ref(d.Id), RailwayHandler.DummyCar, Colors: colors);
+                    });
+                    break;
+            }
+        }
     }
 }

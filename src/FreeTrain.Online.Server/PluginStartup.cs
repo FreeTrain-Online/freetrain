@@ -210,6 +210,9 @@ public sealed class PluginHotReloadService : BackgroundService
                     if (next.Content.SetHash != holder.Current.Content.SetHash ||
                         next.Content.Bundled?.ContentKey != holder.Current.Content.Bundled?.ContentKey)
                     {
+                        // New and reloaded worlds use the new composition; open sessions keep theirs. A changed
+                        // optional version changes the identity, so older saves take the D4 rebind path.
+                        ContentProfiles.Activate(next.Profile, next.Rules);
                         holder.Swap(next);
                         logger.LogInformation("Hot-reloaded plugin content after change to {Path} (setHash={SetHash})",
                             triggerPath, next.Content.SetHash);
@@ -352,8 +355,10 @@ public static class PluginStartup
                     if (catalog.ValueKind != JsonValueKind.Object ||
                         (plugin = catalog.GetProperty("plugins").EnumerateArray().FirstOrDefault(p => p.GetProperty("id").GetString() == failure.PluginId)).ValueKind != JsonValueKind.Object)
                         return Results.BadRequest();
+                    // A GenericStructure child has no browse row; its pack's rules hold it.
                     if (failure.ContributionId != null && !catalog.GetProperty("contributions").EnumerateArray().Any(c =>
-                        c.GetProperty("id").GetString() == failure.ContributionId && c.GetProperty("pluginId").GetString() == failure.PluginId))
+                        c.GetProperty("id").GetString() == failure.ContributionId && c.GetProperty("pluginId").GetString() == failure.PluginId) &&
+                        registry.Rules.FirstOrDefault(r => r.PackId == failure.PackId)?.FindDefinition(failure.PackId!, failure.ContributionId)?.PluginId != failure.PluginId)
                         return Results.BadRequest();
                 }
                 var pluginTitle = plugin.ValueKind == JsonValueKind.Object && plugin.TryGetProperty("title", out var title) &&

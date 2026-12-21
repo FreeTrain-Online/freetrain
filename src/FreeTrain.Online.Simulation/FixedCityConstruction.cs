@@ -28,7 +28,7 @@ public static class FixedCityConstruction
             throw new ArgumentException("Stadium requires its own placement tool.");
         var height=selectedHeight ?? d.MinimumHeight;
         d.Price(height);
-        var binding=graph.Profile.Bindings.Single(b=>b.Reference==definition);
+        var binding=graph.Profile.Binding(definition);
         if(caller==CityConstructionCaller.Automated ? d.ComputerCannotBuild : binding.PlayerCannotBuild)
             throw new ArgumentException("City definition is unavailable to caller.");
         var reclaimed=new List<long>();

@@ -1768,6 +1768,8 @@
   "catalogRandomDesign": "Random design",
   "catalogRandomDesignHelp": "After each placement, and when a card is chosen again, pick one of its numbered designs at random.",
   "catalogDirection": "Direction",
+  "catalogGenericColor": "Color",
+  "catalogGenericFacing": "Facing",
   "menuInstalledPlugins": "Installed plugins",
   "installedPluginsTitle": "Installed plugins",
   "pluginsSetsHeading": "Content sets",

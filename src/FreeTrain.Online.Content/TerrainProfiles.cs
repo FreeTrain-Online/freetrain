@@ -4,39 +4,59 @@ using FreeTrain.Online.Simulation;
 namespace FreeTrain.Online.Content;
 
 // Exact terrain state/save/transport dispatch; distinct from the reference-world profile.
-// Only the reviewed bundled set is registered. Optional packs need their own handlers.
+// The bundled pack owns the system ground; every composed pack contributes its forests,
+// terraces and creeks (W1: a world requires the server's whole enabled set).
 public static class TerrainProfiles
 {
-    private static readonly Lazy<TerrainProfile> bundled = new(() => Build(PreparedContentCatalog.Bundled));
+    private static readonly Lazy<TerrainProfile> bundled = new(() => Compose(PreparedContentCatalog.Bundled, []));
     public static TerrainProfile Bundled => bundled.Value;
+    /// <summary>The terrain of the server's active composed profile (<see cref="ContentProfiles.Active"/>).</summary>
+    public static TerrainProfile Active => ContentProfiles.Active.Terrain;
+    /// <summary>The active profile, for a world requiring it or a subset of its packs (W1: widened on load).</summary>
     public static TerrainProfile? Resolve(string ruleset, string contentVersion, IEnumerable<TerrainPack> packs) =>
-        Bundled.Matches(ruleset, contentVersion, packs) ? Bundled : null;
+        Active.Covers(ruleset, contentVersion, packs) ? Active : null;
 
-    private static TerrainProfile Build(PreparedContentCatalog catalog)
+    /// <summary>
+    /// <paramref name="system"/>'s ground and terrain handlers, then each optional pack's, in order.
+    /// An optional definition whose recipe cannot run is left out and reported in <paramref name="skipped"/>.
+    /// </summary>
+    internal static TerrainProfile Compose(PreparedContentCatalog system, IReadOnlyList<PreparedContentCatalog> optional,
+        List<ContentDiagnostic>? skipped = null)
     {
         var ground = new[] { "spring", "winter", "water", "underground" }.Select(kind =>
         {
             var id = $"system:ground/{kind}";
-            RequireReady(catalog.FindRenderRecipe(catalog.PackId, id), "source-geometry");
-            return new DefinitionReference(catalog.PackId, id, id);
+            RequireReady(system.FindRenderRecipe(system.PackId, id), "source-geometry");
+            return new DefinitionReference(system.PackId, id, id);
         }).ToArray();
         // MountainVoxel is source color/quarter geometry, not a bitmap contribution.
         // This explicit runtime identity must never be sent to the prepared recipe lookup.
-        var definitions = new List<TerrainDefinition> { new(new(catalog.PackId, TerrainProfile.MountainId,
+        var definitions = new List<TerrainDefinition> { new(new(system.PackId, TerrainProfile.MountainId,
             TerrainProfile.MountainGeometry), TerrainOccupantKind.Mountain) };
-        foreach (var recipe in catalog.RenderRecipes.Where(r => r.Handler is "forest" or "terrace" or "creek"))
-        {
-            RequireReady(recipe, recipe.Handler);
-            var kind = recipe.Handler == "terrace" ? TerrainOccupantKind.Terrace :
-                recipe.Handler == "creek" ? TerrainOccupantKind.Creek : TerrainOccupantKind.Mountain;
-            var fields = recipe.Data.GetProperty("fields");
-            int Number(string name) => int.Parse(fields.GetProperty(name).GetString()!, CultureInfo.InvariantCulture);
-            definitions.Add(new(new(catalog.PackId, recipe.Id, recipe.Id), kind,
-                recipe.Handler == "forest" ? Number("count") : 0,
-                recipe.Handler == "forest" ? Number("density") : 0,
-                recipe.Handler == "forest" ? Number("price") : 0));
-        }
-        return new([new(catalog.PackId, catalog.Version)], ground, definitions);
+        foreach (var catalog in new[] { system }.Concat(optional))
+            foreach (var recipe in catalog.RenderRecipes.Where(r => r.Handler is "forest" or "terrace" or "creek"))
+            {
+                try
+                {
+                    RequireReady(recipe, recipe.Handler);
+                    var kind = recipe.Handler == "terrace" ? TerrainOccupantKind.Terrace :
+                        recipe.Handler == "creek" ? TerrainOccupantKind.Creek : TerrainOccupantKind.Mountain;
+                    var fields = recipe.Data.GetProperty("fields");
+                    int Number(string name) => int.Parse(fields.GetProperty(name).GetString()!, CultureInfo.InvariantCulture);
+                    var definition = new TerrainDefinition(new(catalog.PackId, recipe.Id, recipe.Id), kind,
+                        recipe.Handler == "forest" ? Number("count") : 0,
+                        recipe.Handler == "forest" ? Number("density") : 0,
+                        recipe.Handler == "forest" ? Number("price") : 0);
+                    if (definition.TreeSpriteCount < 0 || definition.TreeDensity is < 0 or > ForestTerrain.MaxDensity || definition.Price < 0)
+                        throw new ArgumentException("Invalid terrain handler values.");
+                    definitions.Add(definition);
+                }
+                catch (Exception e) when (catalog != system && skipped != null && ContentDiagnostic.Recoverable(e))
+                {
+                    skipped.Add(new(catalog.PackId, recipe.Id, "terrain", e.Message));
+                }
+            }
+        return new(new[] { system }.Concat(optional).Select(c => new TerrainPack(c.PackId, c.Version)), ground, definitions);
     }
     private static void RequireReady(RenderRecipe? recipe, string handler)
     {

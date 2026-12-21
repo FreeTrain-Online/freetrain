@@ -8,7 +8,7 @@ import { terrainLookup, terrainChangedColumns } from './terrain-state.ts';
 // TerraceVoxel.draw and ColorMap. Original authors; LGPL-2.1-or-later.
 import type { Position, TerrainOccupant } from '../generated/contracts.ts';
 import { WorldSpace, move, type Point } from './map-geometry.ts';
-import { RecipeImageCache, RasterCache, creekArtConnection, pixelPhase, placeholderBounds, type RenderCatalog, type Layer, type Variant, type ReadyScene, type View } from './content-recipes.ts';
+import { RecipeImageCache, RasterCache, creekArtConnection, missingArtRecipes, pixelPhase, placeholderBounds, type RenderCatalog, type Layer, type Variant, type ReadyScene, type View } from './content-recipes.ts';
 import { isTerrainWorld, isMixedWorld, validSnapshot } from './world-identity.ts';
 import { RailwayRenderPlan, pickRailwayLocation, type RailwayTarget, type RailwayPickPolicy } from './railway-renderer.ts';
 import paletteData from './terrain-palettes.json' with { type: 'json' };
@@ -137,7 +137,8 @@ export class TerrainScene {
     // Validation only reads its argument; retain the immutable transport view.
     if(!(isTerrainWorld(read)||isMixedWorld(read))||!validSnapshot(read as Snapshot))throw new Error('Unsupported terrain read');
     if(!Number.isInteger(heightCut)||heightCut<0)throw new Error('Invalid terrain height cut');
-    if(catalog.packId!==read.requiredPacks[0].id||catalog.version!==read.requiredPacks[0].version)throw new Error('Terrain catalog mismatch');
+    // The base catalog is the system pack's; a composed world requires it among other packs.
+    if(!read.requiredPacks.some(p=>p.id===catalog.packId&&p.version===catalog.version))throw new Error('Terrain catalog mismatch');
     if(read.mixed?.speedLimits)catalog=speedLimitCatalog(catalog);
     if(read.mixed?.voxels.some(v=>v.traffic?.accessory&&isCrossing(v.traffic.accessory.definition)))catalog=crossingCatalog(catalog);
     // Apply crop corrections after catalog extensions so downstream consumers
@@ -203,8 +204,9 @@ export class TerrainScene {
     // behind rail overhangs, without changing terrain's source depth order.
     const gridBuckets=new Map<string,GridEntry[]>();
     const addGridMask=(layer:Layer,level:number,rail=false)=>{
-      const f=layer.frame,maskId=f.masks![`${variant.season}/${variant.night?'night':'day'}`],rows=catalog.masks[maskId];
-      const [x,y,z]=layer.position,[ax,ay]=f.anchor!,[,,w,h]=f.rectangle!;
+      const f=layer.frame,maskId=f.masks?.[`${variant.season}/${variant.night?'night':'day'}`],rows=maskId?catalog.masks[maskId]:undefined;
+      if(!maskId||!rows||!f.anchor||!f.rectangle)return;
+      const [x,y,z]=layer.position,[ax,ay]=f.anchor,[,,w,h]=f.rectangle;
       const left=16*(x+y)-ax,top=8*(y-x)-16*z-ay;
       const mask={left,top,rows,key:maskId},entry={mask,z:level,rail,right:left+w,bottom:top+h};
       for(let by=Math.floor(top/64);by<=Math.floor((top+h)/64);by++)for(let bx=Math.floor(left/64);bx<=Math.floor((left+w)/64);bx++) {
@@ -247,7 +249,14 @@ export class TerrainScene {
     };
     const addSprite=(id:string,frameKey:string|undefined,p:Position,target:TerrainTarget,offset:Point={x:0,y:0})=>{
       const recipe=recipes.get(id),frame=frameKey===undefined?recipe?.frames[0]:recipe?.frames.find(f=>f.key===frameKey);
-      if(!frame||frame.status!=='ready'||!frame.masks?.[`${variant.season}/${variant.night?'night':'day'}`])throw new Error('Terrain recipe unavailable: '+id+'/'+frameKey);
+      if(!frame){
+        if(catalog[missingArtRecipes]?.has(id)){
+          const layer:Layer={entityId:target.id,recipeId:id,frame:{key:'placeholder',cell:[0,0,0],status:'invalid-source-crop',selector:{}},position:[p.x-space.centerX,p.y,p.z]};
+          layers.push(layer);ops.push({target,layer});return;
+        }
+        throw new Error('Terrain recipe unavailable: '+id+'/'+frameKey);
+      }
+      if(frame.status!=='ready'||!frame.masks?.[`${variant.season}/${variant.night?'night':'day'}`])throw new Error('Terrain recipe unavailable: '+id+'/'+frameKey);
       const layer:Layer={entityId:target.id,recipeId:id,frame:{...frame,anchor:[frame.anchor![0]-offset.x,frame.anchor![1]-offset.y]},position:[p.x-space.centerX,p.y,p.z]};
       layers.push(layer);ops.push({target,layer});
     };
@@ -416,7 +425,8 @@ export class TerrainScene {
     const structures=heat?[]:[...(railway?.layers??[]),...stations.layers,...city.layers];
     templates.push(...(heat?[]:carTemplates),...structures);
     for(const l of structures) {
-      const [ax,ay]=l.frame.anchor!,[,,w,h]=l.frame.rectangle!;marginX=Math.max(marginX,Math.abs(ax)+w+32);marginY=Math.max(marginY,Math.abs(ay)+h+64);
+      if(!l.frame.anchor||!l.frame.rectangle)continue;
+      const [ax,ay]=l.frame.anchor,[,,w,h]=l.frame.rectangle;marginX=Math.max(marginX,Math.abs(ax)+w+32);marginY=Math.max(marginY,Math.abs(ay)+h+64);
     }
     return finish(new TerrainScene([],await cache.ready(catalog,templates,variant),{build,width:read.map.width,height:read.map.height,levels:read.map.levels,marginX,marginY},background));
   }
@@ -502,11 +512,16 @@ export class TerrainScene {
     const known=this.bounds.get(op);if(known)return known;
     let b:Bounds;
     if('layer' in op) {
-      const l=op.layer,[x,y,z]=l.position,[ax,ay]=l.frame.anchor!,[,,w,h]=l.frame.rectangle!;
-      const left=16*(x+y)-ax,top=8*(y-x)-16*z-ay;b={left,top,right:left+w,bottom:top+h};
+      const l=op.layer,[x,y,z]=l.position;
+      const px=16*(x+y),py=8*(y-x)-16*z;
+      if(l.frame.anchor&&l.frame.rectangle){
+        const [ax,ay]=l.frame.anchor,[,,w,h]=l.frame.rectangle;
+        const left=px-ax,top=py-ay;b={left,top,right:left+w,bottom:top+h};
+      }else{
+        b={left:px+placeholderBounds.left,top:py+placeholderBounds.top,right:px+placeholderBounds.right,bottom:py+placeholderBounds.bottom};
+      }
       if(this.ready.lacksArt(l)) {
         // P10-10: the placeholder covers the whole voxel even where the missing sprite would not.
-        const px=16*(x+y),py=8*(y-x)-16*z;
         b={left:Math.min(b.left,px+placeholderBounds.left),top:Math.min(b.top,py+placeholderBounds.top),
           right:Math.max(b.right,px+placeholderBounds.right),bottom:Math.max(b.bottom,py+placeholderBounds.bottom)};
       }

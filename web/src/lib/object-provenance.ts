@@ -1,5 +1,6 @@
 import type { RenderCatalog } from './content-recipes.ts';
 import { pluginText } from './plugin-localization.ts';
+import { catalogContribution, catalogPlugin } from './catalog-index.ts';
 
 export const bundledPackId = 'exav-stable-bundled';
 export interface ObjectOrigin {
@@ -10,10 +11,10 @@ export interface ObjectOrigin {
 /** Follow the contribution's owning plugin, never an image's shared sheet or
  * namespace. Generated system recipes retain their originating plugin too. */
 export function objectOrigin(catalog: RenderCatalog, id: string, locale = 'ja'): ObjectOrigin | undefined {
-  const pluginId = catalog.contributions?.find(item => item.id === id)?.pluginId
+  const pluginId = catalogContribution(catalog, id)?.pluginId
     ?? catalog.renderRecipes.find(item => item.id === id)?.pluginId;
   if (!pluginId) return;
-  const plugin = catalog.plugins?.find(item => item.id === pluginId);
+  const plugin = catalogPlugin(catalog, pluginId);
   if (!plugin) return;
   return {
     author: pluginText(catalog, plugin, 'author', locale)?.trim() || undefined,

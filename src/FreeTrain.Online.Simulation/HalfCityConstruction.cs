@@ -12,7 +12,7 @@ public static class HalfCityConstruction
         var d=graph.Profile.Structure(half.Definition);
         if(d.Kind!=CityStructureKind.Half || !Enum.IsDefined(half.Side) ||
             !d.HalfVariants.Contains(new(half.Direction,(int)half.Side,half.Color)) ||
-            graph.Profile.Bindings.Single(b=>b.Reference==d.Reference).PlayerCannotBuild)
+            graph.Profile.Binding(d.Reference).PlayerCannotBuild)
             throw new ArgumentException("Unavailable half selector.");
         if(world.Terrain.At(location).Relation is GroundRelation.Outside or GroundRelation.Underground)
             throw new ArgumentException("Half site outside or underground.");

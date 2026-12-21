@@ -8,7 +8,7 @@
  // (StadiumStructure.name); an unnamed one the localized contribution name (ECON-D029).
  import {messages,type Locale} from './lib/localization.ts';
  import {bundledCatalog} from './lib/bundled-catalog.ts';
- import {bundledPackId} from './lib/object-provenance.ts';
+ import {catalogHasPack} from './lib/catalog-index.ts';
  import {cityDefinitionName} from './lib/fixed-city-edit.ts';
  import type {CityStructure} from './generated/contracts.ts';
  import type {CompanyStatus} from './lib/subsidiary-market.ts';
@@ -18,7 +18,7 @@
  let name=$state<string>();
  $effect(()=>{
   const id=building.definition.contributionId,pack=building.definition.packId,language=locale;let active=true;name=undefined;
-  if(pack===bundledPackId)void bundledCatalog().then(catalog=>{if(active)name=cityDefinitionName(catalog,id,language);}).catch(()=>{});
+  void bundledCatalog().then(catalog=>{if(active&&catalogHasPack(catalog,pack))name=cityDefinitionName(catalog,id,language);}).catch(()=>{});
   return()=>{active=false;};
  });
 </script>

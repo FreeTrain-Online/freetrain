@@ -1,6 +1,7 @@
 /**
- * Runtime bundled content profiles loader.
- * - In the browser: populated by initBundledContent() from /api/content -> bundled.profilesUrl
+ * Runtime content profiles loader.
+ * - In the browser: populated by initContent() from /api/content -> profiles (the server's composed
+ *   profile: the bundled profiles plus every enabled pack's fragment, or the bundled profiles alone)
  *   before the app mounts, and updated live when dev hot reload emits content-reloaded over SSE.
  * - In Deno unit tests: loaded synchronously from the gitignored prepared pack cache
  *   (.cache/prepared-content/exav-stable-bundled.latest.json) built by freetrain-plugins prepare.
@@ -89,6 +90,8 @@ export interface CityProfileData {
     computerCannotBuild: boolean;
     halfVariants: { direction: number; side: number; color: number }[];
     capacity?: number;
+    /** A GenericStructure child: its parent's contribution ID, and its color and sprite index. */
+    generatedFrom?: string; color?: number; sprite?: number;
   }[];
   ground: {
     reference: Definition; handler: string; selections: Definition[]; price: string;
@@ -128,6 +131,17 @@ export interface PluginManifestsData {
   excluded: { id: string; title: string; author: string; reason: string }[];
 }
 
+/** A GenericStructure parent (ExAV GenericStructureContribution): the selector its catalog card reads.
+ * Its children {id}-{color}:{sprite} are ordinary fixed or variable structures. */
+export interface GenericStructureData {
+  reference: Definition; pluginId: string; name: string; design: string | null; kind: 'fixed' | 'variable';
+  colors: number; sprites: number; directions: number[]; opposite: boolean[];
+  sizeX: number; sizeY: number; minimumHeight: number; maximumHeight: number; unitPrice: string;
+  population: CityProfileData['structures'][number]['population']; computerCannotBuild: boolean; playerCannotBuild: boolean;
+}
+
+export interface ComposedProfilesInfo { url: string; hash: string }
+
 export interface BundledProfilesBundle {
   terrainProfile: TerrainProfileData;
   railwayProfile: RailwayProfileData;
@@ -143,6 +157,34 @@ export interface BundledProfilesBundle {
   crossingArt: CrossingArtData;
   categoryTree: CategoryTreeNode[];
   pluginManifests: PluginManifestsData;
+  /** Composed profiles only: GenericStructure selectors and each optional pack's manifest. */
+  genericStructures?: GenericStructureData[];
+  packManifests?: PluginManifestsData[];
+}
+
+
+export const genericChildId = (parent: string, color: number, sprite: number) => `${parent}-${color}:${sprite}`;
+
+/**
+ * ExAV GenericStructureContribution.loadSprites, as the server prepares it: one child per color and
+ * sprite node, color-major, with the parent's price and heights and its footprint swapped for an
+ * `opposite` sprite. Fragments list only the selector rows; this restores the child rows.
+ */
+export function expandGenericStructures(bundle: BundledProfilesBundle): BundledProfilesBundle {
+  const structures = bundle.cityProfile.structures;
+  const known = new Set(structures.map(d => d.reference.contributionId));
+  for (const g of bundle.genericStructures ?? []) {
+    for (let color = 0; color < g.colors; color++) for (let sprite = 0; sprite < g.sprites; sprite++) {
+      const id = genericChildId(g.reference.contributionId, color, sprite);
+      if (known.has(id)) continue;
+      const [sizeX, sizeY] = g.opposite[sprite] ? [g.sizeY, g.sizeX] : [g.sizeX, g.sizeY];
+      structures.push({ reference: { packId: g.reference.packId, contributionId: id, recipeId: id }, kind: g.kind,
+        sizeX, sizeY, minimumHeight: g.minimumHeight, maximumHeight: g.maximumHeight, unitPrice: g.unitPrice,
+        population: g.population, computerCannotBuild: g.computerCannotBuild, halfVariants: [],
+        generatedFrom: g.reference.contributionId, color, sprite });
+    }
+  }
+  return bundle;
 }
 
 interface CachePointer {
@@ -156,6 +198,7 @@ declare const __FREETRAIN_TEST_PROFILES__: BundledProfilesBundle | undefined;
 let activeBundle: BundledProfilesBundle | null = typeof __FREETRAIN_TEST_PROFILES__ === 'undefined'
   ? null : __FREETRAIN_TEST_PROFILES__;
 let activePack: BundledPackInfo | null = null;
+let activeProfiles: ComposedProfilesInfo | null = null;
 let activeCachePointer: CachePointer | null = null;
 const reloadListeners = new Set<() => void>();
 
@@ -205,25 +248,47 @@ async function digestHex(bytes: Uint8Array): Promise<string> {
     .map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function loadProfilesFromDescriptor(bundled: BundledPackInfo, signal?: AbortSignal): Promise<void> {
-  if (!bundled.profilesUrl) throw new Error('Server did not announce bundled profiles URL');
-  const res = await fetch(bundled.profilesUrl, { signal, credentials: 'same-origin' });
-  if (!res.ok) throw new Error(`Bundled profiles unavailable (${res.status})`);
+/** An enabled optional pack as /api/content announces it. */
+export interface EnabledPackInfo { id: string; version: string; browseUrl?: string | null; browseHash?: string | null }
+interface ContentIndex { bundled?: BundledPackInfo; profiles?: ComposedProfilesInfo; packs?: EnabledPackInfo[] }
+let activePacks: readonly EnabledPackInfo[] = [];
+/** The optional packs whose content the active profiles compose (empty in Deno tests and bundled-only servers). */
+export function getEnabledPacks(): readonly EnabledPackInfo[] {
+  return activePacks;
+}
+
+/** The server's one gameplay profile: composed from every enabled pack, else the bundled profiles. */
+function profilesOf(index: ContentIndex): ComposedProfilesInfo {
+  if (index.profiles) return index.profiles;
+  if (!index.bundled?.profilesUrl || !index.bundled.profilesHash) throw new Error('Server did not announce bundled profiles URL');
+  return { url: index.bundled.profilesUrl, hash: index.bundled.profilesHash };
+}
+
+async function loadProfilesFromDescriptor(index: ContentIndex, signal?: AbortSignal): Promise<void> {
+  if (!index.bundled) throw new Error('Server did not announce bundled plugin pack');
+  const profiles = profilesOf(index);
+  const res = await fetch(profiles.url, { signal, credentials: 'same-origin' });
+  if (!res.ok) throw new Error(`Content profiles unavailable (${res.status})`);
   const bytes = new Uint8Array(await res.arrayBuffer());
-  if (bundled.profilesHash && await digestHex(bytes) !== bundled.profilesHash)
-    throw new Error('Bundled profiles hash mismatch');
-  activeBundle = JSON.parse(new TextDecoder().decode(bytes)) as BundledProfilesBundle;
-  activePack = bundled;
+  if (await digestHex(bytes) !== profiles.hash) throw new Error('Content profiles hash mismatch');
+  activeBundle = expandGenericStructures(JSON.parse(new TextDecoder().decode(bytes)) as BundledProfilesBundle);
+  activePack = index.bundled;
+  activeProfiles = profiles;
+  activePacks = index.packs ?? [];
 }
 
 let eventSourceStarted = false;
 
-export async function initBundledContent(signal?: AbortSignal): Promise<BundledProfilesBundle> {
+/** The composed profile's identity, or null for a bundled-only server and in Deno tests. */
+export function getActiveProfiles(): ComposedProfilesInfo | null {
+  return activeProfiles;
+}
+
+export async function initContent(signal?: AbortSignal): Promise<BundledProfilesBundle> {
   const res = await fetch('/api/content', { signal, credentials: 'same-origin', cache: 'no-store' });
   if (!res.ok) throw new Error(`Content index unavailable (${res.status})`);
-  const data = await res.json() as { bundled?: BundledPackInfo };
-  if (!data.bundled) throw new Error('Server did not announce bundled plugin pack');
-  await loadProfilesFromDescriptor(data.bundled, signal);
+  const data = await res.json() as ContentIndex;
+  await loadProfilesFromDescriptor(data, signal);
 
   // Subscribe to dev-mode hot reload events when running in a browser.
   if (!eventSourceStarted && typeof EventSource !== 'undefined') {
@@ -232,9 +297,9 @@ export async function initBundledContent(signal?: AbortSignal): Promise<BundledP
       const es = new EventSource('/api/content/events');
       es.addEventListener('content-reloaded', (ev: MessageEvent) => {
         try {
-          const payload = JSON.parse(String(ev.data)) as { bundled?: BundledPackInfo };
-          if (payload.bundled && payload.bundled.contentKey !== activePack?.contentKey) {
-            void loadProfilesFromDescriptor(payload.bundled).then(() => {
+          const payload = JSON.parse(String(ev.data)) as ContentIndex;
+          if (payload.bundled && (payload.bundled.contentKey !== activePack?.contentKey || profilesOf(payload).hash !== activeProfiles?.hash)) {
+            void loadProfilesFromDescriptor(payload).then(() => {
               for (const fn of reloadListeners) fn();
             });
           }
@@ -246,9 +311,12 @@ export async function initBundledContent(signal?: AbortSignal): Promise<BundledP
   return activeBundle!;
 }
 
+/** @deprecated The profiles are composed from every enabled pack; use initContent. */
+export const initBundledContent = initContent;
+
 function requireBundle(): BundledProfilesBundle {
   if (!activeBundle) {
-    throw new Error('Bundled content profiles are not loaded. In browser call initBundledContent(); in Deno run freetrain-plugins prepare.');
+    throw new Error('Content profiles are not loaded. In browser call initContent(); in Deno run freetrain-plugins prepare.');
   }
   return activeBundle;
 }
@@ -268,4 +336,6 @@ export const bundledProfiles = {
   get crossingArt(): CrossingArtData { return requireBundle().crossingArt; },
   get categoryTree(): CategoryTreeNode[] { return requireBundle().categoryTree; },
   get pluginManifests(): PluginManifestsData { return requireBundle().pluginManifests; },
+  get genericStructures(): GenericStructureData[] { return requireBundle().genericStructures ?? []; },
+  get packManifests(): PluginManifestsData[] { return requireBundle().packManifests ?? []; },
 };

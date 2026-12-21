@@ -9,7 +9,7 @@
 import type { Camera } from './map-display.ts';
 import { mapSpace } from './map-space.ts';
 import type { ReadState } from './session-client.ts';
-import { cityProfile } from './city-state.ts';
+import { cityProfile, cityStructure } from './city-state.ts';
 import { bundledProfiles } from './content-profiles.ts';
 const stationProfile = bundledProfiles.stationProfile;
 
@@ -126,7 +126,7 @@ export function overviewFeatures(read: ReadState): { kind: 'road' | 'rail' | 'bu
     else if (v.traffic?.road) road.push(v.position);
   }
   for (const s of mixed?.city?.structures ?? []) {
-    const d = cityProfile.structures.find(d => sameDefinition(d.reference, s.definition));
+    const d = cityStructure(s.definition);
     const [sx, sy] = !d || d.kind === 'half' ? [1, 1] : [d.sizeX, d.sizeY];
     for (let x = 0; x < sx; x++) for (let y = 0; y < sy; y++) building.push({ x: s.location.x + x, y: s.location.y + y });
   }

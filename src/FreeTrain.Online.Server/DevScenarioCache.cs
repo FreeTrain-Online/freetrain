@@ -36,17 +36,19 @@ public sealed class DevScenarioCache(string? directory, ILogger? logger = null)
             var path => Path.GetFullPath(path)
         }, logger);
 
-    static readonly string Build = string.Join("\n",
+    static readonly string AssemblyBuild = string.Join("\n",
         new[] { typeof(DevScenarios), typeof(MixedSessionState), typeof(TerrainProfiles), typeof(SaveCodec), typeof(WireJson) }
             .Select(t => t.Assembly).Distinct().Select(a => $"{a.GetName().Name} {a.ManifestModule.ModuleVersionId}")
-            .Concat(TerrainProfiles.Bundled.Packs.Select(p => $"{p.Id} {p.Version}"))
             .Append(PreparedContentCatalog.Bundled.CatalogHash)
             .Append($"save {SaveCodec.Version}"));
+
+    static string BuildKey() => string.Join("\n",
+        TerrainProfiles.Active.Packs.Select(p => $"{p.Id} {p.Version}").Append(AssemblyBuild));
 
     public static string FileName(string size, int seed, bool complete)
     {
         var key = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
-            $"freetrain.dev-scenario/1\n{size}\n{seed}\n{complete}\n{Build}")))[..16];
+            $"freetrain.dev-scenario/1\n{size}\n{seed}\n{complete}\n{BuildKey()}")))[..16];
         return $"{size}-{seed}-{(complete ? "complete" : "unfinished")}-{key}.json";
     }
 

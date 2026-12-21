@@ -1,5 +1,6 @@
 import type { Media, RenderCatalog } from './content-recipes.ts';
 import { pluginText } from './plugin-localization.ts';
+import { catalogHasPack } from './catalog-index.ts';
 
 export interface BundledBell {
   id: string; pluginId: string; sourcePath: string; name: string;
@@ -11,7 +12,7 @@ export interface BundledBell {
 export function bellCredit(catalog: RenderCatalog, bell: BundledBell, locale: string): string {
   const block = catalog.localizations?.[bell.pluginId];
   const entry = block?.locales.ja?.author;
-  if (!block || block.packId !== catalog.packId || block.sourceRevision !== catalog.source.revision)
+  if (!block || !catalogHasPack(catalog, block.packId) || block.sourceRevision !== catalog.source.revision)
     return bell.author;
   if (entry && (entry.source === bell.author || entry.text === bell.author))
     return pluginText(catalog, { id: bell.pluginId, author: entry.source }, 'author', locale) ?? bell.author;

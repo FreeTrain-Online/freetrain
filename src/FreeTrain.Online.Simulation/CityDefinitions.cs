@@ -76,16 +76,24 @@ public sealed class CityProfile
     private readonly FrozenDictionary<DefinitionReference, CityStructureDefinition> structures;
     private readonly FrozenDictionary<DefinitionReference, CityGroundDefinition> ground;
     private readonly FrozenDictionary<DefinitionReference, CityRoadDefinition> roads;
+    private readonly FrozenDictionary<DefinitionReference, CityContentBinding> bindings;
+    /// <summary>The binding of <paramref name="reference"/>; a composed profile holds tens of thousands.</summary>
+    public CityContentBinding Binding(DefinitionReference reference) => bindings.TryGetValue(reference, out var b)
+        ? b : throw new InvalidOperationException("Unavailable city binding.");
+    /// <summary>Upper bound on city bindings across every composed pack (AdditionalPluginSet alone binds about 25,300).</summary>
+    public const int MaximumBindings = 65536;
+    /// <param name="systemPackId">The pack owning the port's <c>system:</c> definitions (the bundled pack);
+    /// defaults to the only pack of a single-pack profile.</param>
     public CityProfile(IEnumerable<TerrainPack> packs, IEnumerable<CityContentBinding> bindings,
         IEnumerable<CityStructureDefinition> structures, IEnumerable<CityRoadDefinition> roads,
-        IEnumerable<CityGroundDefinition> ground, IEnumerable<CityRoadExtension>? roadExtensions = null)
+        IEnumerable<CityGroundDefinition> ground, IEnumerable<CityRoadExtension>? roadExtensions = null, string? systemPackId = null)
     {
         Packs=packs.ToImmutableArray(); Bindings=bindings.ToImmutableArray(); Structures=structures.ToImmutableArray();
         Roads=roads.ToImmutableArray(); Ground=ground.ToImmutableArray();
         RoadExtensions=(roadExtensions ?? []).ToImmutableArray();
         if (Packs.IsEmpty || Packs.Any(p => p == null || string.IsNullOrWhiteSpace(p.Id) || string.IsNullOrWhiteSpace(p.Version)) ||
             Packs.Select(p=>p.Id).Distinct().Count()!=Packs.Length ||
-            Bindings.Length>4096 || Bindings.Any(b=>b == null || b.Reference == null || string.IsNullOrWhiteSpace(b.SourceType) ||
+            Bindings.Length>MaximumBindings || Bindings.Any(b=>b == null || b.Reference == null || string.IsNullOrWhiteSpace(b.SourceType) ||
                 string.IsNullOrWhiteSpace(b.Handler)) || Bindings.Select(b=>b.Reference).Distinct().Count()!=Bindings.Length)
             throw new ArgumentException("Invalid city content graph.");
         foreach(var b in Bindings) { b.Reference.Validate(); if(!Packs.Any(p=>p.Id==b.Reference.PackId)) throw new ArgumentException("Missing city pack."); }
@@ -127,8 +135,12 @@ public sealed class CityProfile
         if(physical.Distinct().Count()!=physical.Length) throw new ArgumentException("Duplicate city definition.");
         this.structures=Structures.ToFrozenDictionary(d=>d.Reference); this.ground=Ground.ToFrozenDictionary(d=>d.Reference);
         this.roads=Roads.ToFrozenDictionary(d=>d.Reference);
-        PropertyDefinition=new(Packs[0].Id,"system:land-property","system:land-property");
-        FenceHostDefinition=new(Packs[0].Id,"system:fence-dummy","geometry:fence-dummy-1");
+        this.bindings=source.ToFrozenDictionary();
+        // Not Packs[0]: packs sort by ID, and an optional pack may sort before the bundled one.
+        var system=systemPackId ?? (Packs.Length==1 ? Packs[0].Id : throw new ArgumentException("A multi-pack city profile names its system pack."));
+        if(!Packs.Any(p=>p.Id==system)) throw new ArgumentException("Missing city system pack.");
+        PropertyDefinition=new(system,"system:land-property","system:land-property");
+        FenceHostDefinition=new(system,"system:fence-dummy","geometry:fence-dummy-1");
     }
     // Hot lookups resolve each reference INSTANCE once (records hash three
     // strings per lookup). Weak keys never retain a structure's reference.

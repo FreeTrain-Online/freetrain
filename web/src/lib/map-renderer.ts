@@ -18,7 +18,23 @@ import { mapSpace } from './map-space.ts';
 import { TerrainScene, type SceneTarget } from './terrain-renderer.ts';
 import { TerrainViewport } from './terrain-viewport.ts';
 import { renderMapPng, yieldMapExport } from './map-png.ts';
-import { loadRenderCatalog, RecipeImageCache, instantiate, traversal, type RenderCatalog, type Variant } from './content-recipes.ts';
+import { RecipeImageCache, instantiate, traversal, type RenderCatalog, type Variant } from './content-recipes.ts';
+import { bundledCatalog } from './bundled-catalog.ts';
+import { referencedRecipes, withRecipes } from './pack-catalogs.ts';
+import { bundledPackId } from './object-provenance.ts';
+// Every required pack: a composed world changes identity when any pack changes.
+const packKeyOf = (read: { requiredPacks: readonly { id: string; version: string }[] }) =>
+  read.requiredPacks.map(p => `${p.id}@${p.version}`).sort().join(',');
+// The composed catalog plus the recipe shards of every optional definition the world references
+// (mixed state plus terrain forests, terraces, creeks and entities).
+function worldCatalog(catalog: RenderCatalog, read: ReadState) {
+  const ids = referencedRecipes(read.mixed, bundledPackId);
+  for (const o of read.terrain?.occupants ?? [])
+    if (o.forest && o.forest.definition.packId !== bundledPackId) ids.add(o.forest.definition.recipeId);
+  for (const e of read.entities ?? [])
+    if (e.definition.packId !== bundledPackId) ids.add(e.definition.recipeId);
+  return withRecipes(catalog, ids);
+}
 import { isTerrainWorld, isMixedWorld } from './world-identity.ts';
 import { DemoRailway } from './demo-railway.ts';
 import { demoCar, demoLoop } from './demo-railway-path.ts';
@@ -123,11 +139,10 @@ export class MapRenderer {
       });
     }
 
-    const pack = read.requiredPacks[0];
-    const currentPack = this.packKey === `${pack.id}@${pack.version}`;
+    const currentPack = this.packKey === packKeyOf(read);
     const cache = currentPack ? this.terrainCache : new RecipeImageCache();
     const colors = currentPack ? this.colorCatalog : new TrainColorCatalog(cache);
-    const catalog = await (currentPack ? this.catalog ?? loadRenderCatalog() : loadRenderCatalog());
+    const catalog = await worldCatalog(await (currentPack ? this.catalog ?? bundledCatalog() : bundledCatalog()), read);
     const colored = await colors.prepare(catalog, read.mixed?.fleet?.colorTest);
     const scene = await TerrainScene.prepare(read, colored, cache, variant, heightCut, this.terrainScene);
 
@@ -190,11 +205,10 @@ export class MapRenderer {
         // setScene renders into the spare buffer and flips only when complete.
         if(this.terrainWorldKey!==worldKey){this.terrainScene=undefined;this.terrainViewport=undefined;this.demoRailway=undefined;this.terrainView=undefined;}
         this.terrainKey=key;this.terrainWorldKey=worldKey;this.terrainError=undefined;
-        const pack=read.requiredPacks[0];
-        const packKey=`${pack.id}@${pack.version}`;
+        const packKey=packKeyOf(read);
         if(this.packKey!==packKey){this.packKey=packKey;this.catalog=undefined;this.terrainCache=new RecipeImageCache();this.colorCatalog=new TrainColorCatalog(this.terrainCache);}
-        this.catalog??=loadRenderCatalog();
-        this.catalog.then(c=>this.colorCatalog.prepare(c,read.mixed?.fleet?.colorTest)).then(c=>Promise.all([TerrainScene.prepare(read,c,this.terrainCache,variant,options.heightCut,this.terrainScene,landValues),decorative?DemoRailway.prepare(c,this.terrainCache):undefined,Promise.resolve(c)])).then(([scene,railway,c])=>{
+        this.catalog??=bundledCatalog();
+        this.catalog.then(c=>worldCatalog(c,read)).then(c=>this.colorCatalog.prepare(c,read.mixed?.fleet?.colorTest)).then(c=>Promise.all([TerrainScene.prepare(read,c,this.terrainCache,variant,options.heightCut,this.terrainScene,landValues),decorative?DemoRailway.prepare(c,this.terrainCache):undefined,Promise.resolve(c)])).then(([scene,railway,c])=>{
           if(this.terrainKey===key){
             this.renderCatalog=c;this.terrainScene=scene;this.terrainPreparedKey=key;
             if(!decorative&&scene.supportsViewport&&typeof OffscreenCanvas!=='undefined') {
@@ -283,10 +297,14 @@ export class MapRenderer {
       if(landKey!==this.landGhostKey){
         this.landGhostKey=landKey;this.landGhost=undefined;
         if(landKey&&land&&this.renderCatalog){
+          const baseCatalog=this.renderCatalog;
+          const needed=land.query.definition&&land.query.definition.packId!==bundledPackId?[land.query.definition.recipeId]:[];
           const previewLayers=land.query.action==='fence'?fencePreviewLayers:creekPreviewLayers;
-          const layers=previewLayers(this.renderCatalog,land,Math.trunc((read.map.height-1)/2),options.heightCut,water);
-          if(layers.length)void this.terrainCache.ready(this.renderCatalog,layers,variant).then(ready=>{
-            if(this.landGhostKey===landKey){this.landGhost=ready;this.invalidate();}
+          void withRecipes(baseCatalog,needed).then(loaded=>{
+            const layers=previewLayers(loaded,land,Math.trunc((read.map.height-1)/2),options.heightCut,water);
+            return layers.length?this.terrainCache.ready(loaded,layers,variant):undefined;
+          }).then(ready=>{
+            if(this.landGhostKey===landKey&&ready){this.landGhost=ready;this.invalidate();}
           }).catch(()=>{if(this.landGhostKey===landKey)this.invalidate();});
         }
       }
@@ -323,10 +341,12 @@ export class MapRenderer {
       if(ghostKey!==this.stationGhostKey){
         this.stationGhostKey=ghostKey;this.stationGhost=undefined;
         if(ghost?.legal&&!stationCap&&ghost.query.action==='place'&&this.renderCatalog){
-          const catalog=this.renderCatalog;
+          const baseCatalog=this.renderCatalog;
           const entries=platform?('from' in platform.query?passageGhost(read,platform as import('../generated/contracts.ts').PassagePreview):'secondLane' in platform.query?widePlatformGhost(platform.query,platform.positions):thinPlatformGhost(platform.query,platform.positions)):[{position:station!.query.position,recipeId:station!.query.definition!.recipeId}];
-          const layers=traversal(entries.flatMap(e=>{const recipe=catalog.renderRecipes.find(r=>r.id===e.recipeId);if(!recipe)throw new Error('Preview recipe unavailable');const p=e.position;return instantiate(recipe,'station-preview',[p.x-Math.trunc((read.map.height-1)/2),p.y,p.z],{height:options.cityPreview?.query.height,...(options.cityPreview?.query.half?{selectors:{direction:options.cityPreview.query.half.direction,side:options.cityPreview.query.half.side==='fore'?0:1,color:options.cityPreview.query.half.color}}:{})}).map(l=>'stage' in e?{...l,frame:{...l.frame,stage:e.stage as number}}:l);})).filter(l=>l.position[2]<=options.heightCut&&(options.heightCut!==read.map.levels-1||l.position[2]>=read.terrain!.waterLevel));
-          void this.terrainCache.ready(catalog,layers,variant).then(ready=>{if(this.stationGhostKey===ghostKey){this.stationGhost=ready;this.invalidate();}}).catch(()=>{if(this.stationGhostKey===ghostKey)this.invalidate();});
+          void withRecipes(baseCatalog,entries.map(e=>e.recipeId)).then(catalog=>{
+            const layers=traversal(entries.flatMap(e=>{const recipe=catalog.renderRecipes.find(r=>r.id===e.recipeId);if(!recipe)throw new Error('Preview recipe unavailable');const p=e.position;return instantiate(recipe,'station-preview',[p.x-Math.trunc((read.map.height-1)/2),p.y,p.z],{height:options.cityPreview?.query.height,...(options.cityPreview?.query.half?{selectors:{direction:options.cityPreview.query.half.direction,side:options.cityPreview.query.half.side==='fore'?0:1,color:options.cityPreview.query.half.color}}:{})}).map(l=>'stage' in e?{...l,frame:{...l.frame,stage:e.stage as number}}:l);})).filter(l=>l.position[2]<=options.heightCut&&(options.heightCut!==read.map.levels-1||l.position[2]>=read.terrain!.waterLevel));
+            return this.terrainCache.ready(catalog,layers,variant);
+          }).then(ready=>{if(this.stationGhostKey===ghostKey){this.stationGhost=ready;this.invalidate();}}).catch(()=>{if(this.stationGhostKey===ghostKey)this.invalidate();});
         }
       }
       this.canvas.dataset.stationGhostReady=ghost?.legal&&(ghost.query.action==='remove'||stationCap||this.stationGhost)?'true':'false';
@@ -386,14 +406,20 @@ export class MapRenderer {
       const roadKey=road&&this.renderCatalog?JSON.stringify([read.worldEpoch,road,variant,options.heightCut,water]):'';
       if(roadKey!==this.roadGhostKey){
         this.roadGhostKey=roadKey;this.roadGhost=undefined;
-        const catalog=this.renderCatalog;
-        if(roadKey&&road&&catalog)void Promise.resolve().then(()=>{
-          const centerX=Math.trunc((read.map.height-1)/2);
-          const layers=road.query.infrastructure==='car'?roadCarPreviewLayers(catalog,road,read,centerX,options.heightCut):roadPreviewLayers(catalog,road,centerX,options.heightCut,water);
-          return this.terrainCache.ready(catalog,layers,variant);
-        }).then(ready=>{
-          if(this.roadGhostKey===roadKey){this.roadGhost=ready;this.invalidate();}
-        }).catch(()=>{if(this.roadGhostKey===roadKey)this.invalidate();});
+        const baseCatalog=this.renderCatalog;
+        if(roadKey&&road&&baseCatalog){
+          const needed=new Set<string>();
+          if(road.query.infrastructure==='car'&&road.query.carType)needed.add(road.query.carType);
+          if(road.query.roadDefinition)needed.add(road.query.roadDefinition.recipeId);
+          for(const cell of road.cells)if(cell.afterRoad)needed.add(cell.afterRoad.definition.recipeId);
+          void withRecipes(baseCatalog,needed).then(catalog=>{
+            const centerX=Math.trunc((read.map.height-1)/2);
+            const layers=road.query.infrastructure==='car'?roadCarPreviewLayers(catalog,road,read,centerX,options.heightCut):roadPreviewLayers(catalog,road,centerX,options.heightCut,water);
+            return this.terrainCache.ready(catalog,layers,variant);
+          }).then(ready=>{
+            if(this.roadGhostKey===roadKey){this.roadGhost=ready;this.invalidate();}
+          }).catch(()=>{if(this.roadGhostKey===roadKey)this.invalidate();});
+        }
       }
       if(this.roadGhost){
         ctx.save();ctx.globalAlpha=.55;this.roadGhost.draw(ctx,this.terrainView);ctx.restore();

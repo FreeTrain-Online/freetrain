@@ -7,6 +7,7 @@
 // pools, source index searches, the V2 price window, selection, plan drafting
 // and the replacement predicate. CityDevelopmentSearch (P7-26) schedules the
 // SearchPlan phases; P7-27 removes replaced owners and builds the selected plan.
+using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 
@@ -76,7 +77,15 @@ public sealed class CityBuilderPools
         var variable = structureList.Where(d => !d.ComputerCannotBuild && d.Kind == CityStructureKind.Variable)
             .Select(d => new CityBuilder(d.Reference, CityBuilderKind.Variable, d.PricePerArea, d.UnitPrice));
         Structures = Sort(structures); Variable = Sort(variable);
+        // A composed profile pools tens of thousands of builders; index them once.
+        StructurePrices = [.. Structures.Select(b => b.PricePerArea)];
+        VariablePrices = [.. Variable.Select(b => b.PricePerArea)];
+        builders = Structures.Concat(Variable).GroupBy(b => b.Reference).Where(g => g.Count() == 1)
+            .ToFrozenDictionary(g => g.Key, g => g.Single());
     }
+    internal long[] StructurePrices { get; }
+    internal long[] VariablePrices { get; }
+    private readonly FrozenDictionary<DefinitionReference, CityBuilder> builders;
     private static ImmutableArray<CityBuilder> Sort(IEnumerable<CityBuilder> pool) => [..pool.OrderBy(b => b.PricePerArea)
         .ThenBy(b => b.Reference.PackId, StringComparer.Ordinal).ThenBy(b => b.Reference.ContributionId, StringComparer.Ordinal)];
     public static CityBuilderPools For(CityProfile profile) => Cache.GetValue(profile, static p => new(p.Structures, p.Ground));
@@ -84,8 +93,7 @@ public sealed class CityBuilderPools
     public static CityBuilderPools From(IEnumerable<CityStructureDefinition> structures, IEnumerable<CityGroundDefinition> ground) =>
         new(structures, ground);
     public CityBuilder Builder(DefinitionReference reference) =>
-        Structures.Concat(Variable).SingleOrDefault(b => b.Reference == reference)
-        ?? throw new CityDevelopmentInvalidStateException("unavailableCandidate");
+        builders.GetValueOrDefault(reference) ?? throw new CityDevelopmentInvalidStateException("unavailableCandidate");
 }
 
 public enum CitySelectionOutcome { End, Retry, Selected }
@@ -168,12 +176,11 @@ public static class CityDevelopment
     }
 
     public static ImmutableArray<int> Work(CityBuilderPools pools, (long Minimum, long Maximum) window) =>
-        Work(Prices(pools.Structures), Prices(pools.Variable), window);
+        Work(pools.StructurePrices, pools.VariablePrices, window);
     // Source evaluation order: both structure searches, then both variable ones.
     public static ImmutableArray<int> Work(IReadOnlyList<long> structures, IReadOnlyList<long> variable, (long Minimum, long Maximum) window) =>
         [FindFirstIndexOf(structures, window.Minimum), FindLastIndexOf(structures, window.Maximum),
          FindFirstIndexOf(variable, window.Minimum), FindLastIndexOf(variable, window.Maximum)];
-    private static long[] Prices(ImmutableArray<CityBuilder> pool) => [..pool.Select(b => b.PricePerArea)];
 
     // Exact source halving searches: they may return one past the end, and
     // last-first counts later exclude the last match. No bisect correction.

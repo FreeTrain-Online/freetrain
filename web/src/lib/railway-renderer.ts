@@ -8,11 +8,14 @@ import { speedLimitFrame, speedIcons } from './speed-limit-display.ts';
 import type { Definition, Position, RailwayVoxel, Heading } from '../generated/contracts.ts';
 import type { ReadState } from './session-client.ts';
 import { WorldSpace, move, offset, type Point } from './map-geometry.ts';
-import { instantiate, variantKey, type Layer, type RenderCatalog, type Variant } from './content-recipes.ts';
+import { instantiate, missingArtRecipes, variantKey, type Layer, type RenderCatalog, type Variant } from './content-recipes.ts';
+import { catalogHasPack } from './catalog-index.ts';
 import { railwayProfile } from './mixed-state.ts';
 import { prepareCar, type TrainTarget } from './train-renderer.ts';
 import { roadDrawOrder, roadLayer, roadMask, roadStyle } from './road-art.ts';
 import { crossingFlash, isCrossing } from './crossing-art.ts';
+import { bundledProfiles } from './content-profiles.ts';
+const systemPackId = bundledProfiles.railwayProfile.trafficOwner.packId;
 
 export interface RailwayTarget {
   kind:'railway'; id:string; position:Position;
@@ -72,13 +75,22 @@ export class RailwayRenderPlan {
       const column=states.get(index)??[];column.push(v);states.set(index,column);
       const add=(d:Definition,component:RailwayTarget['component'],selectors?:Record<string,number|boolean>,controllerId?:string,targetDefinition=d,cell?:number[])=>{
         binding(d);
-        const recipe=recipes.get(d.recipeId);if(!recipe)throw new Error('Railway recipe unavailable: '+d.recipeId);
+        const recipe=recipes.get(d.recipeId);
+        if(!recipe){
+          if(catalog[missingArtRecipes]?.has(d.recipeId)){
+            const target:RailwayTarget={kind:'railway',id:v.ownerId,position:v.position,component,definition:targetDefinition,...(controllerId?{controllerId}:{})};
+            const layer:Layer={entityId:v.ownerId,recipeId:d.recipeId,frame:{key:'placeholder',cell:[0,0,0],status:'invalid-source-crop',selector:{}},position:[v.position.x-space.centerX,v.position.y,v.position.z]};
+            this.layers.push(layer);ops.push({target,layer});return;
+          }
+          throw new Error('Railway recipe unavailable: '+d.recipeId);
+        }
         const pier=binding(d);
         const selected=d.contributionId.startsWith('system:bridge-pier/')
           ? recipe.frames.filter(f=>f.key===`pier/${(pier.variant-2)%2}/${Math.floor((pier.variant-2)/2)}`)
           : selectors?recipe.frames.filter(f=>Object.entries(selectors).every(([k,value])=>f.selector[k]===value)):recipe.frames;
         const frames=cell?selected.filter(f=>f.cell.every((n,i)=>n===cell[i])).map(f=>({...f,cell:[0,0,0] as [number,number,number]})):selected;
-        if(!frames.length||frames.some(f=>f.status!=='invisible'&&(f.status!=='ready'||!f.masks?.[variantKey(variant)])))throw new Error('Railway frame unavailable: '+d.recipeId);
+        const allowDiagnostic=d.packId!==catalog.packId&&recipe.status==='source-diagnostic';
+        if(!frames.length||frames.some(f=>f.status!=='invisible'&&!(allowDiagnostic&&f.status==='invalid-source-crop')&&(f.status!=='ready'||!f.masks?.[variantKey(variant)])))throw new Error('Railway frame unavailable: '+d.recipeId);
         const target:RailwayTarget={kind:'railway',id:v.ownerId,position:v.position,component,definition:targetDefinition,...(controllerId?{controllerId}:{})};
         for(const layer of instantiate({...recipe,handler:d.contributionId.startsWith('system:bridge-pier/')?'source-geometry':recipe.handler,frames},v.ownerId,[v.position.x-space.centerX,v.position.y,v.position.z],{selectors})) {
           if(recipe.handler==='electric-pole'&&variant.drawPoles===false)continue;
@@ -101,7 +113,7 @@ export class RailwayRenderPlan {
           if(!('stationary' in type)||!type.stationary)throw new Error('Missing stationary dimensions');
           const x=v.position.x-owner.anchor.x,y=v.position.y-owner.anchor.y;
           for(const part of constructionParts(x,y,type.stationary.sizeX,type.stationary.sizeY,v.position.z===read.terrain!.cells[index].ground,c))
-            add({packId:d.packId,contributionId:`system:construction/${part}`,recipeId:`system:construction/${part}`},'stationary',undefined,undefined,d);
+            add({packId:systemPackId,contributionId:`system:construction/${part}`,recipeId:`system:construction/${part}`},'stationary',undefined,undefined,d);
         }else {
           const type=binding(d);if(!('stationary' in type)||!type.stationary)throw new Error('Missing stationary dimensions');
           this.structures.set(v.ownerId,{anchor:owner.anchor,height:type.stationary.height,definition:d});
@@ -115,10 +127,16 @@ export class RailwayRenderPlan {
       const c=v.traffic!;
       if(c.road){
         const {definition,edges}=c.road;
-        if(catalog.packId!==definition.packId||!roadStyle(definition))throw new Error('Road binding unavailable: '+definition.recipeId);
-        const layer=roadLayer(recipes.get(definition.recipeId),v.ownerId,[v.position.x-space.centerX,v.position.y,v.position.z],roadMask(edges));
-        if(!layer.frame.masks?.[variantKey(variant)])throw new Error('Road variant unavailable: '+definition.recipeId);
-        this.layers.push(layer);ops.push({target:{kind:'railway',component:'road',id:v.ownerId,position:v.position,definition},layer});
+        if(!catalogHasPack(catalog,definition.packId)||!roadStyle(definition))throw new Error('Road binding unavailable: '+definition.recipeId);
+        const recipe=recipes.get(definition.recipeId);
+        if(!recipe&&catalog[missingArtRecipes]?.has(definition.recipeId)){
+          const layer:Layer={entityId:v.ownerId,recipeId:definition.recipeId,frame:{key:'placeholder',cell:[0,0,0],status:'invalid-source-crop',selector:{}},position:[v.position.x-space.centerX,v.position.y,v.position.z]};
+          this.layers.push(layer);ops.push({target:{kind:'railway',component:'road',id:v.ownerId,position:v.position,definition},layer});
+        }else{
+          const layer=roadLayer(recipe,v.ownerId,[v.position.x-space.centerX,v.position.y,v.position.z],roadMask(edges));
+          if(!layer.frame.masks?.[variantKey(variant)])throw new Error('Road variant unavailable: '+definition.recipeId);
+          this.layers.push(layer);ops.push({target:{kind:'railway',component:'road',id:v.ownerId,position:v.position,definition},layer});
+        }
       }
       if(c.platform){
         const platform=read.mixed!.stationGraph?.platforms.find(p=>p.yards.some(y=>y.trafficOwnerId===v.ownerId&&key(y.location)===key(v.position)));
@@ -138,9 +156,17 @@ export class RailwayRenderPlan {
       }
       if(c.car) {
         const owner=cars.get(c.car.carId),recipe=recipes.get(c.car.definition.recipeId);
-        if(!owner||!recipe||!c.rail)throw new Error('Car binding unavailable');
-        const op=prepareCar(read,owner.train,owner.index,c.rail,binding(c.rail.definition).handler,recipe,variant,space.centerX);
-        this.layers.push(op.layer);ops.push(op);
+        if(!owner||!c.rail)throw new Error('Car binding unavailable');
+        if(!recipe){
+          if(catalog[missingArtRecipes]?.has(c.car.definition.recipeId)){
+            const layer:Layer={entityId:c.car.carId,recipeId:c.car.definition.recipeId,frame:{key:'placeholder',cell:[0,0,0],status:'invalid-source-crop',selector:{}},position:[v.position.x-space.centerX,v.position.y,v.position.z]};
+            const target:TrainTarget={kind:'train',id:owner.train.id,carId:c.car.carId,position:v.position,definition:c.car.definition};
+            this.layers.push(layer);ops.push({target,layer});
+          }else throw new Error('Car binding unavailable');
+        }else{
+          const op=prepareCar(read,owner.train,owner.index,c.rail,binding(c.rail.definition).handler,recipe,variant,space.centerX);
+          this.layers.push(op.layer);ops.push(op);
+        }
       }
       if(c.accessory) {
         const definition=c.accessory.definition;
@@ -162,11 +188,11 @@ export class RailwayRenderPlan {
         const r=c.rail,b=binding(r.definition);
         if(b.handler==='signal') {
           add(r.definition,'rail',{direction:r.direction},r.controllerId??undefined);
-          add({packId:r.definition.packId,contributionId:`system:pattern/${r.pattern}`,recipeId:`system:pattern/${r.pattern}`},'rail',undefined,r.controllerId??undefined,r.definition);
+          add({packId:systemPackId,contributionId:`system:pattern/${r.pattern}`,recipeId:`system:pattern/${r.pattern}`},'rail',undefined,r.controllerId??undefined,r.definition);
         }else add(r.definition,'rail',['bridge','girder','tunnel','garage'].includes(b.handler)?{index:r.variant}:undefined,r.controllerId??undefined);
       }
       if(variant.drawSpeedLimits!==false)for(const speed of limits.get(key(v.position))??[]){
-        const icon=speedIcons[speed],definition={packId:read.requiredPacks[0].id,contributionId:icon.id,recipeId:icon.id};
+        const icon=speedIcons[speed],definition={packId:systemPackId,contributionId:icon.id,recipeId:icon.id};
         const layer:Layer={entityId:v.ownerId,recipeId:icon.id,frame:speedLimitFrame(speed),position:[v.position.x-space.centerX,v.position.y,v.position.z]};
         this.layers.push(layer);ops.push({target:{kind:'railway',id:v.ownerId,position:v.position,component:'speedLimit',definition},layer});
       }

@@ -36,9 +36,15 @@ public sealed record CheckResult(
 /// Reads plugin-set.xml and plugin.xml directly, validates strictly, compiles typed records
 /// and render recipes, derives day/night/effect PNGs, and caches under &lt;cache&gt;/&lt;set&gt;/&lt;content-key&gt;/.
 /// </summary>
-public static class PluginPackCompiler
+public static partial class PluginPackCompiler
 {
     public const string LoaderVersion = "freetrain-plugin-loader/11";
+    /// <summary>
+    /// Version of what an optional (non-bundled) pack prepares beyond the catalog: GenericStructure
+    /// children, profile fragments, browse.json, recipe shards and rules.json. Part of an optional
+    /// pack's content key only, so the bundled key, catalog and pinned hashes stay unchanged.
+    /// </summary>
+    public const string OptionalOutputsVersion = "freetrain-optional-outputs/2";
     private static readonly JsonSerializerOptions PrettyJson = new(JsonSerializerDefaults.Web) { WriteIndented = true };
     private static readonly JsonSerializerOptions CompactJson = new(JsonSerializerDefaults.Web);
 
@@ -124,6 +130,8 @@ public static class PluginPackCompiler
         }
 
         Feed("loader", Encoding.UTF8.GetBytes(LoaderVersion));
+        // Optional-pack outputs evolve without changing the bundled key (and so its catalog bytes).
+        if (coreDirForBundled == null) Feed("optional-outputs", Encoding.UTF8.GetBytes(OptionalOutputsVersion));
         var rootFull = Path.GetFullPath(setRoot);
         foreach (var file in EnumerateSourceFiles(rootFull))
         {
@@ -479,6 +487,7 @@ public static class PluginPackCompiler
 
             // Ensure all picture variants have base day/night media
             var picturesJson = new List<object>(pictures.Count);
+            var pictureJsonById = new Dictionary<string, object>(StringComparer.Ordinal);
             foreach (var pic in pictures.Values)
             {
                 // A reference picture is already registered by its own catalog.
@@ -496,7 +505,9 @@ public static class PluginPackCompiler
                         night = new { path = v.NightPath, treatment = v.NightTreatment, image = new { url = nightM.Url, sha256 = nightM.Sha256, bytes = nightM.Bytes } }
                     });
                 }
-                picturesJson.Add(new { id = pic.Id, pluginId = pic.PluginId, status = "prepared-picture", variants = variantsOut });
+                var pictureJson = new { id = pic.Id, pluginId = pic.PluginId, status = "prepared-picture", variants = variantsOut };
+                picturesJson.Add(pictureJson);
+                pictureJsonById[pic.Id] = pictureJson;
             }
 
             // Special bundled sheets: LandProperty.png and SpeedLimit/*SpeedIcon.png
@@ -668,6 +679,8 @@ public static class PluginPackCompiler
                 };
             }
 
+            var contributionsJson = allContribs.Select(SerializeTypedContribution).ToArray();
+            var recipesJson = recipes.Select(SerializeRecipe).ToArray();
             var catalogObj = new Dictionary<string, object?>(StringComparer.Ordinal)
             {
                 ["schemaVersion"] = 2,
@@ -700,21 +713,10 @@ public static class PluginPackCompiler
                     targetImplementation = f.FactoryTargetImplementation,
                     declaration = XmlToRawObject(f.RawXml)
                 }).ToArray(),
-                ["contributions"] = allContribs.Select(SerializeTypedContribution).ToArray(),
+                ["contributions"] = contributionsJson,
                 ["pictures"] = picturesJson,
                 ["assets"] = assetsJson.Values.ToArray(),
-                ["renderRecipes"] = recipes.Select(r => new
-                {
-                    id = r.Id,
-                    pluginId = r.PluginId,
-                    sourcePath = r.SourcePath,
-                    handler = r.Handler,
-                    sourceSymbol = r.SourceSymbol,
-                    status = r.Status,
-                    fields = r.Fields,
-                    sourceCorrection = r.SourceCorrection,
-                    frames = r.Frames.Select(SerializeFrame).ToArray()
-                }).ToArray(),
+                ["renderRecipes"] = recipesJson,
                 ["surfaceSets"] = surfaceSets,
                 ["masks"] = masks,
                 ["localizations"] = localizationsOut,
@@ -731,8 +733,12 @@ public static class PluginPackCompiler
             // 4. Generate web client profiles.json directly from typed records (for bundled set)
             var profilesBytes = isBundled
                 ? BuildWebProfilesJson(set, ordered, allContribs, recipes, categories, stockMarket, assetsJson, pictures, GetDecoded, GetSurface, baseMedia)
-                : "{}"u8.ToArray();
+                : BuildOptionalProfilesJson(set, ordered, allContribs, recipes);
             var profilesMedia = WriteFile("profiles.json", profilesBytes, "application/json");
+            PreparedMediaRef? browseMedia = null;
+            if (!isBundled)
+                browseMedia = WriteOptionalOutputs(set, contentKey, ordered, allContribs, contributionsJson, recipes, recipesJson, pictureJsonById,
+                    surfaceSets, masks, localizationsOut, noticesOut, musicTracksJson, assetsJson, WriteFile);
 
             // 5. Write prepared-pack.json
             var preparedPackObj = new
@@ -753,7 +759,9 @@ public static class PluginPackCompiler
                 dependencies = Array.Empty<object>(),
                 files = manifestFiles
             };
-            var preparedPackBytes = JsonSerializer.SerializeToUtf8Bytes(preparedPackObj, PrettyJson);
+            var preparedPackBytes = browseMedia == null
+                ? JsonSerializer.SerializeToUtf8Bytes(preparedPackObj, PrettyJson)
+                : WithBrowse(JsonSerializer.SerializeToUtf8Bytes(preparedPackObj, PrettyJson), browseMedia);
             File.WriteAllBytes(Path.Combine(tempDir, "prepared-pack.json"), preparedPackBytes);
 
             if (!Directory.Exists(finalDir))
@@ -930,6 +938,8 @@ public static class PluginPackCompiler
         Dictionary<string, CompiledPicture> pictures, Dictionary<string, (int, int)> assetDims,
         Dictionary<string, byte[]>? sourceBytes, List<PluginLoadIssue> errors)
     {
+        // A GenericStructure child draws its parent's inline picture, registered once under the parent.
+        if (c is CommercialContributionRecord { Generated: not null } or VarHeightBuildingContributionRecord { Generated: not null }) return;
         var xml = c switch
         {
             CommercialContributionRecord x => x.SpriteXml,
@@ -946,6 +956,7 @@ public static class PluginPackCompiler
             ColorMapTrainPictureContributionRecord x => x.RawXml,
             CoreMetaContributionRecord x => x.RawXml,
             OptionalContributionRecord x => x.RawXml,
+            GenericStructureContributionRecord x => x.RawXml,
             _ => null
         };
         if (xml == null) return;
@@ -1424,11 +1435,25 @@ public static class PluginPackCompiler
                 dict["price"] = com.Price; dict["size"] = new[] { com.SizeX, com.SizeY }; dict["height"] = com.Height;
                 dict["computerCannotBuild"] = com.ComputerCannotBuild; dict["playerCannotBuild"] = com.PlayerCannotBuild;
                 dict["population"] = SerializePopulation(com.Population);
+                SerializeGenerated(dict, com.Generated);
                 break;
             case VarHeightBuildingContributionRecord vh:
                 dict["price"] = vh.Price; dict["size"] = new[] { vh.SizeX, vh.SizeY }; dict["minHeight"] = vh.MinHeight; dict["maxHeight"] = vh.MaxHeight;
                 dict["computerCannotBuild"] = vh.ComputerCannotBuild; dict["playerCannotBuild"] = vh.PlayerCannotBuild;
                 dict["population"] = SerializePopulation(vh.Population);
+                SerializeGenerated(dict, vh.Generated);
+                break;
+            case GenericStructureContributionRecord gs:
+                // Selector record: what the catalog card and the legacy resolver read. Its children
+                // are {id}-{color}:{sprite} for every color and sprite index.
+                dict["design"] = gs.Design;
+                dict["structureKind"] = gs.Variable ? "variable" : "fixed";
+                dict["price"] = gs.Price; dict["size"] = new[] { gs.SizeX, gs.SizeY };
+                dict["minHeight"] = gs.MinHeight; dict["maxHeight"] = gs.MaxHeight;
+                dict["colors"] = gs.Colors; dict["sprites"] = gs.Sprites;
+                dict["directions"] = gs.Directions.ToArray(); dict["opposite"] = gs.Opposite.ToArray();
+                dict["computerCannotBuild"] = gs.ComputerCannotBuild; dict["playerCannotBuild"] = gs.PlayerCannotBuild;
+                dict["population"] = SerializePopulation(gs.Population);
                 break;
             case HalfVoxelContributionRecord hv:
                 dict["price"] = hv.Price; dict["height"] = hv.Height;
@@ -1480,6 +1505,27 @@ public static class PluginPackCompiler
                 break;
         }
         return dict;
+    }
+
+    private static object SerializeRecipe(CompiledRecipe r) => new
+    {
+        id = r.Id,
+        pluginId = r.PluginId,
+        sourcePath = r.SourcePath,
+        handler = r.Handler,
+        sourceSymbol = r.SourceSymbol,
+        status = r.Status,
+        fields = r.Fields,
+        sourceCorrection = r.SourceCorrection,
+        frames = r.Frames.Select(SerializeFrame).ToArray()
+    };
+
+    private static void SerializeGenerated(Dictionary<string, object?> dict, GenericStructureChild? generated)
+    {
+        if (generated == null) return;
+        dict["generatedFrom"] = generated.ParentId;
+        dict["color"] = generated.Color;
+        dict["direction"] = generated.Sprite;
     }
 
     private static object SerializeFrame(CompiledFrame f)

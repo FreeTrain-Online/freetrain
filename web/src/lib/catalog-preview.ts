@@ -1,6 +1,7 @@
 import { RecipeImageCache, instantiate, traversal, type RenderCatalog, type Variant } from './content-recipes.ts';
-import {cityCatalogChoice,fixedCityDefinitions,type CityCatalogChoice} from './fixed-city-edit.ts';
+import {cityCatalogChoice,fixedCityDefinition,type CityCatalogChoice} from './fixed-city-edit.ts';
 import { bundledCatalog } from './bundled-catalog.ts';
+import { withRecipes } from './pack-catalogs.ts';
 import type { SignalDirection } from './building-catalog.ts';
 import {fenceLayer} from './fence-edit.ts';
 import {roadCatalogLayers} from './road-art.ts';
@@ -16,7 +17,7 @@ const spring: PreviewLight = { season: 'spring', night: false };
 
 /** Draw a coupled consist rather than isolated catalog tiles. */
 export async function formationPreview(ids: readonly string[], light: PreviewLight = spring): Promise<{src:string;width:number;height:number}> {
-  const content = await bundledCatalog();
+  const content = await withRecipes(await bundledCatalog(), ids);
   const layers = traversal(ids.flatMap((id, index) => {
     const recipe = content.renderRecipes.find(recipe => recipe.id === id);
     if (!recipe) throw new Error('Formation preview unavailable');
@@ -66,7 +67,7 @@ export function catalogPreviewLayers(content:RenderCatalog,id:string,direction?:
     const ids=recipe.fields.lands as string[],width=Math.ceil(Math.sqrt(ids.length));
     return traversal(ids.flatMap((id,i)=>{const r=content.renderRecipes.find(r=>r.id===id);if(r?.handler!=='land-0d')throw new Error('Mixed ground preview unavailable');return instantiate(r,id,[i%width,Math.floor(i/width),0]);}));
   }
-  const d=fixedCityDefinitions.find(d=>d.reference.recipeId===id),selected=choice??(d?cityCatalogChoice(id):undefined);
+  const d=fixedCityDefinition(id),selected=choice??(d?cityCatalogChoice(id):undefined);
   const half=d?.kind==='half';
   if(half&&!d.halfVariants.some(v=>v.direction===selected!.direction&&v.side===(selected!.side==='fore'?1:0)&&v.color===selected!.color))throw new Error('Unsupported half selection');
   const layers=traversal(instantiate(recipe,id,[0,0,0],
@@ -82,7 +83,11 @@ export function catalogPreview(id: string, direction?: SignalDirection, choice?:
   let pending = previews.get(key);
   if (!pending) {
     pending = (async () => {
-      const base = await bundledCatalog();
+      // An optional pack's recipe loads with its plugin's shard; a random land may select other recipes.
+      const composed = await bundledCatalog();
+      let base = await withRecipes(composed, [id]);
+      const lands = base.renderRecipes.find(r => r.id === id)?.fields.lands;
+      if (Array.isArray(lands)) base = await withRecipes(composed, [id, ...lands as string[]]);
       const layers = catalogPreviewLayers(base,id,direction,choice,roadPattern,carColor);
       const content = speedLimitCatalog(base);
       const bounds = layers.map(({ position: [x, y, z], frame }) => ({

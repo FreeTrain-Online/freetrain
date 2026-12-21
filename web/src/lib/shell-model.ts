@@ -1,5 +1,5 @@
 import {currentQuote} from './quote-validity.ts';
-import {cityCatalogChoice,fixedCityDefinitions,type CityCatalogChoice} from './fixed-city-edit.ts';
+import {cityCatalogChoice,fixedCityDefinition,type CityCatalogChoice} from './fixed-city-edit.ts';
 import type { CornerTerrainQuery } from '../generated/contracts.ts';
 import { railwayRevision } from './railway-edit.ts';
 import type { CommandPayload, Rejected, SpatialQuery } from '../generated/contracts.ts';
@@ -333,7 +333,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
       if (state.pending || !isCatalogItem(category, id)) return;
       const choice = category === 'city' ? cityCatalogChoice(id, state.cityChoices) : undefined;
       if (direction !== undefined && !((category === 'signal' || category === 'platform') && signalDirections.some(d => d.value === direction) ||
-        choice && fixedCityDefinitions.some(d => d.reference.recipeId === id && d.kind === 'half' && d.halfVariants.some(v => v.direction === direction && v.side === (choice.side === 'fore' ? 1 : 0) && v.color === choice.color)))) return;
+        choice && [fixedCityDefinition(id)].some(d => d?.kind === 'half' && d.halfVariants.some(v => v.direction === direction && v.side === (choice.side === 'fore' ? 1 : 0) && v.color === choice.color)))) return;
       update({ catalogSelections: { ...state.catalogSelections, [category]: id },
         ...(direction !== undefined && category === 'signal' ? { signalDirection: direction } : {}),
         ...(direction !== undefined && category === 'platform' ? { platformDirection: direction } : {}),

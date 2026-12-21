@@ -74,7 +74,8 @@ public static class CapacityCityScene
         // The scene has always started from the saved railway fixture. Keep that
         // exact save round trip so the result is the world CityCapacityTests pins.
         var baseline = Open(SaveCodec.Write(CapacityRailwayScene.Build(RailwayMode(mode)).Session));
-        var world = baseline.World.EnableFleet(RollingStockCatalog.Bundled.FleetProfile);
+        // Use the opened world's active profile fleet (widened under W1 when optional packs are active).
+        var world = baseline.World.EnableFleet(baseline.World.Profile.FleetProfile!);
         var s = new MixedSessionState(new(world, baseline.Construction.Accounts), baseline.Provenance,
             clock: new(BuildMinute, 0, []), random: new RandomStreams(seed).Capture(), revision: world.Revision);
         var space = s.World.Terrain.Space;

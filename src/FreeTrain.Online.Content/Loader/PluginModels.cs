@@ -74,17 +74,41 @@ public sealed record PictureContributionRecord(
     ParsedPictureSpec Picture)
     : TypedContribution(Id, PluginId, "picture", "freetrain.contributions.common.PictureContribution", SourcePath, Line, []);
 
+/// <summary>
+/// Marks a commercial or variable-height record that a GenericStructure registered rather than
+/// its manifest: ExAV <c>GenericStructureContribution.loadSprites</c> child <c>{parent}-{color}:{sprite}</c>.
+/// <see cref="Overlay"/> is the variable-height <c>middle/@overlay</c> flag that only the generic
+/// constructor reads.
+/// </summary>
+public sealed record GenericStructureChild(string ParentId, int Color, int Sprite, bool Overlay = false);
+
 public sealed record CommercialContributionRecord(
     string Id, string PluginId, string SourcePath, int Line, ImmutableArray<CategoryMembership> Categories,
     string Name, string Group, string? Subgroup, long Price, int SizeX, int SizeY, int Height,
-    bool ComputerCannotBuild, bool PlayerCannotBuild, Population? Population, XElement SpriteXml)
+    bool ComputerCannotBuild, bool PlayerCannotBuild, Population? Population, XElement SpriteXml,
+    GenericStructureChild? Generated = null)
     : TypedContribution(Id, PluginId, "commercial", "freetrain.contributions.structs.CommercialStructureContribution", SourcePath, Line, Categories, Name, Group, Subgroup);
 
 public sealed record VarHeightBuildingContributionRecord(
     string Id, string PluginId, string SourcePath, int Line, ImmutableArray<CategoryMembership> Categories,
     string Name, string Group, string? Subgroup, long Price, int SizeX, int SizeY, int MinHeight, int MaxHeight,
-    bool ComputerCannotBuild, bool PlayerCannotBuild, Population? Population, XElement PicturesXml)
+    bool ComputerCannotBuild, bool PlayerCannotBuild, Population? Population, XElement PicturesXml,
+    GenericStructureChild? Generated = null)
     : TypedContribution(Id, PluginId, "varHeightBuilding", "freetrain.contributions.structs.VarHeightBuildingContribution", SourcePath, Line, Categories, Name, Group, Subgroup);
+
+/// <summary>
+/// The GenericStructure parent kept as a selector record: the colors and sprite nodes its children
+/// were expanded from, and ExAV's per-facing sprite table. It is never a city structure itself.
+/// </summary>
+public sealed record GenericStructureContributionRecord(
+    string Id, string PluginId, string SourcePath, int Line, ImmutableArray<CategoryMembership> Categories,
+    string Name, string? Group, string? Design, bool Variable, long Price, int SizeX, int SizeY, int MinHeight, int MaxHeight,
+    int Colors, int Sprites, ImmutableArray<int> Directions, ImmutableArray<bool> Opposite,
+    bool ComputerCannotBuild, bool PlayerCannotBuild, Population? Population, XElement RawXml)
+    : TypedContribution(Id, PluginId, "GenericStructure", "freetrain.contributions.structs.GenericStructureContribution", SourcePath, Line, Categories, Name, Group)
+{
+    public string ChildId(int color, int sprite) => GenericStructureExpansion.ChildId(Id, color, sprite);
+}
 
 public sealed record HalfVoxelContributionRecord(
     string Id, string PluginId, string SourcePath, int Line, ImmutableArray<CategoryMembership> Categories,

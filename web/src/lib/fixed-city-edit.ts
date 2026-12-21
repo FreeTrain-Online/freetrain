@@ -2,16 +2,19 @@ import type {CityHalfSelection,Definition,Position,FixedCityQuery} from '../gene
 import type {ReadState} from './session-client.ts';
 import type {Point} from './map-geometry.ts';
 import type {RenderCatalog} from './content-recipes.ts';
-import {cityProfile} from './city-state.ts';
+import {cityProfile,cityStructureByRecipe} from './city-state.ts';
 import {contentText} from './content-localization.ts';
+import {catalogContribution} from './catalog-index.ts';
 import {railwayRevision} from './railway-edit.ts';
 export {stationBuildingFence as fixedCityFence} from './station-building-edit.ts';
 // Exact authored identities carry their own footprint and baked orientation.
 export const fixedCityDefinitions=cityProfile.structures.filter(d=>['fixed','variable','half'].includes(d.kind));
 export interface CityCatalogChoice {height:number;side:'back'|'fore';direction:0|2|4|6;color:number}
 export interface CityPointerTarget {position:Position;offset?:Point}
+/** A fixed, variable or half-voxel city definition by recipe ID. */
+export const fixedCityDefinition=(id:string)=>{const d=cityStructureByRecipe(id);return d&&d.kind!=='stadium'?d:undefined;};
 export function cityCatalogChoice(id:string,choices:Record<string,CityCatalogChoice>={}):CityCatalogChoice {
- const d=fixedCityDefinitions.find(d=>d.reference.recipeId===id)!;
+ const d=fixedCityDefinition(id)!;
  const v=d.halfVariants.find(v=>v.direction===0&&v.side===0)??d.halfVariants[0];
  return choices[id]??{height:d.minimumHeight,side:v?.side===1?'fore':'back',direction:(v?.direction??0) as 0|2|4|6,color:v?.color??0};
 }
@@ -47,7 +50,7 @@ export function halfPointerSide(direction:number,offset:Point):'back'|'fore' {
 export function resolveHalfPointerSelection(
  read:ReadState,position:Position,definitionId:string,choice:CityCatalogChoice,action:'place'|'remove',offset?:Point
 ):CityHalfSelection|undefined {
- const d=fixedCityDefinitions.find(x=>x.reference.recipeId===definitionId);
+ const d=fixedCityDefinition(definitionId);
  if(!d||d.kind!=='half')return undefined;
  const existing=fixedCityAt(read,position);
  if(action==='remove'){
@@ -73,7 +76,7 @@ export function resolveHalfPointerSelection(
  return {side:choice.side,direction:choice.direction,color:choice.color};
 }
 export function fixedCityAt(read:ReadState,p:Position){return read.mixed?.city?.structures.find(b=>{
- const d=fixedCityDefinitions.find(d=>d.reference.recipeId===b.definition.recipeId);
+ const d=fixedCityDefinition(b.definition.recipeId);
  return d&&p.x>=b.location.x&&p.x<b.location.x+d.sizeX&&p.y>=b.location.y&&p.y<b.location.y+d.sizeY&&p.z>=b.location.z&&p.z<b.location.z+(d.kind==='half'?1:b.height);
 });}
 export function fixedCityQuery(read:ReadState,position:Position,definition:FixedCityQuery['definition'],remove=false,height?:number,half?:FixedCityQuery['half']):FixedCityQuery|undefined{
@@ -86,19 +89,20 @@ function contribField(c: NonNullable<RenderCatalog['contributions']>[number], ta
   if (typeof direct === 'string') return direct;
   return c.declaration?.children.find(n => n.tag === tag)?.text ?? '';
 }
-export function fixedCityCatalog(catalog:RenderCatalog,locale:string){return fixedCityDefinitions.filter(d=>{
- const c=catalog.contributions!.find(x=>x.id===d.reference.contributionId)!;
- return !(c.playerCannotBuild ?? c.declaration?.children.some(n=>n.tag==='playerCannotBuild'));
-}).map(d=>{
- const c=catalog.contributions!.find(x=>x.id===d.reference.contributionId)!;
+// A GenericStructure child has no row of its own: its text, categories and player flag are its parent's,
+// and its parent's <design> names the variant (MultiSelectorController's design label).
+export function fixedCityCatalog(catalog:RenderCatalog,locale:string){return fixedCityDefinitions.flatMap(d=>{
+ const c=catalogContribution(catalog,d.reference.contributionId);
+ if(!c||(c.playerCannotBuild ?? c.declaration?.children.some(n=>n.tag==='playerCannotBuild')))return [];
  const localized=(tag:string)=>contentText(catalog,c,tag,contribField(c,tag),locale);
  const sourceGroup=contribField(c,'group'),sourceSubgroup=contribField(c,'subgroup');
- return {...d,pluginId:c.pluginId,title:localized('name')||localized('group'),description:localized('description'),orientation:localized('type'),sourceGroup,sourceSubgroup,group:localized('group'),subgroup:localized('subgroup')};
+ return [{...d,pluginId:c.pluginId,title:localized('name')||localized('group'),description:localized('description'),
+  orientation:d.generatedFrom?localized('design'):localized('type'),sourceGroup,sourceSubgroup,group:localized('group'),subgroup:localized('subgroup')}];
 });}
 // Commercial/VarHeightBuilding.name is the definition name for every city
 // definition, including computer-only ones absent from the player catalog.
 export function cityDefinitionName(catalog:RenderCatalog,contributionId:string,locale:string):string|undefined{
- const c=catalog.contributions?.find(x=>x.id===contributionId);if(!c)return;
+ const c=catalogContribution(catalog,contributionId);if(!c)return;
  const localized=(tag:string)=>contentText(catalog,c,tag,contribField(c,tag),locale);
  return localized('name')||localized('group')||undefined;
 }

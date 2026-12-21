@@ -65,11 +65,13 @@ export function packPluginRows(pack: Pick<PluginPack, 'id'>, catalog: { plugins?
   });
 }
 /** Fetch an enabled pack's catalog again and check it against the hash the server pinned. */
-export async function loadPackCatalog(pack: Pick<PluginPack, 'catalogUrl' | 'catalogHash'>, signal?: AbortSignal) {
-  const response = await fetch(pack.catalogUrl, { signal, credentials: 'same-origin', cache: 'no-store' });
+/** The pack's plugin list: from its browse document when it has one, else from its catalog. */
+export async function loadPackCatalog(pack: Pick<PluginPack, 'catalogUrl' | 'catalogHash' | 'browseUrl' | 'browseHash'>, signal?: AbortSignal) {
+  const browse = !!pack.browseUrl && !!pack.browseHash;
+  const response = await fetch(browse ? pack.browseUrl! : pack.catalogUrl, { signal, credentials: 'same-origin', cache: 'no-store' });
   if (!response.ok) throw new Error('Pack catalog unavailable');
   const bytes = new Uint8Array(await response.arrayBuffer());
-  if (await sha256(bytes) !== pack.catalogHash) throw new Error('Pack catalog hash mismatch');
+  if (await sha256(bytes) !== (browse ? pack.browseHash : pack.catalogHash)) throw new Error('Pack catalog hash mismatch');
   return JSON.parse(new TextDecoder().decode(bytes)) as { plugins?: CatalogPlugin[]; pluginOrder?: string[] };
 }
 
@@ -89,7 +91,7 @@ export const portLineage = { holder: 'Daniel Markstedt', since: 2026, url: 'http
 export const lineageIcons: Readonly<Record<(typeof lineage)[number]['product'], string>> = {
   FreeTrain: '/ui/about-freetrain.png', FreeTrainEx: '/ui/about-freetrain-ex.png', 'FreeTrainEx-Av': '/ui/about-freetrain-exav.png' };
 export const portIcon = '/ui/about-freetrain-ol.png';
-export const bundledIdentity: Pack = terrain.requiredPacks[0];
+export const bundledIdentity: Pack = terrain.requiredPacks.find(p => p.id === manifests.packId) ?? terrain.requiredPacks[0];
 export interface AboutIdentity {
   app: string; build: string; protocol: number; saveFormat: number;
   ruleset?: string; contentVersion?: string; requiredPacks?: readonly Pack[];

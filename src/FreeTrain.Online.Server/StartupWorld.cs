@@ -63,6 +63,6 @@ public sealed class StartupWorldOptions
     public TerrainSessionState Create()
     {
         var request = Request(Seed ?? RandomNumberGenerator.GetInt32(int.MaxValue));
-        return new(ReliefTerrain.Create(request, TerrainProfiles.Bundled), TerrainProvenance.From(request));
+        return new(ReliefTerrain.Create(request, TerrainProfiles.Active), TerrainProvenance.From(request));
     }
 }

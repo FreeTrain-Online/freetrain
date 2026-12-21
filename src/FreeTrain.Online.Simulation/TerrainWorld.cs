@@ -77,6 +77,18 @@ public sealed class TerrainProfile
         return ruleset == Ruleset && contentVersion == ContentVersion && actual.Length == Packs.Length &&
             actual.Distinct().Count() == actual.Length && Packs.All(actual.Contains);
     }
+    /// <summary>
+    /// W1 (multi-pack design): a world that requires a subset of this profile's packs, at the same
+    /// versions and including the system pack, loads under this profile and is widened to it. ExAV binds
+    /// by contribution ID only: an installed but unused plugin never matters.
+    /// </summary>
+    public bool Covers(string ruleset, string contentVersion, IEnumerable<TerrainPack> packs)
+    {
+        var actual = packs.ToArray();
+        return ruleset == Ruleset && contentVersion == ContentVersion && actual.Length > 0 &&
+            actual.Distinct().Count() == actual.Length && actual.All(Packs.Contains) &&
+            actual.Any(p => p.Id == GroundRecipes[0].PackId);
+    }
 }
 
 public sealed record TerrainVoxelRead(GroundRelation Relation, bool Underwater, VoxelOccupancy Occupancy);

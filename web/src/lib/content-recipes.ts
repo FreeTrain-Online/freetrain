@@ -22,6 +22,8 @@ export interface RenderCatalog {
   [missingArtRecipes]?:ReadonlySet<string>;
   pictures?:{id:string;variants:{season:string;day:{image:Media;path:string};night:{image:Media;path:string}}[]}[];
   schemaVersion: number; packId: string; version: string; contentKey?: string;
+  /** A composed catalog's packs: the base pack and every enabled optional pack merged into it. */
+  packIds?: readonly string[];
   source: { revision: string };
   renderRecipes: Recipe[];
   musicTracks?: (Media & {id: string; pluginId: string; periodFrames: number; marginFrames: number})[];
@@ -184,7 +186,7 @@ export class RecipeImageCache {
     // variant binding once while keeping every layer in its original order.
     const surfaces=new Set<string>();
     for(const {frame} of layers){
-      if(frame.status==='invisible'||!frame.masks?.[key])continue;
+      if(frame.status!=='ready'||!frame.masks?.[key])continue;
       surfaces.add(frame.surfaceSet!);
       if(frame.baseSurfaceSet!==undefined)surfaces.add(frame.baseSurfaceSet);
     }
@@ -304,7 +306,7 @@ export class ReadyScene {
     /** Recipes whose media failed (P10-10): their layers draw and pick as placeholders. */
     readonly placeholders:ReadonlySet<string>=new Set()) {}
   /** True when the layer's art is missing in this browser and it draws as a placeholder. */
-  lacksArt(l:Layer):boolean {return this.placeholders.size>0&&this.placeholders.has(l.recipeId);}
+  lacksArt(l:Layer):boolean {return l.frame.status==='invalid-source-crop'||this.placeholders.size>0&&this.placeholders.has(l.recipeId);}
   /** Draws the placeholder for a layer's voxel. With `seen`, an object's voxel is drawn once per pass,
    * however many frames it has there. */
   paintPlaceholder(ctx:CanvasRenderingContext2D,view:View,l:Layer,seen?:Set<string>) {
@@ -362,8 +364,8 @@ export class ReadyScene {
     if(!Number.isFinite(view.zoom)||view.zoom<=0) throw new Error('Invalid sprite zoom');
     const key=variantKey(this.variant), seen=new Set<string>(); ctx.imageSmoothingEnabled=false;
     for(const l of ordered) {
-      const f=l.frame; if(!f.masks?.[key]) continue;
       if(this.lacksArt(l)){this.paintPlaceholder(ctx,view,l,seen);continue;}
+      const f=l.frame; if(!f.masks?.[key]) continue;
       const [sx,sy,w,h]=f.rectangle!,p=placement(l,view), binding=this.catalog.surfaceSets[effect.kind==='normal'?f.surfaceSet!:(f.baseSurfaceSet??f.surfaceSet!)][key];
       const image=this.images.get(effect.kind==='normal'?f.surfaceSet!:(f.baseSurfaceSet??f.surfaceSet!)); if(!image) throw new Error('Scene assets not ready');
       if(effect.kind==='normal') {
@@ -390,8 +392,9 @@ export class ReadyScene {
   pick(x:number,y:number,view:View, ordered=traversal(this.layers,view.heightCut)):Layer|undefined {
     const key=variantKey(this.variant);
     for(let i=ordered.length-1;i>=0;i--) {
-      const l=ordered[i],f=l.frame,mask=f.masks?.[key]; if(!mask) continue;
+      const l=ordered[i],f=l.frame;
       if(this.lacksArt(l)){if(this.hitsPlaceholder(x,y,view,l))return l;continue;}
+      const mask=f.masks?.[key]; if(!mask) continue;
       const p=placement(l,view),ix=Math.floor((x-p.x)/view.zoom),iy=Math.floor((y-p.y)/view.zoom);
       if(ix>=0 && iy>=0 && this.catalog.masks[mask][iy]?.[ix]==='1') return l;
     }

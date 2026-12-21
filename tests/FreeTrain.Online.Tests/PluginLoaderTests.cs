@@ -85,7 +85,7 @@ public sealed class PluginLoaderTests : IDisposable
         return dir;
     }
 
-    private static byte[] CreateRgb8Png(int width, int height)
+    internal static byte[] CreateRgb8Png(int width, int height)
     {
         var raw = new byte[height * (1 + width * 3)];
         for (var y = 0; y < height; y++)
@@ -307,7 +307,11 @@ public sealed class PluginLoaderTests : IDisposable
         Assert.Equal("Example notice\n", Encoding.UTF8.GetString(registry.ReadFile(pack.Notices[0].Url)!));
         Assert.Equal("Second notice", Encoding.UTF8.GetString(registry.ReadFile(pack.Notices[1].Url)!));
 
-        var catalog = Assert.Single(registry.Catalogs);
+        // The browser reads the plugin's recipe shard named by the pack's browse document.
+        var browse = Assert.Single(registry.Catalogs);
+        var shardUrl = Assert.Single(browse.GetProperty("shards").EnumerateArray()).GetProperty("url").GetString()!;
+        using var shardDocument = JsonDocument.Parse(registry.ReadFile(shardUrl)!);
+        var catalog = shardDocument.RootElement;
         Assert.Empty(catalog.GetProperty("pictures").EnumerateArray());
         var recipe = Assert.Single(catalog.GetProperty("renderRecipes").EnumerateArray());
         var frame = recipe.GetProperty("frames")[0];

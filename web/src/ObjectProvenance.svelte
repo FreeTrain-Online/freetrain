@@ -1,6 +1,7 @@
 <script lang="ts">
   import { bundledCatalog } from './lib/bundled-catalog.ts';
   import { bundledPackId, objectOrigin, type ObjectOrigin } from './lib/object-provenance.ts';
+  import { catalogHasPack } from './lib/catalog-index.ts';
   import { messages, type Locale } from './lib/localization.ts';
   let { id, packId = bundledPackId, locale, fields = ['author', 'plugin'] }: { id: string; packId?: string; locale: Locale; fields?: ('author' | 'plugin')[] } = $props();
   const text = $derived(messages[locale]);
@@ -8,11 +9,10 @@
   $effect(() => {
     const selected = id, pack = packId, language = locale; let active = true;
     origin = undefined; failed = false;
-    if (pack === bundledPackId) {
-      void bundledCatalog().then(catalog => {
-        if (active) origin = objectOrigin(catalog, selected, language);
-      }).catch(() => { if (active) failed = true; });
-    }
+    // The composed catalog carries every enabled pack's browse document (multi-pack design §4).
+    void bundledCatalog().then(catalog => {
+      if (active && catalogHasPack(catalog, pack)) origin = objectOrigin(catalog, selected, language);
+    }).catch(() => { if (active) failed = true; });
     return () => { active = false; };
   });
 </script>

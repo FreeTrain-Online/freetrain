@@ -12,7 +12,7 @@ public static class FenceConstruction
         var world = before.Construction.World;
         var graph = world.City!;
         var ground = graph.Profile.GroundDefinition(definition);
-        var binding = graph.Profile.Bindings.Single(b => b.Reference == definition);
+        var binding = graph.Profile.Binding(definition);
         if (ground.Handler != "fence" || binding.PlayerCannotBuild || ground.GridX != 1 || ground.GridY != 1 ||
             end.Z != anchor.Z || side is < 0 or > 3 ||
             !(side == null ? world.Terrain.At(anchor).Relation == GroundRelation.Ground :

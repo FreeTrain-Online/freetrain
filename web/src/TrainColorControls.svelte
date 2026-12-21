@@ -1,6 +1,7 @@
 <script lang="ts">
  import {messages} from './lib/localization.ts';
  import {bundledCatalog} from './lib/bundled-catalog.ts';
+ import {withRecipes} from './lib/pack-catalogs.ts';
  import {RecipeImageCache,instantiate} from './lib/content-recipes.ts';
  import {TrainColorCatalog,colorTestCarId,colorMapXML,colorTemplates,defaultTrainColors} from './lib/train-colors.ts';
  import type {FleetColorTest} from './generated/contracts.ts';
@@ -10,7 +11,7 @@
  const text=$derived(messages[view.locale]),saved=$derived(view.read?.mixed?.fleet?.colorTest);
  const configuration=$derived(draft?.configuration??saved??defaultTrainColors);
  const cache=new RecipeImageCache(),colors=new TrainColorCatalog(cache);
- let templates=$state<{id:string;en:string;ja:string}[]>([]),preview=$state<{day:string;night:string}>(),failed=$state(false),confirming=$state(false),copyFailed=$state(false);
+ let templates=$state<{id:string;packId:string;en:string;ja:string}[]>([]),preview=$state<{day:string;night:string}>(),failed=$state(false),confirming=$state(false),copyFailed=$state(false);
  const stale=$derived(!!draft&&(draft.epoch!==view.read?.worldEpoch||draft.expectedRevision!==(saved?.revision??'0')));
  const disabled=$derived(view.pending||view.connection!=='ready'||view.role==='observer'||!view.read||!['terrain-state-1','mixed-railway-1'].includes(view.read.ruleset??''));
  const fields=['body','line1','line2','line3'] as const;
@@ -23,7 +24,8 @@
   const c=configuration;let active=true;failed=false;preview=undefined;
   void bundledCatalog().then(async catalog=>{
    if(active)templates=colorTemplates(catalog);
-   const derived=await colors.prepare(catalog,c),recipe=derived.renderRecipes.find(r=>r.id===colorTestCarId)!;
+   const withTemplate=await withRecipes(catalog,[c.template.contributionId]);
+   const derived=await colors.prepare(withTemplate,c),recipe=derived.renderRecipes.find(r=>r.id===colorTestCarId)!;
    const result={} as {day:string;night:string};
    for(const night of [false,true]){
     const scene=await cache.ready(derived,instantiate(recipe,'preview',[0,0,0],{angle:6}),{season:'spring',night});
@@ -45,7 +47,7 @@
 </script>
 <section class="train-color-controls" aria-label={text.trainColors}>
  <h3>{text.trainColors}</h3><p class="hint">{text.trainColorsHelp}</p>
- <label class="field">{text.trainColorTemplate}<select aria-label={text.trainColorTemplate} value={configuration.template.contributionId} onchange={e=>{const id=e.currentTarget.value;change({template:{packId:'exav-stable-bundled',contributionId:id,recipeId:id}});}}>
+ <label class="field">{text.trainColorTemplate}<select aria-label={text.trainColorTemplate} value={configuration.template.contributionId} onchange={e=>{const id=e.currentTarget.value;const packId=templates.find(t=>t.id===id)?.packId??'exav-stable-bundled';change({template:{packId,contributionId:id,recipeId:id}});}}>
   {#each templates as t}<option value={t.id}>{t[view.locale]}</option>{/each}
  </select></label>
  <div class="train-color-inputs">{#each fields as field}<label class="field">{text[fieldLabels[field]]}<input type="color" value={configuration[field]} oninput={e=>change({[field]:e.currentTarget.value})}/></label>{/each}</div>

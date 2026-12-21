@@ -119,8 +119,9 @@ public static class SaveCodec
             {
                 var packs = data.RequiredPacks.Select(p => new TerrainPack(p.Id,p.Version)).ToArray();
                 var mixedProfile = railwayResolver?.Invoke(data.Ruleset,data.ContentVersion,packs) ?? throw new InvalidDataException("incompatibleSave");
+                // W1: a resolver may answer with a profile whose packs cover the save's (widened on load).
                 if (data.ContentVersion != ProtocolIdentity.MixedContent ||
-                    !mixedProfile.Terrain.Matches(TerrainProfile.Ruleset,TerrainProfile.ContentVersion,packs)) throw new InvalidDataException("incompatibleSave");
+                    !mixedProfile.Terrain.Covers(TerrainProfile.Ruleset,TerrainProfile.ContentVersion,packs)) throw new InvalidDataException("incompatibleSave");
                 if (data.Map.CoordinateSystem != "hv" || data.Rails.Length != 0 || data.PackedTerrain == null || data.Mixed == null ||
                     data.Spatial.NextEntityId != data.Mixed.NextEntityId) throw new JsonException();
                 FleetWire.ValidateQueue(data.Mixed,data.Clock);
@@ -137,7 +138,7 @@ public static class SaveCodec
                 var terrainProfile = terrainResolver?.Invoke(data.Ruleset, data.ContentVersion,
                     data.RequiredPacks.Select(p => new TerrainPack(p.Id, p.Version)))
                     ?? throw new InvalidDataException("incompatibleSave");
-                if (!terrainProfile.Matches(data.Ruleset, data.ContentVersion,
+                if (!terrainProfile.Covers(data.Ruleset, data.ContentVersion,
                     data.RequiredPacks.Select(p => new TerrainPack(p.Id, p.Version)))) throw new InvalidDataException("incompatibleSave");
                 if (data.Map.CoordinateSystem != "hv" || data.Rails.Length != 0 || data.PackedTerrain == null ||
                     data.Spatial.Entities.Length != 0 || data.Spatial.NextEntityId != data.PackedTerrain.NextEntityId) throw new JsonException();
@@ -270,7 +271,8 @@ public static class SaveCodec
         if (terrain)
         {
             var packed = ObjectProperty(root, "packedTerrain");
-            ArrayBound(packed, "definitions", 64);
+            // Distinct forest definitions in one world; composed packs add 84 optional forests.
+            ArrayBound(packed, "definitions", 256);
             if (!packed.TryGetProperty("occupantCount", out var count) || !count.TryGetInt32(out var n) || n < 0 || n > 2 * WorldCreationProfile.MaxCells)
                 throw new JsonException("Packed occupant limit.");
         }

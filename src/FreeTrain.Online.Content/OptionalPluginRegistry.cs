@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using FreeTrain.Online.Simulation;
 
 namespace FreeTrain.Online.Content;
 
@@ -14,8 +15,13 @@ public sealed record PluginDependency(string Id, string Version, string CatalogH
 public sealed record PluginNotice(string Path, string Url, string Sha256);
 public sealed record PluginPackDescriptor(string Id, string Version, string Hash, string CatalogHash,
     string CatalogUrl, string SourceRevision, string Profile, PluginCredits Credits, ImmutableArray<PluginNotice> Notices,
-    string? ContentKey = null, string? ProfilesUrl = null, string? ProfilesHash = null);
-public sealed record EnabledContent(string SetHash, ImmutableArray<PluginPackDescriptor> Packs, PluginPackDescriptor? Bundled = null);
+    string? ContentKey = null, string? ProfilesUrl = null, string? ProfilesHash = null,
+    string? BrowseUrl = null, string? BrowseHash = null);
+/// <summary>The profile bundle a browser loads: the bundled profiles when no optional pack adds
+/// gameplay content, otherwise the server's composition of every pack's profile fragment.</summary>
+public sealed record ComposedProfiles(string Url, string Hash);
+public sealed record EnabledContent(string SetHash, ImmutableArray<PluginPackDescriptor> Packs, PluginPackDescriptor? Bundled = null,
+    ComposedProfiles? Profiles = null);
 
 // Only inert catalogs/media are read. Legacy assemblies and XML class names are never activated.
 public sealed class OptionalPluginRegistry
@@ -25,18 +31,30 @@ public sealed class OptionalPluginRegistry
     private static readonly Regex Hash = new("^[0-9a-f]{64}$", RegexOptions.CultureInvariant);
     private readonly FrozenDictionary<string, (string Path, PluginFile File)> files;
     public EnabledContent Content { get; }
+    /// <summary>Each selected pack's browse document (<c>browse.json</c>), or its whole catalog for a pack
+    /// prepared before browse documents existed.</summary>
     public ImmutableArray<JsonElement> Catalogs { get; }
+    /// <summary>Gameplay records of each selected pack that prepared a <c>rules.json</c>, in pack ID order.</summary>
+    public ImmutableArray<PreparedContentCatalog> Rules { get; }
     // Only the explicitly selected, verified packs enter this registry.
     public RollingStockCatalog RollingStock => rollingStock.Value;
     private readonly Lazy<RollingStockCatalog> rollingStock;
+    /// <summary>W1: the one gameplay profile every world on this server requires (bundled plus every rules pack).</summary>
+    public RailwayProfile Profile => profile.Value;
+    private readonly Lazy<RailwayProfile> profile;
+    private readonly byte[]? composedProfiles;
+    /// <summary>The composed browser profile bundle, when optional packs add content; served at <see cref="ComposedProfiles.Url"/>.</summary>
+    public byte[]? ComposedProfilesBytes => composedProfiles;
     public static OptionalPluginRegistry Empty { get; } = Load([]);
 
     public bool Compatible(string? setHash) => setHash == Content.SetHash || (Content.Packs.IsEmpty && string.IsNullOrEmpty(setHash));
 
-    public string? ContentType(string url) => files.TryGetValue(url, out var entry) ? entry.File.ContentType : null;
+    public string? ContentType(string url) => files.TryGetValue(url, out var entry) ? entry.File.ContentType
+        : composedProfiles != null && url == Content.Profiles?.Url ? "application/json" : null;
 
     public byte[]? ReadFile(string url, long maximumBytes = int.MaxValue)
     {
+        if (composedProfiles != null && url == Content.Profiles?.Url) return composedProfiles;
         if (!files.TryGetValue(url, out var entry)) return null;
         if (entry.File.Bytes < 0 || entry.File.Bytes > maximumBytes || entry.File.Bytes > int.MaxValue) throw new InvalidDataException("Optional resource exceeds byte limit.");
         using var stream = File.OpenRead(entry.Path);
@@ -53,6 +71,10 @@ public sealed class OptionalPluginRegistry
     {
         var packs = new List<PluginPackDescriptor>();
         var catalogs = new List<JsonElement>();
+        var rules = new List<PreparedContentCatalog>();
+        var rulesProfiles = new List<(string Id, string Version, string? Path)>();
+        var mediaDocuments = new List<string>();
+        var legacyCatalogs = new List<JsonElement>();
         var exposed = new Dictionary<string, (string, PluginFile)>(StringComparer.Ordinal);
         var plugins = new Dictionary<string, (string Owner, string[] Dependencies)>(StringComparer.Ordinal);
         var ids = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -118,21 +140,33 @@ public sealed class OptionalPluginRegistry
                 exposed.Add(prefix + path, (fullPath, entry));
             }
             if (!entries.TryGetValue("catalog.json", out var catalogFile)) throw new InvalidDataException($"{id}: missing catalog.");
-            using var catalogDoc = JsonDocument.Parse(File.ReadAllBytes(SafeFile(root, "catalog.json")));
-            var catalog = catalogDoc.RootElement;
-            if (catalog.GetProperty("schemaVersion").GetInt32() != 2 || catalog.GetProperty("packId").GetString() != id ||
-                catalog.GetProperty("version").GetString() != version ||
-                catalog.GetProperty("status").GetString() != "prepared; not selected by a world profile")
-                throw new InvalidDataException($"{id}: catalog identity mismatch.");
-            var ownedPlugins = catalog.GetProperty("plugins").EnumerateArray().Select(p => p.GetProperty("id").GetString()!).ToHashSet(StringComparer.Ordinal);
-            if (catalog.GetProperty("contributions").EnumerateArray().Any(d => !ownedPlugins.Contains(d.GetProperty("pluginId").GetString()!) ||
-                d.GetProperty("status").GetString() != "prepared; gameplay-unavailable")) throw new InvalidDataException($"{id}: invalid definition owner/status.");
-            Register(catalog, id, plugins, ids);
-            ValidateRecipes(catalog, id);
-            foreach (var asset in catalog.GetProperty("assets").EnumerateArray())
-                if (asset.TryGetProperty("sourceFile", out var sourceFile) &&
-                    (!entries.TryGetValue(sourceFile.GetString()!, out var source) || source.Sha256 != asset.GetProperty("sourceSha256").GetString()))
-                    throw new InvalidDataException($"{id}: unbound source media.");
+            JsonElement summary;
+            if (entries.ContainsKey("rules.json") && entries.ContainsKey("browse.json"))
+                summary = LoadRules(root, id, version, key, catalogFile.Sha256, entries, plugins, ids, rules, mediaDocuments);
+            else
+            {
+                // A pack prepared before rules and browse documents existed: inert, catalog only.
+                using var catalogDoc = JsonDocument.Parse(File.ReadAllBytes(SafeFile(root, "catalog.json")));
+                var catalog = catalogDoc.RootElement;
+                if (catalog.GetProperty("schemaVersion").GetInt32() != 2 || catalog.GetProperty("packId").GetString() != id ||
+                    catalog.GetProperty("version").GetString() != version ||
+                    catalog.GetProperty("status").GetString() != "prepared; not selected by a world profile")
+                    throw new InvalidDataException($"{id}: catalog identity mismatch.");
+                var ownedPlugins = catalog.GetProperty("plugins").EnumerateArray().Select(p => p.GetProperty("id").GetString()!).ToHashSet(StringComparer.Ordinal);
+                if (catalog.GetProperty("contributions").EnumerateArray().Any(d => !ownedPlugins.Contains(d.GetProperty("pluginId").GetString()!) ||
+                    d.GetProperty("status").GetString() != "prepared; gameplay-unavailable")) throw new InvalidDataException($"{id}: invalid definition owner/status.");
+                Register(catalog, id, plugins, ids);
+                ValidateRecipes(catalog, id);
+                foreach (var asset in catalog.GetProperty("assets").EnumerateArray())
+                    if (asset.TryGetProperty("sourceFile", out var sourceFile) &&
+                        (!entries.TryGetValue(sourceFile.GetString()!, out var source) || source.Sha256 != asset.GetProperty("sourceSha256").GetString()))
+                        throw new InvalidDataException($"{id}: unbound source media.");
+                summary = catalog.Clone();
+                legacyCatalogs.Add(summary);
+                rules.Add(PreparedContentCatalog.ReadRules(File.ReadAllBytes(SafeFile(root, "catalog.json")), id, version, catalogFile.Sha256));
+            }
+            // A pack without a profile fragment still joins the browser's world identity.
+            rulesProfiles.Add((id, version, entries.ContainsKey("rules.json") && entries.ContainsKey("profiles.json") ? SafeFile(root, "profiles.json") : null));
             var credits = manifest.GetProperty("credits").Deserialize<PluginCredits>(Json)!;
             if (credits.Locales.Count == 0 || !credits.Locales.ContainsKey(credits.DefaultLocale) ||
                 credits.Locales.Values.Any(c => string.IsNullOrWhiteSpace(c.Button) || string.IsNullOrWhiteSpace(c.Title) || string.IsNullOrWhiteSpace(c.Text)))
@@ -149,8 +183,10 @@ public sealed class OptionalPluginRegistry
             packs.Add(new(id, version, Digest(raw), catalogFile.Sha256, prefix + "catalog.json",
                 manifest.GetProperty("sourceRevision").GetString()!, manifest.GetProperty("profile").GetString()!, credits, notices,
                 key, entries.ContainsKey("profiles.json") ? prefix + "profiles.json" : null,
-                entries.TryGetValue("profiles.json", out var pf) ? pf.Sha256 : null));
-            catalogs.Add(catalog.Clone());
+                entries.TryGetValue("profiles.json", out var pf) ? pf.Sha256 : null,
+                entries.ContainsKey("browse.json") ? prefix + "browse.json" : null,
+                entries.TryGetValue("browse.json", out var bf) ? bf.Sha256 : null));
+            catalogs.Add(summary);
         }
         // Resolve URLs after every selected pack is registered, allowing shared art across directories.
         void Media(JsonElement node)
@@ -176,30 +212,42 @@ public sealed class OptionalPluginRegistry
         }
         var pictureIds = PreparedContentCatalog.Bundled.Pictures.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         foreach (var catalog in catalogs)
-        foreach (var picture in catalog.GetProperty("pictures").EnumerateArray())
+        foreach (var picture in catalog.TryGetProperty("pictures", out var pictureRows) ? pictureRows.EnumerateArray() : default)
         {
             var pictureId = picture.GetProperty("id").GetString()!;
             if (!pictureIds.Add(pictureId)) throw new InvalidDataException($"Picture collision {pictureId}.");
         }
-        foreach (var catalog in catalogs)
+        foreach (var catalog in rules)
+        foreach (var picture in catalog.Pictures)
+            if (!pictureIds.Add(picture.Id)) throw new InvalidDataException($"Picture collision {picture.Id}.");
+        // Shards and browse documents are parsed one at a time and never retained.
+        foreach (var path in mediaDocuments)
+        {
+            using var document = JsonDocument.Parse(File.ReadAllBytes(path));
+            Media(document.RootElement);
+        }
+        void Reference(JsonElement node)
+        {
+            if (node.ValueKind == JsonValueKind.Object)
+            {
+                if (node.TryGetProperty("attributes", out var attributes))
+                    foreach (var key in new[] { "ref", "carRef" })
+                        if (attributes.TryGetProperty(key, out var reference) &&
+                            !(key == "ref" && node.GetProperty("tag").GetString() == "picture"
+                                ? pictureIds.Contains(reference.GetString()!) : ids.ContainsKey(reference.GetString()!)))
+                            throw new InvalidDataException($"Unresolved optional {key}: {reference.GetString()}.");
+                foreach (var property in node.EnumerateObject()) Reference(property.Value);
+            }
+            else if (node.ValueKind == JsonValueKind.Array) foreach (var value in node.EnumerateArray()) Reference(value);
+        }
+        foreach (var catalog in legacyCatalogs)
         {
             Media(catalog);
-            void Reference(JsonElement node)
-            {
-                if (node.ValueKind == JsonValueKind.Object)
-                {
-                    if (node.TryGetProperty("attributes", out var attributes))
-                        foreach (var key in new[] { "ref", "carRef" })
-                            if (attributes.TryGetProperty(key, out var reference) &&
-                                !(key == "ref" && node.GetProperty("tag").GetString() == "picture"
-                                    ? pictureIds.Contains(reference.GetString()!) : ids.ContainsKey(reference.GetString()!)))
-                                throw new InvalidDataException($"Unresolved optional {key}: {reference.GetString()}.");
-                    foreach (var property in node.EnumerateObject()) Reference(property.Value);
-                }
-                else if (node.ValueKind == JsonValueKind.Array) foreach (var value in node.EnumerateArray()) Reference(value);
-            }
             Reference(catalog.GetProperty("contributions"));
         }
+        foreach (var catalog in rules)
+        foreach (var definition in catalog.Definitions)
+            if (definition.Declaration.TryGetProperty("tag", out _)) Reference(definition.Declaration);
         foreach (var (owner, dependency) in requirements)
         {
             var target = packs.FirstOrDefault(p => p.Id == dependency.Id);
@@ -220,8 +268,21 @@ public sealed class OptionalPluginRegistry
         foreach (var id in plugins.Keys) Visit(id, new(StringComparer.Ordinal));
         var sorted = packs.OrderBy(p => p.Id, StringComparer.Ordinal).ToImmutableArray();
         var setHash = Digest(Encoding.UTF8.GetBytes(PreparedContentCatalog.Bundled.CatalogHash + "\n" + string.Join("\n", sorted.Select(p => p.Id + ":" + p.Hash))));
-        Content = new(setHash, sorted, bundledDescriptor); Catalogs = catalogs.ToImmutableArray(); files = exposed.ToFrozenDictionary(StringComparer.Ordinal);
-        rollingStock = new(() => RollingStockCatalog.Build(PreparedContentCatalog.Bundled, this));
+        Rules = rules.OrderBy(r => r.PackId, StringComparer.Ordinal).ToImmutableArray();
+        ComposedProfiles? composed = null;
+        if (!Rules.IsEmpty)
+        {
+            // The browser loads one bundle: the bundled profiles plus every fragment, in pack ID order.
+            composedProfiles = ProfileComposition.Compose(File.ReadAllBytes(PreparedContentCatalog.BundledPack.ProfilesPath),
+                rulesProfiles.OrderBy(p => p.Id, StringComparer.Ordinal).Select(p => (p.Id, p.Version, p.Path == null ? null : File.ReadAllBytes(p.Path))));
+            var composedHash = Digest(composedProfiles);
+            composed = new($"/api/content/composed/{composedHash}/profiles.json", composedHash);
+        }
+        else if (bundledDescriptor.ProfilesUrl != null && bundledDescriptor.ProfilesHash != null)
+            composed = new(bundledDescriptor.ProfilesUrl, bundledDescriptor.ProfilesHash);
+        Content = new(setHash, sorted, bundledDescriptor, composed); Catalogs = catalogs.ToImmutableArray(); files = exposed.ToFrozenDictionary(StringComparer.Ordinal);
+        rollingStock = new(() => RollingStockCatalog.Build(PreparedContentCatalog.Bundled, Rules));
+        profile = new(() => ContentProfiles.Compose(PreparedContentCatalog.Bundled, Rules, RollingStock));
     }
 
     private static void Register(JsonElement catalog, string owner, Dictionary<string, (string Owner, string[] Dependencies)> plugins, Dictionary<string, string> ids)
@@ -233,12 +294,87 @@ public sealed class OptionalPluginRegistry
             plugins.Add(id, (owner, plugin.GetProperty("dependencies").EnumerateArray().Select(d => d.GetString()!).ToArray()));
         }
         foreach (var field in new[] { "factories", "contributions" })
-        foreach (var contribution in catalog.GetProperty(field).EnumerateArray())
+        foreach (var contribution in catalog.TryGetProperty(field, out var rows) ? rows.EnumerateArray() : default)
         {
             var id = contribution.GetProperty("id").GetString()!;
             if (ids.TryGetValue(id, out var previous)) throw new InvalidDataException($"Contribution collision {id}: {previous} and {owner}.");
             ids.Add(id, owner);
         }
+    }
+
+    /// <summary>
+    /// Verifies a loader-prepared pack from its rules, browse document and recipe shards, without holding
+    /// its catalog: identity, plugin and contribution registration, and every recipe bound to a shard
+    /// whose frames reference that shard's surfaces and masks. Shard media is checked after every pack
+    /// is registered. Returns the browse document.
+    /// </summary>
+    private static JsonElement LoadRules(string root, string id, string version, string key, string catalogHash,
+        Dictionary<string, PluginFile> entries, Dictionary<string, (string Owner, string[] Dependencies)> plugins,
+        Dictionary<string, string> ids, List<PreparedContentCatalog> rules, List<string> mediaDocuments)
+    {
+        var rulesBytes = File.ReadAllBytes(SafeFile(root, "rules.json"));
+        using (var rulesDoc = JsonDocument.Parse(rulesBytes))
+        {
+            var r = rulesDoc.RootElement;
+            if (r.GetProperty("contentKey").GetString() != key) throw new InvalidDataException($"{id}: rules identity mismatch.");
+            var owned = r.GetProperty("plugins").EnumerateArray().Select(p => p.GetProperty("id").GetString()!).ToHashSet(StringComparer.Ordinal);
+            if (r.GetProperty("contributions").EnumerateArray().Any(d => !owned.Contains(d.GetProperty("pluginId").GetString()!) ||
+                d.GetProperty("status").GetString() != "prepared; gameplay-unavailable")) throw new InvalidDataException($"{id}: invalid definition owner/status.");
+            Register(r, id, plugins, ids);
+        }
+        var catalog = PreparedContentCatalog.ReadRules(rulesBytes, id, version, catalogHash);
+        var browsePath = SafeFile(root, "browse.json");
+        JsonElement browse;
+        var prefix = $"/api/content/{id}/{key}/";
+        var shardRecipes = new HashSet<string>(StringComparer.Ordinal);
+        using (var browseDoc = JsonDocument.Parse(File.ReadAllBytes(browsePath)))
+        {
+            var b = browseDoc.RootElement;
+            if (b.GetProperty("schemaVersion").GetInt32() != 1 || b.GetProperty("packId").GetString() != id ||
+                b.GetProperty("version").GetString() != version || b.GetProperty("contentKey").GetString() != key)
+                throw new InvalidDataException($"{id}: browse identity mismatch.");
+            foreach (var shard in b.GetProperty("shards").EnumerateArray())
+            {
+                var url = shard.GetProperty("url").GetString()!;
+                if (!url.StartsWith(prefix, StringComparison.Ordinal) || !entries.TryGetValue(url[prefix.Length..], out var file) ||
+                    file.Sha256 != shard.GetProperty("sha256").GetString())
+                    throw new InvalidDataException($"{id}: unbound recipe shard.");
+                var path = SafeFile(root, url[prefix.Length..]);
+                using var shardDoc = JsonDocument.Parse(File.ReadAllBytes(path));
+                var s = shardDoc.RootElement;
+                var pluginId = shard.GetProperty("pluginId").GetString()!;
+                if (s.GetProperty("packId").GetString() != id || s.GetProperty("pluginId").GetString() != pluginId)
+                    throw new InvalidDataException($"{id}: recipe shard identity mismatch.");
+                foreach (var recipe in s.GetProperty("renderRecipes").EnumerateArray())
+                {
+                    var recipeId = recipe.GetProperty("id").GetString()!;
+                    if (recipe.GetProperty("pluginId").GetString() != pluginId || catalog.FindRenderRecipe(id, recipeId)?.Handler !=
+                        recipe.GetProperty("handler").GetString() || !shardRecipes.Add(recipeId))
+                        throw new InvalidDataException($"{id}: invalid recipe {recipeId}.");
+                    foreach (var frame in recipe.GetProperty("frames").EnumerateArray())
+                    {
+                        var status = frame.GetProperty("status").GetString();
+                        if (status == "invisible") continue;
+                        if (status is not ("ready" or "invalid-source-crop") || frame.GetProperty("rectangle").GetArrayLength() != 4 ||
+                            frame.GetProperty("anchor").GetArrayLength() != 2 || frame.GetProperty("cell").GetArrayLength() != 3)
+                            throw new InvalidDataException($"{id}: invalid render frame.");
+                        foreach (var field in new[] { "surfaceSet", "baseSurfaceSet" })
+                            if (!s.GetProperty("surfaceSets").TryGetProperty(frame.GetProperty(field).GetString()!, out _))
+                                throw new InvalidDataException($"{id}: unbound render surface.");
+                        foreach (var mask in frame.GetProperty("masks").EnumerateObject())
+                            if (!s.GetProperty("masks").TryGetProperty(mask.Value.GetString()!, out _))
+                                throw new InvalidDataException($"{id}: unbound render mask.");
+                    }
+                }
+                mediaDocuments.Add(path);
+            }
+            browse = b.Clone();
+        }
+        if (catalog.RenderRecipes.Any(r => r.Data.GetProperty("frames").GetArrayLength() > 0 && !shardRecipes.Contains(r.Id)))
+            throw new InvalidDataException($"{id}: missing render recipes.");
+        mediaDocuments.Add(browsePath);
+        rules.Add(catalog);
+        return browse;
     }
 
     private static void ValidateRecipes(JsonElement catalog, string owner)

@@ -1,6 +1,8 @@
 // ExAV ColorConfigDialog / ColoredTrainCarImpl. Original authors, LGPL-2.1-or-later.
 import type {FleetColorTest} from '../generated/contracts.ts';
 import {type RenderCatalog,type Recipe,RecipeImageCache,missingArtRecipes,runtimeSurfaces} from './content-recipes.ts';
+import {catalogHasPack} from './catalog-index.ts';
+import {bundledProfiles} from './content-profiles.ts';
 import {failureReason,missingAssets} from './missing-assets.ts';
 export const colorTestCarId='{6E5E12DD-69CB-4DF2-B4F0-2BCDA703CBB0}';
 export const defaultTrainColors:FleetColorTest={revision:'0',template:{packId:'exav-stable-bundled',contributionId:'{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1',recipeId:'{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1'},body:'#ff0000',line1:'#0000ff',line2:'#00ff00',line3:'#ffff00'};
@@ -24,10 +26,11 @@ export function colorMapXML(c:FleetColorTest){
  return `<colorMap picture="${escape(c.template.contributionId)}" base="${rgb(c.body).join(',')}" line1="${rgb(c.line1).join(',')}" line2="${rgb(c.line2).join(',')}" line3="${rgb(c.line3).join(',')}" />`;
 }
 export function colorTemplates(c:RenderCatalog){
+ const packs=new Map(bundledProfiles.fleetProfile.colorTemplates.map(t=>[t.contributionId,t.packId]));
  return (c.contributions??[]).filter(d=>d.type==='colorMapTrainPicture').map(d=>{
   const en=d.name??d.declaration?.children.find(x=>x.tag==='name')?.text??d.id;
   const ja=c.localizations?.[d.pluginId]?.locales?.ja?.[`${d.id}/name`]?.text??en;
-  return {id:d.id,ja,en};
+  return {id:d.id,packId:packs.get(d.id)??c.packId,ja,en};
  });
 }
 /** One cached derived catalog per consumer, with verified raw template decodes
@@ -42,7 +45,7 @@ export class TrainColorCatalog {
  }
  private async build(c:RenderCatalog,config:FleetColorTest){
   const picture=c.pictures?.find(p=>p.id===config.template.contributionId),original=c.renderRecipes.find(r=>r.id===colorTestCarId);
-  if(!picture||!original||config.template.packId!==c.packId||config.template.recipeId!==picture.id)throw new Error('Unavailable color-test template');
+  if(!picture||!original||!catalogHasPack(c,config.template.packId)||config.template.recipeId!==picture.id)throw new Error('Unavailable color-test template');
   const surfaces={...c.surfaceSets},masks={...c.masks},images=new Map(),frames=original.frames.map(f=>({...f,pictureId:picture.id,masks:{...f.masks}}));
   const colors=[config.body,config.line1,config.line2,config.line3];
   for(const variant of picture.variants)for(const light of ['day','night'] as const){

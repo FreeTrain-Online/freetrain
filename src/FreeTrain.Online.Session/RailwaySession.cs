@@ -26,13 +26,20 @@ public sealed partial class SessionHost
             query.Speed is not ("low" or "medium" or "fast") || query.SpeedClimb is not (0 or 2 or 4 or 6) ||
             query.Infrastructure=="speed" && query.SpeedSlope && query.From!=query.To ||
             query.SignalDirection is not (0 or 2 or 4 or 6) ||
-            query.SignalType is not (SignalRailwayConstruction.ThreeAspect or SignalRailwayConstruction.Shunting) ||
-            !PoleRailwayConstruction.IsBundledType(query.PoleType) || query.StationaryType is not {Length: <= 512} ||
+            query.SignalType is not {Length: > 0 and <= 512} ||
+            query.PoleType is not {Length: > 0 and <= 512} || query.StationaryType is not {Length: <= 512} ||
             query.Infrastructure is ("signal" or "pole" or "stationary" or "car") && query.From != query.To ||
             query.TunnelRouting is not ("exact" or "portals" or "portals-auto") ||
             query.TunnelRouting != "exact" && (query.Infrastructure != "tunnel" || query.Action != "lay")) throw new ArgumentException("invalidInput");
         if(query.ExpectedMinute is {} minute) ValidateQuoteAge(minute);
-        return RailwayState(query.ExpectedWorldEpoch,query.ExpectedGeometryRevision,query.ExpectedContentVersion);
+        var state = RailwayState(query.ExpectedWorldEpoch,query.ExpectedGeometryRevision,query.ExpectedContentVersion);
+        if (query.Infrastructure == "pole" && query.Action == "lay" &&
+            !state.World.Profile.Bindings.Any(b => b.Handler == RailwayHandler.Pole && b.Reference.ContributionId == query.PoleType))
+            throw new ArgumentException("invalidInput");
+        if (query.Infrastructure == "signal" && query.Action == "lay" &&
+            !state.World.Profile.Bindings.Any(b => b.Handler == RailwayHandler.Signal && b.Reference.ContributionId == query.SignalType))
+            throw new ArgumentException("invalidInput");
+        return state;
     }
     private MixedSessionState RailwayState(long expectedEpoch, long expectedRevision, string expectedContent)
     {

@@ -2,7 +2,9 @@
   import {constructionFence,currentQuote} from './lib/quote-validity.ts';
   import {bundledProfiles} from './lib/content-profiles.ts';
   const stationaryTypes = bundledProfiles.stationaryTypes;
-  import { signalTypes, signalDirections, poleTypes, speedTypes, specialRails, type SignalType, type CatalogCategory } from './lib/building-catalog.ts';
+  import { signalTypes, signalDirections, signalTitle, poleTypes, poleTitle, speedTypes, specialRails, type SignalType, type CatalogCategory } from './lib/building-catalog.ts';
+  import { bundledCatalog } from './lib/bundled-catalog.ts';
+  import type { RenderCatalog } from './lib/content-recipes.ts';
   import ObjectProvenance from './ObjectProvenance.svelte';
   import { untrack, tick } from 'svelte';
   import { createPlacementHover } from './lib/placement-hover.ts';
@@ -13,7 +15,7 @@
   import { messages } from './lib/localization.ts';
   import { coordinateFields } from './lib/dev-mode.ts';
   import { railwayRevision, railwayReasons, railwayLossLabels, railwayStartLevel, RailwayPreviewRequestError } from './lib/railway-edit.ts';
-  import { roadStyles } from './lib/road-art.ts';
+  import { roadStyles, roadTitle } from './lib/road-art.ts';
   import RoadStyleDetails from './RoadStyleDetails.svelte';
   import RoadExtensions from './RoadExtensions.svelte';
   import { roadCars, roadCar, roadCarTitle, roadCarColorLabel, clampRoadCarColor, roadCarQuery, swatchCss } from './lib/road-cars.ts';
@@ -21,6 +23,8 @@
   let {model,view,picked,level=$bindable(1),infrastructure='normal',onpreview,onpoints,onreveal,oncatalog,heightCut}:
     {model:ShellModel;view:ShellState;picked?:Position;level?:number;infrastructure?:'road'|'car'|'normal'|'bridge'|'girder'|'tunnel'|'garage'|'signal'|'pole'|'stationary'|'speed';onpreview:(p?:RailwayPreview)=>void;onpoints:(p:{position:Position;label:string}[])=>void;onreveal:()=>void;oncatalog:(category:CatalogCategory)=>void;heightCut:number}=$props();
   const text=$derived(messages[view.locale]);
+  let catalog=$state<RenderCatalog>();
+  $effect(()=>{let active=true;void bundledCatalog().then(c=>{if(active)catalog=c;}).catch(()=>{});return()=>{active=false;};});
   const speedLabels={low:'speedLow',medium:'speedMedium',fast:'speedFast'} as const;
   const speedOptions=['low','medium','fast'] as const;
   const positionKey=(p:Position)=>`${p.x},${p.y},${p.z}`;
@@ -238,7 +242,7 @@
       {/if}
     {/if}
     {#if infrastructure==='road'&&action==='lay'}
-      <p data-testid="catalog-selection">{text.roadStyle}: {text[road.label]}</p><button type="button" disabled={view.pending} onclick={()=>oncatalog('road')}>{text.chooseFromCatalog}</button><ObjectProvenance id={roadStyle} locale={view.locale}/>
+      <p data-testid="catalog-selection">{text.roadStyle}: {roadTitle(road,view.locale,catalog)}</p><button type="button" disabled={view.pending} onclick={()=>oncatalog('road')}>{text.chooseFromCatalog}</button><ObjectProvenance id={roadStyle} locale={view.locale}/>
       <RoadStyleDetails definition={roadDefinition} locale={view.locale}/>
     {/if}
     {#if infrastructure==='speed'}
@@ -256,10 +260,10 @@
         {#await catalogPreview(car.reference.contributionId,undefined,undefined,undefined,undefined,carColor) then src}<img class="car-preview" data-testid="road-car-preview" src={src} alt={`${roadCarTitle(car,view.locale)} · ${roadCarColorLabel(carColor,view.locale)}`}/>{:catch}{/await}
       {:else}<p data-testid="catalog-selection">{text.roadCarType}: {text.roadExtensionNone}</p>{/if}
     {/if}
-    {#if infrastructure==='pole'&&action==='lay'}<p data-testid="catalog-selection">{text.poleType}: {text[pole.label]}</p><button type="button" disabled={view.pending} onclick={()=>oncatalog('pole')}>{text.chooseFromCatalog}</button><ObjectProvenance id={pole.id} locale={view.locale}/>{/if}
+    {#if infrastructure==='pole'&&action==='lay'}<p data-testid="catalog-selection">{text.poleType}: {poleTitle(pole.id,view.locale,catalog)}</p><button type="button" disabled={view.pending} onclick={()=>oncatalog('pole')}>{text.chooseFromCatalog}</button><ObjectProvenance id={pole.id} locale={view.locale}/>{/if}
     {#if catalogCategory==='specialRail'}<button type="button" disabled={view.pending} onclick={()=>oncatalog('specialRail')}>{text.chooseFromCatalog}</button>{#if specialRailId}<ObjectProvenance id={specialRailId} locale={view.locale}/>{/if}{/if}
     {#if infrastructure==='signal'}
-      <p data-testid="catalog-selection">{text.signalType}: {text[signalTypes.find(type=>type.id===signalType)!.label]}</p><button type="button" onclick={()=>oncatalog('signal')}>{text.chooseFromCatalog}</button><ObjectProvenance id={signalType} locale={view.locale}/>
+      <p data-testid="catalog-selection">{text.signalType}: {signalTitle(signalType,view.locale,catalog)}</p><button type="button" onclick={()=>oncatalog('signal')}>{text.chooseFromCatalog}</button><ObjectProvenance id={signalType} locale={view.locale}/>
       <p data-testid="signal-direction">{text.signalDirection}: {text[signalDirections.find(d=>d.value===signalDirection)!.label]}</p>
     {/if}
     <div class="form-actions">

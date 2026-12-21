@@ -774,16 +774,19 @@ public static class NetworkEndpoints
         Task<byte[]> LegacyInput(HttpContext context) => ImportBody(context, 64 * 1024 * 1024);
         async Task<object> Legacy(HttpContext context, bool confirm, byte[] bytes, long epoch, ParticipantContext participant, ImportProgress progress, CancellationToken token)
         {
-            var catalog = LegacyImportCommand.BundledCatalog();
+            // L1 (follows W1): the converted world requires the enabled set; it binds what any enabled pack provides.
+            var registry = context.RequestServices.GetService<PluginRegistryHolder>()?.Current ?? OptionalPluginRegistry.Empty;
+            var profile = registry.Profile;
+            var catalog = LegacyImportCommand.ImportCatalog(registry);
             var analysis = await Task.Run(() => LegacyImportAnalysis.Run(bytes, context.Request.Query["fileName"], catalog,
-                LegacyPortDefinitions.FromProfile(RailwayProfiles.Bundled), progress: progress.Report, cancellation: token), token);
+                LegacyPortDefinitions.FromProfile(profile), progress: progress.Report, cancellation: token), token);
             if (!analysis.Plan.Valid) throw new InvalidDataException("invalidImportPlan");
             var digest = analysis.Report.Source.Sha256;
             var japanese = context.Request.Query["locale"] == "ja";
             if (!confirm) return new { report = analysis.Report, text = analysis.Report.ToText(japanese), digest,
                 kept = analysis.Report.Kept, removed = analysis.Report.Removed, epoch, importable = true };
             var converted = await Task.Run(() => LegacyPortWorldBuilder.Build(analysis.Plan, catalog,
-                RailwayProfiles.Bundled, digest, token, progress.Report, admit: false), token);
+                profile, digest, token, progress.Report, admit: false), token);
             await session.LoadSave(converted.Save, epoch, participant, token, progress.Report);
             return new { status = "confirmed", report = analysis.Report, text = analysis.Report.ToText(japanese), notes = converted.Notes };
         }
@@ -797,13 +800,15 @@ public static class NetworkEndpoints
         // ruleset, or matching packs): 400 incompatibleSave, as the plain load answers.
         async Task<byte[]> PartialInput(HttpContext context) => context.Request.Query["slot"] is { Count: 1 } slot
             ? session.ReadSlot(slot.ToString()) : await ImportBody(context, SaveCodec.MaximumBytes);
+        // D4 checks references against every enabled pack (W1: a save needing an absent pack lands here).
         bool KnownContribution(string pack, string id) => PreparedContentCatalog.Bundled.FindDefinition(pack, id) != null ||
-            PreparedContentCatalog.Bundled.FindRenderRecipe(pack, id) != null;
+            PreparedContentCatalog.Bundled.FindRenderRecipe(pack, id) != null ||
+            ContentProfiles.ActiveRules.Any(r => r.FindDefinition(pack, id) != null);
         async Task<object> Partial(HttpContext context, bool confirm, byte[] bytes, long epoch, ParticipantContext participant, ImportProgress progress, CancellationToken token)
         {
             progress.Report("scan");
             var fileName = context.Request.Query["slot"].Count == 1 ? null : context.Request.Query["fileName"].ToString();
-            var analysis = await Task.Run(() => SaveRebind.Analyse(bytes, fileName, RailwayProfiles.Bundled.Terrain.Packs, KnownContribution, token), token);
+            var analysis = await Task.Run(() => SaveRebind.Analyse(bytes, fileName, RailwayProfiles.Active.Terrain.Packs, KnownContribution, token), token);
             var japanese = context.Request.Query["locale"] == "ja";
             if (!confirm)
             {
@@ -1113,9 +1118,9 @@ public static class NetworkEndpoints
             edit.Query.StationaryType is {Length: <= 512} &&
             edit.Query.Speed is "low" or "medium" or "fast" && edit.Query.SpeedClimb is 0 or 2 or 4 or 6 &&
             (edit.Query.Infrastructure != "speed" || !edit.Query.SpeedSlope || edit.Query.From == edit.Query.To) &&
-            PoleRailwayConstruction.IsBundledType(edit.Query.PoleType) &&
+            edit.Query.PoleType is {Length: > 0 and <= 512} &&
             edit.Query.SignalDirection is 0 or 2 or 4 or 6 &&
-            edit.Query.SignalType is SignalRailwayConstruction.ThreeAspect or SignalRailwayConstruction.Shunting &&
+            edit.Query.SignalType is {Length: > 0 and <= 512} &&
             edit.Query.TunnelRouting is "exact" or "portals" or "portals-auto",
         EditCornerCommand edit => edit.Query != null && edit.Query.Position != null && edit.Query.ExpectedWorldEpoch >= 0 && edit.Query.ExpectedGeometryRevision >= 0 && (edit.Query.Action is "raise" or "lower" or "placeTerrace" or "removeTerrace" or "placeCut" or "removeCut" or "plantForest" or "placeCreek" || edit.Query.Action == "repair" && edit.Query.Rectangle != null),
         BuildTrackCommand build => build.Position != null && build.Shape != null,

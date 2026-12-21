@@ -4,9 +4,10 @@ import type {Definition,Position} from '../generated/contracts.ts';
 import type {RailwayTarget} from './railway-renderer.ts';
 import type {ReadState} from './session-client.ts';
 import {WorldSpace,offset,type Point} from './map-geometry.ts';
-import {instantiate,variantKey,type Layer,type RenderCatalog,type Variant} from './content-recipes.ts';
+import {instantiate,missingArtRecipes,variantKey,type Layer,type RenderCatalog,type Variant} from './content-recipes.ts';
 import {bundledProfiles} from './content-profiles.ts';
 const profile = bundledProfiles.stationProfile;
+const systemPackId = bundledProfiles.railwayProfile.trafficOwner.packId;
 
 export interface StationTarget {kind:'station';id:string;position:Position;definition:Definition}
 export type StationOperation={target:StationTarget|RailwayTarget;layer:Layer;widePlatformAxis?:'x'|'y'}|{target:StationTarget;points:Point[];color:string};
@@ -24,8 +25,10 @@ export class StationRenderPlan {
     for(const b of read.mixed?.stationGraph?.buildings??[]) {
       const d=profile.definitions.find(d=>d.reference.packId===b.definition.packId&&d.reference.contributionId===b.definition.contributionId&&d.reference.recipeId===b.definition.recipeId);
       const recipe=recipes.get(b.definition.recipeId);
-      if(!d||recipe?.handler!=='fixed-3d'||recipe.frames.length!==d.sizeX*d.sizeY*d.height||
-        recipe.frames.some(f=>f.status!=='invisible'&&(f.status!=='ready'||!f.masks?.[variantKey(variant)])))throw new Error('Station recipe unavailable: '+b.definition.recipeId);
+      const missing=!recipe&&!!catalog[missingArtRecipes]?.has(b.definition.recipeId);
+      const allowDiagnostic=b.definition.packId!==catalog.packId&&recipe?.status==='source-diagnostic';
+      if(!d||!missing&&(recipe?.handler!=='fixed-3d'||recipe.frames.length!==d.sizeX*d.sizeY*d.height||
+        recipe.frames.some(f=>f.status!=='invisible'&&!(allowDiagnostic&&f.status==='invalid-source-crop')&&(f.status!=='ready'||!f.masks?.[variantKey(variant)]))))throw new Error('Station recipe unavailable: '+b.definition.recipeId);
       this.tops.set(b.id,b.location.z+d.height);
       for(let x=0;x<d.sizeX;x++)for(let y=0;y<d.sizeY;y++)for(let z=0;z<d.height;z++) {
         const p={x:b.location.x+x,y:b.location.y+y,z:b.location.z+z},s=space.storage(p),index=s.v*space.horizontalSize+s.h;
@@ -33,15 +36,19 @@ export class StationRenderPlan {
         const column=this.columns.get(index)??{operations:[],bases:[]};this.columns.set(index,column);
         const target:StationTarget={kind:'station',id:b.id,position:p,definition:b.definition};
         if(z===0)column.bases.push(target);
-        const frames=recipe.frames.filter(f=>f.cell[0]===x&&f.cell[1]===y&&f.cell[2]===z);
+        if(missing){
+          const layer:Layer={entityId:b.id,recipeId:b.definition.recipeId,frame:{key:'placeholder',cell:[0,0,0],status:'invalid-source-crop',selector:{}},position:[p.x-space.centerX,p.y,p.z]};
+          this.layers.push(layer);column.operations.push({target,layer});continue;
+        }
+        const frames=recipe!.frames.filter(f=>f.cell[0]===x&&f.cell[1]===y&&f.cell[2]===z);
         if(frames.length!==1)throw new Error('Station cell unavailable');
-        for(const layer of instantiate({...recipe,frames:frames.map(f=>({...f,cell:[0,0,0]}))},b.id,[p.x-space.centerX,p.y,p.z])) {
+        for(const layer of instantiate({...recipe!,frames:frames.map(f=>({...f,cell:[0,0,0]}))},b.id,[p.x-space.centerX,p.y,p.z])) {
           this.layers.push(layer);column.operations.push({target,layer});
         }
       }
     }
     for(const platform of read.mixed?.stationGraph?.platforms??[])if(platform.kind==='wide') {
-      const definition={packId:read.requiredPacks[0].id,contributionId:`system:fat-${platform.direction/2%2}`,recipeId:`system:fat-${platform.direction/2%2}`},recipe=recipes.get(definition.recipeId);
+      const definition={packId:systemPackId,contributionId:`system:fat-${platform.direction/2%2}`,recipeId:`system:fat-${platform.direction/2%2}`},recipe=recipes.get(definition.recipeId);
       if(!recipe||recipe.frames.some(f=>f.status!=='ready'||!f.masks?.[variantKey(variant)]))throw new Error('Wide platform center recipe unavailable');
       const d=offset(platform.direction);this.tops.set(platform.id,platform.location.z);
       for(let i=0;i<platform.length;i++) {

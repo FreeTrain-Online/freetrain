@@ -1,13 +1,15 @@
 import type { DepartureBell, SoundEvent } from '../generated/contracts.ts';
 import { bundledBells } from './bundled-audio.ts';
-import { loadRenderCatalog, sha256 } from './content-recipes.ts';
+import { sha256 } from './content-recipes.ts';
+import { bundledCatalog } from './bundled-catalog.ts';
+import { catalogHasPack } from './catalog-index.ts';
 import { failureReason, MediaLoadError, missingAssets } from './missing-assets.ts';
 
 type Clip = { url: string; bytes: number; sha256: string; pluginId?: string };
-let bellCatalog: ReturnType<typeof loadRenderCatalog> | undefined;
+// Bells of every enabled pack (MelodySet adds 259): the composed catalog carries their recordings.
 async function departureClip(event: DepartureBell): Promise<Clip> {
-  const catalog = await (bellCatalog ??= loadRenderCatalog().catch(error => { bellCatalog = undefined; throw error; }));
-  if (event.bell.packId !== catalog.packId || event.bell.recipeId !== event.bell.contributionId) throw new Error('Unknown departure bell');
+  const catalog = await bundledCatalog();
+  if (!catalogHasPack(catalog, event.bell.packId) || event.bell.recipeId !== event.bell.contributionId) throw new Error('Unknown departure bell');
   const bell = bundledBells(catalog).find(b => b.id === event.bell.contributionId);
   if (!bell) throw new Error('Unknown departure bell');
   return { ...bell.media, pluginId: bell.pluginId };

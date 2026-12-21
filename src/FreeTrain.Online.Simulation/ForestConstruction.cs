@@ -9,7 +9,7 @@ public static class ForestConstruction
     {
         var world=before.Construction.World;var graph=world.City!;var terrain=world.Terrain;
         var d=graph.Profile.GroundDefinition(definition);var tree=terrain.Profile.Resolve(definition);
-        if(d.Handler!="forest" || graph.Profile.Bindings.Single(b=>b.Reference==definition).PlayerCannotBuild ||
+        if(d.Handler!="forest" || graph.Profile.Binding(definition).PlayerCannotBuild ||
             tree.TreeDensity<1 || tree.TreeSpriteCount<1 || end.Z!=anchor.Z || terrain.At(anchor).Relation!=GroundRelation.Ground)
             throw new ArgumentException("Invalid forest selection.");
         long sx=Math.Abs((long)end.X-anchor.X)+1,sy=Math.Abs((long)end.Y-anchor.Y)+1;

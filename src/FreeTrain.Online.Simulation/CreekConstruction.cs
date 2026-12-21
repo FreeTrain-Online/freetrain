@@ -12,7 +12,7 @@ public static class CreekConstruction
         var terrain = world.Terrain;
         var creek = graph.Profile.GroundDefinition(definition);
         if (creek.Handler != "creek" || creek.GridX != 1 || creek.GridY != 1 ||
-            graph.Profile.Bindings.Single(b => b.Reference == definition).PlayerCannotBuild ||
+            graph.Profile.Binding(definition).PlayerCannotBuild ||
             terrain.Profile.Resolve(definition).Kind != TerrainOccupantKind.Creek ||
             anchor.Z != end.Z || terrain.At(anchor).Relation != GroundRelation.Ground || !terrain.Space.ContainsVoxel(end))
             throw new ArgumentException("Invalid creek selection.");

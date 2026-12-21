@@ -7,10 +7,10 @@
  import {coordinateFields} from './lib/dev-mode.ts';
  import {primaryAction} from './lib/primary-action.ts';
  import {bundledCatalog} from './lib/bundled-catalog.ts';
- import {cityCatalogChoice,fixedCityDefinitions,fixedCityCatalog,fixedCityQuery,fixedCityFence,halfDiamondSvgPoints,resolveHalfPointerSelection,type CityPointerTarget} from './lib/fixed-city-edit.ts';
+ import {cityCatalogChoice,fixedCityDefinition,fixedCityCatalog,fixedCityQuery,fixedCityFence,halfDiamondSvgPoints,resolveHalfPointerSelection,type CityPointerTarget} from './lib/fixed-city-edit.ts';
  import {railwayReasons} from './lib/railway-edit.ts';
  import ObjectProvenance from './ObjectProvenance.svelte';
- import {catalogItems,signalDirections} from './lib/building-catalog.ts';
+ import {catalogItems,cityDesigns,signalDirections} from './lib/building-catalog.ts';
  import type {ShellModel,ShellState} from './lib/shell-model.ts';
  import type {CityHalfSelection,Position,FixedCityPreview} from './generated/contracts.ts';
  let {model,view,picked,onpreview,onpick,level=$bindable(1),heightCut,onreveal,oncatalog}:{model:ShellModel;view:ShellState;picked?:Position;onpreview:(p?:FixedCityPreview)=>void;onpick:()=>void;level?:number;heightCut:number;onreveal:()=>void;oncatalog:(category:import('./lib/building-catalog.ts').CatalogCategory)=>void}=$props();
@@ -21,7 +21,7 @@
  const items=$derived(catalog?fixedCityCatalog(catalog,view.locale):[]);
  const definitionId=$derived(view.catalogSelections.city);
  const selected=$derived(items.find(d=>d.reference.recipeId===definitionId));
- const designs=$derived(catalogItems('city',view.locale,catalog,{cityChoices:view.cityChoices}).find(i=>i.variants.some(v=>v.id===definitionId))?.variants.map(v=>v.id)??[]);
+ const designs=$derived(cityDesigns(catalogItems('city',view.locale,catalog,{cityChoices:view.cityChoices}).find(i=>i.variants.some(v=>v.id===definitionId)),definitionId));
  let x=$state(0),y=$state(0),autoLevel=$state(true),action=$state<'place'|'remove'>('place');
  const choice=$derived(cityCatalogChoice(definitionId,view.cityChoices));
  const floors=$derived(choice.height*4),side=$derived(choice.side),direction=$derived(choice.direction),color=$derived(choice.color);
@@ -88,7 +88,7 @@
    if(space.containsHorizontal(p)){const cell=space.storage(p);level=read.terrain.cells[cell.v*space.horizontalSize+cell.h].ground;}
   }
   const half=selected.kind==='half'?(resolvedHalf??{side,direction,color}):undefined;
-  const query=fixedCityQuery(read,{x,y,z:level},fixedCityDefinitions.find(d=>d.reference.recipeId===definitionId)!.reference,selected.kind==='half'&&action==='remove',selected.kind==='variable'?floors/4:undefined,half);
+  const query=fixedCityQuery(read,{x,y,z:level},fixedCityDefinition(definitionId)!.reference,selected.kind==='half'&&action==='remove',selected.kind==='variable'?floors/4:undefined,half);
   if(!query){status='missing';return;}
   fence=fixedCityFence(read);const id=version;request=new AbortController();status='checking';
   try{const p=await model.previewFixedCity(query,request.signal);if(id!==version||fence!==fixedCityFence(view.read)||blocked)return;result=p;status='ready';onpreview(p);if(place&&p.legal)await commit();}

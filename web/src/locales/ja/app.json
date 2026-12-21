@@ -1768,6 +1768,8 @@
   "catalogRandomDesign": "ランダム",
   "catalogRandomDesignHelp": "設置するたび、またはカードを選び直すたびに、番号付きのデザインから無作為に選びます。",
   "catalogDirection": "向き",
+  "catalogGenericColor": "色",
+  "catalogGenericFacing": "向き",
   "menuInstalledPlugins": "プラグイン一覧",
   "installedPluginsTitle": "インストールされているプラグイン",
   "pluginsSetsHeading": "コンテンツセット",

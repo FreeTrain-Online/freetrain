@@ -4,8 +4,8 @@ import {landPropertyArt,landPropertyRecipe} from './land-property-art.ts';
 import type {Definition,Position} from '../generated/contracts.ts';
 import type {ReadState} from './session-client.ts';
 import {WorldSpace,type Point} from './map-geometry.ts';
-import {instantiate,variableFrames,variantKey,type Layer,type RecipeOptions,type RenderCatalog,type Variant} from './content-recipes.ts';
-import {cityProfile} from './city-state.ts';
+import { instantiate, missingArtRecipes, variableFrames, variantKey, type Layer, type RecipeOptions, type RenderCatalog, type Variant } from './content-recipes.ts';
+import {cityProfile,cityStructure,cityStructureByRecipe} from './city-state.ts';
 import {constructionParts} from './construction-renderer.ts';
 import {fenceLayer} from './fence-edit.ts';
 export type CityTarget = {kind:'building';id:string;position:Position;definition:Definition} | {kind:'terrain';id:string;position:Position;surface:'ground'};
@@ -27,35 +27,42 @@ export class CityRenderPlan {
   constructor(read:ReadState,catalog:RenderCatalog,variant:Variant) {
     catalog=landPropertyArt(catalog);
     const space=this.space=new WorldSpace(read.map.width,read.map.height,read.map.levels),recipes=new Map(catalog.renderRecipes.map(r=>[r.id,r]));
-    const checked=(id:string)=>{
+    const placeholderLayer=(id:string,recipeId:string,p:Position):Layer=>({entityId:id,recipeId,frame:{key:'placeholder',cell:[0,0,0],status:'invalid-source-crop',selector:{}},position:[p.x-space.centerX,p.y,p.z]});
+    const checked=(id:string,packId?:string)=>{
       const r=recipes.get(id);
-      if(!r||!r.frames.length||r.frames.some(f=>f.status!=='invisible'&&(f.status!=='ready'||!f.masks?.[variantKey(variant)]||!catalog.masks[f.masks[variantKey(variant)]])))throw new Error('City recipe unavailable: '+id);
+      if(!r){
+        if(catalog[missingArtRecipes]?.has(id))return undefined;
+        throw new Error('City recipe unavailable: '+id);
+      }
+      const allowDiagnostic=!!packId&&packId!==catalog.packId&&r.status==='source-diagnostic';
+      if(!r.frames.length||r.frames.some(f=>f.status!=='invisible'&&!(allowDiagnostic&&f.status==='invalid-source-crop')&&(f.status!=='ready'||!f.masks?.[variantKey(variant)]||!catalog.masks[f.masks[variantKey(variant)]])))throw new Error('City recipe unavailable: '+id);
       return r;
     };
     for(const b of read.mixed?.city?.structures??[]) {
-      const d=cityProfile.structures.find(d=>d.reference.packId===b.definition.packId&&d.reference.contributionId===b.definition.contributionId&&d.reference.recipeId===b.definition.recipeId);
+      const d=cityStructure(b.definition);
       if(!d)throw new Error('Unknown city definition');
       if(d.kind==='half'){
         const p=b.location,s=space.storage(p),index=s.v*space.horizontalSize+s.h;
         this.halves.add(b.id);this.occupied.add(key(p));this.columnIndices.add(index);
         const target:CityTarget={kind:'building',id:b.id,position:p,definition:b.definition};
         const column=this.columns.get(index)??{operations:[] as CityOperation[],bases:[] as CityTarget[]};column.bases.push(target);this.columns.set(index,column);
-        const add=(recipe:ReturnType<typeof checked>,halfHeight?:number)=>{
+        const add=(recipe:NonNullable<ReturnType<typeof checked>>,halfHeight?:number)=>{
           for(const layer of instantiate(recipe,b.id,[p.x-space.centerX,p.y,p.z])){this.layers.push(layer);column.operations.push({target,layer,halfHeight});}
         };
-        add(checked('system:ground/spring'));
+        add(checked('system:ground/spring')!);
         // Source paints Back before Fore; recipe Side uses Fore=0, Back=1.
         for(const half of [...b.halves].sort((a,b)=>(a.side==='back'?0:1)-(b.side==='back'?0:1))){
-          const recipe=checked(half.definition.recipeId),height=cityProfile.structures.find(d=>d.reference.recipeId===half.definition.recipeId)!.minimumHeight;
+          const recipe=checked(half.definition.recipeId,half.definition.packId),height=cityStructureByRecipe(half.definition.recipeId)!.minimumHeight;
+          if(!recipe){const layer=placeholderLayer(b.id,half.definition.recipeId,p);this.layers.push(layer);column.operations.push({target,layer,halfHeight:height});continue;}
           const frames=recipe.frames.filter(f=>f.selector.direction===half.direction&&f.selector.side===(half.side==='fore'?0:1)&&f.selector.color===half.color);
           if(recipe.handler!=='half-voxel'||frames.length!==1)throw new Error('Half recipe unavailable');
           add({...recipe,handler:'fixed-3d',frames},height);
         }
         continue;
       }
-      const recipe=checked(b.definition.recipeId),constructing=b.construction.length>0;
-      if(recipe.handler!==(d.kind==='variable'?'variable-height':'fixed-3d'))throw new Error('City footprint recipe unavailable: '+b.definition.recipeId);
-      const expanded=d.kind==='variable'?variableFrames(recipe,b.height):recipe.frames;
+      const recipe=checked(b.definition.recipeId,b.definition.packId),constructing=b.construction.length>0;
+      if(recipe&&recipe.handler!==(d.kind==='variable'?'variable-height':'fixed-3d'))throw new Error('City footprint recipe unavailable: '+b.definition.recipeId);
+      const expanded=recipe?(d.kind==='variable'?variableFrames(recipe,b.height):recipe.frames):undefined;
       const construction=new Map(b.construction.map(c=>[key(c.offset),c.cell]));
       this.tops.set(b.id,b.location.z+b.height);this.colors.set(b.id,d.kind==='variable'?'#808080':d.kind==='stadium'?'#3373b3':'#b37333'); // StadiumStructure.hcColor (51,115,179)
       for(let x=0;x<d.sizeX;x++)for(let y=0;y<d.sizeY;y++)for(let z=0;z<b.height;z++) {
@@ -63,12 +70,15 @@ export class CityRenderPlan {
         this.occupied.add(key(p));this.columnIndices.add(index);
         const column=this.columns.get(index)??{operations:[],bases:[]};this.columns.set(index,column);
         const target:CityTarget={kind:'building',id:b.id,position:p,definition:b.definition};
-        const frames=expanded.filter(f=>f.cell[0]===x&&f.cell[1]===y&&f.cell[2]===z);
-        if(!frames.length)throw new Error('City cell unavailable: '+b.definition.recipeId);
-        const add=(r:typeof recipe)=>{for(const layer of instantiate(r,b.id,[p.x-space.centerX,p.y,p.z])){this.layers.push(layer);column.operations.push({target,layer});}};
+        const add=(r:NonNullable<typeof recipe>)=>{for(const layer of instantiate(r,b.id,[p.x-space.centerX,p.y,p.z])){this.layers.push(layer);column.operations.push({target,layer});}};
         if(constructing){
-          for(const part of constructionParts(x,y,d.sizeX,d.sizeY,p.z===read.terrain!.cells[index].ground,construction.get(key({x,y,z}))!))add(checked(`system:construction/${part}`));
+          for(const part of constructionParts(x,y,d.sizeX,d.sizeY,p.z===read.terrain!.cells[index].ground,construction.get(key({x,y,z}))!))add(checked(`system:construction/${part}`)!);
+        }else if(!recipe){
+          if(z===0)column.bases.push(target);
+          const layer=placeholderLayer(b.id,b.definition.recipeId,p);this.layers.push(layer);column.operations.push({target,layer});
         }else{
+          const frames=expanded!.filter(f=>f.cell[0]===x&&f.cell[1]===y&&f.cell[2]===z);
+          if(!frames.length)throw new Error('City cell unavailable: '+b.definition.recipeId);
           if(z===0)column.bases.push(target);
           add({...recipe,handler:'fixed-3d',frames:frames.map(f=>({...f,cell:[0,0,0]}))});
         }
@@ -85,25 +95,32 @@ export class CityRenderPlan {
       const column=this.columns.get(index)??{operations:[],bases:[]};this.columns.set(index,column);
       const options:RecipeOptions=d.handler==='rice'?{selectors:{x:Math.floor(ground.variant/3),y:ground.variant%3}}:
         d.handler==='vinyl'?{selectors:{index:ground.variant}}:{};
-      for(const layer of instantiate(checked(ground.definition.recipeId),ground.id,[p.x-space.centerX,p.y,p.z],options)){this.layers.push(layer);column.operations.push({target,layer});}
+      const recipe=checked(ground.definition.recipeId,ground.definition.packId);
+      if(!recipe){const layer=placeholderLayer(ground.id,ground.definition.recipeId,p);this.layers.push(layer);column.operations.push({target,layer});}
+      else for(const layer of instantiate(recipe,ground.id,[p.x-space.centerX,p.y,p.z],options)){this.layers.push(layer);column.operations.push({target,layer});}
     }
     for(const property of read.mixed?.city?.properties??[]){
       const p=property.location,hv=space.storage(p),index=hv.v*space.horizontalSize+hv.h;
       const target:CityTarget={kind:'terrain',id:property.id,position:p,surface:'ground'};
       this.columnIndices.add(index); // LandPropertyVoxel is a transparent LandVoxel too.
       const column=this.columns.get(index)??{operations:[],bases:[]};this.columns.set(index,column);
-      for(const layer of instantiate(checked(landPropertyRecipe),property.id,[p.x-space.centerX,p.y,p.z])){this.layers.push(layer);column.operations.push({target,layer});}
+      for(const layer of instantiate(checked(landPropertyRecipe)!,property.id,[p.x-space.centerX,p.y,p.z])){this.layers.push(layer);column.operations.push({target,layer});}
     }
     for(const fence of read.mixed?.city?.fences??[]){
       const p=fence.location,s=space.storage(p),index=s.v*space.horizontalSize+s.h;
       const id=`${fence.hostOwnerId}/${key(p)}/${fence.side}`;
       const target:FenceTarget={kind:'fence',id,hostOwnerId:fence.hostOwnerId,position:p,side:fence.side};
-      const recipe=checked(fence.definition.recipeId);
-      const layer=fenceLayer(recipe,id,p,space.centerX,fence.side);
-      if(recipe.handler!=='fence'||!layer)throw new Error('Fence recipe unavailable: '+recipe.id);
+      const recipe=checked(fence.definition.recipeId,fence.definition.packId);
       const column=this.fences.get(index)??[];
       this.fences.set(index,column);
-      column.push({target,layer});this.layers.push(layer);this.columnIndices.add(index);
+      if(!recipe){
+        const layer=placeholderLayer(id,fence.definition.recipeId,p);
+        column.push({target,layer});this.layers.push(layer);this.columnIndices.add(index);
+      }else{
+        const layer=fenceLayer(recipe,id,p,space.centerX,fence.side);
+        if(recipe.handler!=='fence'||!layer)throw new Error('Fence recipe unavailable: '+recipe.id);
+        column.push({target,layer});this.layers.push(layer);this.columnIndices.add(index);
+      }
     }
     for(const index of this.columnIndices){
       const column=this.columns.get(index),fences=this.fences.get(index);

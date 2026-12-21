@@ -26,7 +26,9 @@ public static class SignalRailwayConstruction
         var cells=ImmutableArray.CreateBuilder<NormalRailwayCell>();
         NormalRailwayPlan Topology(string? reason=null)=>new(world,p,p,removal,reason,cells.ToImmutable());
         RailwayConstructionPlan Reject(string reason)=>new(Topology(reason),reason);
-        if(direction is not (0 or 2 or 4 or 6)||type is not (ThreeAspect or Shunting))return Reject("invalidInput");
+        if (direction is not (0 or 2 or 4 or 6) || string.IsNullOrWhiteSpace(type) || type.Length > 512) return Reject("invalidInput");
+        if (!removal && !world.Profile.Bindings.Any(b => b.Handler == RailwayHandler.Signal && b.Reference.ContributionId == type))
+            return Reject(type is ThreeAspect or Shunting ? "unavailableRailBinding" : "invalidInput");
         if(!world.Terrain.Space.ContainsVoxel(p))return Reject("outside");
         var before=world.At(p);var rail=before?.Traffic?.Rail;
         if(before?.Traffic?.Car!=null)return Reject("carOccupied");

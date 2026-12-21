@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { messages, type Locale } from './lib/localization.ts';
-  import { loadRenderCatalog, sha256, type RenderCatalog } from './lib/content-recipes.ts';
+  import { sha256, type RenderCatalog } from './lib/content-recipes.ts';
+  import { bundledCatalog } from './lib/bundled-catalog.ts';
   import { bundledBells, bellCredit, type BundledBell } from './lib/bundled-audio.ts';
   import { contentText } from './lib/content-localization.ts';
   import { effectGain, loadSoundPreferences } from './lib/sound-effects.ts';
@@ -33,7 +34,7 @@
   function changed(){stopBell();selected=bell;onchange?.(bell);}
   function load() {
     failed = false;
-    loadRenderCatalog().then(value => {
+    bundledCatalog().then(value => {
       if (!active) return;
       catalog = value; bells = bundledBells(value); loaded = true;
       bell = selected ?? bells[0]?.id ?? '';

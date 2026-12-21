@@ -1,6 +1,9 @@
 import type {Definition,LandPreview,Position} from '../generated/contracts.ts';
 import {cityProfile} from './city-state.ts';
 import {instantiate,traversal,type Recipe,type RenderCatalog} from './content-recipes.ts';
+import {catalogContribution} from './catalog-index.ts';
+import {contentText} from './content-localization.ts';
+import {messages,type Locale} from './localization.ts';
 import type {Point} from './map-geometry.ts';
 
 const fencePrefix='{3C004934-9F91-46C1-C477-CA3AD090FC3A}-';
@@ -12,6 +15,20 @@ const names={
 } as const;
 export const fenceDefinitions=cityProfile.ground.filter(d=>d.handler==='fence');
 export const fenceName=(id:string)=>id.startsWith(fencePrefix)?names[id.slice(fencePrefix.length) as keyof typeof names]:'fenceRemoval';
+/** Localized display label for any fence definition (bundled or from an optional plugin set). */
+export function fenceLabel(id:string,locale:Locale,catalog?:RenderCatalog):string {
+ const bundledKey=id.startsWith(fencePrefix)?names[id.slice(fencePrefix.length) as keyof typeof names]:undefined;
+ if(bundledKey)return messages[locale][bundledKey];
+ const def=fenceDefinitions.find(d=>d.reference.recipeId===id);
+ if(def?.remover)return messages[locale].fenceRemoval;
+ const contrib=catalog&&catalogContribution(catalog,id);
+ if(contrib){
+  const name=contentText(catalog,contrib,'name',contrib.name??'',locale);
+  const group=contentText(catalog,contrib,'group',contrib.group??'',locale);
+  if(name||group)return name||group;
+ }
+ return id;
+}
 export const fenceSides=['signalNorth','signalEast','signalSouth','signalWest'] as const;
 export const findFence=(d:Definition|null|undefined)=>fenceDefinitions.find(f=>f.reference.packId===d?.packId&&
  f.reference.contributionId===d?.contributionId&&f.reference.recipeId===d?.recipeId);

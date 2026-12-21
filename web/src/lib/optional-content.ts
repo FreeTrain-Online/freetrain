@@ -7,6 +7,8 @@ export interface PluginCredit { button: string; title: string; text: string }
 export interface PluginPack {
   id: string; version: string; hash: string; catalogHash: string; catalogUrl: string;
   sourceRevision: string; profile: string;
+  /** A loader-prepared pack's browse document: what a browser needs without the full catalog. */
+  browseUrl?: string | null; browseHash?: string | null;
   credits: { defaultLocale: string; locales: Record<string,PluginCredit> };
   notices: { path: string; url: string; sha256: string }[];
 }
@@ -51,15 +53,22 @@ export async function loadEnabledContent(expectedHash: string, signal: AbortSign
         if(!c || !c.button?.trim() || !c.title?.trim() || !c.text?.trim()) throw new IncompatibleWorldError('Incomplete plugin credits');
       }
       packStage='catalog-fetch';
-      const catalogResponse=await fetch(pack.catalogUrl,{signal,credentials:'same-origin',cache:'no-store'});
+      // C1: a pack's browse document replaces its catalog (172 MB for AdditionalPluginSet); recipe
+      // shards load on first use and are validated then (pack-catalogs.ts).
+      const browse=!!pack.browseUrl;
+      if(browse&&(!pack.browseHash||!/^[0-9a-f]{64}$/.test(pack.browseHash)||!pack.browseUrl!.startsWith(pack.catalogUrl.slice(0,-'catalog.json'.length))||/[?#%\\]|(^|\/)\.\.?($|\/)/.test(pack.browseUrl!)))
+        throw new IncompatibleWorldError('Invalid enabled pack');
+      const catalogResponse=await fetch(browse?pack.browseUrl!:pack.catalogUrl,{signal,credentials:'same-origin',cache:'no-store'});
       if(!catalogResponse.ok) throw new Error('Enabled catalog unavailable');
       const bytes=new Uint8Array(await catalogResponse.arrayBuffer());
       packStage='catalog-hash';
-      if(await sha256(bytes)!==pack.catalogHash) throw new IncompatibleWorldError('Enabled catalog hash mismatch');
+      if(await sha256(bytes)!==(browse?pack.browseHash:pack.catalogHash)) throw new IncompatibleWorldError('Enabled catalog hash mismatch');
       packStage='catalog-parse';
       const catalog:RenderCatalog=JSON.parse(new TextDecoder().decode(bytes));
       packStage='catalog-validation';
-      validateCatalog(catalog,pack,content.packs.map(p=>p.catalogUrl.slice(0,-'catalog.json'.length)));
+      if(browse){
+        if(catalog.schemaVersion!==1||catalog.packId!==pack.id||catalog.version!==pack.version) throw new IncompatibleWorldError('Invalid enabled browse document');
+      }else validateCatalog(catalog,pack,content.packs.map(p=>p.catalogUrl.slice(0,-'catalog.json'.length)));
       packStage='notice-validation';
       for(const notice of pack.notices) if(!notice.url.startsWith(pack.catalogUrl.slice(0,-'catalog.json'.length)) || /[?#%\\]|(^|\/)\.\.?($|\/)/.test(notice.url)) {
         const plugin=catalog.plugins?.find(candidate=>notice.path.startsWith(`plugins/${candidate.id}/`));

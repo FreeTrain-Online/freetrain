@@ -14,8 +14,17 @@ const validatedHeat=new WeakSet<object>();
 export const cityProfile=profile;
 export const cityOwners=(c:City|undefined)=>c?[...c.properties,...c.structures,...c.ground,...c.fenceHosts]:[];
 export const cityTimers=(c:City|undefined):MixedAction[]=>c?[...c.structures.flatMap(s=>[...s.construction.map(v=>v.callback),s.subsidiary?.callback]),c.heatCallback,c.developmentCallback].filter((a):a is MixedAction=>!!a):[];
-const structureDefinition=(d:Definition)=>profile.structures.find(s=>same(s.reference,d));
-const groundDefinition=(d:Definition)=>profile.ground.find(s=>same(s.reference,d));
+// A composed profile binds tens of thousands of structures (GenericStructure children): index them.
+const definitionKey=(d:Definition)=>`${d.packId}\n${d.contributionId}\n${d.recipeId}`;
+const structuresByKey=new Map(profile.structures.map(s=>[definitionKey(s.reference),s]));
+const structuresByRecipe=new Map(profile.structures.map(s=>[s.reference.recipeId,s]));
+const groundByKey=new Map(profile.ground.map(s=>[definitionKey(s.reference),s]));
+/** The city structure an exact definition names. */
+export const cityStructure=(d:Definition)=>structuresByKey.get(definitionKey(d));
+/** The city structure whose recipe is <id> (recipe IDs are unique across the enabled packs). */
+export const cityStructureByRecipe=(id:string)=>structuresByRecipe.get(id);
+const structureDefinition=cityStructure;
+const groundDefinition=(d:Definition)=>groundByKey.get(definitionKey(d));
 // P8-17: the soccer stadium structure (its own special-structure tool).
 export const stadiumDefinition=(d:Definition)=>{const s=structureDefinition(d);return s?.kind==='stadium'?s:undefined;};
 const price=(d:NonNullable<ReturnType<typeof structureDefinition>>,height:number)=>BigInt(d.unitPrice)*BigInt(d.kind==='variable'?height:1);
