@@ -141,7 +141,7 @@ def build(scanner, tree, config, historical):
     old_manifests = [p for p in historical.entries if p.startswith('plugins/') and p.lower().endswith('/plugin.xml')]
     old_ids = {n.get('id') for p in old_manifests for n in scanner.manifest(historical.read(p))[0].findall('contribution')}
     direct_ids = {r['contributionId'] for r in pack['contributions'] if not r.get('generatedFrom')}
-    pack.update(schemaVersion=2, packId='exav-stable-bundled', sourceId=config['sourceId'],
+    pack.update(schemaVersion=2, packId='fto-bundled', sourceId=config['sourceId'],
                 baselineConfigSha256=scanner.digest((scanner.PARITY_ROOT / 'exav-baseline.json').read_bytes()),
                 generatorSources={path: scanner.digest((scanner.ROOT / path).read_bytes())
                                   for path in ('scripts/inventory-parity.py', 'scripts/parity_exav.py', 'scripts/parity_actions.py')},

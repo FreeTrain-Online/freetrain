@@ -2,7 +2,7 @@
   // P9-13: Game → About FreeTrain Online (ExAV Help → FreeTrain Ex Avについて, AboutDialog). ExAV showed about.html's
   // copyright lines, the file version, and DirectDraw's free video memory and display mode. A browser has no video
   // memory figure or surface allocation (P9-D006, MAN-M07), so About shows the build, protocol, save format and the
-  // world's and server's content identity instead, as selectable text (P9-13-A04/A05). About also carries the
+  // world's rules instead, as selectable text (P9-13-A04/A05). Plugin sets and their credits are in Installed plugins. About also carries the
   // readme's license preamble and LGPL notice (readme.txt / readme_ftexav.txt), with each copyright line once, and
   // opens Credits and License; the connect dialog shows it without a world's identity.
   import DecisionModal from './DecisionModal.svelte';
@@ -13,8 +13,7 @@
   let { locale, identity, onclose }: { locale: Locale; identity: AboutIdentity; onclose: () => void } = $props();
   const text = $derived(messages[locale]);
   const labels = $derived({ build: text.aboutBuild, protocol: text.aboutProtocol, saveFormat: text.aboutSaveFormat, worldRules: text.aboutWorldRules,
-    requiredContent: text.aboutRequiredContent, bundledContent: text.aboutBundledContent, optionalContent: text.aboutOptionalContent,
-    contentSet: text.aboutContentSet, none: text.aboutNone });
+    none: text.aboutNone });
   let nested = $state<'credits' | 'license'>();
   // about.html's layout: each line's icon to the left, the product in bold, the copyright and homepage right-aligned.
   const copyrights = $derived([

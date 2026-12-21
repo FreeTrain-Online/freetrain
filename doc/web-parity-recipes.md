@@ -68,7 +68,7 @@ entry; a combined atlas must not collapse its component credits.
 
 The old flat `media/<hash>` outputs are removed by generation inside the dedicated
 bundle root. Consumers use catalog URLs. The prepared output identity advances
-to **`exav-stable-bundled` v2, catalog schema 2**. The source-input index format
+to **`fto-bundled` v2, catalog schema 2**. The source-input index format
 remains schema/version 1. The live reference world's ruleset, asset-free content
 pack and Save 5 identity stay unchanged.
 

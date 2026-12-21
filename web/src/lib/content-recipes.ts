@@ -63,7 +63,7 @@ function safeMedia(media:Media) {
 }
 export function validateCatalog(c:RenderCatalog, enabled?:{id:string;version:string;catalogUrl:string}, mediaRoots?:string[]): RenderCatalog {
   if (c.schemaVersion!==2 || (enabled ? c.packId!==enabled.id || c.version!==enabled.version :
-      c.packId!=='exav-stable-bundled' || c.version!=='2' || c.source.revision!=='883cf7d81cf49db25ff38cd3a25d0f140afe31a0')) throw new Error('Unsupported render catalog');
+      c.packId!=='fto-bundled' || c.version!=='2' || c.source.revision!=='883cf7d81cf49db25ff38cd3a25d0f140afe31a0')) throw new Error('Unsupported render catalog');
   const ids=new Set<string>(),surfaceOwners=new Map<string,{pluginId:string;contributionId:string}>();
   for(const recipe of c.renderRecipes) {
     const owner={pluginId:recipe.pluginId,contributionId:recipe.id};

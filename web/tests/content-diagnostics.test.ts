@@ -91,18 +91,15 @@ Deno.test('a rejected save is explained from its head against the installed cont
   same((await readSaveIdentity(big))!.requiredPacks, current.requiredPacks, 'head only');
 });
 
-Deno.test('About shows build, protocol, save format and content identity, and never a VRAM figure (P9-D006)', () => {
-  const labels: AboutLabels = { build: 'Version', protocol: 'Protocol', saveFormat: 'Save format', worldRules: 'World rules', requiredContent: 'Requires',
-    bundledContent: 'Bundled', optionalContent: 'Optional', contentSet: 'Set', none: 'None' };
-  const identity = { app: 'FreeTrain Online', build: 'abc', protocol: 19, saveFormat: saveFormatVersion, ruleset: 'mixed-railway-1',
-    contentVersion: 'mixed-railway-content-1', requiredPacks: [bundledIdentity], packs: [] };
-  const lines = Object.fromEntries(aboutLines(identity, labels));
-  same([lines.Version, lines.Protocol, lines['Save format'], lines['World rules'], lines.Optional, lines.Set],
-    ['abc', '19', '16', 'mixed-railway-1 · mixed-railway-content-1', 'None', 'None'], 'identity lines');
-  if (!lines.Requires.includes(`${bundledIdentity.id} ${bundledIdentity.version}`) || !lines.Bundled.includes('ExAV 2.1.1.12 @ 883cf7d')) fail('content identity');
-  // The connect dialog has no world: only the build lines and the bundled content.
+Deno.test('About shows build, protocol, save format and world rules, and never a VRAM figure or plugin sets (P9-D006)', () => {
+  const labels: AboutLabels = { build: 'Version', protocol: 'Protocol', saveFormat: 'Save format', worldRules: 'World rules', none: 'None' };
+  const identity = { app: 'FreeTrain Online', build: 'abc', protocol: 19, saveFormat: saveFormatVersion, world: true, ruleset: 'mixed-railway-1',
+    contentVersion: 'mixed-railway-content-1' };
+  same(aboutLines(identity, labels), [['Version', 'abc'], ['Protocol', '19'], ['Save format', String(saveFormatVersion)],
+    ['World rules', 'mixed-railway-1 · mixed-railway-content-1']], 'identity lines');
+  // The connect dialog has no world: only the build lines.
   same(aboutLines({ app: 'FreeTrain Online', build: 'abc', protocol: 19, saveFormat: saveFormatVersion }, labels).map(([k]) => k),
-    ['Version', 'Protocol', 'Save format', 'Bundled'], 'connect dialog lines');
+    ['Version', 'Protocol', 'Save format'], 'connect dialog lines');
   const about = read('web/src/AboutDialog.svelte');
   if (/VRAM|deviceMemory|WEBGL_debug_renderer_info/.test(about)) fail('VRAM figure');
   same(saveFormatVersion, Number(read('src/FreeTrain.Online.Persistence/SaveCodec.cs').match(/public const int Version = (\d+);/)![1]), 'SaveCodec.Version');

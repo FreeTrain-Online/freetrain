@@ -1984,7 +1984,7 @@ DIAGNOSTICS_ADAPTATIONS = [
              'contact is text, as in the ListView. Every role can open it; it is page state and never pauses shared time.'},
     {'id': 'P9-13-A02', 'topic': 'Content sets',
      'source': 'One plugin directory; the list says nothing about which files or versions make up the installation.',
-     'port': 'The dialog first lists the content sets the server selected: the bundled set (exav-stable-bundled 2, ExAV 2.1.1.12 at the '
+     'port': 'The dialog first lists the content sets the server selected: the bundled set (fto-bundled 2, ExAV 2.1.1.12 at the '
              'pinned revision, its catalog hash and its four notices) and each enabled optional set (id, version, profile, source revision, '
              'catalog hash, notices). Base-only servers say so. The two owner-excluded ExAV plugins (the debug window and the A4 memorial BGM) '
              'are named below the list.'},

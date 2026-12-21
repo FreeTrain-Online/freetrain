@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "slice": "P8-13",
-  "packId": "exav-stable-bundled",
+  "packId": "fto-bundled",
   "sourceRevision": "883cf7d81cf49db25ff38cd3a25d0f140afe31a0",
   "sourceLocale": "ja",
   "notes": "Japanese shows the original text. English shows `text` only where the entry `original` still equals the prepared catalog field. Statuses: wording-reviewed (English reviewed here; presented by the owner slice), retained-source-name (both locales show the source text), not-presented (source Debug output or unreachable fallback; wording recorded for review only), delegated (shipped by another table), excluded-inert (source-only data).",

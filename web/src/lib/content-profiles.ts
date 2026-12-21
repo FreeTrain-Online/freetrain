@@ -4,7 +4,7 @@
  *   profile: the bundled profiles plus every enabled pack's fragment, or the bundled profiles alone)
  *   before the app mounts, and updated live when dev hot reload emits content-reloaded over SSE.
  * - In Deno unit tests: loaded synchronously from the gitignored prepared pack cache
- *   (.cache/prepared-content/exav-stable-bundled.latest.json) built by freetrain-plugins prepare.
+ *   (.cache/prepared-content/fto-bundled.latest.json) built by freetrain-plugins prepare.
  */
 import type { ContentBinding, Definition, RequiredPack } from '../generated/contracts.ts';
 
@@ -21,6 +21,9 @@ export interface BundledPackInfo {
   profilesHash?: string;
   sourceRevision: string;
   profile: string;
+  /** plugin-set.xml's localized credits and notices, as /api/content announces them (absent in Deno tests). */
+  credits?: { defaultLocale: string; locales: Record<string, { button: string; title: string; text: string }> };
+  notices?: { path: string; url: string; sha256: string }[];
 }
 
 export interface TerrainProfileData {
@@ -206,7 +209,7 @@ const reloadListeners = new Set<() => void>();
 const denoRuntime = (globalThis as { Deno?: { readTextFileSync?: (path: string | URL) => string } }).Deno;
 if (typeof denoRuntime?.readTextFileSync === 'function') {
   try {
-    const pointerUrl = new URL('../../../.cache/prepared-content/exav-stable-bundled.latest.json', import.meta.url);
+    const pointerUrl = new URL('../../../.cache/prepared-content/fto-bundled.latest.json', import.meta.url);
     const pointer = JSON.parse(denoRuntime.readTextFileSync(pointerUrl)) as CachePointer;
     const baseDir = new URL(`./${pointer.id}/${pointer.contentKey}/`, pointerUrl);
     pointer.cacheDirectory = baseDir.pathname.replace(/\/$/, '');

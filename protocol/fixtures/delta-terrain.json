@@ -25,7 +25,7 @@
   "contentVersion": "terrain-content-1",
   "requiredPacks": [
     {
-      "id": "exav-stable-bundled",
+      "id": "fto-bundled",
       "version": "2"
     }
   ],

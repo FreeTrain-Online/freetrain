@@ -45,7 +45,7 @@ public sealed class RailwayProfile
         if (fleetProfile != null && !terrain.Packs.OrderBy(p => p.Id).SequenceEqual(fleetProfile.Packs.OrderBy(p => p.Id)))
             throw new ArgumentException("Railway/fleet pack mismatch.");
         // The system pack owns the ground recipes. Not Packs[0]: packs sort by ID, and an optional
-        // pack (exav-additional-…) sorts before the bundled one (exav-stable-…).
+        // pack (exav-additional-…) sorts before the bundled one (fto-bundled).
         var pack = terrain.GroundRecipes[0].PackId;
         if (city != null && city.PropertyDefinition.PackId != pack) throw new ArgumentException("Railway/city system pack mismatch.");
         TrafficOwner = new(pack, "system:traffic", "geometry:traffic-components-1");

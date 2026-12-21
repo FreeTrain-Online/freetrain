@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packId": "exav-stable-bundled",
+  "packId": "fto-bundled",
   "revision": "883cf7d81cf49db25ff38cd3a25d0f140afe31a0",
   "metadataOnly": true,
   "status": "P0 source reconciliation; no runtime/content/save implementation",

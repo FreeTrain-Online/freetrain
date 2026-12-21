@@ -6,7 +6,7 @@ import type { Frame, RenderCatalog } from './content-recipes.ts';
 
 export const crossingId = art.frames[0].pictureId;
 export const isCrossing = (definition: Definition) =>
-  definition.packId === 'exav-stable-bundled' &&
+  definition.packId === 'fto-bundled' &&
   definition.contributionId === crossingId && definition.recipeId === crossingId;
 
 // The source alternates the two closed pictures every three game minutes.
@@ -17,7 +17,7 @@ export function crossingCatalog(catalog: RenderCatalog): RenderCatalog {
   const cached = catalogs.get(catalog);
   if (cached) return cached;
   const recipe = catalog.renderRecipes.find(r => r.id === crossingId);
-  if (catalog.packId !== 'exav-stable-bundled' ||
+  if (catalog.packId !== 'fto-bundled' ||
       catalog.source.revision !== art.sourceRevision || recipe?.handler !== 'metadata') return catalog;
 
   const frames = art.frames.map(({ rectangle: [x, y, width, height], anchor: [ax, ay], ...frame }): Frame =>

@@ -349,6 +349,7 @@ dotnet run --project src/FreeTrain.Online.Plugins.Cli -- color-diff base.png var
 dotnet run --project src/FreeTrain.Online.Plugins.Cli -- report plugins /path/to/my-plugin-set --format csv --output report.csv
 
 # Pre-build a prepared pack into a cache directory (for deployment or offline tests).
+# Several sets prepare in the given order; a later set may depend on an earlier one.
 dotnet run --project src/FreeTrain.Online.Plugins.Cli -- prepare /path/to/my-plugin-set --output .cache/prepared-content
 
 # Run a local server with the set enabled (add --watch-plugins for live reload on edits).

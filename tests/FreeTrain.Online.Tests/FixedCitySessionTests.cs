@@ -15,7 +15,7 @@ public class FixedCitySessionTests
     {
         var s=h.Snapshot();var b=s.Mixed?.City?.Structures.FirstOrDefault();
         return new(s.WorldEpoch,s.Mixed?.GeometryRevision??s.Terrain!.GeometryRevision,s.Tick,s.ContentVersion,remove?"remove":"place",
-            new(14,12,2),remove?null:new("exav-stable-bundled","{27D6D0C0-2B1A-4494-9257-14C208168075}","{27D6D0C0-2B1A-4494-9257-14C208168075}"),remove?b!.Id:0,remove?b!.Revision:0);
+            new(14,12,2),remove?null:new("fto-bundled","{27D6D0C0-2B1A-4494-9257-14C208168075}","{27D6D0C0-2B1A-4494-9257-14C208168075}"),remove?b!.Id:0,remove?b!.Revision:0);
     }
     [Fact]
     public async Task Completed_fixed_city_demolition_reviews_the_actual_charge_and_detaches_the_real_station_provider()

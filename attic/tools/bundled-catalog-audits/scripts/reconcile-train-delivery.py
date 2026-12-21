@@ -97,7 +97,7 @@ def reconcile(catalog, profile, stocks):
                                'tat-advanced': 'timetable', 'information-tracking': 'information', 'color-test': 'colors'})
     assert set(operation_groups) == {x['id'] for x in source['operations']}
     compositions = []
-    translations = read('content/localization/exav-stable-bundled/stock-en.json')['entries']
+    translations = read('content/localization/fto-bundled/stock-en.json')['entries']
     for stock in stocks:
         recipe = recipes[stock['id']]
         runtime = next(x for x in profile['trains'] if x['binding']['contributionId'] == stock['id'])

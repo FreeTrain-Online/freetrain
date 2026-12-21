@@ -15,7 +15,7 @@ writes the report, and P10-08 adds the server flow. Nothing calls the resolver y
 ```csharp
 LegacyWorldModel model = LegacyWorldMapper.Map(LegacyImport.Read(bytes, fileName));       // P10-03, P10-04
 var catalog = LegacyContributionCatalog.Create(
-    LegacyContributionCatalog.FromCatalog("exav-stable-bundled", bundledCatalogJson)
+    LegacyContributionCatalog.FromCatalog("fto-bundled", bundledCatalogJson)
         .Concat(enabledPacks.SelectMany(p => LegacyContributionCatalog.FromCatalog(p.Id, p.Catalog))));
 LegacyResolution resolution = LegacyContributionResolver.Resolve(model, catalog);
 resolution.Outcomes      // one per model.Contributions entry, in order: tier, target, type, pack

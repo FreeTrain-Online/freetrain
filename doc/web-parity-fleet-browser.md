@@ -29,7 +29,7 @@ source price-width restrictions.
 The generated [stock catalog](../web/src/generated/stock-catalog.json) preserves
 source fields separately from runtime fleet validation metadata. All 30 English
 company/type/name/author/description fields in
-[stock-en.json](../content/localization/exav-stable-bundled/stock-en.json) bind
+[stock-en.json](../content/localization/fto-bundled/stock-en.json) bind
 exact contribution/field/original text and prepared catalog hash. Changed
 originals use source wording; locale checks reject stale/missing review coverage.
 Japanese retains exact source text. New controls, diagnostics and units ship in

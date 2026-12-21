@@ -94,25 +94,15 @@ export const portIcon = '/ui/about-freetrain-ol.png';
 export const bundledIdentity: Pack = terrain.requiredPacks.find(p => p.id === manifests.packId) ?? terrain.requiredPacks[0];
 export interface AboutIdentity {
   app: string; build: string; protocol: number; saveFormat: number;
-  ruleset?: string; contentVersion?: string; requiredPacks?: readonly Pack[];
-  // Without packs (the connect dialog, before any world), About shows only the build and bundled content lines.
-  contentSet?: string; packs?: readonly Pick<PluginPack, 'id' | 'version'>[];
+  // The connect dialog has no world and shows only the build lines. Plugin sets are listed in Installed plugins.
+  world?: boolean; ruleset?: string; contentVersion?: string;
 }
-export interface AboutLabels { build: string; protocol: string; saveFormat: string; worldRules: string; requiredContent: string; bundledContent: string; optionalContent: string; contentSet: string; none: string }
-const packLine = (p: Pack) => `${p.id} ${p.version}`;
-/** About's identity lines: build, protocol, save format and catalog identity. */
+export interface AboutLabels { build: string; protocol: string; saveFormat: string; worldRules: string; none: string }
+/** About's identity lines: build, protocol, save format and, in a world, its rules. */
 export function aboutLines(identity: AboutIdentity, labels: AboutLabels): [string, string][] {
-  const bundled: [string, string] = [labels.bundledContent, `${packLine(bundledIdentity)} · ExAV ${manifests.engineVersion} @ ${manifests.sourceRevision.slice(0, 7)}`];
   const build: [string, string][] = [[labels.build, identity.build], [labels.protocol, String(identity.protocol)], [labels.saveFormat, String(identity.saveFormat)]];
-  if (!identity.packs) return [...build, bundled];
-  return [
-    ...build,
-    [labels.worldRules, identity.ruleset ? `${identity.ruleset} · ${identity.contentVersion}` : labels.none],
-    [labels.requiredContent, identity.requiredPacks?.length ? identity.requiredPacks.map(packLine).join(', ') : labels.none],
-    bundled,
-    [labels.optionalContent, identity.packs.length ? identity.packs.map(packLine).join(', ') : labels.none],
-    [labels.contentSet, identity.contentSet ?? labels.none],
-  ];
+  if (!identity.world) return build;
+  return [...build, [labels.worldRules, identity.ruleset ? `${identity.ruleset} · ${identity.contentVersion}` : labels.none]];
 }
 
 // ---- Save content diagnosis (MAN-A21, MAN-O10) --------------------------------------------------

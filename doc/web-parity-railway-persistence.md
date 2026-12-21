@@ -23,7 +23,7 @@ not original-runtime captures or railway gameplay acceptance.
 | Canonical save | **Save8**, [schema](../prototype/protocol/historical/save-v8/save-v8.schema.json) |
 | Wire | **protocol6**, [schema](../prototype/protocol/schema.json), generated TypeScript and C# DTOs |
 | Mixed ruleset/content | `mixed-railway-1` / `mixed-railway-content-1` |
-| Bundled pack | `exav-stable-bundled`, version `2`, exact catalog SHA-256 `d8a407b6dd1827ff4caa13e4c4d8bfcba629a4c453ef74ec871a12f9467c7d21` |
+| Bundled pack | `fto-bundled`, version `2`, exact catalog SHA-256 `d8a407b6dd1827ff4caa13e4c4d8bfcba629a4c453ef74ec871a12f9467c7d21` |
 
 The new mixed identity registers the reviewed 87 railway state bindings alongside
 terrain handlers. Catalog bytes, asset identity and the separate reference-loop

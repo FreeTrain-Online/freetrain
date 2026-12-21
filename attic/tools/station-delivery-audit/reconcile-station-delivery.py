@@ -137,7 +137,7 @@ def reconcile(catalog, profile, english, japanese):
         inputs=[p for p in ('doc/parity/station-review.json', 'doc/parity/station-localization-review.json',
                 'doc/parity/station-fixtures.json', 'web/src/generated/station-profile.json',
                 'web/src/locales/en/app.json', 'web/src/locales/ja/app.json',
-                'content/localization/exav-stable-bundled/source.json', 'content/bundled-v2/source-index.json')],
+                'content/localization/fto-bundled/source.json', 'content/bundled-v2/source-index.json')],
         bindings=bindings, contributions=contributions, geometryRecipes=geometry,
         operations=[dict(id=x['id'], requirements=x['requirements'], controls=x['controls'], binding=x['id']) for x in source['operations']],
         actions=[dict(id=x['sourceAction']['id'], binding=x['operation']) for x in source['actions']],

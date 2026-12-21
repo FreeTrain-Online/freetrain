@@ -11,7 +11,7 @@ namespace FreeTrain.Online.Tests;
 public partial class FleetMovementTests
 {
     static FleetColorTestRead ColorConfiguration(long revision=1,int template=1) => new(revision,
-        new("exav-stable-bundled",$"{{243D9F53-67FB-432E-B985-3B9B696D8CE0}}-{template}",$"{{243D9F53-67FB-432E-B985-3B9B696D8CE0}}-{template}"),
+        new("fto-bundled",$"{{243D9F53-67FB-432E-B985-3B9B696D8CE0}}-{template}",$"{{243D9F53-67FB-432E-B985-3B9B696D8CE0}}-{template}"),
         "#123456","#fedcba","#0080ff","#808080");
 
     [Fact]

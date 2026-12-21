@@ -14,7 +14,7 @@ web/src/lib/
   locale-matching.ts      # shared BCP 47 parent lookup
   content-localization.ts # prepared-manifest presentation lookup
 web/src/LanguageSelect.svelte
-content/localization/exav-stable-bundled/
+content/localization/fto-bundled/
   source.json             # historical source-text review ledger (not runtime translations)
 plugins/*/plugin.xml
   <localizations>         # reviewed plugin and contribution wording
@@ -201,7 +201,7 @@ proper nouns, and bankruptcy shows one notification per booking.
 
 ## P8-13 stock market text — 5 December 2026
 
-[`stock-market-en.json`](../content/localization/exav-stable-bundled/stock-market-en.json)
+[`stock-market-en.json`](../content/localization/fto-bundled/stock-market-en.json)
 classifies all 129 stock market names and messages. Each entry is bound to its
 source path, key, hash and exact text, and 127 of them to P8-01 review rows.
 Japanese shows the source text. English shows reviewed wording only while the

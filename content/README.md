@@ -9,7 +9,7 @@ compiler (`FreeTrain.Online.Plugins.Cli`) and the web client:
   overlays, cursors, platform/yard chips).
 - `core/stockmarket/` — built-in stock market configuration (`stockmarket.xml`,
   `typelist.xml`, `companies.xml`, `events.xml`).
-- `localization/exav-stable-bundled/` — reviewed localization overlays for
+- `localization/fto-bundled/` — reviewed localization overlays for
   bundled content, stock market, and stadium strings.
 
 Bundled plugins and their attribution live in [`../plugins/`](../plugins/).

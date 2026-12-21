@@ -159,7 +159,7 @@ test(`P7-22 ${style.name} ${locale} reviews, draws source pixels, inspects, reop
   await expect(page.getByTestId('road-selection')).toHaveText(t[style.name]);
   await expect(page.getByTestId('road-connections')).toHaveText(`${t.signalEast} · ${t.signalWest}`);
   await expect(page.getByTestId('road-style-metadata')).toHaveText(t.roadStreetShoulder.replace('{count}',String(style.lanes)));
-  await expect(page.getByTestId('railway-definition')).toHaveText(`exav-stable-bundled · ${style.id} · ${style.id}`);
+  await expect(page.getByTestId('railway-definition')).toHaveText(`fto-bundled · ${style.id} · ${style.id}`);
   await closePanel(page);
   await selectRoad();
   await field(page,t.roadAction).selectOption('remove');

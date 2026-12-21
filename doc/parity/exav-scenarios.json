@@ -1751,7 +1751,7 @@
   ],
   "capacityProfiles": {
     "status": "specified fixture recipes; not generated worlds, supported limits or measurements",
-    "pack": "exav-stable-bundled only; optional profiles await P0-08 and remain separate",
+    "pack": "fto-bundled only; optional profiles await P0-08 and remain separate",
     "profiles": [
       {
         "id": "EXAV-CITY-S",

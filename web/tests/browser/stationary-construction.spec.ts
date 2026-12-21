@@ -50,7 +50,7 @@ for(const ja of [false,true])test(`stationary source lifecycle, detached preview
  }finally{await peer.close();await replace(page,original);}
 });
 function gallery(saved:any){
- const packId='exav-stable-bundled';saved.ruleset='mixed-railway-1';saved.contentVersion='mixed-railway-content-1';saved.revision='1';
+ const packId='fto-bundled';saved.ruleset='mixed-railway-1';saved.contentVersion='mixed-railway-content-1';saved.revision='1';
  const entities:any[]=[],voxels:any[]=[];
  for(const [i,t] of types.entries()){
   const h=5+i%9*2,v=7+Math.floor(i/9)*4,anchor={x:h-Math.trunc(v/2)+20,y:h+Math.trunc((v+1)/2),z:1},id=String(i+1),definition={packId,contributionId:t.id,recipeId:t.id};

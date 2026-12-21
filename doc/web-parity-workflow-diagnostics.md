@@ -34,7 +34,7 @@ deno task check:generated                                          # web/src/gen
 **Installed plugins.** **Game → File → Installed plugins** opens a dialog. Every role can open it; it
 never pauses shared time and keeps nothing between visits.
 - **Content sets.** First the sets the server selected:
-  - the bundled set: `exav-stable-bundled 2`, ExAV 2.1.1.12 at the pinned revision, its catalog hash and its
+  - the bundled set: `fto-bundled 2`, ExAV 2.1.1.12 at the pinned revision, its catalog hash and its
     four notices (the two ExAV readmes, COPYING.txt and the contribution readme), each opening in a new tab;
   - each enabled optional set: id, version, profile, source revision, catalog hash and notices.
 

@@ -21,7 +21,7 @@ async function mountains(p:Page,points:number[][]){
  // A buried ordinary gap between two Mountain cells exercises underground cuts.
  if(points.length===2){const x=(points[0][0]+points[1][0])/2,y=(points[0][1]+points[1][1])/2,h=Math.floor((x-20+y)/2),v=y-x+20;grid[v*30+h]=4|(1<<6);}
  t.cells=grid.toString('base64');
- t.definitions=[{packId:'exav-stable-bundled',contributionId:'system:terrain/mountain',recipeId:'geometry:quarter-mountain-1'}];
+ t.definitions=[{packId:'fto-bundled',contributionId:'system:terrain/mountain',recipeId:'geometry:quarter-mountain-1'}];
  t.occupantCount=points.length;t.nextEntityId=String(points.length+1);const data=Buffer.alloc(points.length*43);
  for(let i=0;i<points.length;i++){
   const b=data.subarray(i*43,(i+1)*43);b.writeBigInt64LE(BigInt(i+1));b.writeInt32LE(points[i][0],18);b.writeInt32LE(points[i][1],22);b[26]=2;b[27]=1;b.writeUInt16LE(0x0123,37);b.writeUInt16LE(65535,40);
@@ -135,7 +135,7 @@ async function slopedRidge(p:Page,dimensions={h:30,v:42,z:12},portalX=30){
   const row=Buffer.alloc(43);row.writeBigInt64LE(BigInt(id++));row.writeInt32LE(x,18);row.writeInt32LE(y,22);row[26]=6;row.writeUInt16LE(x===portalX?0x4400:0x0044,37);row.writeUInt16LE(65535,40);rows.push(row);
  }
  t.cells=grid.toString('base64');t.occupants=Buffer.concat(rows).toString('base64');t.occupantCount=rows.length;t.nextEntityId=String(id);
- t.definitions=[{packId:'exav-stable-bundled',contributionId:'system:terrain/mountain',recipeId:'geometry:quarter-mountain-1'}];doc.spatial.nextEntityId=String(id);
+ t.definitions=[{packId:'fto-bundled',contributionId:'system:terrain/mountain',recipeId:'geometry:quarter-mountain-1'}];doc.spatial.nextEntityId=String(id);
  await replace(p,Buffer.from(JSON.stringify(doc)));
  const loaded=await state(p);await expect(p.locator('canvas')).toHaveAttribute('data-world-epoch',loaded.worldEpoch);await ready(p);
 }

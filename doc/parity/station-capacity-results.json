@@ -42,29 +42,29 @@
       "contentSha256": "2c0e68ac49484cc0918a94f0b53d2f82dbb8b5ac3fab4ccdf8b3c291841c1c79",
       "fixtureSha256": "66c55c2c4005c91a9303e8399f724a236dd00791993a8c350e62a01897637970",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}",
         "recipeId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}"
       },
       "stock": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "version": "2",
         "catalogHash": "2c0e68ac49484cc0918a94f0b53d2f82dbb8b5ac3fab4ccdf8b3c291841c1c79",
         "contributionId": "{F3604C61-D0D5-4c9c-ADD6-405610FA6250}"
       },
       "carRecipes": [
         {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}",
           "recipeId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}"
         },
         {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}",
           "recipeId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}"
         },
         {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}",
           "recipeId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}"
         }
@@ -157,29 +157,29 @@
       "contentSha256": "2c0e68ac49484cc0918a94f0b53d2f82dbb8b5ac3fab4ccdf8b3c291841c1c79",
       "fixtureSha256": "66c55c2c4005c91a9303e8399f724a236dd00791993a8c350e62a01897637970",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}",
         "recipeId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}"
       },
       "stock": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "version": "2",
         "catalogHash": "2c0e68ac49484cc0918a94f0b53d2f82dbb8b5ac3fab4ccdf8b3c291841c1c79",
         "contributionId": "{F3604C61-D0D5-4c9c-ADD6-405610FA6250}"
       },
       "carRecipes": [
         {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}",
           "recipeId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}"
         },
         {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}",
           "recipeId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}"
         },
         {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}",
           "recipeId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}"
         }
@@ -272,29 +272,29 @@
       "contentSha256": "2c0e68ac49484cc0918a94f0b53d2f82dbb8b5ac3fab4ccdf8b3c291841c1c79",
       "fixtureSha256": "66c55c2c4005c91a9303e8399f724a236dd00791993a8c350e62a01897637970",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}",
         "recipeId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}"
       },
       "stock": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "version": "2",
         "catalogHash": "2c0e68ac49484cc0918a94f0b53d2f82dbb8b5ac3fab4ccdf8b3c291841c1c79",
         "contributionId": "{F3604C61-D0D5-4c9c-ADD6-405610FA6250}"
       },
       "carRecipes": [
         {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}",
           "recipeId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}"
         },
         {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}",
           "recipeId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}"
         },
         {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}",
           "recipeId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}"
         }
@@ -387,29 +387,29 @@
       "contentSha256": "2c0e68ac49484cc0918a94f0b53d2f82dbb8b5ac3fab4ccdf8b3c291841c1c79",
       "fixtureSha256": "66c55c2c4005c91a9303e8399f724a236dd00791993a8c350e62a01897637970",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}",
         "recipeId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}"
       },
       "stock": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "version": "2",
         "catalogHash": "2c0e68ac49484cc0918a94f0b53d2f82dbb8b5ac3fab4ccdf8b3c291841c1c79",
         "contributionId": "{F3604C61-D0D5-4c9c-ADD6-405610FA6250}"
       },
       "carRecipes": [
         {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}",
           "recipeId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}"
         },
         {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}",
           "recipeId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}"
         },
         {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}",
           "recipeId": "{9EE438DE-B766-4b37-A474-9CE6EE73FE75}"
         }

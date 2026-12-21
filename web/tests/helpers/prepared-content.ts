@@ -16,7 +16,7 @@ interface CachePointer {
   preparedPackJsonPath: string;
 }
 
-const pointerPath = join(repoRoot, '.cache/prepared-content/exav-stable-bundled.latest.json');
+const pointerPath = join(repoRoot, '.cache/prepared-content/fto-bundled.latest.json');
 
 let cachedPointer: CachePointer | null = null;
 let cachedCatalog: RenderCatalog | null = null;

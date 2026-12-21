@@ -44,7 +44,7 @@ test('prepared bundled catalog and decoded source sheets ship separately from th
     expect(createHash('sha256').update(await image.body()).digest('hex')).toBe(rail[mode].sha256);
     expect(await page.evaluate(async url=>{const image=new Image();image.src=url;await image.decode();return [image.naturalWidth,image.naturalHeight];},rail[mode].url)).toEqual([rail.width,rail.height]);
   }
-  expect(before.requiredPacks.every((p:any)=>p.id!=='exav-stable-bundled')).toBeTruthy();
+  expect(before.requiredPacks.every((p:any)=>p.id!=='fto-bundled')).toBeTruthy();
   await assertExact(await bootstrap(page),before,"await bootstrap(page)");await expect(canvas).toHaveAttribute('data-instance','prepared-preserved');
 });
 

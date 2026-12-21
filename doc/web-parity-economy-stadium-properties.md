@@ -60,7 +60,7 @@ Peers receive the stadium row through the existing keyed `economy.stadiums` patc
 
 ## Text (ECON-T010)
 
-[`stadium-en.json`](../content/localization/exav-stable-bundled/stadium-en.json) binds
+[`stadium-en.json`](../content/localization/fto-bundled/stadium-en.json) binds
 the 40 presentation strings of P8-01's economy localization review to their
 presentation. [`scripts/check-stadium-localization.py`](../scripts/check-stadium-localization.py)
 checks the binding and, with `--source-root`, each literal on its pinned source line.

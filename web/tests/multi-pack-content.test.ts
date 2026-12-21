@@ -39,7 +39,7 @@ Deno.test('GenericStructure children expand from selector rows like the server p
 });
 
 const base: RenderCatalog = {
-  schemaVersion: 2, packId: 'exav-stable-bundled', version: '2', source: { revision: 'rev' }, renderRecipes: [], surfaceSets: {}, masks: {},
+  schemaVersion: 2, packId: 'fto-bundled', version: '2', source: { revision: 'rev' }, renderRecipes: [], surfaceSets: {}, masks: {},
   contributions: [{ id: 'bundled-shop', pluginId: 'bundled.plugin', type: 'commercial', sourcePath: 'x' }], plugins: [{ id: 'bundled.plugin', author: 'A' }],
 };
 function browse(shardUrl: string, shardHash: string): BrowseDocument {
@@ -54,7 +54,7 @@ function browse(shardUrl: string, shardHash: string): BrowseDocument {
 
 Deno.test('browse documents compose names, categories and localizations; children resolve through their parent', () => {
   const catalog = composeBrowse(base, [browse(`/api/content/${pack}/${key}/recipes/a.json`, 'd'.repeat(64))]);
-  assert(catalogHasPack(catalog, pack) && catalogHasPack(catalog, 'exav-stable-bundled') && !catalogHasPack(catalog, 'other'));
+  assert(catalogHasPack(catalog, pack) && catalogHasPack(catalog, 'fto-bundled') && !catalogHasPack(catalog, 'other'));
   assert(catalogContribution(catalog, '{GS}-1:0')?.id === '{GS}');
   assert(catalogContribution(catalog, 'bundled-shop')?.pluginId === 'bundled.plugin');
   assert(recipeOwner(catalog, '{GS}-0:1')?.pluginId === 'plugin.a' && recipeOwner(catalog, 'bundled-shop') === undefined);
@@ -79,7 +79,7 @@ Deno.test('recipe shards load once on first use; a failed shard leaves its recip
     // The same object while nothing new is needed, so renderer caches stay valid.
     assert(await withRecipes(loaded, ['{GS}-0:0', '{GS}-1:1']) === loaded && calls === 1);
     assert(referencedRecipes({ city: { structures: [{ definition: { packId: pack, contributionId: '{GS}-0:0', recipeId: '{GS}-0:0' } },
-      { definition: { packId: 'exav-stable-bundled', contributionId: 'x', recipeId: 'x' } }] } }, 'exav-stable-bundled').has('{GS}-0:0'));
+      { definition: { packId: 'fto-bundled', contributionId: 'x', recipeId: 'x' } }] } }, 'fto-bundled').has('{GS}-0:0'));
 
     fail = true;
     const other = composeBrowse(base, [browse(url, await sha256(bytes))]);

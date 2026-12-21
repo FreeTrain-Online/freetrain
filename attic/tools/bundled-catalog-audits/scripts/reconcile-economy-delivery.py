@@ -42,7 +42,7 @@ UI = 'web/src/'
 UT = 'web/tests/'
 BR = 'web/tests/browser/'
 DOC = 'doc/web-parity-economy-'
-CONTENT = 'content/localization/exav-stable-bundled/'
+CONTENT = 'content/localization/fto-bundled/'
 
 # Production consumers, focused .NET/client tests, browser witnesses and slice reports for
 # each P8-01 operation. Existence closes the binding. No live-file hashes are recorded, so

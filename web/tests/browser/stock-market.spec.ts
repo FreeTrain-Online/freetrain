@@ -22,7 +22,7 @@ const expected:{held:string;other:string;cash:string;closeMinute:number;nextOpen
  JSON.parse(readFileSync('tests/fixtures/stock-market-v16.json.expected.json','utf8'));
 // Names and messages as the reviewed catalog gives them (ECON-T007, ECON-D039).
 const catalog=bundledProfilesData().stockMarket;
-const overlay=JSON.parse(readFileSync('../content/localization/exav-stable-bundled/stock-market-en.json','utf8')).entries;
+const overlay=JSON.parse(readFileSync('../content/localization/fto-bundled/stock-market-en.json','utf8')).entries;
 const sourceName=(kind:'company'|'business',id:string)=>(kind==='company'?catalog.companies:catalog.businessTypes).find((x:{id:string})=>x.id===id).name.trim();
 const name=(kind:'company'|'business',id:string,l:'en'|'ja')=>l==='ja'?sourceName(kind,id):overlay[`${kind}/${id}/name`].text;
 const newsText=(n:News,l:'en'|'ja')=>n.lines.map(line=>{

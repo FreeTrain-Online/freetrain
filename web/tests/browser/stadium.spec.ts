@@ -60,7 +60,7 @@ test('P8-17 stadium: EN Owner builds with the stadium tool and pays at natural c
   // The Observer's own command is refused by the server.
   const query={expectedWorldEpoch:before.worldEpoch,expectedGeometryRevision:before.mixed.geometryRevision,expectedMinute:before.tick,
    expectedContentVersion:'mixed-railway-content-1',action:'place',position:{x:26,y:26,z:2},
-   definition:{packId:'exav-stable-bundled',contributionId:stadiumId,recipeId:stadiumId},ownerId:'0',expectedOwnerRevision:'0'};
+   definition:{packId:'fto-bundled',contributionId:stadiumId,recipeId:stadiumId},ownerId:'0',expectedOwnerRevision:'0'};
   expect((await observerSession.command({type:'command',requestId:'stadium-observer',expectedWorldEpoch:before.worldEpoch,payload:{kind:'editFixedCity',query,expectedCost:'0'}})).code).toBe('notAuthorized');
   await card.getByRole('button',{name:en.stadiumConfirm,exact:true}).click();
   await expect.poll(async()=>stadiums(await snapshot(operator)).map((b:{construction:unknown[]})=>b.construction.length).join()).toBe('120');

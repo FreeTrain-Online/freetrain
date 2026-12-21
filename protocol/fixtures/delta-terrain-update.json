@@ -23,7 +23,7 @@
   "contentVersion": "terrain-content-1",
   "requiredPacks": [
     {
-      "id": "exav-stable-bundled",
+      "id": "fto-bundled",
       "version": "2"
     }
   ],
@@ -32,7 +32,7 @@
       "id": "2",
       "revision": "1",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:terrain/mountain",
         "recipeId": "geometry:quarter-mountain-1"
       },
@@ -59,7 +59,7 @@
       "id": "7",
       "revision": "0",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "{25AA2C3E-2014-4134-A4FB-DAD90FDBC758}",
         "recipeId": "{25AA2C3E-2014-4134-A4FB-DAD90FDBC758}"
       },
@@ -99,7 +99,7 @@
         "nw": 4,
         "forest": {
           "definition": {
-            "packId": "exav-stable-bundled",
+            "packId": "fto-bundled",
             "contributionId": "{FBD0CD06-016A-4037-AB15-02040218CBAA}",
             "recipeId": "{FBD0CD06-016A-4037-AB15-02040218CBAA}"
           },

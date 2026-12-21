@@ -4,7 +4,7 @@
   "contentVersion": "mixed-railway-content-1",
   "requiredPacks": [
     {
-      "id": "exav-stable-bundled",
+      "id": "fto-bundled",
       "version": "2",
       "catalogHash": "9e85cf889fd8bd49c24c6173c971bf7fe935a5d3a36438f4e242e84bee3c35b9"
     }
@@ -666,7 +666,7 @@
         "id": "7",
         "revision": "0",
         "definition": {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "system:traffic",
           "recipeId": "geometry:traffic-components-1"
         },
@@ -693,7 +693,7 @@
         "id": "8",
         "revision": "0",
         "definition": {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "system:pier",
           "recipeId": "system:pier"
         },
@@ -720,7 +720,7 @@
         "id": "9",
         "revision": "0",
         "definition": {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "system:traffic",
           "recipeId": "geometry:traffic-components-1"
         },
@@ -747,7 +747,7 @@
         "id": "10",
         "revision": "0",
         "definition": {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "system:traffic",
           "recipeId": "geometry:traffic-components-1"
         },
@@ -788,22 +788,22 @@
     },
     "definitions": [
       {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "{28AF2E4F-AAF2-4007-84B8-5CCBD1DB10B0}",
         "recipeId": "{28AF2E4F-AAF2-4007-84B8-5CCBD1DB10B0}"
       },
       {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:terrain/mountain",
         "recipeId": "geometry:quarter-mountain-1"
       },
       {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "{FBD0CD06-016A-4037-AB15-02040218CBAA}",
         "recipeId": "{FBD0CD06-016A-4037-AB15-02040218CBAA}"
       },
       {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "{25AA2C3E-2014-4134-A4FB-DAD90FDBC758}",
         "recipeId": "{25AA2C3E-2014-4134-A4FB-DAD90FDBC758}"
       }
@@ -827,7 +827,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "system:pattern/1",
               "recipeId": "system:pattern/1"
             },
@@ -858,7 +858,7 @@
         "kind": "pier",
         "traffic": null,
         "definition": {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "system:pier",
           "recipeId": "system:pier"
         },
@@ -878,7 +878,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "{3E66FC7A-2B58-4182-8A8E-2D5A01BE78E5}",
               "recipeId": "{3E66FC7A-2B58-4182-8A8E-2D5A01BE78E5}"
             },
@@ -915,7 +915,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}",
               "recipeId": "{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}"
             },

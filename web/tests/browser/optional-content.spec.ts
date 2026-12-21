@@ -2,20 +2,31 @@ import { assertExact } from './assertions.ts';
 import { test, expect } from './fixtures.ts';
 import { openMenu } from './browser-helpers.ts';
 
+// Each set's credits open from its row in Help → Installed plugins.
+const openInstalledPlugins=async(page:import('@playwright/test').Page,name:string)=>{
+  await openMenu(page,'help');
+  await page.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]').click();
+  const dialog=page.getByRole('dialog',{name,exact:true});await expect(dialog).toBeVisible();return dialog;
+};
+
 test('server-selected source directories prepare at startup and expose separate localized credits',async({page})=>{
   await page.goto('/');
   await expect(page.getByTestId('connection')).toHaveText('Connected to game',{timeout:30000});
+  // The Game menu no longer carries a credits item per set.
   await openMenu(page,'help');
-  const one=page.getByRole('button',{name:'fixture-one credits',exact:true});
+  await expect(page.locator('#game-menu').getByRole('button',{name:'fixture-one credits',exact:true})).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  const plugins=await openInstalledPlugins(page,'Installed plugins');
+  const one=plugins.locator('[data-testid="content-set-optional"][data-pack="fixture-one"]').getByRole('button',{name:'fixture-one credits',exact:true});
   await expect(one).toBeVisible();
-  await expect(page.getByRole('button',{name:'fixture-two credits',exact:true})).toBeVisible();
+  await expect(plugins.locator('[data-testid="content-set-optional"][data-pack="fixture-two"]').getByRole('button',{name:'fixture-two credits',exact:true})).toBeVisible();
   await one.focus();await page.keyboard.press('Enter');
   const dialog=page.getByRole('dialog',{name:'Fixture credits'});
   await expect(dialog).toBeVisible();await expect(dialog).toContainText('Second paragraph.');
   await expect(dialog.getByRole('link',{name:'notice.txt'})).toHaveAttribute('href',/\/api\/content\/fixture-one\/[a-f0-9]{64}\/notices\/notice.txt/);
+  // Escape closes the credits and returns to the list.
   await page.keyboard.press('Escape');await expect(dialog).toBeHidden();
-  // 600 px (optional config): the narrow Menu launcher takes focus back.
-  await expect(page.getByRole('button',{name:'Menu ▾',exact:true})).toBeFocused();
+  await expect(plugins).toBeVisible();await expect(one).toBeFocused();
   const content=await (await page.request.get('/api/content')).json();
   expect(content.packs.map((p:{id:string})=>p.id)).toEqual(['fixture-one','fixture-two']);
   for(const pack of content.packs) expect((await page.request.get(pack.catalogUrl)).status()).toBe(200);
@@ -25,16 +36,16 @@ test('Japanese credits and narrow long-text dialog remain reachable with keyboar
   await page.addInitScript(()=>localStorage.setItem('freetrain-online.locale','ja'));
   await page.goto('/');
   await expect(page.getByTestId('connection')).toHaveText('ゲームに接続済み',{timeout:30000});
-  await openMenu(page,'help');
-  await page.getByRole('button',{name:'fixture-two 謝辞',exact:true}).click();
+  const plugins=await openInstalledPlugins(page,'インストールされているプラグイン');
+  await plugins.getByRole('button',{name:'fixture-two 謝辞',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'謝辞',exact:true});
   await expect(dialog).toContainText('検証用の画像。');
   await page.keyboard.press('Tab');await page.keyboard.press('Escape');await expect(dialog).toBeHidden();
 });
 
 // P9-13: with synthetic optional sets enabled, Installed plugins lists each set and its plugins from the verified
-// catalogs beside the bundled set, and About names them and the enabled content set.
-test('installed plugins and About name the enabled optional sets',async({page})=>{
+// catalogs beside the bundled set. About no longer names plugin sets.
+test('installed plugins names the enabled optional sets and About does not',async({page})=>{
   await page.goto('/');
   await expect(page.getByTestId('connection')).toHaveText('Connected to game',{timeout:30000});
   const content=await (await page.request.get('/api/content')).json();
@@ -58,8 +69,8 @@ test('installed plugins and About name the enabled optional sets',async({page})=
   await openMenu(page,'help');
   await page.locator('#game-menu button[data-menu-source~="menuItem_About"]').click();
   const about=page.getByRole('dialog',{name:'About FreeTrain Online',exact:true});
-  await expect(about.getByTestId('about-identity')).toContainText(content.setHash);
-  for(const pack of content.packs)await expect(about.getByTestId('about-identity')).toContainText(`${pack.id} ${pack.version}`);
+  await expect(about.getByTestId('about-identity')).not.toContainText(content.setHash);
+  for(const pack of content.packs)await expect(about.getByTestId('about-identity')).not.toContainText(pack.id);
   await page.keyboard.press('Escape');await expect(about).toBeHidden();
 });
 

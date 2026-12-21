@@ -43,7 +43,7 @@
   import { createBrowserAudio } from './lib/browser-audio.ts';
   import DecisionModal from './DecisionModal.svelte';
   import { activatePrimary } from './lib/primary-action.ts';
-  import { creditFor, type PluginPack } from './lib/optional-content.ts';
+  import type { PluginPack } from './lib/optional-content.ts';
   import AboutDialog from './AboutDialog.svelte';
   import ManualDialog from './ManualDialog.svelte';
   import { manualUrl } from './lib/manual-site.ts';
@@ -151,7 +151,7 @@
     else { soundStarted = false; audio.disable(); effectOutput.disable(); effects.reset(); }
   }
   let enabledContentHash = $state('');
-  let enabledPacks = $state<PluginPack[]>([]), optionalCredits = $state<PluginPack>();
+  let enabledPacks = $state<PluginPack[]>([]);
   const model = createShellModel(() => createRemoteSessionClient((event, epoch) => { void audio.event(event, epoch).then(() => { if (soundStarted && !audio.enabled) soundStarted = false; }); }, content => {
     enabledPacks = content.packs;
     enabledContentHash = content.setHash;
@@ -225,7 +225,7 @@
   // P9-13: Game → Installed plugins (PluginListDialog) or About (AboutDialog).
   let infoDialog = $state<'plugins' | 'about' | 'manual'>();
   let manualStart = $state('');
-  const dialogOpen = $derived(!!optionalCredits || !!infoDialog);
+  const dialogOpen = $derived(!!infoDialog);
   let renderState = $state<'loading' | 'ready' | 'failed'>('loading');
   let launcher: HTMLElement | undefined;
   let deploymentPicking=$state(false),deploymentPicked=$state<import('./generated/contracts.ts').Position>(),deploymentPreview=$state<import('./generated/contracts.ts').FleetDeploymentPreview>();
@@ -319,7 +319,7 @@
   $effect(() => { if (view.connection !== 'ready') { audio.cancel(); effects.reset(); } });
   // P9-09: one applied publication is one source turn for the repeatable effects (P9-09-A03).
   $effect(() => { const current = read; if (view.connection === 'ready') untrack(() => effects.observe(current)); });
-  $effect(() => { if (!live) { catalogOpen = false; panel = undefined; menu = undefined; mapSelection = undefined; navigation = undefined; optionalCredits = undefined; infoDialog = undefined; } });
+  $effect(() => { if (!live) { catalogOpen = false; panel = undefined; menu = undefined; mapSelection = undefined; navigation = undefined; infoDialog = undefined; } });
   $effect(() => {
     if (read) {
       if (previousEpoch && previousEpoch !== read.worldEpoch) { audio.cancel(); effects.reset(); if (panel === 'inspector') panel = undefined; menu = undefined; mapSelection = undefined; informationStationId=undefined; landProbe=undefined; informationTrainId=undefined; followingTrainId=undefined; colorDraft=undefined; developmentDraft=undefined; bankruptcyNotices=[]; loanNotices=[]; newsNotices=[]; sharesSelection=undefined; navigation = undefined; }
@@ -758,25 +758,19 @@
           {#if !group.hideHeading && (entry.groups.length > 1 || menuLauncher === gameLauncher)}<h3 id={`menu-group-${group.id}`}>{text[group.labelKey]}</h3>{:else}<span id={`menu-group-${group.id}`} hidden>{text[group.labelKey]}</span>{/if}
           {#each group.items.filter(menuVisible) as item (item.sources[0])}
             {#if item.separator}<hr/>{/if}
-            {#if item.target.kind === 'optional-credits'}
-              {#each enabledPacks as pack (pack.id)}
-                <button aria-haspopup="dialog" data-menu-source={item.sources.join(' ')} onclick={() => { map.resetInteraction(); closeMenu(); optionalCredits = pack; }}>{creditFor(pack,view.locale).button}</button>
-              {/each}
-            {:else}
-              {@const target = item.target}
-              <button data-menu-source={item.sources.join(' ')} disabled={menuDisabled(item)} aria-keyshortcuts={item.shortcut}
-                aria-haspopup={target.kind === 'plugins' || target.kind === 'about' ? 'dialog' : undefined}
-                aria-expanded={primaryMenuItem(item) && target.kind === 'panel' ? (target.panel === 'catalog' && reference ? catalogOpen && !panel : panel === target.panel) : undefined}
-                aria-controls={target.kind === 'panel' ? (target.panel === 'catalog' && reference ? 'building-catalog' : 'primary-panel') : undefined}
-                onclick={event => chooseMenu(item, event.currentTarget)}>
-                <span class="menu-label">{text[item.labelKey]}</span>
-                {#if item.icon}
-                  {@const banner = item.icon === 'securities'}
-                  <img class="menu-icon" class:menu-banner={banner} src={`/ui/menu-${item.icon}.png`} alt="" width={banner ? 64 : 24} height={banner ? 16 : 24}/>
-                {/if}
-                {#if item.shortcut}<kbd aria-hidden="true">{item.shortcut === 'Control+Q' ? 'Ctrl+Q' : 'Ctrl+M'}</kbd>{/if}
-              </button>
-            {/if}
+            {@const target = item.target}
+            <button data-menu-source={item.sources.join(' ')} disabled={menuDisabled(item)} aria-keyshortcuts={item.shortcut}
+              aria-haspopup={target.kind === 'plugins' || target.kind === 'about' ? 'dialog' : undefined}
+              aria-expanded={primaryMenuItem(item) && target.kind === 'panel' ? (target.panel === 'catalog' && reference ? catalogOpen && !panel : panel === target.panel) : undefined}
+              aria-controls={target.kind === 'panel' ? (target.panel === 'catalog' && reference ? 'building-catalog' : 'primary-panel') : undefined}
+              onclick={event => chooseMenu(item, event.currentTarget)}>
+              <span class="menu-label">{text[item.labelKey]}</span>
+              {#if item.icon}
+                {@const banner = item.icon === 'securities'}
+                <img class="menu-icon" class:menu-banner={banner} src={`/ui/menu-${item.icon}.png`} alt="" width={banner ? 64 : 24} height={banner ? 16 : 24}/>
+              {/if}
+              {#if item.shortcut}<kbd aria-hidden="true">{item.shortcut === 'Control+Q' ? 'Ctrl+Q' : 'Ctrl+M'}</kbd>{/if}
+            </button>
           {/each}
           </div>
           {/each}
@@ -952,18 +946,11 @@
     </DecisionModal>
   {/if}
   {#if !live}<SessionGate {model} {view} renderFailed={renderState === 'failed'} onleave={leaveNow} {scheme} onscheme={value => { scheme = value; }}/>{/if}
-  {#if live && optionalCredits}
-    <DecisionModal title={creditFor(optionalCredits,view.locale).title} oncancel={() => { optionalCredits = undefined; }}>
-      <p style="white-space:pre-wrap;overflow-wrap:anywhere">{creditFor(optionalCredits,view.locale).text}</p>
-      {#each optionalCredits.notices as notice}<p><a href={notice.url} target="_blank" rel="noopener noreferrer">{notice.path}</a></p>{/each}
-      {#snippet actions()}<button class="primary" onclick={() => { optionalCredits = undefined; }}>{text.closeDialog}</button>{/snippet}
-    </DecisionModal>
-  {/if}
   {#if errorReportOpen}<ErrorDetails report={errorReportText} {text} onclose={() => { errorReportOpen = undefined; const origin = errorReportOrigin; errorReportOrigin = undefined; if (origin?.isConnected) void tick().then(() => origin.focus({ preventScroll: true })); }}/>{/if}
   {#if live && infoDialog === 'plugins'}<InstalledContent locale={view.locale} packs={enabledPacks} onclose={() => { infoDialog = undefined; }}/>{/if}
   {#if live && infoDialog === 'manual'}<ManualDialog locale={view.locale} src={manualStart} onclose={() => { infoDialog = undefined; }}/>{/if}
   {#if live && infoDialog === 'about'}<AboutDialog locale={view.locale} onclose={() => { infoDialog = undefined; }} identity={{ app: appName, build: buildIdentity, protocol: protocolVersion, saveFormat: saveFormatVersion,
-    ruleset: read?.ruleset, contentVersion: read?.contentVersion, requiredPacks: read?.requiredPacks, contentSet: enabledContentHash || undefined, packs: enabledPacks }}/>{/if}
+    world: true, ruleset: read?.ruleset, contentVersion: read?.contentVersion }}/>{/if}
   {#if live}<p id="mutation-help" class="sr-only">{reference ? worldHint : text.observerHint}</p><p class="command-feedback sr-only" data-feedback={view.feedback} class:error={announcement?.kind === 'error'} data-error-cue={text.messageErrorPrefix} role="status" aria-live="polite" aria-atomic="true">{announcement ? announcement.text(text, view.locale) : view.feedback === 'waiting' ? text.waiting : ''}</p>
     <section class="bankruptcy-notices" aria-label={text.economyNotices} aria-live="polite" data-testid="bankruptcy-notices">
       {#each visibleBoxes(messageState) as box (box.id)}<p class="bankruptcy-notice message-box" role="alert" data-testid="message-box" data-source={box.source}><span class="message-icon" aria-hidden="true"></span><span><span class="sr-only">{text.messageErrorPrefix}</span>{box.text(text, view.locale)}</span>{#if box.details !== undefined}<button type="button" onclick={event => openErrorReport(event.currentTarget, { message: box.text(text, view.locale), details: box.details })}>{text.messageDetails}</button>{/if}<button type="button" aria-label={text.messageDismiss} onclick={() => { messageState = dismissMessage(messageState, box.id); }}>{text.messageOk}</button></p>{/each}

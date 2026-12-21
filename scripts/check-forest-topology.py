@@ -32,7 +32,7 @@ def check(path):
         binding=struct.unpack_from('<H',occupants,offset+40)[0];trees=occupants[offset+42]
         if binding!=65535:
             id=definitions[binding]['contributionId'];assert id in palette and id in species
-            assert definitions[binding]['packId']=='exav-stable-bundled'
+            assert definitions[binding]['packId']=='fto-bundled'
             density,sprites=species[id];assert 1<=trees<=2*density and cells[i]>=water
             assert struct.unpack_from('<q',occupants,offset+28)[0]==100
             assert not forest[i];forest[i]=1;counts[id]+=1;tree_count+=trees;last=-1

@@ -15,7 +15,7 @@ public sealed record PreparedPicture(string Id, bool HasPreparedVariants, JsonEl
 // declaration in this registry never authorizes an unimplemented game handler.
 public sealed class PreparedContentCatalog
 {
-    public const string BundledPackId = "exav-stable-bundled";
+    public const string BundledPackId = "fto-bundled";
     public const string SourceRevision = "883cf7d81cf49db25ff38cd3a25d0f140afe31a0";
     private readonly FrozenDictionary<string, PreparedDefinition> definitions;
     private readonly FrozenDictionary<string, PreparedPicture> pictures;

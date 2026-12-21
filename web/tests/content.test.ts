@@ -8,7 +8,7 @@ Deno.test('prepared bundled catalog has exact digest, content key, and plugin/co
   const bytes = bundledCatalogBytes();
   assert(await sha(bytes) === ptr.catalogHash && bundledCatalogHash() === ptr.catalogHash);
   const catalog = bundledCatalog() as Record<string, any>;
-  assert(catalog.packId === 'exav-stable-bundled' && catalog.version === '2');
+  assert(catalog.packId === 'fto-bundled' && catalog.version === '2');
   assert(catalog.contentKey === ptr.contentKey && /^[0-9a-f]{64}$/.test(ptr.contentKey));
   assert(catalog.plugins.length === 44, `expected 44 plugins, got ${catalog.plugins.length}`);
   assert(catalog.contributions.length === 457, `expected 457 contributions, got ${catalog.contributions.length}`);

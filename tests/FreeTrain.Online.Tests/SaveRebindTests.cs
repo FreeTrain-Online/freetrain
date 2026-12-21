@@ -83,8 +83,8 @@ public sealed class SaveRebindTests
         Assert.Equal(Save.Value, analysis.Rebound);
 
         var used = Encoding.UTF8.GetString(unused);
-        var at = used.IndexOf("\"packId\":\"exav-stable-bundled\",\"contributionId\":\"{", StringComparison.Ordinal);
-        used = used[..at] + "\"packId\":\"other-pack\"" + used[(at + "\"packId\":\"exav-stable-bundled\"".Length)..];
+        var at = used.IndexOf("\"packId\":\"fto-bundled\",\"contributionId\":\"{", StringComparison.Ordinal);
+        used = used[..at] + "\"packId\":\"other-pack\"" + used[(at + "\"packId\":\"fto-bundled\"".Length)..];
         var blocked = Analyse(Encoding.UTF8.GetBytes(used));
         Assert.Contains(blocked.Missing, m => m.PackId == "other-pack");
         Assert.False(blocked.Importable);

@@ -2,7 +2,7 @@ import { bundledCatalog, bundledProfilesData } from '../helpers/prepared-content
 // P9-13: content diagnostics, About and support. File → プラグイン一覧 (PluginListDialog) is Help → Installed plugins
 // (owner direction 9 December): the selected content sets with their identity, then every plugin with ExAV's columns and the source's
 // column-click sorting. Help → FreeTrain Ex Avについて (AboutDialog) is About FreeTrain Online: build, protocol, save
-// format and content identity instead of DirectDraw VRAM (P9-D006), with about.html's lineage. A rejected upload is
+// format and world rules instead of DirectDraw VRAM (P9-D006), with about.html's lineage. A rejected upload is
 // explained against the installed content before anything is replaced (MAN-A21/O10). EN desktop mouse/keyboard
 // Owner on the base-only server and a JA 430 px touch Observer; the save never changes.
 import { readFileSync } from 'node:fs';
@@ -34,9 +34,16 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   const plugins = page.getByRole('dialog', { name: en.installedPluginsTitle });
   await expect(plugins).toBeVisible();
   const bundled = plugins.getByTestId('content-set-bundled');
-  await expect(bundled).toContainText('exav-stable-bundled 2');
+  await expect(bundled).toContainText('fto-bundled 2');
   await expect(bundled).toContainText('ExAV 2.1.1.12 · 883cf7d81cf49db25ff38cd3a25d0f140afe31a0');
   await expect(bundled.getByRole('link')).toHaveCount(0);
+  // The bundled set's row opens its plugin-set.xml credits and notice; closing returns to the list.
+  await bundled.getByRole('button', { name: 'Bundled content credits', exact: true }).click();
+  const bundledCredits = page.getByRole('dialog', { name: 'FreeTrain ExAV 2.1.1.12 bundled plugin set', exact: true });
+  await expect(bundledCredits).toContainText('FreeTrain Online original additions');
+  await expect(bundledCredits.getByRole('link', { name: 'README.md', exact: true })).toHaveAttribute('href', /\/api\/content\/fto-bundled\/[0-9a-f]{64}\/notices\//);
+  await bundledCredits.getByRole('button', { name: en.closeDialog }).click();
+  await expect(bundledCredits).toBeHidden(); await expect(plugins).toBeVisible();
   await expect(plugins.getByTestId('content-base-only')).toHaveText(en.pluginsBaseOnly);
   const table = plugins.getByTestId('plugin-list');
   await expect(table.locator('tbody tr')).toHaveCount(catalog.plugins!.length);
@@ -48,7 +55,7 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   await expect(table.locator('thead th[data-column="title"]')).toHaveAttribute('aria-sort', 'ascending');
   const speed = table.locator('tr[data-plugin="SpeedLimit"]');
   await expect(speed.locator('[data-column="title"]')).toHaveText('Speed Limit Module');
-  await expect(speed.locator('[data-column="set"]')).toHaveText('exav-stable-bundled');
+  await expect(speed.locator('[data-column="set"]')).toHaveText('fto-bundled');
   await expect(speed.locator('[data-column="dependencies"]')).toHaveText('system');
   await expect(speed.locator('[data-column="version"]')).toBeEmpty();
   await expect(table.locator('tr[data-plugin="org.kohsuke.freetrain.road.dh"] [data-column="homepage"]')).toHaveText('通信圏外');
@@ -73,13 +80,9 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   await expect(line(en.aboutProtocol)).toHaveText('19');
   await expect(line(en.aboutSaveFormat)).toHaveText('15');
   await expect(line(en.aboutWorldRules)).toHaveText(`${s.ruleset} · ${s.contentVersion}`);
-  for (const pack of s.requiredPacks) await expect(line(en.aboutRequiredContent)).toContainText(`${pack.id} ${pack.version}`);
-  await expect(line(en.aboutBundledContent)).toContainText(`${bundledPack.id} ${bundledPack.version}`);
-  await expect(line(en.aboutOptionalContent)).toHaveText(en.aboutNone);
-  // Base-only servers still pin a content set: the empty selection's hash, as the bootstrap names it.
-  const content = await (await page.request.get('/api/content')).json();
-  expect(content.packs).toEqual([]);
-  await expect(line(en.aboutContentSet)).toHaveText(content.setHash);
+  // Plugin sets are listed in Installed plugins, not in About.
+  await expect(identity.locator('dt')).toHaveText([en.aboutBuild, en.aboutProtocol, en.aboutSaveFormat, en.aboutWorldRules]);
+  await expect(identity).not.toContainText(bundledPack.id);
   await expect(about).not.toContainText(/VRAM|video memory/i);
   const lineage = about.getByTestId('about-lineage');
   for (const [product, url] of [['FreeTrain', 'http://www.kohsuke.org/freetrain/'], ['FreeTrain Online', 'https://github.com/FreeTrain-Online/freetrain']]) {
@@ -176,7 +179,7 @@ test('P9-13 JA 430 px touch Observer: installed plugins and About in Japanese wi
     expect(await peer.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expect(plugins).toBeInViewport();
     await peer.screenshot({ path: evidence('content-diagnostics-ja-plugins.png') });
-    await plugins.getByRole('button', { name: ja.messageOk }).tap(); await expect(plugins).toBeHidden();
+    await plugins.getByRole('button', { name: ja.closeDialog }).tap(); await expect(plugins).toBeHidden();
 
     await openMenu(peer, 'help', true);
     await peer.locator('#game-menu button[data-menu-source~="menuItem_About"]').tap();
@@ -234,7 +237,7 @@ test('P10-10 EN: a missing forest picture draws red X placeholders, keeps the ma
   expect(new Set(listed.map(([, plugin]) => plugin))).toEqual(new Set(['org.kohsuke.freetrain.land.forest']));
   for (const row of await rows.all()) {
     await expect(row).toHaveAttribute('data-kind', 'picture'); await expect(row).toHaveAttribute('data-reason', 'unavailable');
-    await expect(row).toContainText(en.pluginsMissingPicture); await expect(row).toContainText('exav-stable-bundled');
+    await expect(row).toContainText(en.pluginsMissingPicture); await expect(row).toContainText('fto-bundled');
     await expect(row).toContainText(en.pluginsMissing_unavailable); await expect(row).toContainText(/\.bmp\.day\.[0-9a-f]{64}\.png/);
   }
   await page.screenshot({ path: evidence('missing-assets-en-plugins.png') });

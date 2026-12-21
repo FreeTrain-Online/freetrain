@@ -19,7 +19,7 @@
   "contentVersion": "mixed-railway-content-1",
   "requiredPacks": [
     {
-      "id": "exav-stable-bundled",
+      "id": "fto-bundled",
       "version": "2"
     }
   ],
@@ -28,7 +28,7 @@
       "id": "1",
       "revision": "0",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}",
         "recipeId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}"
       },
@@ -55,7 +55,7 @@
       "id": "3",
       "revision": "0",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:fat-0",
         "recipeId": "system:fat-0"
       },
@@ -106,7 +106,7 @@
       "id": "10",
       "revision": "0",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:traffic",
         "recipeId": "geometry:traffic-components-1"
       },
@@ -133,7 +133,7 @@
       "id": "11",
       "revision": "0",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:traffic",
         "recipeId": "geometry:traffic-components-1"
       },
@@ -160,7 +160,7 @@
       "id": "12",
       "revision": "0",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:traffic",
         "recipeId": "geometry:traffic-components-1"
       },
@@ -187,7 +187,7 @@
       "id": "13",
       "revision": "0",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:traffic",
         "recipeId": "geometry:traffic-components-1"
       },
@@ -214,7 +214,7 @@
       "id": "20",
       "revision": "0",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:traffic",
         "recipeId": "geometry:traffic-components-1"
       },
@@ -241,7 +241,7 @@
       "id": "21",
       "revision": "0",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:traffic",
         "recipeId": "geometry:traffic-components-1"
       },
@@ -268,7 +268,7 @@
       "id": "22",
       "revision": "0",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:traffic",
         "recipeId": "geometry:traffic-components-1"
       },
@@ -295,7 +295,7 @@
       "id": "23",
       "revision": "0",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:traffic",
         "recipeId": "geometry:traffic-components-1"
       },
@@ -322,7 +322,7 @@
       "id": "24",
       "revision": "0",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:traffic",
         "recipeId": "geometry:traffic-components-1"
       },
@@ -349,7 +349,7 @@
       "id": "25",
       "revision": "0",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:traffic",
         "recipeId": "geometry:traffic-components-1"
       },
@@ -376,7 +376,7 @@
       "id": "26",
       "revision": "0",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:traffic",
         "recipeId": "geometry:traffic-components-1"
       },
@@ -403,7 +403,7 @@
       "id": "27",
       "revision": "0",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:traffic",
         "recipeId": "geometry:traffic-components-1"
       },
@@ -430,7 +430,7 @@
       "id": "40",
       "revision": "0",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:traffic",
         "recipeId": "geometry:traffic-components-1"
       },
@@ -6629,7 +6629,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "system:pattern/10",
               "recipeId": "system:pattern/10"
             },
@@ -6643,7 +6643,7 @@
           "accessory": null,
           "car": null,
           "platform": {
-            "packId": "exav-stable-bundled",
+            "packId": "fto-bundled",
             "contributionId": "system:thin-0",
             "recipeId": "system:thin-0"
           }
@@ -6665,7 +6665,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "system:pattern/10",
               "recipeId": "system:pattern/10"
             },
@@ -6679,7 +6679,7 @@
           "accessory": null,
           "car": null,
           "platform": {
-            "packId": "exav-stable-bundled",
+            "packId": "fto-bundled",
             "contributionId": "system:thin-1",
             "recipeId": "system:thin-1"
           }
@@ -6701,7 +6701,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "system:pattern/10",
               "recipeId": "system:pattern/10"
             },
@@ -6715,7 +6715,7 @@
           "accessory": null,
           "car": null,
           "platform": {
-            "packId": "exav-stable-bundled",
+            "packId": "fto-bundled",
             "contributionId": "system:thin-1",
             "recipeId": "system:thin-1"
           }
@@ -6737,7 +6737,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "system:pattern/10",
               "recipeId": "system:pattern/10"
             },
@@ -6751,7 +6751,7 @@
           "accessory": null,
           "car": null,
           "platform": {
-            "packId": "exav-stable-bundled",
+            "packId": "fto-bundled",
             "contributionId": "system:thin-0",
             "recipeId": "system:thin-0"
           }
@@ -6773,7 +6773,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "system:pattern/10",
               "recipeId": "system:pattern/10"
             },
@@ -6787,7 +6787,7 @@
           "accessory": null,
           "car": null,
           "platform": {
-            "packId": "exav-stable-bundled",
+            "packId": "fto-bundled",
             "contributionId": "system:yard",
             "recipeId": "system:yard"
           }
@@ -6809,7 +6809,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "system:pattern/10",
               "recipeId": "system:pattern/10"
             },
@@ -6823,7 +6823,7 @@
           "accessory": null,
           "car": null,
           "platform": {
-            "packId": "exav-stable-bundled",
+            "packId": "fto-bundled",
             "contributionId": "system:yard",
             "recipeId": "system:yard"
           }
@@ -6845,7 +6845,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "system:pattern/10",
               "recipeId": "system:pattern/10"
             },
@@ -6859,7 +6859,7 @@
           "accessory": null,
           "car": null,
           "platform": {
-            "packId": "exav-stable-bundled",
+            "packId": "fto-bundled",
             "contributionId": "system:yard",
             "recipeId": "system:yard"
           }
@@ -6881,7 +6881,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "system:pattern/10",
               "recipeId": "system:pattern/10"
             },
@@ -6895,7 +6895,7 @@
           "accessory": null,
           "car": null,
           "platform": {
-            "packId": "exav-stable-bundled",
+            "packId": "fto-bundled",
             "contributionId": "system:yard",
             "recipeId": "system:yard"
           }
@@ -6917,7 +6917,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "system:pattern/10",
               "recipeId": "system:pattern/10"
             },
@@ -6931,7 +6931,7 @@
           "accessory": null,
           "car": null,
           "platform": {
-            "packId": "exav-stable-bundled",
+            "packId": "fto-bundled",
             "contributionId": "system:yard",
             "recipeId": "system:yard"
           }
@@ -6953,7 +6953,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "system:pattern/10",
               "recipeId": "system:pattern/10"
             },
@@ -6967,7 +6967,7 @@
           "accessory": null,
           "car": null,
           "platform": {
-            "packId": "exav-stable-bundled",
+            "packId": "fto-bundled",
             "contributionId": "system:yard",
             "recipeId": "system:yard"
           }
@@ -6989,7 +6989,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "system:pattern/10",
               "recipeId": "system:pattern/10"
             },
@@ -7003,7 +7003,7 @@
           "accessory": null,
           "car": null,
           "platform": {
-            "packId": "exav-stable-bundled",
+            "packId": "fto-bundled",
             "contributionId": "system:yard",
             "recipeId": "system:yard"
           }
@@ -7025,7 +7025,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "system:pattern/10",
               "recipeId": "system:pattern/10"
             },
@@ -7039,7 +7039,7 @@
           "accessory": null,
           "car": null,
           "platform": {
-            "packId": "exav-stable-bundled",
+            "packId": "fto-bundled",
             "contributionId": "system:yard",
             "recipeId": "system:yard"
           }
@@ -7061,7 +7061,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "system:pattern/10",
               "recipeId": "system:pattern/10"
             },
@@ -7130,7 +7130,7 @@
           "id": "1",
           "revision": "0",
           "definition": {
-            "packId": "exav-stable-bundled",
+            "packId": "fto-bundled",
             "contributionId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}",
             "recipeId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}"
           },
@@ -7200,7 +7200,7 @@
           "lane0": true,
           "lane1": false,
           "bell": {
-            "packId": "exav-stable-bundled",
+            "packId": "fto-bundled",
             "contributionId": "{9B087AEA-6E9C-48cd-A1F3-1B774500752E}",
             "recipeId": "{9B087AEA-6E9C-48cd-A1F3-1B774500752E}"
           },
@@ -7300,7 +7300,7 @@
           "lane0": true,
           "lane1": true,
           "bell": {
-            "packId": "exav-stable-bundled",
+            "packId": "fto-bundled",
             "contributionId": "{9B087AEA-6E9C-48cd-A1F3-1B774500752E}",
             "recipeId": "{9B087AEA-6E9C-48cd-A1F3-1B774500752E}"
           },

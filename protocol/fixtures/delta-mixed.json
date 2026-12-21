@@ -23,7 +23,7 @@
   "contentVersion": "mixed-railway-content-1",
   "requiredPacks": [
     {
-      "id": "exav-stable-bundled",
+      "id": "fto-bundled",
       "version": "2"
     }
   ],
@@ -32,7 +32,7 @@
       "id": "9",
       "revision": "1",
       "definition": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "system:traffic",
         "recipeId": "geometry:traffic-components-1"
       },
@@ -78,7 +78,7 @@
         "kind": "pier",
         "traffic": null,
         "definition": {
-          "packId": "exav-stable-bundled",
+          "packId": "fto-bundled",
           "contributionId": "system:pier",
           "recipeId": "system:pier"
         },
@@ -98,7 +98,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "{3E66FC7A-2B58-4182-8A8E-2D5A01BE78E5}",
               "recipeId": "{3E66FC7A-2B58-4182-8A8E-2D5A01BE78E5}"
             },
@@ -135,7 +135,7 @@
         "traffic": {
           "rail": {
             "definition": {
-              "packId": "exav-stable-bundled",
+              "packId": "fto-bundled",
               "contributionId": "{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}",
               "recipeId": "{5349DE2A-DF3E-49B4-87A0-973105B7E6A4}"
             },

@@ -356,7 +356,7 @@ ECON-D026's other clauses stand: completion-time booking of the price, protectio
 
 P8-19 applies ECON-D029/D031 to the property dialog and adds one meaning decision. The
 pinned review JSON is unchanged; the decisions live here, in the code comments and in
-[`stadium-en.json`](../content/localization/exav-stable-bundled/stadium-en.json).
+[`stadium-en.json`](../content/localization/fto-bundled/stadium-en.json).
 
 | Decision | Status | ExAV behavior | Port |
 | --- | --- | --- | --- |

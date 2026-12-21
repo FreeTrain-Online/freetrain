@@ -2,7 +2,7 @@ import type { RenderCatalog } from './content-recipes.ts';
 import { pluginText } from './plugin-localization.ts';
 import { catalogContribution, catalogPlugin } from './catalog-index.ts';
 
-export const bundledPackId = 'exav-stable-bundled';
+export const bundledPackId = 'fto-bundled';
 export interface ObjectOrigin {
   author?: string;
   plugin?: string;

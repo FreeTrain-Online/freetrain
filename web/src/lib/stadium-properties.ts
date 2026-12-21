@@ -1,6 +1,6 @@
 // Stable ExAV soccerStadium StadiumPropertyDialog, Game.createListItem and
 // OpponentTeam. Original authors, LGPL-2.1-or-later. P8-19.
-import overlay from '../../../content/localization/exav-stable-bundled/stadium-en.json' with {type:'json'};
+import overlay from '../../../content/localization/fto-bundled/stadium-en.json' with {type:'json'};
 import {gameDate} from './game-time.ts';
 import type {Locale} from './localization.ts';
 import type {ReadState} from './session-client.ts';

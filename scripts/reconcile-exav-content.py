@@ -139,7 +139,7 @@ def build(tree, config, rules, historical):
         normalizedBase64Sha256=inv.digest(payload(tree.read(resx)).encode()),
         historicalRevision=historical.revision, historicalEvidence='doc/parity/historical/content-rules.json#CONTENT-001',
         result='identical ImageStream payload and GIF bytes; historical pixel derivation reusable; project gap retained')
-    review.update(packId='exav-stable-bundled', sourceId=config['sourceId'],
+    review.update(packId='fto-bundled', sourceId=config['sourceId'],
                   source=dict(repository=config['repository'], revision=tree.revision,
                               subtree=config['subtree'], engineVersion=config['engineVersion']),
                   generatorSources={p: inv.digest((inv.ROOT / p).read_bytes()) for p in (

@@ -134,7 +134,7 @@ public sealed class PluginContentReportTests : IDisposable
         var (report, _) = PluginContentReport.BuildFromSets([Path.Combine(RepoRoot(), "plugins"), setDir],
             Path.Combine(RepoRoot(), "content", "core"));
 
-        Assert.Equal(["exav-stable-bundled", "report-set"], report.Packs.Select(p => p.Id));
+        Assert.Equal(["fto-bundled", "report-set"], report.Packs.Select(p => p.Id));
         var shop = Assert.Single(report.Entries, e => e.PackId == "report-set");
         // 300 per tile undercuts every bundled builder, so it leads the combined pool.
         Assert.Equal(("Shop, \"corner\"", 300L, PluginContentReport.StructuresPool, 1), (shop.Name, shop.PricePerTile, shop.Pool, shop.Rank!.Value));

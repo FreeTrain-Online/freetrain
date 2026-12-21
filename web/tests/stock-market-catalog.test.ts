@@ -12,7 +12,7 @@ async function preparedSection(){
 
 Deno.test('generated stock market names match the browser catalog in manifest load order',async()=>{
   const {market}=await preparedSection();
-  assertEquals(stockMarket.binding,{id:'exav-stable-bundled',version:'2'});
+  assertEquals(stockMarket.binding,{id:'fto-bundled',version:'2'});
   assertEquals(market.counts,{businessTypes:39,companies:71,events:9});
   assertEquals(stockMarket.businessTypes,market.businessTypes.map((t:{id:string;name:string})=>({id:t.id,name:t.name})));
   assertEquals(stockMarket.companies,market.companies.map((c:{id:string;name:string;type:string})=>({id:c.id,name:c.name,type:c.type})));

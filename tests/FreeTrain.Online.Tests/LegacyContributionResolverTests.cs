@@ -234,7 +234,7 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
         Assert.Equal(new LegacyGeneratedRecipe(2, 1), LegacyGeneratedRecipe.FromDeclaration(Declaration("spriteType", "colorVariation", "sprites", "height")));
         var error = Assert.Throws<InvalidDataException>(() => LegacyContributionCatalog.Create(
             BundledEntries().Append(new(LegacyContributionResolver.DefaultBellId, "trainDepartureBell", "pack"))));
-        Assert.Contains("exav-stable-bundled and pack", error.Message);
+        Assert.Contains("fto-bundled and pack", error.Message);
     }
 
     // ------------------------------------------------------------------ samples

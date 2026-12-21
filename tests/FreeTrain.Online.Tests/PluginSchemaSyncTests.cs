@@ -82,7 +82,7 @@ public sealed class PluginSchemaSyncTests
 
         // Bundled plugin-set.xml parses cleanly against the loader matching this schema
         var set = PluginXmlParser.ParsePluginSet(Path.Combine(RepoRoot(), "plugins"));
-        Assert.Equal("exav-stable-bundled", set.Id);
+        Assert.Equal("fto-bundled", set.Id);
         Assert.Equal("2", set.Version);
         Assert.NotEmpty(set.NoticePaths);
         Assert.True(set.Credits.Locales.ContainsKey(set.Credits.DefaultLocale));

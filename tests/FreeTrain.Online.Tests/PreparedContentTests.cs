@@ -22,7 +22,7 @@ public class PreparedContentTests
     public void Bundled_registry_preserves_exact_original_ids_and_is_not_a_playable_profile()
     {
         var catalog = PreparedContentCatalog.Bundled;
-        Assert.Equal("exav-stable-bundled", catalog.PackId);
+        Assert.Equal("fto-bundled", catalog.PackId);
         // 428 bundled ExAV definitions plus 29 FreeTrain Online road-car definitions.
         Assert.Equal(428 + 29, catalog.Definitions.Length); Assert.Equal(157 + 1, catalog.Pictures.Length);
         Assert.Equal(157 + 1, catalog.Pictures.Count(p => p.HasPreparedVariants));

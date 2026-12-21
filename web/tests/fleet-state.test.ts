@@ -22,7 +22,7 @@ Deno.test('recovery feedback distinguishes missing reciprocal rail, foreign and 
  const t=read.mixed!.fleet!.trains[0];t.state='emergencystopping';
  t.cars[0].state={kind:'inside',location:{x:24,y:20,z:2},heading:0,countdown:null};
  const v=read.mixed!.voxels[0];v.position={x:24,y:20,z:2};
- v.traffic!.rail={...v.traffic!.rail!,pattern:10,definition:{packId:'exav-stable-bundled',contributionId:'system:pattern/10',recipeId:'system:pattern/10'}};
+ v.traffic!.rail={...v.traffic!.rail!,pattern:10,definition:{packId:'fto-bundled',contributionId:'system:pattern/10',recipeId:'system:pattern/10'}};
  read.mixed!.voxels=[v];assert.equal(fleetRecoveryReason(read,t),'fleetMissingTrack');
  const next=structuredClone(v);next.position={x:24,y:19,z:2};read.mixed!.voxels.push(next);
  assert.equal(fleetRecoveryReason(read,t),'fleetOccupiedTrack'); // own car also blocks

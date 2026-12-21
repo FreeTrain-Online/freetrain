@@ -553,7 +553,7 @@ function gridFixture(catalog:RenderCatalog,pattern?:number):Snapshot {
  const request=JSON.parse(s.terrain.provenance.requestJson);request.Dimensions={H:3,V:5,Z:6};s.terrain.provenance.requestJson=JSON.stringify(request);
  s.mixed={geometryRevision:'0',nextEntityId:'1',voxels:[],slopes:[],accounts:{initialCash:s.cash,bankruptcyIncrement:'10000000000',transactions:[]}};
  const space=new WorldSpace(3,5,6),p=space.location({h:0,v:0,z:1}),id='1';
- const definition={packId:'exav-stable-bundled',contributionId:'{{98619BD4-46C3-4B90-1703d-kokakyo2}-E',recipeId:'{{98619BD4-46C3-4B90-1703d-kokakyo2}-E'};
+ const definition={packId:'fto-bundled',contributionId:'{{98619BD4-46C3-4B90-1703d-kokakyo2}-E',recipeId:'{{98619BD4-46C3-4B90-1703d-kokakyo2}-E'};
  s.entities.push({id,revision:'0',definition,anchor:p,footprint:[{offset:{x:0,y:0,z:0},transparent:true}],owned:true,silentlyReclaimable:false,value:'0'});
  s.mixed.nextEntityId='2';s.mixed.voxels.push({position:p,ownerId:id,kind:'stationary',traffic:null,definition,sprite:0,drawGroundBelow:true,drawGroundAbove:true,supportedOwnerId:null});
  if(pattern!==undefined) {

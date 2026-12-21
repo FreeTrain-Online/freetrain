@@ -294,7 +294,7 @@ export type FleetTab = 'purchase' | 'owned' | 'controllers';
 export type MenuTarget =
   | { kind: 'tool'; tool: Tool; entry?: ToolEntry }
   | { kind: 'panel'; panel: Panel; tab?: FleetTab }
-  | { kind: 'leave' } | { kind: 'download-map' } | { kind: 'optional-credits' }
+  | { kind: 'leave' } | { kind: 'download-map' }
   // P9-13: the installed content list and About, each a dialog.
   | { kind: 'plugins' } | { kind: 'about' };
 export type MenuShortcut = 'Control+Q' | 'Control+M';
@@ -410,9 +410,9 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     { sources: ['port:download-map'], labelKey: 'downloadMap', target: { kind: 'download-map' } },
     // Owner direction 9 December: Installed plugins moves from File to between Help and About.
     { sources: ['menuItem_listPlugins'], labelKey: 'menuInstalledPlugins', target: { kind: 'plugins' } },
-    // Credits and License open from About rather than from their own items.
+    // Credits and License open from About rather than from their own items. Each plugin set's
+    // credits open from its row in Installed plugins.
     { sources: ['menuItem_About'], labelKey: 'menuAbout', target: { kind: 'about' } },
-    { sources: ['port:optional-credits'], labelKey: 'credits', target: { kind: 'optional-credits' } },
   ] },
 ];
 // P9-03 (owner direction 7 December): the seven source menus under four launchers.

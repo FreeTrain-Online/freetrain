@@ -5,7 +5,7 @@ import {catalogHasPack} from './catalog-index.ts';
 import {bundledProfiles} from './content-profiles.ts';
 import {failureReason,missingAssets} from './missing-assets.ts';
 export const colorTestCarId='{6E5E12DD-69CB-4DF2-B4F0-2BCDA703CBB0}';
-export const defaultTrainColors:FleetColorTest={revision:'0',template:{packId:'exav-stable-bundled',contributionId:'{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1',recipeId:'{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1'},body:'#ff0000',line1:'#0000ff',line2:'#00ff00',line3:'#ffff00'};
+export const defaultTrainColors:FleetColorTest={revision:'0',template:{packId:'fto-bundled',contributionId:'{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1',recipeId:'{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1'},body:'#ff0000',line1:'#0000ff',line2:'#00ff00',line3:'#ffff00'};
 export const rgb=(hex:string)=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 export function nightColor(rgb:readonly number[]):number[]{
  const lights:Record<string,number[]>={'8,0,0':[255,8,8],'0,8,0':[252,243,148],'0,0,8':[255,227,99]};

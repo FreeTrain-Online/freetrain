@@ -226,7 +226,7 @@ for (const locale of ['en', 'ja'] as const) {
       await page.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]').click();
       const plugins = page.getByRole('dialog', { name: t.installedPluginsTitle });
       await check(page, plugins, locale, width, 'dialog-plugins', issues);
-      await plugins.getByRole('button', { name: t.messageOk }).click(); await expect(plugins).toBeHidden();
+      await plugins.getByRole('button', { name: t.closeDialog }).click(); await expect(plugins).toBeHidden();
       await closeMenus(page);
     }
     expect(issues).toEqual([]);

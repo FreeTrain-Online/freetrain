@@ -4,7 +4,7 @@ import {snapshotRead} from '../src/lib/live-mixed-state.ts';
 import {validSnapshot} from '../src/lib/world-identity.ts';
 import {gameDay,gameScore,investedLevel,nameBasis,opponentCount,opponentName,publishedStadium,recentGames,renameCommand,sameBasis,
  seasonRecord,stadiumNameValue,upcomingGames} from '../src/lib/stadium-properties.ts';
-import overlay from '../../content/localization/exav-stable-bundled/stadium-en.json' with {type:'json'};
+import overlay from '../../content/localization/fto-bundled/stadium-en.json' with {type:'json'};
 import en from '../src/locales/en/app.json' with {type:'json'};
 import ja from '../src/locales/ja/app.json' with {type:'json'};
 import type {Snapshot} from '../src/generated/contracts.ts';

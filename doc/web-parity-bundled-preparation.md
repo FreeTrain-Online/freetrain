@@ -33,7 +33,7 @@ gameplay handlers. No optional content repository is read.
 | Retained native resources, including three MIDI files | 25 |
 | Preserved distribution notices | 4 |
 
-The prepared pack is **`exav-stable-bundled` v1**. Its byte-exact catalog SHA-256
+The prepared pack is **`fto-bundled` v1**. Its byte-exact catalog SHA-256
 is `0a4c25b580db697bcac491fc3999c476ff8e9d8100da2a8e30ce117f769f6df6`;
 the source index SHA-256 is
 `583c8159ebd299a2ffa5117a073d6c6daf2edff94f9ccf44608028f03cbd48e1`.

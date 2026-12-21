@@ -10,7 +10,7 @@ const catalog=bundledCatalog() as RenderCatalog;
 const geometryFixtures=JSON.parse(await Deno.readTextFile(new URL('../../doc/parity/railway-fixtures.json',import.meta.url)));
 const original=JSON.parse(await Deno.readTextFile(new URL('../../protocol/fixtures/snapshot-mixed.json',import.meta.url))) as Snapshot;
 const day:Variant={season:'spring',night:false},view={x:0,y:0,zoom:1};
-const definition=(id:string,recipeId=id)=>({packId:'exav-stable-bundled',contributionId:id,recipeId});
+const definition=(id:string,recipeId=id)=>({packId:'fto-bundled',contributionId:id,recipeId});
 function flat(w=3,h=5,ground=1):Snapshot {
  const s=structuredClone(original);s.map={width:w,height:h,levels:6,coordinateSystem:'hv'};s.revision='0';s.cash='15000000000';s.entities=[];
  s.terrain={...s.terrain!,geometryRevision:'0',nextEntityId:'1',waterLevel:0,occupants:[],cells:Array.from({length:w*h},()=>({ground,surface:'cut'}))};

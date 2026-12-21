@@ -47,7 +47,7 @@
 </script>
 <section class="train-color-controls" aria-label={text.trainColors}>
  <h3>{text.trainColors}</h3><p class="hint">{text.trainColorsHelp}</p>
- <label class="field">{text.trainColorTemplate}<select aria-label={text.trainColorTemplate} value={configuration.template.contributionId} onchange={e=>{const id=e.currentTarget.value;const packId=templates.find(t=>t.id===id)?.packId??'exav-stable-bundled';change({template:{packId,contributionId:id,recipeId:id}});}}>
+ <label class="field">{text.trainColorTemplate}<select aria-label={text.trainColorTemplate} value={configuration.template.contributionId} onchange={e=>{const id=e.currentTarget.value;const packId=templates.find(t=>t.id===id)?.packId??'fto-bundled';change({template:{packId,contributionId:id,recipeId:id}});}}>
   {#each templates as t}<option value={t.id}>{t[view.locale]}</option>{/each}
  </select></label>
  <div class="train-color-inputs">{#each fields as field}<label class="field">{text[fieldLabels[field]]}<input type="color" value={configuration[field]} oninput={e=>change({[field]:e.currentTarget.value})}/></label>{/each}</div>

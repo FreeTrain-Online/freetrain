@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """P8-19 checks for the soccer stadium's EN/JA text.
 
-Binds content/localization/exav-stable-bundled/stadium-en.json to the 40
+Binds content/localization/fto-bundled/stadium-en.json to the 40
 presentation-classified stadium strings of P8-01's economy localization review
 (OpponentTeam names, StadiumPropertyDialog labels, the ContributionImpl tool name and
 description), and every non-opponent entry to its key in web/src/locales/{en,ja}/app.json:
@@ -21,7 +21,7 @@ import sys
 import unicodedata
 
 ROOT = Path(__file__).resolve().parents[1]
-OVERLAY = ROOT / 'content/localization/exav-stable-bundled/stadium-en.json'
+OVERLAY = ROOT / 'content/localization/fto-bundled/stadium-en.json'
 REVIEW = ROOT / 'doc/parity/economy-localization-review.json'
 LOCALES = {l: ROOT / f'web/src/locales/{l}/app.json' for l in ('en', 'ja')}
 PLUGIN = 'trunk/plugins/org.kohsuke.freetrain.soccerStadium/'
@@ -61,7 +61,7 @@ def check(source_root=None, overlay=None, locales=None, historical=None):
     overlay = overlay or json.loads(OVERLAY.read_text())
     locales = locales or {l: json.loads(p.read_text()) for l, p in LOCALES.items()}
     review = json.loads(REVIEW.read_text())
-    require(overlay['schemaVersion'] == 1 and overlay['slice'] == 'P8-19' and overlay['packId'] == 'exav-stable-bundled' and
+    require(overlay['schemaVersion'] == 1 and overlay['slice'] == 'P8-19' and overlay['packId'] == 'fto-bundled' and
             overlay['sourceRevision'] == review['authority']['revision'] and overlay['sourceLocale'] == 'ja', 'Overlay identity')
     require([d['id'] for d in overlay['meaningDecisions']] == ['ECON-T010'] and
             all(d['owner'] and d['decision'] for d in overlay['meaningDecisions']), 'Meaning decision drift')

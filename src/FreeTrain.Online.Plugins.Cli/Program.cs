@@ -101,7 +101,7 @@ public static class Program
 
     private static int RunPrepare(string[] args, TextWriter stdout, TextWriter stderr)
     {
-        string? setDir = null;
+        var setDirs = new List<string>();
         string? outputDir = null;
         string? coreDir = null;
         string? readOnlyCache = null;
@@ -110,23 +110,28 @@ public static class Program
             if (args[i] == "--output" && i + 1 < args.Length) outputDir = args[++i];
             else if (args[i] == "--core-dir" && i + 1 < args.Length) coreDir = args[++i];
             else if (args[i] == "--readonly-cache" && i + 1 < args.Length) readOnlyCache = args[++i];
-            else if (setDir == null) setDir = args[i];
-            else throw new ArgumentException($"Unexpected argument '{args[i]}'.");
+            else if (args[i].StartsWith("--", StringComparison.Ordinal)) throw new ArgumentException($"Unknown or incomplete option '{args[i]}'.");
+            else setDirs.Add(args[i]);
         }
-        if (setDir == null || outputDir == null)
+        if (setDirs.Count == 0 || outputDir == null)
         {
-            stderr.WriteLine("Usage: freetrain-plugins prepare <plugin-set-dir> --output <cache-dir> [--core-dir <dir>] [--readonly-cache <dir>]");
+            stderr.WriteLine("Usage: freetrain-plugins prepare <plugin-set-dir> [<plugin-set-dir>...] --output <cache-dir> [--core-dir <dir>] [--readonly-cache <dir>]");
             return 2;
         }
 
-        // Like server startup, an optional set prepares against the bundled pack it may reference.
-        IReadOnlyList<PreparedPackSummary>? references = null;
-        if (PluginXmlParser.ParsePluginSet(setDir).Id != PreparedContentCatalog.BundledPackId)
-            references = [PluginPackCompiler.PrepareSet(PluginPackCompiler.LocateBundledPluginsDirectory(), outputDir, coreDir, readOnlyCache)];
-        var summary = PluginPackCompiler.PrepareSet(setDir, outputDir, coreDir, readOnlyCache, references);
-        foreach (var w in summary.Warnings)
-            stdout.WriteLine(w);
-        stdout.WriteLine($"Prepared {summary.Id} v{summary.Version} (key={summary.ContentKey}) -> {summary.CacheDirectory}");
+        // Like server startup, optional sets prepare in the given order against the bundled pack and
+        // every set prepared before them, so a set may depend on an earlier one.
+        List<PreparedPackSummary>? references = null;
+        foreach (var setDir in setDirs)
+        {
+            if (references == null && PluginXmlParser.ParsePluginSet(setDir).Id != PreparedContentCatalog.BundledPackId)
+                references = [PluginPackCompiler.PrepareSet(PluginPackCompiler.LocateBundledPluginsDirectory(), outputDir, coreDir, readOnlyCache)];
+            var summary = PluginPackCompiler.PrepareSet(setDir, outputDir, coreDir, readOnlyCache, references);
+            foreach (var w in summary.Warnings)
+                stdout.WriteLine(w);
+            stdout.WriteLine($"Prepared {summary.Id} v{summary.Version} (key={summary.ContentKey}) -> {summary.CacheDirectory}");
+            references?.Add(summary);
+        }
         return 0;
     }
 
@@ -335,8 +340,8 @@ public static class Program
         stdout.WriteLine("Commands:");
         stdout.WriteLine("  check <set-dir>... [--core-dir <dir>] [--gallery <out-dir>]");
         stdout.WriteLine("      Validate plugin set(s) without starting a server (optionally emit contact sheets)");
-        stdout.WriteLine("  prepare <set-dir> --output <cache-dir> [--core-dir <dir>] [--readonly-cache <dir>]");
-        stdout.WriteLine("      Build content-keyed prepared pack into cache");
+        stdout.WriteLine("  prepare <set-dir> [<set-dir>...] --output <cache-dir> [--core-dir <dir>] [--readonly-cache <dir>]");
+        stdout.WriteLine("      Build content-keyed prepared packs into cache, in order; later sets may depend on earlier ones");
         stdout.WriteLine("  color-diff <base-image> <variant-image> [--maps-only] [--output <file>]");
         stdout.WriteLine("      Diff two same-size sprite sheets and emit <spriteType name=\"colorMapped\"> XML");
         stdout.WriteLine("  preview <image> --output <out.png> [--night] [--season <name>] [--zoom 1..32] [--bg transparent|season] [--sprite-type <xml-or-@file>]");

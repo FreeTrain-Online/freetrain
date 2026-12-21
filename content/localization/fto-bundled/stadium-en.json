@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "slice": "P8-19",
-  "packId": "exav-stable-bundled",
+  "packId": "fto-bundled",
   "sourceRevision": "883cf7d81cf49db25ff38cd3a25d0f140afe31a0",
   "sourceLocale": "ja",
   "notes": "The 40 presentation strings of the soccer stadium plugin (P8-01 economy localization review). Japanese shows the original text as `ja` (mnemonics and trailing colons dropped, half-width katakana normalized); English shows `text`. Opponent names are presented by web/src/lib/stadium-properties.ts; every other entry by its `appKey` in web/src/locales/{en,ja}/app.json. Checked by scripts/check-stadium-localization.py.",

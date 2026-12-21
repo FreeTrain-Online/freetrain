@@ -140,7 +140,7 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
     const section=menu(page).locator(`[data-menu-group="${group}"]`);
     await expect(section).toHaveAccessibleName(en[heading(group)]);
     const shown=await section.locator('button').evaluateAll(b=>b.map(e=>e.getAttribute('data-menu-source')!.split(' ')));
-    expect(shown.flat().filter(s=>s!=='port:optional-credits'),group).toEqual(recorded(group).filter(s=>s!=='port:optional-credits'));
+    expect(shown.flat(),group).toEqual(recorded(group));
    }
    // A menu fits without scrolling on a desktop window and stays inside the stage.
    expect(await menu(page).evaluate(e=>e.scrollHeight<=e.clientHeight),entry.id).toBe(true);

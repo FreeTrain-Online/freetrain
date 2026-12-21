@@ -133,6 +133,15 @@ To refresh expectations deliberately:
 4. Rerun the focused tests and the full C# suite. Include the reason for the
    refresh and the state-comparison evidence in the change description.
 
+The pins were refreshed again on 21 December 2026 when the bundled pack id changed
+from `exav-stable-bundled` to `fto-bundled` (a clean break: saves bearing the old id
+no longer load). With a disposable diagnostic copy of `SaveCodec` that wrote the old
+id in place of the new one (and mapped it back on load), all nine initial/final hash
+pairs here and the other pinned-save tests (city construction trace and branch, city
+and economy capacity, startup scenario) reproduced their previous values. The
+committed balance-sheet and registered-bookings fixtures differ from their previous
+bytes only in the id.
+
 The pins were refreshed on 21 December 2026 for Save 16, which stores city heat as
 compact base64 buffers (`HeatCodec`). With a disposable diagnostic copy of `SaveCodec`
 that wrote `"saveVersion":15` and heat as JSON number arrays again (and admitted them

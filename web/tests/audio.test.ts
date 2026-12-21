@@ -78,7 +78,7 @@ const liveEpoch = 'a'.repeat(32);
 const baseline = {worldEpoch:'1',liveEpoch,publicationSequence:'10'};
 const departure = (sequence='11', ordinal=0): DepartureBell => ({type:'departureBell',worldEpoch:'1',liveEpoch,
   publicationSequence:sequence,effectOrdinal:ordinal,trainId:'7',platformId:'8',
-  bell:{packId:'exav-stable-bundled',contributionId:'selected',recipeId:'selected'},location:{x:27,y:15,z:2}});
+  bell:{packId:'fto-bundled',contributionId:'selected',recipeId:'selected'},location:{x:27,y:15,z:2}});
 Deno.test('departure subscription rejects history, duplicates and old epochs with constant-space ordered identities', () => {
   const events=createDepartureEvents();assert.equal(events.accept(departure(),'1'),false);events.reset(baseline);
   assert.equal(events.accept(departure('10'),'1'),false);

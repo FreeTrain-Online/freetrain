@@ -1,7 +1,7 @@
 import { locales } from '../src/lib/localization.ts';
 import { canonicalLocale } from '../src/lib/locale-matching.ts';
 import { bundledProfiles, getCachedPointer } from '../src/lib/content-profiles.ts';
-import marketEnglish from '../../content/localization/exav-stable-bundled/stock-market-en.json' with { type: 'json' };
+import marketEnglish from '../../content/localization/fto-bundled/stock-market-en.json' with { type: 'json' };
 
 export function parameters(text: string): string[] {
   return [...new Set([...text.matchAll(/\{([a-zA-Z][a-zA-Z0-9]*)\}/g)].map(m => m[1]))].sort();
@@ -93,7 +93,7 @@ export async function checkLocales() {
   }>;
   const preparedById = new Map(preparedPlugins.map(plugin => [plugin.id, plugin]));
   const contributions = prepared.contributions as Record<string, unknown>[];
-  const reviewedContent = JSON.parse(await Deno.readTextFile(new URL('../../content/localization/exav-stable-bundled/source.json', import.meta.url)));
+  const reviewedContent = JSON.parse(await Deno.readTextFile(new URL('../../content/localization/fto-bundled/source.json', import.meta.url)));
   const delivered = new Set<string>();
 
   function contributionField(c: Record<string, unknown> | undefined, field: string): string | undefined {

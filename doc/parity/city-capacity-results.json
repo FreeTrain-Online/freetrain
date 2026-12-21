@@ -214,13 +214,13 @@
       "platforms": 8,
       "providers": 208,
       "stock": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "version": "2",
         "catalogHash": "649b36541215d3e3f15ec4122ee9725249c382c47802b4076e2af33b2d981122",
         "contributionId": "{3983B298-ADB1-4905-94E5-03B7AAE5A221}"
       },
       "station": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}",
         "recipeId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}"
       },
@@ -694,13 +694,13 @@
       "platforms": 32,
       "providers": 1788,
       "stock": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "version": "2",
         "catalogHash": "649b36541215d3e3f15ec4122ee9725249c382c47802b4076e2af33b2d981122",
         "contributionId": "{3983B298-ADB1-4905-94E5-03B7AAE5A221}"
       },
       "station": {
-        "packId": "exav-stable-bundled",
+        "packId": "fto-bundled",
         "contributionId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}",
         "recipeId": "{E1C41DF8-6C9B-465d-A798-2624551AC4FD}"
       },

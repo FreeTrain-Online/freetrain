@@ -73,7 +73,7 @@ correction is applied to data.
 
 ## EN/JA text classification
 
-[`stock-market-en.json`](../content/localization/exav-stable-bundled/stock-market-en.json)
+[`stock-market-en.json`](../content/localization/fto-bundled/stock-market-en.json)
 classifies **129 texts**. 127 are bound to P8-01 review rows by path, key, hash and
 exact text. The other two companies, `HOWA` and ` ＮＮＴ`, were never inventoried by
 P0. The three `sample.xml` rows are listed as excluded and inert. Japanese always

@@ -13,7 +13,7 @@ export interface PluginPack {
   notices: { path: string; url: string; sha256: string }[];
 }
 export interface EnabledContent { setHash: string; packs: PluginPack[]; music: MusicEntry[] }
-export const creditFor = (pack: PluginPack, locale: string): PluginCredit => pack.credits.locales[matchLocale(locale,Object.keys(pack.credits.locales)) ?? pack.credits.defaultLocale];
+export const creditFor = (pack: Pick<PluginPack, 'credits'>, locale: string): PluginCredit => pack.credits.locales[matchLocale(locale,Object.keys(pack.credits.locales)) ?? pack.credits.defaultLocale];
 
 type ContentLoadStage = 'index-fetch'|'index-parse'|'index-validation'|'descriptor-validation'|'catalog-fetch'|'catalog-hash'|'catalog-parse'|'catalog-validation'|'notice-validation'|'music-validation';
 function reportContentLoadFailure(setHash:string, packId:string|undefined, stage:ContentLoadStage, error:unknown) {

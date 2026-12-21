@@ -1,6 +1,6 @@
 import {bundledProfiles} from './content-profiles.ts';
 const market = bundledProfiles.stockMarket;
-import english from '../../../content/localization/exav-stable-bundled/stock-market-en.json' with {type:'json'};
+import english from '../../../content/localization/fto-bundled/stock-market-en.json' with {type:'json'};
 import type {Locale} from './localization.ts';
 import type {ReadState} from './session-client.ts';
 

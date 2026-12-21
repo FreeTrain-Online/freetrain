@@ -38,7 +38,7 @@ public class QuoteValidityTests
                 var station=new StationBuildingQuery(epoch,revision,minute,content,"place",new(10,10,2),new(d.PackId,d.ContributionId,d.RecipeId),0,0);
                 var stationPreview=h.PreviewStationBuilding(station);Assert.True(stationPreview.Legal,stationPreview.Reason);return new EditStationBuildingCommand(station,stationPreview.Cost);
             case "building":
-                var building=new FixedCityQuery(epoch,revision,minute,content,"place",new(10,10,2),new("exav-stable-bundled","{27D6D0C0-2B1A-4494-9257-14C208168075}","{27D6D0C0-2B1A-4494-9257-14C208168075}"),0,0);
+                var building=new FixedCityQuery(epoch,revision,minute,content,"place",new(10,10,2),new("fto-bundled","{27D6D0C0-2B1A-4494-9257-14C208168075}","{27D6D0C0-2B1A-4494-9257-14C208168075}"),0,0);
                 var buildingPreview=h.PreviewFixedCity(building);Assert.True(buildingPreview.Legal,buildingPreview.Reason);return new EditFixedCityCommand(building,buildingPreview.Cost);
             case "thin":
                 var thin=new ThinPlatformQuery(epoch,revision,minute,content,"place",new(10,10,2),2,4,true,0,0);
