@@ -7,7 +7,7 @@ AdditionalPluginSet declares an allowlist for its local XML includes.
 | Repository | Pinned source | Pack ID | Pack version |
 | --- | --- | --- | --- |
 | `~/dev/AdditionalPluginSet` | `55ac13e7d292b1d003cf6f97a63be1675d7202f4` | `exav-additional-v2-nonfree` | `2.1.0.10` |
-| `~/dev/MelodySet` | `ed48e31ba9c41dd2a11f0aa7b0db93c43094a13b` | `exav-melody` | `1.0.0` |
+| `~/dev/MelodySet` | `ed48e31ba9c41dd2a11f0aa7b0db93c43094a13b` | `exav-melody-nonfree` | `1.0.0` |
 
 AdditionalPluginSet retains the P0-08 pack ID so the repository rename preserves
 its identity in the compatibility ledger. Its metadata uses the original
