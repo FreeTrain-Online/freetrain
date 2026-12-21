@@ -1803,6 +1803,9 @@
         },
         {
           "$ref": "#/$defs/Presence"
+        },
+        {
+          "$ref": "#/$defs/CheckpointStatus"
         }
       ]
     },
@@ -1925,6 +1928,25 @@
       "required": [
         "type",
         "participants"
+      ]
+    },
+    "CheckpointStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Opt-in (checkpointStatus=true on the session socket): the outcome of the latest automatic checkpoint. error is absent while checkpoints succeed. Sent after the join and whenever the outcome changes.",
+      "properties": {
+        "type": {
+          "const": "checkpointStatus"
+        },
+        "error": {
+          "enum": [
+            "saveTooLarge",
+            "checkpointFailed"
+          ]
+        }
+      },
+      "required": [
+        "type"
       ]
     },
     "PresenceParticipant": {

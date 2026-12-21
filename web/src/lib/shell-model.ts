@@ -3,7 +3,7 @@ import {cityCatalogChoice,fixedCityDefinition,type CityCatalogChoice} from './fi
 import type { CornerTerrainQuery } from '../generated/contracts.ts';
 import { railwayRevision } from './railway-edit.ts';
 import type { CommandPayload, Rejected, SpatialQuery } from '../generated/contracts.ts';
-import type { ConnectionStatus, FixtureBehavior, Participants, ReadState, SessionClient } from './session-client.ts';
+import type { CheckpointError, ConnectionStatus, FixtureBehavior, Participants, ReadState, SessionClient } from './session-client.ts';
 import type { Locale } from './localization.ts';
 import { initialCatalogSelection, isCatalogItem, signalDirections, emptyCatalogQueries, emptyCatalogFilters, catalogCategories, roadPreviewPatterns, type SignalDirection, type CatalogCategory, type CatalogFilter } from './building-catalog.ts';
 import { stocks } from './stock-catalog.ts';
@@ -25,6 +25,9 @@ export interface ShellState {
   role?: 'owner' | 'operator' | 'observer';
   // Everyone connected to this world now, when the server reports it.
   participants?: Participants;
+  // Why the server's automatic checkpoint is failing, as last reported. Kept across reconnects so
+  // that a fresh join repeating the same outcome is not news.
+  checkpointError?: CheckpointError;
   locale: Locale;
   draft: string;
   draftDirty: boolean;
@@ -65,6 +68,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
   let unsubscribe: (() => void) | undefined;
   let unsubscribeStatus: (() => void) | undefined;
   let unsubscribePresence: (() => void) | undefined;
+  let unsubscribeCheckpoint: (() => void) | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let generation = 0;
   let disposed = false;
@@ -84,6 +88,7 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
     unsubscribe?.(); unsubscribe = undefined;
     unsubscribeStatus?.(); unsubscribeStatus = undefined;
     unsubscribePresence?.(); unsubscribePresence = undefined;
+    unsubscribeCheckpoint?.(); unsubscribeCheckpoint = undefined;
     client?.dispose(); client = undefined;
   };
   const reconnect = () => {
@@ -110,6 +115,9 @@ export function createShellModel(connect: () => SessionClient, locale: Locale, r
         });
         unsubscribePresence = client.subscribePresence?.(participants => {
           if (!disposed && current === generation && !leaveRequested && !state.signedOut) update({ participants });
+        });
+        unsubscribeCheckpoint = client.subscribeCheckpoint?.(checkpointError => {
+          if (!disposed && current === generation && !leaveRequested && checkpointError !== state.checkpointError) update({ checkpointError });
         });
         unsubscribeStatus = client.subscribeStatus?.(connection => {
           if (disposed || current !== generation || leaveRequested) return;

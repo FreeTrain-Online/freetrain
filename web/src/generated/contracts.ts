@@ -55,7 +55,8 @@ export type WireMessage =
   | StateChunk
   | SessionOffer
   | DepartureBell
-  | Presence;
+  | Presence
+  | CheckpointStatus;
 export type Counter = string;
 export type Money = string;
 export type Heading = number;
@@ -3090,6 +3091,13 @@ export interface Presence {
 export interface PresenceParticipant {
   participantId: string;
   role: "owner" | "operator" | "observer";
+}
+/**
+ * Opt-in (checkpointStatus=true on the session socket): the outcome of the latest automatic checkpoint. error is absent while checkpoints succeed. Sent after the join and whenever the outcome changes.
+ */
+export interface CheckpointStatus {
+  type: "checkpointStatus";
+  error?: "saveTooLarge" | "checkpointFailed";
 }
 export interface SpatialQuery {
   expectedWorldEpoch: Counter;

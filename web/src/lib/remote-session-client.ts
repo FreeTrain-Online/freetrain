@@ -3,7 +3,7 @@ import {currentEconomyDraft} from './economy-edit.ts';
 import { createDepartureEvents } from './departure-events.ts';
 import { loadEnabledContent, type EnabledContent } from './optional-content.ts';
 import type { Accepted, Command, Join, Rejected, SoundEvent, DepartureBell } from '../generated/contracts.ts';
-import { MoneyLimitError, type ConnectionStatus, type Participants, type ReadState, type SessionClient } from './session-client.ts';
+import { MoneyLimitError, type CheckpointError, type ConnectionStatus, type Participants, type ReadState, type SessionClient } from './session-client.ts';
 import { applyDelta, immutable, parseMessage, parseSpatialPreview, parseCornerPreview, parseRailwayPreview, parseSlopePreview, parseRemovalPreview, parseCityPreview, parseEconomyPreview, parseFixedCityPreview, parseLandPreview, parseStationBuildingPreview, parseThinPlatformPreview, parsePassagePreview, parseWidePlatformPreview, parsePlatformProperties, parseStationInformation, parseLandValueMap, parseAccountReport, parseAccountHistory, parseSubsidiaryMarket, parseBalanceSheet, parseFleetTradePreview, parseFleetDeploymentPreview } from './protocol.ts';
 import { removalQueryKey } from './object-removal.ts';
 import { isRailwayPromotion, railwayQueryKey, slopeQueryKey, RailwayPreviewRequestError } from './railway-edit.ts';
@@ -34,6 +34,9 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
   // A fresh roster follows every join, so a previous connection's list is replaced at once.
   const presenceListeners = new Set<(participants: Participants) => void>();
   let participants: Participants | undefined;
+  // The server's automatic checkpoint outcome, reported after every join (undefined: saving works).
+  const checkpointListeners = new Set<(error: CheckpointError | undefined) => void>();
+  let checkpointKnown = false, checkpointError: CheckpointError | undefined;
   const pending = new Map<string, { command: Command; resolve: (value: Accepted | Rejected) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout>; attempts: number }>();
   const controller = new AbortController();
   let socket: WebSocket | undefined;
@@ -115,6 +118,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
       const url = new URL(`/api/session?${selectedCompatibility}`, location.href);
       url.searchParams.set('appliedRevisions', 'true');
       url.searchParams.set('presence', 'true');
+      url.searchParams.set('checkpointStatus', 'true');
       url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
       const current = socket = new WebSocket(url);
       const acknowledge = ({worldEpoch, revision}: {worldEpoch: string; revision: string}) => {
@@ -182,6 +186,10 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
             case 'soundEvent':
               if (read && status === 'ready') onSound?.(message, read.worldEpoch);
               break;
+            case 'checkpointStatus':
+              checkpointKnown = true; checkpointError = message.error;
+              for (const listener of checkpointListeners) listener(checkpointError);
+              break;
             case 'presence':
               participants = Object.freeze(message.participants.map(p => Object.freeze({ ...p })));
               for (const listener of presenceListeners) listener(participants);
@@ -219,6 +227,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
     get unresolved() { return unresolved; },
     subscribe(listener) { listeners.add(listener); if (read) listener(read); return () => { listeners.delete(listener); }; },
     subscribeStatus(listener) { statuses.add(listener); listener(status); return () => { statuses.delete(listener); }; },
+    subscribeCheckpoint(listener) { checkpointListeners.add(listener); if (checkpointKnown) listener(checkpointError); return () => { checkpointListeners.delete(listener); }; },
     subscribePresence(listener) { presenceListeners.add(listener); if (participants) listener(participants); return () => { presenceListeners.delete(listener); }; },
     async previewCorner(query,signal) {
       const identity=join;

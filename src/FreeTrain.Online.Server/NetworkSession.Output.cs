@@ -16,12 +16,13 @@ public sealed partial class NetworkSession
     public sealed class Peer
     {
         internal Peer(DateTimeOffset now, ParticipantContext participant, string? accessCredential, bool appliedRevisions,
-            bool presence = false)
+            bool presence = false, bool checkpointStatus = false)
         {
             Participant = participant;
             AccessCredential = accessCredential;
             AppliedRevisions = appliedRevisions;
             Presence = presence;
+            CheckpointStatus = CheckpointStatusPending = checkpointStatus;
             LastSeen = Window = now;
         }
 
@@ -32,6 +33,9 @@ public sealed partial class NetworkSession
         internal bool Presence { get; }
         // The roster changed since this peer was last told; one current list is sent when output is free.
         internal bool PresencePending;
+        internal bool CheckpointStatus { get; }
+        // The checkpoint outcome changed (or the peer just joined); the current one is sent when output is free.
+        internal bool CheckpointStatusPending;
         internal readonly Channel<byte> Signal = Channel.CreateBounded<byte>(new BoundedChannelOptions(1)
         { SingleReader = true, FullMode = BoundedChannelFullMode.DropWrite });
         internal readonly Queue<OrderedOutput> Ordered = new();
@@ -90,6 +94,12 @@ public sealed partial class NetworkSession
     {
         foreach (var peer in peers.Values)
             if (peer.Presence) { peer.PresencePending = true; peer.Wake(); }
+    }
+
+    private void NotifyCheckpointStatus()
+    {
+        foreach (var peer in peers.Values)
+            if (peer.CheckpointStatus) { peer.CheckpointStatusPending = true; peer.Wake(); }
     }
 
     private PresenceMessage Presence() => new(peers.Values
@@ -153,6 +163,11 @@ public sealed partial class NetworkSession
             {
                 peer.PresencePending = false;
                 return peer.Sending = new(null, null, Presence(), null, DateTimeOffset.UtcNow);
+            }
+            if (peer.CheckpointStatusPending && peer.Joined)
+            {
+                peer.CheckpointStatusPending = false;
+                return peer.Sending = new(null, null, new CheckpointStatusMessage(checkpointError), null, DateTimeOffset.UtcNow);
             }
 
             if (peer.Ordered.TryPeek(out var entry))

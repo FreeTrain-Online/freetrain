@@ -348,6 +348,16 @@
       // A notice presents (and announces) its own entry; other news is announced from the ticker.
       for(const {entry,notice} of fresh)post({kind:'notice',source:'economy',historyOnly:notice,gameMinute:entry.minute,text:(t,locale)=>t.sharesNewsNotice.replace('{text}',newsLines(entry,locale as Locale).join(' / '))});});
   });
+  // A failing automatic checkpoint (a port addition: ExAV saves only on request) is an error in the
+  // ticker, and a box under the message-box style; recovery is a notice. Only changes are news.
+  let priorCheckpoint: string | undefined;
+  $effect(() => {
+    const error = view.checkpointError;
+    if (error !== priorCheckpoint) untrack(() => post(error
+      ? { kind: 'error', source: 'server', gameMinute: gameMinute(), text: t => error === 'saveTooLarge' ? t.checkpointSaveTooLarge : t.checkpointFailed }
+      : { kind: 'notice', source: 'server', gameMinute: gameMinute(), text: t => t.checkpointResumed }));
+    priorCheckpoint = error;
+  });
   // P9-08: a clock halt keeps its approved chip in the command bar and enters the ticker history once.
   let priorHalt: string | undefined;
   $effect(() => {

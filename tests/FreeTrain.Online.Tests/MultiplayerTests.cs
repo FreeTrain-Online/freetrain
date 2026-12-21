@@ -50,6 +50,38 @@ public class MultiplayerTests
     }
 
     [Fact]
+    public void Checkpoint_status_is_opt_in_follows_the_join_and_reports_only_changes()
+    {
+        var session = ReferenceNetwork(new());
+        var legacy = session.Connect(Now, new("legacy", ParticipantRole.Operator))!;
+        var owner = session.Connect(Now, new("owner"), checkpointStatus: true)!;
+        Assert.IsType<JoinMessage>(Next(owner));
+        Assert.Null(Assert.IsType<CheckpointStatusMessage>(Next(owner)).Error);
+        Assert.Equal("""{"type":"checkpointStatus"}""", Json((WireMessage)new CheckpointStatusMessage()));
+        Assert.Null(Next(owner));
+        Assert.Equal("saveTooLarge", NetworkSession.CheckpointErrorCode(new InvalidDataException("saveTooLarge")));
+        Assert.Equal("checkpointFailed", NetworkSession.CheckpointErrorCode(new IOException("disk full")));
+        // A repeated failure is not news; a different one and the recovery are.
+        session.ReportCheckpoint("saveTooLarge");
+        session.ReportCheckpoint("saveTooLarge");
+        Assert.Equal("saveTooLarge", Assert.IsType<CheckpointStatusMessage>(Next(owner)).Error);
+        Assert.Null(Next(owner));
+        Assert.Equal("saveTooLarge", session.CheckpointError);
+        // A peer joining while checkpoints fail hears the current failure after its join.
+        var viewer = session.Connect(Now, new("viewer", ParticipantRole.Observer), checkpointStatus: true)!;
+        Assert.IsType<JoinMessage>(Next(viewer));
+        Assert.Equal("saveTooLarge", Assert.IsType<CheckpointStatusMessage>(Next(viewer)).Error);
+        session.ReportCheckpoint(null);
+        Assert.Null(Assert.IsType<CheckpointStatusMessage>(Next(owner)).Error);
+        Assert.Null(Assert.IsType<CheckpointStatusMessage>(Next(viewer)).Error);
+        // A peer that did not opt in never receives it.
+        Assert.IsType<JoinMessage>(Next(legacy));
+        Assert.Null(Next(legacy));
+
+        WireMessage? Next(NetworkSession.Peer peer) => session.TryReadOutput(peer, out var message) ? message : null;
+    }
+
+    [Fact]
     public void Revocable_credentials_bind_identity_role_and_server_incarnation()
     {
         var session = ReferenceNetwork(new());

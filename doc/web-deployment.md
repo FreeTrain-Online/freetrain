@@ -141,8 +141,12 @@ the container workflow; record host-specific validation separately.
 
 `GET /health` is unauthenticated: 200 with `status: ok`, stage and protocol
 version after the service has initialized its world. It returns 503 with
-`status: degraded` and `checkpointError: checkpointFailed` after an automatic
-write failure. An occupied save-directory lease prevents startup. If startup
+`status: degraded` and `checkpointError` after an automatic checkpoint fails:
+`saveTooLarge` when the world no longer fits the save bounds, otherwise
+`checkpointFailed`. A failed checkpoint never stops the server: the game keeps
+running in memory, the previous `checkpoint.json` is kept, the failure is logged
+(the stack when the outcome changes, one line per repeat) and connected players
+see it in the news ticker; the next successful checkpoint clears it. An occupied save-directory lease prevents startup. If startup
 rejects a checkpoint, the server discards it, starts a fresh world and exposes
 the reason in the Saves panel and `/api/saves/status`. The proxy can return 502 while the game
 starts; readiness means the proxied health endpoint returns 200. Compose starts

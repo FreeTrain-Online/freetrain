@@ -87,6 +87,7 @@ public sealed class DecimalInt128Converter : JsonConverter<Int128>
 [JsonDerivedType(typeof(StateChunkMessage), "stateChunk")]
 [JsonDerivedType(typeof(SessionOfferMessage), "sessionOffer")]
 [JsonDerivedType(typeof(PresenceMessage), "presence")]
+[JsonDerivedType(typeof(CheckpointStatusMessage), "checkpointStatus")]
 public abstract record WireMessage;
 
 public sealed record StateChunkMessage(string TransferId, long WorldEpoch, long Revision, int Index, int Count,
@@ -99,6 +100,11 @@ public sealed record StateTransferPayload(WireMessage Message, PackedTerrainRead
 // after the join and again whenever one connects or disconnects. Coalesced, never queued.
 public sealed record PresenceRead(string ParticipantId, string Role);
 public sealed record PresenceMessage(PresenceRead[] Participants) : WireMessage;
+// Opt-in (`checkpointStatus=true` on the session socket): the outcome of the latest automatic
+// checkpoint, sent after the join and again whenever it changes. Error is absent while
+// checkpoints succeed, else saveTooLarge or checkpointFailed. Coalesced, never queued.
+public sealed record CheckpointStatusMessage(
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Error = null) : WireMessage;
 public sealed record SoundEventMessage(string EventId, long WorldEpoch, string Kind) : WireMessage;
 public sealed record EffectsBaselineMessage(long WorldEpoch, string LiveEpoch, long PublicationSequence);
 public sealed record DepartureBellMessage(long WorldEpoch, string LiveEpoch, long PublicationSequence, int EffectOrdinal,

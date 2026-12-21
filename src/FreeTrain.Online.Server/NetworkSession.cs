@@ -75,6 +75,22 @@ public sealed partial class NetworkSession
     public bool AutomaticCheckpointAvailable => SavingAvailable;
     public string? StartupSaveError { get; }
     private bool disconnectCheckpoint;
+    // The latest automatic checkpoint's failure code (null while checkpoints succeed). A failed
+    // checkpoint leaves the game running in memory and the previous checkpoint file in place;
+    // opted-in peers hear each change so players know progress is not being saved.
+    private string? checkpointError;
+    public string? CheckpointError { get { lock (gate) return checkpointError; } }
+    public void ReportCheckpoint(string? error)
+    {
+        lock (gate)
+        {
+            if (checkpointError == error) return;
+            checkpointError = error;
+            NotifyCheckpointStatus();
+        }
+    }
+    public static string CheckpointErrorCode(Exception ex) =>
+        ex is InvalidDataException { Message: "saveTooLarge" } ? "saveTooLarge" : "checkpointFailed";
     public bool TakeCheckpointRequest() { lock (gate) { var requested = disconnectCheckpoint; disconnectCheckpoint = false; return requested; } }
     private readonly SemaphoreSlim saveWorkers = new(2);
     public async Task<byte[]> CaptureSave(long? epoch = null, ParticipantContext? participant = null)
@@ -257,7 +273,7 @@ public sealed partial class NetworkSession
     public RemovalPreviewRead PreviewRemoval(RemovalQuery query) { lock (gate) return host.PreviewRemoval(query); }
     public SpatialPreviewRead PreviewSpatial(SpatialQuery query) { lock (gate) return host.PreviewSpatial(query); }
     public Peer? Connect(DateTimeOffset now, ParticipantContext? participant = null, string? accessCredential = null, bool appliedRevisions = false,
-        bool presence = false)
+        bool presence = false, bool checkpointStatus = false)
     {
         lock (gate)
         {
@@ -269,7 +285,7 @@ public sealed partial class NetworkSession
             participant ??= new("operator-1");
             if (peers.ContainsKey(participant.ParticipantId) || peers.Count >= options.MaximumPeers) return null;
             participant = participant with { ConnectionId = Guid.NewGuid().ToString("N") };
-            var peer = new Peer(now, participant, accessCredential, appliedRevisions, presence);
+            var peer = new Peer(now, participant, accessCredential, appliedRevisions, presence, checkpointStatus);
             peers.Add(participant.ParticipantId, peer);
             NotifyPresence();
             host.RegisterParticipant(participant);
@@ -428,7 +444,19 @@ public sealed class CheckpointOptions
 public sealed class SessionDriver(NetworkSession session, ILogger<SessionDriver> logger, CheckpointOptions? options = null) : BackgroundService
 {
     private Task? checkpoint;
-    public string? CheckpointError { get; private set; }
+    public string? CheckpointError => session.CheckpointError;
+    // Any checkpoint failure (an oversized world as much as a disk error) is logged and reported
+    // to players; it must never stop the host, which would end the game and lose its progress.
+    // The stack is logged when the outcome changes, then one line per repeated failure.
+    private void Completed(Exception? ex)
+    {
+        var code = ex == null ? null : NetworkSession.CheckpointErrorCode(ex);
+        var changed = code != session.CheckpointError;
+        session.ReportCheckpoint(code);
+        if (ex == null) { if (changed) logger.LogInformation("Checkpoint succeeded; automatic saving has resumed"); }
+        else if (changed) logger.LogError(ex, "Checkpoint failed ({Code}); current game remains in memory, the previous checkpoint is kept", code);
+        else logger.LogWarning("Checkpoint failed again ({Code}): {Message}", code, ex.Message);
+    }
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var interval = options?.Interval ?? TimeSpan.FromSeconds(30);
@@ -453,9 +481,8 @@ public sealed class SessionDriver(NetworkSession session, ILogger<SessionDriver>
                 }
                 if (checkpoint?.IsCompleted == true)
                 {
-                    try { await checkpoint; CheckpointError = null; }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
-                    { CheckpointError = "checkpointFailed"; logger.LogError(ex, "Checkpoint failed; current game remains in memory"); }
+                    try { await checkpoint; Completed(null); }
+                    catch (Exception ex) { Completed(ex); }
                     checkpoint = null;
                 }
                 if (session.AutomaticCheckpointAvailable && checkpoint == null && (now >= next || session.TakeCheckpointRequest()))
@@ -471,9 +498,10 @@ public sealed class SessionDriver(NetworkSession session, ILogger<SessionDriver>
         if (checkpoint != null)
         {
             try { await checkpoint; }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
-            { logger.LogError(ex, "Earlier checkpoint failed; attempting final shutdown checkpoint"); }
+            catch (Exception ex) { logger.LogError(ex, "Earlier checkpoint failed; attempting final shutdown checkpoint"); }
         }
-        await session.FinalCheckpoint();
+        try { await session.FinalCheckpoint(); }
+        catch (Exception ex)
+        { logger.LogError(ex, "Final shutdown checkpoint failed ({Code}); the previous checkpoint is kept", NetworkSession.CheckpointErrorCode(ex)); }
     }
 }

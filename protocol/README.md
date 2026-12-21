@@ -332,6 +332,19 @@ queued, so roster churn cannot exhaust the ordered output, and a peer always
 receives the current list. Peers that do not opt in never receive it, so this
 is an additive extension of protocol 18.
 
+## Checkpoint status
+
+The browser opts in with `checkpointStatus=true` on the WebSocket URL. Such a
+peer receives `{"type":"checkpointStatus"}` after its join has been delivered
+(or applied, with applied state credit), and again whenever the outcome of the
+server's automatic checkpoint changes. `error` is absent while checkpoints
+succeed; `saveTooLarge` means the world no longer fits the save bounds and
+`checkpointFailed` covers every other failure. A failed checkpoint never stops
+the server: the game stays in memory and the previous checkpoint file is kept.
+Like presence, a change is one pending flag per peer, never queued, and peers
+that do not opt in never receive it, so this is an additive extension of
+protocol 19.
+
 ## P3-04 terrain transport
 
 `terrain-state-1` / `terrain-content-1` selects the exact bundled pack/hash in

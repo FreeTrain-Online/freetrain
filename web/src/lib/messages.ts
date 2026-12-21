@@ -49,8 +49,8 @@ export function saveMessagePreferences(value: MessagePreferences, storage: Pick<
 
 /** error: a rejection or failure (error icon); notice: news from shared state; info: progress/confirmation. */
 export type MessageKind = 'error' | 'notice' | 'info';
-/** Where a message came from. `client` is an unexpected browser error (ErrorMessageBox). */
-export type MessageSource = 'command' | 'connection' | 'economy' | 'clock' | 'client';
+/** Where a message came from. `client` is an unexpected browser error (ErrorMessageBox); `server` reports server health (checkpoints). */
+export type MessageSource = 'command' | 'connection' | 'economy' | 'clock' | 'client' | 'server';
 export interface MessageInput<Text> {
   kind: MessageKind;
   source: MessageSource;

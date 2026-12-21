@@ -33,6 +33,29 @@ Deno.test('session roster follows the connection and clears on leave', async () 
   } finally { model.dispose(); }
 });
 
+Deno.test('checkpoint status survives reconnects and changes only when the server reports a new outcome', async () => {
+  const service = createFixtureService({ normal: 2, delayed: 40 });
+  let reported: 'saveTooLarge' | 'checkpointFailed' | undefined = 'saveTooLarge';
+  const listeners = new Set<(error: typeof reported) => void>();
+  const model = createShellModel(() => ({
+    ...service.connect(),
+    // Like the server, every join reports the current outcome.
+    subscribeCheckpoint(listener) { listeners.add(listener); listener(reported); return () => { listeners.delete(listener); }; },
+  }), 'en', 1);
+  const changes: (string | undefined)[] = [];
+  let prior = model.state.checkpointError;
+  const stop = model.subscribe(state => { if (state.checkpointError !== prior) changes.push(prior = state.checkpointError); });
+  try {
+    await until(() => model.state.connection === 'ready' && model.state.checkpointError === 'saveTooLarge');
+    model.reconnect();
+    await until(() => model.state.connection === 'ready');
+    assert(model.state.checkpointError === 'saveTooLarge' && changes.length === 1, 'a fresh join repeating the failure is not a change');
+    reported = undefined;
+    for (const listener of listeners) listener(reported);
+    assert(model.state.checkpointError === undefined && JSON.stringify(changes) === '["saveTooLarge",null]');
+  } finally { stop(); model.dispose(); }
+});
+
 Deno.test('participant labels keep configured names and shorten anonymous local IDs', () => {
   assert(participantLabel('operator-1', 'Local player {id}') === 'operator-1');
   assert(participantLabel('local-6f2a43170b8e4c1d9a5f3e2b1c0d9e8f', 'Local player {id}') === 'Local player 6F2A');
