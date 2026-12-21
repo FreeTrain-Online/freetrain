@@ -112,7 +112,18 @@ test('BGM: Music & sound offers None, Ambient and Choose track, local per browse
  await expect(page.getByTestId('sound-volume-value')).toHaveText('50%');
  await expect(effects.getByText(`${en.soundVolume}: 50%`,{exact:true})).toBeVisible();
  await expect.poll(()=>stored(page,'freetrain-online.sound.v1')).toEqual({effects:false,volume:.5});
- await expect(effects.getByLabel(en.departureBells,{exact:true}).locator('option')).toHaveCount(6);
+ const bells=effects.getByLabel(en.departureBells,{exact:true});
+ await expect(bells.locator('option')).toHaveCount(6);
+ await bells.focus();
+ // Trusted type-ahead, not selectOption: a real change event runs effects between the bind:value listener and
+ // onchange, which once let the stale prop undo every pick after the first. Repeating one letter cycles the
+ // options that start with it on every platform (arrow keys open the popup on macOS).
+ const options=bells.locator('option');
+ for(const name of ['High trill','High tone','High trill']){
+  await page.keyboard.press('h');
+  await expect(bells).toHaveValue(await options.filter({hasText:new RegExp(`^${name}$`)}).getAttribute('value') as string);
+  await expect(effects.getByTestId('audio-credit')).toHaveCount(1);
+ }
  await test.info().attach('music-and-sound-en.png',{body:await page.locator('.primary-panel').screenshot(),contentType:'image/png'});
  await closePanel(page);
 

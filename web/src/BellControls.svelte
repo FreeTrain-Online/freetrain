@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { messages, type Locale } from './lib/localization.ts';
   import { sha256, type RenderCatalog } from './lib/content-recipes.ts';
   import { bundledCatalog } from './lib/bundled-catalog.ts';
@@ -30,7 +30,9 @@
       sound.onended = () => { if (current === bellGeneration) stopBell(); }; sound.start();
     } catch { if (current === bellGeneration) { stopBell(); bellFailed = true; } }
   }
-  $effect(()=>{if(selected!==undefined&&selected!==bell){bell=selected;stopBell();}});
+  // Follows the prop only: reading bell here too would rerun this when the drop-down changes it, and a real
+  // user event runs effects between the bind:value listener and onchange, so the stale prop undid the pick.
+  $effect(()=>{const value=selected;if(value!==undefined&&value!==untrack(()=>bell)){bell=value;stopBell();}});
   function changed(){stopBell();selected=bell;onchange?.(bell);}
   function load() {
     failed = false;
