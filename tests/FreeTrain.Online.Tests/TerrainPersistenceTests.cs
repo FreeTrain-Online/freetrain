@@ -72,7 +72,7 @@ public class TerrainPersistenceTests
             case "rails": node["rails"]!.AsArray().Add(new JsonObject()); break;
             case "dimension": node["map"]!["width"] = int.MaxValue; break;
         }
-        var bad = mutation == "duplicate" ? Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(saved).Replace("\"saveVersion\":15", "\"saveVersion\":15,\"saveVersion\":15")) : Bytes(node);
+        var bad = mutation == "duplicate" ? Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(saved).Replace("\"saveVersion\":16", "\"saveVersion\":16,\"saveVersion\":16")) : Bytes(node);
         var directory = Path.Combine(Path.GetTempPath(), "freetrain-terrain-reject-" + Guid.NewGuid());
         try
         {
@@ -240,7 +240,7 @@ public class TerrainPersistenceTests
         var options = WireJson.CreateOptions();
         var snapshot = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures/snapshot-terrain.json")));
         Assert.True(JsonNode.DeepEquals(snapshot, JsonSerializer.SerializeToNode<WireMessage>(before, options)));
-        var saved = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Saves/terrain-v15.json"));
+        var saved = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Saves/terrain-v16.json"));
         Assert.Equal(SaveCodec.Write(state), SaveCodec.Write(Decode(saved)));
         state.Replace(state.Revision, TerrainTransportScenario.Edit(state), true);
         var delta = NetworkSession.Difference(before, TerrainWire.Snapshot(state, 1));

@@ -17,13 +17,13 @@
     "loans": "BankModule.totalDebt (ECON-D041, ECON-D005)"
   },
   "paths": {
-    "open": "web/tests/fixtures/balance-sheet-v15.json",
-    "stepped": "web/tests/fixtures/balance-sheet-v15.json.stepped.json"
+    "open": "web/tests/fixtures/balance-sheet-v16.json",
+    "stepped": "web/tests/fixtures/balance-sheet-v16.json.stepped.json"
   },
   "catalogSha256": "b12d8c2c4c2e1ad555d919240a902b05b92e5f860c43491806a7d18d7fe012a9",
   "saves": {
-    "open": "b1b73c958dd3a717371f0d048f5f4d15146b86c8fd6dd71bc5e2f540775e086b",
-    "stepped": "696798abb09ee93bb364b64e79459f87bab580b3e54b229bbf6308d0cffba8a2"
+    "open": "d1f713497477a94b0ac50743b9f5b3baea43bc58151bcf2a56d9a27cc6c9c270",
+    "stepped": "7db863eb9ab16a0e516f8eface6f44e20e3292433be81ba79215c1d14ef94a0f"
   },
   "sheets": {
     "open": {

@@ -9,7 +9,7 @@ type OverviewPlan={columns:number;rows:number;referenceZ:number};
 const overviewPlan=(read:{map:{width:number;height:number};terrain?:{waterLevel:number}}):OverviewPlan=>({columns:2*read.map.width-1,rows:read.map.height,referenceZ:read.terrain?.waterLevel??0});
 const toOverview=(plan:OverviewPlan,w:{x:number;y:number})=>({u:(w.x-16)/16,v:(w.y+16*plan.referenceZ-4)/8});
 // P9-07 (P9-D002, P9-D007; EXAV-ACTION-002, MAN-W10/A13/E03/M02/O03): the embedded minimap and train
-// tracking on the gameplay-built fleet world (fleet-information-v15: 32×48, 8 levels, a placed train 17
+// tracking on the gameplay-built fleet world (fleet-information-v16: 32×48, 8 levels, a placed train 17
 // and an unplaced train 15). The minimap draws the plan with the map's viewport, follows pans, zooms and
 // tracking, and centres the map on a click, tap, drag or arrow key; centring stops following. View →
 // Train tracking lands on the tracking selector. The View switch "Show minimap" is local, default on.
@@ -46,7 +46,7 @@ async function click(p:Page,fx:number,fy:number,tap=false){
  if(tap)await p.touchscreen.tap(x,y);else await p.mouse.click(x,y);
 }
 async function upload(page:Page){
- const before=await state(page),input=readFileSync('tests/fixtures/fleet-information-v15.json');
+ const before=await state(page),input=readFileSync('tests/fixtures/fleet-information-v16.json');
  const response=await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:input});expect(response.ok(),await response.text()).toBe(true);
  await page.goto('/');await ready(page);
  const read=await state(page);return {read,plan:overviewPlan(read)};

@@ -9,7 +9,7 @@ import {menuBar,menuBarOf} from '../../src/lib/game-ui.ts';
 // shares and trains) so every railway, city and economy destination is live.
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8'))) as Record<string,string>[];
 const delivery=JSON.parse(readFileSync('../doc/parity/workflow-delivery.json','utf8')).slices['P9-03'];
-const save=readFileSync('tests/fixtures/bank-v15.json');
+const save=readFileSync('tests/fixtures/bank-v16.json');
 const groups=['file','view','rail','road','construction','settings','help'];
 const headings=['menuFile','view','menuRail','menuRoad','menuConstruction','settings','help'];
 const heading=(group:string)=>headings[groups.indexOf(group)];

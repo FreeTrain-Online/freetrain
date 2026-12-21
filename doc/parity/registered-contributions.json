@@ -2396,8 +2396,8 @@
   ],
   "p8Owner": "doc/parity/economy-review.json sourceBookings (P8-09..P8-20)",
   "scenario": {
-   "save": "web/tests/fixtures/registered-bookings-v15.json",
-   "sha256": "4edde45ebac52f0e685139e46efff80c1400227e15ac7af5fa387e1687232c0b",
+   "save": "web/tests/fixtures/registered-bookings-v16.json",
+   "sha256": "57bb9e76d5f5f9cb84d41724ee89d6752ce2677c92c8279818e20d6b6c1eff1d",
    "minute": 4800,
    "producer": "tests/FreeTrain.Online.Tests/RegisteredBookingTests.cs CityWorld (FREETRAIN_REGISTERED_BOOKINGS_OUTPUT)",
    "report": {

@@ -104,7 +104,7 @@ public class CityPersistenceTests
             var successor=before.Successor(before.Revision,removed.Construction,before.ConstructionMode,removed.Random,removed.Clock);
             File.WriteAllText(path+".delta.json",JsonSerializer.Serialize<WireMessage>(StateDifference.Between(MixedWire.Snapshot(before,1),MixedWire.Snapshot(successor,1)),WireJson.CreateOptions()));
         }
-        Assert.Equal(15,SaveCodec.Version);Assert.Equal(19,ProtocolIdentity.Version);
+        Assert.Equal(16,SaveCodec.Version);Assert.Equal(19,ProtocolIdentity.Version);
         Assert.Equal(bytes,SaveCodec.Write(after));
         Assert.Equal(new long[]{1,2,3,5},after.World.Stations!.Listeners.Single(l=>l.ProviderId==10).Stations);
         Assert.DoesNotContain(10,after.World.Stations!.ListenerMemberships.SingleOrDefault(m=>m.StationId==5)?.Providers??[]);
@@ -216,7 +216,7 @@ public class CityPersistenceTests
         var load=host.LoadSave(before,host.WorldEpoch,new("owner"));host.Pump(0);await load;
         Assert.Equal(before,await Save(host));
     }
-    public static IEnumerable<object[]> BadFields()=>new string[]{"unknown","missing","format","definition","callback","random","heat","producer","controlled","input","search","allocator","owner","fence","queue","old-save","duplicate"}.Select(s=>new object[]{s});
+    public static IEnumerable<object[]> BadFields()=>new string[]{"unknown","missing","format","definition","callback","random","heat","heat-encoding","heat-array","producer","controlled","input","search","allocator","owner","fence","queue","old-save","duplicate"}.Select(s=>new object[]{s});
     [Theory,MemberData(nameof(BadFields))]
     public async Task Invalid_city_input_preserves_valid_host_and_original_checkpoint_file(string kind)
     {
@@ -229,7 +229,10 @@ public class CityPersistenceTests
             case "definition":city["structures"]![0]!["definition"]!["contributionId"]="missing";break;
             case "callback":city["structures"]![3]!["construction"]![0]!["callback"]!["handlerId"]="unknown";break;
             case "random":node["random"]!["streams"]![0]!["id"]="missing";break;
-            case "heat":city["heat"]!["q"]!.AsArray().RemoveAt(0);break;
+            // Save 16 heat: one cell short, not base64, and the retired Save 15 number array.
+            case "heat":city["heat"]!["q"]=HeatCodec.Encode(new float[(city["heat"]!["horizontalSize"]!.GetValue<int>()+2)*(city["heat"]!["verticalSize"]!.GetValue<int>()+2)-1]);break;
+            case "heat-encoding":city["heat"]!["back"]="not base64!";break;
+            case "heat-array":city["heat"]!["rho"]=new JsonArray(0f,0.8f);break;
             case "producer":city["producers"]![0]!["ownerId"]="20";break;
             case "controlled":node["mixed"]!["stationGraph"]!["listeners"]![0]!["provider"]!["input"]="controlled";break;
             case "input":node["mixed"]!["stationGraph"]!["listeners"]![0]!["provider"]!["input"]="city-ground";break;

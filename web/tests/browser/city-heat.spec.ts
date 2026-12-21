@@ -10,8 +10,8 @@ const compatibility='protocolVersion=19&contentVersion=terrain-content-1&content
 const snapshot=(p:Page)=>bootstrapSnapshot(p,'/api/bootstrap?'+compatibility);
 test('P7-06 EN/JA peers receive real heat diffusion once and reopen/restart the exact buffers and timer',async({page,browser,baseURL,worldServer,sessions})=>{
  test.setTimeout(120000);
- const seed=JSON.parse(readFileSync('tests/fixtures/city-heat-v15.json','utf8'));
- const oracle=JSON.parse(readFileSync('tests/fixtures/city-heat-v15.json.snapshot.json','utf8'));
+ const seed=JSON.parse(readFileSync('tests/fixtures/city-heat-v16.json','utf8'));
+ const oracle=JSON.parse(readFileSync('tests/fixtures/city-heat-v16.json.snapshot.json','utf8'));
  const context=await browser.newContext({baseURL,locale:'ja-JP',viewport:{width:430,height:860},isMobile:true,hasTouch:true}),peer=await context.newPage();
  const observed: ObservedSession[]=[],errors:string[]=[];
  for(const [i,p] of [page,peer].entries()){

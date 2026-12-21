@@ -1,6 +1,6 @@
 # Save compatibility and plugin IDs
 
-FreeTrain Online uses Save 15 and wire protocol 19 for the P10 release. Deploy
+FreeTrain Online uses Save 16 and wire protocol 19 for the P10 release. Deploy
 the matching server and web build. Record the server build, world rules,
 save version and required pack identities (ID, version and catalog hash)
 when diagnosing a load. Use About for build and protocol information and
@@ -12,7 +12,7 @@ credits and original notices.
 | Input or symptom | What to check |
 | --- | --- |
 | ExAV `.ftgd` or `.ftgt` | The Owner can analyse UC-format files from 0.4, 0.6.x and stable 2.1.1.12, up to 64 MiB in the browser. The import uses bundled gameplay definitions. Unavailable or incompatible objects and their dependants are omitted through the family rules. Terrain and track are retained, and a missing departure bell can use the bundled default. Copy the EN/JA report to keep its plugin IDs, counts, adjustments and continuation details. |
-| Save 15 JSON from another catalog revision | An upload or slot load can enter the changed-content check. It resolves pack and contribution IDs, updates compatible catalog bindings, then runs a dry-run admission check. Missing referenced IDs or failed admission block the load. An unused absent pack can be dropped from the bindings. Browser uploads are limited to 256 MiB. |
+| Save 16 JSON from another catalog revision | An upload or slot load can enter the changed-content check. It resolves pack and contribution IDs, updates compatible catalog bindings, then runs a dry-run admission check. Missing referenced IDs or failed admission block the load. An unused absent pack can be dropped from the bindings. Browser uploads are limited to 256 MiB. |
 | Unsupported format or rules | Use the matching server and a compatible backup. Save-format retention and migration are deferred to POST-SAVES. Original FreeTrain and BZ input belong to STRETCH-OG-SAVES. FreeTrain Ex and `.ftgd3` are outside the P10 importer. |
 | Pack fails at startup | Check the selected source or prepared directories and the logged manifest and contribution. Verify the declared dependency set and catalog hashes. Check duplicates among pack IDs, plugin directories, factories and explicit/generated contribution IDs, along with missing recipes and media. Startup validates registration before publishing the session. |
 | Object still present with a red X, or sound is silent | Check Missing pictures and sounds in Installed plugins. The browser lists the set, plugin, contribution, file and whether fetching, content verification or decoding failed. Reload to retry. |
@@ -26,7 +26,7 @@ support remains qualified. See the [startup and packaging guide](web-parity-plug
 the [conversion and rebinding notes](web-parity-legacy-import-conversion.md)
 and the [restore procedure](web-deployment.md#restore-and-rollback).
 
-To inspect an ExAV file offline or write a converted Save 15 file, run the
+To inspect an ExAV file offline or write a converted Save 16 file, run the
 built server with an input and separate output paths:
 
 ```sh

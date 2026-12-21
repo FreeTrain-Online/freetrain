@@ -1,4 +1,5 @@
 import {snapshotRead} from '../../src/lib/live-mixed-state.ts';
+import { savedHeatNumbers } from '../helpers/saved-heat.ts';
 import { menuBarOf, menuGroups, panels, toolStrip, toolbarMenu, type MenuGroupId, type Tool } from '../../src/lib/game-ui.ts';
 import type {City, LiveCity, LiveMixed, Mixed} from '../../src/generated/contracts.ts';
 import { compatibilityURL } from './transport-helpers.ts';
@@ -65,7 +66,9 @@ export async function savedMixed(page: Page): Promise<Mixed> {
   const response = await page.request.get('/api/saves/download');
   if (!response.ok()) throw new Error(`Canonical save HTTP ${response.status()}`);
   const {mixed} = await response.json();
-  if (!mixed) throw new Error('Expected a mixed Save 12 checkpoint');
+  if (!mixed) throw new Error('Expected a mixed checkpoint');
+  // Save 16 stores heat compactly; compare it in the snapshot's number-array form.
+  if (mixed.city?.heat) mixed.city.heat = savedHeatNumbers(mixed.city.heat);
   return mixed;
 }
 export async function bootstrapSnapshot(page: Page, path: string) {

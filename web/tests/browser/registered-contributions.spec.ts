@@ -10,7 +10,7 @@ const texts:Record<string,string>[]=['en','ja'].map(l=>JSON.parse(readFileSync(`
 // contribution and, for this save, each genre's sums with the genre re-derived from
 // every entry's source call site (scripts/reconcile-registered-contributions.py).
 const record=JSON.parse(readFileSync('../doc/parity/registered-contributions.json','utf8'));
-const save=readFileSync('tests/fixtures/registered-bookings-v15.json');
+const save=readFileSync('tests/fixtures/registered-bookings-v16.json');
 type Periods=Record<string,string>;
 const report:Record<string,{sales:Periods;expenditures:Periods}>=record.bookings.scenario.report;
 const genres=[['RailService','{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}'],['RoadService','{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}'],

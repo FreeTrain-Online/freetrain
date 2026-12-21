@@ -129,7 +129,7 @@ export const test = base.extend<{ resetWorld: void; diagnostics: BrowserDiagnost
       // a connected peer; checkpoint restoration also avoids generating a large
       // world that these tests immediately replace. Startup has no checkpoint.
       const baseline = project === 'canonical'
-        ? readFileSync('../protocol/saves/terrain-v15.json') : undefined;
+        ? readFileSync('../protocol/saves/terrain-v16.json') : undefined;
       if (baseline) writeFileSync(join(directory, 'checkpoint.json'), baseline);
       const backendArgs = [
         resolve(`../src/FreeTrain.Online.Server/bin/${configuration}/net10.0/FreeTrain.Online.Server.dll`),

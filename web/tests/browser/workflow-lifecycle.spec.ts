@@ -6,7 +6,7 @@ import { canonicalState, closePanel, openPanel, ready, setGameSpeed, setSoundEff
 
 const en = JSON.parse(readFileSync('src/locales/en/app.json', 'utf8'));
 const ja = JSON.parse(readFileSync('src/locales/ja/app.json', 'utf8'));
-const fixture = readFileSync('tests/fixtures/fleet-information-v15.json');
+const fixture = readFileSync('tests/fixtures/fleet-information-v16.json');
 const save = async (page: Page) => (await page.request.get('/api/saves/download')).body();
 const preference = (page: Page, key: string) => page.evaluate(k => localStorage.getItem(k), key);
 

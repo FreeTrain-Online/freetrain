@@ -156,7 +156,7 @@ for (const locale of ['en', 'ja'] as const) {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/'); await ready(page, locale);
     const s = await state(page);
-    expect((await page.request.post('/api/saves/upload?expectedWorldEpoch=' + s.worldEpoch, { data: readFileSync('tests/fixtures/city-v15.json') })).ok()).toBe(true);
+    expect((await page.request.post('/api/saves/upload?expectedWorldEpoch=' + s.worldEpoch, { data: readFileSync('tests/fixtures/city-v16.json') })).ok()).toBe(true);
     await ready(page, locale);
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     const initial = await save(page);

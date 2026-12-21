@@ -11,7 +11,7 @@ import type {Snapshot} from '../src/generated/contracts.ts';
 import type {ReadState} from '../src/lib/session-client.ts';
 
 // StadiumPropertiesTests: the P8-17 stadium (owner 3) after its third game.
-const raw=JSON.parse(await Deno.readTextFile(new URL('./fixtures/stadium-properties-v15.json.snapshot.json',import.meta.url)));
+const raw=JSON.parse(await Deno.readTextFile(new URL('./fixtures/stadium-properties-v16.json.snapshot.json',import.meta.url)));
 const fresh=()=>snapshotRead(parseMessageValue(structuredClone(raw)) as Snapshot) as Snapshot&ReadState;
 // OpponentTeam.OPPONENTS in source order (stable ExAV 883cf7d).
 const source=['ペカルタ泉台','モソデティオ山岳','古都ミサンガ','湘北ベルマーレ','ナイビレックス新形','小宮アルジャジーラ','ガンバレ太阪','ヴィッセル榊戸',

@@ -107,6 +107,7 @@ public class SaveRejectionTests
     [InlineData(12)]
     [InlineData(13)]
     [InlineData(14)]
+    [InlineData(15)]
     public async Task Retired_canonical_fixtures_are_rejected_without_replacing_the_current_world(int version)
     {
         var data=File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,$"RetiredSaves/reference-v{version}.json"));

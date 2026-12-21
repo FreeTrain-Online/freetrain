@@ -35,7 +35,7 @@ test('purchase confirmation stays enabled through minute 720 and expires at minu
 
 test('train quotes and confirmation work while city simulation is running',async({page})=>{
   await page.goto('/');await ready(page);
-  const initial=await state(page),seed=readFileSync('tests/fixtures/fixed-city-v15.json');
+  const initial=await state(page),seed=readFileSync('tests/fixtures/fixed-city-v16.json');
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:seed})).ok()).toBe(true);
   await expect.poll(async()=>(await state(page)).worldEpoch).not.toBe(initial.worldEpoch);
   await setGameSpeed(page,0.125);
@@ -70,7 +70,7 @@ async function desktopColumns(page:Page){
 
 test('first train quote and purchase retain an existing city and its callbacks',async({page})=>{
   await page.goto('/');await ready(page);
-  const initial=await state(page),seed=readFileSync('tests/fixtures/fixed-city-v15.json');
+  const initial=await state(page),seed=readFileSync('tests/fixtures/fixed-city-v16.json');
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:seed})).ok()).toBe(true);
   await expect.poll(async()=>(await state(page)).worldEpoch).not.toBe(initial.worldEpoch);
   const before=await state(page);
@@ -197,7 +197,7 @@ test('Japanese narrow purchase and observer catalog browse preserve controls at 
 });
 
 test('placed inventory requires withdrawal before sale and rename drafts detect a peer edit',async({page,browser,baseURL})=>{
-  const before=await state(page),save=readFileSync('../protocol/saves/fleet-v15.json');
+  const before=await state(page),save=readFileSync('../protocol/saves/fleet-v16.json');
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:save})).ok()).toBe(true);
   await page.goto('/');await ready(page);await openPanel(page,'fleet');await page.getByRole('button',{name:'Owned trains',exact:false}).click();
   await page.locator('.catalog-item-main').first().click();await expect(page.getByText('Withdraw this train before selling.')).toBeVisible();
@@ -213,7 +213,7 @@ test('placed inventory requires withdrawal before sale and rename drafts detect 
 
  test('reference worlds expose unavailable purchase diagnostics while retaining local stock browsing',async({page})=>{
   const initial=await state(page);
-  const save=readFileSync('../protocol/saves/reference-v15.json');
+  const save=readFileSync('../protocol/saves/reference-v16.json');
   expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:save})).ok()).toBe(true);
   await page.goto('/');await ready(page);await openPanel(page,'fleet');
   await expect(page.getByText('Rolling stock is unavailable for this world or selected pack.')).toBeVisible();

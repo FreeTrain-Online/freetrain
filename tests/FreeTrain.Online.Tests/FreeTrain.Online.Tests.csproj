@@ -44,19 +44,19 @@
     <None Include="../../src/FreeTrain.Online.Content/reference-spatial.json" Link="Spatial/reference-spatial.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../protocol/fixtures/*.json" Link="Fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../protocol/historical/save-v1/*.json" Link="RetiredSaves/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../protocol/historical/save-v2/reference-*.json;../../protocol/historical/save-v3/reference-*.json;../../protocol/historical/save-v4/reference-*.json;../../protocol/historical/save-v5/reference-*.json;../../protocol/historical/save-v6/*-v6.json;../../protocol/historical/save-v7/*-v7.json;../../protocol/historical/save-v8/*-v8.json;../../protocol/historical/save-v10/*-v10.json;../../protocol/historical/save-v11/*-v11.json;../../protocol/historical/save-v12/*-v12.json;../../protocol/historical/save-v13/*-v13.json;../../protocol/historical/save-v14/*-v14.json;../../protocol/historical/save-v9/*-v9.json" Link="RetiredSaves/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../protocol/historical/save-v2/reference-*.json;../../protocol/historical/save-v3/reference-*.json;../../protocol/historical/save-v4/reference-*.json;../../protocol/historical/save-v5/reference-*.json;../../protocol/historical/save-v6/*-v6.json;../../protocol/historical/save-v7/*-v7.json;../../protocol/historical/save-v8/*-v8.json;../../protocol/historical/save-v10/*-v10.json;../../protocol/historical/save-v11/*-v11.json;../../protocol/historical/save-v12/*-v12.json;../../protocol/historical/save-v13/*-v13.json;../../protocol/historical/save-v14/*-v14.json;../../protocol/historical/save-v15/*-v15.json;../../protocol/historical/save-v9/*-v9.json" Link="RetiredSaves/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/spatial-vectors.json" Link="Spatial/spatial-vectors.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/tests/fixtures/station-information-midnight-v15.json" Link="PassengerService/station-information-midnight-v15.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/tests/fixtures/station-controller-v15.json" Link="PassengerService/station-controller-v15.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/tests/fixtures/economy-v15.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/tests/fixtures/stadium-v15.json*" Link="Stadium/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/tests/fixtures/stadium-properties-v15.json*" Link="Stadium/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/tests/fixtures/stadium-service-v15.json*" Link="Stadium/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/tests/fixtures/subsidiary-market-v15.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/tests/fixtures/balance-sheet-v15.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/tests/fixtures/registered-bookings-v15.json" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/tests/fixtures/bank-v15.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../web/tests/fixtures/stock-market-v15.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../web/tests/fixtures/station-information-midnight-v16.json" Link="PassengerService/station-information-midnight-v16.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../web/tests/fixtures/station-controller-v16.json" Link="PassengerService/station-controller-v16.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../web/tests/fixtures/economy-v16.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../web/tests/fixtures/stadium-v16.json*" Link="Stadium/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../web/tests/fixtures/stadium-properties-v16.json*" Link="Stadium/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../web/tests/fixtures/stadium-service-v16.json*" Link="Stadium/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../web/tests/fixtures/subsidiary-market-v16.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../web/tests/fixtures/balance-sheet-v16.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../web/tests/fixtures/registered-bookings-v16.json" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../web/tests/fixtures/bank-v16.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../web/tests/fixtures/stock-market-v16.json*" Link="Economy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../web/tests/fixtures/passenger-service-*.json" Link="PassengerService/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

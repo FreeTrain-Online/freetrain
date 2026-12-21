@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
 import { canonicalState,closePanel,openPanel,ready,setHeightCut } from './browser-helpers.ts';
-const save=readFileSync('../protocol/saves/mixed-v15.json');
+const save=readFileSync('../protocol/saves/mixed-v16.json');
 const catalog=bundledCatalog();
 async function replace(page:Page,data:Buffer) {const before=await canonicalState(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data})).ok()).toBe(true);}
 async function point(page:Page,x:number,y:number) {return page.locator('canvas').evaluate((el,p)=>{

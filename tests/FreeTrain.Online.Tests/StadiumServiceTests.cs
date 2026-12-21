@@ -285,6 +285,6 @@ public class StadiumServiceTests
         if (Environment.GetEnvironmentVariable("FREETRAIN_STADIUM_SERVICE_OUTPUT") is { } path)
             foreach (var (suffix, bytes) in files) File.WriteAllBytes(path + suffix, bytes);
         foreach (var (suffix, bytes) in files)
-            Assert.Equal(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Stadium/stadium-service-v15.json" + suffix)), bytes);
+            Assert.Equal(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Stadium/stadium-service-v16.json" + suffix)), bytes);
     }
 }

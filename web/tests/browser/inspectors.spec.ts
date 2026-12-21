@@ -35,7 +35,7 @@ test('P9-12 EN station click and right click, city right click, Owner label, lan
   test.setTimeout(150000);
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)));
   await page.goto('/'); await ready(page);
-  await upload(page, 'tests/fixtures/city-v15.json');
+  await upload(page, 'tests/fixtures/city-v16.json');
   const initial = await save(page), s = await state(page);
   // An unowned building: its long ownership value squeezed the label column in P7.
   const station = s.mixed.stationGraph.buildings[0], building = s.mixed.city.structures.find((b: { owned: boolean }) => !b.owned);
@@ -134,7 +134,7 @@ test('P9-12 JA 430 px touch Observer land value by tap and a platform right clic
   test.setTimeout(150000);
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)));
   await page.goto('/'); await ready(page);
-  await upload(page, 'tests/fixtures/city-v15.json');
+  await upload(page, 'tests/fixtures/city-v16.json');
   const initial = await save(page);
   const context = await browser.newContext({ baseURL, viewport: { width: 430, height: 860 }, isMobile: true, hasTouch: true }), peer = await context.newPage();
   peer.on('pageerror', e => errors.push(String(e)));
@@ -166,7 +166,7 @@ test('P9-12 JA 430 px touch Observer land value by tap and a platform right clic
   await assertExact(await save(page), initial, 'land value inspection never changes the save');
 
   // Platform.onRightClick is empty and the platform voxels return false: a right click on a platform opens nothing.
-  await upload(page, 'tests/fixtures/station-controller-v15.json');
+  await upload(page, 'tests/fixtures/station-controller-v16.json');
   const stations = await save(page), platform = (await state(page)).mixed.stationGraph.platforms[0];
   const at = await pickStationObject(page, platform, en, false);
   await expect(page.getByTestId('platform-identity')).toContainText(platform.id);

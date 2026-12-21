@@ -133,7 +133,7 @@ public class BalanceSheetTests
                 JsonSerializer.Serialize(report,WireJson.CreateOptions()));
         }
         var record=Record();
-        var fixture=Path.Combine(AppContext.BaseDirectory,"Economy/balance-sheet-v15.json");
+        var fixture=Path.Combine(AppContext.BaseDirectory,"Economy/balance-sheet-v16.json");
         Assert.Equal(File.ReadAllBytes(fixture),open);
         Assert.Equal(File.ReadAllBytes(fixture+".stepped.json"),stepped);
         Assert.Equal(record["saves"]!["open"]!.GetValue<string>(),Hex(open));

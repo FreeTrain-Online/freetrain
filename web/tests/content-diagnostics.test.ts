@@ -66,14 +66,14 @@ Deno.test('the bundled set lists its 43 ExAV plugins and the FreeTrain Online ca
     [{ title: 'X', author: 'A', version: '', homepage: 'h', id: 'x', set: 'fixture-one', dependencies: ['system'] }], 'optional rows');
 });
 
-const fixture = () => new Blob([read('web/tests/fixtures/city-v15.json')]);
+const fixture = () => new Blob([read('web/tests/fixtures/city-v16.json')]);
 const saved = async (edit: (s: Record<string, unknown>) => void) => {
-  const s = JSON.parse(read('web/tests/fixtures/city-v15.json')); edit(s); return readSaveIdentity(new Blob([JSON.stringify(s)]));
+  const s = JSON.parse(read('web/tests/fixtures/city-v16.json')); edit(s); return readSaveIdentity(new Blob([JSON.stringify(s)]));
 };
 Deno.test('a rejected save is explained from its head against the installed content, without importing it', async () => {
   const installed = installedPacks([]);
   const current = (await readSaveIdentity(fixture()))!;
-  same([current.saveVersion, current.ruleset, current.contentVersion], [15, 'mixed-railway-1', 'mixed-railway-content-1'], 'head identity');
+  same([current.saveVersion, current.ruleset, current.contentVersion], [16, 'mixed-railway-1', 'mixed-railway-content-1'], 'head identity');
   same(diagnoseSave(current, installed, saveFormatVersion).verdict, 'contents', 'everything installed: the contents were rejected');
   const missing = (await saved(s => { (s.requiredPacks as unknown[]).push({ id: 'fixture-x', version: '3' }); }))!;
   const m = diagnoseSave(missing, installed, saveFormatVersion);
@@ -83,11 +83,11 @@ Deno.test('a rejected save is explained from its head against the installed cont
   same(diagnoseSave(other, installed, saveFormatVersion).packs[0], { pack: other.requiredPacks![0], status: 'otherVersion', installed: [bundledIdentity] }, 'other version');
   const older = (await saved(s => { s.saveVersion = 12; }))!;
   same([diagnoseSave(older, installed, saveFormatVersion).format, diagnoseSave(older, installed, saveFormatVersion).verdict], ['older', 'format'], 'older');
-  same(diagnoseSave((await saved(s => { s.saveVersion = 16; }))!, installed, saveFormatVersion).format, 'newer', 'newer');
+  same(diagnoseSave((await saved(s => { s.saveVersion = 17; }))!, installed, saveFormatVersion).format, 'newer', 'newer');
   same(diagnoseSave((await saved(s => { s.ruleset = 'legacy-exav'; }))!, installed, saveFormatVersion).verdict, 'rules', 'rules');
   same(await readSaveIdentity(new Blob(['not a save'])), undefined, 'unreadable');
   // Only the head is read: a large tail is never parsed.
-  const big = new Blob([read('web/tests/fixtures/city-v15.json').slice(0, 400), 'x'.repeat(1 << 20)]);
+  const big = new Blob([read('web/tests/fixtures/city-v16.json').slice(0, 400), 'x'.repeat(1 << 20)]);
   same((await readSaveIdentity(big))!.requiredPacks, current.requiredPacks, 'head only');
 });
 
@@ -98,7 +98,7 @@ Deno.test('About shows build, protocol, save format and content identity, and ne
     contentVersion: 'mixed-railway-content-1', requiredPacks: [bundledIdentity], packs: [] };
   const lines = Object.fromEntries(aboutLines(identity, labels));
   same([lines.Version, lines.Protocol, lines['Save format'], lines['World rules'], lines.Optional, lines.Set],
-    ['abc', '19', '15', 'mixed-railway-1 · mixed-railway-content-1', 'None', 'None'], 'identity lines');
+    ['abc', '19', '16', 'mixed-railway-1 · mixed-railway-content-1', 'None', 'None'], 'identity lines');
   if (!lines.Requires.includes(`${bundledIdentity.id} ${bundledIdentity.version}`) || !lines.Bundled.includes('ExAV 2.1.1.12 @ 883cf7d')) fail('content identity');
   // The connect dialog has no world: only the build lines and the bundled content.
   same(aboutLines({ app: 'FreeTrain Online', build: 'abc', protocol: 19, saveFormat: saveFormatVersion }, labels).map(([k]) => k),

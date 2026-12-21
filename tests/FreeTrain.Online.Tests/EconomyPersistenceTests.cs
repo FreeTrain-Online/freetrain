@@ -71,7 +71,7 @@ public class EconomyPersistenceTests
     {
         var before = Fixture(); var bytes = SaveCodec.Write(before);
         var node = JsonNode.Parse(bytes)!;
-        Assert.Equal(15,node["saveVersion"]!.GetValue<int>());Assert.Equal(15,SaveCodec.Version);Assert.Equal(19,ProtocolIdentity.Version);
+        Assert.Equal(16,node["saveVersion"]!.GetValue<int>());Assert.Equal(16,SaveCodec.Version);Assert.Equal(19,ProtocolIdentity.Version);
         var economy = node["mixed"]!["economy"]!;
         Assert.Equal(1,economy["format"]!.GetValue<int>());
         Assert.Equal(new[]{"2","3"},economy["subsidiaries"]!["listed"]!.AsArray().Select(l => l!["structureId"]!.GetValue<string>()));
@@ -109,7 +109,7 @@ public class EconomyPersistenceTests
     {
         // The P8-03/04 refusal is lifted: a railway-only world (no city) and a
         // city world both carry economy state when every callback is queued.
-        var railway = SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v15.json")),
+        var railway = SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v16.json")),
             TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!;
         var original = SaveCodec.Write(railway);
         var clock = Live(railway.Clock.Capture());
@@ -211,7 +211,7 @@ public class EconomyPersistenceTests
             File.WriteAllText(path+".delta.json",JsonSerializer.Serialize<WireMessage>(delta,WireJson.CreateOptions()));
         }
         // The committed web fixtures are exactly these deterministic publications.
-        var fixture = Path.Combine(AppContext.BaseDirectory,"Economy/economy-v15.json");
+        var fixture = Path.Combine(AppContext.BaseDirectory,"Economy/economy-v16.json");
         Assert.Equal(File.ReadAllBytes(fixture),SaveCodec.Write(before));
         Assert.Equal(File.ReadAllText(fixture+".delta.json"),JsonSerializer.Serialize<WireMessage>(delta,WireJson.CreateOptions()));
     }
@@ -331,7 +331,7 @@ public class EconomyPersistenceTests
     [Fact]
     public async Task Worlds_without_economy_offer_no_economic_authority()
     {
-        var railway = SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v15.json")),
+        var railway = SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v16.json")),
             TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!;
         using var host = Host(railway);
         var s = host.Snapshot(); var query = Query(s,"stadium","5");

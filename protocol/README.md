@@ -1,5 +1,24 @@
 # Wire protocol 19
 
+## Save 16 (compact city heat)
+
+**Save 16 is current**; Protocol 19 is unchanged. A save's `mixed.city.heat` keeps
+`horizontalSize` and `verticalSize`, but `q`, `back` and `rho` are each one base64
+string instead of an array of numbers. Each holds every buffer cell's exact Single
+bit pattern: the bits minus a prediction (wrapping unsigned 32-bit), split into four
+byte planes (all low bytes, then the next, …), compressed with Brotli. `q` and `rho`
+predict from the previous cell in index order (0 before the first); `back` predicts
+from `q` at the same cell, since it holds the previous diffusion step's `q`. A
+decoded buffer must have exactly (horizontalSize + 2) × (verticalSize + 2) cells.
+Snapshots and deltas keep JSON number arrays; only saves use this form. As decimal
+JSON a long-played 1500×1090 map's heat reached about 70 MiB; it is now at most a
+few MiB, and the three buffers are bounded by map size inside the 256 MiB state
+limit rather than counted in the 16 MiB mixed-section cap. Save 15 files are refused
+as `incompatibleSave` and kept under `historical/save-v15`. Canonical Save 16 uses
+`save-v16.schema.json` and `saves/*-v16.json`.
+
+## Protocol 19 (STRETCH-ROAD-CARS)
+
 STRETCH-ROAD-CARS makes **Protocol 19 and Save 15 current**. ExAV's DummyCar
 contribution binds the shared Traffic accessory slot: an `AccessoryComponent` gains
 `color`, present exactly for a DummyCar (its colour variation; `direction` is its
@@ -11,8 +30,8 @@ road voxel; both are free. Its rejections are `carTarget` (no road), `carNotFoun
 and `accessoryOccupied` (a crossing, pole or road accessory holds the slot). Removing
 a voxel's road also removes its car, as an `accessory` loss. Protocol 18 clients
 receive HTTP 426; Save 14 files are refused as `incompatibleSave` and kept under
-`historical/save-v14`. Canonical Save 15 uses `save-v15.schema.json` and
-`saves/*-v15.json`. See [road extensions](../doc/web-parity-road-extensions.md).
+`historical/save-v14`. Canonical Save 15 used `save-v15.schema.json` and
+`saves/*-v15.json`, now under `historical/save-v15`. See [road extensions](../doc/web-parity-road-extensions.md).
 
 ## Protocol 18 (P9-04 to STRETCH-ROAD-CARS)
 
@@ -197,7 +216,7 @@ Protocols 1 and 2 are rejected with HTTP 426; deploy matching static and server 
 Online prototype Save 1 is unsupported. The current schema and generated types
 contain no Save 1 model. Historical data is kept only under `historical/save-v1`
 and the archived implementation. The runtime rejects unsupported input with
-`incompatibleSave`. Canonical Save 15 uses `save-v15.schema.json` and `saves/reference-v15.json`; the codec additionally validates topology, clock ranges, bound scheduler actions and the complete versioned random bank. Only the current format is supported during parity iteration; Saves 1/2/3/4/5/6/7/8/9/10/11/12/13/14 return `incompatibleSave` without conversion. Retired schemas and rejection fixtures live under `historical/save-v1`, `historical/save-v2` `historical/save-v3` and `historical/save-v4`. Prototype writes remain unavailable. See the
+`incompatibleSave`. Canonical Save 16 uses `save-v16.schema.json` and `saves/reference-v16.json`; the codec additionally validates topology, clock ranges, bound scheduler actions and the complete versioned random bank. Only the current format is supported during parity iteration; Saves 1/2/3/4/5/6/7/8/9/10/11/12/13/14/15 return `incompatibleSave` without conversion. Retired schemas and rejection fixtures live under `historical/save-v1`, `historical/save-v2` `historical/save-v3` and `historical/save-v4`. Prototype writes remain unavailable. See the
 [owner-directed policy](../doc/web-parity-runtime-policy.md).
 
 Run from the repo root:

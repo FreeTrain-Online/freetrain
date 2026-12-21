@@ -10,7 +10,8 @@ namespace FreeTrain.Online.Persistence;
 public static class SaveCodec
 {
     public const int MaximumBytes = ProtocolIdentity.MaximumStateBytes;
-    public const int Version = 15;
+    // Save 16 stores city heat as compact Single buffers (HeatCodec); Save 15 is refused.
+    public const int Version = 16;
     public sealed record MapData(int Width, int Height, int Levels, string CoordinateSystem);
     public sealed record RailData(int X, int Y, int Z, int Pattern, long EntityId);
     public sealed record SpatialData(long NextEntityId, SpatialEntityRead[] Entities);
@@ -28,7 +29,7 @@ public static class SaveCodec
         { Reference = reference; Terrain = terrain; Mixed = mixed; }
     }
     private static readonly JsonSerializerOptions Json = new(WireJson.CreateOptions())
-        { PropertyNameCaseInsensitive = false, NumberHandling = JsonNumberHandling.Strict };
+        { PropertyNameCaseInsensitive = false, NumberHandling = JsonNumberHandling.Strict, Converters = { new SavedHeatConverter() } };
 
     public static byte[] Write(ReferenceWorld world) => JsonSerializer.SerializeToUtf8Bytes(new Document(Version,
         ProtocolIdentity.ReferenceRuleset, ProtocolIdentity.ReferenceContent, ProtocolIdentity.ReferencePacks,
@@ -201,7 +202,10 @@ public static class SaveCodec
                 ArrayBound(city,"producers",max); ArrayBound(city,"fences",4*max); ArrayBound(city,"landCache",max);
                 foreach(var plan in ArrayBound(city,"plans",max).EnumerateArray()) ArrayBound(plan,"work",4);
                 var heat=ObjectProperty(city,"heat");
-                foreach(var field in new[]{"q","back","rho"}) ArrayBound(heat,field,WorldCreationProfile.MaxCells+4*WorldCreationProfile.MaxSide+4);
+                foreach(var field in new[]{"q","back","rho"})
+                    if(!heat.TryGetProperty(field,out var buffer) || buffer.ValueKind!=JsonValueKind.String ||
+                        buffer.GetString()!.Length>HeatCodec.MaximumEncodedLength(HeatCodec.MaximumCells))
+                        throw new JsonException("Save heat limit.");
             }
             if (state.TryGetProperty("stationGraph", out var stations))
             {

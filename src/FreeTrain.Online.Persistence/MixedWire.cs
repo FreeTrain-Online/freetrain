@@ -10,20 +10,32 @@ namespace FreeTrain.Online.Persistence;
 public static class MixedWire
 {
     private static readonly JsonSerializerOptions Json = WireJson.CreateOptions();
-    // A newly activated 1500x1090 heat field needs about 12.5 MiB before
-    // railway/fleet/station data. Transitions still enforce the full delta cap.
+    // Everything mixed except the three city heat buffers. Heat never enters the live
+    // wire or a delta, and its size follows the map alone, so it is bounded by
+    // HeatUpperBound within the whole state limit instead of being serialized on every
+    // command (a heated 1500x1090 field reaches ~70 MiB of JSON numbers). Transitions
+    // still enforce the full delta cap.
     internal const int MaximumMixedBytes = 16 * 1024 * 1024;
+    // Longest System.Text.Json Single ("-1.23456789E-38") plus its separator. The
+    // compact save form (HeatCodec) is always shorter, so one bound covers saves and
+    // full snapshots.
+    private const int MaximumHeatNumberBytes = 16;
+    // Inclusive: exactly MaximumMixedBytes is admitted.
+    internal static void CheckMixed(long bytes)
+    {
+        if (bytes > MaximumMixedBytes) throw new InvalidDataException("saveTooLarge");
+    }
+    internal static long HeatUpperBound(MixedWorld world) => world.City?.State.Heat is not {} heat ? 0 :
+        3 * (checked((long)heat.Q.Length * MaximumHeatNumberBytes) + 2);
     private sealed record ByteCount(long Value);
     private sealed record WorldBytes(long MixedWithoutAccounts, long Railway);
     private sealed record QueueSection([property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MixedQueueRead? Queue);
     private static readonly ConstructionAccountsRead emptyAccounts = new(0, 0, []);
     private static readonly CityHeatRead emptyHeat = new(0, 0, [], [], []);
     private static readonly long emptyAccountBytes = Count(emptyAccounts);
-    private static readonly long emptyHeatBytes = Count(emptyHeat);
     // Values contain counts only, never exposed mutable wire arrays or worlds.
     private static readonly ConditionalWeakTable<MixedWorld, WorldBytes> worldBytes = new();
     private static readonly ConditionalWeakTable<ConstructionAccounts, ByteCount> accountBytes = new();
-    private static readonly ConditionalWeakTable<CityHeatState, ByteCount> heatBytes = new();
     private sealed record RailwayOwners(ImmutableArray<SpatialEntity> Entities);
     private static readonly ConditionalWeakTable<MixedWorld, RailwayOwners> railwayOwners = new();
     private static long Count<T>(T value) => JsonByteCount.Count(value, Json, MaximumMixedBytes);
@@ -189,7 +201,7 @@ public static class MixedWire
     {
         var sizes = AdmissionBytes(state);
         if (SaveCodec.TerrainSaveUpperBound(state.CaptureTerrain()) +
-            sizes.Railway + sizes.Mixed + 4096 > ProtocolIdentity.MaximumStateBytes)
+            sizes.Railway + sizes.Mixed + HeatUpperBound(state.World) + 4096 > ProtocolIdentity.MaximumStateBytes)
             throw new InvalidDataException("saveTooLarge");
     }
     // Build private projections for sizing. Snapshot readers can mutate their
@@ -201,23 +213,19 @@ public static class MixedWire
         var sizes = worldBytes.GetValue(state.World, world =>
         {
             var data = Read(new MixedConstructionState(world), emptyAccounts);
-            long heat = 0;
-            if (data.City is {} city)
-            {
-                heat = heatBytes.GetValue(world.City!.State.Heat, h =>
-                    new(Count(new CityHeatRead(h.HorizontalSize,h.VerticalSize,h.Q,h.Back,h.Rho)))).Value - emptyHeatBytes;
-                data = data with { City = city with { Heat = emptyHeat } };
-            }
+            // Heat buffers are bounded separately (HeatUpperBound); count the rest
+            // with an empty heat object in place.
+            if (data.City is {} city) data = data with { City = city with { Heat = emptyHeat } };
             // Remove only complete JSON values, preserving property names,
             // separators and null omission through the ordinary serializer.
-            return new(checked(Count(data) + heat - emptyAccountBytes),
+            return new(checked(Count(data) - emptyAccountBytes),
                 JsonByteCount.Count(RailwayEntities(world),Json,ProtocolIdentity.MaximumStateBytes));
         });
         var accounts = accountBytes.GetValue(state.Construction.Accounts, a => new(Count(ReadAccounts(a)))).Value;
         var queue = HasQueue(state.World) ? FleetWire.Queue(state.Clock.Capture()) : null;
         var queueBytes = queue == null ? 0 : Count(new QueueSection(queue)) - 1; // two braces -> one comma
         var mixedBytes = checked(sizes.MixedWithoutAccounts + accounts + queueBytes);
-        if (mixedBytes > MaximumMixedBytes) throw new InvalidDataException("saveTooLarge");
+        CheckMixed(mixedBytes);
         return (mixedBytes, sizes.Railway);
     }
     public static void ValidateTransition(MixedSessionState before, MixedSessionState after)

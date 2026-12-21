@@ -94,7 +94,7 @@ public sealed class SaveRebindTests
     public void Matching_packs_and_other_formats_are_not_a_rebind_case()
     {
         Assert.Equal("incompatibleSave", Assert.Throws<InvalidDataException>(() => Analyse(Save.Value)).Message);
-        var older = Replace(DowngradeVersion(Save.Value), "\"saveVersion\":15", "\"saveVersion\":14");
+        var older = Replace(DowngradeVersion(Save.Value), "\"saveVersion\":16", "\"saveVersion\":15");
         Assert.Equal("incompatibleSave", Assert.Throws<InvalidDataException>(() => Analyse(older)).Message);
         var rules = Replace(DowngradeVersion(Save.Value), "\"ruleset\":\"mixed-railway-1\"", "\"ruleset\":\"mixed-railway-0\"");
         Assert.Equal("incompatibleSave", Assert.Throws<InvalidDataException>(() => Analyse(rules)).Message);

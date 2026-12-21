@@ -159,7 +159,7 @@ not capacity guarantees. The game root filesystem is read-only, `/tmp` is
 temporary, and the save directory is the writable persistent mount. Only one
 process may own a save directory. Never run replicas against that directory.
 
-Protocol 19, the active world's content version, and canonical Save 15 are
+Protocol 19, the active world's content version, and canonical Save 16 are
 independent compatibility identifiers. Update the service and its static client together;
 incompatible bootstraps/sockets return 426. HTML and assets without content
 hashes revalidate; hashed Vite JS/CSS can be immutable. No service worker caches
@@ -172,9 +172,9 @@ operation. Camera/layout preferences remain browser-local.
 | Operation | Limit |
 | --- | --- |
 | ExAV upload (`.ftgd` binary or `.ftgt` SOAP) | 64 MiB per file for analysis and confirmation. The reader also bounds object counts, array sizes and nesting. |
-| Save 15 JSON upload | 256 MiB per request for validation, confirmed upload or content rebind. |
+| Save 16 JSON upload | 256 MiB per request for validation, confirmed upload or content rebind. |
 | Full live snapshot | 256 MiB serialized payload. Payloads over 256 KiB or with more than 4,096 terrain cells use 48 KiB raw chunks with a SHA-256 integrity check and a 30-second browser assembly window. The incremental delta limit is 16 MiB. |
-| Download or named slot | 256 MiB per Save 15 JSON document. The server provides three named slots. |
+| Download or named slot | 256 MiB per Save 16 JSON document. The server provides three named slots. |
 | Automatic or explicit checkpoint | One rotating `checkpoint.json`, with the same 256 MiB per-file limit. The writer flushes a temporary file before replacing the previous checkpoint. Allow space for both copies during a write. |
 
 These are transfer and storage ceilings. Import, decompression of packed world
@@ -234,7 +234,7 @@ docker run --rm --user 0 --entrypoint sh \
   freetrain-online:prototype -c 'cp /backup.json /data/saves/checkpoint.json && chown -R 1654:1654 /data/saves'
 ```
 
-Here `backup.json` is an independent downloaded Save 15 JSON file. For a full
+Here `backup.json` is an independent downloaded Save 16 JSON file. For a full
 volume archive, extract it into the empty volume instead, then set ownership.
 Set `FREETRAIN_ONLINE_SAVE_VOLUME=freetrain-online_restored` in `deploy/.env`, start the
 stack, require healthy startup, sign in, and confirm paused state, station name,
@@ -243,7 +243,7 @@ and retain both copies; inspect logs/version compatibility. A second writer
 must never start on the original directory during this exercise.
 
 To restore through the running game, sign in as Owner, open **Saves**, choose
-**Upload save**, and confirm replacement after validation. If a Save 15 file
+**Upload save**, and confirm replacement after validation. If a Save 16 file
 was written against a different catalog, review the changed-content check before
 confirming. Missing referenced IDs or failed admission block the load. The game
 opens a restored world paused. For pack errors, ExAV reports and offline import,

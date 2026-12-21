@@ -8,9 +8,9 @@ const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.jso
 // station at (12,12,2); the same world with a stadium site at (26,26,2), placed
 // by the stadium's own controller and advanced to one minute before its natural
 // completion; and the snapshot after that minute (the completed stadium).
-const world=readFileSync('tests/fixtures/stadium-v15.json');
-const site=readFileSync('tests/fixtures/stadium-v15.json.site.json');
-const oracle=JSON.parse(readFileSync('tests/fixtures/stadium-v15.json.snapshot.json','utf8'));
+const world=readFileSync('tests/fixtures/stadium-v16.json');
+const site=readFileSync('tests/fixtures/stadium-v16.json.site.json');
+const oracle=JSON.parse(readFileSync('tests/fixtures/stadium-v16.json.snapshot.json','utf8'));
 const stadiumId='{0EB17496-838E-43c8-941F-896EAF9396AF}';
 const compatibility='protocolVersion=19&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const snapshot=(p:Page)=>bootstrapSnapshot(p,'/api/bootstrap?'+compatibility);

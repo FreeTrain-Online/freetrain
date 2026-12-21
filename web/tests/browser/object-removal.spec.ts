@@ -3,8 +3,8 @@ import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
 import { closePanel,confirmRemoval,openPanel,openTask,previewRemovalLine,ready,setHeightCut,canonicalState as state } from './browser-helpers.ts';
-const mixed=readFileSync('../protocol/saves/mixed-v15.json');
-const terrain=readFileSync('../protocol/saves/terrain-v15.json');
+const mixed=readFileSync('../protocol/saves/mixed-v16.json');
+const terrain=readFileSync('../protocol/saves/terrain-v16.json');
 const save=async(page:Page)=>(await page.request.get('/api/saves/download')).body();
 async function replace(page:Page,data:Buffer){const s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data})).ok()).toBe(true);await ready(page);await expect(page.locator('canvas')).toHaveAttribute('data-assets','ready');}
 // Touch keeps tap, review and Confirm; a mouse quotes what it hovers and a

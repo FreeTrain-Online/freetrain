@@ -13,7 +13,7 @@ import {
 const load = async (path: string) => JSON.parse(await Deno.readTextFile(new URL(path, import.meta.url))) as Snapshot;
 const city = await load('../../protocol/fixtures/snapshot-city.json');
 const passengers = await load('./fixtures/passenger-feedback.snapshot.json');
-const heat = await load('./fixtures/city-heat-v15.json.snapshot.json');
+const heat = await load('./fixtures/city-heat-v16.json.snapshot.json');
 const canonical = await load('../../protocol/fixtures/snapshot-canonical.json');
 const boundary = await load('../../protocol/fixtures/snapshot-numeric-boundary.json');
 const close = (a: number, b: number, label: string) => assert(Math.abs(a - b) < 1e-9, `${label}: ${a} != ${b}`);

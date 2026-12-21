@@ -17,9 +17,12 @@ public sealed class MixedAdmissionTests
         Queue = state.Fleet == null && state.World.Stations == null && state.World.City == null
             ? null : FleetWire.Queue(state.Clock.Capture())
     };
+    // The mixed cap counts everything but the heat buffers (MixedWire.HeatUpperBound).
+    private static MixedRead CountedRead(MixedSessionState state) => FreshRead(state) is { City: {} city } read
+        ? read with { City = city with { Heat = new(0, 0, [], [], []) } } : FreshRead(state);
     private static void Check(MixedSessionState state)
     {
-        var expected = JsonSerializer.SerializeToUtf8Bytes(FreshRead(state), Json).LongLength;
+        var expected = JsonSerializer.SerializeToUtf8Bytes(CountedRead(state), Json).LongLength;
         var sizes = MixedWire.AdmissionBytes(state);
         Assert.Equal(expected, sizes.Mixed);
         Assert.Equal(JsonSerializer.SerializeToUtf8Bytes(MixedWire.RailwayEntities(state.World), Json).LongLength, sizes.Railway);
@@ -39,7 +42,9 @@ public sealed class MixedAdmissionTests
         var before = Extent();
         var active = CityHeat.Enable(before);
         Check(active);
-        Assert.True(MixedWire.AdmissionBytes(active).Mixed > 8 * 1024 * 1024);
+        // The empty 1500x1090 field is ~12.5 MiB of JSON numbers, none of it in the mixed cap.
+        Assert.True(MixedWire.AdmissionBytes(active).Mixed < 1024 * 1024);
+        Assert.Equal(3 * (1502L * 1092 * 16 + 2), MixedWire.HeatUpperBound(active.World));
         CheckTransition(before,active);
 
         var location = active.World.Terrain.Space.ToLocation(new(10,10,2));
@@ -147,7 +152,7 @@ public sealed class MixedAdmissionTests
     [Fact]
     public void Worlds_without_optional_sections_match_full_encoding()
     {
-        var state = SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v15.json")),
+        var state = SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v16.json")),
             FreeTrain.Online.Content.TerrainProfiles.Resolve,FreeTrain.Online.Content.RailwayProfiles.Resolve).Mixed!;
         Assert.Null(state.World.City);
         Assert.Null(FreshRead(state).Queue);
@@ -155,65 +160,61 @@ public sealed class MixedAdmissionTests
     }
 
     [Fact]
-    public void Oversized_heat_is_rejected_after_a_smaller_heat_was_cached()
+    public void Heat_is_bounded_by_map_size_whatever_its_values()
     {
         var state = CityHeat.Enable(Extent());
         Check(state);
         var world = state.World;
         var city = world.City!;
         var heat = city.State.Heat;
-        var full = Enumerable.Repeat(float.MaxValue,heat.Q.Length).ToImmutableArray();
-        heat = heat with { Q = full, Back = full, Rho = full };
+        // A near-longest Single: signed, eight digits, two-digit negative exponent.
+        var longest = -1.1754944E-38f;
+        Assert.Equal(14, JsonSerializer.Serialize(longest, Json).Length);
+        var full = Enumerable.Repeat(longest, heat.Q.Length).ToImmutableArray();
+        heat = heat with { Q = full, Back = full, Rho = Enumerable.Repeat(float.MaxValue, heat.Q.Length).ToImmutableArray() };
         city = new(city.Profile,city.State with { Heat = heat });
         world = new(world.Profile,world.Terrain,world.Spatial.Capture(),world.Voxels,world.Slopes,
             world.Revision,world.SpeedLimits,world.Fleet,world.Stations,city);
         var changed = new MixedSessionState(new(world,state.Construction.Accounts),state.Provenance,
             clock: state.Clock.Capture(),random: state.Random.Capture(),revision: state.Revision);
-        Assert.True(JsonSerializer.SerializeToUtf8Bytes(FreshRead(changed),Json).Length > MixedWire.MaximumMixedBytes);
-        Assert.Equal("saveTooLarge",Assert.Throws<InvalidDataException>(() => MixedWire.ValidateAdmission(changed)).Message);
-        Check(state);
+        // Values never change the counted bytes or the bound; both encodings stay within it.
+        Assert.Equal(MixedWire.AdmissionBytes(state).Mixed, MixedWire.AdmissionBytes(changed).Mixed);
+        Assert.Equal(MixedWire.HeatUpperBound(state.World), MixedWire.HeatUpperBound(changed.World));
+        var wire = JsonSerializer.SerializeToUtf8Bytes(FreshRead(changed).City!.Heat, Json).LongLength;
+        Assert.True(wire <= MixedWire.HeatUpperBound(changed.World), $"{wire} > bound");
+        Check(changed);
+        var save = SaveCodec.Write(changed);
+        var reopened = SaveCodec.ReadWorld(save,TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!.World.City!.State.Heat;
+        foreach (var (name, a, b) in new[] { ("q", heat.Q, reopened.Q), ("back", heat.Back, reopened.Back), ("rho", heat.Rho, reopened.Rho) })
+            for (var i = 0; i < a.Length; i++)
+                Assert.True(BitConverter.SingleToUInt32Bits(a[i]) == BitConverter.SingleToUInt32Bits(b[i]),
+                    $"{name}[{i}] {a[i]:R} != {b[i]:R} (h={i / (heat.VerticalSize + 2)}, v={i % (heat.VerticalSize + 2)})");
     }
 
+    [Fact]
+    public void Single_lengths_never_exceed_the_heat_bound_per_number()
+    {
+        var random = new Random(16);
+        Span<byte> bits = stackalloc byte[4];
+        for (var i = 0; i < 200_000; i++)
+        {
+            random.NextBytes(bits);
+            var value = BitConverter.ToSingle(bits);
+            if (float.IsFinite(value)) Assert.True(JsonSerializer.Serialize(value, Json).Length <= 15, value.ToString("R"));
+        }
+    }
+
+    // Without heat, nothing small reaches 16 MiB (operations are at most 128
+    // characters, transactions 8192), so the inclusive comparison is tested directly;
+    // Counting_stream_* covers the counter's own inclusive boundary.
     [Fact]
     public void Mixed_limit_accepts_exactly_sixteen_MiB_and_rejects_one_byte_more()
     {
         const int maximum = 16 * 1024 * 1024;
         Assert.Equal(maximum,MixedWire.MaximumMixedBytes);
-        var state = CityHeat.Enable(Extent());
-        var original = state.World;
-        var city = original.City!;
-        var heat = city.State.Heat;
-        var accounts = state.Construction.Accounts.Book(ConstructionBooking.Spend(0),1,new(0),"x").Capture();
-        MixedSessionState With(float[] values, int padding)
-        {
-            var length = heat.Q.Length;
-            var changedHeat = heat with {
-                Q = values.AsSpan(0,length).ToArray().ToImmutableArray(),
-                Back = values.AsSpan(length,length).ToArray().ToImmutableArray(),
-                Rho = values.AsSpan(2*length,length).ToArray().ToImmutableArray()
-            };
-            var changedCity = new CityGraph(city.Profile,city.State with { Heat = changedHeat });
-            var world = new MixedWorld(original.Profile,original.Terrain,original.Spatial.Capture(),original.Voxels,
-                original.Slopes,1,original.SpeedLimits,original.Fleet,original.Stations,changedCity);
-            var changedAccounts = ConstructionAccounts.Restore(accounts with {
-                Transactions = accounts.Transactions.Select(t => t with { Operation = new string('x',1+padding) }).ToImmutableArray()
-            });
-            return new(new(world,changedAccounts),state.Provenance,clock: state.Clock.Capture(),
-                random: state.Random.Capture(),revision: 1);
-        }
-        var values = new float[3*heat.Q.Length];
-        var baseline = JsonSerializer.SerializeToUtf8Bytes(FreshRead(With(values,0)),Json).Length;
-        var step = JsonSerializer.SerializeToUtf8Bytes(float.MaxValue,Json).Length - 1;
-        var count = (maximum-baseline)/step - 1;
-        Array.Fill(values,float.MaxValue,0,count);
-        var padding = maximum-baseline-count*step;
-        foreach (var offset in new[] { -1, 0, 1 })
-        {
-            var candidate = With(values,padding+offset);
-            Assert.Equal(maximum+offset,JsonSerializer.SerializeToUtf8Bytes(FreshRead(candidate),Json).Length);
-            if (offset <= 0) Check(candidate);
-            else Assert.Equal("saveTooLarge",Assert.Throws<InvalidDataException>(() => MixedWire.ValidateAdmission(candidate)).Message);
-        }
+        MixedWire.CheckMixed(maximum - 1);
+        MixedWire.CheckMixed(maximum);
+        Assert.Equal("saveTooLarge",Assert.Throws<InvalidDataException>(() => MixedWire.CheckMixed(maximum + 1L)).Message);
     }
 
     [Theory]

@@ -14,7 +14,7 @@ namespace FreeTrain.Online.Tests;
 
 public class MixedPersistenceTests
 {
-    static byte[] Fixture => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v15.json"));
+    static byte[] Fixture => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v16.json"));
     static MixedSessionState Decode(byte[] bytes) => SaveCodec.ReadWorld(bytes,TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!;
     static string Json<T>(T data) => JsonSerializer.Serialize(data,WireJson.CreateOptions());
     static MixedConstructionState Edit(MixedSessionState s)
@@ -96,7 +96,7 @@ public class MixedPersistenceTests
             case "mode":node["packedTerrain"]!["constructionMode"]="true";break;
             case "tooMany":var a=mixed["voxels"]!.AsArray();while(a.Count<=ProtocolIdentity.MaximumRailwayVoxels)a.Add(a[0]!.DeepClone());break;
         }
-        var text=node.ToJsonString();if(change=="duplicate")text=text.Replace("\"saveVersion\":15","\"saveVersion\":15,\"saveVersion\":15");
+        var text=node.ToJsonString();if(change=="duplicate")text=text.Replace("\"saveVersion\":16","\"saveVersion\":16,\"saveVersion\":16");
         using var host=SessionComposition.CreateSavedHost(bytes);
         var snapshot=Json(host.Snapshot());var load=host.LoadSave(Encoding.UTF8.GetBytes(text),host.WorldEpoch);host.Pump();
         await Assert.ThrowsAsync<InvalidDataException>(()=>load);Assert.Equal(snapshot,Json(host.Snapshot()));Assert.Equal(bytes,Fixture);

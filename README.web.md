@@ -1,3 +1,5 @@
+**Compact city heat — 21 December:** Saves now store the city's land-value heat compactly. Its three grids were the bulk of a large map's save and grew to tens of MiB as heat spread, until a long game on a 1500×1090 map could no longer be saved. They are now a few MiB at most, saved exactly, and counted separately from the 16 MiB limit on the rest of the world. This is **Save 16** (see the [protocol notes](protocol/README.md#save-16-compact-city-heat)): Save 15 files are refused, and Protocol 19 is unchanged. A failed automatic checkpoint no longer stops the server; players see it in the news ticker.
+
 **P9 integrated acceptance — 16 December:** [Workflow acceptance](doc/web-parity-p9-acceptance.md) closes P9 for the bundled game in the browser. Every menu, toolbar and dialog action from ExAV now leads to a working panel, tool or dialog, or has a recorded reason why not. The English and Japanese player manual matches the game. A new automated check confirms that every control in every panel has an accessible name; it found one small fix in the building catalog. The save, import and recovery chapters of the manual are finished in P10. Protocol 19 and Save 15 are unchanged.
 
 **Parked cars — 16 December:** [Road accessories and cars](doc/web-parity-road-extensions.md#stretch-road-cars-delivery). **Road → Cars** (自動車, shortcut P) places decorative parked cars, trucks and buses on roads, free, from a new bundled original set: seven vehicles, each facing either way in either lane, in eight colours. Choose a type in the catalog and a colour, then point at a road. Remove takes only cars; removing a road removes its cars; track or road that would make a level crossing under a car is refused. Cars never move. This is **Protocol 19 and Save 15**: older clients get HTTP 426, Save 14 files are refused, and the bundled catalog hash changed.
@@ -816,12 +818,12 @@ referenced contribution resolves by ID and the rebound world passes validation.
 The synthetic reference profile additionally requires reciprocal loop connectivity
 and all eight headings; mixed railway state allows open and disconnected networks.
 All profile checks complete before replacing the world and advancing
-the epoch. Uploading an earlier FreeTrain Online format (Saves 1–14) returns
+the epoch. Uploading an earlier FreeTrain Online format (Saves 1–15) returns
 `incompatibleSave` and preserves the current world.
 
 `FreeTrainOnline__Saves__Directory` selects the save directory.
 `/api/saves/status` reports availability and startup errors.
-See the [Save 15 contract](protocol/save-v15.schema.json),
+See the [Save 16 contract](protocol/save-v16.schema.json),
 [recovery procedure](doc/web-deployment.md#restore-and-rollback) and
 [save compatibility and plugin authoring guide](doc/web-save-content-compatibility.md).
 

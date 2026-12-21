@@ -121,7 +121,7 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   // A save needing content this server lacks. Since P10-09 (D4) a content mismatch is analysed by ID against the
   // installed content before anything is replaced. One object comes from the absent pack, so loading is blocked.
   await openPanel(page, 'saves');
-  const city = JSON.parse(readFileSync('tests/fixtures/city-v15.json', 'utf8'));
+  const city = JSON.parse(readFileSync('tests/fixtures/city-v16.json', 'utf8'));
   const missing = structuredClone(city);
   missing.requiredPacks.push({ id: 'fixture-x', version: '3' });
   missing.spatial.entities[0].definition.packId = 'fixture-x';

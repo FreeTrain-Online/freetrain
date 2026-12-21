@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import contract from '../../protocol/fixtures/subsidiary-market.json' with {type:'json'};
-import save from './fixtures/subsidiary-market-v15.json' with {type:'json'};
-import market from './fixtures/subsidiary-market-v15.json.market.json' with {type:'json'};
-import stepped from './fixtures/subsidiary-market-v15.json.stepped.json' with {type:'json'};
+import save from './fixtures/subsidiary-market-v16.json' with {type:'json'};
+import market from './fixtures/subsidiary-market-v16.json.market.json' with {type:'json'};
+import stepped from './fixtures/subsidiary-market-v16.json.stepped.json' with {type:'json'};
 import {parseSubsidiaryMarket} from '../src/lib/protocol.ts';
 import {companyStatus,currentMarket,initialMarketMode,marketModes,marketQuery,reviewedCompanyChanged,subsidiaryMarketKey,tradeAllowed} from '../src/lib/subsidiary-market.ts';
 import type {EconomyPreview,SubsidiaryMarketReport} from '../src/generated/contracts.ts';

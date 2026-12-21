@@ -17,7 +17,7 @@ public class EconomyStateTests
     static readonly long Half = long.MaxValue / 2 + 1;
     static CityProfile Profile => RailwayProfiles.Bundled.City!;
     static JsonDocument Fixtures() => JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Spatial/economy-fixtures.json")));
-    static MixedSessionState Mixed() => SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v15.json")),
+    static MixedSessionState Mixed() => SaveCodec.ReadWorld(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Saves/mixed-v16.json")),
         TerrainProfiles.Resolve,RailwayProfiles.Resolve).Mixed!;
     static ScheduledAction A(long order, long due, string handler, long interval = 0) => new(order,order,due,handler,interval);
 

@@ -8,8 +8,8 @@ const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.jso
 // StadiumPropertiesTests writes two production files: the P8-17 stadium world
 // (station at (12,12,2), stadium owner 3 at (26,26,2)) run through two games and
 // stopped one minute before the third, unnamed; and the snapshot after that minute.
-const world=readFileSync('tests/fixtures/stadium-properties-v15.json');
-const oracle=JSON.parse(readFileSync('tests/fixtures/stadium-properties-v15.json.snapshot.json','utf8'));
+const world=readFileSync('tests/fixtures/stadium-properties-v16.json');
+const oracle=JSON.parse(readFileSync('tests/fixtures/stadium-properties-v16.json.snapshot.json','utf8'));
 const compatibility='protocolVersion=19&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const snapshot=(p:Page)=>bootstrapSnapshot(p,'/api/bootstrap?'+compatibility);
 // deno-lint-ignore no-explicit-any

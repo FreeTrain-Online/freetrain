@@ -133,6 +133,14 @@ To refresh expectations deliberately:
 4. Rerun the focused tests and the full C# suite. Include the reason for the
    refresh and the state-comparison evidence in the change description.
 
+The pins were refreshed on 21 December 2026 for Save 16, which stores city heat as
+compact base64 buffers (`HeatCodec`). With a disposable diagnostic copy of `SaveCodec`
+that wrote `"saveVersion":15` and heat as JSON number arrays again (and admitted them
+on load), all nine initial/final hash pairs here and the other pinned-save tests (city
+construction trace and branch, city and economy capacity, startup scenario) reproduced
+their previous values, so only the version and heat encoding changed. Every migrated
+fixture's heat also decodes to exactly its previous Save 15 numbers.
+
 The pins were refreshed again on 19 December 2026 after four catalog-only commits
 (`559c078e` vehicle sprites, `e865f8d4` plugin consolidation and English-source
 localization, `54330bd1` inert plugin code purge, `ab0a01b9` BMP-to-PNG assets)

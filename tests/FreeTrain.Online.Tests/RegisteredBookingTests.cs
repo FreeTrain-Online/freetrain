@@ -284,7 +284,7 @@ public class RegisteredBookingTests
     {
         var bytes = await CityWorld();
         if (Environment.GetEnvironmentVariable("FREETRAIN_REGISTERED_BOOKINGS_OUTPUT") is {} path) File.WriteAllBytes(path, bytes);
-        Assert.Equal(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Economy/registered-bookings-v15.json")), bytes);
+        Assert.Equal(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Economy/registered-bookings-v16.json")), bytes);
         var scenario = Record()["bookings"]!["scenario"]!;
         Assert.Equal(scenario["sha256"]!.GetValue<string>(), Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes)));
         var s = Open(bytes); Assert.Equal(scenario["minute"]!.GetValue<long>(), s.Clock.Time.AbsoluteMinute);

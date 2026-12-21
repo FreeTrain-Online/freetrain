@@ -33,7 +33,7 @@ for (const { label, path, size: [width, height], partial } of acceptanceSamples)
 
     const download = await page.request.get('/api/saves/download');
     expect(download.ok()).toBe(true);
-    expect(await download.json()).toMatchObject({ saveVersion: 15, map: { width, height } });
+    expect(await download.json()).toMatchObject({ saveVersion: 16, map: { width, height } });
     await testInfo.attach('imported world', { body: await page.screenshot(), contentType: 'image/png' });
   });
 }
