@@ -62,10 +62,12 @@ The complete report is the OWNER-IMPORT-FALLBACK port addition. D3 fixes its for
 
 ### Plugins and entries
 
-The **plugin** is the first identity-index match, in suite order: bundled, V2, V1, PluginsExtra. A
+The **plugin** is the first identity-index match, in suite order: bundled, V2, V1, PluginsExtra,
+then the [historical suites](web-parity-legacy-import-resolution.md#historical-suites). A
 generated ID is named by its parent's plugin. The other suites that hold the ID are listed as "Also in".
 An ID that is in no suite forms its own group, named "unknown plugin {id}" or 「不明なプラグイン {id}」
-(RESOLVE-F05). Groups are ordered by suite, then directory, with unknown IDs last.
+Since RESOLVE-F07 no sample has one; the 0.4 city's pier (RESOLVE-F05) is named by `exav-releases`.
+Groups are ordered by suite, then directory, with unknown IDs last.
 
 Each **entry** is one outcome of one family:
 

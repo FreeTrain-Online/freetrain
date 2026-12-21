@@ -145,7 +145,8 @@ selected optional matches, 11 stable bundled matches and one unmatched ID**,
 `{556E9EC4-5751-43DA-8F08-A1484E233811}`. The owner-reported 0.6.2 sample's
 seven IDs all match bundled ExAV. These bindings use the separately hashed P0-05
 sample metadata; they prove identity lookup only. Preserve the unmatched legacy
-reference for P10 mapping rather than dropping it or guessing an alias.
+reference for P10 mapping rather than dropping it or guessing an alias. (P10-05 later traced it to
+ExAV 0.2–0.8's bundled もっと橋脚; RESOLVE-F05.)
 
 ## Owner-directed launch and credits contract
 

@@ -20,7 +20,10 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
     // Third-party cities, untracked (doc/parity/legacy-import-samples.json); skipped when absent.
     private const string Exav04 = "tmp/000-001-sample-save/データ０１.ftgd";
     private const string Exav062 = "tmp/チョココロネB400x600x16.ftgd";
-    private const string UnknownId = "{556E9EC4-5751-43DA-8F08-A1484E233811}";
+    // RESOLVE-F05: the 0.4 sample's rail-side structure no P10-05 suite names.
+    private const string AyasePierId = "{556E9EC4-5751-43DA-8F08-A1484E233811}";
+    private const string UnknownId = "{00000000-0000-0000-0000-000000000000}";
+    private static readonly string[] P10Suites = ["bundled", "v2", "v1", "extra"];
     private const string HypotheticalV2 = "hypothetical-v2";
 
     private static string RepositoryRoot()
@@ -156,7 +159,15 @@ public sealed class LegacyContributionResolverTests(ITestOutputHelper output)
         Assert.Empty(index.Find("{HEUER-0002-BUTURYU-STRUCTURE-0002}-0:9"));
         Assert.Empty(index.Find("{HEUER-0002-BUTURYU-STRUCTURE-0002}-0:01"));
 
-        // RESOLVE-F05: the 0.4 sample's unknown rail-side structure.
+        // RESOLVE-F05/F07: the 0.4 sample's pier is named by the historical suites, ExAV's own bundled copy first.
+        var pier = index.Find(AyasePierId);
+        Assert.Equal(["exav-releases", "freetrain-se", "freetrain-se"], pier.Select(m => m.Plugin.Suite.Id));
+        Assert.Equal("もっと橋脚 (org.kohsuke.freetrain.stationary.ayase)", index.Name(AyasePierId));
+        // RESOLVE-F07: a historical suite names only IDs no P10-05 suite names, so it adds no "Also in" line there.
+        foreach (var suite in index.Suites.Where(s => !P10Suites.Contains(s.Id)))
+            Assert.All(index.ExplicitIds(suite.Id), e => Assert.DoesNotContain(index.Find(e.Id), m => P10Suites.Contains(m.Plugin.Suite.Id)));
+
+        // An ID in no suite.
         Assert.Empty(index.Find(UnknownId));
         Assert.Equal("unknown plugin " + UnknownId, index.Name(UnknownId));
         Assert.Equal("不明なプラグイン " + UnknownId, index.Name(UnknownId, japanese: true));

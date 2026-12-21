@@ -106,7 +106,8 @@ objects against modern rules.
 
 The 0.4 sample references 150 contribution IDs: 11 bundled, 135 exact optional V2,
 3 generated optional V2 (`{HEUER-…-STRUCTURE-…}-0:1`) and 1 unknown
-(`{556E9EC4-5751-43DA-8F08-A1484E233811}`). The measurement checks every
+(`{556E9EC4-5751-43DA-8F08-A1484E233811}`, since named by the historical identity suites,
+RESOLVE-F05 and F07). The measurement checks every
 classification against the independent P0-08 save bindings in
 [the optional review](parity/exav-optional-review.json). It also requires every
 contribution reference in a sample to belong to a family, so an unlisted holder type

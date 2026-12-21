@@ -425,9 +425,9 @@
         "IdsSubstituted": 0
       },
       "plugins": 36,
-      "unknownPlugins": 1,
+      "unknownPlugins": 0,
       "pluginsBySuite": {
-        "unknown": 1,
+        "exav-releases": 1,
         "v2": 35
       },
       "entries": {
@@ -510,10 +510,10 @@
       },
       "partial": true,
       "valid": true,
-      "digest": "c83bf7cc27f8dbb03e2d58f377a0a1110c4424a551045d77ae8502c06e6b34fd",
+      "digest": "5d2aeec5b60ee0ec9e899812c406879b46dd6c530d26dd9a581db74b277ce72a",
       "textSha256": {
-        "en": "81292c90e1ae9390b0b34902ec3d4a776e9f53eac0b68f7ed2d81e58bf0bdb36",
-        "ja": "f6204eb8afc316783777503a7b1ade7cd35cc7cc4b885b899cb4acffbffff45e"
+        "en": "cb9f1cfea1d56658c66d2c0745be050f848e0e375e9b98c3ff7ca75d0d8b92e8",
+        "ja": "885f13465cc2fbb0c9f2e9d14f6b32d397b4f668145b570b5c49867998104d6b"
       }
     },
     {

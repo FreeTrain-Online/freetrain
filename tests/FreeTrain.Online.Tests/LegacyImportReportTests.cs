@@ -26,7 +26,7 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
     // Third-party cities, untracked (doc/parity/legacy-import-samples.json); skipped when absent.
     private const string Exav04 = LegacyPortWorldTests.Exav04;
     private const string Exav062 = "tmp/チョココロネB400x600x16.ftgd";
-    private const string UnknownId = "{556E9EC4-5751-43DA-8F08-A1484E233811}";
+    private const string AyasePierId = "{556E9EC4-5751-43DA-8F08-A1484E233811}";
     private const string DefaultBell = LegacyContributionResolver.DefaultBellId;
 
     private static string RepositoryRoot()
@@ -274,11 +274,12 @@ public sealed class LegacyImportReportTests(ITestOutputHelper output)
         Assert.True(report.Valid);
         Assert.True(report.Partial);
         AssertGolden(report, "exav-0.4-city");
-        // RESOLVE-F05: the one ID in no suite is its own "unknown plugin" group.
-        var unknown = Assert.Single(report.Plugins, p => p.UnknownId is not null);
-        Assert.Equal(UnknownId, unknown.UnknownId);
-        Assert.Contains("unknown plugin " + UnknownId, report.ToText());
-        Assert.Contains("不明なプラグイン " + UnknownId, report.ToText(japanese: true));
+        // RESOLVE-F05/F07: the one ID no P10-05 suite names is named by ExAV's own 0.2–0.8 package.
+        Assert.DoesNotContain(report.Plugins, p => p.UnknownId is not null);
+        var pier = Assert.Single(report.Plugins, p => p.Suite == "exav-releases");
+        Assert.Equal(("org.kohsuke.freetrain.stationary.ayase", "もっと橋脚", "綾瀬さん"), (pier.Directory, pier.Title, pier.Author));
+        Assert.Equal(["freetrain-se"], pier.AlsoIn);
+        Assert.Equal([AyasePierId], pier.Entries.SelectMany(e => e.Ids).Select(i => i.Id));
         // Every omitted reference's ID is reported, and the instances are its distinct holders.
         var omitted = analysis.Resolution.Outcomes.Where(o => o.Resolution.Tier == LegacyResolutionTier.Omitted).ToArray();
         var entries = report.Plugins.SelectMany(p => p.Entries).Where(e => e.Outcome == LegacyReportOutcome.Omitted).ToArray();

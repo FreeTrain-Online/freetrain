@@ -299,8 +299,10 @@ Counts include every object of the save that uses the plugin, also those listed 
      ID: {555F21B3-142D-40FD-B690-0C67B68BC32F}
      At (208,529,11), (206,527,11)
 
-36. unknown plugin {556E9EC4-5751-43DA-8F08-A1484E233811}
-   In no known plugin set.
+36. もっと橋脚 (org.kohsuke.freetrain.stationary.ayase)
+   Author: 綾瀬さん
+   Plugin set: ExAV release packages 0.2 to 2.1.1.12
+   Also in: FreeTrain SE (original FreeTrain plugins)
    Omitted (not installed) — Railway accessories: 2 instances
      ID: {556E9EC4-5751-43DA-8F08-A1484E233811}
      At (338,467,11), (339,467,11)

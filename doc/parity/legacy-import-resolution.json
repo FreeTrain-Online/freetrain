@@ -131,6 +131,933 @@
       "explicitIds": 6216,
       "generators": 646,
       "generatedIds": 6610
+    },
+    {
+      "id": "exav-releases",
+      "english": "ExAV release packages 0.2 to 2.1.1.12",
+      "japanese": "ExAV リリースパッケージ 0.2〜2.1.1.12",
+      "source": {
+        "mirror": "https://ftp.iij.ad.jp/pub/osdn.jp/freetrain-exav/",
+        "packages": [
+          {
+            "release": "33843",
+            "file": "freetrainex_av_0_2.zip",
+            "sha256": "a31f83681bafdbbc87f64f6369db30252b8837ba2d45cfbd351de840ebb9eb44",
+            "bytes": 2914924,
+            "manifests": 55
+          },
+          {
+            "release": "33857",
+            "file": "freetrainex_av_0_3.zip",
+            "sha256": "5726b4e5d6a37a8b01439465ee8498b7f277d5f8ee49d20d4324fc58c678ec5e",
+            "bytes": 2918386,
+            "manifests": 55
+          },
+          {
+            "release": "34897",
+            "file": "freetrainex_av_0_4.zip",
+            "sha256": "1e194cd831d7375ff49751720abbf954149c42efbbc0784c77b031d8ed37f4b5",
+            "bytes": 2919515,
+            "manifests": 55
+          },
+          {
+            "release": "37218",
+            "file": "freetrainex_av_0_5.zip",
+            "sha256": "1925856daa815211aa5ac7192c71935c5548e4cbd2b67b29120e76f898d527eb",
+            "bytes": 2709341,
+            "manifests": 55
+          },
+          {
+            "release": "37424",
+            "file": "freetrainex_av_tools_0_5.zip",
+            "sha256": "c61188cd1f411434c9742999e1bf40075f955d2b097c93c4b75376cc1a23466d",
+            "bytes": 71412,
+            "manifests": 0
+          },
+          {
+            "release": "37542",
+            "file": "freetrainex_av_0_6_2.zip",
+            "sha256": "16a66e84b6f324f1ce59c24c28fc15baf42fd240e9fd4e6692ec653f0374f3fb",
+            "bytes": 2707769,
+            "manifests": 55
+          },
+          {
+            "release": "37543",
+            "file": "freetrainex_av_tools_0_6.zip",
+            "sha256": "0fcf111271dbc3ebffa073f9734394f361a585d44bb9d7baa09e19e2c7c10fdd",
+            "bytes": 73064,
+            "manifests": 0
+          },
+          {
+            "release": "39946",
+            "file": "freetrainex_av_0_7.zip",
+            "sha256": "9edd80899c6ca51a945475d177cbcbad2b1e6b66089e5100bd0f76889c3e55fb",
+            "bytes": 1761781,
+            "manifests": 55
+          },
+          {
+            "release": "39947",
+            "file": "freetrainex_av_tools_0_7.zip",
+            "sha256": "93e626006accfa45d61470d32eba19d36c15b9f43df20b40b42a605add91c9f1",
+            "bytes": 73647,
+            "manifests": 0
+          },
+          {
+            "release": "39964",
+            "file": "freetrainex_av_0_7_1.zip",
+            "sha256": "4e82d690b3517e463d3ad55d5402ef22a597dd67c6a522890cfb69b0f859f279",
+            "bytes": 1760319,
+            "manifests": 55
+          },
+          {
+            "release": "39965",
+            "file": "freetrainex_av_tools_0_7_1.zip",
+            "sha256": "67161c19d4dd2e750606b42046c0e381dd4818ea9f386b2eb81fa805619ba861",
+            "bytes": 73704,
+            "manifests": 0
+          },
+          {
+            "release": "40267",
+            "file": "freetrainex_av_0_8.zip",
+            "sha256": "4bc04771f3f1b79db394cd6a477a76af218b032bd9e1fce926e34109aecf9265",
+            "bytes": 2853377,
+            "manifests": 55
+          },
+          {
+            "release": "40268",
+            "file": "freetrainex_av_tools_0_8.zip",
+            "sha256": "cbc385d3103bdfe2556853e2af1a6f1d6edec7fb39723d512693739588e69252",
+            "bytes": 25782,
+            "manifests": 0
+          },
+          {
+            "release": "46398",
+            "file": "FreeTrainEx_Av_0_8_1.zip",
+            "sha256": "ff94e235377b9e89eee1d1522c05f25bcafef8dfb507b290a0494d2fb8d9ac7a",
+            "bytes": 15085951,
+            "manifests": 57
+          },
+          {
+            "release": "46557",
+            "file": "FreeTrainEXAv_tools_1_0.zip",
+            "sha256": "682d30f62c26d7735f8c3c6699213cb178c3347c687d432737870ff0faf1faf9",
+            "bytes": 271321,
+            "manifests": 0
+          },
+          {
+            "release": "46558",
+            "file": "FreeTrainEXAv_1_0.zip",
+            "sha256": "f94c3ff72b91a5ebab398bdedc431135141c2e0adb22251e10235f263903396d",
+            "bytes": 15104639,
+            "manifests": 57
+          },
+          {
+            "release": "46559",
+            "file": "FreeTrainEXAvBeta_2_0_1_0.zip",
+            "sha256": "18f626618cd16b11f075fe8f46564cfe59051219f495b6ed6f56bfef961f660f",
+            "bytes": 23254918,
+            "manifests": 56
+          },
+          {
+            "release": "46571",
+            "file": "FreeTrainEXAvBeta_2_0_1_1.zip",
+            "sha256": "4c8489e8e31f7650e67eed752c2d6105185c8fc62dedf3890e9ec649280f03be",
+            "bytes": 49138754,
+            "manifests": 56
+          },
+          {
+            "release": "46583",
+            "file": "FreeTrainEXAv_2_0_1_2.zip",
+            "sha256": "869ea5bb336bb77e2ca1a627193aa36616103bb833c8a5d3cb9cdfeb2715d211",
+            "bytes": 3270399,
+            "manifests": 56
+          },
+          {
+            "release": "46584",
+            "file": "FreeTrainEXAvALPHA3002.zip",
+            "sha256": "06930b27838fdc9e3784313392ccc9ec37fa11e40ac697823b875f1356d70669",
+            "bytes": 15840967,
+            "manifests": 56
+          },
+          {
+            "release": "46585",
+            "file": "FreeTrainEXAv_1_0_1.zip",
+            "sha256": "00079abe441f37b2918affb018c162513134f13bb0c55d76772f88cefa16070d",
+            "bytes": 14376628,
+            "manifests": 57
+          },
+          {
+            "release": "46586",
+            "file": "FreeTrain_tools_2_0.zip",
+            "sha256": "f8f3ef33f068cec4b05b70aacfc12b95da16140184a6e95e888ebcb68a3023a9",
+            "bytes": 2534409,
+            "manifests": 0
+          },
+          {
+            "release": "46656",
+            "file": "FreeTrainEXAv_2_0_1_3.zip",
+            "sha256": "d2ebf285a84f58d20f54529487b2bc6003194d9a3012a09d393b96112e03cf9f",
+            "bytes": 15436772,
+            "manifests": 56
+          },
+          {
+            "release": "46658",
+            "file": "FreeTrainEXAvALPHA3003.zip",
+            "sha256": "9edf7df5a7170ed5a2bfee71695cb8c39a933a2aca9b61e3433b7e84e8a1b4f0",
+            "bytes": 15513541,
+            "manifests": 56
+          },
+          {
+            "release": "46671",
+            "file": "FreeTrainEXAvALPHA3004.zip",
+            "sha256": "ca6cff5b44ef8622e470e71c6397e4a074dff9ea9259666c6030d5cbdd0f69ad",
+            "bytes": 15530452,
+            "manifests": 56
+          },
+          {
+            "release": "46714",
+            "file": "FreeTrainEXAv_2_0_1_4.zip",
+            "sha256": "a1254a84384917892c503d5b2271391945c16c6f2d067b5e6b1bee4876610b37",
+            "bytes": 15500361,
+            "manifests": 56
+          },
+          {
+            "release": "46715",
+            "file": "FreeTrainEXAvALPHA3005.zip",
+            "sha256": "931d850a1b808b34f3ffb690ef18e6261e855d62ad817e9226489b236300dc21",
+            "bytes": 15565800,
+            "manifests": 56
+          },
+          {
+            "release": "46724",
+            "file": "FreeTrainEXAvALPHA3006.zip",
+            "sha256": "4fe816e9ffb622819cd70b9e1810f69d2ac68f1bdc8cdfd2d3ea1e020b218d37",
+            "bytes": 2812696,
+            "manifests": 56
+          },
+          {
+            "release": "46728",
+            "file": "FreeTrainEXAvALPHA3007.zip",
+            "sha256": "e3118d2108366c1701e4281b33a978f83ae2bc2f41bd7489a2e406a24c807b1a",
+            "bytes": 3081408,
+            "manifests": 56
+          },
+          {
+            "release": "46773",
+            "file": "FreeTrainEXAv_2_0_1_5.zip",
+            "sha256": "69d6a681005ed4b9eee105a2f25b7947f853c9c7a3148fa62ebc8ae24e94d283",
+            "bytes": 3084293,
+            "manifests": 56
+          },
+          {
+            "release": "46788",
+            "file": "FreeTrainEXAv_2_0_1_6.zip",
+            "sha256": "b934230278383234eb17fad09329e2ec523f97f4a171f1115e1308c735457608",
+            "bytes": 3083898,
+            "manifests": 56
+          },
+          {
+            "release": "46805",
+            "file": "FreeTrainEXAv_2_0_1_7.zip",
+            "sha256": "8dc2518a6a7b46db9ec586ea4e3c07ee4f5e27ade66447042814db245c01326e",
+            "bytes": 3094475,
+            "manifests": 56
+          },
+          {
+            "release": "46806",
+            "file": "FreeTrainEXAvALPHA3009.zip",
+            "sha256": "d0608d0a03ea930d32b5aaa39d42ee4a48a9601812d60bf8b103c7a06a52a842",
+            "bytes": 3069742,
+            "manifests": 56
+          },
+          {
+            "release": "46841",
+            "file": "FreeTrainEXAvALPHA30010.zip",
+            "sha256": "599986d3dbb95c617fb17e2fed37d10881c4ee01755de8f843289dfd92ad2e65",
+            "bytes": 3058785,
+            "manifests": 56
+          },
+          {
+            "release": "46845",
+            "file": "FreeTrainEXAvALPHA3010.zip",
+            "sha256": "324e16ae28f9a39c881b72e4d2fc809e971ac58fdfc24943deff779287753174",
+            "bytes": 3065730,
+            "manifests": 56
+          },
+          {
+            "release": "46849",
+            "file": "FreeTrainEXAvALPHA3011.zip",
+            "sha256": "73ce1118e84b891f1e63d458adf4a578675be0a545e7e44037f895e9c8a59f82",
+            "bytes": 3076949,
+            "manifests": 56
+          },
+          {
+            "release": "46861",
+            "file": "FreeTrainEXAv_2_0_1_8.zip",
+            "sha256": "14bae3d78e03974f20f76155869422271c643dc04b22641a8ed7273d644b062a",
+            "bytes": 3021087,
+            "manifests": 56
+          },
+          {
+            "release": "46862",
+            "file": "FreeTrainEXAvALPHA3012.zip",
+            "sha256": "ebeef95ae02fc31bf660482f5d9bd762b4daf8c3ffa8196ef237d52a23a3c3b9",
+            "bytes": 3063110,
+            "manifests": 56
+          },
+          {
+            "release": "46880",
+            "file": "FreeTrainEXAvALPHA3013.zip",
+            "sha256": "3d8a4e9493f19d30a42c63faf770a84536eb25f4ba9cd9dfb642cb8e499745f3",
+            "bytes": 3065120,
+            "manifests": 56
+          },
+          {
+            "release": "46951",
+            "file": "FreeTrainEXAvALPHA3014.zip",
+            "sha256": "d03fef9030aa79e6ffcd628b08962dcbc483985eb30364ee9a3735c0d53a14e7",
+            "bytes": 3065014,
+            "manifests": 56
+          },
+          {
+            "release": "46952",
+            "file": "FreeTrainEXAv_2_0_2_0.zip",
+            "sha256": "8a72969e1b926d33435083f9c7feab8e835defc65aed783ce2f0e722ba078132",
+            "bytes": 3076354,
+            "manifests": 56
+          },
+          {
+            "release": "46953",
+            "file": "FreeTrainEXAvALPHA3015.zip",
+            "sha256": "3a7533ec3ecbe32aeb0e15b3f66b22064fe2310b77746a8b41f2fa79ae430f61",
+            "bytes": 3063339,
+            "manifests": 56
+          },
+          {
+            "release": "46986",
+            "file": "FreeTrainEXAv_2_0_2_1.zip",
+            "sha256": "6c2cc1253500ebf681fbbb1482bb13465ec1236780e95134ea768f0205a2ce83",
+            "bytes": 3282137,
+            "manifests": 58
+          },
+          {
+            "release": "46993",
+            "file": "FreeTrainEXAvALPHA3016.zip",
+            "sha256": "0f1f42fbaadedd996488af681c93d551fed7fc98808213ed924b2403f39a5473",
+            "bytes": 3074829,
+            "manifests": 56
+          },
+          {
+            "release": "46996",
+            "file": "FreeTrainEXAv_2_0_2_2.zip",
+            "sha256": "7d70ce1d1527a61a0e0856bac5add347371e4b9a6179a06e2fe9fb5bf7de5274",
+            "bytes": 3265879,
+            "manifests": 58
+          },
+          {
+            "release": "46997",
+            "file": "FreeTrainEXAvALPHA3017.zip",
+            "sha256": "c8ab755c0ddf25ef478658c4fc2e618d63bc33814a9434298cfac72bc486b151",
+            "bytes": 3067505,
+            "manifests": 56
+          },
+          {
+            "release": "47015",
+            "file": "FreeTrainEXAv_2_0_2_3.zip",
+            "sha256": "4b36ca69874784ff21e80ffa58f03a146049da0d3675401fef78002befa6e7b7",
+            "bytes": 3097133,
+            "manifests": 56
+          },
+          {
+            "release": "47032",
+            "file": "FreeTrainEXAv_2_0_2_4.zip",
+            "sha256": "254cc9f26102b6a30848440c5464c3b568a4121c9d7f46d004edfb8e582f988b",
+            "bytes": 3092046,
+            "manifests": 56
+          },
+          {
+            "release": "47071",
+            "file": "FreeTrainEXAv_2_0_2_5.zip",
+            "sha256": "96cc590456ccc2e703e0e9c92ff607d363bee71457ee7e485d299d5be774ee42",
+            "bytes": 3034095,
+            "manifests": 56
+          },
+          {
+            "release": "47124",
+            "file": "FreeTrainEXAv_2_0_2_7.zip",
+            "sha256": "0d338b9a9babe47b4ffc763c0888e0f2998a91a2b8c44b6b534c117a0cf26ffb",
+            "bytes": 3104991,
+            "manifests": 56
+          },
+          {
+            "release": "47143",
+            "file": "FreeTrainEXAv_2_0_2_8.zip",
+            "sha256": "04585cf560ad68774d853cc959c04c496febe7872d49ccca098e4b47b06f153e",
+            "bytes": 3095314,
+            "manifests": 56
+          },
+          {
+            "release": "47146",
+            "file": "FreeTrainEXAvALPHA3018.zip",
+            "sha256": "95af34219ec5f4c83c797e85d416019a5251f49fa911d0639a4536d9114dbcc4",
+            "bytes": 3063273,
+            "manifests": 56
+          },
+          {
+            "release": "47159",
+            "file": "FreeTrainEXAv_2_0_2_9.zip",
+            "sha256": "d2fdec50395f09997a006d8088d1edc8dd41be6d5e2906f7f13d6bc2035c48eb",
+            "bytes": 3076129,
+            "manifests": 56
+          },
+          {
+            "release": "47160",
+            "file": "FreeTrainEXAvALPHA3019.zip",
+            "sha256": "7f9341c7abbd51a63f557d6a64326d7123ee9a10ecec79cd630dcc1e203a7b0e",
+            "bytes": 2415723,
+            "manifests": 56
+          },
+          {
+            "release": "47175",
+            "file": "FreeTrainEXAv_2_0_2_10.zip",
+            "sha256": "37d47dba83160204ce048054b98b2601d08542a87faa0011ed58f9dda7dead53",
+            "bytes": 3070096,
+            "manifests": 56
+          },
+          {
+            "release": "47176",
+            "file": "FreeTrainEXAvALPHA30110.zip",
+            "sha256": "06e89adfdbece34ce09e5b6afe359f4380bbbc1924883ea97b5359323cf94655",
+            "bytes": 3025371,
+            "manifests": 56
+          },
+          {
+            "release": "47243",
+            "file": "FreeTrainEXAv_2_0_2_11.zip",
+            "sha256": "628558cb35be9a3b8bf429cc2f53a07e8bfdb682cb9db59d0d6c2eb7d7a5faa4",
+            "bytes": 3069631,
+            "manifests": 56
+          },
+          {
+            "release": "47244",
+            "file": "FreeTrainEXAvALPHA30111.zip",
+            "sha256": "f847ae53469b51584e62f595d1c294dd7e34ba38b69c397398d02e24d3a2c67b",
+            "bytes": 3098140,
+            "manifests": 56
+          },
+          {
+            "release": "47281",
+            "file": "FreeTrainEXAv_2_1_0_1.zip",
+            "sha256": "b94c7e31f7e75cca157fd3bd6c82669c22223b91083933ab2e648e841b30d7d6",
+            "bytes": 3021779,
+            "manifests": 56
+          },
+          {
+            "release": "47283",
+            "file": "FreeTrainEXAv_2_1_0_2.zip",
+            "sha256": "d50f138c2a398aa759e77cc5c677e6787b575b62880394803e185e7d2893ac5a",
+            "bytes": 3021357,
+            "manifests": 56
+          },
+          {
+            "release": "47287",
+            "file": "FreeTrainEXAv_2_1_0_3.zip",
+            "sha256": "1d1974ccde045831afdc67a2c10e6d6988d597615f3683f27be5428ceafb0cb8",
+            "bytes": 3041573,
+            "manifests": 56
+          },
+          {
+            "release": "47317",
+            "file": "FreeTrainEXAv_2_1_0_4.zip",
+            "sha256": "422b1d1cfce7081d8daf5cbc300c489d86bf6baef86134567a1a6dd8ccc76f8e",
+            "bytes": 3111040,
+            "manifests": 56
+          },
+          {
+            "release": "47333",
+            "file": "FreeTrainEXAvALPHA3101.zip",
+            "sha256": "d51b3e16f148503e80118d94e9376bfc2bf168d4be7ad69dff650396caa987f7",
+            "bytes": 3114648,
+            "manifests": 56
+          },
+          {
+            "release": "47359",
+            "file": "FreeTrainEXAv_2_1_0_5.zip",
+            "sha256": "93cac4f3eaa0a890f6fa3eab7085e0cf324e365309f99b888da376051d1fb956",
+            "bytes": 3104262,
+            "manifests": 56
+          },
+          {
+            "release": "47377",
+            "file": "FreeTrainEXAv_2_1_0_6.zip",
+            "sha256": "be60ae485756fb69bf0352de046bd597b29242012069c6efb03e7ecf7ff667e0",
+            "bytes": 3112992,
+            "manifests": 56
+          },
+          {
+            "release": "47394",
+            "file": "FreeTrainEXAv_2_1_0_7.zip",
+            "sha256": "a22739d048dd92a19c2c0e53ef49ffc31a74c09260de01997db33274f87ae8a7",
+            "bytes": 3083391,
+            "manifests": 56
+          },
+          {
+            "release": "47467",
+            "file": "FreeTrainEXAv_2_1_0_8.zip",
+            "sha256": "53b69e9e169611a15ee34ca9e34974ea8d63b198efcccd151b123edabbc10760",
+            "bytes": 3238588,
+            "manifests": 56
+          },
+          {
+            "release": "47468",
+            "file": "FreeTrainEXAvALPHA3104.zip",
+            "sha256": "be0681fdfe6a718ca056c40af2c9f945a7bf95fc8aa05d1da6df11f377bd1ecb",
+            "bytes": 3113988,
+            "manifests": 56
+          },
+          {
+            "release": "47473",
+            "file": "FreeTrainEXAvALPHA3105.zip",
+            "sha256": "5517b7fac5ffb7835b6cbcf85cb160effdafeb5cbda5f325e69327816120cd85",
+            "bytes": 3099194,
+            "manifests": 56
+          },
+          {
+            "release": "47554",
+            "file": "FreeTrainEXAv_2_1_1_1.zip",
+            "sha256": "6a730672fcf514c79d214f40440fd1ecede3e1d055bd493947ecbd8a04801d92",
+            "bytes": 3263981,
+            "manifests": 56
+          },
+          {
+            "release": "47555",
+            "file": "FreeTrainEXAv_2_1_1_2.zip",
+            "sha256": "174bf0c0081b981a27da6071dce9b4872d72d5e656b44dbac006d7d26d8d70c6",
+            "bytes": 3251476,
+            "manifests": 56
+          },
+          {
+            "release": "47564",
+            "file": "FreeTrainEXAv_2_1_1_3.zip",
+            "sha256": "e4b23570ca75d64e6498de7a2b1036505dbe8248a8a03163870afae8926b0a1f",
+            "bytes": 3248453,
+            "manifests": 56
+          },
+          {
+            "release": "47565",
+            "file": "FreeTrainEXAv_2_1_1_4.zip",
+            "sha256": "93041972742d78bc5ddcadc1dd2948bed55c6bdc282e7501f094202b7686c9d4",
+            "bytes": 3250620,
+            "manifests": 56
+          },
+          {
+            "release": "47601",
+            "file": "FreeTrainEXAv_2_1_1_5.zip",
+            "sha256": "b2a290b8f6bceeb1488e6d9967fa037762fb3c034a5c6a58e1b814b0d57446bc",
+            "bytes": 3266145,
+            "manifests": 56
+          },
+          {
+            "release": "47608",
+            "file": "FreeTrainEXAvALPHA3111.zip",
+            "sha256": "459293bbdb5d816a9c93b2df418063b495df7423089976f59dcc8be2a19a4f4f",
+            "bytes": 3056603,
+            "manifests": 56
+          },
+          {
+            "release": "47622",
+            "file": "FreeTrainEXAvALPHA2201.zip",
+            "sha256": "b5d48fc46c6a07a3f228b8ba784d5adc75f4024c23862d3052644a46f8ecec19",
+            "bytes": 3060684,
+            "manifests": 56
+          },
+          {
+            "release": "47635",
+            "file": "FreeTrainEXAvALPHA2202.zip",
+            "sha256": "1a65bc46912169ee38807b9b591bc1c1859127be45a698a3e5adb61f215e9c36",
+            "bytes": 3060716,
+            "manifests": 56
+          },
+          {
+            "release": "47640",
+            "file": "FreeTrainEXAvALPHA2203.zip",
+            "sha256": "9c57211b170a58a547e91aa114744bc287c6e9de8da9ec4a43ec6be3d069fa56",
+            "bytes": 3121888,
+            "manifests": 56
+          },
+          {
+            "release": "47641",
+            "file": "FreeTrainEXAv_2_1_1_6.zip",
+            "sha256": "e7c28ad3abfa121023b9a727d0820a3ebb3f3b1bb9da594f4746f67a381e6089",
+            "bytes": 3201521,
+            "manifests": 56
+          },
+          {
+            "release": "47877",
+            "file": "FreeTrainEXAv_2_1_1_7.zip",
+            "sha256": "800aa2733ccefb7249e8573e1718e6bda71e499d0190659a9b020d6f41d72214",
+            "bytes": 3201297,
+            "manifests": 56
+          },
+          {
+            "release": "47878",
+            "file": "FreeTrainEXAvALPHA3112.zip",
+            "sha256": "a4d1e6aaee01bee7db3ccfd0bf72328d2e2c816dfb3272fdbf5a21b977916663",
+            "bytes": 3056126,
+            "manifests": 56
+          },
+          {
+            "release": "47879",
+            "file": "FreeTrainEXAvALPHA2204.zip",
+            "sha256": "1dc0eb3d9123c8b8dec53b972008457415d425ec07116927bc1af93d69183c19",
+            "bytes": 3062965,
+            "manifests": 56
+          },
+          {
+            "release": "47900",
+            "file": "FreeTrainEXAvALPHA2205.zip",
+            "sha256": "c1d1d0516e891f7cd05ba52dace0a60039e39d31e388d234f27e4e6119326f6e",
+            "bytes": 3135305,
+            "manifests": 56
+          },
+          {
+            "release": "48377",
+            "file": "FreeTrainEXAv_2_1_1_8.zip",
+            "sha256": "9cdc1f9837fe153c7194851bcd3cecffdb2f3f37cdc957e13d4e9228877a61b2",
+            "bytes": 3272371,
+            "manifests": 56
+          },
+          {
+            "release": "48378",
+            "file": "FreeTrainEXAvALPHA2206.zip",
+            "sha256": "200488743a4b3c94785722edf921c9b0c864683cb29f8c75dc902ba258f15205",
+            "bytes": 3116437,
+            "manifests": 56
+          },
+          {
+            "release": "48379",
+            "file": "FreeTrainEXAvALPHA3113.zip",
+            "sha256": "370923c366f4e24f03762e05c06fba1451387e0d1642316a08924b5bf4fd628a",
+            "bytes": 3124337,
+            "manifests": 56
+          },
+          {
+            "release": "48652",
+            "file": "FreeTrainEXAv_2_1_1_9.zip",
+            "sha256": "6573e2a8f004c598680da264b2ebe6c88f3aa99a097a03dab495148bd5e220d4",
+            "bytes": 3082137,
+            "manifests": 56
+          },
+          {
+            "release": "48655",
+            "file": "FreeTrainEXAv_2_1_1_10.zip",
+            "sha256": "bbe86db9b77e70451fdb7f6721f706819f790b88c5f48179058673abb832262b",
+            "bytes": 3137572,
+            "manifests": 56
+          },
+          {
+            "release": "48657",
+            "file": "FreeTrainEXAv_2_1_1_11.zip",
+            "sha256": "ceb88932ae93bba470b2d8af1d8c940b3efafccd6d15e0af083b00b466af5825",
+            "bytes": 3136689,
+            "manifests": 56
+          },
+          {
+            "release": "48665",
+            "file": "FreeTrainEXAvALPHA3114.zip",
+            "sha256": "7c93bc63c5c82e2a439f101ecf083848fb3f70a33201b4ce5a1f66c7f34f2f8b",
+            "bytes": 3240684,
+            "manifests": 56
+          },
+          {
+            "release": "49405",
+            "file": "FreeTrainEXAv_2_1_1_12.zip",
+            "sha256": "9b770f9e5fe111cd4dff06747ee15f0554f5fb2bf7845ec2478fa42b51f68b48",
+            "bytes": 3142407,
+            "manifests": 56
+          },
+          {
+            "release": "49406",
+            "file": "FreeTrainEXAvALPHA2207.zip",
+            "sha256": "2cd2a01ba6c0447e215a2d05a502a7139c891e0a91ece759900f31a02b2d73a7",
+            "bytes": 3177178,
+            "manifests": 56
+          }
+        ],
+        "skippedManifests": [],
+        "excludedManifests": []
+      },
+      "plugins": 5,
+      "explicitIds": 16,
+      "generators": 0,
+      "generatedIds": 0
+    },
+    {
+      "id": "plugin-sets",
+      "english": "Earlier plugin set packages (2005 to 2012)",
+      "japanese": "過去のプラグインセット（2005〜2012年）",
+      "source": {
+        "mirror": "https://ftp.iij.ad.jp/pub/osdn.jp/freetrain-exav/",
+        "packages": [
+          {
+            "release": "46712",
+            "file": "PluginSet20050904av.zip",
+            "sha256": "6aee2eadc41969be260e38e338bbabf75fc2b679a9a6dfce690068d657b69db8",
+            "bytes": 11457754,
+            "manifests": 233
+          },
+          {
+            "release": "47177",
+            "file": "PluginSet20100427.zip",
+            "sha256": "d1c5e38455f8c37010e6ff55685fce899eb01cbd793237e62d3bdddc1365a94d",
+            "bytes": 21835511,
+            "manifests": 406
+          },
+          {
+            "release": "47280",
+            "file": "V2AdditionalPluginSet20100504.zip",
+            "sha256": "5150d716e495dfea2a413d0af778b830066ada594005aad771683dc3916c7d1d",
+            "bytes": 22166445,
+            "manifests": 406
+          },
+          {
+            "release": "47288",
+            "file": "AdditionalPluginSetV2_2002.zip",
+            "sha256": "13355aaf0ef51ba8c7b1c562daa558413c013889a1b4382f471923b909f4cabd",
+            "bytes": 22167625,
+            "manifests": 406
+          },
+          {
+            "release": "47301",
+            "file": "AdditionalPluginSetV2_2003.zip",
+            "sha256": "900909af6fb0299fded3bf0f21f6b437a914eb6dd63ea3d0c81f1ffb1de8362f",
+            "bytes": 22167883,
+            "manifests": 406
+          },
+          {
+            "release": "47334",
+            "file": "AdditionalPluginSetV2_2004.zip",
+            "sha256": "cd0ad93ab3863e97a69543b97091ec22d3d0fc0dbf357851cfe4c90f74f01ccd",
+            "bytes": 22167114,
+            "manifests": 406
+          },
+          {
+            "release": "47360",
+            "file": "AdditionalPluginSetV2_2005.zip",
+            "sha256": "5615833de33bd70726b37afe63444c42220e3ef5da6af625e49295b01d3f6aed",
+            "bytes": 22167520,
+            "manifests": 406
+          },
+          {
+            "release": "47378",
+            "file": "AdditionalPluginSetV2_2006.zip",
+            "sha256": "c1ea75a13a8c4a7bf06cc9697120c4427ae138d4d3fc7c9a82a0f8766f0518bd",
+            "bytes": 22168178,
+            "manifests": 406
+          },
+          {
+            "release": "47395",
+            "file": "AdditionalPluginSetV2_2007.zip",
+            "sha256": "8068e6ad71a87bf4490a46789114890dd5ec80b874ab66d3cdd0cd73608b22a8",
+            "bytes": 22168202,
+            "manifests": 406
+          },
+          {
+            "release": "47465",
+            "file": "PluginSet20100517.zip",
+            "sha256": "d80c7bb8449a6ef6379c14df36463cfcd156fe0afd203e6da7df06158e0809e5",
+            "bytes": 22116062,
+            "manifests": 409
+          },
+          {
+            "release": "47466",
+            "file": "AdditionalPluginSetV2_2008.zip",
+            "sha256": "6f1f26475b41dac85b641db2ef13c4142d30d67dc63276567589c6c5a62a0e69",
+            "bytes": 22223243,
+            "manifests": 409
+          },
+          {
+            "release": "47475",
+            "file": "AdditionalPluginSetV2_2102.zip",
+            "sha256": "13f4e2cf832da4944cc8480e0baddaea47777d8549bfc4352a320921e49c998c",
+            "bytes": 22227681,
+            "manifests": 410
+          },
+          {
+            "release": "47644",
+            "file": "AdditionalPluginSetV2_2104.zip",
+            "sha256": "e6143c4e4c2bf4302af844abaeb259b8d61d9f20e1f1f93ef15923a2536d44b3",
+            "bytes": 22242909,
+            "manifests": 410
+          },
+          {
+            "release": "50247",
+            "file": "AdditionalPluginSetV2_1228.zip",
+            "sha256": "86b899224933b7e33d1ba5c4511b6674eea8246f07042c17df9c37861d215a8f",
+            "bytes": 24083425,
+            "manifests": 436
+          },
+          {
+            "release": "50270",
+            "file": "V1_AdditionalPluginSet20101220.zip",
+            "sha256": "49a049b0cac9bf61b3f7aad9d5df6d0952567a5d43091f9cc4e4330903699973",
+            "bytes": 23773845,
+            "manifests": 422
+          },
+          {
+            "release": "50367",
+            "file": "AdditionalPluginSetV2_1229.zip",
+            "sha256": "4775b4919e61c8be89118abfc7f142ee08ebbdb8df59ac2e729d4768b5962865",
+            "bytes": 24084864,
+            "manifests": 436
+          },
+          {
+            "release": "51193",
+            "file": "AdditionalPluginSetV1_0307.zip",
+            "sha256": "b072d2af9372c82d2786f70ae394d3d8db255a1b2cf15c3d6f0d55dda67398dd",
+            "bytes": 23822521,
+            "manifests": 422
+          },
+          {
+            "release": "51194",
+            "file": "AdditionalPluginSetV2_0307.zip",
+            "sha256": "9a5abed1c6b802dc57ec45a8b35e740754ad265bc86df832fda7839c6c7533fe",
+            "bytes": 24133366,
+            "manifests": 436
+          },
+          {
+            "release": "52247",
+            "file": "AdditionalPluginSet.zip",
+            "sha256": "d8200fd5323787d2548f0d56303c240c3c0ec41dc30da2505dcdf96c646bef02",
+            "bytes": 24258268,
+            "manifests": 436
+          },
+          {
+            "release": "52248",
+            "file": "AdditionalPluginSetV2.zip",
+            "sha256": "a8928234aecf8062e78c20316f1138b880b1a226955469819a7da74959bd57f7",
+            "bytes": 24568102,
+            "manifests": 449
+          },
+          {
+            "release": "52833",
+            "file": "AdditionalPluginSet.zip",
+            "sha256": "d3297c793d152fb039612e54979e858b00b0537c1cacfee9a35b9e4db9710c91",
+            "bytes": 15335938,
+            "manifests": 436
+          },
+          {
+            "release": "52834",
+            "file": "AdditionalPluginSetV2.zip",
+            "sha256": "8102fd8e91176e48e6c9a983fc29804fa9f0d5d66c572b372af213f1b88e27e4",
+            "bytes": 15553959,
+            "manifests": 449
+          },
+          {
+            "release": "56927",
+            "file": "AdditionalPluginSetV2.zip",
+            "sha256": "1aa1fe83af34248b7ec260c552a49bc2af0a7fb552a04c8f2665ec0e2ae1aa08",
+            "bytes": 15567093,
+            "manifests": 452
+          }
+        ],
+        "skippedManifests": [],
+        "excludedManifests": []
+      },
+      "plugins": 3,
+      "explicitIds": 6,
+      "generators": 0,
+      "generatedIds": 0
+    },
+    {
+      "id": "melodyset-2010",
+      "english": "MelodySet (27 April 2010)",
+      "japanese": "MelodySet（2010年4月27日版）",
+      "source": {
+        "mirror": "https://ftp.iij.ad.jp/pub/osdn.jp/freetrain-exav/",
+        "packages": [
+          {
+            "release": "47178",
+            "file": "MelodySet20100427.zip",
+            "sha256": "441f8fa08f8f11221abb6d25d5eebb886ba48c4062f3be2087fd762d7ad4de53",
+            "bytes": 19361330,
+            "manifests": 3
+          }
+        ],
+        "skippedManifests": [],
+        "excludedManifests": [
+          {
+            "manifest": "47178/MelodySet20100427.zip!plugins/1703d.Hatsumelo_rev.2.general_rc/plugin.xml",
+            "reason": "owner-excluded 2026-12-21"
+          }
+        ]
+      },
+      "plugins": 2,
+      "explicitIds": 258,
+      "generators": 0,
+      "generatedIds": 0
+    },
+    {
+      "id": "freetrain-se",
+      "english": "FreeTrain SE (original FreeTrain plugins)",
+      "japanese": "FreeTrain SE（オリジナル FreeTrain プラグイン）",
+      "source": {
+        "repository": "FreeTrainSE",
+        "refs": [
+          "refs/heads/master e8ee85b7ee8ff7d3506f7a65d14b6a549cbe2a4a",
+          "refs/remotes/origin/FreeTrainAgate 90b53984555729c7a84edff01e76406c09ba616c",
+          "refs/remotes/origin/FreeTrainSDL e8a7e0fa9789d3eb1bf631cbad0fcf0e34f8e77b",
+          "refs/remotes/origin/HEAD e8ee85b7ee8ff7d3506f7a65d14b6a549cbe2a4a",
+          "refs/remotes/origin/c477_unofficial200309 498eebdec3f2eae8ffacc28da3c5c51ccd126266",
+          "refs/remotes/origin/master e8ee85b7ee8ff7d3506f7a65d14b6a549cbe2a4a",
+          "refs/tags/svn-r381 15d1d9114317d6b4c64ad9d4b2775f8b0e09d67e"
+        ],
+        "revisions": 378,
+        "revisionSetSha256": "fdba676d9e3b4719760830d2d49e913f369a83474400e87c069af237f2016b1d",
+        "manifestVersions": 1065,
+        "skippedManifests": [
+          {
+            "manifest": "04b1114e8c:FreeTrain/plugins/org.kohsuke.freetrain.music.bell/plugin.xml",
+            "error": "UnicodeDecodeError: 'cp932' codec can't decode byte 0x83 in position 104: illegal multibyte sequence",
+            "ids": 4
+          },
+          {
+            "manifest": "f7049fe8af:FreeTrain/plugins/org.kohsuke.freetrain.rail/plugin.xml",
+            "error": "ParseError: not well-formed (invalid token): line 3, column 17",
+            "ids": 3
+          },
+          {
+            "manifest": "f7049fe8af:FreeTrain/plugins/org.kohsuke.freetrain.road.pc-9801fa/plugin.xml",
+            "error": "UnicodeDecodeError: 'cp932' codec can't decode byte 0x81 in position 476: illegal multibyte sequence",
+            "ids": 1
+          },
+          {
+            "manifest": "f7049fe8af:FreeTrain/plugins/org.kohsuke.freetrain.soccerStadium/plugin.xml",
+            "error": "UnicodeDecodeError: 'cp932' codec can't decode byte 0x83 in position 103: illegal multibyte sequence",
+            "ids": 3
+          },
+          {
+            "manifest": "4d0bf75466:FreeTrain/plugins/org.kohsuke.freetrain.terrain.terrace/plugin.xml",
+            "error": "ParseError: not well-formed (invalid token): line 3, column 18",
+            "ids": 1
+          },
+          {
+            "manifest": "cbbcd13002:PluginsExtra/jp.dion.kei_s.freetrain.train.TAKUROU/plugin.xml",
+            "error": "ParseError: not well-formed (invalid token): line 2358, column 87",
+            "ids": 246
+          },
+          {
+            "manifest": "b4ef575489:PluginsExtra/shikashika.freetrain.trains.jrh/plugin.xml",
+            "error": "ParseError: XML or text declaration not at start of entity: line 1, column 1",
+            "ids": 4
+          }
+        ],
+        "excludedManifests": []
+      },
+      "plugins": 17,
+      "explicitIds": 59,
+      "generators": 1,
+      "generatedIds": 16
     }
   ],
   "overlaps": {
@@ -159,20 +1086,24 @@
     },
     {
       "id": "RESOLVE-F05",
-      "finding": "{556E9EC4-5751-43DA-8F08-A1484E233811} (0.4 sample, 2 rail-side structures) is in no suite: the report names it \"unknown plugin\" with the ID."
+      "finding": "{556E9EC4-5751-43DA-8F08-A1484E233811} (0.4 sample, 2 rail-side structures) is in no P10-05 suite. It is the second brick pier of Ayase's もっと橋脚 (org.kohsuke.freetrain.stationary.ayase), bundled with ExAV 0.2 to 0.8 and FreeTrain SE. Later ExAV builds ship いっちー's もっともっと橋脚 in that directory under new IDs. The historical suites name it; no alias is reviewed."
     },
     {
       "id": "RESOLVE-F06",
       "finding": "A station listener's population (StructureContribution+PopulationReferenceImpl) holds a structure contribution ID outside the Contribution references. In every sample it equals a contribution reference; it is resolved in the same tiers (no bell) and follows its structure (IMPORT-F08)."
+    },
+    {
+      "id": "RESOLVE-F07",
+      "finding": "Historical suites (scripts/review-legacy-history.py) name IDs from the ExAV release and plugin set packages on the OSDN mirror and from every FreeTrain SE revision. They hold only IDs no P10-05 suite names, so they add names and change no resolution, report group or \"Also in\" line. Late FreeTrain SE revisions redeclare bundled commercial structures as GenericStructure; a historical parent is recorded only when its own ID is new."
     }
   ],
   "index": {
     "path": "src/FreeTrain.Online.Persistence/Legacy/legacy-identity-index.json",
-    "sha256": "d657bf5e7d47d4ee05036ea297808ba092ea4d2aacda7503512b25d56d325424",
-    "bytes": 930640,
-    "plugins": 1171,
-    "ids": 12064,
-    "generators": 1442
+    "sha256": "df2a03d04439edd44d4e42fa3f2454a2332ec3a819282330caf61259c02ddec6",
+    "bytes": 949339,
+    "plugins": 1198,
+    "ids": 12393,
+    "generators": 1443
   },
   "samples": [
     {
@@ -182,12 +1113,10 @@
       "populationIds": 12,
       "firstSuite": {
         "bundled": 11,
-        "unknown": 1,
+        "exav-releases": 1,
         "v2": 138
       },
-      "unknownIds": [
-        "{556E9EC4-5751-43DA-8F08-A1484E233811}"
-      ],
+      "unknownIds": [],
       "generatedForm": [
         {
           "id": "{HEUER-0002-BUTURYU-STRUCTURE-0002}-0:1",

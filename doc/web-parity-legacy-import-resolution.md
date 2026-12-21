@@ -92,7 +92,7 @@ registers them, and the index still names them.
 ## Identity index (D2)
 
 `src/FreeTrain.Online.Persistence/Legacy/legacy-identity-index.json` is embedded in the
-Persistence assembly (930,628 bytes). It maps each ID to its plugin directory, title, author and
+Persistence assembly (949,339 bytes). It maps each ID to its plugin directory, title, author and
 origin suite. It carries no art or other content. Generated IDs are stored as their parents'
 recipes, not expanded.
 
@@ -102,11 +102,15 @@ recipes, not expanded.
 | `v2` | the P0-08 review `doc/parity/exav-optional-review.json` (`c8ec62e4…`, package 2.1.0.10, 26 September 2012), the 450 selected manifests | 450 | 11,470 | 1,318 (23,273) |
 | `v1` | `AdditionalPluginSet` (6 August 2011), pinned by a file-set hash | 436 | 11,420 | 1,300 (23,238) |
 | `extra` | the historical PluginsExtra ledger (`6886a0fa…`) | 228 | 6,216 | 646 (6,610) |
+| `exav-releases` | the bundled plugins of 92 ExAV release packages, 0.2 to 2.1.1.12 with the beta and ALPHA builds ([historical suites](#historical-suites)) | 5 | 16 | 0 |
+| `plugin-sets` | 23 plugin set packages, 2005 to 2012 | 3 | 6 | 0 |
+| `melodyset-2010` | `MelodySet20100427.zip`, without Hatsumelo rev.2 | 2 | 258 | 0 |
+| `freetrain-se` | every revision of the FreeTrain SE repository (378) | 17 | 59 | 1 (16) |
 
-The index holds 1,171 plugins, 12,064 distinct explicit IDs and 1,442 distinct parents.
+The index holds 1,198 plugins, 12,393 distinct explicit IDs and 1,443 distinct parents.
 
 - `Find(id)` returns every declaring plugin, then every generating plugin, in suite order:
-  bundled, V2, V1, PluginsExtra.
+  bundled, V2, V1, PluginsExtra, then the historical suites.
 - `Name(id)` gives the first match's title and directory. A lookup failure reads
   `unknown plugin {id}`, or `不明なプラグイン {id}` in Japanese.
 - Each suite has an EN/JA name for the report.
@@ -116,7 +120,37 @@ The V1 set has no Git history and is not committed, so it is read only from an e
 over their paths and hashes. Without the root, the check carries the V1 rows over from the
 committed index and says so. The other three suites are regenerated from committed files on
 every check. A bundled catalog change that alters plugin metadata or IDs therefore fails the
-check until the index is regenerated. Art-only changes do not.
+check until the index is regenerated. Art-only changes do not. That generator is now archived
+in `attic/tools/bundled-catalog-audits/`, because it read the former checked-in bundled catalog.
+
+### Historical suites
+
+Added 21 December 2026 by `scripts/review-legacy-history.py` (RESOLVE-F07). Four fallback suites
+name IDs that early saves reference but no P10-05 suite holds. Sources, read only:
+
+- the 116 packages on the [OSDN freetrain-exav mirror](https://ftp.iij.ad.jp/pub/osdn.jp/freetrain-exav/),
+  pinned by SHA-256 in the record and passed as `--releases-root` (`{release}/{file}`);
+- the FreeTrain SE Git repository, pinned by its revision-set hash and passed as
+  `--freetrain-se-root`.
+
+Rules:
+
+- A historical suite holds only IDs that no P10-05 suite names, explicitly or as a generated
+  child. Existing report groups and "Also in" lines do not change.
+- A GenericStructure parent is kept only when its own ID is new. Late FreeTrain SE revisions
+  redeclare 68 bundled commercial structures as GenericStructure, which no ExAV build did.
+- Only files named `plugin.xml` count, as ExAV loads them. Four V2 snapshots also carry
+  `コピー ～ plugin.xml` backups of the Go-Ro structure plugins; ExAV never registers their 88 IDs.
+- A plugin row takes the title and author of the newest manifest of that directory that declares
+  one of the suite's IDs. FreeTrain SE rows therefore carry SE's English titles.
+- Local XML includes are expanded only where reviewed: the P0-08 pair (E233, AE).
+- Owner-excluded directories are never read, and the record lists their manifests. The owner
+  dropped every name of the Hatsumelo rev.2 bells (`1703d.Hatsumelo_rev.2.general_rc`, 21 December
+  2026): its five bells, absent from the current MelodySet, stay "unknown plugin" in a report.
+- A manifest the shared parser rejects is listed in the record. Each of its IDs must be named
+  elsewhere, or the build fails. Seven FreeTrain SE manifest versions are skipped this way.
+
+Without a root, `--check` carries that source's suites over from the committed index and record.
 
 ## Samples
 
@@ -144,7 +178,7 @@ Per reference, base-only, the 0.4 city resolves exactly as the P10-01 omission t
 
 The buildings sample omits the 5 commercial structures (10 slots) and 2 construction sites, and
 its 4 listener populations follow them. With V2, every reference in every sample resolves except
-the 0.4 city's `{556E9EC4-5751-43DA-8F08-A1484E233811}`, which is in no suite (RESOLVE-F05). No
+the 0.4 city's `{556E9EC4-5751-43DA-8F08-A1484E233811}`, which is in no P10-05 suite (RESOLVE-F05). No
 sample needs the default bell: every bell in them is bundled. The tests cover the bell tier with
 crafted references.
 
@@ -156,8 +190,9 @@ crafted references.
 | RESOLVE-F02 | Two ID generators: GenericStructure children (resolved) and the owner-excluded A4 BGM factory (BGM dropped) |
 | RESOLVE-F03 | Prepared optional packs list GenericStructure parents only, so children resolve through the parent's recipe |
 | RESOLVE-F04 | No explicit alias is reviewed: V1 ⊂ V2; the 82 PluginsExtra-only IDs have no proven V2 equal |
-| RESOLVE-F05 | The 0.4 city's `{556E9EC4-…}` is in no suite: "unknown plugin" with the ID |
+| RESOLVE-F05 | The 0.4 city's `{556E9EC4-…}` is in no P10-05 suite. It is the second brick pier of Ayase's もっと橋脚, bundled with ExAV 0.2–0.8 and FreeTrain SE; later builds ship いっちー's もっともっと橋脚 there under new IDs. The `exav-releases` suite names it; no alias is reviewed. |
 | RESOLVE-F06 | Listener population IDs resolve like their structure; in every sample each equals a contribution reference |
+| RESOLVE-F07 | Historical suites from the OSDN packages and FreeTrain SE name only IDs no P10-05 suite names, so they add names and change no resolution, report group or "Also in" line |
 
 ## Verification
 

@@ -23,6 +23,7 @@ python3 scripts/reconcile-p9-delivery.py --check
 python3 scripts/review-legacy-reader.py --check
 python3 scripts/review-legacy-writer.py --check
 python3 scripts/review-legacy-profiles.py --check
+python3 scripts/review-legacy-history.py --check
 python3 scripts/export-legacy-fixtures.py --check
 deno task --cwd web check:content
 python3 -m unittest discover -s scripts/tests
