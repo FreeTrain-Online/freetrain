@@ -183,7 +183,10 @@ public sealed class PluginLoaderTests : IDisposable
         var digest = Convert.ToHexStringLower(SHA256.HashData(audio));
         var metadata = $$"""
             {"sampleRate":48000,"tracks":[{"id":"song","recording":"recordings/selected.opus",
-              "periodFrames":1152000,"marginFrames":4800,"bytes":{{audio.Length}},"sha256":"{{digest}}"}]}
+              "periodFrames":1152000,"marginFrames":4800,"bytes":{{audio.Length}},"sha256":"{{digest}}",
+              "bank":"test.sf2","renderer":"Test synthesizer","rendererVersion":"1.0",
+              "rendererSettings":{"core":"Test emulator"}
+            }]}
             """;
         File.WriteAllText(metadataPath, metadata);
         var coreDir = Path.Combine(RepoRoot(), "content/core");
@@ -195,6 +198,11 @@ public sealed class PluginLoaderTests : IDisposable
         Assert.Equal(digest, song.GetProperty("sha256").GetString());
         Assert.Equal(1152000, song.GetProperty("periodFrames").GetInt32());
         Assert.Equal(4800, song.GetProperty("marginFrames").GetInt32());
+        Assert.Equal("test.sf2", song.GetProperty("bank").GetString());
+        Assert.Equal("Test synthesizer", song.GetProperty("renderer").GetString());
+        Assert.Equal("1.0", song.GetProperty("rendererVersion").GetString());
+        Assert.False(song.TryGetProperty("core", out _));
+        Assert.False(song.TryGetProperty("rendererSettings", out _));
         Assert.Equal(audio, File.ReadAllBytes(Path.Combine(result.CacheDirectory, "media/com.example.valid/bgm/recordings/selected.opus")));
 
         File.WriteAllText(metadataPath, metadata.Replace("\"marginFrames\":4800", "\"marginFrames\":0"));

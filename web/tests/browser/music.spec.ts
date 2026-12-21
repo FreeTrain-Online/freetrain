@@ -53,7 +53,8 @@ test('BGM: Music & sound offers None, Ambient and Choose track, local per browse
  await expect(select.locator('option')).toHaveText(['Pioneers','Housing Boom','Metropolis']);
  // The drop-down's composer shows whichever music is chosen.
  await expect(page.getByTestId('music-composer')).toHaveText(`${en.musicComposer}: Kouensya A`);
- await expect(panel).not.toContainText('YM2608');
+ await expect(page.getByTestId('music-synthesizer')).toHaveText('Synthesizer: FluidSynth 2.6.4');
+ await expect(page.getByTestId('music-sound-font')).toHaveText(`${en.musicSoundFont}: FluidR3_GM.sf2`);
  expect(await starts(page)).toEqual([]);
 
  // Choose track loops the drop-down's track: 開拓, one 24 s period between 100 ms margins, from the loop start.
@@ -69,6 +70,7 @@ test('BGM: Music & sound offers None, Ambient and Choose track, local per browse
  // Volume is local and applies at once.
  await page.getByTestId('music-volume').fill('40');
  await expect(page.getByTestId('music-volume-value')).toHaveText('40%');
+ await expect(panel.getByText(`${en.musicVolume}: 40%`,{exact:true})).toBeVisible();
  await expect.poll(async()=>(await stored(page)).volume).toBe(.4);
 
  // 都市 from the drop-down replaces it, keeping the silence before the end marker (117.708 s).
@@ -76,6 +78,7 @@ test('BGM: Music & sound offers None, Ambient and Choose track, local per browse
  await expect.poll(async()=>(await starts(page)).length).toBe(2);
  await expect(status(page)).toHaveAttribute('data-state','playing');
  await expect(page.getByTestId('music-composer')).toHaveText(`${en.musicComposer}: 915`);
+ await expect(page.getByTestId('music-sound-font')).toHaveText(`${en.musicSoundFont}: MuseScore_General.sf3`);
  const toshi=(await starts(page))[1];
  expect(+(toshi.loopEnd-toshi.loopStart).toFixed(3)).toBe(117.708);
 
@@ -96,6 +99,9 @@ test('BGM: Music & sound offers None, Ambient and Choose track, local per browse
  await expect(status(page)).toHaveAttribute('data-state','off');
  expect((await stored(page)).mode).toBe('none');
  await select.selectOption({label:'Housing Boom'});
+ await expect(page.getByTestId('music-synthesizer')).toHaveText('Synthesizer: libOPNMIDI 1.6.3');
+ await expect(panel.getByText('Nuked OPNA-LLE (YM2608)')).toHaveCount(0);
+ await expect(page.getByTestId('music-sound-font')).toHaveText(`${en.musicSoundFont}: necopn_gm.wopn`);
  await expect(page.getByTestId('music-mode-track')).toBeChecked();
  await expect(status(page)).toHaveAttribute('data-state','playing');
 
@@ -104,6 +110,7 @@ test('BGM: Music & sound offers None, Ambient and Choose track, local per browse
  await expect(effects.getByRole('checkbox',{name:en.soundEffectsEnabled})).not.toBeChecked();
  await page.getByTestId('sound-volume').fill('50');
  await expect(page.getByTestId('sound-volume-value')).toHaveText('50%');
+ await expect(effects.getByText(`${en.soundVolume}: 50%`,{exact:true})).toBeVisible();
  await expect.poll(()=>stored(page,'freetrain-online.sound.v1')).toEqual({effects:false,volume:.5});
  await expect(effects.getByLabel(en.departureBells,{exact:true}).locator('option')).toHaveCount(6);
  await test.info().attach('music-and-sound-en.png',{body:await page.locator('.primary-panel').screenshot(),contentType:'image/png'});
@@ -134,6 +141,8 @@ test('BGM: Music & sound offers None, Ambient and Choose track, local per browse
   await expect(peer.getByTestId('music-track').locator('option').first()).toHaveText('開拓');
   await peer.getByTestId('music-mode-track').check();
   await expect(peer.getByTestId('music-composer')).toHaveText(`${ja.musicComposer}: 後援者Ａさん`);
+  await expect(peer.getByTestId('music-synthesizer')).toHaveText(`${ja.musicSynthesizer}: FluidSynth 2.6.4`);
+  await expect(peer.getByTestId('music-sound-font')).toHaveText(`${ja.musicSoundFont}: FluidR3_GM.sf2`);
   await expect(status(peer)).toHaveAttribute('data-state','playing');
   await peer.getByTestId('music-mode-none').check();
   await expect(status(peer)).toHaveAttribute('data-state','off');

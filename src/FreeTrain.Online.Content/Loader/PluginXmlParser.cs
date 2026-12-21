@@ -787,7 +787,12 @@ public static class PluginXmlParser
             if (audio.Length != track.GetProperty("bytes").GetInt64() || sha != track.GetProperty("sha256").GetString())
                 throw new InvalidDataException($"BGM recording '{href}' does not match the byte count or SHA-256 in '{metadata}'.");
 
-            return new BgmRecording(period, margin, sha, audio.Length);
+            string? ReadCredit(string field) => track.TryGetProperty(field, out var value) && value.ValueKind == JsonValueKind.String
+                ? value.GetString()
+                : null;
+            return new BgmRecording(period, margin, sha, audio.Length,
+                Bank: ReadCredit("bank"),
+                Renderer: ReadCredit("renderer"), RendererVersion: ReadCredit("rendererVersion"));
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or FormatException or IOException)
         {

@@ -182,6 +182,8 @@
   "soundUnavailable": "This browser cannot play sound effects.",
   "musicVolume": "Music volume",
   "musicComposer": "Composer",
+  "musicSynthesizer": "Synthesizer",
+  "musicSoundFont": "Sound font",
   "musicWaiting": "The music starts at your next click or key press.",
   "musicLoading": "Loading music…",
   "musicPaused": "The music is paused while this tab is hidden or the game is not connected.",

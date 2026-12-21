@@ -38,7 +38,7 @@ public sealed record CheckResult(
 /// </summary>
 public static partial class PluginPackCompiler
 {
-    public const string LoaderVersion = "freetrain-plugin-loader/11";
+    public const string LoaderVersion = "freetrain-plugin-loader/16";
     /// <summary>
     /// Version of what an optional (non-bundled) pack prepares beyond the catalog: GenericStructure
     /// children, profile fragments, browse.json, recipe shards and rules.json. Part of an optional
@@ -577,7 +577,9 @@ public static partial class PluginPackCompiler
                     musicTracksJson.Add(new
                     {
                         id = bgm.Id, pluginId = plugin.Id, url = m.Url, sha256 = m.Sha256, bytes = m.Bytes,
-                        periodFrames = recording.PeriodFrames, marginFrames = recording.MarginFrames
+                        periodFrames = recording.PeriodFrames, marginFrames = recording.MarginFrames,
+                        renderer = recording.Renderer, rendererVersion = recording.RendererVersion,
+                        bank = recording.Bank
                     });
                 }
             }

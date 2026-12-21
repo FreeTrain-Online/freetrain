@@ -6,11 +6,12 @@ selected FluidR3 GM for 開拓 (`map.mid`) and MuseScore General for 都市 (`TO
 recordings are canonical beside their MIDI files in
 `plugins/org.kohsuke.freetrain.music/`.
 `plugin.xml` selects each recording and names its metadata file. The plugin's
-`soundfont-recordings.json` records the loop frames and provenance for all three
-recordings, including the retained OPNA track. Its `NOTICE.txt` and the browser
-notice record credits and licenses. `scripts/render-bgm.py --check` checks the
-manifest, recordings and provenance. All three original MIDI compositions and
-contribution identities are retained.
+`recordings.json` records the loop frames and provenance for all three
+recordings, including the retained OPNA track. The
+[SoundFont notices](notices/SoundFonts/) and [libOPNMIDI notice](notices/libOPNMIDI/NOTICE.txt)
+provide the credits and licenses shown in the web client's License dialog.
+`scripts/render-bgm.py --check` checks the manifest, recordings and provenance.
+All three original MIDI compositions and contribution identities are retained.
 
 **Owner decision — 15 December 2026 (OWNER-BGM-2026-12-15), delivered the same day:** the 27 October deferral below is reversed.
 BGM returns to scope as pre-rendered recordings of the three bundled ExAV MIDI
@@ -88,8 +89,10 @@ and 馬頭猫. The bank recreates NEC's NECOPN.DRV General MIDI driver for Windo
 - **Emulator core.** The owner compared Neko Project II Kai, ymfm and Nuked OPNA-LLE
   by listening and chose **Nuked OPNA-LLE**, with **ymfm** as the fallback when a fast
   re-render is needed (owner decision, 15 December 2026). The rendered audio carries no
-  code from the emulator or the library. `web/public/bgm/NOTICE.txt` records
-  the core, library commit, bank hash, settings and output hashes.
+  code from the emulator or the library. The retained OPNA track's core, library
+  version, bank hash, settings and output hash are recorded in
+  [recordings.json](../plugins/org.kohsuke.freetrain.music/recordings.json).
+  [The render script](../scripts/render-bgm.py) pins the library commit.
 
 **Mastering and delivery.**
 

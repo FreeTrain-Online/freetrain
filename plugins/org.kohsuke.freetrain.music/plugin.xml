@@ -6,19 +6,19 @@
 	<contribution type="bgm" id="{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}">
 		<name>Pioneers</name>
 		<author>Kouensya A</author>
-		<href metadata="soundfont-recordings.json">map.opus</href>
+		<href metadata="recordings.json">map.opus</href>
 	</contribution>
 	
 	<contribution type="bgm" id="{32A3B9EB-8E86-4F4A-A314-891115B97A9F}">
 		<name>Housing Boom</name>
 		<author>915</author>
-		<href metadata="soundfont-recordings.json">S_JUTAKU.opus</href>
+		<href metadata="recordings.json">S_JUTAKU.opus</href>
 	</contribution>
 	
 	<contribution type="bgm" id="{4435A2E7-8B1D-4342-BA93-F2750EF48C41}">
 		<name>Metropolis</name>
 		<author>915</author>
-		<href metadata="soundfont-recordings.json">TOSHI.opus</href>
+		<href metadata="recordings.json">TOSHI.opus</href>
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">

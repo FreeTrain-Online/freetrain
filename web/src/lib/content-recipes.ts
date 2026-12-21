@@ -26,7 +26,10 @@ export interface RenderCatalog {
   packIds?: readonly string[];
   source: { revision: string };
   renderRecipes: Recipe[];
-  musicTracks?: (Media & {id: string; pluginId: string; periodFrames: number; marginFrames: number})[];
+  musicTracks?: (Media & {
+    id: string; pluginId: string; periodFrames: number; marginFrames: number;
+    renderer?: string | null; rendererVersion?: string | null; bank?: string | null;
+  })[];
   plugins?: {id:string;title?:string;author:unknown}[];
   localizations?: Record<string, {packId:string;sourceRevision:string;sourceLocale:string;locales:Record<string,Record<string,{source:string;text:string}>>}>;
   assets?: {path:string;author:unknown;credits:unknown;notices:unknown;mediaType?:string;native?:Media}[];

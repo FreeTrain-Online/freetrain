@@ -21,7 +21,8 @@
   <label><input type="checkbox" data-testid="sound-effects" checked={available && preferences.effects} disabled={!available}
     onchange={e => onswitch(e.currentTarget.checked)}/>{text.soundEffectsEnabled}</label>
   <BellControls {locale} volume={preferences.volume}/>
-  <label class="field">{text.soundVolume} <output data-testid="sound-volume-value">{volumePercent}%</output>
+  <label class="field">
+    <span>{text.soundVolume}: <output data-testid="sound-volume-value">{volumePercent}%</output></span>
     <input type="range" min="0" max="100" step="5" value={volumePercent} disabled={!available} aria-label={text.soundVolume}
       data-testid="sound-volume" oninput={e => onvolume(Number(e.currentTarget.value) / 100)}/></label>
 </fieldset>

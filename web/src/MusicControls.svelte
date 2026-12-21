@@ -14,6 +14,9 @@
   const text = $derived(messages[locale]);
   const volumePercent = $derived(Math.round(preferences.volume * 100));
   const selected = $derived(tracks.find(item => item.id === preferences.track));
+  const bankFilename = $derived(typeof selected?.track.bank === 'string'
+    ? selected.track.bank.split(/[\\/]/).pop()?.trim()
+    : undefined);
 </script>
 
 <fieldset class="music-controls" data-testid="music-controls" disabled={!available}>
@@ -34,9 +37,22 @@
       onchange={e => onchoose('track', e.currentTarget.value)}>
       {#each tracks as item (item.id)}<option value={item.id}>{musicTitle(item, locale)}</option>{/each}
     </select>
-    {#if selected}<p class="composer" data-testid="music-composer">{text.musicComposer}: {musicCredit(selected, locale)}</p>{/if}
+    {#if selected}
+      <p class="credit" data-testid="music-composer">{text.musicComposer}: {musicCredit(selected, locale)}</p>
+      {#if typeof selected.track.renderer === 'string' && selected.track.renderer.trim()}
+        <p class="credit" data-testid="music-synthesizer">
+          {text.musicSynthesizer}: {selected.track.renderer}{#if typeof selected.track.rendererVersion === 'string' && selected.track.rendererVersion.trim()}
+            {' ' + selected.track.rendererVersion}
+          {/if}
+        </p>
+      {/if}
+      {#if bankFilename}
+        <p class="credit" data-testid="music-sound-font">{text.musicSoundFont}: {bankFilename}</p>
+      {/if}
+    {/if}
   </div>
-  <label class="field">{text.musicVolume} <output data-testid="music-volume-value">{volumePercent}%</output>
+  <label class="field">
+    <span>{text.musicVolume}: <output data-testid="music-volume-value">{volumePercent}%</output></span>
     <input type="range" min="0" max="100" step="5" value={volumePercent} aria-label={text.musicVolume}
       data-testid="music-volume" oninput={e => onvolume(Number(e.currentTarget.value) / 100)}/></label>
   <p role="status" data-testid="music-status" data-state={status}>
@@ -51,6 +67,6 @@
   .choice input{width:auto;min-height:0;flex:none;margin:0}
   .choice span{display:flex;flex-direction:column;line-height:1.25}
   .track{margin:0 0 .5rem;padding-inline-start:1.5rem}
-  .composer{margin:.25rem 0 0}
+  .credit{margin:.25rem 0 0}
   [role=status]:empty{display:none}
 </style>

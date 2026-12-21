@@ -185,7 +185,8 @@ public sealed record BgmContributionRecord(
     string Name, string Author, string Href, BgmRecording? Recording)
     : TypedContribution(Id, PluginId, "bgm", "freetrain.contributions.sound.BGMContribution", SourcePath, Line, [], Name, Author: Author);
 
-public sealed record BgmRecording(int PeriodFrames, int MarginFrames, string Sha256, long Bytes);
+public sealed record BgmRecording(int PeriodFrames, int MarginFrames, string Sha256, long Bytes,
+    string? Bank = null, string? Renderer = null, string? RendererVersion = null);
 
 public sealed record SpecialStructureContributionRecord(
     string Id, string PluginId, string Implementation, string SourcePath, int Line, ImmutableArray<CategoryMembership> Categories,

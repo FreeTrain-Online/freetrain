@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """BGM: verify the bundled recordings and render optional OPNA recordings.
 
-The bundled set now uses FluidR3 GM for map.mid, OPNA for S_JUTAKU.mid, and MuseScore
-General for TOSHI.mid. The MIDI files stay the source. The chosen SoundFont recordings
-are declared in the plugin manifest and stored in the plugin directory. The
-OPNA renderer remains available for AdditionalPluginSet recordings.
+The bundled set uses FluidR3 GM for map.mid, OPNA for S_JUTAKU.mid, and MuseScore
+General for TOSHI.mid. The MIDI files stay the source. The chosen recordings are
+declared in the plugin manifest and stored in the plugin directory. The OPNA
+renderer remains available for AdditionalPluginSet recordings.
 
   python3 scripts/render-bgm.py --check
       Standard library only. Checks the plugin manifest, selected recordings and MIDI provenance.
@@ -16,7 +16,7 @@ OPNA renderer remains available for AdditionalPluginSet recordings.
       - cmake and a C++14 compiler; ffmpeg with libopus.
       --core ymfm is the fast fallback. Encoder output can differ between ffmpeg/libopus versions.
 
-Pipeline per track (each step is recorded in NOTICE.txt):
+OPNA rendering pipeline (provenance is written to opna-recordings.json):
   1. scripts/bgm/render.cpp: render the MIDI once with the sequencer loop off, three emulated
      YM2608 chips, bank necopn_gm.wopn, 48 kHz float, plus a 6 s release tail; wrap everything
      past the loop period back onto the start, giving exactly one seamless loop period.
@@ -41,10 +41,11 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'plugins/org.kohsuke.freetrain.music/'
 STOCK_PLUGIN = ROOT / SOURCE
-STOCK_SOUNDFONTS = STOCK_PLUGIN / 'soundfont-recordings.json'
+STOCK_SOUNDFONTS = STOCK_PLUGIN / 'recordings.json'
 RENDERER = ROOT / 'scripts/bgm/render.cpp'
 
 LIBOPNMIDI_COMMIT = 'a3bfab259e8a1af61279015f25792e9b5ae911cc'
+LIBOPNMIDI_VERSION = '1.6.3'
 BANK = 'fm_banks/necopn_gm.wopn'
 BANK_SHA256 = '24506154ba52c833a31a4a64c5c115a5d2cf0692d65e369b5c39b594dedcdd59'
 CORES = {'lle': (10, 'Nuked OPNA-LLE (YM2608)'), 'ymfm': (6, 'ymfm OPNA (YM2608)')}
@@ -150,19 +151,32 @@ def midi_loop_timing(raw):
     return division, end_tick, (numerator * RATE + denominator // 2) // denominator
 
 
+def opna_provenance(commit, core):
+    renderer = {'renderer': 'libOPNMIDI'}
+    if commit == LIBOPNMIDI_COMMIT:
+        renderer['rendererVersion'] = LIBOPNMIDI_VERSION
+    return {**renderer, 'bank': BANK, 'bankSha256': BANK_SHA256,
+            'rendererSettings': {'core': CORES[core][1], 'chips': CHIPS, 'libopnmidiCommit': commit}}
+
+
 def check():
     selected = json.loads(STOCK_SOUNDFONTS.read_text(encoding='utf-8'))
+    soundfont_renderer = {
+        'renderer': 'FluidSynth', 'rendererVersion': '2.6.4',
+        'rendererSettings': {'reverb': True, 'chorus': True, 'renderGain': 0.2},
+    }
     expected_banks = {
         'map.mid': ('FluidR3_GM.sf2', '2ae766ab5c5deb6f7fffacd6316ec9f3699998cce821df3163e7b10a78a64066'),
         'TOSHI.mid': ('MuseScore_General.sf3', '5b85b6c2c61d10b2b91cddd41efcce7b25cd31c8271d511c73afafbef20b6fa3'),
     }
-    if (selected.get('soundfontSettings') != {'renderer': 'FluidSynth 2.6.4', 'reverb': True,
-                                               'chorus': True, 'renderGain': 0.2} or
-            selected.get('sampleRate') != RATE or
-            selected.get('opusBitrate') != OPUS_BITRATE or
-            {row['source']: (row['bank'], row['bankSha256']) for row in selected['tracks']
-             if row['source'] in expected_banks} != expected_banks):
-        raise SystemExit('Bundled SoundFont provenance differs from the selected banks')
+    if (selected.get('sampleRate') != RATE or selected.get('tailSeconds') != TAIL_S or
+            selected.get('opusBitrate') != OPUS_BITRATE or selected.get('targetLufs') != TARGET_LUFS):
+        raise SystemExit('Bundled audio metadata differs from the selected render settings')
+    expected_renderers = {
+        midi: {**soundfont_renderer, 'bank': bank, 'bankSha256': digest}
+        for midi, (bank, digest) in expected_banks.items()
+    }
+    expected_renderers['S_JUTAKU.mid'] = opna_provenance(LIBOPNMIDI_COMMIT, 'lle')
     manifest = ElementTree.parse(STOCK_PLUGIN / 'plugin.xml')
     contributions = manifest.findall("./contribution[@type='bgm']")
     hrefs = {contribution.attrib['id']: contribution.find('href') for contribution in contributions}
@@ -173,6 +187,8 @@ def check():
     for cid, midi, size, digest, uspq, division, ticks, _ in TRACKS:
         href = hrefs[cid]
         row = tracks[cid]
+        if any(row.get(field) != value for field, value in expected_renderers[midi].items()):
+            raise SystemExit('Bundled renderer provenance differs for ' + midi)
         if href is None or href.text != row['recording'] or href.get('metadata') != STOCK_SOUNDFONTS.name:
             raise SystemExit('Plugin manifest differs from selected recording: ' + midi)
         source = (STOCK_PLUGIN / midi).read_bytes()
@@ -185,11 +201,6 @@ def check():
                 data[:4] != b'OggS' or b'OpusHead' not in data[:64]):
             raise SystemExit('Bundled recording drift: ' + row['recording'])
         print(f"{row['recording']}: {len(data)} bytes sha256 {row['sha256']} period {row['periodFrames']} frames, source {midi}")
-        if row['source'] == 'S_JUTAKU.mid' and (
-                row['renderer'] != 'libOPNMIDI' or row['libopnmidiCommit'] != LIBOPNMIDI_COMMIT or
-                row['core'] != CORES['lle'][1] or row['chips'] != CHIPS or
-                row['bank'] != BANK or row['bankSha256'] != BANK_SHA256):
-            raise SystemExit('Bundled OPNA provenance differs from the selected renderer and bank')
 
 
 def run(*args, **kw):
@@ -276,13 +287,13 @@ def render(args):
         results = list(pool.map(lambda item: render_track(renderer, bank, args.core, work, item[0],
                                                         source, output, item[1]), tracks))
     versions = run('ffmpeg', '-version').stdout.splitlines()[0]
-    provenance = dict(libopnmidiCommit=commit, core=CORES[args.core][1], bank=BANK, bankSha256=BANK_SHA256,
-                      chips=CHIPS, sampleRate=RATE, tailSeconds=TAIL_S, opusBitrate=OPUS_BITRATE,
+    provenance = dict(sampleRate=RATE, tailSeconds=TAIL_S, opusBitrate=OPUS_BITRATE,
                       targetLufs=TARGET_LUFS, ffmpeg=versions.split(' Copyright')[0], tracks=[])
+    track_renderer = opna_provenance(commit, args.core)
     for result in results:
         identity, midi, size, digest, _, division, ticks, title = result['track']
         provenance['tracks'].append(dict(id=identity, name=title, author='haru', source=midi, sourceBytes=size,
-            sourceSha256=digest, endOfTrackTicks=ticks, ticksPerQuarter=division, recording=opus_name(midi),
+            sourceSha256=digest, **track_renderer, endOfTrackTicks=ticks, ticksPerQuarter=division, recording=opus_name(midi),
             periodFrames=result['period'], marginFrames=MARGIN, sha256=result['sha'], bytes=result['bytes'],
             renderLog=result['log'], gainDb=round(result['gain'], 2), truePeakDb=result['peak']))
     (output / 'opna-recordings.json').write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + '\n',

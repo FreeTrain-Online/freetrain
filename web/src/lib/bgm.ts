@@ -1,25 +1,14 @@
-// BGM: the bundled ExAV music as pre-rendered General MIDI recordings (owner decision 15 December 2026,
-// reversing OWNER-AUDIO-2026-10-27; doc/web-audio-policy.md, checklist BGM-01–06).
+// BGM: play Ogg Opus music recordings while playing the game
 //
-// Source (stable ExAV core/framework/BGMManager.cs, lib/DirectXWraper/DirectAudio.cpp, MainWindow.cs,
-// core/world/World.cs):
-// - 設定 → 音楽 lists なし (silence) and every bgm contribution in plugin order; the current one is
-//   checked. Choosing one stops the current BGM and plays the new one; なし stops. A file-dialog item
-//   (ファイルから選択) plays user files.
-// - The DirectShow BGM player loops by default: at EC_COMPLETE it rewinds the whole file.
-// - currentBGM starts null (silence) and is written into each world save, restored on load.
-// Port decisions:
-// - The three org.kohsuke.freetrain.music MIDI files are rendered offline through selected
-//   SoundFonts or an emulated YM2608, served as Ogg Opus and looped gaplessly with Web Audio
-//   loopStart/loopEnd inside wrap-around margins. No runtime MIDI synthesis.
+// - Ogg Opus music recordings are read from plugins and looped gaplessly with Web Audio
+//   loopStart/loopEnd inside wrap-around margins.
 // - The choice is local to each player and browser (freetrain-online.music.v1), never world state:
 //   in a shared world one player's music must not change another's (adaptation of the World.cs save).
-//   Default silence, as for a new ExAV world. User files stay excluded (P9-D015).
+//   Default silence, as for a new ExAV world.
 // - Browsers allow audio only after a click or key press, so a remembered track starts at the first one.
 //   A hidden tab or a game view that is not live (session gate, disconnected, leaving) suspends the
-//   music; it resumes where it stopped. Music is independent of the Sound effects switch, as BGM and
-//   効果音 are separate in ExAV.
-// - A volume control (local, default 70 %) balances the music against the effects; ExAV had none.
+//   music; it resumes where it stopped. Music is independent of the Sound effects switch.
+// - A volume control (local, default 70 %) balances the music against the effects.
 // - Ambient chooses a random piece and loops it for a randomly chosen 2, 3 or 4 minutes, finishing the
 //   current loop period before resting. The next piece differs from the last. Choose track loops indefinitely.
 import { PluginContentError, sha256, type RenderCatalog } from './content-recipes.ts';
@@ -31,6 +20,9 @@ import { contentText } from './content-localization.ts';
 export interface MusicTrack {
   id: string; url: string; bytes: number; sha256: string;
   packId?: string;
+  renderer?: string | null;
+  rendererVersion?: string | null;
+  bank?: string | null;
   /** One loop period and the wrap-around margin on each side, in frames at musicSampleRate. */
   periodFrames: number; marginFrames: number;
 }
