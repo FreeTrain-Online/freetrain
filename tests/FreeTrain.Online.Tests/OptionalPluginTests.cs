@@ -53,7 +53,7 @@ public class OptionalPluginTests : IDisposable
         {
             schemaVersion = 1, id, version = "1", sourceRevision = "synthetic", profile = "synthetic-v2", contentKey = new string('a', 64),
             dependencies = new[] { new PluginDependency(PreparedContentCatalog.BundledPackId, PreparedContentCatalog.Bundled.Version, PreparedContentCatalog.Bundled.CatalogHash) },
-            credits = new PluginCredits("ja", new() { ["en"] = new("Fixture credits", "Fixture", "Original fixture"), ["ja"] = new("謝辞", "検証", "検証用") }),
+            credits = new PluginCredits("ja", new() { ["en"] = new("Fixture", "Original fixture"), ["ja"] = new("検証", "検証用") }),
             notices = new[] { new PluginNotice("notice.txt", prefix + "notice.txt", Hash(notice)) },
             files = new Dictionary<string, PluginFile> { ["catalog.json"] = new(Hash(bytes), bytes.Length), ["notice.txt"] = new(Hash(notice), notice.Length) },
         };

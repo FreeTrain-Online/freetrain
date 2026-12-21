@@ -176,7 +176,7 @@ Publish the composed catalog only after all selected sets validate. Unsupported
 code, missing resources and conflicts produce owner-specific startup diagnostics.
 Never silently skip declarations, override an ID or load arbitrary legacy DLLs.
 
-Proposed metadata shape, to be added **in the plugin repo** during implementation:
+Example plugin set manifest:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -184,13 +184,11 @@ Proposed metadata shape, to be added **in the plugin repo** during implementatio
   <plugins root="plugins" discovery="immediate-children" />
   <credits defaultLocale="ja">
     <locale lang="en">
-      <button>Additional plugin credits</button>
-      <title>Additional plugin set credits</title>
+      <title>Additional plugin set</title>
       <text>Reviewed English acknowledgments supplied by the plugin set.</text>
     </locale>
     <locale lang="ja">
-      <button>追加プラグインのクレジット</button>
-      <title>追加プラグインセットのクレジット</title>
+      <title>追加プラグインセット</title>
       <text>プラグインセット側で確認した謝辞を記載します。</text>
     </locale>
   </credits>
@@ -198,21 +196,13 @@ Proposed metadata shape, to be added **in the plugin repo** during implementatio
 </plugin-set>
 ```
 
-This is a schema example, not approved collection credit text or an existing
-file in either optional pin. Version 1 requires nonempty English/Japanese button,
-title and plain credits text, a valid default locale, relative in-set roots and
-notice paths, and no external XML entities. Select the current UI language;
-an unsupported locale falls back to `defaultLocale`. Missing/malformed metadata
-fails that set's startup validation. Render credits as plain text with preserved
-paragraphs. Retain the original Japanese acknowledgments alongside the reviewed
-English wording and linked notice text; a manifest author's name alone does not
-replace collection acknowledgments.
+Version 1 requires nonempty English and Japanese titles and plain credits text,
+a valid default locale, and relative in-set roots and notice paths. External XML
+entities and missing or malformed metadata fail startup validation.
 
-Each enabled set adds **one additional credits button**, localized from its own
-XML, opening its own credits dialog. Base-only mode has no optional-set button;
-multiple sets have distinct buttons. Language switching updates both button and
-dialog. Keyboard opening/closing and focus return, narrow-screen/long-text layout
-and both locales belong to P9 acceptance. Existing game credits/license UI remains.
+Help → Installed plugins lists the titles of the bundled and enabled optional
+sets, separated by commas. Titles follow the current UI language and fall back
+to the set’s `defaultLocale`.
 
 Pack metadata includes stable set ID/version, source revision, catalog/asset hashes,
 dependencies and credits/notice hashes. Saves name required pack identity and

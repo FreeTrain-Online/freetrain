@@ -83,12 +83,10 @@ credits and its notices:
   <plugins root="plugins" discovery="immediate-children" />
   <credits defaultLocale="en">
     <locale lang="en">
-      <button>Townhouse credits</button>
       <title>Townhouse plugin set</title>
       <text>Buildings drawn by …</text>
     </locale>
     <locale lang="ja">
-      <button>タウンハウスのクレジット</button>
       <title>タウンハウスプラグインセット</title>
       <text>…</text>
     </locale>
@@ -99,8 +97,7 @@ credits and its notices:
 
 - The set ID matches `[a-z0-9][a-z0-9._-]{0,95}`.
 - Raise `version` whenever you publish a change.
-- Each set gets its own credits button in the game. Credits are plain text.
-  Rich text, HTML and scripts are never rendered.
+- Help → Installed plugins shows each set’s localized `<title>`. Credit metadata is plain text.
 - Every set must name at least one notice: a licence or readme file shipped
   with it.
 

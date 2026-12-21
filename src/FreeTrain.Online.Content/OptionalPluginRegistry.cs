@@ -8,7 +8,7 @@ using FreeTrain.Online.Simulation;
 
 namespace FreeTrain.Online.Content;
 
-public sealed record PluginCredit(string Button, string Title, string Text);
+public sealed record PluginCredit(string Title, string Text);
 public sealed record PluginCredits(string DefaultLocale, Dictionary<string, PluginCredit> Locales);
 public sealed record PluginFile(string Sha256, long Bytes, string? ContentType = null);
 public sealed record PluginDependency(string Id, string Version, string CatalogHash);
@@ -169,7 +169,7 @@ public sealed class OptionalPluginRegistry
             rulesProfiles.Add((id, version, entries.ContainsKey("rules.json") && entries.ContainsKey("profiles.json") ? SafeFile(root, "profiles.json") : null));
             var credits = manifest.GetProperty("credits").Deserialize<PluginCredits>(Json)!;
             if (credits.Locales.Count == 0 || !credits.Locales.ContainsKey(credits.DefaultLocale) ||
-                credits.Locales.Values.Any(c => string.IsNullOrWhiteSpace(c.Button) || string.IsNullOrWhiteSpace(c.Title) || string.IsNullOrWhiteSpace(c.Text)))
+                credits.Locales.Values.Any(c => string.IsNullOrWhiteSpace(c.Title) || string.IsNullOrWhiteSpace(c.Text)))
                 throw new InvalidDataException($"{id}: invalid localized credits.");
             var notices = manifest.GetProperty("notices").Deserialize<ImmutableArray<PluginNotice>>(Json);
             if (notices.IsEmpty || notices.Any(n => !n.Url.StartsWith(prefix, StringComparison.Ordinal) ||

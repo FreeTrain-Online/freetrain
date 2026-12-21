@@ -439,8 +439,8 @@ is complete at source level. [P0 coverage is closed](doc/web-parity-phase-gates.
 
 Keep LGPL bundled content separate from the non-LGPL V2 additional set, canonical
 [https://github.com/FreeTrain-Online/additional-plugins-nonfree]. Startup support
-uses explicit repeatable `--plugin-dir` arguments and adds a localized credits button
-for each enabled set, with credits supplied by XML in that separate repository.
+uses explicit repeatable `--plugin-dir` arguments. Installed plugins shows the
+localized title of each enabled set from its `plugin-set.xml`.
 See [the implemented loading/credits interface and source diagnostics](doc/web-parity-plugin-startup.md).
 The [P12-02 conversion record](doc/web-parity-additional-plugin-set.md) tracks
 the current AdditionalPluginSet recipes, source repairs and full-pack blockers.

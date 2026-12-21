@@ -286,12 +286,11 @@ public static class PluginXmlParser
             var lang = loc.Attribute("lang")?.Value ?? "";
             if (string.IsNullOrWhiteSpace(lang) || !LocaleRegex.IsMatch(lang) || locales.ContainsKey(lang))
                 throw new InvalidDataException($"plugin-set.xml:{LineOf(loc)}: invalid or duplicate credits locale '{lang}'.");
-            var button = (loc.Element("button")?.Value ?? "").Trim();
             var title = (loc.Element("title")?.Value ?? "").Trim();
             var text = (loc.Element("text")?.Value ?? "").Trim();
-            if (string.IsNullOrWhiteSpace(button) || string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(text))
+            if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(text))
                 throw new InvalidDataException($"plugin-set.xml:{LineOf(loc)}: incomplete credits for locale '{lang}'.");
-            locales[lang] = new PluginCredit(button, title, text);
+            locales[lang] = new PluginCredit(title, text);
         }
         if (string.IsNullOrWhiteSpace(defaultLocale) || !locales.ContainsKey(defaultLocale))
             throw new InvalidDataException($"plugin-set.xml:{LineOf(creditsEl)}: defaultLocale '{defaultLocale}' is missing from credits.");

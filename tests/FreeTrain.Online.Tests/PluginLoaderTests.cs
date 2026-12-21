@@ -44,7 +44,6 @@ public sealed class PluginLoaderTests : IDisposable
               <plugins root="plugins" discovery="immediate-children" />
               <credits defaultLocale="en">
                 <locale lang="en">
-                  <button>Test credits</button>
                   <title>Test set</title>
                   <text>Synthetic test content.</text>
                 </locale>
@@ -402,7 +401,7 @@ public sealed class PluginLoaderTests : IDisposable
             <plugin-set schemaVersion="1" id="bad-no-notice" version="1.0.0">
               <plugins root="plugins" discovery="immediate-children" />
               <credits defaultLocale="en">
-                <locale lang="en"><button>B</button><title>T</title><text>X</text></locale>
+                <locale lang="en"><title>T</title><text>X</text></locale>
               </credits>
             </plugin-set>
             """);

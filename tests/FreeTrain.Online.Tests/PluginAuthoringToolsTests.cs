@@ -238,7 +238,6 @@ public sealed class PluginAuthoringToolsTests : IDisposable
               <plugins root="plugins" discovery="immediate-children" />
               <credits defaultLocale="en">
                 <locale lang="en">
-                  <button>Credits</button>
                   <title>Gallery Test</title>
                   <text>Synthetic art.</text>
                 </locale>

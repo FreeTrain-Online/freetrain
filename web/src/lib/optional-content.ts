@@ -3,7 +3,7 @@ import { matchLocale } from './locale-matching.ts';
 import { PluginContentError, sha256, validateCatalog, type RenderCatalog } from './content-recipes.ts';
 import { catalogMusic, type MusicEntry } from './bgm.ts';
 
-export interface PluginCredit { button: string; title: string; text: string }
+export interface PluginCredit { title: string; text: string }
 export interface PluginPack {
   id: string; version: string; hash: string; catalogHash: string; catalogUrl: string;
   sourceRevision: string; profile: string;
@@ -13,7 +13,9 @@ export interface PluginPack {
   notices: { path: string; url: string; sha256: string }[];
 }
 export interface EnabledContent { setHash: string; packs: PluginPack[]; music: MusicEntry[] }
-export const creditFor = (pack: Pick<PluginPack, 'credits'>, locale: string): PluginCredit => pack.credits.locales[matchLocale(locale,Object.keys(pack.credits.locales)) ?? pack.credits.defaultLocale];
+export function pluginSetTitle(credits: PluginPack['credits'], locale: string): string {
+  return credits.locales[matchLocale(locale, Object.keys(credits.locales)) ?? credits.defaultLocale].title;
+}
 
 type ContentLoadStage = 'index-fetch'|'index-parse'|'index-validation'|'descriptor-validation'|'catalog-fetch'|'catalog-hash'|'catalog-parse'|'catalog-validation'|'notice-validation'|'music-validation';
 function reportContentLoadFailure(setHash:string, packId:string|undefined, stage:ContentLoadStage, error:unknown) {
@@ -50,7 +52,7 @@ export async function loadEnabledContent(expectedHash: string, signal: AbortSign
       ids.add(pack.id);
       for(const locale of ['en','ja',pack.credits.defaultLocale]) {
         const c=pack.credits.locales[locale];
-        if(!c || !c.button?.trim() || !c.title?.trim() || !c.text?.trim()) throw new IncompatibleWorldError('Incomplete plugin credits');
+        if(!c || !c.title?.trim() || !c.text?.trim()) throw new IncompatibleWorldError('Incomplete plugin credits');
       }
       packStage='catalog-fetch';
       // C1: a pack's browse document replaces its catalog (172 MB for AdditionalPluginSet); recipe

@@ -1,25 +1,26 @@
 <script lang="ts">
   // P9-13: Game → Installed plugins (ExAV File → プラグイン一覧, PluginListDialog "インストールされているプラグイン").
   // ExAV lists every loaded plugin (名前, 製作者, Ver., 連絡先, プラグイン名, プラグインディレクトリ) in a ListView
-  // sorted by a column click. The browser lists the content sets the server selected (bundled and optional) with
-  // their identity, then every plugin with the set holding it and its dependencies (P9-13-A01–A03). Each set's row
-  // opens its plugin-set.xml credits and notices in the reader's language.
+  // sorted by a column click. The browser shows the localized titles of the server's content sets,
+  // then every plugin with the set holding it and its dependencies.
   import DecisionModal from './DecisionModal.svelte';
   import { messages, type Locale } from './lib/localization.ts';
   import { bundledCatalog } from './lib/bundled-catalog.ts';
-  import { bundledIdentity, bundledManifests, bundledPluginRows, initialPluginSort, loadPackCatalog, nextPluginSort,
+  import { bundledPluginRows, initialPluginSort, loadPackCatalog, nextPluginSort,
     packPluginRows, pluginColumns, sortPlugins, type BundledCatalogPlugins, type PluginColumn, type PluginRow } from './lib/content-diagnostics.ts';
-  import { creditFor, type PluginPack } from './lib/optional-content.ts';
+  import { pluginSetTitle, type PluginPack } from './lib/optional-content.ts';
   import { getActiveBundledPack } from './lib/content-profiles.ts';
   import { missingAssets, type MissingAsset } from './lib/missing-assets.ts';
   let { locale, packs, onclose }: { locale: Locale; packs: readonly PluginPack[]; onclose: () => void } = $props();
   const text = $derived(messages[locale]);
   let bundled = $state<BundledCatalogPlugins>(), optional = $state<{ pack: PluginPack; rows: PluginRow[] }[]>([]);
   let failed = $state(false), sort = $state(initialPluginSort);
-  type CreditedSet = Pick<PluginPack, 'credits' | 'notices'>;
-  const bundledPack = getActiveBundledPack();
-  const bundledCredits: CreditedSet | undefined = bundledPack?.credits ? { credits: bundledPack.credits, notices: bundledPack.notices ?? [] } : undefined;
-  let credited = $state<CreditedSet>();
+  const bundledCredits = getActiveBundledPack()?.credits;
+  const setTitles = $derived.by(() => {
+    const titles = packs.map(pack => pluginSetTitle(pack.credits, locale));
+    if (bundledCredits) titles.unshift(pluginSetTitle(bundledCredits, locale));
+    return titles.join(', ');
+  });
   // P10-10: media this page could not load. Their objects draw as a red X placeholder; sounds are silent.
   let missing = $state<readonly MissingAsset[]>([]);
   $effect(() => missingAssets.subscribe(entries => { missing = entries; }));
@@ -40,33 +41,10 @@
     homepage: 'pluginColumnHomepage', id: 'pluginColumnId', set: 'pluginColumnSet', dependencies: 'pluginColumnDependencies' };
 </script>
 
-{#snippet creditsButton(set: CreditedSet)}
-  <div class="set-credits"><button type="button" aria-haspopup="dialog" data-testid="content-set-credits" onclick={() => { credited = set; }}>{creditFor(set, locale).button}</button></div>
-{/snippet}
-
 <DecisionModal title={text.installedPluginsTitle} oncancel={onclose} widest>
   <section aria-labelledby="content-sets-title" data-testid="content-sets">
     <h3 id="content-sets-title">{text.pluginsSetsHeading}</h3>
-    <div class="content-set" data-testid="content-set-bundled" data-pack={bundledIdentity.id}>
-      <dl class="details">
-        <div><dt>{text.pluginsBundledSet}</dt><dd>{bundledIdentity.id} {bundledIdentity.version}</dd></div>
-        <div><dt>{text.pluginsSetSource}</dt><dd>ExAV {bundledManifests.engineVersion} · {bundledManifests.sourceRevision}</dd></div>
-      </dl>
-      {#if bundledCredits}{@render creditsButton(bundledCredits)}{/if}
-    </div>
-    {#each packs as pack (pack.id)}
-      <div class="content-set" data-testid="content-set-optional" data-pack={pack.id}>
-        <dl class="details">
-          <div><dt>{text.pluginsOptionalSet}</dt><dd>{pack.id} {pack.version}</dd></div>
-          <div><dt>{text.pluginsSetProfile}</dt><dd>{pack.profile}</dd></div>
-          <div><dt>{text.pluginsSetSource}</dt><dd>{pack.sourceRevision}</dd></div>
-          <div><dt>{text.pluginsSetCatalog}</dt><dd class="hash">{pack.catalogHash}</dd></div>
-        </dl>
-        {@render creditsButton(pack)}
-      </div>
-    {:else}
-      <p class="hint" data-testid="content-base-only">{text.pluginsBaseOnly}</p>
-    {/each}
+    <p class="content-set-titles" data-testid="content-set-titles">{setTitles}</p>
   </section>
   <section aria-labelledby="plugin-list-title">
     <h3 id="plugin-list-title">{text.pluginsListHeading.replace('{count}', rows.length.toLocaleString(locale))}</h3>
@@ -132,23 +110,10 @@
     <button class="primary" onclick={onclose}>{text.closeDialog}</button>
   {/snippet}
 </DecisionModal>
-{#if credited}
-  <DecisionModal title={creditFor(credited, locale).title} oncancel={() => { credited = undefined; }} wide>
-    <p class="credits-text">{creditFor(credited, locale).text}</p>
-    {#each credited.notices as notice}<p><a href={notice.url} target="_blank" rel="noopener noreferrer">{notice.path}</a></p>{/each}
-    {#snippet actions()}<button class="primary" onclick={() => { credited = undefined; }}>{text.closeDialog}</button>{/snippet}
-  </DecisionModal>
-{/if}
 
 <style>
   h3 { margin-block: 8px 4px; }
-  .content-set { margin-block: 4px 12px; }
-  .content-set .details { margin-block: 0 4px; }
-  .content-set dt { flex: 0 0 auto; max-width: 40%; }
-  .content-set dd { flex: 1 1 0; margin: 0; min-width: 0; text-align: end; }
-  .set-credits { display: flex; justify-content: flex-end; }
-  .credits-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .hash { font-family: ui-monospace, monospace; font-size: .85em; overflow-wrap: anywhere; }
+  .content-set-titles { margin: 0 0 8px; overflow-wrap: anywhere; }
   .table-scroll { overflow: auto; max-height: 50vh; border: 1px solid var(--border); }
   [data-testid='missing-assets'] .table-scroll { max-height: 25vh; }
   .file { font-family: ui-monospace, monospace; font-size: .85em; }

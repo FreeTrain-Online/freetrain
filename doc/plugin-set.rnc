@@ -23,7 +23,6 @@ pluginSet =
       attribute defaultLocale { bcp47Tag },
       element locale {
         attribute lang { bcp47Tag },
-        element button { nonEmptyText },
         element title { nonEmptyText },
         element text { nonEmptyText }
       }+

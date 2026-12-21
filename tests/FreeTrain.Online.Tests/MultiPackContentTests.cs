@@ -95,8 +95,8 @@ public sealed class MultiPackContentTests : IDisposable
             <plugin-set schemaVersion="1" id="{name}" version="1.0.0">
               <plugins root="plugins" discovery="immediate-children" />
               <credits defaultLocale="en">
-                <locale lang="en"><button>Test credits</button><title>Test set</title><text>Synthetic test content.</text></locale>
-                <locale lang="ja"><button>テスト</button><title>テスト</title><text>テスト</text></locale>
+                <locale lang="en"><title>Test set</title><text>Synthetic test content.</text></locale>
+                <locale lang="ja"><title>テスト</title><text>テスト</text></locale>
               </credits>
               <notice path="NOTICE.txt" />
             </plugin-set>

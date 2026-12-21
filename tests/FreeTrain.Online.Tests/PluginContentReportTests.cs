@@ -156,7 +156,6 @@ public sealed class PluginContentReportTests : IDisposable
               <plugins root="plugins" discovery="immediate-children" />
               <credits defaultLocale="en">
                 <locale lang="en">
-                  <button>Credits</button>
                   <title>Report Test</title>
                   <text>Synthetic shop.</text>
                 </locale>

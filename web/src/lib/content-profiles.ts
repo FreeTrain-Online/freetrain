@@ -7,6 +7,7 @@
  *   (.cache/prepared-content/fto-bundled.latest.json) built by freetrain-plugins prepare.
  */
 import type { ContentBinding, Definition, RequiredPack } from '../generated/contracts.ts';
+import type { PluginPack } from './optional-content.ts';
 
 export interface MediaRef { url: string; sha256: string; bytes: number }
 export interface SurfaceBinding { image: MediaRef; width: number; height: number; sourcePath: string }
@@ -22,7 +23,7 @@ export interface BundledPackInfo {
   sourceRevision: string;
   profile: string;
   /** plugin-set.xml's localized credits and notices, as /api/content announces them (absent in Deno tests). */
-  credits?: { defaultLocale: string; locales: Record<string, { button: string; title: string; text: string }> };
+  credits?: PluginPack['credits'];
   notices?: { path: string; url: string; sha256: string }[];
 }
 

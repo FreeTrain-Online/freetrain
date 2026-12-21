@@ -1,6 +1,6 @@
 import { bundledCatalog, bundledProfilesData } from '../helpers/prepared-content.ts';
 // P9-13: content diagnostics, About and support. File → プラグイン一覧 (PluginListDialog) is Help → Installed plugins
-// (owner direction 9 December): the selected content sets with their identity, then every plugin with ExAV's columns and the source's
+// (owner direction 9 December): the selected content set titles, then every plugin with ExAV's columns and the source's
 // column-click sorting. Help → FreeTrain Ex Avについて (AboutDialog) is About FreeTrain Online: build, protocol, save
 // format and world rules instead of DirectDraw VRAM (P9-D006), with about.html's lineage. A rejected upload is
 // explained against the installed content before anything is replaced (MAN-A21/O10). EN desktop mouse/keyboard
@@ -33,18 +33,10 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   await item.click();
   const plugins = page.getByRole('dialog', { name: en.installedPluginsTitle });
   await expect(plugins).toBeVisible();
-  const bundled = plugins.getByTestId('content-set-bundled');
-  await expect(bundled).toContainText('fto-bundled 2');
-  await expect(bundled).toContainText('ExAV 2.1.1.12 · 883cf7d81cf49db25ff38cd3a25d0f140afe31a0');
-  await expect(bundled.getByRole('link')).toHaveCount(0);
-  // The bundled set's row opens its plugin-set.xml credits and notice; closing returns to the list.
-  await bundled.getByRole('button', { name: 'Bundled content credits', exact: true }).click();
-  const bundledCredits = page.getByRole('dialog', { name: 'FreeTrain ExAV 2.1.1.12 bundled plugin set', exact: true });
-  await expect(bundledCredits).toContainText('FreeTrain Online original additions');
-  await expect(bundledCredits.getByRole('link', { name: 'README.md', exact: true })).toHaveAttribute('href', /\/api\/content\/fto-bundled\/[0-9a-f]{64}\/notices\//);
-  await bundledCredits.getByRole('button', { name: en.closeDialog }).click();
-  await expect(bundledCredits).toBeHidden(); await expect(plugins).toBeVisible();
-  await expect(plugins.getByTestId('content-base-only')).toHaveText(en.pluginsBaseOnly);
+  const contentSets = plugins.getByTestId('content-sets');
+  await expect(contentSets.getByTestId('content-set-titles')).toHaveText('FreeTrain Online bundled plugin set');
+  await expect(contentSets.getByRole('button')).toHaveCount(0);
+  await expect(contentSets.getByRole('link')).toHaveCount(0);
   const table = plugins.getByTestId('plugin-list');
   await expect(table.locator('tbody tr')).toHaveCount(catalog.plugins!.length);
   await expect(plugins.locator('#plugin-list-title')).toHaveText(en.pluginsListHeading.replace('{count}', String(catalog.plugins!.length)));
@@ -56,9 +48,11 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   const speed = table.locator('tr[data-plugin="SpeedLimit"]');
   await expect(speed.locator('[data-column="title"]')).toHaveText('Speed Limit Module');
   await expect(speed.locator('[data-column="set"]')).toHaveText('fto-bundled');
-  await expect(speed.locator('[data-column="dependencies"]')).toHaveText('system');
+  await expect(speed.locator('[data-column="dependencies"]')).toHaveText(
+    catalog.plugins?.find(plugin => plugin.id === 'SpeedLimit')?.dependencies?.join(', ') ?? '',
+  );
   await expect(speed.locator('[data-column="version"]')).toBeEmpty();
-  await expect(table.locator('tr[data-plugin="org.kohsuke.freetrain.road.dh"] [data-column="homepage"]')).toHaveText('通信圏外');
+  await expect(table.locator('tr[data-plugin="org.kohsuke.freetrain.road.dh"] [data-column="homepage"]')).toHaveText('Offline');
   // The same column again reverses; another column sorts ascending.
   await table.locator('thead th[data-column="title"] button').click();
   await expect(table.locator('thead th[data-column="title"]')).toHaveAttribute('aria-sort', 'descending');
@@ -168,6 +162,7 @@ test('P9-13 JA 430 px touch Observer: installed plugins and About in Japanese wi
     await expect(peer.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]')).toHaveText(ja.menuInstalledPlugins);
     await peer.locator('#game-menu button[data-menu-source~="menuItem_listPlugins"]').tap();
     const plugins = peer.getByRole('dialog', { name: ja.installedPluginsTitle });
+    await expect(plugins.getByTestId('content-set-titles')).toHaveText('FreeTrain Online 標準プラグインセット');
     await expect(plugins.locator('tbody tr')).toHaveCount(catalog.plugins!.length);
     await expect(plugins.locator('thead th[data-column="title"]')).toHaveText(/名前/);
     await expect(plugins.locator('tr[data-plugin="SpeedLimit"] [data-column="title"]')).toHaveText('速度制限モジュール');

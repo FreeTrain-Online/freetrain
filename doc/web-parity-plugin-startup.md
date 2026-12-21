@@ -112,11 +112,9 @@ when optional packs are enabled. The browser cannot add packs independently.
 Base-only older callers remain compatible; the current client also negotiates the
 empty optional set. These authoring packs do not change the world's gameplay profile.
 
-Each enabled set adds one localized Game-menu credits button. Its own plain-text
-dialog preserves paragraphs and links to its notices. Missing UI languages fall
-back to the pack's default. Existing modal focus, keyboard close, inertness,
-interaction reset and narrow-screen scrolling are reused. Base-only mode adds no
-optional buttons. Rich text and arbitrary plugin HTML/code are never rendered.
+Help → Installed plugins shows the bundled and enabled optional set titles from
+their manifests as a comma-separated list. Titles use the current UI language
+with the set's default locale as a fallback.
 
 ## Full-suite conversion boundary
 

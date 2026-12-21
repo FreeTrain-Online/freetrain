@@ -2,7 +2,7 @@
   // P9-13: Game → About FreeTrain Online (ExAV Help → FreeTrain Ex Avについて, AboutDialog). ExAV showed about.html's
   // copyright lines, the file version, and DirectDraw's free video memory and display mode. A browser has no video
   // memory figure or surface allocation (P9-D006, MAN-M07), so About shows the build, protocol, save format and the
-  // world's rules instead, as selectable text (P9-13-A04/A05). Plugin sets and their credits are in Installed plugins. About also carries the
+  // world's rules instead, as selectable text (P9-13-A04/A05). About also carries the
   // readme's license preamble and LGPL notice (readme.txt / readme_ftexav.txt), with each copyright line once, and
   // opens Credits and License; the connect dialog shows it without a world's identity.
   import DecisionModal from './DecisionModal.svelte';

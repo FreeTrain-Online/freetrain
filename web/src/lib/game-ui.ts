@@ -410,8 +410,7 @@ export const menuGroups: readonly { id: MenuGroupId; labelKey: keyof typeof mess
     { sources: ['port:download-map'], labelKey: 'downloadMap', target: { kind: 'download-map' } },
     // Owner direction 9 December: Installed plugins moves from File to between Help and About.
     { sources: ['menuItem_listPlugins'], labelKey: 'menuInstalledPlugins', target: { kind: 'plugins' } },
-    // Credits and License open from About rather than from their own items. Each plugin set's
-    // credits open from its row in Installed plugins.
+    // Credits and License open from About.
     { sources: ['menuItem_About'], labelKey: 'menuAbout', target: { kind: 'about' } },
   ] },
 ];

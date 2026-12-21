@@ -31,14 +31,15 @@ export function syntheticPng():Uint8Array {
 
 export function writeOptionalPluginSet(parent:string,identity='fixture-one',plugin='synthetic-one',dependency='system',extra=''):string {
   const root=join(parent,identity),directory=join(root,'plugins',plugin);
+  const name=identity.replace(/^fixture-/, '');
   mkdirSync(directory,{recursive:true});
   writeFileSync(join(root,'notice.txt'),'Original synthetic fixture, freely usable.\n');
   writeFileSync(join(root,'plugin-set.xml'),`<?xml version="1.0" encoding="utf-8"?>
 <plugin-set schemaVersion="1" id="${identity}" version="1" profile="synthetic-v2">
  <plugins root="plugins" discovery="immediate-children"/>
  <credits defaultLocale="ja">
-  <locale lang="en"><button>${identity} credits</button><title>Fixture credits</title><text>Original synthetic fixture.\nSecond paragraph.</text></locale>
-  <locale lang="ja"><button>${identity} 謝辞</button><title>謝辞</title><text>検証用の画像。</text></locale>
+  <locale lang="en"><title>Fixture set ${name}</title><text>Original synthetic fixture.\nSecond paragraph.</text></locale>
+  <locale lang="ja"><title>検証セット ${name}</title><text>検証用の画像。</text></locale>
  </credits><notice path="notice.txt"/>
 </plugin-set>`);
   writeFileSync(join(directory,'sheet.png'),syntheticPng());
