@@ -168,4 +168,35 @@ public partial class FleetMovementTests
         Assert.Empty(session.PassengerEffects);
         Assert.Empty(session.DepartureBells);
     }
+
+    [Fact]
+    public void ReplaceTrainMove_fast_path_matches_full_replace_and_survives_subsequent_full_replace()
+    {
+        var session = BuildRing();
+        // Run several moves through the fast path, then verify every step's world
+        // matches full MixedWorld.Replace and survives a subsequent full Replace().
+        for (var i = 0; i < 12; i++)
+        {
+            var beforeWorld = session.World;
+            session.AdvanceOneMinute();
+            var afterWorld = session.World;
+            if (!ReferenceEquals(beforeWorld, afterWorld))
+            {
+                // Independent full MixedWorld.Replace from beforeWorld to afterWorld's state must succeed and match identically.
+                var full = beforeWorld.Replace(beforeWorld.Revision, afterWorld.Terrain, afterWorld.Spatial.Capture(),
+                    afterWorld.Voxels, afterWorld.Slopes, afterWorld.SpeedLimits, afterWorld.Fleet, afterWorld.Stations,
+                    afterWorld.City, economy: afterWorld.Economy);
+                Assert.Equal(afterWorld.Revision, full.Revision);
+                Assert.True(afterWorld.Voxels.SequenceEqual(full.Voxels));
+                Assert.True(afterWorld.Spatial.Entities.SequenceEqual(full.Spatial.Entities));
+                foreach (var v in full.Voxels) Assert.Equal(v, afterWorld.At(v.Position));
+                // Verify subsequent full Replace() from the fast-path world works cleanly (lazy byOwner & voxelEdits).
+                var next = afterWorld.Replace(afterWorld.Revision, afterWorld.Terrain, afterWorld.Spatial.Capture(),
+                    afterWorld.Voxels, afterWorld.Slopes, afterWorld.SpeedLimits, afterWorld.Fleet, afterWorld.Stations,
+                    afterWorld.City, economy: afterWorld.Economy);
+                Assert.Equal(afterWorld.Revision + 1, next.Revision);
+            }
+        }
+        Assert.True(session.Fleet!.Trains[0].MoveCount > 0);
+    }
 }

@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace FreeTrain.Online.Simulation;
 
@@ -23,8 +24,12 @@ public sealed class MixedWorld
     // city/spatial owners by stable id; P8-04 schedules it, P8-05 saves and
     // publishes it.
     public EconomyGraph? Economy { get; }
-    private readonly FrozenDictionary<Location, RailwayVoxel> voxels;
-    private readonly FrozenDictionary<long, ImmutableArray<RailwayVoxel>> byOwner;
+    private readonly FrozenDictionary<Location, RailwayVoxel> baseVoxels;
+    private readonly ImmutableDictionary<Location, RailwayVoxel> voxelEdits = ImmutableDictionary<Location, RailwayVoxel>.Empty;
+    private readonly FrozenDictionary<Location, int> voxelIndices;
+    private FrozenDictionary<long, ImmutableArray<RailwayVoxel>>? byOwnerIndex;
+    private FrozenDictionary<long, ImmutableArray<RailwayVoxel>> byOwner =>
+        byOwnerIndex ??= Voxels.GroupBy(v => v.OwnerId).ToFrozenDictionary(g => g.Key, g => g.ToImmutableArray());
     private readonly FrozenDictionary<long, SlopeOwnership> slopeOwners;
     // Built eagerly by the validating constructor; a progress successor (which
     // changes one entity's revision only) builds it on first use.
@@ -40,7 +45,7 @@ public sealed class MixedWorld
     private object? previousValidationIdentity;
     internal bool IsValidatedSuccessorOf(MixedWorld previous) =>
         ReferenceEquals(previousValidationIdentity, previous.validationIdentity);
-    public RailwayVoxel? At(Location p) => voxels.GetValueOrDefault(p);
+    public RailwayVoxel? At(Location p) => voxelEdits.TryGetValue(p, out var edited) ? edited : baseVoxels.GetValueOrDefault(p);
     internal SpatialEntity? Entity(long id) => entities.GetValueOrDefault(id);
 
     public MixedWorld(RailwayProfile profile, TerrainWorld terrain, SpatialState spatial,
@@ -67,8 +72,17 @@ public sealed class MixedWorld
             Slopes.Select(s => s.EntityId).Distinct().Count() != Slopes.Length)
             throw new ArgumentException("Invalid mixed-world members.");
         Spatial = previousSpatial?.WithState(spatial) ?? new(terrain.Space, spatial.NextEntityId, spatial.Entities);
-        this.voxels = Voxels.ToFrozenDictionary(v => v.Position);
-        byOwner = Voxels.GroupBy(v => v.OwnerId).ToFrozenDictionary(g => g.Key, g => g.ToImmutableArray());
+        var voxelDict = new Dictionary<Location, RailwayVoxel>(Voxels.Length);
+        var indexDict = new Dictionary<Location, int>(Voxels.Length);
+        for (var i = 0; i < Voxels.Length; i++)
+        {
+            var v = Voxels[i];
+            voxelDict.Add(v.Position, v);
+            indexDict.Add(v.Position, i);
+        }
+        baseVoxels = voxelDict.ToFrozenDictionary();
+        voxelIndices = indexDict.ToFrozenDictionary();
+        byOwnerIndex = Voxels.GroupBy(v => v.OwnerId).ToFrozenDictionary(g => g.Key, g => g.ToImmutableArray());
         terrainOwners = TerrainOwners.GetValue(terrain, static t => t.Spatial.Entities.ToFrozenDictionary(e => e.Id));
         var matchedTerrainOwners = 0;
         slopeOwners = Slopes.ToFrozenDictionary(s => s.EntityId);
@@ -131,7 +145,185 @@ public sealed class MixedWorld
         Profile = previous.Profile; Terrain = previous.Terrain; Spatial = spatial; Revision = checked(previous.Revision + 1);
         Voxels = previous.Voxels; Slopes = previous.Slopes; SpeedLimits = previous.SpeedLimits;
         Fleet = previous.Fleet; Stations = previous.Stations; City = city; Economy = previous.Economy;
-        voxels = previous.voxels; byOwner = previous.byOwner; slopeOwners = previous.slopeOwners; terrainOwners = previous.terrainOwners;
+        baseVoxels = previous.baseVoxels; voxelEdits = previous.voxelEdits; voxelIndices = previous.voxelIndices;
+        byOwnerIndex = previous.byOwnerIndex; slopeOwners = previous.slopeOwners; terrainOwners = previous.terrainOwners;
+    }
+
+    private MixedWorld(MixedWorld previous, SpatialIndex spatial, ImmutableArray<RailwayVoxel> voxels,
+        ImmutableDictionary<Location, RailwayVoxel> voxelEdits, FleetGraph? fleet, StationGraph? stations)
+    {
+        Profile = previous.Profile; Terrain = previous.Terrain; Spatial = spatial; Revision = checked(previous.Revision + 1);
+        Voxels = voxels; Slopes = previous.Slopes; SpeedLimits = previous.SpeedLimits;
+        Fleet = fleet; Stations = stations; City = previous.City; Economy = previous.Economy;
+        voxelIndices = previous.voxelIndices;
+        if (voxelEdits.Count > 4096)
+        {
+            var compacted = new Dictionary<Location, RailwayVoxel>(voxels.Length);
+            for (var i = 0; i < voxels.Length; i++) compacted.Add(voxels[i].Position, voxels[i]);
+            baseVoxels = compacted.ToFrozenDictionary();
+            this.voxelEdits = ImmutableDictionary<Location, RailwayVoxel>.Empty;
+        }
+        else
+        {
+            baseVoxels = previous.baseVoxels;
+            this.voxelEdits = voxelEdits;
+        }
+        // When Voxels did not change (e.g. station tick or stationary train), reuse byOwnerIndex too.
+        byOwnerIndex = voxels == previous.Voxels ? previous.byOwnerIndex : null;
+        slopeOwners = previous.slopeOwners; terrainOwners = previous.terrainOwners;
+    }
+
+    // Fast path for train movement, deployment, withdrawal, reversal and passenger exchange:
+    // updates only the touched rail car components, one FleetTrain, optionally one StationBuilding,
+    // and the revision counters of the touched spatial owners, without rebuilding full world indices
+    // or re-validating unaffected terrain/city/economy/station/fleet graphs.
+    // Returns null if any precondition does not hold so the caller falls back to full Replace().
+    internal MixedWorld? ReplaceTrainMove(long expectedRevision, FleetTrain train, StationBuilding? station = null)
+    {
+        if (expectedRevision != Revision) throw new InvalidOperationException("staleRevision");
+        if (Fleet == null || !Fleet.TryGetTrain(train.Id, out var beforeTrain) || beforeTrain == null) return null;
+        var nextFleet = Fleet.ReplaceTrainFast(train);
+        if (nextFleet == null) return null;
+
+        StationGraph? nextStations = Stations;
+        StationBuilding? updatedStation = null;
+        if (station != null)
+        {
+            if (Stations == null) return null;
+            updatedStation = station with { Revision = checked(Stations.Building(station.Id).Revision + 1) };
+            nextStations = Stations.ReplaceBuildingFast(updatedStation);
+            if (nextStations == null) return null;
+        }
+
+        // Map new inside car slots (reject duplicate positions -> fall back to full Replace).
+        Dictionary<Location, FleetCar>? newSlots = null;
+        for (var i = 0; i < train.Cars.Length; i++)
+        {
+            if (train.Cars[i].State is FleetCarState.Inside inside)
+            {
+                newSlots ??= new(train.Cars.Length);
+                if (!newSlots.TryAdd(inside.Location, train.Cars[i])) return null;
+            }
+        }
+
+        // Collect all unique candidate locations (old inside + new inside) and verify invariants.
+        var touched = new List<(Location Position, int Index, RailwayVoxel Updated)>(train.Cars.Length + beforeTrain.Cars.Length);
+        var seenLocations = new HashSet<Location>(train.Cars.Length + beforeTrain.Cars.Length);
+
+        // 1. Check vacated/reused old car locations.
+        for (var i = 0; i < beforeTrain.Cars.Length; i++)
+        {
+            if (beforeTrain.Cars[i].State is not FleetCarState.Inside oldInside) continue;
+            var pos = oldInside.Location;
+            if (!seenLocations.Add(pos)) continue;
+            if (!voxelIndices.TryGetValue(pos, out var idx)) return null;
+            var v = Voxels[idx];
+            var traffic = v.Traffic;
+            if (traffic == null || v.Kind != RailwayVoxelKind.Traffic) return null;
+            if (traffic.Car?.TrainId != train.Id) return null;
+            var car = newSlots != null && newSlots.TryGetValue(pos, out var c)
+                ? new CarComponent(c.Definition, train.Id, c.Id) : null;
+            if (car != traffic.Car)
+                touched.Add((pos, idx, v with { Traffic = traffic with { Car = car } }));
+        }
+
+        // 2. Check newly entered car locations.
+        if (newSlots != null)
+        {
+            foreach (var (pos, c) in newSlots)
+            {
+                if (!seenLocations.Add(pos)) continue;
+                if (!voxelIndices.TryGetValue(pos, out var idx)) return null;
+                var v = Voxels[idx];
+                var traffic = v.Traffic;
+                if (traffic?.Rail == null || v.Kind != RailwayVoxelKind.Traffic) return null;
+                if (traffic.Car != null && traffic.Car.TrainId != train.Id) return null;
+                var car = new CarComponent(c.Definition, train.Id, c.Id);
+                if (car != traffic.Car)
+                    touched.Add((pos, idx, v with { Traffic = traffic with { Car = car } }));
+            }
+        }
+
+        var nextVoxels = Voxels;
+        var nextVoxelEdits = voxelEdits;
+        HashSet<long>? changedOwners = null;
+        if (touched.Count > 0)
+        {
+            var voxelsCopy = new RailwayVoxel[Voxels.Length];
+            Voxels.CopyTo(voxelsCopy);
+            var editsBuilder = voxelEdits.ToBuilder();
+            changedOwners = new HashSet<long>(touched.Count);
+            for (var i = 0; i < touched.Count; i++)
+            {
+                var (pos, idx, updated) = touched[i];
+                voxelsCopy[idx] = updated;
+                editsBuilder[pos] = updated;
+                changedOwners.Add(updated.OwnerId);
+            }
+            nextVoxels = ImmutableCollectionsMarshal.AsImmutableArray(voxelsCopy);
+            nextVoxelEdits = editsBuilder.ToImmutable();
+        }
+
+        // Build batched SpatialEntity revision updates (rail voxel owners + optional station).
+        var updateCount = (changedOwners?.Count ?? 0) + (updatedStation != null ? 1 : 0);
+        SpatialIndex nextSpatial = Spatial;
+        if (updateCount > 0)
+        {
+            var updates = new (int Index, SpatialEntity Entity)[updateCount];
+            var k = 0;
+            if (changedOwners != null)
+            {
+                foreach (var ownerId in changedOwners)
+                {
+                    if (updatedStation != null && ownerId == updatedStation.Id) return null;
+                    var entityIdx = Spatial.FindEntityIndex(ownerId);
+                    if (entityIdx < 0) return null;
+                    var prev = Spatial.Entities[entityIdx];
+                    updates[k++] = (entityIdx, prev with { Revision = checked(prev.Revision + 1) });
+                }
+            }
+            if (updatedStation != null)
+            {
+                var entityIdx = Spatial.FindEntityIndex(updatedStation.Id);
+                if (entityIdx < 0) return null;
+                var prev = Spatial.Entities[entityIdx];
+                updates[k++] = (entityIdx, prev with { Revision = updatedStation.Revision });
+            }
+            nextSpatial = Spatial.WithEntities(updates);
+        }
+
+        var candidate = new MixedWorld(this, nextSpatial, nextVoxels, nextVoxelEdits, nextFleet, nextStations);
+        nextFleet.ValidateTrainInWorld(candidate, beforeTrain, train);
+        candidate.previousValidationIdentity = validationIdentity;
+        return candidate;
+    }
+
+    // Fast path for station/platform timer ticks when only counters/timers/revisions changed.
+    internal MixedWorld? ReplaceStationTick(long expectedRevision, StationGraph nextStations,
+        ReadOnlySpan<(long Id, long Revision)> spatialRevisions)
+    {
+        if (expectedRevision != Revision) throw new InvalidOperationException("staleRevision");
+        if (Stations == null || nextStations.Profile != Stations.Profile) return null;
+        var nextSpatial = Spatial;
+        if (spatialRevisions.Length > 0)
+        {
+            var updates = new (int Index, SpatialEntity Entity)[spatialRevisions.Length];
+            var count = 0;
+            for (var i = 0; i < spatialRevisions.Length; i++)
+            {
+                var (id, rev) = spatialRevisions[i];
+                var entityIdx = Spatial.FindEntityIndex(id);
+                if (entityIdx < 0) continue; // Thin platforms have no spatial owner.
+                var prev = Spatial.Entities[entityIdx];
+                if (prev.Revision == rev) continue;
+                if (rev != checked(prev.Revision + 1)) return null;
+                updates[count++] = (entityIdx, prev with { Revision = rev });
+            }
+            if (count > 0) nextSpatial = Spatial.WithEntities(updates.AsSpan(0, count));
+        }
+        var candidate = new MixedWorld(this, nextSpatial, Voxels, voxelEdits, Fleet, nextStations);
+        candidate.previousValidationIdentity = validationIdentity;
+        return candidate;
     }
 
     // City construction progress (performance step 4, C2): the successor that

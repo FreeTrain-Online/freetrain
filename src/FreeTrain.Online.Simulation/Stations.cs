@@ -37,8 +37,8 @@ public sealed class StationGraph
     public int NextStationName { get; }
     public int NextPlatformName { get; }
     public bool IsEmpty => Buildings.IsEmpty && Platforms.IsEmpty && Passages.IsEmpty && Listeners.IsEmpty && ListenerMemberships.IsEmpty;
-    private readonly FrozenDictionary<long, StationBuilding> buildings;
-    private readonly FrozenDictionary<long, StationPlatform> platforms;
+    private readonly ImmutableDictionary<long, StationBuilding> buildings;
+    private readonly ImmutableDictionary<long, StationPlatform> platforms;
     private readonly FrozenDictionary<long, long?> resolved;
     private readonly FrozenDictionary<long, StationPassage> passages;
     private readonly FrozenDictionary<long, StationListener> listeners;
@@ -71,7 +71,7 @@ public sealed class StationGraph
         var ids = Identities.ToArray();
         if (ids.Any(i => i.Id < 1 || i.Revision < 0) || ids.Select(i => i.Id).Distinct().Count() != ids.Length)
             throw new ArgumentException("Duplicate/invalid station identity.");
-        this.buildings = Buildings.ToFrozenDictionary(b => b.Id); this.platforms = Platforms.ToFrozenDictionary(p => p.Id);
+        this.buildings = Buildings.ToImmutableDictionary(b => b.Id); this.platforms = Platforms.ToImmutableDictionary(p => p.Id);
         foreach (var b in Buildings)
         {
             Profile.Resolve(b.Definition); Name(b.Name); Children(b.Children);
@@ -156,6 +156,98 @@ public sealed class StationGraph
             throw new ArgumentException("Bound reverse listener must have a local station link.");
 
     }
+    private StationGraph(StationGraph previous, ImmutableArray<StationBuilding> buildings, ImmutableDictionary<long, StationBuilding> buildingIndex,
+        ImmutableArray<StationPlatform> platforms, ImmutableDictionary<long, StationPlatform> platformIndex)
+    {
+        Profile = previous.Profile;
+        Buildings = buildings;
+        Platforms = platforms;
+        Passages = previous.Passages;
+        Listeners = previous.Listeners;
+        ListenerMemberships = previous.ListenerMemberships;
+        NextStationName = previous.NextStationName;
+        NextPlatformName = previous.NextPlatformName;
+        this.buildings = buildingIndex;
+        this.platforms = platformIndex;
+        resolved = previous.resolved;
+        passages = previous.passages;
+        listeners = previous.listeners;
+        yards = previous.yards;
+    }
+
+    // Fast successor when one existing station building updates only its counters,
+    // logs, timers and/or revision. Shares all other station/platform/listener indexes.
+    internal StationGraph? ReplaceBuildingFast(StationBuilding updated, bool allowSameRevisionChange = false)
+    {
+        if (updated == null || !buildings.TryGetValue(updated.Id, out var before)) return null;
+        if (updated.Definition != before.Definition || updated.Location != before.Location ||
+            updated.Name != before.Name || updated.Children.IsDefault || !updated.Children.SequenceEqual(before.Children))
+            return null;
+        if (updated.Passengers == null || updated.Passengers.Gone < 0 || updated.Passengers.AccumulatedLoaded < 0 || updated.Passengers.AccumulatedUnloaded < 0 ||
+            (updated.HourTimer == null) != (updated.DayTimer == null))
+            return null;
+        if (!ValidLog(updated.Imports) || !ValidLog(updated.Exports) || !ValidLog(updated.Trains)) return null;
+        if (!ValidTimer(updated.HourTimer, $"station/{updated.Id}/hour", 60) || !ValidTimer(updated.DayTimer, $"station/{updated.Id}/day", 1440))
+            return null;
+        if (updated.HourTimer?.Registration != before.HourTimer?.Registration || updated.DayTimer?.Registration != before.DayTimer?.Registration)
+            return null;
+        if (!allowSameRevisionChange)
+        {
+            var equal = updated with { Children = before.Children } == before;
+            if (updated.Revision == before.Revision ? !equal : updated.Revision != checked(before.Revision + 1)) return null;
+        }
+        else if (updated.Revision < before.Revision || updated.Revision > checked(before.Revision + 1)) return null;
+        if (updated.HourTimer != before.HourTimer && updated.HourTimer is {} ht && HasTimerOrder(ht.Order, before.HourTimer)) return null;
+        if (updated.DayTimer != before.DayTimer && updated.DayTimer is {} dt && HasTimerOrder(dt.Order, before.DayTimer)) return null;
+        if (updated.HourTimer != null && updated.DayTimer != null && updated.HourTimer.Order == updated.DayTimer.Order) return null;
+        var index = -1;
+        for (var i = 0; i < Buildings.Length; i++) if (Buildings[i].Id == updated.Id) { index = i; break; }
+        if (index < 0) return null;
+        return new(this, Buildings.SetItem(index, updated), buildings.SetItem(updated.Id, updated), Platforms, platforms);
+    }
+
+    // Fast successor when one existing platform updates only its DayTimer and revision.
+    internal StationGraph? ReplacePlatformFast(StationPlatform updated)
+    {
+        if (updated == null || !platforms.TryGetValue(updated.Id, out var before)) return null;
+        if (updated.Kind != before.Kind || updated.Location != before.Location || updated.Direction != before.Direction ||
+            updated.Length != before.Length || updated.Name != before.Name || updated.Roof != before.Roof ||
+            updated.Lane0 != before.Lane0 || updated.Lane1 != before.Lane1 || updated.Bell != before.Bell ||
+            updated.HostId != before.HostId || updated.Children.IsDefault || !updated.Children.SequenceEqual(before.Children) ||
+            updated.Yards.IsDefault || !updated.Yards.SequenceEqual(before.Yards))
+            return null;
+        if (!ValidTimer(updated.DayTimer, $"platform/{updated.Id}/day", 1440)) return null;
+        if (updated.DayTimer?.Registration != before.DayTimer?.Registration) return null;
+        var equal = updated with { Children = before.Children, Yards = before.Yards } == before;
+        if (updated.Revision == before.Revision ? !equal : updated.Revision != checked(before.Revision + 1)) return null;
+        if (updated.DayTimer != before.DayTimer && updated.DayTimer is {} dt && HasTimerOrder(dt.Order, before.DayTimer)) return null;
+        var index = -1;
+        for (var i = 0; i < Platforms.Length; i++) if (Platforms[i].Id == updated.Id) { index = i; break; }
+        if (index < 0) return null;
+        return new(this, Buildings, buildings, Platforms.SetItem(index, updated), platforms.SetItem(updated.Id, updated));
+    }
+
+    private bool HasTimerOrder(long order, ScheduledAction? ignored)
+    {
+        for (var i = 0; i < Buildings.Length; i++)
+        {
+            var b = Buildings[i];
+            if (b.HourTimer is {} h && h != ignored && h.Order == order) return true;
+            if (b.DayTimer is {} d && d != ignored && d.Order == order) return true;
+        }
+        for (var i = 0; i < Platforms.Length; i++)
+            if (Platforms[i].DayTimer is {} d && d != ignored && d.Order == order) return true;
+        return false;
+    }
+
+    private static bool ValidLog(StationTransportLog? log) =>
+        log != null && log.Today >= 0 && log.Yesterday >= 0 && double.IsFinite(log.ThisWeek) && log.ThisWeek >= 0 &&
+        double.IsFinite(log.LastWeekPerDay) && log.LastWeekPerDay >= 0;
+
+    private static bool ValidTimer(ScheduledAction? timer, string handler, long interval) =>
+        timer == null || timer.Registration >= 0 && timer.Order >= timer.Registration && timer.DueMinute >= 0 &&
+        timer.DueMinute <= GameTime.MaximumMinute && timer.HandlerId == handler && timer.Interval == interval;
+
     private static void Name(string name)
     {
         if (string.IsNullOrWhiteSpace(name) || name.Length > 128 || name.Any(char.IsControl)) throw new ArgumentException("Invalid station/platform name.");

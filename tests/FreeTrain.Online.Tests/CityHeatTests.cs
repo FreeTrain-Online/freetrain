@@ -221,11 +221,16 @@ public class CityHeatTests
     [Fact]
     public void Train_movement_and_station_counter_updates_retain_heat_identity()
     {
-        var session=BackendPerformanceFixture.Open("small");var world=session.World;
+        var session=BackendPerformanceFixture.Open("small");
+        var trainId=session.Fleet!.Trains[0].Id;
+        // Trains start on a platform in this fixture; advance past the initial stop so the tick moves cars across voxels.
+        while (FleetMovement.Tick(session,trainId).Candidate.World.Voxels.SequenceEqual(session.World.Voxels))
+            session.AdvanceOneMinute();
+        var world=session.World;
         var heat=world.City!.State.Heat;
-        var moved=FleetMovement.Tick(session,session.Fleet!.Trains[0].Id).Candidate.World;
+        var moved=FleetMovement.Tick(session,trainId).Candidate.World;
         Assert.NotSame(world,moved);
-        Assert.NotEqual(world.Voxels,moved.Voxels);
+        Assert.False(world.Voxels.SequenceEqual(moved.Voxels));
         Assert.Same(heat,moved.City!.State.Heat);
         var graph=world.Stations!;var station=graph.Buildings[0];
         var updated=station with {Revision=station.Revision+1,Trains=station.Trains with {Today=station.Trains.Today+1}};

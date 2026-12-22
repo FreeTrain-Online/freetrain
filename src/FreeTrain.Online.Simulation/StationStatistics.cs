@@ -41,7 +41,8 @@ public static class StationStatistics
             var changed = building.HourTimer == timer ? building with { Passengers = Hour(building.Passengers) } :
                 building with { Imports = Day(building.Imports, session.Clock.Time),
                     Exports = Day(building.Exports, session.Clock.Time), Trains = Day(building.Trains, session.Clock.Time) };
-            return new(graph.Profile, graph.Buildings.Select(b => b.Id == building.Id ? changed : b), graph.Platforms,
-                graph.Passages, graph.NextStationName, graph.NextPlatformName, graph.Listeners, graph.ListenerMemberships);
+            return graph.ReplaceBuildingFast(changed, allowSameRevisionChange: true) ??
+                new(graph.Profile, graph.Buildings.Select(b => b.Id == building.Id ? changed : b), graph.Platforms,
+                    graph.Passages, graph.NextStationName, graph.NextPlatformName, graph.Listeners, graph.ListenerMemberships);
         });
 }

@@ -279,10 +279,10 @@ public sealed class MixedSessionState
             World.Replace(World.Revision,candidate.World.Terrain,candidate.World.Spatial.Capture(),candidate.World.Voxels,candidate.World.Slopes,
                 candidate.World.SpeedLimits,candidate.World.Fleet,candidate.World.Stations,candidate.World.City,economy:candidate.World.Economy);
         var before=Construction.Accounts; var after=candidate.Accounts;
-        if (before.InitialCash != after.InitialCash || before.Settings != after.Settings || !ReferenceEquals(before.Baseline,after.Baseline) ||
+        if (!ReferenceEquals(before, after) && (before.InitialCash != after.InitialCash || before.Settings != after.Settings || !ReferenceEquals(before.Baseline,after.Baseline) ||
             after.Transactions.Length < before.Transactions.Length ||
-            !after.Transactions.Take(before.Transactions.Length).SequenceEqual(before.Transactions) ||
-            after.Transactions.Skip(before.Transactions.Length).Any(t => t.WorldRevision != candidate.World.Revision || t.AbsoluteMinute != Clock.Time.AbsoluteMinute))
+            !after.Transactions.AsSpan(0, before.Transactions.Length).SequenceEqual(before.Transactions.AsSpan()) ||
+            after.Transactions.Skip(before.Transactions.Length).Any(t => t.WorldRevision != candidate.World.Revision || t.AbsoluteMinute != Clock.Time.AbsoluteMinute)))
             throw new ArgumentException("Invalid booking successor.");
     }
     // P8-08 (ECON-D006): the shared bankruptcy increment is an accounts rule, not a

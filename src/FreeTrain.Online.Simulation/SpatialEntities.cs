@@ -2,6 +2,7 @@
 // Original copyright Kohsuke Kawaguchi et al., LGPL-2.1-or-later.
 using System.Collections.Immutable;
 using System.Collections.Frozen;
+using System.Runtime.InteropServices;
 
 namespace FreeTrain.Online.Simulation;
 
@@ -174,6 +175,18 @@ public sealed class SpatialIndex
         if (builder == null && state.NextEntityId == NextEntityId) return this;
         return new(this, state.NextEntityId, next, builder?.ToImmutable() ?? edits);
     }
+    internal int FindEntityIndex(long id)
+    {
+        int low = 0, high = Entities.Length - 1;
+        while (low <= high)
+        {
+            var mid = low + ((high - low) >> 1);
+            var at = Entities[mid].Id;
+            if (at == id) return mid;
+            if (at < id) low = mid + 1; else high = mid - 1;
+        }
+        return -1;
+    }
     // One entity with unchanged id, anchor and footprint (a new revision): the
     // overlay entries of its cells now point at it, as WithState would set them.
     internal SpatialIndex WithEntity(int index, SpatialEntity entity)
@@ -182,11 +195,34 @@ public sealed class SpatialIndex
         if (entity.Id != previous.Id || entity.Anchor != previous.Anchor || !ReferenceEquals(entity.Footprint, previous.Footprint) ||
             entity.Revision < 0 || entity.Definition == null)
             throw new ArgumentException("Invalid entity graph.");
-        entity.Definition.Validate();
+        if (!ReferenceEquals(entity.Definition, previous.Definition)) entity.Definition.Validate();
         var builder = edits.ToBuilder();
         foreach (var (position, transparent) in entity.Footprint.At(entity.Anchor))
             builder[position] = (entity, transparent);
         return new(this, NextEntityId, Entities.SetItem(index, entity), builder.ToImmutable());
+    }
+    // Batch revision updates for entities with unchanged id, anchor and footprint.
+    // Copies the entity array once and updates only the touched overlay cells.
+    internal SpatialIndex WithEntities(ReadOnlySpan<(int Index, SpatialEntity Entity)> updates)
+    {
+        if (updates.Length == 0) return this;
+        if (updates.Length == 1) return WithEntity(updates[0].Index, updates[0].Entity);
+        var copy = new SpatialEntity[Entities.Length];
+        Entities.CopyTo(copy);
+        var builder = edits.ToBuilder();
+        for (var i = 0; i < updates.Length; i++)
+        {
+            var (index, entity) = updates[i];
+            var previous = Entities[index];
+            if (entity.Id != previous.Id || entity.Anchor != previous.Anchor || !ReferenceEquals(entity.Footprint, previous.Footprint) ||
+                entity.Revision < 0 || entity.Definition == null)
+                throw new ArgumentException("Invalid entity graph.");
+            if (!ReferenceEquals(entity.Definition, previous.Definition)) entity.Definition.Validate();
+            copy[index] = entity;
+            foreach (var (position, transparent) in entity.Footprint.At(entity.Anchor))
+                builder[position] = (entity, transparent);
+        }
+        return new(this, NextEntityId, ImmutableCollectionsMarshal.AsImmutableArray(copy), builder.ToImmutable());
     }
     public VoxelOccupancy At(Location position)
     {

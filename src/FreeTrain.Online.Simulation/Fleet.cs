@@ -89,10 +89,11 @@ public sealed class FleetGraph
     public ImmutableArray<FleetTrain> Trains { get; }
     public ImmutableArray<FleetGroup> Groups { get; }
     public ImmutableArray<FleetController> Controllers { get; }
-    private readonly FrozenDictionary<long, FleetTrain> trains;
+    private readonly ImmutableDictionary<long, FleetTrain> trains;
     private readonly FrozenDictionary<long, FleetGroup> groups;
     private readonly FrozenDictionary<long, FleetController> controllers;
     public FleetTrain Train(long id) => trains.TryGetValue(id, out var t) ? t : throw new ArgumentException("Unknown train.");
+    internal bool TryGetTrain(long id, out FleetTrain? train) => trains.TryGetValue(id, out train);
     public FleetController Simple => Controllers.Single(c => c.Kind == FleetControllerKind.Simple);
     public IEnumerable<(long Id, long Revision)> Identities => Trains.Select(t => (t.Id, t.Revision))
         .Concat(Trains.SelectMany(t => t.Cars).Select(c => (c.Id, c.Revision)))
@@ -118,7 +119,7 @@ public sealed class FleetGraph
         var ids = Identities.ToArray();
         if (ids.Any(i => i.Id < 1 || i.Revision < 0) || ids.Select(i => i.Id).Distinct().Count() != ids.Length)
             throw new ArgumentException("Duplicate/invalid fleet identity.");
-        this.trains = Trains.ToFrozenDictionary(t => t.Id); this.groups = Groups.ToFrozenDictionary(g => g.Id);
+        this.trains = Trains.ToImmutableDictionary(t => t.Id); this.groups = Groups.ToFrozenDictionary(g => g.Id);
         this.controllers = Controllers.ToFrozenDictionary(c => c.Id);
         if (!this.groups.TryGetValue(rootGroupId, out var root) || root.ParentId != null ||
             Groups.Any(g => g.Id != rootGroupId && (g.ParentId == null || !this.groups.ContainsKey(g.ParentId.Value))) ||
@@ -184,11 +185,115 @@ public sealed class FleetGraph
                 t.Cars.Any(c => c.State is FleetCarState.Unplaced)) throw new ArgumentException("Partially deployed train.");
         }
     }
+    private FleetGraph(FleetGraph previous, ImmutableArray<FleetTrain> trains, ImmutableDictionary<long, FleetTrain> trainIndex)
+    {
+        ColorTest = previous.ColorTest;
+        Profile = previous.Profile;
+        RootGroupId = previous.RootGroupId;
+        Trains = trains;
+        Groups = previous.Groups;
+        Controllers = previous.Controllers;
+        this.trains = trainIndex;
+        groups = previous.groups;
+        controllers = previous.controllers;
+    }
+
+    // Fast successor when replacing one existing train with unchanged group, stock
+    // definition and car identities. Validates the updated train and its cars with
+    // the exact constructor + successor rules, sharing groups and controllers.
+    internal FleetGraph? ReplaceTrainFast(FleetTrain train)
+    {
+        if (train == null || !trains.TryGetValue(train.Id, out var before)) return null;
+        if (train.GroupId != before.GroupId || train.Definition != before.Definition ||
+            train.Cars.IsDefaultOrEmpty || train.Cars.Length != before.Cars.Length ||
+            train.Revision < 0 || !Name(train.Name) || !Enum.IsDefined(train.State) ||
+            train.MoveCount < 0 || train.StopCallCount < 0 || train.PurchaseMinute is < 0 or > GameTime.MaximumMinute)
+            return null;
+        if (train.ControllerId is {} controllerId && !controllers.ContainsKey(controllerId)) return null;
+        if (train.Revision == before.Revision)
+        {
+            if (train with { Cars = before.Cars } != before || !train.Cars.SequenceEqual(before.Cars)) return null;
+        }
+        else if (train.Revision != checked(before.Revision + 1)) return null;
+
+        var formation = Profile.Resolve(train.Definition).Create(train.Cars.Length);
+        if (train.Passengers < 0 || train.Passengers > formation.PackedCapacity) return null;
+        if (train.BoardingOrigin != null && !IsValidState(train.BoardingOrigin)) return null;
+        var unplaced = train.State == TrainOperationalState.Unplaced;
+        var n = train.Cars.Length;
+        for (var i = 0; i < n; i++)
+        {
+            var c = train.Cars[i];
+            if (c == null) return null;
+            var original = train.IsReversed ? n - i - 1 : i;
+            if (c.OriginalIndex != original || c.Definition != formation.Cars[original].Reference || !IsValidState(c.State))
+                return null;
+            if (unplaced ? c.State is not FleetCarState.Unplaced : c.State is FleetCarState.Unplaced) return null;
+            // Match the exact car from before (same index if orientation preserved, mirrored if reversed).
+            var priorIndex = train.IsReversed == before.IsReversed ? i : n - i - 1;
+            var prior = before.Cars[priorIndex];
+            if (prior.Id != c.Id)
+            {
+                prior = null;
+                for (var j = 0; j < n; j++) if (before.Cars[j].Id == c.Id) { prior = before.Cars[j]; break; }
+                if (prior == null) return null;
+            }
+            if (c.OriginalIndex != prior.OriginalIndex || c.Definition != prior.Definition) return null;
+            if (c.Revision == prior.Revision ? c != prior : c.Revision != checked(prior.Revision + 1)) return null;
+        }
+        // Check car ID uniqueness when train.Cars order changed.
+        if (n > 1)
+        {
+            for (var i = 0; i < n; i++)
+                for (var j = i + 1; j < n; j++)
+                    if (train.Cars[i].Id == train.Cars[j].Id) return null;
+        }
+        var trainIndex = -1;
+        for (var i = 0; i < Trains.Length; i++) if (Trains[i].Id == train.Id) { trainIndex = i; break; }
+        if (trainIndex < 0) return null;
+        return new(this, Trains.SetItem(trainIndex, train), trains.SetItem(train.Id, train));
+    }
+
+    internal void ValidateTrainInWorld(MixedWorld world, FleetTrain before, FleetTrain after)
+    {
+        for (var i = 0; i < after.Cars.Length; i++)
+        {
+            var c = after.Cars[i];
+            if (c.State is FleetCarState.Inside inside)
+            {
+                var voxel = world.At(inside.Location);
+                if (voxel?.Traffic?.Rail == null ||
+                    voxel.Traffic.Car != new CarComponent(c.Definition, after.Id, c.Id) ||
+                    !FleetRailGuidance.CanGuide(world.Profile.Resolve(voxel.Traffic.Rail.Definition).Handler,
+                        voxel.Traffic.Rail.Pattern, inside.Heading))
+                    throw new ArgumentException("Fleet/Traffic occupancy mismatch.");
+            }
+            else if (c.State is FleetCarState.Outside outside && !world.Terrain.IsTrainBorder(outside.Location))
+                throw new ArgumentException("Outside car requires external reference.");
+        }
+        for (var i = 0; i < before.Cars.Length; i++)
+        {
+            if (before.Cars[i].State is not FleetCarState.Inside oldInside) continue;
+            var voxel = world.At(oldInside.Location);
+            var occupant = voxel?.Traffic?.Car;
+            if (occupant == null || occupant.TrainId != after.Id) continue;
+            var stillPresent = false;
+            for (var j = 0; j < after.Cars.Length; j++)
+            {
+                if (after.Cars[j].Id == occupant.CarId && after.Cars[j].State is FleetCarState.Inside cur && cur.Location == oldInside.Location)
+                { stillPresent = true; break; }
+            }
+            if (!stillPresent) throw new ArgumentException("Traffic car has no Inside fleet owner.");
+        }
+    }
+
+    private static bool IsValidState(FleetCarState s) =>
+        s is FleetCarState.Unplaced or FleetCarState.Inside or FleetCarState.Outside { Countdown: >= 0 and <= 100 };
+
     private static bool Name(string s) => !string.IsNullOrWhiteSpace(s) && s.Length <= 256 && !s.Any(char.IsControl);
     private static void ValidateState(FleetCarState s)
     {
-        if (s is not (FleetCarState.Unplaced or FleetCarState.Inside or FleetCarState.Outside) ||
-            s is FleetCarState.Outside { Countdown: < 0 or > 100 }) throw new ArgumentException("Invalid car state.");
+        if (!IsValidState(s)) throw new ArgumentException("Invalid car state.");
     }
     public FleetController EffectiveController(long trainId)
     {

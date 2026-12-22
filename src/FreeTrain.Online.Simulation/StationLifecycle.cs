@@ -115,6 +115,52 @@ public static class StationLifecycle
         if (!Timers(changed).ToHashSet().SetEquals(Timers(graph)) || !changed.Identities.Select(i => i.Id).ToHashSet().SetEquals(graph.Identities.Select(i => i.Id)))
             throw new ArgumentException("Station callback cannot replace timer ownership.");
         var next = timer with {Order=session.Clock.NextOrder,DueMinute=checked(timer.DueMinute+timer.Interval)};
+        // Fast path when only the single ticked station building or platform changed (standard hour/day tick).
+        if (changed.Passages == graph.Passages && changed.Listeners == graph.Listeners &&
+            changed.ListenerMemberships == graph.ListenerMemberships &&
+            changed.NextStationName == graph.NextStationName && changed.NextPlatformName == graph.NextPlatformName &&
+            changed.Buildings.Length == graph.Buildings.Length && changed.Platforms.Length == graph.Platforms.Length)
+        {
+            var ownerId = OwnerId(timer);
+            var singleBuilding = handlerId.StartsWith("station/", StringComparison.Ordinal) &&
+                changed.Platforms == graph.Platforms;
+            var singlePlatform = handlerId.StartsWith("platform/", StringComparison.Ordinal) &&
+                changed.Buildings == graph.Buildings;
+            if (singleBuilding)
+            {
+                var otherChanged = false;
+                for (var i = 0; i < changed.Buildings.Length; i++)
+                    if (changed.Buildings[i].Id != ownerId && !ReferenceEquals(changed.Buildings[i], graph.Buildings[i]))
+                    { otherChanged = true; break; }
+                if (!otherChanged)
+                {
+                    var cur = changed.Building(ownerId);
+                    var prior = graph.Building(ownerId);
+                    var after = cur with { HourTimer = cur.HourTimer == timer ? next : cur.HourTimer, DayTimer = cur.DayTimer == timer ? next : cur.DayTimer };
+                    if (after != prior) after = after with { Revision = checked(prior.Revision + 1) };
+                    if (graph.ReplaceBuildingFast(after) is {} fastGraph &&
+                        world.ReplaceStationTick(world.Revision, fastGraph, [(after.Id, after.Revision)]) is {} fastWorld)
+                        return new(fastWorld, accounts);
+                }
+            }
+            else if (singlePlatform)
+            {
+                var otherChanged = false;
+                for (var i = 0; i < changed.Platforms.Length; i++)
+                    if (changed.Platforms[i].Id != ownerId && !ReferenceEquals(changed.Platforms[i], graph.Platforms[i]))
+                    { otherChanged = true; break; }
+                if (!otherChanged)
+                {
+                    var cur = changed.Platform(ownerId);
+                    var prior = graph.Platform(ownerId);
+                    var after = cur with { DayTimer = cur.DayTimer == timer ? next : cur.DayTimer };
+                    if (after != prior) after = after with { Revision = checked(prior.Revision + 1) };
+                    if (graph.ReplacePlatformFast(after) is {} fastGraph &&
+                        world.ReplaceStationTick(world.Revision, fastGraph, [(after.Id, after.Revision)]) is {} fastWorld)
+                        return new(fastWorld, accounts);
+                }
+            }
+        }
         var buildings = changed.Buildings.Select(b => {
             var after = b with {HourTimer=b.HourTimer == timer ? next : b.HourTimer,DayTimer=b.DayTimer == timer ? next : b.DayTimer};
             return after == graph.Building(b.Id) ? after : after with {Revision=checked(graph.Building(b.Id).Revision+1)};
