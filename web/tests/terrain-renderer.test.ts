@@ -794,6 +794,33 @@ Deno.test('map publications reuse equal visuals and ignore a superseded preparat
   });
 });
 
+Deno.test('map republishes when only ground cover or owned land changes on an otherwise unchanged world',async()=>{
+  await withViewport(async(scene,_viewport,ctx)=>{
+    const canvas={width:128,height:96,dataset:{},getContext:()=>ctx} as unknown as HTMLCanvasElement;
+    const renderer=new MapRenderer(canvas,()=>{});
+    const base=flat(200,100),prepare=TerrainScene.prepare;
+    Object.assign(renderer,{catalog:Promise.resolve(catalog),packKey:`${base.requiredPacks[0].id}@${base.requiredPacks[0].version}`});
+    let requests=0;
+    TerrainScene.prepare=()=>{requests++;return Promise.resolve(scene);};
+    const draw=()=>renderer.draw({x:0,y:0,zoom:1},128,96,1,
+      {heightCut:5,level:1,night:false,shape:'eastWest',remove:false});
+    const flush=()=>new Promise(resolve=>setTimeout(resolve,0));
+    const city=(ground:unknown[],properties:unknown[])=>({...base,mixed:{voxels:[],slopes:[],speedLimits:[],city:{ground,properties,structures:[],fences:[]}}}) as unknown as Snapshot;
+    const farm={id:'7',revision:'1',definition:{packId:'p',contributionId:'c',recipeId:'r'},location:{x:1,y:1,z:1},owned:true,variant:0};
+    try {
+      renderer.setRead(city([],[]));draw();await flush();
+      equal(requests,1);
+      // The clock is paused: tick and every other visual stay the same.
+      renderer.setRead({...city([farm],[]),revision:'2'});draw();await flush();
+      equal(requests,2);
+      renderer.setRead({...city([farm],[{id:'8',revision:'1',location:{x:2,y:1,z:1}}]),revision:'3'});draw();await flush();
+      equal(requests,3);
+      renderer.setRead({...city([farm],[{id:'8',revision:'1',location:{x:2,y:1,z:1}}]),revision:'4'});draw();await flush();
+      equal(requests,3);
+    } finally {TerrainScene.prepare=prepare;}
+  });
+});
+
 Deno.test('map sprite changes retain the front buffer through preparation and progressive rendering',async()=>{
   await withViewport(async(scene,_viewport,ctx,canvases)=>{
     const prepare=TerrainScene.prepare;

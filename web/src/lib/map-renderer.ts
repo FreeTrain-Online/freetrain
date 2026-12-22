@@ -102,6 +102,11 @@ export class MapRenderer {
         read.mixed.stationGraph?.platforms.map(p=>[p.id,p.kind,p.location,p.direction,p.length,p.roof,p.yards]),
         read.mixed.city?.structures.map(b=>[b.id,b.definition,b.location,b.height,b.construction,b.halves]),
         read.mixed.city?.fences,
+        // Ground cover and owned land are drawn from these rows. Without them a
+        // placement on a paused world never changes the key, so it stays invisible
+        // until some unrelated visual (e.g. a moving train) changes it.
+        read.mixed.city?.ground.map(g=>[g.id,g.revision,g.definition,g.location,g.variant]),
+        read.mixed.city?.properties.map(p=>[p.id,p.revision,p.location]),
         read.mixed.fleet?.trains.map(t=>[t.id,t.isReversed,t.cars.map(c=>[c.id,c.definition,c.state])])]]);
     // Compare the full visual payload once per publication. Draws only need
     // a local change counter, including while an older preparation is pending.
