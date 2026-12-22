@@ -38,7 +38,7 @@
 
 	<contribution type="commercial" id="{235CBE6F-7AD4-4334-8FFB-E54B2F0643A2}">
 		<group>Factory</group>
-		<name>Heavy industry factory</name>
+		<name>Heavy industry type factory</name>
 		<price>340000000</price>
 		<size>2,3</size>
 		<height>3</height>
@@ -57,7 +57,7 @@
       <text contribution="{C6ECBE6F-7034-4d94-8F00-E89BAF06D3A2}" field="name" source="Mirror Building">ミラービル</text>
       <text contribution="{AD825AF4-A4C9-438a-8F0C-B2DD581F2192}" field="name" source="Mirror Building">ミラービル</text>
       <text contribution="{235CBE6F-7AD4-4334-8FFB-E54B2F0643A2}" field="group" source="Factory">工場</text>
-      <text contribution="{235CBE6F-7AD4-4334-8FFB-E54B2F0643A2}" field="name" source="Heavy industry factory">重工業系の工場</text>
+      <text contribution="{235CBE6F-7AD4-4334-8FFB-E54B2F0643A2}" field="name" source="Heavy industry type factory">重工業系の工場</text>
     </locale>
   </localizations>
 </plug-in>

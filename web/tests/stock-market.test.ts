@@ -109,10 +109,10 @@ const entry=(sequence:number,event:string,names:StockNews['lines'][number]['name
 const someBusiness=stockMarket.businessTypes[0].id,someCompany=stockMarket.companies[0].id,other=stockMarket.companies[1].id;
 Deno.test('ECON-D039 news text: the source description with its %target% names in each locale',()=>{
  assert.deepEqual([newsLines(entry(1,'s001',[{kind:'economy',id:null}]),'en'),newsLines(entry(1,'s001',[{kind:'economy',id:null}]),'ja')],[['A wave of prosperity'],['好景気の波']]);
- assert.deepEqual([newsLines(entry(1,'s003',[{kind:'economy',id:null}]),'en'),newsLines(entry(1,'s003',[{kind:'economy',id:null}]),'ja')],[['Economy: slight fluctuation'],['経済微変動']]);
+ assert.deepEqual([newsLines(entry(1,'s003',[{kind:'economy',id:null}]),'en'),newsLines(entry(1,'s003',[{kind:'economy',id:null}]),'ja')],[['Economy: minor fluctuations'],['経済微変動']]);
  assert.deepEqual([newsLines(entry(1,'s004',[{kind:'business',id:someBusiness}]),'en'),newsLines(entry(1,'s004',[{kind:'business',id:someBusiness}]),'ja')],
-  [['Fishery & Forestry: strong performance'],['水産・林業好調']]);
- assert.deepEqual(newsLines(entry(1,'s008',[{kind:'company',id:someCompany}]),'en'),['Daisei Construction: internal reform']);
+  [['Fishery and Forestry: off to a flying start'],['水産・林業好調']]);
+ assert.deepEqual(newsLines(entry(1,'s008',[{kind:'company',id:someCompany}]),'en'),['Daisei Construction: going through an internal reform']);
  assert.deepEqual(newsLines(entry(1,'s009',[{kind:'company',id:someCompany}]),'ja'),['大製建設の事故・醜聞']);
  // ArrayedTarget: と / など.
  const pair=[{kind:'company',id:someCompany},{kind:'and',id:null},{kind:'company',id:other}] as const;
@@ -121,7 +121,7 @@ Deno.test('ECON-D039 news text: the source description with its %target% names i
   ['大製建設など','Daisei Construction and others']);
  // Each company name is its own part, so the panel links it; the joined parts are the line.
  const two=newsNames([pair[2]],'en');
- assert.deepEqual(newsParts(entry(1,'s008',[...pair]),'en'),[[{text:'Daisei Construction',company:someCompany},{text:' and ',company:undefined},{text:two,company:other},{text:': internal reform'}]]);
+ assert.deepEqual(newsParts(entry(1,'s008',[...pair]),'en'),[[{text:'Daisei Construction',company:someCompany},{text:' and ',company:undefined},{text:two,company:other},{text:': going through an internal reform'}]]);
  assert.deepEqual(newsParts(entry(1,'s009',[{kind:'company',id:someCompany}]),'ja'),[[{text:'大製建設',company:someCompany},{text:'の事故・醜聞'}]]);
  // ` ＮＮＴ` is trimmed for display.
  assert.equal(newsNames([{kind:'company',id:'9432'}],'ja'),'ＮＮＴ');

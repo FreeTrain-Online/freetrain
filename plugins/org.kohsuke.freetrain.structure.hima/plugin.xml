@@ -12,7 +12,7 @@
 	</contribution>
 
 	<contribution type="commercial" id="{3D8FA264-BE4A-4a4f-97E6-950779C89599}">
-		<group>Detached house</group>
+		<group>Single house</group>
 		<price>10000000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -27,7 +27,7 @@
 	</contribution>
 
 	<contribution type="commercial" id="{8B0106A0-64A4-4680-B258-232B1A5E0B0E}">
-		<group>Detached house</group>
+		<group>Single house</group>
 		<price>10000000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -42,7 +42,7 @@
 	</contribution>
 
 	<contribution type="commercial" id="{982E924F-BA22-4ace-A71C-4523719A8444}">
-		<group>Detached house</group>
+		<group>Single house</group>
 		<price>10000000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -57,7 +57,7 @@
 	</contribution>
 
 	<contribution type="commercial" id="{F193C000-DFEB-4588-B658-D11CD80C39D5}">
-		<group>Detached house</group>
+		<group>Single house</group>
 		<price>10000000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -75,10 +75,10 @@
     <locale lang="ja">
       <text field="title" source="Building Set">建物セット</text>
       <text field="author" source="Hima">暇さん</text>
-      <text contribution="{3D8FA264-BE4A-4a4f-97E6-950779C89599}" field="group" source="Detached house">一戸建て</text>
-      <text contribution="{8B0106A0-64A4-4680-B258-232B1A5E0B0E}" field="group" source="Detached house">一戸建て</text>
-      <text contribution="{982E924F-BA22-4ace-A71C-4523719A8444}" field="group" source="Detached house">一戸建て</text>
-      <text contribution="{F193C000-DFEB-4588-B658-D11CD80C39D5}" field="group" source="Detached house">一戸建て</text>
+      <text contribution="{3D8FA264-BE4A-4a4f-97E6-950779C89599}" field="group" source="Single house">一戸建て</text>
+      <text contribution="{8B0106A0-64A4-4680-B258-232B1A5E0B0E}" field="group" source="Single house">一戸建て</text>
+      <text contribution="{982E924F-BA22-4ace-A71C-4523719A8444}" field="group" source="Single house">一戸建て</text>
+      <text contribution="{F193C000-DFEB-4588-B658-D11CD80C39D5}" field="group" source="Single house">一戸建て</text>
     </locale>
   </localizations>
 </plug-in>

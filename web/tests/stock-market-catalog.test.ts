@@ -23,7 +23,7 @@ Deno.test('generated stock market names match the browser catalog in manifest lo
 
 Deno.test('business types translate, company names romanize and changed source text falls back',()=>{
   const fishery=stockMarket.businessTypes[0],company=stockMarket.companies[0];
-  assertEquals([businessTypeName(fishery,'en'),businessTypeName(fishery,'ja')],['Fishery & Forestry','水産・林業']);
+  assertEquals([businessTypeName(fishery,'en'),businessTypeName(fishery,'ja')],['Fishery and Forestry','水産・林業']);
   assertEquals([companyName(company,'en'),companyName(company,'ja')],['Daisei Construction','大製建設']);
   const nnt=stockMarket.companies.find(c=>c.id==='9432')!;
   assertEquals([companyName(nnt,'en'),companyName(nnt,'ja')],['NNT',' ＮＮＴ']);

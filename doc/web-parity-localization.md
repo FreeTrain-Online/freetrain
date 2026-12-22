@@ -207,9 +207,9 @@ source path, key, hash and exact text, and 127 of them to P8-01 review rows.
 Japanese shows the source text. English shows reviewed wording only while the
 prepared text still matches (`stockMarketText`). Business types use conventional
 English sector names (ECON-T009). The 71 company names are fictional parodies; by
-owner decision English shows them romanized, with company types translated and
-readings chosen to avoid real-brand homophones where the kanji allow it (五菱
-Itsuhishi, 日参 Hizan). Japanese shows them as written (ECON-T007). Event descriptions are
+owner decision (22 December 2026) English follows the FreeTrain SE renderings, which
+are near-brand parodies (五菱 Itsubishi, 清友 Sumidomo), with obvious SE mistakes
+corrected. Japanese shows them as written (ECON-T007). Event descriptions are
 source Debug output; their wording is recorded, and presenting it as news waits for
 the owner's approval of a news design (ECON-T008). `check:locales` requires
 exact coverage. See [stock market content](web-parity-economy-stock-content.md).

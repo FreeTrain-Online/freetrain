@@ -9,17 +9,17 @@
     {
       "id": "ECON-T007",
       "owner": "P8-13",
-      "decision": "Owner decision (5 December 2026): English shows romanized company names with the company-type words translated (建設 Construction, 重工業 Heavy Industries, 自動車 Automotive, 製作所 Manufacturing, 製薬 Pharmaceutical, 製紙 Paper, 倉庫 Warehouse, ...). Kanji and hiragana use Hepburn without macrons; where the kanji allow, a reading is chosen that avoids a real-brand homophone (五菱 Itsuhishi, 日参 Hizan, 常陸 Joriku, 光井 Terui, 清友 Kiyotomo, 鷹島屋 Ohshimaya). Katakana loanwords take their English form and Latin names keep their letters (ＮＮＴ becomes NNT). Japanese shows the source name. Remaining close or exact brand matches (e.g. Nippon TV, NNT, Yamato Steel Works, Bridgest, Toyoto) are left to POST-BRANDS after parity."
+      "decision": "Owner decision (5 December 2026): English shows romanized company names with the company-type words translated (建設 Construction, 重工業 Heavy Industries, 自動車 Automotive, 製作所 Manufacturing, 製薬 Pharmaceutical, 製紙 Paper, 倉庫 Warehouse, ...). Kanji and hiragana use Hepburn without macrons; where the kanji allow, a reading is chosen that avoids a real-brand homophone (五菱 Itsuhishi, 日参 Hizan, 常陸 Joriku, 光井 Terui, 清友 Kiyotomo, 鷹島屋 Ohshimaya). Katakana loanwords take their English form and Latin names keep their letters (ＮＮＴ becomes NNT). Japanese shows the source name. Remaining close or exact brand matches (e.g. Nippon TV, NNT, Yamato Steel Works, Bridgest, Toyoto) are left to POST-BRANDS after parity. Superseded by owner decision (22 December 2026): English company names follow the FreeTrain SE renderings (e.g. 五菱 Itsubishi, 清友 Sumidomo, 光井 Mutsui, 常陸 Hidachi, 日参 Nichisan), which are near-brand parodies rather than exact brand names, with obvious SE mistakes corrected: 1942 西電工 Seidenko (SE translated 産電工), 7013 森島播磨重工業 keeps Morishima Harima Heavy Industries (SE misread 森島), 7741 HOWA keeps its Latin source name (SE \"HOUWA\") and 9502 中央電力 keeps Central Electric Power (SE \"Tokai Power\"). The last two exact matches were changed to 5631 Yamamoto Steel and 9404 Nihon TV; no exact real names remain. Near-matches such as NNT are accepted as parodies and are not left to POST-BRANDS."
     },
     {
       "id": "ECON-T008",
       "owner": "P8-13",
-      "decision": "Event descriptions and their %target% composition are source Debug output (ECON-D023). Owner policy (5 December 2026): new player-visible news may be invented, but the owner approves each design first. English wording is recorded for review; nothing presents it until P8-16 (or a later slice) proposes the news presentation and the owner approves it. P8-16 (owner approval, 5 December 2026, ECON-D039): the market news presents the nine event descriptions with their %target% names and the と/など connectors (' and ' / ' and others')."
+      "decision": "Event descriptions and their %target% composition are source Debug output (ECON-D023). Owner policy (5 December 2026): new player-visible news may be invented, but the owner approves each design first. English wording is recorded for review; nothing presents it until P8-16 (or a later slice) proposes the news presentation and the owner approves it. P8-16 (owner approval, 5 December 2026, ECON-D039): the market news presents the nine event descriptions with their %target% names and the と/など connectors (' and ' / ' and others'). Owner decision (22 December 2026): the event wording follows FreeTrain SE, kept in the \"%target%: ...\" frame so a list of names (\" and \", \" and others\") stays grammatical; s009 keeps \"accident or scandal\" (SE dropped 事故)."
     },
     {
       "id": "ECON-T009",
       "owner": "P8-13",
-      "decision": "Business type names use conventional English sector names (Tokyo Stock Exchange style); 8403 清友信託銀行 stays under 081 金融（証券） as the source data places it."
+      "decision": "Business type names use conventional English sector names (Tokyo Stock Exchange style); 8403 清友信託銀行 stays under 081 金融（証券） as the source data places it. Superseded by owner decision (22 December 2026): business type names follow FreeTrain SE (e.g. Fishery and Forestry, Food, Hardware, Financial (Banking)), with SE mistakes corrected: 045 Transportation equipment (SE \"Shipping equipment\"), 047 Printing (SE \"Publishing\"), 061 Land transportation and 063 Air transportation (SE \"Transportation\" / \"Aeoronautics\", which duplicated 044)."
     }
   ],
   "entries": {
@@ -32,7 +32,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Fishery & Forestry",
+      "text": "Fishery and Forestry",
       "owner": "P8-16"
     },
     "business/011/name": {
@@ -80,7 +80,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Foods",
+      "text": "Food",
       "owner": "P8-16"
     },
     "business/022/name": {
@@ -92,7 +92,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Textiles",
+      "text": "Textile",
       "owner": "P8-16"
     },
     "business/023/name": {
@@ -116,7 +116,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Chemicals",
+      "text": "Chemical",
       "owner": "P8-16"
     },
     "business/031/name": {
@@ -128,7 +128,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Pharmaceuticals",
+      "text": "Pharmaceutical",
       "owner": "P8-16"
     },
     "business/032/name": {
@@ -176,7 +176,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Ceramics",
+      "text": "Ceramic",
       "owner": "P8-16"
     },
     "business/036/name": {
@@ -188,7 +188,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Iron & Steel",
+      "text": "Steel",
       "owner": "P8-16"
     },
     "business/037/name": {
@@ -200,7 +200,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Nonferrous Metals",
+      "text": "Nonferrous",
       "owner": "P8-16"
     },
     "business/038/name": {
@@ -212,7 +212,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Metal Products",
+      "text": "Hardware",
       "owner": "P8-16"
     },
     "business/040/name": {
@@ -236,7 +236,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Electric Appliances",
+      "text": "Electronic equipment",
       "owner": "P8-16"
     },
     "business/042/name": {
@@ -260,7 +260,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Shipbuilding",
+      "text": "Shipyard",
       "owner": "P8-16"
     },
     "business/044/name": {
@@ -272,7 +272,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Aircraft",
+      "text": "Aeronautics",
       "owner": "P8-16"
     },
     "business/045/name": {
@@ -284,7 +284,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Transportation Equipment",
+      "text": "Transportation equipment",
       "owner": "P8-16"
     },
     "business/046/name": {
@@ -296,7 +296,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Precision Instruments",
+      "text": "Precision equipment",
       "owner": "P8-16"
     },
     "business/047/name": {
@@ -320,7 +320,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Other Manufacturing",
+      "text": "Other manufacturing",
       "owner": "P8-16"
     },
     "business/050/name": {
@@ -332,7 +332,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Electric Power & Gas",
+      "text": "Electricity & Gas",
       "owner": "P8-16"
     },
     "business/061/name": {
@@ -344,7 +344,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Land Transportation",
+      "text": "Land transportation",
       "owner": "P8-16"
     },
     "business/062/name": {
@@ -356,7 +356,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Marine Transportation",
+      "text": "Shipping",
       "owner": "P8-16"
     },
     "business/063/name": {
@@ -368,7 +368,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Air Transportation",
+      "text": "Air transportation",
       "owner": "P8-16"
     },
     "business/064/name": {
@@ -380,7 +380,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Real Estate",
+      "text": "Real estate",
       "owner": "P8-16"
     },
     "business/065/name": {
@@ -392,7 +392,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Warehousing & Transportation",
+      "text": "Logistics & Storage",
       "owner": "P8-16"
     },
     "business/070/name": {
@@ -404,7 +404,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Information & Communication",
+      "text": "Media & Communication",
       "owner": "P8-16"
     },
     "business/071/name": {
@@ -440,7 +440,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Finance (Banking)",
+      "text": "Financial (Banking)",
       "owner": "P8-16"
     },
     "business/081/name": {
@@ -452,7 +452,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Finance (Securities)",
+      "text": "Financial (Securities)",
       "owner": "P8-16"
     },
     "business/082/name": {
@@ -464,7 +464,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Finance (Insurance)",
+      "text": "Financial (Insurance)",
       "owner": "P8-16"
     },
     "business/083/name": {
@@ -476,7 +476,7 @@
       "inP801Review": true,
       "classification": "catalog-presentation",
       "status": "wording-reviewed",
-      "text": "Finance (Other)",
+      "text": "Financial (Other)",
       "owner": "P8-16"
     },
     "business/091/name": {
@@ -512,7 +512,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Yurin Construction",
+      "text": "Ohayashi Group",
       "owner": "P8-16"
     },
     "company/1942/name": {
@@ -524,7 +524,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Nishi Electrical Engineering",
+      "text": "Seidenko",
       "owner": "P8-16"
     },
     "company/2002/name": {
@@ -536,7 +536,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Nichishin Flour Milling Group",
+      "text": "Jisshin Seifun Group",
       "owner": "P8-16"
     },
     "company/2503/name": {
@@ -560,7 +560,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Uninika",
+      "text": "Yuninica",
       "owner": "P8-16"
     },
     "company/3402/name": {
@@ -572,7 +572,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Ohre",
+      "text": "TaiRay Industries",
       "owner": "P8-16"
     },
     "company/3861/name": {
@@ -596,7 +596,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Itsuhishi Paper",
+      "text": "Itsubishi Paper Mills",
       "owner": "P8-16"
     },
     "company/4023/name": {
@@ -608,7 +608,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Kurehane Chemical",
+      "text": "Kureba Chemical",
       "owner": "P8-16"
     },
     "company/4208/name": {
@@ -620,7 +620,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Ube Minerals",
+      "text": "Ube Mining",
       "owner": "P8-16"
     },
     "company/4503/name": {
@@ -656,7 +656,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Nippon Petroleum",
+      "text": "Japan Oil",
       "owner": "P8-16"
     },
     "company/5002/name": {
@@ -668,7 +668,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Asahi Petroleum",
+      "text": "Asahi Sekiyu",
       "owner": "P8-16"
     },
     "company/5108/name": {
@@ -680,7 +680,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Bridgest",
+      "text": "Bridgewestern",
       "owner": "P8-16"
     },
     "company/5201/name": {
@@ -692,7 +692,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Chonichi Glass",
+      "text": "Rising Sun Glass",
       "owner": "P8-16"
     },
     "company/5232/name": {
@@ -704,7 +704,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Kiyotomo Kansai Cement",
+      "text": "Sumidomo Kansai Cement",
       "owner": "P8-16"
     },
     "company/5233/name": {
@@ -728,7 +728,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Kiyotomo Metal Industries",
+      "text": "Sumidomo Metal Industries",
       "owner": "P8-16"
     },
     "company/5406/name": {
@@ -740,7 +740,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Hanshin Steel",
+      "text": "Hanshin Steel HANELCO",
       "owner": "P8-16"
     },
     "company/5711/name": {
@@ -752,7 +752,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Itsuhishi Materials",
+      "text": "Itsubishi Materials",
       "owner": "P8-16"
     },
     "company/5713/name": {
@@ -764,7 +764,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Kiyotomo Metal Mining",
+      "text": "Sumidomo Metal Mining",
       "owner": "P8-16"
     },
     "company/5631/name": {
@@ -776,7 +776,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Yamato Steel Works",
+      "text": "Yamamoto Steel",
       "owner": "P8-16"
     },
     "company/7011/name": {
@@ -788,7 +788,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Itsuhishi Heavy Industries",
+      "text": "Itsubishi Heavy Industries",
       "owner": "P8-16"
     },
     "company/7013/name": {
@@ -812,7 +812,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Joriku Manufacturing",
+      "text": "Hidachi",
       "owner": "P8-16"
     },
     "company/6502/name": {
@@ -836,7 +836,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Keisan Manufacturing",
+      "text": "Keisan Electric Manufacturing",
       "owner": "P8-16"
     },
     "company/6752/name": {
@@ -860,7 +860,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Sona",
+      "text": "SONA",
       "owner": "P8-16"
     },
     "company/7201/name": {
@@ -872,7 +872,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Hizan Automotive",
+      "text": "Nichisan Motor",
       "owner": "P8-16"
     },
     "company/7203/name": {
@@ -884,7 +884,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Toyoto Automotive",
+      "text": "Toyoto Motor",
       "owner": "P8-16"
     },
     "company/7267/name": {
@@ -896,7 +896,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Handa Engineering",
+      "text": "Handa Motor",
       "owner": "P8-16"
     },
     "company/7004/name": {
@@ -908,7 +908,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Joriku Shipbuilding",
+      "text": "Hidachi Zosen",
       "owner": "P8-16"
     },
     "company/7003/name": {
@@ -920,7 +920,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Terui Shipbuilding",
+      "text": "Mutsui Engineering & Shipbuilding",
       "owner": "P8-16"
     },
     "company/7701/name": {
@@ -932,7 +932,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Koshin Manufacturing",
+      "text": "Shimatsu",
       "owner": "P8-16"
     },
     "company/7741/name": {
@@ -957,7 +957,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Nihon Letterpress",
+      "text": "Nihon Printing",
       "owner": "P8-16"
     },
     "company/7914/name": {
@@ -969,7 +969,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Godo Printing",
+      "text": "Gohdoh Printing",
       "owner": "P8-16"
     },
     "company/7951/name": {
@@ -993,7 +993,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Saga",
+      "text": "SAGA",
       "owner": "P8-16"
     },
     "company/8002/name": {
@@ -1005,7 +1005,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Chubeni",
+      "text": "Tadabeni Corporation",
       "owner": "P8-16"
     },
     "company/8058/name": {
@@ -1017,7 +1017,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Itsuhishi Trading",
+      "text": "Itsubishi Corporation",
       "owner": "P8-16"
     },
     "company/8233/name": {
@@ -1029,7 +1029,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Ohshimaya",
+      "text": "Takajima-ya",
       "owner": "P8-16"
     },
     "company/8251/name": {
@@ -1041,7 +1041,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Parc",
+      "text": "Park",
       "owner": "P8-16"
     },
     "company/9831/name": {
@@ -1053,7 +1053,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Yahada Electric",
+      "text": "Yahada-Denki",
       "owner": "P8-16"
     },
     "company/8307/name": {
@@ -1077,7 +1077,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Riso Holdings",
+      "text": "Risoh Holdings",
       "owner": "P8-16"
     },
     "company/8411/name": {
@@ -1101,7 +1101,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Kiyotomo Trust Bank",
+      "text": "Sumidomo Trust & Banking",
       "owner": "P8-16"
     },
     "company/8604/name": {
@@ -1125,7 +1125,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Terui Kiyotomo Marine & Fire Insurance",
+      "text": "Mutsui-Sumidomo Insurance",
       "owner": "P8-16"
     },
     "company/8761/name": {
@@ -1173,7 +1173,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Terui Real Estate",
+      "text": "Mutsui Fudosan",
       "owner": "P8-16"
     },
     "company/8804/name": {
@@ -1185,7 +1185,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Nihon Buildings",
+      "text": "Nihon Tatemono",
       "owner": "P8-16"
     },
     "company/9062/name": {
@@ -1197,7 +1197,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "All-Japan Freight",
+      "text": "All Japan Express",
       "owner": "P8-16"
     },
     "company/9064/name": {
@@ -1221,7 +1221,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Nihon Steamship",
+      "text": "Nihon Shipping",
       "owner": "P8-16"
     },
     "company/9104/name": {
@@ -1233,7 +1233,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Terui Merchant Shipping",
+      "text": "Mutsui Lines",
       "owner": "P8-16"
     },
     "company/9202/name": {
@@ -1245,7 +1245,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Zennichi Airways",
+      "text": "All Japan Airways",
       "owner": "P8-16"
     },
     "company/9205/name": {
@@ -1257,7 +1257,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Nihon Air Transport",
+      "text": "JAT",
       "owner": "P8-16"
     },
     "company/9301/name": {
@@ -1269,7 +1269,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Itsuhishi Warehouse",
+      "text": "Itsubishi Logistics",
       "owner": "P8-16"
     },
     "company/9303/name": {
@@ -1281,7 +1281,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Kiyotomo Warehouse",
+      "text": "The Sumidomo Warehouse",
       "owner": "P8-16"
     },
     "company/9404/name": {
@@ -1293,7 +1293,7 @@
       "inP801Review": true,
       "classification": "fictional-proper-noun",
       "status": "wording-reviewed",
-      "text": "Nippon TV",
+      "text": "Nihon TV",
       "owner": "P8-16"
     },
     "company/9432/name": {
@@ -1366,7 +1366,7 @@
       "inP801Review": true,
       "classification": "source-debug-message",
       "status": "wording-reviewed",
-      "text": "A wave of recession",
+      "text": "A wave of depression",
       "owner": "P8-16"
     },
     "event/s003/actions/0/description": {
@@ -1378,7 +1378,7 @@
       "inP801Review": true,
       "classification": "source-debug-message",
       "status": "wording-reviewed",
-      "text": "%target%: slight fluctuation",
+      "text": "%target%: minor fluctuations",
       "owner": "P8-16"
     },
     "event/s004/actions/0/description": {
@@ -1390,7 +1390,7 @@
       "inP801Review": true,
       "classification": "source-debug-message",
       "status": "wording-reviewed",
-      "text": "%target%: strong performance",
+      "text": "%target%: off to a flying start",
       "owner": "P8-16"
     },
     "event/s005/actions/0/description": {
@@ -1402,7 +1402,7 @@
       "inP801Review": true,
       "classification": "source-debug-message",
       "status": "wording-reviewed",
-      "text": "%target%: slump",
+      "text": "%target%: in a slump",
       "owner": "P8-16"
     },
     "event/s006/actions/0/description": {
@@ -1414,7 +1414,7 @@
       "inP801Review": true,
       "classification": "source-debug-message",
       "status": "wording-reviewed",
-      "text": "%target%: narrow price moves",
+      "text": "%target%: limited price movements",
       "owner": "P8-16"
     },
     "event/s007/actions/0/description": {
@@ -1426,7 +1426,7 @@
       "inP801Review": true,
       "classification": "source-debug-message",
       "status": "wording-reviewed",
-      "text": "%target%: slight movement",
+      "text": "%target%: minor fluctuation",
       "owner": "P8-16"
     },
     "event/s008/actions/0/description": {
@@ -1438,7 +1438,7 @@
       "inP801Review": true,
       "classification": "source-debug-message",
       "status": "wording-reviewed",
-      "text": "%target%: internal reform",
+      "text": "%target%: going through an internal reform",
       "owner": "P8-16"
     },
     "event/s009/actions/0/description": {

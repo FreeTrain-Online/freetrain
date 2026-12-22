@@ -114,7 +114,7 @@ test('purchase, stale/cancelled quotes, duplicate confirmation, rename and resal
     const before=await state(page);
     await page.getByLabel('Company',{exact:true}).selectOption('JR東日本');await expect(page.locator('.fleet-catalog li')).toHaveCount(2);
     await page.getByLabel('Type',{exact:true}).selectOption('485系');await expect(page.locator('.fleet-catalog li')).toHaveCount(1);
-    await page.getByRole('button',{name:/JR East.*485 series.*Raicho/}).click();
+    await page.getByRole('button',{name:/JR East.*485 Series.*Raicho/}).click();
     await page.getByLabel('Search catalog',{exact:true}).fill('no-such-stock');await expect(page.getByText('No rolling stock matches these filters.')).toBeVisible();
     await page.getByLabel('Search catalog',{exact:true}).fill('Raicho');await expect(page.locator('.fleet-catalog li')).toHaveCount(1);
     await chooseTrainLength(page,3);await page.getByLabel('Quantity (trains)',{exact:true}).fill('2');
@@ -189,7 +189,7 @@ test('Japanese narrow purchase and observer catalog browse preserve controls at 
     expect((await viewer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);
     await viewer.goto('/');await ready(viewer);await openPanel(viewer,'fleet');
     await viewer.getByLabel('Search catalog',{exact:true}).fill('Komachi');await expect(viewer.locator('.fleet-catalog li')).toHaveCount(1);
-    await viewer.getByRole('button',{name:/JR East.*E3 series.*Komachi/}).click();await expect(viewer.getByRole('button',{name:'Get purchase quote',exact:true})).toBeDisabled();
+    await viewer.getByRole('button',{name:/JR East.*E3 Series.*Komachi/}).click();await expect(viewer.getByRole('button',{name:'Get purchase quote',exact:true})).toBeDisabled();
     await viewer.getByRole('button',{name:'Owned trains',exact:false}).click();await viewer.locator('.catalog-item-main').click();
     await expect(viewer.getByLabel('Name',{exact:true})).toBeDisabled();await expect(viewer.getByRole('button',{name:'Get sale quote',exact:true})).toBeDisabled();
     expect((await state(viewer)).mixed.fleet.trains).toHaveLength(1);
@@ -218,5 +218,5 @@ test('placed inventory requires withdrawal before sale and rename drafts detect 
   await page.goto('/');await ready(page);await openPanel(page,'fleet');
   await expect(page.getByText('Rolling stock is unavailable for this world or selected pack.')).toBeVisible();
   await expect(page.getByRole('button',{name:'Get purchase quote',exact:true})).toBeDisabled();
-  await page.getByLabel('Search catalog',{exact:true}).fill('Color test');await expect(page.locator('.fleet-catalog li')).toHaveCount(1);
+  await page.getByLabel('Search catalog',{exact:true}).fill('modifiable colors');await expect(page.locator('.fleet-catalog li')).toHaveCount(1);
  });

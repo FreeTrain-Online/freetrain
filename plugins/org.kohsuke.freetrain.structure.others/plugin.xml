@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Building Set</title>
+	<title>Structure Set</title>
 	<author>Sonota no Nanashi</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
@@ -21,7 +21,7 @@
 
 
 	<contribution type="commercial" id="{8CE18936-7C28-4a91-8B40-9CCED1F48968}">
-		<name>Luxury apartment building</name>
+		<name>Luxury condo</name>
 		<price>400000000</price>
 		<size>4,2</size>
 		<height>3</height>
@@ -36,10 +36,10 @@
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Building Set">建物セット</text>
+      <text field="title" source="Structure Set">建物セット</text>
       <text field="author" source="Sonota no Nanashi">その他の名無しさん</text>
       <text contribution="{B83A15E9-9284-4569-A1BF-266DF9B1560A}" field="name" source="Hokka Hokka Tei">ほっかほっか亭</text>
-      <text contribution="{8CE18936-7C28-4a91-8B40-9CCED1F48968}" field="name" source="Luxury apartment building">高級マンション</text>
+      <text contribution="{8CE18936-7C28-4a91-8B40-9CCED1F48968}" field="name" source="Luxury condo">高級マンション</text>
     </locale>
   </localizations>
 </plug-in>

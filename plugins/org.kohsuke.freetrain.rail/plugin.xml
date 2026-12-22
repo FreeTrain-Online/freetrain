@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Railway Bridges and Tunnels</title>
+	<title>Bridges &amp; Tunnels</title>
 	<author>477</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
@@ -20,7 +20,7 @@
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Railway Bridges and Tunnels">鉄橋・トンネル</text>
+      <text field="title" source="Bridges &amp; Tunnels">鉄橋・トンネル</text>
       <text field="author" source="477">477さん</text>
     </locale>
   </localizations>

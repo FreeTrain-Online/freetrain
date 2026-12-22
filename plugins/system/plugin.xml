@@ -123,7 +123,7 @@
 	</contribution>
 	
 	<contribution type="ColorLibrary" id="{COLORLIB-RAINBOW}">
-		<name>Colorful</name>
+		<name>Rainbow</name>
 		<element color="230,0,18" />
 		<element color="235,97,0" />
 		<element color="245,232,0" />
@@ -135,7 +135,7 @@
 	</contribution>
 
 	<contribution type="ColorLibrary" id="{COLORLIB-STONES}">
-		<name>Stone wall</name>
+		<name>Stone</name>
 		<element color="149,63,55" />
 		<element color="129,103,103" />
 		<element color="210,167,117" />
@@ -187,7 +187,7 @@
 	</contribution>
 
 	<contribution type="ColorLibrary" id="{COLORLIB-DIRTS}">
-		<name>Earth &amp; concrete</name>
+		<name>Earth / Concrete</name>
 		<element color="153,108,51" />
 		<element color="176,136,80" />
 		<element color="175,151,128" />
@@ -211,7 +211,7 @@
 	</contribution>	
 	
 	<contribution type="ColorLibrary" id="{COLORLIB-COLPLATE}">
-		<name>Painted sheet-metal roof</name>
+		<name>Painted Iron Roof</name>
 		<element color="164,0,91" />
 		<element color="248,110,158" />
 		<element color="188,12,24" />
@@ -227,7 +227,7 @@
 	</contribution>	
 	
 	<contribution type="ColorLibrary" id="{COLORLIB-ROOF}">
-		<name>Tile &amp; slate</name>
+		<name>Tile / Slate</name>
 		<element color="160,160,160" />
 		<element color="84,84,84" />
 		<element color="108,51,65" />
@@ -440,43 +440,43 @@
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1">
-		<name>General three-color thin stripe</name>
+		<name>General-purpose three-color thin stripe</name>
 		<author>477</author>
 		<picture src="UncoloredTrain01.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-2">
-		<name>General four-color wide stripe</name>
+		<name>General-purpose four-color thick stripe</name>
 		<author>477</author>
 		<picture src="UncoloredTrain02.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-3">
-		<name>General four-color thin stripe</name>
+		<name>General-purpose four-color thin stripe</name>
 		<author>477</author>
 		<picture src="UncoloredTrain03.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-4">
-		<name>103-series style</name>
+		<name>103 series style</name>
 		<author>477</author>
 		<picture src="UncoloredTrain04.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-5">
-		<name>205-series style</name>
+		<name>205 series style</name>
 		<author>477</author>
 		<picture src="UncoloredTrain05.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-6">
-		<name>211-series style</name>
+		<name>211 series style</name>
 		<author>477</author>
 		<picture src="UncoloredTrain06.png" />
 	</contribution>
 	
 	<contribution type="colorMapTrainPicture" id="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-7">
-		<name>E231-series style</name>
+		<name>E231 series style</name>
 		<author>477</author>
 		<picture src="UncoloredTrain07.png" />
 	</contribution>
@@ -521,15 +521,15 @@
       <text field="author" source="Kohsuke Kawaguchi">川口耕介</text>
       <text contribution="{9B087AEA-6E9C-48cd-A1F3-1B774500752E}" field="name" source="Trill">プルルル</text>
       <text contribution="{87B1BA1B-C18F-4E39-AD50-245255F34388}" field="name" source="Silence">無音</text>
-      <text contribution="{COLORLIB-RAINBOW}" field="name" source="Colorful">カラフル</text>
-      <text contribution="{COLORLIB-STONES}" field="name" source="Stone wall">石壁</text>
+      <text contribution="{COLORLIB-RAINBOW}" field="name" source="Rainbow">カラフル</text>
+      <text contribution="{COLORLIB-STONES}" field="name" source="Stone">石壁</text>
       <text contribution="{COLORLIB-WOODS}" field="name" source="Wood">木材</text>
       <text contribution="{COLORLIB-METALS}" field="name" source="Metal">金属</text>
       <text contribution="{COLORLIB-BRICKS}" field="name" source="Brick">レンガ</text>
-      <text contribution="{COLORLIB-DIRTS}" field="name" source="Earth &amp; concrete">土・コンクリ</text>
+      <text contribution="{COLORLIB-DIRTS}" field="name" source="Earth / Concrete">土・コンクリ</text>
       <text contribution="{COLORLIB-PASTEL}" field="name" source="Pastel">パステル</text>
-      <text contribution="{COLORLIB-COLPLATE}" field="name" source="Painted sheet-metal roof">カラー鉄板屋根</text>
-      <text contribution="{COLORLIB-ROOF}" field="name" source="Tile &amp; slate">瓦・スレート</text>
+      <text contribution="{COLORLIB-COLPLATE}" field="name" source="Painted Iron Roof">カラー鉄板屋根</text>
+      <text contribution="{COLORLIB-ROOF}" field="name" source="Tile / Slate">瓦・スレート</text>
       <text contribution="{AC30BB0B-044C-4784-A83D-FCB1F60B3CF2}" field="name" source="Railway">鉄道</text>
       <text contribution="{CC00A6D1-D078-4D3C-AFB2-EDC6CB9F4CB3}" field="name" source="Bus">バス</text>
       <text contribution="{2A666F1A-9F40-4F67-98F4-DEAC1E55296D}" field="name" source="Subsidiaries">子会社</text>
@@ -538,19 +538,19 @@
       <text contribution="{7A5AE360-0974-4e6a-A7BB-70A3906C406E}" field="name" source="Subsidiaries">子会社売買</text>
       <text contribution="{CBB96A74-1201-4A26-82ED-B7A8C71EC5AD}" field="name" source="Timetables">ダイヤ設定</text>
       <text contribution="{533F5EF1-2E97-46aa-A231-49BB0D2A724D}" field="name" source="Train information">列車情報</text>
-      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1" field="name" source="General three-color thin stripe">汎用三色細帯</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1" field="name" source="General-purpose three-color thin stripe">汎用三色細帯</text>
       <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-1" field="author" source="477">477さん</text>
-      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-2" field="name" source="General four-color wide stripe">汎用四色太帯</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-2" field="name" source="General-purpose four-color thick stripe">汎用四色太帯</text>
       <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-2" field="author" source="477">477さん</text>
-      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-3" field="name" source="General four-color thin stripe">汎用四色細帯</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-3" field="name" source="General-purpose four-color thin stripe">汎用四色細帯</text>
       <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-3" field="author" source="477">477さん</text>
-      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-4" field="name" source="103-series style">103系風</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-4" field="name" source="103 series style">103系風</text>
       <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-4" field="author" source="477">477さん</text>
-      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-5" field="name" source="205-series style">205系風</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-5" field="name" source="205 series style">205系風</text>
       <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-5" field="author" source="477">477さん</text>
-      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-6" field="name" source="211-series style">211系風</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-6" field="name" source="211 series style">211系風</text>
       <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-6" field="author" source="477">477さん</text>
-      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-7" field="name" source="E231-series style">E231系風</text>
+      <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-7" field="name" source="E231 series style">E231系風</text>
       <text contribution="{243D9F53-67FB-432E-B985-3B9B696D8CE0}-7" field="author" source="477">477さん</text>
       <text contribution="{develop-config}" field="name" source="Development parameters">発展パラメータ調整</text>
     </locale>

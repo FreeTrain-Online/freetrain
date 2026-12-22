@@ -30,14 +30,14 @@ test('plugin attribution stays in the placement dialog and follows language chan
   // Cards list the object only; author and plugin belong to the placement dialog.
   await expect(catalog.getByTestId('object-author')).toHaveCount(0); await expect(catalog.getByTestId('object-plugin')).toHaveCount(0);
   await expect(task.getByTestId('object-author')).toHaveText('Author: Kohsuke Kawaguchi');
-  await expect(task.getByTestId('object-plugin')).toHaveText('Plugin: Railway Signals');
+  await expect(task.getByTestId('object-plugin')).toHaveText('Plugin: Rail Signals');
   const camera = await map(page).getAttribute('data-camera');
   for (const locale of ['ja', 'en']) {
     await openPanel(page, 'settings', locale === 'ja' ? 'en' : 'ja');
     await page.getByLabel(locale === 'ja' ? 'Language' : '言語', { exact: true }).selectOption(locale);
     await closePanel(page);
     await expect(task.getByTestId('object-author')).toHaveText(locale === 'ja' ? '作者: 川口耕介' : 'Author: Kohsuke Kawaguchi');
-    await expect(task.getByTestId('object-plugin')).toHaveText(locale === 'ja' ? 'プラグイン: 鉄道用信号機' : 'Plugin: Railway Signals');
+    await expect(task.getByTestId('object-plugin')).toHaveText(locale === 'ja' ? 'プラグイン: 鉄道用信号機' : 'Plugin: Rail Signals');
     expect(await map(page).getAttribute('data-camera')).toBe(camera);
   }
 });
@@ -86,7 +86,7 @@ for (const ja of [false, true]) test(`independent catalog, category browsing and
     await catalog.getByRole('button', { name: ja ? '入替信号' : 'Shunting signal', exact: true }).click();
     await expectTask(page,'signal');
     await expect(page.getByTestId('catalog-selection')).toContainText(ja ? '入替信号' : 'Shunting signal');
-    await expect(page.locator('.track-task').getByTestId('object-plugin')).toHaveText(ja ? 'プラグイン: 鉄道用信号機' : 'Plugin: Railway Signals');
+    await expect(page.locator('.track-task').getByTestId('object-plugin')).toHaveText(ja ? 'プラグイン: 鉄道用信号機' : 'Plugin: Rail Signals');
     const direction = catalog.getByRole('group', { name: `${ja ? '入替信号' : 'Shunting signal'} · ${ja ? '信号の向き' : 'Signal direction'}`, exact: true }); await direction.getByRole('button', { name: ja ? '南 (4)' : 'South (4)', exact: true }).click();
     for (const [label, value] of [[ja ? '始点 X' : 'Start X', '30'], [ja ? '始点 Y' : 'Start Y', '27'], [ja ? '線路の高さ' : 'Track level', '1']]) await page.getByLabel(label, { exact: true }).fill(value);
     await page.getByRole('button', { name: ja ? '経路をプレビュー' : 'Preview route', exact: true }).click();

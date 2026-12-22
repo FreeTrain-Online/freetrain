@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Basic Station Building Kit</title>
+	<title>Standard Station Kit</title>
 	<author>EshiMinarai</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
 	<contribution type="station" id="{E1C41DF8-6C9B-465d-A798-2624551AC4FD}">
-		<name>Local station building1(L)</name>
+		<name>Local station 1 (L)</name>
 
-		<group>Local station building</group>
+		<group>Local station</group>
 		<price>2000000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -20,9 +20,9 @@
 	</contribution>
 
 	<contribution type="station" id="{1F332AE9-97B7-42eb-A434-03F4F952081A}">
-		<name>Local station building1(R)</name>
+		<name>Local station 1 (R)</name>
 
-		<group>Local station building</group>
+		<group>Local station</group>
 		<price>2000000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -35,9 +35,9 @@
 	</contribution>
 
 	<contribution type="station" id="{723092AA-BC86-4fca-BA98-42B60B7D4151}">
-		<name>Local station building2(L)</name>
+		<name>Local station 2 (L)</name>
 
-		<group>Local station building</group>
+		<group>Local station</group>
 		<price>2000000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -50,9 +50,9 @@
 	</contribution>
 
 	<contribution type="station" id="{6F5B56E6-F21E-41ba-89FC-B037E5EB0BE7}">
-		<name>Local station building2(R)</name>
+		<name>Local station 2 (R)</name>
 
-		<group>Local station building</group>
+		<group>Local station</group>
 		<price>2000000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -65,9 +65,9 @@
 	</contribution>
 
 	<contribution type="station" id="{DFF22973-08DB-4064-8CD6-26BAB537C0F0}">
-		<name>Urban station building(L)</name>
+		<name>City station (L)</name>
 
-		<group>Urban station building</group>
+		<group>City station</group>
 		<price>6000000</price>
 		<size>1,1</size>
 		<height>2</height>
@@ -80,9 +80,9 @@
 	</contribution>
 
 	<contribution type="station" id="{F9508B52-B25C-439e-811C-82B5A259676A}">
-		<name>Urban station building(R)</name>
+		<name>City station (R)</name>
 
-		<group>Urban station building</group>
+		<group>City station</group>
 		<price>6000000</price>
 		<size>1,1</size>
 		<height>2</height>
@@ -137,20 +137,20 @@
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Basic Station Building Kit">基本駅舎キット</text>
+      <text field="title" source="Standard Station Kit">基本駅舎キット</text>
       <text field="author" source="EshiMinarai">絵師見習い</text>
-      <text contribution="{E1C41DF8-6C9B-465d-A798-2624551AC4FD}" field="name" source="Local station building1(L)">ローカル駅舎1(L)</text>
-      <text contribution="{E1C41DF8-6C9B-465d-A798-2624551AC4FD}" field="group" source="Local station building">ローカル駅舎</text>
-      <text contribution="{1F332AE9-97B7-42eb-A434-03F4F952081A}" field="name" source="Local station building1(R)">ローカル駅舎1(R)</text>
-      <text contribution="{1F332AE9-97B7-42eb-A434-03F4F952081A}" field="group" source="Local station building">ローカル駅舎</text>
-      <text contribution="{723092AA-BC86-4fca-BA98-42B60B7D4151}" field="name" source="Local station building2(L)">ローカル駅舎2(L)</text>
-      <text contribution="{723092AA-BC86-4fca-BA98-42B60B7D4151}" field="group" source="Local station building">ローカル駅舎</text>
-      <text contribution="{6F5B56E6-F21E-41ba-89FC-B037E5EB0BE7}" field="name" source="Local station building2(R)">ローカル駅舎2(R)</text>
-      <text contribution="{6F5B56E6-F21E-41ba-89FC-B037E5EB0BE7}" field="group" source="Local station building">ローカル駅舎</text>
-      <text contribution="{DFF22973-08DB-4064-8CD6-26BAB537C0F0}" field="name" source="Urban station building(L)">都会型駅舎(L)</text>
-      <text contribution="{DFF22973-08DB-4064-8CD6-26BAB537C0F0}" field="group" source="Urban station building">都会型駅舎</text>
-      <text contribution="{F9508B52-B25C-439e-811C-82B5A259676A}" field="name" source="Urban station building(R)">都会型駅舎(R)</text>
-      <text contribution="{F9508B52-B25C-439e-811C-82B5A259676A}" field="group" source="Urban station building">都会型駅舎</text>
+      <text contribution="{E1C41DF8-6C9B-465d-A798-2624551AC4FD}" field="name" source="Local station 1 (L)">ローカル駅舎1(L)</text>
+      <text contribution="{E1C41DF8-6C9B-465d-A798-2624551AC4FD}" field="group" source="Local station">ローカル駅舎</text>
+      <text contribution="{1F332AE9-97B7-42eb-A434-03F4F952081A}" field="name" source="Local station 1 (R)">ローカル駅舎1(R)</text>
+      <text contribution="{1F332AE9-97B7-42eb-A434-03F4F952081A}" field="group" source="Local station">ローカル駅舎</text>
+      <text contribution="{723092AA-BC86-4fca-BA98-42B60B7D4151}" field="name" source="Local station 2 (L)">ローカル駅舎2(L)</text>
+      <text contribution="{723092AA-BC86-4fca-BA98-42B60B7D4151}" field="group" source="Local station">ローカル駅舎</text>
+      <text contribution="{6F5B56E6-F21E-41ba-89FC-B037E5EB0BE7}" field="name" source="Local station 2 (R)">ローカル駅舎2(R)</text>
+      <text contribution="{6F5B56E6-F21E-41ba-89FC-B037E5EB0BE7}" field="group" source="Local station">ローカル駅舎</text>
+      <text contribution="{DFF22973-08DB-4064-8CD6-26BAB537C0F0}" field="name" source="City station (L)">都会型駅舎(L)</text>
+      <text contribution="{DFF22973-08DB-4064-8CD6-26BAB537C0F0}" field="group" source="City station">都会型駅舎</text>
+      <text contribution="{F9508B52-B25C-439e-811C-82B5A259676A}" field="name" source="City station (R)">都会型駅舎(R)</text>
+      <text contribution="{F9508B52-B25C-439e-811C-82B5A259676A}" field="group" source="City station">都会型駅舎</text>
       <text contribution="{351D49DD-8682-4c4a-8BC3-1B8560CD7FE9}" field="name" source="Under-viaduct station building(L)">高架下駅舎(L)</text>
       <text contribution="{351D49DD-8682-4c4a-8BC3-1B8560CD7FE9}" field="group" source="Under-viaduct station building">高架下駅舎</text>
       <text contribution="{A8392557-3054-4017-8948-F3FC22A71D0E}" field="name" source="Under-viaduct station building(R)">高架下駅舎(R)</text>

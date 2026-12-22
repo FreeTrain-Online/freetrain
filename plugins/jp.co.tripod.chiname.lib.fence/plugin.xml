@@ -74,7 +74,7 @@
 
 
 	<contribution type="land" id="{1CEA6341-70DA-4C06-C477-D67403CBD03E}">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>Remove fence</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceRemover" codebase="bin/Fence.DLL" />
@@ -90,7 +90,7 @@
 
 
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-0">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>Construction-site fence</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
@@ -105,7 +105,7 @@
 	</contribution>
 
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-1a">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>White fence</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
@@ -124,7 +124,7 @@
 		<category byid="82" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-1b">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>Dark fence</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
@@ -143,7 +143,7 @@
 		<category byid="82" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-2">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>Wire mesh</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
@@ -157,7 +157,7 @@
 		<category byid="82" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-3">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>Wall with railing</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
@@ -176,7 +176,7 @@
 		<category byid="82" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-4">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>Low hedge</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
@@ -195,7 +195,7 @@
 		<category byid="82" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-5">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>High hedge</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
@@ -214,7 +214,7 @@
 		<category byid="82" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-6a">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>Concrete wall</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
@@ -233,7 +233,7 @@
 		<category byid="82" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-6b">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>Block wall</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
@@ -252,7 +252,7 @@
 		<category byid="82" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-7">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>Brick wall</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
@@ -266,7 +266,7 @@
 		<category byid="82" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>Shrubs</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
@@ -280,7 +280,7 @@
 		<category byid="82" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8a">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>Shrubs with wire mesh</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
@@ -294,7 +294,7 @@
 		<category byid="82" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8b">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>Shrubs with hedge</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
@@ -308,7 +308,7 @@
 		<category byid="82" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8c">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>Shrubs with concrete wall</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
@@ -327,7 +327,7 @@
 		<category byid="82" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8c2">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>Shrubs with block wall</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
@@ -346,7 +346,7 @@
 		<category byid="82" />
 	</contribution>
 	<contribution type="land" id="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8d">
-		<group>Fence</group>
+		<group>Fencing</group>
 		<name>Shrubs with brick wall</name>
 		<computerCannotBuild />
 		<class name="freetrain.contributions.fence.FenceBuilder" codebase="bin/Fence.DLL" />
@@ -364,39 +364,39 @@
     <locale lang="ja">
       <text field="title" source="Fences">柵</text>
       <text field="author" source="C477@2-ryome">C477@2両目</text>
-      <text contribution="{1CEA6341-70DA-4C06-C477-D67403CBD03E}" field="group" source="Fence">柵</text>
+      <text contribution="{1CEA6341-70DA-4C06-C477-D67403CBD03E}" field="group" source="Fencing">柵</text>
       <text contribution="{1CEA6341-70DA-4C06-C477-D67403CBD03E}" field="name" source="Remove fence">削除</text>
-      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-0" field="group" source="Fence">柵</text>
+      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-0" field="group" source="Fencing">柵</text>
       <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-0" field="name" source="Construction-site fence">工事現場</text>
-      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-1a" field="group" source="Fence">柵</text>
+      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-1a" field="group" source="Fencing">柵</text>
       <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-1a" field="name" source="White fence">柵</text>
-      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-1b" field="group" source="Fence">柵</text>
+      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-1b" field="group" source="Fencing">柵</text>
       <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-1b" field="name" source="Dark fence">柵</text>
-      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-2" field="group" source="Fence">柵</text>
+      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-2" field="group" source="Fencing">柵</text>
       <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-2" field="name" source="Wire mesh">金網</text>
-      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-3" field="group" source="Fence">柵</text>
+      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-3" field="group" source="Fencing">柵</text>
       <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-3" field="name" source="Wall with railing">柵付き塀</text>
-      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-4" field="group" source="Fence">柵</text>
+      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-4" field="group" source="Fencing">柵</text>
       <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-4" field="name" source="Low hedge">生垣(低)</text>
-      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-5" field="group" source="Fence">柵</text>
+      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-5" field="group" source="Fencing">柵</text>
       <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-5" field="name" source="High hedge">生垣(高)</text>
-      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-6a" field="group" source="Fence">柵</text>
+      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-6a" field="group" source="Fencing">柵</text>
       <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-6a" field="name" source="Concrete wall">コンクリ塀</text>
-      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-6b" field="group" source="Fence">柵</text>
+      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-6b" field="group" source="Fencing">柵</text>
       <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-6b" field="name" source="Block wall">ブロック塀</text>
-      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-7" field="group" source="Fence">柵</text>
+      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-7" field="group" source="Fencing">柵</text>
       <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-7" field="name" source="Brick wall">レンガ塀</text>
-      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8" field="group" source="Fence">柵</text>
+      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8" field="group" source="Fencing">柵</text>
       <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8" field="name" source="Shrubs">植込</text>
-      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8a" field="group" source="Fence">柵</text>
+      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8a" field="group" source="Fencing">柵</text>
       <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8a" field="name" source="Shrubs with wire mesh">植込+金網</text>
-      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8b" field="group" source="Fence">柵</text>
+      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8b" field="group" source="Fencing">柵</text>
       <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8b" field="name" source="Shrubs with hedge">植込+生垣</text>
-      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8c" field="group" source="Fence">柵</text>
+      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8c" field="group" source="Fencing">柵</text>
       <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8c" field="name" source="Shrubs with concrete wall">植込+コンクリ塀</text>
-      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8c2" field="group" source="Fence">柵</text>
+      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8c2" field="group" source="Fencing">柵</text>
       <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8c2" field="name" source="Shrubs with block wall">植込+ブロック塀</text>
-      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8d" field="group" source="Fence">柵</text>
+      <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8d" field="group" source="Fencing">柵</text>
       <text contribution="{3C004934-9F91-46C1-C477-CA3AD090FC3A}-8d" field="name" source="Shrubs with brick wall">植込+レンガ塀</text>
     </locale>
   </localizations>

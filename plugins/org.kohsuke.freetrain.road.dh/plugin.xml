@@ -1,22 +1,22 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Two-lane Roads (15 Sprites)</title>
+	<title>Two-Lane Road (15 Sprites)</title>
 	<author>romulanWarbird</author>
 	<homepage>Offline</homepage>
 
 	<contribution type="road" id="{7254CD19-38B1-42DB-84E3-88F9A5C88E42}">
 		<style name="street" sidewalk="shoulder" lanes="2" />
 		<class name="freetrain.contributions.road.StandardRoadContribution" />
-		<name>Two-lane road (15-tile)</name>
-		<description>Two-lane road with T-junctions and corners.</description>
+		<name>Two-lane road (15 sprites)</name>
+		<description>Two-lane road including T-junction and curves</description>
 		<picture src="road-2-15.png" size="32,16" offset="0" /><category byid="81" />
 
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Two-lane Roads (15 Sprites)">二車線道路(15枚絵)</text>
-      <text contribution="{7254CD19-38B1-42DB-84E3-88F9A5C88E42}" field="name" source="Two-lane road (15-tile)">二車線道路(15枚絵)</text>
-      <text contribution="{7254CD19-38B1-42DB-84E3-88F9A5C88E42}" field="description" source="Two-lane road with T-junctions and corners.">三叉路、曲がり角等を含むニ車線の道路</text>
+      <text field="title" source="Two-Lane Road (15 Sprites)">二車線道路(15枚絵)</text>
+      <text contribution="{7254CD19-38B1-42DB-84E3-88F9A5C88E42}" field="name" source="Two-lane road (15 sprites)">二車線道路(15枚絵)</text>
+      <text contribution="{7254CD19-38B1-42DB-84E3-88F9A5C88E42}" field="description" source="Two-lane road including T-junction and curves">三叉路、曲がり角等を含むニ車線の道路</text>
     </locale>
   </localizations>
 </plug-in>

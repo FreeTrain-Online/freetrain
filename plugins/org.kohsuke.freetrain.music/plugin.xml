@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Basic BGM Set</title>
+	<title>Standard BGM Set</title>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 	
 	<contribution type="bgm" id="{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}">
@@ -22,7 +22,7 @@
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Basic BGM Set">基本ＢＧＭセット</text>
+      <text field="title" source="Standard BGM Set">基本ＢＧＭセット</text>
       <text contribution="{4DFF42D2-FD4A-4d45-A18A-F2882D936C73}" field="name" source="Pioneers">開拓</text>
       <text contribution="{32A3B9EB-8E86-4F4A-A314-891115B97A9F}" field="name" source="Housing Boom">新興住宅地</text>
       <text contribution="{4435A2E7-8B1D-4342-BA93-F2750EF48C41}" field="name" source="Metropolis">都市</text>

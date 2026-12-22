@@ -44,7 +44,7 @@
 
 	<contribution type="varHeightBuilding" id="{C7536844-7CD0-49e0-8982-2819F5792B32}">
 
-		<group>Apartment building (small)</group>
+		<group>Condo (small)</group>
 		<price>25000000</price>
 		<size>1,1</size>
 		<minHeight>2</minHeight>
@@ -96,7 +96,7 @@
 
 	<contribution type="varHeightBuilding" id="{74915C78-348C-4696-8C19-75B9098FB79C}">
 
-		<group>Apartment building (small)</group>
+		<group>Condo (small)</group>
 		<price>25000000</price>
 		<size>1,1</size>
 		<minHeight>2</minHeight>
@@ -156,7 +156,7 @@
 
 	<contribution type="varHeightBuilding" id="{985CAC71-11BD-44b7-917E-D6D455CE0143}">
 
-		<group>Apartment building (medium)</group>
+		<group>Condo (medium)</group>
 		<price>290000000</price>
 		<size>2,2</size>
 		<minHeight>3</minHeight>
@@ -216,7 +216,7 @@
 
 	<contribution type="varHeightBuilding" id="{712E0D9A-1A79-4fd5-A1A5-B08B3336F047}">
 
-		<group>Apartment building (large)</group>
+		<group>Condo (large)</group>
 		<price>620000000</price>
 		<minHeight>2</minHeight>
 		<maxHeight>8</maxHeight>
@@ -277,13 +277,13 @@
       <text field="author" source="Miha">ミハさん</text>
       <text contribution="{551BB418-4604-4fca-88AC-5F71068FE04A}" field="name" source="Maxis Tower">マクシスタワー</text>
       <text contribution="{8BC1629A-BD98-462c-985A-CCD03F1B8C22}" field="name" source="Hachioji Urban Renewal Building">八王子再開発ビル</text>
-      <text contribution="{C7536844-7CD0-49e0-8982-2819F5792B32}" field="group" source="Apartment building (small)">マンション(小)</text>
+      <text contribution="{C7536844-7CD0-49e0-8982-2819F5792B32}" field="group" source="Condo (small)">マンション(小)</text>
       <text contribution="{9716E5F8-E2CB-40f9-A9C8-5B599895F32D}" field="group" source="Apartment building (small)">マンション(小)</text>
-      <text contribution="{74915C78-348C-4696-8C19-75B9098FB79C}" field="group" source="Apartment building (small)">マンション(小)</text>
+      <text contribution="{74915C78-348C-4696-8C19-75B9098FB79C}" field="group" source="Condo (small)">マンション(小)</text>
       <text contribution="{9E4F3766-CC02-4854-89E9-9DAE9020CDBF}" field="group" source="Apartment building (small)">マンション(小)</text>
-      <text contribution="{985CAC71-11BD-44b7-917E-D6D455CE0143}" field="group" source="Apartment building (medium)">マンション(中)</text>
+      <text contribution="{985CAC71-11BD-44b7-917E-D6D455CE0143}" field="group" source="Condo (medium)">マンション(中)</text>
       <text contribution="{4B6D764D-9DB3-490b-B969-CD2CC1B41893}" field="group" source="Apartment building (medium)">マンション(中)</text>
-      <text contribution="{712E0D9A-1A79-4fd5-A1A5-B08B3336F047}" field="group" source="Apartment building (large)">マンション(大)</text>
+      <text contribution="{712E0D9A-1A79-4fd5-A1A5-B08B3336F047}" field="group" source="Condo (large)">マンション(大)</text>
       <text contribution="{C1BFC436-71D9-48ab-B43B-9F56D2D0777E}" field="group" source="Apartment building (large)">マンション(大)</text>
     </locale>
   </localizations>

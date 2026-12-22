@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Building Set</title>
+	<title>Structure Set</title>
 	<author>C477@2-ryome</author>
 	<homepage>http://www.rocket.ne.jp/~nao/</homepage>
 
@@ -23,7 +23,7 @@
 	</contribution>
 
 	<contribution type="commercial" id="{2C3ED0DA-FBA1-4586-9691-67DC93B851C9}">
-		<name>Old-fashioned department store</name>
+		<name>Shinise Department Store</name>
 		<price>280000000</price>
 		<size>2,2</size>
 		<height>3</height>
@@ -432,7 +432,7 @@
 	</contribution>
 
 	<contribution type="varHeightBuilding" id="{9BF4DD25-050A-4633-BC8B-0B8B226FC5E8}">
-		<group>Office building with heliport</group>
+		<group>Office building (with heliport)</group>
 		<price>480000000</price>
 		<size>3,2</size>
 		<minHeight>3</minHeight>
@@ -1750,11 +1750,11 @@
 
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Building Set">建物セット</text>
+      <text field="title" source="Structure Set">建物セット</text>
       <text field="author" source="C477@2-ryome">C477@ニ両目</text>
       <text contribution="{BC43CE38-601A-42c7-992A-6049CCD29B94}" field="group" source="Convenience store">コンビニ</text>
       <text contribution="{BC43CE38-601A-42c7-992A-6049CCD29B94}" field="name" source="7-Eleven">セブンイレブン</text>
-      <text contribution="{2C3ED0DA-FBA1-4586-9691-67DC93B851C9}" field="name" source="Old-fashioned department store">老舗百貨店</text>
+      <text contribution="{2C3ED0DA-FBA1-4586-9691-67DC93B851C9}" field="name" source="Shinise Department Store">老舗百貨店</text>
       <text contribution="{9F3E82AD-2A49-4aef-954C-E872F535B3D8}" field="name" source="Condominium">分譲マンション</text>
       <text contribution="{27D6D0C0-2B1A-4494-9257-14C208168075}" field="name" source="Detached house">分譲住宅一戸建て</text>
       <text contribution="{B99FA2F7-F138-46a1-99F7-34AE23A157F6}-0" field="name" source="Mid-rise mixed-use office building">中層雑居オフィスビル</text>
@@ -1769,7 +1769,7 @@
       <text contribution="{8495D468-B2EF-4816-9C2A-67D8D68FCBDA}" field="group" source="Office building (A)">貸しビル(A)</text>
       <text contribution="{1E3FC997-DD98-4b47-82E0-D1C5914B9537}" field="group" source="Office building (A)">貸しビル(A)</text>
       <text contribution="{615FF4AA-898E-466f-8004-1855F82C1B5B}" field="group" source="Office building (A)">貸しビル(A)</text>
-      <text contribution="{9BF4DD25-050A-4633-BC8B-0B8B226FC5E8}" field="group" source="Office building with heliport">貸しビル(ヘリポート付)</text>
+      <text contribution="{9BF4DD25-050A-4633-BC8B-0B8B226FC5E8}" field="group" source="Office building (with heliport)">貸しビル(ヘリポート付)</text>
       <text contribution="{5E12C371-F928-40f4-B661-FFC2DC71750E}" field="group" source="Office building with heliport">貸しビル(ヘリポート付)</text>
       <text contribution="{D57200E0-8E73-4899-8EEC-0E9AC95C3D40}" field="group" source="Shinjuku Mitsui Building">新宿三井ビル</text>
       <text contribution="{200CC5B5-6F63-4A49-99FF-537DC8EE3DC2}" field="group" source="Shinjuku Mitsui Building">新宿三井ビル</text>

@@ -9,7 +9,7 @@
 	</contribution>
 
 	<contribution type="varHeightBuilding" id="{72AF542C-3251-43ad-9094-43E6FDDE9420}">
-		<group>Multistory parking garage</group>
+		<group>Parking garage</group>
 		<price>24000000</price>
 		<size>2,2</size>
 		<minHeight>2</minHeight>
@@ -31,7 +31,7 @@
     <locale lang="ja">
       <text field="title" source="Building Set">建物セット</text>
       <text field="author" source="Bankare">ばんかれさん</text>
-      <text contribution="{72AF542C-3251-43ad-9094-43E6FDDE9420}" field="group" source="Multistory parking garage">立体駐車場</text>
+      <text contribution="{72AF542C-3251-43ad-9094-43E6FDDE9420}" field="group" source="Parking garage">立体駐車場</text>
     </locale>
   </localizations>
 </plug-in>

@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Station Buildings</title>
+	<title>Station</title>
 	<author>qra_ra</author>
 	<homepage />
 
@@ -451,7 +451,7 @@
 
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Station Buildings">駅舎</text>
+      <text field="title" source="Station">駅舎</text>
       <text contribution="{372D89DD-0A01-554B-8BC3-8B8567CA7F59}" field="name" source="Ground-level station building 1 (entrance side) L">地上駅舎1（入口側）L</text>
       <text contribution="{372D89DD-0A01-554B-8BC3-8B8567CA7F59}" field="group" source="Ground-level station building 1">地上駅舎1</text>
       <text contribution="{372D89DD-0A02-554B-8BC3-8B8567CA7F59}" field="name" source="Ground-level station building 1 (entrance side) R">地上駅舎1（入口側）R</text>

@@ -405,7 +405,7 @@
 
 
 	<contribution type="land" id="{A70C51A0-B495-4F78-AA50-E4A2D2F7A7DA}">
-		<group>Farmland mix</group>
+		<group>Field mix</group>
 		<class name="freetrain.contributions.land.RandomLandBuilder" />
 
 	<price>300000</price>
@@ -418,7 +418,7 @@
 	</contribution>
 
 	<contribution type="land" id="{276DF16D-2D58-40DC-8CC2-8E56DA8B6BF4}">
-		<group>Farmland mix</group>
+		<group>Field mix</group>
 		<class name="freetrain.contributions.land.RandomLandBuilder" />
 
 	<price>300000</price>
@@ -435,7 +435,7 @@
 	</contribution>
 
 	<contribution type="land" id="{5E37A96E-1111-44E0-B598-7F11BBB08083}">
-		<group>Farmland mix</group>
+		<group>Field mix</group>
 		<class name="freetrain.contributions.land.RandomLandBuilder" />
 
 	<price>300000</price>
@@ -452,7 +452,7 @@
 	</contribution>
 
 	<contribution type="land" id="{A0D4BEC6-FB32-410E-ABF9-C0DBBA548685}">
-		<group>Farmland mix</group>
+		<group>Field mix</group>
 		<class name="freetrain.contributions.land.RandomLandBuilder" />
 
 	<price>300000</price>
@@ -469,7 +469,7 @@
 	</contribution>
 
 	<contribution type="land" id="{8622BFD2-70AB-4867-8FB6-EC3340530F71}">
-		<group>Farmland mix</group>
+		<group>Field mix</group>
 		<class name="freetrain.contributions.land.RandomLandBuilder" />
 
 	<price>300000</price>
@@ -504,11 +504,11 @@
       <text contribution="{168C94A9-1D5B-4160-BBD8-21C830DCB752}-1,4" field="group" source="Farmland">畑</text>
       <text contribution="{168C94A9-1D5B-4160-BBD8-21C830DCB752}-2,4" field="group" source="Farmland">畑</text>
       <text contribution="{168C94A9-1D5B-4160-BBD8-21C830DCB752}-3,4" field="group" source="Farmland">畑</text>
-      <text contribution="{A70C51A0-B495-4F78-AA50-E4A2D2F7A7DA}" field="group" source="Farmland mix">畑mix</text>
-      <text contribution="{276DF16D-2D58-40DC-8CC2-8E56DA8B6BF4}" field="group" source="Farmland mix">畑mix</text>
-      <text contribution="{5E37A96E-1111-44E0-B598-7F11BBB08083}" field="group" source="Farmland mix">畑mix</text>
-      <text contribution="{A0D4BEC6-FB32-410E-ABF9-C0DBBA548685}" field="group" source="Farmland mix">畑mix</text>
-      <text contribution="{8622BFD2-70AB-4867-8FB6-EC3340530F71}" field="group" source="Farmland mix">畑mix</text>
+      <text contribution="{A70C51A0-B495-4F78-AA50-E4A2D2F7A7DA}" field="group" source="Field mix">畑mix</text>
+      <text contribution="{276DF16D-2D58-40DC-8CC2-8E56DA8B6BF4}" field="group" source="Field mix">畑mix</text>
+      <text contribution="{5E37A96E-1111-44E0-B598-7F11BBB08083}" field="group" source="Field mix">畑mix</text>
+      <text contribution="{A0D4BEC6-FB32-410E-ABF9-C0DBBA548685}" field="group" source="Field mix">畑mix</text>
+      <text contribution="{8622BFD2-70AB-4867-8FB6-EC3340530F71}" field="group" source="Field mix">畑mix</text>
     </locale>
   </localizations>
 </plug-in>

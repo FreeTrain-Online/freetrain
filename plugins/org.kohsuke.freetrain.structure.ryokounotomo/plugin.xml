@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Building Set</title>
+	<title>Structure Set</title>
 	<author>Ryokounotomo</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
@@ -31,7 +31,7 @@
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Building Set">建物セット</text>
+      <text field="title" source="Structure Set">建物セット</text>
       <text field="author" source="Ryokounotomo">旅行の友さん</text>
       <text contribution="{8361A9CC-DC1D-4432-8E21-7FB3564FA5CF}" field="name" source="Condominium">分譲マンション</text>
       <text contribution="{9DEDC549-A1A8-4a14-A7A5-D18F388BE975}" field="name" source="Park">公園</text>

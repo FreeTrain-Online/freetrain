@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>A-Train Style Timetable Settings</title>
+	<title>A-Train Style Diagram Settings</title>
 	<author>Kohsuke Kawaguchi</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 	
@@ -9,7 +9,7 @@
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="A-Train Style Timetable Settings">「Ａ列車で行こう」式ダイヤグラム設定</text>
+      <text field="title" source="A-Train Style Diagram Settings">「Ａ列車で行こう」式ダイヤグラム設定</text>
       <text field="author" source="Kohsuke Kawaguchi">川口耕介</text>
     </locale>
   </localizations>

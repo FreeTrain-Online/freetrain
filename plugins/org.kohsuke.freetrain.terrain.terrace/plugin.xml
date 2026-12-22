@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Terraces and Cuttings</title>
+	<title>Terraces &amp; Cuts</title>
 	<author>477</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
@@ -10,7 +10,7 @@
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Terraces and Cuttings">雛壇と切り通し</text>
+      <text field="title" source="Terraces &amp; Cuts">雛壇と切り通し</text>
       <text field="author" source="477">477さん</text>
     </locale>
   </localizations>

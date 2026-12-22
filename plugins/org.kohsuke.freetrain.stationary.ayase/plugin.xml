@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Even More Bridge Piers</title>
+	<title>Even More Piers</title>
 	<author>Itchy</author>
 	<homepage />
 
@@ -585,7 +585,7 @@
 
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Even More Bridge Piers">もっともっと橋脚</text>
+      <text field="title" source="Even More Piers">もっともっと橋脚</text>
       <text field="author" source="Itchy">いっちー</text>
       <text contribution="{98619BD4-46C3-4B91-85FE-11147914F2A5}-A" field="group" source="Brick pier">レンガ橋脚</text>
       <text contribution="{98619BD4-46C3-4B91-85FE-11147914F2A5}-B" field="group" source="Brick pier">レンガ橋脚</text>

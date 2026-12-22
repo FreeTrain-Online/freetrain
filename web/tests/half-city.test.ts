@@ -13,7 +13,7 @@ const cache=new RecipeImageCache(async media=>{const b=Object.values(catalog.sur
 Deno.test('all eight half definitions expose reviewed EN/JA raw art and exact side selectors',()=>{
  assert.equal(definitions.length,8);
  for(const locale of ['en','ja'])for(const d of definitions){
-  const item=fixedCityCatalog(catalog,locale).find(i=>i.reference.recipeId===d.reference.recipeId)!;assert(item.title);if(locale==='en')assert.match(item.title,/Two-story gabled house [A-H]/);
+  const item=fixedCityCatalog(catalog,locale).find(i=>i.reference.recipeId===d.reference.recipeId)!;assert(item.title);if(locale==='en')assert.match(item.title,/Gabled roof two-story [A-H]/);
   for(const v of d.halfVariants){const s=cityScene(),b=addCity(s,d);b.halves=[{definition:d.reference,side:v.side===0?'back':'fore',direction:v.direction,color:v.color}];assert(validCity(s));
    const q=fixedCityQuery(s,b.location,d.reference,false,undefined,{...v,side:v.side===0?'back':'fore',direction:v.direction as 0|2|4|6})!;
    assert.equal(parseFixedCityPreview({query:q,legal:true,reason:null,cost:'0',positions:[b.location],losses:[]}).query.half?.direction,v.direction);

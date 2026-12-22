@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Signal Boxes</title>
+	<title>Signal Cabin</title>
 	<author>Hima</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
@@ -11,7 +11,7 @@
 	</contribution>
 
 	<contribution type="railStationary" id="{DF1FC459-80D0-4A83-8F6E-63255E7ACA17}">
-		<group>Signal box</group>
+		<group>Signal cabin</group>
 		<price>3000000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -22,7 +22,7 @@
 	</contribution>
 
 	<contribution type="railStationary" id="{FCD0126A-4B66-48D4-824A-936EB06FC44B}">
-		<group>Signal box</group>
+		<group>Signal cabin</group>
 		<price>1000000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -33,10 +33,10 @@
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Signal Boxes">信号所</text>
+      <text field="title" source="Signal Cabin">信号所</text>
       <text field="author" source="Hima">暇さん</text>
-      <text contribution="{DF1FC459-80D0-4A83-8F6E-63255E7ACA17}" field="group" source="Signal box">信号所</text>
-      <text contribution="{FCD0126A-4B66-48D4-824A-936EB06FC44B}" field="group" source="Signal box">信号所</text>
+      <text contribution="{DF1FC459-80D0-4A83-8F6E-63255E7ACA17}" field="group" source="Signal cabin">信号所</text>
+      <text contribution="{FCD0126A-4B66-48D4-824A-936EB06FC44B}" field="group" source="Signal cabin">信号所</text>
     </locale>
   </localizations>
 </plug-in>

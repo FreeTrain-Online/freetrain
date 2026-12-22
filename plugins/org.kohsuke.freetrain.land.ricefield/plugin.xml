@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Rice Paddies</title>
+	<title>Paddy Field</title>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 	<author>477</author>
 
@@ -42,7 +42,7 @@
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Rice Paddies">水田</text>
+      <text field="title" source="Paddy Field">水田</text>
       <text field="author" source="477">477さん</text>
       <text contribution="{8EBBA0C5-30E1-41DE-9968-019EB816BC34}" field="group" source="Ricefield">水田</text>
       <text contribution="{5787D011-657E-4CFA-8EDE-E0DDDE21C3F2}" field="group" source="Ricefield">水田</text>

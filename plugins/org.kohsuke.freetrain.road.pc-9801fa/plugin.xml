@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Roads</title>
+	<title>Road</title>
 	<author>PC-9801FA</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
@@ -8,7 +8,7 @@
 		<class name="freetrain.contributions.road.A3RoadContribution" />
 		<style name="street" sidewalk="shoulder" lanes="2" />
 		<name>Two-lane road (PC-9801FA)</name>
-		<description>Two-lane road.</description>
+		<description>Road with two lanes</description>
 		<picture src="a3road_d.png">
 			<override when="night" src="a3road_n.png" />
 		</picture>
@@ -16,10 +16,10 @@
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Roads">道路</text>
+      <text field="title" source="Road">道路</text>
       <text field="author" source="PC-9801FA">PC-9801FAさん</text>
       <text contribution="{8DB8AF0F-B615-4BC1-8160-9706FDF6FB6B}" field="name" source="Two-lane road (PC-9801FA)">二車線道路</text>
-      <text contribution="{8DB8AF0F-B615-4BC1-8160-9706FDF6FB6B}" field="description" source="Two-lane road.">二車線の道路</text>
+      <text contribution="{8DB8AF0F-B615-4BC1-8160-9706FDF6FB6B}" field="description" source="Road with two lanes">二車線の道路</text>
     </locale>
   </localizations>
 </plug-in>

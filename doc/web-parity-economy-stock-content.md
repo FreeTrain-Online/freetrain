@@ -82,8 +82,8 @@ equals the prepared field.
 
 | Texts | Classification | English |
 | --- | --- | --- |
-| 39 business type names | catalog presentation | Reviewed sector names (ECON-T009), e.g. 水産・林業 Fishery & Forestry, 金融（証券） Finance (Securities). |
-| 71 company names | fictional proper nouns | Romanized, with company types translated (ECON-T007), e.g. 大製建設 Daisei Construction, 五菱重工業 Itsuhishi Heavy Industries, 日参自動車 Hizan Automotive. |
+| 39 business type names | catalog presentation | Sector names following FreeTrain SE (ECON-T009, revised 22 December), e.g. 水産・林業 Fishery and Forestry, 金融（証券） Financial (Securities). |
+| 71 company names | fictional proper nouns | FreeTrain SE renderings (ECON-T007, revised 22 December), e.g. 大製建設 Daisei Construction, 五菱重工業 Itsubishi Heavy Industries, 日参自動車 Nichisan Motor. |
 | 9 event descriptions, 経済/と/など | source Debug message and its `%target%` composition | Wording recorded; not presented until the owner approves a news design (ECON-T008). |
 | その他, 無効 | unreachable fallbacks | Not presented: preparation rejects the unknown ids that would surface them. |
 | Holdings window/menu name, contribution name, plugin title/author | manifest | 保有株式一覧 "Stock holdings" for P8-16; the title and author are localized in the plugin manifest. |
@@ -101,6 +101,17 @@ New meaning decisions:
   Katakana loanwords take their English form, and Latin names keep their letters
   (ＮＮＴ becomes NNT). Remaining close or exact matches (Nippon TV, NNT, Yamato Steel
   Works, Bridgest, Toyoto) are left to POST-BRANDS after parity.
+- **ECON-T007/T009 revised (owner decision, 22 December).** Company and business type
+  names now follow the FreeTrain SE renderings, which parody brands without matching
+  them (五菱 Itsubishi, 清友 Sumidomo, 光井 Mutsui, 常陸 Hidachi, 日参 Nichisan).
+  Obvious SE mistakes are corrected: 1942 西電工 Seidenko (SE translated 産電工),
+  7013 Morishima Harima Heavy Industries (SE misread 森島), 7741 HOWA (SE "HOUWA"),
+  9502 Central Electric Power (SE "Tokai Power"), and the sectors 045 Transportation
+  equipment, 047 Printing, 061 Land transportation and 063 Air transportation. The
+  event wording follows SE inside the "%target%: …" frame, so a list of names stays
+  grammatical; s009 keeps "accident or scandal". The last two exact matches were
+  changed to 5631 Yamamoto Steel and 9404 Nihon TV, so no exact real names remain.
+  Near-matches such as NNT are accepted as parodies and are not left to POST-BRANDS.
 - **ECON-T008 (owner policy, 5 December).** Event messages are source Debug output.
   The owner now allows new player-visible news to be invented, which relaxes
   ECON-D023's "no invented news", but each news design needs the owner's approval

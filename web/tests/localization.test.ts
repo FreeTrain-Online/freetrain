@@ -73,7 +73,7 @@ Deno.test('plugin titles and authors localize by owning plugin, retaining Englis
     }
   }
   const signal = catalog.contributions!.find(item => item.pluginId === 'org.kohsuke.freetrain.rail.signal')!;
-  assert.deepEqual(objectOrigin(catalog, signal.id, 'en'), {author:'Kohsuke Kawaguchi', plugin:'Railway Signals'});
+  assert.deepEqual(objectOrigin(catalog, signal.id, 'en'), {author:'Kohsuke Kawaguchi', plugin:'Rail Signals'});
   assert.deepEqual(objectOrigin(catalog, signal.id, 'ja'), {author:'川口耕介', plugin:'鉄道用信号機'});
   // A generated recipe without a direct declaration still follows its owner.
   const generated = catalog.renderRecipes.find(item => !catalog.contributions!.some(c => c.id === item.id))!;

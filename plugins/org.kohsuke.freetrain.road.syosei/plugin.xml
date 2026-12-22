@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Roads</title>
+	<title>Road</title>
 	<author>Syosei</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
@@ -16,7 +16,7 @@
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Roads">道路</text>
+      <text field="title" source="Road">道路</text>
       <text field="author" source="Syosei">鐘声さん</text>
       <text contribution="{FAF0E7F9-3BCA-49B4-9F80-D0216B2D136A}" field="name" source="One-lane road">一車線道路</text>
       <text contribution="{FAF0E7F9-3BCA-49B4-9F80-D0216B2D136A}" field="description" source="Single-lane road.">一車線の道路</text>

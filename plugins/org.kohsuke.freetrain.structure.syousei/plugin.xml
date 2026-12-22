@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Houses</title>
+	<title>Private houses</title>
 	<author>syousei</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
 	<contribution type="commercial" id="{D6DE0AED-AECF-4d7f-8455-488016997FFF}">
-		<name>Small house</name>
+		<name>Private house (S)</name>
 		<price>15000000</price>
 		<size>1,1</size>
 		<height>1</height>
@@ -20,8 +20,8 @@
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Houses">民家</text>
-      <text contribution="{D6DE0AED-AECF-4d7f-8455-488016997FFF}" field="name" source="Small house">民家(小)</text>
+      <text field="title" source="Private houses">民家</text>
+      <text contribution="{D6DE0AED-AECF-4d7f-8455-488016997FFF}" field="name" source="Private house (S)">民家(小)</text>
     </locale>
   </localizations>
 </plug-in>

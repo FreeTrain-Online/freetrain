@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Brick Bridge Piers</title>
+	<title>Brick Piers</title>
 	<author>915</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
@@ -64,7 +64,7 @@
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Brick Bridge Piers">レンガ橋脚</text>
+      <text field="title" source="Brick Piers">レンガ橋脚</text>
       <text field="author" source="915">915さん</text>
       <text contribution="{3DCA36FF-F475-44f8-A33F-4AD032BE3F69}" field="group" source="Tokyo Station">東京駅</text>
       <text contribution="{000B7EA8-D97B-4BD0-899F-B3808E7339AF}" field="group" source="Tokyo Station">東京駅</text>

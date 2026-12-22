@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Locomotive Sheds</title>
+	<title>Train Garage</title>
 	<author>477</author>
 	<homepage>http://www.kohsuke.org/freetrain/</homepage>
 
@@ -10,7 +10,7 @@
 	</contribution>
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Locomotive Sheds">機関庫</text>
+      <text field="title" source="Train Garage">機関庫</text>
       <text field="author" source="477">477さん</text>
     </locale>
   </localizations>

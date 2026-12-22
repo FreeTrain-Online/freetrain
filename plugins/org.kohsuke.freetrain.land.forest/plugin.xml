@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plug-in>
-	<title>Forests</title>
+	<title>Forest</title>
 	<homepage>http://www.rocket.ne.jp/~nao/</homepage>
 	<author>477@2-ryome</author>
 
@@ -252,7 +252,7 @@
 	</contribution>
 
 	<contribution type="land" id="{FBD0CD06-016A-4037-AB15-02040218CBAA}-g">
-		<group>Forest (grass)</group>
+		<group>Forest (grassland)</group>
 		<name>Cedar</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 
@@ -272,7 +272,7 @@
 
 
 	<contribution type="land" id="{4B732903-B207-4693-9CF7-19AED4E42604}-g">
-		<group>Forest (grass)</group>
+		<group>Forest (grassland)</group>
 		<name>Pine</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 
@@ -293,7 +293,7 @@
 
 
 	<contribution type="land" id="{CE18E96E-336B-4C8A-80E6-F149DAEFD6E4}-g">
-		<group>Forest (grass)</group>
+		<group>Forest (grassland)</group>
 		<name>Camphor</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 
@@ -314,7 +314,7 @@
 
 
 	<contribution type="land" id="{88868086-3B45-46B5-A3F1-8D0E735DBD1C}-g">
-		<group>Forest (grass)</group>
+		<group>Forest (grassland)</group>
 		<name>Maple</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 
@@ -336,7 +336,7 @@
 
 
 	<contribution type="land" id="{77961EC1-0406-42C7-A5F5-ADEC3555400E}-g">
-		<group>Forest (grass)</group>
+		<group>Forest (grassland)</group>
 		<name>Ginkgo</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 
@@ -358,7 +358,7 @@
 
 
 	<contribution type="land" id="{DF43FB52-E197-451D-B4A3-1114BBFF69D9}-g">
-		<group>Forest (grass)</group>
+		<group>Forest (grassland)</group>
 		<name>Beech</name>
 		<class name="freetrain.world.land.forest.ForestBuilder" codebase="bin/FreeTrain.Forest.dll" />
 
@@ -382,7 +382,7 @@
 
   <localizations schemaVersion="1" sourceLocale="en">
     <locale lang="ja">
-      <text field="title" source="Forests">森林</text>
+      <text field="title" source="Forest">森林</text>
       <text field="author" source="477@2-ryome">477@２両目</text>
       <text contribution="{FBD0CD06-016A-4037-AB15-02040218CBAA}" field="group" source="Forest">森林</text>
       <text contribution="{FBD0CD06-016A-4037-AB15-02040218CBAA}" field="name" source="Cedar">杉</text>
@@ -408,17 +408,17 @@
       <text contribution="{77961EC1-0406-42C7-A5F5-ADEC3555400E}-m" field="name" source="Ginkgo">銀杏</text>
       <text contribution="{DF43FB52-E197-451D-B4A3-1114BBFF69D9}-m" field="group" source="Forest (mountain)">森林(山肌)</text>
       <text contribution="{DF43FB52-E197-451D-B4A3-1114BBFF69D9}-m" field="name" source="Beech">ブナ</text>
-      <text contribution="{FBD0CD06-016A-4037-AB15-02040218CBAA}-g" field="group" source="Forest (grass)">森林(草原)</text>
+      <text contribution="{FBD0CD06-016A-4037-AB15-02040218CBAA}-g" field="group" source="Forest (grassland)">森林(草原)</text>
       <text contribution="{FBD0CD06-016A-4037-AB15-02040218CBAA}-g" field="name" source="Cedar">杉</text>
-      <text contribution="{4B732903-B207-4693-9CF7-19AED4E42604}-g" field="group" source="Forest (grass)">森林(草原)</text>
+      <text contribution="{4B732903-B207-4693-9CF7-19AED4E42604}-g" field="group" source="Forest (grassland)">森林(草原)</text>
       <text contribution="{4B732903-B207-4693-9CF7-19AED4E42604}-g" field="name" source="Pine">松</text>
-      <text contribution="{CE18E96E-336B-4C8A-80E6-F149DAEFD6E4}-g" field="group" source="Forest (grass)">森林(草原)</text>
+      <text contribution="{CE18E96E-336B-4C8A-80E6-F149DAEFD6E4}-g" field="group" source="Forest (grassland)">森林(草原)</text>
       <text contribution="{CE18E96E-336B-4C8A-80E6-F149DAEFD6E4}-g" field="name" source="Camphor">楠</text>
-      <text contribution="{88868086-3B45-46B5-A3F1-8D0E735DBD1C}-g" field="group" source="Forest (grass)">森林(草原)</text>
+      <text contribution="{88868086-3B45-46B5-A3F1-8D0E735DBD1C}-g" field="group" source="Forest (grassland)">森林(草原)</text>
       <text contribution="{88868086-3B45-46B5-A3F1-8D0E735DBD1C}-g" field="name" source="Maple">楓</text>
-      <text contribution="{77961EC1-0406-42C7-A5F5-ADEC3555400E}-g" field="group" source="Forest (grass)">森林(草原)</text>
+      <text contribution="{77961EC1-0406-42C7-A5F5-ADEC3555400E}-g" field="group" source="Forest (grassland)">森林(草原)</text>
       <text contribution="{77961EC1-0406-42C7-A5F5-ADEC3555400E}-g" field="name" source="Ginkgo">銀杏</text>
-      <text contribution="{DF43FB52-E197-451D-B4A3-1114BBFF69D9}-g" field="group" source="Forest (grass)">森林(草原)</text>
+      <text contribution="{DF43FB52-E197-451D-B4A3-1114BBFF69D9}-g" field="group" source="Forest (grassland)">森林(草原)</text>
       <text contribution="{DF43FB52-E197-451D-B4A3-1114BBFF69D9}-g" field="name" source="Beech">ブナ</text>
     </locale>
   </localizations>
