@@ -162,8 +162,10 @@ credits and its notices:
 ### File rules
 
 - UTF-8, declared as `encoding="utf-8"`.
-- No `<!DOCTYPE>`, no entities and no XInclude. If several contributions share
-  a block, such as `<population>`, write it out in each one.
+- No `<!DOCTYPE>`, no entities and no XInclude. This applies to every set,
+  optional sets included. If several contributions share a block, such as
+  `<population>` or a group of `<price>`, `<size>` and `<height>` values, write
+  it out in each one.
 - The root element is `<plug-in>` (`<plugin>` is also accepted for ExAV
   compatibility).
 - Comments are allowed and ignored. Use them for credits and design notes.
@@ -432,7 +434,7 @@ encoding, files or how a declaration is interpreted.
 | Area | ExAV 2.1.1.12 | FreeTrain Online |
 | --- | --- | --- |
 | Encoding | Declared per file. The bundled manifests are Shift_JIS. | UTF-8 only (EXAV-ENC-001). |
-| DTD and entities | Internal `<!DOCTYPE>` entities share blocks, such as `&housePopulation3;`. | Not allowed. Blocks are written out in full. Historical optional sets may still use bounded internal entities and `xml-include` entries declared in `plugin-set.xml`. |
+| DTD and entities | Internal `<!DOCTYPE>` entities share blocks, such as `&housePopulation3;`. External `SYSTEM` entities pull in fragments from separate files. | Not allowed in any set, optional sets included. The loader rejects a manifest with a `<!DOCTYPE>` or `<!ENTITY>` declaration. Shared blocks and external fragments are written out in full in each contribution. |
 | Source language | Japanese text in the elements. | English text in the elements. Japanese goes in `<localizations>`, and each translation is tied to its English `source`. |
 | Author names | Japanese handles. | Romanized in the English source, such as `C477@2-ryome`. The original goes in the `ja` locale. |
 | Images | BMP (4, 8 or 24 bit). `src="x.bmp"`. | PNG 8-bit RGB. `src="x.png"`. Pixels, the colour key and the night markers are identical, because the conversion is lossless. |

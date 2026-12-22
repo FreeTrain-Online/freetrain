@@ -79,19 +79,17 @@ Canonical V2 manifests default to UTF-8. A **separate** historical set can expli
 specify `<plugins root="PluginsExtra" discovery="immediate-children" encoding="cp932"/>`
 with its own set ID/profile/version. There is no automatic V1/V2 blending or aliasing.
 This accepts legacy input encoding; it does not certify all historical recipes.
-Internal XML entities use the P0 scanner's bounded inert expansion semantics.
-External DTDs, parameter entities, recursive/oversized entities and unconstrained
-external XML access are rejected. A local XML fragment requires an explicit
-`<xml-include manifest="plugins/example/plugin.xml" entity="part"
-path="plugins/example/part.xml"/>` in the set metadata. The six canonical includes
-are declared in the separate repository's metadata. No network/absolute XML resolver
-or assembly loader is used. Relative resources may traverse to another selected
+DTDs and XML entities are rejected in every set, historical sets included: a
+manifest with a `<!DOCTYPE>` or `<!ENTITY>` declaration fails to load. Blocks
+that ExAV shared through internal entities, and fragments it pulled in through
+external `SYSTEM` entities, must be written out in the manifest. No network/absolute
+XML resolver or assembly loader is used. Relative resources may traverse to another selected
 plugin within the set, or an exact pinned bundled resource; escaping paths and
 ambiguous case matches are rejected.
 
 The non-free repo now contains its own `plugin-set.xml`, localized collection
 credits (including all original Japanese acknowledgments and site addresses),
-original notice references, and the explicit local-include list. Original manifests,
+and original notice references. Original manifests,
 images, binaries and historical Git pins are preserved. No non-free originals,
 derivatives or localized credit text have been added to this repository.
 
