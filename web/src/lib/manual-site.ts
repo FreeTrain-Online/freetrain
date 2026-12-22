@@ -6,7 +6,7 @@ export const manualBase = typeof __FREETRAIN_MANUAL_URL__ === 'string'
   ? __FREETRAIN_MANUAL_URL__ : 'https://freetrain-online.github.io/freetrain/';
 
 export function manualUrl(locale: Locale, panel?: Panel, tool?: Tool, base = manualBase): string {
-  let destination = 'interface.html#map';
+  let destination = 'interface.html';
   if (panel === 'newWorld') destination = 'worlds.html#create';
   else if (panel === 'saves') destination = 'saves.html#save';
   else if (panel === 'session') destination = 'saves.html#roles';

@@ -73,7 +73,7 @@ test('trackpad pans, wheel and keyboard zoom, and tool shortcuts select without 
   await localManual(page);
   await openMenu(page, 'help');
   await page.locator('#game-menu [data-menu-source~="menuItem_onlineHelp"]').click();
-  await expect(page.locator('iframe[title="Manual"]')).toHaveAttribute('src', /\/en\/interface\.html#map$/);
+  await expect(page.locator('iframe[title="Manual"]')).toHaveAttribute('src', /\/en\/interface\.html$/);
   const controls = page.frameLocator('iframe[title="Manual"]').locator('main');
   await expect(controls).toContainText('scroll with two fingers on a trackpad');
   await expect(controls).toContainText('I Inspect');
