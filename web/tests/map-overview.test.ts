@@ -93,11 +93,28 @@ Deno.test('reference worlds draw their tracks', () => {
   assert(Number.isInteger(plan.columns) && Number.isInteger(plan.rows) && plan.columns > 0 && plan.rows > 0);
 });
 
-Deno.test('the cache key follows world, revision and geometry, not the clock', () => {
+Deno.test('the cache key follows world, terrain geometry and drawn structures, not clock ticks or train movement', () => {
   const key = overviewKey(passengers);
-  assertEquals(overviewKey({ ...passengers, tick: String(BigInt(passengers.tick) + 1n) }), key);
-  assert(overviewKey({ ...passengers, revision: String(BigInt(passengers.revision) + 1n) }) !== key);
+  // Clock ticks and session revision advances alone never rebuild the minimap.
+  assertEquals(overviewKey({ ...passengers, tick: String(BigInt(passengers.tick) + 1n), revision: String(BigInt(passengers.revision) + 1n) }), key);
+  // Train moves bump mixed.geometryRevision and move traffic.car between rail voxels without changing drawn features.
+  const voxels = passengers.mixed!.voxels;
+  const movedVoxels = voxels.map(v => v.traffic?.rail ? { ...v, traffic: { ...v.traffic, car: v.traffic.car ? null : { definition: v.traffic.rail.definition, trainId: '1', carId: '2' } } } : v);
+  assertEquals(overviewKey({
+    ...passengers,
+    revision: String(BigInt(passengers.revision) + 5n),
+    mixed: { ...passengers.mixed!, geometryRevision: String(BigInt(passengers.mixed!.geometryRevision) + 5n), voxels: movedVoxels },
+  }), key);
+  // World replacement, terrain edits, and structural edits (rails/buildings/stations) invalidate the key.
   assert(overviewKey({ ...passengers, worldEpoch: passengers.worldEpoch + '0' }) !== key);
+  assert(overviewKey({ ...passengers, terrain: { ...passengers.terrain!, geometryRevision: String(BigInt(passengers.terrain!.geometryRevision) + 1n) } }) !== key);
+  assert(overviewKey({ ...passengers, mixed: { ...passengers.mixed!, voxels: voxels.slice(0, -1) } }) !== key);
+  assert(overviewKey({ ...passengers, mixed: { ...passengers.mixed!, city: { ...passengers.mixed!.city!, structures: passengers.mixed!.city!.structures.slice(0, -1) } } }) !== key);
+  assert(overviewKey({ ...passengers, mixed: { ...passengers.mixed!, stationGraph: { ...passengers.mixed!.stationGraph!, buildings: passengers.mixed!.stationGraph!.buildings.slice(0, -1) } } }) !== key);
+  // Reference worlds ignore clock/revision-only ticks but invalidate when tracks change.
+  const refKey = overviewKey(canonical);
+  assertEquals(overviewKey({ ...canonical, tick: String(BigInt(canonical.tick) + 1n), revision: String(BigInt(canonical.revision) + 1n) }), refKey);
+  assert(overviewKey({ ...canonical, tracks: canonical.tracks.slice(0, -1) }) !== refKey);
 });
 
 Deno.test('keyboard: arrows move a sixteenth, Shift a quarter, Home the middle; clamped to the plan', () => {

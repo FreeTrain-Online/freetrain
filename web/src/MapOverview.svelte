@@ -16,7 +16,7 @@
   } = $props();
   let element = $state<HTMLDivElement>(), frame = $state<HTMLDivElement>();
   let plan = $state<OverviewPlan>(), source = $state<string>();
-  let planImage: HTMLCanvasElement | undefined, key = '', epoch = '', builtAt = -Infinity, rebuild: ReturnType<typeof setTimeout> | undefined, generation = 0;
+  let planImage: HTMLCanvasElement | undefined, scaledImage: HTMLCanvasElement | undefined, key = '', epoch = '', builtAt = -Infinity, rebuild: ReturnType<typeof setTimeout> | undefined, generation = 0;
   let view: { camera: Camera; width: number; height: number } | undefined;
   let announcement = $state('');
   const size = $derived(plan ? overviewSize(plan, narrow ? 180 : 240, narrow ? 120 : 160) : { width: 0, height: 0 });
@@ -28,7 +28,8 @@
     if (next === key) return;
     const { plan: p, pixels } = overviewImage(read);
     const c = planImage ?? document.createElement('canvas');
-    c.width = p.columns; c.height = p.rows;
+    if (c.width !== p.columns) c.width = p.columns;
+    if (c.height !== p.rows) c.height = p.rows;
     c.getContext('2d')!.putImageData(new ImageData(pixels as Uint8ClampedArray<ArrayBuffer>, p.columns, p.rows), 0, 0);
     planImage = c; key = next; epoch = read.worldEpoch; builtAt = performance.now(); plan = p;
     encode();
@@ -36,9 +37,12 @@
   // Scale the plan to the shown size (nearest pixel) before encoding, so the image stays small.
   function encode() {
     if (!planImage || !plan || !size.width) return;
-    const dpr = devicePixelRatio || 1, scaled = document.createElement('canvas'), ticket = ++generation, built = key;
-    scaled.width = Math.round(size.width * dpr); scaled.height = Math.round(size.height * dpr);
-    const ctx = scaled.getContext('2d')!; ctx.imageSmoothingEnabled = false; ctx.drawImage(planImage, 0, 0, scaled.width, scaled.height);
+    const dpr = devicePixelRatio || 1, scaled = scaledImage ?? document.createElement('canvas'), ticket = ++generation, built = key;
+    scaledImage = scaled;
+    const targetW = Math.round(size.width * dpr), targetH = Math.round(size.height * dpr);
+    if (scaled.width !== targetW) scaled.width = targetW;
+    if (scaled.height !== targetH) scaled.height = targetH;
+    const ctx = scaled.getContext('2d')!; ctx.imageSmoothingEnabled = false; ctx.drawImage(planImage, 0, 0, targetW, targetH);
     scaled.toBlob(blob => {
       if (!blob || ticket !== generation) return;
       if (source) URL.revokeObjectURL(source);

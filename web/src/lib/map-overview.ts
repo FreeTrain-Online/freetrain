@@ -144,34 +144,169 @@ export function overviewFeatures(read: ReadState): { kind: 'road' | 'rail' | 'bu
   return [{ kind: 'road', cells: road }, { kind: 'rail', cells: rail }, { kind: 'building', cells: building }, { kind: 'station', cells: station }];
 }
 
-/** A cache key that changes whenever the drawn content can: world, revision and geometry. */
+/** A cache key that changes whenever the drawn content can: world, terrain geometry and structural features, not ticks or train movement. */
+const voxelHashCache = new WeakMap<readonly unknown[], string>();
+const structureHashCache = new WeakMap<readonly unknown[], string>();
+const buildingHashCache = new WeakMap<readonly unknown[], string>();
+
+function hashString(h: number, s: string): number {
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h;
+}
+function hashInt(h: number, n: number): number {
+  return Math.imul(h ^ (n | 0), 16777619);
+}
+
+function hashVoxels(voxels: NonNullable<ReadState['mixed']>['voxels']): string {
+  const cached = Object.isFrozen(voxels) ? voxelHashCache.get(voxels) : undefined;
+  if (cached !== undefined) return cached;
+  let h1 = 0x811c9dc5 | 0, h2 = 0x9e3779b9 | 0, count = 0;
+  for (let i = 0; i < voxels.length; i++) {
+    const v = voxels[i], t = v.traffic;
+    let kind = 0;
+    if (t?.platform) kind = 3;
+    else if (t?.rail || v.kind === 'slopefiller' || v.kind === 'slopesupport' || v.kind === 'slopewall' || v.kind === 'pier') kind = 2;
+    else if (t?.road) kind = 1;
+    if (!kind) continue;
+    count++;
+    const p = v.position;
+    h1 = hashInt(hashInt(hashInt(h1, kind), p.x), p.y);
+    h2 = Math.imul(h2 ^ ((p.x * 73856093) ^ (p.y * 19349663) ^ (kind * 83492791)), 2246822519);
+  }
+  const key = `${count}:${h1 >>> 0}:${h2 >>> 0}`;
+  if (Object.isFrozen(voxels)) voxelHashCache.set(voxels, key);
+  return key;
+}
+
+function hashFootprintOwners(
+  rows: readonly { location: { x: number; y: number }; definition: { packId: string; contributionId: string; recipeId: string } }[] | undefined,
+  cache: WeakMap<readonly unknown[], string>,
+): string {
+  if (!rows?.length) return '0';
+  const cached = Object.isFrozen(rows) ? cache.get(rows) : undefined;
+  if (cached !== undefined) return cached;
+  let h1 = 0x811c9dc5 | 0, h2 = 0x9e3779b9 | 0;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    h1 = hashString(hashInt(hashInt(h1, r.location.x), r.location.y), r.definition.recipeId);
+    h2 = hashString(hashString(Math.imul(h2 ^ ((r.location.x * 73856093) ^ (r.location.y * 19349663)), 2246822519), r.definition.packId), r.definition.contributionId);
+  }
+  const key = `${rows.length}:${h1 >>> 0}:${h2 >>> 0}`;
+  if (Object.isFrozen(rows)) cache.set(rows, key);
+  return key;
+}
+
 export function overviewKey(read: ReadState): string {
-  return [read.worldEpoch, read.revision, read.terrain?.geometryRevision ?? '', read.mixed?.geometryRevision ?? '', read.map.width, read.map.height].join('/');
+  const base = `${read.worldEpoch}/${read.map.coordinateSystem}/${read.map.width}/${read.map.height}/${read.map.levels}/${read.terrain?.geometryRevision ?? ''}/${read.terrain?.waterLevel ?? ''}`;
+  if (read.mixed) {
+    return `${base}/m/${hashVoxels(read.mixed.voxels)}/${hashFootprintOwners(read.mixed.city?.structures, structureHashCache)}/${hashFootprintOwners(read.mixed.stationGraph?.buildings, buildingHashCache)}`;
+  }
+  if (read.terrain) return `${base}/t`;
+  // Reference world: small lists, exclude moving trains and clock ticks.
+  let h = 0x811c9dc5 | 0;
+  for (const t of read.tracks) h = hashInt(hashInt(h, t.position.x), t.position.y);
+  for (const b of read.buildings) h = hashInt(hashInt(h, b.position.x), b.position.y);
+  for (const s of read.stations) h = hashInt(hashInt(h, s.position.x), s.position.y);
+  for (const e of read.entities ?? []) {
+    h = hashInt(hashInt(hashInt(h, e.anchor.x), e.anchor.y), e.footprint.length);
+    for (const m of e.footprint) h = hashInt(hashInt(h, m.offset.x), m.offset.y);
+  }
+  return `${base}/r/${read.tracks.length}/${read.buildings.length}/${read.stations.length}/${read.entities?.length ?? 0}/${h >>> 0}`;
+}
+
+const littleEndian = new Uint8Array(new Uint32Array([0x01020304]).buffer)[0] === 4;
+const packRgba = (r: number, g: number, b: number): number =>
+  littleEndian ? ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0 : ((r << 24) | (g << 16) | (b << 8) | 255) >>> 0;
+
+interface TerrainBaseCache {
+  key: string;
+  pixels: Uint8ClampedArray;
+}
+const terrainBaseCache = new WeakMap<readonly unknown[], TerrainBaseCache>();
+
+function terrainLandLut(levels: number, waterLevel: number | undefined): Uint32Array {
+  const size = Math.max(1, levels);
+  const lut = new Uint32Array(size);
+  if (waterLevel === undefined) {
+    lut.fill(packRgba(overviewColors.low[0], overviewColors.low[1], overviewColors.low[2]));
+    return lut;
+  }
+  const waterPx = packRgba(overviewColors.water[0], overviewColors.water[1], overviewColors.water[2]);
+  const span = Math.max(1, levels - 1 - waterLevel);
+  const [lr, lg, lb] = overviewColors.low, [hr, hg, hb] = overviewColors.high;
+  for (let ground = 0; ground < size; ground++) {
+    if (ground < waterLevel) lut[ground] = waterPx;
+    else {
+      const t = Math.min(1, Math.max(0, (ground - waterLevel) / span));
+      lut[ground] = packRgba(Math.round(lr + (hr - lr) * t), Math.round(lg + (hg - lg) * t), Math.round(lb + (hb - lb) * t));
+    }
+  }
+  return lut;
 }
 
 /** The minimap image, one RGBA pixel per plan unit. */
 export function overviewImage(read: ReadState, plan = overviewPlan(read)): { plan: OverviewPlan; pixels: Uint8ClampedArray } {
-  const { columns, rows } = plan, pixels = new Uint8ClampedArray(columns * rows * 4);
-  const put = (column: number, row: number, color: readonly number[]) => {
-    for (const c of [column, column + 1]) {
-      if (c < 0 || c >= columns || row < 0 || row >= rows) continue;
-      const i = (row * columns + c) * 4; pixels[i] = color[0]; pixels[i + 1] = color[1]; pixels[i + 2] = color[2]; pixels[i + 3] = 255;
-    }
-  };
+  const { columns, rows } = plan;
   const terrain = read.terrain, levels = read.map.levels;
-  const land = (ground: number) => {
-    if (!terrain) return overviewColors.low;
-    if (ground < terrain.waterLevel) return overviewColors.water;
-    const t = Math.min(1, Math.max(0, (ground - terrain.waterLevel) / Math.max(1, levels - 1 - terrain.waterLevel)));
-    return overviewColors.low.map((l, i) => Math.round(l + (overviewColors.high[i] - l) * t));
-  };
+  let pixels: Uint8ClampedArray;
+
   if (read.map.coordinateSystem === 'hv') {
-    const w = read.map.width;
-    for (let v = 0; v < read.map.height; v++) for (let h = 0; h < w; h++) put(2 * h + (v & 1) - 1, v, land(terrain?.cells[v * w + h]?.ground ?? 0));
+    const w = read.map.width, h = read.map.height;
+    const baseKey = `${columns}/${rows}/${w}/${h}/${levels}/${terrain?.waterLevel ?? ''}`;
+    const cells = terrain?.cells;
+    const cached = cells && Object.isFrozen(cells) ? terrainBaseCache.get(cells) : undefined;
+    if (cached && cached.key === baseKey) {
+      pixels = new Uint8ClampedArray(cached.pixels);
+    } else {
+      pixels = new Uint8ClampedArray(columns * rows * 4);
+      const words = new Uint32Array(pixels.buffer);
+      const lut = terrainLandLut(levels, terrain?.waterLevel);
+      const maxGround = lut.length - 1;
+      for (let v = 0; v < h; v++) {
+        const rowOffset = v * columns, cellRow = v * w;
+        let col = (v & 1) - 1;
+        for (let u = 0; u < w; u++, col += 2) {
+          const g = cells ? cells[cellRow + u].ground : 0;
+          const px = lut[g < 0 ? 0 : g > maxGround ? maxGround : g];
+          if (col >= 0 && col < columns) words[rowOffset + col] = px;
+          const c2 = col + 1;
+          if (c2 >= 0 && c2 < columns) words[rowOffset + c2] = px;
+        }
+      }
+      if (cells && Object.isFrozen(cells)) {
+        terrainBaseCache.set(cells, { key: baseKey, pixels: new Uint8ClampedArray(pixels) });
+      }
+    }
   } else {
-    for (const p of mapSpace(read.map).ground()) { const c = overviewCell(plan, read, p); put(c.column, c.row, overviewColors.low); }
+    pixels = new Uint8ClampedArray(columns * rows * 4);
+    const words = new Uint32Array(pixels.buffer);
+    const lowPx = packRgba(overviewColors.low[0], overviewColors.low[1], overviewColors.low[2]);
+    const space = mapSpace(read.map);
+    for (const p of space.ground()) {
+      const q = space.project({ x: p.x, y: p.y, z: 0 });
+      const col = (q.x - plan.originX) / overviewUnit.x, row = (q.y - plan.originY) / overviewUnit.y;
+      if (row < 0 || row >= rows) continue;
+      const rowOffset = row * columns;
+      if (col >= 0 && col < columns) words[rowOffset + col] = lowPx;
+      if (col + 1 >= 0 && col + 1 < columns) words[rowOffset + col + 1] = lowPx;
+    }
   }
-  for (const { kind, cells } of overviewFeatures(read)) for (const p of cells) { const c = overviewCell(plan, read, p); put(c.column, c.row, overviewColors[kind]); }
+
+  const words = new Uint32Array(pixels.buffer);
+  const space = mapSpace(read.map);
+  const ox = plan.originX, oy = plan.originY;
+  for (const { kind, cells } of overviewFeatures(read)) {
+    const color = overviewColors[kind];
+    const px = packRgba(color[0], color[1], color[2]);
+    for (let i = 0; i < cells.length; i++) {
+      const p = cells[i], q = space.project({ x: p.x, y: p.y, z: 0 });
+      const col = (q.x - ox) / overviewUnit.x, row = (q.y - oy) / overviewUnit.y;
+      if (row < 0 || row >= rows) continue;
+      const rowOffset = row * columns;
+      if (col >= 0 && col < columns) words[rowOffset + col] = px;
+      if (col + 1 >= 0 && col + 1 < columns) words[rowOffset + col + 1] = px;
+    }
+  }
   return { plan, pixels };
 }
 
