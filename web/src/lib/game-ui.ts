@@ -111,7 +111,6 @@ export const registry = {
   about: action('menuAbout', 'about-modal', 'local'),
   run: action('run', 'clock', 'mutation'),
   pause: action('pause', 'clock', 'mutation'),
-  step: action('step', 'clock', 'mutation'),
   'slope-direction': field('slopeDirection', 'tool-card', 'live'),
   'slope-x': field('slopeX', 'tool-card', 'live'),
   'slope-y': field('slopeY', 'tool-card', 'live'),

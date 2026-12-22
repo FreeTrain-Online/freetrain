@@ -3,8 +3,9 @@ import { assertExact } from './assertions.ts';
 import { delayedResponse } from './transport-helpers.ts';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { saveFormatVersion } from '../../src/lib/app-identity.ts';
 import { expect,test,type Page } from './fixtures.ts';
-import { closePanel,openPanel,ready,withoutStockOpening } from './browser-helpers.ts';
+import { closePanel,openPanel,ready,stepClock,withoutStockOpening } from './browser-helpers.ts';
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
 const bootPath='/api/bootstrap?protocolVersion=19&contentVersion=reference-spatial-content-2&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 const bootstrap=(page:Page)=>bootstrapSnapshot(page,bootPath);
@@ -72,9 +73,9 @@ test('source H/V targeting checks eight-direction snapping without changing the 
 
 });
 
-test('real Save 9 download, upload confirmation and socket epoch replacement preserve the canvas', { tag: '@smoke' }, async({page})=>{
+test('canonical save download, upload confirmation and socket epoch replacement preserve the canvas', { tag: '@smoke' }, async({page})=>{
   await page.goto('/');await ready(page);const before=await bootstrap(page),canvas=page.locator('canvas');await canvas.evaluate(el=>el.setAttribute('data-instance','save-preserved'));
-  const save=await(await page.request.get('/api/saves/download')).body();expect(JSON.parse(save.toString()).saveVersion).toBe(15);
+  const save=await(await page.request.get('/api/saves/download')).body();expect(JSON.parse(save.toString()).saveVersion).toBe(saveFormatVersion);
   await openPanel(page,'saves');await expect(page.getByRole('button',{name:'Save slot',exact:true})).toBeEnabled();
   await page.getByLabel('Upload save',{exact:true}).setInputFiles({name:'canonical.json',mimeType:'application/json',buffer:save});
   const confirmation=page.getByRole('dialog',{name:'Replace the current game with this save?',exact:true});
@@ -172,7 +173,7 @@ test('save availability must be known before upload, and Cancel never sends a re
   }finally{release();}
 });
 
-test('canonical clock step, shared run/pause, panel navigation and Save 9 continuation', { tag: '@smoke' }, async({page,browser})=>{
+test('canonical clock step, shared run/pause, panel navigation and save continuation', { tag: '@smoke' }, async({page,browser})=>{
   const observerContext=await browser.newContext();
   try{
     await page.goto('/');await ready(page);
@@ -181,7 +182,7 @@ test('canonical clock step, shared run/pause, panel navigation and Save 9 contin
     const save={...original,clock:{absoluteMinute:'130079',nextOrder:'0',pending:[]},paused:true};
     expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data:save})).ok()).toBe(true);
     await expect(page.getByTestId('game-time')).toHaveText('Year 1 · 4/1 (Sat) 07:50');
-    await page.getByRole('button',{name:'Step',exact:false}).first().click();
+    await stepClock(page);
     await expect(page.getByTestId('game-time')).toHaveText('Year 1 · 4/1 (Sat) 08:00');
     expect((await bootstrap(page)).tick).toBe('130080');
     const observer=await observerContext.newPage();

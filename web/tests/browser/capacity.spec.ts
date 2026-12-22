@@ -102,7 +102,7 @@ test(`${h}×${v}×${z} ${mode}: atomic transfer, viewport picking, reconnect, ex
     await page.getByRole('button',{name:'Run',exact:false}).first().click();await expect(watcher.getByTestId('clock-state')).toHaveText('Running');
     await watcher.reload();await ready(watcher); // A coherent join while shared time advances.
     await page.getByRole('button',{name:'Pause',exact:false}).first().click();await expect(watcher.getByTestId('clock-state')).toHaveText('Paused');
-    await expect(page.getByRole('button',{name:'Single step',exact:false}).first()).toBeEnabled();
+    await expect(page.getByTestId('clock-state')).toHaveText('Paused');await expect(page.locator('.clock-toggle')).toBeEnabled();
     await page.evaluate(()=>(window as any).capacityDelayControls=true);const steps:number[]=[];
     for(let i=0;i<10;i++) {
       steps.push(await page.evaluate(()=>new Promise<number>((resolve,reject)=>{
@@ -110,7 +110,7 @@ test(`${h}×${v}×${z} ${mode}: atomic transfer, viewport picking, reconnect, ex
         const timeout=setTimeout(()=>{observer.disconnect();reject(new Error('Command feedback deadline'));},5000);
         const observer=new MutationObserver(()=>{if((feedback as HTMLElement).dataset.feedback==='accepted'){clearTimeout(timeout);observer.disconnect();resolve(performance.now()-start);}});
         observer.observe(feedback,{attributes:true,attributeFilter:['data-feedback']});
-        (Array.from(document.querySelectorAll('button')).find(b=>b.textContent?.includes('Single step')) as HTMLButtonElement).click();
+        const canvas=document.querySelector('canvas.world-canvas') as HTMLCanvasElement;canvas.focus();canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'n',code:'KeyN',bubbles:true}));
       })));
     }
     await page.evaluate(()=>(window as any).capacityDelayControls=false);steps.sort((a,b)=>a-b);const stepP95=steps[Math.floor(steps.length*.95)];

@@ -65,7 +65,7 @@ h1 { font-size: 20px; margin: 8px 0; } h2 { font-size: 13px; margin: 0; } h3 { f
 .panel-title button:not(.primary) { color: var(--ink); }
 .panel-actions { display: flex; gap: 4px; flex-shrink: 0; }
 .panel-title .sheet-toggle { flex: 0 0 auto; white-space: nowrap; }
-.sheet-toggle, .overflow-step, .overflow-session { display: none; }
+.sheet-toggle, .overflow-session { display: none; }
 .panel-body { padding: 8px; overflow: auto; overscroll-behavior: contain; min-height: 0; overflow-wrap: anywhere; }
 .panel-body > :first-child { margin-block-start: 0; }
 .panel-body > :last-child { margin-block-end: 0; }
@@ -182,11 +182,10 @@ dl dd { margin: 0; font-variant-numeric: tabular-nums; } dt { color: var(--muted
 @media (max-width: 639px) {
   :root { --bar: 52px; --strip: 52px; --target: 44px; }
   .command-bar { font-size: 12px; }
-  .command-bar .step, .command-bar > .app-icon, .command-bar [data-testid="clock-state"] { display: none; }
+  .command-bar > .app-icon, .command-bar [data-testid="clock-state"] { display: none; }
   .command-bar .game-speed { width: 84px; }
   .cash-summary { flex: 1; text-align: end; margin-inline: 2px; }
   .halt-reason ~ .cash-summary { flex: 1 0 auto; }
-  .overflow-step { display: block; }
   .tool-strip { inset: 0 0 auto; width: 100%; height: var(--strip); overflow-x: auto; overflow-y: hidden; flex-direction: row; border-inline-end: 0; border-bottom: 1px solid var(--border); }
   .tool-strip button { width: var(--target); }
   .fleet-buttons { flex-direction: row; }

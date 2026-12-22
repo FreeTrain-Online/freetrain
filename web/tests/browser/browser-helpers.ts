@@ -344,6 +344,14 @@ export async function setSoundEffects(page: Page, on: boolean) {
 // P9-04: the Time drop-down (ExAV tbTimer). A speed item sets the shared rate and, as
 // the source's timer.Start(), resumes a paused clock; 一時停止 pauses.
 const clockSources: Record<number, string> = { 0.125: 'port:viewing-slowest', 0.25: 'port:viewing-slower', 0.5: 'menuItem_ClockGo1', 1: 'menuItem_ClockGo2', 2: 'menuItem_ClockGo3', 8: 'menuItem_ClockGo4' };
+/** Advance a paused clock one minute with the map's N shortcut: the command bar has no Step button, as in ExAV. */
+export async function stepClock(page: Page) {
+  // The shortcut is dropped while another clock command is pending; the clock toggle shows that.
+  await expect(page.locator('.clock-toggle')).toBeEnabled();
+  const canvas = page.locator('canvas.world-canvas');
+  await canvas.focus();
+  await canvas.press('n');
+}
 export async function chooseClock(page: Page, source: string, tap = false) {
   const launcher = page.locator('.command-bar .game-speed');
   if (!await page.locator('#game-menu.clock-menu').isVisible()) await (tap ? launcher.tap() : launcher.click());

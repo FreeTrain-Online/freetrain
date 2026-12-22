@@ -3,7 +3,7 @@ import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,openPanel,closePanel,ready} from './browser-helpers.ts';
+import {canonicalState as state,openPanel,closePanel,ready,stepClock} from './browser-helpers.ts';
 import {sourcePixelCounts} from './pixel-helpers.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
@@ -52,7 +52,7 @@ for(const [locale,suffix] of [['en','three'],['ja','shunting']] as const)test(`$
  await dialog.getByRole('button',{name:text.controllerApply,exact:true}).click();await expect(dialog).toHaveCount(0);
  let current=await state(page);expect(current.mixed.fleet.controllers.find((c:any)=>c.id===first.id).harbors[0].minutes).toBe(10);
  await assertExact(current.mixed.fleet.trains,baseline.mixed.fleet.trains,"current.mixed.fleet.trains");await assertExact(current.mixed.queue,baseline.mixed.queue,"current.mixed.queue");await assertExact(current.mixed.voxels,baseline.mixed.voxels,"current.mixed.voxels");
- async function stepTo(minute:number){await closePanel(page);while(Number((await state(page)).tick)<minute){const tick=(await state(page)).tick;await expect(page.locator('button.step')).toBeEnabled();const canvas=page.locator('canvas.world-canvas');await canvas.focus();await canvas.press('n');await expect.poll(async()=>Number((await state(page)).tick)).toBe(Number(tick)+1);}}
+ async function stepTo(minute:number){await closePanel(page);while(Number((await state(page)).tick)<minute){const tick=(await state(page)).tick;await expect(page.getByTestId('clock-state')).toHaveText('Paused');await stepClock(page);await expect.poll(async()=>Number((await state(page)).tick)).toBe(Number(tick)+1);}}
  async function inspectWait(index:number){
   await openPanel(page,'fleet',locale);await page.getByRole('button',{name:new RegExp('^'+text.ownedStock)}).click();
   await page.locator('.fleet-owned .catalog-item-main').nth(index).click();await expect(page.getByTestId('fleet-state')).toContainText(text.fleetWaiting);await expect(page.getByTestId('fleet-wait-harbor')).toHaveText(text.fleetSignalWaiting);await page.getByTestId('fleet-wait-harbor').scrollIntoViewIfNeeded();await expect(page.getByTestId('fleet-wait-harbor')).toBeInViewport();

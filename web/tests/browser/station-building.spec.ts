@@ -3,7 +3,7 @@ import { waitForMapDraw } from './map-picking.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
-import { canonicalState as state, ready, closePanel, setGameSpeed } from './browser-helpers.ts';
+import { canonicalState as state, ready, closePanel, setGameSpeed, stepClock } from './browser-helpers.ts';
 test.use({hasTouch:true});
 const profile=bundledProfilesData().stationProfile;
 const catalog=bundledCatalog();
@@ -55,7 +55,7 @@ test('station placement and removal near completed city buildings preserve deman
  const initial=await state(page),seed=readFileSync('tests/fixtures/fixed-city-v16.json');
  expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+initial.worldEpoch,{data:seed})).ok()).toBe(true);
  await expect.poll(async()=>(await state(page)).worldEpoch).not.toBe(initial.worldEpoch);
- await page.getByRole('button',{name:'Single step',exact:false}).click();
+ await stepClock(page);
  await expect.poll(async()=>(await state(page)).mixed.city.producers.length).toBe(1);
  const before=await state(page),providerId=before.mixed.city.producers[0].ownerId;
  await task(page);await quote(page,false,16,12);
@@ -160,7 +160,7 @@ test('station quotes and name drafts fence peer edits, Observer, late previews, 
   expect((await observer.request.post('/api/access',{data:{secret:'observer-test'}})).ok()).toBe(true);await observer.goto('/');await ready(observer);
   await expect(observer.getByRole('button',{name:'Stations',exact:true})).toBeDisabled();
   await task(peer);await quote(peer);const confirm=peer.getByRole('button',{name:'Confirm station building',exact:true});
-  await page.getByRole('button',{name:'Single step',exact:false}).click();await expect(confirm).toBeEnabled();
+  await stepClock(page);await expect(confirm).toBeEnabled();
   await quote(peer);await confirm.click();await expect.poll(async()=>(await state(page)).mixed?.stationGraph?.buildings.length).toBe(1);
   const b=(await state(page)).mixed.stationGraph.buildings[0];
   for(const p of [page,peer,observer]){await closePanel(p);await p.getByRole('button',{name:'Inspect',exact:true}).click();await pick(p,b);await expect(p.getByTestId('confirmed-name')).toHaveText(b.name);}
@@ -196,7 +196,7 @@ test('Remove tool retains station quotes across clock steps and cancels late rem
  await page.getByLabel('Removal level',{exact:true}).fill(String(b.location.z));
  const check=page.locator('.remove-task form').getByRole('button',{name:'Preview removal',exact:true});await check.click();
  const confirm=page.getByRole('button',{name:'Confirm removal',exact:true});await expect(confirm).toBeEnabled();
- await page.getByRole('button',{name:'Single step',exact:false}).click();await expect(confirm).toBeEnabled();
+ await stepClock(page);await expect(confirm).toBeEnabled();
  const saved=await bytes(page);
  let release!:()=>void;const held=new Promise<void>(r=>{release=r;});let seen=false;
  await page.route('**/api/station/building/preview?*',async r=>{const response=await r.fetch();seen=true;await held;await r.fulfill({response});});

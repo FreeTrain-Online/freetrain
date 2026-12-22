@@ -2,7 +2,7 @@ import {savedMixed} from './browser-helpers.ts';
 import { assertExact, waitForExact } from './assertions.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
-import {canonicalState as state,chooseCatalogNode,openPanel,closePanel,ready,previewRemovalLine,confirmRemoval,chooseTrainLength,openTask,expectTaskAvailable,setSoundEffects} from './browser-helpers.ts';
+import {canonicalState as state,chooseCatalogNode,openPanel,closePanel,ready,previewRemovalLine,confirmRemoval,chooseTrainLength,openTask,expectTaskAvailable,setSoundEffects,stepClock} from './browser-helpers.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
@@ -44,7 +44,7 @@ async function setup(p:Page,locale='en',quantity=1){
 }
 async function step(p:Page,minutes=2){
  const tick=BigInt((await state(p)).tick);
- for(let n=0;n<minutes;n++)await p.getByRole('button',{name:/Single step/}).first().click();
+ for(let n=0;n<minutes;n++)await stepClock(p);
  await expect.poll(async()=>BigInt((await state(p)).tick)).toBe(tick+BigInt(minutes));
 }
 function consistent(s:any){

@@ -7,7 +7,7 @@ import { assertExact } from './assertions.ts';
 import type { ObservedSession } from './session.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import { canonicalState as state, ready, closePanel, openPanel, chooseCatalog, chooseTrainLength } from './browser-helpers.ts';
+import { canonicalState as state, ready, closePanel, openPanel, chooseCatalog, chooseTrainLength, stepClock } from './browser-helpers.ts';
 import {fit} from './layout-helpers.ts';
 
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
@@ -41,11 +41,8 @@ for(const west of [false,true])test(`P6-21 ${west?'JA narrow touch westbound':'E
  const bells=(i:number)=>observed[i].bells;
  async function consistent(){return requireMixedState(await sessions.checkpoint(observed[0],'passenger service peer checkpoint'),'fleet','queue','stationGraph');}
  async function step(){return sessions.minute(observed[0],async()=>{
-  await expect(page.locator('.transport .step')).toBeEnabled();
-  if(west){
-   const menu=page.locator('.command-bar').getByRole('button',{name:'メニュー ▾',exact:true});
-   await menu.tap();await page.locator('#game-menu .overflow-step').tap();await menu.tap();
-  }else await page.locator('.transport .step').click();
+  await expect(page.getByTestId('clock-state')).toHaveText(west?'一時停止中':'Paused');
+  await stepClock(page);
  },'passenger service single minute');}
  async function until(predicate:(s:any)=>boolean,limit=180){return test.step("Continue to the source callback boundary",async()=>{
   let s=await state(page);for(let n=0;!predicate(s)&&n<limit;n++)s=await step();expect(predicate(s)).toBe(true);return s;

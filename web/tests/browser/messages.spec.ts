@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {openPanel,closePanel,ready} from './browser-helpers.ts';
+import {openPanel,closePanel,ready,stepClock} from './browser-helpers.ts';
 // P9-08 (P9-D005, P9-D017; MAN-A15/M06/O11/W12) and the news ticker (OWNER-NEWS-TICKER-2026-12-08) on a
 // canonical world. Errors follow the local message style: the news ticker (ExAV's status bar;
 // OWNER-MESSAGE-TICKER-2026-12-08 retired the timed status line and its display time) or persistent messages
@@ -14,7 +14,7 @@ const log=(p:Page)=>p.getByTestId('news-ticker-log');
 const stored=(p:Page)=>p.evaluate(()=>localStorage.getItem('freetrain-online.messages.v1'));
 const status=(p:Page)=>p.locator('.command-feedback');
 async function reject(page:Page){
- await page.getByRole('button',{name:'Single step',exact:false}).click();
+ await stepClock(page);
 }
 // Driver.threadExceptionHandler: an uncaught error reaches the window's error event.
 const clientError=(p:Page,message:string)=>p.evaluate(m=>{const e=new Error(m);window.dispatchEvent(new ErrorEvent('error',{error:e,message:m}));},message);

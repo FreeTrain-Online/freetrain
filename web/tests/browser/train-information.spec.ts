@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import {renderingHarness} from './rendering-harnesses.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,ready,openPanel,closePanel} from './browser-helpers.ts';
+import {canonicalState as state,ready,openPanel,closePanel,stepClock} from './browser-helpers.ts';
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8')),ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
 const evidence=process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE!;
 async function setup(page:Page,locale='en'){
@@ -31,10 +31,7 @@ for(const locale of ['en','ja'] as const)test(`${locale} information, local labe
  mkdirSync(evidence+'/information',{recursive:true});await page.screenshot({path:evidence+`/information/${locale}.png`});
  await closePanel(page);await canvas.focus();const camera=await canvas.getAttribute('data-camera-state');
  for(let i=0;i<3;i++){
-  // HTTP state can publish before the originating client's receipt arrives.
-  // Wait until that client can send again before pressing another shortcut.
-  await expect(page.locator('.transport .step')).toBeEnabled();
-  const tick=(await state(page)).tick;await canvas.focus();await page.keyboard.press('n');
+  const tick=(await state(page)).tick;await stepClock(page);
   await expect.poll(async()=>(await state(page)).tick).toBe(String(BigInt(tick)+1n));
  }
  expect((await state(page)).mixed.fleet.trains[1].cars[0].state.location).not.toEqual(train.cars[0].state.location);

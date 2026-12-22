@@ -113,10 +113,10 @@ obsolete or invalid preferences use Evergreen. The preference is applied before
 mounting the app and survives demo/live, refresh and Leave. Language is stored
 under `freetrain-online.locale`. No credentials, leases or world drafts are persisted.
 Run/Pause uses one stable button derived from confirmed clock state; keyboard
-focus stays on that button when its action changes. The narrow Menu list (Game before P9-03) retains Step.
+focus stays on that button when its action changes. There is no Step button (ExAV has none); N on the focused map still steps a paused clock.
 Since P9-04 the clock group is ExAV's Time control: that toggle, a speed drop-down launcher
 naming the confirmed rate (一時停止, the two viewing presets, ゆっくり, 普通, 高速, 最高速, one item
-checked; a speed also resumes a paused clock) and Step. See [P9-04 clock](web-parity-workflow-clock.md).
+checked; a speed also resumes a paused clock). See [P9-04 clock](web-parity-workflow-clock.md).
 
 UX3 adds explicit Expand/Reduce controls to narrow portrait sheets. Initial sheets
 are capped at 52% of the stage; short windows use side sheets. Primary controls
@@ -168,7 +168,7 @@ policy, including list/download, even if service permissions are broader.
 | Stable ID / current source | Destination and behavior | Availability / preserved detail |
 | --- | --- | --- |
 | `game`, `saves`, `settings`, `help` / App, SaveControls | Game menu → one primary panel. Since P9-03, ExAV's seven menus (`menuGroups` in game-ui.ts) sit under four command-bar launchers, Game, View, Railway and Construction (`menuBar`), from 1,100 px; narrower layouts have one Menu launcher listing them: tool items open the same task as the tool strip (never toggling it off) and may pick the source mode; [P9-03 menus](web-parity-workflow-menus.md) | Always reachable in live chrome; tool items share the strip's availability (`toolAvailability`); diagnostics retain prototype limitations |
-| `run`, `pause`, `step`, `setPlaybackRate` / App → model.send | Top clock group; one Run/Pause presentation derived from confirmed paused state, the P9-04 speed drop-down (`clockMenu` in clock.ts; the launcher names the confirmed rate) and separate Step | Mutation; Step only paused; do not optimistically flip the clock; rates Owner-only, Operators pause and resume at the confirmed rate (P9-D004) |
+| `run`, `pause`, `step`, `setPlaybackRate` / App → model.send | Top clock group; one Run/Pause presentation derived from confirmed paused state, the P9-04 speed drop-down (`clockMenu` in clock.ts; the launcher names the confirmed rate); Step is the map's N shortcut only, with no button | Mutation; Step only paused; do not optimistically flip the clock; rates Owner-only, Operators pause and resume at the confirmed rate (P9-D004) |
 | confirmed tick, cash / App | Top summary; compact overflow on constrained widths | Read-only; `Intl.NumberFormat(locale).format(BigInt(value))`, no floating-point conversion; tick is not a wall clock |
 | `inspect` / MapView | Exclusive default tool, selection → inspector; a right click on a station opens its inspector at Station information (P9-12, Station.onRightClick), elsewhere nothing | All live roles; primary click picks; primary drag >3 CSS px pans without selecting on release |
 | `settings`, `view` options / App, MapView | Game → Settings → Settings (ツール → オプション: messages, bankruptcy) and View (poles, trees, Station names and Train names with font, size in points 8–16, colour and a black sample) (P9-14) | Local options for every role, applied and kept per browser at once (no OK/Cancel); a refused write shows an alert in the panel and the choice holds until reload; the bankruptcy amount stays an Owner-applied world rule |
@@ -203,7 +203,7 @@ policy, including list/download, even if service permissions are broader.
 | `connect`, `retry`, `retry-leave`, `reload` / App, remote client | Mandatory session gate; access-key form / recovery actions | Automatic discovery/join remains; empty key allowed only when anonymousAccess is true; incompatible requires update/reload |
 
 `game` is a menu (since P9-03, one of four menu launchers), the other launchers open one panel. On narrow layouts the Menu list
-also contains View and Session and clock Step/cash/tick overflow. No current
+also contains View and Session and cash/tick overflow. No current
 operation is removed until its replacement destination works, including saves,
 reconnect and Leave. Keep disabled mutation explanations keyboard accessible;
 do not rely on a disabled button's hover tooltip.

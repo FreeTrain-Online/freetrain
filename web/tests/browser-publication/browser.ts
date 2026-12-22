@@ -201,8 +201,15 @@ export async function clockButton(
   peer: Client,
   name: 'Run' | 'Pause' | 'Single step',
 ) {
-  await peer.page.getByRole('button', { name: new RegExp(`\\b${name}$`, 'i') })
-    .click();
+  if (name === 'Single step') {
+    // The command bar has no Step button (ExAV has none); the map's N key sends it.
+    const map = peer.page.locator('canvas.world-canvas');
+    await map.focus();
+    await map.press('n');
+  } else {
+    await peer.page.getByRole('button', { name: new RegExp(`\\b${name}$`, 'i') })
+      .click();
+  }
   if (name !== 'Single step') {
     await expect(peer.page.getByTestId('clock-state')).toHaveText(
       name === 'Run' ? 'Running' : 'Paused',

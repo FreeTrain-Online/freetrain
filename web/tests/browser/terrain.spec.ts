@@ -2,7 +2,7 @@ import { waitForMapDraw } from './map-picking.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
-import { canonicalState,closePanel,openPanel,ready,setHeightCut } from './browser-helpers.ts';
+import { canonicalState,closePanel,openPanel,ready,setHeightCut, stepClock } from './browser-helpers.ts';
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
 const state=canonicalState;
 const savedGround=(s:any)=>[...Buffer.from(s.packedTerrain.cells,'base64')].map(n=>n&63);
@@ -542,7 +542,7 @@ for(const change of ['revision','epoch','disconnect','content'] as const)test(`g
  const context=await browser.newContext(),other=await context.newPage();await other.goto('/');await ready(other);
  try{
   await openPanel(page,'newWorld');await page.getByLabel('World source',{exact:true}).selectOption('generated');await page.getByRole('button',{name:'Preview world',exact:true}).click();await expect.poll(()=>seen).toBe(true);
-  if(change==='revision')await other.locator('.command-bar .step').click();
+  if(change==='revision')await stepClock(other);
   else if(change==='epoch')await replace(page,original);
   else{
    if(change==='content')await page.route('**/api/content',async route=>{const response=await route.fetch();const content=await response.json();content.setHash='0'.repeat(64);await route.fulfill({response,json:content});});

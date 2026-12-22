@@ -3,7 +3,7 @@ import { restartWorldServer } from './session.ts';
 import { assertExact } from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {test,expect,type Page,type WebSocketRoute} from './fixtures.ts';
-import {canonicalState as state,openPanel,closePanel,ready} from './browser-helpers.ts';
+import {canonicalState as state,openPanel,closePanel,ready,stepClock} from './browser-helpers.ts';
 import {readFileSync,mkdirSync} from 'node:fs';
 const en=JSON.parse(readFileSync('src/locales/en/app.json','utf8'));
 const ja=JSON.parse(readFileSync('src/locales/ja/app.json','utf8'));
@@ -317,8 +317,8 @@ for(const locale of ['en','ja'] as const)test(`${locale} TURNING actions edit, d
  await page.goto('/');await ready(page,locale);
  const canvas=page.locator('canvas.world-canvas');
  for(let n=0;n<10;n++){
-  await expect(page.locator('button.step')).toBeEnabled();
-  const before=await state(page);await canvas.focus();await canvas.press('n');
+  await expect(page.getByTestId('clock-state')).toHaveText('Paused');
+  const before=await state(page);await stepClock(page);
   await expect.poll(async()=>Number((await state(page)).tick)).toBe(Number(before.tick)+1);
  }
  const current=await state(page),after=current.mixed.fleet.trains.find((t:any)=>t.id===train.id);

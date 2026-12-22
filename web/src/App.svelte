@@ -702,7 +702,6 @@
         <button class="game-speed" data-menu-launcher="clock" data-rate={read?.playbackRate ?? 1} aria-haspopup="true" aria-expanded={menu === 'clock'} aria-controls="game-menu"
           aria-label={text.gameSpeedMenu.replace('{speed}', text[clockRateLabel(read?.playbackRate)])} title={text.gameSpeedHint}
           disabled={clockDisabled} onclick={event => toggleMenu('clock', event.currentTarget)}>{text[clockRateLabel(read?.playbackRate)]} ▾</button>
-        <button class="step" disabled={clockDisabled || !read?.paused} onclick={() => model.send({ kind: 'step' })}>▶| {text.step}</button>
       </div>
       {#if reference}<span class="sr-only" data-testid="reference-world">{mixed ? text.mixedWorld : terrain ? text.terrainWorld : text.referenceWorld}</span>{/if}
       <span data-testid="clock-state">{text[read?.paused === false ? 'running' : 'paused']}</span>
@@ -744,7 +743,6 @@
           {/each}
           <p>{text.gameSpeedHint}</p>
         {:else if menu === 'list'}
-          <button class="overflow-step" disabled={clockDisabled || !read?.paused} onclick={() => model.send({ kind: 'step' })}>{text.step}</button>
           <button class="overflow-session" aria-controls="primary-panel" onclick={() => openPanel('session', gameLauncher)}><span class="menu-label">{presenceLabel}</span></button>
           {#each menuBar as group (group.id)}
             <button data-menu-open={group.id} aria-haspopup="true" onclick={() => openSubmenu(group.id)}><span class="menu-label">{text[group.labelKey]}</span><span aria-hidden="true">▸</span></button>

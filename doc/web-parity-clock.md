@@ -30,8 +30,8 @@ year numbers representable as Int32. Checked arithmetic rejects overflow. The
 live clock pauses at that upper boundary; a step there is rejected. No civil
 calendar, timezone, wall-clock date or prototype DateTime enters these rules.
 English/Japanese presentation uses the source's ten-minute display truncation;
-each step still advances exactly one minute. Narrow layouts expose the date and
-Step in the Game menu. Exact source minutes remain in authoritative snapshots and
+each step still advances exactly one minute. Narrow layouts expose the date;
+the focused map's N key steps a paused clock (there is no Step button). Exact source minutes remain in authoritative snapshots and
 saves even when several successive steps share the same display label.
 
 ## Callback contract and decisions

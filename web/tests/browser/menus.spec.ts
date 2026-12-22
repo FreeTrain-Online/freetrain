@@ -261,7 +261,6 @@ test('P9-03 menus: source menu bar order, toolbar/menu equivalence with modes, i
   const game=peer.locator('.command-bar .game-launcher');
   await game.tap();
   await expect(menu(peer).locator('[data-menu-open]')).toHaveText(launchers.map(k=>`${ja[k]}▸`));
-  await expect(menu(peer).locator('.overflow-step')).toBeVisible();
   await menu(peer).screenshot({path:testInfo.outputPath('menu-ja-narrow-list.png')});
   const viewport=peer.viewportSize()!;
   for(const entry of menuBar){

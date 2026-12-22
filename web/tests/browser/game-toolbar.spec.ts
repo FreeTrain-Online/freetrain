@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { wideMovingFleetSave } from '../helpers/moving-fleet-save.ts';
 import { test, expect } from './fixtures.ts';
-import { canonicalState, chooseClock, closeMenus, expectTask, openMenu, openPanel, openTask, ready, setGameSpeed, stripButton } from './browser-helpers.ts';
+import { canonicalState, chooseClock, closeMenus, expectTask, openMenu, openPanel, openTask, ready, setGameSpeed, stripButton, stepClock } from './browser-helpers.ts';
 import { fit } from './layout-helpers.ts';
 
 // P9-03-A12 (owner direction 8 December): ExAV's three train buttons (車両設置, 車両売買,
@@ -109,7 +109,7 @@ test('shared speed confirms across peers, survives reconnect, and keeps pause an
     await chooseClock(page, 'menuItem_ClockStop');
     await expect(peer.getByTestId('clock-state')).toHaveText('Paused');
     const stopped = await canonicalState(page);
-    await page.getByRole('button', { name: 'Single step', exact: false }).first().click();
+    await stepClock(page);
     await expect.poll(async () => (await canonicalState(page)).tick).toBe(String(BigInt(stopped.tick) + 1n));
     await expect(page.getByTestId('clock-state')).toHaveText('Paused');
     await setGameSpeed(page, 2);
@@ -382,7 +382,7 @@ test('confirmed trains animate through Normal across peers, use discrete Fast an
    await page.screenshot({path:testInfo.outputPath(`smooth-train-${rate}.png`)});
    await page.getByRole('button',{name:'Pause',exact:false}).first().click();
    await expect(canvas).toHaveAttribute('data-train-motion','discrete');await expect(peerCanvas).toHaveAttribute('data-train-motion','discrete');
-   const paused=await canonicalState(page);await page.getByRole('button',{name:'Single step',exact:false}).first().click();
+   const paused=await canonicalState(page);await stepClock(page);
    await expect.poll(async()=>(await canonicalState(page)).tick).toBe(String(BigInt(paused.tick)+1n));
    await expect(canvas).toHaveAttribute('data-train-motion','discrete');
   }

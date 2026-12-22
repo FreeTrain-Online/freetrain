@@ -105,7 +105,7 @@ build (`mixedCity` fixture family, produced by the integrated test). An EN
 desktop Owner and a JA 430×860 touch Observer:
 
 1. read real service (calls and boarded passengers) in the station list;
-2. step once by the Single step button: the live state equals the site save;
+2. step once with the N key on the focused map: the live state equals the site save;
    both pick the site on the map (Construction site / 建設現場, unowned site);
 3. run at double speed, pause short of completion and step to minute 13,857:
    the live state equals the completion save; EN picks the finished building

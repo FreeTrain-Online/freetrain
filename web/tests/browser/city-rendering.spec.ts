@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import {renderingHarness} from './rendering-harnesses.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {test,expect} from './fixtures.ts';
-import {ready,openPanel,closePanel,setHeightCut,canonicalState} from './browser-helpers.ts';
+import {ready,openPanel,closePanel,setHeightCut,canonicalState,stepClock} from './browser-helpers.ts';
 const catalog=bundledCatalog();
 async function harness(page:any){
  const code=renderingHarness('city');
@@ -59,7 +59,7 @@ test('real site completion renders canonical owners in EN and JA narrow DPR2 and
 
   }
   await pick(page,site,'en',false);await pick(peer,site,'ja',false);
-  await page.getByRole('button',{name:'▶| Single step',exact:true}).click();
+  await stepClock(page);
   await expect.poll(async()=>(await canonicalState(page)).mixed.city.structures[0].construction.length).toBe(0);
   const after=await canonicalState(page),b=after.mixed.city.structures[0];expect(b.id).not.toBe(site.id);
   for(const p of [page,peer]){await expect(p.getByTestId('city-progress')).toHaveText(p===page?'Completed':'完成');await expect(p.getByTestId('selected-object')).toContainText(' · '+b.id);await closePanel(p);}

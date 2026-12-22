@@ -183,8 +183,7 @@
    ],
    "destinations": [
     "run",
-    "pause",
-    "step"
+    "pause"
    ],
    "production": [
     "src/FreeTrain.Online.Simulation/Clock.cs",
