@@ -25,6 +25,7 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)));
   await page.goto('/'); await ready(page);
   const initial = await save(page), s = await state(page);
+  const currentSaveFormat = String(JSON.parse(initial.toString('utf8')).saveVersion);
 
   // Help → Installed plugins, between Help and About (owner direction 9 December).
   await openMenu(page, 'help');
@@ -39,27 +40,37 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   await expect(contentSets.getByRole('link')).toHaveCount(0);
   const table = plugins.getByTestId('plugin-list');
   await expect(table.locator('tbody tr')).toHaveCount(catalog.plugins!.length);
+  await expect(table.locator('thead th').first()).toHaveAttribute('data-column', 'id');
   await expect(plugins.locator('#plugin-list-title')).toHaveText(en.pluginsListHeading.replace('{count}', String(catalog.plugins!.length)));
-  // At open, column 0 ascending (ListViewItemComparer installed by the constructor).
   const collate = new Intl.Collator('en').compare;
-  const titles = await column(plugins, 'title');
-  expect(titles).toEqual([...titles].sort(collate));
-  await expect(table.locator('thead th[data-column="title"]')).toHaveAttribute('aria-sort', 'ascending');
+  const ids = await column(plugins, 'id');
+  expect(ids).toEqual([...ids].sort(collate));
+  const pluginHeading = table.locator('thead th[data-column="id"]');
+  await expect(pluginHeading).toHaveAttribute('aria-sort', 'ascending');
   const speed = table.locator('tr[data-plugin="SpeedLimit"]');
   await expect(speed.locator('[data-column="title"]')).toHaveText('Speed Limit Module');
   await expect(speed.locator('[data-column="set"]')).toHaveText('fto-bundled');
   await expect(speed.locator('[data-column="dependencies"]')).toHaveText(
     catalog.plugins?.find(plugin => plugin.id === 'SpeedLimit')?.dependencies?.join(', ') ?? '',
   );
-  await expect(speed.locator('[data-column="version"]')).toBeEmpty();
-  await expect(table.locator('tr[data-plugin="org.kohsuke.freetrain.road.dh"] [data-column="homepage"]')).toHaveText('Offline');
+  await expect(table.locator('[data-column="version"]')).toHaveCount(0);
+  const roadId = 'org.kohsuke.freetrain.road.dh';
+  const road = table.locator(`tr[data-plugin="${roadId}"]`);
+  await expect(road.locator('[data-column="homepage"]')).toHaveText('Offline');
+  const pluginId = road.locator(':scope > :first-child');
+  await expect(pluginId).toHaveAttribute('data-column', 'id');
+  await expect(pluginId).toHaveText(roadId);
+  await expect(pluginId).toHaveAttribute('title', roadId);
+  await expect(pluginId).toHaveCSS('overflow-x', 'hidden');
+  await expect(pluginId).toHaveCSS('text-overflow', 'ellipsis');
+  expect(await pluginId.evaluate(cell => cell.scrollWidth <= cell.clientWidth)).toBe(true);
   // The same column again reverses; another column sorts ascending.
-  await table.locator('thead th[data-column="title"] button').click();
-  await expect(table.locator('thead th[data-column="title"]')).toHaveAttribute('aria-sort', 'descending');
-  expect(await column(plugins, 'title')).toEqual([...titles].sort(collate).reverse());
+  await pluginHeading.getByRole('button').click();
+  await expect(pluginHeading).toHaveAttribute('aria-sort', 'descending');
+  expect(await column(plugins, 'id')).toEqual([...ids].sort(collate).reverse());
   await table.locator('thead th[data-column="author"] button').focus(); await page.keyboard.press('Enter');
   await expect(table.locator('thead th[data-column="author"]')).toHaveAttribute('aria-sort', 'ascending');
-  await expect(table.locator('thead th[data-column="title"]')).toHaveAttribute('aria-sort', 'none');
+  await expect(pluginHeading).toHaveAttribute('aria-sort', 'none');
   const authors = await column(plugins, 'author'); expect(authors).toEqual([...authors].sort(collate));
   await page.screenshot({ path: evidence('content-diagnostics-en-plugins.png') });
   await page.keyboard.press('Escape'); await expect(plugins).toBeHidden();
@@ -72,7 +83,7 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   const identity = about.getByTestId('about-identity');
   const line = (label: string) => identity.locator('div', { has: page.locator('dt', { hasText: new RegExp(`^${label}$`) }) }).locator('dd');
   await expect(line(en.aboutProtocol)).toHaveText('19');
-  await expect(line(en.aboutSaveFormat)).toHaveText('15');
+  await expect(line(en.aboutSaveFormat)).toHaveText(currentSaveFormat);
   await expect(line(en.aboutWorldRules)).toHaveText(`${s.ruleset} · ${s.contentVersion}`);
   // Plugin sets are listed in Installed plugins, not in About.
   await expect(identity.locator('dt')).toHaveText([en.aboutBuild, en.aboutProtocol, en.aboutSaveFormat, en.aboutWorldRules]);
@@ -142,7 +153,7 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   const diagnosis = page.getByTestId('save-diagnosis');
   await input.setInputFiles({ name: 'older.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...city, saveVersion: 12 })) });
   await expect(diagnosis).toHaveAttribute('data-verdict', 'format');
-  await expect(diagnosis.getByTestId('save-diagnosis-verdict')).toHaveText(en.saveDiagnosisFormatOlder.replace('{save}', '12').replace('{current}', '15'));
+  await expect(diagnosis.getByTestId('save-diagnosis-verdict')).toHaveText(en.saveDiagnosisFormatOlder.replace('{save}', '12').replace('{current}', currentSaveFormat));
   await assertExact(await save(page), initial, 'diagnostics never change the save');
   expect(errors).toEqual([]);
 });
@@ -164,6 +175,7 @@ test('P9-13 JA 430 px touch Observer: installed plugins and About in Japanese wi
     const plugins = peer.getByRole('dialog', { name: ja.installedPluginsTitle });
     await expect(plugins.getByTestId('content-set-titles')).toHaveText('FreeTrain Online 標準プラグインセット');
     await expect(plugins.locator('tbody tr')).toHaveCount(catalog.plugins!.length);
+    await expect(plugins.locator('thead th[data-column="id"]')).toHaveAttribute('aria-sort', 'ascending');
     await expect(plugins.locator('thead th[data-column="title"]')).toHaveText(/名前/);
     await expect(plugins.locator('tr[data-plugin="SpeedLimit"] [data-column="title"]')).toHaveText('速度制限モジュール');
     await plugins.locator('thead th[data-column="author"] button').tap();

@@ -29,6 +29,10 @@ test('Japanese set titles fit a narrow dialog that closes by keyboard',async({pa
   const plugins=await openInstalledPlugins(page,'インストールされているプラグイン');
   const titles=plugins.getByTestId('content-set-titles');
   await expect(titles).toHaveText('FreeTrain Online 標準プラグインセット, 検証セット one, 検証セット two');
+  const localized=plugins.locator('tr[data-plugin="synthetic-one"]');
+  await expect(localized.locator('[data-column="title"]')).toHaveText('検証プラグイン');
+  await expect(localized.locator('[data-column="author"]')).toHaveText('検証用の作者');
+  await expect(plugins.locator('tr[data-plugin="synthetic-two"] [data-column="title"]')).toHaveText('Synthetic');
   expect(await titles.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   await page.keyboard.press('Escape');await expect(plugins).toBeHidden();
 });
@@ -47,6 +51,7 @@ test('installed plugins names the enabled optional sets and About does not',asyn
   const bundled = await (await page.request.get(content.bundled.catalogUrl)).json();
   await expect(dialog.locator('tbody tr')).toHaveCount(bundled.plugins.length + 2);
   const one=dialog.locator('tr[data-plugin="synthetic-one"]'),two=dialog.locator('tr[data-plugin="synthetic-two"]');
+  await expect(one.locator('[data-column="title"]')).toHaveText('Synthetic');
   await expect(one.locator('[data-column="set"]')).toHaveText('fixture-one');await expect(one.locator('[data-column="author"]')).toHaveText('Fixture author');
   await expect(two.locator('[data-column="set"]')).toHaveText('fixture-two');await expect(two.locator('[data-column="dependencies"]')).toHaveText('synthetic-one');
   await dialog.locator('thead th[data-column="set"] button').click();

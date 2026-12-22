@@ -30,16 +30,16 @@ Deno.test('Help → Installed plugins and Help → About sit at their menu posit
   same([registry.plugins.kind, registry.about.kind], ['action', 'action'], 'registry');
 });
 
-const rows = (titles: [string, string][]): PluginRow[] => titles.map(([title, version], i) =>
-  ({ title, author: '', version, homepage: '', id: 'p' + i, set: 's', dependencies: [] }));
+const rows = (entries: [string, string][]): PluginRow[] => entries.map(([title, author], i) =>
+  ({ title, author, homepage: '', id: 'p' + i, set: 's', dependencies: [] }));
 Deno.test('column sorting follows ListViewItemComparer: same column flips, another column ascends, ties keep load order', () => {
-  same(initialPluginSort, { column: 'title', descending: false }, 'column 0 ascending at open');
-  same(nextPluginSort(initialPluginSort, 'title'), { column: 'title', descending: true }, 'same column flips');
-  same(nextPluginSort({ column: 'title', descending: true }, 'author'), { column: 'author', descending: false }, 'another column ascends');
-  const list = rows([['b', ''], ['a', '1.0'], ['b', '2'], ['c', '']]);
+  same(initialPluginSort, { column: 'id', descending: false }, 'plugin ID ascending at open');
+  same(nextPluginSort(initialPluginSort, 'id'), { column: 'id', descending: true }, 'same column flips');
+  same(nextPluginSort({ column: 'id', descending: true }, 'author'), { column: 'author', descending: false }, 'another column ascends');
+  const list = rows([['b', ''], ['a', 'Alice'], ['b', 'Bob'], ['c', '']]);
   same(sortPlugins(list, { column: 'title', descending: false }, 'en').map(r => r.id), ['p1', 'p0', 'p2', 'p3'], 'ascending, stable');
   same(sortPlugins(list, { column: 'title', descending: true }, 'en').map(r => r.id), ['p3', 'p0', 'p2', 'p1'], 'descending, stable');
-  same(sortPlugins(list, { column: 'version', descending: false }, 'en').map(r => r.version), ['', '', '1.0', '2'], 'empty versions first');
+  same(sortPlugins(list, { column: 'author', descending: false }, 'en').map(r => r.author), ['', '', 'Alice', 'Bob'], 'empty authors first');
 });
 
 Deno.test('the bundled set lists its 43 ExAV plugins and the FreeTrain Online car plugin with manifest metadata', () => {
@@ -49,7 +49,6 @@ Deno.test('the bundled set lists its 43 ExAV plugins and the FreeTrain Online ca
   const by = (list: PluginRow[], id: string) => list.find(r => r.id === id) ?? fail('missing ' + id);
   same([by(ja, 'SpeedLimit').title, by(en, 'SpeedLimit').title], ['速度制限モジュール', 'Speed Limit Module'], 'title overlay');
   same([by(ja, 'online.freetrain.road.cars').title, by(en, 'online.freetrain.road.cars').title], ['自動車', 'Cars'], 'original plugin title');
-  same(en.filter(r => r.version).length, 0, 'no declared versions');
   same(by(ja, 'org.kohsuke.freetrain.road.dh').homepage, 'Offline', 'homepage text as declared');
   same(by(ja, 'org.kohsuke.freetrain.music').author, '', 'root <author> only, never a contribution\'s');
   if (en.some(r => r.id === 'jp.co.tripod.chiname.lib.generic')) fail('Retired generic plugin listed');
@@ -62,8 +61,9 @@ Deno.test('the bundled set lists its 43 ExAV plugins and the FreeTrain Online ca
   same(by(en, 'system').dependencies, [], 'system has none');
   if (en.some(r => r.set !== bundledIdentity.id)) fail('set');
   same(excludedPlugins(catalog, 'ja').map(p => p.id), [], 'excluded');
-  same(packPluginRows({ id: 'fixture-one' }, { plugins: [{ id: 'x', title: 'X', author: 'A', homepage: 'h', dependencies: ['system'] }] }),
-    [{ title: 'X', author: 'A', version: '', homepage: 'h', id: 'x', set: 'fixture-one', dependencies: ['system'] }], 'optional rows');
+  same(packPluginRows({ packId: 'fixture-one', source: { revision: 'fixture-revision' },
+    plugins: [{ id: 'x', title: 'X', author: 'A', homepage: 'h', dependencies: ['system'] }] }, 'ja'),
+    [{ title: 'X', author: 'A', homepage: 'h', id: 'x', set: 'fixture-one', dependencies: ['system'] }], 'optional rows');
 });
 
 const fixture = () => new Blob([read('web/tests/fixtures/city-v16.json')]);

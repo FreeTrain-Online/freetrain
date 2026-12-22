@@ -14,13 +14,12 @@ export interface Pack { id: string; version: string }
 
 // ---- Installed plugins (PluginListDialog) -------------------------------------------------
 // ExAV's columns: 名前, 製作者, Ver., 連絡先, プラグイン名, プラグインディレクトリ. The directory becomes
-// the content set holding the plugin (P9-13-A01), and the declared dependencies are added.
-export const pluginColumns = ['title', 'author', 'version', 'homepage', 'id', 'set', 'dependencies'] as const;
+// the content set holding the plugin (P9-13-A01), and the declared dependencies are added. The web table omits Ver.
+export const pluginColumns = ['id', 'title', 'author', 'homepage', 'set', 'dependencies'] as const;
 export type PluginColumn = typeof pluginColumns[number];
-export interface PluginRow { title: string; author: string; version: string; homepage: string; id: string; set: string; dependencies: readonly string[] }
+export interface PluginRow { title: string; author: string; homepage: string; id: string; set: string; dependencies: readonly string[] }
 export interface PluginSort { column: PluginColumn; descending: boolean }
-// The constructor installs ListViewItemComparer at column 0, ascending.
-export const initialPluginSort: PluginSort = { column: 'title', descending: false };
+export const initialPluginSort: PluginSort = { column: 'id', descending: false };
 // ListViewItemComparer.columnNo: the same column again flips the order; another column sorts ascending.
 export const nextPluginSort = (sort: PluginSort, column: PluginColumn): PluginSort =>
   sort.column === column ? { column, descending: !sort.descending } : { column, descending: false };
@@ -33,8 +32,11 @@ export function sortPlugins(rows: readonly PluginRow[], sort: PluginSort, locale
 }
 
 interface CatalogPlugin { id: string; title?: string; author: unknown; dependencies?: readonly string[]; homepage?: string }
-export interface BundledCatalogPlugins { packId: string; version: string; source: { revision: string }; plugins?: CatalogPlugin[]; pluginOrder?: string[];
-  localizations?: RenderCatalog['localizations'];
+export interface PackCatalogPlugins extends Pick<RenderCatalog, 'packId' | 'source' | 'localizations'> {
+  plugins?: CatalogPlugin[];
+  pluginOrder?: string[];
+}
+export interface BundledCatalogPlugins extends PackCatalogPlugins { version: string;
   notices?: { path: string; url: string; sha256: string }[] }
 const manifestOf = new Map(manifests.plugins.map(p => [p.id, p]));
 export const bundledManifests = manifests;
@@ -47,32 +49,31 @@ export function bundledPluginRows(catalog: BundledCatalogPlugins, locale: string
     const plugin = catalog.plugins?.find(p => p.id === id), manifest = manifestOf.get(id);
     if (!plugin || !manifest) throw new Error('Unknown bundled plugin ' + id);
     return { title: pluginText(catalog, plugin, 'title', locale) ?? '', author: pluginText(catalog, plugin, 'author', locale) ?? '',
-      version: manifest.version, homepage: manifest.homepage, id, set: catalog.packId, dependencies: plugin.dependencies ?? [] };
+      homepage: manifest.homepage, id, set: catalog.packId, dependencies: plugin.dependencies ?? [] };
   });
 }
 /** Source plugins the owner left out of the bundled set (their manifests stay source evidence). */
 export function excludedPlugins(catalog: BundledCatalogPlugins, locale: string) {
   return manifests.excluded.map(p => ({ id: p.id, title: pluginText(catalog, p, 'title', locale) ?? p.title }));
 }
-/** An optional pack's plugins from its verified catalog. Its text is shown as declared (no overlay). */
-export function packPluginRows(pack: Pick<PluginPack, 'id'>, catalog: { plugins?: CatalogPlugin[]; pluginOrder?: string[] }): PluginRow[] {
+/** An optional pack's plugins and their localized metadata from its verified catalog. */
+export function packPluginRows(catalog: PackCatalogPlugins, locale: string): PluginRow[] {
   const order = catalog.pluginOrder ?? catalog.plugins?.map(p => p.id) ?? [];
   return order.map(id => {
     const plugin = catalog.plugins?.find(p => p.id === id);
     if (!plugin) throw new Error('Unknown pack plugin ' + id);
-    return { title: plugin.title ?? '', author: typeof plugin.author === 'string' ? plugin.author : '', version: '',
-      homepage: plugin.homepage ?? '', id, set: pack.id, dependencies: plugin.dependencies ?? [] };
+    return { title: pluginText(catalog, plugin, 'title', locale) ?? '', author: pluginText(catalog, plugin, 'author', locale) ?? '',
+      homepage: plugin.homepage ?? '', id, set: catalog.packId, dependencies: plugin.dependencies ?? [] };
   });
 }
-/** Fetch an enabled pack's catalog again and check it against the hash the server pinned. */
-/** The pack's plugin list: from its browse document when it has one, else from its catalog. */
-export async function loadPackCatalog(pack: Pick<PluginPack, 'catalogUrl' | 'catalogHash' | 'browseUrl' | 'browseHash'>, signal?: AbortSignal) {
+/** Load the plugin metadata from the pack's verified browse document or full catalog. */
+export async function loadPackCatalog(pack: Pick<PluginPack, 'catalogUrl' | 'catalogHash' | 'browseUrl' | 'browseHash'>, signal?: AbortSignal): Promise<PackCatalogPlugins> {
   const browse = !!pack.browseUrl && !!pack.browseHash;
   const response = await fetch(browse ? pack.browseUrl! : pack.catalogUrl, { signal, credentials: 'same-origin', cache: 'no-store' });
   if (!response.ok) throw new Error('Pack catalog unavailable');
   const bytes = new Uint8Array(await response.arrayBuffer());
   if (await sha256(bytes) !== (browse ? pack.browseHash : pack.catalogHash)) throw new Error('Pack catalog hash mismatch');
-  return JSON.parse(new TextDecoder().decode(bytes)) as { plugins?: CatalogPlugin[]; pluginOrder?: string[] };
+  return JSON.parse(new TextDecoder().decode(bytes)) as PackCatalogPlugins;
 }
 
 // ---- About (AboutDialog, P9-D006) -----------------------------------------------------------

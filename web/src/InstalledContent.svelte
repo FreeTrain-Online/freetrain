@@ -5,15 +5,15 @@
   // then every plugin with the set holding it and its dependencies.
   import DecisionModal from './DecisionModal.svelte';
   import { messages, type Locale } from './lib/localization.ts';
-  import { bundledCatalog } from './lib/bundled-catalog.ts';
+  import { baseCatalog } from './lib/bundled-catalog.ts';
   import { bundledPluginRows, initialPluginSort, loadPackCatalog, nextPluginSort,
-    packPluginRows, pluginColumns, sortPlugins, type BundledCatalogPlugins, type PluginColumn, type PluginRow } from './lib/content-diagnostics.ts';
+    packPluginRows, pluginColumns, sortPlugins, type BundledCatalogPlugins, type PackCatalogPlugins, type PluginColumn } from './lib/content-diagnostics.ts';
   import { pluginSetTitle, type PluginPack } from './lib/optional-content.ts';
   import { getActiveBundledPack } from './lib/content-profiles.ts';
   import { missingAssets, type MissingAsset } from './lib/missing-assets.ts';
   let { locale, packs, onclose }: { locale: Locale; packs: readonly PluginPack[]; onclose: () => void } = $props();
   const text = $derived(messages[locale]);
-  let bundled = $state<BundledCatalogPlugins>(), optional = $state<{ pack: PluginPack; rows: PluginRow[] }[]>([]);
+  let bundled = $state.raw<BundledCatalogPlugins>(), optional = $state.raw<PackCatalogPlugins[]>([]);
   let failed = $state(false), sort = $state(initialPluginSort);
   const bundledCredits = getActiveBundledPack()?.credits;
   const setTitles = $derived.by(() => {
@@ -27,18 +27,21 @@
   $effect(() => {
     const controller = new AbortController(), selected = packs;
     failed = false;
-    Promise.all([bundledCatalog(), ...selected.map(pack => loadPackCatalog(pack, controller.signal).then(catalog => ({ pack, rows: packPluginRows(pack, catalog) })))])
-      .then(([catalog, ...rest]) => {
-        // Rows are derived per locale; build them once here so a mismatched catalog reports as unavailable.
-        bundledPluginRows(catalog as BundledCatalogPlugins, 'ja');
-        if (!controller.signal.aborted) { bundled = catalog as BundledCatalogPlugins; optional = rest as { pack: PluginPack; rows: PluginRow[] }[]; }
+    Promise.all([baseCatalog(), Promise.all(selected.map(pack => loadPackCatalog(pack, controller.signal)))])
+      .then(([catalog, rest]) => {
+        if (controller.signal.aborted) return;
+        // Check the plugin lists before publishing them so invalid catalogs report as unavailable.
+        bundledPluginRows(catalog, 'en');
+        for (const pack of rest) packPluginRows(pack, 'en');
+        bundled = catalog;
+        optional = rest;
       })
       .catch(() => { if (!controller.signal.aborted) failed = true; });
     return () => controller.abort();
   });
-  const rows = $derived(bundled ? sortPlugins([...bundledPluginRows(bundled, locale), ...optional.flatMap(o => o.rows)], sort, locale) : []);
-  const labels: Record<PluginColumn, keyof typeof messages.en> = { title: 'pluginColumnTitle', author: 'pluginColumnAuthor', version: 'pluginColumnVersion',
-    homepage: 'pluginColumnHomepage', id: 'pluginColumnId', set: 'pluginColumnSet', dependencies: 'pluginColumnDependencies' };
+  const rows = $derived(bundled ? sortPlugins([...bundledPluginRows(bundled, locale), ...optional.flatMap(pack => packPluginRows(pack, locale))], sort, locale) : []);
+  const labels: Record<PluginColumn, keyof typeof messages.en> = { id: 'pluginColumnId', title: 'pluginColumnTitle', author: 'pluginColumnAuthor',
+    homepage: 'pluginColumnHomepage', set: 'pluginColumnSet', dependencies: 'pluginColumnDependencies' };
 </script>
 
 <DecisionModal title={text.installedPluginsTitle} oncancel={onclose} widest>
@@ -54,7 +57,7 @@
       <!-- Keyboard focus lets readers scroll the wide table sideways on narrow screens. -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <div class="table-scroll" tabindex="0" role="region" aria-labelledby="plugin-list-title">
-        <table data-testid="plugin-list">
+        <table class="plugin-list" data-testid="plugin-list">
           <thead><tr>
             {#each pluginColumns as column}
               <th scope="col" data-column={column} aria-sort={sort.column === column ? (sort.descending ? 'descending' : 'ascending') : 'none'}>
@@ -64,14 +67,14 @@
           </tr></thead>
           <tbody>
             {#each rows as row (row.set + '/' + row.id)}
+              {@const dependencies = row.dependencies.join(', ')}
               <tr data-plugin={row.id} data-set={row.set}>
-                <th scope="row" data-column="title">{row.title}</th>
-                <td data-column="author">{row.author}</td>
-                <td data-column="version">{row.version}</td>
-                <td data-column="homepage">{row.homepage}</td>
-                <td data-column="id">{row.id}</td>
-                <td data-column="set">{row.set}</td>
-                <td data-column="dependencies">{row.dependencies.join(', ')}</td>
+                <td data-column="id" title={row.id}>{row.id}</td>
+                <th scope="row" data-column="title" title={row.title}>{row.title}</th>
+                <td data-column="author" title={row.author}>{row.author}</td>
+                <td data-column="homepage" title={row.homepage}>{row.homepage}</td>
+                <td data-column="set" title={row.set}>{row.set}</td>
+                <td data-column="dependencies" title={dependencies}>{dependencies}</td>
               </tr>
             {/each}
           </tbody>
@@ -119,6 +122,15 @@
   .file { font-family: ui-monospace, monospace; font-size: .85em; }
   table { border-collapse: collapse; width: 100%; }
   th, td { padding: .15rem .4rem; text-align: start; white-space: nowrap; vertical-align: top; }
+  .plugin-list { table-layout: fixed; width: 130.2rem; }
+  .plugin-list thead [data-column='id'] { width: 22.4rem; }
+  .plugin-list thead [data-column='title'] { width: 28rem; }
+  .plugin-list thead [data-column='author'] { width: 18.2rem; }
+  .plugin-list thead [data-column='homepage'] { width: 23.8rem; }
+  .plugin-list thead [data-column='set'] { width: 16.8rem; }
+  .plugin-list thead [data-column='dependencies'] { width: 21rem; }
+  .plugin-list tbody :is(th, td), .plugin-list button.link { overflow: hidden; text-overflow: ellipsis; }
+  .plugin-list button.link { max-width: 100%; }
   thead th { position: sticky; top: 0; background: var(--ui-window-background); }
   tbody th { font-weight: normal; }
   tbody tr:nth-child(even) { background: color-mix(in srgb, currentColor 5%, transparent); }

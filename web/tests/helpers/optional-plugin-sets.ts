@@ -56,6 +56,9 @@ export function writeOptionalPluginSets(parent:string):{one:string,two:string} {
   mkdirSync(parent,{recursive:true});
   const map='<contribution type="terrainOnlyNewGame" id="fixture-map"><name>Prepared terrain</name><author>Fixture author</author>'
     +'<description>Original synthetic fixed map</description><image href="sheet.png"/><size>3,2</size><height>6</height><waterLevel>1</waterLevel></contribution>';
-  return {one:writeOptionalPluginSet(parent,'fixture-one','synthetic-one','system',map),
+  const localizations='<localizations schemaVersion="1" sourceLocale="en"><locale lang="ja">'
+    +'<text field="title" source="Synthetic">検証プラグイン</text><text field="author" source="Fixture author">検証用の作者</text>'
+    +'</locale></localizations>';
+  return {one:writeOptionalPluginSet(parent,'fixture-one','synthetic-one','system',map+localizations),
     two:writeOptionalPluginSet(parent,'fixture-two','synthetic-two','synthetic-one')};
 }
