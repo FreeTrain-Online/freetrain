@@ -43,17 +43,35 @@ Install the .NET 10.0 SDK and Deno in `.deno-version`. See the official
 
 The solution to build is `FreeTrain.Online.slnx`.
 
-In separate terminals, run the server:
+### Release mode (recommended for playing)
 
-    dotnet run --project src/FreeTrain.Online.Server --no-launch-profile
+Run the FreeTrain Online server in Release mode:
 
-And the web client:
+    dotnet run -c Release --project src/FreeTrain.Online.Server --no-launch-profile
 
-    deno task --cwd web dev
+In another terminal, build the web client once (and rebuild after client changes):
+
+    deno task --cwd web build
+
+Finally, serve the production web client:
+
+    deno task --cwd web preview
 
 Open the Vite loopback URL printed in the second terminal. The server binds to
 `http://127.0.0.1:5080`; Vite proxies `/api` HTTP and WebSocket traffic to it.
 Local browsers join automatically and share the same world.
+
+### Debug / development mode
+
+For active development with hot module reload and developer coordinate aids,
+run the Debug server and Vite dev server in separate terminals:
+
+    dotnet run --project src/FreeTrain.Online.Server --no-launch-profile
+
+    deno task --cwd web dev
+
+Open the Vite loopback URL printed in the second terminal. Debug builds run
+noticeably slower on large maps with many trains.
 
 ## Getting started
 
