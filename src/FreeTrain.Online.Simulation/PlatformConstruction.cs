@@ -76,7 +76,10 @@ internal static class PlatformConstruction
                     {
                         if (v.Traffic?.Car != null) return Reject("occupied");
                         var rail = v.Traffic?.Rail;
-                        if (v.Kind != RailwayVoxelKind.Traffic || rail == null || v.Traffic!.Platform != null ||
+                        // Adaptation (ROAD-PLATFORM, owner-approved 22 Dec 2026): ExAV ThinPlatform/FatPlatform
+                        // canBeBuilt ignore TrafficVoxel.road, so a platform could cover a road crossing. A
+                        // voxel that carries a road is refused, mirroring RoadConstruction's platform guard.
+                        if (v.Kind != RailwayVoxelKind.Traffic || rail == null || v.Traffic!.Platform != null || v.Traffic.Road != null ||
                             graph.Passages.Any(s=>s.TrafficOwnerId == v.OwnerId) ||
                             world.Profile.Resolve(rail.Definition).Handler != RailwayHandler.Normal ||
                             NormalRailPatterns.Ports[rail.Pattern] is var ports &&

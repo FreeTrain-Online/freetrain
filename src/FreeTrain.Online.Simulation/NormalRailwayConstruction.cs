@@ -130,8 +130,10 @@ public static class NormalRailwayConstruction
                         voxels.Add(p,new(p,id,RailwayVoxelKind.Traffic,components));
                     }
                 }
+                // A road left on this voxel still stands on its piers (ROAD-PIERS).
                 if (removal)
                 {
+                    if (voxels.TryGetValue(p,out var kept) && kept.Traffic?.Road != null) continue;
                     foreach (var pier in RailwaySupports.Teardown(world,p))
                     { removed.Add(pier); voxels.Remove(pier.Position); entities.Remove(pier.OwnerId); }
                 }

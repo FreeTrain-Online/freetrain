@@ -163,3 +163,21 @@ fixes the existing routing-help disclosure.
   control and the save is unchanged, and capture evidence.
 
 [Validation](../tmp/p7-24-validation.json) is kept locally under ignored `tmp/`.
+
+## Road legality adaptations (ROAD-PLATFORM, ROAD-PIERS; owner-approved 22 December 2026)
+
+ExAV `AbstractRoadContributionImpl.canBeBuilt` accepts any `TrafficVoxel` without a
+car (`// TODO: check v.railRoad`) and never elects bridge piers for roads (only
+`SingleRailRoad`/`BridgeRail` call `electBridgeSupport`). Two defects follow, both
+corrected here and commented at the adapted sites.
+
+| ExAV behaviour | Here |
+| --- | --- |
+| A road can be laid across a thin platform or a wide-platform yard, drawing a level crossing on it. A platform can also be built over a road crossing. | `RoadConstruction.Preview` refuses build cells whose Traffic voxel has a `Platform` (`platformOccupied`). Thin and wide platform construction refuse a voxel carrying a road (`incompatiblePlatformRail`). Removal is unchanged. |
+| A road dragged at the anchor's height across a valley floats unsupported (cost only scales with height). | A new road structure above ground elects the default piers exactly as normal rail (`RailwaySupports.Elect`, Pier variant 0), reported as `AddedPiers` in the preview. Piers are `SupportedOwnerId` = the road's Traffic voxel; `MixedWorld` and the web validator accept a road above a pier as well as a rail. |
+| (no counterpart) | If the column below is occupied so no piers are elected, the road is legal only when the voxel directly beneath it is occupied (overpass or carrying structure); otherwise `unsupportedRoad`. |
+
+Teardown: removing a road deletes the Traffic voxel's piers only when the voxel itself
+goes (reported as `pier` losses), and only piers it supports. Normal/girder rail
+removal and the bulldozer likewise keep piers under a voxel that still carries a road;
+a road-only voxel removed by the bulldozer now drops its piers.

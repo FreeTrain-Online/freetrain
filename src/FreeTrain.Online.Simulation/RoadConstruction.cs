@@ -16,7 +16,7 @@ public static class RoadPattern
 
 public sealed record RoadRouteCell(Location Position, RoadComponent? Before, RoadComponent? After, bool ProtectedByTrain,
     long Cost, bool CreatesCrossing);
-public sealed record RoadLoss(string Kind, Location Position, long OwnerId);
+public sealed record RoadLoss(string Kind, Location Position, long OwnerId, long? SupportedOwnerId = null);
 
 public sealed class RoadConstructionPlan
 {
@@ -24,6 +24,7 @@ public sealed class RoadConstructionPlan
     public string? Reason { get; }
     public ImmutableArray<RoadRouteCell> Cells { get; }
     public ImmutableArray<RoadLoss> Losses { get; }
+    public ImmutableArray<RailwayPierPlacement> ElectedPiers { get; }
     public long Cost { get; }
     internal MixedConstructionState Source { get; }
     internal MixedConstructionState? Candidate { get; }
@@ -34,15 +35,17 @@ public sealed class RoadConstructionPlan
         Reason = reason;
         Cells = [];
         Losses = [];
+        ElectedPiers = [];
     }
 
     internal RoadConstructionPlan(MixedConstructionState source, MixedConstructionState candidate,
-        ImmutableArray<RoadRouteCell> cells, ImmutableArray<RoadLoss> losses, long cost)
+        ImmutableArray<RoadRouteCell> cells, ImmutableArray<RoadLoss> losses, ImmutableArray<RailwayPierPlacement> piers, long cost)
     {
         Source = source;
         Candidate = candidate;
         Cells = cells;
         Losses = losses;
+        ElectedPiers = piers;
         Cost = cost;
     }
 }
@@ -118,6 +121,7 @@ public static class RoadConstruction
             var cells = ImmutableArray.CreateBuilder<RoadRouteCell>(route.Count);
             var changes = new List<(Location Position, RailwayVoxel? Before, TrafficComponents After)>();
             var notifications = new List<Location>();
+            var supports = new Dictionary<Location, ImmutableArray<RailwayPierPlacement>>();
             long cost = 0;
             foreach (var p in route)
             {
@@ -145,13 +149,35 @@ public static class RoadConstruction
                 else
                 {
                     if (traffic == null && world.Spatial.At(p).Entity != null) return Reject("obstacle");
+                    // Adaptation (ROAD-PLATFORM, owner-approved 22 Dec 2026): ExAV
+                    // AbstractRoadContributionImpl.canBeBuilt accepts any TrafficVoxel
+                    // without a car and leaves "TODO: check v.railRoad", so a road could
+                    // be laid across a thin platform or wide-platform yard (and drew a
+                    // level crossing on it). Platform voxels now refuse roads.
+                    if (traffic?.Platform != null) return Reject("platformOccupied");
                     if (traffic?.Car != null) return Reject("carOccupied");
                     mask |= attach[p];
-                    if (road == null)
+                    var column = world.Terrain.Space.ToStorage(p);
+                    var ground = world.Terrain.Cell(column.H, column.V).Ground;
+                    if (road == null) cellCost = BuildCellCost(p.Z, ground, world.Terrain.WaterLevel);
+                    // Adaptation (ROAD-PIERS, owner-approved 22 Dec 2026): ExAV roads
+                    // never elect bridge piers (only SingleRailRoad/BridgeRail call
+                    // electBridgeSupport), so a road dragged at the anchor's height
+                    // across a valley floated unsupported. A new road structure above
+                    // ground now elects the same default piers as normal rail. If
+                    // something occupies the column below, the road is legal only when
+                    // the voxel directly beneath it is occupied (an overpass or a
+                    // structure carrying it); otherwise it would float.
+                    if (p.Z > ground && traffic?.Rail == null && road == null)
                     {
-                        var column = world.Terrain.Space.ToStorage(p);
-                        var ground = world.Terrain.Cell(column.H, column.V).Ground;
-                        cellCost = BuildCellCost(p.Z, ground, world.Terrain.WaterLevel);
+                        var piers = world.Profile.Bindings.Where(b => b.Handler == RailwayHandler.Pier && b.Variant == 0).Take(2).ToArray();
+                        if (piers.Length != 1) return Reject("unavailablePierBinding");
+                        var placements = RailwaySupports.Elect(world, p, piers[0], piers[0]);
+                        if (placements.IsEmpty)
+                        {
+                            if (world.Spatial.At(p with { Z = p.Z - 1 }).Status != VoxelStatus.Occupied) return Reject("unsupportedRoad");
+                        }
+                        else supports[p] = placements;
                     }
                 }
 
@@ -172,42 +198,65 @@ public static class RoadConstruction
             var entities = world.Spatial.Entities.ToDictionary(e => e.Id);
             var voxels = world.Voxels.ToDictionary(v => v.Position);
             var losses = ImmutableArray.CreateBuilder<RoadLoss>();
+            var elected = ImmutableArray.CreateBuilder<RailwayPierPlacement>();
             var fenceOwners = world.City!.State.Fences.Select(f => f.HostOwnerId).ToHashSet();
             var nextId = world.Spatial.NextEntityId;
             foreach (var (p, before, after) in changes)
             {
+                long ownerId;
                 if (before == null)
+                {
+                    ownerId = nextId;
+                    nextId = checked(nextId + 1);
+                    entities.Add(ownerId, new(ownerId, 0, world.Profile.TrafficOwner, p, new([new(new(0, 0, 0), true)]), true, false, 0));
+                    voxels.Add(p, new(p, ownerId, RailwayVoxelKind.Traffic, after));
+                }
+                else
+                {
+                    var owner = entities[before.OwnerId];
+                    ownerId = owner.Id;
+                    if (before.Traffic!.Accessory != null && after.Accessory == null)
+                        losses.Add(new("accessory", p, owner.Id));
+                    if (after.Rail == null && after.Road == null && after.Accessory == null)
+                    {
+                        // The native Traffic setter deletes the parent and its
+                        // non-train car when the last structural component goes.
+                        if (after.Car != null) losses.Add(new("roadCar", p, owner.Id));
+                        if (fenceOwners.Contains(owner.Id)) losses.Add(new("fence", p, owner.Id));
+                        entities.Remove(owner.Id);
+                        voxels.Remove(p);
+                        // ExAV TrafficVoxel.remove tears the whole column down; only
+                        // piers this voxel supports go here, so a pier carrying a
+                        // different rail or road in the same column survives.
+                        foreach (var pier in RailwaySupports.Teardown(world, p).Where(v => v.SupportedOwnerId == owner.Id))
+                        {
+                            entities.Remove(pier.OwnerId);
+                            voxels.Remove(pier.Position);
+                            losses.Add(new("pier", pier.Position, pier.OwnerId, pier.SupportedOwnerId));
+                        }
+                        continue;
+                    }
+                    entities[owner.Id] = owner with { Revision = checked(owner.Revision + 1) };
+                    voxels[p] = before with { Traffic = after };
+                }
+                if (!supports.TryGetValue(p, out var placements)) continue;
+                foreach (var placement in placements)
                 {
                     var id = nextId;
                     nextId = checked(nextId + 1);
-                    entities.Add(id, new(id, 0, world.Profile.TrafficOwner, p, new([new(new(0, 0, 0), true)]), true, false, 0));
-                    voxels.Add(p, new(p, id, RailwayVoxelKind.Traffic, after));
-                    continue;
+                    elected.Add(placement);
+                    entities.Add(id, new(id, 0, placement.Definition, placement.Position, new([new(new(0, 0, 0), true)]), true, false, 0));
+                    voxels.Add(placement.Position, new(placement.Position, id, RailwayVoxelKind.Pier,
+                        Definition: placement.Definition, Sprite: placement.Sprite, SupportedOwnerId: ownerId));
                 }
-
-                var owner = entities[before.OwnerId];
-                if (before.Traffic!.Accessory != null && after.Accessory == null)
-                    losses.Add(new("accessory", p, owner.Id));
-                if (after.Rail == null && after.Road == null && after.Accessory == null)
-                {
-                    // The native Traffic setter deletes the parent and its
-                    // non-train car when the last structural component goes.
-                    if (after.Car != null) losses.Add(new("roadCar", p, owner.Id));
-                    if (fenceOwners.Contains(owner.Id)) losses.Add(new("fence", p, owner.Id));
-                    entities.Remove(owner.Id);
-                    voxels.Remove(p);
-                    continue;
-                }
-                entities[owner.Id] = owner with { Revision = checked(owner.Revision + 1) };
-                voxels[p] = before with { Traffic = after };
             }
             if (voxels.Count > NormalRailwayConstruction.MaximumRailwayVoxels) return Reject("railwayCapacityLimit");
 
             var genre = !removal && style!.Style == "railballast" ? AccountGenre.RailService : AccountGenre.RoadService;
-            var candidate = source.Replace(world.Revision, world.Terrain, new(nextId, entities.Values.ToImmutableArray()),
+            var candidate = source.Replace(world.Revision, world.Terrain, new(nextId, entities.Values.OrderBy(e => e.Id).ToImmutableArray()),
                 voxels.Values, world.Slopes, ConstructionBooking.Spend(cost, genre), time,
                 removal ? "roadRemoval" : "roadBuild", roadNotifications: notifications);
-            return new(source, candidate, cells.MoveToImmutable(), losses.ToImmutable(), cost);
+            return new(source, candidate, cells.MoveToImmutable(), losses.ToImmutable(), elected.ToImmutable(), cost);
         }
         catch (InvalidOperationException e) when (e.Message is "unavailableCrossingBinding" or "roadCarCrossing") { return Reject(e.Message); }
         catch (OverflowException) { return Reject("constructionOverflow"); }

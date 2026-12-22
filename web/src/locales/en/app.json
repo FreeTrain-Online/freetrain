@@ -597,6 +597,8 @@
   "confirmRoad": "Confirm road edit",
   "railNodeHelp": "Move the pointer to preview. Shift-click adds a node (up to 10), or removes an existing intermediate node. Click without Shift to place the complete route; click or Shift-click the start to close and build a loop.",
   "roadNodeHelp": "Move the pointer to preview. Shift-click adds a node (up to 10), or removes an existing intermediate node. Each leg runs straight east-west or north-south from the previous node, so the road continues straight or turns 90 degrees at each node. Click without Shift to build the complete road, or click the start to close and build a loop. A road without nodes is previewed first, then confirmed.",
+  "roadPlatform": "A platform occupies part of this route. Roads cannot be laid over platforms.",
+  "roadUnsupported": "This road would float with nothing beneath it. Lay it on the ground, or where a structure directly supports it.",
   "roadReversal": "A road cannot turn back on itself. Continue straight or turn 90 degrees at each node.",
   "railHelp": "Pick A, then B on the map. The start level is detected automatically; enter a level before picking to override it.",
   "railAction": "Track action",

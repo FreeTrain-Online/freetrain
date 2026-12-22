@@ -90,6 +90,8 @@ internal static class ElevatedRailwayConstruction
                 {
                     // Unlike normal removal, only actually removed matching rails
                     // call teardown; occupied and wrong-subtype cells retain piers.
+                    // A road left on this voxel keeps its piers (ROAD-PIERS).
+                    if (voxels.TryGetValue(p,out var kept) && kept.Traffic?.Road != null) continue;
                     foreach (var pier in RailwaySupports.Teardown(world,p))
                     { removed.Add(pier);voxels.Remove(pier.Position);entities.Remove(pier.OwnerId); }
                 }

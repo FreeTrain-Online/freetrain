@@ -164,7 +164,7 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
    if(v.kind!=='slopefiller'){const b=binding(v.definition);if(!b||b.handler!==v.kind||b.variant>=0&&b.variant!==v.sprite)return false;}
    if(v.kind==='pier'){
     const id=v.supportedOwnerId;if(!id||BigInt(id)>=BigInt(m.nextEntityId))return false;
-    if(entities.has(id)&&!owners.get(id)?.some(o=>o.traffic?.rail&&o.position.x===v.position.x&&o.position.y===v.position.y&&o.position.z>v.position.z))return false;
+    if(entities.has(id)&&!owners.get(id)?.some(o=>(o.traffic?.rail||o.traffic?.road)&&o.position.x===v.position.x&&o.position.y===v.position.y&&o.position.z>v.position.z))return false;
    }
    continue;
   }

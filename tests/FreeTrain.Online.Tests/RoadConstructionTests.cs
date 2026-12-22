@@ -279,7 +279,7 @@ public class RoadConstructionTests
     }
 
     [Fact]
-    public void A_real_platform_center_blocks_the_road_but_a_straight_yard_keeps_its_rail_and_crossing()
+    public void Platform_centers_and_yards_refuse_roads_and_a_road_voxel_refuses_a_platform()
     {
         var seed = LandTradingTests.Empty();
         var p = Start with { X = 15 };
@@ -287,21 +287,100 @@ public class RoadConstructionTests
         var platform = WidePlatformConstruction.Preview(seed.World, p, Heading.South, 2, false);
         Assert.True(platform.Legal, platform.Reason);
         var wide = WidePlatformConstruction.Commit(seed, platform);
-        Assert.Equal("obstacle", Build(wide.Construction, Start.Move(Heading.West), end).Reason);
+        var center = StationGraph.CenterLocation(platform.Platform!, 0);
+        Assert.Equal("obstacle", Build(wide.Construction, center.Move(Heading.North), center).Reason);
+        Assert.Equal("platformOccupied", Build(wide.Construction, Start, end).Reason);
 
+        // ExAV lays the road over a thin platform and draws a level crossing on
+        // it; a platform voxel now refuses roads and keeps its rail untouched.
         var thin = ThinPlatformConstruction.Preview(seed.World, p, Heading.South, 2, true);
         Assert.True(thin.Legal, thin.Reason);
         var yard = ThinPlatformConstruction.Commit(seed, thin).Construction;
-        var build = Build(yard, Start, end);
-        Assert.True(build.Cells.Single(c => c.Position == p).CreatesCrossing);
-        var crossing = RoadConstruction.Apply(yard, build);
-        var before = yard.World.At(p)!;
-        Assert.Equal(before.OwnerId, crossing.World.At(p)!.OwnerId);
-        Assert.Equal(before.Traffic!.Platform, crossing.World.At(p)!.Traffic!.Platform);
-        var railRemoval = NormalRailwayConstruction.PreviewRemoval(crossing.World, p, p.Move(Heading.South));
-        Assert.Equal("platformDependency", railRemoval.Reason);
-        var removeRoad = RoadConstruction.Apply(crossing, Remove(crossing, Start, end));
-        Assert.Equal(before, removeRoad.World.At(p));
+        var refused = Build(yard, Start, end);
+        Assert.Equal("platformOccupied", refused.Reason);
+        Assert.Throws<InvalidOperationException>(() => RoadConstruction.Apply(yard, refused));
+        // Removal over a platform voxel that holds no road stays a no-op.
+        Assert.True(Remove(yard, Start, end).Legal);
+
+        // The reverse order: a road crossing blocks a platform on its voxel.
+        var empty = LandTradingTests.Empty();
+        var road = RoadConstruction.Apply(empty.Construction, Build(empty.Construction, Start, end));
+        var rail = BuildRail(road, p.Move(Heading.North), p.Move(Heading.South));
+        Assert.NotNull(rail.World.At(p)!.Traffic!.Accessory);
+        var covered = ThinPlatformConstruction.Preview(rail.World, p, Heading.South, 1, false);
+        Assert.False(covered.Legal);
+        Assert.Equal("incompatiblePlatformRail", covered.Reason);
+    }
+
+    [Fact]
+    public void Elevated_roads_elect_piers_like_normal_rail_and_removal_takes_them_down()
+    {
+        var empty = LandTradingTests.Empty();
+        var start = Start with { Z = 5 };
+        var finish = start with { X = 16 };
+        var plan = Build(empty.Construction, start, finish);
+        Assert.True(plan.Legal, plan.Reason);
+        // Ground is 2, so each of the three cells gets piers at z=2..4.
+        Assert.Equal(9, plan.ElectedPiers.Length);
+        var built = RoadConstruction.Apply(empty.Construction, plan);
+        foreach (var cell in plan.Cells)
+        {
+            var road = built.World.At(cell.Position)!;
+            for (var z = 2; z < 5; z++)
+            {
+                var pier = built.World.At(cell.Position with { Z = z })!;
+                Assert.Equal(RailwayVoxelKind.Pier, pier.Kind);
+                Assert.Equal(road.OwnerId, pier.SupportedOwnerId);
+            }
+        }
+        // Piers cost nothing of their own; the existing height multiplier prices the route.
+        Assert.Equal(plan.Cells.Sum(c => c.Cost), plan.Cost);
+
+        var removal = Remove(built, start, finish);
+        Assert.Equal(9, removal.Losses.Count(l => l.Kind == "pier"));
+        var gone = RoadConstruction.Apply(built, removal);
+        Assert.Empty(gone.World.Voxels);
+        Assert.Equal(empty.World.Spatial.Entities.Length, gone.World.Spatial.Entities.Length);
+
+        // Roads on the ground need none.
+        Assert.Empty(Build(empty.Construction, Start, finish with { Z = Start.Z }).ElectedPiers);
+    }
+
+    [Fact]
+    public void A_road_over_an_obstructed_column_needs_a_structure_directly_beneath_it()
+    {
+        var empty = LandTradingTests.Empty();
+        var lower = RoadConstruction.Apply(empty.Construction, Build(empty.Construction, Start, Start with { X = 16 }));
+        var floating = Build(lower, Start with { Z = 4 }, Start with { Z = 4, X = 16 });
+        Assert.Equal("unsupportedRoad", floating.Reason);
+        Assert.Throws<InvalidOperationException>(() => RoadConstruction.Apply(lower, floating));
+
+        var overpass = Build(lower, Start with { Z = 3 }, Start with { Z = 3, X = 16 });
+        Assert.True(overpass.Legal, overpass.Reason);
+        Assert.Empty(overpass.ElectedPiers);
+    }
+
+    [Fact]
+    public void Rail_removal_leaves_a_shared_road_standing_on_its_piers_until_the_road_goes()
+    {
+        var empty = LandTradingTests.Empty();
+        var north = new Location(15, 11, 5);
+        var south = north with { Y = 13 };
+        var rail = GirderRailwayConstruction.Apply(empty.Construction, GirderRailwayConstruction.Preview(empty.World, north, south), Now);
+        var piers = rail.World.Voxels.Where(v => v.Kind == RailwayVoxelKind.Pier).Select(v => v.Position).ToArray();
+        Assert.NotEmpty(piers);
+        var middle = north with { Y = 12 };
+        var both = RoadConstruction.Apply(rail, Build(rail, middle with { X = 14 }, middle with { X = 16 }));
+        // The shared middle voxel keeps the girder's piers; only the road's two end cells add columns (3 piers each).
+        Assert.Equal(piers.Length + 6, both.World.Voxels.Count(v => v.Kind == RailwayVoxelKind.Pier));
+
+        var railGone = GirderRailwayConstruction.Apply(both, GirderRailwayConstruction.Preview(both.World, north, south, removal: true), Now);
+        Assert.Null(railGone.World.At(middle)!.Traffic!.Rail);
+        Assert.NotNull(railGone.World.At(middle)!.Traffic!.Road);
+        Assert.All(piers.Where(q => q.X == middle.X && q.Y == middle.Y),
+            q => Assert.Equal(RailwayVoxelKind.Pier, railGone.World.At(q)!.Kind));
+        var roadGone = RoadConstruction.Apply(railGone, Remove(railGone, middle with { X = 14 }, middle with { X = 16 }));
+        Assert.DoesNotContain(roadGone.World.Voxels, v => v.Kind == RailwayVoxelKind.Pier && v.Position.X == middle.X && v.Position.Y == middle.Y);
     }
 
     [Theory]
@@ -321,7 +400,7 @@ public class RoadConstructionTests
         terrain.Apply(raise);
         source = MixedTerrain.Replace(source, terrain.Finish(), Now);
         Assert.Equal(ConductivityVector(fixtures, water == 0 ? "rho-2" : "rho-3"), Rho(source, p));
-        var roadStart = Start with { Z = 4 };
+        var roadStart = Start with { Z = 3 }; // rests on the raised terrain; z=4 would float (ROAD-PIERS)
         var to = roadStart with { X = 16 };
         var built = RoadConstruction.Apply(source, Build(source, roadStart, to));
         Assert.Equal(expected, Rho(built, p));
@@ -369,16 +448,16 @@ public class RoadConstructionTests
         var to = p.Move(Heading.East);
         var lower = RoadConstruction.Apply(empty, Build(empty, Start, to));
         Assert.Equal(ConductivityVector(fixtures, "rho-4"), Rho(lower, p));
-        var girderFrom = new Location(p.X, p.Y - 1, 4);
+        var girderFrom = new Location(p.X, p.Y - 1, 3);
         var girderTo = girderFrom with { Y = p.Y + 1 };
         var rail = GirderRailwayConstruction.Apply(lower, GirderRailwayConstruction.Preview(lower.World, girderFrom, girderTo), Now);
         Assert.Equal(ConductivityVector(fixtures, "rho-7"), Rho(rail, p));
-        var upperFrom = Start with { Z = 4 };
-        var upperTo = to with { Z = 4 };
+        var upperFrom = Start with { Z = 3 };
+        var upperTo = to with { Z = 3 };
         var upper = RoadConstruction.Apply(rail, Build(rail, upperFrom, upperTo, Profile.City!.Roads[1].Reference));
         Assert.Equal(ConductivityVector(fixtures, "rho-8"), Rho(upper, p));
         var roadDetached = RoadConstruction.Apply(upper, Remove(upper, upperFrom, upperTo));
-        Assert.Null(roadDetached.World.At(p with { Z = 4 })!.Traffic!.Road);
+        Assert.Null(roadDetached.World.At(p with { Z = 3 })!.Traffic!.Road);
         Assert.Equal(ConductivityVector(fixtures, "rho-7"), CityHeat.Conductivity(roadDetached.World, p));
         Assert.Equal(ConductivityVector(fixtures, "rho-8"), Rho(roadDetached, p)); // retained Traffic did not notify
         var railRemoved = GirderRailwayConstruction.Apply(roadDetached,

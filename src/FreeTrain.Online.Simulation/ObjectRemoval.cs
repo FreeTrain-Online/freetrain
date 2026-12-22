@@ -115,7 +115,8 @@ public static class ObjectRemoval
         // Tunnel restoration requires its dedicated terrain-backup handler.
         if (voxel.Traffic?.Rail?.TerrainBackup != null) return (null,objectKind,"operationUnavailable");
         var removed = new HashSet<long> {voxel.OwnerId};
-        if (voxel.Traffic?.Rail != null)
+        // The whole Traffic voxel goes, so a road-only voxel also drops its piers.
+        if (voxel.Traffic?.Rail != null || voxel.Traffic?.Road != null)
             foreach (var pier in RailwaySupports.Teardown(world,p)) removed.Add(pier.OwnerId);
         return (world.Replace(world.Revision,world.Terrain,
             new(world.Spatial.NextEntityId,world.Spatial.Entities.Where(e=>!removed.Contains(e.Id)).ToImmutableArray()),

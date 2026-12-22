@@ -192,7 +192,8 @@ public sealed partial class SessionHost
             return new(query, plan.Legal, plan.Reason, plan.Cost, false,
                 plan.Cells.Select(c => new RailwayRouteCellRead(P(c.Position), null, null, c.ProtectedByTrain,
                     R(c.Before), R(c.After), c.Cost, c.CreatesCrossing)).ToArray(),
-                [], plan.Losses.Select(l => new RailwayLossRead(l.Kind, P(l.Position), l.OwnerId, null)).ToArray());
+                plan.ElectedPiers.Select(v => P(v.Position)).ToArray(),
+                plan.Losses.Select(l => new RailwayLossRead(l.Kind, P(l.Position), l.OwnerId, l.SupportedOwnerId)).ToArray());
         }
         catch (Exception e) when (e is ArgumentException or OverflowException or InvalidDataException)
         {
