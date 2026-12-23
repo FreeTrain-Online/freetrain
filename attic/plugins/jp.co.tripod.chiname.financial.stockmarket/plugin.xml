@@ -2,7 +2,7 @@
 <plug-in>
 	<title>Stock Market Module</title>
 	<author>C477</author>
-	<homepage>http://www.rocket.ne.jp/~nao/</homepage>
+	<homepage>https://www7b.biglobe.ne.jp/~nao8140/freetrain/</homepage>
 	<contribution type="dockingContent" id="{25FBD928-C82D-4EB3-C477-D08AC8A5504F}">
 		<name>StockPorfolio</name>
 		<menu name="Stock Portfolio" location="view" />

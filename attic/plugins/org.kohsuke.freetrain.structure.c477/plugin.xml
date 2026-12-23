@@ -70,7 +70,7 @@
 
 <plug-in>	
 	<title>Structure Set</title>
-	<homepage>http://www.rocket.ne.jp/~nao/</homepage>
+	<homepage>https://www7b.biglobe.ne.jp/~nao8140/freetrain/</homepage>
 	<author>C477</author>
 	<depend on="org.kohsuke.freetrain.structure.osakaCastle"/>	
 	

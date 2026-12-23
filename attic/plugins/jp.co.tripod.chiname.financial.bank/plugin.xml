@@ -2,7 +2,7 @@
 <plug-in>
 	<title>Banking Module</title>
 	<author>C477</author>
-	<homepage>http://www.rocket.ne.jp/~nao/</homepage>
+	<homepage>https://www7b.biglobe.ne.jp/~nao8140/freetrain/</homepage>
 	<contribution type="dockingContent" id="{8254AA45-A93B-4989-C477-3D3BD31F7A8D}">
 		<name>Bankbook</name>
 		<menu name="Bankbook" location="view" />
