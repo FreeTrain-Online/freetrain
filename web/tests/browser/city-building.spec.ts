@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed,chooseCatalogNode,expectCatalogNode,catalogNode,setHeightCut} from './browser-helpers.ts';
+import {canonicalState as state,ready,closePanel,openPanel,exposeMapPoint,setGameSpeed,chooseCatalogNode,expectCatalogNode,catalogNode,setHeightCut,stepClock,expectCompletedCity} from './browser-helpers.ts';
 const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const house='{27D6D0C0-2B1A-4494-9257-14C208168075}';
 const stations=bundledProfilesData().stationProfile;
@@ -78,7 +78,7 @@ for(const ja of [false,true])test(`P7-09 playable populated building ${ja?'JA na
   const saved=await bytes(page),s=await state(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+s.worldEpoch,{data:saved})).ok()).toBe(true);await ready(page,locale);await assertExact(await bytes(page),saved,"await bytes(page)");
   // The reopened world (with its stock market, P8-14) must reach the page before picking.
   await expect.poll(()=>owner.latest()?.worldEpoch).toBe(String(BigInt(s.worldEpoch)+1n));
-  await pickHouse(page,ja);await expect(page.getByTestId('city-progress')).toHaveText(t.cityComplete);
+  await pickHouse(page,ja);await expectCompletedCity(page,t);
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-building-${locale}-inspector.png`});
   await page.getByRole('button',{name:t.cityRemove,exact:true}).click();const remove=page.getByRole('button',{name:t.confirmRemoval,exact:true});await expect(remove).toBeEnabled();await expect(page.getByTestId('city-remove-cost')).toBeInViewport();await expect(page.getByTestId('city-remove-cost')).toContainText('500,000');await assertExact(await bytes(page),saved,"await bytes(page)");await remove.click();
   await expect.poll(async()=>(await state(peer)).mixed.city.structures.length).toBe(0);await assertExact((await state(page)).mixed.stationGraph.listeners,[],"(await state(page)).mixed.stationGraph.listeners");
@@ -103,7 +103,7 @@ test('P7-09 Observer, clock advancement, late response and locale fences preserv
   await quote(page,t);const baseline=await bytes(page);
   expect((await observedSession.command({type:'command',requestId:'observer-city',expectedWorldEpoch:query.expectedWorldEpoch,payload:{kind:'editFixedCity',query,expectedCost:'11000000'}})).code).toBe('notAuthorized');await assertExact(await bytes(page),baseline,"await bytes(page)");
   const tick=BigInt((await state(page)).tick);
-  await page.getByRole('button',{name:t.step,exact:false}).click();
+  await stepClock(page);
   await expect.poll(async()=>BigInt((await state(page)).tick)).toBe(tick+1n);
   await expect(page.getByRole('button',{name:t.cityConfirm,exact:true})).toBeEnabled();
   const afterStep=await bytes(page);await page.unroute('**/api/city/fixed/preview?*');
@@ -152,7 +152,7 @@ for(const ja of [false,true])test(`P7-10 variable height ${ja?'JA narrow touch':
   await closePanel(page);await setHeightCut(page,2);
   const pixel=await exposeMapPoint(page,await point(page,{x:16*(14-11+12)+16,y:8*(12-(14-11))-32+8}));
   const rgba=await page.locator('canvas').evaluate((el,p)=>{const r=el.getBoundingClientRect();return [...(el as HTMLCanvasElement).getContext('2d')!.getImageData(Math.floor((p.x-r.x)*(el as HTMLCanvasElement).width/r.width),Math.floor((p.y-r.y)*(el as HTMLCanvasElement).height/r.height),1,1).data];},pixel);expect(rgba).toEqual([128,128,128,255]);
-  if(ja)await page.touchscreen.tap(pixel.x,pixel.y);else await page.mouse.click(pixel.x,pixel.y);await expect(page.getByTestId('city-progress')).toHaveText(t.cityComplete);
+  if(ja)await page.touchscreen.tap(pixel.x,pixel.y);else await page.mouse.click(pixel.x,pixel.y);await expectCompletedCity(page,t);
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-variable-${locale}-cut-inspector.png`});
   await page.getByRole('button',{name:t.cityRemove,exact:true}).click();await page.getByRole('button',{name:t.confirmRemoval,exact:true}).click();await expect.poll(async()=>(await state(peer)).mixed.city.structures.length).toBe(0);await assertExact((await state(page)).mixed.stationGraph.listeners,[],"(await state(page)).mixed.stationGraph.listeners");
   await page.getByRole('button',{name:t.cityTask,exact:true}).click();await page.getByRole('button',{name:t.closeCatalog,exact:true}).click();await page.getByLabel(t.cityHeight,{exact:true}).fill('8');await quote(page,t);await confirm.click();
@@ -198,7 +198,7 @@ for(const ja of [false,true])test(`P7-11 half-building ${ja?'JA narrow touch':'E
   const pixel=await exposeMapPoint(page,await point(page,{x:16*(14-11+12)+16,y:8*(12-(14-11))-32+8}));
   const rgba=await page.locator('canvas').evaluate((el,p)=>{const r=el.getBoundingClientRect();return [...(el as HTMLCanvasElement).getContext('2d')!.getImageData(Math.floor((p.x-r.x)*(el as HTMLCanvasElement).width/r.width),Math.floor((p.y-r.y)*(el as HTMLCanvasElement).height/r.height),1,1).data];},pixel);expect(rgba).toEqual([146,94,42,255]);
   if(ja)await page.touchscreen.tap(pixel.x,pixel.y);else await page.mouse.click(pixel.x,pixel.y);
-  await expect(page.getByTestId('city-halves')).toContainText(t.cityHalfBack);await expect(page.getByTestId('city-progress')).toHaveText(t.cityComplete);
+  await expect(page.getByTestId('city-halves')).toContainText(t.cityHalfBack);await expectCompletedCity(page,t);
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/half-city-${locale}-cut-inspector.png`});
   await page.getByRole('button',{name:t.cityRemove,exact:true}).click();await page.getByRole('button',{name:t.confirmRemoval,exact:true}).click();await expect.poll(async()=>(await state(peer)).mixed.city.structures.length).toBe(0);
   expect(errors).toEqual([]);
@@ -320,7 +320,7 @@ for(const ja of [false,true])test(`P7-13 live city population ${ja?'JA narrow to
   const before=await state(page),listener=before.mixed.stationGraph.listeners[0],stationId=before.mixed.stationGraph.buildings[0].id;
   expect(listener.provider.input).toBe('city-variable');expect(listener.stations).toEqual([stationId]);expect(listener.provider.landValue).toBe(0);
   await openPanel(page,'stations',locale);await page.getByLabel(t.stationSelect,{exact:true}).selectOption(stationId);await expect(page.getByTestId('station-demand')).toHaveText('10');await closePanel(page);
-  const baseline=await bytes(page),tick=BigInt(before.tick);if(ja)await page.locator('.command-bar .game-launcher').click();await page.getByRole('button',{name:t.step,exact:false}).filter({visible:true}).click();if(ja)await page.keyboard.press('Escape');
+  const baseline=await bytes(page),tick=BigInt(before.tick);await stepClock(page);
   await expect.poll(async()=>BigInt((await state(peer)).tick)).toBe(tick+1n);
   const after=await state(page);expect(after.mixed.stationGraph.listeners[0].provider.landValue).toBe(30);await assertExact(after.mixed.stationGraph.listeners[0].stations,listener.stations,"after.mixed.stationGraph.listeners[0].stations");
   await assertExact(after.mixed.stationGraph.listenerMemberships,before.mixed.stationGraph.listenerMemberships,"after.mixed.stationGraph.listenerMemberships");
@@ -330,7 +330,7 @@ for(const ja of [false,true])test(`P7-13 live city population ${ja?'JA narrow to
   await closePanel(page);await setHeightCut(page,2);
   const pixel=await exposeMapPoint(page,await point(page,{x:16*(14-15+12)+16,y:8*(12-(14-15))-32+8}));
   if(ja)await page.touchscreen.tap(pixel.x,pixel.y);else await page.mouse.click(pixel.x,pixel.y);
-  await expect(page.getByTestId('city-residents')).toHaveText('600');await expect(page.getByTestId('city-outgoing')).toHaveText('480');await expect(page.getByTestId('city-incoming')).toHaveText('60');await expect(page.getByTestId('city-land-value')).toHaveText('30');
+  await expect(page.getByTestId('city-residents')).toHaveText('600');await expect(page.getByTestId('city-outgoing')).toHaveText('480');await expect(page.getByTestId('city-incoming')).toHaveText('60');await expect(page.getByTestId('city-land-value')).toHaveText('30');await expect(page.getByTestId('city-height')).toHaveText('5');
   await page.screenshot({path:`${process.env.FREETRAIN_ONLINE_BROWSER_EVIDENCE}/city-population-${locale}.png`});await assertExact(await bytes(page),saved,"await bytes(page)");
   await page.getByRole('button',{name:t.cityRemove,exact:true}).click();await page.getByRole('button',{name:t.confirmRemoval,exact:true}).click();
   await expect.poll(async()=>(await state(peer)).mixed.city.producers.length).toBe(0);await assertExact((await state(page)).mixed.stationGraph.listeners,[],"(await state(page)).mixed.stationGraph.listeners");

@@ -457,7 +457,7 @@
       ],
       "keys": [
         "stationDemand",
-        "citySupplyHelp"
+        "stationSupplyHelp"
       ],
       "source": "P0 action glossary",
       "decision": "需要 = demand."
@@ -8158,7 +8158,7 @@
     },
     {
       "path": "web/src/locales/glossary.json",
-      "sha256": "cded1700dab142d55b0988ba05b0cdc09c899931d2b3543be3e8e17c1d1e6f80"
+      "sha256": "4328edecaf492fc2921bd78262f2bc6cd18aa8a85fd3e48a071be3ccce3593a5"
     }
   ]
 }

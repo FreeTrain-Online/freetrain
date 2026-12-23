@@ -3,7 +3,8 @@ import { assertExact } from './assertions.ts';
 import {renderingHarness} from './rendering-harnesses.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {test,expect} from './fixtures.ts';
-import {ready,openPanel,closePanel,setHeightCut,canonicalState,stepClock} from './browser-helpers.ts';
+import {ready,openPanel,closePanel,setHeightCut,canonicalState,stepClock,expectCompletedCity} from './browser-helpers.ts';
+const texts=['en','ja'].map(l=>JSON.parse(readFileSync(`src/locales/${l}/app.json`,'utf8')));
 const catalog=bundledCatalog();
 async function harness(page:any){
  const code=renderingHarness('city');
@@ -57,10 +58,11 @@ test('real site completion renders canonical owners in EN and JA narrow DPR2 and
 
   }
   await pick(page,site,'en',false);await pick(peer,site,'ja',false);
+  for(const [i,p] of [page,peer].entries())await expect(p.getByTestId('city-progress')).toContainText(texts[i].cityProgress+': ');
   await stepClock(page);
   await expect.poll(async()=>(await canonicalState(page)).mixed.city.structures[0].construction.length).toBe(0);
   const after=await canonicalState(page),b=after.mixed.city.structures[0];expect(b.id).not.toBe(site.id);
-  for(const p of [page,peer]){await expect(p.getByTestId('city-progress')).toHaveText(p===page?'Completed':'完成');await expect(p.getByTestId('selected-object')).toContainText(' · '+b.id);await closePanel(p);}
+  for(const p of [page,peer]){await expect(p.getByTestId('selected-object')).toContainText(' · '+b.id);await expectCompletedCity(p,texts[p===page?0:1]);await closePanel(p);}
   for(const p of [page,peer]){await expect(p.locator('canvas')).toHaveAttribute('data-render-revision',after.revision);await expect(p.locator('canvas')).toHaveAttribute('data-presentation','ready');}
   const bytes=await(await page.request.get('/api/saves/download')).body();await pick(page,b);await pick(peer,b,'ja');
   const canvas=page.locator('canvas'),camera=await canvas.getAttribute('data-camera');

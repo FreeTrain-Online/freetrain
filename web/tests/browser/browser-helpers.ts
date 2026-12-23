@@ -356,6 +356,13 @@ export async function stepClock(page: Page) {
   await canvas.focus();
   await canvas.press('n');
 }
+/** Wait for the inspector to show a completed city building: a name without the construction-site prefix and no progress line. */
+export async function expectCompletedCity(page: Page, text: { cityConstructionSite: string }) {
+  const name = page.getByTestId('city-building-name');
+  await expect(name).toBeVisible();
+  await expect(name).not.toContainText(text.cityConstructionSite);
+  await expect(page.getByTestId('city-progress')).toHaveCount(0);
+}
 export async function chooseClock(page: Page, source: string, tap = false) {
   const launcher = page.locator('.command-bar .game-speed');
   if (!await page.locator('#game-menu.clock-menu').isVisible()) await (tap ? launcher.tap() : launcher.click());

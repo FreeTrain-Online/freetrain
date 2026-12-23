@@ -1,7 +1,7 @@
 import { bundledCatalog } from '../helpers/prepared-content.ts';
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from './fixtures.ts';
-import {canonicalState as state,closePanel,exposeMapPoint,liveMixed,openPanel,ready,savedMixed,setGameSpeed} from './browser-helpers.ts';
+import {canonicalState as state,closePanel,exposeMapPoint,liveMixed,openPanel,ready,savedMixed,setGameSpeed,expectCompletedCity,stepClock} from './browser-helpers.ts';
 import {assertExact} from './assertions.ts';
 import {browserFixture} from './generated-fixtures.ts';
 import {panMapBy,projectMapPoint,renderedCamera,renderedTool} from './map-picking.ts';
@@ -63,7 +63,7 @@ test('P7-29 EN owner and JA narrow touch observer watch seeded development build
   await closePanel(page);
 
   // 04:00: the hourly development step accepts its fit and starts the site.
-  await sessions.minute(owner,()=>page.locator('.transport .step').click(),'development build minute');
+  await sessions.minute(owner,()=>stepClock(page),'development build minute');
   await assertExact((await state(page)).mixed,liveMixed(site.mixed),'site minute matches the seeded trace');
   const building=site.mixed.city.structures.find((s:any)=>s.id===m.siteId);
   expect(building).toMatchObject({caller:'automated',owned:false,location:m.location});
@@ -93,8 +93,7 @@ test('P7-29 EN owner and JA narrow touch observer watch seeded development build
   expect(finished.construction).toEqual([]);
   expect(completed.mixed.stationGraph.listeners.find((l:any)=>l.providerId===m.completedId).stations).toContain(m.station);
   await pickCity(page,finished,en,false);
-  await expect(page.getByTestId('city-building-name')).not.toContainText('Construction site');
-  await expect(page.getByTestId('city-progress')).toHaveText(en.cityComplete);
+  await expectCompletedCity(page,en);
   await expect(page.getByTestId('city-ownership')).toHaveText(en.cityUnowned);
   await expect(page.getByTestId('city-residents')).toBeVisible();
   await page.screenshot({path:evidence('mixed-city-en-completed')});
