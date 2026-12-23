@@ -72,18 +72,22 @@ Local browsers join automatically and share the same world.
 For active development with hot module reload and developer coordinate aids,
 run the Debug server and Vite dev server in separate terminals:
 
-    dotnet run --project src/FreeTrain.Online.Server
+    FreeTrainOnline__DevScenarios__Enabled=true dotnet run --project src/FreeTrain.Online.Server
 
     deno task --cwd web dev
+
+The `FreeTrainOnline__DevScenarios__Enabled` flag enables the *Developer test city*
+option in the world creation dialog, which generates a small, medium or large city with a rail network, a few trains, and random city buildings. It is useful for testing and debugging, but not intended for normal gameplay.
 
 Open the Vite loopback URL printed in the second terminal. Debug builds run
 noticeably slower on large maps with many trains.
 
 ## Getting started
 
-Once the client is open you join a shared world: pan and zoom the map,
-then pick a tool from the left panel to lay track, build stations, buy
-trains and shape the terrain.
+Once the client is open you join a shared world: in developent mode, simply click *Connect* without entering an access key to join the local server.
+
+Pan and zoom the map, then pick a tool from the left panel to lay track,
+build stations and city buildings, buy trains and shape the terrain.
 
 To learn how to play, read the
 [player manual](https://freetrain-online.github.io/freetrain/), available in

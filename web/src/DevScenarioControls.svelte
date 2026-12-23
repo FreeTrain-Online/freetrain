@@ -11,7 +11,8 @@
   let size = $state('small'), seed = $state<number | undefined>(), complete = $state(true);
   let job = $state<DevScenarioJob>(), feedback = $state<DevScenarioFeedback>('idle'), confirmation = $state(false), requesting = $state(false);
   const active = $derived(Boolean(job && activeJob(job)));
-  const sizeKeys: Record<string, 'devScenarioSmall' | 'devScenarioMedium'> = { small: 'devScenarioSmall', medium: 'devScenarioMedium' };
+  const sizeKeys: Record<string, 'devScenarioSmall' | 'devScenarioMedium' | 'devScenarioLarge'> =
+    { small: 'devScenarioSmall', medium: 'devScenarioMedium', large: 'devScenarioLarge' };
   const sizeLabel = (id: string | null) => id && sizeKeys[id] ? text[sizeKeys[id]] : id ?? '';
   const valid = $derived(Boolean(offer?.sizes.includes(size)) && Number.isInteger(seed) && seed! >= -2147483648 && seed! <= 2147483647);
   const message = $derived(feedback === 'idle' ? '' : feedback === 'devScenarioBuilding'

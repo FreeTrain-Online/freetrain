@@ -12,7 +12,7 @@ using static global::NetworkTests;
 
 namespace FreeTrain.Online.Tests;
 
-// Developer scenarios: the P7-32 capacity cities offered for hands-on testing,
+// Developer scenarios: the DevCityScene worlds offered for hands-on testing,
 // served only when FreeTrainOnline:DevScenarios:Enabled is set, started only by
 // an Owner, cached by build identity and loaded through the save path.
 public sealed class DevScenarioTests : IDisposable
@@ -48,7 +48,7 @@ public sealed class DevScenarioTests : IDisposable
     static async Task<JsonElement> Finished(HttpClient http) => await Until(http, "completed", "failed", "cancelled");
     static async Task<MixedSessionState> Downloaded(Harness server) =>
         SaveCodec.ReadWorld(await server.Http.GetByteArrayAsync("/api/saves/download"), TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!;
-    // Census of the parts the small scene budgets (doc/web-parity-city-capacity.md).
+    // Census of the small world: 6 stations, 8 trains and 200 structures.
     static (int Stations, int Trains, int Structures, int Sites) Census(MixedSessionState s) =>
         (s.World.Stations!.Buildings.Length, s.Fleet!.Trains.Length, s.World.City!.State.Structures.Length,
          s.World.City.State.Structures.Count(x => !x.Construction.IsEmpty));
@@ -71,12 +71,12 @@ public sealed class DevScenarioTests : IDisposable
         using var viewer = new HttpClient(new HttpClientHandler { CookieContainer = new() }) { BaseAddress = server.Http.BaseAddress };
         Assert.Equal(HttpStatusCode.NoContent, (await viewer.PostAsJsonAsync("/api/access", new { secret = "viewer-key" })).StatusCode);
         var offer = await viewer.GetFromJsonAsync<JsonElement>("/api/dev/scenarios");
-        Assert.Equal(["small", "medium"], offer.GetProperty("sizes").EnumerateArray().Select(s => s.GetString()));
+        Assert.Equal(["small", "medium", "large"], offer.GetProperty("sizes").EnumerateArray().Select(s => s.GetString()));
         Assert.Equal(3, offer.GetProperty("defaultSeed").GetInt32());
         Assert.Equal("idle", offer.GetProperty("job").GetProperty("state").GetString());
         Assert.Equal(HttpStatusCode.Forbidden, (await viewer.PostAsync($"/api/dev/scenarios/build?size=small&expectedWorldEpoch={epoch}", null)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await viewer.PostAsync("/api/dev/scenarios/cancel", null)).StatusCode);
-        foreach (var query in new[] { $"size=large&expectedWorldEpoch={epoch}", "size=small", $"size=small&seed=x&expectedWorldEpoch={epoch}",
+        foreach (var query in new[] { $"size=extent&expectedWorldEpoch={epoch}", "size=small", $"size=small&seed=x&expectedWorldEpoch={epoch}",
                      $"size=small&complete=maybe&expectedWorldEpoch={epoch}" })
             Assert.Equal(HttpStatusCode.BadRequest, (await server.Http.PostAsync("/api/dev/scenarios/build?" + query, null)).StatusCode);
         var stale = await server.Http.PostAsync($"/api/dev/scenarios/build?size=small&expectedWorldEpoch={epoch + 1}", null);
@@ -109,7 +109,7 @@ public sealed class DevScenarioTests : IDisposable
         Assert.Equal(("completed", false, 1.0), (job.GetProperty("state").GetString(), job.GetProperty("cached").GetBoolean(), job.GetProperty("progress").GetDouble()));
         var loaded = (await server.Bootstrap()).WorldEpoch;
         Assert.True(loaded > epoch);
-        Assert.Equal((8, 8, 200, 0), Census(await Downloaded(server)));
+        Assert.Equal((6, 8, 200, 0), Census(await Downloaded(server)));
         Assert.Single(Directory.GetFiles(cacheDirectory, "small-3-complete-*.json"));
 
         // The same request again is served from the cache.
@@ -117,7 +117,7 @@ public sealed class DevScenarioTests : IDisposable
         job = await Finished(server.Http);
         Assert.Equal(("completed", true), (job.GetProperty("state").GetString(), job.GetProperty("cached").GetBoolean()));
         Assert.True((await server.Bootstrap()).WorldEpoch > loaded);
-        Assert.Equal((8, 8, 200, 0), Census(await Downloaded(server)));
+        Assert.Equal((6, 8, 200, 0), Census(await Downloaded(server)));
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public sealed class DevScenarioTests : IDisposable
         Assert.Equal(("completed", false), (job.GetProperty("state").GetString(), job.GetProperty("complete").GetBoolean()));
         var world = await Downloaded(server);
         var (stations, trains, structures, sites) = Census(world);
-        Assert.Equal((8, 8, 200), (stations, trains, structures));
+        Assert.Equal((6, 8, 200), (stations, trains, structures));
         Assert.True(sites > 0);
         Assert.Equal(CapacityCityScene.BuildMinute, world.Clock.Time.AbsoluteMinute);
         Assert.Single(Directory.GetFiles(cacheDirectory, "small-3-unfinished-*.json"));
@@ -171,13 +171,13 @@ public sealed class DevScenarioTests : IDisposable
     [Fact]
     public async Task Startup_scenario_is_the_accepted_small_city_and_is_validated()
     {
-        Assert.Throws<InvalidOperationException>(() => new NetworkSession(new(), startupWorld: new() { Scenario = "large" }));
+        Assert.Throws<InvalidOperationException>(() => new NetworkSession(new(), startupWorld: new() { Scenario = "extent" }));
         var session = new NetworkSession(new(), startupWorld: new() { Scenario = "small" });
         var capture = session.CaptureSave(); session.Tick(DateTimeOffset.UtcNow);
         var bytes = await capture;
-        Assert.Equal((8, 8, 200, 0), Census(SaveCodec.ReadWorld(bytes, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!));
-        // The same world CityCapacityTests pins at the accepted minute.
-        Assert.Equal("b75e1b8d3070cbcec0351753c86d845c2a3b4022d6c568c4e4a2517caa43b8ae", Convert.ToHexStringLower(SHA256.HashData(bytes)));
+        Assert.Equal((6, 8, 200, 0), Census(SaveCodec.ReadWorld(bytes, TerrainProfiles.Resolve, RailwayProfiles.Resolve).Mixed!));
+        // The accepted small world itself, built again.
+        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(SaveCodec.Write(DevScenarios.Build("small")))), Convert.ToHexStringLower(SHA256.HashData(bytes)));
     }
 
     [Fact]

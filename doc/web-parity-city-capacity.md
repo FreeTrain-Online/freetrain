@@ -20,8 +20,11 @@ inadmissible under protocol 13. Browser not measured.**
 builds every item through its production preview/commit operation on P4's
 reciprocally checked 36-cell rings. `tools/TerrainTransportProbe/CityCapacity.cs`
 (`--city-capacity small|medium|large|extent directory`) writes the fixtures and
-measures them. The library has no file or console output, so other code (such as
-a developer world-creation option) can build the same scenes:
+measures them. The library has no file or console output, so other code can
+build the same scenes. The developer worlds
+([`DevCityScene`](../src/FreeTrain.Online.Scenarios/DevCityScene.cs)) reuse the
+city development below on their own railway network, with a mixed building
+order. Each capacity scene is built as follows:
 
 - **Stations and platforms:** two one-cell station buildings and two four-cell
   thin platforms per ring, as in P6-26.

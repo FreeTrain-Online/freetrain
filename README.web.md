@@ -671,19 +671,54 @@ map remains an explicit regression fixture; it is no longer a startup world.
 
 ### Developer scenarios
 
-For hands-on testing, the server can build the small or medium
-[capacity city](doc/web-parity-city-capacity.md): rail rings with stations and
-running trains, roads, land and every placeable building, completed through the
-real construction lifecycle. The city is built by
+For hands-on testing, the server can build a small, medium or large developer city
+([`DevCityScene`](src/FreeTrain.Online.Scenarios/DevCityScene.cs)), completed
+through the real construction lifecycle. It is built by
 [`DevScenarios`](src/FreeTrain.Online.Scenarios/DevScenarios.cs), so it always
-matches the current save format. With the default seed (3), the small city is
-the world `CityCapacityTests` pins.
+matches the current save format.
 
-| Build | small | medium |
-| --- | --- | --- |
-| Complete (construction finished, Friday 23:00) | about 30 s | about 5½ min |
-| Unfinished (`complete=false`: buildings still under construction, Monday 09:00) | about 4 s | about 40 s |
-| From the cache | under 1 s | under 1 s |
+- **Railway** ([`DevRailNetwork`](src/FreeTrain.Online.Scenarios/DevRailNetwork.cs)),
+  laid out after the ExAV sample world データ０１: a double-track main line
+  that zigzags across the map with a station at every jog, and branch loops that
+  leave and rejoin it at junctions, each with a terminal station. Small has 4
+  main-line stations and 2 branches, medium 6 and 3. Large (256 × 256) has 10
+  and 5 taller branches, each also with a stop on both legs: 25 stations and 32
+  trains. Every track is one-way, so
+  trains never meet head-on. Main-line trains use the Simple controller. Each
+  branch line has a timetable controller whose one junction setting sends its
+  trains into the branch. Platforms are as long as the trains (4 cars small, 8
+  medium and large), so every train stops at every platform on its line.
+  Station buildings come from the whole station catalog in a seeded order, one
+  kind per station. A large building is used only where it keeps a cell clear of
+  the track and other stations and is within reach of its own platforms alone;
+  otherwise the next kind is tried.
+- **City:** the budgets of the [capacity cities](doc/web-parity-city-capacity.md)
+  (200 or 2,000 structures, roads and land), placed Monday to Wednesday. Large
+  has 4,000 structures, half medium's density: the capacity scenes' 10,000 do
+  not fit the city save format. The
+  buildings are a weighted mix of the buildings the computer may build: mostly
+  homes, then offices and shops, then every other kind. Each building family
+  (one name, any size or colour) appears in turn. A kind with only a few families
+  takes proportionally fewer turns, and landmarks of 12 or more cells appear once
+  per 1,000 structures. Only buildings of up to four floors are used, so every
+  site completes by Friday 23:00. Sites nearest a station are taken first, so
+  the city grows along the line.
+- **Countryside:** before the buildings, the lower half of the map gets farming
+  hot spots (one per 1,024 cells): clusters of small fields of farmland, rice,
+  greenhouses, mixed land or forest, with a path between fields. Every covered
+  cell counts towards the city save's 8,192 owners, so large has smaller hot
+  spots. With optional content such as
+  AdditionalPluginSet, its player-only parts (sloped roads, piers, breakwaters)
+  are never placed.
+
+| Build | small | medium | large |
+| --- | --- | --- | --- |
+| Complete (construction finished, Friday 23:00) | about 15 s | about 3 min | about 7½ min |
+| Unfinished (`complete=false`: buildings still under construction, Monday 09:00) | about 4 s | about 1 min | about 3 min |
+| From the cache | under 1 s | under 1 s | under 1 s |
+
+With AdditionalPluginSet enabled, medium takes about 4 minutes complete and
+1½ minutes unfinished, large about 12 minutes complete and 4½ unfinished.
 
 Built saves are cached in `FreeTrainOnline__DevScenarios__CacheDirectory`
 (default `freetrain-dev-scenarios` in the system temporary directory; `none`
@@ -714,8 +749,9 @@ The newest 8 entries are kept.
 
   For mixed-world frame pacing, clear **Finish construction before loading**,
   choose **Build test city**, confirm the replacement, then press **Run**.
-  At seed 3, small starts with 8 trains and 176 active sites among 200 structures.
-  Medium starts with 32 trains and 1,720 active sites among 2,000 structures.
+  At seed 3, small starts with 8 trains and 164 active sites among 200 structures.
+  Medium starts with 12 trains and 1,315 active sites among 2,000 structures.
+  Large starts with 32 trains and 2,125 active sites among 4,000 structures.
   These are fixed presets. Turn on **View → Show frame rate (debug)** to compare
   mean draw time and the longest animation-frame gap in each half-second window.
   The [Chrome profiler](#mixed-world-frame-pacing) runs the same cities in isolation.
