@@ -7,6 +7,7 @@ import {RailwayRenderPlan} from '../src/lib/railway-renderer.ts';
 import {RecipeImageCache,type RenderCatalog,type Variant} from '../src/lib/content-recipes.ts';
 import {WorldSpace} from '../src/lib/map-geometry.ts';
 import {validSnapshot} from '../src/lib/world-identity.ts';
+import {immutable} from '../src/lib/protocol.ts';
 import type {Snapshot,Definition} from '../src/generated/contracts.ts';
 const catalog=bundledCatalog() as RenderCatalog;
 const fixtures=JSON.parse(await Deno.readTextFile(new URL('../../doc/parity/train-fixtures.json',import.meta.url)));
@@ -118,6 +119,75 @@ Deno.test('motion/reversal changes only dependent columns, reuses decoded assets
  const turned=await TerrainScene.prepare(reversed,catalog,images,day,5,before);
  // Reverse travel plus reverse formation preserves the physical body facing.
  assert.deepEqual(turned.changedColumns(before),[]);
+});
+// Live reads are frozen and keep unchanged rows: successor plans reuse those columns.
+const voxelColumns=(read:Snapshot)=>{
+ const space=new WorldSpace(read.map.width,read.map.height,read.map.levels);
+ return [...new Set(read.mixed!.voxels.map(v=>{const p=space.storage(v.position);return p.v*read.map.width+p.h;}))];
+};
+const assertFresh=(plan:RailwayRenderPlan,read:Snapshot)=>{
+ const fresh=new RailwayRenderPlan(structuredClone(read),catalog,day);
+ assert.deepEqual(plan.layers,fresh.layers);assert.deepEqual(plan.changedColumns(fresh),[]);
+ for(const i of voxelColumns(read))assert.deepEqual(plan.operations(i,5,0,true,2),fresh.operations(i,5,0,true,2));
+};
+Deno.test('a frozen successor plan keeps untouched columns and matches a fresh plan after a car move',async()=>{
+ const s=sceneFixture(stocks[3]);
+ const track=(id:string,dy:number)=>{
+  const v=structuredClone(s.mixed!.voxels[0]);v.ownerId=id;v.position.y-=dy;v.traffic!.car=null;
+  const owner=structuredClone(s.entities![0]);owner.id=id;owner.anchor=v.position;s.entities!.push(owner);s.mixed!.voxels.push(v);
+ };
+ track('30',1);track('31',2);s.mixed!.nextEntityId='32';
+ const before=immutable(s),beforePlan=new RailwayRenderPlan(before,catalog,day);
+ const voxels=before.mixed!.voxels,train=before.mixed!.fleet!.trains[0],destination=voxels.length-2;
+ const car=train.cars[0],moved={...train,cars:[{...car,state:{...car.state,location:voxels[destination].position}},...train.cars.slice(1)]};
+ const after=immutable({...before,revision:'7',mixed:{...before.mixed!,geometryRevision:'7',
+  voxels:voxels.map((v,i)=>i===0?{...v,traffic:{...v.traffic!,car:null}}:i===destination?{...v,traffic:{...v.traffic!,car:voxels[0].traffic!.car}}:v),
+  fleet:{...before.mixed!.fleet!,trains:[moved]}}});
+ const plan=new RailwayRenderPlan(after,catalog,day,beforePlan);
+ assertFresh(plan,after);
+ const space=new WorldSpace(16,32,6),index=(v:typeof voxels[number])=>{const p=space.storage(v.position);return p.v*16+p.h;};
+ // The empty track keeps its operations; the cars' columns are rebuilt.
+ const untouched=index(voxels.at(-1)!);
+ assert(plan.operations(untouched,5,0,true,2).every((op,i)=>op===beforePlan.operations(untouched,5,0,true,2)[i]));
+ assert.deepEqual(new Set(plan.changedColumns(beforePlan)),new Set([index(voxels[0]),index(voxels[destination])]));
+ assert.notEqual(plan.operations(index(voxels[1]),5,0,true,2)[0],beforePlan.operations(index(voxels[1]),5,0,true,2)[0]);
+ // Mutable fixtures are never reused by identity.
+ const mutable=structuredClone(s),mutablePlan=new RailwayRenderPlan(mutable,catalog,day);
+ mutable.mixed!.voxels.at(-1)!.traffic!.rail!.pattern=11;mutable.mixed!.voxels.at(-1)!.traffic!.rail!.definition=definition('system:pattern/11');
+ assertFresh(new RailwayRenderPlan(mutable,catalog,day,mutablePlan),mutable);
+ // The scene adopts the same damage as with unshared rows.
+ const images=cache(),scene=await TerrainScene.prepare(before,catalog,images,day,5);
+ const shared=await TerrainScene.prepare(after,catalog,images,day,5,scene),copied=await TerrainScene.prepare(structuredClone(after),catalog,images,day,5,scene);
+ assert.deepEqual(new Set(shared.changedColumns(scene)),new Set(copied.changedColumns(scene)));
+ const fresh=async(read:Snapshot)=>(await TerrainScene.prepare(structuredClone(read),catalog,images,day,5)).operations;
+ // Cached bounds are hidden: they never change an operation's structure.
+ for(const op of shared.operations)shared.boundsFor(op);
+ assert.deepEqual(shared.operations,await fresh(after));
+ // Changed track art in a reused column replaces its grid masks too.
+ const bent=immutable({...after,mixed:{...after.mixed!,voxels:after.mixed!.voxels.map((v,i,all)=>i===all.length-1?
+  {...v,traffic:{...v.traffic!,rail:{...v.traffic!.rail!,pattern:11,definition:definition('system:pattern/11')}}}:v)}});
+ const bentShared=await TerrainScene.prepare(bent,catalog,images,day,5,shared),bentCopied=await TerrainScene.prepare(structuredClone(bent),catalog,images,day,5,shared);
+ assert.deepEqual(bentShared.operations,await fresh(bent));
+ assert.deepEqual(new Set(bentShared.changedColumns(shared)),new Set(bentCopied.changedColumns(shared)));
+});
+Deno.test('a reused column follows a changed tunnel neighbor and speed limits',async()=>{
+ const {railwayProfile}=await import('../src/lib/mixed-state.ts');
+ const s=sceneFixture(),tunnel=railwayProfile.bindings.find(b=>b.handler==='tunnel')!;
+ for(const v of s.mixed!.voxels){v.traffic!.car=null;Object.assign(v.traffic!.rail!,{definition:tunnel.reference,variant:1,terrainBackup:{ne:0,se:0,sw:0,nw:0}});}
+ s.mixed!.fleet!.trains[0].cars.forEach(c=>{c.state={kind:'outside',location:null,heading:null,countdown:null} as unknown as typeof c.state;});
+ const before=immutable(s),beforePlan=new RailwayRenderPlan(before,catalog,day),voxels=before.mixed!.voxels;
+ const plain=sceneFixture().mixed!.voxels[1].traffic!.rail!;
+ const after=immutable({...before,mixed:{...before.mixed!,voxels:voxels.map((v,i)=>i===1?{...v,traffic:{...v.traffic!,rail:plain}}:v)}});
+ const plan=new RailwayRenderPlan(after,catalog,day,beforePlan);
+ assertFresh(plan,after);
+ const space=new WorldSpace(16,32,6),column=(i:number)=>{const p=space.storage(voxels[i].position);return p.v*16+p.h;};
+ assert.deepEqual(new Set(plan.changedColumns(beforePlan)),new Set([column(0),column(1)]));
+ const first=(p:RailwayRenderPlan,i:number)=>p.operations(column(i),5,0,true,2)[0];
+ assert.equal(first(plan,2),first(beforePlan,2));assert.notEqual(first(plan,0),first(beforePlan,0));
+ // A changed speed limit set is a new context: nothing is reused.
+ const limited=immutable({...after,mixed:{...after.mixed!,speedLimits:{low:[voxels[2].position],medium:[],fast:[]}}});
+ const slow=new RailwayRenderPlan(limited,catalog,day,plan);
+ assertFresh(slow,limited);assert.deepEqual(slow.changedColumns(plan),[column(2)]);assert.notEqual(first(slow,0),first(plan,0));
 });
 Deno.test('offscreen and height-cut cars preflight exact recipes/variants and image failures never substitute a sprite',async()=>{
  const s=trainSceneFixture(source,catalog,stocks[0],false,200,100),id=s.mixed!.fleet!.trains[0].cars[0].definition.recipeId,before=JSON.stringify(s);

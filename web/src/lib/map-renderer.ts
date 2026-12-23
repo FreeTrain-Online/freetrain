@@ -44,6 +44,32 @@ import {labelFont,labelPixels} from './name-labels.ts';
 import {creekPreviewLayers} from './land-edit.ts';
 import {fencePreviewLayers} from './fence-edit.ts';
 import {roadPreviewLayers} from './road-art.ts';
+/** Equal projections of two row lists. Unchanged rows keep their identity
+ * between publications, so only replaced rows are serialized. */
+function sameRows<T>(a:readonly T[]|undefined,b:readonly T[]|undefined,project:(row:T)=>unknown=row=>row):boolean {
+  if(a===b)return true;
+  if(!a||!b||a.length!==b.length)return false;
+  for(let i=0;i<a.length;i++)if(a[i]!==b[i]&&JSON.stringify(project(a[i]))!==JSON.stringify(project(b[i])))return false;
+  return true;
+}
+/** Everything the terrain scene draws, apart from the closed-crossing flash. */
+function sameVisuals(a:ReadState,b:ReadState):boolean {
+  if(a.terrain?.geometryRevision!==b.terrain?.geometryRevision)return false;
+  const x=a.mixed,y=b.mixed;
+  if(!x||!y)return x===y;
+  return sameRows(x.voxels,y.voxels)&&sameRows(x.slopes,y.slopes)&&
+    (x.speedLimits===y.speedLimits||JSON.stringify(x.speedLimits)===JSON.stringify(y.speedLimits))&&
+    sameRows(x.stationGraph?.buildings,y.stationGraph?.buildings,b=>[b.id,b.definition,b.location])&&
+    sameRows(x.stationGraph?.platforms,y.stationGraph?.platforms,p=>[p.id,p.kind,p.location,p.direction,p.length,p.roof,p.yards])&&
+    sameRows(x.city?.structures,y.city?.structures,b=>[b.id,b.definition,b.location,b.height,b.construction,b.halves])&&
+    sameRows(x.city?.fences,y.city?.fences)&&
+    // Ground cover and owned land are drawn from these rows. Without them a
+    // placement on a paused world never changes the key, so it stays invisible
+    // until some unrelated visual (e.g. a moving train) changes it.
+    sameRows(x.city?.ground,y.city?.ground,g=>[g.id,g.revision,g.definition,g.location,g.variant])&&
+    sameRows(x.city?.properties,y.city?.properties,p=>[p.id,p.revision,p.location])&&
+    sameRows(x.fleet?.trains,y.fleet?.trains,t=>[t.id,t.isReversed,t.cars.map(c=>[c.id,c.definition,c.state])]);
+}
 export type Selection = SceneTarget | { kind: 'train' | 'station' | 'building' | 'track'; id: string; position: Position };
 export interface MapOptions {
   /** Land value inspection heatmap: terrain only, ground faces colored by band (P9-12 extension). */
@@ -53,7 +79,8 @@ export interface MapOptions {
   landPreview?:import('../generated/contracts.ts').LandPreview; cityPreview?:import('../generated/contracts.ts').FixedCityPreview; platformPreview?:import('./wide-platform-edit.ts').StationAccessoryPreview; stationPreview?:import('../generated/contracts.ts').StationBuildingPreview; stationLabels?:StationLabels; trainLabels?:import('./train-information.ts').TrainLabels; smoothTrains?:boolean; motionTime?:number; fleetPreview?:import('../generated/contracts.ts').FleetDeploymentCar[]; terrainCorner?:Position; slopePreview?:import('../generated/contracts.ts').SlopePreview; railPreview?:import('../generated/contracts.ts').RailwayPreview; railPoints?:{position:Position;label:string}[]; drawPoles?:boolean; drawSpeedLimits?:boolean; hideTrees?:boolean; heightCut: number; level: number; night: boolean; season?:Variant['season']; demoTime?:number; selection?: Selection; preview?: Position; rectangleEnd?: Position; terrainSites?: {position:Position;skipped:boolean}[]; removalPath?:Position[]; anchor?: Position; shape: Track['shape']; remove: boolean; }
 interface Item { position: Position; kind: 'train'|'station'|'building'|'track'; id: string; heading?: number; shape?: Track['shape']; cut?: boolean; }
 export class MapRenderer {
-  private visualKey='';
+  private visualRead?:ReadState;
+  private visualFlash:number|null=null;
   private visualRevision=0;
   private motion=new TrainMotionPlayer();
   private lastMoving=new Map<string,MovingCar>();
@@ -95,22 +122,11 @@ export class MapRenderer {
       const traffic=v.traffic;
       return traffic?.car&&traffic.accessory&&isCrossing(traffic.accessory.definition);
     });
-    const visualKey=JSON.stringify([read.terrain?.geometryRevision,
-      closedCrossing?crossingFlash(read.tick):null,
-      read.mixed&&[read.mixed.voxels,read.mixed.slopes,read.mixed.speedLimits,
-        read.mixed.stationGraph?.buildings.map(b=>[b.id,b.definition,b.location]),
-        read.mixed.stationGraph?.platforms.map(p=>[p.id,p.kind,p.location,p.direction,p.length,p.roof,p.yards]),
-        read.mixed.city?.structures.map(b=>[b.id,b.definition,b.location,b.height,b.construction,b.halves]),
-        read.mixed.city?.fences,
-        // Ground cover and owned land are drawn from these rows. Without them a
-        // placement on a paused world never changes the key, so it stays invisible
-        // until some unrelated visual (e.g. a moving train) changes it.
-        read.mixed.city?.ground.map(g=>[g.id,g.revision,g.definition,g.location,g.variant]),
-        read.mixed.city?.properties.map(p=>[p.id,p.revision,p.location]),
-        read.mixed.fleet?.trains.map(t=>[t.id,t.isReversed,t.cars.map(c=>[c.id,c.definition,c.state])])]]);
+    const flash=closedCrossing?crossingFlash(read.tick):null;
     // Compare the full visual payload once per publication. Draws only need
     // a local change counter, including while an older preparation is pending.
-    if(visualKey!==this.visualKey){this.visualKey=visualKey;this.visualRevision++;}
+    if(!this.visualRead||this.visualFlash!==flash||!sameVisuals(this.visualRead,read))this.visualRevision++;
+    this.visualRead=read;this.visualFlash=flash;
     delete this.canvas.dataset.demoTrain;delete this.canvas.dataset.demoLoop;
     this.space=mapSpace(read.map);
     this.buildings=new Map(read.buildings.map(building=>[building.id,building]));
@@ -340,7 +356,7 @@ export class MapRenderer {
       const ghost=station??platform;
       this.canvas.dataset.cityGhostCells=String(options.cityPreview?.positions.length??0);
       this.canvas.dataset.stationGhostCells=String(ghost?.positions.length??0);
-      const stationType=[...stationDefinitions,...fixedCityDefinitions.map(d=>({...d,height:d.minimumHeight}))].find(d=>d.reference.recipeId===station?.query.definition?.recipeId);
+      const stationType=station?[...stationDefinitions,...fixedCityDefinitions.map(d=>({...d,height:d.minimumHeight}))].find(d=>d.reference.recipeId===station.query.definition?.recipeId):undefined;
       const stationCap=station&&stationType&&(!('kind' in stationType)||stationType.kind!=='half')&&options.heightCut!==read.map.levels-1&&options.heightCut<station.query.position.z+(options.cityPreview?.query.height??stationType.height);
       const ghostKey=JSON.stringify([read.worldEpoch,read.requiredPacks,ghost,variant,options.heightCut]);
       if(ghostKey!==this.stationGhostKey){

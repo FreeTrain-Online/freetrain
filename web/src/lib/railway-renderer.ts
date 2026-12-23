@@ -8,7 +8,7 @@ import { speedLimitFrame, speedIcons } from './speed-limit-display.ts';
 import type { Definition, Position, RailwayVoxel, Heading } from '../generated/contracts.ts';
 import type { ReadState } from './session-client.ts';
 import { WorldSpace, move, offset, type Point } from './map-geometry.ts';
-import { instantiate, missingArtRecipes, variantKey, type Layer, type RenderCatalog, type Variant } from './content-recipes.ts';
+import { instantiate, missingArtRecipes, variantKey, type Layer, type Recipe, type RenderCatalog, type Variant } from './content-recipes.ts';
 import { catalogHasPack } from './catalog-index.ts';
 import { railwayProfile } from './mixed-state.ts';
 import { prepareCar, type TrainTarget } from './train-renderer.ts';
@@ -42,8 +42,52 @@ export function pickRailwayLocation(read:ReadState,point:Point,heightCut:number,
     if(policy.kind==='sameLevel'?z===policy.level:policy.kind==='ground'?z===ground:rails.has(key(candidate))||z<=ground)return p;
   }
 }
+type Binding=(typeof railwayProfile.bindings)[number];
+type Train=NonNullable<NonNullable<ReadState['mixed']>['fleet']>['trains'][number];
+type Platform=NonNullable<NonNullable<ReadState['mixed']>['stationGraph']>['platforms'][number];
+type Structure={anchor:Position;height:number;definition:Definition};
+/** A value a column read outside its own voxels, as it saw it. */
+type Dependency=
+  {kind:'voxel';key:string;value:RailwayVoxel|undefined}|
+  {kind:'car';id:string;train:Train;index:number}|
+  {kind:'owner';id:string;value:object}|
+  {kind:'cell';index:number;value:object}|
+  {kind:'platforms';value:object};
+/** One column's prepared operations and the inputs they came from. Layers are
+ * kept per voxel, so a plan lists them in saved voxel order. */
+type Column={voxels:RailwayVoxel[];dependencies:Dependency[];volatile:boolean;operations:RailwayOperation[];
+  layers:Layer[][];structures:[string,Structure][];signature:string};
+const definitionKey=(d:Definition)=>`${d.packId}\0${d.contributionId}\0${d.recipeId}`;
+const bindingIndexes=new WeakMap<readonly Binding[],{exact:Map<string,Binding>;contribution:Map<string,Binding>}>();
+/** First match wins, as a linear search of the profile would. */
+function bindingIndex() {
+  const bindings=railwayProfile.bindings;
+  let index=bindingIndexes.get(bindings);
+  if(!index){
+    index={exact:new Map(),contribution:new Map()};
+    for(const b of bindings){
+      const k=definitionKey(b.reference);
+      if(!index.exact.has(k))index.exact.set(k,b);
+      if(!index.contribution.has(b.reference.contributionId))index.contribution.set(b.reference.contributionId,b);
+    }
+    bindingIndexes.set(bindings,index);
+  }
+  return index;
+}
+// Live reads are deeply frozen and keep unchanged rows across publications, so
+// the same frozen row has the same contents. Test fixtures are mutable: never reuse them.
+const frozen=(value:unknown)=>value===undefined||Object.isFrozen(value);
+/** Thin platform art reads each platform's kind, direction and yards, and the
+ * yards of its neighbors. Equal inputs keep the previous plan's token. */
+function samePlatformYards(a:readonly Platform[]|undefined,b:readonly Platform[]|undefined) {
+  if(a===b)return frozen(a);
+  if(!a||!b||a.length!==b.length)return false;
+  return a.every((p,i)=>{const q=b[i];return p.id===q.id&&p.kind===q.kind&&p.direction===q.direction&&p.yards===q.yards&&Object.isFrozen(p.yards);});
+}
 /** Preflight every saved binding, including offscreen and cut voxels. A car
- * requires its exact fleet pose and recipe; missing art never gains a fallback. */
+ * requires its exact fleet pose and recipe; missing art never gains a fallback.
+ * With the previous publication's plan, a column whose voxels and outside
+ * inputs are the same frozen rows keeps its operations, layers and signature. */
 export class RailwayRenderPlan {
   readonly layers:Layer[]=[];
   private columns=new Map<number,RailwayOperation[]>();
@@ -51,28 +95,67 @@ export class RailwayRenderPlan {
   private signatures=new Map<number,string>();
   private space:WorldSpace;
   private columnStructures=new Map<number,Set<string>>();
-  private structures=new Map<string,{anchor:Position;height:number;definition:Definition}>();
-  constructor(read:ReadState,catalog:RenderCatalog,variant:Variant) {
+  private structures=new Map<string,Structure>();
+  private records=new Map<number,Column>();
+  private context:readonly unknown[];
+  private recipes:Map<string,Recipe>;
+  private platformRows?:readonly Platform[];
+  private platformToken:object;
+  constructor(read:ReadState,catalog:RenderCatalog,variant:Variant,previous?:RailwayRenderPlan) {
     const space=new WorldSpace(read.map.width,read.map.height,read.map.levels);
     this.space=space;
-    const recipes=new Map(catalog.renderRecipes.map(r=>[r.id,r]));
+    const limitSource=read.mixed!.speedLimits;
+    this.context=[catalog,variantKey(variant),variant.drawPoles!==false,variant.drawSpeedLimits!==false,limitSource,read.map.width,read.map.height,read.map.levels];
+    const reuse=previous&&frozen(limitSource)&&previous.context.every((v,i)=>v===this.context[i])?previous:undefined;
+    const recipes=this.recipes=reuse?reuse.recipes:new Map(catalog.renderRecipes.map(r=>[r.id,r]));
     const cars=new Map(read.mixed!.fleet?.trains.flatMap(train=>train.cars.map((car,index)=>[car.id,{train,index}] as const)));
-    const states=new Map<number,RailwayVoxel[]>();
     const ownerIds=new Set(read.mixed!.voxels.filter(v=>v.kind==='stationary').map(v=>v.ownerId));
     const owners=new Map(read.entities!.filter(e=>ownerIds.has(e.id)).map(e=>[e.id,e]));
+    const platforms=read.mixed!.stationGraph?.platforms;
+    this.platformRows=platforms;
+    this.platformToken=previous&&samePlatformYards(previous.platformRows,platforms)?previous.platformToken:{};
+    const bindings=bindingIndex();
     const binding=(d:Definition)=>{
-      const b=railwayProfile.bindings.find(b=>b.reference.packId===d.packId&&b.reference.contributionId===d.contributionId&&b.reference.recipeId===d.recipeId);
+      const b=bindings.exact.get(definitionKey(d));
       if(!b)throw new Error('Railway binding unavailable: '+d.recipeId);return b;
     };
     const limits=new Map<string,('low'|'medium'|'fast')[]>();
-    for(const speed of ['low','medium','fast'] as const)for(const p of read.mixed!.speedLimits?.[speed]??[]){
+    for(const speed of ['low','medium','fast'] as const)for(const p of limitSource?.[speed]??[]){
       const k=key(p),values=limits.get(k)??[];if(!values.includes(speed))values.push(speed);limits.set(k,values);
     }
-    for(const v of read.mixed!.voxels)this.voxels.set(key(v.position),v);
+    const states=new Map<number,RailwayVoxel[]>(),slots:number[]=[],indices:number[]=[];
     for(const v of read.mixed!.voxels) {
-      const s=space.storage(v.position),index=s.v*space.horizontalSize+s.h,ops=this.columns.get(index)??[];
-      this.columns.set(index,ops);
-      const column=states.get(index)??[];column.push(v);states.set(index,column);
+      this.voxels.set(key(v.position),v);
+      const s=space.storage(v.position),index=s.v*space.horizontalSize+s.h,column=states.get(index)??[];
+      states.set(index,column);indices.push(index);slots.push(column.length);column.push(v);
+    }
+    const current=(d:Dependency)=>{
+      if(d.kind==='voxel')return this.voxels.get(d.key)===d.value&&frozen(d.value);
+      if(d.kind==='car'){const owner=cars.get(d.id);return owner?.train===d.train&&owner.index===d.index&&Object.isFrozen(d.train);}
+      if(d.kind==='owner')return owners.get(d.id)===d.value&&Object.isFrozen(d.value);
+      if(d.kind==='cell')return read.terrain!.cells[d.index]===d.value&&Object.isFrozen(d.value);
+      return this.platformToken===d.value;
+    };
+    const built=new Set<Column>();
+    for(const [index,voxels] of states) {
+      const old=reuse?.records.get(index);
+      let record:Column;
+      if(old&&!old.volatile&&old.voxels.length===voxels.length&&old.voxels.every((v,i)=>v===voxels[i]&&Object.isFrozen(v))&&old.dependencies.every(current)) {
+        record=old;
+        for(const [id,structure] of old.structures) {
+          this.structures.set(id,structure);
+          const members=this.columnStructures.get(index)??new Set<string>();members.add(id);this.columnStructures.set(index,members);
+        }
+      }else {
+        record={voxels,dependencies:[],volatile:false,operations:[],layers:voxels.map(()=>[]),structures:[],signature:''};
+        built.add(record);
+      }
+      this.records.set(index,record);this.columns.set(index,record.operations);
+    }
+    read.mixed!.voxels.forEach((v,i)=>{
+      const index=indices[i],record=this.records.get(index)!,layers=record.layers[slots[i]];
+      if(!built.has(record)){this.layers.push(...layers);return;}
+      const ops=record.operations,dependencies=record.dependencies;
       const add=(d:Definition,component:RailwayTarget['component'],selectors?:Record<string,number|boolean>,controllerId?:string,targetDefinition=d,cell?:number[])=>{
         binding(d);
         const recipe=recipes.get(d.recipeId);
@@ -80,7 +163,7 @@ export class RailwayRenderPlan {
           if(catalog[missingArtRecipes]?.has(d.recipeId)){
             const target:RailwayTarget={kind:'railway',id:v.ownerId,position:v.position,component,definition:targetDefinition,...(controllerId?{controllerId}:{})};
             const layer:Layer={entityId:v.ownerId,recipeId:d.recipeId,frame:{key:'placeholder',cell:[0,0,0],status:'invalid-source-crop',selector:{}},position:[v.position.x-space.centerX,v.position.y,v.position.z]};
-            this.layers.push(layer);ops.push({target,layer});return;
+            layers.push(layer);ops.push({target,layer});return;
           }
           throw new Error('Railway recipe unavailable: '+d.recipeId);
         }
@@ -92,6 +175,8 @@ export class RailwayRenderPlan {
         const allowDiagnostic=d.packId!==catalog.packId&&recipe.status==='source-diagnostic';
         if(!frames.length||frames.some(f=>f.status!=='invisible'&&!(allowDiagnostic&&f.status==='invalid-source-crop')&&(f.status!=='ready'||!f.masks?.[variantKey(variant)])))throw new Error('Railway frame unavailable: '+d.recipeId);
         const target:RailwayTarget={kind:'railway',id:v.ownerId,position:v.position,component,definition:targetDefinition,...(controllerId?{controllerId}:{})};
+        const front=v.traffic?.rail?.variant===1?{...v.position,y:v.position.y+1}:{...v.position,x:v.position.x-1};
+        if(pier.handler==='tunnel')dependencies.push({kind:'voxel',key:key(front),value:this.voxels.get(key(front))});
         for(const layer of instantiate({...recipe,handler:d.contributionId.startsWith('system:bridge-pier/')?'source-geometry':recipe.handler,frames},v.ownerId,[v.position.x-space.centerX,v.position.y,v.position.z],{selectors})) {
           if(recipe.handler==='electric-pole'&&variant.drawPoles===false)continue;
           // P2's signal stages describe needsToDrawAfter's name. GEO-007
@@ -99,31 +184,33 @@ export class RailwayRenderPlan {
           if(recipe.handler==='signal')layer.frame={...layer.frame,stage:layer.frame.stage===40?10:40};
           // Only the frontmost S/W tunnel background belongs behind a car.
           // Interior backgrounds also close the gaps between authored foregrounds.
-          const front=v.traffic?.rail?.variant===1?{...v.position,y:v.position.y+1}:{...v.position,x:v.position.x-1};
           const next=pier.handler==='tunnel'?this.voxels.get(key(front))?.traffic?.rail:undefined;
           const tunnel=pier.handler==='tunnel'?(next&&binding(next.definition).handler==='tunnel'?'interior':'portal'):undefined;
-          this.layers.push(layer);ops.push({target,layer,...(tunnel?{tunnel}:{})});
+          layers.push(layer);ops.push({target,layer,...(tunnel?{tunnel}:{})});
         }
       };
       if(v.kind==='stationary'){
         const owner=owners.get(v.ownerId)!;
+        dependencies.push({kind:'owner',id:v.ownerId,value:owner});
         const d=v.definition!,c=v.construction;
         if(c){
-          const type=railwayProfile.bindings.find(b=>b.reference.contributionId===d.contributionId)!;
+          const type=bindings.contribution.get(d.contributionId)!;
           if(!('stationary' in type)||!type.stationary)throw new Error('Missing stationary dimensions');
           const x=v.position.x-owner.anchor.x,y=v.position.y-owner.anchor.y;
+          dependencies.push({kind:'cell',index,value:read.terrain!.cells[index]});
           for(const part of constructionParts(x,y,type.stationary.sizeX,type.stationary.sizeY,v.position.z===read.terrain!.cells[index].ground,c))
             add({packId:systemPackId,contributionId:`system:construction/${part}`,recipeId:`system:construction/${part}`},'stationary',undefined,undefined,d);
         }else {
           const type=binding(d);if(!('stationary' in type)||!type.stationary)throw new Error('Missing stationary dimensions');
-          this.structures.set(v.ownerId,{anchor:owner.anchor,height:type.stationary.height,definition:d});
+          const structure={anchor:owner.anchor,height:type.stationary.height,definition:d};
+          this.structures.set(v.ownerId,structure);record.structures.push([v.ownerId,structure]);
           const members=this.columnStructures.get(index)??new Set<string>();members.add(v.ownerId);this.columnStructures.set(index,members);
           add(d,'stationary',undefined,undefined,d,[v.position.x-owner.anchor.x,v.position.y-owner.anchor.y,v.position.z-owner.anchor.z]);
         }
-        continue;
+        this.layers.push(...layers);return;
       }
-      if(v.kind==='slopefiller')continue; // Explicit invisible occupancy still controls holes.
-      if(v.kind!=='traffic'){add(v.definition!,v.kind==='pier'?'pier':'support');continue;}
+      if(v.kind==='slopefiller')return; // Explicit invisible occupancy still controls holes.
+      if(v.kind!=='traffic'){add(v.definition!,v.kind==='pier'?'pier':'support');this.layers.push(...layers);return;}
       const c=v.traffic!;
       if(c.road){
         const {definition,edges}=c.road;
@@ -131,46 +218,50 @@ export class RailwayRenderPlan {
         const recipe=recipes.get(definition.recipeId);
         if(!recipe&&catalog[missingArtRecipes]?.has(definition.recipeId)){
           const layer:Layer={entityId:v.ownerId,recipeId:definition.recipeId,frame:{key:'placeholder',cell:[0,0,0],status:'invalid-source-crop',selector:{}},position:[v.position.x-space.centerX,v.position.y,v.position.z]};
-          this.layers.push(layer);ops.push({target:{kind:'railway',component:'road',id:v.ownerId,position:v.position,definition},layer});
+          layers.push(layer);ops.push({target:{kind:'railway',component:'road',id:v.ownerId,position:v.position,definition},layer});
         }else{
           const layer=roadLayer(recipe,v.ownerId,[v.position.x-space.centerX,v.position.y,v.position.z],roadMask(edges));
           if(!layer.frame.masks?.[variantKey(variant)])throw new Error('Road variant unavailable: '+definition.recipeId);
-          this.layers.push(layer);ops.push({target:{kind:'railway',component:'road',id:v.ownerId,position:v.position,definition},layer});
+          layers.push(layer);ops.push({target:{kind:'railway',component:'road',id:v.ownerId,position:v.position,definition},layer});
         }
       }
       if(c.platform){
-        const platform=read.mixed!.stationGraph?.platforms.find(p=>p.yards.some(y=>y.trafficOwnerId===v.ownerId&&key(y.location)===key(v.position)));
+        dependencies.push({kind:'platforms',value:this.platformToken});
+        const platform=platforms?.find(p=>p.yards.some(y=>y.trafficOwnerId===v.ownerId&&key(y.location)===key(v.position)));
         const yard=platform?.yards.find(y=>y.trafficOwnerId===v.ownerId);
         const recipe=recipes.get(c.platform.recipeId);
         if(!platform||!yard||!recipe||
           recipe.frames.some(f=>f.status!=='ready'||!f.masks?.[variantKey(variant)]))throw new Error('Platform recipe unavailable');
         const target:RailwayTarget={kind:'railway',id:v.ownerId,position:v.position,component:'platform',definition:c.platform,platformId:platform.id};
-        for(const art of platformAppearance(platform,yard!,read.mixed!.stationGraph!.platforms)){
+        for(const art of platformAppearance(platform,yard!,platforms!)){
           const recipe=recipes.get(art.recipeId);
           if(!recipe||recipe.frames.some(f=>f.status!=='ready'||!f.masks?.[variantKey(variant)]))throw new Error('Platform outlook recipe unavailable');
           for(const layer of instantiate(recipe,v.ownerId,[v.position.x-space.centerX,v.position.y,v.position.z])){
             layer.frame={...layer.frame,stage:art.stage};
-            this.layers.push(layer);ops.push({target,layer});
+            layers.push(layer);ops.push({target,layer});
           }
         }
       }
       if(c.car) {
         const owner=cars.get(c.car.carId),recipe=recipes.get(c.car.definition.recipeId);
         if(!owner||!c.rail)throw new Error('Car binding unavailable');
+        dependencies.push({kind:'car',id:c.car.carId,train:owner.train,index:owner.index});
         if(!recipe){
           if(catalog[missingArtRecipes]?.has(c.car.definition.recipeId)){
             const layer:Layer={entityId:c.car.carId,recipeId:c.car.definition.recipeId,frame:{key:'placeholder',cell:[0,0,0],status:'invalid-source-crop',selector:{}},position:[v.position.x-space.centerX,v.position.y,v.position.z]};
             const target:TrainTarget={kind:'train',id:owner.train.id,carId:c.car.carId,position:v.position,definition:c.car.definition};
-            this.layers.push(layer);ops.push({target,layer});
+            layers.push(layer);ops.push({target,layer});
           }else throw new Error('Car binding unavailable');
         }else{
           const op=prepareCar(read,owner.train,owner.index,c.rail,binding(c.rail.definition).handler,recipe,variant,space.centerX);
-          this.layers.push(op.layer);ops.push(op);
+          layers.push(op.layer);ops.push(op);
         }
       }
       if(c.accessory) {
         const definition=c.accessory.definition;
         if(binding(definition).handler==='crossing') {
+          // Neighboring cars and the clock flash the barrier: rebuild every publication.
+          record.volatile=true;
           const ports=fleetRailPorts(c.rail!.pattern);
           const trainAt=(voxel:RailwayVoxel|undefined)=>{
             const car=voxel?.traffic?.car;
@@ -194,18 +285,27 @@ export class RailwayRenderPlan {
       if(variant.drawSpeedLimits!==false)for(const speed of limits.get(key(v.position))??[]){
         const icon=speedIcons[speed],definition={packId:systemPackId,contributionId:icon.id,recipeId:icon.id};
         const layer:Layer={entityId:v.ownerId,recipeId:icon.id,frame:speedLimitFrame(speed),position:[v.position.x-space.centerX,v.position.y,v.position.z]};
-        this.layers.push(layer);ops.push({target:{kind:'railway',id:v.ownerId,position:v.position,component:'speedLimit',definition},layer});
+        layers.push(layer);ops.push({target:{kind:'railway',id:v.ownerId,position:v.position,component:'speedLimit',definition},layer});
       }
-      // Traffic: road, accessory-before, rail-before, car, rail-after, accessory-after.
-      ops.sort((a,b)=>a.target.position.z-b.target.position.z||this.order(a)-this.order(b));
+      this.layers.push(...layers);
+    });
+    // Traffic: road, accessory-before, rail-before, car, rail-after, accessory-after.
+    // The sort is stable, so one pass per column keeps each voxel's own order.
+    for(const record of built)record.operations.sort((a,b)=>a.target.position.z-b.target.position.z||this.order(a)-this.order(b));
+    for(const [index,record] of this.records) {
+      if(built.has(record)) {
+        const voxels=record.voxels,ops=record.operations;
+        record.signature=JSON.stringify([voxels,voxels.map(v=>limits.get(key(v.position))),
+          ops.map(o=>o.tunnel),ops.filter(o=>o.target.kind==='railway'&&o.target.component==='platform').map(o=>[o.target,o.layer.recipeId,o.layer.frame.stage]),
+          ops.filter(o=>o.target.kind==='railway'&&o.target.component==='accessory'&&isCrossing(o.target.definition)).map(o=>o.layer.frame.key),
+          ops.filter(o=>o.target.kind==='train').map(o=>[o.target,o.layer.recipeId,o.layer.frame.key,o.layer.frame.anchor])]);
+      }
+      this.signatures.set(index,record.signature);
     }
-    for(const ops of this.columns.values())ops.sort((a,b)=>a.target.position.z-b.target.position.z||this.order(a)-this.order(b));
-    for(const [index,voxels] of states)this.signatures.set(index,JSON.stringify([voxels,voxels.map(v=>limits.get(key(v.position))),
-      this.columns.get(index)?.map(o=>o.tunnel),this.columns.get(index)?.filter(o=>o.target.kind==='railway'&&o.target.component==='platform').map(o=>[o.target,o.layer.recipeId,o.layer.frame.stage]),
-      this.columns.get(index)?.filter(o=>o.target.kind==='railway'&&o.target.component==='accessory'&&isCrossing(o.target.definition)).map(o=>o.layer.frame.key),
-      this.columns.get(index)?.filter(o=>o.target.kind==='train').map(o=>[o.target,o.layer.recipeId,o.layer.frame.key,o.layer.frame.anchor])]));
   }
   signature(index:number):string|undefined {return this.signatures.get(index);}
+  /** A column's prepared operations: the same array while the plan reuses the column. */
+  column(index:number):readonly RailwayOperation[]|undefined {return this.columns.get(index);}
   changedColumns(previous:RailwayRenderPlan):number[] {
     // TunnelRail.invalidateVoxel suppresses a car update behind another S/W
     // tunnel. Keep conservative damage here so retained pick/state operations

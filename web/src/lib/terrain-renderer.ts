@@ -21,12 +21,26 @@ export interface TerrainTarget { kind:'terrain'; id:string; position:Position; s
 export type SceneTarget=TerrainTarget|RailwayTarget|TrainTarget|StationTarget|CityTarget|FenceTarget;
 type TerrainMask={left:number;top:number;rows:readonly string[];key:string};
 type GridEntry={mask:TerrainMask;z:number;rail:boolean;right:number;bottom:number};
+/** A structure column's grid masks and the plan columns they came from. */
+type GridColumn={railway?:readonly unknown[];stations:StationRenderPlan;city:CityRenderPlan;ground:number;entries:readonly GridEntry[]};
 const emptyGrid:readonly GridEntry[]=[];
+// Bounds are cached on each operation, not in a WeakMap: V8 completes a large
+// WeakMap in the final, single-threaded pause of a major GC, which reached ~300 ms
+// once scene preparation stopped producing garbage. Scenes of one identity share
+// the token, so they share cached bounds. Hidden properties leave operations
+// structurally unchanged.
+const boundsOwner=Symbol('bounds owner'),boundsValue=Symbol('bounds');
+type CachedBounds={[boundsOwner]?:object;[boundsValue]?:Bounds};
+function remember(op:object,key:symbol,value:unknown) {
+  if(Object.hasOwn(op,key))(op as Record<symbol,unknown>)[key]=value;
+  else Object.defineProperty(op,key,{value,writable:true,configurable:true});
+}
 function sameMasks(a:readonly GridEntry[]=emptyGrid,b:readonly GridEntry[]=emptyGrid):boolean {
   if(a===b)return true;
   if(a.length!==b.length)return false;
   for(let i=0;i<a.length;i++){
     const x=a[i],y=b[i];
+    if(x===y)continue;
     if(x.z!==y.z||x.rail!==y.rail||x.mask.key!==y.mask.key||x.mask.left!==y.mask.left||
        x.mask.top!==y.mask.top||x.right!==y.right||x.bottom!==y.bottom)return false;
   }
@@ -79,7 +93,8 @@ export function inPolygon(p:Point,points:readonly Point[]):boolean {
  * mutation. Operations preserve the source v/h/z traversal and sprite anchors. */
 export class TerrainScene {
   private gridBuckets=new Map<string,GridEntry[]>();
-  private bounds=new WeakMap<Operation,Bounds>();
+  private gridColumns=new Map<number,GridColumn>();
+  private boundsIdentity:object={};
   // Clipped polygon and masked sprite rasters, shared by same-identity scenes.
   private shapeKeys=new WeakMap<Operation,string>();
   private shapes=new RasterCache();
@@ -148,8 +163,9 @@ export class TerrainScene {
     if(heat&&(heat.width!==read.map.width||heat.height!==read.map.height||heat.bands.length!==read.map.width*read.map.height))throw new Error('Land value overlay mismatch');
     const heatEdge='rgba(70,20,10,.22)';
     const planStart=performance.now();
-    const railway=read.mixed?new RailwayRenderPlan(read,catalog,variant):undefined;
-    const stations=new StationRenderPlan(read,catalog,variant),city=new CityRenderPlan(read,catalog,variant);
+    // Train moves change few columns: each plan reuses unchanged work from the previous scene.
+    const railway=read.mixed?new RailwayRenderPlan(read,catalog,variant,previous?.railway):undefined;
+    const stations=StationRenderPlan.prepare(read,catalog,variant,previous?.stations),city=CityRenderPlan.prepare(read,catalog,variant,previous?.city);
     const cacheIdentity=JSON.stringify([read.worldEpoch,read.requiredPacks,read.map,variant,heightCut,read.mixed?.fleet?.colorTest,!!heat]);
     let reusable=railway&&previous?.cacheIdentity===cacheIdentity?previous.cellCache:undefined;
     // A validated, unchanged terrain index covers ground, neighboring slopes,
@@ -169,9 +185,9 @@ export class TerrainScene {
         };
         scene.gridBuckets=gridBuckets;
       }else reusable=undefined;
-      scene.cellCache=cellCache;scene.cacheIdentity=cacheIdentity;scene.heat=heat;scene.read=read as Snapshot;scene.space=space;scene.railway=railway;scene.stations=stations;scene.city=city;
+      scene.cellCache=cellCache;scene.gridColumns=gridColumns;scene.cacheIdentity=cacheIdentity;scene.heat=heat;scene.read=read as Snapshot;scene.space=space;scene.railway=railway;scene.stations=stations;scene.city=city;
       if(previous?.cacheIdentity===cacheIdentity) {
-        scene.bounds=previous.bounds;scene.shapeKeys=previous.shapeKeys;
+        scene.boundsIdentity=previous.boundsIdentity;scene.shapeKeys=previous.shapeKeys;
         scene.shapes=previous.shapes;
       }
       // The retained viewport builder shares this preparation's closure scope.
@@ -203,20 +219,36 @@ export class TerrainScene {
     // Keep grid strokes behind buildable and creek pixels, and same-level ground fills
     // behind rail overhangs, without changing terrain's source depth order.
     const gridBuckets=new Map<string,GridEntry[]>();
-    const addGridMask=(layer:Layer,level:number,rail=false)=>{
+    const gridEntry=(layer:Layer,level:number,rail=false):GridEntry|undefined=>{
       const f=layer.frame,maskId=f.masks?.[`${variant.season}/${variant.night?'night':'day'}`],rows=maskId?catalog.masks[maskId]:undefined;
       if(!maskId||!rows||!f.anchor||!f.rectangle)return;
       const [x,y,z]=layer.position,[ax,ay]=f.anchor,[,,w,h]=f.rectangle;
       const left=16*(x+y)-ax,top=8*(y-x)-16*z-ay;
-      const mask={left,top,rows,key:maskId},entry={mask,z:level,rail,right:left+w,bottom:top+h};
-      for(let by=Math.floor(top/64);by<=Math.floor((top+h)/64);by++)for(let bx=Math.floor(left/64);bx<=Math.floor((left+w)/64);bx++) {
+      return {mask:{left,top,rows,key:maskId},z:level,rail,right:left+w,bottom:top+h};
+    };
+    const addGridEntry=(entry:GridEntry)=>{
+      const {left,top}=entry.mask;
+      for(let by=Math.floor(top/64);by<=Math.floor(entry.bottom/64);by++)for(let bx=Math.floor(left/64);bx<=Math.floor(entry.right/64);bx++) {
         const key=`${bx},${by}`,bucket=gridBuckets.get(key)??[];bucket.push(entry);gridBuckets.set(key,bucket);
       }
     };
+    const addGridMask=(layer:Layer,level:number,rail=false)=>{const entry=gridEntry(layer,level,rail);if(entry)addGridEntry(entry);};
+    // A column whose plan columns, ground and water are unchanged keeps its masks.
+    const gridColumns=new Map<number,GridColumn>();
+    const previousGrid=previous?.cacheIdentity===cacheIdentity&&previous.read?.terrain!.waterLevel===t.waterLevel?previous.gridColumns:undefined;
     if(railway&&!heat)for(const index of new Set([...stations.columnIndices,...city.columnIndices,...read.mixed!.voxels.map(v=>{const s=space.storage(v.position);return s.v*read.map.width+s.h;})])) {
-      for(const op of [...railway.operations(index,cut,t.waterLevel,full,t.cells[index].ground),...stations.operations(index,cut,t.waterLevel,full),...city.operations(index,cut,t.waterLevel,full),...city.fenceOperations(index,cut,t.waterLevel,full)])if('layer' in op&&op.target.kind!=='train') {
-        addGridMask(op.layer,op.target.position.z,op.target.kind==='railway'&&op.target.component==='rail');
+      const railOps=railway.column(index),ground=t.cells[index].ground,old=previousGrid?.get(index);
+      let column=old&&old.railway===railOps&&old.stations===stations&&old.city===city&&old.ground===ground?old:undefined;
+      if(!column) {
+        const entries:GridEntry[]=[];
+        for(const op of [...railway.operations(index,cut,t.waterLevel,full,ground),...stations.operations(index,cut,t.waterLevel,full),...city.operations(index,cut,t.waterLevel,full),...city.fenceOperations(index,cut,t.waterLevel,full)])if('layer' in op&&op.target.kind!=='train') {
+          const entry=gridEntry(op.layer,op.target.position.z,op.target.kind==='railway'&&op.target.component==='rail');
+          if(entry)entries.push(entry);
+        }
+        column={railway:railOps,stations,city,ground,entries};
       }
+      gridColumns.set(index,column);
+      for(const entry of column.entries)addGridEntry(entry);
     }
     const terrainRecipes=lookup.recipes(),creekLayers=new Map<string,Layer>();
     if(!heat&&[...terrainRecipes].some(id=>recipes.get(id)?.handler==='creek'))for(const occupant of t.occupants) {
@@ -509,7 +541,8 @@ export class TerrainScene {
     return this.paint(ctx,view,width,height);
   }
   private operationBounds(op:Operation):Bounds {
-    const known=this.bounds.get(op);if(known)return known;
+    const cached=op as Operation&CachedBounds;
+    if(cached[boundsOwner]===this.boundsIdentity)return cached[boundsValue]!;
     let b:Bounds;
     if('layer' in op) {
       const l=op.layer,[x,y,z]=l.position;
@@ -530,7 +563,8 @@ export class TerrainScene {
       for(const p of op.points){left=Math.min(left,p.x);top=Math.min(top,p.y);right=Math.max(right,p.x);bottom=Math.max(bottom,p.y);}
       const pad=op.edge?2:1;b={left:left-pad,top:top-pad,right:right+pad,bottom:bottom+pad};
     }
-    this.bounds.set(op,b);return b;
+    if(Object.isExtensible(op)){remember(op,boundsValue,b);remember(op,boundsOwner,this.boundsIdentity);}
+    return b;
   }
   private maskKey(op:Operation,b:Bounds):string {
     return (op.terrainMasks??[]).map(m=>[m.key,m.left-b.left,m.top-b.top].join(',')).join('/');

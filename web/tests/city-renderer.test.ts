@@ -25,6 +25,18 @@ Deno.test('all 66 fixed definitions render prepared members and stable alpha pic
   }assert.equal(JSON.stringify(s),bytes);
  }
 });
+Deno.test('a successor city plan is reused only for the same catalog, appearance and frozen rows',()=>{
+ const s=cityScene();addCity(s,fixedDefinitions[0],10,22);
+ const read=immutable(s),plan=CityRenderPlan.prepare(read,catalog,day),city=read.mixed!.city!;
+ const copy=(structures:typeof city.structures)=>immutable({...read,mixed:{...read.mixed!,city:{...city,structures}}});
+ assert.equal(CityRenderPlan.prepare(copy([...city.structures]),catalog,day,plan),plan);
+ // A replaced row is rebuilt even with equal contents; identity is the only evidence.
+ assert.notEqual(CityRenderPlan.prepare(copy([{...city.structures[0]}]),catalog,day,plan),plan);
+ assert.notEqual(CityRenderPlan.prepare(read,catalog,{season:'winter',night:false},plan),plan);
+ assert.notEqual(CityRenderPlan.prepare(read,{...catalog},day,plan),plan);
+ const mutable=structuredClone(s),own=CityRenderPlan.prepare(mutable,catalog,day);
+ assert.notEqual(CityRenderPlan.prepare(mutable,catalog,day,own),own);
+});
 Deno.test('all fixed footprint members including invisible cells get source brown silhouettes at every cut',async()=>{
  for(const d of fixedDefinitions){const s=cityScene(),b=addCity(s,d),space=new WorldSpace(40,60,32);
   for(let cut=0;cut<=2+b.height;cut++){

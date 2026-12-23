@@ -2,6 +2,8 @@ import { bundledCatalog } from './helpers/prepared-content.ts';
 import assert from 'node:assert/strict';
 import {stationScene,addStation,addRail,stationDefinitions} from './helpers/station-scene.ts';
 import {TerrainScene} from '../src/lib/terrain-renderer.ts';
+import {StationRenderPlan} from '../src/lib/station-renderer.ts';
+import {immutable} from '../src/lib/protocol.ts';
 import {RecipeImageCache,type RenderCatalog,type Variant} from '../src/lib/content-recipes.ts';
 import {WorldSpace} from '../src/lib/map-geometry.ts';
 import {validSnapshot} from '../src/lib/world-identity.ts';
@@ -21,6 +23,16 @@ function opaquePick(scene:TerrainScene,id:string,variant=day) {
   }
   throw new Error('No visible station pixel '+id);
 }
+Deno.test('a successor station plan is reused while drawn station fields stay the same',()=>{
+  const s=stationScene();addStation(s,stationDefinitions[0]);
+  const read=immutable(s),plan=StationRenderPlan.prepare(read,catalog,day),graph=read.mixed!.stationGraph!,b=graph.buildings[0];
+  const copy=(building:typeof b)=>immutable({...read,mixed:{...read.mixed!,stationGraph:{...graph,buildings:[building]}}});
+  // Station rows also carry counters; those never rebuild the art.
+  assert.equal(StationRenderPlan.prepare(copy({...b,revision:String(Number(b.revision)+1)}),catalog,day,plan),plan);
+  assert.notEqual(StationRenderPlan.prepare(copy({...b,location:{...b.location,x:b.location.x+1}}),catalog,day,plan),plan);
+  assert.notEqual(StationRenderPlan.prepare(read,catalog,{season:'spring',night:true},plan),plan);
+  assert.notEqual(StationRenderPlan.prepare(read,{...catalog},day,plan),plan);
+});
 Deno.test('all 35 independently specified station footprints render immediately and pick stable identities in eight variants',async()=>{
   assert.equal(stationDefinitions.length,35);
   for(const d of stationDefinitions){

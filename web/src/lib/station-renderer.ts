@@ -20,7 +20,20 @@ export class StationRenderPlan {
   private space:WorldSpace;
   private occupied=new Set<string>();
   private signatures=new Map<number,string>();
+  private catalog:RenderCatalog;
+  private inputs:string;
+  /** The previous plan when the catalog and every drawn building and wide platform
+   * field are the same. Station rows also carry counters that change on most ticks. */
+  static prepare(read:ReadState,catalog:RenderCatalog,variant:Variant,previous?:StationRenderPlan):StationRenderPlan {
+    return previous&&previous.catalog===catalog&&previous.inputs===StationRenderPlan.inputs(read,variant)?previous:new StationRenderPlan(read,catalog,variant);
+  }
+  private static inputs(read:ReadState,variant:Variant):string {
+    const graph=read.mixed?.stationGraph;
+    return JSON.stringify([variantKey(variant),read.map,graph?.buildings.map(b=>[b.id,b.definition,b.location]),
+      graph?.platforms.filter(p=>p.kind==='wide').map(p=>[p.id,p.direction,p.location,p.length])]);
+  }
   constructor(read:ReadState,catalog:RenderCatalog,variant:Variant) {
+    this.catalog=catalog;this.inputs=StationRenderPlan.inputs(read,variant);
     const space=this.space=new WorldSpace(read.map.width,read.map.height,read.map.levels),recipes=new Map(catalog.renderRecipes.map(r=>[r.id,r]));
     for(const b of read.mixed?.stationGraph?.buildings??[]) {
       const d=profile.definitions.find(d=>d.reference.packId===b.definition.packId&&d.reference.contributionId===b.definition.contributionId&&d.reference.recipeId===b.definition.recipeId);

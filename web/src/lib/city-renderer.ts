@@ -13,6 +13,13 @@ export type FenceTarget={kind:'fence';id:string;hostOwnerId:string;position:Posi
 type FenceOperation={target:FenceTarget;layer:Layer};
 export type CityOperation={target:CityTarget;layer:Layer;halfHeight?:number}|{target:CityTarget;points:Point[];color:string};
 const key=(p:Position)=>`${p.x},${p.y},${p.z}`;
+/** Live reads are deeply frozen and keep unchanged rows, so the same frozen row
+ * has the same contents. A mutable fixture row is never trusted by identity. */
+function sameFrozenRows(a:unknown,b:unknown):boolean {
+  if(!Array.isArray(a)||!Array.isArray(b))return a===b&&(typeof a!=='object'||a===null||Object.isFrozen(a));
+  if(a===b&&Object.isFrozen(a))return true;
+  return a.length===b.length&&a.every((row,i)=>row===b[i]&&Object.isFrozen(row));
+}
 export class CityRenderPlan {
   readonly layers:Layer[]=[];
   readonly columnIndices=new Set<number>();
@@ -24,7 +31,21 @@ export class CityRenderPlan {
   private occupied=new Set<string>();
   private signatures=new Map<number,string>();
   private space:WorldSpace;
+  private catalog:RenderCatalog;
+  private inputs:readonly unknown[];
+  /** The previous plan for the same catalog when every other input is the same
+   * value or the same frozen rows. */
+  static prepare(read:ReadState,catalog:RenderCatalog,variant:Variant,previous?:CityRenderPlan):CityRenderPlan {
+    const inputs=CityRenderPlan.inputs(read,variant);
+    return previous&&previous.catalog===catalog&&previous.inputs.every((v,i)=>sameFrozenRows(v,inputs[i]))?previous:new CityRenderPlan(read,catalog,variant);
+  }
+  private static inputs(read:ReadState,variant:Variant):readonly unknown[] {
+    const city=read.mixed?.city;
+    // Terrain cells give a construction site its ground level.
+    return [variantKey(variant),read.map.width,read.map.height,read.map.levels,city?.structures,city?.ground,city?.properties,city?.fences,read.terrain?.cells];
+  }
   constructor(read:ReadState,catalog:RenderCatalog,variant:Variant) {
+    this.catalog=catalog;this.inputs=CityRenderPlan.inputs(read,variant);
     catalog=landPropertyArt(catalog);
     const space=this.space=new WorldSpace(read.map.width,read.map.height,read.map.levels),recipes=new Map(catalog.renderRecipes.map(r=>[r.id,r]));
     const placeholderLayer=(id:string,recipeId:string,p:Position):Layer=>({entityId:id,recipeId,frame:{key:'placeholder',cell:[0,0,0],status:'invalid-source-crop',selector:{}},position:[p.x-space.centerX,p.y,p.z]});
