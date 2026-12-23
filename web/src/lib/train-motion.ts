@@ -1,7 +1,8 @@
 import {validTrainMotion} from './train-motion-contract.ts';
 import type { Position, TrainMotionPose } from '../generated/contracts.ts';
 import type { ReadState } from './session-client.ts';
-import { instantiate, type Layer, type Recipe } from './content-recipes.ts';
+import { instantiate, placeholderBounds, type Layer, type Recipe } from './content-recipes.ts';
+import type { Point } from './map-geometry.ts';
 import { trainCarLayer } from './train-renderer.ts';
 
 type Pose=Readonly<TrainMotionPose>;
@@ -208,30 +209,89 @@ function visualCenter(recipe:Recipe,p:Pose,centerX:number) {
   const dx=base.frame.anchor![0]-l.frame.anchor![0],dy=base.frame.anchor![1]-l.frame.anchor![1]-(-9);
   return {x:p.position.x-centerX+dx/32-dy/16,y:p.position.y+dx/32+dy/16,z:p.position.z};
 }
+/** One car's travel over one step: everything about its curve that does not
+ * depend on progress. Playback samples a step for several frames, so callers
+ * can keep the path instead of measuring the same curve every frame. */
+export interface MovingCarPath {
+  readonly recipe:Recipe;readonly carId:string;readonly from:Pose;readonly to:Pose;readonly centerX:number;
+  readonly a:Centre;readonly b:Centre;readonly u:Point;readonly v:Point;
+  readonly distances:readonly number[];
+  /** Layers at the origin, by planar angle or by the ramp pose they belong to. */
+  readonly layers:Map<number|Pose,Layer>;
+}
+type Centre={x:number;y:number;z:number};
 /** Cubic centre-line joins authored voxel anchors with the incoming/outgoing
  * tangent. Existing sixteen angular frames turn independently for each car.
  * Arc-length sampling keeps native per-voxel duration without a bend speed pulse. */
-export function movingCarLayer(recipe:Recipe,car:MovingCar,centerX:number):Layer {
-  const a=visualCenter(recipe,car.from,centerX),b=visualCenter(recipe,car.to,centerX);
+export function movingCarPath(recipe:Recipe,{carId,from,to}:Pick<MovingCar,'carId'|'from'|'to'>,centerX:number):MovingCarPath {
+  const a=visualCenter(recipe,from,centerX),b=visualCenter(recipe,to,centerX);
   const length=Math.hypot(b.x-a.x,b.y-a.y);
   const tangent=(p:Pose)=>{const angle=poseAngle(p)*Math.PI/8;return {x:Math.sin(angle)*length,y:-Math.cos(angle)*length};};
-  const u=tangent(car.from),v=tangent(car.to);
-  const point=(t:number)=>({x:(2*t**3-3*t*t+1)*a.x+(t**3-2*t*t+t)*u.x+(-2*t**3+3*t*t)*b.x+(t**3-t*t)*v.x,
-    y:(2*t**3-3*t*t+1)*a.y+(t**3-2*t*t+t)*u.y+(-2*t**3+3*t*t)*b.y+(t**3-t*t)*v.y});
-  const samples=[point(0)],distances=[0];
-  for(let i=1;i<=16;i++){samples.push(point(i/16));distances.push(distances[i-1]+Math.hypot(samples[i].x-samples[i-1].x,samples[i].y-samples[i-1].y));}
-  const distance=distances[16]*car.progress;let i=1;while(i<16&&distances[i]<distance)i++;
-  const t=((i-1)+(distance-distances[i-1])/(distances[i]-distances[i-1]||1))/16,p=point(t);
-  const dx=(6*t*t-6*t)*a.x+(3*t*t-4*t+1)*u.x+(-6*t*t+6*t)*b.x+(3*t*t-2*t)*v.x;
-  const dy=(6*t*t-6*t)*a.y+(3*t*t-4*t+1)*u.y+(-6*t*t+6*t)*b.y+(3*t*t-2*t)*v.y;
-  let angle=(Math.round(Math.atan2(dx,-dy)*8/Math.PI)+16+(car.from.reversed?8:0))%16;
-  if(recipe.fields.asymmetric!==true)angle&=7;
-  const z=a.z+(b.z-a.z)*car.progress,pose=car.progress<.5?car.from:car.to;
-  if(pose.slope) {
-    // Pitch artwork is quantized; translation and elevation remain continuous.
-    // Its authored height offset is already included in the centre-line Z.
-    return trainCarLayer(recipe,car.carId,[p.x,p.y,z],pose.heading,pose.reversed,pose.outgoing,{...pose.slope,level:0});
+  const u=tangent(from),v=tangent(to),distances=[0];
+  let last=curvePoint(a,b,u,v,0);
+  for(let i=1;i<=16;i++){const next=curvePoint(a,b,u,v,i/16);distances.push(distances[i-1]+Math.hypot(next.x-last.x,next.y-last.y));last=next;}
+  return {recipe,carId,from,to,centerX,a,b,u,v,distances,layers:new Map()};
+}
+function curvePoint(a:Point,b:Point,u:Point,v:Point,t:number):Point {
+  return {x:(2*t**3-3*t*t+1)*a.x+(t**3-2*t*t+t)*u.x+(-2*t**3+3*t*t)*b.x+(t**3-t*t)*v.x,
+    y:(2*t**3-3*t*t+1)*a.y+(t**3-2*t*t+t)*u.y+(-2*t**3+3*t*t)*b.y+(t**3-t*t)*v.y};
+}
+export function movingCarLayerAt(path:MovingCarPath,progress:number):Layer {
+  const {recipe,carId,from,to,a,b,u,v,distances,layers}=path;
+  const distance=distances[16]*progress;let i=1;while(i<16&&distances[i]<distance)i++;
+  const t=((i-1)+(distance-distances[i-1])/(distances[i]-distances[i-1]||1))/16,p=curvePoint(a,b,u,v,t);
+  const z=a.z+(b.z-a.z)*progress,pose=progress<.5?from:to;
+  let key:number|Pose=pose;
+  if(!pose.slope) {
+    const dx=(6*t*t-6*t)*a.x+(3*t*t-4*t+1)*u.x+(-6*t*t+6*t)*b.x+(3*t*t-2*t)*v.x;
+    const dy=(6*t*t-6*t)*a.y+(3*t*t-4*t+1)*u.y+(-6*t*t+6*t)*b.y+(3*t*t-2*t)*v.y;
+    key=(Math.round(Math.atan2(dx,-dy)*8/Math.PI)+16+(from.reversed?8:0))%16;
+    if(recipe.fields.asymmetric!==true)key&=7;
   }
-  const layer=instantiate(recipe,car.carId,[p.x,p.y,z],{angle})[0];
-  return {...layer,frame:{...layer.frame,anchor:[layer.frame.anchor![0],layer.frame.anchor![1]+9]}};
+  let layer=layers.get(key);
+  if(!layer) {
+    if(typeof key==='number') {
+      const flat=instantiate(recipe,carId,[0,0,0],{angle:key})[0];
+      layer={...flat,frame:{...flat.frame,anchor:[flat.frame.anchor![0],flat.frame.anchor![1]+9]}};
+    }else {
+      // Pitch artwork is quantized; translation and elevation remain continuous.
+      // Its authored height offset is already included in the centre-line Z.
+      layer=trainCarLayer(recipe,carId,[0,0,0],key.heading,key.reversed,key.outgoing,{...key.slope!,level:0});
+    }
+    layers.set(key,layer);
+  }
+  const [x,y,h]=layer.position;
+  return {...layer,position:[p.x+x,p.y+y,z+h]};
+}
+export function movingCarLayer(recipe:Recipe,car:MovingCar,centerX:number):Layer {
+  return movingCarLayerAt(movingCarPath(recipe,car,centerX),car.progress);
+}
+
+type Bounds={left:number;top:number;right:number;bottom:number};
+const spriteExtents=new WeakMap<Recipe,Bounds>();
+/** Every car frame around its drawing origin, with the moving anchor's rise.
+ * Starts from the voxel that a missing sprite's placeholder covers. */
+function spriteExtent(recipe:Recipe):Bounds {
+  let b=spriteExtents.get(recipe);if(b)return b;
+  b={...placeholderBounds};
+  for(const {anchor,rectangle} of recipe.frames) {
+    if(!anchor||!rectangle)continue;
+    const left=-anchor[0],top=-anchor[1]-9;
+    b.left=Math.min(b.left,left);b.top=Math.min(b.top,top);
+    b.right=Math.max(b.right,left+rectangle[2]);b.bottom=Math.max(b.bottom,top+rectangle[3]);
+  }
+  spriteExtents.set(recipe,b);return b;
+}
+/** World-pixel box holding the car's sprite at every progress of its step. It is
+ * slightly large and costs no curve, so cars off screen can be skipped first. */
+export function movingCarReach(recipe:Recipe,{from,to}:Pick<MovingCar,'from'|'to'>,centerX:number):Bounds {
+  const p=from.position,q=to.position,sprite=spriteExtent(recipe);
+  const ax=16*(p.x-centerX+p.y),bx=16*(q.x-centerX+q.y);
+  const ay=8*(p.y-p.x+centerX)-16*p.z,by=8*(q.y-q.x+centerX)-16*q.z;
+  // The cubic stays inside its control polygon, whose inner points lie a third
+  // of a tangent from the ends. Authored centres add up to 3 px across and, on
+  // ramps, half a voxel of height. Half a voxel covers centres moving apart.
+  const span=(Math.hypot(q.x-p.x,q.y-p.y)+.5)*Math.SQRT2/3,x=3+16*span,y=8+8*span;
+  return {left:Math.min(ax,bx)-x+sprite.left,top:Math.min(ay,by)-y+sprite.top,
+    right:Math.max(ax,bx)+x+sprite.right,bottom:Math.max(ay,by)+y+sprite.bottom};
 }

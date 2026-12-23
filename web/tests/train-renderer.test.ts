@@ -3,6 +3,8 @@ import {trainSceneFixture} from './helpers/train-scene.ts';
 import assert from 'node:assert/strict';
 import {trainCarLayer,carOutgoing} from '../src/lib/train-renderer.ts';
 import {TerrainScene} from '../src/lib/terrain-renderer.ts';
+import {TrainCompositor,addDamage} from '../src/lib/train-compositor.ts';
+import {movingCarLayer,type MovingCar} from '../src/lib/train-motion.ts';
 import {RailwayRenderPlan} from '../src/lib/railway-renderer.ts';
 import {RecipeImageCache,type RenderCatalog,type Variant} from '../src/lib/content-recipes.ts';
 import {WorldSpace} from '../src/lib/map-geometry.ts';
@@ -203,4 +205,42 @@ Deno.test('offscreen and height-cut cars preflight exact recipes/variants and im
  assert(cars.length>0);const draws:unknown[]=[];let strokes=0;
  scene.paintOperations(new Proxy({drawImage:(...a:unknown[])=>draws.push(a),stroke:()=>{strokes++;}},{get:(t,k)=>Reflect.get(t,k)??(()=>{})}) as unknown as CanvasRenderingContext2D,{x:0,y:0,zoom:1},1e6,1e6,cars);
  assert.equal(draws.length,0);assert(strokes>0,'Placeholders are drawn');assert(missingAssets.list.some(e=>e.contributionId===id&&e.kind==='picture'));missingAssets.clear();
+});
+
+Deno.test('cars outside the view are not replayed but still count, stay hidden and report their position',async()=>{
+ const s=sceneFixture(),scene=await TerrainScene.prepare(s,catalog,cache(),day,5),train=s.mixed!.fleet!.trains[0],centerX=new WorldSpace(16,32,6).centerX;
+ const cars:MovingCar[]=train.cars.map(c=>{const from={position:c.state.location!,heading:0,outgoing:0,reversed:false};
+  return {trainId:train.id,carId:c.id,from,to:{...from,position:{...from.position,y:from.position.y-1}},progress:.25};});
+ let copies=0,queries=0;
+ const ctx={getTransform:()=>({a:1}),drawImage:()=>copies++} as unknown as CanvasRenderingContext2D;
+ const compositor=new TrainCompositor(),bounds=scene.boundsFor.bind(scene);
+ const draw=(moving:MovingCar[])=>compositor.draw(ctx,{x:-5000,y:0,zoom:1},300,200,scene,scene.operations,catalog,moving,16,centerX);
+ draw([]);scene.boundsFor=op=>{queries++;return bounds(op);};
+ assert.deepEqual(draw(cars),{cars:3,operations:0});
+ assert.equal(copies,0);assert.equal(queries,3,'only the raster car is measured');
+ for(const car of cars) {
+  const original=scene.operations.find(o=>o.target.kind==='train'&&o.target.carId===car.carId)!;assert('layer' in original);
+  const [x,y,z]=movingCarLayer(catalog.renderRecipes.find(r=>r.id===original.layer.recipeId)!,car,centerX).position;
+  assert.deepEqual(compositor.position(car.carId),{x:x+centerX,y,z});
+ }
+ // The next frame reports new progress, and a car that stopped moving has none.
+ draw([{...cars[0],progress:.75}]);
+ assert.notDeepEqual(compositor.position(cars[0].carId),undefined);
+ assert(compositor.position(cars[0].carId)!.y<cars[0].from.position.y-.6);
+ assert.equal(compositor.position(cars[1].carId),undefined);
+});
+Deno.test('overlapping damage joins only where one replay is cheaper, and every box stays covered',()=>{
+ const box=(x:number,y:number,w=40,h=30)=>({left:x,top:y,right:x+w,bottom:y+h});
+ const add=(boxes:ReturnType<typeof box>[])=>{const damage:ReturnType<typeof box>[]=[];for(const b of boxes)addDamage(damage,b);
+  for(const b of boxes) {
+   // Whole boxes stay in one replay, so no sprite is cut at a seam of its own damage.
+   assert(damage.some(d=>d.left<=b.left&&d.top<=b.top&&d.right>=b.right&&d.bottom>=b.bottom));
+  }return damage;};
+ assert.equal(add([box(0,0),box(0,0),box(5,3,10,10)]).length,1,'contained boxes join');
+ assert.equal(add([box(0,0),box(16,8)]).length,1,'neighboring cars join');
+ assert.equal(add([box(0,0),box(200,0)]).length,2,'separate trains stay separate');
+ assert.equal(add([box(0,0,600,30),box(300,20,40,400)]).length,2,'crossing trains do not fill the corner between them');
+ const long=Array.from({length:20},(_,i)=>box(16*i,8*i)),area=(b:ReturnType<typeof box>)=>(b.right-b.left)*(b.bottom-b.top);
+ const damage=add(long);assert(damage.length>1);
+ assert(damage.reduce((sum,b)=>sum+area(b),0)<area(long.reduce((a,b)=>({...a,right:b.right,bottom:b.bottom})))*.7,'a diagonal train must not replay its bounding rectangle');
 });

@@ -2,7 +2,7 @@ import { bundledCatalog } from './helpers/prepared-content.ts';
 import {trainTurnScene} from './helpers/train-turn-scene.ts';
 import {trainSlopeScene} from './helpers/train-slope-scene.ts';
 import assert from 'node:assert/strict';
-import {TrainMotionPlayer,movingCarLayer,trainMotionBufferMs,compareTrainLayers} from '../src/lib/train-motion.ts';
+import {TrainMotionPlayer,movingCarLayer,movingCarLayerAt,movingCarPath,movingCarReach,trainMotionBufferMs,compareTrainLayers} from '../src/lib/train-motion.ts';
 import {validTrainMotion} from '../src/lib/train-motion-contract.ts';
 import {trainCarLayer} from '../src/lib/train-renderer.ts';
 import {trainSceneFixture} from './helpers/train-scene.ts';
@@ -376,4 +376,30 @@ Deno.test('shared-depth car ties tolerate floating point noise and use stable id
  const a=movingCarLayer(recipe,{trainId:'1',carId:'18',from:pose,to:{...pose,position:{x:31,y:21,z:2}},progress:.5},15);
  const b={...a,entityId:'19',position:[a.position[0]+1e-12,a.position[1]-1e-12,a.position[2]] as [number,number,number]};
  assert(compareTrainLayers(a,b)<0);assert(compareTrainLayers(b,a)>0);assert.equal(compareTrainLayers(a,a),0);
+});
+
+Deno.test('a kept step path samples like a fresh one, and its reach holds the whole sprite at every progress',()=>{
+ const directions=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]],centerX=15;
+ for(const recipe of catalog.renderRecipes.filter(r=>['train-car','reverse-train-car'].includes(r.handler)))for(const reversed of [false,true]) {
+  const steps:{from:TrainMotionPose;to:TrainMotionPose}[]=[];
+  for(let heading=0;heading<8;heading++)for(const turn of [-1,0,1])for(const next of [-1,0,1]) {
+   const outgoing=(heading+turn+8)%8,[dx,dy]=directions[outgoing];
+   steps.push({from:{position:{x:30,y:20,z:2},heading,outgoing,reversed},to:{position:{x:30+dx,y:20+dy,z:2},heading:outgoing,outgoing:(outgoing+next+8)%8,reversed}});
+  }
+  for(const climb of [0,2,4,6] as const)for(const downhill of [false,true]) {
+   const route=trainSlopeScene(source,catalog,stock,climb,downhill,reversed);
+   for(let step=0;step<6;step++)steps.push({from:route.pose(step),to:route.pose(step+1)});
+  }
+  for(const {from,to} of steps) {
+   const path=movingCarPath(recipe,{carId:'2',from,to},centerX),reach=movingCarReach(recipe,{from,to},centerX);
+   for(let n=0;n<=20;n++) {
+    const layer=movingCarLayerAt(path,n/20);
+    assert.deepEqual(layer,movingCarLayer(recipe,{trainId:'1',carId:'2',from,to,progress:n/20},centerX));
+    const [x,y,z]=layer.position,[ax,ay]=layer.frame.anchor!,[,,w,h]=layer.frame.rectangle!;
+    const left=16*(x+y)-ax,top=8*(y-x)-16*z-ay;
+    assert(left>=reach.left&&top>=reach.top&&left+w<=reach.right&&top+h<=reach.bottom,`${recipe.id} leaves its reach at ${n/20}`);
+   }
+   assert(reach.right-reach.left<160&&reach.bottom-reach.top<130,'a loose reach would stop culling');
+  }
+ }
 });
