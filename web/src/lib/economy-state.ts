@@ -1,6 +1,7 @@
 import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import type {Economy,MixedAction} from '../generated/contracts.ts';
 import {entitiesById} from './entity-index.ts';
+import {sameExcept} from './immutable-sharing.ts';
 import {maximumGameMinute} from './game-time.ts';
 import {stadiumDefinition} from './city-state.ts';
 
@@ -21,6 +22,16 @@ export function economyTimers(e:Economy|undefined):MixedAction[] {
 function callback(a:MixedAction|null,handler:string,due:bigint|undefined,interval=0n):boolean {
  return !!a&&a.handlerId===handler&&BigInt(a.interval)===interval&&(due===undefined||BigInt(a.dueMinute)===due)&&
   (interval!==0n||a.registration===a.order)&&BigInt(a.registration)<=BigInt(a.order)&&BigInt(a.dueMinute)>0n&&BigInt(a.dueMinute)<=maximumGameMinute;
+}
+/** Proves an unchanged economy valid when only city structures changed: it reads the
+ * listed, half-owned and stadium structures alone. False means unproven. */
+export function certifyEconomy(previous:Snapshot,read:Snapshot):boolean {
+ const e=read.mixed!.economy,old=previous.mixed!.city?.structures??[],rows=read.mixed!.city?.structures??[];
+ if(!e||e!==previous.mixed!.economy||old.length!==rows.length)return false;
+ const used=new Set([...e.subsidiaries.listed.map(l=>l.structureId),...e.subsidiaries.ownedHalves,...e.stadiums.map(s=>s.ownerId)]);
+ return rows.every((s,i)=>{const o=old[i];
+  return s===o||s.id===o.id&&(!used.has(s.id)||s.owned===o.owned&&!s.construction.length===!o.construction.length&&
+   !s.subsidiary===!o.subsidiary&&s.halves.length===o.halves.length&&sameExcept(s.definition,o.definition));});
 }
 export function validEconomy(read:Snapshot):boolean {
  const e=read.mixed?.economy;if(!e)return true;

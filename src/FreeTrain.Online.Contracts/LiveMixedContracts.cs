@@ -34,6 +34,8 @@ public sealed record SectionPatch<T, TChanges>(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FieldPatch<T>? Replace = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TChanges? Changes = null) where T : class where TChanges : class;
 
+// With a fleet on both sides, a voxel whose only change is its fleet car is not
+// listed: the decoder derives traffic.car from the target fleet's inside cars.
 // BankruptcyIncrement is always present; Rescues, when present, replaces the list.
 public sealed record LiveMixedPatch(long GeometryRevision, long NextEntityId, long JournalCursor, long BankruptcyIncrement,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RowPatch<RailwayVoxelRead>? Voxels = null,
@@ -50,8 +52,25 @@ public sealed record LiveFleetChanges(long RootGroupId,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RowPatch<FleetTrainRead>? Trains = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RowPatch<FleetGroupRead>? Groups = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RowPatch<FleetControllerRead>? Controllers = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FieldPatch<FleetColorTestRead>? ColorTest = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FieldPatch<FleetColorTestRead>? ColorTest = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LiveTrainMoveRead[]? Moves = null);
 
+// A running train that kept its identity, assignment and car order. Missing members
+// reuse the predecessor. Cars holds one entry per car in train order: [0] for an
+// unchanged car, else [revision advance, x, y, z, heading] for a car inside the map,
+// with its countdown appended for a car outside it. Every other train change is a
+// complete Trains row.
+public sealed record LiveTrainMoveRead(long Id, long Revision,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? State = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Passengers = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FieldPatch<FleetPoseRead>? BoardingOrigin = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Forwarding = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? MoveCount = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? StopCallCount = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int[][]? Cars = null);
+
+// The queue is always ordered by due minute, then order, so Pending never carries an
+// Order: the decoder restores it.
 public sealed record LiveQueueChanges(long NextOrder,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RowPatch<MixedActionRead>? Pending = null);
 
@@ -74,3 +93,34 @@ public sealed record LiveCityChanges(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RowPatch<CityFenceHostRead>? FenceHosts = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FieldPatch<MixedActionRead>? HeatCallback = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FieldPatch<MixedActionRead>? DevelopmentCallback = null);
+
+// Businesses and Companies are keyed by id. A company row names only the members
+// that changed, unless the company is new.
+public sealed record LiveStockChanges(
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StockTrendRead? BusinessTrend = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long[]? NextEventDays = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RowPatch<StockBusinessRead>? Businesses = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RowPatch<LiveStockCompanyRead>? Companies = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MixedActionRead? MajorCallback = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MixedActionRead? MinorCallback = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StockNewsRead[]? News = null);
+
+public sealed record LiveStockCompanyRead(string Id,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? Capital = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? Sales = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Brand = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Marketing = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Quality = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Rationality = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Development = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StockTrendRead? Trend = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Total = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? InMarket = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Owned = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? MoneySpent = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Dividend = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Price = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? ProperPrice = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StockCandleRead? Today = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StockCandleRead[]? Daily = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StockCandleRead[]? Monthly = null);

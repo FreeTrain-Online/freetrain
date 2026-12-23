@@ -82,7 +82,8 @@ mixed, 16 MiB delta and 256 MiB state limits and the 48 KiB transfer chunks are 
 Snapshots carry the complete economy in `liveMixed.economy` and the shared queue.
 Deltas carry `mixedPatch.economy`: `replace` only to attach or clear the section,
 otherwise `changes` with `subsidiaries` and `bank` replaced whole when changed, `stocks`
-as a field, and `stadiums` as rows keyed by owner id. An unchanged minute sends no
+as `replace` or `changes` (since Protocol 20; a company row names only its changed
+members), and `stadiums` as rows keyed by owner id. An unchanged minute sends no
 economy member. The client (`economy-state.ts`) validates order, owner references, the
 exact handler/interval/due of every family member, stock phases, candles and share
 counts, and stadium game/callback consistency, after the schema; the queue check

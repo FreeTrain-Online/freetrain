@@ -1,6 +1,6 @@
 # Save compatibility and plugin IDs
 
-FreeTrain Online uses Save 16 and wire protocol 19 for the P10 release. Deploy
+FreeTrain Online uses Save 16 and wire protocol 20. Deploy
 the matching server and web build. Record the server build, world rules,
 save version and required pack identities (ID, version and catalog hash)
 when diagnosing a load. Use About for build and protocol information and

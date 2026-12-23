@@ -61,6 +61,9 @@ public static class StateDifference
             mixed = mixed with { City = city with { Heat = new(city.Heat.HorizontalSize, city.Heat.VerticalSize, [], [], []) } };
             heatBase = previous.Revision;
         }
+        var entities = next.Entities == null ? null : Changed(previous.Entities ?? [], next.Entities, e => e.Id);
+        EntityRevisionsRead? entityRevisions = null;
+        if (mixedPatch != null && entities is { Length: > 0 }) (entities, entityRevisions) = Revised(previous.Entities ?? [], entities);
         return new(next.WorldEpoch, previous.Revision, next.Revision, next.Tick, next.Paused, next.Cash,
             Changed(previous.Trains, next.Trains, x => x.Id), Changed(previous.Stations, next.Stations, x => x.Id),
             Changed(previous.Buildings, next.Buildings, x => x.Id), Changed(previous.Tracks, next.Tracks, x => x.Position),
@@ -70,12 +73,25 @@ public static class StateDifference
                 previous.Tracks.Select(x => x.Position).Except(next.Tracks.Select(x => x.Position)).ToArray(),
                 next.Entities == null ? null : Removed(previous.Entities ?? [], next.Entities, e => e.Id)),
             next.Ruleset, next.ContentVersion, next.RequiredPacks,
-            next.Entities == null ? null : Changed(previous.Entities ?? [], next.Entities, e => e.Id),
+            entities,
             next.Terrain is not {} terrain ? null : new(terrain.WaterLevel, terrain.ConstructionMode, terrain.GeometryRevision,
                 terrain.NextEntityId, ReferenceEquals(previous.Terrain?.Cells, terrain.Cells) ? [] : terrain.Cells.Select((c, i) => (c, i))
                     .Where(row => previous.Terrain == null || previous.Terrain.Cells[row.i] != row.c)
                     .Select(row => new TerrainCellChangeRead(row.i, row.c.Ground, row.c.Surface)).ToArray(),
-                Changed(previous.Terrain?.Occupants ?? [], terrain.Occupants, o => o.EntityId)), mixed, next.PlaybackRate, Motion(previous, next), heatBase, mixedPatch, next.HaltReason);
+                Changed(previous.Terrain?.Occupants ?? [], terrain.Occupants, o => o.EntityId)), mixed, next.PlaybackRate, Motion(previous, next), heatBase, mixedPatch, next.HaltReason, entityRevisions);
+    }
+    // Every car that enters or leaves a rail revises its owner. Splits those rows from
+    // the entities that changed in any other way.
+    private static (SpatialEntityRead[] Entities, EntityRevisionsRead? Revisions) Revised(SpatialEntityRead[] before, SpatialEntityRead[] changed)
+    {
+        var ids = changed.Select(e => e.Id).ToHashSet();
+        var old = before.Where(e => ids.Contains(e.Id)).ToDictionary(e => e.Id);
+        var full = new List<SpatialEntityRead>(); var revised = new List<SpatialEntityRead>();
+        foreach (var entity in changed)
+            (old.TryGetValue(entity.Id, out var prior) && entity.Revision > prior.Revision &&
+                WireEquality.Equal(prior with { Revision = entity.Revision }, entity) ? revised : full).Add(entity);
+        return revised.Count == 0 ? (changed, null) :
+            (full.ToArray(), new(revised.Select(e => e.Id).ToArray(), revised.Select(e => e.Revision).ToArray()));
     }
     private static bool SameHeat(CityHeatRead a, CityHeatRead b) => ReferenceEquals(a,b) ||
         a.HorizontalSize == b.HorizontalSize && a.VerticalSize == b.VerticalSize &&

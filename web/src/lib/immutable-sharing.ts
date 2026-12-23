@@ -3,6 +3,7 @@
 export function retainUnchanged<T>(before:unknown,after:T):T {
  if(Object.is(before,after))return after;
  if(!before||!after||typeof before!=='object'||typeof after!=='object'||!Object.isFrozen(before)||Array.isArray(before)!==Array.isArray(after))return after;
+ if(Array.isArray(before))return retainRows(before,after as unknown[]) as T;
  const a=before as Record<string,unknown>,b=after as Record<string,unknown>;
  const keys=Object.keys(b),old=Object.keys(a);
  if(keys.length!==old.length||keys.some(k=>!Object.hasOwn(a,k)))return after;
@@ -11,9 +12,36 @@ export function retainUnchanged<T>(before:unknown,after:T):T {
   const child=retainUnchanged(a[key],b[key]);
   if(!Object.is(child,a[key]))equal=false;
   if(!Object.is(child,b[key])){
-   result??=Array.isArray(after)?[...after] as unknown as Record<string,unknown>:{...b};
+   result??={...b};
    result[key]=child;
   }
  }
  return equal?before as T:(result as T|undefined)??after;
+}
+// Most rows of a successor are the predecessor's own, so compare them in place.
+function retainRows(before:readonly unknown[],after:unknown[]):readonly unknown[] {
+ if(before.length!==after.length)return after;
+ let equal=true,result:unknown[]|undefined;
+ for(let i=0;i<after.length;i++){
+  if(Object.is(before[i],after[i]))continue;
+  const child=retainUnchanged(before[i],after[i]);
+  if(!Object.is(child,before[i]))equal=false;
+  if(!Object.is(child,after[i]))(result??=after.slice())[i]=child;
+ }
+ return equal?before:result??after;
+}
+/** The predecessor itself when every member is its own. For values assembled from
+ * parts that already retain what is equal. */
+export function retainWhole<T extends object>(before:T,after:T):T {
+ if(Array.isArray(before)&&Array.isArray(after))return before.length===after.length&&before.every((row,i)=>Object.is(row,after[i]))?before:after;
+ const keys=Object.keys(after) as (keyof T)[];
+ return keys.length===Object.keys(before).length&&keys.every(k=>Object.hasOwn(before,k)&&Object.is(before[k],after[k]))?before:after;
+}
+/** Whether two rows have the same JSON apart from some members. Members that are
+ * the same object are never serialized. */
+export function sameExcept<T extends object>(a:T,b:T,...skipped:(keyof T)[]):boolean {
+ if(a===b)return true;
+ const keys=Object.keys(a) as (keyof T)[];
+ return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&
+  (skipped.includes(k)||Object.is(a[k],b[k])||JSON.stringify(a[k])===JSON.stringify(b[k])));
 }

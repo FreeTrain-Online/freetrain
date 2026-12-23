@@ -44,9 +44,11 @@ public class LivePublicationSharingTests
         Assert.Contains(before.Entities!.Zip(after.Entities!), p => ReferenceEquals(p.First, p.Second));
 
         var delta = StateDifference.Between(before, after);
-        Assert.NotEmpty(delta.MixedPatch!.Voxels!.Upsert!);
-        Assert.Null(delta.MixedPatch.Voxels.Remove);
-        Assert.Null(delta.MixedPatch.Voxels.Order);
+        // The fleet moves carry the cars, so no voxel or complete entity row is sent.
+        Assert.NotEmpty(delta.MixedPatch!.Fleet!.Changes!.Moves!);
+        Assert.Null(delta.MixedPatch.Fleet.Changes.Trains);
+        Assert.Null(delta.MixedPatch.Voxels);
+        Assert.NotEmpty(delta.EntityRevisions!.Ids);
         // Copies share nothing, so every row goes through structural comparison.
         Assert.Equal(Encode<WireMessage>(StateDifference.Between(Copy(before), Copy(after))), Encode<WireMessage>(delta));
         Assert.Equal(Encode<WireMessage>(StateDifference.Between(Copy(before), Copy(before))), Encode<WireMessage>(StateDifference.Between(before, before)));

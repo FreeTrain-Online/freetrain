@@ -23,7 +23,7 @@ public class NetworkTests
     public async Task Spatial_preview_is_authenticated_read_only_and_fenced_by_world_epoch()
     {
         await using var server = await Harness.Start();
-        var path = $"/api/spatial/preview?protocolVersion=19&contentVersion={ProtocolIdentity.ReferenceContent}";
+        var path = $"/api/spatial/preview?protocolVersion=20&contentVersion={ProtocolIdentity.ReferenceContent}";
         var query = new SpatialQuery(1, new(12, 25, 1), new(10, 20, 1), 8);
         Task<HttpResponseMessage> Preview(SpatialQuery q) => server.Http.PostAsync(path, new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(q, NetworkSession.Json)));
         Assert.Equal(HttpStatusCode.Unauthorized, (await Preview(query)).StatusCode);
@@ -52,7 +52,7 @@ public class NetworkTests
         var before = await server.Bootstrap();
         Assert.Equal("observer", before.Role);
         var query = new SpatialQuery(1, new(10, 20, 1), null, 0);
-        var response = await server.Http.PostAsync($"/api/spatial/preview?protocolVersion=19&contentVersion={ProtocolIdentity.ReferenceContent}", new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(query, NetworkSession.Json)));
+        var response = await server.Http.PostAsync($"/api/spatial/preview?protocolVersion=20&contentVersion={ProtocolIdentity.ReferenceContent}", new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(query, NetworkSession.Json)));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(before.Snapshot.Revision, (await server.Bootstrap()).Snapshot.Revision);
     }
@@ -279,7 +279,7 @@ public class NetworkTests
         Assert.Equal((HttpStatusCode)426, (await server.Http.GetAsync($"/api/bootstrap?protocolVersion=17&contentVersion={ProtocolIdentity.ReferenceContent}")).StatusCode);
         // STRETCH-ROAD-CARS: protocol 18 clients cannot validate a car accessory's colour or the car query.
         Assert.Equal((HttpStatusCode)426, (await server.Http.GetAsync($"/api/bootstrap?protocolVersion=18&contentVersion={ProtocolIdentity.ReferenceContent}")).StatusCode);
-        Assert.Equal((HttpStatusCode)426, (await server.Http.GetAsync("/api/bootstrap?protocolVersion=19&contentVersion=bad")).StatusCode);
+        Assert.Equal((HttpStatusCode)426, (await server.Http.GetAsync("/api/bootstrap?protocolVersion=20&contentVersion=bad")).StatusCode);
         var join = await server.Bootstrap(); Assert.Equal("operator-1", join.ParticipantId);
         using var socket = await server.Connect(); Assert.IsType<JoinMessage>(await Read(socket));
         using var competitor = new ClientWebSocket(); competitor.Options.Cookies = server.Cookies;
@@ -418,10 +418,10 @@ public class NetworkTests
     internal sealed class Harness(WebApplication app, HttpClient http, CookieContainer cookies) : IAsyncDisposable
     {
         private static string CanonicalVersions => ProtocolIdentity.ReferenceContent + "&contentVersion=" + FreeTrain.Online.Simulation.TerrainProfile.ContentVersion + "&contentVersion=" + ProtocolIdentity.MixedContent;
-        public static string BootstrapPath => "/api/bootstrap?protocolVersion=19&contentVersion=" + CanonicalVersions;
+        public static string BootstrapPath => "/api/bootstrap?protocolVersion=20&contentVersion=" + CanonicalVersions;
         public HttpClient Http => http;
         public CookieContainer Cookies => cookies;
-        public Uri SocketUri => new(new Uri(http.BaseAddress!.ToString().Replace("http:", "ws:")), "/api/session?protocolVersion=19&contentVersion=" + CanonicalVersions);
+        public Uri SocketUri => new(new Uri(http.BaseAddress!.ToString().Replace("http:", "ws:")), "/api/session?protocolVersion=20&contentVersion=" + CanonicalVersions);
         public static async Task<Harness> Start(string? secret = null, string? saveDirectory = null, string? trustedProxy = null, Dictionary<string, string?>? participants = null, bool canonical = false, bool referenceFixture = false)
         {
             var builder = WebApplication.CreateBuilder(); builder.WebHost.UseUrls("http://127.0.0.1:0");

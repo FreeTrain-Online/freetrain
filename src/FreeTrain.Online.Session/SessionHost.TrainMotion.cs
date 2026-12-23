@@ -31,7 +31,9 @@ public sealed partial class SessionHost
             var prior = before.Fleet.Trains.FirstOrDefault(t => t.Id == train.Id);
             if (prior == null) continue;
             if (prior.IsReversed == train.IsReversed && prior.Cars.Select(c => (c.Id,c.State)).SequenceEqual(train.Cars.Select(c => (c.Id,c.State)))) continue;
-            var cars = new List<TrainMotionCarRead>();
+            var cars = new List<long>(train.Cars.Length);
+            var path = new List<int>(train.Cars.Length * 6);
+            var slopes = new List<int>(train.Cars.Length * 2);
             var continuous = prior.IsReversed == train.IsReversed && train.MoveCount == prior.MoveCount + 1 &&
                 prior.Cars.Select(c => c.Id).SequenceEqual(train.Cars.Select(c => c.Id));
             for (var i = 0; continuous && i < train.Cars.Length; i++)
@@ -50,27 +52,33 @@ public sealed partial class SessionHost
                 if(to.Position.X-origin.Position.X!=dx || to.Position.Y-origin.Position.Y!=dy ||
                     to.Position.Z-origin.Position.Z!=dz || turn is not (0 or 1 or 7))
                 { cars.Clear(); break; }
-                origin=origin with {Outgoing=to.Heading};
-                cars.Add(new(train.Cars[i].Id, origin, to));
+                cars.Add(train.Cars[i].Id);
+                path.AddRange([origin.Position.X, origin.Position.Y, origin.Position.Z, origin.Heading, to.Heading, to.Outgoing]);
+                slopes.AddRange([PackedSlope(origin.Slope), PackedSlope(to.Slope)]);
             }
+            if (cars.Count == 0) { path.Clear(); slopes.Clear(); }
             // An empty Cars array is an explicit discontinuity marker. Retain
             // it in sequence even if another move follows in this publication.
             var pending = after.Clock.Capture().Pending.FirstOrDefault(a => a.HandlerId == MixedSessionState.TrainHandler(train.Id));
             var duration = (int)Math.Clamp((pending?.DueMinute ?? after.Clock.Time.AbsoluteMinute+1)-after.Clock.Time.AbsoluteMinute,1,4);
-            var step = new TrainMotionStepRead(++motionSequence,after.Clock.Time.AbsoluteMinute,train.Id,duration,cars.ToArray());
+            var step = new TrainMotionStepRead(++motionSequence,after.Clock.Time.AbsoluteMinute,train.Id,duration,train.IsReversed,cars.ToArray(),path.ToArray(),
+                slopes.Exists(s => s >= 0) ? slopes.ToArray() : null);
             trainMotion.Enqueue(step); motionCars += cars.Count;
             while (trainMotion.Count > MaximumMotionSteps || motionCars > MaximumMotionCars)
                 motionCars -= trainMotion.Dequeue().Cars.Length;
         }
     }
-    private static TrainMotionPoseRead? MotionPose(MixedWorld world, FleetTrain train, int index)
+    private readonly record struct MotionSlope(int Climb, int Level);
+    private sealed record MotionCarPose(Location Position, int Heading, int Outgoing, MotionSlope? Slope);
+    private static int PackedSlope(MotionSlope? slope) => slope is {} s ? s.Climb * 2 + s.Level : -1;
+    private static MotionCarPose? MotionPose(MixedWorld world, FleetTrain train, int index)
     {
         if (train.Cars[index].State is not FleetCarState.Inside pose || world.At(pose.Location)?.Traffic?.Rail is not {} rail) return null;
         var handler = world.Profile.Resolve(rail.Definition).Handler;
         var predecessor = index == 0 ? (Location?)null : (train.Cars[index-1].State as FleetCarState.Inside)?.Location;
         var outgoing = FleetRailGuidance.Guide(handler,rail.Pattern,pose.Heading,predecessor:predecessor,location:pose.Location);
         var slope = handler == RailwayHandler.Slope ? SlopeRailwayConstruction.Pattern(rail.Pattern) : default;
-        return new(new(pose.Location.X,pose.Location.Y,pose.Location.Z),pose.Heading.Index,outgoing.Index,train.IsReversed,
-            handler == RailwayHandler.Slope ? new(slope.Climb.Index,slope.Level) : null);
+        return new(pose.Location,pose.Heading.Index,outgoing.Index,
+            handler == RailwayHandler.Slope ? new MotionSlope(slope.Climb.Index,slope.Level) : null);
     }
 }

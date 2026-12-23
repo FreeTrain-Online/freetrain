@@ -21,11 +21,14 @@ public partial class StationYardStopTests
         var peer=network.Connect(BellNow,new("peer",ParticipantRole.Observer))!;
         return (network,host,owner,peer);
     }
+    static DateTimeOffset BellSlot(long tick)=>BellNow.AddMilliseconds(200*(tick%20+1));
     static async Task<(WireMessage Result,WireMessage[] Owner,WireMessage[] Peer)> BellStep(
         NetworkSession network,NetworkSession.Peer owner,NetworkSession.Peer peer,string id)
     {
-        var task=network.Submit(owner,new(id,network.Bootstrap().WorldEpoch,new StepCommand()),BellNow);
-        network.Tick(BellNow); var result=await task; network.Reply(owner,result,BellNow);
+        // Bells wait for the next 200 ms publication slot, so every step gets its own.
+        var state=network.Bootstrap();var now=BellSlot(state.Snapshot.Tick);
+        var task=network.Submit(owner,new(id,state.WorldEpoch,new StepCommand()),now);
+        network.Tick(now); var result=await task; network.Reply(owner,result,now);
         return (result,ReadBells(network, owner),ReadBells(network, peer));
     }
     [Theory]
@@ -106,6 +109,35 @@ public partial class StationYardStopTests
         var catchUp = Assert.IsType<DeltaMessage>(await network.ReadOutput(slow));
         Assert.Equal(departure.Revision, catchUp.BaseRevision);
         Assert.Equal(host.LiveSnapshot().Revision, catchUp.Revision);
+    }
+
+    [Fact]
+    public async Task Departure_bells_wait_for_the_publication_slot_and_never_add_one()
+    {
+        var state = Scene(count: 1);
+        var (network, host, owner, observer) = BellNetwork(state);
+        using var dispose = host;
+        ReadBells(network, owner); ReadBells(network, observer);
+        network.Tick(BellNow);
+        ReadBells(network, owner); ReadBells(network, observer);
+        var due = state.Clock.Capture().Pending.Single(timer => timer.HandlerId.StartsWith("train/", StringComparison.Ordinal)).DueMinute;
+        var run = network.Submit(owner, new("run", host.WorldEpoch, new RunCommand()), BellNow);
+        host.Pump(); Assert.IsType<AcceptedMessage>(await run);
+        host.Pump((int)(due - host.LiveSnapshot().Tick)); // departs between two slots
+        var pause = network.Submit(owner, new("pause", host.WorldEpoch, new PauseCommand()), BellNow);
+        host.Pump(); Assert.IsType<AcceptedMessage>(await pause);
+        foreach (var offset in new[] { 50, 100, 150 })
+        {
+            network.Tick(BellNow.AddMilliseconds(offset));
+            Assert.Empty(ReadBells(network, observer));
+        }
+        network.Tick(BellNow.AddMilliseconds(200));
+        var published = ReadBells(network, observer);
+        Assert.Equal(2, published.Length);
+        Assert.Equal(due, Assert.IsType<DeltaMessage>(published[0]).Tick);
+        Assert.IsType<DepartureBellMessage>(published[1]);
+        network.Tick(BellNow.AddMilliseconds(400));
+        Assert.Empty(ReadBells(network, observer).OfType<DepartureBellMessage>());
     }
 
     [Fact]

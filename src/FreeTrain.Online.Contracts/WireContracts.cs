@@ -6,7 +6,7 @@ namespace FreeTrain.Online.Contracts;
 
 public static class ProtocolIdentity
 {
-    public const int Version = 19;
+    public const int Version = 20;
     public const int MaximumDeltaBytes = 16 * 1024 * 1024;
     public const int MaximumStateBytes = 256 * 1024 * 1024;
     public const int StateChunkBytes = 48 * 1024;
@@ -140,7 +140,11 @@ public sealed record DeltaMessage(long WorldEpoch, long BaseRevision, long Revis
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TrainMotionRead? TrainMotion = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? CityHeatBaseRevision = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LiveMixedPatch? MixedPatch = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? HaltReason = null) : WireMessage;
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? HaltReason = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EntityRevisionsRead? EntityRevisions = null) : WireMessage;
+// With MixedPatch only: entities whose revision advanced and nothing else changed,
+// as two parallel lists. Entities lists every other changed entity in full.
+public sealed record EntityRevisionsRead(long[] Ids, long[] Revisions);
 // Why the host paused the clock by itself. Reads carry it until a successful
 // Run or minute, or a world replacement; an absent value means no halt.
 public static class HaltReasons
@@ -440,12 +444,15 @@ public sealed record MixedActionRead(long Registration, long Order, long DueMinu
 public sealed record MixedQueueRead(long NextOrder, MixedActionRead[] Pending);
 
 // Ephemeral presentation history; never part of a durable world/save.
-public sealed record TrainMotionSlopeRead(int Climb, int Level);
-public sealed record TrainMotionPoseRead(PositionRead Position, int Heading, int Outgoing, bool Reversed,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TrainMotionSlopeRead? Slope = null);
-public sealed record TrainMotionCarRead(long CarId, TrainMotionPoseRead From, TrainMotionPoseRead To);
+// One committed voxel move of every car, packed. Path holds six numbers per car:
+// the x, y, z and heading it left, the heading it left and arrived with, and the
+// heading it will leave the arrival voxel with. The arrival voxel follows from the
+// departure, that heading and the departure slope. Slopes holds two numbers per car,
+// departure then arrival: climb * 2 + level on a slope voxel, else -1. It is absent
+// when no car touches a slope. Reversed is the train's orientation.
 // Empty Cars marks a train discontinuity (tunnel/reversal/Outside).
-public sealed record TrainMotionStepRead(long Sequence, long Minute, long TrainId, int Duration, TrainMotionCarRead[] Cars);
+public sealed record TrainMotionStepRead(long Sequence, long Minute, long TrainId, int Duration, bool Reversed, long[] Cars, int[] Path,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int[]? Slopes = null);
 public sealed record TrainMotionRead(long Sequence, bool Reset, TrainMotionStepRead[] Steps);
 
 // Canonical P6 state. Array order is durable, including host children and yards.

@@ -1,6 +1,6 @@
 {
   "type": "join",
-  "protocolVersion": 19,
+  "protocolVersion": 20,
   "contentVersion": "reference-spatial-content-2",
   "serverIncarnation": "fixture-incarnation",
   "sessionId": "reference-spatial",

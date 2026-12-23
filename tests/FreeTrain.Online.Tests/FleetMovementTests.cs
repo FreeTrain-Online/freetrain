@@ -223,7 +223,7 @@ public partial class FleetMovementTests
         foreach(var step in motion.Steps)
         {
             Assert.Equal(3,step.Cars.Length);Assert.Equal(2,step.Duration);
-            foreach(var car in step.Cars)
+            foreach(var car in TrainMotionDecoder.Cars(step))
             {
                 var from=car.From.Position;var to=car.To.Position;
                 Assert.Equal(from.Z,to.Z);Assert.InRange(Math.Abs(to.X-from.X),0,1);Assert.InRange(Math.Abs(to.Y-from.Y),0,1);
@@ -232,7 +232,7 @@ public partial class FleetMovementTests
         }
         var last=motion.Steps[^1];
         foreach(var car in read.Mixed!.Fleet!.Trains[0].Cars)
-            Assert.Equal(car.State.Location,last.Cars.Single(c=>c.CarId==car.Id).To.Position);
+            Assert.Equal(car.State.Location,TrainMotionDecoder.Cars(last).Single(c=>c.CarId==car.Id).To.Position);
         Assert.Empty(StateDifference.Between(read,read).TrainMotion!.Steps);
         host.Pump(256);host.Pump(256);
         Assert.InRange(host.Snapshot().TrainMotion!.Steps.Length,1,SessionHost.MaximumMotionSteps);
@@ -266,7 +266,7 @@ public partial class FleetMovementTests
             Assert.All(motion.Steps,step=>{Assert.Equal(2,step.Duration);Assert.Equal(2,step.Cars.Length);});
             foreach(var car in train.Cars)
             {
-                var poses=motion.Steps.Select(step=>step.Cars.Single(c=>c.CarId==car.Id)).ToArray();
+                var poses=motion.Steps.Select(step=>TrainMotionDecoder.Cars(step).Single(c=>c.CarId==car.Id)).ToArray();
                 Assert.Null(poses[0].From.Slope);Assert.Null(poses[^1].To.Slope);
                 Assert.Equal(new[]{0,1,2,3},poses.Where(c=>c.To.Slope!=null).Select(c=>c.To.Slope!.Level).Order());
                 Assert.All(poses.Where(c=>c.To.Slope!=null),c=>Assert.Equal(climbIndex,c.To.Slope!.Climb));
@@ -320,7 +320,7 @@ public partial class FleetMovementTests
             Assert.All(motion.Steps,step=>{Assert.Equal(2,step.Duration);Assert.Equal(3,step.Cars.Length);});
             foreach(var (car,index) in train.Cars.Select((c,i)=>(c,i)))
             {
-                var poses=motion.Steps.Select(step=>step.Cars.Single(c=>c.CarId==car.Id)).ToArray();
+                var poses=motion.Steps.Select(step=>TrainMotionDecoder.Cars(step).Single(c=>c.CarId==car.Id)).ToArray();
                 for(var n=0;n<poses.Length;n++)
                 {
                     var p=At(n-index-1);var q=At(n-index);

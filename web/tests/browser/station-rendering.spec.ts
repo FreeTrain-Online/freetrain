@@ -8,7 +8,7 @@ import {canonicalState as state,ready,openPanel,closePanel,localManual,setHeight
 import {settled} from './layout-helpers.ts';
 const catalog=bundledCatalog();
 const profile=bundledProfilesData().stationProfile;
-const compat='protocolVersion=19&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+const compat='protocolVersion=20&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 async function harness(page:Page) {
   const code=renderingHarness('station');
   await page.route('**/__tests/station-rendering.js',r=>r.fulfill({contentType:'text/javascript',body:code}));

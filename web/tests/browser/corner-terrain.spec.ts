@@ -3,7 +3,7 @@ import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
 import { canonicalState,closePanel,openPanel,ready } from './browser-helpers.ts';
-const compat='protocolVersion=19&contentVersion=terrain-content-1';
+const compat='protocolVersion=20&contentVersion=terrain-content-1';
 const state=canonicalState;
 // Touch keeps tap, review and Confirm; a mouse click changes an intersection at once.
 test.use({hasTouch:true});

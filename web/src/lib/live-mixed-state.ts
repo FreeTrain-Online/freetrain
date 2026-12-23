@@ -1,27 +1,30 @@
 import type {
-  City, LiveCity, LiveMixed, LiveMixedPatch, Mixed, Snapshot,
+  City, Fleet, FleetTrain, LiveCity, LiveMixed, LiveEconomyChanges as LiveEconomyPatchChanges, LiveMixedPatch, LiveTrainMove, Mixed, MixedAction, RailwayVoxel, Snapshot, StockCompany,
 } from '../generated/contracts.ts';
-import {retainUnchanged} from './immutable-sharing.ts';
+import {retainUnchanged,retainWhole} from './immutable-sharing.ts';
+import {expandTrainMotion,type TrainMotionRead} from './train-motion-contract.ts';
 
 export type CityRead = LiveCity & Partial<Pick<City, 'heat'>>;
 export type MixedRead = Omit<LiveMixed, 'city' | 'journalCursor' | 'bankruptcyIncrement' | 'rescues'> &
   Partial<Pick<LiveMixed, 'journalCursor' | 'bankruptcyIncrement' | 'rescues'>> & Partial<Pick<Mixed, 'accounts'>> & {city?: CityRead};
-export type SnapshotRead = Omit<Snapshot, 'mixed' | 'liveMixed'> & {mixed?: MixedRead};
+export type SnapshotRead = Omit<Snapshot, 'mixed' | 'liveMixed' | 'trainMotion'> & {mixed?: MixedRead; trainMotion?: TrainMotionRead};
 
 const projected = new WeakMap<Snapshot, SnapshotRead>();
 
 // Fixture snapshots retain their original durable shape. Remote snapshots carry
 // the live projection and normalize to the same paths used by the editors.
 export function snapshotRead(snapshot: Snapshot): SnapshotRead {
-  if (!snapshot.liveMixed) return snapshot;
-  if (!Object.isFrozen(snapshot)) {
-    const {liveMixed, ...state} = snapshot;
-    return {...state, mixed: liveMixed};
-  }
+  if (!snapshot.liveMixed && !snapshot.trainMotion) return snapshot as SnapshotRead;
+  const project = (): SnapshotRead => {
+    const {liveMixed, trainMotion, ...state} = snapshot;
+    // parseMessageValue has already rejected motion that does not expand.
+    const motion = trainMotion && expandTrainMotion(trainMotion);
+    return {...state, ...(liveMixed ? {mixed: liveMixed} : {}), ...(motion ? {trainMotion: motion} : {})};
+  };
+  if (!Object.isFrozen(snapshot)) return project();
   let read = projected.get(snapshot);
   if (!read) {
-    const {liveMixed, ...state} = snapshot;
-    read = {...state, mixed: liveMixed};
+    read = project();
     projected.set(snapshot, read);
   }
   return read;
@@ -36,23 +39,25 @@ const id = (row: {id: string}) => row.id;
 
 function rows<T>(before: T[], patch: Rows<T> | undefined, key: (row: T) => string): T[] {
   if (!patch) return before;
-  const values = new Map(before.map(row => [key(row), row]));
-  if (values.size !== before.length || !(patch.upsert?.length || patch.remove?.length || patch.order?.length)) invalid();
-  const touched = new Set<string>();
-  for (const remove of patch.remove ?? []) {
-    if (!values.delete(remove)) invalid();
-    touched.add(remove);
+  if (!(patch.upsert?.length || patch.remove?.length || patch.order?.length)) invalid();
+  // Index only the changed rows. The validated predecessor has unique keys.
+  const removed = new Set(patch.remove), changed = new Map((patch.upsert ?? []).map(row => [key(row), row]));
+  if (removed.size !== (patch.remove?.length ?? 0) || changed.size !== (patch.upsert?.length ?? 0) ||
+      patch.upsert?.some(row => removed.has(key(row)))) invalid();
+  const result: T[] = [];
+  for (const row of before) {
+    const name = key(row), next = changed.get(name);
+    if (removed.delete(name)) continue;
+    result.push(next === undefined ? row : retainUnchanged(row, next));
+    if (next !== undefined) changed.delete(name);
   }
-  for (const row of patch.upsert ?? []) {
-    const name = key(row);
-    if (touched.has(name)) invalid();
-    touched.add(name);
-    values.set(name, retainUnchanged(values.get(name), row));
-  }
-  if (!patch.order) return [...values.values()];
+  if (removed.size) invalid();
+  result.push(...changed.values());
+  if (!patch.order) return retainWhole(before, result);
+  const values = new Map(result.map(row => [key(row), row]));
   if (patch.order.length !== values.size || new Set(patch.order).size !== values.size ||
       patch.order.some(name => !values.has(name))) invalid();
-  return patch.order.map(name => values.get(name)!);
+  return retainWhole(before, patch.order.map(name => values.get(name)!));
 }
 
 function field<T>(before: T | undefined, patch?: Field<T>): T | undefined {
@@ -73,6 +78,75 @@ function section<T, C>(before: T | undefined, patch: Section<T, C> | undefined,
   return apply(before, patch.changes);
 }
 
+function movedTrain(train: FleetTrain, move: LiveTrainMove): FleetTrain {
+  if (BigInt(move.revision) <= BigInt(train.revision) || move.cars && move.cars.length !== train.cars.length) invalid();
+  const cars = !move.cars ? train.cars : train.cars.map((car, i) => {
+    const [advance, x, y, z, heading, countdown] = move.cars![i] as number[];
+    if (advance === 0 && x === undefined) return car;
+    if (advance < 1 || heading === undefined || heading < 0 || heading > 7 || countdown < 0 || countdown > 100) return invalid();
+    return {...car, revision: String(BigInt(car.revision) + BigInt(advance)), state: {
+      kind: countdown === undefined ? 'inside' as const : 'outside' as const, location: {x, y, z}, heading, countdown: countdown ?? null}};
+  }) as FleetTrain['cars'];
+  return {...train, revision: move.revision, cars, state: move.state ?? train.state, passengers: move.passengers ?? train.passengers,
+    boardingOrigin: move.boardingOrigin ? move.boardingOrigin.value : train.boardingOrigin, forwarding: move.forwarding ?? train.forwarding,
+    moveCount: move.moveCount ?? train.moveCount, stopCallCount: move.stopCallCount ?? train.stopCallCount};
+}
+
+function movedTrains(trains: FleetTrain[], moves: LiveTrainMove[] | undefined, patch: Rows<FleetTrain> | undefined): FleetTrain[] {
+  if (!moves) return trains;
+  const pending = new Map(moves.map(move => [move.id, move]));
+  if (pending.size !== moves.length || patch?.upsert?.some(train => pending.has(train.id))) invalid();
+  const result = trains.map(train => {
+    const move = pending.get(train.id);
+    if (!move) return train;
+    pending.delete(train.id);
+    return movedTrain(train, move);
+  });
+  if (pending.size) invalid();
+  return retainWhole(trains, result);
+}
+
+// Row positions by voxel, for the immutable arrays of this module only. A row
+// array rebuilt for car moves keeps its voxels, so it keeps its index too.
+const voxelRows = new WeakMap<readonly RailwayVoxel[], Map<number, number>>();
+// Distinct on every valid map. A malformed position can only find a wrong voxel,
+// whose car validTrains then refuses.
+const cell = (p: {x: number; y: number; z: number}) => (p.z * 4096 + p.y) * 4096 + p.x;
+
+/** The wire omits voxel changes that are only a car entering or leaving. Place the
+ * target fleet's inside cars instead; validFleet then checks them all. */
+function placeCars(voxels: RailwayVoxel[], before: Fleet, after: Fleet): RailwayVoxel[] {
+  const old = new Map(before.trains.map(train => [train.id, train])), next = new Map(after.trains.map(train => [train.id, train]));
+  const left = before.trains.filter(train => next.get(train.id) !== train), entered = after.trains.filter(train => old.get(train.id) !== train);
+  if (!left.length && !entered.length) return voxels;
+  let index = voxelRows.get(voxels);
+  if (!index) voxelRows.set(voxels, index = new Map(voxels.map((voxel, i) => [cell(voxel.position), i])));
+  type Car = NonNullable<NonNullable<RailwayVoxel['traffic']>['car']>;
+  const cars = new Map<number, Car | null>();
+  for (const train of left) for (const car of train.cars) if (car.state.kind === 'inside') {
+    const row = index.get(cell(car.state.location!));
+    if (row !== undefined && voxels[row].traffic?.car?.trainId === train.id) cars.set(row, null);
+  }
+  for (const train of entered) for (const car of train.cars) if (car.state.kind === 'inside') {
+    const row = index.get(cell(car.state.location!));
+    if (row === undefined || !voxels[row].traffic) return invalid();
+    cars.set(row, {definition: car.definition, trainId: train.id, carId: car.id});
+  }
+  const result = voxels.slice();
+  for (const [row, car] of cars) {
+    const voxel = voxels[row], prior = voxel.traffic!.car;
+    if (prior === car || prior && car && prior.carId === car.carId && prior.trainId === car.trainId) continue;
+    result[row] = {...voxel, traffic: {...voxel.traffic!, car}};
+  }
+  const placed = retainWhole(voxels, result);
+  voxelRows.set(placed, index);
+  return placed;
+}
+
+const number = (a: string, b: string) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
+/** The queue's order: canonical decimals compare by length, then as text. */
+export const actionOrder = (a: MixedAction, b: MixedAction) => number(a.dueMinute, b.dueMinute) || number(a.order, b.order);
+
 export function patchMixed(before: MixedRead, patch: LiveMixedPatch): MixedRead {
   const next: MixedRead = {
     geometryRevision: patch.geometryRevision,
@@ -90,17 +164,19 @@ export function patchMixed(before: MixedRead, patch: LiveMixedPatch): MixedRead 
     const groups = rows(old.groups, d.groups, id);
     const controllers = rows(old.controllers, d.controllers, id);
     if (!groups.length || controllers.length < 2) return invalid();
-    const result = {rootGroupId: d.rootGroupId, trains: rows(old.trains, d.trains, id),
+    const trains = movedTrains(rows(old.trains, d.trains, id), d.moves, d.trains);
+    const result = {rootGroupId: d.rootGroupId, trains,
       groups: groups as typeof old.groups, controllers: controllers as typeof old.controllers};
     const colorTest = field(old.colorTest, d.colorTest);
-    return retainUnchanged(old, colorTest ? {...result, colorTest} : result);
+    return retainWhole(old, colorTest ? {...result, colorTest} : result);
   });
   if (fleet) next.fleet = fleet;
-  const queue = section(before.queue, patch.queue, (old, d) => retainUnchanged(old, {
-    nextOrder: d.nextOrder, pending: rows(old.pending, d.pending, row => row.handlerId),
+  if (fleet && before.fleet && fleet !== before.fleet) next.voxels = placeCars(next.voxels, before.fleet, fleet);
+  const queue = section(before.queue, patch.queue, (old, d) => retainWhole(old, {
+    nextOrder: d.nextOrder, pending: d.pending ? retainWhole(old.pending, rows(old.pending, d.pending, row => row.handlerId).slice().sort(actionOrder)) : old.pending,
   }));
   if (queue) next.queue = queue;
-  const stationGraph = section(before.stationGraph, patch.stationGraph, (old, d) => retainUnchanged(old, {
+  const stationGraph = section(before.stationGraph, patch.stationGraph, (old, d) => retainWhole(old, {
     nextStationName: d.nextStationName, nextPlatformName: d.nextPlatformName,
     buildings: rows(old.buildings, d.buildings, id), platforms: rows(old.platforms, d.platforms, id),
     passages: rows(old.passages, d.passages, row => row.trafficOwnerId),
@@ -108,12 +184,12 @@ export function patchMixed(before: MixedRead, patch: LiveMixedPatch): MixedRead 
     listenerMemberships: rows(old.listenerMemberships, d.listenerMemberships, row => row.stationId),
   }));
   if (stationGraph) next.stationGraph = stationGraph;
-  const city = section(before.city, patch.city, (old, d) => retainUnchanged(old, {
+  const city = section(before.city, patch.city, (old, d) => retainWhole(old, {
     ...old,
     properties: rows(old.properties, d.properties, id), structures: rows(old.structures, d.structures, id),
     ground: rows(old.ground, d.ground, id), producers: rows(old.producers, d.producers, row => row.ownerId),
     fences: rows(old.fences, d.fences, row => `${pos(row.location)}/${row.side}`),
-    settings: d.settings ?? old.settings,
+    settings: d.settings ? retainUnchanged(old.settings, d.settings) : old.settings,
     plans: rows(old.plans, d.plans, row => row.stationId),
     landCache: rows(old.landCache, d.landCache, row => `${pos(row.corner)}/${row.sizeX}/${row.sizeY}`),
     fenceHosts: rows(old.fenceHosts, d.fenceHosts, id),
@@ -122,13 +198,29 @@ export function patchMixed(before: MixedRead, patch: LiveMixedPatch): MixedRead 
   }));
   if (city) next.city = city;
   // P8-05: subsidiaries and bank are replaced whole; stadium rows by owner id.
+  const stocks = (old: NonNullable<MixedRead['economy']>['stocks'], patch: NonNullable<LiveEconomyPatchChanges['stocks']>) =>
+    section(old ?? undefined, patch, (old, d) => {
+      const companies = new Map(old.companies.map(company => [company.id, company]));
+      const upsert = d.companies?.upsert?.map(company => {
+        const row = {...companies.get(company.id), ...company};
+        if (!companies.has(company.id) && Object.keys(row).length !== 19) invalid();
+        return row as StockCompany;
+      });
+      return {
+        businessTrend: d.businessTrend ?? old.businessTrend, nextEventDays: d.nextEventDays ?? old.nextEventDays,
+        businesses: rows(old.businesses, d.businesses, id),
+        companies: rows(old.companies, d.companies && {...d.companies, upsert}, id),
+        majorCallback: d.majorCallback ?? old.majorCallback, minorCallback: d.minorCallback ?? old.minorCallback,
+        news: d.news ?? old.news,
+      };
+    }) ?? null;
   const economy = section(before.economy, patch.economy, (old, d) => retainUnchanged(old, {
     format: old.format,
     subsidiaries: d.subsidiaries ?? old.subsidiaries,
     bank: d.bank ?? old.bank,
-    stocks: d.stocks ? d.stocks.value : old.stocks,
+    stocks: d.stocks ? stocks(old.stocks, d.stocks) : old.stocks,
     stadiums: rows(old.stadiums, d.stadiums, row => row.ownerId),
   }));
   if (economy) next.economy = economy;
-  return retainUnchanged(before, next);
+  return retainWhole(before, next);
 }

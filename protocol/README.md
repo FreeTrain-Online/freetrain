@@ -1,8 +1,45 @@
-# Wire protocol 19
+# Wire protocol 20
+
+## Protocol 20 (compact train traffic)
+
+**Protocol 20 and Save 16 are current**; saves are unchanged. On a long-played map
+most of every live delta repeated what moving trains had not changed. Mixed deltas
+now name the change instead of the row:
+
+- **Cars on voxels.** With a fleet before and after, a voxel whose only change is
+  `traffic.car` is not listed in `mixedPatch.voxels`. The client places each car from
+  the target fleet: the cars that are inside the map, at their location.
+- **Train moves.** `mixedPatch.fleet.changes.moves` lists the trains that kept their
+  identity, assignment and car order. A move has the train `id` and target `revision`,
+  the changed members of `state`, `passengers`, `boardingOrigin`, `forwarding`,
+  `moveCount` and `stopCallCount`, and `cars`: one entry per car in train order, `[0]`
+  when unchanged, otherwise `[revision advance, x, y, z, heading]`, with the countdown
+  appended for a car outside the map. Any other train change is a complete
+  `trains.upsert` row. A train is never in both lists.
+- **Entity revisions.** `entityRevisions` holds two parallel lists, `ids` and
+  `revisions`, for entities whose revision advanced and nothing else changed.
+  `entities` lists every other changed entity in full. A revision must advance.
+- **Queue order.** `mixedPatch.queue.pending` has no `order`. The queue is always
+  ordered by due minute, then `order`, and the client restores that order.
+- **Stocks.** `mixedPatch.economy.changes.stocks` is `replace` or `changes`. A company
+  row names only its changed members, so `daily` and `monthly` are sent only when they
+  roll. A new company has every member.
+- **Train motion.** A `trainMotion` step has the train's `reversed`, its car IDs in
+  `cars`, and six numbers per car in `path`: the x, y, z and heading the car left, the
+  heading it moved with, and the heading it will leave the arrival voxel with. The
+  arrival voxel follows from these. `slopes` has two numbers per car, departure then
+  arrival: climb × 2 + level on a slope voxel, else −1; it is absent when no car
+  touches a slope. Empty `cars` still marks a discontinuity.
+
+The client expands every compact member and then applies the same validation as before.
+Snapshots keep complete rows; only their `trainMotion` has the new form.
+`departureBell` keeps its shape, but bells now wait for the next publication slot
+(at most 200 ms) instead of adding a publication of their own. Protocol 19 clients
+receive HTTP 426; deploy the server and web client together.
 
 ## Save 16 (compact city heat)
 
-**Save 16 is current**; Protocol 19 is unchanged. A save's `mixed.city.heat` keeps
+Save 16 kept Protocol 19 unchanged. A save's `mixed.city.heat` keeps
 `horizontalSize` and `verticalSize`, but `q`, `back` and `rho` are each one base64
 string instead of an array of numbers. Each holds every buffer cell's exact Single
 bit pattern: the bits minus a prediction (wrapping unsigned 32-bit), split into four
@@ -19,7 +56,7 @@ as `incompatibleSave` and kept under `historical/save-v15`. Canonical Save 16 us
 
 ## Protocol 19 (STRETCH-ROAD-CARS)
 
-STRETCH-ROAD-CARS makes **Protocol 19 and Save 15 current**. ExAV's DummyCar
+STRETCH-ROAD-CARS made Protocol 19 and Save 15 current. ExAV's DummyCar
 contribution binds the shared Traffic accessory slot: an `AccessoryComponent` gains
 `color`, present exactly for a DummyCar (its colour variation; `direction` is its
 sprite axis, 0 N–S and 1 E–W). The bundled catalog adds the port-original road-car
@@ -305,7 +342,7 @@ The allocator is private durable state and is absent from public reads. See
 
 The server negotiates protocol 16 before a join. A mixed snapshot carries `liveMixed` with the railway, fleet, station, city and economy graph, callback metadata, journal cursor, bankruptcy increment and rescue receipts. Cash is in the snapshot or delta envelope. Save 13 still contains the retained account journal, its baseline and all three heat buffers. Land values continue to come from the authoritative land preview.
 
-A mixed delta carries `mixedPatch` for exactly the envelope's `worldEpoch`, `baseRevision` and target `revision`. Its `geometryRevision`, `nextEntityId` and `journalCursor` describe the target. A missing patch member reuses the corresponding predecessor. Keyed arrays use `upsert`, `remove` and, when needed, a complete target `order`. The order key is the record ID, the queue handler ID, or the composite key documented in the shared decoder. Removing a row requires its existing key. An optional section can be attached or cleared using `replace.value`, with a null value representing a clear. Nested field wrappers use the same null convention.
+A mixed delta carries `mixedPatch` for exactly the envelope's `worldEpoch`, `baseRevision` and target `revision`. Its `geometryRevision`, `nextEntityId` and `journalCursor` describe the target. A missing patch member reuses the corresponding predecessor. Keyed arrays use `upsert`, `remove` and, when needed, a complete target `order` (never for the queue, see [Protocol 20](#protocol-20-compact-train-traffic)). The order key is the record ID, the queue handler ID, or the composite key documented in the shared decoder. Removing a row requires its existing key. An optional section can be attached or cleared using `replace.value`, with a null value representing a clear. Nested field wrappers use the same null convention.
 
 The decoder checks the envelope before patching, rejects duplicate keys and invalid orders, and validates the reconstructed graph and its successor invariants before painting or exposing state. The journal cursor is the last booked sequence and is monotone within an epoch. A fixed cursor requires a fixed balance. Save load replays the retained journal from its baseline and validates the heat buffers.
 

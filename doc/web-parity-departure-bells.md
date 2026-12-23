@@ -30,7 +30,9 @@ Network joins, replacement snapshots and resync snapshots carry only
 `effectsBaseline`, the current live epoch and sequence. State is queued before
 effects. Joining/resynchronizing peers exclude events at or before that baseline;
 peers transferring state miss current audio instead of building a backlog.
-The live outbox is drained once, independently of command replies. Existing
+The live outbox is drained once, independently of command replies. Since Protocol 20
+it is drained in the normal 200 ms publication slot, so a bell can arrive up to
+200 ms later and never causes a publication of its own. Existing
 bounded peer queues still disconnect slow consumers instead of blocking the world.
 
 The remote client maintains a constant-space sequence/ordinal high-water mark.

@@ -57,7 +57,7 @@ public class StationPersistenceTests
     public void Exact_detached_roundtrip_preserves_recipes_logs_asymmetric_listeners_names_and_repeated_FIFO()
     {
         var s=Scene();var bytes=SaveCodec.Write(s);var restored=Decode(bytes);var g=restored.World.Stations!;
-        Assert.Equal(16,SaveCodec.Version);Assert.Equal(19,ProtocolIdentity.Version);
+        Assert.Equal(16,SaveCodec.Version);Assert.Equal(20,ProtocolIdentity.Version);
         Assert.Equal(bytes,SaveCodec.Write(restored));Assert.NotSame(s.World.Stations,g);
         Assert.Equal(new long[]{11,10},g.Building(1).Children);
         Assert.Equal(new long[]{5,2,3,4},g.Listeners[0].Stations);
@@ -188,7 +188,9 @@ public class StationPersistenceTests
         var upsert = Assert.Single(delta.MixedPatch!.StationGraph!.Changes!.Buildings!.Upsert!);
         Assert.Equal(station.Id, upsert.Id);
         Assert.Equal("Coherent station", upsert.Name);
-        Assert.Contains(delta.Entities!, e => e.Id == station.Id && e.Revision == upsert.Revision);
+        // The rename advances only the station entity's revision, so no complete row is sent.
+        Assert.DoesNotContain(delta.Entities!, e => e.Id == station.Id);
+        Assert.Equal(upsert.Revision, delta.EntityRevisions!.Revisions[Array.IndexOf(delta.EntityRevisions.Ids, station.Id)]);
         Assert.True(delta.Terrain!.Cells.Length + delta.Terrain.Occupants.Length > 0);
         var payload = OutboundWire.Serialize(delta);
         Assert.Equal(Json<WireMessage>(delta), System.Text.Encoding.UTF8.GetString(payload.Span));

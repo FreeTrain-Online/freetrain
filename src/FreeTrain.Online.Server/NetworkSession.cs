@@ -409,15 +409,17 @@ public sealed partial class NetworkSession
                 receipts.Clear(); disconnectedAt = now;
             }
             host.PumpRealtime(now); // Service input at 20Hz; pace all simulation systems together.
-            var bells = host.TakeDepartureBells();
             // Mixed worlds trial 5 Hz for both confirmed motion and other read
-            // state. Commands/effects publish promptly, and simulation stays at 20 Hz.
+            // state. Command results publish promptly, and simulation stays at 20 Hz.
+            // Departure bells wait in the host for the same slot: a publication of
+            // their own would break the even spacing that motion playback relies on.
             var interval = host.IsMixed ? 200 : 100;
             var slot = now.UtcTicks / TimeSpan.TicksPerMillisecond / 100;
             var publication = slot - slot % (interval / 100);
-            if (publication > lastPublicationSlot || host.WorldEpoch != lastPublishedEpoch || bells.Length > 0)
+            if (publication > lastPublicationSlot || host.WorldEpoch != lastPublishedEpoch)
             {
                 lastPublicationSlot = publication;
+                var bells = host.TakeDepartureBells();
                 if (peers.Count == 0) return;
                 var target = Stage(host.LiveSnapshot(), now, bells.FirstOrDefault());
                 foreach (var peer in peers.Values.ToArray())

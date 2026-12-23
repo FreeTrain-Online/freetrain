@@ -1,16 +1,24 @@
-import type { SnapshotRead as Snapshot } from './live-mixed-state.ts';
+import type { MixedRead, SnapshotRead as Snapshot } from './live-mixed-state.ts';
 import {bundledProfiles} from './content-profiles.ts';
 const profile = bundledProfiles.fleetProfile;
 import railPorts from '../../../src/FreeTrain.Online.Content/reference-spatial.json' with {type:'json'};
 const railwayProfile = bundledProfiles.railwayProfile;
-import type {FleetPose,Fleet,ContentBinding} from '../generated/contracts.ts';
+import type {FleetPose,Fleet,ContentBinding,Definition} from '../generated/contracts.ts';
 import type {ReadState} from './session-client.ts';
 import {WorldSpace,int32} from './map-geometry.ts';
 import {validFleetRule,maximumLocationRules,maximumControllerRules} from './fleet-controllers.ts';
 type ReadFleet=NonNullable<NonNullable<ReadState['mixed']>['fleet']>;
 const key=(p:{x:number;y:number;z:number})=>`${p.x},${p.y},${p.z}`;
-const equal=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
+const samePosition=(a:{x:number;y:number;z:number},b:{x:number;y:number;z:number})=>a.x===b.x&&a.y===b.y&&a.z===b.z;
+const equal=(a:unknown,b:unknown)=>a===b||JSON.stringify(a)===JSON.stringify(b);
 const binding=(a:ContentBinding,b:ContentBinding)=>a.packId===b.packId&&a.version===b.version&&a.contributionId===b.contributionId;
+// A composed profile has thousands of rows. The first match wins, as in a linear search.
+function firstBy<T>(rows:readonly T[],key:(row:T)=>string){const index=new Map<string,T>();for(const row of rows)if(!index.has(key(row)))index.set(key(row),row);return index;}
+const bindingKey=(b:ContentBinding)=>`${b.packId}\n${b.version}\n${b.contributionId}`,definitionKey=(d:Definition)=>`${d.packId}\n${d.contributionId}\n${d.recipeId}`;
+const stocks=firstBy(profile.trains,s=>bindingKey(s.binding)),carTypes=firstBy(profile.cars,c=>c.reference.contributionId);
+const railwayBindings=firstBy(railwayProfile.bindings,b=>definitionKey(b.reference));
+/** The railway binding an exact definition names. */
+export const railwayBinding=(d:Definition)=>railwayBindings.get(definitionKey(d));
 const name=(s:string)=>s.trim().length>0&&!/[\u0000-\u001f\u007f-\u009f]/u.test(s);
 const junctionPorts=[[1,5,4],[1,5,6],[2,6,5],[2,6,7],[3,7,6],[3,7,0],[4,0,7],[4,0,1],[5,1,0],[5,1,2],[6,2,1],[6,2,3],[7,3,2],[7,3,4],[0,4,3],[0,4,5]];
 export function fleetRailPorts(pattern:number):number[]{return pattern<12?railPorts.normalRailPorts[pattern]:pattern<28?junctionPorts[pattern-12]:[Math.floor((pattern-28)%16/4)*2,(Math.floor((pattern-28)%16/4)*2+4)%8];}
@@ -18,7 +26,15 @@ function pose(s:FleetPose):boolean {
  return s.kind==='unplaced'?s.location===null&&s.heading===null&&s.countdown===null:
   s.location!==null&&s.heading!==null&&(s.kind==='inside'?s.countdown===null:s.countdown!==null);
 }
-export function validFleet(read:Snapshot):boolean {
+export function validFleet(read:Snapshot):boolean {return validFleetGraph(read)&&validTrains(read);}
+/** Whether validFleetGraph's inputs are those of a validated predecessor. IDs,
+ * members and placement are compared by the caller (sameFleetMembership). */
+export function sameFleetGraph(before:MixedRead['fleet'],after:MixedRead['fleet']):boolean {
+ return !!before&&!!after&&before.rootGroupId===after.rootGroupId&&before.colorTest===after.colorTest&&
+  before.groups===after.groups&&before.controllers===after.controllers&&before.trains.length===after.trains.length&&
+  before.trains.every((t,i)=>t===after.trains[i]||t.groupId===after.trains[i].groupId);
+}
+function validFleetGraph(read:Snapshot):boolean {
  const m=read.mixed!,f=m.fleet;if(!f)return true;
  if(f.colorTest && (BigInt(f.colorTest.revision)<1n || !profile.colorTemplates.some(t=>equal(t,f.colorTest!.template)) || ![f.colorTest.body,f.colorTest.line1,f.colorTest.line2,f.colorTest.line3].every(c=>c.length===7&&/^#[0-9a-f]{6}$/.test(c))))return false;
  if(f.trains.reduce((n,t)=>n+t.cars.length,0)>1024)return false;
@@ -45,15 +61,24 @@ export function validFleet(read:Snapshot):boolean {
   const seen=new Set<string>();let current:typeof g|undefined=g;
   while(current){if(seen.has(current.id))return false;seen.add(current.id);current=current.parentId===null?undefined:groups.get(current.parentId);}
  }
- const occupied=new Map(m.voxels.filter(v=>v.traffic?.car).map(v=>[v.traffic!.car!.carId,v]));
+ return true;
+}
+/** Every train's stock, formation, passengers and poses, and that the cars on the
+ * voxels are exactly the cars inside. The graph supplies valid groups and controllers. */
+export function validTrains(read:Snapshot):boolean {
+ const m=read.mixed!,f=m.fleet;if(!f)return true;
+ const groups=new Set(f.groups.map(g=>g.id)),controllers=new Set(f.controllers.map(c=>c.id));
+ const reference=(id:string|null)=>id===null||controllers.has(id);
+ const occupied=new Map<string,typeof m.voxels[number]>();
+ for(const v of m.voxels)if(v.traffic?.car){if(occupied.has(v.traffic.car.carId))return false;occupied.set(v.traffic.car.carId,v);}
  const space=new WorldSpace(read.map.width,read.map.height,read.map.levels);
  for(const t of f.trains){
-  const stock=profile.trains.find(s=>binding(t.definition,s.binding));
+  const stock=stocks.get(bindingKey(t.definition));
   if(!stock||!name(t.name)||!groups.has(t.groupId)||!reference(t.controllerId)||t.purchaseMinute!==null&&BigInt(t.purchaseMinute)>BigInt(read.tick))return false;
   const n=t.cars.length;let formation:string[];
   if(stock.body){formation=Array(n).fill(stock.body);if(stock.head)formation[0]=stock.head;if(stock.tail)formation[n-1]=stock.tail;}
   else {const pattern=(stock.patterns as string[][]).find(p=>p.length===n);if(!pattern)return false;formation=pattern;}
-  const definitions=formation.map(id=>profile.cars.find(c=>c.reference.contributionId===id)!);
+  const definitions=formation.map(id=>carTypes.get(id)!);
   const normal=definitions.reduce((n,c)=>n+c.normal,0),seated=definitions.reduce((n,c)=>n+(c.seated>=0&&c.seated<=c.normal?c.seated:c.normal),0),packed=seated+(normal-seated)*2;
   if(stock.pricePerCar*n>2147483647||normal>2147483647||packed>2147483647||t.passengers>packed||
    t.boardingOrigin!==null&&(!pose(t.boardingOrigin)||t.boardingOrigin.kind==='unplaced'))return false;
@@ -63,11 +88,10 @@ export function validFleet(read:Snapshot):boolean {
    const s=c.state;
    if(s.kind==='inside'){
     const v=occupied.get(c.id),r=v?.traffic?.rail,car=v?.traffic?.car;
-    if(!v||!r||!car||key(v.position)!==key(s.location!)||car.trainId!==t.id||!equal(car.definition,c.definition))return false;
+    if(!v||!r||!car||!samePosition(v.position,s.location!)||car.trainId!==t.id||!equal(car.definition,c.definition))return false;
     // Source placement starts at rr.dir1, even on a curve with no opposite port.
     // Normal/junction guides can turn one eighth; special-purpose/slope guides keep heading.
-    const edges=fleetRailPorts(r.pattern),handler=railwayProfile.bindings.find(b=>b.reference.packId===r.definition.packId&&
-      b.reference.contributionId===r.definition.contributionId&&b.reference.recipeId===r.definition.recipeId)?.handler;
+    const edges=fleetRailPorts(r.pattern),handler=railwayBinding(r.definition)?.handler;
     if(!edges.includes(s.heading!)&&!((handler==='normal'||handler==='junction')&&
       [((s.heading!+7)%8),((s.heading!+1)%8)].some(d=>edges.includes(d))))return false;
     occupied.delete(c.id);
@@ -87,10 +111,15 @@ export function validFleetSuccessor(before:ReadFleet|undefined,after:Fleet|undef
  if(!before)return !after||[...after.trains,...after.trains.flatMap(t=>t.cars),...after.groups,...after.controllers].every(r=>BigInt(r.id)>=BigInt(firstNewId)&&r.revision==='0');
  if(!after||before.rootGroupId!==after.rootGroupId)return false;
  if(before.colorTest && (!after.colorTest || BigInt(after.colorTest.revision)<BigInt(before.colorTest.revision) || after.colorTest.revision===before.colorTest.revision&&!equal(after.colorTest,before.colorTest)))return false;
- const members=(f:ReadFleet)=>[...f.trains.map(t=>({...t,memberType:'train'})),...f.trains.flatMap(t=>t.cars.map(c=>({...c,owner:t.id,memberType:'car'}))),...f.groups.map(g=>({...g,memberType:'group'})),...f.controllers.map(c=>({...c,memberType:'controller'}))];
+ if(before===after)return true;
+ // A row that is the predecessor's own object has nothing to compare, nor have its cars.
+ const kept=(a:readonly object[],b:readonly object[])=>{const rows=new Set(a);return new Set(b.filter(row=>rows.has(row)));};
+ const same=new Set([...kept(before.trains,after.trains),...kept(before.groups,after.groups),...kept(before.controllers,after.controllers)]);
+ const members=(f:ReadFleet)=>[...f.trains.filter(t=>!same.has(t)).flatMap(t=>[{...t,memberType:'train'},...t.cars.map(c=>({...c,owner:t.id,memberType:'car'}))]),
+  ...f.groups.filter(g=>!same.has(g)).map(g=>({...g,memberType:'group'})),...f.controllers.filter(c=>!same.has(c)).map(c=>({...c,memberType:'controller'}))];
  const old=new Map(members(before).map(r=>[r.id,r])),now=new Map(members(after).map(r=>[r.id,r]));
- for(const g of before.groups)if(!now.has(g.id))return false;
- for(const c of before.controllers)if(['simple','delegation'].includes(c.kind)&&!now.has(c.id))return false;
+ for(const g of before.groups)if(!same.has(g)&&!now.has(g.id))return false;
+ for(const c of before.controllers)if(!same.has(c)&&['simple','delegation'].includes(c.kind)&&!now.has(c.id))return false;
  for(const row of now.values()){
   const b=old.get(row.id);
   if(!b){if(BigInt(row.id)<BigInt(firstNewId)||row.revision!=='0')return false;continue;}

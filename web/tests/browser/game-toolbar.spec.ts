@@ -178,8 +178,8 @@ test('Normal and Fast keep moving trains responsive without resync or disabled-b
       const raw=JSON.parse(String(message));messages[raw.type]=(messages[raw.type]??0)+1;
       const size=String(message).length;received+=size;if(raw.type==='delta')largest=Math.max(largest,size);
       if(raw.type==='delta'){
-        const changed=raw.mixedPatch?.fleet?.changes?.trains?.upsert?.find((train:{id:string})=>train.id===firstTrain);
-        if(changed)lastMoves=changed.moveCount;
+        const changed=raw.mixedPatch?.fleet?.changes?.moves?.find((train:{id:string})=>train.id===firstTrain);
+        if(changed?.moveCount!==undefined)lastMoves=changed.moveCount;
       }
       route.send(message);
     });

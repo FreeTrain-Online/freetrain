@@ -93,12 +93,12 @@ Deno.test('a rejected save is explained from its head against the installed cont
 
 Deno.test('About shows build, protocol, save format and world rules, and never a VRAM figure or plugin sets (P9-D006)', () => {
   const labels: AboutLabels = { build: 'Version', protocol: 'Protocol', saveFormat: 'Save format', worldRules: 'World rules', none: 'None' };
-  const identity = { app: 'FreeTrain Online', build: 'abc', protocol: 19, saveFormat: saveFormatVersion, world: true, ruleset: 'mixed-railway-1',
+  const identity = { app: 'FreeTrain Online', build: 'abc', protocol: 20, saveFormat: saveFormatVersion, world: true, ruleset: 'mixed-railway-1',
     contentVersion: 'mixed-railway-content-1' };
-  same(aboutLines(identity, labels), [['Version', 'abc'], ['Protocol', '19'], ['Save format', String(saveFormatVersion)],
+  same(aboutLines(identity, labels), [['Version', 'abc'], ['Protocol', '20'], ['Save format', String(saveFormatVersion)],
     ['World rules', 'mixed-railway-1 · mixed-railway-content-1']], 'identity lines');
   // The connect dialog has no world: only the build lines.
-  same(aboutLines({ app: 'FreeTrain Online', build: 'abc', protocol: 19, saveFormat: saveFormatVersion }, labels).map(([k]) => k),
+  same(aboutLines({ app: 'FreeTrain Online', build: 'abc', protocol: 20, saveFormat: saveFormatVersion }, labels).map(([k]) => k),
     ['Version', 'Protocol', 'Save format'], 'connect dialog lines');
   const about = read('web/src/AboutDialog.svelte');
   if (/VRAM|deviceMemory|WEBGL_debug_renderer_info/.test(about)) fail('VRAM figure');

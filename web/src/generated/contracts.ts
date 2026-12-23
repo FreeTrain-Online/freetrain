@@ -378,6 +378,13 @@ export type LiveEconomyPatch =
   | {
       changes: LiveEconomyChanges;
     };
+export type LiveStocksPatch =
+  | {
+      replace: LiveStocksPatchReplacement;
+    }
+  | {
+      changes: LiveStockChanges;
+    };
 /**
  * P8-21 Int128 money total as a canonical decimal string (a report never throws, ECON-D033).
  */
@@ -385,7 +392,7 @@ export type WideMoney = string;
 
 export interface Join {
   type: "join";
-  protocolVersion: 19;
+  protocolVersion: 20;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;
@@ -1780,27 +1787,24 @@ export interface TrainMotionStep {
   trainId: string;
   duration: number;
   /**
-   * An empty array explicitly resets this train after an unsupported or discontinuous transition.
+   * Car IDs in train order. An empty array explicitly resets this train after an unsupported or discontinuous transition.
    *
    * @maxItems 100
    */
-  cars: TrainMotionCar[];
-}
-export interface TrainMotionCar {
-  carId: string;
-  from: TrainMotionPose;
-  to: TrainMotionPose;
-}
-export interface TrainMotionPose {
-  position: Position;
-  heading: number;
-  outgoing: number;
+  cars: string[];
   reversed: boolean;
-  slope?: TrainMotionSlope;
-}
-export interface TrainMotionSlope {
-  climb: 0 | 2 | 4 | 6;
-  level: number;
+  /**
+   * Six numbers per car: the x, y, z and heading it left, the heading it moved with, and the heading it will leave the arrival voxel with.
+   *
+   * @maxItems 600
+   */
+  path: number[];
+  /**
+   * Two numbers per car, departure then arrival: climb * 2 + level on a slope voxel, else -1. Absent when no car touches a slope.
+   *
+   * @maxItems 200
+   */
+  slopes?: number[];
 }
 export interface EffectsBaseline {
   worldEpoch: Counter;
@@ -2419,6 +2423,7 @@ export interface Delta {
   cityHeatBaseRevision?: string;
   mixedPatch?: LiveMixedPatch;
   haltReason?: HaltReason;
+  entityRevisions?: EntityRevisions;
 }
 export interface Removed {
   trainIds: string[];
@@ -2655,6 +2660,11 @@ export interface LiveFleetChanges {
   groups?: LiveGroupRows;
   controllers?: LiveControllerRows;
   colorTest?: LiveColorTestField;
+  /**
+   * @minItems 1
+   * @maxItems 128
+   */
+  moves?: [LiveTrainMove, ...LiveTrainMove[]];
 }
 export interface LiveTrainRows {
   /**
@@ -2710,6 +2720,45 @@ export interface LiveControllerRows {
 export interface LiveColorTestField {
   value: FleetColorTest | null;
 }
+/**
+ * A running train that kept its identity, assignment and car order. Missing members reuse the predecessor.
+ */
+export interface LiveTrainMove {
+  id: EntityId;
+  revision: Counter;
+  state?: "unplaced" | "moving" | "stoppingatstation" | "stoppingatsignal" | "emergencystopping";
+  passengers?: number;
+  boardingOrigin?: {
+    value: FleetPose | null;
+  };
+  forwarding?: boolean;
+  moveCount?: number;
+  stopCallCount?: number;
+  /**
+   * One entry per car in train order: [0] when unchanged, [revision advance, x, y, z, heading] inside the map, with the countdown appended outside it.
+   *
+   * @minItems 1
+   * @maxItems 100
+   */
+  cars?: [
+    (
+      | [number]
+      | [number, number]
+      | [number, number, number]
+      | [number, number, number, number]
+      | [number, number, number, number, number]
+      | [number, number, number, number, number, number]
+    ),
+    ...(
+      | [number]
+      | [number, number]
+      | [number, number, number]
+      | [number, number, number, number]
+      | [number, number, number, number, number]
+      | [number, number, number, number, number, number]
+    )[]
+  ];
+}
 export interface LiveQueuePatchReplacement {
   value: MixedQueue | null;
 }
@@ -2717,6 +2766,9 @@ export interface LiveQueueChanges {
   nextOrder: Counter;
   pending?: LiveQueueRows;
 }
+/**
+ * The queue is ordered by due minute, then order; the decoder restores that order.
+ */
 export interface LiveQueueRows {
   /**
    * @minItems 1
@@ -2728,11 +2780,6 @@ export interface LiveQueueRows {
    * @maxItems 65536
    */
   remove?: [string, ...string[]];
-  /**
-   * @minItems 1
-   * @maxItems 65536
-   */
-  order?: [string, ...string[]];
 }
 export interface LiveStationPatchReplacement {
   value: StationGraph | null;
@@ -2993,16 +3040,268 @@ export interface LiveEconomyPatchReplacement {
   value: Economy | null;
 }
 /**
- * Changed economy members; subsidiaries and bank are replaced whole, stadium rows are keyed by owner id.
+ * Changed economy members; subsidiaries and bank are replaced whole, stocks name their changed members, stadium rows are keyed by owner id.
  */
 export interface LiveEconomyChanges {
   subsidiaries?: SubsidiaryMarket;
   bank?: Bank;
-  stocks?: LiveStocksField;
+  stocks?: LiveStocksPatch;
   stadiums?: LiveStadiumRows;
 }
-export interface LiveStocksField {
+export interface LiveStocksPatchReplacement {
   value: StockMarket | null;
+}
+export interface LiveStockChanges {
+  businessTrend?: StockTrend;
+  /**
+   * @minItems 8
+   * @maxItems 8
+   */
+  nextEventDays?: [Counter, Counter, Counter, Counter, Counter, Counter, Counter, Counter];
+  businesses?: LiveStockBusinessRows;
+  companies?: LiveStockCompanyRows;
+  majorCallback?: MixedAction;
+  minorCallback?: MixedAction;
+  /**
+   * The newest 16 fired economic events, oldest first (ECON-D039).
+   *
+   * @maxItems 16
+   */
+  news?:
+    | []
+    | [StockNews]
+    | [StockNews, StockNews]
+    | [StockNews, StockNews, StockNews]
+    | [StockNews, StockNews, StockNews, StockNews]
+    | [StockNews, StockNews, StockNews, StockNews, StockNews]
+    | [StockNews, StockNews, StockNews, StockNews, StockNews, StockNews]
+    | [StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews]
+    | [StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews]
+    | [StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews]
+    | [StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews, StockNews]
+    | [
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews
+      ]
+    | [
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews
+      ]
+    | [
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews
+      ]
+    | [
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews
+      ]
+    | [
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews
+      ]
+    | [
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews,
+        StockNews
+      ];
+}
+export interface LiveStockBusinessRows {
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  upsert?: [StockBusiness, ...StockBusiness[]];
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  order?: [string, ...string[]];
+}
+export interface LiveStockCompanyRows {
+  /**
+   * @minItems 1
+   * @maxItems 1024
+   */
+  upsert?: [LiveStockCompany, ...LiveStockCompany[]];
+  /**
+   * @minItems 1
+   * @maxItems 1024
+   */
+  remove?: [string, ...string[]];
+  /**
+   * @minItems 1
+   * @maxItems 1024
+   */
+  order?: [string, ...string[]];
+}
+/**
+ * A company names only its changed members, unless it is new.
+ */
+export interface LiveStockCompany {
+  id: string;
+  capital?: Money;
+  sales?: Money;
+  brand?: number;
+  marketing?: number;
+  quality?: number;
+  rationality?: number;
+  development?: number;
+  trend?: StockTrend;
+  total?: number;
+  inMarket?: number;
+  owned?: number;
+  moneySpent?: Counter;
+  dividend?: number;
+  price?: number;
+  properPrice?: number;
+  today?: StockCandle;
+  /**
+   * @minItems 31
+   * @maxItems 31
+   */
+  daily?: [
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle
+  ];
+  /**
+   * @minItems 31
+   * @maxItems 31
+   */
+  monthly?: [
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle,
+    StockCandle
+  ];
 }
 export interface LiveStadiumRows {
   /**
@@ -3020,6 +3319,21 @@ export interface LiveStadiumRows {
    * @maxItems 256
    */
   order?: [string, ...string[]];
+}
+/**
+ * With mixedPatch only: entities whose revision advanced and nothing else changed, as two parallel lists.
+ */
+export interface EntityRevisions {
+  /**
+   * @minItems 1
+   * @maxItems 3400000
+   */
+  ids: [EntityId, ...EntityId[]];
+  /**
+   * @minItems 1
+   * @maxItems 3400000
+   */
+  revisions: [Counter, ...Counter[]];
 }
 export interface Resync {
   type: "resync";
@@ -3054,7 +3368,7 @@ export interface StateChunk {
 }
 export interface SessionOffer {
   type: "sessionOffer";
-  protocolVersion: 19;
+  protocolVersion: 20;
   contentVersion: string;
   serverIncarnation: string;
   sessionId: string;

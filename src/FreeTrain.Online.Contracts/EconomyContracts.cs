@@ -34,11 +34,12 @@ public sealed record StadiumRead(long OwnerId, string? StadiumName, string? Team
 public sealed record EconomyRead(int Format, SubsidiaryMarketRead Subsidiaries, BankRead Bank, StockMarketRead? Stocks, StadiumRead[] Stadiums);
 
 // Live publication: unchanged members are omitted. Stadium rows are keyed by
-// owner id; the other families are replaced whole when they change.
+// owner id and stocks name their changed members (LiveStockChanges); subsidiaries
+// and bank are replaced whole when they change.
 public sealed record LiveEconomyChanges(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SubsidiaryMarketRead? Subsidiaries = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BankRead? Bank = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FieldPatch<StockMarketRead>? Stocks = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SectionPatch<StockMarketRead, LiveStockChanges>? Stocks = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RowPatch<StadiumRead>? Stadiums = null);
 
 // Read-only inspection and quote. Subject is subsidiary (city structure id),

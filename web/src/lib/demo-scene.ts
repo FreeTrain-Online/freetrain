@@ -14,7 +14,7 @@ const hash=(x:number,y:number,salt=0)=>{
   let n=Math.imul(x+97,374761393)^Math.imul(y+193,668265263)^Math.imul(salt+1,1274126177);
   n=Math.imul(n^(n>>>13),1274126177);return (n^(n>>>16))>>>0;
 };
-function landscape():Snapshot {
+function landscape():Omit<Snapshot,'trainMotion'> {
   const cells:NonNullable<Snapshot['terrain']>['cells']=[],occupants:TerrainOccupant[]=[],entities:NonNullable<Snapshot['entities']>=[];
   const corners:number[][]=[];
   let nextId=1;

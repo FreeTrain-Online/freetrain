@@ -82,7 +82,7 @@ test('P9-13 EN desktop Owner: installed plugins, About and a rejected save expla
   const about = page.getByRole('dialog', { name: en.menuAbout });
   const identity = about.getByTestId('about-identity');
   const line = (label: string) => identity.locator('div', { has: page.locator('dt', { hasText: new RegExp(`^${label}$`) }) }).locator('dd');
-  await expect(line(en.aboutProtocol)).toHaveText('19');
+  await expect(line(en.aboutProtocol)).toHaveText('20');
   await expect(line(en.aboutSaveFormat)).toHaveText(currentSaveFormat);
   await expect(line(en.aboutWorldRules)).toHaveText(`${s.ruleset} · ${s.contentVersion}`);
   // Plugin sets are listed in Installed plugins, not in About.

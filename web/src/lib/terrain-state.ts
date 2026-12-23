@@ -39,6 +39,8 @@ export function terrainById<T>(values:readonly T[],id:string,key:(value:T)=>stri
  while(lo<hi){const m=(lo+hi)>>>1,k=key(values[m]);if(k.length<id.length||k.length===id.length&&k<id)lo=m+1;else hi=m;}
  return lo<values.length&&key(values[lo])===id?values[lo]:undefined;
 }
+/** A successor with the same IDs in the same order is sorted if its predecessor is. */
+export function shareIdOrder(before:object,after:object){const sorted=orders.get(before);if(sorted!==undefined)orders.set(after,sorted);}
 // Validate the whole proposed graph before exposing any replacement or merged delta.
 export function validTerrain(read:Snapshot,tunnelCorners:ReadonlyMap<number,number>=new Map()):boolean {
   const t=read.terrain, {width:w,height:h,levels:z}=read.map;

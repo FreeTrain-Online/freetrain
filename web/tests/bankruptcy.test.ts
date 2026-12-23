@@ -112,7 +112,7 @@ Deno.test('durable accounts keep each rescue at its own increment after a change
 });
 
 Deno.test('a settings-only delta revises the session without a geometry revision',async()=>{
- const base=live(await read('.before.json')) as any,template=await read('.delta.json');
+ const base=live(await read('.before.json')) as any,{entityRevisions:_,...template}=await read('.delta.json');
  const m=base.mixed;
  const delta={...template,baseRevision:base.revision,revision:String(BigInt(base.revision)+1n),tick:base.tick,cash:base.cash,
   trains:[],stations:[],buildings:[],tracks:[],entities:[],terrain:{...template.terrain,cells:[],occupants:[]},

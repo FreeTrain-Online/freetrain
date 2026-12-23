@@ -123,12 +123,12 @@ Deno.test('the copyable report names build, protocol, content set and recent mes
     const labels = { title: t.reportTitle, build: t.reportBuild, protocol: t.reportProtocol, contentSet: t.reportContentSet, packs: t.reportPacks, world: t.reportWorld,
       role: t.reportRole, gameTime: t.reportGameTime, locale: t.reportLocale, browser: t.reportBrowser, reported: t.reportReported, error: t.reportError,
       recent: t.reportRecent, steps: t.reportSteps, none: t.reportNone };
-    const report = errorReport({ app: 'FreeTrain Online', build: 'abc123', protocol: 19, locale: 'en', userAgent: 'UA/1', contentSet: 'set-hash', packs: ['base', 'optional'],
+    const report = errorReport({ app: 'FreeTrain Online', build: 'abc123', protocol: 20, locale: 'en', userAgent: 'UA/1', contentSet: 'set-hash', packs: ['base', 'optional'],
       worldEpoch: 'epoch-1', revision: 'r9', ruleset: 'mixed', role: 'owner', gameTime: '1年4月1日' }, labels,
       { message: 'boom', details: 'Error: boom\n at here', recent: ['[t] second', '[t] first'], reportedAt: new Date('2026-12-08T10:00:00Z') });
-    for (const part of ['abc123', `${t.reportProtocol}: 19`, 'set-hash', 'base, optional', 'epoch-1 · r9 · mixed', 'owner', 'UA/1', 'boom', 'Error: boom', '[t] second\n[t] first', t.reportSteps, '2026-12-08T10:00:00.000Z'])
+    for (const part of ['abc123', `${t.reportProtocol}: 20`, 'set-hash', 'base, optional', 'epoch-1 · r9 · mixed', 'owner', 'UA/1', 'boom', 'Error: boom', '[t] second\n[t] first', t.reportSteps, '2026-12-08T10:00:00.000Z'])
       assert.ok(report.includes(part), part);
-    const bare = errorReport({ app: 'A', build: 'development', protocol: 19, locale: 'ja', userAgent: 'UA' }, labels, { recent: [], reportedAt: new Date(0) });
+    const bare = errorReport({ app: 'A', build: 'development', protocol: 20, locale: 'ja', userAgent: 'UA' }, labels, { recent: [], reportedAt: new Date(0) });
     assert.ok(bare.includes(`${t.reportContentSet}: ${t.reportNone}`));
     assert.ok(bare.includes(`${t.reportRecent}:\n${t.reportNone}`));
   }

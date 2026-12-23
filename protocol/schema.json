@@ -575,6 +575,9 @@
         },
         "haltReason": {
           "$ref": "#/$defs/HaltReason"
+        },
+        "entityRevisions": {
+          "$ref": "#/$defs/EntityRevisions"
         }
       },
       "required": [
@@ -593,6 +596,33 @@
         "ruleset",
         "contentVersion",
         "requiredPacks"
+      ]
+    },
+    "EntityRevisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityId"
+          },
+          "minItems": 1,
+          "maxItems": 3400000
+        },
+        "revisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Counter"
+          },
+          "minItems": 1,
+          "maxItems": 3400000
+        }
+      },
+      "description": "With mixedPatch only: entities whose revision advanced and nothing else changed, as two parallel lists.",
+      "required": [
+        "ids",
+        "revisions"
       ]
     },
     "CommandPayload": {
@@ -1697,7 +1727,7 @@
           "const": "join"
         },
         "protocolVersion": {
-          "const": 19
+          "const": 20
         },
         "contentVersion": {
           "type": "string",
@@ -2582,7 +2612,7 @@
           "const": "sessionOffer"
         },
         "protocolVersion": {
-          "const": 19
+          "const": 20
         },
         "contentVersion": {
           "type": "string",
@@ -5042,82 +5072,6 @@
         8
       ]
     },
-    "TrainMotionSlope": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "climb": {
-          "type": "integer",
-          "enum": [
-            0,
-            2,
-            4,
-            6
-          ]
-        },
-        "level": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 3
-        }
-      },
-      "required": [
-        "climb",
-        "level"
-      ]
-    },
-    "TrainMotionPose": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "position": {
-          "$ref": "#/$defs/Position"
-        },
-        "heading": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 7
-        },
-        "outgoing": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 7
-        },
-        "reversed": {
-          "type": "boolean"
-        },
-        "slope": {
-          "$ref": "#/$defs/TrainMotionSlope"
-        }
-      },
-      "required": [
-        "position",
-        "heading",
-        "outgoing",
-        "reversed"
-      ]
-    },
-    "TrainMotionCar": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "carId": {
-          "type": "string",
-          "format": "uint63"
-        },
-        "from": {
-          "$ref": "#/$defs/TrainMotionPose"
-        },
-        "to": {
-          "$ref": "#/$defs/TrainMotionPose"
-        }
-      },
-      "required": [
-        "carId",
-        "from",
-        "to"
-      ]
-    },
     "TrainMotionStep": {
       "type": "object",
       "additionalProperties": false,
@@ -5143,9 +5097,33 @@
           "type": "array",
           "maxItems": 100,
           "items": {
-            "$ref": "#/$defs/TrainMotionCar"
+            "type": "string",
+            "format": "uint63"
           },
-          "description": "An empty array explicitly resets this train after an unsupported or discontinuous transition."
+          "description": "Car IDs in train order. An empty array explicitly resets this train after an unsupported or discontinuous transition."
+        },
+        "reversed": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": "array",
+          "maxItems": 600,
+          "items": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "description": "Six numbers per car: the x, y, z and heading it left, the heading it moved with, and the heading it will leave the arrival voxel with."
+        },
+        "slopes": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 15
+          },
+          "description": "Two numbers per car, departure then arrival: climb * 2 + level on a slope voxel, else -1. Absent when no car touches a slope."
         }
       },
       "required": [
@@ -5153,7 +5131,9 @@
         "minute",
         "trainId",
         "duration",
-        "cars"
+        "reversed",
+        "cars",
+        "path"
       ]
     },
     "TrainMotion": {
@@ -8025,6 +8005,85 @@
       },
       "minProperties": 1
     },
+    "LiveTrainMove": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "revision": {
+          "$ref": "#/$defs/Counter"
+        },
+        "state": {
+          "enum": [
+            "unplaced",
+            "moving",
+            "stoppingatstation",
+            "stoppingatsignal",
+            "emergencystopping"
+          ]
+        },
+        "passengers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "boardingOrigin": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/FleetPose"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ]
+        },
+        "forwarding": {
+          "type": "boolean"
+        },
+        "moveCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "stopCallCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "cars": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "minItems": 1,
+            "maxItems": 6
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "description": "One entry per car in train order: [0] when unchanged, [revision advance, x, y, z, heading] inside the map, with the countdown appended outside it."
+        }
+      },
+      "description": "A running train that kept its identity, assignment and car order. Missing members reuse the predecessor.",
+      "required": [
+        "id",
+        "revision"
+      ]
+    },
     "LiveGroupRows": {
       "type": "object",
       "additionalProperties": false,
@@ -8117,6 +8176,14 @@
         },
         "colorTest": {
           "$ref": "#/$defs/LiveColorTestField"
+        },
+        "moves": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LiveTrainMove"
+          },
+          "minItems": 1,
+          "maxItems": 128
         }
       },
       "required": [
@@ -8145,20 +8212,10 @@
           "minItems": 1,
           "maxItems": 65536,
           "uniqueItems": true
-        },
-        "order": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 256
-          },
-          "minItems": 1,
-          "maxItems": 65536,
-          "uniqueItems": true
         }
       },
-      "minProperties": 1
+      "minProperties": 1,
+      "description": "The queue is ordered by due minute, then order; the decoder restores that order."
     },
     "LiveQueueChanges": {
       "type": "object",
@@ -10113,7 +10170,219 @@
       },
       "minProperties": 1
     },
-    "LiveStocksField": {
+    "LiveStockCompany": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "capital": {
+          "$ref": "#/$defs/Money"
+        },
+        "sales": {
+          "$ref": "#/$defs/Money"
+        },
+        "brand": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "marketing": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "quality": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "rationality": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "development": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "trend": {
+          "$ref": "#/$defs/StockTrend"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "inMarket": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "owned": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "moneySpent": {
+          "$ref": "#/$defs/Counter"
+        },
+        "dividend": {
+          "type": "number",
+          "minimum": 0
+        },
+        "price": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "properPrice": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "today": {
+          "$ref": "#/$defs/StockCandle"
+        },
+        "daily": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StockCandle"
+          },
+          "maxItems": 31,
+          "minItems": 31
+        },
+        "monthly": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StockCandle"
+          },
+          "maxItems": 31,
+          "minItems": 31
+        }
+      },
+      "description": "A company names only its changed members, unless it is new.",
+      "required": [
+        "id"
+      ]
+    },
+    "LiveStockBusinessRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StockBusiness"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveStockCompanyRows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upsert": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LiveStockCompany"
+          },
+          "minItems": 1,
+          "maxItems": 1024
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 1024,
+          "uniqueItems": true
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 1024,
+          "uniqueItems": true
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveStockChanges": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "businessTrend": {
+          "$ref": "#/$defs/StockTrend"
+        },
+        "nextEventDays": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Counter"
+          },
+          "maxItems": 8,
+          "minItems": 8
+        },
+        "businesses": {
+          "$ref": "#/$defs/LiveStockBusinessRows"
+        },
+        "companies": {
+          "$ref": "#/$defs/LiveStockCompanyRows"
+        },
+        "majorCallback": {
+          "$ref": "#/$defs/MixedAction"
+        },
+        "minorCallback": {
+          "$ref": "#/$defs/MixedAction"
+        },
+        "news": {
+          "type": "array",
+          "description": "The newest 16 fired economic events, oldest first (ECON-D039).",
+          "items": {
+            "$ref": "#/$defs/StockNews"
+          },
+          "maxItems": 16
+        }
+      },
+      "minProperties": 1
+    },
+    "LiveStocksPatchReplacement": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -10132,6 +10401,34 @@
         "value"
       ]
     },
+    "LiveStocksPatch": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "replace": {
+              "$ref": "#/$defs/LiveStocksPatchReplacement"
+            }
+          },
+          "required": [
+            "replace"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "changes": {
+              "$ref": "#/$defs/LiveStockChanges"
+            }
+          },
+          "required": [
+            "changes"
+          ]
+        }
+      ]
+    },
     "LiveEconomyChanges": {
       "type": "object",
       "additionalProperties": false,
@@ -10143,14 +10440,14 @@
           "$ref": "#/$defs/Bank"
         },
         "stocks": {
-          "$ref": "#/$defs/LiveStocksField"
+          "$ref": "#/$defs/LiveStocksPatch"
         },
         "stadiums": {
           "$ref": "#/$defs/LiveStadiumRows"
         }
       },
       "minProperties": 1,
-      "description": "Changed economy members; subsidiaries and bank are replaced whole, stadium rows are keyed by owner id."
+      "description": "Changed economy members; subsidiaries and bank are replaced whole, stocks name their changed members, stadium rows are keyed by owner id."
     },
     "LiveEconomyPatchReplacement": {
       "type": "object",

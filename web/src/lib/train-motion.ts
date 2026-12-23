@@ -1,5 +1,5 @@
-import {validTrainMotion} from './train-motion-contract.ts';
-import type { Position, TrainMotionPose } from '../generated/contracts.ts';
+import {validTrainMotion,type TrainMotionPose} from './train-motion-contract.ts';
+import type { Position } from '../generated/contracts.ts';
 import type { ReadState } from './session-client.ts';
 import { instantiate, placeholderBounds, type Layer, type Recipe } from './content-recipes.ts';
 import type { Point } from './map-geometry.ts';

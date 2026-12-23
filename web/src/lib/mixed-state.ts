@@ -1,9 +1,10 @@
 import type { MixedRead, SnapshotRead as Snapshot } from './live-mixed-state.ts';
-import {cityOwners,cityProfile,validCity} from './city-state.ts';
-import {validEconomy} from './economy-state.ts';
+import {certifyCity,cityOwners,cityProfile,validCity} from './city-state.ts';
+import {certifyEconomy,validEconomy} from './economy-state.ts';
 import {entitiesById} from './entity-index.ts';
-import {validStations,validMixedQueue} from './station-state.ts';
-import {fleetRailPorts,validFleet} from './fleet-state.ts';
+import {sameExcept} from './immutable-sharing.ts';
+import {certifyMixedQueue,certifyStations,validStations,validMixedQueue} from './station-state.ts';
+import {fleetRailPorts,railwayBinding,sameFleetGraph,validFleet,validTrains} from './fleet-state.ts';
 import {bundledProfiles} from './content-profiles.ts';
 const profile = bundledProfiles.railwayProfile;
 import ports from '../../../src/FreeTrain.Online.Content/reference-spatial.json' with {type:'json'};
@@ -19,25 +20,36 @@ const validatedMixed=new WeakSet<object>();
 function sameTerrainData(before:Snapshot,after:Snapshot):boolean {
  const a=before.terrain!,b=after.terrain!;
  return before.worldEpoch===after.worldEpoch&&before.map===after.map&&a.cells===b.cells&&a.occupants===b.occupants&&
-  JSON.stringify({...a,cells:undefined,occupants:undefined})===JSON.stringify({...b,cells:undefined,occupants:undefined});
+  sameExcept(a,b,'cells','occupants');
 }
 // Only reuse a certificate for immutable, already validated predecessors. These
 // comparisons cover every static field, including tunnel backups and footprints.
-function sameMovingGeometry(before:Snapshot,after:Snapshot):boolean {
- const old=before.entities!,now=after.entities!;
- if(!sameTerrainData(before,after)||old.length!==now.length)return false;
- if(now!==old&&now.some((e,i)=>e!==old[i]&&(e.id!==old[i].id||JSON.stringify({...e,revision:undefined})!==JSON.stringify({...old[i],revision:undefined}))))return false;
+// Returns the entities whose revision changed, or undefined for changed geometry.
+// A city owner's price and ownership may change with its revision: the city's row
+// checks compare both, and a retained row of a moved owner is stale.
+function movedEntities(before:Snapshot,after:Snapshot):ReadonlySet<string>|undefined {
+ const old=before.entities!,now=after.entities!,moved=new Set<string>(),repriced=new Set<string>();
+ if(!sameTerrainData(before,after)||old.length!==now.length)return;
+ if(now!==old)for(let i=0;i<now.length;i++){
+  const e=now[i],o=old[i];if(e===o)continue;
+  if(!sameExcept(e,o,'revision','value','owned'))return;
+  if(e.revision!==o.revision)moved.add(e.id);
+  if(e.value!==o.value||e.owned!==o.owned){if(e.revision===o.revision)return;repriced.add(e.id);}
+ }
+ const city=after.mixed!.city;
+ if(repriced.size&&city)for(const rows of [city.structures,city.ground,city.properties,city.fenceHosts])for(const row of rows)repriced.delete(row.id);
+ if(repriced.size)return;
  // Runtime station/city records (statistics, timers, heat, construction stages)
  // are validated below. Only owner classification and spatial data certify the
  // unchanged occupancy graph; removing an owner row must invalidate this path.
  const groups=(m:NonNullable<Snapshot['mixed']>)=>[m.city?.properties,m.city?.structures,m.city?.ground,m.city?.fenceHosts,m.stationGraph?.buildings,m.stationGraph?.platforms];
- const staticMixed=(m:NonNullable<Snapshot['mixed']>)=>[m.slopes,m.speedLimits];
  const x=before.mixed!,y=after.mixed!;
  const prior=groups(x);
- if(groups(y).some((rows,i)=>rows!==prior[i]&&(rows?.length!==prior[i]?.length||rows?.some((r,j)=>r.id!==prior[i]![j].id))))return false;
- if(JSON.stringify(staticMixed(x))!==JSON.stringify(staticMixed(y))||x.voxels.length!==y.voxels.length)return false;
- const staticVoxel=(v:RailwayVoxel)=>({...v,traffic:v.traffic?{...v.traffic,car:undefined}:null});
- return y.voxels.every((v,i)=>v===x.voxels[i]||JSON.stringify(staticVoxel(v))===JSON.stringify(staticVoxel(x.voxels[i])));
+ if(groups(y).some((rows,i)=>rows!==prior[i]&&(rows?.length!==prior[i]?.length||rows?.some((r,j)=>r!==prior[i]![j]&&r.id!==prior[i]![j].id))))return;
+ const equal=(a:unknown,b:unknown)=>a===b||JSON.stringify(a)===JSON.stringify(b);
+ if(!equal(x.slopes,y.slopes)||!equal(x.speedLimits,y.speedLimits)||x.voxels.length!==y.voxels.length)return;
+ return x.voxels===y.voxels||y.voxels.every((v,i)=>{const o=x.voxels[i];
+  return v===o||sameExcept(v,o,'traffic')&&(v.traffic&&o.traffic?sameExcept(v.traffic,o.traffic,'car'):v.traffic===o.traffic);})?moved:undefined;
 }
 export function shareMixedValidation(before:object,after:object) {
  if(Object.isFrozen(before)&&validatedMixed.has(before))validatedMixed.add(after);
@@ -55,38 +67,41 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
  const m=read.mixed,t=read.terrain;
  if(!m||!t||!read.entities||read.tracks.length||read.trains.length||read.stations.length||read.buildings.length||
     BigInt(m.geometryRevision)>BigInt(read.revision)||BigInt(m.geometryRevision)<BigInt(t.geometryRevision)||BigInt(m.nextEntityId)<BigInt(t.nextEntityId))return false;
+ let moved:ReadonlySet<string>|undefined;
  if(previous&&Object.isFrozen(previous)&&validatedMixed.has(previous)&&
     BigInt(read.tick)>=BigInt(previous.tick)&&BigInt(m.nextEntityId)>=BigInt(previous.mixed!.nextEntityId)&&
-    read.requiredPacks[0].id===previous.requiredPacks[0].id&&sameMovingGeometry(previous,read)) {
+    read.requiredPacks[0].id===previous.requiredPacks[0].id&&(moved=movedEntities(previous,read))) {
   const prior=previous.mixed!,tick=BigInt(read.tick);
   if(tick>maximumGameMinute||!(m.accounts!==undefined&&m.accounts===prior.accounts?read.cash===previous.cash:validMixedAccounts(read)))return false;
-  // sameMovingGeometry permits car movement and spatial revision changes.
+  // Every certify function proves its section valid from the validated predecessor and
+  // the changed rows. An unproven section gets the full validation it always had.
+  const membershipChanged=!sameFleetMembership(m.fleet,prior.fleet),unproven=(proof:()=>boolean)=>membershipChanged||!proof();
+  if((m.fleet!==prior.fleet||m.voxels!==prior.voxels)&&
+    !(!membershipChanged&&sameFleetGraph(prior.fleet,m.fleet)?validTrains(read):validFleet(read)))return false;
+  // movedEntities permits car movement and spatial revision changes.
   // Retained city and station owners must still match their spatial revisions.
-  if((m.fleet!==prior.fleet||m.voxels!==prior.voxels)&&!validFleet(read))return false;
   const graph=m.stationGraph;
-  if(read.entities!==previous.entities){
-   const entities=entitiesById(read.entities);
-   const stale=(o:{id:string;revision:string})=>entities.get(o.id)?.revision!==o.revision;
+  if(moved.size){
+   const stale=(o:{id:string})=>moved!.has(o.id);
    if(graph&&graph===prior.stationGraph&&(graph.buildings.some(stale)||graph.platforms.some(p=>p.kind==='wide'&&stale(p))))return false;
-   if(m.city&&m.city===prior.city&&cityOwners(m.city).some(stale))return false;
+   if(m.city&&m.city===prior.city&&[m.city.properties,m.city.structures,m.city.ground,m.city.fenceHosts].some(rows=>rows.some(stale)))return false;
   }
-  const membershipChanged=!sameFleetMembership(m.fleet,prior.fleet);
-  if((graph!==prior.stationGraph||membershipChanged)&&!validStations(read))return false;
+  if((graph!==prior.stationGraph||membershipChanged)&&unproven(()=>certifyStations(previous,read,moved!))&&!validStations(read))return false;
   // The validated queue is sorted and includes every station timer. Advancing
   // time can only invalidate its earliest deadline, even when nothing was patched.
   if(m.queue!==prior.queue||membershipChanged||graph!==prior.stationGraph||m.city!==prior.city||m.economy!==prior.economy){
-   if(!validMixedQueue(read))return false;
+   if(unproven(()=>certifyMixedQueue(previous,read))&&!validMixedQueue(read))return false;
   }else if(m.queue?.pending.length&&BigInt(m.queue.pending[0].dueMinute)<=tick)return false;
   // Geometry fixes station IDs and validFleet excludes all spatial owners.
   if((m.city!==prior.city||graph?.listeners!==prior.stationGraph?.listeners||m.economy?.stadiums!==prior.economy?.stadiums||
-      (m.journalCursor===undefined)!==(prior.journalCursor===undefined))&&!validCity(read))return false;
-  if((m.economy!==prior.economy||m.city?.structures!==prior.city?.structures)&&!validEconomy(read))return false;
+      (m.journalCursor===undefined)!==(prior.journalCursor===undefined))&&!certifyCity(previous,read,moved)&&!validCity(read))return false;
+  if((m.economy!==prior.economy||m.city?.structures!==prior.city?.structures)&&!certifyEconomy(previous,read)&&!validEconomy(read))return false;
   shareTerrainValidation(previous,read);validatedMixed.add(read);return true;
  }
  const terrainIds=new Set(t.occupants.map(o=>o.entityId)),terrainEntities=read.entities.filter(e=>terrainIds.has(e.id));
  const terrainRead={...read,cash:'0',entities:terrainEntities,mixed:undefined};
  const tunnelCorners=new Map<number,number>(),boundarySpace=new WorldSpace(read.map.width,read.map.height,read.map.levels);
- for(const v of m.voxels){const r=v.traffic?.rail,b=r&&profile.bindings.find(b=>same(b.reference,r.definition));
+ for(const v of m.voxels){const r=v.traffic?.rail,b=r&&railwayBinding(r.definition);
   if(b?.handler==='tunnel'){
    const p=v.position,c=r!.terrainBackup;if(!c||!boundarySpace.contains(p))return false;
    const s=boundarySpace.storage(p),i=s.v*read.map.width+s.h;
@@ -106,7 +121,7 @@ export function validMixed(read:Snapshot,previous?:Snapshot):boolean {
  shareTerrainValidation(terrainRead,read);
  const space=new WorldSpace(read.map.width,read.map.height,read.map.levels),occupied=new Set<string>();
  const entities=new Map<string,SpatialEntity>(),owners=new Map<string,RailwayVoxel[]>(),voxels=new Map<string,RailwayVoxel>();
- const binding=(d:Definition|null)=>d&&profile.bindings.find(b=>same(b.reference,d));
+ const binding=(d:Definition|null)=>d&&railwayBinding(d);
  for(const e of read.entities){
   if(entities.has(e.id)||BigInt(e.id)>=BigInt(m.nextEntityId))return false;entities.set(e.id,e);
   for(const f of e.footprint){const p={x:e.anchor.x+f.offset.x,y:e.anchor.y+f.offset.y,z:e.anchor.z+f.offset.z},k=key(p);

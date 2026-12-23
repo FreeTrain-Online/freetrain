@@ -14,8 +14,8 @@ import {reconnectSchedule, sessionCloseReason} from './session-close.ts';
 
 const transferDeadlineMs = 32_000;
 /** The session protocol this client speaks (also named in `compatibility`); error reports quote it. */
-export const protocolVersion = 19;
-const compatibility = 'protocolVersion=19&contentVersion=reference-spatial-content-2&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
+export const protocolVersion = 20;
+const compatibility = 'protocolVersion=20&contentVersion=reference-spatial-content-2&contentVersion=terrain-content-1&contentVersion=mixed-railway-content-1';
 export async function authorize(secret: string): Promise<boolean> {
   const response = await fetch('/api/access', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ secret }), signal: AbortSignal.timeout(5000) });
   return response.ok;
@@ -162,7 +162,7 @@ export function createRemoteSessionClient(onSound?: (event: SoundEvent | Departu
               // A validated replacement may select another supported whole
               // profile. Re-bootstrap its exact pack identity before revealing it.
               if(!sameIdentity(join,message)){
-                if(read&&isRailwayPromotion(read,message))join={...join,ruleset:message.ruleset,contentVersion:message.contentVersion,requiredPacks:message.requiredPacks,snapshot:message};
+                if(read&&isRailwayPromotion(read,snapshotRead(message)))join={...join,ruleset:message.ruleset,contentVersion:message.contentVersion,requiredPacks:message.requiredPacks,snapshot:message};
                 else {fail('worldProfileChanged',true);break;}
               }
               clearTimeout(connectionTimer); resyncing = false;
