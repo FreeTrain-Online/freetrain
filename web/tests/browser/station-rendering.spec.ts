@@ -4,7 +4,7 @@ import { waitForExact, assertExact } from './assertions.ts';
 import {renderingHarness} from './rendering-harnesses.ts';
 import {readFileSync,writeFileSync} from 'node:fs';
 import { test, expect, type Page } from './fixtures.ts';
-import {canonicalState as state,ready,openPanel,closePanel,setHeightCut} from './browser-helpers.ts';
+import {canonicalState as state,ready,openPanel,closePanel,localManual,setHeightCut} from './browser-helpers.ts';
 import {settled} from './layout-helpers.ts';
 const catalog=bundledCatalog();
 const profile=bundledProfilesData().stationProfile;
@@ -51,6 +51,7 @@ test('real station art cut picks names and EN/JA presentation preserve canvas ca
   }
   const type=profile.definitions.find((d:any)=>d.sizeX===1&&d.sizeY===2&&d.height===2);
   try{
+    await localManual(page);
     await page.addInitScript(()=>{const decode=HTMLImageElement.prototype.decode;(window as any).__stationDecodes=0;HTMLImageElement.prototype.decode=function(){(window as any).__stationDecodes++;return decode.call(this);};});
     await page.goto('/');await ready(page);
     const s=await state(page),r=await page.request.post('/api/worlds/empty/preview',{data:{name:'Station art',dimensions:{h:48,v:40,z:8},waterLevel:2,epoch:s.worldEpoch,revision:s.revision}}),c=await r.json();
@@ -77,7 +78,9 @@ test('real station art cut picks names and EN/JA presentation preserve canvas ca
     await expect.poll(async()=>(await canvas.evaluate(el=>el.toDataURL()))!==named).toBe(true);
     await page.getByLabel('Show station names',{exact:true}).check();
     await expect.poll(async()=>(await canvas.evaluate(el=>el.toDataURL()))===named).toBe(true);
-    await page.getByLabel('Station name font',{exact:true}).selectOption('serif');await page.getByLabel('Station name size',{exact:true}).fill('18');await page.getByLabel('Station name size',{exact:true}).blur();
+    await page.getByLabel('Station name font',{exact:true}).selectOption('serif');
+    const size=page.getByLabel('Station name size (pt)',{exact:true});
+    await size.fill('14');await size.blur();await expect(size).toHaveValue('14');
     expect(await page.evaluate(()=>(window as any).__stationDecodes)).toBe(initialDecodes);
     await closePanel(page);await setHeightCut(page,2);await expect(canvas).toHaveAttribute('data-terrain-cut','2');await expect(canvas).toHaveAttribute('data-presentation','ready');
     const cut=await point(page,16*(b.location.x-19+b.location.y)+16,8*(b.location.y-b.location.x+19)-32+8);await page.mouse.click(cut.x,cut.y);

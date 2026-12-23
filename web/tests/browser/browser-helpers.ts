@@ -125,7 +125,11 @@ export async function chooseCatalog(page: Page, id: string, options: { direction
     if (options.tap) await direction.tap(); else await direction.click();
     await expect(direction).toHaveAttribute('aria-pressed', 'true');
   }
-  if (options.art) await expect(item.locator('.catalog-preview img')).toBeVisible();
+  if (options.art) {
+    const preview = item.locator('.catalog-preview');
+    await preview.scrollIntoViewIfNeeded();
+    await expect(preview.locator('img')).toBeVisible();
+  }
   if (!options.keepOpen) { await catalog.getByRole('button', { name: /^(Close building catalog|建物一覧を閉じる)$/ }).click(); await expect(catalog).toBeHidden(); }
 }
 // Shows the tree, expands the node's ancestors and selects it. ExAV taxonomy

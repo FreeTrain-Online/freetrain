@@ -2,7 +2,7 @@ import { bundledCatalog } from '../helpers/prepared-content.ts';
 import { assertExact } from './assertions.ts';
 import { readFileSync } from 'node:fs';
 import { expect,test,type Page } from './fixtures.ts';
-import { canonicalState,closePanel,openPanel,ready,setHeightCut } from './browser-helpers.ts';
+import { canonicalState,closePanel,openPanel,ready,setHeightCut,stepClock } from './browser-helpers.ts';
 const save=readFileSync('../protocol/saves/mixed-v16.json');
 const catalog=bundledCatalog();
 async function replace(page:Page,data:Buffer) {const before=await canonicalState(page);expect((await page.request.post('/api/saves/upload?expectedWorldEpoch='+before.worldEpoch,{data})).ok()).toBe(true);}
@@ -85,7 +85,7 @@ test('a real clock publication carrying a validated mixed removal invalidates ra
   });
   await page.reload();await ready(page);const canvas=page.locator('canvas');await canvas.evaluate(el=>el.dataset.instance='delta-preserved');
   const p=await point(page,16.5,-55.5);await page.mouse.click(p.x,p.y);await expect(page.getByTestId('selected-object')).toContainText('Railway · 7');await closePanel(page);
-  const before=await canvas.evaluate(el=>el.toDataURL());await page.getByRole('button',{name:'Step',exact:false}).first().click();
+  const before=await canvas.evaluate(el=>el.toDataURL());await stepClock(page);
   await expect.poll(()=>canvas.evaluate(el=>el.toDataURL())).not.toBe(before);await expect(canvas).toHaveAttribute('data-instance','delta-preserved');
   await page.mouse.click(p.x,p.y);await expect(page.getByTestId('selected-object')).not.toContainText('Railway · 7');
  }finally {await replace(page,original);}

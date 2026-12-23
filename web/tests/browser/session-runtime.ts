@@ -6,7 +6,8 @@ import type * as Runtime from './session-observation.ts';
 
 /** Playwright's CommonJS transform under Deno does not preserve production JSON
  * import attributes. Bundle the unchanged production decoder with the pinned
- * Vite toolchain once per run, before discovery; do not copy its implementation.
+ * Vite toolchain and prepared profiles once per run, before discovery.
+ * The bundle cannot resolve the profiles cache relative to the source module.
  * Deno unit tests import session-observation.ts directly. */
 export function prepareSessionRuntime(root: string) {
   const path = join(root, 'session-observer.cjs');

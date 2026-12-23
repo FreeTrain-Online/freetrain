@@ -2,7 +2,7 @@ import { bundledCatalog } from '../helpers/prepared-content.ts';
 import { readFileSync } from 'node:fs';
 import type { Position, RailwayPreview, Snapshot } from '../../src/generated/contracts.ts';
 import { assertSaveBytes } from './assertions.ts';
-import { closePanel, exposeMapPoint, openPanel, ready, savedMixed, chooseTrainLength } from './browser-helpers.ts';
+import { closePanel, exposeMapPoint, openPanel, ready, savedMixed, chooseTrainLength, stepClock } from './browser-helpers.ts';
 import { test, expect, type Page } from './fixtures.ts';
 import { projectMapPoint, renderedTool, waitForMapDraw } from './map-picking.ts';
 import { renderingHarness } from './rendering-harnesses.ts';
@@ -133,8 +133,7 @@ for (const locale of ['en', 'ja'] as const) test(`P7-23 ${locale} constructs and
     await expect(cars.first()).toContainText(heading);
     await owner.acceptedAction(() => button(page, t.deploymentConfirm).click());
     await closePanel(page);
-    const minute = (label: string) => sessions.minute(operator, () =>
-      peer.locator('.transport').getByRole('button', { name: en.step }).click(), label);
+    const minute = (label: string) => sessions.minute(operator, () => stepClock(peer), label);
     let approached = false, reopened = false, cleared = false;
     const flashes = new Set<number>();
     for (let i = 0; i < 45; i++) {

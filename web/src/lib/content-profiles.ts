@@ -197,7 +197,7 @@ interface CachePointer {
   profilesPath: string; preparedPackJsonPath: string;
 }
 
-// Rendering test bundles use a snapshot of the prepared profiles at build time.
+// Browser test bundles use a snapshot of the prepared profiles at build time.
 declare const __FREETRAIN_TEST_PROFILES__: BundledProfilesBundle | undefined;
 let activeBundle: BundledProfilesBundle | null = typeof __FREETRAIN_TEST_PROFILES__ === 'undefined'
   ? null : __FREETRAIN_TEST_PROFILES__;
