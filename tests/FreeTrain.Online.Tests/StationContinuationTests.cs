@@ -134,7 +134,9 @@ public partial class StationYardStopTests
             await using(var server=await NetworkTests.Harness.Start(saveDirectory:directory,canonical:true))
             {
                 await server.Bootstrap();
-                Assert.False(File.Exists(Path.Combine(directory,"checkpoint.json")));
+                // With no operator connected, the new world may already be checkpointed in its place.
+                var kept=Path.Combine(directory,"checkpoint.json");
+                Assert.True(!File.Exists(kept)||!File.ReadAllBytes(kept).AsSpan().SequenceEqual(bad));
                 Assert.Contains("startupError",await server.Http.GetStringAsync("/api/saves/status"));
                 Assert.True((await server.Http.PostAsync("/api/saves/upload?expectedWorldEpoch=1",new System.Net.Http.ByteArrayContent(good))).IsSuccessStatusCode);
                 Assert.Equal(good,await server.Http.GetByteArrayAsync("/api/saves/download"));

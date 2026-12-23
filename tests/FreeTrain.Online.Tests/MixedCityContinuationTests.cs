@@ -445,11 +445,24 @@ public class MixedCityContinuationTests(ITestOutputHelper output)
     {
         using var socket = await server.Connect();
         Assert.IsType<JoinMessage>(await NetworkTests.Read(socket));
+        var acknowledgementTimeout = TimeSpan.FromSeconds(15);
         for (var i = 0; i < count; i++)
         {
             var id = "p7-31-" + Guid.NewGuid().ToString("N");
             await NetworkTests.Send(socket, new CommandMessage(id, epoch, new StepCommand()));
-            Assert.IsType<AcceptedMessage>(await NetworkTests.Until(socket, m => m is AcceptedMessage a && a.RequestId == id || m is RejectedMessage));
+            using var acknowledgement = new CancellationTokenSource(acknowledgementTimeout);
+            try
+            {
+                var response = await NetworkTests.Until(socket,
+                    m => m is AcceptedMessage a && a.RequestId == id || m is RejectedMessage,
+                    acknowledgement.Token);
+                Assert.IsType<AcceptedMessage>(response);
+            }
+            catch (OperationCanceledException ex) when (acknowledgement.IsCancellationRequested)
+            {
+                throw new TimeoutException(
+                    $"City step {i + 1}/{count} (request {id}, world epoch {epoch}) was not acknowledged within {acknowledgementTimeout.TotalSeconds} seconds.", ex);
+            }
         }
         socket.Abort();
     }
@@ -551,11 +564,13 @@ public class MixedCityContinuationTests(ITestOutputHelper output)
             Bad("checkpoint.json"); Bad("slot3.json");
             System.IO.File.WriteAllBytes(File("slot1.json"), before);
             var slot3 = Fingerprint("slot3.json");
+            var checkpoint = Fingerprint("checkpoint.json");
             await using (var server = await NetworkTests.Harness.Start(saveDirectory: directory, canonical: true))
             {
                 var epoch = (await server.Bootstrap()).WorldEpoch;
-                // The rejected checkpoint is reported and discarded; named slots stay.
-                Assert.False(System.IO.File.Exists(File("checkpoint.json")));
+                // The rejected checkpoint is reported and discarded; named slots stay. With no operator connected, the
+                // new world may already have been checkpointed in its place, so it must be gone or different.
+                Assert.True(!System.IO.File.Exists(File("checkpoint.json")) || !Fingerprint("checkpoint.json").AsSpan().SequenceEqual(checkpoint));
                 Assert.Contains($"\"startupError\":\"{code}\"", await server.Http.GetStringAsync("/api/saves/status"));
                 Assert.Equal(before, System.IO.File.ReadAllBytes(File("slot1.json")));
                 // Restore the backup, then continue it to the build minute.

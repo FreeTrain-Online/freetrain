@@ -480,11 +480,13 @@ public class EconomyContinuationTests(ITestOutputHelper output)
             Bad("checkpoint.json"); Bad("slot3.json");
             System.IO.File.WriteAllBytes(File("slot1.json"), scene.Before);
             var slot3 = Fingerprint("slot3.json");
+            var checkpoint = Fingerprint("checkpoint.json");
             await using (var server = await NetworkTests.Harness.Start(saveDirectory: directory, canonical: true))
             {
                 var epoch = (await server.Bootstrap()).WorldEpoch;
-                // The rejected checkpoint is reported and discarded; named slots stay.
-                Assert.False(System.IO.File.Exists(File("checkpoint.json")));
+                // The rejected checkpoint is reported and discarded; named slots stay. With no operator connected, the
+                // new world may already have been checkpointed in its place, so it must be gone or different.
+                Assert.True(!System.IO.File.Exists(File("checkpoint.json")) || !Fingerprint("checkpoint.json").AsSpan().SequenceEqual(checkpoint));
                 Assert.Contains($"\"startupError\":\"{code}\"", await server.Http.GetStringAsync("/api/saves/status"));
                 Assert.Equal(scene.Before, System.IO.File.ReadAllBytes(File("slot1.json")));
                 // Restore the backup, then continue it over the game minute.

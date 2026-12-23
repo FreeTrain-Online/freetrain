@@ -372,15 +372,15 @@ public class NetworkTests
 
     internal static Task Send(ClientWebSocket socket, WireMessage message) => socket.SendAsync(
         new ArraySegment<byte>(JsonSerializer.SerializeToUtf8Bytes<WireMessage>(message, NetworkSession.Json)), WebSocketMessageType.Text, true, CancellationToken.None);
-    internal static async Task<WireMessage> Read(ClientWebSocket socket)
+    internal static async Task<WireMessage> Read(ClientWebSocket socket, CancellationToken cancellationToken = default)
     {
-        var message = await ReadFrame(socket);
+        var message = await ReadFrame(socket, cancellationToken);
         if (message is not StateChunkMessage first) return message;
         Assert.InRange(first.TotalBytes, 1, ProtocolIdentity.MaximumStateBytes);
         var bytes = new byte[first.TotalBytes];
         for (var index = 0; index < first.Count; index++)
         {
-            var chunk = index == 0 ? first : Assert.IsType<StateChunkMessage>(await ReadFrame(socket));
+            var chunk = index == 0 ? first : Assert.IsType<StateChunkMessage>(await ReadFrame(socket, cancellationToken));
             Assert.Equal(index, chunk.Index); Assert.Equal(first.TransferId, chunk.TransferId);
             Assert.Equal(first.WorldEpoch, chunk.WorldEpoch); Assert.Equal(first.Revision, chunk.Revision);
             Assert.Equal(first.Sha256, chunk.Sha256); Assert.InRange(chunk.Data.Length, 1, ProtocolIdentity.StateChunkBytes);
@@ -396,21 +396,23 @@ public class NetworkTests
         var snapshot = header with { Entities = [..TerrainWire.Entities(terrain.World.Spatial), ..header.Entities ?? []], Terrain = TerrainWire.Read(terrain) };
         return payload.Message is JoinMessage j ? j with { Snapshot = snapshot } : snapshot;
     }
-    private static async Task<WireMessage> ReadFrame(ClientWebSocket socket)
+    private static async Task<WireMessage> ReadFrame(ClientWebSocket socket, CancellationToken cancellationToken)
     {
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+        using var timeout = cancellationToken.CanBeCanceled ? null : new CancellationTokenSource(TimeSpan.FromSeconds(4));
+        var receiveToken = timeout?.Token ?? cancellationToken;
         using var output = new MemoryStream(); var buffer = new byte[4096]; WebSocketReceiveResult frame;
         do
         {
-            frame = await socket.ReceiveAsync(buffer, timeout.Token);
+            frame = await socket.ReceiveAsync(buffer, receiveToken);
             if (frame.MessageType == WebSocketMessageType.Close) throw new InvalidDataException("Closed");
             output.Write(buffer, 0, frame.Count);
         } while (!frame.EndOfMessage);
         return JsonSerializer.Deserialize<WireMessage>(output.ToArray(), NetworkSession.Json)!;
     }
-    internal static async Task<WireMessage> Until(ClientWebSocket socket, Func<WireMessage, bool> predicate)
+    internal static async Task<WireMessage> Until(ClientWebSocket socket, Func<WireMessage, bool> predicate,
+        CancellationToken cancellationToken = default)
     {
-        for (var count = 0; count < 40; count++) { var message = await Read(socket); if (predicate(message)) return message; }
+        for (var count = 0; count < 40; count++) { var message = await Read(socket, cancellationToken); if (predicate(message)) return message; }
         throw new InvalidOperationException("Expected message not received");
     }
     internal sealed class Harness(WebApplication app, HttpClient http, CookieContainer cookies) : IAsyncDisposable
