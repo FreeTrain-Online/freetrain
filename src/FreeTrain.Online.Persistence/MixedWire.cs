@@ -46,10 +46,32 @@ public static class MixedWire
     private static Publication Published(MixedSessionState state, bool live = false) =>
         (live ? livePublications : publications).GetValue(state.Construction,_ =>
     {
-        var railway = RailwayEntities(state.World);
+        var railway = RailwayEntities(state.World, share: live);
         var terrain = TerrainWire.Snapshot(state.CaptureTerrain(),1);
-        return new(live ? Read(state.Construction, emptyAccounts) : Read(state.Construction),railway,terrain.Entities!.Concat(railway).OrderBy(e => e.Id).ToArray());
+        return new(live ? Read(state.Construction, emptyAccounts, share: true) : Read(state.Construction),railway,ById(terrain.Entities!,railway));
     });
+    // Both lists come from spatial indexes, which keep their entities in id order,
+    // so a merge yields what a stable sort by id would.
+    private static SpatialEntityRead[] ById(SpatialEntityRead[] a, SpatialEntityRead[] b)
+    {
+        static bool Sorted(SpatialEntityRead[] list) { for (var i = 1; i < list.Length; i++) if (list[i - 1].Id >= list[i].Id) return false; return true; }
+        if (!Sorted(a) || !Sorted(b)) return a.Concat(b).OrderBy(e => e.Id).ToArray();
+        var merged = new SpatialEntityRead[a.Length + b.Length];
+        int i = 0, j = 0, k = 0;
+        while (i < a.Length && j < b.Length) merged[k++] = a[i].Id <= b[j].Id ? a[i++] : b[j++];
+        while (i < a.Length) merged[k++] = a[i++];
+        while (j < b.Length) merged[k++] = b[j++];
+        return merged;
+    }
+    // Positions are distinct within a world, so the key is unique and an unstable sort is exact.
+    private static RailwayVoxel[] Ordered(ImmutableArray<RailwayVoxel> voxels)
+    {
+        var sorted = voxels.ToArray();
+        Array.Sort(sorted, static (a, b) => a.OwnerId != b.OwnerId ? a.OwnerId.CompareTo(b.OwnerId) :
+            a.Position.X != b.Position.X ? a.Position.X.CompareTo(b.Position.X) :
+            a.Position.Y != b.Position.Y ? a.Position.Y.CompareTo(b.Position.Y) : a.Position.Z.CompareTo(b.Position.Z));
+        return sorted;
+    }
     private static PositionRead P(Location p)=>new(p.X,p.Y,p.Z);
     private static DefinitionRead? Read(DefinitionReference? d) => d == null ? null : new(d.PackId,d.ContributionId,d.RecipeId);
     private static DefinitionReference? Restore(DefinitionRead? d) => d == null ? null : new(d.PackId,d.ContributionId,d.RecipeId);
@@ -79,25 +101,31 @@ public static class MixedWire
             throw new InvalidDataException("saveTooLarge");
         return Read(state, ReadAccounts(state.Accounts));
     }
-    private static MixedRead Read(MixedConstructionState state, ConstructionAccountsRead accounts)
+    private static RailwayVoxelRead Voxel(RailwayVoxel v, RailwayProfile profile) =>
+        new(new(v.Position.X,v.Position.Y,v.Position.Z),v.OwnerId,v.Kind.ToString().ToLowerInvariant(),
+            v.Traffic is not {} t ? null : new(t.Rail is not {} r ? null : new(Read(r.Definition)!,r.Pattern,r.Variant,
+                r.TerrainBackup is {} b ? new(b.NE,b.SE,b.SW,b.NW) : null,r.Direction,r.ControllerId),
+                t.Road is {} road ? new(Read(road.Definition)!,road.Edges) : null,
+                t.Accessory is {} accessory ? new(Read(accessory.Definition)!,accessory.Direction,
+                    profile.Resolve(accessory.Definition).Handler == RailwayHandler.DummyCar ? accessory.Color : null) : null,
+                t.Car is {} car ? new(Read(car.Definition)!,car.TrainId,car.CarId) : null,Read(t.Platform)),
+            Read(v.Definition),v.Sprite,v.DrawGroundBelow,v.DrawGroundAbove,v.SupportedOwnerId,v.Construction is {} site ? new(site.State,site.Ground,site.NeedsDoor) : null);
+    // A voxel's accessory colour depends on its profile, so rows are shared per profile.
+    private static readonly ConditionalWeakTable<RailwayProfile, SharedRows<RailwayVoxel, RailwayVoxelRead>> voxels = new();
+    private static readonly SharedRows<SpeedLimits, SpeedLimitsRead> speedLimits = new(l => new(l.Low.Select(P).ToArray(),l.Medium.Select(P).ToArray(),l.Fast.Select(P).ToArray()));
+    private static MixedRead Read(MixedConstructionState state, ConstructionAccountsRead accounts, bool share = false)
     {
         var w = state.World; var a = state.Accounts;
         if (w.Voxels.Any(v => v.Traffic?.Rail?.ControllerId != null)) throw new ArgumentException("Reserved signal controller must be null (TRAIN-D010).");
         if (w.Voxels.Length > ProtocolIdentity.MaximumRailwayVoxels || a.Transactions.Length > ProtocolIdentity.MaximumAccountTransactions)
             throw new InvalidDataException("saveTooLarge");
-        return new(w.Revision,w.Spatial.NextEntityId,w.Voxels.OrderBy(v => v.OwnerId).ThenBy(v => v.Position.X).ThenBy(v => v.Position.Y).ThenBy(v => v.Position.Z).Select(v =>
-            new RailwayVoxelRead(new(v.Position.X,v.Position.Y,v.Position.Z),v.OwnerId,v.Kind.ToString().ToLowerInvariant(),
-                v.Traffic is not {} t ? null : new(t.Rail is not {} r ? null : new(Read(r.Definition)!,r.Pattern,r.Variant,
-                    r.TerrainBackup is {} b ? new(b.NE,b.SE,b.SW,b.NW) : null,r.Direction,r.ControllerId),
-                    t.Road is {} road ? new(Read(road.Definition)!,road.Edges) : null,
-                    t.Accessory is {} accessory ? new(Read(accessory.Definition)!,accessory.Direction,
-                        w.Profile.Resolve(accessory.Definition).Handler == RailwayHandler.DummyCar ? accessory.Color : null) : null,
-                    t.Car is {} car ? new(Read(car.Definition)!,car.TrainId,car.CarId) : null,Read(t.Platform)),
-                Read(v.Definition),v.Sprite,v.DrawGroundBelow,v.DrawGroundAbove,v.SupportedOwnerId,v.Construction is {} site ? new(site.State,site.Ground,site.NeedsDoor) : null)).ToArray(),
+        var profile = w.Profile;
+        var rows = voxels.GetValue(profile, p => new(v => Voxel(v, p)));
+        return new(w.Revision,w.Spatial.NextEntityId,Array.ConvertAll(Ordered(w.Voxels), v => rows.Read(v,share)),
             w.Slopes.OrderBy(s => s.EntityId).Select(s => new SlopeOwnerRead(s.EntityId,s.Climb.Index)).ToArray(),
             accounts,
-            w.SpeedLimits.Locations.Any() ? new(w.SpeedLimits.Low.Select(P).ToArray(),w.SpeedLimits.Medium.Select(P).ToArray(),w.SpeedLimits.Fast.Select(P).ToArray()) : null, FleetWire.Read(w.Fleet), StationGraph: StationWire.Read(w.Stations), City: CityWire.Read(w.City),
-            Economy: EconomyWire.Read(w.Economy));
+            w.SpeedLimits.Locations.Any() ? speedLimits.Read(w.SpeedLimits,share) : null, FleetWire.Read(w.Fleet,share), StationGraph: StationWire.Read(w.Stations,share),
+            City: CityWire.Read(w.City,share), Economy: EconomyWire.Read(w.Economy,share));
     }
     public static IReadOnlyDictionary<string, Action> ConstructionBindings(MixedRead data) => data.Voxels
         .Where(v => v.Construction is {State: < 4}).ToDictionary(v => StationaryConstruction.Handler(new(
@@ -154,7 +182,9 @@ public static class MixedWire
     }
     // Fleet, station, city and economy callbacks share the one saved queue.
     private static bool HasQueue(MixedWorld w) => w.Fleet != null || w.Stations != null || w.City != null || w.Economy != null;
-    public static SpatialEntityRead[] RailwayEntities(MixedWorld world)
+    private static readonly SharedRows<SpatialEntity, SpatialEntityRead> entities = new(TerrainWire.Entity);
+    public static SpatialEntityRead[] RailwayEntities(MixedWorld world) => RailwayEntities(world, share: false);
+    private static SpatialEntityRead[] RailwayEntities(MixedWorld world, bool share)
     {
         // Share immutable owner membership, while keeping each caller's mutable
         // wire arrays independent. Publication, admission and saves reuse it.
@@ -163,7 +193,7 @@ public static class MixedWire
             var terrainIds = w.Terrain.Spatial.Entities.Select(e => e.Id).ToHashSet();
             return new(w.Spatial.Entities.Where(e => !terrainIds.Contains(e.Id)).ToImmutableArray());
         });
-        return owners.Entities.Select(TerrainWire.Entity).ToArray();
+        return owners.Entities.Select(e => entities.Read(e,share)).ToArray();
     }
     public static SnapshotMessage Snapshot(MixedSessionState state, long epoch)
     {

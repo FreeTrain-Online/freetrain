@@ -49,11 +49,23 @@ public static class CityWire
     // GrowthEnabled is written only when false; absent (older saves) reads as enabled.
     private static CitySettingsRead M(CityDevelopmentSettings v) => new(v.StrengthDiffusion, v.PopulationPower, v.PopulationBase, v.PopulationScale, v.LandPriceScale, v.ReplacementFactor, v.MaximumPricePower, v.Alpha, v.Diffusion, v.UpdateFrequencyHours, v.LandValuePower, v.BareConductivity, v.GrowthEnabled ? null : false);
     private static CityDevelopmentSettings M(CitySettingsRead v) => new(v.StrengthDiffusion, v.PopulationPower, v.PopulationBase, v.PopulationScale, v.LandPriceScale, v.ReplacementFactor, v.MaximumPricePower, v.Alpha, v.Diffusion, v.UpdateFrequencyHours, v.LandValuePower, v.BareConductivity, v.GrowthEnabled ?? true);
-    public static CityRead? Read(CityGraph? graph)
+    private static readonly SharedRows<CityProperty, CityPropertyRead> properties = new(M);
+    private static readonly SharedRows<CityStructure, CityStructureRead> structures = new(M);
+    private static readonly SharedRows<CityGround, CityGroundRead> ground = new(M);
+    private static readonly SharedRows<CityProducer, CityProducerRead> producers = new(M);
+    private static readonly SharedRows<CityFence, CityFenceRead> fences = new(M);
+    private static readonly SharedRows<CitySearchPlan, CitySearchPlanRead> plans = new(M);
+    private static readonly SharedRows<CityLandCache, CityLandCacheRead> landCache = new(M);
+    private static readonly SharedRows<CityFenceHost, CityFenceHostRead> fenceHosts = new(M);
+    public static CityRead? Read(CityGraph? graph) => Read(graph, share: false);
+    internal static CityRead? Read(CityGraph? graph, bool share)
     {
         if (graph == null) return null;
         var s=graph.State;
-        var data=new CityRead(Format,s.Properties.Select(M).ToArray(), s.Structures.Select(M).ToArray(), s.Ground.Select(M).ToArray(), s.Producers.Select(M).ToArray(), s.Fences.Select(M).ToArray(), M(s.Heat), M(s.Settings), s.Plans.Select(M).ToArray(), s.LandCache.Select(M).ToArray(), s.FenceHosts.Select(M).ToArray(), T(s.HeatCallback), T(s.DevelopmentCallback));
+        var data=new CityRead(Format,s.Properties.Select(v => properties.Read(v,share)).ToArray(), s.Structures.Select(v => structures.Read(v,share)).ToArray(),
+            s.Ground.Select(v => ground.Read(v,share)).ToArray(), s.Producers.Select(v => producers.Read(v,share)).ToArray(), s.Fences.Select(v => fences.Read(v,share)).ToArray(),
+            M(s.Heat), M(s.Settings), s.Plans.Select(v => plans.Read(v,share)).ToArray(), s.LandCache.Select(v => landCache.Read(v,share)).ToArray(),
+            s.FenceHosts.Select(v => fenceHosts.Read(v,share)).ToArray(), T(s.HeatCallback), T(s.DevelopmentCallback));
         ValidateLimits(data);
         return data;
     }

@@ -35,16 +35,23 @@ public static class FleetWire
     };
     public static FleetColorTestRead Color(FleetColorTest c)=>new(c.Revision,new(c.Template.PackId,c.Template.ContributionId,c.Template.RecipeId),c.Body,c.Line1,c.Line2,c.Line3);
     public static FleetColorTest Color(FleetColorTestRead c)=>new(c.Revision,new(c.Template.PackId,c.Template.ContributionId,c.Template.RecipeId),c.Body,c.Line1,c.Line2,c.Line3);
-    public static FleetRead? Read(FleetGraph? f) => f == null ? null : new(f.RootGroupId,
-        f.Trains.Select(t => new FleetTrainRead(t.Id,t.Revision,t.Name,Binding(t.Definition),t.GroupId,t.ControllerId,
-            t.Cars.Select(c => new FleetCarRead(c.Id,c.Revision,c.OriginalIndex,
-                new(c.Definition.PackId,c.Definition.ContributionId,c.Definition.RecipeId),Pose(c.State))).ToArray(),
-            t.IsReversed,Tag(t.State),t.Passengers,t.BoardingOrigin == null ? null : Pose(t.BoardingOrigin),
-            t.Forwarding,t.MoveCount,t.StopCallCount,t.PurchaseMinute)).ToArray(),
-        f.Groups.Select(g => new FleetGroupRead(g.Id,g.Revision,g.Name,g.ParentId,g.ControllerId,g.Members.ToArray())).ToArray(),
-        f.Controllers.Select(c => new FleetControllerRead(c.Id,c.Revision,c.Name,Tag(c.Kind),c.Provider == null ? null : Binding(c.Provider),
-            (c.Harbors.IsDefault ? [] : c.Harbors).Select(h => new FleetHarborRead(Position(h.Location),Tag(h.Kind),h.Minutes,h.Reverse,Rules(h.Rules))).ToArray(),
-            c.Junctions.IsDefaultOrEmpty ? null : c.Junctions.Select(j => new FleetJunctionRead(Position(j.Location),Tag(j.DefaultRoute),Rules(j.Rules))).ToArray())).ToArray(),f.ColorTest==null?null:Color(f.ColorTest));
+    private static FleetTrainRead Train(FleetTrain t) => new(t.Id,t.Revision,t.Name,Binding(t.Definition),t.GroupId,t.ControllerId,
+        t.Cars.Select(c => new FleetCarRead(c.Id,c.Revision,c.OriginalIndex,
+            new(c.Definition.PackId,c.Definition.ContributionId,c.Definition.RecipeId),Pose(c.State))).ToArray(),
+        t.IsReversed,Tag(t.State),t.Passengers,t.BoardingOrigin == null ? null : Pose(t.BoardingOrigin),
+        t.Forwarding,t.MoveCount,t.StopCallCount,t.PurchaseMinute);
+    private static FleetGroupRead Group(FleetGroup g) => new(g.Id,g.Revision,g.Name,g.ParentId,g.ControllerId,g.Members.ToArray());
+    private static FleetControllerRead Controller(FleetController c) => new(c.Id,c.Revision,c.Name,Tag(c.Kind),c.Provider == null ? null : Binding(c.Provider),
+        (c.Harbors.IsDefault ? [] : c.Harbors).Select(h => new FleetHarborRead(Position(h.Location),Tag(h.Kind),h.Minutes,h.Reverse,Rules(h.Rules))).ToArray(),
+        c.Junctions.IsDefaultOrEmpty ? null : c.Junctions.Select(j => new FleetJunctionRead(Position(j.Location),Tag(j.DefaultRoute),Rules(j.Rules))).ToArray());
+    private static readonly SharedRows<FleetTrain, FleetTrainRead> trains = new(Train);
+    private static readonly SharedRows<FleetGroup, FleetGroupRead> groups = new(Group);
+    private static readonly SharedRows<FleetController, FleetControllerRead> controllers = new(Controller);
+    private static readonly SharedRows<FleetColorTest, FleetColorTestRead> colors = new(Color);
+    public static FleetRead? Read(FleetGraph? f) => Read(f, share: false);
+    internal static FleetRead? Read(FleetGraph? f, bool share) => f == null ? null : new(f.RootGroupId,
+        f.Trains.Select(t => trains.Read(t,share)).ToArray(), f.Groups.Select(g => groups.Read(g,share)).ToArray(),
+        f.Controllers.Select(c => controllers.Read(c,share)).ToArray(), f.ColorTest == null ? null : colors.Read(f.ColorTest,share));
 
     public static FleetGraph? Restore(FleetRead? f, FleetProfile? profile)
     {

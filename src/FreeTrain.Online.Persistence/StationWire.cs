@@ -38,18 +38,28 @@ public static class StationWire
         (g?.Buildings ?? []).SelectMany(b => new[] {b.HourTimer,b.DayTimer})
         .Concat((g?.Platforms ?? []).Select(p => p.DayTimer)).OfType<MixedActionRead>();
 
-    public static StationGraphRead? Read(StationGraph? g)
+    private static StationBuildingRead Building(StationBuilding b) => new(b.Id,b.Revision,D(b.Definition),P(b.Location),b.Name,b.Children.ToArray(),
+        new(b.Passengers.Gone,b.Passengers.AccumulatedLoaded,b.Passengers.AccumulatedUnloaded),L(b.Imports),L(b.Exports),L(b.Trains),T(b.HourTimer),T(b.DayTimer));
+    private static StationPlatformRead Platform(StationPlatform p) => new(p.Id,p.Revision,Tag(p.Kind),P(p.Location),p.Direction.Index,p.Length,p.Name,
+        p.Roof,p.Lane0,p.Lane1,D(p.Bell),p.HostId,p.Children.ToArray(),p.Yards.Select(y => new PlatformYardRead(y.TrafficOwnerId,
+            P(y.Location),y.Lane,y.Index,y.Roof,new(Tag(y.Outlook.Kind),Tag(y.Outlook.Material),y.Outlook.Bridge,y.Outlook.Upward))).ToArray(),T(p.DayTimer));
+    private static StationPassageRead Passage(StationPassage p) => new(p.TrafficOwnerId,P(p.Location),p.Direction.Index,Tag(p.Material));
+    private static StationListenerRead Listener(StationListener l) => new(l.ProviderId,l.Stations.ToArray(),P(l.Provider));
+    private static StationListenerMembershipRead Membership(StationListenerMembership l) => new(l.StationId,l.Providers.ToArray());
+    private static readonly SharedRows<StationBuilding, StationBuildingRead> buildings = new(Building);
+    private static readonly SharedRows<StationPlatform, StationPlatformRead> platforms = new(Platform);
+    private static readonly SharedRows<StationPassage, StationPassageRead> passages = new(Passage);
+    private static readonly SharedRows<StationListener, StationListenerRead> listeners = new(Listener);
+    private static readonly SharedRows<StationListenerMembership, StationListenerMembershipRead> memberships = new(Membership);
+
+    public static StationGraphRead? Read(StationGraph? g) => Read(g, share: false);
+    internal static StationGraphRead? Read(StationGraph? g, bool share)
     {
         if (g == null) return null;
         var data = new StationGraphRead(g.NextStationName,g.NextPlatformName,
-        g.Buildings.Select(b => new StationBuildingRead(b.Id,b.Revision,D(b.Definition),P(b.Location),b.Name,b.Children.ToArray(),
-            new(b.Passengers.Gone,b.Passengers.AccumulatedLoaded,b.Passengers.AccumulatedUnloaded),L(b.Imports),L(b.Exports),L(b.Trains),T(b.HourTimer),T(b.DayTimer))).ToArray(),
-        g.Platforms.Select(p => new StationPlatformRead(p.Id,p.Revision,Tag(p.Kind),P(p.Location),p.Direction.Index,p.Length,p.Name,
-            p.Roof,p.Lane0,p.Lane1,D(p.Bell),p.HostId,p.Children.ToArray(),p.Yards.Select(y => new PlatformYardRead(y.TrafficOwnerId,
-                P(y.Location),y.Lane,y.Index,y.Roof,new(Tag(y.Outlook.Kind),Tag(y.Outlook.Material),y.Outlook.Bridge,y.Outlook.Upward))).ToArray(),T(p.DayTimer))).ToArray(),
-        g.Passages.Select(p => new StationPassageRead(p.TrafficOwnerId,P(p.Location),p.Direction.Index,Tag(p.Material))).ToArray(),
-        g.Listeners.Select(l => new StationListenerRead(l.ProviderId,l.Stations.ToArray(),P(l.Provider))).ToArray(),
-        g.ListenerMemberships.Select(l => new StationListenerMembershipRead(l.StationId,l.Providers.ToArray())).ToArray());
+            g.Buildings.Select(b => buildings.Read(b,share)).ToArray(), g.Platforms.Select(p => platforms.Read(p,share)).ToArray(),
+            g.Passages.Select(p => passages.Read(p,share)).ToArray(), g.Listeners.Select(l => listeners.Read(l,share)).ToArray(),
+            g.ListenerMemberships.Select(l => memberships.Read(l,share)).ToArray());
         ValidateLimits(data);
         return data;
     }

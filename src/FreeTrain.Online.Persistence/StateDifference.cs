@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Collections.Immutable;
 using System.Runtime.InteropServices;
 using FreeTrain.Online.Contracts;
@@ -8,8 +7,6 @@ namespace FreeTrain.Online.Persistence;
 // Shared by admission and the live publisher; the bytes admitted are the bytes sent.
 public static class StateDifference
 {
-    private static readonly JsonSerializerOptions Json = WireJson.CreateOptions();
-
     private static TrainMotionRead? Motion(SnapshotMessage before, SnapshotMessage after)
     {
         if (after.TrainMotion is not {} motion) return null;
@@ -26,13 +23,31 @@ public static class StateDifference
             previous.ContentVersion != next.ContentVersion || !previous.RequiredPacks.OrderBy(p => p.Id).SequenceEqual(next.RequiredPacks.OrderBy(p => p.Id)) ||
             previous.Terrain?.Name != next.Terrain?.Name || previous.Terrain?.Provenance != next.Terrain?.Provenance)
             throw new ArgumentException("World replacement requires a snapshot.");
+        static bool Same<T>(T a, T b) => ReferenceEquals(a, b) || WireEquality.Equal(a, b);
         static T[] Changed<T, TKey>(T[] before, T[] after, Func<T, TKey> key) where TKey : notnull
         {
             if (ReferenceEquals(before, after)) return [];
+            if (Aligned(before, after, key))
+            {
+                var changed = new List<T>();
+                for (var i = 0; i < after.Length; i++) if (!Same(before[i], after[i])) changed.Add(after[i]);
+                return changed.ToArray();
+            }
             var old = before.ToDictionary(key);
             return after.Where(x => !old.TryGetValue(key(x), out var value) ||
-                !ReferenceEquals(value,x) && JsonSerializer.Serialize(value, Json) != JsonSerializer.Serialize(x, Json)).ToArray();
+                !Same(value,x)).ToArray();
         }
+        // Live publications share unchanged rows, which keep their index. Then no
+        // row is removed or added, and each row compares with its predecessor alone.
+        static bool Aligned<T, TKey>(T[] before, T[] after, Func<T, TKey> key) where TKey : notnull
+        {
+            if (before.Length != after.Length) return false;
+            for (var i = 0; i < after.Length; i++)
+                if (!ReferenceEquals(before[i], after[i]) && !EqualityComparer<TKey>.Default.Equals(key(before[i]), key(after[i]))) return false;
+            return true;
+        }
+        static TKey[] Removed<T, TKey>(T[] before, T[] after, Func<T, TKey> key) where TKey : notnull =>
+            ReferenceEquals(before, after) || Aligned(before, after, key) ? [] : before.Select(key).Except(after.Select(key)).ToArray();
         if ((previous.LiveMixed == null) != (next.LiveMixed == null))
             throw new ArgumentException("Live projection replacement requires a snapshot.");
         var mixedPatch = previous.LiveMixed is {} live
@@ -53,7 +68,7 @@ public static class StateDifference
                 previous.Stations.Select(x => x.Id).Except(next.Stations.Select(x => x.Id)).ToArray(),
                 previous.Buildings.Select(x => x.Id).Except(next.Buildings.Select(x => x.Id)).ToArray(),
                 previous.Tracks.Select(x => x.Position).Except(next.Tracks.Select(x => x.Position)).ToArray(),
-                next.Entities == null ? null : ReferenceEquals(previous.Entities, next.Entities) ? [] : (previous.Entities ?? []).Select(e => e.Id).Except(next.Entities.Select(e => e.Id)).ToArray()),
+                next.Entities == null ? null : Removed(previous.Entities ?? [], next.Entities, e => e.Id)),
             next.Ruleset, next.ContentVersion, next.RequiredPacks,
             next.Entities == null ? null : Changed(previous.Entities ?? [], next.Entities, e => e.Id),
             next.Terrain is not {} terrain ? null : new(terrain.WaterLevel, terrain.ConstructionMode, terrain.GeometryRevision,

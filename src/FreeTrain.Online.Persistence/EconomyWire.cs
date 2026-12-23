@@ -71,14 +71,19 @@ public static class EconomyWire
     private static StadiumState M(StadiumRead s) => new(s.OwnerId,s.StadiumName,s.TeamName,s.Capacity,s.Strength,s.Popularity,s.Matches,s.Wins,s.Draws,
         s.Base,s.Entering,s.Games.Select(M).ToImmutableArray(),[..s.Past],s.NextGameId,T(s.DecayCallback),T(s.NewYearCallback));
 
-    public static EconomyRead? Read(EconomyGraph? graph)
+    private static SubsidiaryMarketRead M(SubsidiaryMarketState s) => new(s.Listed.Select(l => new SubsidiaryListingRead(l.StructureId,l.ListedMinute)).ToArray(),s.OwnedHalves.ToArray());
+    private static BankRead M(BankState b) => new(b.Loans.Select(M).ToArray(),b.Deposits.Select(M).ToArray(),b.TotalDebt,b.TotalDeposit,b.NextAssetId);
+    private static readonly SharedRows<SubsidiaryMarketState, SubsidiaryMarketRead> subsidiaries = new(M);
+    private static readonly SharedRows<BankState, BankRead> banks = new(M);
+    private static readonly SharedRows<StockMarketState, StockMarketRead> stocks = new(M);
+    private static readonly SharedRows<StadiumState, StadiumRead> stadiums = new(Stadium);
+    public static EconomyRead? Read(EconomyGraph? graph) => Read(graph, share: false);
+    internal static EconomyRead? Read(EconomyGraph? graph, bool share)
     {
         if (graph == null) return null;
-        var s = graph.State; var b = s.Bank;
-        var data = new EconomyRead(Format,
-            new(s.Subsidiaries.Listed.Select(l => new SubsidiaryListingRead(l.StructureId,l.ListedMinute)).ToArray(),s.Subsidiaries.OwnedHalves.ToArray()),
-            new(b.Loans.Select(M).ToArray(),b.Deposits.Select(M).ToArray(),b.TotalDebt,b.TotalDeposit,b.NextAssetId),
-            s.Stocks is {} stocks ? M(stocks) : null, s.Stadiums.Select(Stadium).ToArray());
+        var s = graph.State;
+        var data = new EconomyRead(Format, subsidiaries.Read(s.Subsidiaries,share), banks.Read(s.Bank,share),
+            s.Stocks is {} market ? stocks.Read(market,share) : null, s.Stadiums.Select(v => stadiums.Read(v,share)).ToArray());
         // Encoding never truncates: an inadmissible economy rejects the write.
         try { ValidateLimits(data); }
         catch (ArgumentException) { throw new InvalidDataException("saveTooLarge"); }

@@ -1,22 +1,22 @@
 using System.Globalization;
-using System.Text.Json;
 using FreeTrain.Online.Contracts;
 
 namespace FreeTrain.Online.Persistence;
 
 internal static class LiveMixedDifference
 {
-    private static readonly JsonSerializerOptions Json = WireJson.CreateOptions();
     private static string Id(long value) => value.ToString(CultureInfo.InvariantCulture);
     private static string Position(PositionRead value) => FormattableString.Invariant($"{value.X}/{value.Y}/{value.Z}");
 
-    private static bool Equal<T>(T left, T right) =>
-        EqualityComparer<T>.Default.Equals(left, right) ||
-        JsonSerializer.Serialize(left, Json) == JsonSerializer.Serialize(right, Json);
+    // Live publications share unchanged rows (SharedRows), so the reference test
+    // settles almost every comparison.
+    private static bool Equal<T>(T left, T right) => ReferenceEquals(left, right) || WireEquality.Equal(left, right);
 
-    private static RowPatch<T>? Rows<T>(T[] before, T[] after, Func<T, string> key)
+    private static RowPatch<T>? Rows<T>(T[] before, T[] after, Func<T, string> key) where T : class
     {
         if (ReferenceEquals(before, after) || before.Length == 0 && after.Length == 0) return null;
+        if (Aligned(before, after, key) is {} changed)
+            return changed.Count == 0 ? null : new(changed.ToArray());
         var old = before.ToDictionary(key);
         var next = after.ToDictionary(key);
         var removed = old.Keys.Where(id => !next.ContainsKey(id)).ToArray();
@@ -26,6 +26,22 @@ internal static class LiveMixedDifference
         var order = defaultOrder.SequenceEqual(targetOrder) ? null : targetOrder.ToArray();
         return removed.Length == 0 && upsert.Length == 0 && order == null ? null :
             new(upsert.Length == 0 ? null : upsert, removed.Length == 0 ? null : removed, order);
+    }
+
+    // The common publication keeps every row at its index: then nothing is
+    // removed or reordered, and only the rows that differ are upserted, in order.
+    // Null when the keys do not line up, for the general difference.
+    private static List<T>? Aligned<T>(T[] before, T[] after, Func<T, string> key) where T : class
+    {
+        if (before.Length != after.Length) return null;
+        var changed = new List<T>();
+        for (var i = 0; i < after.Length; i++)
+        {
+            if (ReferenceEquals(before[i], after[i])) continue;
+            if (key(before[i]) != key(after[i])) return null;
+            if (!Equal(before[i], after[i])) changed.Add(after[i]);
+        }
+        return changed;
     }
 
     private static FieldPatch<T>? Field<T>(T? before, T? after) where T : class =>
