@@ -23,6 +23,7 @@
   import { messages, interpolate } from './lib/localization.ts';
   import { FrameMeter, type FrameStats } from './lib/frame-meter.ts';
   import { MapRenderer, type Selection } from './lib/map-renderer.ts';
+  import { motionInterruptionMs } from './lib/train-motion.ts';
   import { landValueOverlay, type LandValueOverlay } from './lib/land-value-map.ts';
   import { same, tileAt, zoomAt, type Camera } from './lib/map-display.ts';
   import { createWheelClassifier } from './lib/map-input.ts';
@@ -624,12 +625,15 @@
     dirty = true;
     const paint = (now:number) => {
       if (!active) return;
-      // Occluded windows can stop rAF without reporting document.hidden. Resume
-      // once on the first visible frame, coalescing focus/visibility events.
-      const frameGap=lastFrame!==undefined&&now-lastFrame>250;lastFrame=now;
-      if(liveScene&&!document.hidden&&renderer&&(resumeMotion||frameGap)) {
-        if(frameGap||now-lastMotionResume>250){renderer.resumeTrainMotion(now);lastMotionResume=now;}
-        resumeMotion=false;dirty=true;
+      // Refill once after focus or visibility returns, coalescing both events.
+      // A frame gap alone is one heavy frame, or a covered window that does not
+      // report document.hidden. Its confirmed route is still valid: play on.
+      const missed=lastFrame===undefined?0:now-lastFrame;lastFrame=now;
+      if(liveScene&&!document.hidden&&renderer) {
+        if(resumeMotion) {
+          if(now-lastMotionResume>250){renderer.resumeTrainMotion(now);lastMotionResume=now;}
+          resumeMotion=false;dirty=true;
+        }else if(missed>motionInterruptionMs){renderer.recoverTrainMotion(now,missed);dirty=true;}
       }
       const animate=!liveScene&&!document.hidden&&!reduced.matches;
       if(animate) {

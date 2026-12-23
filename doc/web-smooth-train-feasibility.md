@@ -679,6 +679,9 @@ current train after the camera resets so it continues checking visible motion.
 
 ### Foreground animation recovery — 4 November 2026
 
+> Since 23 December 2026, a frame gap alone no longer refills the buffer. See
+> [Frame-gap recovery](#frame-gap-recovery--23-december-2026).
+
 Returning from another window or a hidden page now uses the same calibrated
 600–1,500 ms refill. Visibility restoration previously reset the player to nominal
 pacing without refilling. Window focus return had no motion recovery, and an
@@ -784,3 +787,22 @@ Regression coverage includes frozen unordered-ID lookup work and collection,
 early viewport reveal with matching picks, the tunnel paint-work budget, and
 paused/running pan and zoom journeys with an optional saved-world override via
 `FREETRAIN_VIEWPORT_REGRESSION_WORLD`.
+
+### Frame-gap recovery — 23 December 2026
+
+A gap over 250 ms between animation callbacks used to discard the buffered route
+and refill for 600–1,500 ms, so one heavy frame stopped every train. Only window
+focus and visibility restoration refill now. A frame gap alone continues the
+confirmed route:
+
+- A route with less than one buffer left moves later by the shortfall, at most by
+  the missed time. Trains continue without a hold or a step back.
+- A covered window that still receives publications stays at the current pace.
+  Elapsed steps are dropped instead of the whole route when the queue is full.
+- Packets that waited for the page no longer change the measured server pace.
+- New steps play 15% faster while a retained route reaches more than the largest
+  buffer (400 ms) ahead, until the delay is gone.
+- After more than two seconds with no confirmed route left, the refill still runs.
+
+The server keeps one unconfirmed update in flight. In a simulation with up to
+500 ms round-trip time this limit caused no holds, only more delay from 250 ms up.

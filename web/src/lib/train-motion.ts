@@ -16,6 +16,14 @@ const maximumMotionBufferMs=400;
 // Fill after Run, speed changes or foreground return while measuring server pace.
 // Nominal pacing can drain the queue twice while a cold/Debug server warms up.
 const startupMinimumMs=600,startupMaximumMs=1500;
+/** Shorter frame gaps are covered by the motion buffer. */
+export const motionInterruptionMs=250;
+// After a longer interruption (a suspended computer, a blocking dialog), rejoin
+// authority when no confirmed route is left to play.
+const longInterruptionMs=2000;
+// Packets that waited for the page are handled within this time of its return.
+const deliverySettleMs=100;
+const maximumQueuedSteps=32;
 export type MovingCar={trainId:string;carId:string;from:Pose;to:Pose;progress:number};
 const same=(a:Position,b:Position)=>a.x===b.x&&a.y===b.y&&a.z===b.z;
 const samePose=(a:Pose,b:Pose)=>same(a.position,b.position)&&a.heading===b.heading&&a.outgoing===b.outgoing&&a.reversed===b.reversed&&
@@ -32,12 +40,14 @@ export class TrainMotionPlayer {
   private clockSamples:{minute:bigint;time:number}[]=[];
   private wallMinute=50;
   private deliveryJitter=0;
+  private sampledAt?:number;
+  private clockFrom=-Infinity;
   private startup?:{since:number;lastPublication:number;measured:boolean;publications?:number;held?:Map<string,HeldTravel>};
   get buffering() {return !!this.startup;}
   get hasActiveTravel() {return this.queues.size>0;}
   reset() {
     this.queues.clear();this.finished.clear();this.sequence=BigInt(this.read?.trainMotion?.sequence??'0');
-    this.clockSamples=[];this.deliveryJitter=0;this.wallMinute=50/(this.read?.playbackRate??1);this.startup=undefined;
+    this.clockSamples=[];this.deliveryJitter=0;this.wallMinute=50/(this.read?.playbackRate??1);this.startup=undefined;this.clockFrom=-Infinity;
   }
   resume(now:number) {
     // Background animation frames may stop while publications keep arriving.
@@ -48,7 +58,26 @@ export class TrainMotionPlayer {
       this.startup={since:now,lastPublication:now,measured:false,publications:0};this.observeClock(read,now);
     }
   }
+  /** Continues after a frame gap over motionInterruptionMs without a refill.
+   * One heavy frame, or a covered window that still receives publications,
+   * leaves a confirmed route to play. A route that ran short moves later by at
+   * most the missed time, so no train steps back or waits for a new buffer. */
+  recover(now:number,missed:number) {
+    if(this.startup||!this.queues.size)return;
+    const leads=[...this.queues.values()].map(queue=>queue.at(-1)!.end-now);
+    if(missed>longInterruptionMs&&leads.every(lead=>lead<=0)){this.resume(now);return;}
+    this.clockSamples=[];this.clockFrom=now+deliverySettleMs;
+    const buffer=trainMotionBufferMs+this.deliveryJitter;
+    let i=0;
+    for(const queue of this.queues.values()) {
+      const delay=Math.min(missed,buffer-leads[i++]);
+      if(delay>0)for(const travel of queue){travel.start+=delay;travel.end+=delay;}
+    }
+  }
   private observeClock(read:ReadState,now:number) {
+    // Packets that arrive during or just after missed frames may have waited for
+    // the page, so their timing does not measure the server's pace.
+    if(!this.startup&&(now<this.clockFrom||this.sampledAt!==undefined&&now-this.sampledAt>motionInterruptionMs))return;
     const minute=BigInt(read.tick),samples=this.clockSamples;
     const previous=samples.at(-1);
     if(previous?.minute===minute)return;
@@ -105,6 +134,7 @@ export class TrainMotionPlayer {
     let expected=this.sequence;
     const discontinuities=new Set<string>();
     const bufferedTails=new Set([...this.queues.values()].map(queue=>queue.at(-1)));
+    const bufferedUntil=new Map([...this.queues].map(([id,queue])=>[id,queue.at(-1)!.end]));
     const trains=new Map(read.mixed?.fleet?.trains.map(t=>[t.id,t]));
     for(const step of steps) {
       if(BigInt(step.sequence)!==++expected||BigInt(step.minute)>BigInt(read.tick)){this.reset();return;}
@@ -116,14 +146,22 @@ export class TrainMotionPlayer {
       const prior=before.mixed?.fleet?.trains.find(t=>t.id===step.trainId);
       const continuous=tail?step.cars.every(c=>tail.cars.some(p=>p.carId===c.carId&&samePose(p.to,c.from))):
         step.cars.every(c=>prior?.cars.some(p=>p.id===c.carId&&p.state.kind==='inside'&&p.state.location&&same(p.state.location,c.from.position)&&p.state.heading===c.from.heading)&&prior.isReversed===c.from.reversed);
-      if(!continuous||queue.length>=32||step.cars.length!==train.cars.length){this.queues.delete(step.trainId);continue;}
+      // Without animation frames nothing consumes the queue. Drop travel that
+      // is already over instead of losing the route at its length limit.
+      if(!this.startup&&queue.length>=maximumQueuedSteps)while(queue.length>1&&now>=queue[0].end)queue.shift();
+      if(!continuous||queue.length>=maximumQueuedSteps||step.cars.length!==train.cars.length){this.queues.delete(step.trainId);continue;}
       const previous=queue.at(-1);
       const wait=previous?Math.max(0,Number(BigInt(step.minute)-BigInt(previous.step.minute))-previous.step.duration)*this.wallMinute:0;
       const start=previous?previous.end+wait:now+buffer;
       const native=step.duration*this.wallMinute;
       // Correct the buffer gradually through future travel, without moving the
       // current car or shifting a join. One publication may contain many steps.
-      const correction=previous&&!wait&&bufferedTails.has(previous)&&queue.length===1
+      // After a stall a retained route can reach far beyond the largest buffer.
+      // Play its new steps slightly faster until that delay is gone. A fresh
+      // route keeps its native pace, however many steps arrive together.
+      const until=bufferedUntil.get(step.trainId);
+      const late=until!==undefined&&start-now-Math.min(trainMotionBufferMs,start-until)>maximumMotionBufferMs;
+      const correction=late&&!wait?-native*.15:previous&&!wait&&bufferedTails.has(previous)&&queue.length===1
         ?Math.max(-native*.1,Math.min(native*.25,(buffer-(start-now))*.25)):0;
       const duration=native+correction;
       queue.push({step,start,end:start+duration});this.queues.set(step.trainId,queue);
@@ -143,6 +181,7 @@ export class TrainMotionPlayer {
   }
   sample(now:number,holdFinished=false):MovingCar[] {
     const result:MovingCar[]=[];
+    this.sampledAt=now;
     if(!holdFinished)this.finished.clear();
     if(this.startup) {
       const elapsed=now-this.startup.since;

@@ -95,6 +95,7 @@ export class MapRenderer {
   private motionPainted=false;
   resetTrainMotion() {this.motion.reset();this.lastMoving.clear();this.motionPainted=false;}
   resumeTrainMotion(now:number) {this.motion.resume(now);this.motionPainted=false;}
+  recoverTrainMotion(now:number,missed:number) {this.motion.recover(now,missed);if(this.motion.buffering)this.motionPainted=false;}
   private items: Item[]=[];
   private hits: { item: Item; x: number; y: number }[]=[];
   private read?: ReadState;

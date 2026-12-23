@@ -2,7 +2,7 @@ import { bundledCatalog } from './helpers/prepared-content.ts';
 import {trainTurnScene} from './helpers/train-turn-scene.ts';
 import {trainSlopeScene} from './helpers/train-slope-scene.ts';
 import assert from 'node:assert/strict';
-import {TrainMotionPlayer,movingCarLayer,movingCarLayerAt,movingCarPath,movingCarReach,trainMotionBufferMs,compareTrainLayers} from '../src/lib/train-motion.ts';
+import {TrainMotionPlayer,movingCarLayer,movingCarLayerAt,movingCarPath,movingCarReach,trainMotionBufferMs,motionInterruptionMs,compareTrainLayers} from '../src/lib/train-motion.ts';
 import {validTrainMotion} from '../src/lib/train-motion-contract.ts';
 import {trainCarLayer} from '../src/lib/train-renderer.ts';
 import {trainSceneFixture} from './helpers/train-scene.ts';
@@ -182,6 +182,66 @@ Deno.test('foreground resume respects Pause, Fast, reduced motion and canceled r
   if(kind==='pauseAfterResume'){assert(player.buffering);state={...state,paused:true};player.update(state,1100);}
   assert(!player.buffering);assert.deepEqual(player.sample(2500),[]);
  }
+});
+/** Plays Normal speed at 5 Hz with frames withheld from `from` for `gap` ms. A
+ * blocked page also handles its one unconfirmed packet late, and the server then
+ * sends the rest as one coalesced update. */
+function interrupted(from:number,gap:number,blocked:boolean,framesFirst:boolean,until:number) {
+ const player=new TrainMotionPlayer();let state=initial();state.playbackRate=1;player.update(state,0);
+ const origin=state.mixed!.fleet!.trains[0].cars[0].state.location!.y;
+ const track:{now:number;y:number;behind:number}[]=[];let last:number|undefined,pending=0,waiting=0;
+ for(let now=2;now<until;now+=2) {
+  const missing=now>=from&&now<from+gap;
+  const deliver=()=>{
+   if(now%200===0)pending+=2;
+   if(!waiting){waiting=pending;pending=0;}
+   if(!waiting||missing&&blocked)return;
+   state=advance(state,waiting);player.update(state,now);waiting=0;
+  };
+  const paint=()=>{
+   if(missing||now%16&&now!==from+gap)return;
+   if(last!==undefined&&now-last>motionInterruptionMs)player.recover(now,now-last);
+   last=now;const cars=player.sample(now);assert(!player.buffering,'an interruption started a refill');
+   if(now<500)return;
+   assert.equal(cars.length,3,`lost the route at ${now}`);
+   const c=cars[0],y=c.from.position.y-c.progress;
+   track.push({now,y,behind:y-(origin-now/100)});
+  };
+  if(framesFirst){paint();deliver();}else {deliver();paint();}
+ }
+ return track;
+}
+Deno.test('a heavy frame or a covered window continues the confirmed route without a hold, a jump or a lasting delay',()=>{
+ for(const blocked of [false,true])for(const gap of [260,500,900,1500])for(const from of [3000,3070,3150])for(const framesFirst of [false,true]) {
+  const name=`${blocked}/${gap}/${from}/${framesFirst}`,track=interrupted(from,gap,blocked,framesFirst,14_000);
+  for(let i=1;i<track.length;i++) {
+   const a=track[i-1],b=track[i],moved=a.y-b.y,elapsed=b.now-a.now;
+   if(elapsed>motionInterruptionMs)assert(moved>=-1e-9,`${name}: stepped back`);
+   else assert(moved>1e-9,`${name}: held at ${b.now}`);
+   // One voxel takes 100 ms. Catching up may be slightly faster.
+   assert(moved<=elapsed/100*1.3+1e-9,`${name}: jumped at ${b.now}`);
+  }
+  // Late packets must not pass for a slow server, which would delay the catch-up.
+  const before=track.filter(p=>p.now<from).at(-1)!.behind,later=track.find(p=>p.now>=from+8000)!.behind;
+  assert(later<before+7,`${name}: still ${later-before} voxels late after eight seconds`);
+  assert(track.at(-1)!.behind<track.find(p=>p.now>=2900)!.behind+2.5,`${name}: stayed ${track.at(-1)!.behind} voxels behind`);
+ }
+});
+Deno.test('a covered window keeps its route beyond the queue limit, and a long interruption without a route refills',()=>{
+ for(let missed=2900;missed<=3700;missed+=100) {
+  const covered=interrupted(3000,missed,false,false,8000),gap=covered.findIndex(p=>p.now>=3000+missed);
+  for(let i=gap;i<covered.length;i++)assert(Math.abs(covered[i].behind-covered[i-1].behind)<.3,`${missed}: lost the server pace at ${covered[i].now}`);
+ }
+ const player=new TrainMotionPlayer(),a=initial();a.playbackRate=1;player.update(a,0);player.update(advance(a,2),10);
+ player.sample(50);player.recover(10_050,10_000);assert(player.buffering);assert.deepEqual(player.sample(10_050),[]);
+});
+Deno.test('recovery leaves a refill, a pause and trains without a route alone',()=>{
+ const player=new TrainMotionPlayer(),a=initial();a.playbackRate=1;player.update(a,0);
+ player.recover(5000,5000);assert(!player.buffering);
+ const b=advance(a,3);player.update(b,5010);player.sample(5020);player.resume(5100);assert(player.buffering);
+ player.recover(5500,400);assert(player.buffering);assert.deepEqual(player.sample(5500),[]);
+ player.update({...b,paused:true},5600);player.recover(6000,400);
+ assert(!player.buffering);assert.deepEqual(player.sample(6010),[]);
 });
 Deno.test('pause, step, reconnect/epoch, missing history, reversal and disabled motion discard travel',()=>{
  for(const starting of [false,true])for(const kind of ['pause','epoch','gap','reversal','withdrawal','reset','disabled']) {

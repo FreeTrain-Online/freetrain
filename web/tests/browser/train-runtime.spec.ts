@@ -144,7 +144,7 @@ test('running speed changes keep visible poses and settle after one refill in bo
  await testInfo.attach('speed-transition.json',{body:JSON.stringify(report,null,2),contentType:'application/json'});
 });
 
-test('foreground return refills once after focus, visibility and interrupted animation frames',async({page},testInfo)=>{
+test('foreground return refills once, and interrupted animation frames continue without a refill',async({page},testInfo)=>{
  test.setTimeout(90_000);
  await page.setViewportSize({width:1920,height:1080});
  const before=await canonicalState(page),save=wideMovingFleetSave(2);
@@ -158,11 +158,12 @@ test('foreground return refills once after focus, visibility and interrupted ani
  await page.getByRole('button',{name:'Run',exact:false}).first().click();
  await expect(canvas).toHaveAttribute('data-train-motion-phase','playing');
  const report=[];
- for(const reason of ['focus','visibility','frameGap']) {
-  await page.evaluate(()=>{
+ for(const reason of ['focus','visibility','heavyFrame','withheldFrames']) {
+  const refill=reason==='focus'||reason==='visibility';
+  await page.evaluate(refill=>{
    (window as any).foregroundMeasurement=new Promise(resolve=>{
     const c=document.querySelector('.world-canvas') as HTMLCanvasElement,start=performance.now();
-    let buffering=false,settled=false,refills=0,frames=0,missing=0,maxHold=0,maxJump=0,maxFrame=0,last=start,lastMoved=start,previous='';
+    let buffering=false,settled=!refill,refills=0,frames=0,missing=0,maxHold=0,maxJump=0,maxFrame=0,last=start,lastMoved=start,previous='';
     const frame=(now:number)=>{
      const pose=c.dataset.trainMotionPose??'';
      const frameMs=now-last;last=now;
@@ -178,17 +179,24 @@ test('foreground return refills once after focus, visibility and interrupted ani
        const a=JSON.parse(previous),b=JSON.parse(pose);
        maxJump=Math.max(maxJump,Math.hypot(a.x-b.x,a.y-b.y)/Math.max(1,frameMs/(1000/60)));
       }
-      if(pose!==previous)lastMoved=now;else maxHold=Math.max(maxHold,now-lastMoved);
+      // A route may continue exactly where it was before the missed frames.
+      if(pose!==previous||frameMs>250)lastMoved=now;else maxHold=Math.max(maxHold,now-lastMoved);
      }
      previous=pose;
      if(now-start<4500)requestAnimationFrame(frame);
      else resolve({refills,settled,frames,missing,maxHold,maxJump,maxFrame});
     };requestAnimationFrame(frame);
    });
-  });
-  if(reason==='frameGap')await page.evaluate(()=>{
+  },refill);
+  if(reason==='heavyFrame')await page.evaluate(()=>{
    // Withhold animation callbacks without emitting focus or visibility events.
    const until=performance.now()+750;while(performance.now()<until){ /* Withhold frames. */ }
+  });else if(reason==='withheldFrames')await page.evaluate(async()=>{
+   // A covered window: no frames and no events, but publications still arrive.
+   const native=window.requestAnimationFrame,held:FrameRequestCallback[]=[];
+   window.requestAnimationFrame=callback=>held.push(callback);
+   await new Promise(resolve=>setTimeout(resolve,750));
+   window.requestAnimationFrame=native;for(const callback of held)native.call(window,callback);
   });else await page.evaluate(async reason=>{
    window.dispatchEvent(new Event('blur'));
    if(reason==='visibility') {
@@ -206,9 +214,9 @@ test('foreground return refills once after focus, visibility and interrupted ani
    }
   },reason);
   const sample=await page.evaluate(()=>(window as any).foregroundMeasurement);report.push({reason,...sample});
-  expect(sample.refills,reason).toBe(1);expect(sample.settled,reason).toBe(true);expect(sample.frames,reason).toBeGreaterThan(60);
+  expect(sample.refills,reason).toBe(refill?1:0);expect(sample.settled,reason).toBe(true);expect(sample.frames,reason).toBeGreaterThan(60);
   expect(sample.missing).toBe(0);expect(sample.maxHold).toBeLessThan(100);expect(sample.maxJump).toBeLessThan(.7);
-  expect(sample.maxFrame).toBeLessThan(200);
+  if(refill)expect(sample.maxFrame,reason).toBeLessThan(200);else expect(sample.maxFrame,reason).toBeGreaterThan(700);
   await expect(page.getByTestId('clock-state')).toHaveText('Running');
  }
  await page.getByRole('button',{name:'Pause',exact:false}).first().click();
