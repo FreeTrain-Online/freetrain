@@ -7,7 +7,7 @@ import {movingCarLayer,compareTrainLayers} from '../../src/lib/train-motion.ts';
 // Bundled only by the focused browser test and served through a test route.
 // Uses the production pose/painter/picker with actual decoded prepared PNGs.
 import {trainCarLayer} from '../../src/lib/train-renderer.ts';
-import {RecipeImageCache,variantKey,type RenderCatalog,type Variant} from '../../src/lib/content-recipes.ts';
+import {RecipeImageCache,runtimeSurfaces,variantKey,type RenderCatalog,type Variant} from '../../src/lib/content-recipes.ts';
 import fixtures from '../../../doc/parity/train-fixtures.json' with {type:'json'};
 import source from '../../../protocol/fixtures/snapshot-fleet.json' with {type:'json'};
 import mixedSource from '../../../protocol/fixtures/snapshot-mixed.json' with {type:'json'};
@@ -24,9 +24,36 @@ import { cityScene } from './city-scene.ts';
 import { crossingId } from '../../src/lib/crossing-art.ts';
 import { roadStyles } from '../../src/lib/road-art.ts';
 
+/** A copy of the catalog in which an electric pole is drawn as a station roof:
+ * a post in its back frames and a canopy slab across the track in its front
+ * frames. Bundled poles are too thin to overlap a car beside them. */
+function canopyCatalog(catalog: RenderCatalog, pole: string): RenderCatalog {
+ const sheet = new OffscreenCanvas(128, 32), ink = sheet.getContext('2d')!;
+ const opaque = (frame: number, x: number, y: number) => frame < 2 ? x >= 12 && x < 20 && y >= 8 : y >= 2 && y < 18;
+ const masks: Record<string, string[]> = {};
+ for (let frame = 0; frame < 4; frame++) {
+  ink.fillStyle = frame < 2 ? '#5a5a5a' : '#e8e8e8';
+  const rows = Array.from({ length: 32 }, (_, y) => Array.from({ length: 32 }, (_, x) => opaque(frame, x, y) ? '1' : '0').join(''));
+  rows.forEach((row, y) => { for (let x = 0; x < 32; x++) if (row[x] === '1') ink.fillRect(frame * 32 + x, y, 1, 1); });
+  masks[`test-canopy-${frame}`] = rows;
+ }
+ const keys = ['spring', 'summer', 'autumn', 'winter'].flatMap(season => [`${season}/day`, `${season}/night`]);
+ const binding = { image: { url: '/content/bundled-v2/test-canopy.png', sha256: '0'.repeat(64), bytes: 0 }, width: 128, height: 32, sourcePath: 'test-canopy' };
+ const recipes = catalog.renderRecipes.map(r => r.id !== pole ? r : { ...r, frames: r.frames.map(f => {
+  const frame = f.rectangle![0] / 32;
+  return { ...f, surfaceSet: 'test-canopy', baseSurfaceSet: 'test-canopy', masks: Object.fromEntries(keys.map(k => [k, `test-canopy-${frame}`])) };
+ }) });
+ return { ...catalog, renderRecipes: recipes, surfaceSets: { ...catalog.surfaceSets, 'test-canopy': Object.fromEntries(keys.map(k => [k, binding])) },
+  masks: { ...catalog.masks, ...masks },
+  [runtimeSurfaces]: new Map(keys.map(k => [`test-canopy/${k}`, { image: sheet, width: 128, height: 32 }])) };
+}
+
 /** Compare the fractional compositor to a reference that paints the rear gate,
- * road and rail before the car and the front gate after it. */
-export async function crossingPassPixels(catalog: RenderCatalog) {
+ * road and rail before the car and the front gate after it. Given an electric
+ * pole instead, it is drawn as a station roof whose back and front frames take
+ * the place of the gates. */
+export async function crossingPassPixels(catalog: RenderCatalog, pole?: string) {
+ if (pole) catalog = canopyCatalog(catalog, pole);
  const variant: Variant = { season: 'spring', night: false };
  const cache = new RecipeImageCache(), stock = catalog.renderRecipes.find(r => r.handler === 'train-composition')!;
  const space = new WorldSpace(16, 32, 6);
@@ -49,7 +76,8 @@ export async function crossingPassPixels(catalog: RenderCatalog) {
    v.position = read.entities![i].anchor = position;
    v.traffic!.rail = { ...v.traffic!.rail!, pattern, definition: definition(`system:pattern/${pattern}`) };
    v.traffic!.car = i === 1 ? { trainId: train.id, carId: car.id, definition: car.definition } : null;
-   if (i === 1) {
+   if (i === 1 && pole) v.traffic!.accessory = { definition: definition(pole), direction: heading % 4 === 0 ? 1 : 0 };
+   else if (i === 1) {
     v.traffic!.road = { definition: roadStyles[0].definition, edges: heading % 4 === 0 ? 68 : 17 };
     v.traffic!.accessory = { definition: definition(crossingId), direction: 0 };
    }
@@ -57,9 +85,9 @@ export async function crossingPassPixels(catalog: RenderCatalog) {
   const scene = await TerrainScene.prepare(read, catalog, cache, variant, 5);
   const original = scene.operations.find(o => o.target.kind === 'train')!;
   const fronts = scene.operations.filter(o => o.target.kind === 'railway' && o.target.component === 'accessory' &&
-   'layer' in o && o.layer.frame.stage === 50);
+   'layer' in o && (o.layer.frame.stage ?? 20) >= 30);
   const rears = scene.operations.filter(o => o.target.kind === 'railway' && o.target.component === 'accessory' &&
-   'layer' in o && o.layer.frame.stage === 10);
+   'layer' in o && (o.layer.frame.stage ?? 20) < 30);
   const base = scene.operations.filter(o => o !== original && !fronts.includes(o));
   const compositor = new TrainCompositor();
   const raster = { view, width, height, index: new TerrainOperationIndex(scene, scene.operations) };
@@ -85,7 +113,7 @@ export async function crossingPassPixels(catalog: RenderCatalog) {
     const i = 4 * (y * width + x);
     if (!actual.subarray(i, i + 4).every((value, j) => value === expected[i + j]) ||
         JSON.stringify(compositor.pick(p, view)) !== JSON.stringify(scene.pickOperations(p, view, order)))
-     throw new Error(`Crossing pass at ${heading}/${n}/${progress}/${x},${y}`);
+     throw new Error(`${pole ? 'Roof' : 'Crossing'} pass at ${heading}/${n}/${progress}/${x},${y}`);
    }
   }
  }

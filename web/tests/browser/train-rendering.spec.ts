@@ -78,6 +78,18 @@ test('tunnel damage replay has bounded paint work per frame @performance',async(
  expect(report.p95).toBeLessThan(16);
 });
 
+test('moving cars stay between the back and front frames of roof accessories',async({page})=>{
+ const harness=renderingHarness('train');
+ await page.route('**/__tests/train-rendering.js',route=>route.fulfill({contentType:'text/javascript',body:harness}));
+ await page.goto('/');await ready(page);
+ const catalog=bundledCatalog();
+ const {foreground,background}=await page.evaluate(async catalog=>{
+  const {crossingPassPixels}=await import('/__tests/train-rendering.js');
+  return crossingPassPixels(catalog,'{DDF7F835-8100-45fd-8AE7-EC498796D387}');
+ },catalog);
+ expect(foreground).toBeGreaterThan(0);expect(background).toBeGreaterThan(0);
+});
+
 test('moving cars preserve platform foregrounds and backgrounds across tile boundaries',async({page})=>{
  test.setTimeout(60_000);
  const harness=renderingHarness('train');

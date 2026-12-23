@@ -5,14 +5,14 @@ import type { Point } from './map-geometry.ts';
 import { compareTrainLayers, movingCarLayer, type MovingCar } from './train-motion.ts';
 import type {TerrainOperationIndex} from './terrain-operation-index.ts';
 import { roadDrawOrder } from './road-art.ts';
-import { isCrossing } from './crossing-art.ts';
 
 type Bounds={left:number;top:number;right:number;bottom:number};
 const overlaps=(a:Bounds,b:Bounds)=>a.left<=b.right&&a.right>=b.left&&a.top<=b.bottom&&a.bottom>=b.top;
 const union=(a:Bounds,b:Bounds):Bounds=>({left:Math.min(a.left,b.left),top:Math.min(a.top,b.top),right:Math.max(a.right,b.right),bottom:Math.max(a.bottom,b.bottom)});
 const isPlatform=(op:TerrainOperation)=>op.target.kind==='railway'&&op.target.component==='platform';
-const isCrossingPass=(op:TerrainOperation)=>op.target.kind==='railway'&&
-  op.target.component==='accessory'&&isCrossing(op.target.definition);
+/** Crossing gates, electric poles and pole-built station roofs draw a back and
+ * a front frame around the car in their own voxel. */
+const isAccessory=(op:TerrainOperation)=>op.target.kind==='railway'&&op.target.component==='accessory';
 /** Replays damaged sprite regions in source order. The retained terrain raster
  * remains unchanged. A spatial index bounds work to overlapping operations;
  * completed paint and alpha picks share these exact fractional operations. */
@@ -132,7 +132,7 @@ export class TrainCompositor {
   }
   private tracksidePass(op:TerrainOperation,car:TerrainOperation) {
     const road=op.target.kind==='railway'&&op.target.component==='road';
-    if(car.target.kind!=='train'||op.target.kind!=='fence'&&!road&&!isCrossingPass(op))return;
+    if(car.target.kind!=='train'||op.target.kind!=='fence'&&!road&&!isAccessory(op))return;
     const route=this.routes.get(car.target.carId);
     const p=op.target.position;
     if(!route||![route.from.position,route.to.position].some(q=>q.x===p.x&&q.y===p.y&&q.z===p.z))return;
@@ -199,7 +199,7 @@ export class TrainCompositor {
     // General foregrounds keep source order. Clip each car in its own small
     // surface once per replay, then reuse that mask for every overlapping bed.
     const masks=new Map<TerrainOperation,{image:OffscreenCanvas;left:number;top:number;width:number;height:number}|undefined>();
-    const foregrounds=ops.filter(op=>op.tunnel||isPlatform(op)||isCrossingPass(op));
+    const foregrounds=ops.filter(op=>op.tunnel||isPlatform(op)||isAccessory(op));
     const blockers=new Map(moving.map(car=>[car,foregrounds.filter(op=>this.foregroundCovers(op,car)&&overlaps(this.scene!.boundsFor(op),this.scene!.boundsFor(car)))]));
     let maskCount=0;
     const clip=(car:TerrainOperation,covers:readonly TerrainOperation[])=>{
