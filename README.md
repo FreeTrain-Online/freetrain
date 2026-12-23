@@ -4,15 +4,18 @@
 
 A web-based multiplayer version of FreeTrain, a train simulation game originally developed by [Kohsuke Kawaguchi](https://www.kohsuke.org/freetrain/). This project aims to bring the classic FreeTrain experience to modern web browsers, allowing players to enjoy the game together online or in single-player mode.
 
-FreeTrain is a simulation game about building and managing a Japanese railway company. You build railways, stations, and trains, construct towns, and manage the balance sheet of your company. Invest in the stock market, take bank loans, and build a soccer stadium for your local hometown team. The game is played in real-time, with a day/night cycle and seasonal changes.
+FreeTrain is a simulation game about building and managing a Japanese railway company. You lay tracks, build stations, purchase trains, construct towns, and manage the balance sheet of your company. Invest in the stock market, take bank loans, and buy real estate. Build a soccer stadium and have fans ride the trains to cheer for their hometown team. The game is played in real-time, with a day/night cycle and seasonal changes.
 
 We are forked from [FreeTrain SE](https://sourceforge.net/projects/freetrain/) while aiming for feature parity with [FreeTrain EX A-version](https://github.com/oscarcs/freetrain-exav-archive).
 
 The codebase is largely rewritten in modern C# and TypeScript. The server is built with .NET 10, while the client uses Svelte and Vite.
+FreeTrain Online is cross-platform and runs on Linux, macOS, and Windows. It is optimized for Chrome, runs passably on Firefox and Safari.
 
-FreeTrain Online is under heavy development with UI and gameplay evolving rapidly. It is optimized for Chrome, runs passably on Firefox and Safari.
+FreeTrain Online is under heavy development with UI and gameplay evolving rapidly.
 
 ## Features
+
+We have reached near feature parity with FreeTrain EX A-version, and have added several new features:
 
 - Explore a live map together with other players, with elevation, water and forests.
 - Create flat or generated worlds, or import a heightmap image.
@@ -28,8 +31,11 @@ FreeTrain Online is under heavy development with UI and gameplay evolving rapidl
 - Day/night cycle and seasonal changes.
 - Sound effects for construction, trains and train purchases.
 - BGM recorded with free and open-source sound banks from midi originals.
+- Load external content packs with new trains, stations, buildings, and music. [AdditionalPluginSet](https://github.com/FreeTrain-Online/AdditionalPluginSet) and [MelodySet](https://github.com/FreeTrain-Online/MelodySet) converted from FreeTrain EX A-version.
+- Import worlds in FreeTrain EX A-version format.
 - English and Japanese localizations.
 - Smoothly animated trains (new in FreeTrain Online).
+- Multiple zoom levels with smooth transitions (new in FreeTrain Online).
 - Minimap overview of the world (new in FreeTrain Online).
 - Land value overlay (new in FreeTrain Online).
 - News ticker with a scrollable message history (new in FreeTrain Online).
@@ -41,13 +47,13 @@ Install the .NET 10.0 SDK and Deno in `.deno-version`. See the official
 [.NET download](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and
 [Deno installation guide](https://docs.deno.com/runtime/getting_started/installation/).
 
-The solution to build is `FreeTrain.Online.slnx`.
+The solution to build is `FreeTrain.Online.slnx`. On Windows, use PowerShell. On Linux and macOS, use a terminal emulator of your choice to run the following commands.
 
 ### Release mode (recommended for playing)
 
 Run the FreeTrain Online server in Release mode:
 
-    dotnet run -c Release --project src/FreeTrain.Online.Server --no-launch-profile
+    dotnet run -c Release --project src/FreeTrain.Online.Server
 
 In another terminal, build the web client once (and rebuild after client changes):
 
@@ -66,7 +72,7 @@ Local browsers join automatically and share the same world.
 For active development with hot module reload and developer coordinate aids,
 run the Debug server and Vite dev server in separate terminals:
 
-    dotnet run --project src/FreeTrain.Online.Server --no-launch-profile
+    dotnet run --project src/FreeTrain.Online.Server
 
     deno task --cwd web dev
 
