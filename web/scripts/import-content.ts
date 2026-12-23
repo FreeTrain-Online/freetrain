@@ -1,9 +1,12 @@
+import { fileURLToPath } from 'node:url';
+
+const localPath = (relativePath: string) => fileURLToPath(new URL(relativePath, import.meta.url));
 const checkOnly = Deno.args.includes('--check');
-const cliDll = new URL('../../src/FreeTrain.Online.Plugins.Cli/bin/Debug/net10.0/freetrain-plugins.dll', import.meta.url).pathname;
-const releaseCliDll = new URL('../../src/FreeTrain.Online.Plugins.Cli/bin/Release/net10.0/freetrain-plugins.dll', import.meta.url).pathname;
-const pluginsDir = new URL('../../plugins', import.meta.url).pathname;
-const cacheDir = new URL('../../.cache/prepared-content', import.meta.url).pathname;
-const projectFile = new URL('../../src/FreeTrain.Online.Plugins.Cli/FreeTrain.Online.Plugins.Cli.csproj', import.meta.url).pathname;
+const cliDll = localPath('../../src/FreeTrain.Online.Plugins.Cli/bin/Debug/net10.0/freetrain-plugins.dll');
+const releaseCliDll = localPath('../../src/FreeTrain.Online.Plugins.Cli/bin/Release/net10.0/freetrain-plugins.dll');
+const pluginsDir = localPath('../../plugins');
+const cacheDir = localPath('../../.cache/prepared-content');
+const projectFile = localPath('../../src/FreeTrain.Online.Plugins.Cli/FreeTrain.Online.Plugins.Cli.csproj');
 
 function exists(path: string): boolean {
   try { Deno.statSync(path); return true; } catch { return false; }
